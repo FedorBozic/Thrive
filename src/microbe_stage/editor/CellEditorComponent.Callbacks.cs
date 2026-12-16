@@ -211,6 +211,7 @@ public partial class CellEditorComponent
         editedMicrobeOrganelles.AddFast(new OrganelleTemplate(GetOrganelleDefinition("cytoplasm"),
             new Hex(0, 0), 0), hexTemporaryMemory, hexTemporaryMemory2);
         Rigidity = 0;
+        morphology = default;
         Colour = Colors.White;
 
         if (!IsMulticellularEditor)
@@ -228,6 +229,7 @@ public partial class CellEditorComponent
         editedMicrobeOrganelles.Clear();
         Membrane = data.OldMembrane;
         Rigidity = data.OldMembraneRigidity;
+        morphology = data.OldMorphology;
         Colour = data.OldMembraneColour;
 
         foreach (var organelle in data.OldEditedMicrobeOrganelles)
@@ -298,6 +300,18 @@ public partial class CellEditorComponent
         suggestionDirty = true;
 
         ApplyMembraneToPreview(Membrane);
+    }
+
+    [ArchiveAllowedMethod]
+    private void DoMorphologyChange(MorphologyActionData data)
+    {
+        ApplyMorphology(data.Next);
+    }
+
+    [ArchiveAllowedMethod]
+    private void UndoMorphologyChange(MorphologyActionData data)
+    {
+        ApplyMorphology(data.Previous);
     }
 
     [ArchiveAllowedMethod]

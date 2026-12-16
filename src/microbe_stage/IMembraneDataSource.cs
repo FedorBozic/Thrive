@@ -11,6 +11,8 @@ public interface IMembraneDataSource
     public Vector2[] HexPositions { get; }
     public int HexPositionCount { get; }
     public MembraneType Type { get; }
+    public bool IsBacteria { get; }
+    public MorphologySettings Morphology { get; }
     public bool IsPreMulticellularStretch { get; }
 }
 
@@ -72,11 +74,14 @@ public struct MembraneGenerationParameters : IMembraneDataSource
         IsMulticellularMembraneDataValid = true;
     }
 
-    public MembraneGenerationParameters(Vector2[] hexPositions, int hexPositionCount, MembraneType type)
+    public MembraneGenerationParameters(Vector2[] hexPositions, int hexPositionCount, MembraneType type,
+        bool isBacteria = false, MorphologySettings morphology = default)
     {
         HexPositions = hexPositions;
         HexPositionCount = hexPositionCount;
         Type = type;
+        IsBacteria = isBacteria;
+        Morphology = isBacteria ? morphology : default;
     }
 
     public Vector2[] HexPositions { get; }
@@ -86,6 +91,9 @@ public struct MembraneGenerationParameters : IMembraneDataSource
     public MulticellularMembraneGenerationCellData[] GrownCellsData { get; } = [];
 
     public MembraneType Type { get; }
+
+    public bool IsBacteria { get; }
+    public MorphologySettings Morphology { get; }
 
     public long CellKey { get; }
 
@@ -150,13 +158,14 @@ public static class MembraneComputationHelpers
     }
 
     public static MembranePointData GetOrComputeMembraneShape(IReadOnlyList<IPositionedOrganelle> organelles,
-        MembraneType membraneType)
+        MembraneType membraneType, bool isBacteria = false, MorphologySettings morphology = default)
     {
         var hexes = PrepareHexPositionsForMembraneCalculations(organelles, out var length);
 
         var cache = ProceduralDataCache.Instance;
 
-        var hash = new MembraneGenerationParameters(hexes, length, membraneType).ComputeMembraneDataHash();
+        var parameters = new MembraneGenerationParameters(hexes, length, membraneType, isBacteria, morphology);
+        var hash = parameters.ComputeMembraneDataHash();
 
         var result = cache.ReadMembraneData(hash);
 
@@ -172,7 +181,7 @@ public static class MembraneComputationHelpers
         // Need to compute the data now, it doesn't exist in the cache
         var generator = MembraneShapeGenerator.GetThreadSpecificGenerator();
 
-        result = generator.GenerateMicrobeShape(hexes, length, membraneType);
+        result = generator.GenerateMicrobeShape(ref parameters);
 
         cache.WriteMembraneData(ref result);
         return result;
@@ -199,6 +208,12 @@ public static class MembraneComputationHelpers
                 hash = (hash * prime1) ^ BitConverter.SingleToInt32Bits(position.Y);
             }
 
+            if (dataSource.IsBacteria)
+            {
+                hash = (hash * prime1) ^ 2;
+                hash = (hash * prime1) ^ dataSource.Morphology.GetHashCode();
+            }
+
             if (dataSource.IsPreMulticellularStretch)
             {
                 hash = (hash * prime1) ^ 1;
@@ -210,7 +225,8 @@ public static class MembraneComputationHelpers
 
     public static bool MembraneDataFieldsEqual(this IMembraneDataSource dataSource, IMembraneDataSource other)
     {
-        return dataSource.MembraneDataFieldsEqual(other.HexPositions, other.HexPositionCount, other.Type);
+        return dataSource.IsBacteria == other.IsBacteria && dataSource.Morphology == other.Morphology &&
+            dataSource.MembraneDataFieldsEqual(other.HexPositions, other.HexPositionCount, other.Type);
     }
 
     public static bool MembraneDataFieldsEqual(this IMembraneDataSource dataSource, Vector2[] otherPoints,

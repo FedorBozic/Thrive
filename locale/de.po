@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 16:48+0200\n"
+"POT-Creation-Date: 2026-12-16 16:27+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: KaeTuuN <KaeTuuN@mailbox.org>\n"
 "Language-Team: German <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/de/>\n"
@@ -489,6 +489,9 @@ msgstr "Rücktaste"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "Zurück zu den Einstellungen"
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Bakterielle Thermosynthese"
@@ -4693,6 +4696,16 @@ msgstr "Mehr Informationen"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Drücke [thrive:input]help[/thrive:input], um mehr Informationen im Thriveopedia anzuzeigen."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "Dampfmaschine"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Strategische Ansicht schwenken, wenn Cursor am Bildschirmrand"

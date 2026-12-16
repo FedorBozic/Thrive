@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using AutoEvo;
+using Components;
 using GdUnit4;
 using Godot;
 using Saving.Serializers;
@@ -12,6 +13,34 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeSavingTests
 {
+    [TestCase]
+    public void BacterialShapeSurvivesCloningAndSaving()
+    {
+        var parameters = SimulationParameters.Instance;
+        var species = CreateSpecies(1, "Rod", parameters.GetMembrane("single"),
+            parameters.GetOrganelleType("cytoplasm"), parameters.GetOrganelleType("chemoreceptor"));
+        species.Morphology = new MorphologySettings(80, 50, -65);
+        var clone = species.Clone(true);
+        var properties = new CellProperties(clone);
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(clone);
+        properties.WriteToArchive(writer);
+        manager.OnFinishWrite(writer);
+
+        using var reader = new SArchiveMemoryReader(data, manager);
+        data.Position = 0;
+        manager.OnStartNewRead(reader);
+        var loaded = reader.ReadObjectOrNull<MicrobeSpecies>();
+        var cell = CellPropertiesHelpers.ReadFromArchive(reader, properties.CurrentArchiveVersion);
+        manager.OnFinishRead(reader);
+
+        AssertThat(loaded!.Morphology == species.Morphology).IsTrue();
+        AssertThat(cell.Morphology == species.Morphology).IsTrue();
+    }
+
     [TestCase]
     public void TestSavingMicrobeChemoreceptorSpeciesReferenceCycle()
     {

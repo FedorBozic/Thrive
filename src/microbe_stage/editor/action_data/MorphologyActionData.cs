@@ -1,0 +1,55 @@
+﻿using System;
+using SharedBase.Archive;
+
+/// <summary>
+///   One completed slider gesture or reset in the bacterial morphology panel.
+/// </summary>
+public class MorphologyActionData : EditorCombinableActionData<CellType>
+{
+    public const ushort SERIALIZATION_VERSION = 1;
+
+    public MorphologyActionData(MorphologySettings previous, MorphologySettings next)
+    {
+        Previous = previous;
+        Next = next;
+    }
+
+    public MorphologySettings Previous { get; }
+    public MorphologySettings Next { get; }
+
+    public override ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
+
+    public override ArchiveObjectType ArchiveObjectType =>
+        (ArchiveObjectType)ThriveArchiveObjectType.MorphologyActionData;
+
+    public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)
+    {
+        if (type != (ArchiveObjectType)ThriveArchiveObjectType.MorphologyActionData)
+            throw new NotSupportedException();
+
+        writer.WriteObject((MorphologyActionData)obj);
+    }
+
+    public static MorphologyActionData ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
+    {
+        if (version is > SERIALIZATION_VERSION or <= 0)
+            throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
+
+        var instance = new MorphologyActionData(MorphologySettings.Read(reader), MorphologySettings.Read(reader));
+        instance.ReadBasePropertiesFromArchive(reader, reader.ReadUInt16());
+        return instance;
+    }
+
+    public override void WriteToArchive(ISArchiveWriter writer)
+    {
+        Previous.Write(writer);
+        Next.Write(writer);
+        writer.Write(SERIALIZATION_VERSION_CONTEXT);
+        base.WriteToArchive(writer);
+    }
+
+    protected override bool CanMergeWithInternal(CombinableActionData other)
+    {
+        return false;
+    }
+}

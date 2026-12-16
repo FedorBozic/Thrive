@@ -52,6 +52,27 @@ public class ThriveArchiveTests
     }
 
     [Fact]
+    public void MorphologyActionPreservesBothShapes()
+    {
+        var original = new MorphologyActionData(new MorphologySettings(-15, 20, -45),
+            new MorphologySettings(95, 0, 60));
+        using var stream = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(stream, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(original);
+        manager.OnFinishWrite(writer);
+
+        stream.Position = 0;
+        using var reader = new SArchiveMemoryReader(stream, manager);
+        manager.OnStartNewRead(reader);
+        var loaded = reader.ReadObjectOrNull<MorphologyActionData>();
+        manager.OnFinishRead(reader);
+        Assert.NotNull(loaded);
+        Assert.Equal(original.Previous, loaded.Previous);
+        Assert.Equal(original.Next, loaded.Next);
+    }
+
+    [Fact]
     public void ThriveArchive_TestChunkSceneConfiguration()
     {
         var memoryStream = new MemoryStream();

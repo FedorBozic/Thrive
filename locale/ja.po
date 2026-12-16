@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 16:48+0200\n"
+"POT-Creation-Date: 2026-12-16 16:27+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: mousleep <willowisp0919@gmail.com>\n"
 "Language-Team: Japanese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ja/>\n"
@@ -502,6 +502,9 @@ msgstr "バックスペース"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "設定へ戻る"
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "細菌性熱合成"
@@ -4422,6 +4425,15 @@ msgid "MORE_INFO"
 msgstr ""
 
 msgid "MORE_INFO_PROMPT"
+msgstr ""
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
 msgid "MOUSE_EDGE_PANNING_OPTION"

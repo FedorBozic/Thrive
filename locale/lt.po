@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 16:48+0200\n"
+"POT-Creation-Date: 2026-12-16 16:27+0100\n"
 "PO-Revision-Date: 2026-05-11 14:00+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -494,6 +494,9 @@ msgid "BACKSPACE"
 msgstr "Grąžinamasis klavišas"
 
 msgid "BACK_TO_SETTINGS"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
 
 #, fuzzy
@@ -4710,6 +4713,16 @@ msgstr ""
 
 msgid "MORE_INFO_PROMPT"
 msgstr ""
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "Garo galia"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr ""

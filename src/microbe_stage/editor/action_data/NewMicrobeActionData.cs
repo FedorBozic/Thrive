@@ -4,11 +4,12 @@ using SharedBase.Archive;
 
 public class NewMicrobeActionData : EditorCombinableActionData<CellType>
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     public OrganelleLayout<OrganelleTemplate> OldEditedMicrobeOrganelles;
     public MembraneType OldMembrane;
     public float OldMembraneRigidity;
+    public MorphologySettings OldMorphology;
 
     /// <summary>
     ///   Old behaviour values to restore. Doesn't exist in the multicellular editor as in that the cell editor doesn't
@@ -70,6 +71,9 @@ public class NewMicrobeActionData : EditorCombinableActionData<CellType>
             reader.ReadObjectProperties(instance.OldTolerances);
         }
 
+        if (version >= 2)
+            instance.OldMorphology = MorphologySettings.Read(reader);
+
         instance.ReadBasePropertiesFromArchive(reader, reader.ReadUInt16());
 
         return instance;
@@ -88,6 +92,7 @@ public class NewMicrobeActionData : EditorCombinableActionData<CellType>
         if (OldTolerances != null)
             writer.WriteObjectProperties(OldTolerances);
 
+        OldMorphology.Write(writer);
         writer.Write(SERIALIZATION_VERSION_CONTEXT);
         base.WriteToArchive(writer);
     }

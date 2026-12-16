@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 16:48+0200\n"
+"POT-Creation-Date: 2026-12-16 16:27+0100\n"
 "PO-Revision-Date: 2026-12-10 17:21+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -487,6 +487,9 @@ msgstr "Backspace"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "Ayarlara Dön"
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Bakteri Termosentezi"
@@ -4657,6 +4660,16 @@ msgstr "Daha Fazla Bilgi Göster"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Thriveopedi'de daha fazla bilgi görmek için [thrive:input]help[/thrive:input] tuşuna basın."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "Buhar Gücü"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Stratejik görünümde, imleç ekranın kenarındayken, ekranı kaydır"

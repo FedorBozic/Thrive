@@ -133,7 +133,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                 return;
             }
 
-            UpdateNonPhysicsSizeData(entity, membrane.EncompassingCircleRadius, ref cellProperties);
+            UpdateNonPhysicsSizeData(entity, membrane.MembraneData, ref cellProperties);
 
             if (organelles.Organelles == null)
             {
@@ -171,7 +171,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
 
                     // Update colony member compound absorbing sizes in case they aren't up to date to make
                     // microbe colony compound absorbing work properly
-                    UpdateNonPhysicsSizeData(member, memberProperties.CreatedMembrane!.EncompassingCircleRadius,
+                    UpdateNonPhysicsSizeData(member, memberProperties.CreatedMembrane!.MembraneData,
                         ref memberProperties);
 
                     colonyMembranes.Add((memberProperties.CreatedMembrane!, memberProperties.IsBacteria));
@@ -523,21 +523,26 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         return PhysicsShape.CreateCylinder(size * 0.5f, radius, pilusDensity);
     }
 
-    private void UpdateNonPhysicsSizeData(in Entity entity, float membraneRadius, ref CellProperties cellProperties)
+    private void UpdateNonPhysicsSizeData(in Entity entity, MembranePointData data, ref CellProperties cellProperties)
     {
-        cellProperties.UnadjustedRadius = membraneRadius;
+        cellProperties.UnadjustedRadius = data.Radius;
+        float radius = cellProperties.Radius;
+        if (data.IsBacteria)
+        {
+            var hexes = data.HexPositions.AsSpan(0, data.HexPositionCount);
+            radius = BacterialMorphology.EnvironmentalRadius(hexes) * Constants.BACTERIA_CELL_SCALE;
+        }
 
         if (entity.Has<CompoundAbsorber>())
         {
             // Max here buffs compound absorbing for the smallest cells
             entity.Get<CompoundAbsorber>().AbsorbRadius =
-                Math.Max(cellProperties.Radius, Constants.MICROBE_MIN_ABSORB_RADIUS);
+                Math.Max(radius, Constants.MICROBE_MIN_ABSORB_RADIUS);
         }
 
         if (entity.Has<CurrentAffected>())
         {
-            entity.Get<CurrentAffected>().EffectStrength = cellProperties.Radius
-                * Constants.CURRENT_FORCE_CELL_MULTIPLIER;
+            entity.Get<CurrentAffected>().EffectStrength = radius * Constants.CURRENT_FORCE_CELL_MULTIPLIER;
         }
     }
 }

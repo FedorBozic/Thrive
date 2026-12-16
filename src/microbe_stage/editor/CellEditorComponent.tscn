@@ -510,7 +510,7 @@ _data = {
 &"ShowTopPanel": SubResource("Animation_pcyan")
 }
 
-[node name="CellEditorComponent" type="Control" unique_id=1964999532 node_paths=PackedStringArray("structureTabButton", "appearanceTabButton", "behaviourTabButton", "growthOrderTabButton", "toleranceTabButton", "structureTab", "appearanceTab", "behaviourEditor", "growthOrderTab", "growthOrderGUI", "tolerancesEditor", "toleranceTab", "toleranceWarningsPanel", "partsSelectionContainer", "membraneTypeSelection", "organelleSuggestionLoadingIndicator", "organelleSuggestionLabel", "autoEvoPredictionPanel", "rigiditySlider", "membraneColorPicker", "negativeAtpPopup", "pendingEndosymbiosisPopup", "organismMembraneChangePopup", "endosymbiosisButton", "endosymbiosisPopup", "organelleMenu", "organelleUpgradeGUI", "showGrowthOrderCoordinates", "organismStatisticsPanel", "rightPanel", "rightPanelScrollContainer", "bottomRightPanel", "tutorialAnimationPlayer", "floatingLabelContainer", "islandPopup", "componentBottomLeftButtons", "mutationPointsBar", "cancelButton", "finishButtonWarningBadge", "finishOrNextButton")]
+[node name="CellEditorComponent" type="Control" unique_id=1964999532 node_paths=PackedStringArray("structureTabButton", "appearanceTabButton", "behaviourTabButton", "growthOrderTabButton", "toleranceTabButton", "structureTab", "appearanceTab", "behaviourEditor", "growthOrderTab", "growthOrderGUI", "tolerancesEditor", "toleranceTab", "toleranceWarningsPanel", "partsSelectionContainer", "membraneTypeSelection", "organelleSuggestionLoadingIndicator", "organelleSuggestionLabel", "autoEvoPredictionPanel", "rigiditySlider", "morphologyPanel", "membraneColorPicker", "negativeAtpPopup", "pendingEndosymbiosisPopup", "organismMembraneChangePopup", "endosymbiosisButton", "endosymbiosisPopup", "organelleMenu", "organelleUpgradeGUI", "showGrowthOrderCoordinates", "organismStatisticsPanel", "rightPanel", "rightPanelScrollContainer", "bottomRightPanel", "tutorialAnimationPlayer", "floatingLabelContainer", "islandPopup", "componentBottomLeftButtons", "mutationPointsBar", "cancelButton", "finishButtonWarningBadge", "finishOrNextButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -538,6 +538,7 @@ organelleSuggestionLoadingIndicator = NodePath("RightPanel/VBoxContainer/AutoEvo
 organelleSuggestionLabel = NodePath("RightPanel/VBoxContainer/AutoEvoInfoPanel/VBoxContainer/Body/MarginContainer/VBoxContainer/HBoxContainer/HFlowContainer/SuggestionValue")
 autoEvoPredictionPanel = NodePath("RightPanel/VBoxContainer/AutoEvoInfoPanel")
 rigiditySlider = NodePath("LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer/RigiditySlider")
+morphologyPanel = NodePath("LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology")
 membraneColorPicker = NodePath("LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer2/TweakedColourPicker")
 negativeAtpPopup = NodePath("NegativeAtpWarning")
 pendingEndosymbiosisPopup = NodePath("CompleteEndosymbiosisWarning")
@@ -841,6 +842,109 @@ theme_override_constants/separation = 15
 layout_mode = 2
 DisplayName = "MEMBRANE_TYPES"
 Columns = 3
+
+[node name="Morphology" type="VBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/Header"]
+layout_mode = 2
+text = "BACTERIAL_MORPHOLOGY"
+label_settings = ExtResource("8_mt8w8")
+
+[node name="Line" type="HSeparator" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/separator = SubResource("18")
+
+[node name="Reset" type="Button" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/Header"]
+layout_mode = 2
+text = "RESET"
+
+[node name="ElongationRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/ElongationRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MORPHOLOGY_ELONGATION"
+
+[node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/ElongationRow"]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Elongation" type="HSlider" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+mouse_filter = 1
+theme_override_icons/tick = ExtResource("12_7fujv")
+theme_override_styles/grabber_area = SubResource("37")
+theme_override_styles/grabber_area_highlight = SubResource("36")
+min_value = -100.0
+max_value = 100.0
+step = 5.0
+scrollable = false
+tick_count = 5
+ticks_on_borders = true
+
+[node name="TaperRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/TaperRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MORPHOLOGY_TAPER"
+
+[node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/TaperRow"]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Taper" type="HSlider" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+mouse_filter = 1
+theme_override_icons/tick = ExtResource("12_7fujv")
+theme_override_styles/grabber_area = SubResource("37")
+theme_override_styles/grabber_area_highlight = SubResource("36")
+min_value = 0.0
+max_value = 100.0
+step = 5.0
+scrollable = false
+tick_count = 5
+ticks_on_borders = true
+
+[node name="CurvatureRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/CurvatureRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MORPHOLOGY_CURVATURE"
+
+[node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/CurvatureRow"]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Curvature" type="HSlider" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+mouse_filter = 1
+theme_override_icons/tick = ExtResource("12_7fujv")
+theme_override_styles/grabber_area = SubResource("37")
+theme_override_styles/grabber_area_highlight = SubResource("36")
+min_value = -100.0
+max_value = 100.0
+step = 5.0
+scrollable = false
+tick_count = 5
+ticks_on_borders = true
 
 [node name="VBoxContainer" type="VBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1685568631]
 layout_mode = 2

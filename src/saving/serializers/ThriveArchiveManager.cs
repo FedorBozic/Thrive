@@ -568,6 +568,11 @@ public class ThriveArchiveManager : DefaultArchiveManager, ISaveContext
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.ColourActionData,
             typeof(ColourActionData), ColourActionData.ReadFromArchive);
 
+        RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.MorphologyActionData,
+            typeof(MorphologyActionData), MorphologyActionData.WriteToArchive);
+        RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.MorphologyActionData,
+            typeof(MorphologyActionData), MorphologyActionData.ReadFromArchive);
+
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.MembraneActionData,
             typeof(MembraneActionData), MembraneActionData.WriteToArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.MembraneActionData,

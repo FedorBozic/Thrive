@@ -15,7 +15,7 @@ using Systems;
 /// </summary>
 public struct CellProperties : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     /// <summary>
     ///   Base colour of the cell. This is used when initializing organelles as it would otherwise be difficult to
@@ -29,6 +29,7 @@ public struct CellProperties : IArchivableComponent
 
     public MembraneType MembraneType;
     public float MembraneRigidity;
+    public MorphologySettings Morphology;
 
     /// <summary>
     ///   The temperature the cell is currently at. Used, for example, by <see cref="MicrobeHeatAccumulationSystem"/>
@@ -67,6 +68,7 @@ public struct CellProperties : IArchivableComponent
         MembraneRigidity = initialDefinition.MembraneRigidity;
         CreatedMembrane = null;
         IsBacteria = initialDefinition.IsBacteria;
+        Morphology = (initialDefinition as MicrobeSpecies)?.Morphology ?? default;
 
         // These are initialized later
         UnadjustedRadius = 0;
@@ -90,6 +92,7 @@ public struct CellProperties : IArchivableComponent
         writer.Write(Temperature);
         writer.Write(IsBacteria);
         writer.Write(HeatInitialized);
+        Morphology.Write(writer);
     }
 }
 
@@ -128,6 +131,7 @@ public static class CellPropertiesHelpers
             Temperature = reader.ReadFloat(),
             IsBacteria = reader.ReadBool(),
             HeatInitialized = reader.ReadBool(),
+            Morphology = version >= 2 ? MorphologySettings.Read(reader) : default,
         };
     }
 
@@ -541,6 +545,7 @@ public static class CellPropertiesHelpers
         // Copy new cell type properties
         cellProperties.MembraneType = newDefinition.MembraneType;
         cellProperties.IsBacteria = newDefinition.IsBacteria;
+        cellProperties.Morphology = (newDefinition as MicrobeSpecies)?.Morphology ?? default;
         cellProperties.Colour = newDefinition.Colour;
         cellProperties.MembraneRigidity = newDefinition.MembraneRigidity;
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 16:48+0200\n"
+"POT-Creation-Date: 2026-12-16 16:27+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: William <William.berger@outlook.be>\n"
 "Language-Team: Dutch (Belgium) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/nl_BE/>\n"
@@ -506,6 +506,9 @@ msgstr "Terug"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "Terug naar Instellingen"
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Bacteriële Thermosynthese"
@@ -5053,6 +5056,15 @@ msgstr "Toon meer info"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Druk op [thrive:input]help[/thrive:input] om meer info op de Thriveopedie te bekijken."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+msgid "MORPHOLOGY_TAPER"
+msgstr ""
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Verschuif strategische weergave wanneer muis aan de schermrand is"

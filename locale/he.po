@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 16:48+0200\n"
+"POT-Creation-Date: 2026-12-16 16:27+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: doomlightning <tamirt500@gmail.com>\n"
 "Language-Team: Hebrew <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/he/>\n"
@@ -496,6 +496,9 @@ msgid "BACKSPACE"
 msgstr "חזור"
 
 msgid "BACK_TO_SETTINGS"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
 
 #, fuzzy
@@ -5033,6 +5036,15 @@ msgstr "הראה עוד מידע"
 #, fuzzy
 msgid "MORE_INFO_PROMPT"
 msgstr "הראה עוד מידע"
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+msgid "MORPHOLOGY_TAPER"
+msgstr ""
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr ""

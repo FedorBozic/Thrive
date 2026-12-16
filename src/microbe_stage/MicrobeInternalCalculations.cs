@@ -298,26 +298,29 @@ public static class MicrobeInternalCalculations
     ///   Getting the exact mass requires a membrane outline and a collision shape. Building these for every
     ///   Auto-Evo candidate takes too long. Set this to true to estimate mass from the organelle layout and densities.
     /// </param>
+    /// <param name="morphology">Bacterial shape adjustments used when calculating exact mass</param>
     /// <returns>
     ///   A single speed value taking into account both thrust and drag.
     /// </returns>
     public static float CalculateSpeed(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
-        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, bool useEstimate = false)
+        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, bool useEstimate = false,
+        MorphologySettings morphology = default)
     {
         var force = CalculateMovementForce(organelles, membraneType, membraneRigidity, isBacteria,
             totalSpecializationBonus, out int hexCount);
         var mass = useEstimate ?
             EstimateShapeMass(organelles, hexCount, isBacteria) :
-            CalculateShapeMass(organelles, membraneType, isBacteria);
+            CalculateShapeMass(organelles, membraneType, isBacteria, morphology);
         return force / mass;
     }
 
     public static float CalculateShapeMass(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
-        bool isBacteria)
+        bool isBacteria, MorphologySettings morphology = default)
     {
         var averageDensity = CalculateAverageDensity(organelles);
 
-        var membraneShape = MembraneComputationHelpers.GetOrComputeMembraneShape(organelles, membraneType);
+        var membraneShape = MembraneComputationHelpers.GetOrComputeMembraneShape(organelles, membraneType,
+            isBacteria, morphology);
 
         var shape = PhysicsShape.GetOrCreateMicrobeShape(membraneShape.Vertices2D, membraneShape.VertexCount,
             averageDensity, isBacteria);
@@ -1114,7 +1117,7 @@ public static class MicrobeInternalCalculations
     internal static float CalculateSpeed(MicrobeSpecies species, bool useEstimate)
     {
         return CalculateSpeed(species.Organelles.Organelles, species.MembraneType, species.MembraneRigidity,
-            species.IsBacteria, species.CellTypeSpecializationBonus, useEstimate);
+            species.IsBacteria, species.CellTypeSpecializationBonus, useEstimate, species.Morphology);
     }
 
     /// <summary>

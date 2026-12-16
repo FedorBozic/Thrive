@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 16:48+0200\n"
+"POT-Creation-Date: 2026-12-16 16:27+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -491,6 +491,9 @@ msgstr "Backspace"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "До налаштувань"
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Бактеріальний термосинтез"
@@ -4688,6 +4691,16 @@ msgstr "Показати більше інформації"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Натисніть [thrive:input]help[/thrive:input], щоб переглянути більше інформації у Thriveopedia."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "Сила пару"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Панорамувати стратегічний огляд, коли курсор біля межи екрана"

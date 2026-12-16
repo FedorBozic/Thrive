@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     private readonly Dictionary<BiomeConditions, Dictionary<Compound, (float TimeToFill, float Storage)>>
         cachedFillTimes = new();
@@ -41,6 +41,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         MembraneType = withCellDefinition.MembraneType;
         MembraneRigidity = withCellDefinition.MembraneRigidity;
+        Morphology = (withCellDefinition as MicrobeSpecies)?.Morphology ?? default;
         SpeciesColour = withCellDefinition.Colour;
         IsBacteria = withCellDefinition.IsBacteria;
     }
@@ -53,6 +54,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     public MembraneType MembraneType { get; set; } = null!;
 
     public float MembraneRigidity { get; set; }
+
+    public MorphologySettings Morphology { get; set; }
 
     // TODO: switch this primary to be the readonly organelles interface
     /// <summary>
@@ -79,7 +82,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     // reproduction progress.
     public float BaseSpeed =>
         MicrobeInternalCalculations.CalculateSpeed(Organelles.Organelles, MembraneType, MembraneRigidity, IsBacteria,
-            CellTypeSpecializationBonus);
+            CellTypeSpecializationBonus, morphology: Morphology);
 
     public float BaseRotationSpeed { get; set; }
 
@@ -196,6 +199,9 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         instance.IsBacteria = reader.ReadBool();
         instance.MembraneType = reader.ReadObject<MembraneType>();
         instance.MembraneRigidity = reader.ReadFloat();
+        if (version >= 3)
+            instance.Morphology = MorphologySettings.Read(reader);
+
         instance.Organelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         instance.BaseRotationSpeed = reader.ReadFloat();
 
@@ -220,6 +226,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         writer.Write(IsBacteria);
         writer.WriteObject(MembraneType);
         writer.Write(MembraneRigidity);
+        Morphology.Write(writer);
 
         writer.WriteObject(Organelles);
         writer.Write(BaseRotationSpeed);
@@ -412,6 +419,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         }
 
         IsBacteria = casted.IsBacteria;
+        Morphology = casted.Morphology;
         MembraneType = casted.MembraneType;
         MembraneRigidity = casted.MembraneRigidity;
         CellTypeSpecializationBonus = casted.CellTypeSpecializationBonus;
@@ -518,6 +526,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         ClonePropertiesTo(result);
 
         result.IsBacteria = IsBacteria;
+        result.Morphology = Morphology;
         result.MembraneType = MembraneType;
         result.MembraneRigidity = MembraneRigidity;
         result.CellTypeSpecializationBonus = CellTypeSpecializationBonus;
@@ -540,6 +549,9 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         hash ^= PersistentStringHash.GetHash(MembraneType.InternalName) * 5743;
         hash ^= (ulong)MembraneRigidity.GetHashCode() * 5749;
         hash ^= (IsBacteria ? 1UL : 0UL) * 5779UL;
+        if (IsBacteria)
+            hash ^= (ulong)Morphology.GetHashCode() * 5801UL;
+
         hash ^= (ulong)count * 131;
 
         var list = Organelles.Organelles;

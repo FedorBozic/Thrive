@@ -23,12 +23,15 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     private bool disposed;
 
     public MembranePointData(Vector2[] hexPositions, int hexPositionCount, MembraneType type,
-        IReadOnlyList<Vector2> verticesToCopy, bool isPreMulticellularStretch = false)
+        IReadOnlyList<Vector2> verticesToCopy, bool isPreMulticellularStretch = false, bool isBacteria = false,
+        MorphologySettings morphology = default)
     {
         HexPositions = hexPositions;
         Type = type;
+        IsBacteria = isBacteria;
         HexPositionCount = hexPositionCount;
         IsPreMulticellularStretch = isPreMulticellularStretch;
+        Morphology = isBacteria ? morphology : default;
 
         // Setup mesh to be generated (on the main thread) only when required
         finalMesh = new Lazy<(ArrayMesh Mesh, int SurfaceIndex)>(() =>
@@ -77,6 +80,10 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     public int HexPositionCount { get; }
 
     public MembraneType Type { get; }
+
+    public MorphologySettings Morphology { get; }
+
+    public bool IsBacteria { get; }
 
     // TODO: check all uses when switching this
     public Vector2[] Vertices2D { get; }

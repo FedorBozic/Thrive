@@ -247,6 +247,16 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
         organelleContainer.OrganelleVisualsCreated = false;
     }
 
+    public void ApplyMicrobeMorphology(Entity microbe, MorphologySettings morphology)
+    {
+        ref var properties = ref microbe.Get<CellProperties>();
+        if (properties.Morphology == morphology)
+            return;
+
+        properties.Morphology = morphology;
+        microbe.Get<OrganelleContainer>().OrganelleVisualsCreated = false;
+    }
+
     public void ApplyMicrobeRigidity(Entity microbe, float membraneRigidity)
     {
         if (!microbe.IsAliveAndHas<CellProperties>())

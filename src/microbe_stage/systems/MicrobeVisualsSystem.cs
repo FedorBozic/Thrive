@@ -398,8 +398,8 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         var hexes = MembraneComputationHelpers.PrepareHexPositionsForMembraneCalculations(
             organelleContainer.Organelles!.Organelles, out var hexCount);
 
-        var membraneGenereationParameters =
-            new MembraneGenerationParameters(hexes, hexCount, cellProperties.MembraneType);
+        var membraneGenereationParameters = new MembraneGenerationParameters(hexes, hexCount,
+            cellProperties.MembraneType, cellProperties.IsBacteria, cellProperties.Morphology);
 
         var hash = membraneGenereationParameters.ComputeMembraneDataHash();
 
@@ -438,7 +438,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             }
         }
 
-        membranesToGenerate.Enqueue(new MembraneGenerationParameters(hexes, hexCount, cellProperties.MembraneType));
+        membranesToGenerate.Enqueue(membraneGenereationParameters);
 
         // Immediately start some jobs to give background threads something to do while the main thread is busy
         // potentially setting up other visuals

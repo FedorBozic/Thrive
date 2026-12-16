@@ -15,7 +15,7 @@ public partial class CellEditorComponent :
     HexEditorComponentBase<ICellEditorData, CombinedEditorAction, EditorAction, OrganelleTemplate, CellType>,
     ICellEditorComponent, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     [Export]
     public bool IsMulticellularEditor;
@@ -106,6 +106,16 @@ public partial class CellEditorComponent :
 
     [Export]
     private Slider rigiditySlider = null!;
+
+    [Export]
+    private Control morphologyPanel = null!;
+
+    private Slider elongationSlider = null!;
+    private Slider taperSlider = null!;
+    private Slider curvatureSlider = null!;
+    private Label elongationValue = null!;
+    private Label taperValue = null!;
+    private Label curvatureValue = null!;
 
     [Export]
     private TweakedColourPicker membraneColorPicker = null!;
@@ -199,6 +209,8 @@ public partial class CellEditorComponent :
     private Color colour;
 
     private float rigidity;
+    private MorphologySettings morphology;
+    private bool draggingMorphology;
 
     /// <summary>
     ///   This is the container that has the edited organelles in
@@ -316,6 +328,8 @@ public partial class CellEditorComponent :
             microbePreviewMode = value;
 
             cellPreview.SetVisibility(value);
+            if (Visible)
+                SetEditorWorldGuideObjectVisibility(!value);
 
             // Need to reapply the species as changes to it are ignored when the appearance tab is not shown
             UpdateCellVisualization();
@@ -444,6 +458,7 @@ public partial class CellEditorComponent :
     public override void _Ready()
     {
         base._Ready();
+        InitializeMorphologyControls();
 
         autoEvoPredictionPanel.ConfigureHost(finishOrNextButton,
             () => (Editor.CurrentPatch, Editor.CurrentGame.GameWorld.WorldSettings));
@@ -753,6 +768,7 @@ public partial class CellEditorComponent :
         writer.Write(newName);
         writer.Write(colour);
         writer.Write(rigidity);
+        morphology.Write(writer);
         writer.WriteObject(editedMicrobeOrganelles);
         writer.WriteObjectOrNull(PendingEndosymbiontPlace);
 
@@ -792,6 +808,7 @@ public partial class CellEditorComponent :
         newName = reader.ReadString() ?? throw new NullArchiveObjectException();
         colour = reader.ReadColor();
         rigidity = reader.ReadFloat();
+        morphology = version >= 2 ? MorphologySettings.Read(reader) : default;
         editedMicrobeOrganelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         PendingEndosymbiontPlace = reader.ReadObjectOrNull<EndosymbiontPlaceActionData>();
 
@@ -880,6 +897,7 @@ public partial class CellEditorComponent :
         // that just marks things dirty, and we update our stats on the next _Process call)
         Membrane = properties!.MembraneType;
         Rigidity = properties.MembraneRigidity;
+        morphology = (properties as MicrobeSpecies)?.Morphology ?? default;
         Colour = properties.Colour;
 
         if (!IsMulticellularEditor)
@@ -1001,6 +1019,8 @@ public partial class CellEditorComponent :
         editedProperties.MembraneType = Membrane;
         editedProperties.Colour = Colour;
         editedProperties.MembraneRigidity = Rigidity;
+        if (editedProperties is MicrobeSpecies microbe)
+            microbe.Morphology = morphology;
 
         if (!IsMulticellularEditor && !IsMacroscopicEditor)
         {
@@ -1312,6 +1332,7 @@ public partial class CellEditorComponent :
                 tolerancesEditor.CurrentTolerances);
         }
 
+        data.OldMorphology = morphology;
         var action =
             new SingleEditorAction<NewMicrobeActionData>(DoNewMicrobeAction, UndoNewMicrobeAction, data);
 
@@ -1524,7 +1545,7 @@ public partial class CellEditorComponent :
         var specialization = CalculateEditedCellTotalSpecialization(editedMicrobeOrganelles.Organelles);
 
         return MicrobeInternalCalculations.CalculateSpeed(editedMicrobeOrganelles.Organelles, Membrane, Rigidity,
-            !HasNucleus, specialization);
+            !HasNucleus, specialization, morphology: morphology);
     }
 
     public float CalculateRotationSpeed()
@@ -1796,6 +1817,42 @@ public partial class CellEditorComponent :
         base.Dispose(disposing);
     }
 
+    private void InitializeMorphologyControls()
+    {
+        elongationSlider = morphologyPanel.GetNode<Slider>("Elongation");
+        taperSlider = morphologyPanel.GetNode<Slider>("Taper");
+        curvatureSlider = morphologyPanel.GetNode<Slider>("Curvature");
+        elongationValue = morphologyPanel.GetNode<Label>("ElongationRow/Value");
+        taperValue = morphologyPanel.GetNode<Label>("TaperRow/Value");
+        curvatureValue = morphologyPanel.GetNode<Label>("CurvatureRow/Value");
+
+        foreach (var slider in new[] { elongationSlider, taperSlider, curvatureSlider })
+        {
+            slider.DragStarted += () => draggingMorphology = true;
+            slider.DragEnded += _ =>
+            {
+                draggingMorphology = false;
+                CommitMorphology(GetSliderMorphology());
+            };
+
+            slider.ValueChanged += _ =>
+            {
+                var requested = GetSliderMorphology();
+                if (draggingMorphology)
+                {
+                    UpdateMorphologyControls(requested);
+                    cellPreview.ApplyMorphology(requested);
+                }
+                else
+                {
+                    CommitMorphology(requested);
+                }
+            };
+        }
+
+        morphologyPanel.GetNode<Button>("Header/Reset").Pressed += () => CommitMorphology(default);
+    }
+
     /// <summary>
     ///   Called once patch data is ready for initial read
     /// </summary>
@@ -1861,9 +1918,6 @@ public partial class CellEditorComponent :
             throw new InvalidOperationException("can't setup preview before cell properties are known"),
             hexTemporaryMemory, hexTemporaryMemory2)
         {
-            // Force large normal size (instead of showing bacteria as a smaller scale than the editor hexes)
-            IsBacteria = false,
-
             // Doesn't matter for visualization, but we want to set a valid value
             CellTypeSpecializationBonus = 1,
         };
@@ -1882,6 +1936,42 @@ public partial class CellEditorComponent :
     private bool HasOrganelle(OrganelleDefinition organelleDefinition)
     {
         return editedMicrobeOrganelles.Organelles.Any(o => ReferenceEquals(o.Definition, organelleDefinition));
+    }
+
+    private MorphologySettings GetSliderMorphology()
+    {
+        return new MorphologySettings((int)elongationSlider.Value, (int)taperSlider.Value, (int)curvatureSlider.Value);
+    }
+
+    private void CommitMorphology(MorphologySettings requested)
+    {
+        if (requested == morphology)
+            return;
+
+        var action = new SingleEditorAction<MorphologyActionData>(DoMorphologyChange, UndoMorphologyChange,
+            new MorphologyActionData(morphology, requested));
+
+        if (!Editor.EnqueueAction(action))
+            ApplyMorphology(morphology);
+    }
+
+    private void ApplyMorphology(MorphologySettings value)
+    {
+        morphology = value;
+        UpdateMorphologyControls(value);
+        cellPreview.ApplyMorphology(value);
+        organismStatisticsPanel.UpdateSpeed(CalculateSpeed());
+        autoEvoPrediction.MarkDirty();
+    }
+
+    private void UpdateMorphologyControls(MorphologySettings value)
+    {
+        elongationSlider.SetValueNoSignal(value.Elongation);
+        taperSlider.SetValueNoSignal(value.Taper);
+        curvatureSlider.SetValueNoSignal(value.Curvature);
+        elongationValue.Text = value.Elongation.ToString(CultureInfo.CurrentCulture);
+        taperValue.Text = value.Taper.ToString(CultureInfo.CurrentCulture);
+        curvatureValue.Text = value.Curvature.ToString(CultureInfo.CurrentCulture);
     }
 
     private void UpdateRigiditySlider(int value)
@@ -2438,6 +2528,9 @@ public partial class CellEditorComponent :
     {
         UpdateMembraneButtons(Membrane.InternalName);
         UpdateStats();
+        if (MicrobePreviewMode)
+            UpdateMorphologyControls(morphology);
+
         OnRigidityChanged();
         OnColourChanged();
 
@@ -2598,6 +2691,9 @@ public partial class CellEditorComponent :
     private void OnOrganellesChanged()
     {
         UpdateAlreadyPlacedVisuals();
+
+        if (MicrobePreviewMode)
+            morphologyPanel.Visible = !IsMulticellularEditor && !IsMacroscopicEditor && !HasNucleus;
 
         UpdateArrow();
 
@@ -2998,6 +3094,7 @@ public partial class CellEditorComponent :
         target.SpeciesColour = Colour;
         target.MembraneType = Membrane;
         target.MembraneRigidity = Rigidity;
+        target.Morphology = morphology;
         target.IsBacteria = true;
 
         target.Organelles.Clear();
@@ -3112,6 +3209,8 @@ public partial class CellEditorComponent :
 
             case SelectionMenuTab.Membrane:
             {
+                morphologyPanel.Visible = !IsMulticellularEditor && !IsMacroscopicEditor && !HasNucleus;
+                UpdateMorphologyControls(morphology);
                 appearanceTab.Show();
                 appearanceTabButton.ButtonPressed = true;
                 break;
@@ -3449,6 +3548,7 @@ public partial class CellEditorComponent :
                 calculationSpecies.SpeciesColour = pristineSpeciesCopy.SpeciesColour;
                 calculationSpecies.MembraneType = pristineSpeciesCopy.MembraneType;
                 calculationSpecies.MembraneRigidity = pristineSpeciesCopy.MembraneRigidity;
+                calculationSpecies.Morphology = pristineSpeciesCopy.Morphology;
                 calculationSpecies.IsBacteria = pristineSpeciesCopy.IsBacteria;
 
                 // This can't be undone but should be fine as the species to edit cannot change in the editor

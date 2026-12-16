@@ -887,7 +887,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             {
                 var membraneData =
                     MembraneComputationHelpers.GetOrComputeMembraneShape(microbeSpecies.Organelles.Organelles,
-                        microbeSpecies.MembraneType);
+                        microbeSpecies.MembraneType, microbeSpecies.IsBacteria, microbeSpecies.Morphology);
 
                 radius = membraneData.Radius;
 
