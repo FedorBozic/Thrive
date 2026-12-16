@@ -28,10 +28,17 @@ using World = Arch.Core.World;
 [RunsOnMainThread]
 public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 {
+    private const int FlowMapSize = 64;
+
     private readonly Lazy<PackedScene> membraneScene =
         new(() => GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn"));
 
     private readonly StringName tintParameterName = new("tint");
+    private readonly StringName flowMapParameter = new("organelleMap");
+    private readonly StringName flowScaleParameter = new("organelleMapScale");
+    private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
+
+    private readonly byte[] flowMap = new byte[FlowMapSize * FlowMapSize];
 
     private readonly FluidCurrentsSystem? fluidCurrentsSystem;
 
@@ -360,14 +367,16 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         }
 
         // Material is initialized in _Ready, so this is after AddChild of membrane
-        tempMaterialsList.Add(cellProperties.CreatedMembrane!.MembraneShaderMaterial ??
-            throw new Exception("Membrane didn't set material to edit"));
+        var membraneMaterial = cellProperties.CreatedMembrane!.MembraneShaderMaterial ??
+            throw new Exception("Membrane didn't set material to edit");
+        tempMaterialsList.Add(membraneMaterial);
 
         // TODO: should this hide organelles when the microbe is dead? (hiding / deleting organelle instances is
         // also talked about in the microbe death system)
 
         // The calling method ensures graphical instance is not null
-        CreateOrganelleVisuals(spatialInstance.GraphicalInstance!, ref organelleContainer, ref cellProperties);
+        CreateOrganelleVisuals(spatialInstance.GraphicalInstance!, ref organelleContainer, ref cellProperties,
+            membraneMaterial);
 
         materialStorage.Materials = tempMaterialsList.ToArray();
         tempMaterialsList.Clear();
@@ -558,9 +567,13 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     ///   </para>
     /// </remarks>
     private void CreateOrganelleVisuals(Node3D parentNode, ref OrganelleContainer organelleContainer,
-        ref CellProperties cellProperties)
+        ref CellProperties cellProperties, ShaderMaterial membraneMaterial)
     {
         organelleContainer.CreatedOrganelleVisuals ??= new Dictionary<PlacedOrganelle, Node3D>();
+
+        // Use cell-local XZ, before the parent applies bacterial or colony scale.
+        float scale = 0.5f / Math.Max(cellProperties.CreatedMembrane!.EncompassingCircleRadius, 1.0f);
+        bool hasObstacles = false;
 
         var organelleColour = PlacedOrganelle.CalculateHSVForOrganelle(cellProperties.Colour)
             * Constants.ORGANELLE_TINT_STRENGTH
@@ -580,6 +593,19 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             {
                 // Get the transform with right scale (growth) and position
                 transform = placedOrganelle.CalculateVisualsTransform();
+
+                if (!hasObstacles)
+                {
+                    Array.Clear(flowMap);
+                    hasObstacles = true;
+                }
+
+                var offsets = placedOrganelle.Definition.GetRotatedHexes(placedOrganelle.Orientation);
+                for (int i = 0; i < offsets.Count; ++i)
+                {
+                    var center = Hex.AxialToCartesian(placedOrganelle.Position + offsets[i]);
+                    MarkFlowObstacle(center, scale * FlowMapSize);
+                }
             }
             else
             {
@@ -659,6 +685,45 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
         inUseOrganelles.Clear();
         tempVisualsToDelete.Clear();
+        ApplyCytoplasmFlow(membraneMaterial, hasObstacles ? scale : 0.0f);
+    }
+
+    private void ApplyCytoplasmFlow(ShaderMaterial material, float scale)
+    {
+        material.SetShaderParameter(flowPhaseParameter, material.GetInstanceId() % 1024 * 2.399963f % MathF.Tau);
+        material.SetShaderParameter(flowScaleParameter, scale);
+        if (scale == 0)
+        {
+            material.SetShaderParameter(flowMapParameter, default);
+            return;
+        }
+
+        using var image = Image.CreateFromData(FlowMapSize, FlowMapSize, false, Image.Format.R8, flowMap);
+        using var texture = ImageTexture.CreateFromImage(image);
+        material.SetShaderParameter(flowMapParameter, texture);
+    }
+
+    private void MarkFlowObstacle(Vector3 center, float pixelsPerUnit)
+    {
+        // Blend overlapping hexes into a single, soft obstacle with no seams between them.
+        const float halfSize = (FlowMapSize - 1) * 0.5f;
+        float x = center.X * pixelsPerUnit + halfSize;
+        float y = center.Z * pixelsPerUnit + halfSize;
+        float reach = 1.72f * Constants.DEFAULT_HEX_SIZE * pixelsPerUnit;
+        float inverseSquared = 1.0f / (reach * reach);
+        int endX = Math.Min(FlowMapSize - 1, (int)(x + reach));
+        int endY = Math.Min(FlowMapSize - 1, (int)(y + reach));
+
+        for (int j = Math.Max(0, (int)(y - reach)); j <= endY; ++j)
+        {
+            for (int i = Math.Max(0, (int)(x - reach)); i <= endX; ++i)
+            {
+                float distanceSquared = (i - x) * (i - x) + (j - y) * (j - y);
+                float weight = Math.Max(0.0f, 1.0f - distanceSquared * inverseSquared);
+                int index = j * FlowMapSize + i;
+                flowMap[index] += (byte)((255 - flowMap[index]) * weight * weight);
+            }
+        }
     }
 
     /// <summary>
@@ -718,6 +783,9 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         if (disposing)
         {
             tintParameterName.Dispose();
+            flowMapParameter.Dispose();
+            flowScaleParameter.Dispose();
+            flowPhaseParameter.Dispose();
         }
 
         var maxWait = TimeSpan.FromSeconds(10);

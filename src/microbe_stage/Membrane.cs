@@ -24,6 +24,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName wigglynessParameterName = new("wigglyNess");
     private readonly StringName movementWigglynessParameterName = new("movementWigglyNess");
     private readonly StringName fadeParameterName = new("fade");
+    private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
     [Export]
     private MeshInstance3D engulfAnimationMeshInstance = null!;
@@ -56,6 +57,12 @@ public partial class Membrane : MeshInstance3D
     private double engulfFade;
 
     private bool mucocystEffectEnabled;
+
+    private Vector3 previousOrigin;
+    private Vector2 previousHeading;
+    private Vector3 recentVelocity;
+    private Vector3 fluidVelocity;
+    private Vector3 fluidLag;
 
     public FluidCurrentsSystem? FluidCurrentsSystem
     {
@@ -204,6 +211,7 @@ public partial class Membrane : MeshInstance3D
     {
         base._EnterTree();
 
+        previousHeading = Vector2.Zero;
         var settings = Settings.Instance;
         settings.MicrobeRippleEffect.OnChanged += OnRippleEffectValueChanges;
         OnRippleEffectValueChanges(settings.MicrobeRippleEffect);
@@ -218,6 +226,8 @@ public partial class Membrane : MeshInstance3D
 
     public override void _Process(double delta)
     {
+        UpdateCytoplasmMotion((float)delta);
+
         if (!Dirty)
             return;
 
@@ -338,9 +348,68 @@ public partial class Membrane : MeshInstance3D
             wigglynessParameterName.Dispose();
             movementWigglynessParameterName.Dispose();
             fadeParameterName.Dispose();
+            cytoplasmMotionParameter.Dispose();
         }
 
         base.Dispose(disposing);
+    }
+
+    private void UpdateCytoplasmMotion(float delta)
+    {
+        if (delta <= 0)
+            return;
+
+        var transform = GlobalTransform;
+        var heading = new Vector2(transform.Basis.X.X, transform.Basis.X.Z);
+        var travel = transform.Origin - previousOrigin;
+        float turn = previousHeading == heading ? 0.0f : previousHeading.AngleTo(heading);
+        bool reset = previousHeading == Vector2.Zero || delta > 0.2f || travel.LengthSquared() > 16.0f ||
+            MathF.Abs(turn) > MathF.PI * 0.5f;
+        previousOrigin = transform.Origin;
+        previousHeading = heading;
+
+        // Never carry an impulse across scene changes, teleports or a collapsed engulfment scale.
+        float scale = heading.Length();
+        if (reset || scale < 0.001f)
+        {
+            ResetCytoplasmMotion();
+            return;
+        }
+
+        if (travel == Vector3.Zero && turn == 0 && recentVelocity == Vector3.Zero &&
+            fluidVelocity == Vector3.Zero && fluidLag == Vector3.Zero)
+        {
+            return;
+        }
+
+        // XY stores world XZ velocity, Z stores signed angular velocity. Two response
+        // times isolate changes in speed without differentiating noisy physics samples.
+        var velocity = new Vector3(travel.X, travel.Z, turn) / delta;
+        recentVelocity = recentVelocity.Lerp(velocity, 1.0f - MathF.Exp(-16.0f * delta));
+        fluidVelocity = fluidVelocity.Lerp(velocity, 1.0f - MathF.Exp(-4.2f * delta));
+        fluidLag = fluidLag.Lerp(recentVelocity - fluidVelocity, 1.0f - MathF.Exp(-12.0f * delta));
+        if (recentVelocity.LengthSquared() + fluidVelocity.LengthSquared() + fluidLag.LengthSquared() < 0.000001f)
+        {
+            ResetCytoplasmMotion();
+            return;
+        }
+
+        // Project only the final lag into the current cell frame. A turn mustn't rotate
+        // momentum already stored in the fluid. Bound the maximum slip at the membrane.
+        var lag = new Vector2(fluidLag.X, fluidLag.Y);
+        var local = new Vector2(heading.Dot(lag), heading.Cross(lag)) / heading.LengthSquared();
+        var slip = (local * 0.12f).LimitLength(0.42f);
+        float angleLimit = 0.52f / Math.Max(EncompassingCircleRadius, 2.0f);
+        float twist = Math.Clamp(fluidLag.Z * 0.14f, -angleLimit, angleLimit);
+        MembraneShaderMaterial!.SetShaderParameter(cytoplasmMotionParameter, new Vector3(slip.X, slip.Y, twist));
+    }
+
+    private void ResetCytoplasmMotion()
+    {
+        recentVelocity = Vector3.Zero;
+        fluidVelocity = Vector3.Zero;
+        fluidLag = Vector3.Zero;
+        MembraneShaderMaterial!.SetShaderParameter(cytoplasmMotionParameter, Vector3.Zero);
     }
 
     /// <summary>

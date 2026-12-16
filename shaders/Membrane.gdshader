@@ -22,6 +22,8 @@ uniform bool opticalSurface = true;
 uniform float cytoplasmStrength : hint_range(0.0, 1.0) = 0.7f;
 global uniform float microbeFluorescence;
 
+#include "res://shaders/Cytoplasm.gdshaderinc"
+
 void vertex(){
     vec3 worldVertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     float size = length(VERTEX);
@@ -36,6 +38,8 @@ void vertex(){
         * wigglyNess * size;
     VERTEX.z += sin(worldVertex.x * movementWigglyNess - TIME / 4.0f) / 10.f
         * wigglyNess * size;
+
+    cellPosition = VERTEX.xz;
 
     float verticalAngle = NODE_POSITION_WORLD.z * movementWigglyNess * 0.25f
         + wigglyNess * worldVertex.z * 1.5f + TIME / 4.0f;
@@ -70,9 +74,7 @@ float fresnel(float power, vec3 normal, vec3 view)
 // for the whole granule so we never need to sample neighbouring tiles.
 float granules(vec2 position, float footprint)
 {
-    vec3 seed = fract(floor(position).xyx * vec3(0.1031f, 0.1030f, 0.0973f));
-    seed += dot(seed, seed.yzx + 33.33f);
-    vec3 random = fract((seed.xxy + seed.yzz) * seed.zyx);
+    vec3 random = tileRandom(position);
     vec2 offset = fract(position) - mix(vec2(0.18f), vec2(0.82f), random.xy);
     float size = mix(0.05f, 0.14f, random.z);
     float distanceToCentre = length(offset);
@@ -159,24 +161,40 @@ void fragment(){
         EMISSION += response * (vec3(0.004f, 0.105f, 0.48f) * (rim + 0.24f * innerBand)
             + vec3(0.035f, 0.86f, 1.12f) * edge);
 
-        // UV2 follows the undeformed cell in local space. Two layers drift past each
-        // other in a slow current and fade out before subpixel motion starts to shimmer.
-        vec2 interior = UV2 * 74.0f;
-        float footprint = length(fwidth(interior));
-        float visibility = (1.0f - smoothstep(0.16f, 0.54f, footprint)) * cytoplasmStrength;
-        if (visibility > 0.0f) {
-            vec2 flow = sin(interior.yx * vec2(0.56f, 0.39f) + TIME * vec2(0.43f, -0.32f));
-            vec2 current = interior + flow * 0.52f;
+        // Use deformed positions to keep currents aligned with the organelles as
+        // the membrane flexes. Fade small structures before they become subpixel.
+        float pixel = length(fwidth(cellPosition));
+        float visibility = cytoplasmStrength * (1.0 - smoothstep(0.11, 0.29, pixel))
+            * (1.0 - smoothstep(0.52, 0.81, radius)) * (1.0 - smoothstep(0.28, 0.82, grazing));
+        if (visibility > 0.0) {
+            float time = TIME + cytoplasmPhase;
+            float freeSpace;
+            vec2 inertia;
+            vec2 flow = currentOffset(cellPosition, time, freeSpace, inertia);
+            inertia *= 1.0 - 0.58 * smoothstep(0.36, 0.82, radius);
+            vec2 local = cellPosition + cytoplasmPhase * vec2(2.71, -1.49);
+            vec2 current = (local + flow + 0.74 * inertia) * 5.18;
+            float footprint = pixel * 5.18;
             float nearLayer = granules(current + TIME * vec2(0.22f, -0.14f), footprint);
             vec2 farPosition = current.yx * 1.63f + vec2(8.7f, 5.3f) - TIME * 0.17f;
             float farLayer = granules(farPosition, footprint * 1.63f) * (1.0f - smoothstep(0.10f, 0.32f, footprint));
             float density = textureLod(dissolveTexture, current * 0.045f + TIME * 0.004f, 0.0f).r;
-            float depth = visibility * (1.0f - smoothstep(0.26f, 0.72f, radius));
+            float depth = visibility * (1.0 - smoothstep(0.16, 0.54, footprint)) * (0.42 + 0.58 * freeSpace);
             float particles = (nearLayer + 0.48f * farLayer) * smoothstep(0.16f, 0.65f, density);
             EMISSION += scatter * depth * (0.43f * particles + 0.08f * density);
             EMISSION += vec3(0.04f, 0.55f, 1.0f) * microbeFluorescence * depth *
                 (1.3f * particles + 0.15f * density);
             ALPHA += (1.0f - ALPHA) * depth * (0.18f * particles + 0.12f * density);
+
+            vec4 vesicle = inclusions(local + flow + inertia + time * vec2(-0.14, 0.071), pixel, true);
+            vec4 slow = inclusions((local.yx + flow.yx * 0.42 + inertia.yx * 0.56) * 1.18 + time * vec2(0.027, 0.035),
+                pixel * 1.18, false);
+            float cover = visibility * freeSpace;
+            float weight = cover * max(vesicle.a, slow.a);
+            vec3 light = vesicle.rgb * vesicle.a + slow.rgb * slow.a * (1.0 - vesicle.a);
+            ALBEDO *= 1.0 - 0.69 * weight;
+            ALPHA += (1.0 - ALPHA) * weight;
+            EMISSION += cover * light;
         }
     } else {
         ALPHA = fresnel(2.0f + clamp(1.5f * wigglyNess, 0.0f, 1.0f), adjustedNormals, adjustedView);
