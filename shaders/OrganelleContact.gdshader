@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_never, shadows_disabled, fog_disabled;
 
+#include "res://shaders/MitochondrialMotion.gdshaderinc"
+
 // Centre and half-extents in the parent mesh's XZ plane, before animated rotation.
 instance uniform vec4 footprint = vec4(0.0, 0.0, 0.8, 0.8);
 instance uniform float orientation = 0.0;
@@ -16,7 +18,7 @@ mat2 turn(float angle) {
 
 void vertex() {
     // Match the rotation in OrganelleTransparent, including off-centre models.
-    float jiggle = cos(TIME * 0.5) * PI * 15.0 / 360.0;
+    float jiggle = variation == vec2(0.0) ? cos(TIME * 0.5) * PI * 15.0 / 360.0 : flexAngle(TIME);
     mat2 axes = turn(jiggle + orientation);
     offset = VERTEX.xz * (footprint.zw + 1.15);
     VERTEX.xz = turn(jiggle) * footprint.xy + axes * offset;
@@ -31,9 +33,13 @@ void fragment() {
     // Rounded capsule distance keeps the penumbra equally wide along both axes.
     float radius = min(footprint.z, footprint.w);
     vec2 segment = footprint.zw - radius;
-    float distanceToEdge = length(max(abs(offset) - segment, vec2(0.0))) - radius;
+    vec2 local = offset;
+    if (variation != vec2(0.0)) {
+        local.y -= bend(clamp(local.x, -1.6, 1.6), TIME).x;
+    }
+    float distanceToEdge = length(max(abs(local) - segment, vec2(0.0))) - radius;
     float contact = 1.0 - smoothstep(-0.14, 0.42, distanceToEdge);
-    vec2 softOffset = abs(offset - lightOffset * 0.22);
+    vec2 softOffset = abs(local - lightOffset * 0.22);
     float ambient = 1.0 - smoothstep(-0.28, 0.91, length(max(softOffset - segment, vec2(0.0))) - radius);
 
     ALBEDO = vec3(0.001, 0.003, 0.006);

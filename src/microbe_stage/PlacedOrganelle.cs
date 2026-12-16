@@ -290,6 +290,9 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
         OrganelleGraphics = visualsInstance;
         LoadedGraphicsSceneInfo = visualSceneData;
 
+        if (visualsInstance is OrganelleMeshWithChildren multipart)
+            multipart.ApplyVisualVariation(Position);
+
         // Store animation player for later use
         if (visualSceneData.AnimationPlayerPath != null)
         {
