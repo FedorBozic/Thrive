@@ -257,6 +257,15 @@ void fragment(){
             }
 
             if (visibility > 0.0) {
+                if (dot(nucleoidFrame.zw, nucleoidFrame.zw) > 0.0) {
+                    vec3 dna = nucleoid(cellPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
+                    float strength = visibility * (0.61 + 0.39 * freeSpace);
+                    vec3 thread = mix(vec3(0.57, 0.85, 1.0), sqrt(bodyTint), 0.33);
+                    ALBEDO *= 1.0 - strength * (0.64 * dna.y + 0.36 * dna.z);
+                    EMISSION += strength * thread * (0.62 * dna.x + 0.045 * dna.z);
+                    ALPHA += (1.0 - ALPHA) * strength * min(1.0, dna.x + 0.3 * dna.z);
+                }
+
                 vec2 current = (local + flow + 0.74 * inertia) * 5.18;
                 float footprint = pixel * 5.18;
                 float nearLayer = granules(current + TIME * vec2(0.22f, -0.14f), footprint);

@@ -2,6 +2,9 @@ uniform sampler2D organelleMap : filter_linear, repeat_disable, hint_default_bla
 uniform float organelleMapScale = 0.0;
 uniform float cytoplasmPhase = 0.0;
 uniform float compactCytoplasm : hint_range(0.0, 1.0) = 0.0;
+// XY is the membrane centre, ZW the scaled long axis in rest coordinates.
+uniform vec4 nucleoidFrame = vec4(0.0);
+
 // XY are sampling offsets in the membrane's XZ plane. Z is angular lag in radians.
 uniform vec3 cytoplasmMotion = vec3(0.0);
 varying vec2 cellPosition;
@@ -36,6 +39,49 @@ vec2 currentOffset(vec2 p, float time, out float freeSpace, out vec2 inertia)
     inertia -= gradient * dot(inertia, gradient) / (0.09 + dot(gradient, gradient));
     freeSpace = 1.0 - smoothstep(0.21, 0.74, density);
     return drift * (0.19 - 0.12 * density) + tangent * (0.36 * sin(time * 0.49 + p.y * 0.33));
+}
+
+// Overlapping turns of chromosomal DNA, with softer strands behind the focal plane.
+// Return the strand highlight, its shadow and the diffuse region around the coil.
+vec3 nucleoid(vec2 position, float pixel, float time)
+{
+    float size = length(nucleoidFrame.zw);
+    vec2 axis = nucleoidFrame.zw / size;
+    vec2 offset = position - nucleoidFrame.xy;
+    vec2 p = vec2(dot(offset, axis), dot(offset, vec2(-axis.y, axis.x)));
+    p /= vec2(size, min(size, 1.28));
+    if (abs(p.x) > 1.55 || abs(p.y) > 1.2)
+        return vec3(0.0);
+
+    float phase = cytoplasmPhase;
+    // Round cells have no preferred orientation.
+    float rotation = phase * (1.0 - smoothstep(1.1, 1.55, size));
+    p = mat2(vec2(cos(rotation), sin(rotation)), vec2(-sin(rotation), cos(rotation))) * p;
+    p.y += 0.095 * sin(4.5 * p.x + phase) + 0.04 * sin(6.0 * p.x + time * 0.52);
+    p += 0.055 * sin(p.yx * 9.0 + phase) + 0.025 * sin(p.yx * 17.0 + time * 0.37);
+
+    float light = 0.0;
+    float shadow = 0.0;
+    float aa = pixel * 0.51;
+    float grain = textureLod(dissolveTexture, position * 0.65, 0.0).r - 0.5;
+    for (int i = 0; i < 4; ++i) {
+        float turn = float(i) - 1.5;
+        float angle = phase + turn * 2.4;
+        vec2 q = p - vec2(0.34 * turn, 0.15 * sin(angle + 0.16 * sin(time * 0.59)));
+        q.x += q.y * (0.57 * sin(angle) + 0.12 * sin(time * 0.38 + turn));
+        q.y += 0.115 * sin(q.x * 8.5 - angle + 0.3 * sin(time * 0.4));
+        float turnDistance = length(q * vec2(0.86, 1.06)) - 0.33 - 0.06 * cos(angle);
+        float d = abs(turnDistance + 0.012 * grain);
+        float focus = 0.5 + 0.5 * sin(5.0 * q.y + angle + 0.4 * sin(0.46 * time));
+        float width = 0.02 + 0.014 * (1.0 - focus) + aa;
+        float line = 1.0 - smoothstep(0.0, width, d);
+        float filament = 1.0 - smoothstep(0.0, width, abs(turnDistance - 0.052 - 0.026 * sin(q.y * 14.0)));
+        light = max(light, (line + 0.28 * filament) * (0.18 + 0.82 * focus));
+        shadow = max(shadow, 1.0 - smoothstep(0.02, 0.095 + aa, d));
+    }
+
+    float haze = 1.0 - smoothstep(0.27, 1.0, length(p * vec2(0.94, 1.48)));
+    return vec3(light * (1.0 + 0.52 * grain), shadow, haze);
 }
 
 // Broad clusters stay readable after individual vesicles become too small to resolve.

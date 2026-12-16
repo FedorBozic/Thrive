@@ -28,6 +28,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName fadeParameterName = new("fade");
     private readonly StringName filamentLinksParameter = new("filamentLinks");
     private readonly StringName filamentBendParameter = new("filamentBend");
+    private readonly StringName nucleoidParameter = new("nucleoidFrame");
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
     private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
@@ -515,6 +516,7 @@ public partial class Membrane : MeshInstance3D
             fadeParameterName.Dispose();
             filamentLinksParameter.Dispose();
             filamentBendParameter.Dispose();
+            nucleoidParameter.Dispose();
             compactCytoplasmParameter.Dispose();
             cytoplasmMotionParameter.Dispose();
         }
@@ -679,6 +681,18 @@ public partial class Membrane : MeshInstance3D
             1 - MathUtils.SmoothStep((radius - 3.4f) / 3.0f) :
             0.45f * (1 - MathUtils.SmoothStep((radius - 2.0f) / 2.0f));
         MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, packing);
+
+        // The DNA follows the long axis in the unbent membrane. A zero axis disables it for eukaryotes.
+        var nucleoid = Vector4.Zero;
+        if (membraneData.IsBacteria)
+        {
+            var centre = membraneData.AverageVertex;
+            var axis = membraneData.Hydrodynamics?.Axis ?? Vector3.Right;
+            float length = Math.Clamp(radius * 0.57f, 0.7f, 3.6f);
+            nucleoid = new Vector4(centre.X, centre.Y, axis.X * length, axis.Z * length);
+        }
+
+        MembraneShaderMaterial.SetShaderParameter(nucleoidParameter, nucleoid);
 
         engulfAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         engulfAnimationMeshInstance.MaterialOverride = EngulfShaderMaterial;
