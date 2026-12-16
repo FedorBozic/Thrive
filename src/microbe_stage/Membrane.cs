@@ -25,6 +25,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName wigglynessParameterName = new("wigglyNess");
     private readonly StringName movementWigglynessParameterName = new("movementWigglyNess");
     private readonly StringName fadeParameterName = new("fade");
+    private readonly StringName filamentLinksParameter = new("filamentLinks");
     private readonly StringName filamentBendParameter = new("filamentBend");
     private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
@@ -68,6 +69,8 @@ public partial class Membrane : MeshInstance3D
     private FilamentMotion? filament;
     private List<(Node3D Wrapper, Transform3D RestTransform)>? filamentAttachments;
     private List<(ShaderMaterial Material, Vector2 Center, Vector2 Axis)>? fluidInteriors;
+
+    public FilamentPhysics? Articulation { get; set; }
 
     public FluidCurrentsSystem? FluidCurrentsSystem
     {
@@ -232,6 +235,19 @@ public partial class Membrane : MeshInstance3D
     public override void _Process(double delta)
     {
         UpdateCytoplasmMotion((float)delta);
+        if (Articulation is { Removed: false } chain)
+        {
+            SetLinks(chain.Offsets);
+            if (filamentAttachments != null)
+            {
+                foreach (var (wrapper, rest) in filamentAttachments)
+                    wrapper.Transform = chain.Deform(rest);
+            }
+        }
+        else if (Articulation != null)
+        {
+            ClearLinks();
+        }
 
         if (!Dirty)
             return;
@@ -377,6 +393,7 @@ public partial class Membrane : MeshInstance3D
             wigglynessParameterName.Dispose();
             movementWigglynessParameterName.Dispose();
             fadeParameterName.Dispose();
+            filamentLinksParameter.Dispose();
             filamentBendParameter.Dispose();
             cytoplasmMotionParameter.Dispose();
         }
@@ -412,7 +429,7 @@ public partial class Membrane : MeshInstance3D
             return;
         }
 
-        if (filament != null)
+        if (filament != null && Articulation == null)
             UpdateFilament(filament, delta, heading / scale, scale);
 
         if (travel == Vector3.Zero && turn == 0 && recentVelocity == Vector3.Zero &&
@@ -469,6 +486,20 @@ public partial class Membrane : MeshInstance3D
             ApplyBend(motion);
     }
 
+    private void ClearLinks()
+    {
+        Articulation = null;
+        SetLinks(new Vector4[FilamentPhysics.MaxLinks]);
+    }
+
+    private void SetLinks(Vector4[] offsets)
+    {
+        using var links = Variant.From(offsets);
+        MembraneShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
+        EngulfShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
+        MucocystShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
+    }
+
     private void ApplyBend(FilamentMotion motion)
     {
         SetFilamentParameter(filamentBendParameter, motion.Bend);
@@ -515,6 +546,9 @@ public partial class Membrane : MeshInstance3D
     /// </summary>
     private void SetMesh()
     {
+        if (Articulation != null)
+            ClearLinks();
+
         Mesh = membraneData.GeneratedMesh;
         MaterialOverride = MembraneShaderMaterial;
 
@@ -538,7 +572,7 @@ public partial class Membrane : MeshInstance3D
         {
             filament = new FilamentMotion(shape, GetInstanceId() % 1024 * (MathF.Tau / 1024));
             SetFilamentParameter("filamentFrame", shape.FilamentFrame);
-            ExtraCullMargin = shape.BendLimit;
+            ExtraCullMargin = 1 / shape.FilamentFrame.W;
         }
     }
 

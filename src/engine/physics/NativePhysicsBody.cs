@@ -89,6 +89,10 @@ public class NativePhysicsBody : IDisposable, IEquatable<NativePhysicsBody>
         }
     }
 
+    internal FilamentPhysics? Filament { get; set; }
+    internal nint ContactCountPointer { get; set; }
+    internal PhysicalWorld.OnCollisionFilterCallback? CollisionFilter { get; set; }
+
     public static bool operator ==(NativePhysicsBody? left, NativePhysicsBody? right)
     {
         return Equals(left, right);
@@ -168,6 +172,8 @@ public class NativePhysicsBody : IDisposable, IEquatable<NativePhysicsBody>
 
     internal void NotifyCollisionRecordingStopped()
     {
+        ContactCountPointer = 0;
+
         // ReSharper disable once RedundantCheckBeforeAssignment
         if (activeCollisions != null)
         {

@@ -11,6 +11,9 @@ public struct PhysicsShapeHolder : IArchivableComponent
 
     public PhysicsShape? Shape;
 
+    // Rebuilt with the collision shape. The cached shape remains the source of total mass.
+    public Membrane? FilamentMembrane;
+
     /// <summary>
     ///   When true, the body is created as a static body that cannot move
     /// </summary>

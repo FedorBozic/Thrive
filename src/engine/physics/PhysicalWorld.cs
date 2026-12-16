@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Arch.Core;
 using Godot;
 
 /// <summary>
@@ -11,6 +12,8 @@ using Godot;
 /// </summary>
 public class PhysicalWorld : IDisposable
 {
+    private readonly List<FilamentPhysics> filaments = new();
+    private float pendingJointTime;
     private bool disposed;
     private bool stackAllocWarned;
     private nint nativeInstance;
@@ -108,10 +111,14 @@ public class PhysicalWorld : IDisposable
     /// <returns>True when at least one physics simulation step was performed</returns>
     public bool ProcessPhysics(float delta)
     {
+        pendingJointTime += delta;
         bool processed = NativeMethods.ProcessPhysicalWorld(AccessWorldInternal(), delta);
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
 #endif
+
+        if (processed)
+            SolveJoints();
 
         if (processed && !DisablePhysicsTimeRecording)
         {
@@ -131,6 +138,7 @@ public class PhysicalWorld : IDisposable
     /// </param>
     public void ProcessPhysicsOnBackgroundThread(float delta)
     {
+        pendingJointTime += delta;
         NativeMethods.ProcessPhysicalWorldInBackground(AccessWorldInternal(), delta);
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
@@ -143,6 +151,9 @@ public class PhysicalWorld : IDisposable
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
 #endif
+
+        if (processed)
+            SolveJoints();
 
         if (processed && !DisablePhysicsTimeRecording)
         {
@@ -261,6 +272,15 @@ public class PhysicalWorld : IDisposable
     /// <param name="activate">When true, the body is activated (wakes from sleep etc.)</param>
     public void AddBody(NativePhysicsBody body, bool activate = true)
     {
+        if (body.Filament is { } chain)
+        {
+            foreach (var link in chain.Bodies)
+            {
+                if (link != body)
+                    AddBody(link, activate);
+            }
+        }
+
         NativeMethods.PhysicalWorldAddBody(AccessWorldInternal(), body.AccessBodyInternal(), activate);
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
@@ -275,6 +295,15 @@ public class PhysicalWorld : IDisposable
     /// <param name="body">The body to detach</param>
     public void DetachBody(NativePhysicsBody body)
     {
+        if (body.Filament is { } chain)
+        {
+            foreach (var link in chain.Bodies)
+            {
+                if (link != body)
+                    DetachBody(link);
+            }
+        }
+
         NativeMethods.PhysicalWorldDetachBody(AccessWorldInternal(), body.AccessBodyInternal());
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
@@ -292,6 +321,7 @@ public class PhysicalWorld : IDisposable
     /// </param>
     public void DestroyBody(NativePhysicsBody body, bool dispose = true)
     {
+        RemoveFilament(body);
         NativeMethods.DestroyPhysicalWorldBody(AccessWorldInternal(), body.AccessBodyInternal());
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
@@ -307,6 +337,15 @@ public class PhysicalWorld : IDisposable
 
     public void SetDamping(NativePhysicsBody body, float linearDamping, float? angularDamping = null)
     {
+        if (body.Filament is { } chain)
+        {
+            foreach (var link in chain.Bodies)
+            {
+                if (link != body)
+                    SetDamping(link, linearDamping, angularDamping);
+            }
+        }
+
         if (angularDamping != null)
         {
             NativeMethods.SetPhysicsBodyLinearAndAngularDamping(AccessWorldInternal(), body.AccessBodyInternal(),
@@ -374,12 +413,15 @@ public class PhysicalWorld : IDisposable
             throw new ArgumentException("Impulse must be finite");
 #endif
 
-        NativeMethods.GiveImpulse(AccessWorldInternal(), body.AccessBodyInternal(), new JVecF3(impulse));
-
-#if DEBUG
-        CheckIfDisposedAfterNativeCall();
-        body.CheckIfDisposedAfterNativeCall();
-#endif
+        if (body.Filament is { } chain)
+        {
+            foreach (var link in chain.Bodies)
+                GiveLinkImpulse(link, impulse / chain.Bodies.Length);
+        }
+        else
+        {
+            GiveLinkImpulse(body, impulse);
+        }
     }
 
     public void GiveAngularImpulse(NativePhysicsBody body, Vector3 angularImpulse)
@@ -428,6 +470,16 @@ public class PhysicalWorld : IDisposable
         if (rotationSpeedDivisor < 0.01f)
             rotationSpeedDivisor = 0.01f;
 
+        if (body.Filament is { } chain)
+        {
+            movementImpulse /= chain.Bodies.Length;
+            foreach (var link in chain.Bodies)
+            {
+                if (link != body)
+                    ApplyBodyMicrobeControl(link, movementImpulse, lookDirection, rotationSpeedDivisor);
+            }
+        }
+
         body.MicrobeControlEnabled = true;
 
         NativeMethods.SetBodyControl(AccessWorldInternal(), body.AccessBodyInternal(),
@@ -448,6 +500,15 @@ public class PhysicalWorld : IDisposable
             return;
         }
 
+        if (body.Filament is { } chain)
+        {
+            foreach (var link in chain.Bodies)
+            {
+                if (link != body)
+                    DisableMicrobeBodyControl(link);
+            }
+        }
+
         NativeMethods.DisableBodyControl(AccessWorldInternal(), body.AccessBodyInternal());
 
 #if DEBUG
@@ -465,11 +526,9 @@ public class PhysicalWorld : IDisposable
             throw new ArgumentException("Position must be finite");
 #endif
 
-        NativeMethods.SetBodyPosition(AccessWorldInternal(), body.AccessBodyInternal(), new JVec3(position));
-#if DEBUG
-        CheckIfDisposedAfterNativeCall();
-        body.CheckIfDisposedAfterNativeCall();
-#endif
+        body.Filament?.Reposition(position, ReadBodyPosition(body).Rotation);
+
+        SetLinkPosition(body, position);
     }
 
     public void SetBodyPositionAndRotation(NativePhysicsBody body, Vector3 position, Quaternion rotation)
@@ -479,6 +538,7 @@ public class PhysicalWorld : IDisposable
             throw new ArgumentException("Position and rotation must be finite");
 #endif
 
+        body.Filament?.Reposition(position, rotation);
         NativeMethods.SetBodyPositionAndRotation(AccessWorldInternal(), body.AccessBodyInternal(), new JVec3(position),
             new JQuat(rotation));
 #if DEBUG
@@ -496,6 +556,15 @@ public class PhysicalWorld : IDisposable
         if (!velocity.IsFinite() || !angularVelocity.IsFinite())
             throw new ArgumentException("Velocity and angular velocity must be finite");
 #endif
+
+        if (body.Filament is { } chain)
+        {
+            foreach (var link in chain.Bodies)
+            {
+                if (link != body)
+                    SetBodyVelocity(link, velocity, angularVelocity);
+            }
+        }
 
         NativeMethods.SetBodyVelocityAndAngularVelocity(AccessWorldInternal(), body.AccessBodyInternal(),
             new JVecF3(velocity), new JVecF3(angularVelocity));
@@ -517,11 +586,15 @@ public class PhysicalWorld : IDisposable
             throw new ArgumentException("Velocity must be finite");
 #endif
 
-        NativeMethods.SetBodyVelocity(AccessWorldInternal(), body.AccessBodyInternal(), new JVecF3(velocity));
-#if DEBUG
-        CheckIfDisposedAfterNativeCall();
-        body.CheckIfDisposedAfterNativeCall();
-#endif
+        if (body.Filament is { } chain)
+        {
+            foreach (var link in chain.Bodies)
+                SetLinkVelocity(link, velocity);
+        }
+        else
+        {
+            SetLinkVelocity(body, velocity);
+        }
     }
 
     public void SetOnlyBodyAngularVelocity(NativePhysicsBody body, Vector3 angularVelocity)
@@ -561,6 +634,7 @@ public class PhysicalWorld : IDisposable
 
     public void ChangeBodyShape(NativePhysicsBody body, PhysicsShape shape, bool activate = true)
     {
+        RemoveFilament(body);
         NativeMethods.ChangeBodyShape(AccessWorldInternal(), body.AccessBodyInternal(),
             shape.AccessShapeInternal(), activate);
 
@@ -597,6 +671,15 @@ public class PhysicalWorld : IDisposable
 
     public void SetBodyCollisionsEnabledState(NativePhysicsBody body, bool collisionsEnabled)
     {
+        if (body.Filament is { } chain)
+        {
+            foreach (var link in chain.Bodies)
+            {
+                if (link != body)
+                    SetBodyCollisionsEnabledState(link, collisionsEnabled);
+            }
+        }
+
         NativeMethods.PhysicsBodySetCollisionEnabledState(AccessWorldInternal(), body.AccessBodyInternal(),
             collisionsEnabled);
 #if DEBUG
@@ -607,8 +690,7 @@ public class PhysicalWorld : IDisposable
 
     public void BodyIgnoreCollisionsWithBody(NativePhysicsBody body, NativePhysicsBody otherBody)
     {
-        NativeMethods.PhysicsBodyAddCollisionIgnore(AccessWorldInternal(), body.AccessBodyInternal(),
-            otherBody.AccessBodyInternal());
+        UpdateIgnoredPair(body, otherBody, true);
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
         body.CheckIfDisposedAfterNativeCall();
@@ -618,8 +700,7 @@ public class PhysicalWorld : IDisposable
 
     public void BodyRemoveCollisionIgnoreWith(NativePhysicsBody body, NativePhysicsBody otherBody)
     {
-        NativeMethods.PhysicsBodyRemoveCollisionIgnore(AccessWorldInternal(), body.AccessBodyInternal(),
-            otherBody.AccessBodyInternal());
+        UpdateIgnoredPair(body, otherBody, false);
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
         body.CheckIfDisposedAfterNativeCall();
@@ -629,7 +710,13 @@ public class PhysicalWorld : IDisposable
 
     public void BodyClearCollisionsIgnores(NativePhysicsBody body)
     {
-        NativeMethods.PhysicsBodyClearCollisionIgnores(AccessWorldInternal(), body.AccessBodyInternal());
+        var parts = body.Filament?.Bodies;
+        for (int i = 0; i < (parts?.Length ?? 1); ++i)
+        {
+            var link = parts?[i] ?? body;
+            NativeMethods.PhysicsBodyClearCollisionIgnores(AccessWorldInternal(), link.AccessBodyInternal());
+        }
+
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
         body.CheckIfDisposedAfterNativeCall();
@@ -646,6 +733,17 @@ public class PhysicalWorld : IDisposable
         }
 
         var size = ignoredBodies.Count;
+        for (int i = 0; i < size; ++i)
+        {
+            if (body.Filament == null && ignoredBodies[i].Filament == null)
+                continue;
+
+            BodyClearCollisionsIgnores(body);
+            for (int j = 0; j < size; ++j)
+                BodyIgnoreCollisionsWithBody(body, ignoredBodies[j]);
+
+            return;
+        }
 
         if (size * 8 > Constants.MAX_STACKALLOC)
         {
@@ -700,6 +798,13 @@ public class PhysicalWorld : IDisposable
 
     public void BodySetCollisionIgnores(NativePhysicsBody body, NativePhysicsBody singleIgnoredBody)
     {
+        if (body.Filament != null || singleIgnoredBody.Filament != null)
+        {
+            BodyClearCollisionsIgnores(body);
+            BodyIgnoreCollisionsWithBody(body, singleIgnoredBody);
+            return;
+        }
+
         NativeMethods.PhysicsBodyClearAndSetSingleIgnore(AccessWorldInternal(), body.AccessBodyInternal(),
             singleIgnoredBody.AccessBodyInternal());
 
@@ -732,6 +837,7 @@ public class PhysicalWorld : IDisposable
             throw new Exception("Native side collision recording start failed");
         }
 
+        body.ContactCountPointer = receiverOfAddressOfCollisionCount;
         return collisionsArray;
     }
 
@@ -756,6 +862,7 @@ public class PhysicalWorld : IDisposable
     /// </param>
     public void BodyAddCollisionFilter(NativePhysicsBody body, OnCollisionFilterCallback filterCallback)
     {
+        body.CollisionFilter = filterCallback;
         NativeMethods.PhysicsBodyAddCollisionFilter(AccessWorldInternal(), body.AccessBodyInternal(), filterCallback);
 
 #if DEBUG
@@ -766,6 +873,7 @@ public class PhysicalWorld : IDisposable
 
     public void BodyDisableCollisionFilter(NativePhysicsBody body)
     {
+        body.CollisionFilter = null;
         NativeMethods.PhysicsBodyDisableCollisionFilter(AccessWorldInternal(), body.AccessBodyInternal());
 
 #if DEBUG
@@ -859,6 +967,43 @@ public class PhysicalWorld : IDisposable
         return nativeInstance;
     }
 
+    internal void GiveLinkImpulse(NativePhysicsBody body, Vector3 impulse)
+    {
+        NativeMethods.GiveImpulse(AccessWorldInternal(), body.AccessBodyInternal(), new JVecF3(impulse));
+
+#if DEBUG
+        CheckIfDisposedAfterNativeCall();
+        body.CheckIfDisposedAfterNativeCall();
+#endif
+    }
+
+    internal void SetLinkPosition(NativePhysicsBody body, Vector3 position)
+    {
+        NativeMethods.SetBodyPosition(AccessWorldInternal(), body.AccessBodyInternal(), new JVec3(position));
+#if DEBUG
+        CheckIfDisposedAfterNativeCall();
+        body.CheckIfDisposedAfterNativeCall();
+#endif
+    }
+
+    internal void SetLinkVelocity(NativePhysicsBody body, Vector3 velocity)
+    {
+        NativeMethods.SetBodyVelocity(AccessWorldInternal(), body.AccessBodyInternal(), new JVecF3(velocity));
+#if DEBUG
+        CheckIfDisposedAfterNativeCall();
+        body.CheckIfDisposedAfterNativeCall();
+#endif
+    }
+
+    internal FilamentPhysics Articulate(NativePhysicsBody body, in Entity owner, MembranePointData data,
+        float mass, float flexibility)
+    {
+        var chain = new FilamentPhysics(this, body, owner, data, mass, flexibility);
+        filaments.Add(chain);
+        body.Filament = chain;
+        return chain;
+    }
+
     protected virtual void Dispose(bool disposing)
     {
         ReleaseUnmanagedResources();
@@ -884,6 +1029,49 @@ public class PhysicalWorld : IDisposable
         }
     }
 #endif
+
+    private void UpdateIgnoredPair(NativePhysicsBody body, NativePhysicsBody otherBody, bool ignore)
+    {
+        var first = body.Filament?.Bodies;
+        var second = otherBody.Filament?.Bodies;
+        for (int i = 0; i < (first?.Length ?? 1); ++i)
+        {
+            var a = (first?[i] ?? body).AccessBodyInternal();
+            for (int j = 0; j < (second?.Length ?? 1); ++j)
+            {
+                var b = (second?[j] ?? otherBody).AccessBodyInternal();
+                if (ignore)
+                {
+                    NativeMethods.PhysicsBodyAddCollisionIgnore(AccessWorldInternal(), a, b);
+                }
+                else
+                {
+                    NativeMethods.PhysicsBodyRemoveCollisionIgnore(AccessWorldInternal(), a, b);
+                }
+            }
+        }
+    }
+
+    private void RemoveFilament(NativePhysicsBody body)
+    {
+        if (body.Filament is not { } chain)
+            return;
+
+        body.Filament = null;
+        filaments.Remove(chain);
+        chain.Remove();
+    }
+
+    private void SolveJoints()
+    {
+        if (pendingJointTime <= 0)
+            return;
+
+        foreach (var chain in filaments)
+            chain.Solve(Math.Clamp(pendingJointTime, 1.0f / 120, 0.1f));
+
+        pendingJointTime = 0;
+    }
 
     private void ReleaseUnmanagedResources()
     {

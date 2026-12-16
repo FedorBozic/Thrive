@@ -27,6 +27,8 @@ public partial class FluidCurrentsSystem : BaseSystem<World, float>, IArchiveUpd
     private const float CURRENTS_TIMESCALE = 0.25f;
     private const float POSITION_SCALING = 0.9f;
 
+    private readonly Func<Vector2, Vector2> sampleVelocity;
+
 #pragma warning disable CA2213
     private Texture2D currentsNoise1Texture;
     private Texture2D currentsNoise2Texture;
@@ -56,6 +58,7 @@ public partial class FluidCurrentsSystem : BaseSystem<World, float>, IArchiveUpd
         currentsNoise2Texture = GD.Load<CompressedTexture2D>("res://assets/textures/CurrentsNoise2.png") ??
             throw new Exception("Fluid current noise texture couldn't be loaded");
 
+        sampleVelocity = VelocityAt;
         this.currentsTimePassed = currentsTimePassed;
     }
 
@@ -143,9 +146,6 @@ public partial class FluidCurrentsSystem : BaseSystem<World, float>, IArchiveUpd
         if (physics.Body == null)
             return;
 
-        var pos = new Vector2(position.Position.X, position.Position.Z);
-        var vel = VelocityAt(pos) * Constants.MAX_FORCE_APPLIED_BY_CURRENTS;
-
         float effectStrength = currentAffected.EffectStrength;
 
         if (effectStrength == 0)
@@ -157,6 +157,14 @@ public partial class FluidCurrentsSystem : BaseSystem<World, float>, IArchiveUpd
             return;
         }
 
+        if (physics.Body.Filament is { } filament)
+        {
+            filament.ApplyCurrents(sampleVelocity, delta * effectStrength * Constants.MAX_FORCE_APPLIED_BY_CURRENTS);
+            return;
+        }
+
+        var pos = new Vector2(position.Position.X, position.Position.Z);
+        var vel = VelocityAt(pos) * Constants.MAX_FORCE_APPLIED_BY_CURRENTS;
         var impulse = new Vector3(vel.X, 0, vel.Y) * delta * effectStrength;
         if (currentAffected.Hydrodynamics is { } response)
             impulse = response.Drift(impulse, position.Rotation * response.Axis);

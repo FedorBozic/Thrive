@@ -103,6 +103,7 @@ public partial class PhysicsBodyCreationSystem : BaseSystem<World, float>
             // Change the shape of the body
             var physicalWorld = worldSimulationWithPhysics.PhysicalWorld;
             physicalWorld.ChangeBodyShape(body, shapeHolder.Shape);
+            CreateFilament(entity, body, ref shapeHolder, ref physics);
             shapeHolder.UpdateBodyShapeIfCreated = false;
 
             // TODO: apply changing shapeHolder.BodyIsStatic variable if that needs to ever work (probably
@@ -148,6 +149,7 @@ public partial class PhysicsBodyCreationSystem : BaseSystem<World, float>
         // Store the entity in the body to make physics callbacks reported back from the physics system tell us
         // the entities involved in them
         body.SetEntityReference(entity);
+        CreateFilament(entity, body, ref shapeHolder, ref physics);
 
         body.Marked = true;
         createdBodies.Add(body);
@@ -162,6 +164,19 @@ public partial class PhysicsBodyCreationSystem : BaseSystem<World, float>
         if (physics.Body.IsDetached)
             throw new Exception("Physics body created in detached state");
 #endif
+    }
+
+    private void CreateFilament(in Entity entity, NativePhysicsBody body, ref PhysicsShapeHolder holder,
+        ref Physics physics)
+    {
+        if (holder.FilamentMembrane is not { } membrane)
+            return;
+
+        var world = worldSimulationWithPhysics.PhysicalWorld;
+        membrane.Articulation = world.Articulate(body, entity, membrane.MembraneData, holder.Shape!.GetMass(),
+            MathF.Sqrt(membrane.WigglyNess));
+        if (physics.InternalDisableCollisionState)
+            world.SetBodyCollisionsEnabledState(body, false);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

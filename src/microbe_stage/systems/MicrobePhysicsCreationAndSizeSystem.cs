@@ -195,6 +195,12 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
 
             ref var specializationFactor = ref entity.Get<SpecializationFactor>();
 
+            // Compound bodies have special colony and pilus sub-shape indices. Keep them intact.
+            shapeHolder.FilamentMembrane = !requiresCompoundShape &&
+                membrane.MembraneData.Hydrodynamics is { BendLimit: >= 0.15f } ?
+                    membrane :
+                    null;
+
             if (!requiresCompoundShape)
             {
                 shapeHolder.Shape = CreateSimpleMicrobeShape(ref extraData, ref organelles, ref cellProperties,

@@ -28,6 +28,9 @@ public struct CollisionManagement : IArchivableComponent
     /// </summary>
     public nint ActiveCollisionCountPtr;
 
+    // The native count only includes the central body. Link contacts are appended after the physics step.
+    public NativePhysicsBody? RecordingBody;
+
     public List<Entity>? IgnoredCollisionsWith;
 
     /// <summary>
@@ -131,6 +134,7 @@ public static class CollisionManagementHelpers
         }
 
         var count = Marshal.ReadInt32(collisionManagement.ActiveCollisionCountPtr);
+        count += collisionManagement.RecordingBody?.Filament?.ExtraContacts ?? 0;
 
 #if DEBUG
         if (count > collisions.Length)
