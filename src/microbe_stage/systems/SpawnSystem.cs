@@ -270,6 +270,11 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
         estimateEntityCount += entityWeight;
     }
 
+    public bool IsSpawnAreaClear(Vector3 position, float radius)
+    {
+        return !badSpawnPositionCheck(position, radius);
+    }
+
     public bool IsUnderEntityLimitForReproducing()
     {
         return estimateEntityCount < Settings.Instance.MaxSpawnedEntities.Value *

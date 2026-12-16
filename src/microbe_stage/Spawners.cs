@@ -1798,6 +1798,20 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
             && multicellularSpecies?.ReproductionMethod is MulticellularReproductionMethod.SexualAnisogamy
                 or MulticellularReproductionMethod.SexualIsogamy;
 
+        // Replace a fraction of small wild swarms with a single connected colony. Only the patch spawner
+        // does this, so player spawns, daughters and individual members cannot recursively spawn groups.
+        int colonySize = 0;
+        if (microbeSpecies is { IsBacteria: true } && microbeSpecies.BaseHexSize <= 3 * Constants.BACTERIA_CELL_SCALE &&
+            random.NextSingle() < 0.2f)
+        {
+            var membrane = MembraneComputationHelpers.GetOrComputeMembraneShape(microbeSpecies.Organelles.Organelles,
+                microbeSpecies.MembraneType, true, microbeSpecies.Morphology);
+            int count = membrane.Hydrodynamics == null ? (random.Next(2) == 0 ? 5 : 7) : random.Next(6, 10);
+            float extent = BacterialMorphology.ColonyOffset(membrane, count - 1, count).Length();
+            if (spawnSystem.IsSpawnAreaClear(location, extent + membrane.Radius * Constants.BACTERIA_CELL_SCALE))
+                colonySize = count;
+        }
+
         SingleItemSpawnQueue.Factory spawnMethod = (out entity) =>
         {
             CommandBuffer recorder;
@@ -1815,6 +1829,14 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
                 // The true here is that this is AI-controlled
                 (recorder, weight) = SpawnHelpers.SpawnMicrobeWithoutFinalizing(worldSimulation, spawnEnvironmentSource,
                     Species, location, true, (null, 0), sex, out entity, MulticellularSpawnState.ChanceForFullColony);
+
+                if (colonySize > 0)
+                {
+                    recorder.Add(entity, new DelayedMicrobeColony(colonySize - 1, false));
+                    recorder.Set(entity, new WorldPosition(location, new Quaternion(Vector3.Up,
+                        random.NextSingle() * MathF.Tau)));
+                    weight += MicrobeColonyHelpers.CalculateColonyAdditionalEntityWeight(weight, colonySize - 1);
+                }
             }
 
             ModLoader.ModInterface.TriggerOnMicrobeSpawned(entity, recorder);
@@ -1836,9 +1858,9 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
         var firstSpawn = new SingleItemSpawnQueue(spawnMethod, location, SpawnQueue.IsTooCloseToPlayer, this,
             postSpawnConfiguartion);
 
-        if (!bacteria)
+        if (!bacteria || colonySize > 0)
         {
-            // Simple case of just spawning a single microbe
+            // Only the leader is queued here for a connected colony.
             return firstSpawn;
         }
 

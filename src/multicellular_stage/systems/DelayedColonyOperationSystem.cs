@@ -222,9 +222,18 @@ public partial class DelayedColonyOperationSystem : BaseSystem<World, float>
 
     private void GrowColonyMembers(in Entity entity, CommandBuffer recorder, int members, bool playAnimation = true)
     {
+        if (entity.Has<MicrobeSpeciesMember>())
+        {
+            var bacteria = entity.Get<MicrobeSpeciesMember>().Species;
+            if (bacteria.IsBacteria && !entity.Has<MicrobeColony>() && !entity.Has<AttachedToEntity>())
+                SpawnBacterialColony(entity, bacteria, recorder, members);
+
+            return;
+        }
+
         if (!entity.Has<MulticellularSpeciesMember>())
         {
-            GD.PrintErr("Only multicellular species members can have delayed colony growth");
+            GD.PrintErr("Delayed colony growth requires a microbe or multicellular species");
             return;
         }
 
@@ -282,6 +291,41 @@ public partial class DelayedColonyOperationSystem : BaseSystem<World, float>
         {
             GD.Print("Delayed colony growth didn't add any new cells as add from index was higher than " +
                 "available cell count");
+        }
+    }
+
+    private void SpawnBacterialColony(in Entity leader, MicrobeSpecies species, CommandBuffer recorder, int members)
+    {
+        ref var position = ref leader.Get<WorldPosition>();
+        var membrane = MembraneComputationHelpers.GetOrComputeMembraneShape(species.Organelles.Organelles,
+            species.MembraneType, true, species.Morphology);
+
+        // The spawn queue has already budgeted for the whole colony. The normal attachment pass rebuilds
+        // the shared body and compound bag as soon as the new entities have permanent IDs.
+        recorder.Add(leader, new MicrobeColony(true, leader, leader.Get<MicrobeControl>().State)
+        {
+            EntityWeightApplied = true,
+        });
+
+        for (int i = 1; i <= members; ++i)
+        {
+            var offset = BacterialMorphology.ColonyOffset(membrane, i, members + 1);
+            var location = position.Position + position.Rotation * offset;
+            float weight = SpawnHelpers.SpawnMicrobeWithoutFinalizing(worldSimulation, spawnEnvironment, species,
+                location, true, (null, 0), recorder, out var member, MulticellularSpawnState.Offspring, GameteType.All);
+
+            // Detached survivors need their own AI, physics and despawn tracking.
+            spawnSystem.NotifyExternalEntitySpawned(member, recorder, Constants.MICROBE_DESPAWN_RADIUS_SQUARED,
+                weight, true);
+            recorder.Set(member, new WorldPosition(location, position.Rotation));
+            recorder.Set(member, PhysicsHelpers.CreatePhysicsForMicrobe(true));
+            recorder.Add(member, new AttachedToEntity
+            {
+                AttachedTo = leader,
+                RelativePosition = offset,
+                RelativeRotation = Quaternion.Identity,
+            });
+            recorder.Add(member, new DelayedMicrobeColony(leader, i));
         }
     }
 

@@ -22,6 +22,40 @@ public static class BacterialMorphology
         return MathF.Sqrt(radiusSquared) + Constants.MEMBRANE_ROOM_FOR_ORGANELLES;
     }
 
+    /// <summary>
+    ///   Wild colonies grow outwards from a central leader. Round cells form a ring around it or a gently
+    ///   curved chain. Rods stack broadside to form a filament with the individual cells as its segments.
+    /// </summary>
+    public static Vector3 ColonyOffset(MembranePointData membrane, int index, int memberCount)
+    {
+        bool round = membrane.Hydrodynamics == null;
+        bool cluster = round && memberCount == 7;
+        var longAxis = membrane.Hydrodynamics?.Axis ?? Vector3.Right;
+        var direction = new Vector2(-longAxis.Z, longAxis.X);
+        if (cluster)
+            direction = Vector2.FromAngle((index - 1) * MathF.Tau / 6);
+
+        // Use the actual projected thickness, including edits to elongation and taper. A little overlap
+        // keeps neighbouring membranes in contact during their independent surface motion.
+        float low = float.MaxValue;
+        float high = float.MinValue;
+        foreach (var vertex in membrane.Vertices2D.AsSpan(0, membrane.VertexCount))
+        {
+            float distance = vertex.Dot(direction);
+            low = Math.Min(low, distance);
+            high = Math.Max(high, distance);
+        }
+
+        float spacing = (high - low) * Constants.BACTERIA_CELL_SCALE * (round ? 0.965f : 0.90f);
+        var step = new Vector3(direction.X, 0, direction.Y) * spacing;
+        if (cluster)
+            return step;
+
+        int rank = (index + 1) / 2;
+        float bow = round ? 0.055f : 0.017f;
+        return step * (index % 2 == 0 ? -rank : rank) + longAxis * (spacing * bow * rank * rank);
+    }
+
     public static void Generate(ReadOnlySpan<Vector2> hexes, List<Vector2> outline,
         MorphologySettings morphology = default)
     {

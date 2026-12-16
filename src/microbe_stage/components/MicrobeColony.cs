@@ -827,7 +827,11 @@ public static class MicrobeColonyHelpers
                 continue;
             }
 
-            var newParent = colony.CalculateSensibleReParentIndex(ref next.Get<AttachedToEntity>(), in next);
+            // Bacterial chains have no matrix to bridge a missing segment. Release the disconnected
+            // branch instead of allowing it to reattach across a gap of several cell diameters.
+            int newParent = cellProperties.IsBacteria ?
+                -1 :
+                colony.CalculateSensibleReParentIndex(ref next.Get<AttachedToEntity>(), in next);
             if (newParent != -1)
             {
                 colony.ColonyStructure[next] = colony.ColonyMembers[newParent];
@@ -1041,8 +1045,10 @@ public static class MicrobeColonyHelpers
 
         var singleCellWeight = OrganelleContainerHelpers.CalculateCellEntityWeight(organelles.Count);
 
-        weight = singleCellWeight +
-            CalculateColonyAdditionalEntityWeight(singleCellWeight, colony.ColonyMembers.Length);
+        // Each wild bacterial member is already tracked by the spawn system in its own right.
+        weight = entity.Has<MicrobeSpeciesMember>() && entity.Get<MicrobeSpeciesMember>().Species.IsBacteria ?
+            singleCellWeight :
+            singleCellWeight + CalculateColonyAdditionalEntityWeight(singleCellWeight, colony.ColonyMembers.Length);
         return true;
     }
 
@@ -1213,6 +1219,11 @@ public static class MicrobeColonyHelpers
             {
                 // Colony leader has no attached to component
                 distance = calculatedPosition.RelativePosition.LengthSquared();
+
+                // In a ring of cocci the centre and the preceding neighbour are almost equidistant.
+                // Prefer the centre so a lost outer cell cannot take the rest of the ring with it.
+                if (colony.Leader.Get<CellProperties>().IsBacteria)
+                    distance *= 0.95f;
             }
             else
             {
