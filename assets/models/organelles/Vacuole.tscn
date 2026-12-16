@@ -2,32 +2,34 @@
 
 [ext_resource type="Script" uid="uid://bplaagvlwvvbq" path="res://src/microbe_stage/OrganelleMeshWithChildren.cs" id="10_multi"]
 [ext_resource type="PackedScene" uid="uid://citguf8hv4g32" path="res://assets/models/organelles/OrganelleContact.tscn" id="11_contact"]
-[ext_resource type="Shader" uid="uid://bpdtg8smolq32" path="res://shaders/OrganelleTransparent.gdshader" id="1_62uah"]
+[ext_resource type="Shader" uid="uid://bpfvj24tx742o" path="res://shaders/Vacuole.gdshader" id="1_62uah"]
 [ext_resource type="Texture2D" uid="uid://baxuoyeo83r2u" path="res://assets/textures/dissolve_noise.tres" id="2_2nypi"]
-[ext_resource type="ArrayMesh" uid="uid://bcip0xy0b1px1" path="res://assets/models/organelles/Vacuole.mesh" id="2_l8ojh"]
-[ext_resource type="Texture2D" uid="uid://2hbye6cfsiaf" path="res://assets/textures/Vacuole.png" id="3_wcqn6"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_sac"]
+radius = 0.8
+height = 1.6
+radial_segments = 48
+rings = 24
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_qaowp"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("1_62uah")
-shader_parameter/texture = ExtResource("3_wcqn6")
 shader_parameter/dissolveTexture = ExtResource("2_2nypi")
 shader_parameter/dissolveValue = 0.0
 shader_parameter/dissolveScale = 1.0
-shader_parameter/fresnelValue = 0.94
-shader_parameter/fresnelActive = true
 shader_parameter/outlineWidth = 0.05
 shader_parameter/growColor = Color(0.303233, 0.303233, 0.303233, 1)
 shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/jiggleAmount = 0.0005
-shader_parameter/interior = 4
 
-[node name="Vacuole" type="MeshInstance3D" unique_id=1588036631]
+[node name="Vacuole" type="MeshInstance3D" node_paths=PackedStringArray("deformableShadow") unique_id=1588036631]
 material_override = SubResource("ShaderMaterial_qaowp")
-mesh = ExtResource("2_l8ojh")
+mesh = SubResource("SphereMesh_sac")
 script = ExtResource("10_multi")
+deformableShadow = NodePath("OrganelleContact")
+HasFluidInterior = true
+instance_shader_parameters/variation = Vector2(0.85, 0)
 
 [node name="OrganelleContact" parent="." instance=ExtResource("11_contact")]
 instance_shader_parameters/footprint = Vector4(0, 0, 0.79, 0.75)
-instance_shader_parameters/strength = 0.22
+instance_shader_parameters/strength = 0.17

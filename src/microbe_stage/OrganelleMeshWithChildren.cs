@@ -28,6 +28,9 @@ public partial class OrganelleMeshWithChildren : MeshInstance3D
     private GeometryInstance3D? deformableShadow;
 #pragma warning restore CA2213
 
+    [Export]
+    public bool HasFluidInterior { get; private set; }
+
     public void ApplyVisualVariation(Hex position)
     {
         if (deformableShadow == null)

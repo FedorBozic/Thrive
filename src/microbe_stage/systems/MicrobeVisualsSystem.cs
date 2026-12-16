@@ -572,8 +572,10 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         organelleContainer.CreatedOrganelleVisuals ??= new Dictionary<PlacedOrganelle, Node3D>();
 
         // Use cell-local XZ, before the parent applies bacterial or colony scale.
-        float scale = 0.5f / Math.Max(cellProperties.CreatedMembrane!.EncompassingCircleRadius, 1.0f);
+        var membrane = cellProperties.CreatedMembrane!;
+        float scale = 0.5f / Math.Max(membrane.EncompassingCircleRadius, 1.0f);
         bool hasObstacles = false;
+        membrane.ClearFluidInteriors();
 
         var organelleColour = PlacedOrganelle.CalculateHSVForOrganelle(cellProperties.Colour)
             * Constants.ORGANELLE_TINT_STRENGTH
@@ -649,6 +651,9 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
             if (graphics == null)
                 throw new Exception("Organelle graphics should not get reset to null");
+
+            if (graphics is OrganelleMeshWithChildren { HasFluidInterior: true, MaterialOverride: ShaderMaterial mat })
+                membrane.RegisterFluidInterior(mat, transform * graphics.Transform);
 
             // Materials need to be always fully fetched again to make sure we don't forget any active ones
             int start = tempMaterialsList.Count;

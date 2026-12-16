@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Godot;
 using Systems;
 
@@ -63,6 +64,7 @@ public partial class Membrane : MeshInstance3D
     private Vector3 recentVelocity;
     private Vector3 fluidVelocity;
     private Vector3 fluidLag;
+    private List<(ShaderMaterial Material, Vector2 Center, Vector2 Axis)>? fluidInteriors;
 
     public FluidCurrentsSystem? FluidCurrentsSystem
     {
@@ -340,6 +342,19 @@ public partial class Membrane : MeshInstance3D
         mucocystAnimationMeshInstance.Visible = visible;
     }
 
+    public void ClearFluidInteriors()
+    {
+        fluidInteriors?.Clear();
+    }
+
+    public void RegisterFluidInterior(ShaderMaterial material, Transform3D transform)
+    {
+        var center = new Vector2(transform.Origin.X, transform.Origin.Z);
+        var axis = new Vector2(transform.Basis.X.X, transform.Basis.X.Z).Normalized();
+        fluidInteriors ??= new List<(ShaderMaterial Material, Vector2 Center, Vector2 Axis)>();
+        fluidInteriors.Add((material, center, axis));
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -401,7 +416,7 @@ public partial class Membrane : MeshInstance3D
         var slip = (local * 0.12f).LimitLength(0.42f);
         float angleLimit = 0.52f / Math.Max(EncompassingCircleRadius, 2.0f);
         float twist = Math.Clamp(fluidLag.Z * 0.14f, -angleLimit, angleLimit);
-        MembraneShaderMaterial!.SetShaderParameter(cytoplasmMotionParameter, new Vector3(slip.X, slip.Y, twist));
+        ApplyFluidMotion(slip, twist);
     }
 
     private void ResetCytoplasmMotion()
@@ -409,7 +424,22 @@ public partial class Membrane : MeshInstance3D
         recentVelocity = Vector3.Zero;
         fluidVelocity = Vector3.Zero;
         fluidLag = Vector3.Zero;
-        MembraneShaderMaterial!.SetShaderParameter(cytoplasmMotionParameter, Vector3.Zero);
+        ApplyFluidMotion(Vector2.Zero, 0);
+    }
+
+    private void ApplyFluidMotion(Vector2 slip, float twist)
+    {
+        MembraneShaderMaterial!.SetShaderParameter(cytoplasmMotionParameter, new Vector3(slip.X, slip.Y, twist));
+        if (fluidInteriors == null)
+            return;
+
+        // Include tangential motion at the organelle centre before projecting onto its rotated local axes.
+        foreach (var (material, center, axis) in fluidInteriors)
+        {
+            var lag = slip + new Vector2(-center.Y, center.X) * twist;
+            var motion = new Vector3(axis.Dot(lag), axis.Cross(lag), twist);
+            material.SetShaderParameter(cytoplasmMotionParameter, motion);
+        }
     }
 
     /// <summary>
