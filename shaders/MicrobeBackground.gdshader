@@ -21,6 +21,8 @@ uniform float distortionSpeed : hint_range(0.0, 0.01, 0.0001) = 0.001f;
 // #define DISTORT_ALL_LAYERS
 
 uniform float layerAnimateSpeed : hint_range(0.0, 2.0, 0.1) = 1.0f;
+uniform float waterLightStrength : hint_range(0.0, 1.0) = 0.55f;
+uniform vec3 waterColour : source_color = vec3(1.0f);
 
 uniform vec2 worldPos;
 
@@ -96,6 +98,27 @@ void fragment(){
     vec3 mixture2 = mix(mixture0.rgb, mixture1.rgb, 0.5f);
     vec3 composition = mix(colour0.rgb, mixture2.rgb, 0.5f);
 
+    // Absorb more of the complementary colours in the darker layers. Keep this
+    // separate from the cells and compound clouds so they retain their own pigments.
+    float brightness = dot(composition, vec3(0.21f, 0.72f, 0.07f));
+    float absorption = mix(0.55f, 0.22f, smoothstep(0.02f, 0.55f, brightness));
+    composition *= mix(vec3(1.0f), waterColour, absorption);
+    // A small amount of diffuse backscatter preserves shadow detail in the deep ocean.
+    // Tie it to the texture so black areas stay black and night still follows LightInfluence.
+    composition += waterColour * (0.05f * brightness + 0.055f * sqrt(brightness));
+
+    // Moving bands of scattered light follow the distant parallax layer. Deep
+    // patches can have a constant full day/night multiplier even without sunlight.
+    if (waterLightStrength > 0.0f) {
+        vec2 water = vec2(UV.x + UV.y * 0.36f, UV.y);
+        float drift = TIME * layerAnimateSpeed;
+        float broad = texture(noiseTex1, water * vec2(7.0f, 1.1f) + drift * 0.014f).r;
+        float fine = texture(noiseTex2, water * vec2(19.0f, 2.0f) + broad * 0.36f - drift * 0.025f).r;
+        float shafts = smoothstep(0.34f, 0.72f, broad * 0.56f + fine * 0.44f);
+        shafts *= 1.0f - 0.65f * SCREEN_UV.y;
+        vec3 scattered = mix(waterColour, vec3(1.0f), 0.46f) * brightness * shafts;
+        composition += waterLightStrength * (scattered - composition * 0.22f);
+    }
     ALBEDO.rgb = composition.rgb * LightInfluence(lightLevel);
 
     ALPHA = 1.0f;

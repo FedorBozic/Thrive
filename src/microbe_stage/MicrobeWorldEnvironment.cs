@@ -35,6 +35,9 @@ public partial class MicrobeWorldEnvironment : WorldEnvironment
 
         lastSkyColour = colour;
         skyMaterial.SetShaderParameter(skyColorShaderParameter, colour);
+
+        // Retain a neutral fill in dark patches so shaded organelles stay visible.
+        Environment.AmbientLightColor = Colors.White.Lerp(colour, 0.34f);
     }
 
     protected override void Dispose(bool disposing)

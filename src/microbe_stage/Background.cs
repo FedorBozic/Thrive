@@ -13,6 +13,13 @@ public class Background : IRegistryType
 
     public string? ParticleEffect;
 
+    /// <summary>
+    ///   Colour of light scattered in the water, applied only to the background
+    /// </summary>
+    public Color WaterColour = Colors.White;
+
+    public float LightShaftStrength = 0.55f;
+
     [JsonIgnore]
     public PackedScene? ParticleEffectScene;
 
@@ -20,6 +27,9 @@ public class Background : IRegistryType
 
     public void Check(string name)
     {
+        if (LightShaftStrength is < 0 or > 1)
+            throw new InvalidRegistryDataException(name, GetType().Name, "Light shaft strength must be in [0, 1]");
+
         if (Textures == null || Textures.Count != 4)
         {
             throw new InvalidRegistryDataException(name, GetType().Name,

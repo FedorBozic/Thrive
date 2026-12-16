@@ -4,7 +4,7 @@ render_mode unshaded;
 
 // B-Spline uses linear filtering and UVOffset wraps around the plane
 uniform sampler2D densities : filter_linear, repeat_enable;
-uniform sampler2D noise;
+uniform sampler2D noise : repeat_enable;
 
 uniform vec4 colour1 : source_color = vec4(0, 0, 0, 0);
 uniform vec4 colour2 : source_color = vec4(0, 0, 0, 0);
@@ -18,6 +18,7 @@ uniform float NoiseScale = 14;
 
 uniform float BrightnessMultiplier = 1.0;
 uniform float CLOUD_SPEED = 0.013;
+uniform float turbulence : hint_range(0.0, 1.0) = 0.65f;
 
 // Setting this too low makes the clouds invisible
 const float CLOUD_DISSIPATION = 0.7;
@@ -66,20 +67,42 @@ vec4 sampleDensitiesBSpline(vec2 uv) {
 // Visually tuned to 0.0035 is slightly too high, 0.002 is close to threshold, 0.001 gives extra headroom
 const float EMPTY_CUTOFF = 0.001;
 
-float cloudNoise(vec2 noiseUV, float offset) {
-    return textureLod(noise, noiseUV + vec2(TIME * CLOUD_SPEED, 0) + offset, 0.0).r *
-           textureLod(noise, noiseUV + vec2(0.5, TIME * CLOUD_SPEED) + offset, 0.0).r;
+// Warp only the visible strands, keeping the simulation's density peaks and empty water in place.
+// Integer frequencies keep the flow continuous when the cloud plane wraps.
+vec2 cloudFlow(vec2 noiseUV, float time) {
+    vec2 flow = vec2(textureLod(noise, noiseUV + vec2(time, 0.0), 0.0).r,
+        textureLod(noise, noiseUV + vec2(0.5, time), 0.0).r);
+    return (flow - 0.79f) * 2.0f;
+}
+
+float cloudIntensity(float concentration, vec2 noiseUV, float detailStrength, float offset) {
+    float time = TIME * CLOUD_SPEED;
+    float broad = textureLod(noise, noiseUV + vec2(time, 0.0) + offset, 0.0).r;
+    float fine = textureLod(noise, noiseUV + vec2(0.5, time) + offset, 0.0).r;
+    float strands = 1.0f - smoothstep(0.0f, 0.18f, abs(broad + fine - 1.57f));
+    float fringe = 1.0f - smoothstep(0.015f, 0.20f, concentration);
+    float detail = (strands - 0.42f) * (0.28f + 1.08f * fringe);
+    float intensity = getIntensity(concentration) * broad * fine * CLOUD_DISSIPATION;
+    return intensity * (1.0f + detailStrength * detail);
 }
 
 void fragment() {
     vec2 scaledUV = UV + UVOffset;
     vec2 noiseUV = scaledUV * NoiseScale;
+    // Estimate the noise footprint before branching on the density channels.
+    float detailStrength = turbulence * (1.0f - smoothstep(0.006f, 0.025f, length(fwidth(noiseUV))));
 
     // Old, Cheap Sampling
     //vec4 concentrations = texture(densities, scaledUV);
 
     // New Cubic B-Spline Sampling
     vec4 concentrations = sampleDensitiesBSpline(scaledUV);
+    if (all(lessThanEqual(concentrations, vec4(EMPTY_CUTOFF)))) {
+        discard;
+    }
+
+    vec2 flow = cloudFlow(noiseUV, TIME * CLOUD_SPEED);
+    noiseUV += flow * (0.23f * detailStrength);
 
     // Calculates the intensities for each color channel containing the concentrations,
     // skipping channels with no compounds at a pixel.
@@ -89,19 +112,19 @@ void fragment() {
     float cloud4 = 0.0;
 
     if (concentrations.r > EMPTY_CUTOFF) {
-        cloud1 = getIntensity(concentrations.r) * cloudNoise(noiseUV, 0.0) * CLOUD_DISSIPATION;
+        cloud1 = cloudIntensity(concentrations.r, noiseUV, detailStrength, 0.0);
     }
 
     if (concentrations.g > EMPTY_CUTOFF) {
-        cloud2 = getIntensity(concentrations.g) * cloudNoise(noiseUV, 0.2) * CLOUD_DISSIPATION;
+        cloud2 = cloudIntensity(concentrations.g, noiseUV, detailStrength, 0.2);
     }
 
     if (concentrations.b > EMPTY_CUTOFF) {
-        cloud3 = getIntensity(concentrations.b) * cloudNoise(noiseUV, 0.4) * CLOUD_DISSIPATION;
+        cloud3 = cloudIntensity(concentrations.b, noiseUV, detailStrength, 0.4);
     }
 
     if (concentrations.a > EMPTY_CUTOFF) {
-        cloud4 = getIntensity(concentrations.a) * cloudNoise(noiseUV, 0.6) * CLOUD_DISSIPATION;
+        cloud4 = cloudIntensity(concentrations.a, noiseUV, detailStrength, 0.6);
     }
 
     // Sum everything and we also ensure that even the clouds with the lowest amount of compounds get some colour too
@@ -110,9 +133,8 @@ void fragment() {
                   colour3 * cloud3 +
                   colour4 * cloud4;
 
-    float adjustedAlpha = min(cloud1 + cloud2 + cloud3 + cloud4, 1.0) *
-        clamp(min(cloud1 + cloud2 + cloud3 + cloud4, 1.0) * 0.5, 0.5, 0.9);
-
-    ALPHA = adjustedAlpha;
+    // Ease the double falloff from modulating both colour and opacity in dilute water.
+    float total = min(cloud1 + cloud2 + cloud3 + cloud4, 1.0);
+    ALPHA = 0.5f * mix(total, sqrt(total), 0.55f * turbulence);
     ALBEDO = colour.rgb;
 }

@@ -18,6 +18,9 @@ uniform float dissolveValue : hint_range(0, 1) = 0.0f;
 uniform float healthFraction : hint_range(0, 1) = 0.5f;
 uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
+uniform bool opticalSurface = true;
+uniform float cytoplasmStrength : hint_range(0.0, 1.0) = 0.7f;
+
 void vertex(){
     vec3 worldVertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     float size = length(VERTEX);
@@ -62,8 +65,23 @@ float fresnel(float power, vec3 normal, vec3 view)
     return clamp(pow(((1.0f - clamp(dot(normal, view), 0.1f, 1.0f)) * 0.85f + 0.15f) * 3.85f, power), 0.1f, 1.0f);
 }
 
+// One soft granule per randomly populated tile. Leave enough space around each centre
+// for the whole granule so we never need to sample neighbouring tiles.
+float granules(vec2 position, float footprint)
+{
+    vec3 seed = fract(floor(position).xyx * vec3(0.1031f, 0.1030f, 0.0973f));
+    seed += dot(seed, seed.yzx + 33.33f);
+    vec3 random = fract((seed.xxy + seed.yzz) * seed.zyx);
+    vec2 offset = fract(position) - mix(vec2(0.18f), vec2(0.82f), random.xy);
+    float size = mix(0.05f, 0.14f, random.z);
+    float distanceToCentre = length(offset);
+    float blur = min(0.04f, 0.015f + 0.2f * footprint);
+    float body = 1.0f - smoothstep(size - blur, size + blur, distanceToCentre);
+    float glint = 1.0f - smoothstep(0.0f, size + blur, length(offset + size * vec2(0.3f, -0.3f)));
+    return (body * 0.32f + glint) * smoothstep(0.35f, 0.77f, random.z);
+}
+
 void fragment(){
-    vec4 albedo = texture(albedoTexture, UV);
     const float blendAmount = 0.4f;
 
     vec4 normalmap1 = texture(normalTexture, UV);
@@ -78,7 +96,16 @@ void fragment(){
     NORMAL_MAP = normalMix;
     NORMAL_MAP_DEPTH = 0.5f;
 
-    vec4 damaged = texture(damagedTexture, UV);
+    // FinishMesh maps the equator to a circle of radius 0.49, even on elongated cells.
+    // Bend the pigment pattern inside the membrane without sampling through transparent organelles.
+    float radius = length(UV - vec2(0.5f)) / 0.49f;
+    vec2 pigmentUV = UV;
+    if (opticalSurface) {
+        pigmentUV += scaledNormal2.xy * 0.012f * (1.0f - radius);
+    }
+
+    vec4 albedo = texture(albedoTexture, pigmentUV);
+    vec4 damaged = texture(damagedTexture, pigmentUV);
     vec4 final = ((albedo * healthFraction) +
         (damaged * (1.0f - healthFraction))) * tint;
 
@@ -103,8 +130,48 @@ void fragment(){
     adjustedNormals = normalize(mix(NORMAL, adjustedNormals, clamp(0.3f * wigglyNess, 0.0f, 0.2f)));
 
     ALBEDO = final.rgb;
-    ALPHA = fresnel((2.0f + clamp(1.5f * wigglyNess, 0.0f, 1.0f)), adjustedNormals, adjustedView) * round(cutoff);
     METALLIC = 0.0f;
-    ROUGHNESS = 0.5f;
-    SPECULAR = 1.0f;
+    if (opticalSurface) {
+        // Grazing rays travel through more material. Keep fine ripples out of the silhouette.
+        float grazing = 1.0f - clamp(dot(adjustedNormals, adjustedView), 0.0f, 1.0f);
+        float thickness = smoothstep(0.06f, 0.84f, 0.45f * radius + 0.55f * grazing);
+        float rim = smoothstep(0.52f, 0.96f, radius);
+        vec2 detail = texture(normal2Texture, UV2 * 5.0f).xy * 2.0f - 1.0f;
+        float grain = clamp(dot(detail + scaledNormal2.xy, vec2(0.65f, 0.35f)), -1.0f, 1.0f);
+
+        // A narrow reflective lip and a softer inner band give the boundary depth at close range.
+        float innerBand = 4.0f * thickness * (1.0f - thickness);
+        vec3 scatter = sqrt(max(final.rgb, vec3(0.0f)));
+        ALBEDO *= 1.0f - 0.24f * thickness + 0.35f * grain;
+        ALBEDO = mix(ALBEDO, scatter, 0.65f * rim);
+        EMISSION = scatter * (0.045f * innerBand + 0.22f * rim * rim) * (1.0f + grain * 0.8f);
+        ALPHA = mix(0.24f, 0.88f, thickness) + 0.11f * rim + 0.14f * innerBand;
+        NORMAL_MAP.xy += 0.19f * detail;
+        NORMAL_MAP_DEPTH = 0.46f - 0.12f * rim;
+        ROUGHNESS = 0.41f - 0.12f * rim + 0.10f * grain + 0.13f * (1.0f - healthFraction);
+        SPECULAR = 0.65f;
+
+        // UV2 follows the undeformed cell in local space. Two layers drift past each
+        // other in a slow current and fade out before subpixel motion starts to shimmer.
+        vec2 interior = UV2 * 74.0f;
+        float footprint = length(fwidth(interior));
+        float visibility = (1.0f - smoothstep(0.16f, 0.54f, footprint)) * cytoplasmStrength;
+        if (visibility > 0.0f) {
+            vec2 flow = sin(interior.yx * vec2(0.56f, 0.39f) + TIME * vec2(0.43f, -0.32f));
+            vec2 current = interior + flow * 0.52f;
+            float nearLayer = granules(current + TIME * vec2(0.22f, -0.14f), footprint);
+            vec2 farPosition = current.yx * 1.63f + vec2(8.7f, 5.3f) - TIME * 0.17f;
+            float farLayer = granules(farPosition, footprint * 1.63f) * (1.0f - smoothstep(0.10f, 0.32f, footprint));
+            float density = textureLod(dissolveTexture, current * 0.045f + TIME * 0.004f, 0.0f).r;
+            float depth = visibility * (1.0f - smoothstep(0.26f, 0.72f, radius));
+            float particles = (nearLayer + 0.48f * farLayer) * smoothstep(0.16f, 0.65f, density);
+            EMISSION += scatter * depth * (0.43f * particles + 0.08f * density);
+            ALPHA += (1.0f - ALPHA) * depth * (0.18f * particles + 0.12f * density);
+        }
+    } else {
+        ALPHA = fresnel(2.0f + clamp(1.5f * wigglyNess, 0.0f, 1.0f), adjustedNormals, adjustedView);
+        ROUGHNESS = 0.5f;
+        SPECULAR = 1.0f;
+    }
+    ALPHA *= round(cutoff);
 }

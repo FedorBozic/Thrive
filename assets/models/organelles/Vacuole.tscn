@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://de8ucwdxwykbx"]
 
+[ext_resource type="Script" uid="uid://bplaagvlwvvbq" path="res://src/microbe_stage/OrganelleMeshWithChildren.cs" id="10_multi"]
+[ext_resource type="PackedScene" uid="uid://citguf8hv4g32" path="res://assets/models/organelles/OrganelleContact.tscn" id="11_contact"]
 [ext_resource type="Shader" uid="uid://bpdtg8smolq32" path="res://shaders/OrganelleTransparent.gdshader" id="1_62uah"]
 [ext_resource type="Texture2D" uid="uid://baxuoyeo83r2u" path="res://assets/textures/dissolve_noise.tres" id="2_2nypi"]
 [ext_resource type="ArrayMesh" uid="uid://bcip0xy0b1px1" path="res://assets/models/organelles/Vacuole.mesh" id="2_l8ojh"]
@@ -19,7 +21,13 @@ shader_parameter/outlineWidth = 0.05
 shader_parameter/growColor = Color(0.303233, 0.303233, 0.303233, 1)
 shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/jiggleAmount = 0.0005
+shader_parameter/interior = 4
 
 [node name="Vacuole" type="MeshInstance3D" unique_id=1588036631]
 material_override = SubResource("ShaderMaterial_qaowp")
 mesh = ExtResource("2_l8ojh")
+script = ExtResource("10_multi")
+
+[node name="OrganelleContact" parent="." instance=ExtResource("11_contact")]
+instance_shader_parameters/footprint = Vector4(0, 0, 0.79, 0.75)
+instance_shader_parameters/strength = 0.22

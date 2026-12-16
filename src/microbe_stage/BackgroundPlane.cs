@@ -32,6 +32,9 @@ public partial class BackgroundPlane : Node3D
     private GpuParticles3D? backgroundParticles;
 
     [Export]
+    private GpuParticles3D suspendedDebris = null!;
+
+    [Export]
     private SubViewport backgroundSubViewport = null!;
 
     [Export]
@@ -82,6 +85,7 @@ public partial class BackgroundPlane : Node3D
         spatialBlurMaterial = (ShaderMaterial)planeBlurMaterial;
         canvasBlurMaterial = (ShaderMaterial)colorRectBlurMaterial;
 
+        OnDisplayBackgroundParticlesChanged(Settings.Instance.DisplayBackgroundParticles);
         UpdateSubViewportResolution();
         ApplyDistortionEffect();
         ApplyBlurEffect();
@@ -236,6 +240,8 @@ public partial class BackgroundPlane : Node3D
     private void ApplyBackground(Background background, Texture2D[] textures)
     {
         appliedBackground = background;
+        currentBackgroundMaterial.SetShaderParameter("waterColour", background.WaterColour);
+        currentBackgroundMaterial.SetShaderParameter("waterLightStrength", background.LightShaftStrength);
 
         for (int i = 0; i < textures.Length; ++i)
         {
@@ -317,11 +323,12 @@ public partial class BackgroundPlane : Node3D
 
     private void OnDisplayBackgroundParticlesChanged(bool displayed)
     {
+        suspendedDebris.Emitting = displayed;
+        suspendedDebris.Visible = displayed;
+
+        // Some backgrounds have no additional biome-specific particles.
         if (backgroundParticles == null)
-        {
-            GD.PrintErr("BackgroundPlane didn't find background particles on settings change");
             return;
-        }
 
         backgroundParticles.Emitting = displayed;
 
