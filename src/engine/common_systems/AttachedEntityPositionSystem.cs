@@ -10,6 +10,7 @@ using Components;
 ///   Handles positioning of entities attached to each other
 /// </summary>
 [ReadsComponent(typeof(AttachedToEntity))]
+[ReadsComponent(typeof(Physics))]
 [RunsAfter(typeof(PhysicsUpdateAndPositionSystem))]
 [RunsBefore(typeof(SpatialPositionSystem))]
 [RuntimeCost(0.5f)]
@@ -44,6 +45,17 @@ public partial class AttachedEntityPositionSystem : BaseSystem<World, float>
         }
 
         // TODO: optimize for attached entities where the position / parent position doesn't change each frame?
+
+        // Keep attachment data in the rest pose for rebuilds and saves. The articulated collision bodies
+        // supply the live world poses only while this particular member still belongs to the chain.
+        if (attachInfo.AttachedTo.Has<Physics>() &&
+            attachInfo.AttachedTo.Get<Physics>().Body?.Filament?.Colony is { } colony &&
+            colony.TryGetPose(entity, out var pose))
+        {
+            position.Position = pose.Origin;
+            position.Rotation = pose.Basis.GetRotationQuaternion();
+            return;
+        }
 
         ref var parentPosition = ref attachInfo.AttachedTo.Get<WorldPosition>();
 

@@ -169,12 +169,21 @@ public partial class PhysicsBodyCreationSystem : BaseSystem<World, float>
     private void CreateFilament(in Entity entity, NativePhysicsBody body, ref PhysicsShapeHolder holder,
         ref Physics physics)
     {
-        if (holder.FilamentMembrane is not { } membrane)
-            return;
-
         var world = worldSimulationWithPhysics.PhysicalWorld;
-        membrane.Articulation = world.Articulate(body, entity, membrane.MembraneData, holder.Shape!.GetMass(),
-            MathF.Sqrt(membrane.WigglyNess), holder.FilamentPili);
+        if (holder.ColonyLinks is { Parts.Count: > 0 } colony)
+        {
+            world.ArticulateColony(body, entity, colony);
+        }
+        else if (holder.FilamentMembrane is { } membrane)
+        {
+            membrane.Articulation = world.Articulate(body, entity, membrane.MembraneData, holder.Shape!.GetMass(),
+                MathF.Sqrt(membrane.WigglyNess), holder.FilamentPili);
+        }
+        else
+        {
+            return;
+        }
+
         if (physics.InternalDisableCollisionState)
             world.SetBodyCollisionsEnabledState(body, false);
     }

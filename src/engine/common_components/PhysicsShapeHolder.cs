@@ -28,6 +28,8 @@ public struct PhysicsShapeHolder : IArchivableComponent
 
     internal List<FilamentPhysics.Pilus>? FilamentPili;
 
+    internal FilamentPhysics.ColonyLayout? ColonyLinks;
+
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ThriveArchiveObjectType ArchiveObjectType => ThriveArchiveObjectType.ComponentPhysicsShapeHolder;
 

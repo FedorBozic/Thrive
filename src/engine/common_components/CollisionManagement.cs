@@ -140,6 +140,9 @@ public static class CollisionManagementHelpers
             count += chain.ExtraContacts;
         }
 
+        if (collisionManagement.RecordingBody is { HasResolvedContacts: true } recording)
+            collisions = recording.ResolvedContacts!;
+
 #if DEBUG
         if (count > collisions.Length)
         {

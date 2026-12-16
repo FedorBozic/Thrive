@@ -13,6 +13,9 @@ using Godot;
 public class PhysicalWorld : IDisposable
 {
     private readonly List<FilamentPhysics> filaments = new();
+    private readonly HashSet<NativePhysicsBody> recordingBodies = new();
+    private readonly Dictionary<nint, uint[]> colonySubShapes = new();
+    private readonly List<NativePhysicsBody> remappedContacts = new();
     private float pendingJointTime;
     private bool disposed;
     private bool stackAllocWarned;
@@ -329,6 +332,11 @@ public class PhysicalWorld : IDisposable
 #endif
 
         // As the body will be forcefully destroyed, all the collision writing resources can be freed
+        lock (recordingBodies)
+        {
+            recordingBodies.Remove(body);
+        }
+
         body.NotifyCollisionRecordingStopped();
 
         if (dispose)
@@ -472,6 +480,8 @@ public class PhysicalWorld : IDisposable
 
         if (body.Filament is { } chain)
         {
+            chain.Colony?.Swimming = movementImpulse.LengthSquared() > 0.000001f;
+
             movementImpulse /= chain.Bodies.Length;
             foreach (var link in chain.Bodies)
             {
@@ -502,6 +512,8 @@ public class PhysicalWorld : IDisposable
 
         if (body.Filament is { } chain)
         {
+            chain.Colony?.Swimming = false;
+
             foreach (var link in chain.Bodies)
             {
                 if (link != body)
@@ -837,6 +849,11 @@ public class PhysicalWorld : IDisposable
             throw new Exception("Native side collision recording start failed");
         }
 
+        lock (recordingBodies)
+        {
+            recordingBodies.Add(body);
+        }
+
         body.ContactCountPointer = receiverOfAddressOfCollisionCount;
         return collisionsArray;
     }
@@ -849,6 +866,11 @@ public class PhysicalWorld : IDisposable
         CheckIfDisposedAfterNativeCall();
         body.CheckIfDisposedAfterNativeCall();
 #endif
+
+        lock (recordingBodies)
+        {
+            recordingBodies.Remove(body);
+        }
 
         body.NotifyCollisionRecordingStopped();
     }
@@ -995,6 +1017,18 @@ public class PhysicalWorld : IDisposable
 #endif
     }
 
+    internal FilamentPhysics ArticulateColony(NativePhysicsBody body, in Entity owner,
+        FilamentPhysics.ColonyLayout layout)
+    {
+        var chain = new FilamentPhysics(this, body, owner, layout);
+        filaments.Add(chain);
+        body.Filament = chain;
+        for (int i = 0; i < chain.Bodies.Length; ++i)
+            colonySubShapes.Add(chain.Bodies[i].AccessBodyInternal(), chain.MemberIndices(i));
+
+        return chain;
+    }
+
     internal FilamentPhysics Articulate(NativePhysicsBody body, in Entity owner, MembranePointData data,
         float mass, float flexibility, IReadOnlyList<FilamentPhysics.Pilus>? pili = null)
     {
@@ -1057,6 +1091,12 @@ public class PhysicalWorld : IDisposable
         if (body.Filament is not { } chain)
             return;
 
+        if (chain.Colony != null)
+        {
+            foreach (var link in chain.Bodies)
+                colonySubShapes.Remove(link.AccessBodyInternal());
+        }
+
         body.Filament = null;
         filaments.Remove(chain);
         chain.Remove();
@@ -1070,7 +1110,56 @@ public class PhysicalWorld : IDisposable
         foreach (var chain in filaments)
             chain.Solve(Math.Clamp(pendingJointTime, 1.0f / 120, 0.1f));
 
+        ResolveColonyContacts();
         pendingJointTime = 0;
+    }
+
+    // A predator sees the local shape index of the struck link. Translate to the original compound
+    // index after all chains have merged contacts, without altering Jolt's persistent contact buffers.
+    private void ResolveColonyContacts()
+    {
+        foreach (var previous in remappedContacts)
+            previous.HasResolvedContacts = false;
+
+        remappedContacts.Clear();
+        if (colonySubShapes.Count == 0)
+            return;
+
+        lock (recordingBodies)
+        {
+            foreach (var body in recordingBodies)
+            {
+                var contacts = body.Filament?.MergedContacts ?? body.ActiveCollisions;
+                if (contacts == null)
+                    continue;
+
+                int count = Math.Min(contacts.Length,
+                    FilamentPhysics.ContactCount(body) + (body.Filament?.ExtraContacts ?? 0));
+                for (int i = 0; i < count; ++i)
+                {
+                    ref readonly var contact = ref contacts[i];
+                    if (!colonySubShapes.TryGetValue(contact.SecondBody, out var indices))
+                        continue;
+
+                    uint local = indices.Length == 1 ? 0 : contact.SecondSubShapeData;
+                    if (local >= indices.Length)
+                        continue;
+
+                    if (!body.HasResolvedContacts)
+                    {
+                        if (body.ResolvedContacts == null || body.ResolvedContacts.Length < contacts.Length)
+                            body.ResolvedContacts = new PhysicsCollision[contacts.Length];
+
+                        Array.Copy(contacts, body.ResolvedContacts, count);
+                        body.HasResolvedContacts = true;
+                        remappedContacts.Add(body);
+                    }
+
+                    body.ResolvedContacts![i] = new PhysicsCollision(contact, contact.FirstSubShapeData,
+                        indices[local]);
+                }
+            }
+        }
     }
 
     private void ReleaseUnmanagedResources()
