@@ -72,7 +72,7 @@ public partial class Membrane : MeshInstance3D
     private Vector3 fluidVelocity;
     private Vector3 fluidLag;
     private FilamentMotion? filament;
-    private List<(Node3D Wrapper, Transform3D RestTransform)>? filamentAttachments;
+    private List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus)>? filamentAttachments;
     private List<(ShaderMaterial Material, Vector2 Center, Vector2 Axis)>? fluidInteriors;
 
     public FilamentPhysics? Articulation { get; set; }
@@ -252,8 +252,8 @@ public partial class Membrane : MeshInstance3D
             SetLinks(chain.Offsets);
             if (filamentAttachments != null)
             {
-                foreach (var (wrapper, rest) in filamentAttachments)
-                    wrapper.Transform = chain.Deform(rest);
+                foreach (var (wrapper, rest, pilus) in filamentAttachments)
+                    wrapper.Transform = pilus ? chain.DeformPilus(rest) : chain.Deform(rest);
             }
         }
         else if (Articulation != null)
@@ -405,13 +405,13 @@ public partial class Membrane : MeshInstance3D
         filamentAttachments?.Clear();
     }
 
-    public void RegisterFilamentAttachment(Node3D wrapper, Transform3D rest)
+    public void RegisterFilamentAttachment(Node3D wrapper, Transform3D rest, bool pilus)
     {
         if (filament == null)
             return;
 
-        filamentAttachments ??= new List<(Node3D Wrapper, Transform3D RestTransform)>();
-        filamentAttachments.Add((wrapper, rest));
+        filamentAttachments ??= new List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus)>();
+        filamentAttachments.Add((wrapper, rest, pilus));
         wrapper.Transform = filament.Deform(rest);
     }
 
@@ -625,7 +625,7 @@ public partial class Membrane : MeshInstance3D
         if (filamentAttachments == null)
             return;
 
-        foreach (var (wrapper, rest) in filamentAttachments)
+        foreach (var (wrapper, rest, _) in filamentAttachments)
             wrapper.Transform = motion.Deform(rest);
     }
 

@@ -187,6 +187,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
             extraData.MicrobeShapesCount = 0;
             extraData.TotalShapeCount = 0;
             extraData.PilusCount = 0;
+            extraData.PilusInjectisomeCount = 0;
 
             // TODO: background thread shape creation to not take up main thread time (or maybe at least the
             // density calculation?)
@@ -195,11 +196,16 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
 
             ref var specializationFactor = ref entity.Get<SpecializationFactor>();
 
-            // Compound bodies have special colony and pilus sub-shape indices. Keep them intact.
-            shapeHolder.FilamentMembrane = !requiresCompoundShape &&
+            // Colonies need a single body with one sub-shape per member. Standalone filament pili
+            // are redistributed to the links when the physics body is created.
+            shapeHolder.FilamentMembrane = colonyMembranes == null && cellProperties.IsBacteria &&
                 membrane.MembraneData.Hydrodynamics is { BendLimit: >= 0.15f } ?
                     membrane :
                     null;
+
+            shapeHolder.FilamentPili = shapeHolder.FilamentMembrane != null && requiresCompoundShape ?
+                new List<FilamentPhysics.Pilus>() :
+                null;
 
             if (!requiresCompoundShape)
             {
@@ -223,7 +229,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                 {
                     shapeHolder.Shape = CreateCompoundMicrobeShape(ref extraData, ref organelles,
                         ref cellProperties, ref specializationFactor, entity, combinedData, null, rawData,
-                        count, colonyMembranes);
+                        count, colonyMembranes, shapeHolder.FilamentPili);
                 }
 
                 if (colonyMembranes != null)
@@ -295,7 +301,8 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
             Quaternion Rotation)> combinedData,
         List<(Entity Entity, OrganelleLayout<PlacedOrganelle> Organelles, Vector3 ExtraOffset,
             Quaternion ExtraRotation)>? memberOrganelles, Vector2[] membraneVertices, int vertexCount,
-        List<(Membrane Membrane, bool Bacteria)>? colonyMembranes)
+        List<(Membrane Membrane, bool Bacteria)>? colonyMembranes,
+        List<FilamentPhysics.Pilus>? filamentPili = null)
     {
         UpdateRotationRate(ref organelles, specializationFactor.TotalSpecializationBonus);
 
@@ -402,7 +409,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                 }
 
                 combinedData.Add(CreatePilusShape(ref extraData, ref cellProperties, organelle, Vector3.Zero,
-                    Quaternion.Identity));
+                    Quaternion.Identity, filamentPili));
             }
         }
 
@@ -438,7 +445,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                 if (organelle.Definition.HasPilusComponent && organelle.Upgrades.HasInjectisomeUpgrade())
                 {
                     combinedData.Add(CreatePilusShape(ref extraData, ref cellProperties, organelle, Vector3.Zero,
-                        Quaternion.Identity));
+                        Quaternion.Identity, filamentPili));
                     ++extraData.PilusInjectisomeCount;
                 }
             }
@@ -486,7 +493,8 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
 
     private (PhysicsShape Shape, Vector3 Position, Quaternion Rotation) CreatePilusShape(
         ref MicrobePhysicsExtraData extraData, ref CellProperties cellProperties,
-        PlacedOrganelle placedOrganelle, Vector3 extraOffset, Quaternion extraRotation)
+        PlacedOrganelle placedOrganelle, Vector3 extraOffset, Quaternion extraRotation,
+        List<FilamentPhysics.Pilus>? filamentPili = null)
     {
         var externalPosition = cellProperties.CalculateExternalOrganellePosition(placedOrganelle.Position,
             placedOrganelle.Orientation, out var rotation);
@@ -496,6 +504,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         var (position, orientation) =
             placedOrganelle.CalculatePhysicsExternalTransform(externalPosition, rotation, physicsScale);
 
+        filamentPili?.Add(new FilamentPhysics.Pilus(prokaryoticPilus.Value, externalPosition, position, orientation));
         ++extraData.PilusCount;
         ++extraData.TotalShapeCount;
 

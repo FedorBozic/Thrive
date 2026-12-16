@@ -645,7 +645,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                 organelleContainer.CreatedOrganelleVisuals.Add(placedOrganelle, wrapper);
             }
 
-            membrane.RegisterFilamentAttachment(wrapper, transform);
+            membrane.RegisterFilamentAttachment(wrapper, transform, placedOrganelle.Definition.HasPilusComponent);
 
             // Visuals already exist
             var graphics = placedOrganelle.OrganelleGraphics;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Arch.Core;
 using Godot;
@@ -24,8 +25,12 @@ public sealed class FilamentPhysics
     private readonly int middle;
     private readonly float spacing;
 
+    // Each compound starts with the link disc. Its following indices are local to this link, whereas
+    // gameplay expects all ordinary pili before all injectisomes across the entire cell.
+    private readonly uint[]?[]? pilusIndices;
+
     internal FilamentPhysics(PhysicalWorld world, NativePhysicsBody root, in Entity owner, MembranePointData data,
-        float mass, float flexibility)
+        float mass, float flexibility, IReadOnlyList<Pilus>? pili)
     {
         this.world = world;
         this.root = root;
@@ -59,18 +64,27 @@ public sealed class FilamentPhysics
         var (origin, rotation) = world.ReadBodyPosition(root);
         var velocity = world.ReadBodyVelocity(root).Velocity;
         var direction = rotation * shape.Axis;
+        if (pili is { Count: > 0 })
+        {
+            pilusIndices = new uint[count][];
+            foreach (var pilus in pili)
+                mass -= pilus.Shape.GetMass();
+        }
+
         using var disc = PhysicsShape.CreateCylinder(0.5f, radius, mass / (count * MathF.PI * radius * radius));
-        world.ChangeBodyShape(root, disc);
         for (int i = 0; i < count; ++i)
         {
             positions[i] = origin + direction * ((i - middle) * spacing);
+            using var compound = pili == null ? null : CreateLinkShape(i, disc, pili);
+            var collider = compound ?? disc;
             if (i == middle)
             {
+                world.ChangeBodyShape(root, collider);
                 Bodies[i] = root;
                 continue;
             }
 
-            var link = world.CreateMovingBodyWithAxisLock(disc, positions[i], rotation, Vector3.Up, true);
+            var link = world.CreateMovingBodyWithAxisLock(collider, positions[i], rotation, Vector3.Up, true);
             Bodies[i] = link;
             link.SetEntityReference(owner);
             world.SetBodyVelocity(link, velocity, Vector3.Zero);
@@ -89,6 +103,7 @@ public sealed class FilamentPhysics
     public float LinkScale { get; }
     public int ExtraContacts { get; private set; }
     public bool Removed { get; private set; }
+    internal PhysicsCollision[]? MergedContacts { get; private set; }
 
     public void ApplyCurrents(Func<Vector2, Vector2> velocityAt, float strength)
     {
@@ -125,6 +140,15 @@ public sealed class FilamentPhysics
         var offset = new Vector3(a.X, 0, a.Y) + step * (index - i) + (normal - side) * rest.Origin.Dot(side);
         float angle = MathF.Atan2(tangent.Dot(side), tangent.Dot(axis));
         return new Transform3D(rest.Basis.Rotated(Vector3.Up, -angle), rest.Origin + offset);
+    }
+
+    internal Transform3D DeformPilus(Transform3D rest)
+    {
+        // Use exactly the rigid frame of the supporting link, including extrapolation past the poles.
+        int index = NearestLink(rest.Origin);
+        var center = shape.Axis * ((index - middle) / LinkScale);
+        var frame = LinkFrame(index);
+        return new Transform3D(frame.Basis * rest.Basis, frame * (rest.Origin - center));
     }
 
     internal void Remove()
@@ -165,6 +189,17 @@ public sealed class FilamentPhysics
         var contacts = root.ActiveCollisions;
         int rootCount = ContactCount(root);
         int total = rootCount;
+        if (pilusIndices != null && contacts != null)
+        {
+            // Never rewrite Jolt's pinned contact records. The native listener can reuse them next tick.
+            if (MergedContacts == null || MergedContacts.Length != contacts.Length)
+                MergedContacts = new PhysicsCollision[contacts.Length];
+
+            contacts = MergedContacts;
+            for (int j = 0; j < rootCount; ++j)
+                contacts[j] = MapContact(middle, root.ActiveCollisions![j]);
+        }
+
         for (int i = 0; i < Bodies.Length; ++i)
         {
             var link = Bodies[i];
@@ -179,7 +214,7 @@ public sealed class FilamentPhysics
 
             for (int j = 0; j < count && total < contacts.Length; ++j)
             {
-                ref var collision = ref link.ActiveCollisions![j];
+                var collision = MapContact(i, link.ActiveCollisions![j]);
                 if (!AlreadyRecorded(contacts, total, collision))
                     contacts[total++] = collision;
             }
@@ -238,13 +273,30 @@ public sealed class FilamentPhysics
             var correction = positions[i] - freePositions[i];
             if (correction.LengthSquared() > 0.00000001f)
             {
-                world.SetLinkPosition(Bodies[i], positions[i]);
+                if (i == middle || pilusIndices?[i] == null)
+                    world.SetLinkPosition(Bodies[i], positions[i]);
+
                 world.SetLinkVelocity(Bodies[i], velocities[i] + (correction / delta).LimitLength(8));
             }
 
             var offset = inverse * (positions[i] - positions[middle]) / Constants.BACTERIA_CELL_SCALE -
                 shape.Axis * ((i - middle) / LinkScale);
             Offsets[i] = new Vector4(offset.X, offset.Z, LinkScale, middle);
+        }
+
+        if (pilusIndices == null)
+            return;
+
+        // Compute the link tangents only after both neighbours' offsets are current. The middle link
+        // keeps the steering rotation. Plain discs are rotationally symmetric and need no pose update.
+        for (int i = 0; i < Bodies.Length; ++i)
+        {
+            if (i == middle || pilusIndices[i] == null)
+                continue;
+
+            var orientation = rotation * LinkFrame(i).Basis.GetRotationQuaternion();
+            world.SetBodyPositionAndRotation(Bodies[i], positions[i], orientation);
+            world.SetOnlyBodyAngularVelocity(Bodies[i], Vector3.Zero);
         }
     }
 
@@ -261,13 +313,60 @@ public sealed class FilamentPhysics
         for (int i = 0; i < count; ++i)
         {
             if (contacts[i].SecondEntity == candidate.SecondEntity &&
-                contacts[i].SecondSubShapeData == candidate.SecondSubShapeData)
+                contacts[i].SecondSubShapeData == candidate.SecondSubShapeData &&
+                contacts[i].FirstSubShapeData == candidate.FirstSubShapeData)
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private int NearestLink(Vector3 anchor)
+    {
+        return Math.Clamp(middle + (int)MathF.Round(anchor.Dot(shape.Axis) * LinkScale), 0, Bodies.Length - 1);
+    }
+
+    private Transform3D LinkFrame(int index)
+    {
+        if (index == middle)
+            return Transform3D.Identity;
+
+        return Deform(new Transform3D(Basis.Identity, shape.Axis * ((index - middle) / LinkScale)));
+    }
+
+    private PhysicsShape? CreateLinkShape(int index, PhysicsShape disc, IReadOnlyList<Pilus> pili)
+    {
+        List<(PhysicsShape Shape, Vector3 Position, Quaternion Rotation)>? parts = null;
+        List<uint>? indices = null;
+        for (int i = 0; i < pili.Count; ++i)
+        {
+            var pilus = pili[i];
+            if (NearestLink(pilus.Anchor) != index)
+                continue;
+
+            parts ??= [(disc, Vector3.Zero, Quaternion.Identity)];
+            indices ??= [0];
+            var center = shape.Axis * ((index - middle) * spacing);
+            parts.Add((pilus.Shape, pilus.Position - center, pilus.Rotation));
+            indices.Add((uint)i + 1);
+        }
+
+        if (parts == null)
+            return null;
+
+        pilusIndices![index] = indices!.ToArray();
+        return PhysicsShape.CreateCombinedShapeStatic(parts);
+    }
+
+    private PhysicsCollision MapContact(int index, in PhysicsCollision collision)
+    {
+        var indices = pilusIndices?[index];
+        if (indices == null || collision.FirstSubShapeData >= indices.Length)
+            return collision;
+
+        return new PhysicsCollision(collision, indices[collision.FirstSubShapeData]);
     }
 
     private bool AllowCollision(ref PhysicsCollision collision)
@@ -284,4 +383,7 @@ public sealed class FilamentPhysics
         return MathF.PI * shape.FilamentFrame.W *
             (muscle.Bend.Z * MathF.Cos(MathF.PI * u) - muscle.Bend.W * MathF.Sin(MathF.PI * u));
     }
+
+    // Anchor is in membrane coordinates. Position and rotation describe the scaled physics cylinder.
+    internal readonly record struct Pilus(PhysicsShape Shape, Vector3 Anchor, Vector3 Position, Quaternion Rotation);
 }

@@ -174,7 +174,7 @@ public partial class PhysicsBodyCreationSystem : BaseSystem<World, float>
 
         var world = worldSimulationWithPhysics.PhysicalWorld;
         membrane.Articulation = world.Articulate(body, entity, membrane.MembraneData, holder.Shape!.GetMass(),
-            MathF.Sqrt(membrane.WigglyNess));
+            MathF.Sqrt(membrane.WigglyNess), holder.FilamentPili);
         if (physics.InternalDisableCollisionState)
             world.SetBodyCollisionsEnabledState(body, false);
     }

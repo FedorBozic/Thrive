@@ -1,5 +1,6 @@
 ﻿namespace Components;
 
+using System.Collections.Generic;
 using SharedBase.Archive;
 
 /// <summary>
@@ -24,6 +25,8 @@ public struct PhysicsShapeHolder : IArchivableComponent
     ///   Will be automatically reset to false afterwards.
     /// </summary>
     public bool UpdateBodyShapeIfCreated;
+
+    internal List<FilamentPhysics.Pilus>? FilamentPili;
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ThriveArchiveObjectType ArchiveObjectType => ThriveArchiveObjectType.ComponentPhysicsShapeHolder;

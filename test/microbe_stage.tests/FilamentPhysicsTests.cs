@@ -10,6 +10,77 @@ using static GdUnit4.Assertions;
 public class FilamentPhysicsTests
 {
     [TestCase]
+    public void PiliOnOppositeLinksFollowTheBendAndKeepTheirContactIndices()
+    {
+        using var entities = ThriveWorld.Create();
+        using var world = PhysicalWorld.Create();
+        var owner = entities.Create();
+        var other = entities.Create();
+        var data = CreateOutline();
+        using var disc = PhysicsShape.CreateCylinder(0.5f, 0.65f);
+        using var pilus = PhysicsShape.CreateCylinder(1.15f, 0.25f);
+        using var obstacle = PhysicsShape.CreateCylinder(0.5f, 0.45f);
+        var body = world.CreateMovingBodyWithAxisLock(disc, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
+        body.SetEntityReference(owner);
+        var anchor = new Vector3(1.3f, 0, 5.2f);
+        var orientation = new Quaternion(Vector3.Back, MathF.PI / 2);
+        var center = (anchor + Vector3.Right) * Constants.BACTERIA_CELL_SCALE;
+        var chain = world.Articulate(body, owner, data, 10000 + 2 * pilus.GetMass(), 1,
+        [
+            new FilamentPhysics.Pilus(pilus, -anchor, -center, orientation),
+            new FilamentPhysics.Pilus(pilus, anchor, center, orientation),
+        ]);
+        var contacts = new CollisionManagement { RecordingBody = body };
+        contacts.ActiveCollisions = world.BodyStartCollisionRecording(body, 8, out contacts.ActiveCollisionCountPtr);
+        var rock = world.CreateStaticBody(obstacle, new Vector3(2.95f, 0, 2.6f), Quaternion.Identity);
+        rock.SetEntityReference(other);
+        var extra = new MicrobePhysicsExtraData { MicrobeShapesCount = 1, PilusCount = 2, PilusInjectisomeCount = 1 };
+        bool hit = false;
+        float bend = 0;
+        try
+        {
+            world.ApplyBodyMicrobeControl(body, Vector3.Right * 650, Quaternion.Identity, 0.3f);
+            for (int step = 0; step < 45; ++step)
+            {
+                world.ProcessPhysics(1.0f / 60);
+                int count = contacts.GetActiveCollisions(out var collisions);
+                for (int i = 0; i < count; ++i)
+                {
+                    ref var contact = ref collisions![i];
+                    AssertThat(contact.SecondEntity == other).IsTrue();
+                    if (!extra.IsSubShapePilus(contact.FirstSubShapeData))
+                        continue;
+
+                    AssertThat(extra.IsSubShapeInjectisomeIfIsPilus(contact.FirstSubShapeData)).IsTrue();
+                    hit = true;
+                }
+
+                var pose = chain.DeformPilus(new Transform3D(Basis.Identity, anchor));
+                var root = world.ReadBodyPosition(body);
+                float offset = anchor.Dot(data.Hydrodynamics!.Axis) * chain.LinkScale;
+                int middle = chain.Bodies.Length / 2;
+                int index = Math.Clamp(middle + (int)MathF.Round(offset), 0, chain.Bodies.Length - 1);
+                var link = world.ReadBodyPosition(chain.Bodies[index]);
+                var local = center - data.Hydrodynamics!.Axis * ((index - middle) *
+                    Constants.BACTERIA_CELL_SCALE / chain.LinkScale);
+                var visual = root.Position + root.Rotation * ((pose * Vector3.Right) * Constants.BACTERIA_CELL_SCALE);
+                AssertThat(visual.DistanceTo(link.Position + link.Rotation * local)).IsLess(0.002f);
+                bend = Math.Max(bend, pose.Origin.DistanceTo(anchor));
+            }
+
+            AssertThat(hit).IsTrue();
+            AssertThat(bend).IsGreater(0.1f);
+            world.ChangeBodyShape(body, disc);
+            AssertThat(chain.Removed).IsTrue();
+        }
+        finally
+        {
+            world.DestroyBody(rock);
+            world.DestroyBody(body);
+        }
+    }
+
+    [TestCase]
     public void BroadsideContactBendsLinksAndReleasesAfterObstacleRemoval()
     {
         using var entities = ThriveWorld.Create();

@@ -996,9 +996,9 @@ public class PhysicalWorld : IDisposable
     }
 
     internal FilamentPhysics Articulate(NativePhysicsBody body, in Entity owner, MembranePointData data,
-        float mass, float flexibility)
+        float mass, float flexibility, IReadOnlyList<FilamentPhysics.Pilus>? pili = null)
     {
-        var chain = new FilamentPhysics(this, body, owner, data, mass, flexibility);
+        var chain = new FilamentPhysics(this, body, owner, data, mass, flexibility, pili);
         filaments.Add(chain);
         body.Filament = chain;
         return chain;

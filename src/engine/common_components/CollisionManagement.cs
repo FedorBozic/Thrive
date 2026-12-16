@@ -134,7 +134,11 @@ public static class CollisionManagementHelpers
         }
 
         var count = Marshal.ReadInt32(collisionManagement.ActiveCollisionCountPtr);
-        count += collisionManagement.RecordingBody?.Filament?.ExtraContacts ?? 0;
+        if (collisionManagement.RecordingBody?.Filament is { } chain)
+        {
+            collisions = chain.MergedContacts ?? collisions;
+            count += chain.ExtraContacts;
+        }
 
 #if DEBUG
         if (count > collisions.Length)
