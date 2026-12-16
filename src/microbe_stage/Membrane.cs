@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Components;
 using Godot;
 using Systems;
 
@@ -52,6 +53,10 @@ public partial class Membrane : MeshInstance3D
 
     private string? currentlyLoadedAlbedoTexture;
 
+    private float ruptureLocation;
+    private Vector2 ruptureSite;
+    private Vector2 ruptureNormal;
+    private CytoplasmSpill? spill;
     private float healthFraction = 1.0f;
     private float wigglyNess = 1.0f;
     private float sizeWigglyNessDampeningFactor = 0.22f;
@@ -120,6 +125,13 @@ public partial class Membrane : MeshInstance3D
             bool reapply = membraneData != null!;
 
             membraneData = value;
+            if (ruptureLocation > 0)
+            {
+                float location = ruptureLocation;
+                ruptureLocation = 0;
+                PrepareRupture(location);
+            }
+
             IsChangingShape = false;
 
             // This needs to be marked dirty purely to support swapping membrane types, other shader parameters would
@@ -361,6 +373,32 @@ public partial class Membrane : MeshInstance3D
         mucocystAnimationMeshInstance.Visible = visible;
     }
 
+    /// <summary>
+    ///   Choose a continuous point on the undeformed perimeter, so the tear follows the cell even when
+    ///   its physics links move. Twice the area divided by perimeter provides a local scale for long rods.
+    /// </summary>
+    public void PrepareRupture(float location)
+    {
+        if (location.Equals(ruptureLocation))
+            return;
+
+        ruptureLocation = location;
+        if (location <= 0 || membraneData.VertexCount < 3)
+        {
+            spill?.RestoreOrganelles();
+            spill?.QueueFree();
+            spill = null;
+            ruptureNormal = Vector2.Zero;
+            MembraneShaderMaterial!.SetShaderParameter("ruptureSite", Vector4.Zero);
+            return;
+        }
+
+        (ruptureSite, ruptureNormal) = CalculateRupture(membraneData, location);
+        MembraneShaderMaterial!.SetShaderParameter("ruptureSite",
+            new Vector4(ruptureSite.X, ruptureSite.Y, ruptureNormal.X, ruptureNormal.Y));
+        MembraneShaderMaterial.SetShaderParameter("ruptureCenter", membraneData.AverageVertex);
+    }
+
     public void ClearOrganelleMotion()
     {
         fluidInteriors?.Clear();
@@ -385,10 +423,91 @@ public partial class Membrane : MeshInstance3D
         fluidInteriors.Add((material, center, axis));
     }
 
+    internal static (Vector2 Site, Vector2 Normal) CalculateRupture(MembranePointData data, float location)
+    {
+        var points = data.Vertices2D.AsSpan(0, data.VertexCount);
+        if (points.Length < 3)
+            return default;
+
+        float perimeter = 0;
+        float twiceArea = 0;
+        var previous = points[^1];
+        foreach (var point in points)
+        {
+            perimeter += previous.DistanceTo(point);
+            twiceArea += previous.Cross(point);
+            previous = point;
+        }
+
+        float remaining = perimeter * location;
+        float width = Math.Clamp(Math.Abs(twiceArea) / Math.Max(perimeter, 0.001f), 0.6f, 4);
+        for (int i = 0; i < points.Length; ++i)
+        {
+            var a = points[i];
+            var b = points[(i + 1) % points.Length];
+            float length = a.DistanceTo(b);
+            if (length > 0 && (remaining <= length || i == points.Length - 1))
+            {
+                var site = a.Lerp(b, remaining / length);
+                var normal = (b - a).Orthogonal().Normalized() * (twiceArea < 0 ? -width : width);
+                return (site, normal);
+            }
+
+            remaining -= length;
+        }
+
+        return default;
+    }
+
+    internal void UpdateCytoplasmSpill(float progress, Dictionary<PlacedOrganelle, Node3D>? visuals,
+        StringName dissolve, OrganelleRelease? release)
+    {
+        if (progress >= 1)
+        {
+            spill?.RestoreOrganelles();
+            spill?.QueueFree();
+            spill = null;
+            return;
+        }
+
+        if (progress < CytoplasmSpill.Start || ruptureNormal == Vector2.Zero || !IsInsideTree())
+            return;
+
+        if (spill == null)
+        {
+            if (progress > CytoplasmSpill.End || !IsVisibleInTree())
+                return;
+
+            spill = new CytoplasmSpill();
+            AddChild(spill);
+            spill.GlobalTransform = Transform3D.Identity;
+        }
+
+        var local = GetRuptureFrame(progress, ruptureSite, ruptureNormal);
+        var source = GlobalTransform * local;
+        var normal = source.Basis * new Vector3(ruptureNormal.X, 0, ruptureNormal.Y);
+        spill.Advance(progress, source.Origin, new Vector2(normal.X, normal.Z),
+            new Vector2(recentVelocity.X, recentVelocity.Y), fluidCurrentsSystem, visuals, dissolve, release);
+    }
+
+    internal Transform3D GetRuptureFrame(float progress, Vector2 site, Vector2 normal)
+    {
+        // Follow the mouth just inside the lips. Keep the pressure and collapse curves in sync with
+        // Membrane.gdshader. Emitted material remains in world space even as the filament bends away.
+        float pressure = 1 - MathUtils.SmoothStep((progress - 0.093f) / 0.067f);
+        float opening = MathUtils.SmoothStep((progress - 0.085f) / 0.095f);
+        float collapse = MathUtils.SmoothStep((progress - 0.115f) / 0.525f);
+        var mouth = site + normal * (0.34f * pressure - 0.09f * opening - 0.08f - 0.13f * collapse)
+            - (site - membraneData.AverageVertex) * (0.11f * collapse);
+        var rest = new Transform3D(Basis.Identity, new Vector3(mouth.X, 0, mouth.Y));
+        return Articulation is { Removed: false } chain ? chain.Deform(rest) : filament?.Deform(rest) ?? rest;
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
+            spill?.Dispose();
             healthParameterName.Dispose();
             wigglynessParameterName.Dispose();
             movementWigglynessParameterName.Dispose();

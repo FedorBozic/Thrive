@@ -14,6 +14,72 @@ using static GdUnit4.Assertions;
 public class MicrobeSavingTests
 {
     [TestCase]
+    public void OrganelleCollisionRetainsItsScaleAndLegacyShapesUseTheirResource()
+    {
+        var loader = new CollisionShapeLoader("res://assets/models/organelles/Chloroplast.tscn", 1200)
+        {
+            OrganelleScale = 0.645f,
+            FallbackRadius = 1.26f,
+            ShapeLoaded = true,
+        };
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.Write("res://example.tres");
+        writer.Write(1000.0f);
+        ((ISArchiveWriter)writer).Write(true);
+        ((ISArchiveWriter)writer).Write(false);
+        loader.WriteToArchive(writer);
+        manager.OnFinishWrite(writer);
+
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        var legacy = CollisionShapeLoaderHelpers.ReadFromArchive(reader, 1);
+        var loaded = CollisionShapeLoaderHelpers.ReadFromArchive(reader, loader.CurrentArchiveVersion);
+        manager.OnFinishRead(reader);
+        AssertThat(legacy.OrganelleScale).IsEqual(0.0f);
+        AssertThat(legacy.CollisionResourcePath).IsEqual("res://example.tres");
+        AssertThat(loaded.ShapeLoaded).IsFalse();
+        AssertThat(loaded.OrganelleScale).IsEqual(loader.OrganelleScale);
+        AssertThat(loaded.FallbackRadius).IsEqual(loader.FallbackRadius);
+        AssertThat(loaded.CollisionResourcePath).IsEqual(loader.CollisionResourcePath);
+    }
+
+    [TestCase]
+    public void RuptureResumesAtTheSavedSiteAndOlderDissolvesStayIntact()
+    {
+        var parameters = new MicrobeShaderParameters
+        {
+            DissolveValue = 0.37f,
+            DissolveAnimationSpeed = Constants.MEMBRANE_DISSOLVE_SPEED,
+            PlayAnimations = true,
+            RuptureLocation = 0.71f,
+        };
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.Write(parameters.DissolveValue);
+        writer.Write(parameters.DissolveAnimationSpeed);
+        ((ISArchiveWriter)writer).Write(parameters.PlayAnimations);
+        parameters.WriteToArchive(writer);
+        manager.OnFinishWrite(writer);
+
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        var legacy = MicrobeShaderParametersHelpers.ReadFromArchive(reader, 1);
+        var loaded = MicrobeShaderParametersHelpers.ReadFromArchive(reader, parameters.CurrentArchiveVersion);
+        manager.OnFinishRead(reader);
+        AssertThat(legacy.RuptureLocation).IsEqual(0.0f);
+        AssertThat(loaded.RuptureLocation).IsEqual(parameters.RuptureLocation);
+        AssertThat(loaded.DissolveValue).IsEqual(parameters.DissolveValue);
+        AssertThat(loaded.PlayAnimations).IsTrue();
+    }
+
+    [TestCase]
     public void BacterialShapeSurvivesCloningAndSaving()
     {
         var parameters = SimulationParameters.Instance;

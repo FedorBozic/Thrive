@@ -371,8 +371,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             throw new Exception("Membrane didn't set material to edit");
         tempMaterialsList.Add(membraneMaterial);
 
-        // TODO: should this hide organelles when the microbe is dead? (hiding / deleting organelle instances is
-        // also talked about in the microbe death system)
+        // Keep the original models available during death so the rupture can release them into the water.
 
         // The calling method ensures graphical instance is not null
         CreateOrganelleVisuals(spatialInstance.GraphicalInstance!, ref organelleContainer, ref cellProperties,

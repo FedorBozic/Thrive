@@ -31,6 +31,14 @@ public partial class OrganelleMeshWithChildren : MeshInstance3D
     [Export]
     public bool HasFluidInterior { get; private set; }
 
+    public void PrepareAsChunk()
+    {
+        Position = -(Basis * GetAabb().GetCenter());
+
+        // The contact plane belongs to the inside of a cell and must not tumble with the model.
+        GetNodeOrNull<GeometryInstance3D>("OrganelleContact")?.Hide();
+    }
+
     public void ApplyVisualVariation(Hex position)
     {
         if (deformableShadow == null)

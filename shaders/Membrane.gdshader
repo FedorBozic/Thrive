@@ -15,6 +15,10 @@ uniform sampler2D normal2Texture;
 uniform sampler2D dissolveTexture : source_color;
 uniform float dissolveValue : hint_range(0, 1) = 0.0f;
 
+// Local perimeter point and outward normal scaled to the cell's effective radius.
+uniform vec4 ruptureSite = vec4(0.0);
+uniform vec2 ruptureCenter = vec2(0.0);
+
 uniform float healthFraction : hint_range(0, 1) = 0.5f;
 uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
@@ -26,8 +30,42 @@ global uniform float microbeFluorescence;
 
 #include "res://shaders/Filament.gdshaderinc"
 
+// Rest coordinates keep the lips and the opening together on moving, articulated cells.
+vec2 woundCoordinates(vec2 p, float width) {
+    vec2 normal = ruptureSite.zw / width;
+    vec2 relative = (p - ruptureSite.xy) / width;
+    return vec2(dot(relative, vec2(-normal.y, normal.x)), -dot(relative, normal));
+}
+
+float pressurePulse(float t) {
+    return smoothstep(0.0, 0.084, t) * (1.0 - smoothstep(0.093, 0.16, t));
+}
+
 void vertex(){
     vec2 restPosition = VERTEX.xz;
+    float t = dissolveValue;
+    float width = length(ruptureSite.zw);
+    if (width > 0.0 && t > 0.0) {
+        vec2 wound = woundCoordinates(restPosition, width);
+        vec2 outward = ruptureSite.zw / width;
+        vec2 tangent = vec2(-outward.y, outward.x);
+        float local = exp(-dot(wound, wound) * 5.8);
+        float bulge = pressurePulse(t) * local;
+        float opening = smoothstep(0.085, 0.18, t);
+        float collapse = smoothstep(0.115, 0.64, t);
+        vec2 p = (restPosition - ruptureCenter) / width;
+        float fold = sin(8.0 * p.x + 2.0 * p.y + 1.2 * collapse + 1.3 * sin(4.0 * p.y));
+        float crease = sin(14.0 * dot(p, tangent) + 3.0 * fold);
+
+        // Inflate one patch, then pull its two edges apart as the cell loses pressure.
+        VERTEX.xz += width * (outward * (0.34 * bulge - 0.09 * opening * local)
+            + tangent * (0.11 * opening * local * smoothstep(0.0, 0.32, abs(wound.x)) * sign(wound.x)));
+        VERTEX.y *= 1.0 + 0.48 * bulge;
+        VERTEX.xz -= collapse * width * (0.11 * p + 0.13 * tangent * dot(p, tangent)
+            + 0.13 * outward + normalize(p + vec2(0.0001)) * (0.039 * fold + 0.018 * crease));
+        VERTEX.y *= 1.0 - collapse * (0.79 + 0.085 * fold + 0.05 * crease);
+        NORMAL.xz += outward * bulge * 0.44 + collapse * (0.17 * tangent * crease + 0.21 * outward * fold);
+    }
     float slope = bendFilament(VERTEX);
     vec2 axis = filamentFrame.xy;
     vec2 side = vec2(-axis.y, axis.x);
@@ -174,6 +212,8 @@ void fragment(){
         float pixel = length(fwidth(cellPosition));
         float visibility = cytoplasmStrength * (1.0 - smoothstep(0.11, 0.29, pixel))
             * (1.0 - smoothstep(0.52, 0.81, radius)) * (1.0 - smoothstep(0.28, 0.82, grazing));
+        if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0)
+            visibility *= 1.0 - smoothstep(0.10, 0.43, dissolveValue);
         if (visibility > 0.0) {
             float time = TIME + cytoplasmPhase;
             float freeSpace;
@@ -209,5 +249,41 @@ void fragment(){
         ROUGHNESS = 0.5f;
         SPECULAR = 1.0f;
     }
-    ALPHA *= round(cutoff);
+    float width = length(ruptureSite.zw);
+    if (width > 0.0) {
+        float t = dissolveValue;
+        vec2 wound = woundCoordinates(UV2 / -0.07, width);
+        float bulge = pressurePulse(t) * exp(-dot(wound, wound) * 5.8);
+        float opening = smoothstep(0.085, 0.18, t);
+        float collapse = smoothstep(0.115, 0.64, t);
+
+        // A widening, crooked split starts at the edge. The lips remain opaque longer than the film.
+        float seam = wound.x + 0.079 * sin(8.0 * wound.y) + 0.014 * sin(24.0 * wound.y);
+        float depth = max(wound.y, 0.0);
+        float torn = abs(seam) + 0.24 * depth + 0.14 * depth * depth + 0.032 * (dissolveTex.r - 0.5);
+        float gap = torn - 0.205 * opening;
+        float aa = clamp(fwidth(gap), 0.006, 0.07);
+        float lip = opening * (1.0 - smoothstep(0.006, 0.029 + aa, abs(gap)));
+        float curl = opening * exp(-140.0 * gap * gap);
+        float glint = 0.62 + 0.38 * sin(13.0 * wound.y + 4.0 * seam + 2.5 * normalmap2.x);
+        float rim = smoothstep(0.68, 0.99, radius);
+        vec2 p = (UV2 / -0.07 - ruptureCenter) / width;
+        float fold = 8.0 * p.x + 2.0 * p.y + 1.2 * collapse + 1.3 * sin(4.0 * p.y);
+        float ridge = smoothstep(0.86, 1.0, sin(fold + 0.45 * normalmap2.x));
+        float crease = smoothstep(0.92, 1.0, sin(fold - 0.65 + 0.36 * normalmap2.x));
+        float film = 0.5 + 0.5 * sin(4.0 * p.y + 1.7 * sin(3.0 * p.x));
+        vec3 pearl = mix(vec3(0.55, 0.80, 0.87), sqrt(max(tint.rgb, vec3(0.0))), 0.36);
+
+        ALBEDO = mix(ALBEDO, pearl * (0.28 + 0.38 * rim + 0.16 * ridge * film), collapse);
+        ALBEDO *= 1.0 - 0.46 * (curl - lip) - 0.12 * crease * collapse;
+        EMISSION *= 1.0 - 0.88 * collapse;
+        EMISSION += pearl * (0.27 * bulge + 0.41 * lip * glint + collapse * (0.17 * rim + 0.045 * ridge * film));
+        ROUGHNESS = mix(ROUGHNESS, 0.22, max(bulge, lip));
+        ALPHA = mix(ALPHA, 0.09 + 0.49 * rim + 0.085 * ridge * film + 0.048 * crease, collapse);
+        ALPHA = mix(ALPHA, 0.90, max(mix(curl, lip, 0.76), bulge));
+        ALPHA *= mix(1.0, smoothstep(-aa, aa, gap), smoothstep(0.085, 0.102, t));
+        ALPHA *= 1.0 - smoothstep(0.71, 1.0, t);
+    } else {
+        ALPHA *= round(cutoff);
+    }
 }

@@ -14,7 +14,7 @@ using Systems;
 /// </summary>
 public struct OrganelleContainer : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     /// <summary>
     ///   Instances of all the organelles in this entity. This is saved but components are not saved. This means
@@ -166,6 +166,11 @@ public struct OrganelleContainer : IArchivableComponent
     /// </summary>
     public Dictionary<PlacedOrganelle, Node3D>? CreatedOrganelleVisuals;
 
+    /// <summary>
+    ///   Reserved portions of the corpse that become separate entities as they exit the tear.
+    /// </summary>
+    internal OrganelleRelease? Release;
+
     // TODO: maybe put the process list refresh variable here and a some new system to regenerate the process list?
     // instead of just doing it when changing the organelles?
 
@@ -209,6 +214,18 @@ public struct OrganelleContainer : IArchivableComponent
         writer.Write(RotationSpeed);
         writer.Write(HasSignalingAgent);
         writer.Write(HasBindingAgent);
+        writer.Write(Release != null);
+        if (Release != null)
+        {
+            writer.Write(Release.Site);
+            writer.Write(Release.Normal);
+            writer.Write(Release.Progress);
+            writer.Write(Release.Spawned);
+            writer.WriteObject(Release.Compounds);
+            writer.Write(Release.Models.Count);
+            foreach (var model in Release.Models)
+                writer.WriteObject(model);
+        }
     }
 }
 
@@ -233,7 +250,7 @@ public static class OrganelleContainerHelpers
             hasAxon = reader.ReadBool();
         }
 
-        return new OrganelleContainer
+        var result = new OrganelleContainer
         {
             HasAxon = hasAxon,
             Organelles = reader.ReadObjectOrNull<OrganelleLayout<PlacedOrganelle>>(),
@@ -253,6 +270,26 @@ public static class OrganelleContainerHelpers
             HasSignalingAgent = reader.ReadBool(),
             HasBindingAgent = reader.ReadBool(),
         };
+
+        if (version >= 3 && reader.ReadBool())
+        {
+            var release = new OrganelleRelease
+            {
+                Site = reader.ReadVector2(),
+                Normal = reader.ReadVector2(),
+                Progress = reader.ReadFloat(),
+                Spawned = reader.ReadInt32(),
+                Compounds = reader.ReadObject<Dictionary<Compound, float>>(),
+            };
+
+            int count = reader.ReadInt32();
+            for (int i = 0; i < count; ++i)
+                release.Models.Add(reader.ReadObject<PlacedOrganelle>());
+
+            result.Release = release;
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -1012,4 +1049,46 @@ public static class OrganelleContainerHelpers
         // First actomyosin counts fully, and the other ones are then just a little effective
         return CellBodyPlanInternalCalculations.CalculateEffectiveActomyosinCount(actomyosin.Count);
     }
+}
+
+internal static class OrganelleReleaseHelpers
+{
+    public const float Transit = 0.18f;
+
+    public static float Start(int index, int count)
+    {
+        return 0.19f + index * Math.Min(0.065f, 0.24f / Math.Max(1, count - 1));
+    }
+
+    public static float Phase(int index)
+    {
+        return index * 2.39996f + 0.42f;
+    }
+
+    public static Vector2 Launch(Vector2 normal, Vector2 velocity, float phase)
+    {
+        float width = Math.Clamp(normal.Length(), 0.45f, 3);
+        var direction = normal.Normalized().Rotated(0.35f * MathF.Sin(phase));
+        return direction * (width * (4.9f + 0.9f * MathF.Cos(phase))) + velocity.LimitLength(6) * 0.45f;
+    }
+
+    public static Vector3 SpinAxis(float phase)
+    {
+        return new Vector3(MathF.Cos(phase), 0.55f * MathF.Sin(phase * 2), MathF.Sin(phase)).Normalized();
+    }
+
+    public static float Angle(float phase, float age)
+    {
+        return (3.8f + MathF.Cos(phase)) * (1 - MathF.Exp(-1.9f * age)) + 0.48f * age;
+    }
+}
+
+internal sealed class OrganelleRelease
+{
+    public readonly List<PlacedOrganelle> Models = new();
+    public required Dictionary<Compound, float> Compounds;
+    public Vector2 Site;
+    public Vector2 Normal;
+    public float Progress;
+    public int Spawned;
 }

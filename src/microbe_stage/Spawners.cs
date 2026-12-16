@@ -328,12 +328,13 @@ public static class SpawnHelpers
 
     public static Entity SpawnChunkWithoutFinalizing(IWorldSimulation worldSimulation,
         CommandBuffer commandRecorder, ChunkConfiguration chunkType, Vector3 location, Random random,
-        bool microbeDrop, Vector3 initialVelocity)
+        bool microbeDrop, Vector3 initialVelocity, (Quaternion Rotation, Vector3 Spin)? organelleMotion = null)
     {
         // Resolve the final chunk settings as the chunk configuration is a group of potential things
         var selectedMesh = chunkType.Meshes.Random(random);
 
-        // Chunk is spawned with random rotation (on the 2D plane if it's an Easter egg)
+        // Ejected organelles keep their orientation. Other chunks spawn with random rotation
+        // (on the 2D plane if it's an Easter egg).
         var rotationAxis = chunkType.EasterEgg ? new Vector3(0, 1, 0) : new Vector3(0, 1, 1);
 
         // Determine which signature to use
@@ -343,7 +344,7 @@ public static class SpawnHelpers
         bool hasRadiation = hasCompounds && chunkType.Compounds?.Any(x => x.Key == Compound.Radiation) == true;
         bool vents = hasCompounds && chunkType.VentAmount > 0;
         bool timedLife = chunkType.DespawnMode == ChunkConfiguration.ChunkDespawnMode.Timed;
-        bool simpleShape = selectedMesh.ConvexShapePath == null;
+        bool simpleShape = selectedMesh.ConvexShapePath == null && !organelleMotion.HasValue;
         bool engulfable = chunkType.Size > 0;
         bool usesDamageTouch = chunkType.Damages > 0 || chunkType.DeleteOnTouch;
 
@@ -378,6 +379,7 @@ public static class SpawnHelpers
         var entity = worldSimulation.CreateEntityDeferred(commandRecorder, GetChunkSignature(flags));
 
         commandRecorder.Set(entity, new WorldPosition(location,
+            organelleMotion?.Rotation ??
             new Quaternion(rotationAxis.Normalized(), 2 * MathF.PI * (float)random.NextDouble())));
 
         // TODO: redo chunk visuals with the loadable visual definitions
@@ -535,14 +537,25 @@ public static class SpawnHelpers
         {
             // Particles lock rotation to make sure they don't rotate on hit
             AxisLock = selectedMesh.IsParticles ? Physics.AxisLockType.YAxisWithRotation : Physics.AxisLockType.YAxis,
-            LinearDamping = Constants.CHUNK_PHYSICS_DAMPING,
+            LinearDamping = organelleMotion.HasValue ? 0.65f : Constants.CHUNK_PHYSICS_DAMPING,
+            AngularDamping = organelleMotion.HasValue ? 0.75f : null,
             Velocity = initialVelocity,
+            AngularVelocity = organelleMotion?.Spin ?? Vector3.Zero,
+            TrackVelocity = organelleMotion.HasValue,
         });
 
         if (simpleShape)
         {
             commandRecorder.Set(entity, new SimpleShapeCreator(SimpleShapeType.Sphere, chunkType.Radius,
                 chunkType.PhysicsDensity));
+        }
+        else if (organelleMotion.HasValue && selectedMesh.ConvexShapePath == null)
+        {
+            commandRecorder.Set(entity, new CollisionShapeLoader(selectedMesh.ScenePath, chunkType.PhysicsDensity)
+            {
+                OrganelleScale = chunkType.ChunkScale,
+                FallbackRadius = chunkType.Radius,
+            });
         }
         else
         {
