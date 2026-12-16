@@ -467,7 +467,9 @@ public static class OrganelleContainerHelpers
         reproduction.SetupRequiredBaseReproductionCompounds(baseReproductionCostFrom);
 
         // Unbind if a colony's master cell removed its binding agent.
-        if (!container.HasBindingAgent && entity.Has<MicrobeColony>())
+        // Wild bacteria instead use inherited adhesion, which persists through each division.
+        if (!container.HasBindingAgent && entity.Has<MicrobeColony>() &&
+            cellDefinition is not MicrobeSpecies { IsBacteria: true, ColonySize: > 1, PlayerSpecies: false })
         {
             var recorder = worldSimulation.StartRecordingEntityCommands();
             if (!MicrobeColonyHelpers.UnbindAll(entity, recorder, true, true))

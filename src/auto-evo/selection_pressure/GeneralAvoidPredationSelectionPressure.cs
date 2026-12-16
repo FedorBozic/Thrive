@@ -188,8 +188,16 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
                     return;
                 }
 
-                int cost = count == 1 ? AdhesionCost + (size - 3) * ResizeCost :
-                    size == 1         ? ResizeCost : Math.Max(1, Math.Abs(size - count)) * ResizeCost;
+                int cost = Math.Max(1, Math.Abs(size - count)) * ResizeCost;
+                if (count == 1)
+                {
+                    cost = AdhesionCost + (size - 3) * ResizeCost;
+                }
+                else if (size == 1)
+                {
+                    cost = ResizeCost;
+                }
+
                 if (cost > mp)
                     return;
 

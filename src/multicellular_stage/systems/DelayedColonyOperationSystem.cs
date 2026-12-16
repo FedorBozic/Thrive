@@ -23,6 +23,9 @@ using Godot;
 [WritesToComponent(typeof(BioProcesses))]
 [WritesToComponent(typeof(Spawned))]
 [ReadsComponent(typeof(MulticellularSpeciesMember))]
+[ReadsComponent(typeof(MicrobeSpeciesMember))]
+[ReadsComponent(typeof(Health))]
+[ReadsComponent(typeof(Engulfable))]
 [ReadsComponent(typeof(WorldPosition))]
 [ReadsComponent(typeof(CompoundStorage))]
 [RunsAfter(typeof(ColonyBindingSystem))]
@@ -159,6 +162,20 @@ public partial class DelayedColonyOperationSystem : BaseSystem<World, float>
 
             foreach (var pair in attachmentOrder)
             {
+                // A parent can die, be swallowed or lose its colony during the one tick between
+                // division and attachment. Let its already paid-for daughter survive independently.
+                var parent = pair.Delayed.FinishAttachingToColony;
+                if (pair.Cell.Has<MicrobeSpeciesMember>() &&
+                    (!parent.IsAliveAndHas<MicrobeColony>() || parent.Get<Health>().Dead ||
+                        parent.Get<Engulfable>().PhagocytosisStep != PhagocytosisPhase.None ||
+                        pair.Cell.Get<Health>().Dead))
+                {
+                    recorder.Remove<AttachedToEntity>(pair.Cell);
+                    pair.Cell.Get<Physics>().BodyDisabled = false;
+                    AllowDelayedEntityDespawning(pair.Cell);
+                    continue;
+                }
+
                 if (!pair.Delayed.FinishAttachingToColony.IsAlive())
                 {
                     GD.PrintErr("Delayed attach target entity is dead, ignoring attach request");

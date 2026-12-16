@@ -62,6 +62,143 @@ public class MicrobeReproductionSystemTests
         AssertEukaryoticRuntimeState(offspringMicrobe);
     }
 
+    [TestCase(3, false)]
+    [TestCase(7, true)]
+    [TestCase(8, false)]
+    [TestCase(17, false)]
+    public void BacterialDivisionFillsSitesAndPartitionsLivingCells(int size, bool compact)
+    {
+        using var simulation = new TestWorldSimulation();
+        var environment = new DummyMicrobeSpawnEnvironment();
+        var species = CreateBacterialSpecies(SimulationParameters.Instance);
+        species.ColonySize = size;
+        species.CompactColony = compact;
+        int births = 0;
+        var spawner = new DummySpawnSystem((in _) => ++births) { AllowReproduction = true };
+        using var reproduction = new MicrobeReproductionSystem(simulation, environment, spawner,
+            simulation.EntitySystem);
+        reproduction.SetWorld(new GameWorld(new WorldGenerationSettings()));
+        using var attachment = new DelayedColonyOperationSystem(simulation, environment, spawner,
+            simulation.EntitySystem);
+        var leader = SpawnAIMicrobe(simulation, environment, species);
+
+        void Grow(Entity parent)
+        {
+            int before = births;
+            RunReproductionUntilSpawnReported(parent, reproduction, simulation, () => births > before);
+            Assertions.AssertThat(births).IsGreater(before);
+            attachment.BeforeUpdate(SimulationStep);
+            attachment.Update(SimulationStep);
+            attachment.AfterUpdate(SimulationStep);
+            simulation.ProcessAll(SimulationStep);
+        }
+
+        for (int i = 2; i <= size; ++i)
+        {
+            Grow(leader);
+            Assertions.AssertThat(leader.Has<MicrobeColony>()).IsTrue();
+            var members = leader.Get<MicrobeColony>().ColonyMembers;
+            Assertions.AssertThat(members.Length).IsEqual(i);
+            Assertions.AssertThat(members[^1].Get<Physics>().BodyDisabled).IsTrue();
+            Assertions.AssertThat(members[^1].Has<CellDivisionCollisionDisabler>()).IsFalse();
+            Assertions.AssertThat(members.Skip(1).Select(c => c.Get<AttachedToEntity>().RelativePosition)
+                .Distinct().Count()).IsEqual(i - 1);
+        }
+
+        var original = leader.Get<MicrobeColony>().ColonyMembers;
+        spawner.AllowReproduction = false;
+        for (int i = 0; i < 130; ++i)
+        {
+            reproduction.BeforeUpdate(SimulationStep);
+            reproduction.Update(SimulationStep);
+            reproduction.AfterUpdate(SimulationStep);
+            simulation.ProcessAll(SimulationStep);
+        }
+
+        Assertions.AssertThat(births).IsEqual(size - 1);
+        var daughter = original.Single(c => c != leader && !c.Has<AttachedToEntity>());
+        Assertions.AssertThat(daughter.Get<Physics>().BodyDisabled).IsFalse();
+        var retained = leader.Get<MicrobeColony>().ColonyMembers;
+        var released = daughter.Has<MicrobeColony>() ? daughter.Get<MicrobeColony>().ColonyMembers : [daughter];
+        Assertions.AssertThat(retained.Length).IsEqual(size - size / 2);
+        Assertions.AssertThat(released.Length).IsEqual(size / 2);
+        Assertions.AssertThat(original.ToHashSet().SetEquals(retained.Concat(released))).IsTrue();
+        foreach (var cell in released.Skip(1))
+        {
+            Assertions.AssertThat(cell.Get<AttachedToEntity>().AttachedTo).IsEqual(daughter);
+            Assertions.AssertThat(cell.Get<MicrobeColonyMember>().ColonyLeader).IsEqual(daughter);
+        }
+
+        spawner.AllowReproduction = true;
+        Grow(daughter);
+        Assertions.AssertThat(daughter.Get<MicrobeColony>().ColonyMembers.Length).IsEqual(released.Length + 1);
+    }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(7)]
+    public void ChainSurvivorsRegrowAfterLosingCentreInnerOrTipCell(int lost)
+    {
+        using var simulation = new TestWorldSimulation();
+        var environment = new DummyMicrobeSpawnEnvironment();
+        var species = CreateBacterialSpecies(SimulationParameters.Instance);
+        species.ColonySize = 9;
+        int spawned = 0;
+        var spawner = new DummySpawnSystem((in _) => ++spawned) { AllowReproduction = true };
+        using var reproduction = new MicrobeReproductionSystem(simulation, environment, spawner,
+            simulation.EntitySystem);
+        reproduction.SetWorld(new GameWorld(new WorldGenerationSettings()));
+        using var attachment = new DelayedColonyOperationSystem(simulation, environment, spawner,
+            simulation.EntitySystem);
+        using var queue = new MicrobeSpawner(species, environment).Spawn(simulation, Vector3.Zero, spawner);
+        var (commands, _) = queue.SpawnNext(out _);
+        simulation.FinishRecordingEntityCommands(commands);
+        simulation.ProcessAll(SimulationStep);
+
+        void Attach()
+        {
+            attachment.BeforeUpdate(SimulationStep);
+            attachment.Update(SimulationStep);
+            attachment.AfterUpdate(SimulationStep);
+            simulation.ProcessAll(SimulationStep);
+        }
+
+        Attach();
+        Attach();
+        var leader = new FirstEntityGrabber(new QueryDescription().WithAll<MicrobeColony>(),
+            simulation.EntitySystem).Found;
+        var cells = leader.Get<MicrobeColony>().ColonyMembers;
+        cells[lost].Get<Health>().Kill();
+        var removal = simulation.StartRecordingEntityCommands();
+        Assertions.AssertThat(MicrobeColonyHelpers.UnbindAll(cells[lost], removal, true)).IsTrue();
+        simulation.FinishRecordingEntityCommands(removal);
+        simulation.ProcessAll(SimulationStep);
+
+        var survivors = cells.Where(c => c.Has<MicrobeColony>()).ToList();
+        Assertions.AssertThat(survivors.Count).IsEqual(lost == 7 ? 1 : 2);
+        Assertions.AssertThat(survivors.Sum(c => c.Get<MicrobeColony>().ColonyMembers.Length)).IsEqual(8);
+        foreach (var parent in survivors)
+        {
+            var members = parent.Get<MicrobeColony>().ColonyMembers;
+            Assertions.AssertThat(members.Contains(cells[lost])).IsFalse();
+            Assertions.AssertThat(parent.Get<Physics>().BodyDisabled).IsFalse();
+            foreach (var member in members.Skip(1))
+            {
+                Assertions.AssertThat(member.Get<MicrobeColonyMember>().ColonyLeader).IsEqual(parent);
+                Assertions.AssertThat(member.Get<AttachedToEntity>().AttachedTo).IsEqual(parent);
+            }
+        }
+
+        var fragment = survivors[0];
+        int before = fragment.Get<MicrobeColony>().ColonyMembers.Length;
+        RunReproductionUntilSpawnReported(fragment, reproduction, simulation, () => spawned > 8);
+        Attach();
+        var repaired = fragment.Get<MicrobeColony>().ColonyMembers;
+        Assertions.AssertThat(repaired.Length).IsEqual(before + 1);
+        Assertions.AssertThat(repaired.Skip(1).Select(c => c.Get<AttachedToEntity>().RelativePosition)
+            .Distinct().Count()).IsEqual(before);
+    }
+
     [TestCase(5, false, false)]
     [TestCase(7, false, false)]
     [TestCase(7, false, true)]
@@ -84,7 +221,8 @@ public class MicrobeReproductionSystemTests
 
         int registered = 0;
         var spawner = new DummySpawnSystem((in _) => ++registered);
-        using var system = new DelayedColonyOperationSystem(simulation, environment, spawner, simulation.EntitySystem);
+        using var system = new DelayedColonyOperationSystem(simulation, environment, spawner,
+            simulation.EntitySystem);
         using var queue = new MicrobeSpawner(species, environment).Spawn(simulation, Vector3.Zero, spawner);
         var (spawnCommands, _) = queue.SpawnNext(out _);
         simulation.FinishRecordingEntityCommands(spawnCommands);

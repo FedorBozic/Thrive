@@ -256,10 +256,38 @@ public static class CellPropertiesHelpers
             spawnPosition, true, (null, 0), recorder, out var copyEntity, out var copyEntityCompounds,
             multicellularSpawnState, sex, false);
 
-        recorder.Add(copyEntity, new CellDivisionCollisionDisabler
+        if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, ColonySize: > 1 } bacteria &&
+            !entity.Has<PlayerMarker>())
         {
-            IgnoredCollisionWith = entity,
-        });
+            var members = entity.Has<MicrobeColony>() ? entity.Get<MicrobeColony>().ColonyMembers : null;
+            if (members == null)
+                recorder.Add(entity, new MicrobeColony(true, entity, entity.Get<MicrobeControl>().State));
+
+            var (offset, neighbour) = MicrobeColonyHelpers.BacterialGrowthOffset(bacteria, members);
+            var start = offset.Lerp(neighbour, 0.32f);
+            spawnPosition += position.Rotation * start;
+            recorder.Set(copyEntity, PhysicsHelpers.CreatePhysicsForMicrobe(true));
+            recorder.Add(copyEntity, new AttachedToEntity(entity, offset, Quaternion.Identity));
+            recorder.Add(copyEntity, new DelayedMicrobeColony(entity, members?.Length ?? 1));
+            var scale = Vector3.One * Constants.BACTERIA_CELL_SCALE;
+            var initialScale = scale * 0.55f;
+            recorder.Set(copyEntity, new SpatialInstance { VisualScale = initialScale, ApplyVisualScale = true });
+            recorder.Add(copyEntity, new SpatialAnimation
+            {
+                InitialPosition = start,
+                FinalPosition = offset,
+                InitialScale = initialScale,
+                FinalScale = scale,
+                AnimationTime = 0.7f,
+            });
+        }
+        else
+        {
+            recorder.Add(copyEntity, new CellDivisionCollisionDisabler
+            {
+                IgnoredCollisionWith = entity,
+            });
+        }
 
         // Since the daughter spawns right next to the cell, it should face the same way to avoid colliding.
         // This probably wastes a bit of memory but should be fine to overwrite the WorldPosition component like

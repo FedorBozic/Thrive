@@ -15,7 +15,7 @@ using SharedBase.Archive;
 /// </summary>
 public struct MicrobeColony : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     /// <summary>
     ///   All colony members of this colony. The cell at index 0 has to be the <see cref="Leader"/>. Only modify
@@ -73,6 +73,9 @@ public struct MicrobeColony : IArchivableComponent
     public bool DerivedStatisticsCalculated;
 
     public bool EntityWeightApplied;
+
+    // Time at full size before the bonds between bacterial daughters separate.
+    public float MatureTime;
 
     /// <summary>
     ///   Creates a new colony with a leader and cells attached to it. Assumes a flat hierarchy where all members
@@ -168,6 +171,7 @@ public struct MicrobeColony : IArchivableComponent
         writer.Write(DerivedStatisticsCalculated);
         writer.Write(EntityWeightApplied);
         writer.Write(CachedRadius);
+        writer.Write(MatureTime);
     }
 }
 
@@ -196,6 +200,7 @@ public static class MicrobeColonyHelpers
             DerivedStatisticsCalculated = reader.ReadBool(),
             EntityWeightApplied = reader.ReadBool(),
             CachedRadius = version > 1 ? reader.ReadFloat() : 0,
+            MatureTime = version >= 3 ? reader.ReadFloat() : 0,
         };
     }
 
@@ -762,6 +767,13 @@ public static class MicrobeColonyHelpers
         // Need to recreate the physics body
         ref var cellProperties = ref colonyEntity.Get<CellProperties>();
         cellProperties.ShapeCreated = false;
+
+        if (!engulfEntireColony && removeAttachedComponent && cellProperties.IsBacteria &&
+            colonyEntity.Has<MicrobeSpeciesMember>() &&
+            colonyEntity.Get<MicrobeSpeciesMember>().Species is { ColonySize: > 1, CompactColony: false } bacteria)
+        {
+            PreserveSeveredArms(ref colony, removedMember, bacteria, recorder);
+        }
 
         // Colony will disband if the root cell is removed, otherwise it will be in a terrible state
         if (colony.ColonyMembers.Length <= 2 || colonyEntity == removedMember)
@@ -1376,6 +1388,149 @@ public static class MicrobeColonyHelpers
         }
     }
 
+    internal static (Vector3 Offset, Vector3 Neighbour) BacterialGrowthOffset(MicrobeSpecies species,
+        Entity[]? members)
+    {
+        var membrane = MembraneComputationHelpers.GetOrComputeMembraneShape(species.Organelles.Organelles,
+            species.MembraneType, true, species.Morphology);
+
+        // Fill the first vacant site, including gaps left by a lost outer cell in a rosette.
+        for (int slot = 1; slot < species.ColonySize; ++slot)
+        {
+            var offset = BacterialMorphology.ColonyOffset(membrane, slot, species.ColonySize, species.CompactColony);
+            if (members == null)
+                return (offset, Vector3.Zero);
+
+            var neighbour = Vector3.Zero;
+            bool occupied = false;
+            for (int i = 1; i < members.Length; ++i)
+            {
+                var candidate = members[i].Get<AttachedToEntity>().RelativePosition;
+                if (candidate.DistanceSquaredTo(offset) < neighbour.DistanceSquaredTo(offset))
+                    neighbour = candidate;
+
+                if (candidate.DistanceSquaredTo(offset) < 0.01f)
+                {
+                    occupied = true;
+                    break;
+                }
+            }
+
+            if (!occupied)
+                return (offset, neighbour);
+        }
+
+        throw new InvalidOperationException("No free growth site in an immature colony");
+    }
+
+    internal static void SplitBacterialColony(this ref MicrobeColony colony, MicrobeSpecies species,
+        CommandBuffer recorder)
+    {
+        // Select a contiguous half by projection, not by insertion order. The two poles alternate
+        // in the member list and a repaired colony can have an off-centre leader.
+        var membrane = MembraneComputationHelpers.GetOrComputeMembraneShape(species.Organelles.Organelles,
+            species.MembraneType, true, species.Morphology);
+        var axis = membrane.Hydrodynamics?.Axis ?? Vector3.Right;
+        var direction = species.CompactColony ? Vector3.Right : new Vector3(-axis.Z, 0, axis.X);
+        var outer = new List<Entity>(colony.ColonyMembers.Length - 1);
+        int positive = 0;
+        foreach (var member in colony.ColonyMembers)
+        {
+            if (member == colony.Leader)
+                continue;
+
+            outer.Add(member);
+            if (member.Get<AttachedToEntity>().RelativePosition.Dot(direction) > 0)
+                ++positive;
+        }
+
+        int half = colony.ColonyMembers.Length / 2;
+        if (!species.CompactColony && positive < half)
+            direction = -direction;
+
+        outer.Sort((a, b) => b.Get<AttachedToEntity>().RelativePosition.Dot(direction)
+            .CompareTo(a.Get<AttachedToEntity>().RelativePosition.Dot(direction)));
+        outer.RemoveRange(half, outer.Count - half);
+        if (!species.CompactColony)
+            outer.Reverse();
+
+        ReleaseBacterialFragment(ref colony, outer, species, recorder);
+    }
+
+    // A severed arm remains viable. Follow the attachment tree so a bend in the physical chain
+    // doesn't change which cells are connected. Single cells can found a new colony by division.
+    private static void PreserveSeveredArms(ref MicrobeColony colony, Entity lost, MicrobeSpecies species,
+        CommandBuffer recorder)
+    {
+        foreach (var member in colony.ColonyMembers)
+        {
+            if (!member.IsAliveAndHas<Health>() || (member != lost && member.Get<Health>().Dead))
+                return;
+        }
+
+        foreach (var child in colony.ColonyMembers)
+        {
+            if (!colony.ColonyStructure.TryGetValue(child, out var parent) || parent != lost)
+                continue;
+
+            var arm = new List<Entity> { child };
+            for (int i = 0; i < arm.Count; ++i)
+            {
+                foreach (var link in colony.ColonyStructure)
+                {
+                    if (link.Value == arm[i])
+                        arm.Add(link.Key);
+                }
+            }
+
+            if (arm.Count >= 2)
+                ReleaseBacterialFragment(ref colony, arm, species, recorder);
+        }
+    }
+
+    private static void ReleaseBacterialFragment(ref MicrobeColony colony, List<Entity> fragment,
+        MicrobeSpecies species, CommandBuffer recorder)
+    {
+        var leader = fragment[0];
+        var remaining = new List<Entity>(colony.ColonyMembers);
+        foreach (var member in fragment)
+        {
+            remaining.Remove(member);
+            colony.ColonyStructure.Remove(member);
+        }
+
+        colony.ColonyMembers = remaining.ToArray();
+        colony.Leader.Get<CellProperties>().ShapeCreated = false;
+        colony.MarkMembersChanged();
+
+        QueueRemoveFormerColonyMemberComponents(leader, recorder);
+        OnColonyMemberRemoved(leader, false);
+        leader.Get<CellProperties>().ShapeCreated = false;
+        if (fragment.Count == 1)
+            return;
+
+        // These cells are already established colony members. Preserve health, compound stores,
+        // AI and despawn tracking, changing only the root and the local attachment coordinates.
+        var daughter = new MicrobeColony(leader, MicrobeState.Normal, fragment.ToArray());
+        var membrane = MembraneComputationHelpers.GetOrComputeMembraneShape(species.Organelles.Organelles,
+            species.MembraneType, true, species.Morphology);
+        var axis = membrane.Hydrodynamics?.Axis ?? Vector3.Right;
+        var direction = new Vector3(-axis.Z, 0, axis.X);
+        bool negative = fragment[1].Get<AttachedToEntity>().RelativePosition.Dot(direction) < 0;
+        for (int i = 1; i < fragment.Count; ++i)
+        {
+            var member = fragment[i];
+            int slot = species.CompactColony ? i : 2 * i - (negative ? 0 : 1);
+            var offset = BacterialMorphology.ColonyOffset(membrane, slot, species.ColonySize, species.CompactColony);
+            recorder.Set(member, new AttachedToEntity(leader, offset, Quaternion.Identity));
+            recorder.Set(member, new MicrobeColonyMember(leader));
+            if (!species.CompactColony)
+                daughter.ColonyStructure[member] = fragment[i - 1];
+        }
+
+        recorder.Add(leader, daughter);
+    }
+
     /// <summary>
     ///   Called for each newMember that is added to a cell colony. Not called for the lead cell.
     /// </summary>
@@ -1739,6 +1894,7 @@ public static class MicrobeColonyHelpers
     private static void MarkMembersChanged(this ref MicrobeColony colony)
     {
         colony.DerivedStatisticsCalculated = false;
+        colony.MatureTime = 0;
         colony.CachedRadius = 0;
         colony.EntityWeightApplied = false;
 

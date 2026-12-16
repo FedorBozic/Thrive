@@ -11,6 +11,8 @@ using Components;
 /// </summary>
 [ReadsComponent(typeof(AttachedToEntity))]
 [ReadsComponent(typeof(Physics))]
+[ReadsComponent(typeof(SpatialAnimation))]
+[ReadsComponent(typeof(MicrobeSpeciesMember))]
 [RunsAfter(typeof(PhysicsUpdateAndPositionSystem))]
 [RunsBefore(typeof(SpatialPositionSystem))]
 [RuntimeCost(0.5f)]
@@ -54,12 +56,25 @@ public partial class AttachedEntityPositionSystem : BaseSystem<World, float>
         {
             position.Position = pose.Origin;
             position.Rotation = pose.Basis.GetRotationQuaternion();
-            return;
+        }
+        else
+        {
+            ref var parentPosition = ref attachInfo.AttachedTo.Get<WorldPosition>();
+            position.Position = parentPosition.Position + parentPosition.Rotation * attachInfo.RelativePosition;
+            position.Rotation = parentPosition.Rotation * attachInfo.RelativeRotation;
         }
 
-        ref var parentPosition = ref attachInfo.AttachedTo.Get<WorldPosition>();
-
-        position.Position = parentPosition.Position + parentPosition.Rotation * attachInfo.RelativePosition;
-        position.Rotation = parentPosition.Rotation * attachInfo.RelativeRotation;
+        // Keep the bud against the neighbouring membrane while it grows. Never move the joint
+        // anchor itself, as the physics system may rebuild the chain during the animation.
+        if (entity.Has<SpatialAnimation>() && entity.Has<MicrobeSpeciesMember>())
+        {
+            ref var growth = ref entity.Get<SpatialAnimation>();
+            float progress = growth.TimeSpent / growth.AnimationTime;
+            if (progress < 1)
+            {
+                position.Position += position.Rotation * (growth.InitialPosition - growth.FinalPosition) *
+                    (1 - progress * progress);
+            }
+        }
     }
 }
