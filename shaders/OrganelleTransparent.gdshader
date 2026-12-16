@@ -16,6 +16,7 @@ uniform vec4 growColor : source_color = vec4(0.1, 0.1, 0.1, 1.0);
 uniform vec4 tint : source_color = vec4(1, 1, 1, 1);
 
 uniform float jiggleAmount = 0.0005f;
+global uniform float microbeFluorescence;
 uniform int interior : hint_enum("None", "Nucleus", "Mitochondrion", "Chloroplast", "Vacuole") = 0;
 
 const int nucleus = 1;
@@ -171,5 +172,8 @@ void fragment(){
         float occlusion = 0.28f * crease + flank * (interior == vacuole ? 0.16f : 0.34f);
         ALBEDO *= 1.f - occlusion;
         AO = 1.f - occlusion;
+
+        // Keep pigment visible through a faint blue reflection on the envelope.
+        EMISSION += vec3(0.015f, 0.24f, 0.68f) * microbeFluorescence * rim * (1.f - occlusion);
     }
 }

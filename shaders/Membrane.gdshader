@@ -20,6 +20,7 @@ uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
 uniform bool opticalSurface = true;
 uniform float cytoplasmStrength : hint_range(0.0, 1.0) = 0.7f;
+global uniform float microbeFluorescence;
 
 void vertex(){
     vec3 worldVertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -151,6 +152,13 @@ void fragment(){
         ROUGHNESS = 0.41f - 0.12f * rim + 0.10f * grain + 0.13f * (1.0f - healthFraction);
         SPECULAR = 0.65f;
 
+        // A cobalt band through the cell cortex narrows to cyan at the optical edge.
+        // Break up the outline with the membrane's existing surface detail.
+        float response = microbeFluorescence * (1.0f + 0.52f * grain);
+        float edge = smoothstep(0.82f, 1.0f, radius) * (0.24f + 0.76f * grazing);
+        EMISSION += response * (vec3(0.004f, 0.105f, 0.48f) * (rim + 0.24f * innerBand)
+            + vec3(0.035f, 0.86f, 1.12f) * edge);
+
         // UV2 follows the undeformed cell in local space. Two layers drift past each
         // other in a slow current and fade out before subpixel motion starts to shimmer.
         vec2 interior = UV2 * 74.0f;
@@ -166,6 +174,8 @@ void fragment(){
             float depth = visibility * (1.0f - smoothstep(0.26f, 0.72f, radius));
             float particles = (nearLayer + 0.48f * farLayer) * smoothstep(0.16f, 0.65f, density);
             EMISSION += scatter * depth * (0.43f * particles + 0.08f * density);
+            EMISSION += vec3(0.04f, 0.55f, 1.0f) * microbeFluorescence * depth *
+                (1.3f * particles + 0.15f * density);
             ALPHA += (1.0f - ALPHA) * depth * (0.18f * particles + 0.12f * density);
         }
     } else {
