@@ -1,4 +1,5 @@
-﻿using GdUnit4;
+﻿using System;
+using GdUnit4;
 using static GdUnit4.Assertions;
 
 [TestSuite]
@@ -74,6 +75,63 @@ public class WaterOpticsTests
         deep.RecordSnapshot(false);
         SetOxygen(deep, 0.06f);
         AssertThat(Background.CalculateWaterHaze(deep).Rust).IsGreater(first);
+    }
+
+    [TestCase]
+    public void BloomsConcentrateInTidePoolsAndClearAfterPopulationLoss()
+    {
+        var pool = CreatePatch("tidepool", BiomeType.Tidepool, 1);
+        var ocean = CreatePatch("default", BiomeType.Epipelagic, 2);
+        var algae = SimulationCacheTestFixtures.CreateMicrobe(1, "Algae", "single", "chromatophore");
+        pool.AddSpecies(SimulationCacheTestFixtures.CreateMicrobe(2, "Grazer", "single", "cytoplasm"), 10000);
+        AssertThat(Background.CalculateWaterHaze(pool).Bloom.W).IsEqual(0.0f);
+
+        pool.AddSpecies(algae, 400);
+        ocean.AddSpecies(algae, 400);
+        var sparse = Background.CalculateWaterHaze(pool).Bloom;
+        AssertThat(sparse.W).IsGreater(Background.CalculateWaterHaze(ocean).Bloom.W);
+        AssertThat(sparse.Y).IsGreater(sparse.X);
+        pool.UpdateSpeciesSimulationPopulation(algae, 4000);
+        var dense = Background.CalculateWaterHaze(pool).Bloom;
+        AssertThat(dense.W).IsGreater(sparse.W);
+        AssertThat(dense.W).IsLess(1.0f);
+
+        pool.Biome.CurrentCompoundAmounts[Compound.Sunlight] = default(BiomeCompoundProperties);
+        AssertThat(Background.CalculateWaterHaze(pool).Bloom.W).IsEqual(dense.W);
+        pool.UpdateSpeciesSimulationPopulation(algae, 0);
+        AssertThat(Background.CalculateWaterHaze(pool).Bloom.W).IsEqual(0.0f);
+    }
+
+    [TestCase]
+    public void MixedBloomsWeightPigmentByLocalPopulationAndOrganelleArea()
+    {
+        var pool = CreatePatch("tidepool", BiomeType.Tidepool, 1);
+        var red = SimulationCacheTestFixtures.CreateMicrobe(1, "Red", "single", "chromatophore");
+        red.Organelles.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades
+        {
+            ModifiableUnlockedFeatures = ["pigmentRed"],
+        };
+
+        var cell = SimulationCacheTestFixtures.CreateCellType("Purple", "single",
+            SimulationCacheTestFixtures.CreateOrganelle("chloroplast", new Hex(0, 0), "pigmentPurple"));
+        var colony = SimulationCacheTestFixtures.CreateMulticellular(2, "Colony",
+            (cell, new Hex(0, 0)), (cell, new Hex(2, 0)));
+
+        // Two three-hex chloroplasts per colony balance six single-hex thylakoids.
+        pool.AddSpecies(red, 600);
+        var redOnly = Background.CalculateWaterHaze(pool).Bloom;
+        pool.AddSpecies(colony, 100);
+        var blend = Background.CalculateWaterHaze(pool).Bloom;
+        pool.UpdateSpeciesSimulationPopulation(red, 0);
+        var purpleOnly = Background.CalculateWaterHaze(pool).Bloom;
+        AssertThat(redOnly.X).IsGreater(redOnly.Z);
+        AssertThat(purpleOnly.Z).IsGreater(purpleOnly.X);
+        AssertThat(purpleOnly.W).IsEqual(redOnly.W);
+        AssertThat(blend.W).IsGreater(redOnly.W);
+        AssertThat(MathF.Abs(blend.Z - (purpleOnly.Z + redOnly.Z) * 0.5f)).IsLess(0.0001f);
+
+        pool.CurrentSnapshot.Background = "iceshelf";
+        AssertThat(Background.CalculateWaterHaze(pool).Bloom.W).IsEqual(0.0f);
     }
 
     [TestCase]

@@ -1,5 +1,6 @@
 ﻿using System;
 using Godot;
+using Systems;
 
 /// <summary>
 ///   A three-band light budget in red, green, blue order. Sunlight already tracks intensity,
@@ -74,6 +75,76 @@ public static class Photosynthesis
             // Emphasise the dominant reflected bands to preserve hue under ambient lighting.
             material.SetShaderParameter("pigmentReflection", colour * colour);
             return;
+        }
+    }
+
+    /// <summary>
+    ///   Estimate suspended pigment from the patch population when applying the background.
+    ///   RGB is the average reflected light, W is the optical density of the bloom.
+    /// </summary>
+    internal static Vector4 CalculateBloom(Patch patch)
+    {
+        // Use daylight availability so the plankton stays in the water overnight.
+        if (!patch.Biome.TryGetCompound(Compound.Sunlight, CompoundAmountType.Biome, out var light) ||
+            light.Ambient <= 0)
+        {
+            return default;
+        }
+
+        float biomass = 0;
+        var reflected = Vector3.Zero;
+        foreach (var (species, population) in patch.SpeciesInPatch)
+        {
+            if (population <= 0)
+                continue;
+
+            if (species is MicrobeSpecies microbe)
+            {
+                AddCell(microbe, population);
+            }
+            else if (species is MulticellularSpecies multicellular)
+            {
+                foreach (var cell in multicellular.GameplayCells)
+                {
+                    if (!cell.IsCavity)
+                        AddCell(cell, population);
+                }
+            }
+        }
+
+        if (biomass == 0)
+            return default;
+
+        // Population-weighted photosynthetic hexes needed for half density. Small, enclosed
+        // pools retain much more suspended material than open water at the same population.
+        float dilution = patch.BiomeType switch
+        {
+            BiomeType.Tidepool => 650,
+            BiomeType.Estuary => 2200,
+            BiomeType.Coastal => 3500,
+            _ => 6500,
+        };
+
+        float density = biomass / (biomass + dilution) * MathF.Sqrt(Math.Min(light.Ambient, 1));
+        var colour = reflected / biomass;
+        return new Vector4(colour.X, colour.Y, colour.Z, density);
+
+        void AddCell(IReadOnlyCellDefinition cell, float population)
+        {
+            foreach (var organelle in cell.Organelles)
+            {
+                foreach (var process in ProcessSystem.GetOrganelleProcesses(organelle))
+                {
+                    var pigment = process.Process.Pigment;
+                    if (pigment == Pigment.None)
+                        continue;
+
+                    float area = population * organelle.Definition.HexCount;
+                    reflected += (Vector3.One - Absorption(pigment)) * area;
+                    biomass += area;
+                    break;
+                }
+            }
         }
     }
 

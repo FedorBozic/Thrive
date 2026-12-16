@@ -51,7 +51,7 @@ public partial class BackgroundPlane : Node3D
 
     private Background? appliedBackground;
     private Background? pendingBackground;
-    private (float Minerals, float Rust) pendingHaze;
+    private Background.WaterHaze pendingHaze;
     private Task<Texture2D?>[]? pendingBackgroundTextures;
 
     private double elapsed;
@@ -137,7 +137,8 @@ public partial class BackgroundPlane : Node3D
     /// <summary>
     ///   Set the used background images and particles
     /// </summary>
-    public void SetBackground(Background background, float mineralHaze = 0, float rust = 0)
+    public void SetBackground(Background background, float mineralHaze = 0, float rust = 0,
+        Vector4 bloom = default)
     {
         pendingBackground = null;
         pendingBackgroundTextures = null;
@@ -148,7 +149,7 @@ public partial class BackgroundPlane : Node3D
             textures[i] = GD.Load<Texture2D>(background.Textures[i]);
         }
 
-        ApplyBackground(background, textures, (mineralHaze, rust));
+        ApplyBackground(background, textures, new Background.WaterHaze(mineralHaze, rust, bloom));
     }
 
     public void SetVisibility(bool visible)
@@ -167,7 +168,7 @@ public partial class BackgroundPlane : Node3D
     /// <summary>
     ///   Load the selected background's textures on worker threads and apply them together when ready.
     /// </summary>
-    internal void QueueBackground(Background background, (float Minerals, float Rust) haze)
+    internal void QueueBackground(Background background, Background.WaterHaze haze)
     {
         if (currentBackgroundMaterial == null)
             throw new SceneTreeAttachRequired();
@@ -241,14 +242,18 @@ public partial class BackgroundPlane : Node3D
         ApplyBackground(background, textures, pendingHaze);
     }
 
-    private void ApplyWaterHaze((float Minerals, float Rust) haze)
+    private void ApplyWaterHaze(Background.WaterHaze haze)
     {
         currentBackgroundMaterial.SetShaderParameter("mineralHaze", haze.Minerals);
         currentBackgroundMaterial.SetShaderParameter("ironPrecipitate", haze.Rust);
-        ((ShaderMaterial)suspendedDebris.MaterialOverride).SetShaderParameter("ironPrecipitate", haze.Rust);
+        currentBackgroundMaterial.SetShaderParameter("plankton", haze.Bloom);
+
+        var debris = (ShaderMaterial)suspendedDebris.MaterialOverride;
+        debris.SetShaderParameter("ironPrecipitate", haze.Rust);
+        debris.SetShaderParameter("plankton", haze.Bloom);
     }
 
-    private void ApplyBackground(Background background, Texture2D[] textures, (float Minerals, float Rust) haze)
+    private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze)
     {
         appliedBackground = background;
         ApplyWaterHaze(haze);

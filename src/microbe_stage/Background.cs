@@ -61,15 +61,16 @@ public class Background : IRegistryType
     }
 
     /// <summary>
-    ///   Visual proxy for suspended minerals, evaluated when entering a patch or returning from the editor.
+    ///   Suspended minerals and plankton, evaluated when entering a patch or returning from the editor.
     ///   The surface ocean has no iron spawns of its own, so sample connected waters as well.
     /// </summary>
-    internal static (float Minerals, float Rust) CalculateWaterHaze(Patch patch)
+    internal static WaterHaze CalculateWaterHaze(Patch patch)
     {
         // Events such as global glaciation replace the water with a different environment.
         if (patch.Background != patch.BiomeTemplate.Background)
             return default;
 
+        var bloom = Photosynthesis.CalculateBloom(patch);
         float influence = patch.BiomeType switch
         {
             BiomeType.Epipelagic => 1.0f,
@@ -80,7 +81,7 @@ public class Background : IRegistryType
         };
 
         if (influence == 0 || !patch.Biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome, out var oxygen))
-            return default;
+            return new WaterHaze(0, 0, bloom);
 
         float iron = patch.Biome.IronDensity();
         float nearby = 0;
@@ -98,7 +99,7 @@ public class Background : IRegistryType
         const float start = Constants.MIN_OXYGEN_BEFORE_OXIDATION;
         float oxidation = MathUtils.SmoothStep((oxygen.Ambient - start) / (0.15f - start));
         float rust = RecentPrecipitation(patch, oxygen.Ambient) * Math.Min(1, supply * 1.4f);
-        return (influence * minerals * (1 - oxidation), influence * rust);
+        return new WaterHaze(influence * minerals * (1 - oxidation), influence * rust, bloom);
     }
 
     private static float RecentPrecipitation(Patch patch, float oxygen)
@@ -130,4 +131,6 @@ public class Background : IRegistryType
             return MathUtils.SmoothStep((amount - threshold) / (0.10f - threshold));
         }
     }
+
+    internal readonly record struct WaterHaze(float Minerals, float Rust, Vector4 Bloom);
 }

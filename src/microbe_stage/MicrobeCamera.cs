@@ -350,7 +350,7 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
         }
         else
         {
-            backgroundPlane.SetBackground(background, haze.Minerals, haze.Rust);
+            backgroundPlane.SetBackground(background, haze.Minerals, haze.Rust, haze.Bloom);
         }
     }
 

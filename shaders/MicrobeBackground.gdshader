@@ -23,6 +23,7 @@ uniform float distortionSpeed : hint_range(0.0, 0.01, 0.0001) = 0.001f;
 uniform float layerAnimateSpeed : hint_range(0.0, 2.0, 0.1) = 1.0f;
 uniform float waterLightStrength : hint_range(0.0, 1.0) = 0.55f;
 uniform vec3 waterColour : source_color = vec3(1.0f);
+uniform vec4 plankton = vec4(0.0);
 uniform float ironPrecipitate : hint_range(0.0, 1.0) = 0.0f;
 uniform float mineralHaze : hint_range(0.0, 1.0) = 0.0f;
 
@@ -145,6 +146,21 @@ void fragment(){
         composition.b *= 1.0f - 0.84f * veil;
         composition.g += diffuse * veil * 0.85f;
         composition = mix(composition, amber * diffuse, veil);
+    }
+
+    // Pigmented layers drift at different speeds. Dense streaks hide the distant
+    // parallax detail, leaving pockets of clearer water between them.
+    if (plankton.a > 0.0f) {
+        vec2 flow = distortedUV2 * vec2(8.5f, 12.5f);
+        float shoal = texture(noiseTex2, flow + 0.22f * noise1).r;
+        float tendrils = texture(noiseTex1, distortedUV1 * vec2(19.0f, 41.0f) + shoal * 1.45f).r;
+        float concentration = smoothstep(0.22f, 0.78f, 0.56f * shoal + 0.44f * tendrils);
+        float cover = min(0.95f, plankton.a * mix(0.59f, 1.17f, concentration));
+        cover *= 1.0f - 0.42f * ironPrecipitate;
+        float light = dot(composition, vec3(0.21f, 0.72f, 0.07f));
+        float scattered = mix(light, 0.25f * sqrt(light), cover);
+        vec3 pigment = vec3(0.13f) + plankton.rgb * vec3(2.42f, 1.52f, 2.08f);
+        composition = mix(composition, pigment * scattered * (0.74f + 0.52f * concentration), cover);
     }
 
     ALBEDO.rgb = composition.rgb * LightInfluence(lightLevel);

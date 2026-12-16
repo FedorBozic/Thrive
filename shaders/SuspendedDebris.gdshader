@@ -1,8 +1,10 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled, depth_draw_never, skip_vertex_transform;
 
+uniform vec4 plankton = vec4(0.0);
 uniform float ironPrecipitate : hint_range(0.0, 1.0) = 0.0f;
 
+varying float bloom;
 varying float rust;
 varying float blur;
 varying float opacity;
@@ -31,6 +33,10 @@ void vertex() {
     centre.y -= rust * age * 3.0f;
     diameter *= 1.0f + rust * (0.85f - blur);
     opacity *= 1.0f + 1.9f * rust;
+    // Retain some neutral debris and let oxidised grains keep their own colour.
+    bloom = plankton.a * (1.0f - rust) * smoothstep(0.04f, 0.34f, fract(seed * 0.52813f));
+    opacity *= 1.0f + 1.6f * bloom;
+    diameter *= 1.0f + 0.34f * bloom * (1.0f - blur);
     vec2 flake = VERTEX.xy * vec2(1.0f, mix(0.45f + 0.45f * variation.z, 1.0f, blur));
     vec2 axis = vec2(cos(phase), sin(phase));
     VERTEX = (VIEW_MATRIX * vec4(centre, 1.0f)).xyz;
@@ -46,5 +52,6 @@ void fragment() {
     ALBEDO = mix(vec3(0.62f, 0.78f, 0.74f), vec3(0.32f, 0.64f, 0.72f), blur);
     vec3 oxide = mix(vec3(0.39f, 0.065f, 0.012f), vec3(0.95f, 0.24f, 0.035f), disc);
     ALBEDO = mix(ALBEDO, oxide, sqrt(rust));
+    ALBEDO = mix(ALBEDO, plankton.rgb * (0.65f + 0.68f * disc), bloom);
     ALPHA = (disc + 0.26f * blur * halo) * opacity;
 }
