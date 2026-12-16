@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AutoEvo;
 using GdUnit4;
+using Godot;
 using Systems;
 using static GdUnit4.Assertions;
 
@@ -44,6 +45,25 @@ public class PhotosynthesisTests
         AssertThat(processes.Count).IsEqual(4);
         AssertThat(processes.Single(p => p.Process.InternalName == "glycolysis").Rate).IsEqual(3.0f);
         AssertThat(processes.Select(p => p.Process.Pigment).Distinct().Count()).IsEqual(4);
+    }
+
+    [TestCase]
+    public void CellPigmentWeightsReflectedLightByArea()
+    {
+        var cytoplasm = SimulationCacheTestFixtures.CreateOrganelle("cytoplasm", new Hex(0, 0));
+        var green = SimulationCacheTestFixtures.CreateOrganelle("chloroplast", new Hex(1, 0));
+        var red = SimulationCacheTestFixtures.CreateOrganelle("chromatophore", new Hex(-1, 0), "pigmentRed");
+        var purple = SimulationCacheTestFixtures.CreateOrganelle("chromatophore", new Hex(0, 1), "pigmentPurple");
+
+        var duplicate = new PlacedOrganelle(green.Definition, new Hex(3, 0), 0, null) { IsDuplicate = true };
+        AssertThat(Photosynthesis.CellPigment([cytoplasm])).IsEqual(Vector4.Zero);
+        AssertThat(Photosynthesis.CellPigment([red, duplicate]).IsEqualApprox(new Vector4(0.93f, 0.22f, 0.04f, 1)))
+            .IsTrue();
+
+        var mixed = Photosynthesis.CellPigment([green, red, purple, cytoplasm]);
+        var expected = new Vector4(0.332f, 0.496f, 0.20f, 5.0f / 6);
+        AssertThat(mixed.IsEqualApprox(expected)).IsTrue();
+        AssertThat(Photosynthesis.CellPigment([purple, red, green, cytoplasm]).IsEqualApprox(mixed)).IsTrue();
     }
 
     [TestCase]

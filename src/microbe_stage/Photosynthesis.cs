@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Godot;
 using Systems;
 
@@ -79,6 +80,40 @@ public static class Photosynthesis
     }
 
     /// <summary>
+    ///   Average reflected light over photosynthetic hexes. W is their fraction of the whole cell.
+    ///   Use the same area weighting as plankton blooms, independent of current light or process speed.
+    /// </summary>
+    internal static Vector4 CellPigment(IReadOnlyList<IReadOnlyPositionedOrganelle> organelles)
+    {
+        int area = 0;
+        int pigmentedArea = 0;
+        var reflected = Vector3.Zero;
+        for (int i = 0; i < organelles.Count; ++i)
+        {
+            var organelle = organelles[i];
+
+            // Temporary copies during reproduction should not change the parent's colour.
+            if (organelle is PlacedOrganelle { IsDuplicate: true })
+                continue;
+
+            int size = organelle.Definition.HexCount;
+            area += size;
+            var pigment = GetPigment(organelle);
+            if (pigment == Pigment.None)
+                continue;
+
+            reflected += (Vector3.One - Absorption(pigment)) * size;
+            pigmentedArea += size;
+        }
+
+        if (pigmentedArea == 0)
+            return default;
+
+        var colour = reflected / pigmentedArea;
+        return new Vector4(colour.X, colour.Y, colour.Z, (float)pigmentedArea / area);
+    }
+
+    /// <summary>
     ///   Estimate suspended pigment from the patch population when applying the background.
     ///   RGB is the average reflected light, W is the optical density of the bloom.
     /// </summary>
@@ -133,19 +168,26 @@ public static class Photosynthesis
         {
             foreach (var organelle in cell.Organelles)
             {
-                foreach (var process in ProcessSystem.GetOrganelleProcesses(organelle))
-                {
-                    var pigment = process.Process.Pigment;
-                    if (pigment == Pigment.None)
-                        continue;
+                var pigment = GetPigment(organelle);
+                if (pigment == Pigment.None)
+                    continue;
 
-                    float area = population * organelle.Definition.HexCount;
-                    reflected += (Vector3.One - Absorption(pigment)) * area;
-                    biomass += area;
-                    break;
-                }
+                float area = population * organelle.Definition.HexCount;
+                reflected += (Vector3.One - Absorption(pigment)) * area;
+                biomass += area;
             }
         }
+    }
+
+    private static Pigment GetPigment(IReadOnlyPositionedOrganelle organelle)
+    {
+        foreach (var process in ProcessSystem.GetOrganelleProcesses(organelle))
+        {
+            if (process.Process.Pigment != Pigment.None)
+                return process.Process.Pigment;
+        }
+
+        return Pigment.None;
     }
 
     private static Vector3 Absorption(Pigment pigment)

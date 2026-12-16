@@ -34,6 +34,8 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         new(() => GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn"));
 
     private readonly StringName tintParameterName = new("tint");
+    private readonly StringName cellPigmentParameter = new("cellPigment");
+    private readonly StringName restingTintParameter = new("restingTint");
     private readonly StringName flowMapParameter = new("organelleMap");
     private readonly StringName flowScaleParameter = new("organelleMapScale");
     private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
@@ -576,6 +578,15 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         bool hasObstacles = false;
         membrane.ClearOrganelleMotion();
 
+        // Refresh even when the last photosynthetic organelle was removed in the editor.
+        var pigment = Photosynthesis.CellPigment(organelleContainer.Organelles!.Organelles);
+        membraneMaterial.SetShaderParameter(cellPigmentParameter, pigment);
+        if (pigment.W > 0)
+        {
+            membraneMaterial.SetShaderParameter(restingTintParameter,
+                Membrane.MembraneTintFromSpeciesColour(cellProperties.Colour));
+        }
+
         var organelleColour = PlacedOrganelle.CalculateHSVForOrganelle(cellProperties.Colour)
             * Constants.ORGANELLE_TINT_STRENGTH
             + Colors.White * (1.0f - Constants.ORGANELLE_TINT_STRENGTH);
@@ -795,6 +806,8 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         if (disposing)
         {
             tintParameterName.Dispose();
+            cellPigmentParameter.Dispose();
+            restingTintParameter.Dispose();
             flowMapParameter.Dispose();
             flowScaleParameter.Dispose();
             flowPhaseParameter.Dispose();

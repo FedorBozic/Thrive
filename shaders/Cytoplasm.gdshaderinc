@@ -40,14 +40,14 @@ vec2 currentOffset(vec2 p, float time, out float freeSpace, out vec2 inertia)
 
 // Broad clusters stay readable after individual vesicles become too small to resolve.
 // The field travels with the cell. Only a fraction of the liquid motion reaches it.
-vec3 packedInterior(vec2 p, float pixel, float radius, vec3 pigment)
+vec3 packedInterior(vec2 p, float pixel, float radius, vec3 pigment, float bloom)
 {
     float coarse = textureLod(dissolveTexture, p * 0.14, 0.0).r;
     float fine = textureLod(dissolveTexture, p * 0.73, 0.0).r;
     float flecks = (fine - 0.5) * (1.0 - smoothstep(0.025, 0.10, pixel));
 
     // Overlap soft, offset lobes. Each contributes only within one grid interval.
-    vec2 grid = p * 1.54 + 0.21 * sin(p.yx * 4.3);
+    vec2 grid = p * (1.54 + 0.38 * bloom) + 0.21 * sin(p.yx * 4.3);
     float density = 0.0;
     float relief = 0.0;
     for (int i = 0; i < 4; ++i) {
@@ -60,7 +60,10 @@ vec3 packedInterior(vec2 p, float pixel, float radius, vec3 pigment)
     }
 
     float mass = smoothstep(0.02, 1.17, density + 0.63 * (coarse - 0.5) + 0.42 * flecks);
-    vec3 colour = pigment * (0.017 + 0.42 * mass) * vec3(0.78, 1.0, 0.65);
+    // Pigmented clusters fill more of the interior and lose the usual green cast.
+    mass = mix(mass, sqrt(mass), bloom);
+    vec3 balance = mix(vec3(0.78, 1.0, 0.65), vec3(1.0), bloom);
+    vec3 colour = pigment * (0.017 + (0.42 + 0.25 * bloom) * mass) * balance;
     colour *= 1.0 + 0.63 * relief + 0.58 * flecks;
     colour += sqrt(pigment) * (0.19 * max(relief, 0.0) + 0.22 * max(flecks, 0.0));
     return colour * (1.0 - 0.46 * smoothstep(0.28, 0.60, radius));

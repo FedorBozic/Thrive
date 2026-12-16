@@ -22,6 +22,10 @@ uniform vec2 ruptureCenter = vec2(0.0);
 uniform float healthFraction : hint_range(0, 1) = 0.5f;
 uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
+// RGB is reflected light in linear space, W is photosynthetic area / total cell area.
+uniform vec4 cellPigment = vec4(0.0);
+uniform vec4 restingTint : source_color = vec4(1.0);
+
 uniform bool opticalSurface = true;
 uniform float cytoplasmStrength : hint_range(0.0, 1.0) = 0.7f;
 global uniform float microbeFluorescence;
@@ -155,8 +159,21 @@ void fragment(){
 
     vec4 albedo = texture(albedoTexture, pigmentUV);
     vec4 damaged = texture(damagedTexture, pigmentUV);
+    vec3 bodyTint = tint.rgb;
+    float bloom = 0.0;
+    if (cellPigment.w > 0.0) {
+        // Keep damage and signalling flashes visible as the animated tint leaves its resting value.
+        float flash = smoothstep(0.01, 0.45, distance(tint.rgb, restingTint.rgb));
+        bloom = (0.38 + 0.62 * sqrt(cellPigment.w)) * (1.0 - flash);
+        vec3 reflected = cellPigment.rgb;
+        reflected /= max(max(reflected.r, reflected.g), reflected.b);
+        // Emphasise the dominant bands after mixing, as on the photosynthetic organelles.
+        reflected = mix(reflected, reflected * reflected, 0.58);
+        bodyTint = mix(bodyTint, reflected, (0.72 + 0.25 * bloom) * (1.0 - flash));
+    }
+
     vec4 final = ((albedo * healthFraction) +
-        (damaged * (1.0f - healthFraction))) * tint;
+        (damaged * (1.0f - healthFraction))) * vec4(bodyTint, tint.a);
 
     vec4 dissolveTex = texture(dissolveTexture, UV);
 
@@ -212,7 +229,7 @@ void fragment(){
         float pixel = length(fwidth(cellPosition));
         float visibility = cytoplasmStrength * (1.0 - smoothstep(0.11, 0.29, pixel))
             * (1.0 - smoothstep(0.52, 0.81, radius)) * (1.0 - smoothstep(0.28, 0.82, grazing));
-        float packing = compactCytoplasm * min(1.0, 1.5 * cytoplasmStrength)
+        float packing = max(compactCytoplasm, 0.88 * bloom) * min(1.0, 1.5 * cytoplasmStrength)
             * (0.56 + 0.44 * healthFraction)
             * (1.0 - smoothstep(0.20, 0.42, pixel));
         if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0) {
@@ -221,7 +238,7 @@ void fragment(){
             packing *= remaining;
         }
         EMISSION += packing * scatter * smoothstep(0.63, 0.83, radius) * (0.48 + 0.16 * grain);
-        packing *= (1.0 - smoothstep(0.47, 0.67, radius)) * (1.0 - smoothstep(0.38, 0.86, grazing));
+        packing *= (1.0 - smoothstep(0.47, 0.67, radius - 0.065 * bloom)) * (1.0 - smoothstep(0.38, 0.86, grazing));
         if (visibility > 0.0 || packing > 0.0) {
             float time = TIME + cytoplasmPhase;
             float freeSpace;
@@ -231,9 +248,9 @@ void fragment(){
             vec2 local = cellPosition + cytoplasmPhase * vec2(2.71, -1.49);
             // Leave a narrow clear zone between the packed material and the reflective edge.
             if (packing > 0.0) {
-                float amount = packing * (0.22 + 0.78 * freeSpace);
+                float amount = packing * mix(0.22 + 0.18 * bloom, 1.0, freeSpace);
                 vec2 body = local + 0.36 * flow + 0.44 * inertia;
-                vec3 content = packedInterior(body, pixel, radius, tint.rgb);
+                vec3 content = packedInterior(body, pixel, radius, bodyTint, bloom);
                 ALBEDO = mix(ALBEDO, content, amount);
                 EMISSION += amount * (0.16 * content + 0.009 * scatter);
                 ALPHA += (1.0 - ALPHA) * amount * 0.86;
