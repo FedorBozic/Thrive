@@ -1764,7 +1764,26 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
     ///   Gets the radius of the species to spawn. This overestimates things when the colony is spawned partially grown
     ///   in multicellular, but that is safer than underestimating and spawning stuff inside terrain.
     /// </summary>
-    public override float TerrainCollisionRadius => spawnEnvironmentSource.GetSpeciesTerrainCollisionRadius(species);
+    public override float TerrainCollisionRadius
+    {
+        get
+        {
+            if (species is not MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, ColonySize: > 1 } microbe)
+                return spawnEnvironmentSource.GetSpeciesTerrainCollisionRadius(species);
+
+            // Reject obstructed spawn locations up front so they never turn a colonial species solitary.
+            var membrane = MembraneComputationHelpers.GetOrComputeMembraneShape(microbe.Organelles.Organelles,
+                microbe.MembraneType, true, microbe.Morphology);
+            float extent = 0;
+            for (int i = 1; i < microbe.ColonySize; ++i)
+            {
+                extent = Math.Max(extent, BacterialMorphology.ColonyOffset(membrane, i, microbe.ColonySize,
+                    microbe.CompactColony).Length());
+            }
+
+            return extent + membrane.Radius * Constants.BACTERIA_CELL_SCALE;
+        }
+    }
 
     public override SpawnQueue Spawn(IWorldSimulation worldSimulation, Vector3 location, ISpawnSystem spawnSystem)
     {
@@ -1798,19 +1817,10 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
             && multicellularSpecies?.ReproductionMethod is MulticellularReproductionMethod.SexualAnisogamy
                 or MulticellularReproductionMethod.SexualIsogamy;
 
-        // Replace a fraction of small wild swarms with a single connected colony. Only the patch spawner
-        // does this, so player spawns, daughters and individual members cannot recursively spawn groups.
-        int colonySize = 0;
-        if (microbeSpecies is { IsBacteria: true } && microbeSpecies.BaseHexSize <= 3 * Constants.BACTERIA_CELL_SCALE &&
-            random.NextSingle() < 0.2f)
-        {
-            var membrane = MembraneComputationHelpers.GetOrComputeMembraneShape(microbeSpecies.Organelles.Organelles,
-                microbeSpecies.MembraneType, true, microbeSpecies.Morphology);
-            int count = membrane.Hydrodynamics == null ? (random.Next(2) == 0 ? 5 : 7) : random.Next(6, 10);
-            float extent = BacterialMorphology.ColonyOffset(membrane, count - 1, count).Length();
-            if (spawnSystem.IsSpawnAreaClear(location, extent + membrane.Radius * Constants.BACTERIA_CELL_SCALE))
-                colonySize = count;
-        }
+        // Only the patch spawner creates whole groups. Daughters and members cannot spawn recursively.
+        int colonySize = microbeSpecies is { IsBacteria: true, PlayerSpecies: false, ColonySize: > 1 } ?
+            microbeSpecies.ColonySize :
+            0;
 
         SingleItemSpawnQueue.Factory spawnMethod = (out entity) =>
         {

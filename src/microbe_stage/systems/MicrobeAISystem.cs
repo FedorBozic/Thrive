@@ -32,6 +32,7 @@ using World = Arch.Core.World;
 [ReadsComponent(typeof(StrainAffected))]
 [ReadsComponent(typeof(Engulfable))]
 [ReadsComponent(typeof(MicrobeColony))]
+[ReadsComponent(typeof(MicrobeColonyMember))]
 [ReadsComponent(typeof(WorldPosition))]
 [ReadsComponent(typeof(TimedLife))]
 [ReadsComponent(typeof(MicrobeSex))]
@@ -1163,7 +1164,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
                 }
 
                 if (CanTryToEatMicrobe(ref ourSpecies, ref engulfer, ref organelles, ourCompounds,
-                        ref otherMicrobeInfo.Entity.Get<Engulfable>(),
+                        otherMicrobeInfo.Entity,
                         ref otherMicrobeInfo.Entity.Get<SpeciesMember>(), speciesOpportunism, speciesFocus, random))
                 {
                     if (chosenPrey == null)
@@ -1679,10 +1680,13 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
 
     private bool CanTryToEatMicrobe(ref SpeciesMember ourSpecies, ref Engulfer engulfer,
         ref OrganelleContainer organelles, CompoundBag ourCompounds,
-        ref Engulfable targetMicrobe, ref SpeciesMember targetSpecies, float speciesOpportunism, float speciesFocus,
+        in Entity target, ref SpeciesMember targetSpecies, float speciesOpportunism, float speciesFocus,
         Random random)
     {
-        var sizeRatio = engulfer.EngulfingSize / targetMicrobe.EffectiveEngulfSize();
+        ref var targetMicrobe = ref target.Get<Engulfable>();
+        var canSwallow = EngulferHelpers.BacterialPrey(target) == null ?
+            engulfer.EngulfingSize >= targetMicrobe.EffectiveEngulfSize() * Constants.ENGULF_SIZE_RATIO_REQ :
+            engulfer.CanEngulfObject(ourSpecies.ID, target) == EngulfCheckResult.Ok;
 
         // Sometimes the AI will randomly decide to try in vain to eat something
         var choosingToEngulf = organelles.CanDigestObject(ref targetMicrobe) == DigestCheckResult.Ok ||
@@ -1695,7 +1699,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         return choosingToEngulf &&
             targetSpecies.ID != ourSpecies.ID && (
                 choosingToAttackWithToxin
-                || sizeRatio >= Constants.ENGULF_SIZE_RATIO_REQ);
+                || canSwallow);
     }
 
     private bool CanShootToxin(CompoundBag compounds, float speciesFocus)

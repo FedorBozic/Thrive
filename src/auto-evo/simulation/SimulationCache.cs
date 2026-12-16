@@ -211,6 +211,17 @@ public class SimulationCache
                 environmentalTolerances, totalSpecializationBonus, microbeSpecies.MembraneType,
                 maximumMovementDirection, true, species.PlayerSpecies, worldSettings,
                 CompoundAmountType.Average, GetSelfSupplyLimits(species, biomeConditions), this, cached);
+
+            if (microbeSpecies.ColonySize > 1)
+            {
+                var upkeep = cached.Osmoregulation *
+                    (BacterialMorphology.MaintenanceFactor(microbeSpecies.ColonySize) - 1);
+                cached.Osmoregulation += upkeep;
+                cached.TotalConsumption += upkeep;
+                cached.TotalConsumptionStationary += upkeep;
+                cached.FinalBalance -= upkeep;
+                cached.FinalBalanceStationary -= upkeep;
+            }
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {
@@ -335,7 +346,8 @@ public class SimulationCache
         float cached;
         if (species is MicrobeSpecies microbeSpecies)
         {
-            cached = MicrobeInternalCalculations.CalculateSpeed(microbeSpecies, true);
+            cached = MicrobeInternalCalculations.CalculateSpeed(microbeSpecies, true) *
+                BacterialMorphology.MotilityFactor(microbeSpecies.ColonySize);
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {
@@ -945,6 +957,22 @@ public class SimulationCache
 
         cachedProcessLists.Add(key, cached);
         return cached;
+    }
+
+    public bool ColonyPreventsFeeding(Species predator, MicrobeSpecies colony)
+    {
+        float size = GetBaseHexSizeForSpecies(colony);
+        string enzyme = colony.MembraneType.DissolverEnzyme;
+        if (predator is MicrobeSpecies { CanEngulf: true } grazer)
+        {
+            float mouth = GetBaseHexSizeForSpecies(grazer);
+            float threshold = size * Constants.ENGULF_SIZE_RATIO_REQ;
+            return mouth >= threshold && mouth < threshold * colony.ColonySize &&
+                GetEnzymesScore(grazer, enzyme, grazer.CellTypeSpecializationBonus) > 0;
+        }
+
+        return predator is MulticellularSpecies animal && GetEnzymesScore(animal, enzyme, size, 0) > 0 &&
+            GetEnzymesScore(animal, enzyme, size * colony.ColonySize, 0) <= 0;
     }
 
     public float GetEnzymesScore(MulticellularSpecies multicellularSpecies, string dissolverEnzyme, float preyHexSize,
@@ -2053,7 +2081,9 @@ public class SimulationCache
         if (preySpecies is MicrobeSpecies microbePrey)
         {
             preyToolScores = GetPredationToolsRawScores(microbePrey);
-            smallestPreyHexSize = preyHexSize;
+
+            // Only engulfment requires swallowing the entire chain. Damage still targets one cell.
+            smallestPreyHexSize = preyHexSize * microbePrey.ColonySize;
             dissolverEnzyme = microbePrey.MembraneType.DissolverEnzyme;
             preyStorageNominal = microbePrey.NominalStorageCapacity;
 

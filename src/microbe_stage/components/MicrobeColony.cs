@@ -720,7 +720,8 @@ public static class MicrobeColonyHelpers
     /// </remarks>
     /// <returns>True when the colony still exists. False if the entire colony was disbanded</returns>
     public static bool RemoveFromColonyAndDisbandIfEmpty(this ref MicrobeColony colony, in Entity colonyEntity,
-        Entity removedMember, CommandBuffer recorder, bool removeAttachedComponent = true)
+        Entity removedMember, CommandBuffer recorder, bool removeAttachedComponent = true,
+        bool engulfEntireColony = false)
     {
         if (colonyEntity.Has<MulticellularGrowth>())
         {
@@ -779,7 +780,7 @@ public static class MicrobeColonyHelpers
                     // Handle the normal cleanup here for the non-leader cells (we already queued delete of the
                     // entire colony component above)
                     QueueRemoveFormerColonyMemberComponents(currentMember, recorder,
-                        currentMember != removedMember || removeAttachedComponent);
+                        !engulfEntireColony && (currentMember != removedMember || removeAttachedComponent));
                     leader = false;
                 }
 

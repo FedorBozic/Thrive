@@ -142,8 +142,12 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
             }
         }
 
-        // 5% osmoregulation bonus per colony member
-        if (colonySize != 0)
+        // Bacterial adhesion costs ATP instead of receiving the usual colony discount.
+        if (cellProperties.IsBacteria && colonySize > 1)
+        {
+            osmoregulationCost *= BacterialMorphology.MaintenanceFactor(colonySize);
+        }
+        else if (colonySize > 1)
         {
             osmoregulationCost *= 20.0f / (20.0f + colonySize);
         }

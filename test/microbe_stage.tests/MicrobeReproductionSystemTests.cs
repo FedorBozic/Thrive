@@ -62,10 +62,12 @@ public class MicrobeReproductionSystemTests
         AssertEukaryoticRuntimeState(offspringMicrobe);
     }
 
-    [TestCase(5, false)]
-    [TestCase(7, false)]
-    [TestCase(8, true)]
-    public void WildBacterialColonyAttachesLivingCellsAndBreaksAtMissingSegments(int count, bool rods)
+    [TestCase(5, false, false)]
+    [TestCase(7, false, false)]
+    [TestCase(7, false, true)]
+    [TestCase(8, true, true)]
+    [TestCase(17, false, true)]
+    public void WildBacterialColonyDefendsMembersUntilBrokenOrSwallowed(int count, bool rods, bool swallow)
     {
         using var simulation = new TestWorldSimulation();
         var environment = new DummyMicrobeSpawnEnvironment();
@@ -77,11 +79,19 @@ public class MicrobeReproductionSystemTests
             species.OnEdited();
         }
 
+        species.ColonySize = count;
+        species.CompactColony = count == 7 && !swallow;
+
         int registered = 0;
         var spawner = new DummySpawnSystem((in _) => ++registered);
         using var system = new DelayedColonyOperationSystem(simulation, environment, spawner, simulation.EntitySystem);
-        var leader = SpawnAIMicrobe(simulation, environment, species);
-        leader.Add(new DelayedMicrobeColony(count - 1, false));
+        using var queue = new MicrobeSpawner(species, environment).Spawn(simulation, Vector3.Zero, spawner);
+        var (spawnCommands, _) = queue.SpawnNext(out _);
+        simulation.FinishRecordingEntityCommands(spawnCommands);
+        simulation.ProcessAll(SimulationStep);
+        var leader = new FirstEntityGrabber(new QueryDescription().WithAll<MicrobeAI>(),
+            simulation.EntitySystem).Found;
+        Assertions.AssertThat(leader.Has<DelayedMicrobeColony>()).IsTrue();
 
         // First spawn the members, then attach them once they have stable entity IDs.
         for (int i = 0; i < 2; ++i)
@@ -117,7 +127,7 @@ public class MicrobeReproductionSystemTests
         Assertions.AssertThat(colony.GetCompounds().GetCompoundAmount(Compound.Glucose))
             .IsGreater(leader.Get<CompoundStorage>().Compounds.GetCompoundAmount(Compound.Glucose));
 
-        // Take an inner segment through the same engulfing path used on contact in the stage.
+        // Contacting the tip must be equivalent to contacting the leader.
         using var engulfing = new EngulfingSystem(simulation, spawner, simulation.EntitySystem);
         var predatorSpecies = new MicrobeSpecies(2, "Test", "predator") { MembraneType = species.MembraneType };
         var membrane = new Membrane { MembraneData = shape };
@@ -132,20 +142,53 @@ public class MicrobeReproductionSystemTests
                 new Engulfer { EngulfingSize = 20, EngulfStorageSize = 20 },
                 new SpeciesMember(predatorSpecies), new WorldPosition(Vector3.Zero), default(RenderPriorityOverride),
                 default(MicrobeEventCallbacks));
-            cells[1].Get<CellProperties>().CreatedMembrane = membrane;
+            foreach (var cell in cells)
+                cell.Get<CellProperties>().CreatedMembrane = membrane;
 
+            ref var hunter = ref predator.Get<Engulfer>();
+            var size = cells.Sum(cell => cell.Get<Engulfable>().AdjustedEngulfSize);
+            hunter.EngulfingSize = MathF.BitDecrement(size * Constants.ENGULF_SIZE_RATIO_REQ);
+            Assertions.AssertThat(hunter.CanEngulfObject(2, leader)).IsEqual(EngulfCheckResult.TargetTooBig);
+            Assertions.AssertThat(hunter.CanEngulfObject(2, cells[^1])).IsEqual(EngulfCheckResult.TargetTooBig);
+            hunter.EngulfingSize = size * Constants.ENGULF_SIZE_RATIO_REQ;
+            hunter.EngulfStorageSize = size;
             Assertions.AssertThat(engulfing.CheckStartEngulfingOnCandidate(ref predator.Get<CellProperties>(),
-                ref predator.Get<Engulfer>(), ref predator.Get<SpeciesMember>(), predator, cells[1])).IsTrue();
+                ref hunter, ref predator.Get<SpeciesMember>(), predator, cells[1])).IsFalse();
+            Assertions.AssertThat(hunter.UsedEngulfingCapacity).IsEqual(0.0f);
+            Assertions.AssertThat(leader.Get<MicrobeColony>().ColonyMembers.Length).IsEqual(count);
+            hunter.EngulfStorageSize = size + 1;
+            if (swallow)
+            {
+                Assertions.AssertThat(engulfing.CheckStartEngulfingOnCandidate(ref predator.Get<CellProperties>(),
+                    ref hunter, ref predator.Get<SpeciesMember>(), predator, rods ? leader : cells[^1])).IsTrue();
+                Assertions.AssertThat(hunter.UsedEngulfingCapacity).IsEqual(size);
+                Assertions.AssertThat(hunter.EngulfedObjects!.Count).IsEqual(count);
+                simulation.ProcessAll(SimulationStep);
+                foreach (var cell in cells)
+                {
+                    Assertions.AssertThat(cell.Get<AttachedToEntity>().AttachedTo).IsEqual(predator);
+                    Assertions.AssertThat(cell.Has<MicrobeColonyMember>()).IsFalse();
+                    Assertions.AssertThat(cell.Get<Physics>().BodyDisabled).IsTrue();
+                }
+
+                Assertions.AssertThat(leader.Has<MicrobeColony>()).IsFalse();
+                return;
+            }
+
+            // Simulate loss to damage. The separated members are individually edible again.
+            var commands = simulation.StartRecordingEntityCommands();
+            MicrobeColonyHelpers.RemoveFromColony(cells[1], commands, true);
+            simulation.FinishRecordingEntityCommands(commands);
             simulation.ProcessAll(SimulationStep);
-            Assertions.AssertThat(cells[1].Get<AttachedToEntity>().AttachedTo).IsEqual(predator);
-            Assertions.AssertThat(cells[1].Has<MicrobeColonyMember>()).IsFalse();
+            predator.Get<Engulfer>().EngulfingSize = size;
+            Assertions.AssertThat(predator.Get<Engulfer>().CanEngulfObject(2, cells[1])).IsEqual(EngulfCheckResult.Ok);
         }
         finally
         {
             membrane.Free();
         }
 
-        bool cluster = count == 7;
+        bool cluster = species.CompactColony;
         Assertions.AssertThat(cells[3].Has<AttachedToEntity>()).IsEqual(cluster);
         Assertions.AssertThat(cells[3].Get<Physics>().BodyDisabled).IsEqual(cluster);
         Assertions.AssertThat(cells[3].Has<MicrobeAI>()).IsTrue();

@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     private readonly Dictionary<BiomeConditions, Dictionary<Compound, (float TimeToFill, float Storage)>>
         cachedFillTimes = new();
@@ -42,6 +42,12 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         MembraneType = withCellDefinition.MembraneType;
         MembraneRigidity = withCellDefinition.MembraneRigidity;
         Morphology = (withCellDefinition as MicrobeSpecies)?.Morphology ?? default;
+        if (withCellDefinition is MicrobeSpecies microbe)
+        {
+            ColonySize = microbe.ColonySize;
+            CompactColony = microbe.CompactColony;
+        }
+
         SpeciesColour = withCellDefinition.Colour;
         IsBacteria = withCellDefinition.IsBacteria;
     }
@@ -56,6 +62,10 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     public float MembraneRigidity { get; set; }
 
     public MorphologySettings Morphology { get; set; }
+
+    // Target adult size. Actual protection and running costs depend on the surviving members.
+    public int ColonySize { get; set; } = 1;
+    public bool CompactColony { get; set; }
 
     // TODO: switch this primary to be the readonly organelles interface
     /// <summary>
@@ -202,6 +212,12 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         if (version >= 3)
             instance.Morphology = MorphologySettings.Read(reader);
 
+        if (version >= 4)
+        {
+            instance.ColonySize = reader.ReadInt32();
+            instance.CompactColony = reader.ReadBool();
+        }
+
         instance.Organelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         instance.BaseRotationSpeed = reader.ReadFloat();
 
@@ -227,6 +243,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         writer.WriteObject(MembraneType);
         writer.Write(MembraneRigidity);
         Morphology.Write(writer);
+        writer.Write(ColonySize);
+        writer.Write(CompactColony);
 
         writer.WriteObject(Organelles);
         writer.Write(BaseRotationSpeed);
@@ -280,6 +298,11 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         }
 
         UpdateIsBacteria();
+        if (!IsBacteria || PlayerSpecies)
+            ColonySize = 1;
+
+        if (ColonySize <= 1 || Organelles.Count != 1)
+            CompactColony = false;
 
         cachedFillTimes.Clear();
     }
@@ -420,6 +443,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         IsBacteria = casted.IsBacteria;
         Morphology = casted.Morphology;
+        ColonySize = casted.ColonySize;
+        CompactColony = casted.CompactColony;
         MembraneType = casted.MembraneType;
         MembraneRigidity = casted.MembraneRigidity;
         CellTypeSpecializationBonus = casted.CellTypeSpecializationBonus;
@@ -527,6 +552,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         result.IsBacteria = IsBacteria;
         result.Morphology = Morphology;
+        result.ColonySize = ColonySize;
+        result.CompactColony = CompactColony;
         result.MembraneType = MembraneType;
         result.MembraneRigidity = MembraneRigidity;
         result.CellTypeSpecializationBonus = CellTypeSpecializationBonus;
@@ -550,7 +577,11 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         hash ^= (ulong)MembraneRigidity.GetHashCode() * 5749;
         hash ^= (IsBacteria ? 1UL : 0UL) * 5779UL;
         if (IsBacteria)
+        {
             hash ^= (ulong)Morphology.GetHashCode() * 5801UL;
+            if (ColonySize > 1)
+                hash ^= (ulong)ColonySize * 5821UL + (CompactColony ? 5827UL : 0UL);
+        }
 
         hash ^= (ulong)count * 131;
 

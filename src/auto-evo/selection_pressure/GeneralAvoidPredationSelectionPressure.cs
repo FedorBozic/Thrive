@@ -1,7 +1,9 @@
 ﻿namespace AutoEvo;
 
 using System;
+using System.Collections.Generic;
 using SharedBase.Archive;
+using Mutant = CommonMutationFunctions.Mutant;
 
 public class GeneralAvoidPredationSelectionPressure : SelectionPressure
 {
@@ -37,6 +39,7 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
         new ChangeMembraneType("chitin"),
         new ChangeMembraneType("calciumCarbonate"),
         new ChangeMembraneType("silica"),
+        new ChangeColonySize(),
         new ChangeMembraneRigidity(true),
         new ChangeMembraneRigidity(false),
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Fear, 50.0f),
@@ -82,8 +85,15 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
         }
 
         var score = 1.0f;
+        var colony = species as MicrobeSpecies;
+        int count = colony?.ColonySize ?? 1;
+        double avoided = 0;
+        double abundance = 0;
         foreach (var predator in patch.SpeciesInPatch)
         {
+            if (count > 1 && predator.Value > 0)
+                abundance += predator.Value;
+
             // No Cannibalism
             // Compared by ID here to make sure temporary species variants are not allowed to predate themselves
             if (species.ID == predator.Key.ID)
@@ -97,6 +107,11 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
 
             var predationScore = cache.GetPredationScore(predator.Key, species, patch.Biome);
 
+            // Count the local feeding window that adhesion closes. Large hunters still eat the
+            // entire group, and hunters too small to eat even a solitary cell exert no pressure.
+            if (count > 1 && predator.Value > 0 && cache.ColonyPreventsFeeding(predator.Key, colony!))
+                avoided += predator.Value;
+
             if (predationScore <= 1)
             {
                 score += 3.0f - predationScore;
@@ -106,11 +121,83 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             score += 1 / predationScore;
         }
 
-        return score;
+        if (count <= 1)
+            return score;
+
+        // A compact cluster has less exposed span in shifting flow, but interior cells compete
+        // for resources. Large cells are expensive to coordinate even in still water.
+        var water = patch.BiomeTemplate.WaterCurrents;
+        float shear = Math.Clamp(water.Speed * water.InverseScale * MathF.Sqrt(water.Chaoticness), 0, 3);
+        float span = colony!.CompactColony ? MathF.Sqrt(count) : count - 1;
+        float crowding = colony.CompactColony ? 0.02f * (count - 1) : 0;
+        float size = cache.GetBaseHexSizeForSpecies(species) / Constants.BACTERIA_CELL_SCALE;
+        float cost = crowding + 0.012f * (count - 1) * size + 0.005f * span * span * (1 + shear);
+        float refuge = (float)(avoided / (abundance + 100));
+        return score * (1 + 0.65f * refuge) / (1 + cost);
     }
 
     public override float GetEnergy(Patch patch)
     {
         return 0;
+    }
+
+    internal sealed class ChangeColonySize : IMutationStrategy<Species>
+    {
+        private const int AdhesionCost = 65;
+        private const int ResizeCost = 5;
+
+        public bool Repeatable => false;
+
+        public List<Mutant>? MutationsOf(Species baseSpecies, double mp, bool lawk, Random random,
+            BiomeConditions biomeToConsider, SimulationCache cache)
+        {
+            if (baseSpecies is not MicrobeSpecies { IsBacteria: true, PlayerSpecies: false } microbe)
+                return null;
+
+            int count = microbe.ColonySize;
+            if (mp < (count == 1 ? AdhesionCost : ResizeCost))
+                return null;
+
+            var variants = new List<Mutant>();
+            if (count == 1)
+            {
+                // Offer several founding sizes so a useful defence can cross a feeding threshold
+                // even if the intermediate, shorter chain would have been selected against.
+                Offer(3, false);
+                Offer(5, false);
+                Offer(8, false);
+                Offer(4, true);
+                Offer(7, true);
+            }
+            else
+            {
+                Offer(1, false);
+                Offer(count - 1, microbe.CompactColony);
+                Offer(count + 1, microbe.CompactColony);
+                Offer(count + 3, microbe.CompactColony);
+                Offer(count, !microbe.CompactColony);
+            }
+
+            return variants;
+
+            void Offer(int size, bool compact)
+            {
+                if (size is < 1 or 2 or > FilamentPhysics.MaxLinks ||
+                    (compact && (size is < 4 or > 7 || microbe.Organelles.Count != 1)))
+                {
+                    return;
+                }
+
+                int cost = count == 1 ? AdhesionCost + (size - 3) * ResizeCost :
+                    size == 1         ? ResizeCost : Math.Max(1, Math.Abs(size - count)) * ResizeCost;
+                if (cost > mp)
+                    return;
+
+                var mutant = microbe.Clone(true);
+                mutant.ColonySize = size;
+                mutant.CompactColony = compact;
+                variants.Add(new Mutant(mutant, mp - cost));
+            }
+        }
     }
 }

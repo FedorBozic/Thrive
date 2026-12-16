@@ -309,7 +309,7 @@ public partial class DelayedColonyOperationSystem : BaseSystem<World, float>
 
         for (int i = 1; i <= members; ++i)
         {
-            var offset = BacterialMorphology.ColonyOffset(membrane, i, members + 1);
+            var offset = BacterialMorphology.ColonyOffset(membrane, i, members + 1, species.CompactColony);
             var location = position.Position + position.Rotation * offset;
             float weight = SpawnHelpers.SpawnMicrobeWithoutFinalizing(worldSimulation, spawnEnvironment, species,
                 location, true, (null, 0), recorder, out var member, MulticellularSpawnState.Offspring, GameteType.All);

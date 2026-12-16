@@ -26,14 +26,14 @@ public static class BacterialMorphology
     ///   Wild colonies grow outwards from a central leader. Round cells form a ring around it or a gently
     ///   curved chain. Rods stack broadside to form a filament with the individual cells as its segments.
     /// </summary>
-    public static Vector3 ColonyOffset(MembranePointData membrane, int index, int memberCount)
+    public static Vector3 ColonyOffset(MembranePointData membrane, int index, int memberCount, bool compact)
     {
         bool round = membrane.Hydrodynamics == null;
-        bool cluster = round && memberCount == 7;
+        bool cluster = round && compact;
         var longAxis = membrane.Hydrodynamics?.Axis ?? Vector3.Right;
         var direction = new Vector2(-longAxis.Z, longAxis.X);
         if (cluster)
-            direction = Vector2.FromAngle((index - 1) * MathF.Tau / 6);
+            direction = Vector2.FromAngle((index - 1) * MathF.Tau / (memberCount - 1));
 
         // Use the actual projected thickness, including edits to elongation and taper. A little overlap
         // keeps neighbouring membranes in contact during their independent surface motion.
@@ -52,8 +52,29 @@ public static class BacterialMorphology
             return step;
 
         int rank = (index + 1) / 2;
-        float bow = round ? 0.055f : 0.017f;
-        return step * (index % 2 == 0 ? -rank : rank) + longAxis * (spacing * bow * rank * rank);
+
+        // Keep long chains within the joint solver's alignment and spacing limits.
+        float bow = round ? Math.Min(0.055f, 0.20f / Math.Max(1, memberCount / 2)) : 0.017f;
+        float along = 0;
+        for (int i = 1; i <= rank; ++i)
+        {
+            float rise = bow * (2 * i - 1);
+            along += MathF.Sqrt(1 - rise * rise);
+        }
+
+        return step * (index % 2 == 0 ? -along : along) + longAxis * (spacing * bow * rank * rank);
+    }
+
+    // Longer chains waste thrust turning and coordinating the outer cells. Maintaining adhesive
+    // material and repairing links becomes increasingly expensive per cell as the span increases.
+    public static float MotilityFactor(int count)
+    {
+        return 1 / (1 + 0.10f * (count - 1) + 0.005f * (count - 1) * (count - 1));
+    }
+
+    public static float MaintenanceFactor(int count)
+    {
+        return 1 + 0.02f * (count - 1) + 0.006f * (count - 1) * (count - 1);
     }
 
     public static void Generate(ReadOnlySpan<Vector2> hexes, List<Vector2> outline,

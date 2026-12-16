@@ -53,6 +53,57 @@ public class EngulfThresholdConsistencyTests
     }
 
     [TestCase]
+    public void AdhesionCostsMoreThanResizingAndOnlyPaysAgainstSuitableGrazers()
+    {
+        var prey = CreateMicrobe(1, "Solitary", 1);
+        var grazer = CreateMicrobe(2, "Grazer", 3);
+        var giant = CreateMicrobe(3, "Giant", 5);
+        var settings = new WorldGenerationSettings
+        {
+            Seed = 1,
+            WorldSize = WorldGenerationSettings.WorldSizeEnum.Small,
+        };
+        var patch = new GameWorld(settings, CreateMicrobe(100, "Player", 1)).Map.CurrentPatch!;
+        patch.SpeciesInPatch.Clear();
+        patch.AddSpecies(prey, 1000);
+        var cache = CreateCache();
+        var pressure = new GeneralAvoidPredationSelectionPressure(1);
+        var strategy = new GeneralAvoidPredationSelectionPressure.ChangeColonySize();
+        var random = new Random(1);
+        AssertThat(strategy.MutationsOf(prey, 64, true, random, patch.Biome, cache)).IsNull();
+        var first = strategy.MutationsOf(prey, 65, true, random, patch.Biome, cache)![0];
+        var chain = (MicrobeSpecies)first.Species;
+        chain.OnAttemptedInAutoEvo(true, false);
+        AssertThat(first.MP).IsEqual(0.0);
+        AssertThat(prey.ColonySize).IsEqual(1);
+        AssertThat(chain.ColonySize).IsEqual(3);
+        var resized = strategy.MutationsOf(chain, 5, true, random, patch.Biome, cache)!;
+        AssertThat(resized.Exists(m => ((MicrobeSpecies)m.Species).ColonySize == 4 && m.MP == 0)).IsTrue();
+        AssertThat(resized.Exists(m => ((MicrobeSpecies)m.Species).ColonySize == 1)).IsTrue();
+        AssertThat(cache.GetSpeedForSpecies(chain)).IsLess(cache.GetSpeedForSpecies(prey));
+        AssertThat(cache.GetEnergyBalanceForSpecies(chain, patch.Biome).Osmoregulation)
+            .IsGreater(cache.GetEnergyBalanceForSpecies(prey, patch.Biome).Osmoregulation);
+        AssertThat(pressure.Score(chain, patch, cache)).IsLess(pressure.Score(prey, patch, cache));
+
+        patch.AddSpecies(grazer, 1000);
+        AssertThat(cache.GetPredationScore(grazer, prey, patch.Biome)).IsGreater(0.0f);
+        AssertThat(cache.GetPredationScore(grazer, chain, patch.Biome)).IsEqual(0.0f);
+        AssertThat(pressure.Score(chain, patch, cache)).IsGreater(pressure.Score(prey, patch, cache));
+        var longChain = chain.Clone(true);
+        longChain.ColonySize = FilamentPhysics.MaxLinks;
+        longChain.OnAttemptedInAutoEvo(true, false);
+        AssertThat(pressure.Score(longChain, patch, cache)).IsLess(pressure.Score(chain, patch, cache));
+        AssertThat(cache.GetPredationScore(giant, chain, patch.Biome)).IsGreater(0.0f);
+        AssertThat(cache.ColonyPreventsFeeding(giant, chain)).IsFalse();
+        AssertThat(cache.ColonyPreventsFeeding(grazer, chain)).IsTrue();
+
+        var armoured = chain.Clone(true);
+        armoured.MembraneType = SimulationParameters.Instance.GetMembrane("cellulose");
+        armoured.OnAttemptedInAutoEvo(true, false);
+        AssertThat(cache.ColonyPreventsFeeding(grazer, armoured)).IsFalse();
+    }
+
+    [TestCase]
     public void GetPredationScore_MulticellularAtExactThresholdCanPredate()
     {
         using var world = ThriveWorld.Create();

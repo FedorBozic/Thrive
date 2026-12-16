@@ -214,6 +214,13 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
             rotationSpeed *= response.TurnTimeMultiplier;
         }
 
+        if (cellProperties.IsBacteria && entity.Has<MicrobeColony>())
+        {
+            var efficiency = BacterialMorphology.MotilityFactor(entity.Get<MicrobeColony>().ColonyMembers.Length);
+            movementImpulse *= efficiency;
+            rotationSpeed /= MathF.Sqrt(efficiency);
+        }
+
         physicalWorld.ApplyBodyMicrobeControl(physics.Body!, movementImpulse, wantedRotation, rotationSpeed);
     }
 
