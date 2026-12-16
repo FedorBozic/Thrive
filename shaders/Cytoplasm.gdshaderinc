@@ -1,6 +1,7 @@
 uniform sampler2D organelleMap : filter_linear, repeat_disable, hint_default_black;
 uniform float organelleMapScale = 0.0;
 uniform float cytoplasmPhase = 0.0;
+uniform float compactCytoplasm : hint_range(0.0, 1.0) = 0.0;
 // XY are sampling offsets in the membrane's XZ plane. Z is angular lag in radians.
 uniform vec3 cytoplasmMotion = vec3(0.0);
 varying vec2 cellPosition;
@@ -35,6 +36,34 @@ vec2 currentOffset(vec2 p, float time, out float freeSpace, out vec2 inertia)
     inertia -= gradient * dot(inertia, gradient) / (0.09 + dot(gradient, gradient));
     freeSpace = 1.0 - smoothstep(0.21, 0.74, density);
     return drift * (0.19 - 0.12 * density) + tangent * (0.36 * sin(time * 0.49 + p.y * 0.33));
+}
+
+// Broad clusters stay readable after individual vesicles become too small to resolve.
+// The field travels with the cell. Only a fraction of the liquid motion reaches it.
+vec3 packedInterior(vec2 p, float pixel, float radius, vec3 pigment)
+{
+    float coarse = textureLod(dissolveTexture, p * 0.14, 0.0).r;
+    float fine = textureLod(dissolveTexture, p * 0.73, 0.0).r;
+    float flecks = (fine - 0.5) * (1.0 - smoothstep(0.025, 0.10, pixel));
+
+    // Overlap soft, offset lobes. Each contributes only within one grid interval.
+    vec2 grid = p * 1.54 + 0.21 * sin(p.yx * 4.3);
+    float density = 0.0;
+    float relief = 0.0;
+    for (int i = 0; i < 4; ++i) {
+        vec2 corner = vec2(float(i % 2), float(i / 2));
+        vec3 seed = tileRandom(floor(grid) + corner);
+        vec2 d = fract(grid) - corner + (seed.xy - 0.5) * 0.53;
+        float lobe = max(0.0, 1.0 - dot(d, d) * (1.95 + seed.z));
+        density += lobe * lobe;
+        relief -= lobe * (d.x + d.y);
+    }
+
+    float mass = smoothstep(0.02, 1.17, density + 0.63 * (coarse - 0.5) + 0.42 * flecks);
+    vec3 colour = pigment * (0.017 + 0.42 * mass) * vec3(0.78, 1.0, 0.65);
+    colour *= 1.0 + 0.63 * relief + 0.58 * flecks;
+    colour += sqrt(pigment) * (0.19 * max(relief, 0.0) + 0.22 * max(flecks, 0.0));
+    return colour * (1.0 - 0.46 * smoothstep(0.28, 0.60, radius));
 }
 
 // RGB holds reflected light and alpha controls how much of the cell shows through.

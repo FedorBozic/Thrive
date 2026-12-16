@@ -28,6 +28,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName fadeParameterName = new("fade");
     private readonly StringName filamentLinksParameter = new("filamentLinks");
     private readonly StringName filamentBendParameter = new("filamentBend");
+    private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
     private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
     [Export]
@@ -514,6 +515,7 @@ public partial class Membrane : MeshInstance3D
             fadeParameterName.Dispose();
             filamentLinksParameter.Dispose();
             filamentBendParameter.Dispose();
+            compactCytoplasmParameter.Dispose();
             cytoplasmMotionParameter.Dispose();
         }
 
@@ -670,6 +672,13 @@ public partial class Membrane : MeshInstance3D
 
         Mesh = membraneData.GeneratedMesh;
         MaterialOverride = MembraneShaderMaterial;
+
+        // Fade out the packed interior as the cell grows and individual organelles take over.
+        float radius = membraneData.Radius;
+        float packing = membraneData.IsBacteria ?
+            1 - MathUtils.SmoothStep((radius - 3.4f) / 3.0f) :
+            0.45f * (1 - MathUtils.SmoothStep((radius - 2.0f) / 2.0f));
+        MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, packing);
 
         engulfAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         engulfAnimationMeshInstance.MaterialOverride = EngulfShaderMaterial;

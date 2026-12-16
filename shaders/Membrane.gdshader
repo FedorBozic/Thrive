@@ -212,37 +212,57 @@ void fragment(){
         float pixel = length(fwidth(cellPosition));
         float visibility = cytoplasmStrength * (1.0 - smoothstep(0.11, 0.29, pixel))
             * (1.0 - smoothstep(0.52, 0.81, radius)) * (1.0 - smoothstep(0.28, 0.82, grazing));
-        if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0)
-            visibility *= 1.0 - smoothstep(0.10, 0.43, dissolveValue);
-        if (visibility > 0.0) {
+        float packing = compactCytoplasm * min(1.0, 1.5 * cytoplasmStrength)
+            * (0.56 + 0.44 * healthFraction)
+            * (1.0 - smoothstep(0.20, 0.42, pixel));
+        if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0) {
+            float remaining = 1.0 - smoothstep(0.10, 0.43, dissolveValue);
+            visibility *= remaining;
+            packing *= remaining;
+        }
+        EMISSION += packing * scatter * smoothstep(0.63, 0.83, radius) * (0.48 + 0.16 * grain);
+        packing *= (1.0 - smoothstep(0.47, 0.67, radius)) * (1.0 - smoothstep(0.38, 0.86, grazing));
+        if (visibility > 0.0 || packing > 0.0) {
             float time = TIME + cytoplasmPhase;
             float freeSpace;
             vec2 inertia;
             vec2 flow = currentOffset(cellPosition, time, freeSpace, inertia);
             inertia *= 1.0 - 0.58 * smoothstep(0.36, 0.82, radius);
             vec2 local = cellPosition + cytoplasmPhase * vec2(2.71, -1.49);
-            vec2 current = (local + flow + 0.74 * inertia) * 5.18;
-            float footprint = pixel * 5.18;
-            float nearLayer = granules(current + TIME * vec2(0.22f, -0.14f), footprint);
-            vec2 farPosition = current.yx * 1.63f + vec2(8.7f, 5.3f) - TIME * 0.17f;
-            float farLayer = granules(farPosition, footprint * 1.63f) * (1.0f - smoothstep(0.10f, 0.32f, footprint));
-            float density = textureLod(dissolveTexture, current * 0.045f + TIME * 0.004f, 0.0f).r;
-            float depth = visibility * (1.0 - smoothstep(0.16, 0.54, footprint)) * (0.42 + 0.58 * freeSpace);
-            float particles = (nearLayer + 0.48f * farLayer) * smoothstep(0.16f, 0.65f, density);
-            EMISSION += scatter * depth * (0.43f * particles + 0.08f * density);
-            EMISSION += vec3(0.04f, 0.55f, 1.0f) * microbeFluorescence * depth *
-                (1.3f * particles + 0.15f * density);
-            ALPHA += (1.0f - ALPHA) * depth * (0.18f * particles + 0.12f * density);
+            // Leave a narrow clear zone between the packed material and the reflective edge.
+            if (packing > 0.0) {
+                float amount = packing * (0.22 + 0.78 * freeSpace);
+                vec2 body = local + 0.36 * flow + 0.44 * inertia;
+                vec3 content = packedInterior(body, pixel, radius, tint.rgb);
+                ALBEDO = mix(ALBEDO, content, amount);
+                EMISSION += amount * (0.16 * content + 0.009 * scatter);
+                ALPHA += (1.0 - ALPHA) * amount * 0.86;
+            }
 
-            vec4 vesicle = inclusions(local + flow + inertia + time * vec2(-0.14, 0.071), pixel, true);
-            vec4 slow = inclusions((local.yx + flow.yx * 0.42 + inertia.yx * 0.56) * 1.18 + time * vec2(0.027, 0.035),
-                pixel * 1.18, false);
-            float cover = visibility * freeSpace;
-            float weight = cover * max(vesicle.a, slow.a);
-            vec3 light = vesicle.rgb * vesicle.a + slow.rgb * slow.a * (1.0 - vesicle.a);
-            ALBEDO *= 1.0 - 0.69 * weight;
-            ALPHA += (1.0 - ALPHA) * weight;
-            EMISSION += cover * light;
+            if (visibility > 0.0) {
+                vec2 current = (local + flow + 0.74 * inertia) * 5.18;
+                float footprint = pixel * 5.18;
+                float nearLayer = granules(current + TIME * vec2(0.22f, -0.14f), footprint);
+                vec2 farPosition = current.yx * 1.63f + vec2(8.7f, 5.3f) - TIME * 0.17f;
+                float farLayer = granules(farPosition, footprint * 1.63f) * (1.0f - smoothstep(0.10f, 0.32f, footprint));
+                float density = textureLod(dissolveTexture, current * 0.045f + TIME * 0.004f, 0.0f).r;
+                float depth = visibility * (1.0 - smoothstep(0.16, 0.54, footprint)) * (0.42 + 0.58 * freeSpace);
+                float particles = (nearLayer + 0.48f * farLayer) * smoothstep(0.16f, 0.65f, density);
+                EMISSION += scatter * depth * (0.43f * particles + 0.08f * density);
+                EMISSION += vec3(0.04f, 0.55f, 1.0f) * microbeFluorescence * depth *
+                    (1.3f * particles + 0.15f * density);
+                ALPHA += (1.0f - ALPHA) * depth * (0.18f * particles + 0.12f * density);
+
+                vec4 vesicle = inclusions(local + flow + inertia + time * vec2(-0.14, 0.071), pixel, true);
+                vec4 slow = inclusions((local.yx + flow.yx * 0.42 + inertia.yx * 0.56) * 1.18 +
+                    time * vec2(0.027, 0.035), pixel * 1.18, false);
+                float cover = visibility * freeSpace;
+                float weight = cover * max(vesicle.a, slow.a);
+                vec3 light = vesicle.rgb * vesicle.a + slow.rgb * slow.a * (1.0 - vesicle.a);
+                ALBEDO *= 1.0 - 0.69 * weight;
+                ALPHA += (1.0 - ALPHA) * weight;
+                EMISSION += cover * light;
+            }
         }
     } else {
         ALPHA = fresnel(2.0f + clamp(1.5f * wigglyNess, 0.0f, 1.0f), adjustedNormals, adjustedView);
