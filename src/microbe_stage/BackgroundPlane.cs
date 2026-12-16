@@ -51,7 +51,7 @@ public partial class BackgroundPlane : Node3D
 
     private Background? appliedBackground;
     private Background? pendingBackground;
-    private float pendingMineralHaze;
+    private (float Minerals, float Rust) pendingHaze;
     private Task<Texture2D?>[]? pendingBackgroundTextures;
 
     private double elapsed;
@@ -137,7 +137,7 @@ public partial class BackgroundPlane : Node3D
     /// <summary>
     ///   Set the used background images and particles
     /// </summary>
-    public void SetBackground(Background background, float mineralHaze = 0)
+    public void SetBackground(Background background, float mineralHaze = 0, float rust = 0)
     {
         pendingBackground = null;
         pendingBackgroundTextures = null;
@@ -148,7 +148,7 @@ public partial class BackgroundPlane : Node3D
             textures[i] = GD.Load<Texture2D>(background.Textures[i]);
         }
 
-        ApplyBackground(background, textures, mineralHaze);
+        ApplyBackground(background, textures, (mineralHaze, rust));
     }
 
     public void SetVisibility(bool visible)
@@ -167,19 +167,19 @@ public partial class BackgroundPlane : Node3D
     /// <summary>
     ///   Load the selected background's textures on worker threads and apply them together when ready.
     /// </summary>
-    internal void QueueBackground(Background background, float mineralHaze)
+    internal void QueueBackground(Background background, (float Minerals, float Rust) haze)
     {
         if (currentBackgroundMaterial == null)
             throw new SceneTreeAttachRequired();
 
         // Neighbouring patches can share textures while having different chemistry.
-        pendingMineralHaze = mineralHaze;
+        pendingHaze = haze;
         if (pendingBackground == background)
             return;
 
         if (appliedBackground == background)
         {
-            currentBackgroundMaterial.SetShaderParameter("mineralHaze", mineralHaze);
+            ApplyWaterHaze(haze);
             pendingBackground = null;
             pendingBackgroundTextures = null;
             return;
@@ -238,13 +238,20 @@ public partial class BackgroundPlane : Node3D
             textures[i] = texture;
         }
 
-        ApplyBackground(background, textures, pendingMineralHaze);
+        ApplyBackground(background, textures, pendingHaze);
     }
 
-    private void ApplyBackground(Background background, Texture2D[] textures, float mineralHaze)
+    private void ApplyWaterHaze((float Minerals, float Rust) haze)
+    {
+        currentBackgroundMaterial.SetShaderParameter("mineralHaze", haze.Minerals);
+        currentBackgroundMaterial.SetShaderParameter("ironPrecipitate", haze.Rust);
+        ((ShaderMaterial)suspendedDebris.MaterialOverride).SetShaderParameter("ironPrecipitate", haze.Rust);
+    }
+
+    private void ApplyBackground(Background background, Texture2D[] textures, (float Minerals, float Rust) haze)
     {
         appliedBackground = background;
-        currentBackgroundMaterial.SetShaderParameter("mineralHaze", mineralHaze);
+        ApplyWaterHaze(haze);
         currentBackgroundMaterial.SetShaderParameter("waterColour", background.WaterColour);
         currentBackgroundMaterial.SetShaderParameter("waterLightStrength", background.LightShaftStrength);
 

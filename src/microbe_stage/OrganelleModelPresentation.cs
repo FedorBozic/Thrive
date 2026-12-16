@@ -30,7 +30,8 @@ public static class OrganelleModelPresentation
     ///   Updates the organelle model displayer to have the specified scene in it and applies material priorities.
     /// </summary>
     public static void ApplySceneAndMaterialPriority(SceneDisplayer organelleModel,
-        LoadedSceneWithModelInfo displayScene, int renderPriority, List<ShaderMaterial> temporaryDataHolder)
+        LoadedSceneWithModelInfo displayScene, int renderPriority, List<ShaderMaterial> temporaryDataHolder,
+        OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? upgrades)
     {
         organelleModel.Scene = displayScene.LoadedScene;
 
@@ -48,6 +49,7 @@ public static class OrganelleModelPresentation
         {
             if (first)
             {
+                Photosynthesis.ApplyPigment(shaderMaterial, definition, upgrades);
                 shaderMaterial.RenderPriority = renderPriority;
                 first = false;
             }

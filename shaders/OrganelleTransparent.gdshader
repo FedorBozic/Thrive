@@ -13,6 +13,7 @@ uniform bool fresnelActive = false;
 uniform float outlineWidth : hint_range(0.0, 0.25, 0.01) = 0.f;
 uniform vec4 growColor : source_color = vec4(0.1, 0.1, 0.1, 1.0);
 
+uniform vec3 pigmentReflection = vec3(0.0);
 uniform vec4 tint : source_color = vec4(1, 1, 1, 1);
 
 uniform float jiggleAmount = 0.0005f;
@@ -67,6 +68,10 @@ void vertex(){
 
 void fragment(){
     vec4 normal = texture(texture, UV);
+    // Keep the thylakoid texture's highlights and shadows when replacing chlorophyll.
+    if (pigmentReflection.r > 0.0) {
+        normal.rgb = pigmentReflection * normal.g + vec3(0.14 * min(normal.r, normal.b));
+    }
     vec4 final = normal * tint;
 
     vec4 dissolveTex = texture(dissolveTexture, (UV * dissolveScale));

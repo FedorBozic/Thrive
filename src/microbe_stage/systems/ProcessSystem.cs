@@ -43,6 +43,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 #endif
 
     private BiomeConditions? biome;
+    private Vector3 spectrum;
 
     public ProcessSystem(World world) : base(world)
     {
@@ -713,8 +714,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
     {
         var result = new ProcessSpeedInformation(process.Process);
 
-        float speedFactor = 1.0f;
-        float efficiency = 1.0f;
+        float speedFactor = Photosynthesis.Efficiency(process.Process.Pigment, biome);
+        float efficiency = speedFactor;
 
         if (requireInputCompoundsInBiome)
         {
@@ -899,7 +900,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
     public static float CalculateEnvironmentalSpeedFactor(BioProcess process, IBiomeConditions biome,
         CompoundAmountType pointInTimeType)
     {
-        float speedFactor = 1.0f;
+        float speedFactor = Photosynthesis.Efficiency(process.Pigment, biome);
 
         foreach (var input in process.Inputs)
         {
@@ -1031,6 +1032,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
     public void SetBiome(BiomeConditions newBiome)
     {
         biome = newBiome;
+        spectrum = Photosynthesis.Spectrum(newBiome);
     }
 
     /// <summary>
@@ -1417,7 +1419,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         float effectiveRate = process.Rate * overallSpeedModifier;
 
-        float environmentModifier = 1.0f;
+        float environmentModifier = Photosynthesis.Efficiency(processData.Pigment, spectrum);
 
         // This modifies the process overall speed to allow really fast processes to run, for example if there are
         // a ton of one organelle it might consume 100 glucose per go, which might be unlikely for the cell to have

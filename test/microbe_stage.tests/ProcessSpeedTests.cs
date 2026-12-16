@@ -17,13 +17,18 @@ public class ProcessSpeedTests
     [TestCase("glycolysis")]
     [TestCase("respiration")]
     [TestCase("photosynthesis")]
+    [TestCase("photosynthesisRed")]
+    [TestCase("photosynthesisPurple")]
+    [TestCase("chromatophore_photosynthesis")]
+    [TestCase("chromatophore_photosynthesisRed")]
+    [TestCase("chromatophore_photosynthesisPurple")]
     public void MaximumSpeed_AgreesWithRuntimeAndStoichiometry(string processName)
     {
         var process = SimulationParameters.Instance.GetBioProcess(processName);
         foreach (var ambientFactor in new[] { 0.5f, 1.0f, 1.5f })
         {
             var biome = CreateBiome(process, ambientFactor);
-            var environmentModifier =
+            var environmentModifier = Photosynthesis.Efficiency(process.Pigment, biome) *
                 MathF.Pow(ambientFactor, process.Inputs.Count(input => input.Key.IsEnvironmental));
             foreach (var (rate, modifier, delta) in new[]
                      {

@@ -37,6 +37,21 @@ public static class BiomeConditionsHelpers
 {
     extension(IBiomeConditions conditions)
     {
+        public float IronDensity()
+        {
+            float density = 0;
+            foreach (var chunk in conditions.Chunks.Values)
+            {
+                if (chunk.Density > 0 && chunk.Compounds != null &&
+                    chunk.Compounds.TryGetValue(Compound.Iron, out var iron) && iron.Amount > 0)
+                {
+                    density += chunk.Density;
+                }
+            }
+
+            return density;
+        }
+
         public float CalculateOxygenResistanceFactor()
         {
             // TODO: maybe would be nicer to have some kind of exponential or other non-linear relationship here?

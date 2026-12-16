@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:27+0100\n"
+"POT-Creation-Date: 2026-12-16 19:09+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: mousleep <willowisp0919@gmail.com>\n"
 "Language-Team: Japanese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ja/>\n"
@@ -5239,6 +5239,27 @@ msgstr ""
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr ""
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "他の細胞と結合できるようになります。これは多細胞化への第一歩です。細胞がコロニーの一部になると、化合物は細胞間で共有されます。コロニーに属している間はエディターに入ることができないため、細胞を分裂させるのに十分な化合物を集めたら、結合を解除する必要があります。"
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "ルシフェラーゼが消費されて可視光を放出する反応部位を含む液胞です。生物発光はもともと [thrive:compound type=\"oxygen\"][/thrive:compound] に対する防御機構として進化したと考えられています。大酸化イベント（Great Oxygenation Event）が起きたとき、嫌気性条件に慣れた微生物は、酸素の非常に高い反応性による多くのダメージで新たな問題に直面しました。これらの液胞を追加すると酸素耐性が高まり、きれいな光も楽しめます。将来的には、生物発光がコミュニケーション手段として使われる可能性もあります。"
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "他の細胞と結合できるようになります。これは多細胞化への第一歩です。細胞がコロニーの一部になると、化合物は細胞間で共有されます。コロニーに属している間はエディターに入ることができないため、細胞を分裂させるのに十分な化合物を集めたら、結合を解除する必要があります。"
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

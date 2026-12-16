@@ -50,6 +50,12 @@ public class UpgradeOrganelle : ModifyOrganelleBase
         double mpCost = 0;
         bool canUpgrade = false;
 
+        if (upgradeName == Constants.ORGANELLE_UPGRADE_SPECIAL_NONE &&
+            organelle.Upgrades?.UnlockedFeatures.Count is null or 0)
+        {
+            return false;
+        }
+
         if (upgradeName != null)
         {
             foreach (var availableUpgrade in organelle.Definition.AvailableUpgrades)
@@ -123,7 +129,7 @@ public class UpgradeOrganelle : ModifyOrganelleBase
             upgradedOrganelle.ModifiableUpgrades.CustomUpgradeData = customUpgrade;
         }
 
-        if (upgradeName != null && hasFeatureUpgrade &&
+        if (upgradeName != null && upgradeName != Constants.ORGANELLE_UPGRADE_SPECIAL_NONE && hasFeatureUpgrade &&
             !upgradedOrganelle.ModifiableUpgrades.UnlockedFeatures.Contains(upgradeName))
         {
             upgradedOrganelle.ModifiableUpgrades.ModifiableUnlockedFeatures.Add(upgradeName);

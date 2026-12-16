@@ -666,6 +666,12 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                     placedOrganelle.Definition.InternalName);
             }
 
+            if (tempMaterialsList.Count > start)
+            {
+                Photosynthesis.ApplyPigment(tempMaterialsList[start], placedOrganelle.Definition,
+                    placedOrganelle.Upgrades);
+            }
+
             // Apply tint (again) to make sure it is up-to-date
             int count = tempMaterialsList.Count;
             for (int i = start; i < count; ++i)

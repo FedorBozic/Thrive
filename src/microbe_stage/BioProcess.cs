@@ -28,6 +28,8 @@ public class BioProcess : RegistryType
     /// </summary>
     public bool IsMetabolismProcess;
 
+    public Photosynthesis.Pigment Pigment;
+
     /// <summary>
     ///   ID of the process for more efficient matching. Note that this is not persistent! But calculated at game
     ///   startup each time. So do not save this in any permanent data.

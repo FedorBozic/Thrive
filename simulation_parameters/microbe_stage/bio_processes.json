@@ -33,6 +33,31 @@
   },
   "photosynthesis": {
     "Name": "PHOTOSYNTHESIS",
+    "Pigment": "Green",
+    "Inputs": {
+      "sunlight": 1,
+      "carbondioxide": 0.15
+    },
+    "Outputs": {
+      "glucose": 0.10,
+      "oxygen": 0.27
+    }
+  },
+  "photosynthesisRed": {
+    "Name": "PHOTOSYNTHESIS",
+    "Pigment": "Red",
+    "Inputs": {
+      "sunlight": 1,
+      "carbondioxide": 0.15
+    },
+    "Outputs": {
+      "glucose": 0.10,
+      "oxygen": 0.27
+    }
+  },
+  "photosynthesisPurple": {
+    "Name": "PHOTOSYNTHESIS",
+    "Pigment": "Purple",
     "Inputs": {
       "sunlight": 1,
       "carbondioxide": 0.15
@@ -221,6 +246,31 @@
   },
   "chromatophore_photosynthesis": {
     "Name": "PHOTOSYNTHESIS",
+    "Pigment": "Green",
+    "Inputs": {
+      "sunlight": 1,
+      "carbondioxide": 0.081
+    },
+    "Outputs": {
+      "glucose": 0.015,
+      "oxygen": 0.081
+    }
+  },
+  "chromatophore_photosynthesisRed": {
+    "Name": "PHOTOSYNTHESIS",
+    "Pigment": "Red",
+    "Inputs": {
+      "sunlight": 1,
+      "carbondioxide": 0.081
+    },
+    "Outputs": {
+      "glucose": 0.015,
+      "oxygen": 0.081
+    }
+  },
+  "chromatophore_photosynthesisPurple": {
+    "Name": "PHOTOSYNTHESIS",
+    "Pigment": "Purple",
     "Inputs": {
       "sunlight": 1,
       "carbondioxide": 0.081

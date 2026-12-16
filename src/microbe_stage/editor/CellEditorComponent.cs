@@ -1780,10 +1780,11 @@ public partial class CellEditorComponent :
     }
 
     protected void UpdateOrganellePlaceHolderScene(SceneDisplayer organelleModel,
-        LoadedSceneWithModelInfo displayScene, int renderPriority)
+        LoadedSceneWithModelInfo displayScene, int renderPriority, OrganelleDefinition definition,
+        IReadOnlyOrganelleUpgrades? upgrades)
     {
         OrganelleModelPresentation.ApplySceneAndMaterialPriority(organelleModel, displayScene, renderPriority,
-            temporaryDisplayerFetchList);
+            temporaryDisplayerFetchList, definition, upgrades);
     }
 
     protected override float CalculateEditorArrowZPosition()
@@ -2367,7 +2368,8 @@ public partial class CellEditorComponent :
 
             organelleModel.Visible = true;
 
-            UpdateOrganellePlaceHolderScene(organelleModel, modelInfo, Hex.GetRenderPriority(new Hex(q, r)));
+            UpdateOrganellePlaceHolderScene(organelleModel, modelInfo, Hex.GetRenderPriority(new Hex(q, r)),
+                shownOrganelleDefinition, upgrades);
         }
     }
 
@@ -2771,7 +2773,8 @@ public partial class CellEditorComponent :
 
                 organelleModel.Visible = !MicrobePreviewMode;
 
-                UpdateOrganellePlaceHolderScene(organelleModel, modelInfo, Hex.GetRenderPriority(organelle.Position));
+                UpdateOrganellePlaceHolderScene(organelleModel, modelInfo, Hex.GetRenderPriority(organelle.Position),
+                    organelle.Definition, organelle.Upgrades);
             }
         }
 

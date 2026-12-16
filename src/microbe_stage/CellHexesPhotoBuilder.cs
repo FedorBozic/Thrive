@@ -100,7 +100,8 @@ public partial class CellHexesPhotoBuilder : Node3D, IScenePhotographable
             OrganelleModelPresentation.ApplyTransform(organelleModel, organelle);
 
             OrganelleModelPresentation.ApplySceneAndMaterialPriority(organelleModel,
-                sceneWithModelInfo, Hex.GetRenderPriority(organelle.Position), usedMaterials);
+                sceneWithModelInfo, Hex.GetRenderPriority(organelle.Position), usedMaterials, organelle.Definition,
+                organelle.Upgrades);
         }
     }
 

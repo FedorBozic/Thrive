@@ -416,7 +416,7 @@ public class SimulationCache
     }
 
     public float GetCompoundConversionScoreForSpecies(CompoundDefinition fromCompound, CompoundDefinition toCompound,
-        Species species)
+        Species species, IBiomeConditions? biome = null)
     {
         // This method was faster (for MicrobeSpecies) when not using caching (not tested for MulticellularSpecies)
         // With cache: 3 925 ms for 1,470 million calls
@@ -433,9 +433,20 @@ public class SimulationCache
             {
                 if (process.Process.Outputs.TryGetValue(toCompound, out var outputAmount))
                 {
-                    // We don't multiply by speed here as it is about pure efficiency
-                    compoundIn += inputAmount;
-                    compoundOut += outputAmount;
+                    // Compare glucose per incident light, weighting mixed pigments by their abundance.
+                    // The absolute sunlight level already enters the food-source pressure separately.
+                    if (fromCompound.ID == Compound.Sunlight && biome != null)
+                    {
+                        compoundIn += inputAmount * process.Rate;
+                        compoundOut += outputAmount * process.Rate *
+                            Photosynthesis.Efficiency(process.Process.Pigment, biome);
+                    }
+                    else
+                    {
+                        // We don't multiply by speed here as it is about pure efficiency
+                        compoundIn += inputAmount;
+                        compoundOut += outputAmount;
+                    }
                 }
             }
         }

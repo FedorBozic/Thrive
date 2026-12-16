@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Godot;
 using Newtonsoft.Json;
 using ThriveScriptsShared;
@@ -63,11 +64,11 @@ public class Background : IRegistryType
     ///   Visual proxy for suspended minerals, evaluated when entering a patch or returning from the editor.
     ///   The surface ocean has no iron spawns of its own, so sample connected waters as well.
     /// </summary>
-    internal static float CalculateMineralHaze(Patch patch)
+    internal static (float Minerals, float Rust) CalculateWaterHaze(Patch patch)
     {
         // Events such as global glaciation replace the water with a different environment.
         if (patch.Background != patch.BiomeTemplate.Background)
-            return 0;
+            return default;
 
         float influence = patch.BiomeType switch
         {
@@ -79,12 +80,12 @@ public class Background : IRegistryType
         };
 
         if (influence == 0 || !patch.Biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome, out var oxygen))
-            return 0;
+            return default;
 
-        float iron = IronDensity(patch);
+        float iron = patch.Biome.IronDensity();
         float nearby = 0;
         foreach (var neighbour in patch.Adjacent)
-            nearby += IronDensity(neighbour);
+            nearby += neighbour.Biome.IronDensity();
 
         if (patch.Adjacent.Count > 0)
             iron += nearby / patch.Adjacent.Count;
@@ -92,24 +93,41 @@ public class Background : IRegistryType
         // Use spawn frequency so a rare large rock doesn't dominate. One typical iron-bearing patch
         // supplies about 0.00008. Leave some haze in isolated anoxic water and let oxygen clear it
         // well before modern levels, even if the neighbouring water is still rich in iron.
-        float minerals = 0.45f + 0.55f * iron / (iron + 0.000025f);
+        float supply = iron / (iron + 0.000025f);
+        float minerals = 0.45f + 0.55f * supply;
         const float start = Constants.MIN_OXYGEN_BEFORE_OXIDATION;
         float oxidation = MathUtils.SmoothStep((oxygen.Ambient - start) / (0.15f - start));
-        return influence * minerals * (1 - oxidation);
+        float rust = RecentPrecipitation(patch, oxygen.Ambient) * Math.Min(1, supply * 1.4f);
+        return (influence * minerals * (1 - oxidation), influence * rust);
     }
 
-    private static float IronDensity(Patch patch)
+    private static float RecentPrecipitation(Patch patch, float oxygen)
     {
-        float density = 0;
-        foreach (var chunk in patch.Biome.Chunks.Values)
+        // Use only increases through the iron oxidation window. Stable oxygen, even at high
+        // concentrations, doesn't continually produce new sediment. History is newest first.
+        const int settlingGenerations = 6;
+        float suspended = 0;
+        float newer = OxidizedFraction(oxygen);
+        for (int i = 0; i < Math.Min(patch.History.Count, settlingGenerations); ++i)
         {
-            if (chunk.Density > 0 && chunk.Compounds != null &&
-                chunk.Compounds.TryGetValue(Compound.Iron, out var iron) && iron.Amount > 0)
-            {
-                density += chunk.Density;
-            }
+            if (!patch.History[i].Biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome, out var previous))
+                break;
+
+            float older = OxidizedFraction(previous.Ambient);
+
+            // Editor entry applies chemistry just before auto-evo records the current snapshot.
+            // Give both newest intervals full weight to avoid dimming a fresh pulse on return.
+            float age = (i - 1.0f) / (settlingGenerations - 1);
+            suspended += Math.Max(0, newer - older) * (1 - MathUtils.SmoothStep(age));
+            newer = older;
         }
 
-        return density;
+        return Math.Min(1, suspended * 1.65f);
+
+        static float OxidizedFraction(float amount)
+        {
+            const float threshold = Constants.MIN_OXYGEN_BEFORE_OXIDATION;
+            return MathUtils.SmoothStep((amount - threshold) / (0.10f - threshold));
+        }
     }
 }

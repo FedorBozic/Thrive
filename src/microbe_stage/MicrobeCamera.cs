@@ -343,14 +343,14 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
     internal void SetPatchBackground(Patch patch, bool queue)
     {
         var background = SimulationParameters.Instance.GetBackground(patch.Background);
-        float haze = Background.CalculateMineralHaze(patch);
+        var haze = Background.CalculateWaterHaze(patch);
         if (queue)
         {
             backgroundPlane.QueueBackground(background, haze);
         }
         else
         {
-            backgroundPlane.SetBackground(background, haze);
+            backgroundPlane.SetBackground(background, haze.Minerals, haze.Rust);
         }
     }
 

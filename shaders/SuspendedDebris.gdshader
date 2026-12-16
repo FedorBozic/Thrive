@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled, depth_draw_never, skip_vertex_transform;
 
+uniform float ironPrecipitate : hint_range(0.0, 1.0) = 0.0f;
+
+varying float rust;
 varying float blur;
 varying float opacity;
 
@@ -22,6 +25,12 @@ void vertex() {
     float fade = smoothstep(0.0f, 0.16f, age) * (1.0f - smoothstep(0.74f, 1.0f, age));
     opacity = fade * mix(0.36f, 0.085f, blur) * (0.45f + 0.55f * variation.z);
     float diameter = mix(0.24f + 0.46f * variation.y, 3.8f, blur) * sqrt(spread);
+    // Leave some plankton visible among the drifting rust flakes. The same particle
+    // pool follows the background particle setting and fades each grain over its lifetime.
+    rust = ironPrecipitate * smoothstep(0.06f, 0.34f, fract(seed * 0.754878f));
+    centre.y -= rust * age * 3.0f;
+    diameter *= 1.0f + rust * (0.85f - blur);
+    opacity *= 1.0f + 1.9f * rust;
     vec2 flake = VERTEX.xy * vec2(1.0f, mix(0.45f + 0.45f * variation.z, 1.0f, blur));
     vec2 axis = vec2(cos(phase), sin(phase));
     VERTEX = (VIEW_MATRIX * vec4(centre, 1.0f)).xyz;
@@ -35,5 +44,7 @@ void fragment() {
     float disc = 1.0f - smoothstep(0.15f, 1.0f, radius);
     float halo = 1.0f - smoothstep(0.0f, 0.32f, abs(radius - 0.61f));
     ALBEDO = mix(vec3(0.62f, 0.78f, 0.74f), vec3(0.32f, 0.64f, 0.72f), blur);
+    vec3 oxide = mix(vec3(0.39f, 0.065f, 0.012f), vec3(0.95f, 0.24f, 0.035f), disc);
+    ALBEDO = mix(ALBEDO, oxide, sqrt(rust));
     ALPHA = (disc + 0.26f * blur * halo) * opacity;
 }

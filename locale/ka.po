@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:27+0100\n"
+"POT-Creation-Date: 2026-12-16 19:09+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -5365,6 +5365,27 @@ msgstr "ფიზიკური პირობები"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "ფიზიკური წინააღმდეგობა"
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "საშუალებას გაძლევთ, სხვა უჯრედებს მიემაგროთ. ეს პირველი ნაბიჯია მრავალუჯრედიანობისკენ. როცა თქვენი უჯრედი კოლონიის ნაწილია, უჯრედები ნაერთებს იზიარებენ. თქვენ ვერ შეხვალთ რედაქტორში, როცა კოლონიის ნაწილი ბრძანდებით, ასე რომ, როგოც კი თქვენი უჯრედის გაყოფისთვის საკმარის ნაერთებს დააგროვებთ, სჯობს, მოსცილდეთ კოლონიას."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "გადაჰყავს [thrive:compound type=\"glucose\"][/thrive:compound] [thrive:compound type=\"mucilage\"][/thrive:compound]-ში. დააწექით ღილაკს [thrive:input]g_secrete_slime[/thrive:input] რომ გამოუშვათ დაგროებული [thrive:compound type=\"mucilage\"][/thrive:compound], რითიც ამ უჯრედის სიჩქარეს ზრდის და ანელებს მტაცებლებს."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "მოდის აღწერა:"
 
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "აამაგრეთ ეს გვერდი, რომ ყოველთვის ხედავდეთ მას იმის მაგიერ, რომ ის წაიშალოს სხვა გვერდზე გადასვლისას"

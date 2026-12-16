@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:27+0100\n"
+"POT-Creation-Date: 2026-12-16 19:09+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: xzihnago <xzihnago@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hant/>\n"
@@ -5629,6 +5629,27 @@ msgstr "物理條件"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "物理抗性"
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "許多生物體會產生多醣體黏液狀物質，黏液就是其中一種。雖然許多物種使用黏液進行移動，但某些類型的細菌會以高壓發射這些物質。這些黏液噴嘴就像火箭引擎一樣，以令人難以置信的速度推動細胞前進。黏液還可以用來阻礙掠食者，將它們困在只有擁有黏液噴嘴的生物才能自由移動的物質中。"
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "許多生物體會產生多醣體黏液狀物質，黏液就是其中一種。雖然許多物種使用黏液進行移動，但某些類型的細菌會以高壓發射這些物質。這些黏液噴嘴就像火箭引擎一樣，以令人難以置信的速度推動細胞前進。黏液還可以用來阻礙掠食者，將它們困在只有擁有黏液噴嘴的生物才能自由移動的物質中。"
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "許多生物體會產生多醣體黏液狀物質，黏液就是其中一種。雖然許多物種使用黏液進行移動，但某些類型的細菌會以高壓發射這些物質。這些黏液噴嘴就像火箭引擎一樣，以令人難以置信的速度推動細胞前進。黏液還可以用來阻礙掠食者，將它們困在只有擁有黏液噴嘴的生物才能自由移動的物質中。"
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

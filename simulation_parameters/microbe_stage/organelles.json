@@ -291,6 +291,34 @@
   },
   "chromatophore": {
     "MPCost": 50,
+    "AvailableUpgrades": {
+      "none": {
+        "Name": "PIGMENT_GREEN",
+        "Description": "PIGMENT_GREEN_DESCRIPTION",
+        "MPCost": 10,
+        "IsDefault": true
+      },
+      "pigmentRed": {
+        "Name": "PIGMENT_RED",
+        "Description": "PIGMENT_RED_DESCRIPTION",
+        "MPCost": 10,
+        "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
+        "OverrideProcesses": {
+          "glycolysis": 1,
+          "chromatophore_photosynthesisRed": 1
+        }
+      },
+      "pigmentPurple": {
+        "Name": "PIGMENT_PURPLE",
+        "Description": "PIGMENT_PURPLE_DESCRIPTION",
+        "MPCost": 10,
+        "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
+        "OverrideProcesses": {
+          "glycolysis": 1,
+          "chromatophore_photosynthesisPurple": 1
+        }
+      }
+    },
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -891,6 +919,32 @@
   },
   "chloroplast": {
     "MPCost": 50,
+    "AvailableUpgrades": {
+      "none": {
+        "Name": "PIGMENT_GREEN",
+        "Description": "PIGMENT_GREEN_DESCRIPTION",
+        "MPCost": 10,
+        "IsDefault": true
+      },
+      "pigmentRed": {
+        "Name": "PIGMENT_RED",
+        "Description": "PIGMENT_RED_DESCRIPTION",
+        "MPCost": 10,
+        "IconPath": "res://assets/textures/gui/bevel/parts/ChloroplastIcon.png",
+        "OverrideProcesses": {
+          "photosynthesisRed": 1
+        }
+      },
+      "pigmentPurple": {
+        "Name": "PIGMENT_PURPLE",
+        "Description": "PIGMENT_PURPLE_DESCRIPTION",
+        "MPCost": 10,
+        "IconPath": "res://assets/textures/gui/bevel/parts/ChloroplastIcon.png",
+        "OverrideProcesses": {
+          "photosynthesisPurple": 1
+        }
+      }
+    },
     "InitialComposition": {
       "ammonia": 2,
       "phosphates": 2

@@ -33,6 +33,8 @@ public class BiomeResourceLimiterAdapter : IBiomeConditions
     [JsonIgnore]
     public float Pressure => baseConditions.Pressure;
 
+    internal IBiomeConditions UnfilteredConditions => baseConditions;
+
     public BiomeCompoundProperties GetCompound(Compound compound, CompoundAmountType amountType)
     {
         if (!AllowCompound(compound))

@@ -23,6 +23,7 @@ uniform float distortionSpeed : hint_range(0.0, 0.01, 0.0001) = 0.001f;
 uniform float layerAnimateSpeed : hint_range(0.0, 2.0, 0.1) = 1.0f;
 uniform float waterLightStrength : hint_range(0.0, 1.0) = 0.55f;
 uniform vec3 waterColour : source_color = vec3(1.0f);
+uniform float ironPrecipitate : hint_range(0.0, 1.0) = 0.0f;
 uniform float mineralHaze : hint_range(0.0, 1.0) = 0.0f;
 
 uniform vec2 worldPos;
@@ -129,6 +130,21 @@ void fragment(){
         vec3 jade = mix(vec3(0.20f, 1.21f, 0.77f), vec3(0.65f, 1.32f, 0.47f),
             smoothstep(0.018f, 0.085f, luminance)) * diffuse;
         composition = mix(composition, jade, mineralHaze);
+    }
+
+    // Suspended iron hydroxides scatter warm light and obscure distant detail.
+    // Use the existing parallax coordinates so patches of sediment drift with the water.
+    if (ironPrecipitate > 0.0f) {
+        float sheet = texture(noiseTex1, distortedUV1 * vec2(3.2f, 5.0f) + noise1 * 0.08f).r;
+        float sediment = smoothstep(0.18f, 0.82f, sheet);
+        float veil = ironPrecipitate * mix(0.84f, 0.98f, sediment);
+        float light = dot(composition, vec3(0.21f, 0.72f, 0.07f));
+        float diffuse = mix(light, 0.26f * sqrt(light), 0.88f * veil);
+        vec3 amber = mix(vec3(2.15f, 0.67f, 0.12f), vec3(3.1f, 1.36f, 0.24f), sediment);
+        // Blue attenuates before the last sediment has cleared, leaving olive shallows.
+        composition.b *= 1.0f - 0.84f * veil;
+        composition.g += diffuse * veil * 0.85f;
+        composition = mix(composition, amber * diffuse, veil);
     }
 
     ALBEDO.rgb = composition.rgb * LightInfluence(lightLevel);

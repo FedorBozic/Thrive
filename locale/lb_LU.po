@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:27+0100\n"
+"POT-Creation-Date: 2026-12-16 19:09+0100\n"
 "PO-Revision-Date: 2026-04-22 18:35+0000\n"
 "Last-Translator: bionick7 <nickfelten@yahoo.com>\n"
 "Language-Team: Luxembourgish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lb/>\n"
@@ -5497,6 +5497,27 @@ msgstr ""
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr ""
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "Erlaabt, un aner Zellen ze pechen. D'ass den éischte Schratt op Multizellularitéit . Wann deng Zell en Deel vun enger Kolonie ass, gi Stoffer zwëscht den Zelle gedeelt. Du kenns net an den Beaarbechter wärend's de Deel vun enger Kolonie bass a muss dech entpechen, sou bal's de genuch Stoffer gesammelt huess fir deng Zell ze splécken."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "Définéierend Eegenaart vun eukaryotegen Zellen. Den Nukleus enthält och den endoplasmatescht reticulum an den golgi Kierper. Et ass eng Entwécklung vun prokaryotegen Zellen fir een System aus internen Membranen ze entwéckelen an deem's se aner Prokaryoten a sech selwer assimiléieren. Dat erlaabt hinnen fir verschidden Prozesser an der Zell ze Compartmentaliséieren an sou ze verhënneren dat se iwwerlappen. Dat erlaabt den neien Membran-gebonnenen Organellen fir vill méi komplex, effikass an spezialiséiert ze sinn, wéi wann se am Zytoplasms géife schwammen. Dat kennt awer alles mam Nodeel fir d'Zell vill méi grouss ze maachen an et brauch vill méi vun der Zell senger Energie fir ze ënnerhalen."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "Nitrogenase ass een Eewäiss dat fäeg ass gasfërmeg [thrive:compound type=\"nitrogen\"][/thrive:compound] an zellular Energie a Form vun [thrive:compound type=\"atp\"][/thrive:compound] ze notzen fier [thrive:compound type=\"ammonia\"][/thrive:compound] ze produzéieren, w wichtegen Wuesstums-Nierstoff fir Zellen. Dëse Prozess gëtt [b]anaerobeg Stéckstoff Fixation[/b] genannt .Well d'Nitrogenasen direkt am Zytoplasma schwammen meescht d'Flëssegkeet ronderëm [b]Glycolyse[/b]."
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

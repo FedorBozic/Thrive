@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 16:27+0100\n"
+"POT-Creation-Date: 2026-12-16 19:09+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -5509,6 +5509,24 @@ msgstr "Physical Conditions"
 msgid "PHYSICAL_RESISTANCE"
 msgstr "Physical Resistance"
 
+msgid "PIGMENT_GREEN"
+msgstr "Green pigment"
+
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "Reflects green and absorbs red and blue. Gives the highest yield in broad sunlight near the surface."
+
+msgid "PIGMENT_PURPLE"
+msgstr "Purple pigment"
+
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "Reflects red and blue and absorbs green. Excels in iron-rich, low-oxygen shallows where green light dominates."
+
+msgid "PIGMENT_RED"
+msgstr "Red pigment"
+
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "Reflects red and absorbs blue and green. Excels in blue-rich light under ice and in deeper sunlit water. Darkness still stops photosynthesis."
+
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "Pin this page to keep it around instead of it becoming deleted when moving to another page"
 
@@ -8433,14 +8451,14 @@ msgstr "Increases [thrive:compound type=\"sunlight\"][/thrive:compound] [b]Resis
 
 msgid "WIKI_CHLOROPLAST_INTRO"
 msgstr ""
-"Filled with a green pigment called chlorophyll, it uses the energy gathered from [thrive:compound type=\"sunlight\"][/thrive:compound] to produce [thrive:compound type=\"glucose\"][/thrive:compound] from water and gaseous [thrive:compound type=\"carbondioxide\"][/thrive:compound]. This process is called [b]Photosynthesis[/b]. \n"
+"The chloroplast uses the energy gathered from [thrive:compound type=\"sunlight\"][/thrive:compound] to produce [thrive:compound type=\"glucose\"][/thrive:compound] from water and gaseous [thrive:compound type=\"carbondioxide\"][/thrive:compound]. This process is called [b]Photosynthesis[/b]. \n"
 "\n"
 "As [b]Photosynthesis[/b] requires [thrive:compound type=\"sunlight\"][/thrive:compound] to work, it is only effective in surface patches.\n"
 "\n"
 "This organelle is the eukaryotic counterpart to [b][color=#3796e1][url=thriveopedia:chromatophore]Thylakoids[/url][/color][/b]."
 
 msgid "WIKI_CHLOROPLAST_MODIFICATIONS"
-msgstr "No modifications."
+msgstr "Use Modify in the cell editor to choose a pigment for each organelle. Green works best in broad sunlight, red in blue-rich water and purple in green-rich, iron-laden shallows. Pigments affect glucose and oxygen production."
 
 msgid "WIKI_CHLOROPLAST_PROCESSES"
 msgstr ""
@@ -10418,12 +10436,12 @@ msgstr "Increases [thrive:compound type=\"sunlight\"][/thrive:compound] by 5% an
 
 msgid "WIKI_THYLAKOIDS_INTRO"
 msgstr ""
-"[b]Thylakoids[/b] are [color=#3796e1][url=thriveopedia:OrganellesRoot]organelles[/url][/color] containing proteins and green pigments which use energy from [thrive:compound type=\"sunlight\"][/thrive:compound] to produce [thrive:compound type=\"glucose\"][/thrive:compound] from water and gaseous [thrive:compound type=\"carbondioxide\"][/thrive:compound] in a process called [b]Chromatophore Photosynthesis[/b]. Since the rate of [thrive:compound type=\"glucose\"][/thrive:compound] production scales with intensity of [thrive:compound type=\"sunlight\"][/thrive:compound], [b]Thylakoids[/b] are only effective in patches near the surface.\n"
+"[b]Thylakoids[/b] are [color=#3796e1][url=thriveopedia:OrganellesRoot]organelles[/url][/color] containing proteins and pigments which use energy from [thrive:compound type=\"sunlight\"][/thrive:compound] to produce [thrive:compound type=\"glucose\"][/thrive:compound] from water and gaseous [thrive:compound type=\"carbondioxide\"][/thrive:compound] in a process called [b]Chromatophore Photosynthesis[/b]. Since the rate of [thrive:compound type=\"glucose\"][/thrive:compound] production scales with intensity of [thrive:compound type=\"sunlight\"][/thrive:compound], [b]Thylakoids[/b] are only effective in patches near the surface.\n"
 "\n"
 "Prokaryotic form of the [b][color=#3796e1][url=thriveopedia:chloroplast]Chloroplast[/url][/color][/b], which performs the full-strength version of [b]Photosynthesis[/b]."
 
 msgid "WIKI_THYLAKOIDS_MODIFICATIONS"
-msgstr "No modifications"
+msgstr "Use Modify in the cell editor to choose a pigment for each organelle. Green works best in broad sunlight, red in blue-rich water and purple in green-rich, iron-laden shallows. Pigments affect glucose and oxygen production."
 
 msgid "WIKI_THYLAKOIDS_PROCESSES"
 msgstr ""

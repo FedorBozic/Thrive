@@ -56,7 +56,7 @@ public class SimulationCacheProcessSpeedTests
             "cytoplasm", "chloroplast");
         AssertThat(species.CellTypeSpecializationBonus).IsGreater(1.0f);
         var patch = CreateMaintenancePatch();
-        var expected = PhotosynthesisGlucoseProduction() / CytoplasmGlucoseConsumption();
+        var expected = PhotosynthesisGlucoseProduction(patch.Biome) / CytoplasmGlucoseConsumption();
         var pressure = new MaintainCompoundPressure(Compound.Glucose, 1);
         var actual = pressure.Score(species, patch, SimulationCacheTestFixtures.CreateCache());
 
@@ -76,11 +76,11 @@ public class SimulationCacheProcessSpeedTests
         var species = SimulationCacheTestFixtures.CreateMulticellular(1004, "Maintenance",
             (producer, new Hex(0, 0)), (consumer, new Hex(1, 0)));
         AssertThat(producer.CellTypeSpecializationBonus).IsNotEqual(consumer.CellTypeSpecializationBonus);
-        var unweighted = PhotosynthesisGlucoseProduction() / (2 * CytoplasmGlucoseConsumption());
+        var patch = CreateMaintenancePatch();
+        var unweighted = PhotosynthesisGlucoseProduction(patch.Biome) / (2 * CytoplasmGlucoseConsumption());
         var expected = unweighted * producer.CellTypeSpecializationBonus / consumer.CellTypeSpecializationBonus;
         var pressure = new MaintainCompoundPressure(Compound.Glucose, 1);
         var cache = SimulationCacheTestFixtures.CreateCache();
-        var patch = CreateMaintenancePatch();
         var actual = pressure.Score(species, patch, cache);
 
         AssertThat(actual).IsGreater(0.0f);
@@ -102,11 +102,12 @@ public class SimulationCacheProcessSpeedTests
             new PatchSnapshot(conditions, template.Background), 1);
     }
 
-    private static float PhotosynthesisGlucoseProduction()
+    private static float PhotosynthesisGlucoseProduction(IBiomeConditions biome)
     {
         var process = SimulationParameters.Instance.GetBioProcess("photosynthesis");
         var rate = SimulationParameters.Instance.GetOrganelleType("chloroplast").RunnableProcesses[0].Rate;
-        return process.Outputs[SimulationParameters.GetCompound(Compound.Glucose)] * rate * 0.01f;
+        float light = 0.01f * Photosynthesis.Efficiency(process.Pigment, biome);
+        return process.Outputs[SimulationParameters.GetCompound(Compound.Glucose)] * rate * light;
     }
 
     private static float CytoplasmGlucoseConsumption()
