@@ -307,25 +307,21 @@ public static class MicrobeInternalCalculations
         MorphologySettings morphology = default)
     {
         var force = CalculateMovementForce(organelles, membraneType, membraneRigidity, isBacteria,
-            totalSpecializationBonus, out int hexCount);
-        var mass = useEstimate ?
-            EstimateShapeMass(organelles, hexCount, isBacteria) :
-            CalculateShapeMass(organelles, membraneType, isBacteria, morphology);
+            totalSpecializationBonus, out int hexCount, out var direction);
+        if (useEstimate)
+            return force / EstimateShapeMass(organelles, hexCount, isBacteria);
+
+        var mass = CalculateShapeMass(organelles, membraneType, isBacteria, morphology, out var response);
+        if (response != null)
+            force *= response.Swim(direction, response.Axis).Length();
+
         return force / mass;
     }
 
     public static float CalculateShapeMass(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
         bool isBacteria, MorphologySettings morphology = default)
     {
-        var averageDensity = CalculateAverageDensity(organelles);
-
-        var membraneShape = MembraneComputationHelpers.GetOrComputeMembraneShape(organelles, membraneType,
-            isBacteria, morphology);
-
-        var shape = PhysicsShape.GetOrCreateMicrobeShape(membraneShape.Vertices2D, membraneShape.VertexCount,
-            averageDensity, isBacteria);
-
-        return shape.GetMass();
+        return CalculateShapeMass(organelles, membraneType, isBacteria, morphology, out _);
     }
 
     public static float CalculateBaseMovement(MembraneType membraneType, float membraneRigidity, int hexCount,
@@ -1160,7 +1156,8 @@ public static class MicrobeInternalCalculations
     }
 
     private static float CalculateMovementForce(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
-        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, out int totalHexes)
+        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, out int totalHexes,
+        out Vector3 maximumMovementDirection)
     {
         float organelleThrust = 0;
 
@@ -1214,7 +1211,7 @@ public static class MicrobeInternalCalculations
             leftThrust += MovementForce(thrust, leftProjection);
         }
 
-        var maximumMovementDirection = MaximumSpeedDirection(organelles);
+        maximumMovementDirection = MaximumSpeedDirection(organelles);
 
         // Maximum-force direction is not normalized so we need to normalize it here
         maximumMovementDirection = maximumMovementDirection.Normalized();
@@ -1236,6 +1233,19 @@ public static class MicrobeInternalCalculations
         organelleThrust *= totalSpecializationBonus;
 
         return baseMovementForce + organelleThrust;
+    }
+
+    private static float CalculateShapeMass(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
+        bool isBacteria, MorphologySettings morphology, out BacterialHydrodynamics? response)
+    {
+        var averageDensity = CalculateAverageDensity(organelles);
+        var membraneShape = MembraneComputationHelpers.GetOrComputeMembraneShape(organelles, membraneType,
+            isBacteria, morphology);
+        response = membraneShape.Hydrodynamics;
+        var shape = PhysicsShape.GetOrCreateMicrobeShape(membraneShape.Vertices2D, membraneShape.VertexCount,
+            averageDensity, isBacteria);
+
+        return shape.GetMass();
     }
 
     /// <summary>

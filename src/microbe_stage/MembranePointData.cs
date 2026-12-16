@@ -53,6 +53,13 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
         Vertices2D = copyTarget;
         VertexCount = count;
 
+        if (isBacteria)
+        {
+            var response = new BacterialHydrodynamics(copyTarget.AsSpan(0, count));
+            if (response.IsDirectional)
+                Hydrodynamics = response;
+        }
+
         // Final average point that is used in intercellular matrix generation should be calculated
         // after the membrane is stretched
         if (!IsPreMulticellularStretch)
@@ -84,6 +91,8 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     public MorphologySettings Morphology { get; }
 
     public bool IsBacteria { get; }
+
+    public BacterialHydrodynamics? Hydrodynamics { get; }
 
     // TODO: check all uses when switching this
     public Vector2[] Vertices2D { get; }

@@ -1552,7 +1552,13 @@ public partial class CellEditorComponent :
     {
         var specialization = CalculateEditedCellTotalSpecialization(editedMicrobeOrganelles.Organelles);
 
-        return MicrobeInternalCalculations.CalculateRotationSpeed(editedMicrobeOrganelles.Organelles, specialization);
+        var organelles = editedMicrobeOrganelles.Organelles;
+        var turnTime = MicrobeInternalCalculations.CalculateRotationSpeed(organelles, specialization);
+        if (HasNucleus)
+            return turnTime;
+
+        var data = MembraneComputationHelpers.GetOrComputeMembraneShape(organelles, Membrane, true, morphology);
+        return turnTime * (data.Hydrodynamics?.TurnTimeMultiplier ?? 1);
     }
 
     public float CalculateHitpoints()
@@ -1961,6 +1967,7 @@ public partial class CellEditorComponent :
         UpdateMorphologyControls(value);
         cellPreview.ApplyMorphology(value);
         organismStatisticsPanel.UpdateSpeed(CalculateSpeed());
+        organismStatisticsPanel.UpdateRotationSpeed(CalculateRotationSpeed());
         autoEvoPrediction.MarkDirty();
     }
 

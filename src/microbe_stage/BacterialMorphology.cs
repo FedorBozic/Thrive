@@ -11,8 +11,7 @@ public static class BacterialMorphology
     private const int Samples = 48;
 
     /// <summary>
-    ///   Retain the original membrane margin for environmental interactions. Stretching a pole should
-    ///   not increase the reach of compound absorption or the force of currents.
+    ///   Base radius for environmental interactions before applying directional shape effects.
     /// </summary>
     public static float EnvironmentalRadius(ReadOnlySpan<Vector2> hexes)
     {

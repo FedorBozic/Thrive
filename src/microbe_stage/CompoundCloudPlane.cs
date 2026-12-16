@@ -176,6 +176,11 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         return instance;
     }
 
+    public static float AbsorptionFraction(float delta)
+    {
+        return 1.0f - (float)Math.Pow(0.5f, delta / Constants.CLOUD_ABSORPTION_HALF_LIFE);
+    }
+
     public void WriteToArchive(ISArchiveWriter writer)
     {
         writer.WriteObject(Compounds);
@@ -776,10 +781,14 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     public void AbsorbCompounds(int localX, int localY, CompoundBag storage,
         Dictionary<Compound, float>? totals, float delta, float rate)
     {
+        AbsorbFraction(localX, localY, storage, totals, AbsorptionFraction(delta), rate);
+    }
+
+    public void AbsorbFraction(int localX, int localY, CompoundBag storage,
+        Dictionary<Compound, float>? totals, float fractionToTake, float rate)
+    {
         if (rate < 0)
             throw new ArgumentException("Rate can't be negative");
-
-        var fractionToTake = 1.0f - (float)Math.Pow(0.5f, delta / Constants.CLOUD_ABSORPTION_HALF_LIFE);
 
         for (int i = 0; i < Constants.CLOUDS_IN_ONE; ++i)
         {
@@ -818,7 +827,8 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
                     multiplier = freeSpace / generousAmount;
                 }
 
-                if (!TakeCompoundInterlocked(i, localX, localY, fractionToTake * multiplier, cloudAmount,
+                float fraction = Math.Min(1, fractionToTake * multiplier);
+                if (!TakeCompoundInterlocked(i, localX, localY, fraction, cloudAmount,
                         out float taken))
                 {
                     // Value was updated since we read it, we need to retry

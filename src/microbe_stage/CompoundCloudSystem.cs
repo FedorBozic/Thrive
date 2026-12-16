@@ -249,7 +249,8 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     ///   Absorbs compounds from clouds into a bag
     /// </summary>
     public void AbsorbCompounds(Vector3 position, float radius, CompoundBag storage,
-        Dictionary<Compound, float>? totals, float delta, float rate)
+        Dictionary<Compound, float>? totals, float delta, float rate, BacterialHydrodynamics? response = null,
+        Quaternion rotation = default)
     {
         // It might be fine to remove this check but this was in the old code
         if (radius < 1.0f)
@@ -265,47 +266,37 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
 
         float localGrabRadiusSquared = localGrabRadius * localGrabRadius;
 
+        // Apply spatial weights to the fraction, as exponential decay is nonlinear in time.
+        float fraction = CompoundCloudPlane.AbsorptionFraction(delta);
+        var footprint = response?.GetFootprint(localGrabRadius, rotation);
+        int extent = footprint?.Extent ?? (int)localGrabRadius;
+        float reach = footprint.HasValue ? extent * resolution : radius;
+
         // Find clouds that are in range for absorbing
         foreach (var cloud in clouds)
         {
             // Skip clouds that are out of range
-            if (!cloud.ContainsPositionWithRadius(position, radius))
+            if (!cloud.ContainsPositionWithRadius(position, reach))
                 continue;
 
             cloud.ConvertToCloudLocal(position, out var cloudRelativeX, out var cloudRelativeY);
 
-            // Calculate all circle positions and grab from all the valid
-            // positions
-
-            // For simplicity all points within a bounding box around the
-            // relative origin point is calculated and that is restricted by
-            // checking if the point is within the circle before grabbing
-            int xEnd = (int)MathF.Round(cloudRelativeX + localGrabRadius);
-            int yEnd = (int)MathF.Round(cloudRelativeY + localGrabRadius);
+            int xEnd = cloudRelativeX + extent;
+            int yEnd = cloudRelativeY + extent;
 
             // No lock needed here now as AbsorbCompounds now uses atomic reads and updates
-            for (int x = (int)MathF.Round(cloudRelativeX - localGrabRadius); x <= xEnd; x += 1)
+            for (int x = cloudRelativeX - extent; x <= xEnd; ++x)
             {
-                for (int y = (int)MathF.Round(cloudRelativeY - localGrabRadius); y <= yEnd; y += 1)
+                for (int y = cloudRelativeY - extent; y <= yEnd; ++y)
                 {
-                    // Negative coordinates are always outside the cloud area
-                    if (x < 0 || y < 0)
+                    if (x < 0 || y < 0 || x >= cloud.PlaneSize || y >= cloud.PlaneSize)
                         continue;
 
-                    // Circle check
-                    if (MathF.Pow(x - cloudRelativeX, 2) + MathF.Pow(y - cloudRelativeY, 2) >
-                        localGrabRadiusSquared)
-                    {
-                        // Not in it
-                        continue;
-                    }
-
-                    // Then just need to check that it is within the cloud simulation array
-                    if (x < cloud.PlaneSize && y < cloud.PlaneSize)
-                    {
-                        // Absorb all compounds in the cloud
-                        cloud.AbsorbCompounds(x, y, storage, totals, delta, rate);
-                    }
+                    int dx = x - cloudRelativeX;
+                    int dy = y - cloudRelativeY;
+                    float weight = footprint?.Weight(dx, dy) ?? (dx * dx + dy * dy <= localGrabRadiusSquared ? 1 : 0);
+                    if (weight > 0)
+                        cloud.AbsorbFraction(x, y, storage, totals, fraction * weight, rate);
                 }
             }
         }

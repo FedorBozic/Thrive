@@ -21,6 +21,9 @@ public struct CompoundAbsorber : IArchivableComponent
     /// </summary>
     public float AbsorbRadius;
 
+    // Rebuilt with the membrane after loading.
+    public BacterialHydrodynamics? Hydrodynamics;
+
     /// <summary>
     ///   How fast this can absorb things. If 0 then the absorption speed is not limited. (this is unimplemented)
     /// </summary>

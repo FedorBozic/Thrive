@@ -157,7 +157,11 @@ public partial class FluidCurrentsSystem : BaseSystem<World, float>, IArchiveUpd
             return;
         }
 
-        physicsControl.ImpulseToGive += new Vector3(vel.X, 0, vel.Y) * delta * effectStrength;
+        var impulse = new Vector3(vel.X, 0, vel.Y) * delta * effectStrength;
+        if (currentAffected.Hydrodynamics is { } response)
+            impulse = response.Drift(impulse, position.Rotation * response.Axis);
+
+        physicsControl.ImpulseToGive += impulse;
         physicsControl.PhysicsApplied = false;
     }
 

@@ -207,6 +207,13 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
             movementImpulse *= Constants.MUCOCYST_SPEED_MULTIPLIER;
         }
 
+        if (cellProperties.CreatedMembrane?.MembraneData?.Hydrodynamics is { } response &&
+            !entity.Has<MicrobeColony>())
+        {
+            movementImpulse = response.Swim(movementImpulse, position.Rotation * response.Axis);
+            rotationSpeed *= response.TurnTimeMultiplier;
+        }
+
         physicalWorld.ApplyBodyMicrobeControl(physics.Body!, movementImpulse, wantedRotation, rotationSpeed);
     }
 

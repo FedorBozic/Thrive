@@ -536,13 +536,16 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         if (entity.Has<CompoundAbsorber>())
         {
             // Max here buffs compound absorbing for the smallest cells
-            entity.Get<CompoundAbsorber>().AbsorbRadius =
-                Math.Max(radius, Constants.MICROBE_MIN_ABSORB_RADIUS);
+            ref var absorber = ref entity.Get<CompoundAbsorber>();
+            absorber.AbsorbRadius = Math.Max(radius, Constants.MICROBE_MIN_ABSORB_RADIUS);
+            absorber.Hydrodynamics = data.Hydrodynamics;
         }
 
         if (entity.Has<CurrentAffected>())
         {
-            entity.Get<CurrentAffected>().EffectStrength = radius * Constants.CURRENT_FORCE_CELL_MULTIPLIER;
+            ref var affected = ref entity.Get<CurrentAffected>();
+            affected.EffectStrength = radius * Constants.CURRENT_FORCE_CELL_MULTIPLIER;
+            affected.Hydrodynamics = data.Hydrodynamics;
         }
     }
 }

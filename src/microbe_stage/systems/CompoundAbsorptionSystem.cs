@@ -58,7 +58,8 @@ public partial class CompoundAbsorptionSystem : BaseSystem<World, float>
         }
 
         compoundCloudSystem.AbsorbCompounds(position.Position, absorber.AbsorbRadius, storage.Compounds,
-            absorber.TotalAbsorbedCompounds, delta, absorber.AbsorptionRate);
+            absorber.TotalAbsorbedCompounds, delta, absorber.AbsorptionRate, absorber.Hydrodynamics,
+            position.Rotation);
 
         // Player infinite compounds cheat, doesn't *really* belong here, but this is probably the best place to put
         // this instead of creating a dedicated cheat handling system
