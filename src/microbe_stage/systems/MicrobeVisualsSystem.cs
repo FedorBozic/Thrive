@@ -575,7 +575,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         var membrane = cellProperties.CreatedMembrane!;
         float scale = 0.5f / Math.Max(membrane.EncompassingCircleRadius, 1.0f);
         bool hasObstacles = false;
-        membrane.ClearFluidInteriors();
+        membrane.ClearOrganelleMotion();
 
         var organelleColour = PlacedOrganelle.CalculateHSVForOrganelle(cellProperties.Colour)
             * Constants.ORGANELLE_TINT_STRENGTH
@@ -618,11 +618,11 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                 transform = placedOrganelle.CalculateVisualsTransformExternal(externalPosition, rotation);
             }
 
-            if (organelleContainer.CreatedOrganelleVisuals.TryGetValue(placedOrganelle, out var existingWrapper))
+            if (organelleContainer.CreatedOrganelleVisuals.TryGetValue(placedOrganelle, out var wrapper))
             {
                 // Existing visuals still need their wrapper transform refreshed when the membrane or physics shape
                 // changes.
-                existingWrapper.Transform = transform;
+                wrapper.Transform = transform;
             }
             else
             {
@@ -632,7 +632,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
                 // For organelle visuals to work, they need to be wrapped in an extra layer of Spatial to not
                 // mess with the normal scale that is used by many organelle scenes
-                var extraLayer = new Node3D
+                wrapper = new Node3D
                 {
                     Transform = transform,
                 };
@@ -640,11 +640,13 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                 var visualsInstance = graphicsInfo.LoadedScene.Instantiate<Node3D>();
                 placedOrganelle.ReportCreatedGraphics(visualsInstance, graphicsInfo);
 
-                extraLayer.AddChild(visualsInstance);
-                parentNode.AddChild(extraLayer);
+                wrapper.AddChild(visualsInstance);
+                parentNode.AddChild(wrapper);
 
-                organelleContainer.CreatedOrganelleVisuals.Add(placedOrganelle, extraLayer);
+                organelleContainer.CreatedOrganelleVisuals.Add(placedOrganelle, wrapper);
             }
+
+            membrane.RegisterFilamentAttachment(wrapper, transform);
 
             // Visuals already exist
             var graphics = placedOrganelle.OrganelleGraphics;

@@ -78,6 +78,75 @@ public class BacterialHydrodynamicsTests
         Assert.Equal(a.Swim(Vector3.Right, a.Axis), b.Swim(Vector3.Right, b.Axis));
     }
 
+    [Fact]
+    public void OnlySlenderCellsFlexAndTipLagOpposesTurning()
+    {
+        Assert.Equal(0, SingleHex(default).BendLimit);
+        var shape = LongFilament();
+        Assert.True(shape.BendLimit > 0.5f);
+        var motion = new FilamentMotion(shape, 0);
+        motion.Advance(0.1f, 0, 0, 2, 0, 0, 1);
+
+        var tip = new Transform3D(Basis.Identity, shape.Axis / shape.FilamentFrame.W);
+        var opposite = new Transform3D(Basis.Identity, -tip.Origin);
+        var side = new Vector3(-shape.Axis.Z, 0, shape.Axis.X);
+        Assert.True(motion.Deform(tip).Origin.Dot(side) < 0);
+        Assert.True(motion.Deform(opposite).Origin.Dot(side) > 0);
+        Assert.Equal(1, motion.Deform(tip).Basis.Determinant(), 5);
+        motion.Reset();
+        Assert.Equal(tip, motion.Deform(tip));
+    }
+
+    [Fact]
+    public void CurrentBowsStationaryCellAndRelaxesAtDifferentFrameRates()
+    {
+        var shape = LongFilament();
+        var slow = new FilamentMotion(shape, 0);
+        var fast = new FilamentMotion(shape, 0);
+        for (int i = 0; i < 12; ++i)
+        {
+            slow.Advance(1 / 30.0f, 0, 0, 0, 1, 0, 1);
+            for (int j = 0; j < 4; ++j)
+                fast.Advance(1 / 120.0f, 0, 0, 0, 1, 0, 1);
+        }
+
+        Assert.True(slow.Bend.X > 0);
+        Assert.Equal(slow.Bend.X, fast.Bend.X, 5);
+        for (int i = 0; i < 60; ++i)
+            slow.Advance(1 / 30.0f, 0, 0, 0, 0, 0, 1);
+
+        Assert.True(slow.Bend.Length() < 0.0001f);
+    }
+
+    [Fact]
+    public void SwimmingWaveStaysInsideBendLimitDuringStrongShear()
+    {
+        var shape = LongFilament();
+        var motion = new FilamentMotion(shape, 0);
+        bool positive = false;
+        bool negative = false;
+        for (int i = 0; i < 120; ++i)
+        {
+            motion.Advance(1 / 60.0f, 5, -4, -3, 3, 2, 1);
+            positive |= motion.Bend.Z > 0.05f;
+            negative |= motion.Bend.Z < -0.05f;
+            for (int j = -10; j <= 10; ++j)
+            {
+                var rest = new Transform3D(Basis.Identity, shape.Axis * (j / (10 * shape.FilamentFrame.W)));
+                Assert.True(rest.Origin.DistanceTo(motion.Deform(rest).Origin) <= shape.BendLimit);
+            }
+        }
+
+        Assert.True(positive && negative);
+    }
+
+    private static BacterialHydrodynamics LongFilament()
+    {
+        var points = new List<Vector2>();
+        BacterialMorphology.Generate([Vector2.Up * 6, Vector2.Zero, Vector2.Down * 6], points);
+        return new BacterialHydrodynamics(points.ToArray());
+    }
+
     private static BacterialHydrodynamics SingleHex(MorphologySettings settings)
     {
         var points = new List<Vector2>();

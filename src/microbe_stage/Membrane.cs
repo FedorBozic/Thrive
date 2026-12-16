@@ -25,6 +25,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName wigglynessParameterName = new("wigglyNess");
     private readonly StringName movementWigglynessParameterName = new("movementWigglyNess");
     private readonly StringName fadeParameterName = new("fade");
+    private readonly StringName filamentBendParameter = new("filamentBend");
     private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
     [Export]
@@ -64,6 +65,8 @@ public partial class Membrane : MeshInstance3D
     private Vector3 recentVelocity;
     private Vector3 fluidVelocity;
     private Vector3 fluidLag;
+    private FilamentMotion? filament;
+    private List<(Node3D Wrapper, Transform3D RestTransform)>? filamentAttachments;
     private List<(ShaderMaterial Material, Vector2 Center, Vector2 Axis)>? fluidInteriors;
 
     public FluidCurrentsSystem? FluidCurrentsSystem
@@ -342,9 +345,20 @@ public partial class Membrane : MeshInstance3D
         mucocystAnimationMeshInstance.Visible = visible;
     }
 
-    public void ClearFluidInteriors()
+    public void ClearOrganelleMotion()
     {
         fluidInteriors?.Clear();
+        filamentAttachments?.Clear();
+    }
+
+    public void RegisterFilamentAttachment(Node3D wrapper, Transform3D rest)
+    {
+        if (filament == null)
+            return;
+
+        filamentAttachments ??= new List<(Node3D Wrapper, Transform3D RestTransform)>();
+        filamentAttachments.Add((wrapper, rest));
+        wrapper.Transform = filament.Deform(rest);
     }
 
     public void RegisterFluidInterior(ShaderMaterial material, Transform3D transform)
@@ -363,6 +377,7 @@ public partial class Membrane : MeshInstance3D
             wigglynessParameterName.Dispose();
             movementWigglynessParameterName.Dispose();
             fadeParameterName.Dispose();
+            filamentBendParameter.Dispose();
             cytoplasmMotionParameter.Dispose();
         }
 
@@ -388,8 +403,17 @@ public partial class Membrane : MeshInstance3D
         if (reset || scale < 0.001f)
         {
             ResetCytoplasmMotion();
+            if (filament != null)
+            {
+                filament.Reset();
+                ApplyBend(filament);
+            }
+
             return;
         }
+
+        if (filament != null)
+            UpdateFilament(filament, delta, heading / scale, scale);
 
         if (travel == Vector3.Zero && turn == 0 && recentVelocity == Vector3.Zero &&
             fluidVelocity == Vector3.Zero && fluidLag == Vector3.Zero)
@@ -417,6 +441,49 @@ public partial class Membrane : MeshInstance3D
         float angleLimit = 0.52f / Math.Max(EncompassingCircleRadius, 2.0f);
         float twist = Math.Clamp(fluidLag.Z * 0.14f, -angleLimit, angleLimit);
         ApplyFluidMotion(slip, twist);
+    }
+
+    private void UpdateFilament(FilamentMotion motion, float delta, Vector2 heading, float scale)
+    {
+        var frame = membraneData.Hydrodynamics!.FilamentFrame;
+        var axis = heading * frame.X + new Vector2(-heading.Y, heading.X) * frame.Y;
+        var speed = new Vector2(recentVelocity.X, recentVelocity.Y);
+        float crossFlow = 0;
+        float shear = 0;
+
+        // Sample both ends, even on a stationary cell. Opposing flows bend the tips in opposite directions.
+        if (fluidCurrentsSystem != null && fluidCurrentsSystem.GetSpeed() > 0)
+        {
+            var center = new Vector2(previousOrigin.X, previousOrigin.Z) + axis * (frame.Z * scale);
+            var reach = axis * (scale / frame.W);
+            var front = fluidCurrentsSystem.VelocityAt(center + reach);
+            var back = fluidCurrentsSystem.VelocityAt(center - reach);
+            crossFlow = axis.Cross(front + back) * 0.5f;
+            shear = axis.Cross(front - back) * 0.5f;
+        }
+
+        var previous = motion.Bend;
+        motion.Advance(delta, axis.Dot(speed), axis.Cross(speed), recentVelocity.Z, crossFlow, shear,
+            MathF.Sqrt(wigglyNess));
+        if (motion.Bend != previous)
+            ApplyBend(motion);
+    }
+
+    private void ApplyBend(FilamentMotion motion)
+    {
+        SetFilamentParameter(filamentBendParameter, motion.Bend);
+        if (filamentAttachments == null)
+            return;
+
+        foreach (var (wrapper, rest) in filamentAttachments)
+            wrapper.Transform = motion.Deform(rest);
+    }
+
+    private void SetFilamentParameter(StringName parameter, Vector4 value)
+    {
+        MembraneShaderMaterial!.SetShaderParameter(parameter, value);
+        EngulfShaderMaterial!.SetShaderParameter(parameter, value);
+        MucocystShaderMaterial!.SetShaderParameter(parameter, value);
     }
 
     private void ResetCytoplasmMotion()
@@ -456,6 +523,23 @@ public partial class Membrane : MeshInstance3D
 
         mucocystAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         mucocystAnimationMeshInstance.MaterialOverride = MucocystShaderMaterial;
+
+        if (filament != null)
+        {
+            filament.Reset();
+            ApplyBend(filament);
+            filamentAttachments?.Clear();
+            filament = null;
+            SetFilamentParameter("filamentFrame", Vector4.Zero);
+            ExtraCullMargin = 0;
+        }
+
+        if (membraneData.Hydrodynamics is { BendLimit: > 0 } shape)
+        {
+            filament = new FilamentMotion(shape, GetInstanceId() % 1024 * (MathF.Tau / 1024));
+            SetFilamentParameter("filamentFrame", shape.FilamentFrame);
+            ExtraCullMargin = shape.BendLimit;
+        }
     }
 
     private void OnRippleEffectValueChanges(bool enabled)

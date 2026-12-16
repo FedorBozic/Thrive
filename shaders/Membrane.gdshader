@@ -24,14 +24,22 @@ global uniform float microbeFluorescence;
 
 #include "res://shaders/Cytoplasm.gdshaderinc"
 
+#include "res://shaders/Filament.gdshaderinc"
+
 void vertex(){
+    vec2 restPosition = VERTEX.xz;
+    float slope = bendFilament(VERTEX);
+    vec2 axis = filamentFrame.xy;
+    vec2 side = vec2(-axis.y, axis.x);
+    NORMAL.xz -= axis * (slope * dot(NORMAL.xz, side));
+    TANGENT.xz += side * (slope * dot(TANGENT.xz, axis));
     vec3 worldVertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     float size = length(VERTEX);
     float modelHeight = abs(VERTEX.y);
     float scaledModelHeight = modelHeight * length(MODEL_MATRIX[1].xyz);
 
     // Copy non-distorted vertex for normal map
-    UV2 = VERTEX.xz * -0.07f;
+    UV2 = restPosition * -0.07f;
 
     // Any changes to this must be matched in EngulfEffect.gdshader
     VERTEX.x += sin(worldVertex.z * movementWigglyNess + TIME / 4.0f) / 10.f
@@ -39,7 +47,7 @@ void vertex(){
     VERTEX.z += sin(worldVertex.x * movementWigglyNess - TIME / 4.0f) / 10.f
         * wigglyNess * size;
 
-    cellPosition = VERTEX.xz;
+    cellPosition = filamentFrame.w > 0.0 ? restPosition : VERTEX.xz;
 
     float verticalAngle = NODE_POSITION_WORLD.z * movementWigglyNess * 0.25f
         + wigglyNess * worldVertex.z * 1.5f + TIME / 4.0f;

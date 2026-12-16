@@ -63,6 +63,25 @@ public sealed class BacterialHydrodynamics
         float aspect = (float)Math.Sqrt((trace + difference) / (trace - difference));
         anisotropy = (aspect - 1) / (aspect + 1);
 
+        if (aspect > 2)
+        {
+            float low = float.MaxValue;
+            float high = float.MinValue;
+            foreach (var point in outline)
+            {
+                float along = axis.Dot(point);
+                low = Math.Min(low, along);
+                high = Math.Max(high, along);
+            }
+
+            // Ramp in with both length and slenderness. Keep the visible tips close to the rigid hull.
+            float halfLength = (high - low) * 0.5f;
+            float slenderness = Math.Clamp((aspect - 2) / 2, 0, 1);
+            BendLimit = slenderness * Math.Clamp((halfLength - 2.5f) * 0.22f, 0, 1.1f);
+            if (BendLimit > 0)
+                FilamentFrame = new Vector4(axis.X, axis.Y, (low + high) * 0.5f, 1 / halfLength);
+        }
+
         // Normalize polar inertia and perimeter against a disk. Bound the penalties for very long
         // filaments, whose organelle layout already slows turning and increases absorption radius.
         float inertia = (float)(2 * Math.PI * trace / area);
@@ -75,6 +94,10 @@ public sealed class BacterialHydrodynamics
     public Vector3 Axis { get; }
     public float TurnTimeMultiplier { get; }
     public bool IsDirectional => anisotropy > 0;
+
+    // Local XZ axis, projected midpoint and inverse half-length, shared with Filament.gdshaderinc.
+    public Vector4 FilamentFrame { get; }
+    public float BendLimit { get; }
 
     public Vector3 Swim(Vector3 impulse, Vector3 worldAxis)
     {
