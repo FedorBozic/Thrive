@@ -58,4 +58,58 @@ public class Background : IRegistryType
         if (ParticleEffect != null)
             ParticleEffectScene = GD.Load<PackedScene>(ParticleEffect);
     }
+
+    /// <summary>
+    ///   Visual proxy for suspended minerals, evaluated when entering a patch or returning from the editor.
+    ///   The surface ocean has no iron spawns of its own, so sample connected waters as well.
+    /// </summary>
+    internal static float CalculateMineralHaze(Patch patch)
+    {
+        // Events such as global glaciation replace the water with a different environment.
+        if (patch.Background != patch.BiomeTemplate.Background)
+            return 0;
+
+        float influence = patch.BiomeType switch
+        {
+            BiomeType.Epipelagic => 1.0f,
+            BiomeType.Mesopelagic => 0.65f,
+            BiomeType.Bathypelagic => 0.3f,
+            BiomeType.Abyssopelagic => 0.15f,
+            _ => 0,
+        };
+
+        if (influence == 0 || !patch.Biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome, out var oxygen))
+            return 0;
+
+        float iron = IronDensity(patch);
+        float nearby = 0;
+        foreach (var neighbour in patch.Adjacent)
+            nearby += IronDensity(neighbour);
+
+        if (patch.Adjacent.Count > 0)
+            iron += nearby / patch.Adjacent.Count;
+
+        // Use spawn frequency so a rare large rock doesn't dominate. One typical iron-bearing patch
+        // supplies about 0.00008. Leave some haze in isolated anoxic water and let oxygen clear it
+        // well before modern levels, even if the neighbouring water is still rich in iron.
+        float minerals = 0.45f + 0.55f * iron / (iron + 0.000025f);
+        const float start = Constants.MIN_OXYGEN_BEFORE_OXIDATION;
+        float oxidation = MathUtils.SmoothStep((oxygen.Ambient - start) / (0.15f - start));
+        return influence * minerals * (1 - oxidation);
+    }
+
+    private static float IronDensity(Patch patch)
+    {
+        float density = 0;
+        foreach (var chunk in patch.Biome.Chunks.Values)
+        {
+            if (chunk.Density > 0 && chunk.Compounds != null &&
+                chunk.Compounds.TryGetValue(Compound.Iron, out var iron) && iron.Amount > 0)
+            {
+                density += chunk.Density;
+            }
+        }
+
+        return density;
+    }
 }

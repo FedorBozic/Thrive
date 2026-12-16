@@ -51,6 +51,7 @@ public partial class BackgroundPlane : Node3D
 
     private Background? appliedBackground;
     private Background? pendingBackground;
+    private float pendingMineralHaze;
     private Task<Texture2D?>[]? pendingBackgroundTextures;
 
     private double elapsed;
@@ -136,7 +137,7 @@ public partial class BackgroundPlane : Node3D
     /// <summary>
     ///   Set the used background images and particles
     /// </summary>
-    public void SetBackground(Background background)
+    public void SetBackground(Background background, float mineralHaze = 0)
     {
         pendingBackground = null;
         pendingBackgroundTextures = null;
@@ -147,7 +148,7 @@ public partial class BackgroundPlane : Node3D
             textures[i] = GD.Load<Texture2D>(background.Textures[i]);
         }
 
-        ApplyBackground(background, textures);
+        ApplyBackground(background, textures, mineralHaze);
     }
 
     public void SetVisibility(bool visible)
@@ -166,16 +167,19 @@ public partial class BackgroundPlane : Node3D
     /// <summary>
     ///   Load the selected background's textures on worker threads and apply them together when ready.
     /// </summary>
-    internal void QueueBackground(Background background)
+    internal void QueueBackground(Background background, float mineralHaze)
     {
         if (currentBackgroundMaterial == null)
             throw new SceneTreeAttachRequired();
 
+        // Neighbouring patches can share textures while having different chemistry.
+        pendingMineralHaze = mineralHaze;
         if (pendingBackground == background)
             return;
 
         if (appliedBackground == background)
         {
+            currentBackgroundMaterial.SetShaderParameter("mineralHaze", mineralHaze);
             pendingBackground = null;
             pendingBackgroundTextures = null;
             return;
@@ -234,12 +238,13 @@ public partial class BackgroundPlane : Node3D
             textures[i] = texture;
         }
 
-        ApplyBackground(background, textures);
+        ApplyBackground(background, textures, pendingMineralHaze);
     }
 
-    private void ApplyBackground(Background background, Texture2D[] textures)
+    private void ApplyBackground(Background background, Texture2D[] textures, float mineralHaze)
     {
         appliedBackground = background;
+        currentBackgroundMaterial.SetShaderParameter("mineralHaze", mineralHaze);
         currentBackgroundMaterial.SetShaderParameter("waterColour", background.WaterColour);
         currentBackgroundMaterial.SetShaderParameter("waterLightStrength", background.LightShaftStrength);
 

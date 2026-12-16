@@ -23,6 +23,7 @@ uniform float distortionSpeed : hint_range(0.0, 0.01, 0.0001) = 0.001f;
 uniform float layerAnimateSpeed : hint_range(0.0, 2.0, 0.1) = 1.0f;
 uniform float waterLightStrength : hint_range(0.0, 1.0) = 0.55f;
 uniform vec3 waterColour : source_color = vec3(1.0f);
+uniform float mineralHaze : hint_range(0.0, 1.0) = 0.0f;
 
 uniform vec2 worldPos;
 
@@ -119,6 +120,17 @@ void fragment(){
         vec3 scattered = mix(waterColour, vec3(1.0f), 0.46f) * brightness * shafts;
         composition += waterLightStrength * (scattered - composition * 0.22f);
     }
+    // The distant layer loses contrast first. Scatter blue light towards jade as minerals
+    // accumulate, keeping the nearer drifting particles and the day/night response intact.
+    if (mineralHaze > 0.0f) {
+        float distanceHaze = mineralHaze * (1.0f - 0.35f * max(colour2.a, colour3.a));
+        float luminance = dot(composition, vec3(0.21f, 0.72f, 0.07f));
+        float diffuse = mix(luminance, 0.25f * sqrt(luminance), 0.72f * distanceHaze);
+        vec3 jade = mix(vec3(0.20f, 1.21f, 0.77f), vec3(0.65f, 1.32f, 0.47f),
+            smoothstep(0.018f, 0.085f, luminance)) * diffuse;
+        composition = mix(composition, jade, mineralHaze);
+    }
+
     ALBEDO.rgb = composition.rgb * LightInfluence(lightLevel);
 
     ALPHA = 1.0f;

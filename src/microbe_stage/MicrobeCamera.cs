@@ -340,9 +340,18 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
         IsLoadedFromSave = true;
     }
 
-    internal void QueueBackground(Background background)
+    internal void SetPatchBackground(Patch patch, bool queue)
     {
-        backgroundPlane.QueueBackground(background);
+        var background = SimulationParameters.Instance.GetBackground(patch.Background);
+        float haze = Background.CalculateMineralHaze(patch);
+        if (queue)
+        {
+            backgroundPlane.QueueBackground(background, haze);
+        }
+        else
+        {
+            backgroundPlane.SetBackground(background, haze);
+        }
     }
 
     private void UpdateCursorWorldPos()
