@@ -89,6 +89,8 @@ public partial class CellEditorComponent :
     [Export]
     private ToleranceWarningsPanel toleranceWarningsPanel = null!;
 
+    private BacterialSystemsPanel? systemsPanel;
+
     [Export]
     private VBoxContainer partsSelectionContainer = null!;
 
@@ -461,6 +463,8 @@ public partial class CellEditorComponent :
 
     protected override bool ShowActionCostWithoutHover => organelleUpgradeCostPreviewActive;
 
+    private bool EditingSystems => systemsPanel != null && !HasNucleus && MovingPlacedHex == null;
+
     private float CostMultiplier =>
         (IsMulticellularEditor ? Constants.MULTICELLULAR_EDITOR_COST_FACTOR : 1.0f) *
         Editor.CurrentGame.GameWorld.WorldSettings.MPMultiplier * Editor.MutationPointCostModifier;
@@ -528,6 +532,14 @@ public partial class CellEditorComponent :
 
         // These tooltip updates are now here as they take current effective MP costs into account to write into them
         SetupMicrobePartSelections();
+
+        if (!IsMulticellularEditor && !IsMacroscopicEditor)
+        {
+            systemsPanel = new BacterialSystemsPanel { Visible = false };
+            structureTab.AddChild(systemsPanel);
+            systemsPanel.Initialize(placeablePartSelectionElements, AddSystem, RemoveSystem, ModifyOrganelle,
+                OnEndosymbiosisButtonPressed, undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
+        }
 
         // Visual simulation is needed very early when loading a save
         cellPreview.Initialize(Editor.RootOfDynamicallySpawned, CreatePreviewSpecies, CopyEditedPropertiesToSpecies);
@@ -864,11 +876,17 @@ public partial class CellEditorComponent :
     {
         if (Visible && PendingEndosymbiontPlace != null)
         {
+            if (EditingSystems)
+            {
+                PlaceBacterialEndosymbiont();
+                return true;
+            }
+
             GetMouseHex(out var q, out var r);
             return PerformEndosymbiosisPlace(q, r);
         }
 
-        return base.PerformPrimaryAction();
+        return !EditingSystems && base.PerformPrimaryAction();
     }
 
     [RunOnKeyDown("e_cancel_current_action", Priority = 1)]
@@ -1047,6 +1065,11 @@ public partial class CellEditorComponent :
         {
             GD.Print("MicrobeEditor: updated organelles for cell: ", editedProperties.FormattedName);
         }
+    }
+
+    public override void SetEditorWorldGuideObjectVisibility(bool shown)
+    {
+        base.SetEditorWorldGuideObjectVisibility(shown && !MicrobePreviewMode);
     }
 
     public override void SetEditorWorldTabSpecificObjectVisibility(bool shown)
@@ -1659,7 +1682,7 @@ public partial class CellEditorComponent :
             return Editor.WhatWouldActionsCost([organelleUpgradeCostPreview]);
         }
 
-        if (string.IsNullOrEmpty(ActiveActionName) || !Editor.ShowHover)
+        if (EditingSystems || string.IsNullOrEmpty(ActiveActionName) || !Editor.ShowHover)
             return 0;
 
         if (IsMulticellularEditor || IsMacroscopicEditor)
@@ -1768,7 +1791,7 @@ public partial class CellEditorComponent :
 
     protected override OrganelleTemplate? GetHexAt(Hex position)
     {
-        return editedMicrobeOrganelles.GetElementAt(position, hexTemporaryMemory);
+        return EditingSystems ? null : editedMicrobeOrganelles.GetElementAt(position, hexTemporaryMemory);
     }
 
     protected override EditorAction? TryCreateRemoveHexAtAction(Hex location, ref int alreadyDeleted)
@@ -1905,6 +1928,21 @@ public partial class CellEditorComponent :
         Editor.OnTolerancesChanged(newTolerances);
     }
 
+    private void PlaceBacterialEndosymbiont()
+    {
+        var addition = PendingEndosymbiontPlace!.PlacedOrganelle;
+        if (BacterialSystemLayout.FindSpace(editedMicrobeOrganelles, addition))
+        {
+            placementRotation = addition.Orientation;
+            PerformEndosymbiosisPlace(addition.Position.Q, addition.Position.R);
+        }
+        else
+        {
+            OnCurrentActionCanceled();
+            Editor.OnInvalidAction();
+        }
+    }
+
     private bool PerformEndosymbiosisPlace(int q, int r)
     {
         if (PendingEndosymbiontPlace == null)
@@ -1994,6 +2032,7 @@ public partial class CellEditorComponent :
         morphology = value;
         UpdateMorphologyControls(value);
         cellPreview.ApplyMorphology(value);
+        RefreshSystems();
         UpdatePatchDependentBalanceData();
         UpdateStats();
         autoEvoPrediction.MarkDirty();
@@ -2721,9 +2760,69 @@ public partial class CellEditorComponent :
         }
     }
 
+    private void RefreshSystems()
+    {
+        if (EditingSystems)
+        {
+            structureTabButton.Text = Localization.Translate("BACTERIAL_SYSTEMS_TAB");
+            systemsPanel!.Refresh(editedMicrobeOrganelles.Organelles, morphology);
+        }
+    }
+
+    private void AddSystem(OrganelleDefinition definition)
+    {
+        if (!EditingSystems || CanCancelAction || !placeablePartSelectionElements.TryGetValue(definition, out var part)
+            || part.Locked || part.Undiscovered || !part.Visible)
+        {
+            return;
+        }
+
+        var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        if (!BacterialSystemLayout.FindSpace(editedMicrobeOrganelles, addition))
+        {
+            Editor.OnInvalidAction();
+            return;
+        }
+
+        var action = CreateAddOrganelleAction(addition);
+        if (action == null)
+            return;
+
+        TutorialState?.SendEvent(TutorialEventType.MicrobeEditorOrganelleToPlaceChanged,
+            new StringEventArgs(definition.InternalName), this);
+        if (EnqueueAction(action))
+        {
+            TutorialState?.SendEvent(TutorialEventType.MicrobeEditorOrganellePlaced,
+                new OrganellePlacedEventArgs(definition), this);
+        }
+    }
+
+    private void RemoveSystem(OrganelleTemplate target)
+    {
+        if (!EditingSystems || CanCancelAction)
+            return;
+
+        if (!BacterialSystemLayout.TryRemove(editedMicrobeOrganelles, target, out var relocate))
+        {
+            Editor.OnInvalidAction();
+            return;
+        }
+
+        int deleted = 0;
+        var removal = TryCreateRemoveHexAtAction(target.Position, ref deleted);
+        if (removal == null)
+            return;
+
+        var action = relocate == null ?
+            new CombinedEditorAction(removal) :
+            new CombinedEditorAction(removal,
+                CreateOrganelleMoveAction(relocate, target.Position, relocate.Orientation));
+        EnqueueAction(action);
+    }
+
     private void OnOrganelleToPlaceSelected(string organelle)
     {
-        if (ActiveActionName == organelle)
+        if (EditingSystems || ActiveActionName == organelle)
             return;
 
         ActiveActionName = organelle;
@@ -2758,6 +2857,9 @@ public partial class CellEditorComponent :
 
     private void OnOrganellesChanged()
     {
+        if (systemsPanel != null && systemsPanel.Visible != EditingSystems)
+            ApplySelectionMenuTab();
+
         UpdateAlreadyPlacedVisuals();
 
         if (MicrobePreviewMode)
@@ -2909,6 +3011,14 @@ public partial class CellEditorComponent :
             GD.PrintErr("Target to modify has disappeared");
             return;
         }
+
+        ModifyOrganelle(targetOrganelle);
+    }
+
+    private void ModifyOrganelle(OrganelleTemplate targetOrganelle)
+    {
+        if (CanCancelAction || !editedMicrobeOrganelles.Contains(targetOrganelle))
+            return;
 
         var upgradeGUI = targetOrganelle.Definition.UpgradeGUI;
 
@@ -3267,8 +3377,29 @@ public partial class CellEditorComponent :
         growthOrderTab.Hide();
         toleranceTab.Hide();
 
-        ShowGrowthOrder = selectedSelectionMenuTab is SelectionMenuTab.GrowthOrder;
-        MicrobePreviewMode = selectedSelectionMenuTab is SelectionMenuTab.Membrane;
+        bool systems = EditingSystems;
+        if (systemsPanel != null)
+        {
+            systemsPanel.Visible = systems;
+            structureTab.GetNode<ScrollContainer>("ScrollContainer").Visible = !systems;
+            if (!systems)
+                structureTabButton.Text = "STRUCTURE";
+            componentBottomLeftButtons.SetSymmetryVisible(!systems);
+            showGrowthOrderCoordinates.Visible = !systems;
+            growthOrderGUI.ShowCoordinates = !systems && showGrowthOrderCoordinates.ButtonPressed;
+            if (systems)
+            {
+                DeselectOrganelleToPlace();
+                RefreshSystems();
+            }
+            else if (ActiveActionName == null)
+            {
+                OnOrganelleToPlaceSelected("cytoplasm");
+            }
+        }
+
+        ShowGrowthOrder = !systems && selectedSelectionMenuTab is SelectionMenuTab.GrowthOrder;
+        MicrobePreviewMode = systems || selectedSelectionMenuTab is SelectionMenuTab.Membrane;
 
         // Show selected
         switch (selectedSelectionMenuTab)

@@ -136,6 +136,8 @@ public class MicrobeSpeciesComparer
         // but that's the lesser evil here
         // List<Hex> workMemory1 = new();
 
+        // Bacterial system positions are assigned automatically, including packing before acquiring a nucleus.
+        var moveCost = cellTypeA.IsBacteria ? 0 : Constants.ORGANELLE_MOVE_COST * costMultiplier;
         unusedOldOrganelles.AddRange(cellTypeB.Organelles);
 
         foreach (var originalOrganelle in cellTypeA.Organelles)
@@ -209,7 +211,7 @@ public class MicrobeSpeciesComparer
 
             // TODO: does this need to check if the move is actually cheaper than a new placement?
             // TODO: should the multiplied costs here use Math.Min?
-            if (cheapestUpgrade != null && currentCheapestPrice + Constants.ORGANELLE_MOVE_COST * costMultiplier <
+            if (cheapestUpgrade != null && currentCheapestPrice + moveCost <
                 originalOrganelle.Definition.MPCost * costMultiplier + CalculateUpgradeCost(
                     cheapestUpgrade.Definition.AvailableUpgrades,
                     cheapestUpgrade.Upgrades?.UnlockedFeatures ?? emptyList,
@@ -224,7 +226,7 @@ public class MicrobeSpeciesComparer
 
                 // Endosymbionts are free to move or delete
                 if (!originalOrganelle.IsEndosymbiont && !cheapestUpgrade.IsEndosymbiont)
-                    cost += Math.Min(Constants.ORGANELLE_MOVE_COST * costMultiplier, maxSingleActionCost);
+                    cost += Math.Min(moveCost, maxSingleActionCost);
 
                 continue;
             }

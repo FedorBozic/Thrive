@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 19:09+0100\n"
+"POT-Creation-Date: 2026-12-17 17:03+0100\n"
 "PO-Revision-Date: 2026-12-10 17:21+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -489,6 +489,18 @@ msgid "BACK_TO_SETTINGS"
 msgstr "Ayarlara Dön"
 
 msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_SYSTEMS"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"

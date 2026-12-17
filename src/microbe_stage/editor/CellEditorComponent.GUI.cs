@@ -59,11 +59,17 @@ public partial class CellEditorComponent
     public void UnlockAllOrganelles()
     {
         foreach (var entry in allPartSelectionElements)
+        {
+            entry.Value.Undiscovered = false;
             entry.Value.Show();
+        }
+
+        systemsPanel?.UpdateUnlocks(Editor.UnlocksDataSource, Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
 
         UpdateOrganelleLAWKSettings();
 
         RemoveUndiscoveredOrganelleButtons();
+        RefreshSystems();
     }
 
     protected override void RegisterTooltips()
@@ -93,6 +99,7 @@ public partial class CellEditorComponent
 
         UpdateOsmoregulationTooltips();
         UpdateMPCost();
+        RefreshSystems();
 
         UpdateSpecializationDisplay();
 
@@ -343,6 +350,7 @@ public partial class CellEditorComponent
         }
 
         CreateUndiscoveredOrganellesButtons(true, autoUnlockOrganelles);
+        RefreshSystems();
     }
 
     private void UpdateOrganelleLAWKSettings()
@@ -450,6 +458,8 @@ public partial class CellEditorComponent
             button.RegisterToolTipForControl(tooltip, true);
         }
 
+        systemsPanel?.UpdateUnlocks(worldAndPlayerData, Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
+
         // Apply LAWK settings so that no-unexpected organelles are shown
         UpdateOrganelleLAWKSettings();
     }
@@ -470,6 +480,7 @@ public partial class CellEditorComponent
         UpdateMicrobePartSelections();
         CreateUndiscoveredOrganellesButtons(true, false);
         UpdateOrganelleButtons(activeActionName);
+        RefreshSystems();
     }
 
     private void UpdateSpecializationDisplay()
@@ -732,6 +743,8 @@ public partial class CellEditorComponent
 
         // There's now a pending action
         OnActionStatusChanged();
+        if (EditingSystems)
+            PlaceBacterialEndosymbiont();
     }
 
     private void ConfirmFinishEditingWithNegativeATPPressed()
@@ -769,6 +782,9 @@ public partial class CellEditorComponent
 
         // Update GUI buttons now that we have correct organelles
         UpdatePartsAvailability(PlacedUniqueOrganelles.ToList());
+
+        if (systemsPanel != null)
+            ApplySelectionMenuTab();
 
         // Reset to cytoplasm if nothing is selected
         OnOrganelleToPlaceSelected(ActiveActionName ?? "cytoplasm");

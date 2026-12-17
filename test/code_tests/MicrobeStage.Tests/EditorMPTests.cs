@@ -104,6 +104,16 @@ public class EditorMPTests
     }
 
     [Fact]
+    public void BacterialSystemPackingDoesNotChargeForHiddenPositions()
+    {
+        var original = speciesTemplate2.Clone(true);
+        original.IsBacteria = true;
+        var packed = original.Clone(true);
+        packed.Organelles.Organelles[0].Position = new Hex(0, 1);
+        Assert.Equal(0, speciesComparer.Compare(original, packed, Constants.MAX_SINGLE_EDIT_MP_COST));
+    }
+
+    [Fact]
     public void BacterialSizeEditsCostOnlyTheNetVolumeChange()
     {
         var original = speciesTemplate1.Clone(true);
