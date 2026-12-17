@@ -4,7 +4,7 @@ using SharedBase.Archive;
 
 public class NewMicrobeActionData : EditorCombinableActionData<CellType>
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     public OrganelleLayout<OrganelleTemplate> OldEditedMicrobeOrganelles;
     public MembraneType OldMembrane;
@@ -72,7 +72,7 @@ public class NewMicrobeActionData : EditorCombinableActionData<CellType>
         }
 
         if (version >= 2)
-            instance.OldMorphology = MorphologySettings.Read(reader, version >= 3);
+            instance.OldMorphology = MorphologySettings.Read(reader, version >= 3, version >= 4);
 
         instance.ReadBasePropertiesFromArchive(reader, reader.ReadUInt16());
 

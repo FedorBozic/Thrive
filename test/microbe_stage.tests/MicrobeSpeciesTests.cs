@@ -65,6 +65,41 @@ public class MicrobeSpeciesTests
         testSpecies2.OnEdited();
     }
 
+    [TestCase]
+    public void MembraneCrowdingRespondsToShapeAtFixedVolume()
+    {
+        var cell = testSpecies2.Clone(true);
+        for (int i = 1; i <= 3; ++i)
+            cell.Organelles.Add(CreateOrganelle("rusticyanin", new Hex(i, 0)));
+
+        var sphere = cell.Physiology;
+        cell.Morphology = new MorphologySettings(100, 0, 0);
+        var rod = cell.Physiology;
+        AssertThat(sphere.MembraneLoad).IsGreater(1.0f);
+        AssertThat(rod.MembraneLoad).IsLess(1.0f);
+        AssertThat(rod.CytoplasmLoad).IsEqual(sphere.CytoplasmLoad);
+        AssertThat(rod.MetabolismFactor).IsGreater(sphere.MetabolismFactor);
+        AssertThat(rod.UptakeFactor).IsGreater(sphere.UptakeFactor);
+        cell.IsBacteria = false;
+        AssertThat(cell.Physiology == BacterialPhysiology.Unrestricted).IsTrue();
+    }
+
+    [TestCase]
+    public void ProteinAllocationChangesAutoEvoThroughput()
+    {
+        var cell = testSpecies2.Clone(true);
+        cell.Morphology = new MorphologySettings(0, 0, 0, 0, 10, 10);
+        var cache = CreateCache();
+        var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
+        var normal = cache.GetEnvironmentalTolerances(testSpecies2, biome);
+        var altered = cache.GetEnvironmentalTolerances(cell, biome);
+        AssertThat(cell.Morphology.GrowthFactor).IsGreater(1.0f);
+        AssertThat(cell.Physiology.UptakeFactor).IsGreater(1.0f);
+        AssertThat(cell.Physiology.MetabolismFactor).IsLess(1.0f);
+        AssertThat(altered.ProcessSpeedModifier).IsEqualApprox(
+            normal.ProcessSpeedModifier * cell.Physiology.MetabolismFactor, 0.0001f);
+    }
+
     /// <summary>
     ///   Checks that Auto-Evo predicts the physical slowdown when a bacterium with five adjacent
     ///   cytoplasms gains a nucleus, so the change in cell scale cannot give it an artificial speed advantage.

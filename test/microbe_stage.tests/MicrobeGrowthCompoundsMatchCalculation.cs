@@ -15,6 +15,33 @@ public class MicrobeGrowthCompoundsMatchCalculation
     private bool readyReported;
 
     [TestCase]
+    public void CrowdedBacteriumUsesPredictedCapacityAndRates()
+    {
+        using var world = new TestWorldSimulation();
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1, "Packed", "single", "cytoplasm");
+        for (int i = 1; i <= 3; ++i)
+        {
+            species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"),
+                new Hex(i, 0), 0));
+        }
+
+        species.Morphology = new MorphologySettings(0, 0, 0, -50, 5, 10);
+        species.OnEdited();
+        var budget = species.Physiology;
+        Assertions.AssertThat(budget.StorageFactor).IsLess(1.0f);
+        SpawnHelpers.SpawnMicrobe(world, new DummyMicrobeSpawnEnvironment(), species, Vector3.Zero, false,
+            GameteType.All);
+        world.ProcessAll(0.1f);
+        var cell = new FirstEntityGrabber(new QueryDescription().WithAll<PlayerMarker>(), world.EntitySystem).Found;
+        Assertions.AssertThat(cell.Get<CompoundStorage>().Compounds.NominalCapacity)
+            .IsEqualApprox(species.NominalStorageCapacity, 0.0001f);
+        Assertions.AssertThat(cell.Get<MicrobeEnvironmentalEffects>().ProcessSpeedModifier)
+            .IsEqualApprox(species.CellTypeSpecializationBonus * budget.MetabolismFactor, 0.0001f);
+        Assertions.AssertThat(cell.Get<CompoundAbsorber>().AbsorptionRate)
+            .IsEqualApprox(species.MembraneType.ResourceAbsorptionFactor * budget.UptakeFactor, 0.0001f);
+    }
+
+    [TestCase]
     public void TestMicrobeMatchesExpected()
     {
         using var worldSimulation = new TestWorldSimulation();

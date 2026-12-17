@@ -81,7 +81,7 @@ public struct MembraneGenerationParameters : IMembraneDataSource
         HexPositionCount = isBacteria ? 0 : hexPositionCount;
         Type = type;
         IsBacteria = isBacteria;
-        Morphology = isBacteria ? morphology : default;
+        Morphology = isBacteria ? morphology.Geometry : default;
     }
 
     public Vector2[] HexPositions { get; }

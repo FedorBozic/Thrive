@@ -750,6 +750,7 @@ public static class SpawnHelpers
 
         MulticellularSpecies? multicellularSpecies = species as MulticellularSpecies;
 
+        var physiology = BacterialPhysiology.Unrestricted;
         var environmentalEffects = new MicrobeEnvironmentalEffects
         {
             HealthMultiplier = 1,
@@ -973,8 +974,9 @@ public static class SpawnHelpers
                 TotalSpecializationBonus = totalSpecializationBonus,
             });
 
+            physiology = microbeSpecies.Physiology;
             environmentalEffects.ApplyEffects(spawnEnvironment.GetSpeciesTolerances(microbeSpecies),
-                totalSpecializationBonus, ref bioProcesses);
+                totalSpecializationBonus * physiology.MetabolismFactor, ref bioProcesses);
 
             if (multicellularData.MulticellularCellType != null)
                 GD.PrintErr("Multicellular cell type may not be set when spawning a MicrobeSpecies instance");
@@ -1010,7 +1012,8 @@ public static class SpawnHelpers
 
             // Run the storage update logic for the first time (to ensure consistency with later updates)
             // This has to be called as CreateOrganelleLayout doesn't do this automatically
-            container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus);
+            container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus,
+                physiology.StorageFactor);
 
             var engulfable = new Engulfable(PhagocytosisPhase.None, Entity.Null)
             {
@@ -1081,7 +1084,8 @@ public static class SpawnHelpers
             // Microbes only want to grab stuff they want
             OnlyAbsorbUseful = true,
 
-            AbsorptionRate = usedCellDefinition.MembraneType.ResourceAbsorptionFactor,
+            AbsorptionRate = usedCellDefinition.MembraneType.ResourceAbsorptionFactor *
+                physiology.UptakeFactor,
 
             // AI requires this, player doesn't (or at least I can't remember right now that it would -hhyyrylainen),
             // but it isn't too big a problem to also specify this for the player

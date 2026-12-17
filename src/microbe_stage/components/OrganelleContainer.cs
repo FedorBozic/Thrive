@@ -494,7 +494,8 @@ public static class OrganelleContainerHelpers
         }
 
         container.UpdateCompoundBagStorageFromOrganelles(ref storageToUpdate,
-            specializationFactor.TotalSpecializationBonus);
+            specializationFactor.TotalSpecializationBonus,
+            (cellDefinition as MicrobeSpecies)?.Physiology.StorageFactor ?? 1);
 
         container.RecalculateOrganelleBioProcesses(ref bioProcessesToUpdate);
 
@@ -513,7 +514,9 @@ public static class OrganelleContainerHelpers
     /// <summary>
     ///   Marks that the organelles have changed. Has to be called for things to be refreshed.
     /// </summary>
-    public static void OnOrganellesChanged(this ref OrganelleContainer container, ref CompoundStorage storage,
+    /// <returns>The budget including any newly duplicated systems</returns>
+    public static BacterialPhysiology OnOrganellesChanged(this ref OrganelleContainer container,
+        ref CompoundStorage storage,
         ref BioProcesses bioProcesses, ref Engulfer engulfer, ref Engulfable engulfable,
         ref CellProperties cellProperties, ref SpecializationFactor specializationFactor)
     {
@@ -526,9 +529,13 @@ public static class OrganelleContainerHelpers
         container.CalculateOrganelleLayoutStatistics(totalSpecializationBonus);
         container.UpdateEngulfingSizeData(ref engulfer, ref engulfable, cellProperties.IsBacteria,
             cellProperties.Morphology);
-        container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus);
+        var budget = cellProperties.IsBacteria ?
+            BacterialPhysiology.Calculate(container.Organelles!.Organelles, cellProperties.Morphology) :
+            BacterialPhysiology.Unrestricted;
+        container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus, budget.StorageFactor);
 
         container.RecalculateOrganelleBioProcesses(ref bioProcesses);
+        return budget;
     }
 
     public static void RecalculateOrganelleBioProcesses(this ref OrganelleContainer container,
@@ -815,18 +822,19 @@ public static class OrganelleContainerHelpers
     /// <param name="container">Organelle data</param>
     /// <param name="compoundStorage">Target compound storage to update</param>
     /// <param name="totalSpecializationBonus">Bonus modifier from cell specialization, plus adjacency effects</param>
+    /// <param name="storageFactor">Usable fraction of storage after cytoplasmic crowding</param>
     public static void UpdateCompoundBagStorageFromOrganelles(this ref OrganelleContainer container,
-        ref CompoundStorage compoundStorage, float totalSpecializationBonus)
+        ref CompoundStorage compoundStorage, float totalSpecializationBonus, float storageFactor = 1)
     {
         if (container.Organelles == null)
             throw new InvalidOperationException("Organelle list needs to be initialized first");
 
         var compounds = compoundStorage.Compounds;
 
-        compounds.NominalCapacity = container.OrganellesCapacity;
+        compounds.NominalCapacity = container.OrganellesCapacity * storageFactor;
 
         MicrobeInternalCalculations.UpdateSpecificCapacities(compounds, container.Organelles.Organelles,
-            totalSpecializationBonus);
+            totalSpecializationBonus * storageFactor);
     }
 
     /// <summary>

@@ -157,6 +157,12 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
 
             var shape = microbe.Morphology;
             var variants = new List<Mutant>();
+            foreach (int step in new[] { -5, 5 })
+            {
+                Offer(shape with { GrowthChange = Math.Clamp(shape.GrowthChange + step, -15, 15) });
+                Offer(shape with { TransportChange = Math.Clamp(shape.TransportChange + step, -15, 15) });
+            }
+
             Offer(shape with { VolumeChange = Math.Min(700, shape.VolumeChange + 50) });
             Offer(shape with { VolumeChange = Math.Max(-65, shape.VolumeChange - 25) });
             if (!microbe.CompactColony)

@@ -6,6 +6,21 @@ using Xunit;
 
 public class BacterialMorphologyTests
 {
+    [Theory]
+    [InlineData(-15, -15)]
+    [InlineData(15, 15)]
+    [InlineData(-5, 10)]
+    public void ProteinAllocationConservesExpressionWithoutChangingShape(int growth, int transport)
+    {
+        var shape = new MorphologySettings(60, 10, -30, 50);
+        var altered = shape with { GrowthChange = growth, TransportChange = transport };
+        Assert.Equal(100, altered.GrowthShare + altered.TransportShare + altered.MetabolismShare);
+        Assert.Equal(shape, altered.Geometry);
+        Assert.Equal(shape.MutationCostTo(altered), altered.MutationCostTo(shape));
+        Assert.True(shape.MutationCostTo(altered) > 0);
+        Assert.Equal(0, altered.MutationCostTo(altered));
+    }
+
     [Fact]
     public void RadiusControlsVolumeAndSurfaceIndependentlyOfAspect()
     {

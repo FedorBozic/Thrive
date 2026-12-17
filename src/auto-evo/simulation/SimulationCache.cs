@@ -40,6 +40,8 @@ using Systems;
 /// </remarks>
 public class SimulationCache
 {
+    private readonly Dictionary<MicrobeSpecies, BacterialPhysiology> physiology = new();
+
     private readonly CompoundDefinition oxytoxy = SimulationParameters.GetCompound(Compound.Oxytoxy);
     private readonly CompoundDefinition mucilage = SimulationParameters.GetCompound(Compound.Mucilage);
 
@@ -888,6 +890,7 @@ public class SimulationCache
     /// </summary>
     public void Clear()
     {
+        physiology.Clear();
         cachedPressureScores.Clear();
         cachedSimpleEnergyBalances.Clear();
         cachedBaseSpeeds.Clear();
@@ -1027,7 +1030,19 @@ public class SimulationCache
             var tolerances =
                 MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(microbeSpecies, biomeConditions);
 
-            return MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(tolerances);
+            var resolved = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(tolerances);
+            if (microbeSpecies.IsBacteria)
+            {
+                if (!physiology.TryGetValue(microbeSpecies, out var budget))
+                {
+                    budget = microbeSpecies.Physiology;
+                    physiology.Add(microbeSpecies, budget);
+                }
+
+                resolved.ProcessSpeedModifier *= budget.MetabolismFactor;
+            }
+
+            return resolved;
         }
 
         if (species is MulticellularSpecies multicellularSpecies)

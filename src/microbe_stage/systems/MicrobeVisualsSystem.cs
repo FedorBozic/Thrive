@@ -596,6 +596,10 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         float layoutScale = 1;
         if (cellProperties.IsBacteria)
         {
+            var physiology = BacterialPhysiology.Calculate(organelleContainer.Organelles.Organelles,
+                cellProperties.Morphology);
+            membrane.SetCytoplasmLoad(physiology.CytoplasmLoad);
+
             float extent = 0;
             foreach (var organelle in organelleContainer.Organelles!)
             {

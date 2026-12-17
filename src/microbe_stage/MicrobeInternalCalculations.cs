@@ -565,7 +565,8 @@ public static class MicrobeInternalCalculations
     public static Dictionary<Compound, (float TimeToFill, float Storage)> CalculateDayVaryingCompoundsFillTimes(
         IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType, bool moving, bool playerSpecies,
         float totalSpecializationBonus, BiomeConditions biomeConditions,
-        ResolvedMicrobeTolerances environmentalTolerances, WorldGenerationSettings worldSettings)
+        ResolvedMicrobeTolerances environmentalTolerances, WorldGenerationSettings worldSettings,
+        float storageFactor = 1)
     {
         var energyBalance = new EnergyBalanceInfoSimple();
 
@@ -589,7 +590,7 @@ public static class MicrobeInternalCalculations
             totalSpecializationBonus, CompoundAmountType.Minimum, nightDrainSupply, energyBalance, minimums);
 
         var cachedCapacities =
-            GetTotalSpecificCapacity(organelles, totalSpecializationBonus, out var cachedCapacity);
+            GetTotalSpecificCapacity(organelles, totalSpecializationBonus * storageFactor, out var cachedCapacity);
 
         var result = new Dictionary<Compound, (float TimeToFill, float Storage)>();
 
@@ -807,9 +808,11 @@ public static class MicrobeInternalCalculations
     /// <param name="biome">The environment</param>
     /// <param name="worldSettings">World settings</param>
     /// <param name="target">Where to put the results</param>
+    /// <param name="storageFactor">Usable fraction of storage after cytoplasmic crowding</param>
     public static void CalculateCellSupplyLimits(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membrane,
         float totalSpecialization, in ResolvedMicrobeTolerances tolerances, bool moving, bool playerSpecies,
-        IBiomeConditions biome, WorldGenerationSettings worldSettings, EditorSupplyLimits target)
+        IBiomeConditions biome, WorldGenerationSettings worldSettings, EditorSupplyLimits target,
+        float storageFactor = 1)
     {
         var solver = target.BeginCalculation(biome);
         solver.AddOrganelles(organelles, tolerances.ProcessSpeedModifier * totalSpecialization, 0);
@@ -819,7 +822,8 @@ public static class MicrobeInternalCalculations
         AddDayEquilibriumBalance(organelles, membrane, totalSpecialization, tolerances, moving, playerSpecies,
             biome, worldSettings, target.Day.GetGroupLimits(0), dayBalances);
 
-        var capacities = GetTotalSpecificCapacity(organelles, totalSpecialization, out var nominalCapacity);
+        var capacities = GetTotalSpecificCapacity(organelles, totalSpecialization * storageFactor,
+            out var nominalCapacity);
 
         target.SolveCurrent(dayBalances, capacities, nominalCapacity, worldSettings);
     }

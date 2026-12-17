@@ -401,6 +401,13 @@ public partial class Membrane : MeshInstance3D
         MembraneShaderMaterial.SetShaderParameter("ruptureCenter", membraneData.AverageVertex);
     }
 
+    public void SetCytoplasmLoad(float load)
+    {
+        // Leave a background of unresolved macromolecules even in a sparsely equipped bacterium.
+        float packing = 0.68f + 0.32f * MathUtils.SmoothStep(Math.Min(load, 1));
+        MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, packing);
+    }
+
     public void ClearOrganelleMotion()
     {
         fluidInteriors?.Clear();

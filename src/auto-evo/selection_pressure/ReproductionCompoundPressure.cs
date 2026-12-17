@@ -121,8 +121,9 @@ public class ReproductionCompoundPressure : SelectionPressure
         chemoreceptorScore *= aggressionPenaltyMultiplier * fearPenaltyMultiplier;
 
         // modify score by how much compound is available for collection
-        score *= compoundAmount;
-        chemoreceptorScore *= compoundAmount;
+        float uptake = species is MicrobeSpecies cellSpecies ? cellSpecies.Physiology.UptakeFactor : 1;
+        score *= compoundAmount * uptake;
+        chemoreceptorScore *= compoundAmount * uptake;
 
         // Precompute some scores to only resolve once.
         var speedScore = MathF.Pow(speed, 0.4f);
@@ -188,8 +189,8 @@ public class ReproductionCompoundPressure : SelectionPressure
                     chunkChemoreceptorScore *= Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER;
 
                     // cloud compound collection is reduced if you are chasing prey instead
-                    chunkScore *= aggressionPenaltyMultiplier;
-                    chunkChemoreceptorScore *= aggressionPenaltyMultiplier;
+                    chunkScore *= aggressionPenaltyMultiplier * uptake;
+                    chunkChemoreceptorScore *= aggressionPenaltyMultiplier * uptake;
                 }
                 else
                 {
@@ -240,7 +241,9 @@ public class ReproductionCompoundPressure : SelectionPressure
         // Take into account how much compound the species needs to collect
         finalScore /= species.TotalReproductionCost[compound] * mildingModifier;
 
-        return finalScore;
+        return species is MicrobeSpecies { IsBacteria: true } bacterium ?
+            finalScore * bacterium.Morphology.GrowthFactor :
+            finalScore;
     }
 
     public override float GetEnergy(Patch patch)

@@ -31,7 +31,7 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
         IsBacteria = isBacteria;
         HexPositionCount = isBacteria ? 0 : hexPositionCount;
         IsPreMulticellularStretch = isPreMulticellularStretch;
-        Morphology = isBacteria ? morphology : default;
+        Morphology = isBacteria ? morphology.Geometry : default;
 
         // Setup mesh to be generated (on the main thread) only when required
         finalMesh = new Lazy<(ArrayMesh Mesh, int SurfaceIndex)>(() =>

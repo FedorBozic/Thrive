@@ -15,7 +15,7 @@ public partial class CellEditorComponent :
     HexEditorComponentBase<ICellEditorData, CombinedEditorAction, EditorAction, OrganelleTemplate, CellType>,
     ICellEditorComponent, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     [Export]
     public bool IsMulticellularEditor;
@@ -110,6 +110,14 @@ public partial class CellEditorComponent :
     [Export]
     private Control morphologyPanel = null!;
 
+    private Slider growthSlider = null!;
+    private Slider transportSlider = null!;
+    private Label growthValue = null!;
+    private Label transportValue = null!;
+    private Label metabolismValue = null!;
+    private Label interiorValue = null!;
+    private Label surfaceValue = null!;
+    private Label enzymeValue = null!;
     private Slider sizeSlider = null!;
     private Label sizeValue = null!;
     private Slider elongationSlider = null!;
@@ -810,7 +818,7 @@ public partial class CellEditorComponent :
         newName = reader.ReadString() ?? throw new NullArchiveObjectException();
         colour = reader.ReadColor();
         rigidity = reader.ReadFloat();
-        morphology = version >= 2 ? MorphologySettings.Read(reader, version >= 3) : default;
+        morphology = version >= 2 ? MorphologySettings.Read(reader, version >= 3, version >= 4) : default;
         editedMicrobeOrganelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         PendingEndosymbiontPlace = reader.ReadObjectOrNull<EndosymbiontPlaceActionData>();
 
@@ -1575,7 +1583,7 @@ public partial class CellEditorComponent :
         var totalSpecializationBonus = CalculateEditedCellTotalSpecialization(editedMicrobeOrganelles.Organelles);
 
         return MicrobeInternalCalculations.GetTotalSpecificCapacity(editedMicrobeOrganelles,
-            totalSpecializationBonus, out nominalCapacity, breakdown);
+            totalSpecializationBonus * CalculatePhysiology(morphology).StorageFactor, out nominalCapacity, breakdown);
     }
 
     public float CalculateTotalDigestionSpeed()
@@ -1829,6 +1837,14 @@ public partial class CellEditorComponent :
 
     private void InitializeMorphologyControls()
     {
+        growthSlider = morphologyPanel.GetNode<Slider>("Growth");
+        transportSlider = morphologyPanel.GetNode<Slider>("Transport");
+        growthValue = morphologyPanel.GetNode<Label>("GrowthRow/Value");
+        transportValue = morphologyPanel.GetNode<Label>("TransportRow/Value");
+        metabolismValue = morphologyPanel.GetNode<Label>("MetabolismRow/Value");
+        interiorValue = morphologyPanel.GetNode<Label>("InteriorRow/Value");
+        surfaceValue = morphologyPanel.GetNode<Label>("SurfaceRow/Value");
+        enzymeValue = morphologyPanel.GetNode<Label>("EnzymesRow/Value");
         sizeSlider = morphologyPanel.GetNode<Slider>("CellSize");
         sizeValue = morphologyPanel.GetNode<Label>("CellSizeRow/Value");
         elongationSlider = morphologyPanel.GetNode<Slider>("Elongation");
@@ -1838,7 +1854,12 @@ public partial class CellEditorComponent :
         taperValue = morphologyPanel.GetNode<Label>("TaperRow/Value");
         curvatureValue = morphologyPanel.GetNode<Label>("CurvatureRow/Value");
 
-        foreach (var slider in new[] { sizeSlider, elongationSlider, taperSlider, curvatureSlider })
+        var sliders = new[]
+        {
+            sizeSlider, elongationSlider, taperSlider, curvatureSlider, growthSlider, transportSlider,
+        };
+
+        foreach (var slider in sliders)
         {
             slider.DragStarted += () => draggingMorphology = true;
             slider.DragEnded += _ =>
@@ -1953,7 +1974,7 @@ public partial class CellEditorComponent :
     private MorphologySettings GetSliderMorphology()
     {
         return new MorphologySettings((int)elongationSlider.Value, (int)taperSlider.Value, (int)curvatureSlider.Value,
-            (int)sizeSlider.Value);
+            (int)sizeSlider.Value, (int)growthSlider.Value, (int)transportSlider.Value);
     }
 
     private void CommitMorphology(MorphologySettings requested)
@@ -1973,13 +1994,29 @@ public partial class CellEditorComponent :
         morphology = value;
         UpdateMorphologyControls(value);
         cellPreview.ApplyMorphology(value);
-        organismStatisticsPanel.UpdateSpeed(CalculateSpeed());
-        organismStatisticsPanel.UpdateRotationSpeed(CalculateRotationSpeed());
+        UpdatePatchDependentBalanceData();
+        UpdateStats();
         autoEvoPrediction.MarkDirty();
     }
 
     private void UpdateMorphologyControls(MorphologySettings value)
     {
+        static void ShowLoad(Label label, float load)
+        {
+            label.Text = $"{load:P0} / 100%";
+            label.Modulate = load > 1 ? Colors.Orange : Colors.White;
+        }
+
+        growthSlider.SetValueNoSignal(value.GrowthChange);
+        transportSlider.SetValueNoSignal(value.TransportChange);
+        var budget = CalculatePhysiology(value);
+        ShowLoad(interiorValue, budget.CytoplasmLoad);
+        ShowLoad(surfaceValue, budget.MembraneLoad);
+        ShowLoad(enzymeValue, budget.ProteinLoad);
+        growthValue.Text = $"{value.GrowthShare}%  ×{value.GrowthFactor:F2}";
+        transportValue.Text = $"{value.TransportShare}%  ×{budget.UptakeFactor:F2}";
+        metabolismValue.Text = $"{value.MetabolismShare}%  ×{budget.MetabolismFactor:F2}";
+
         sizeSlider.SetValueNoSignal(value.VolumeChange);
         sizeValue.Text = value.RelativeVolume.ToString("P0", CultureInfo.CurrentCulture);
         if (!HasNucleus)
@@ -1991,6 +2028,13 @@ public partial class CellEditorComponent :
         elongationValue.Text = value.Elongation.ToString(CultureInfo.CurrentCulture);
         taperValue.Text = value.Taper.ToString(CultureInfo.CurrentCulture);
         curvatureValue.Text = value.Curvature.ToString(CultureInfo.CurrentCulture);
+    }
+
+    private BacterialPhysiology CalculatePhysiology(MorphologySettings value)
+    {
+        return HasNucleus || IsMulticellularEditor || IsMacroscopicEditor ?
+            BacterialPhysiology.Unrestricted :
+            BacterialPhysiology.Calculate(editedMicrobeOrganelles.Organelles, value);
     }
 
     private void UpdateRigiditySlider(int value)
@@ -2241,7 +2285,9 @@ public partial class CellEditorComponent :
             return MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(Editor.CalculateRawTolerances());
         }
 
-        return MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(CalculateRawTolerances());
+        var resolved = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(CalculateRawTolerances());
+        resolved.ProcessSpeedModifier *= CalculatePhysiology(morphology).MetabolismFactor;
+        return resolved;
     }
 
     /// <summary>
@@ -2271,7 +2317,7 @@ public partial class CellEditorComponent :
         // Processes using compounds the cell (or the organism it is part of) makes itself are limited by how much is
         // made
         var supplyLimits = statisticsCalculator.CalculateSupplyLimits(cell, membrane, conditionsData, tolerances,
-            moving, Editor.CurrentGame.GameWorld.WorldSettings, Editor);
+            moving, Editor.CurrentGame.GameWorld.WorldSettings, Editor, CalculatePhysiology(morphology).StorageFactor);
 
         statisticsCalculator.CalculateEnergyBalance(cell, membrane, conditionsData, tolerances, moving,
             Editor.CurrentGame.GameWorld.WorldSettings, organismStatisticsPanel.CompoundAmountType, supplyLimits,
@@ -2291,7 +2337,8 @@ public partial class CellEditorComponent :
         // This takes balanceType into account as well, https://github.com/Revolutionary-Games/Thrive/issues/2068
         var compoundBalanceData = statisticsCalculator.CalculateCompoundBalance(cell,
             organismStatisticsPanel.BalanceDisplayType, organismStatisticsPanel.CompoundAmountType, conditionsData,
-            energyBalanceInfo, ref specificStorages, ref nominalStorage, tolerances, supplyLimits);
+            energyBalanceInfo, ref specificStorages, ref nominalStorage, tolerances, supplyLimits,
+            CalculatePhysiology(morphology).StorageFactor);
 
         var dayDependentCompounds = statisticsCalculator.CalculateDayDependentCompounds(cell, conditionsData,
             tolerances, organismStatisticsPanel.CompoundAmountType, supplyLimits);
@@ -2313,7 +2360,8 @@ public partial class CellEditorComponent :
         // The night limits assume compounds made during the day are stored, so this shows how fast those are used
         var nightBalanceData = statisticsCalculator.CalculateCompoundBalance(cell,
             organismStatisticsPanel.BalanceDisplayType, CompoundAmountType.Minimum, conditionsData, nightEnergyBalance,
-            ref specificStorages, ref nominalStorage, tolerances, supplyLimits);
+            ref specificStorages, ref nominalStorage, tolerances, supplyLimits,
+            CalculatePhysiology(morphology).StorageFactor);
 
         UpdateCompoundLastingTimes(compoundBalanceData, nightBalanceData, nominalStorage,
             specificStorages ?? throw new Exception("Special storages should have been calculated"),
@@ -2713,7 +2761,11 @@ public partial class CellEditorComponent :
         UpdateAlreadyPlacedVisuals();
 
         if (MicrobePreviewMode)
+        {
             morphologyPanel.Visible = !IsMulticellularEditor && !IsMacroscopicEditor && !HasNucleus;
+            if (morphologyPanel.Visible)
+                UpdateMorphologyControls(morphology);
+        }
 
         UpdateArrow();
 

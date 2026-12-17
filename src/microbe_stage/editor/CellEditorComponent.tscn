@@ -973,6 +973,112 @@ scrollable = false
 tick_count = 5
 ticks_on_borders = true
 
+[node name="InteriorRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/InteriorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CYTOPLASM"
+
+[node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/InteriorRow"]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="SurfaceRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/SurfaceRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MEMBRANE"
+
+[node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/SurfaceRow"]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="EnzymesRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/EnzymesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "PROTEINS"
+
+[node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/EnzymesRow"]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="GrowthRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/GrowthRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "REPRODUCTION"
+
+[node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/GrowthRow"]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Growth" type="HSlider" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+mouse_filter = 1
+theme_override_icons/tick = ExtResource("12_7fujv")
+theme_override_styles/grabber_area = SubResource("37")
+theme_override_styles/grabber_area_highlight = SubResource("36")
+min_value = -15.0
+max_value = 15.0
+step = 5.0
+scrollable = false
+tick_count = 7
+ticks_on_borders = true
+
+[node name="TransportRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/TransportRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RESOURCE_ABSORBTION_SPEED"
+
+[node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/TransportRow"]
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="Transport" type="HSlider" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+mouse_filter = 1
+theme_override_icons/tick = ExtResource("12_7fujv")
+theme_override_styles/grabber_area = SubResource("37")
+theme_override_styles/grabber_area_highlight = SubResource("36")
+min_value = -15.0
+max_value = 15.0
+step = 5.0
+scrollable = false
+tick_count = 7
+ticks_on_borders = true
+
+[node name="MetabolismRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/MetabolismRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "INFO_BOX_PROCESSES"
+
+[node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/MetabolismRow"]
+layout_mode = 2
+horizontal_alignment = 2
+
 [node name="VBoxContainer" type="VBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1685568631]
 layout_mode = 2
 theme_override_constants/separation = 5

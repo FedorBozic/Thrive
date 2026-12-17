@@ -44,7 +44,8 @@ using World = Arch.Core.World;
 [ReadsComponent(typeof(WorldPosition))]
 [ReadsComponent(typeof(SoundEffectPlayer))]
 [WritesToComponent(typeof(MicrobeControl))]
-[ReadsComponent(typeof(MicrobeEnvironmentalEffects))]
+[WritesToComponent(typeof(MicrobeEnvironmentalEffects))]
+[WritesToComponent(typeof(CompoundAbsorber))]
 [ReadsComponent(typeof(MicrobeSex))]
 [RunsAfter(typeof(OsmoregulationAndHealingSystem))]
 [RunsAfter(typeof(ProcessSystem))]
@@ -396,7 +397,8 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
         }
 
         HandleNormalMicrobeReproduction(entity, ref organelles, ref compoundStorage, ref reproductionStatus,
-            status.ConsumeReproductionCompoundsReverse, colonial);
+            status.ConsumeReproductionCompoundsReverse, colonial,
+            definition.IsBacteria ? definition.Morphology.GrowthFactor : 1);
     }
 
     /// <summary>
@@ -411,7 +413,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
     /// </remarks>
     private void HandleNormalMicrobeReproduction(in Entity entity, ref OrganelleContainer organelles,
         ref CompoundStorage storage, ref ReproductionStatus baseReproduction, bool consumeInReverseOrder,
-        bool colonial)
+        bool colonial, float growthFactor)
     {
         // Skip not initialized microbes yet
         if (organelles.Organelles == null)
@@ -419,7 +421,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
 
         var (remainingAllowedCompoundUse, remainingFreeCompounds) =
             CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.HexCount, false, 1,
-                reproductionDelta);
+                reproductionDelta * growthFactor);
 
         var compounds = storage.Compounds;
 
@@ -569,9 +571,24 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
 
             // These are fetched here as most of the time only one organelle will divide per step, so it doesn't
             // help to complicate things by trying to fetch these before the loop
-            organelles.OnOrganellesChanged(ref storage, ref entity.Get<BioProcesses>(),
-                ref entity.Get<Engulfer>(), ref entity.Get<Engulfable>(),
-                ref entity.Get<CellProperties>(), ref entity.Get<SpecializationFactor>());
+            ref var cell = ref entity.Get<CellProperties>();
+            ref var specialization = ref entity.Get<SpecializationFactor>();
+            ref var processes = ref entity.Get<BioProcesses>();
+            var budget = organelles.OnOrganellesChanged(ref storage, ref processes,
+                ref entity.Get<Engulfer>(), ref entity.Get<Engulfable>(), ref cell, ref specialization);
+
+            if (cell.IsBacteria)
+            {
+                // Recompute from baseline so that successive splits never compound the penalty.
+                var species = entity.Get<MicrobeSpeciesMember>().Species;
+                entity.Get<MicrobeEnvironmentalEffects>().ApplyEffects(spawnEnvironment.GetSpeciesTolerances(species),
+                    specialization.TotalSpecializationBonus * budget.MetabolismFactor, ref processes);
+                if (entity.Has<CompoundAbsorber>())
+                {
+                    entity.Get<CompoundAbsorber>().AbsorptionRate =
+                        cell.MembraneType.ResourceAbsorptionFactor * budget.UptakeFactor;
+                }
+            }
 
             if (entity.Has<MicrobeEventCallbacks>())
             {
@@ -658,7 +675,13 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             var workData1 = hexWorkData.Value!;
             var workData2 = hexWorkData2.Value!;
 
-            MicrobeEnvironmentalEffects environmentalEffects = entity.Get<MicrobeEnvironmentalEffects>();
+            ref var environmentalEffects = ref entity.Get<MicrobeEnvironmentalEffects>();
+            if (species.IsBacteria || cellProperties.IsBacteria)
+            {
+                environmentalEffects.ApplyEffects(spawnEnvironment.GetSpeciesTolerances(species),
+                    species.CellTypeSpecializationBonus * species.Physiology.MetabolismFactor,
+                    ref entity.Get<BioProcesses>());
+            }
 
             // Auto-evo mutates species objects in place, so existing entities may still have cached properties from
             // the old definition. Reapply the full definition before spawning the daughter cell.

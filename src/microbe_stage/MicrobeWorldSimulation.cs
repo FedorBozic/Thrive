@@ -13,7 +13,7 @@ using World = Arch.Core.World;
 /// </summary>
 public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     // Base systems
     private AnimationControlSystem animationControlSystem = null!;
@@ -191,6 +191,32 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
                 {
                     entity.Get<OrganelleContainer>().UpdateEngulfingSizeData(ref entity.Get<Engulfer>(),
                         ref entity.Get<Engulfable>(), true, cell.Morphology);
+                }
+            });
+        }
+
+        if (version < 5)
+        {
+            // Earlier saves have already applied specialization, but no crowding penalties.
+            instance.Entities.Query(new QueryDescription().WithAll<MicrobeSpeciesMember, MicrobeEnvironmentalEffects,
+                BioProcesses, CompoundAbsorber>(), (Entity entity, ref MicrobeSpeciesMember member) =>
+            {
+                if (!member.Species.IsBacteria)
+                    return;
+
+                var layout = entity.Has<OrganelleContainer>() ? entity.Get<OrganelleContainer>().Organelles : null;
+                var budget = layout == null ?
+                    member.Species.Physiology :
+                    BacterialPhysiology.Calculate(layout.Organelles, member.Species.Morphology);
+                ref var effects = ref entity.Get<MicrobeEnvironmentalEffects>();
+                effects.ProcessSpeedModifier *= budget.MetabolismFactor;
+                entity.Get<BioProcesses>().OverallSpeedModifier = effects.ProcessSpeedModifier;
+                entity.Get<CompoundAbsorber>().AbsorptionRate *= budget.UptakeFactor;
+                if (layout != null && entity.Has<CompoundStorage>())
+                {
+                    entity.Get<OrganelleContainer>().UpdateCompoundBagStorageFromOrganelles(
+                        ref entity.Get<CompoundStorage>(), member.Species.CellTypeSpecializationBonus,
+                        budget.StorageFactor);
                 }
             });
         }

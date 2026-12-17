@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 5;
+    public const ushort SERIALIZATION_VERSION = 6;
 
     private readonly Dictionary<BiomeConditions, Dictionary<Compound, (float TimeToFill, float Storage)>>
         cachedFillTimes = new();
@@ -62,6 +62,10 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     public float MembraneRigidity { get; set; }
 
     public MorphologySettings Morphology { get; set; }
+
+    public BacterialPhysiology Physiology => IsBacteria ?
+        BacterialPhysiology.Calculate(Organelles.Organelles, Morphology) :
+        BacterialPhysiology.Unrestricted;
 
     // Target adult size. Actual protection and running costs depend on the surviving members.
     public int ColonySize { get; set; } = 1;
@@ -137,7 +141,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     ///   </para>
     /// </remarks>
     public float NominalStorageCapacity =>
-        MicrobeInternalCalculations.GetTotalNominalCapacity(Organelles, CellTypeSpecializationBonus);
+        MicrobeInternalCalculations.GetTotalNominalCapacity(Organelles,
+            CellTypeSpecializationBonus * Physiology.StorageFactor);
 
     // TODO: precalculate this as it'll help auto-evo quite a bit
     /// <summary>
@@ -148,7 +153,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         get
         {
             var specific = MicrobeInternalCalculations.GetTotalSpecificCapacity(Organelles,
-                CellTypeSpecializationBonus, out var nominal);
+                CellTypeSpecializationBonus * Physiology.StorageFactor, out var nominal);
             return (nominal, specific);
         }
     }
@@ -210,7 +215,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         instance.MembraneType = reader.ReadObject<MembraneType>();
         instance.MembraneRigidity = reader.ReadFloat();
         if (version >= 3)
-            instance.Morphology = MorphologySettings.Read(reader, version >= 5);
+            instance.Morphology = MorphologySettings.Read(reader, version >= 5, version >= 6);
 
         if (version >= 4)
         {
@@ -336,7 +341,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             SliderOsmoregulationAdditionalModifier =
                 MicrobeEnvironmentalToleranceCalculations.CalculateSliderOsmoregulationModifier(
                     Tolerances.OxygenResistance, Tolerances.UVResistance),
-            ProcessSpeedModifier = 1,
+            ProcessSpeedModifier = Physiology.MetabolismFactor,
         };
 
         // False is passed here until we can make the initial compounds patch specific
@@ -406,6 +411,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         // TODO: can we do caching somehow here?
         var resolvedTolerances = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(
             MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(this, microbeSpawnEnvironment.CurrentBiome));
+        resolvedTolerances.ProcessSpeedModifier *= Physiology.MetabolismFactor;
 
         // This lock is here to allow multiple microbe spawns to happen in parallel. Lock is not used on clear as no
         // spawns should be allowed to happen while species are being modified
@@ -416,7 +422,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 // TODO: should moving be false in some cases?
                 compoundTimes = MicrobeInternalCalculations.CalculateDayVaryingCompoundsFillTimes(Organelles,
                     MembraneType, true, PlayerSpecies, CellTypeSpecializationBonus, biome, resolvedTolerances,
-                    spawnEnvironment.WorldSettings);
+                    spawnEnvironment.WorldSettings, Physiology.StorageFactor);
                 cachedFillTimes[biome] = compoundTimes;
             }
         }

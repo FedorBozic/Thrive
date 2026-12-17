@@ -47,17 +47,18 @@ public class CellEditorStatisticsCalculator
     /// <param name="editor">
     ///   Used to calculate compounds shared within the organism when editing a cell type of a multicellular species
     /// </param>
+    /// <param name="storageFactor">Usable fraction of storage after cytoplasmic crowding</param>
     /// <returns>The limits for the cell</returns>
     public CellSupplyLimits CalculateSupplyLimits(in CellProperties cell, MembraneType membrane,
         IBiomeConditions biome, in ResolvedMicrobeTolerances tolerances, bool moving,
-        WorldGenerationSettings worldSettings, ICellEditorData editor)
+        WorldGenerationSettings worldSettings, ICellEditorData editor, float storageFactor = 1)
     {
         if (!editor.TryCalculateOrganismSupplyLimits(cell.Organelles, tolerances, moving, biome, supplyLimits,
                 out var group))
         {
             group = 0;
             MicrobeInternalCalculations.CalculateCellSupplyLimits(cell.Organelles, membrane, cell.Specialization,
-                tolerances, moving, true, biome, worldSettings, supplyLimits);
+                tolerances, moving, true, biome, worldSettings, supplyLimits, storageFactor);
         }
 
         return new CellSupplyLimits(supplyLimits, group);
@@ -75,7 +76,8 @@ public class CellEditorStatisticsCalculator
     public Dictionary<Compound, CompoundBalance> CalculateCompoundBalance(in CellProperties cell,
         BalanceDisplayType calculationType, CompoundAmountType amountType, IBiomeConditions biome,
         EnergyBalanceInfoFull energyBalance, ref Dictionary<Compound, float>? specificStorages,
-        ref float nominalStorage, in ResolvedMicrobeTolerances tolerances, in CellSupplyLimits cellSupplyLimits)
+        ref float nominalStorage, in ResolvedMicrobeTolerances tolerances, in CellSupplyLimits cellSupplyLimits,
+        float storageFactor = 1)
     {
         var limits = cellSupplyLimits.ForAmountType(amountType);
 
@@ -96,7 +98,7 @@ public class CellEditorStatisticsCalculator
         }
 
         specificStorages ??= MicrobeInternalCalculations.GetTotalSpecificCapacity(cell.Organelles,
-            cell.Specialization, out nominalStorage);
+            cell.Specialization * storageFactor, out nominalStorage);
 
         return ProcessSystem.ComputeCompoundFillTimes(compoundBalanceData, nominalStorage, specificStorages);
     }
