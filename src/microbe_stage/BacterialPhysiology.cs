@@ -4,7 +4,7 @@ using System.Collections.Generic;
 /// <summary>
 ///   Expression costs are balance units per system, independent of placement. A reference sphere supplies
 ///   one unit of each space. Overbooking a compartment dilutes effective expression proportionally, so
-///   existing designs remain viable and stacking copies eventually stops increasing throughput.
+///   existing designs remain viable and increasing expression eventually stops increasing throughput.
 /// </summary>
 public readonly record struct BacterialPhysiology(float CytoplasmLoad, float MembraneLoad, float ProteinLoad,
     float StorageFactor, float MetabolismFactor, float UptakeFactor)
@@ -12,7 +12,7 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
     public static readonly BacterialPhysiology Unrestricted = new(0, 0, 0, 1, 1, 1);
 
     public static BacterialPhysiology Calculate(IReadOnlyList<IReadOnlyPositionedOrganelle> systems,
-        MorphologySettings shape)
+        MorphologySettings shape, OrganelleTemplate? preview = null, float previewLevel = 1)
     {
         float cytoplasm = 0;
         float membrane = 0;
@@ -30,9 +30,11 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
                 _ => (0.30f, 0.06f, 0.25f),
             };
 
-            cytoplasm += demand.Interior;
-            membrane += demand.Surface;
-            proteins += demand.Enzymes;
+            float expression = ReferenceEquals(systems[i], preview) ? previewLevel :
+                systems[i].Upgrades?.Expression ?? 1;
+            cytoplasm += demand.Interior * expression;
+            membrane += demand.Surface * expression;
+            proteins += demand.Enzymes * expression;
         }
 
         // Transporters also occupy membrane. Enzyme supply scales with expressed protein mass.
@@ -45,9 +47,9 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         float proteinLoad = proteins / (volume * metabolism);
         float storage = 1 / Math.Max(1, interiorLoad);
         float coverage = 1 / Math.Max(1, surfaceLoad);
-        float expression = Math.Min(Math.Min(storage, coverage), 1 / Math.Max(1, proteinLoad));
+        float efficiency = Math.Min(Math.Min(storage, coverage), 1 / Math.Max(1, proteinLoad));
 
         return new BacterialPhysiology(interiorLoad, surfaceLoad, proteinLoad, storage,
-            expression * MathF.Sqrt(metabolism), coverage * MathF.Sqrt(transport));
+            efficiency * MathF.Sqrt(metabolism), coverage * MathF.Sqrt(transport));
     }
 }

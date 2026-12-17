@@ -630,7 +630,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         for (int i = 0; i < organelleCount; ++i)
         {
-            result.Merge(Organelles.Organelles[i].Definition.InitialComposition);
+            BacterialExpression.AddComposition(Organelles.Organelles[i], result);
         }
 
         return result;

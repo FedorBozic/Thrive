@@ -2,6 +2,8 @@
 
 public interface IReadOnlyOrganelleUpgrades
 {
+    public float Expression { get; }
+
     public IReadOnlyList<string> UnlockedFeatures { get; }
 
     public IComponentSpecificUpgrades? CustomUpgradeData { get; }

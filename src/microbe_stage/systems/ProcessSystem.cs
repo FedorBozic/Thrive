@@ -96,14 +96,11 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// <returns>The processes, the returned list must not be modified</returns>
     public static List<TweakedProcess> GetOrganelleProcesses(IReadOnlyPositionedOrganelle organelle)
     {
-        if (organelle.Upgrades != null)
-        {
-            var upgraded = organelle.Definition.GetUpgradeProcesses(organelle.Upgrades);
-            if (upgraded != null)
-                return upgraded;
-        }
+        if (organelle.Upgrades is not { } upgrades)
+            return organelle.Definition.RunnableProcesses;
 
-        return organelle.Definition.RunnableProcesses;
+        var source = organelle.Definition.GetUpgradeProcesses(upgrades) ?? organelle.Definition.RunnableProcesses;
+        return upgrades is OrganelleUpgrades expressed ? expressed.GetExpressedProcesses(source) : source;
     }
 
     /// <summary>
@@ -1272,6 +1269,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         if (!organelle.Definition.HasMovementComponent)
             return true;
 
+        flagellumCost *= organelle.Upgrades?.Expression ?? 1;
         var organelleDirection = MicrobeInternalCalculations.GetOrganelleDirection(organelle);
         if (organelleDirection.Dot(onlyMovementInDirection) > 0)
         {

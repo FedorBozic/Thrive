@@ -86,6 +86,7 @@ public class MicrobeSavingTests
         var species = CreateSpecies(1, "Rod", parameters.GetMembrane("single"),
             parameters.GetOrganelleType("cytoplasm"), parameters.GetOrganelleType("chemoreceptor"));
         species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10);
+        species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 1.73f };
         species.ColonySize = 9;
         var clone = species.Clone(true);
         var properties = new CellProperties(clone);
@@ -107,6 +108,7 @@ public class MicrobeSavingTests
         AssertThat(loaded!.Morphology == species.Morphology).IsTrue();
         AssertThat(cell.Morphology == species.Morphology).IsTrue();
         AssertThat(loaded.ColonySize).IsEqual(9);
+        AssertThat(loaded.Organelles[0].Upgrades!.Expression).IsEqual(1.73f);
     }
 
     [TestCase]

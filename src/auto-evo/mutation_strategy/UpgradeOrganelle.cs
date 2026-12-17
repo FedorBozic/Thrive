@@ -122,7 +122,10 @@ public class UpgradeOrganelle : ModifyOrganelleBase
 
         upgradedOrganelle = originalOrganelle.Clone(false);
 
-        upgradedOrganelle.ModifiableUpgrades = new OrganelleUpgrades();
+        upgradedOrganelle.ModifiableUpgrades = new OrganelleUpgrades
+        {
+            Expression = originalOrganelle.Upgrades?.Expression ?? 1,
+        };
 
         if (customUpgrade != null)
         {

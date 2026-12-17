@@ -45,6 +45,21 @@ public class RandomOrganelleSelectionTests
     }
 
     [TestCase]
+    public void ExistingSystemMutatesExpressionWithoutAddingHexes()
+    {
+        var parent = CreateMicrobe();
+        var variants = new AddOrganelleAnywhere(o => o == cytoplasm)
+            .MutationsOf(parent, 10, false, new Random(1), biome, cache);
+        var variant = variants!.Single();
+        var child = (MicrobeSpecies)variant.Species;
+        AssertThat(child.Organelles.Count).IsEqual(1);
+        AssertThat(child.Organelles[0].Upgrades!.Expression).IsEqual(1.5f);
+        AssertThat(child.Physiology.ProteinLoad > parent.Physiology.ProteinLoad).IsTrue();
+        AssertThat(variant.MP).IsEqual(2.5);
+        AssertThat(parent.Organelles[0].Upgrades).IsNull();
+    }
+
+    [TestCase]
     public void AddCandidatesCoverEveryOrderForThreeCandidates()
     {
         var strategy = new AddOrganelleAnywhere(o =>
@@ -59,7 +74,7 @@ public class RandomOrganelleSelectionTests
                     new SelectionRandom([first, second]), biome, cache);
                 AssertThat(mutants).IsNotNull();
                 AssertThat(mutants!.Count).IsEqual(3);
-                var names = mutants.Select(m => ((MicrobeSpecies)m.Species).Organelles[1].Definition.InternalName)
+                var names = mutants.Select(m => ((MicrobeSpecies)m.Species).Organelles[^1].Definition.InternalName)
                     .ToArray();
                 AssertThat(names.Distinct().Count()).IsEqual(3);
                 AssertThat(orders.Add(string.Join(",", names))).IsTrue();

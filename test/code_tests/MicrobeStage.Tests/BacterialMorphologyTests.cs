@@ -6,6 +6,18 @@ using Xunit;
 
 public class BacterialMorphologyTests
 {
+    [Fact]
+    public void ExpressionHasDiminishingReturnsAndLinearCost()
+    {
+        Assert.Equal(1, BacterialExpression.Output(1));
+        Assert.True(BacterialExpression.Output(2) > 1);
+        Assert.True(BacterialExpression.Output(3) - BacterialExpression.Output(2) <
+            BacterialExpression.Output(2) - 1);
+        Assert.Equal(15, BacterialExpression.Cost(1, 2));
+        Assert.Equal(1, BacterialExpression.Clamp(float.NaN));
+        Assert.Equal(BacterialExpression.Maximum, BacterialExpression.Clamp(7));
+    }
+
     [Theory]
     [InlineData(-15, -15)]
     [InlineData(15, 15)]

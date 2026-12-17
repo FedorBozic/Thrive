@@ -129,10 +129,10 @@ public class RemoveOrganelle : IMutationStrategy<Species>
 
     private List<Mutant>? MutationsOfMicrobe(MicrobeSpecies baseSpecies, double mp, Random random)
     {
-        if (mp < Constants.ORGANELLE_REMOVE_COST)
+        if (mp <= 0 || (!baseSpecies.IsBacteria && mp < Constants.ORGANELLE_REMOVE_COST))
             return null;
 
-        if (baseSpecies.Organelles.Count <= 1)
+        if (!baseSpecies.IsBacteria && baseSpecies.Organelles.Count <= 1)
             return null;
 
         var baseOrganelles = baseSpecies.Organelles.Organelles;
@@ -146,6 +146,16 @@ public class RemoveOrganelle : IMutationStrategy<Species>
         foreach (int candidateIndex in candidateIndices[..candidateCount])
         {
             var organelle = baseOrganelles[candidateIndex];
+
+            if (baseSpecies.IsBacteria &&
+                TryAdjustExpression(baseSpecies, candidateIndex, -0.25f, mp, out var variant))
+            {
+                mutated ??= new List<Mutant>();
+                mutated.Add(variant);
+            }
+
+            if (baseOrganelles.Count <= 1 || mp < Constants.ORGANELLE_REMOVE_COST)
+                continue;
 
             // Don't clone organelles as we want to do those ourselves
             var newSpecies = baseSpecies.Clone(false);

@@ -242,7 +242,8 @@ public static class MicrobeInternalCalculations
         if (definition.Components.Storage == null)
             return 0;
 
-        float total = definition.Components.Storage!.Capacity * totalSpecializationBonus;
+        float total = definition.Components.Storage!.Capacity * totalSpecializationBonus *
+            BacterialExpression.Output(upgrades);
 
         if (breakdown != null)
         {
@@ -265,7 +266,7 @@ public static class MicrobeInternalCalculations
             storage.SpecializedFor != Compound.Invalid)
         {
             var specialization = storage.SpecializedFor;
-            var capacity = definition.Components.Storage!.Capacity;
+            var capacity = definition.Components.Storage!.Capacity * BacterialExpression.Output(upgrades);
             var extraCapacity = capacity * Constants.VACUOLE_SPECIALIZED_MULTIPLIER;
 
             breakdown?.Add(specialization, extraCapacity, totalSpecializationBonus);
@@ -506,8 +507,10 @@ public static class MicrobeInternalCalculations
 
         foreach (var organelle in organelles)
         {
-            ammoniaCostTotal += organelle.Definition.InitialComposition.GetValueOrDefault(Compound.Ammonia, 0);
-            phosphatesCostTotal += organelle.Definition.InitialComposition.GetValueOrDefault(Compound.Phosphates, 0);
+            var composition = organelle.Definition.InitialComposition;
+            float factor = BacterialExpression.Construction(organelle);
+            ammoniaCostTotal += composition.GetValueOrDefault(Compound.Ammonia, 0) * factor;
+            phosphatesCostTotal += composition.GetValueOrDefault(Compound.Phosphates, 0) * factor;
         }
 
         return ((int)ammoniaCostTotal, (int)phosphatesCostTotal);
@@ -1216,6 +1219,7 @@ public static class MicrobeInternalCalculations
                 * configuration.LengthFraction :
                 0;
 
+            thrust *= BacterialExpression.Output(organelle.Upgrades);
             if (!isBacteria)
                 thrust *= Constants.EUKARYOTIC_MOVEMENT_FORCE_MULTIPLIER;
 

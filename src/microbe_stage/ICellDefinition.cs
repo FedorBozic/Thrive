@@ -109,7 +109,7 @@ public static class GeneralCellPropertiesHelpers
 
         foreach (var organelle in definition.Organelles)
         {
-            result.Merge(organelle.Definition.InitialComposition);
+            BacterialExpression.AddComposition(organelle, result);
         }
 
         return result;
@@ -137,14 +137,15 @@ public static class GeneralCellPropertiesHelpers
         {
             foreach (var pair in organelle.Definition.InitialComposition)
             {
+                float amount = pair.Value * BacterialExpression.Construction(organelle);
                 var index = addTo.FindIndexByKey(pair.Key);
                 if (index != -1)
                 {
-                    addTo[index] = (pair.Key, pair.Value + addTo[index].Amount);
+                    addTo[index] = (pair.Key, amount + addTo[index].Amount);
                 }
                 else
                 {
-                    addTo.Add((pair.Key, pair.Value));
+                    addTo.Add((pair.Key, amount));
                 }
             }
         }

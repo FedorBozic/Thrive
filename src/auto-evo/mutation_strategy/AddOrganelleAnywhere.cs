@@ -86,7 +86,7 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
         if (baseSpecies is not MicrobeSpecies baseMicrobeSpecies)
             return null;
 
-        if (mp < Constants.ORGANELLE_CHEAPEST_COST)
+        if (mp <= 0 || (!baseMicrobeSpecies.IsBacteria && mp < Constants.ORGANELLE_CHEAPEST_COST))
             return null;
 
         var candidateCount = Math.Min(allOrganelles.Length, Constants.AUTO_EVO_ORGANELLE_ADD_ATTEMPTS);
@@ -105,9 +105,6 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
         {
             var organelle = allOrganelles[i];
 
-            if (organelle.MPCost > mp)
-                continue;
-
             // Important to not accidentally add non-LAWK organelles in a LAWK game
             if (!organelle.LAWK && lawk)
                 continue;
@@ -116,6 +113,21 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                 continue;
 
             if (organelle.IsIncompatibleWithMembrane(baseMicrobeSpecies.MembraneType))
+                continue;
+
+            if (baseMicrobeSpecies.IsBacteria)
+            {
+                int index = FindSystem(baseMicrobeSpecies, organelle);
+                if (index >= 0)
+                {
+                    if (TryAdjustExpression(baseMicrobeSpecies, index, 0.5f, mp, out var variant))
+                        mutated.Add(variant);
+
+                    continue;
+                }
+            }
+
+            if (organelle.MPCost > mp)
                 continue;
 
             // Don't add duplicate unique organelles

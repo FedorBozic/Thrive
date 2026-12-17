@@ -8,7 +8,19 @@ using SharedBase.Archive;
 /// </summary>
 public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IReadOnlyOrganelleUpgrades
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
+
+    private float expression = 1;
+    private volatile ExpressedProcesses? cachedProcesses;
+
+    /// <summary>
+    ///   Relative investment in a bacterial system. Absence is represented by removing the system.
+    /// </summary>
+    public float Expression
+    {
+        get => expression;
+        set => expression = BacterialExpression.Clamp(value);
+    }
 
     /// <summary>
     ///   A list of "feature" names that have been unlocked for this organelle. Depends on the organelle components
@@ -38,6 +50,7 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
         {
             ModifiableUnlockedFeatures = reader.ReadObject<List<string>>(),
             CustomUpgradeData = reader.ReadObjectOrNull<IComponentSpecificUpgrades>(),
+            Expression = version >= 2 ? reader.ReadFloat() : 1,
         };
     }
 
@@ -45,12 +58,38 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
     {
         writer.WriteObject(ModifiableUnlockedFeatures);
         writer.WriteObjectOrNull(CustomUpgradeData);
+        writer.Write(Expression);
+    }
+
+    // Definitions and override lists are shared. Publish a complete snapshot so parallel predictions
+    // can read the same upgrade without mutating shared rates or allocating for every process query.
+    public List<TweakedProcess> GetExpressedProcesses(List<TweakedProcess> source)
+    {
+        float level = Expression;
+        if (level == 1 || source.Count == 0)
+            return source;
+
+        var cached = cachedProcesses;
+        if (cached != null && ReferenceEquals(cached.Source, source) && cached.Level == level)
+            return cached.Result;
+
+        var result = new List<TweakedProcess>(source.Count);
+        float output = BacterialExpression.Output(level);
+        foreach (var item in source)
+        {
+            var process = item;
+            process.Rate *= output;
+            result.Add(process);
+        }
+
+        cachedProcesses = new ExpressedProcesses(source, level, result);
+        return result;
     }
 
     public bool Equals(OrganelleUpgrades? other)
     {
         // TODO: allow default value to equal null, see: https://github.com/Revolutionary-Games/Thrive/issues/4091
-        if (other == null)
+        if (other == null || Expression != other.Expression)
             return false;
 
         if (!UnlockedFeatures.SequenceEqual(other.UnlockedFeatures))
@@ -74,6 +113,7 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
     {
         return new OrganelleUpgrades
         {
+            Expression = Expression,
             ModifiableUnlockedFeatures = new List<string>(UnlockedFeatures),
             CustomUpgradeData = (IComponentSpecificUpgrades?)CustomUpgradeData?.Clone(),
         };
@@ -81,7 +121,7 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
 
     public override int GetHashCode()
     {
-        var unlockedFeaturesHash = 17;
+        var unlockedFeaturesHash = 17 ^ (Expression == 1 ? 0 : Expression.GetHashCode());
         foreach (var feature in UnlockedFeatures)
             unlockedFeaturesHash = unlockedFeaturesHash * 31 + feature.GetHashCode();
 
@@ -92,7 +132,10 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
     public ulong GetVisualHashCode()
     {
         // This assumes all unlocks affect the visuals, but that isn't really true
-        return ulong.RotateRight(PersistentStringHash.GetHash(UnlockedFeatures), 5) ^
+        return (Expression == 1 ? 0 : (ulong)Expression.GetHashCode()) ^
+            ulong.RotateRight(PersistentStringHash.GetHash(UnlockedFeatures), 5) ^
             (CustomUpgradeData != null ? CustomUpgradeData.GetVisualHashCode() : 1) * 1151;
     }
+
+    private sealed record ExpressedProcesses(List<TweakedProcess> Source, float Level, List<TweakedProcess> Result);
 }

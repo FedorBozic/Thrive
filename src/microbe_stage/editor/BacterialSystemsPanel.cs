@@ -5,7 +5,7 @@ using Godot;
 using UnlockConstraints;
 
 /// <summary>
-///   Count-based editor for bacterial machinery. Copy selection allows different upgrades on each instance.
+///   Expression editor for bacterial machinery. Copy selection allows different upgrades on each instance.
 ///   Keep the controls alive between edits so that focus, scroll position and tooltip bindings survive.
 /// </summary>
 public partial class BacterialSystemsPanel : VBoxContainer
@@ -21,9 +21,19 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private UndiscoveredOrganellesTooltip requirements = null!;
 #pragma warning restore CA2213
 
+    private IReadOnlyList<OrganelleTemplate>? currentSystems;
+    private MorphologySettings shape;
+
+    public override void _ExitTree()
+    {
+        if (IsInstanceValid(requirements))
+            ToolTipManager.Instance.ClearToolTips("lockedBacterialSystems");
+    }
+
     public void Initialize(Dictionary<OrganelleDefinition, MicrobePartSelection> selections,
         Action<OrganelleDefinition> add, Action<OrganelleTemplate> remove, Action<OrganelleTemplate> modify,
-        Action endosymbiosis, PackedScene lockedButton, PackedScene lockedTooltip)
+        Action<OrganelleTemplate, float, bool> change, Action endosymbiosis, PackedScene lockedButton,
+        PackedScene lockedTooltip)
     {
         Name = "BacterialSystems";
         AddThemeConstantOverride("separation", 6);
@@ -47,7 +57,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         var list = new VBoxContainer { Name = "List", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         scroll.AddChild(list);
 
-        // Keep the ordering stable when a count changes. The nucleus is the transition out of this editor.
+        // Keep the ordering stable when expression changes. The nucleus is the transition out of this editor.
         foreach (var (definition, selection) in selections.OrderBy(s => s.Key.EditorButtonGroup))
         {
             if (definition.RequiresNucleus ||
@@ -85,7 +95,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             price.AddThemeFontSizeOverride("font_size", 13);
             details.AddChild(price);
 
-            var minus = StepButton("Decrease", "-");
+            var minus = StepButton("Remove", "-");
             line.AddChild(minus);
             var count = new Label
             {
@@ -93,8 +103,18 @@ public partial class BacterialSystemsPanel : VBoxContainer
                 HorizontalAlignment = HorizontalAlignment.Center,
             };
             line.AddChild(count);
-            var plus = StepButton("Increase", "+");
+            var plus = StepButton("Acquire", "+");
             line.AddChild(plus);
+            var slider = new HSlider
+            {
+                Name = "Expression",
+                MinValue = BacterialExpression.Minimum * 100,
+                MaxValue = BacterialExpression.Maximum * 100,
+                Step = 1,
+                Scrollable = false,
+                CustomMinimumSize = new Vector2(0, 22),
+            };
+            row.AddChild(slider);
             var options = new HBoxContainer();
             row.AddChild(options);
             var copies = new OptionButton { SizeFlagsHorizontal = SizeFlags.ExpandFill, FitToLongestItem = false };
@@ -102,7 +122,28 @@ public partial class BacterialSystemsPanel : VBoxContainer
             var upgrade = new Button { Text = "MODIFY" };
             options.AddChild(upgrade);
 
-            var entry = new SystemRow(definition, selection, row, minus, plus, count, price, options, copies);
+            var entry = new SystemRow(definition, selection, row, minus, plus, count, price, options, copies,
+                slider, upgrade);
+            bool dragging = false;
+            slider.DragStarted += () => dragging = true;
+            slider.ValueChanged += value =>
+            {
+                float level = (float)value / 100;
+                if (dragging)
+                {
+                    ShowLevel(entry, level);
+                    UpdateBudget(entry.Selected, level);
+                }
+
+                change(entry.Selected, level, dragging);
+            };
+            slider.DragEnded += _ =>
+            {
+                dragging = false;
+                change(entry.Selected, (float)slider.Value / 100, false);
+                UpdateBudget();
+            };
+            copies.ItemSelected += _ => ShowSelected(entry);
             rows.Add(entry);
             plus.Pressed += () => add(definition);
             minus.Pressed += () => remove(entry.Selected);
@@ -113,7 +154,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         undiscovered.Visible = false;
         list.AddChild(undiscovered);
         requirements = lockedTooltip.Instantiate<UndiscoveredOrganellesTooltip>();
-        ToolTipManager.Instance.AddToolTip(requirements, "lockedOrganelles");
+        ToolTipManager.Instance.AddToolTip(requirements, "lockedBacterialSystems");
         undiscovered.RegisterToolTipForControl(requirements, true);
 
         var integrate = new Button { Text = "ENDOSYMBIOSIS_BUTTON" };
@@ -148,10 +189,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
     {
         heading.Text = Localization.Translate("BACTERIAL_SYSTEMS");
         help.Text = Localization.Translate("BACTERIAL_SYSTEMS_HELP");
-        var budget = BacterialPhysiology.Calculate(systems, morphology);
-        UpdateMeter(0, budget.CytoplasmLoad);
-        UpdateMeter(1, budget.MembraneLoad);
-        UpdateMeter(2, budget.ProteinLoad);
+        currentSystems = systems;
+        shape = morphology;
+        UpdateBudget();
 
         foreach (var row in rows)
         {
@@ -167,16 +207,22 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
             bool available = selection.Visible && !selection.Undiscovered;
             row.Container.Visible = available || items.Count > 0;
+            bool active = items.Count > 0;
+            row.Plus.Visible = !active;
             row.Plus.Disabled = !available || selection.Locked;
-            row.Minus.Disabled = items.Count == 0 || systems.Count <= 1;
-            row.Count.Text = items.Count.ToString();
-            row.Count.Modulate = items.Count == 0 ? Colors.Gray : Colors.Aquamarine;
-            row.Price.Text = Localization.Translate("MP_COST").FormatSafe(selection.MPCost);
-            row.Options.Visible = items.Count > 0 && (!string.IsNullOrEmpty(definition.UpgradeGUI) ||
-                definition.AvailableUpgrades.Count > 0);
+            row.Minus.Visible = active;
+            row.Minus.Disabled = systems.Count <= 1;
+            row.Count.Visible = active;
+            row.Slider.Visible = active;
+            row.Upgrade.Visible = !string.IsNullOrEmpty(definition.UpgradeGUI) ||
+                definition.AvailableUpgrades.Count > 0;
             row.Copies.Visible = items.Count > 1;
-            if (!row.Options.Visible)
+            row.Options.Visible = active && (row.Upgrade.Visible || row.Copies.Visible);
+            if (!active)
+            {
+                row.Price.Text = Localization.Translate("MP_COST").FormatSafe(selection.MPCost);
                 continue;
+            }
 
             int previous = row.Copies.Selected;
             row.Copies.Clear();
@@ -187,7 +233,22 @@ public partial class BacterialSystemsPanel : VBoxContainer
             }
 
             row.Copies.Select(Math.Clamp(previous, 0, items.Count - 1));
+            ShowSelected(row);
         }
+    }
+
+    private static void ShowSelected(SystemRow row)
+    {
+        var level = row.Selected.Upgrades?.Expression ?? 1;
+        row.Slider.SetValueNoSignal(level * 100);
+        ShowLevel(row, level);
+    }
+
+    private static void ShowLevel(SystemRow row, float level)
+    {
+        row.Count.Text = $"{level:P0}";
+        row.Count.Modulate = Colors.Aquamarine;
+        row.Price.Text = Localization.Translate("INFO_BOX_PROCESSES") + $"  ×{BacterialExpression.Output(level):F2}";
     }
 
     private static Button StepButton(string name, string text)
@@ -230,6 +291,17 @@ public partial class BacterialSystemsPanel : VBoxContainer
         loads.Add(value);
     }
 
+    private void UpdateBudget(OrganelleTemplate? preview = null, float level = 1)
+    {
+        if (currentSystems == null)
+            return;
+
+        var budget = BacterialPhysiology.Calculate(currentSystems, shape, preview, level);
+        UpdateMeter(0, budget.CytoplasmLoad);
+        UpdateMeter(1, budget.MembraneLoad);
+        UpdateMeter(2, budget.ProteinLoad);
+    }
+
     private void UpdateMeter(int index, float load)
     {
         var colour = load > 1 ? Colors.Orange : Colors.Aquamarine;
@@ -241,7 +313,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
     private sealed record SystemRow(OrganelleDefinition Definition, MicrobePartSelection Selection,
         VBoxContainer Container, Button Minus, Button Plus, Label Count, Label Price, HBoxContainer Options,
-        OptionButton Copies)
+        OptionButton Copies, HSlider Slider, Button Upgrade)
     {
         public List<OrganelleTemplate> Items { get; } = new();
         public OrganelleTemplate Selected => Items[Copies.Visible ? Copies.Selected : Items.Count - 1];

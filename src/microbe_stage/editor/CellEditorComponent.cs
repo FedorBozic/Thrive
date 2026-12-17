@@ -538,6 +538,7 @@ public partial class CellEditorComponent :
             systemsPanel = new BacterialSystemsPanel { Visible = false };
             structureTab.AddChild(systemsPanel);
             systemsPanel.Initialize(placeablePartSelectionElements, AddSystem, RemoveSystem, ModifyOrganelle,
+                SetSystemExpression,
                 OnEndosymbiosisButtonPressed, undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
         }
 
@@ -2769,10 +2770,35 @@ public partial class CellEditorComponent :
         }
     }
 
+    private void SetSystemExpression(OrganelleTemplate system, float level, bool preview)
+    {
+        if (!preview)
+            EndOrganelleUpgradeCostPreview();
+
+        if (!EditingSystems || CanCancelAction || !editedMicrobeOrganelles.Contains(system))
+            return;
+
+        var previous = system.ModifiableUpgrades ?? new OrganelleUpgrades();
+        if (!preview && Math.Abs(level - previous.Expression) < 0.0001f)
+            return;
+
+        var next = previous.Clone();
+        next.Expression = level;
+        var action = new OrganelleUpgradeActionData(previous, next, system);
+        if (preview)
+        {
+            ShowOrganelleUpgradeCostPreview(action);
+        }
+        else if (!ApplyOrganelleUpgrade(action))
+        {
+            RefreshSystems();
+        }
+    }
+
     private void AddSystem(OrganelleDefinition definition)
     {
         if (!EditingSystems || CanCancelAction || !placeablePartSelectionElements.TryGetValue(definition, out var part)
-            || part.Locked || part.Undiscovered || !part.Visible)
+            || part.Locked || part.Undiscovered || !part.Visible || HasOrganelle(definition))
         {
             return;
         }
@@ -2787,6 +2813,25 @@ public partial class CellEditorComponent :
         var action = CreateAddOrganelleAction(addition);
         if (action == null)
             return;
+
+        // Eukaryotes use physical organelles. Record normalization in the same edit so undo restores
+        // expression, upgrades and the bacterial preview together.
+        if (ReferenceEquals(definition, nucleus))
+        {
+            var transition = new List<EditorAction> { action };
+            foreach (var system in editedMicrobeOrganelles)
+            {
+                if (system.ModifiableUpgrades is not { } old || old.Expression == 1)
+                    continue;
+
+                var normalized = old.Clone();
+                normalized.Expression = 1;
+                transition.Add(new SingleEditorAction<OrganelleUpgradeActionData>(DoOrganelleUpgradeAction,
+                    UndoOrganelleUpgradeAction, new OrganelleUpgradeActionData(old, normalized, system)));
+            }
+
+            action = new CombinedEditorAction(transition);
+        }
 
         TutorialState?.SendEvent(TutorialEventType.MicrobeEditorOrganelleToPlaceChanged,
             new StringEventArgs(definition.InternalName), this);

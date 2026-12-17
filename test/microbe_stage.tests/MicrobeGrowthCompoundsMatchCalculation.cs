@@ -25,6 +25,12 @@ public class MicrobeGrowthCompoundsMatchCalculation
                 new Hex(i, 0), 0));
         }
 
+        var system = species.Organelles[0];
+        float baseline = ProcessSystem.GetOrganelleProcesses(system)[0].Rate;
+        system.ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 };
+        Assertions.AssertThat(ProcessSystem.GetOrganelleProcesses(system)[0].Rate)
+            .IsEqualApprox(baseline * 4 / 3, 0.0001f);
+        Assertions.AssertThat(ProcessSystem.GetOrganelleProcesses(species.Organelles[1])[0].Rate).IsEqual(baseline);
         species.Morphology = new MorphologySettings(0, 0, 0, -50, 5, 10);
         species.OnEdited();
         var budget = species.Physiology;

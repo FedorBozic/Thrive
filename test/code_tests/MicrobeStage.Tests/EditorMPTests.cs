@@ -114,6 +114,31 @@ public class EditorMPTests
     }
 
     [Fact]
+    public void BacterialExpressionChargesNetChangeEvenAfterRepacking()
+    {
+        var original = speciesTemplate2.Clone(true);
+        original.IsBacteria = true;
+        var system = original.Organelles[0];
+        var edits = new MicrobeEditsFacade(original, dummyNucleus);
+        var history = new EditorActionHistory<EditorAction>();
+        var elevated = new OrganelleUpgrades { Expression = 2.5f };
+        history.AddAction(new SingleEditorAction<OrganelleUpgradeActionData>(_ => { }, _ => { },
+            new OrganelleUpgradeActionData(new OrganelleUpgrades(), elevated, system)));
+        ApplyFacadeEdits(edits, history);
+        Assert.Equal(22.5, speciesComparer.Compare(original, edits, Constants.MAX_SINGLE_EDIT_MP_COST));
+
+        var packed = original.Clone(true);
+        packed.Organelles[0].Position = new Hex(0, 1);
+        packed.Organelles[0].ModifiableUpgrades = elevated;
+        Assert.Equal(22.5, speciesComparer.Compare(original, packed, Constants.MAX_SINGLE_EDIT_MP_COST));
+
+        history.AddAction(new SingleEditorAction<OrganelleUpgradeActionData>(_ => { }, _ => { },
+            new OrganelleUpgradeActionData(elevated, new OrganelleUpgrades(), system)));
+        ApplyFacadeEdits(edits, history);
+        Assert.Equal(0, speciesComparer.Compare(original, edits, Constants.MAX_SINGLE_EDIT_MP_COST));
+    }
+
+    [Fact]
     public void BacterialSizeEditsCostOnlyTheNetVolumeChange()
     {
         var original = speciesTemplate1.Clone(true);

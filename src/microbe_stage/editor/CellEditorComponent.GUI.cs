@@ -217,6 +217,9 @@ public partial class CellEditorComponent
                 continue;
             }
 
+            if (EditingSystems && HasOrganelle(entry.Key))
+                continue;
+
             // Should be fine to show this organelle in a suggestion
             result.Add(entry.Key);
         }

@@ -40,6 +40,9 @@ internal class MoveOrganelleBack : IMutationStrategy<Species>
             if (AddOrganelle(organelle.Definition, Direction.Rear, newSpecies, workMemory.WorkingMemory1,
                     workMemory.WorkingMemory2, workMemory.WorkingMemory3, random))
             {
+                if (newSpecies.IsBacteria)
+                    newSpecies.Organelles[^1].ModifiableUpgrades = organelle.ModifiableUpgrades?.Clone();
+
                 // Moving a bridging organelle can leave disconnected groups behind.
                 if (newSpecies.Organelles.GetIslandHexes(workMemory.WorkingMemory1, workMemory.WorkingMemory3,
                         workMemory.WorkingMemory2, workMemory.WorkingMemory4) > 0)

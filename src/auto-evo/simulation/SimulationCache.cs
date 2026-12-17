@@ -1307,8 +1307,9 @@ public class SimulationCache
             {
                 // Make sure that pili are positioned at the front of the cell for offensive action,
                 // and the back of the cell for defensive action
-                var piliValue = CalculateAngleMultiplier(organelle, true);
-                var defensivePiliValue = CalculateAngleMultiplier(organelle, false);
+                float output = BacterialExpression.Output(organelle.Upgrades);
+                var piliValue = CalculateAngleMultiplier(organelle, true) * output;
+                var defensivePiliValue = CalculateAngleMultiplier(organelle, false) * output;
                 if (organelle.Upgrades.HasInjectisomeUpgrade())
                 {
                     injectisomeCount += piliValue;
@@ -1352,7 +1353,8 @@ public class SimulationCache
                 if (process.Process.Outputs.TryGetValue(oxytoxy, out var toxinAmount))
                 {
                     toxinAccumulator.Record(organelle);
-                    totalToxinScore += toxinAmount * Constants.AUTO_EVO_TOXIN_PREDATION_SCORE;
+                    totalToxinScore += toxinAmount * BacterialExpression.Output(organelle.Upgrades) *
+                        Constants.AUTO_EVO_TOXIN_PREDATION_SCORE;
                 }
             }
         }

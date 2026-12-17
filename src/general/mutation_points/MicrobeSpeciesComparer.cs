@@ -137,6 +137,7 @@ public class MicrobeSpeciesComparer
         // List<Hex> workMemory1 = new();
 
         // Bacterial system positions are assigned automatically, including packing before acquiring a nucleus.
+        bool bacterial = cellTypeB.IsBacteria;
         var moveCost = cellTypeA.IsBacteria ? 0 : Constants.ORGANELLE_MOVE_COST * costMultiplier;
         unusedOldOrganelles.AddRange(cellTypeB.Organelles);
 
@@ -150,7 +151,8 @@ public class MicrobeSpeciesComparer
             {
                 // Found a match. This organelle is still here in the exact same position.
                 // Add any cost from upgrades
-                cost += AddUpgradeCost(originalOrganelle, newOrganelle, maxSingleActionCost, costMultiplier);
+                cost += AddUpgradeCost(originalOrganelle, newOrganelle, bacterial,
+                    maxSingleActionCost, costMultiplier);
 
                 usedNewOrganelles.Add(newOrganelle);
                 unusedOldOrganelles.Remove(newOrganelle);
@@ -170,7 +172,8 @@ public class MicrobeSpeciesComparer
                 {
                     // Rotated in-place, which is free, but upgrade changes will cost
 
-                    cost += AddUpgradeCost(originalOrganelle, newOrganelle, maxSingleActionCost, costMultiplier);
+                    cost += AddUpgradeCost(originalOrganelle, newOrganelle, bacterial,
+                        maxSingleActionCost, costMultiplier);
 
                     usedNewOrganelles.Add(newOrganelle);
                     unusedOldOrganelles.Remove(newOrganelle);
@@ -199,8 +202,8 @@ public class MicrobeSpeciesComparer
 
                 if (ReferenceEquals(originalOrganelle.Definition, newOrganelle.Definition))
                 {
-                    var upgradePrice = AddUpgradeCost(originalOrganelle, newOrganelle, maxSingleActionCost,
-                        costMultiplier);
+                    var upgradePrice = AddUpgradeCost(originalOrganelle, newOrganelle, bacterial,
+                        maxSingleActionCost, costMultiplier);
                     if (upgradePrice < currentCheapestPrice)
                     {
                         cheapestUpgrade = newOrganelle;
@@ -211,11 +214,12 @@ public class MicrobeSpeciesComparer
 
             // TODO: does this need to check if the move is actually cheaper than a new placement?
             // TODO: should the multiplied costs here use Math.Min?
-            if (cheapestUpgrade != null && currentCheapestPrice + moveCost <
+            // Bacterial repacking is automatic. A change in expression still belongs to the same system.
+            if (cheapestUpgrade != null && (bacterial || currentCheapestPrice + moveCost <
                 originalOrganelle.Definition.MPCost * costMultiplier + CalculateUpgradeCost(
                     cheapestUpgrade.Definition.AvailableUpgrades,
                     cheapestUpgrade.Upgrades?.UnlockedFeatures ?? emptyList,
-                    emptyList, maxSingleActionCost, costMultiplier))
+                    emptyList, maxSingleActionCost, costMultiplier)))
             {
                 // Found a move that leads to a cheaper upgrade (than placing from scratch)
                 usedNewOrganelles.Add(cheapestUpgrade);
@@ -257,6 +261,9 @@ public class MicrobeSpeciesComparer
             // This is a new organelle so add the cost (except endosymbionts are free)
             if (!newOrganelle.IsEndosymbiont)
                 cost += Math.Min(newOrganelle.Definition.MPCost * costMultiplier, maxSingleActionCost);
+
+            if (bacterial)
+                cost += BacterialExpression.Cost(1, newOrganelle.Upgrades?.Expression ?? 1) * costMultiplier;
 
             // If placed and upgraded at once, add that cost as well
             cost += CalculateUpgradeCost(newOrganelle.Definition.AvailableUpgrades,
@@ -306,9 +313,12 @@ public class MicrobeSpeciesComparer
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private double AddUpgradeCost(IReadOnlyOrganelleTemplate originalOrganelle, IReadOnlyOrganelleTemplate newOrganelle,
-        double maxSingleActionCost, double costMultiplier)
+        bool bacterial, double maxSingleActionCost, double costMultiplier)
     {
-        return CalculateUpgradeCost(originalOrganelle.Definition.AvailableUpgrades,
+        double expressionCost = bacterial ?
+            BacterialExpression.Cost(originalOrganelle.Upgrades?.Expression ?? 1,
+                newOrganelle.Upgrades?.Expression ?? 1) * costMultiplier : 0;
+        return expressionCost + CalculateUpgradeCost(originalOrganelle.Definition.AvailableUpgrades,
             newOrganelle.Upgrades?.UnlockedFeatures ?? emptyList,
             originalOrganelle.Upgrades?.UnlockedFeatures ?? emptyList, maxSingleActionCost, costMultiplier);
     }

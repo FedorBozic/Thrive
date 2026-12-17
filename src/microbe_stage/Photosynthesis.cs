@@ -85,8 +85,8 @@ public static class Photosynthesis
     /// </summary>
     internal static Vector4 CellPigment(IReadOnlyList<IReadOnlyPositionedOrganelle> organelles)
     {
-        int area = 0;
-        int pigmentedArea = 0;
+        float area = 0;
+        float pigmentedArea = 0;
         var reflected = Vector3.Zero;
         for (int i = 0; i < organelles.Count; ++i)
         {
@@ -96,7 +96,7 @@ public static class Photosynthesis
             if (organelle is PlacedOrganelle { IsDuplicate: true })
                 continue;
 
-            int size = organelle.Definition.HexCount;
+            float size = organelle.Definition.HexCount * BacterialExpression.Output(organelle.Upgrades);
             area += size;
             var pigment = GetPigment(organelle);
             if (pigment == Pigment.None)
@@ -110,7 +110,7 @@ public static class Photosynthesis
             return default;
 
         var colour = reflected / pigmentedArea;
-        return new Vector4(colour.X, colour.Y, colour.Z, (float)pigmentedArea / area);
+        return new Vector4(colour.X, colour.Y, colour.Z, pigmentedArea / area);
     }
 
     /// <summary>
@@ -172,7 +172,8 @@ public static class Photosynthesis
                 if (pigment == Pigment.None)
                     continue;
 
-                float area = population * organelle.Definition.HexCount;
+                float area = population * organelle.Definition.HexCount *
+                    BacterialExpression.Output(organelle.Upgrades);
                 reflected += (Vector3.One - Absorption(pigment)) * area;
                 biomass += area;
             }

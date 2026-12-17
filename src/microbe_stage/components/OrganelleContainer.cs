@@ -983,7 +983,7 @@ public static class OrganelleContainerHelpers
             if (organelle.IsDuplicate)
                 continue;
 
-            result.Merge(organelle.Definition.InitialComposition);
+            BacterialExpression.AddComposition(organelle, result);
         }
     }
 
@@ -1013,7 +1013,7 @@ public static class OrganelleContainerHelpers
             {
                 // Organelles are reset on split, so we use the full
                 // cost as the gathered amount
-                result.Merge(organelle.Definition.InitialComposition);
+                BacterialExpression.AddComposition(organelle, result);
                 continue;
             }
 

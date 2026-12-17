@@ -327,7 +327,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
         {
             var amountLeft = entry.Value;
 
-            var amountTotal = Definition.InitialComposition[entry.Key];
+            var amountTotal = Definition.InitialComposition[entry.Key] * BacterialExpression.Construction(this);
 
             var absorbed = amountTotal - amountLeft;
 
@@ -356,7 +356,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
 
         foreach (var entry in Definition.InitialComposition)
         {
-            compoundsLeft.Add(entry.Key, entry.Value);
+            compoundsLeft.Add(entry.Key, entry.Value * BacterialExpression.Construction(this));
         }
 
         if (IsDuplicate)
@@ -544,6 +544,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
     {
         growthValueDirty = false;
 
-        growthValue = 1.0f - CalculateCompoundsLeft() / Definition.OrganelleCost;
+        growthValue = 1.0f - CalculateCompoundsLeft() /
+            (Definition.OrganelleCost * BacterialExpression.Construction(this));
     }
 }

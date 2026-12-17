@@ -527,7 +527,7 @@ public static class EngulfableHelpers
         {
             foreach (var entry in organelle.Definition.InitialComposition)
             {
-                var amount = entry.Value * releaseFraction;
+                var amount = entry.Value * releaseFraction * BacterialExpression.Construction(organelle);
 
                 if (result.TryGetValue(entry.Key, out var existing) && existing > 0)
                 {
