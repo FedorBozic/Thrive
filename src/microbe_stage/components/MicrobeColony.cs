@@ -1113,7 +1113,8 @@ public static class MicrobeColonyHelpers
     /// <summary>
     ///   Calculates the total rotation rate of a colony. Physics shape is not currently used.
     /// </summary>
-    public static void CalculateRotationSpeed(this ref MicrobeColony colony)
+    public static void CalculateRotationSpeed(this ref MicrobeColony colony, bool isBacteria = false,
+        MorphologySettings morphology = default)
     {
         // A colony is never valid with less than 2 members, but anyway we check here against invalid data
         if (colony.ColonyMembers.Length == 0)
@@ -1174,9 +1175,10 @@ public static class MicrobeColonyHelpers
                 var memberTotalSpecializationBonus =
                     colonyMember.Get<SpecializationFactor>().TotalSpecializationBonus;
 
+                // Wild bacterial colonies are clonal. All members share the leader's dimensions.
                 var rawRotation = MicrobeInternalCalculations.CalculateRotationSpeed(
                     memberOrganelleContainer.Organelles!.Organelles, memberTotalSpecializationBonus *
-                    axonBonus, actomyosinMultiplier);
+                    axonBonus, actomyosinMultiplier, isBacteria, morphology);
 
                 // Bonus from position
                 if (!leader)

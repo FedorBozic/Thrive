@@ -39,6 +39,7 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
         new ChangeMembraneType("chitin"),
         new ChangeMembraneType("calciumCarbonate"),
         new ChangeMembraneType("silica"),
+        new ChangeBacterialDimensions(),
         new ChangeColonySize(),
         new ChangeMembraneRigidity(true),
         new ChangeMembraneRigidity(false),
@@ -141,6 +142,44 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
         return 0;
     }
 
+    /// <summary>
+    ///   Offer physical alternatives to adhesion without changing the metabolic layout.
+    /// </summary>
+    internal sealed class ChangeBacterialDimensions : IMutationStrategy<Species>
+    {
+        public bool Repeatable => false;
+
+        public List<Mutant>? MutationsOf(Species baseSpecies, double mp, bool lawk, Random random,
+            BiomeConditions biomeToConsider, SimulationCache cache)
+        {
+            if (baseSpecies is not MicrobeSpecies { IsBacteria: true, PlayerSpecies: false } microbe)
+                return null;
+
+            var shape = microbe.Morphology;
+            var variants = new List<Mutant>();
+            Offer(shape with { VolumeChange = Math.Min(700, shape.VolumeChange + 50) });
+            Offer(shape with { VolumeChange = Math.Max(-65, shape.VolumeChange - 25) });
+            if (!microbe.CompactColony)
+            {
+                Offer(shape with { Elongation = Math.Min(100, shape.Elongation + 25) });
+                Offer(shape with { Elongation = Math.Max(-100, shape.Elongation - 25) });
+            }
+
+            return variants.Count > 0 ? variants : null;
+
+            void Offer(MorphologySettings candidate)
+            {
+                double cost = shape.MutationCostTo(candidate);
+                if (cost <= 0 || cost > mp)
+                    return;
+
+                var mutant = microbe.Clone(true);
+                mutant.Morphology = candidate;
+                variants.Add(new Mutant(mutant, mp - cost));
+            }
+        }
+    }
+
     internal sealed class ChangeColonySize : IMutationStrategy<Species>
     {
         private const int AdhesionCost = 65;
@@ -183,7 +222,7 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             void Offer(int size, bool compact)
             {
                 if (size is < 1 or 2 or > FilamentPhysics.MaxLinks ||
-                    (compact && (size is < 4 or > 7 || microbe.Organelles.Count != 1)))
+                    (compact && (size is < 4 or > 7 || !microbe.Morphology.IsRound)))
                 {
                     return;
                 }

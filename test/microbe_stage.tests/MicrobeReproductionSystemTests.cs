@@ -211,6 +211,7 @@ public class MicrobeReproductionSystemTests
         var species = CreateBacterialSpecies(SimulationParameters.Instance);
         if (rods)
         {
+            species.Morphology = new MorphologySettings(45, 0, 0);
             species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"),
                 new Hex(0, 1), 0));
             species.OnEdited();
@@ -245,7 +246,7 @@ public class MicrobeReproductionSystemTests
         var cells = colony.ColonyMembers;
         Assertions.AssertThat(cells.Length).IsEqual(count);
         var shape = MembraneComputationHelpers.GetOrComputeMembraneShape(species.Organelles.Organelles,
-            species.MembraneType, true);
+            species.MembraneType, true, species.Morphology);
         var vertices = shape.Vertices2D.Take(shape.VertexCount).ToList();
         var positions = new List<Vector3> { Vector3.Zero };
         foreach (var member in cells.Skip(1))

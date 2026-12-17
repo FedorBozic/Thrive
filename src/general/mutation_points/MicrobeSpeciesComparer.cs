@@ -106,6 +106,8 @@ public class MicrobeSpeciesComparer
         // Microbe species specific costs
         // Colour comparison would be a double cost here, so avoid it
         cost += CompareCellType(speciesA, speciesB, false, maxSingleActionCost, costMultiplier);
+        if (speciesA.Morphology != speciesB.Morphology && speciesB.IsBacteria)
+            cost += speciesA.Morphology.MutationCostTo(speciesB.Morphology) * costMultiplier;
 
         return cost;
     }

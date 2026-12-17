@@ -459,7 +459,7 @@ public partial class OrganismStatisticsPanel : PanelContainer
         }
     }
 
-    public void UpdateSize(int size)
+    public void UpdateSize(float size)
     {
         sizeLabel.Value = size;
     }

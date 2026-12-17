@@ -322,12 +322,10 @@ public class FilamentPhysicsTests
 
     private static MembranePointData CreateOutline()
     {
-        var positions = ArrayPool<Vector2>.Shared.Rent(7);
-        for (int i = 0; i < 7; ++i)
-            positions[i] = new Vector2(0, (i - 3) * 1.7f);
+        var positions = ArrayPool<Vector2>.Shared.Rent(1);
 
         var generator = MembraneShapeGenerator.GetThreadSpecificGenerator();
-        return generator.GenerateMicrobeShape(positions, 7, SimulationParameters.Instance.GetMembrane("single"),
-            isBacteria: true);
+        return generator.GenerateMicrobeShape(positions, 0, SimulationParameters.Instance.GetMembrane("single"),
+            isBacteria: true, morphology: new MorphologySettings(80, 0, 0, 270));
     }
 }

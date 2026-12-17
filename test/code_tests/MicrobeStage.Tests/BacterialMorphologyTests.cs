@@ -1,6 +1,5 @@
 ﻿namespace ThriveTest.MicrobeStage;
 
-using System;
 using System.Collections.Generic;
 using Godot;
 using Xunit;
@@ -8,94 +7,66 @@ using Xunit;
 public class BacterialMorphologyTests
 {
     [Fact]
-    public void SingleHexIsRoundAndRodPreservesArea()
+    public void RadiusControlsVolumeAndSurfaceIndependentlyOfAspect()
     {
-        var points = new List<Vector2>();
-        BacterialMorphology.Generate([Vector2.Zero], points);
-        const float radius = Constants.MEMBRANE_ROOM_FOR_ORGANELLES;
-        foreach (var point in points)
-            Assert.InRange(point.Length(), radius, radius + 0.01f);
-
-        Vector2[] row = [Vector2.Left * 3, Vector2.Zero, Vector2.Right * 3];
-        BacterialMorphology.Generate(row, points);
-        Assert.Equal(3 + radius, BacterialMorphology.EnvironmentalRadius(row));
-        float area = 0;
-        float width = 0;
-        float length = 0;
-        for (int i = 0; i < points.Count; ++i)
-        {
-            area -= points[i].Cross(points[(i + 1) % points.Count]) * 0.5f;
-            width = Math.Max(width, points[i].Y);
-            length = Math.Max(length, points[i].X);
-        }
-
-        float capsuleArea = MathF.PI * radius * radius + 12 * radius;
-        Assert.InRange(area / capsuleArea, 0.995f, 1.005f);
-        Assert.True(length > 3 + radius && width < radius);
+        var sphere = default(MorphologySettings);
+        var larger = sphere with { VolumeChange = 700 };
+        var rod = sphere with { Elongation = 65 };
+        Assert.Equal(8 * sphere.Volume, larger.Volume, 4);
+        Assert.Equal(4 * sphere.SurfaceArea, larger.SurfaceArea, 4);
+        Assert.Equal(sphere.Volume, rod.Volume);
+        Assert.True(rod.SurfaceArea > sphere.SurfaceArea);
+        Assert.True(rod.HalfWidth < sphere.Radius && rod.HalfLength > sphere.Radius);
     }
 
     [Fact]
-    public void RotatedAndAsymmetricLayoutsStayConvexAndEncloseEveryHex()
+    public void AncestralSphereHasOriginalRadius()
     {
         var points = new List<Vector2>();
-        var layout = new List<Vector2>();
-        var random = new Random(13);
-        for (int sample = 0; sample < 60; ++sample)
-        {
-            layout.Clear();
-            layout.Add(Vector2.Zero);
-            for (int step = 0; step < sample; ++step)
-            {
-                var direction = Vector2.FromAngle(random.Next(6) * MathF.Tau / 6);
-                layout.Add(layout[^1] + direction * 1.3f);
-            }
-
-            var hexes = layout.ToArray();
-            BacterialMorphology.Generate(hexes, points);
-            for (int i = 0; i < points.Count; ++i)
-            {
-                var a = points[i];
-                var b = points[(i + 1) % points.Count];
-                var edge = (b - a).Normalized();
-                Assert.True(edge.Cross(points[(i + 2) % points.Count] - b) <= 0.001f);
-                foreach (var hex in hexes)
-                    Assert.True(edge.Cross(hex - a) <= -Constants.DEFAULT_HEX_SIZE);
-            }
-        }
+        BacterialMorphology.Generate(points);
+        const float radius = Constants.MEMBRANE_ROOM_FOR_ORGANELLES;
+        foreach (var point in points)
+            Assert.InRange(point.Length(), radius - 0.01f, radius + 0.01f);
     }
 
     [Theory]
-    [InlineData(-100, 100, -100)]
-    [InlineData(100, 100, 100)]
-    [InlineData(100, 0, -100)]
-    [InlineData(-100, 0, 0)]
-    public void ExtremeSettingsProtectOccupiedHexes(int elongation, int taper, int curvature)
+    [InlineData(-100, 100, -100, -65)]
+    [InlineData(100, 100, 100, 700)]
+    [InlineData(100, 0, -100, 0)]
+    [InlineData(-100, 0, 0, 0)]
+    public void ExtremeSettingsPreserveConvexHullAndArea(int elongation, int taper, int curvature, int size)
     {
-        var settings = new MorphologySettings(elongation, taper, curvature);
+        var settings = new MorphologySettings(elongation, taper, curvature, size);
         var points = new List<Vector2>();
-        Vector2[] hexes = [new(-3, 0), new(-1, 1), new(0, 1), new(1, 1), new(3, 0)];
-        BacterialMorphology.Generate(hexes, points, settings);
+        BacterialMorphology.Generate(points, settings);
+        float area = 0;
         for (int i = 0; i < points.Count; ++i)
         {
             var a = points[i];
             var b = points[(i + 1) % points.Count];
             var edge = (b - a).Normalized();
             Assert.True(edge.Cross(points[(i + 2) % points.Count] - b) <= 0.001f);
-            foreach (var hex in hexes)
-                Assert.True(edge.Cross(hex - a) <= -1.04f);
+            Assert.True(edge.Cross(-a) < 0);
+            area -= a.Cross(b) * 0.5f;
         }
+
+        Assert.Equal(1, area / settings.ProjectedArea, 4);
     }
 
     [Fact]
-    public void SlidersChangeSingleHexIndependently()
+    public void SlidersChangeShapeIndependently()
     {
         var points = new List<Vector2>();
         var original = new List<Vector2>();
-        BacterialMorphology.Generate([Vector2.Zero], original);
-        MorphologySettings[] settings = [new(80, 0, 0), new(0, 80, 0), new(0, 0, 80), new(0, 0, -80)];
+        BacterialMorphology.Generate(original);
+        MorphologySettings[] settings =
+        [
+            new(80, 0, 0), new(0, 80, 0), new(0, 0, 80), new(0, 0, -80),
+            new(0, 0, 0, 35),
+        ];
         foreach (var value in settings)
         {
-            BacterialMorphology.Generate([Vector2.Zero], points, value);
+            BacterialMorphology.Generate(points, value);
             Assert.NotEqual(original, points);
         }
     }
@@ -109,6 +80,9 @@ public class BacterialMorphologyTests
         var other = new MembraneGenerationParameters(hexes, 1, type);
         Assert.NotEqual(bacteria.ComputeMembraneDataHash(), other.ComputeMembraneDataHash());
         Assert.False(bacteria.MembraneDataFieldsEqual(other));
+        var shifted = new MembraneGenerationParameters([Vector2.Left, Vector2.Right], 2, type, true);
+        Assert.Equal(bacteria.ComputeMembraneDataHash(), shifted.ComputeMembraneDataHash());
+        Assert.True(bacteria.MembraneDataFieldsEqual(shifted));
         var edited = new MembraneGenerationParameters(hexes, 1, type, true, new MorphologySettings(50, 10, -20));
         Assert.NotEqual(bacteria.ComputeMembraneDataHash(), edited.ComputeMembraneDataHash());
         Assert.False(bacteria.MembraneDataFieldsEqual(edited));

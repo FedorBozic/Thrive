@@ -415,7 +415,8 @@ public class SimulationCache
             // For MicrobeSpecies, Cell Type Specialization = Total Specialization Bonus
             var totalSpecializationBonus = microbeSpecies.CellTypeSpecializationBonus;
 
-            return MicrobeInternalCalculations.CalculateRotationSpeed(organelles.Organelles, totalSpecializationBonus);
+            return MicrobeInternalCalculations.CalculateRotationSpeed(organelles.Organelles, totalSpecializationBonus,
+                isBacteria: microbeSpecies.IsBacteria, morphology: microbeSpecies.Morphology);
         }
 
         if (species is MulticellularSpecies multicellularSpecies)

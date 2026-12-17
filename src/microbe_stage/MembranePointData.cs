@@ -29,7 +29,7 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
         HexPositions = hexPositions;
         Type = type;
         IsBacteria = isBacteria;
-        HexPositionCount = hexPositionCount;
+        HexPositionCount = isBacteria ? 0 : hexPositionCount;
         IsPreMulticellularStretch = isPreMulticellularStretch;
         Morphology = isBacteria ? morphology : default;
 
@@ -77,10 +77,8 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     }
 
     /// <summary>
-    ///   Organelle positions of the microbe, must have points for membrane generation to be valid. This includes all
-    ///   hex positions of the organelles to work better with cells that have multihex organelles. As a result this
-    ///   doesn't contain just the center positions of organelles but will contain multiple entries for multihex
-    ///   organelles.
+    ///   Pooled positions for all occupied eukaryotic hexes, including every hex of multihex organelles.
+    ///   Bacterial membranes have zero used entries and derive their outline from morphology alone.
     /// </summary>
     public Vector2[] HexPositions { get; }
 
@@ -206,7 +204,10 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     private void CalculateHeight()
     {
         // Note: at 10 hexes, the value should be at least 1.75, so that nucleus can't be partly outside of membrane
-        height = Constants.MEMBRANE_HEIGHT_MULTIPLIER * Math.Clamp(HexPositionCount / 8.0f + 0.55f, 1.0f, 2.0f);
+        float thickness = IsBacteria ?
+            Morphology.HalfWidth / Constants.MEMBRANE_ROOM_FOR_ORGANELLES :
+            Math.Clamp(HexPositionCount / 8.0f + 0.55f, 1.0f, 2.0f);
+        height = Constants.MEMBRANE_HEIGHT_MULTIPLIER * thickness;
         heightCalculated = true;
     }
 

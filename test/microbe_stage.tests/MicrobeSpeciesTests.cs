@@ -91,11 +91,11 @@ public class MicrobeSpeciesTests
     }
 
     /// <summary>
-    ///   Checks that moving a cytoplasm out through a sloping membrane edge slows the cell.
+    ///   Moving cytoplasm must not change bacterial speed. Enlarging the envelope should slow the cell.
     ///   The two layouts have the same organelles and the same extents along all three hex axes.
     /// </summary>
     [TestCase]
-    public void AutoEvoSpeedAccountsForObliqueCellEdges()
+    public void BacterialSpeedDependsOnInheritedSizeInsteadOfHexPlacement()
     {
         var compact = CreateMicrobe(38, "Compact", "single", "cytoplasm");
         var wider = CreateMicrobe(39, "Wider", "single", "cytoplasm");
@@ -112,8 +112,32 @@ public class MicrobeSpeciesTests
         wider.OnEdited();
 
         var cache = CreateCache();
+        AssertThat(wider.BaseSpeed).IsEqual(compact.BaseSpeed);
+        AssertThat(cache.GetSpeedForSpecies(wider)).IsEqual(cache.GetSpeedForSpecies(compact));
+
+        wider.Morphology = new MorphologySettings(0, 0, 0, 200);
+        wider.OnEdited();
+        cache = CreateCache();
         AssertThat(wider.BaseSpeed).IsLess(compact.BaseSpeed);
         AssertThat(cache.GetSpeedForSpecies(wider)).IsLess(cache.GetSpeedForSpecies(compact));
+    }
+
+    [TestCase]
+    public void BacteriaShareTheSameHullAcrossDifferentLayouts()
+    {
+        var first = testSpecies2.Clone(true);
+        var other = testSpecies1.Clone(true);
+        other.MembraneType = first.MembraneType;
+        first.Morphology = other.Morphology = new MorphologySettings(45, 10, -60, 75);
+        var hull = MembraneComputationHelpers.GetOrComputeMembraneShape(first.Organelles.Organelles,
+            first.MembraneType, true, first.Morphology);
+        var otherHull = MembraneComputationHelpers.GetOrComputeMembraneShape(other.Organelles.Organelles,
+            other.MembraneType, true, other.Morphology);
+        AssertThat(ReferenceEquals(hull, otherHull)).IsTrue();
+        AssertThat(first.BaseHexSize).IsEqual(other.BaseHexSize);
+        var larger = MembraneComputationHelpers.GetOrComputeMembraneShape(first.Organelles.Organelles,
+            first.MembraneType, true, first.Morphology with { VolumeChange = 300 });
+        AssertThat(larger.Radius).IsGreater(hull.Radius);
     }
 
     [TestCase]

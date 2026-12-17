@@ -101,7 +101,10 @@ public partial class MicrobeDivisionClippingSystem : BaseSystem<World, float>
                 difference = difference.Clamp(clipOutDistance * -0.2f, clipOutDistance * 0.2f);
 
                 // Make bigger cells get more force to ensure the animation keeps playing fast
-                var sizeMultiplier = Math.Clamp((organelleContainer.HexCount - 3) * 0.9f, 1, 100);
+                float size = cellProperties.IsBacteria ?
+                    cellProperties.Morphology.RelativeVolume :
+                    organelleContainer.HexCount;
+                var sizeMultiplier = Math.Clamp((size - 3) * 0.9f, 1, 100);
 
                 // NOTE: the force gets bigger the distance is!
                 physics.QueuedImpulse += difference * 300.0f * collisionDisabler.SeparationForce * sizeMultiplier;

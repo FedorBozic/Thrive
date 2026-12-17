@@ -5,7 +5,7 @@ using Godot;
 
 /// <summary>
 ///   Matched pairs of swimming membranes. The upper row uses the original generator and the lower row
-///   uses the bacterial generator. Positions are scripted to isolate geometry from behaviour.
+///   uses independent bacterial dimensions. Positions are scripted to isolate geometry from behaviour.
 /// </summary>
 public partial class BacterialMorphologyPreview : Node3D
 {
@@ -22,19 +22,20 @@ public partial class BacterialMorphologyPreview : Node3D
         GetNode<MicrobeWorldEnvironment>("Environment").UpdateAmbientReflection(new Color(0.44f, 0.72f, 0.85f));
 
         using var scene = GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn");
-        AddPair(scene, Colors.Aquamarine, [new Hex(0, 0)]);
-        AddPair(scene, Colors.LightSkyBlue, [new Hex(0, 0), new Hex(0, 1)]);
-        AddPair(scene, Colors.Gold,
+        AddPair(scene, Colors.Aquamarine, default, [new Hex(0, 0)]);
+        AddPair(scene, Colors.LightSkyBlue, new MorphologySettings(25, 0, 0, 70),
+            [new Hex(0, 0), new Hex(0, 1)]);
+        AddPair(scene, Colors.Gold, new MorphologySettings(80, 0, 0, 270),
         [
             new Hex(0, -3), new Hex(0, -2), new Hex(0, -1), new Hex(0, 0),
             new Hex(0, 1), new Hex(0, 2), new Hex(0, 3),
         ]);
-        AddPair(scene, Colors.LightGreen,
+        AddPair(scene, Colors.LightGreen, new MorphologySettings(50, 10, 90, 310),
         [
             new Hex(2, -4), new Hex(1, -3), new Hex(0, -2), new Hex(-1, -1), new Hex(-1, 0),
             new Hex(-1, 1), new Hex(0, 1), new Hex(1, 1), new Hex(2, 1),
         ]);
-        AddPair(scene, Colors.LightCoral,
+        AddPair(scene, Colors.LightCoral, new MorphologySettings(65, 85, 0, 340),
         [
             new Hex(0, -3), new Hex(0, -2), new Hex(0, -1), new Hex(0, 0),
             new Hex(0, 1), new Hex(0, 2), new Hex(0, 3), new Hex(-1, 0), new Hex(1, 0),
@@ -55,7 +56,7 @@ public partial class BacterialMorphologyPreview : Node3D
         }
     }
 
-    private void AddPair(PackedScene scene, Color colour, Hex[] layout)
+    private void AddPair(PackedScene scene, Color colour, MorphologySettings morphology, Hex[] layout)
     {
         var center = Vector3.Zero;
         foreach (var hex in layout)
@@ -73,7 +74,8 @@ public partial class BacterialMorphologyPreview : Node3D
             }
 
             var generator = MembraneShapeGenerator.GetThreadSpecificGenerator();
-            var data = generator.GenerateMicrobeShape(positions, layout.Length, type, isBacteria: row == 1);
+            var data = generator.GenerateMicrobeShape(positions, layout.Length, type, isBacteria: row == 1,
+                morphology: morphology);
             var shape = PhysicsShape.GetOrCreateMicrobeShape(data.Vertices2D, data.VertexCount, 1000, true);
             GD.Print($"Sample {samples.Count / 2}, row {row}, mass {shape.GetMass()}, radius {data.Radius}");
 

@@ -25,6 +25,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
 
     private Quaternion cachedExternalOrientation = Quaternion.Identity;
     private Vector3 cachedExternalPosition = Vector3.Zero;
+    private float internalLayoutScale = 1;
 
     public PlacedOrganelle(OrganelleDefinition definition, Hex position, int orientation, OrganelleUpgrades? upgrades)
     {
@@ -369,12 +370,19 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
         }
     }
 
+    public Transform3D CalculateVisualsTransform(float layoutScale)
+    {
+        // Retain the fit when reproduction refreshes the growth animation.
+        internalLayoutScale = layoutScale;
+        return CalculateVisualsTransform();
+    }
+
     public Transform3D CalculateVisualsTransform()
     {
         var scale = CalculateTransformScale();
 
         return new Transform3D(new Basis(MathUtils.CreateRotationForOrganelle(1 * Orientation)).Scaled(scale),
-            Hex.AxialToCartesian(Position) + Definition.ModelOffset);
+            Hex.AxialToCartesian(Position) + Definition.ModelOffset).Scaled(Vector3.One * internalLayoutScale);
 
         // TODO: check is this still needed
         // For some reason MathUtils.CreateRotationForOrganelle(Orientation) in the above transform doesn't work

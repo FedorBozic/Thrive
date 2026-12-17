@@ -143,14 +143,14 @@ public class BacterialHydrodynamicsTests
     private static BacterialHydrodynamics LongFilament()
     {
         var points = new List<Vector2>();
-        BacterialMorphology.Generate([Vector2.Up * 6, Vector2.Zero, Vector2.Down * 6], points);
+        BacterialMorphology.Generate(points, new MorphologySettings(85, 0, 0, 310));
         return new BacterialHydrodynamics(points.ToArray());
     }
 
     private static BacterialHydrodynamics SingleHex(MorphologySettings settings)
     {
         var points = new List<Vector2>();
-        BacterialMorphology.Generate([Vector2.Zero], points, settings);
+        BacterialMorphology.Generate(points, settings);
         return new BacterialHydrodynamics(points.ToArray());
     }
 

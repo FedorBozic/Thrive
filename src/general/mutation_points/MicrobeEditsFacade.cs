@@ -49,6 +49,15 @@ public class MicrobeEditsFacade : SpeciesEditsFacade, IReadOnlyMicrobeSpecies,
         }
     }
 
+    public MorphologySettings Morphology
+    {
+        get
+        {
+            ResolveDataIfDirty();
+            return morphology ?? microbeSpecies.Morphology;
+        }
+    }
+
     public Color Colour
     {
         get

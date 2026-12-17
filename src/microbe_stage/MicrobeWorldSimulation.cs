@@ -13,7 +13,7 @@ using World = Arch.Core.World;
 /// </summary>
 public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     // Base systems
     private AnimationControlSystem animationControlSystem = null!;
@@ -180,6 +180,20 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 
         if (version < 3)
             ApplySizePenaltyToOldMulticellularCells(instance);
+
+        if (version < 4)
+        {
+            // Old saves stored hex-derived engulf sizes separately from the cell's morphology.
+            instance.Entities.Query(new QueryDescription().WithAll<CellProperties, OrganelleContainer,
+                Engulfer, Engulfable>(), (Entity entity, ref CellProperties cell) =>
+            {
+                if (cell.IsBacteria)
+                {
+                    entity.Get<OrganelleContainer>().UpdateEngulfingSizeData(ref entity.Get<Engulfer>(),
+                        ref entity.Get<Engulfable>(), true, cell.Morphology);
+                }
+            });
+        }
 
         return instance;
     }

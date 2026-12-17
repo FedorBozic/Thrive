@@ -191,7 +191,7 @@ public class SimulationCachePredationScoreTests
     {
         var predator = CreateMicrobe(id, "MembranePredator", "single",
             "cytoplasm", "cytoplasm", "cytoplasm", "cytoplasm");
-        predator.IsBacteria = false;
+        predator.Morphology = new MorphologySettings(0, 0, 0, 300);
         foreach (var organelle in predator.Organelles)
             organelle.Position = new Hex(organelle.Position.Q / 4, organelle.Position.R / 4);
 
@@ -258,6 +258,7 @@ public class SimulationCachePredationScoreTests
     {
         var simulationParameters = SimulationParameters.Instance;
         var species = CreateMicrobe(id, "ChannelInhibitorPredator", "single", "cytoplasm");
+        species.Morphology = new MorphologySettings(0, 0, 0, 200);
         species.Organelles.Add(CreateOrganelle("pilus", new Hex(1, 0)));
         species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("oxytoxy"),
             new Hex(0, 1), 0)

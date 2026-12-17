@@ -15,7 +15,7 @@ public partial class CellEditorComponent :
     HexEditorComponentBase<ICellEditorData, CombinedEditorAction, EditorAction, OrganelleTemplate, CellType>,
     ICellEditorComponent, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     [Export]
     public bool IsMulticellularEditor;
@@ -110,6 +110,8 @@ public partial class CellEditorComponent :
     [Export]
     private Control morphologyPanel = null!;
 
+    private Slider sizeSlider = null!;
+    private Label sizeValue = null!;
     private Slider elongationSlider = null!;
     private Slider taperSlider = null!;
     private Slider curvatureSlider = null!;
@@ -808,7 +810,7 @@ public partial class CellEditorComponent :
         newName = reader.ReadString() ?? throw new NullArchiveObjectException();
         colour = reader.ReadColor();
         rigidity = reader.ReadFloat();
-        morphology = version >= 2 ? MorphologySettings.Read(reader) : default;
+        morphology = version >= 2 ? MorphologySettings.Read(reader, version >= 3) : default;
         editedMicrobeOrganelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         PendingEndosymbiontPlace = reader.ReadObjectOrNull<EndosymbiontPlaceActionData>();
 
@@ -1553,7 +1555,8 @@ public partial class CellEditorComponent :
         var specialization = CalculateEditedCellTotalSpecialization(editedMicrobeOrganelles.Organelles);
 
         var organelles = editedMicrobeOrganelles.Organelles;
-        var turnTime = MicrobeInternalCalculations.CalculateRotationSpeed(organelles, specialization);
+        var turnTime = MicrobeInternalCalculations.CalculateRotationSpeed(organelles, specialization,
+            isBacteria: !HasNucleus, morphology: morphology);
         if (HasNucleus)
             return turnTime;
 
@@ -1826,6 +1829,8 @@ public partial class CellEditorComponent :
 
     private void InitializeMorphologyControls()
     {
+        sizeSlider = morphologyPanel.GetNode<Slider>("CellSize");
+        sizeValue = morphologyPanel.GetNode<Label>("CellSizeRow/Value");
         elongationSlider = morphologyPanel.GetNode<Slider>("Elongation");
         taperSlider = morphologyPanel.GetNode<Slider>("Taper");
         curvatureSlider = morphologyPanel.GetNode<Slider>("Curvature");
@@ -1833,7 +1838,7 @@ public partial class CellEditorComponent :
         taperValue = morphologyPanel.GetNode<Label>("TaperRow/Value");
         curvatureValue = morphologyPanel.GetNode<Label>("CurvatureRow/Value");
 
-        foreach (var slider in new[] { elongationSlider, taperSlider, curvatureSlider })
+        foreach (var slider in new[] { sizeSlider, elongationSlider, taperSlider, curvatureSlider })
         {
             slider.DragStarted += () => draggingMorphology = true;
             slider.DragEnded += _ =>
@@ -1947,7 +1952,8 @@ public partial class CellEditorComponent :
 
     private MorphologySettings GetSliderMorphology()
     {
-        return new MorphologySettings((int)elongationSlider.Value, (int)taperSlider.Value, (int)curvatureSlider.Value);
+        return new MorphologySettings((int)elongationSlider.Value, (int)taperSlider.Value, (int)curvatureSlider.Value,
+            (int)sizeSlider.Value);
     }
 
     private void CommitMorphology(MorphologySettings requested)
@@ -1974,6 +1980,11 @@ public partial class CellEditorComponent :
 
     private void UpdateMorphologyControls(MorphologySettings value)
     {
+        sizeSlider.SetValueNoSignal(value.VolumeChange);
+        sizeValue.Text = value.RelativeVolume.ToString("P0", CultureInfo.CurrentCulture);
+        if (!HasNucleus)
+            organismStatisticsPanel.UpdateSize(MathF.Round(value.RelativeVolume, 2));
+
         elongationSlider.SetValueNoSignal(value.Elongation);
         taperSlider.SetValueNoSignal(value.Taper);
         curvatureSlider.SetValueNoSignal(value.Curvature);
@@ -2711,7 +2722,7 @@ public partial class CellEditorComponent :
         UpdatePatchDependentBalanceData();
 
         // Send to gui current status of cell
-        organismStatisticsPanel.UpdateSize(MicrobeHexSize);
+        organismStatisticsPanel.UpdateSize(HasNucleus ? MicrobeHexSize : MathF.Round(morphology.RelativeVolume, 2));
         UpdateStats();
 
         if (!IsMulticellularEditor)

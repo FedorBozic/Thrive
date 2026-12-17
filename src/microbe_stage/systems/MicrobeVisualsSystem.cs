@@ -397,7 +397,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         // TODO: should we consider the situation where a membrane was requested on the previous update but is not
         // ready yet? This causes extra memory usage here in those cases.
         var hexes = MembraneComputationHelpers.PrepareHexPositionsForMembraneCalculations(
-            organelleContainer.Organelles!.Organelles, out var hexCount);
+            organelleContainer.Organelles!.Organelles, out var hexCount, cellProperties.IsBacteria);
 
         var membraneGenereationParameters = new MembraneGenerationParameters(hexes, hexCount,
             cellProperties.MembraneType, cellProperties.IsBacteria, cellProperties.Morphology);
@@ -591,6 +591,25 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             * Constants.ORGANELLE_TINT_STRENGTH
             + Colors.White * (1.0f - Constants.ORGANELLE_TINT_STRENGTH);
 
+        // Fit legacy internal models inside the new envelope. External appendages still anchor
+        // directly on the membrane. The layout affects the contents only, never the hull.
+        float layoutScale = 1;
+        if (cellProperties.IsBacteria)
+        {
+            float extent = 0;
+            foreach (var organelle in organelleContainer.Organelles!)
+            {
+                if (organelle.Definition.PositionedExternally)
+                    continue;
+
+                foreach (var offset in organelle.Definition.GetRotatedHexes(organelle.Orientation))
+                    extent = Math.Max(extent, Hex.AxialToCartesian(organelle.Position + offset).Length());
+            }
+
+            layoutScale = Math.Min(1, cellProperties.Morphology.HalfWidth /
+                (extent + Constants.MEMBRANE_ROOM_FOR_ORGANELLES));
+        }
+
         foreach (var placedOrganelle in organelleContainer.Organelles!)
         {
             // Only handle organelles that have graphics
@@ -604,7 +623,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             if (!placedOrganelle.Definition.PositionedExternally)
             {
                 // Get the transform with right scale (growth) and position
-                transform = placedOrganelle.CalculateVisualsTransform();
+                transform = placedOrganelle.CalculateVisualsTransform(layoutScale);
 
                 if (!hasObstacles)
                 {
@@ -616,7 +635,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                 for (int i = 0; i < offsets.Count; ++i)
                 {
                     var center = Hex.AxialToCartesian(placedOrganelle.Position + offsets[i]);
-                    MarkFlowObstacle(center, scale * FlowMapSize);
+                    MarkFlowObstacle(center * layoutScale, scale * FlowMapSize);
                 }
             }
             else

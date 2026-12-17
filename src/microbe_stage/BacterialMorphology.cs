@@ -3,24 +3,12 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-///   Builds a convex envelope around the occupied hexes so rendering and the single-body collision hull agree.
+///   Builds a convex envelope from inherited dimensions so rendering and the single-body collision hull agree.
 /// </summary>
 public static class BacterialMorphology
 {
-    // A multiple of six keeps the sampling directions aligned with every rotation of the hex grid.
+    // Sample both axes and both poles symmetrically.
     private const int Samples = 48;
-
-    /// <summary>
-    ///   Base radius for environmental interactions before applying directional shape effects.
-    /// </summary>
-    public static float EnvironmentalRadius(ReadOnlySpan<Vector2> hexes)
-    {
-        float radiusSquared = 0;
-        foreach (var hex in hexes)
-            radiusSquared = Math.Max(radiusSquared, hex.LengthSquared());
-
-        return MathF.Sqrt(radiusSquared) + Constants.MEMBRANE_ROOM_FOR_ORGANELLES;
-    }
 
     /// <summary>
     ///   Wild colonies grow outwards from a central leader. Round cells form a ring around it or a gently
@@ -54,7 +42,10 @@ public static class BacterialMorphology
         int rank = (index + 1) / 2;
 
         // Keep long chains within the joint solver's alignment and spacing limits.
-        float bow = round ? Math.Min(0.055f, 0.20f / Math.Max(1, memberCount / 2)) : 0.017f;
+        // A small tilt exposes a much greater projected thickness on a long rod.
+        float bow = round ?
+            Math.Min(0.055f, 0.20f / Math.Max(1, memberCount / 2)) :
+            0.03f / (Math.Max(1, memberCount - 1) * membrane.Morphology.AspectRatio);
         float along = 0;
         for (int i = 1; i <= rank; ++i)
         {
@@ -77,136 +68,63 @@ public static class BacterialMorphology
         return 1 + 0.02f * (count - 1) + 0.006f * (count - 1) * (count - 1);
     }
 
-    public static void Generate(ReadOnlySpan<Vector2> hexes, List<Vector2> outline,
-        MorphologySettings morphology = default)
+    /// <summary>
+    ///   Sample a capsule along its spine, then intersect supporting planes to keep the membrane
+    ///   convex for the physics hull. Curvature is a bow, independent of the direction of elongation.
+    /// </summary>
+    public static void Generate(List<Vector2> outline, MorphologySettings morphology = default)
     {
-        if (hexes.IsEmpty)
-            throw new ArgumentException("A bacterial outline needs at least one hex", nameof(hexes));
-
         outline.Clear();
-        var center = Vector2.Zero;
-        foreach (var hex in hexes)
-            center += hex;
-
-        center /= hexes.Length;
-
-        // Major axis of the 2D covariance matrix. Compact layouts have no preferred direction.
-        float difference = 0;
-        float product = 0;
-        float trace = 0;
-        foreach (var hex in hexes)
-        {
-            var p = hex - center;
-            difference += p.X * p.X - p.Y * p.Y;
-            product += 2 * p.X * p.Y;
-            trace += p.LengthSquared();
-        }
-
-        var axis = Vector2.FromAngle(0.5f * MathF.Atan2(product, difference));
-        float elongation = new Vector2(difference, product).Length() / Math.Max(trace, 0.001f);
-        float halfLength = 0;
-        float halfWidth = 0;
-        foreach (var hex in hexes)
-        {
-            halfLength = Math.Max(halfLength, Math.Abs(axis.Dot(hex - center)));
-            halfWidth = Math.Max(halfWidth, Math.Abs(axis.Cross(hex - center)));
-        }
-
-        // Rows keep parallel flanks. Broader middles allow a gradual taper towards the poles.
-        float taper = 0.95f * elongation * Math.Min(1, halfWidth) / Math.Max(1, halfLength * halfLength);
         Span<Vector2> normals = stackalloc Vector2[Samples];
         Span<float> support = stackalloc float[Samples];
-        Span<float> baseline = stackalloc float[Samples];
+        Span<Vector2> corners = stackalloc Vector2[Samples];
+        var axis = morphology.Elongation < 0 ? Vector2.Right : Vector2.Down;
+        var side = axis.Orthogonal();
+        float width = morphology.HalfWidth;
+        float length = width * morphology.AspectRatio;
+
+        // Include the straight flanks in the samples so a curved rod can bow at its middle.
+        const int intervals = 32;
+        Span<Vector2> profile = stackalloc Vector2[2 * (intervals + 1)];
+        for (int i = 0; i <= intervals; ++i)
+        {
+            float fraction = MathF.Cos(MathF.PI * i / intervals);
+            float along = length * fraction;
+            float cap = Math.Max(0, Math.Abs(along) - (length - width));
+            float across = MathF.Sqrt(Math.Max(0, width * width - cap * cap));
+            float pole = fraction * fraction;
+            across *= 1 - morphology.Taper * 0.006f * pole;
+            var center = axis * along + side * (width * morphology.Curvature * 0.0065f * (pole - 0.35f));
+            profile[2 * i] = center + side * across;
+            profile[2 * i + 1] = center - side * across;
+        }
 
         for (int i = 0; i < Samples; ++i)
         {
             var normal = Vector2.FromAngle(-MathF.Tau * i / Samples);
             normals[i] = normal;
             float extent = float.NegativeInfinity;
-            float original = float.NegativeInfinity;
+            foreach (var point in profile)
+                extent = Math.Max(extent, normal.Dot(point));
 
-            foreach (var hex in hexes)
-            {
-                var p = hex - center;
-                float along = p.Dot(axis);
-                float distance = p.Dot(normal) + Constants.MEMBRANE_ROOM_FOR_ORGANELLES;
-                original = Math.Max(original, distance);
-                extent = Math.Max(extent, distance - taper * along * along);
-            }
-
-            // Two adjacent hexes form an oval before longer rows develop straight sides.
-            if (hexes.Length == 2)
-            {
-                const float radius = Constants.MEMBRANE_ROOM_FOR_ORGANELLES;
-                float alignment = normal.Dot(axis);
-                extent = MathF.Sqrt(radius * radius + alignment * alignment * halfLength * (2 * radius + halfLength));
-            }
-
-            support[i] = extent;
-            baseline[i] = original;
+            // Round sharp tips to keep neighbouring intersections distinct.
+            support[i] = extent + width * 0.025f;
         }
 
-        // Soften the shoulders of broad layouts by blending neighbouring support directions.
-        // This preserves convexity. Limit the blend on large layouts to keep end hexes enclosed.
-        if (halfWidth > 0.1f)
-        {
-            float weight = Math.Min(0.16f, 0.7f / halfLength);
-            Span<float> originalSupport = stackalloc float[Samples];
-            support.CopyTo(originalSupport);
-            for (int i = 0; i < Samples; ++i)
-            {
-                for (int j = 1; j <= 2; ++j)
-                {
-                    support[i] += weight * (originalSupport[(i + j) % Samples] +
-                        originalSupport[(i + Samples - j) % Samples] - 2 * originalSupport[i]);
-                }
-            }
-        }
-
-        // Intersect successive supporting lines to build a clockwise polygon.
-        Span<Vector2> corners = stackalloc Vector2[Samples];
         float area = 0;
-        float originalArea = 0;
         var previous = Corner(normals, support, Samples - 1);
-        var reference = Corner(normals, baseline, Samples - 1);
         for (int i = 0; i < Samples; ++i)
         {
             var point = Corner(normals, support, i);
-            var original = Corner(normals, baseline, i);
-            area += point.Cross(previous);
-            originalArea += original.Cross(reference);
+            area += point.Cross(previous) * 0.5f;
             corners[i] = point;
             previous = point;
-            reference = original;
         }
 
-        // Restore the untapered area, then trade width for length without changing mass. Bound the
-        // displacement on both axes to preserve clearance for the hexes.
-        float scale = MathF.Sqrt(originalArea / area);
-        float extentSum = halfLength + Constants.MEMBRANE_ROOM_FOR_ORGANELLES + halfWidth;
-        float extension = float.Lerp(1.35f, 0.64f, Math.Min(1, halfWidth));
-        float stretch = 1 + elongation * Math.Min(0.26f, extension / extentSum);
+        // Restore the projected area after rounding and tapering.
+        float scale = MathF.Sqrt(morphology.ProjectedArea / area);
         for (int i = 0; i < Samples; ++i)
-        {
-            var p = corners[i] * scale;
-            var axial = axis * p.Dot(axis);
-            corners[i] = center + axial * stretch + (p - axial) / stretch;
-        }
-
-        if (morphology != default)
-        {
-            // A round cell has no principal direction. Use the editor's forward axis in that case.
-            if (elongation < 0.05f)
-            {
-                axis = Vector2.Down;
-            }
-            else if (axis.Y < -0.001f || (Math.Abs(axis.Y) <= 0.001f && axis.X < 0))
-            {
-                axis = -axis;
-            }
-
-            ApplyMorphology(corners, center, axis, normals, baseline, originalArea, morphology);
-        }
+            corners[i] *= scale;
 
         // Straight flanks also need attachment points for external organelles and vertices for shader motion.
         for (int i = 0; i < Samples; ++i)
@@ -217,69 +135,6 @@ public static class BacterialMorphology
             for (int j = 0; j < divisions; ++j)
                 outline.Add(a.Lerp(b, j / (float)divisions));
         }
-    }
-
-    private static void ApplyMorphology(Span<Vector2> corners, Vector2 center, Vector2 axis,
-        ReadOnlySpan<Vector2> normals, ReadOnlySpan<float> baseline, float originalArea, MorphologySettings settings)
-    {
-        var side = axis.Orthogonal();
-        float length = 0;
-        float width = 0;
-        foreach (var point in corners)
-        {
-            length = Math.Max(length, Math.Abs((point - center).Dot(axis)));
-            width = Math.Max(width, Math.Abs((point - center).Dot(side)));
-        }
-
-        // Stretch trades width for length. Taper narrows both poles and curvature bows them to the same side.
-        // Negative values shorten a rod or broaden a cell that already starts round.
-        float stretch = settings.Elongation < 0 ?
-            float.Lerp(1, Math.Clamp(MathF.Sqrt(width / length), 0.55f, 0.75f), -settings.Elongation * 0.01f) :
-            1 + settings.Elongation * 0.008f;
-
-        for (int i = 0; i < Samples; ++i)
-        {
-            var p = corners[i] - center;
-            float along = p.Dot(axis);
-            float fraction = along / length;
-            float pole = fraction * fraction;
-            float across = p.Dot(side) * (1 - settings.Taper * 0.006f * pole);
-            across += width * settings.Curvature * 0.0065f * (pole - 0.35f);
-            corners[i] = axis * (along * stretch) + side * (across / stretch);
-        }
-
-        // Rebuild a convex support envelope after bending. The small offset rounds sharp tips and keeps
-        // neighbouring intersections distinct when several directions touch the same vertex.
-        Span<float> support = stackalloc float[Samples];
-        for (int i = 0; i < Samples; ++i)
-        {
-            float extent = float.NegativeInfinity;
-            foreach (var point in corners)
-                extent = Math.Max(extent, normals[i].Dot(point));
-
-            support[i] = extent + 0.14f;
-        }
-
-        float area = 0;
-        var previous = Corner(normals, support, Samples - 1);
-        for (int i = 0; i < Samples; ++i)
-        {
-            var point = Corner(normals, support, i);
-            area += point.Cross(previous);
-            previous = point;
-        }
-
-        // Prefer constant area, but always leave room for the actual organelles. The maximum of the
-        // two supports is the convex hull of the requested shape and the protected hexes.
-        float scale = MathF.Sqrt(originalArea / area);
-        for (int i = 0; i < Samples; ++i)
-        {
-            float minimum = baseline[i] - Constants.MEMBRANE_ROOM_FOR_ORGANELLES + 1.05f;
-            support[i] = Math.Max(minimum, support[i] * scale);
-        }
-
-        for (int i = 0; i < Samples; ++i)
-            corners[i] = center + Corner(normals, support, i);
     }
 
     private static Vector2 Corner(ReadOnlySpan<Vector2> normals, ReadOnlySpan<float> distances, int index)

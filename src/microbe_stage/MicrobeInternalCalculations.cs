@@ -296,9 +296,9 @@ public static class MicrobeInternalCalculations
     /// </param>
     /// <param name="useEstimate">
     ///   Getting the exact mass requires a membrane outline and a collision shape. Building these for every
-    ///   Auto-Evo candidate takes too long. Set this to true to estimate mass from the organelle layout and densities.
+    ///   Auto-Evo candidate takes too long. Set this to true to estimate mass from projected area and density.
     /// </param>
-    /// <param name="morphology">Bacterial shape adjustments used when calculating exact mass</param>
+    /// <param name="morphology">Inherited bacterial dimensions used for estimated and exact mass</param>
     /// <returns>
     ///   A single speed value taking into account both thrust and drag.
     /// </returns>
@@ -309,7 +309,7 @@ public static class MicrobeInternalCalculations
         var force = CalculateMovementForce(organelles, membraneType, membraneRigidity, isBacteria,
             totalSpecializationBonus, out int hexCount, out var direction);
         if (useEstimate)
-            return force / EstimateShapeMass(organelles, hexCount, isBacteria);
+            return force / EstimateShapeMass(organelles, hexCount, isBacteria, morphology);
 
         var mass = CalculateShapeMass(organelles, membraneType, isBacteria, morphology, out var response);
         if (response != null)
@@ -328,6 +328,10 @@ public static class MicrobeInternalCalculations
         bool isBacteria)
     {
         var movement = Constants.BASE_MOVEMENT_FORCE;
+
+        // Bacterial metabolic slots do not provide extra passive thrust.
+        if (isBacteria)
+            hexCount = 1;
 
         // Extra movement from organelles
         movement += Math.Clamp(hexCount - Constants.BASE_MOVEMENT_EXTRA_HEX_START, 0,
@@ -367,20 +371,23 @@ public static class MicrobeInternalCalculations
     ///   but potentially also cell adjacency and axon bonuses.
     /// </param>
     /// <param name="baseRotationMultiplier">Bonus to base rotation (not organelles) right now just actomyosin</param>
+    /// <param name="isBacteria">Use the physical cell size for bacterial inertia</param>
+    /// <param name="morphology">Inherited bacterial dimensions</param>
     /// <returns>
     ///   The rotation speed value for putting in <see cref="Components.OrganelleContainer.RotationSpeed"/>
     /// </returns>
     public static float CalculateRotationSpeed(IReadOnlyList<IPositionedOrganelle> organelles,
-        float totalOrganelleBonus, float baseRotationMultiplier = 1.0f)
+        float totalOrganelleBonus, float baseRotationMultiplier = 1.0f, bool isBacteria = false,
+        MorphologySettings morphology = default)
     {
         // TODO: it would be very nice to be able to switch this back to a more physically accurate calculation using
         // the real physics shape here
         // shape.TestYRotationInertiaFactor()
 
-        float inertia = 1;
+        float inertia = isBacteria ? morphology.Scale * morphology.Scale : 1;
         float ciliaFactor = 0;
 
-        int count = organelles.Count;
+        int count = isBacteria ? 0 : organelles.Count;
 
         // Simple moment of inertia calculation. Note that it is mass multiplied by square of the distance, so we can
         // use the cheaper distance calculations
@@ -1117,16 +1124,23 @@ public static class MicrobeInternalCalculations
     }
 
     /// <summary>
-    ///   Estimates the mass enclosed by the membrane. The same organelles can form a compact cell or a long, thin
-    ///   one. To account for their layout, trace the convex hull around the occupied hex centres, like stretching
+    ///   Estimates mass from the projected capsule for bacteria. For eukaryotes the same organelles can form a thin
+    ///   or compact cell. Trace the convex hull around the occupied hex centres, like stretching
     ///   a rubber band around them. Expand it by the membrane margin to include the space beyond the outermost
     ///   centres. With a collision shape one unit thick, its area times the volume-weighted average density gives
     ///   the estimated mass.
     /// </summary>
-    internal static float EstimateShapeMass(IReadOnlyList<OrganelleTemplate> organelles, int hexCount, bool isBacteria)
+    internal static float EstimateShapeMass(IReadOnlyList<OrganelleTemplate> organelles, int hexCount, bool isBacteria,
+        MorphologySettings morphology = default)
     {
         if (hexCount == 0)
             return 0;
+
+        if (isBacteria)
+        {
+            return morphology.ProjectedArea * Constants.BACTERIA_CELL_SCALE * Constants.BACTERIA_CELL_SCALE *
+                CalculateAverageDensity(organelles);
+        }
 
         float area;
         float averageDensity;
@@ -1147,10 +1161,6 @@ public static class MicrobeInternalCalculations
         {
             area = CalculateMembraneAreaBySorting(organelles, hexCount, out averageDensity);
         }
-
-        // The collision shape has unit thickness. Only the horizontal dimensions scale for a bacterium.
-        if (isBacteria)
-            area *= Constants.BACTERIA_CELL_SCALE * Constants.BACTERIA_CELL_SCALE;
 
         return area * averageDensity;
     }

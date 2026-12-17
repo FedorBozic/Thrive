@@ -114,9 +114,9 @@ public class MembraneShapeGenerator
     public MembranePointData GenerateMicrobeShape(Vector2[] hexPositions, int hexCount, MembraneType membraneType,
         bool isMulticellular = false, bool isBacteria = false, MorphologySettings morphology = default)
     {
-        if (isBacteria && !isMulticellular && hexCount > 0)
+        if (isBacteria && !isMulticellular)
         {
-            BacterialMorphology.Generate(hexPositions.AsSpan(0, hexCount), vertices2D, morphology);
+            BacterialMorphology.Generate(vertices2D, morphology);
             return new MembranePointData(hexPositions, hexCount, membraneType, vertices2D, isBacteria: true,
                 morphology: morphology);
         }

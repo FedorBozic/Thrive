@@ -85,7 +85,7 @@ public class MicrobeSavingTests
         var parameters = SimulationParameters.Instance;
         var species = CreateSpecies(1, "Rod", parameters.GetMembrane("single"),
             parameters.GetOrganelleType("cytoplasm"), parameters.GetOrganelleType("chemoreceptor"));
-        species.Morphology = new MorphologySettings(80, 50, -65);
+        species.Morphology = new MorphologySettings(80, 50, -65, 45);
         species.ColonySize = 9;
         var clone = species.Clone(true);
         var properties = new CellProperties(clone);

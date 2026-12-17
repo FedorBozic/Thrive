@@ -104,6 +104,25 @@ public class EditorMPTests
     }
 
     [Fact]
+    public void BacterialSizeEditsCostOnlyTheNetVolumeChange()
+    {
+        var original = speciesTemplate1.Clone(true);
+        original.IsBacteria = true;
+        var edits = new MicrobeEditsFacade(original, dummyNucleus);
+        var history = new EditorActionHistory<EditorAction>();
+        var bigger = new MorphologySettings(0, 0, 0, 100);
+        history.AddAction(new SingleEditorAction<MorphologyActionData>(_ => { }, _ => { },
+            new MorphologyActionData(default, bigger)));
+        ApplyFacadeEdits(edits, history);
+        Assert.Equal(15, speciesComparer.Compare(original, edits, Constants.MAX_SINGLE_EDIT_MP_COST));
+
+        history.AddAction(new SingleEditorAction<MorphologyActionData>(_ => { }, _ => { },
+            new MorphologyActionData(bigger, default)));
+        ApplyFacadeEdits(edits, history);
+        Assert.Equal(0, speciesComparer.Compare(original, edits, Constants.MAX_SINGLE_EDIT_MP_COST));
+    }
+
+    [Fact]
     public void EditorMPTests_EmptyIsFullMP()
     {
         var originalSpecies = speciesTemplate1;

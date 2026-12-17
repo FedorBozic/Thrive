@@ -1019,7 +1019,8 @@ public static class SpawnHelpers
 
             var engulfer = default(Engulfer);
 
-            container.UpdateEngulfingSizeData(ref engulfer, ref engulfable, usedCellDefinition.IsBacteria);
+            container.UpdateEngulfingSizeData(ref engulfer, ref engulfable, usedCellDefinition.IsBacteria,
+                (usedCellDefinition as MicrobeSpecies)?.Morphology ?? default);
 
             recorder.Set(entity, engulfable);
             recorder.Set(entity, engulfer);

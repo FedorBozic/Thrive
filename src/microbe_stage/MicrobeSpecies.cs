@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     private readonly Dictionary<BiomeConditions, Dictionary<Compound, (float TimeToFill, float Storage)>>
         cachedFillTimes = new();
@@ -106,6 +106,9 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     {
         get
         {
+            if (IsBacteria)
+                return Morphology.RelativeVolume / Constants.EUKARYOTIC_ENGULF_SIZE_MULTIPLIER;
+
             var raw = 0.0f;
 
             // Need to do the calculation this way to avoid extra memory allocations
@@ -115,9 +118,6 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             {
                 raw += organelles[i].Definition.HexCount;
             }
-
-            if (IsBacteria)
-                return raw * Constants.BACTERIA_CELL_SCALE;
 
             return raw;
         }
@@ -210,7 +210,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         instance.MembraneType = reader.ReadObject<MembraneType>();
         instance.MembraneRigidity = reader.ReadFloat();
         if (version >= 3)
-            instance.Morphology = MorphologySettings.Read(reader);
+            instance.Morphology = MorphologySettings.Read(reader, version >= 5);
 
         if (version >= 4)
         {
@@ -301,7 +301,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         if (!IsBacteria || PlayerSpecies)
             ColonySize = 1;
 
-        if (ColonySize <= 1 || Organelles.Count != 1)
+        if (ColonySize <= 1 || !Morphology.IsRound)
             CompactColony = false;
 
         cachedFillTimes.Clear();
@@ -454,7 +454,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public override float GetPredationTargetSizeFactor()
     {
-        return Organelles.Count;
+        return IsBacteria ? Morphology.RelativeVolume : Organelles.Count;
     }
 
     /// <summary>
@@ -633,6 +633,6 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     private void CalculateRotationSpeed()
     {
         BaseRotationSpeed = MicrobeInternalCalculations.CalculateRotationSpeed(Organelles.Organelles,
-            CellTypeSpecializationBonus);
+            CellTypeSpecializationBonus, isBacteria: IsBacteria, morphology: Morphology);
     }
 }

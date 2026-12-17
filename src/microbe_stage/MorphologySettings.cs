@@ -2,14 +2,43 @@
 using SharedBase.Archive;
 
 /// <summary>
-///   Percentage adjustments relative to the shape implied by the layout. Zero keeps the procedural default.
+///   Inherited bacterial dimensions. VolumeChange is the percentage change in volume
+///   from the ancestral sphere. Elongation selects a longitudinal or transverse rod at fixed volume.
+///   The equivalent capsule approximates volume and envelope area even for tapered and bent cells.
 /// </summary>
-public readonly record struct MorphologySettings(int Elongation, int Taper, int Curvature)
+public readonly record struct MorphologySettings(int Elongation, int Taper, int Curvature, int VolumeChange = 0)
 {
-    public static MorphologySettings Read(ISArchiveReader reader)
+    public bool IsRound => Elongation == 0 && Taper == 0 && Curvature == 0;
+    public float RelativeVolume => (100 + Math.Clamp(VolumeChange, -65, 700)) / 100.0f;
+    public float Scale => MathF.Cbrt(RelativeVolume);
+    public float Radius => Constants.MEMBRANE_ROOM_FOR_ORGANELLES * Scale;
+    public float AspectRatio => 1 + Math.Abs((float)Elongation) * (0.02f + Math.Abs((float)Elongation) * 0.0004f);
+    public float HalfWidth => Radius / MathF.Cbrt(1 + 1.5f * (AspectRatio - 1));
+    public float HalfLength => HalfWidth * AspectRatio;
+    public float ProjectedArea => HalfWidth * HalfWidth * (MathF.PI + 4 * (AspectRatio - 1));
+
+    // Physical dimensions use stage units. The membrane mesh is scaled by its parent node.
+    public float Volume => 4 * MathF.PI / 3 * MathF.Pow(Constants.MEMBRANE_ROOM_FOR_ORGANELLES *
+        Constants.BACTERIA_CELL_SCALE, 3) * RelativeVolume;
+
+    public float SurfaceArea => 4 * MathF.PI * HalfWidth * HalfLength *
+        Constants.BACTERIA_CELL_SCALE * Constants.BACTERIA_CELL_SCALE;
+
+    public static MorphologySettings Read(ISArchiveReader reader, bool hasSize)
     {
         return new MorphologySettings(Math.Clamp(reader.ReadInt32(), -100, 100),
-            Math.Clamp(reader.ReadInt32(), 0, 100), Math.Clamp(reader.ReadInt32(), -100, 100));
+            Math.Clamp(reader.ReadInt32(), 0, 100), Math.Clamp(reader.ReadInt32(), -100, 100),
+            hasSize ? Math.Clamp(reader.ReadInt32(), -65, 700) : 0);
+    }
+
+    /// <summary>
+    ///   Charge for the net change from the parent, with equal costs for doubling and halving volume.
+    /// </summary>
+    public double MutationCostTo(MorphologySettings target)
+    {
+        double sizeCost = 15 * Math.Abs(Math.Log2(target.RelativeVolume / (double)RelativeVolume));
+        return sizeCost + 0.2 * (Math.Abs(Elongation - target.Elongation) + Math.Abs(Taper - target.Taper) +
+            Math.Abs(Curvature - target.Curvature));
     }
 
     public void Write(ISArchiveWriter writer)
@@ -17,5 +46,6 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         writer.Write(Elongation);
         writer.Write(Taper);
         writer.Write(Curvature);
+        writer.Write(VolumeChange);
     }
 }

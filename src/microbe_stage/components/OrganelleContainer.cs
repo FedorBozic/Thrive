@@ -445,7 +445,7 @@ public static class OrganelleContainerHelpers
         container.CreateOrganelleLayout(cellDefinition, specializationFactor.TotalSpecializationBonus, workMemory1,
             workMemory2);
         container.UpdateEngulfingSizeData(ref entity.Get<Engulfer>(), ref entity.Get<Engulfable>(),
-            cellDefinition.IsBacteria);
+            cellDefinition.IsBacteria, (cellDefinition as MicrobeSpecies)?.Morphology ?? default);
 
         // Remove endosymbiont info as organelles were cleared
         if (entity.Has<TemporaryEndosymbiontInfo>())
@@ -524,7 +524,8 @@ public static class OrganelleContainerHelpers
         var totalSpecializationBonus = specializationFactor.TotalSpecializationBonus;
 
         container.CalculateOrganelleLayoutStatistics(totalSpecializationBonus);
-        container.UpdateEngulfingSizeData(ref engulfer, ref engulfable, cellProperties.IsBacteria);
+        container.UpdateEngulfingSizeData(ref engulfer, ref engulfable, cellProperties.IsBacteria,
+            cellProperties.Morphology);
         container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus);
 
         container.RecalculateOrganelleBioProcesses(ref bioProcesses);
@@ -797,20 +798,15 @@ public static class OrganelleContainerHelpers
     }
 
     public static void UpdateEngulfingSizeData(this ref OrganelleContainer container,
-        ref Engulfer engulfer, ref Engulfable engulfable, bool isBacteria)
+        ref Engulfer engulfer, ref Engulfable engulfable, bool isBacteria, MorphologySettings morphology)
     {
-        float multiplier = 1;
-
-        // Eukaryotic size increase to buff engulfing to match the visual size
-        if (!isBacteria)
-        {
-            multiplier = Constants.EUKARYOTIC_ENGULF_SIZE_MULTIPLIER;
-        }
-
-        engulfer.EngulfingSize = container.HexCount * multiplier;
-        engulfer.EngulfStorageSize = container.HexCount * multiplier;
-
-        engulfable.BaseEngulfSize = container.HexCount * multiplier;
+        // A bacterial cell retains its inherited size as it duplicates its metabolic machinery.
+        float size = isBacteria ?
+            morphology.RelativeVolume :
+            container.HexCount * Constants.EUKARYOTIC_ENGULF_SIZE_MULTIPLIER;
+        engulfer.EngulfingSize = size;
+        engulfer.EngulfStorageSize = size;
+        engulfable.BaseEngulfSize = size;
     }
 
     /// <summary>

@@ -15,7 +15,7 @@ using Systems;
 /// </summary>
 public struct CellProperties : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     /// <summary>
     ///   Base colour of the cell. This is used when initializing organelles as it would otherwise be difficult to
@@ -131,7 +131,7 @@ public static class CellPropertiesHelpers
             Temperature = reader.ReadFloat(),
             IsBacteria = reader.ReadBool(),
             HeatInitialized = reader.ReadBool(),
-            Morphology = version >= 2 ? MorphologySettings.Read(reader) : default,
+            Morphology = version >= 2 ? MorphologySettings.Read(reader, version >= 3) : default,
         };
     }
 
@@ -634,6 +634,12 @@ public static class CellPropertiesHelpers
 
     public static float CalculateSurfaceAreaToVolume(this ref CellProperties cellProperties, int hexCount)
     {
+        if (cellProperties.IsBacteria)
+        {
+            var shape = cellProperties.Morphology;
+            return shape.SurfaceArea / shape.Volume;
+        }
+
         return cellProperties.UnadjustedRadius / hexCount;
     }
 

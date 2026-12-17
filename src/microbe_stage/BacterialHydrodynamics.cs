@@ -83,7 +83,7 @@ public sealed class BacterialHydrodynamics
         }
 
         // Normalize polar inertia and perimeter against a disk. Bound the penalties for very long
-        // filaments, whose organelle layout already slows turning and increases absorption radius.
+        // filaments to keep them steerable as their moment of inertia increases.
         float inertia = (float)(2 * Math.PI * trace / area);
         TurnTimeMultiplier = 1 + Math.Clamp((inertia - 1) * 0.7f, 0, 1.1f);
         stretch = Math.Min(1.7f, MathF.Sqrt(aspect));

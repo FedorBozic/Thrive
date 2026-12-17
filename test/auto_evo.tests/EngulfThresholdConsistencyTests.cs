@@ -53,6 +53,29 @@ public class EngulfThresholdConsistencyTests
     }
 
     [TestCase]
+    public void BacterialDimensionsCanMutateWithoutAddingOrganelles()
+    {
+        var original = CreateMicrobe(1, "Ancestor", 1);
+        var cache = CreateCache();
+        var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
+        var mutation = new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions();
+        var random = new Random(1);
+        AssertThat(mutation.MutationsOf(original, 0, true, random, biome, cache)).IsNull();
+        var variants = mutation.MutationsOf(original, 20, true, random, biome, cache)!;
+        AssertThat(variants.Exists(v => ((MicrobeSpecies)v.Species).BaseHexSize > original.BaseHexSize)).IsTrue();
+        AssertThat(variants.Exists(v => ((MicrobeSpecies)v.Species).BaseHexSize < original.BaseHexSize)).IsTrue();
+        AssertThat(variants.Exists(v => !((MicrobeSpecies)v.Species).Morphology.IsRound)).IsTrue();
+        foreach (var variant in variants)
+        {
+            var species = (MicrobeSpecies)variant.Species;
+            AssertThat(species.Organelles.Count).IsEqual(1);
+            AssertThat(variant.MP).IsEqual(20 - original.Morphology.MutationCostTo(species.Morphology));
+        }
+
+        AssertThat(original.Morphology == default).IsTrue();
+    }
+
+    [TestCase]
     public void AdhesionCostsMoreThanResizingAndOnlyPaysAgainstSuitableGrazers()
     {
         var prey = CreateMicrobe(1, "Solitary", 1);
@@ -280,20 +303,18 @@ public class EngulfThresholdConsistencyTests
         return (species, patch, cache);
     }
 
-    private static MicrobeSpecies CreateMicrobe(uint id, string epithet, int cytoplasmCount)
+    private static MicrobeSpecies CreateMicrobe(uint id, string epithet, int volume)
     {
         var simulationParameters = SimulationParameters.Instance;
         var species = new MicrobeSpecies(id, "Threshold", epithet)
         {
             IsBacteria = true,
+            Morphology = new MorphologySettings(0, 0, 0, (volume - 1) * 100),
             MembraneType = simulationParameters.GetMembrane("single"),
         };
 
-        for (var i = 0; i < cytoplasmCount; ++i)
-        {
-            species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"),
-                new Hex(i * 4, 0), 0));
-        }
+        species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"),
+            new Hex(0, 0), 0));
 
         species.OnEdited();
         return species;

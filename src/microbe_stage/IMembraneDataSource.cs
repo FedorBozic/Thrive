@@ -78,7 +78,7 @@ public struct MembraneGenerationParameters : IMembraneDataSource
         bool isBacteria = false, MorphologySettings morphology = default)
     {
         HexPositions = hexPositions;
-        HexPositionCount = hexPositionCount;
+        HexPositionCount = isBacteria ? 0 : hexPositionCount;
         Type = type;
         IsBacteria = isBacteria;
         Morphology = isBacteria ? morphology : default;
@@ -114,8 +114,15 @@ public static class MembraneComputationHelpers
     private static readonly HexPositionComparer HexComparer = new();
 
     public static Vector2[] PrepareHexPositionsForMembraneCalculations(IReadOnlyList<IPositionedOrganelle> organelles,
-        out int length)
+        out int length, bool isBacteria = false)
     {
+        // Preserve the pooled buffer ownership contract without copying a metabolic layout into the cache key.
+        if (isBacteria)
+        {
+            length = 0;
+            return ArrayPool<Vector2>.Shared.Rent(1);
+        }
+
         // First calculate needed size and then allocate the memory and fill it
         length = 0;
 
@@ -160,7 +167,7 @@ public static class MembraneComputationHelpers
     public static MembranePointData GetOrComputeMembraneShape(IReadOnlyList<IPositionedOrganelle> organelles,
         MembraneType membraneType, bool isBacteria = false, MorphologySettings morphology = default)
     {
-        var hexes = PrepareHexPositionsForMembraneCalculations(organelles, out var length);
+        var hexes = PrepareHexPositionsForMembraneCalculations(organelles, out var length, isBacteria);
 
         var cache = ProceduralDataCache.Instance;
 

@@ -52,10 +52,30 @@ public class ThriveArchiveTests
     }
 
     [Fact]
+    public void PreSizeMorphologyReadsThreeFieldsOnly()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(stream, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.Write(40);
+        writer.Write(15);
+        writer.Write(-35);
+        writer.Write(731);
+        manager.OnFinishWrite(writer);
+
+        stream.Position = 0;
+        using var reader = new SArchiveMemoryReader(stream, manager);
+        manager.OnStartNewRead(reader);
+        Assert.Equal(new MorphologySettings(40, 15, -35), MorphologySettings.Read(reader, false));
+        Assert.Equal(731, reader.ReadInt32());
+        manager.OnFinishRead(reader);
+    }
+
+    [Fact]
     public void MorphologyActionPreservesBothShapes()
     {
-        var original = new MorphologyActionData(new MorphologySettings(-15, 20, -45),
-            new MorphologySettings(95, 0, 60));
+        var original = new MorphologyActionData(new MorphologySettings(-15, 20, -45, -20),
+            new MorphologySettings(95, 0, 60, 120));
         using var stream = new MemoryStream();
         using var writer = new SArchiveMemoryWriter(stream, manager, false);
         manager.OnStartNewWrite(writer);
