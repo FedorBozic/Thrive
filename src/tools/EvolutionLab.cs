@@ -1,0 +1,180 @@
+﻿using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using AutoEvo;
+using Godot;
+using Saving.Serializers;
+using SharedBase.Archive;
+using FileAccess = System.IO.FileAccess;
+
+/// <summary>
+///   Runs a single isolated world for the batch launcher. Only loaded by the lab scene.
+/// </summary>
+public partial class EvolutionLab : Node
+{
+    private GameWorld world = null!;
+    private string directory = null!;
+    private int generation;
+    private int target;
+    private int interval;
+    private FileStream? lease;
+
+    private string Checkpoint => Path.Combine(directory, "world.bin");
+
+    public override void _Ready()
+    {
+        try
+        {
+            var arguments = OS.GetCmdlineUserArgs();
+            directory = arguments[0];
+            var seed = long.Parse(arguments[1], CultureInfo.InvariantCulture);
+            target = int.Parse(arguments[2], CultureInfo.InvariantCulture);
+            interval = int.Parse(arguments[3], CultureInfo.InvariantCulture);
+            lease = File.Open(Path.Combine(directory, "worker.lock"), FileMode.OpenOrCreate,
+                FileAccess.ReadWrite, FileShare.None);
+
+            if (File.Exists(Checkpoint))
+            {
+                world = LoadWorld(Checkpoint);
+                generation = world.GenerationHistory.Keys.Max();
+                if (world.WorldSettings.Seed != seed || !File.Exists(SnapshotPath()))
+                    throw new InvalidDataException("World checkpoint does not match the experiment");
+            }
+            else
+            {
+                var settings = new WorldGenerationSettings { Seed = seed };
+                switch (arguments[4])
+                {
+                    case "IronRich":
+                        settings.IronLevel = WorldGenerationSettings.CompoundLevel.VeryHigh;
+                        break;
+                    case "SulfurRich":
+                        settings.HydrogenSulfideLevel = WorldGenerationSettings.CompoundLevel.VeryHigh;
+                        break;
+                    case "Default":
+                        break;
+                    default:
+                        throw new ArgumentException("Unknown lab scenario");
+                }
+
+                world = GameProperties.StartNewMicrobeGame(settings).GameWorld;
+                EvolutionTelemetry.Write(SnapshotPath(), world, 0, null, null);
+                SaveProgress();
+            }
+
+            if (generation >= target)
+                Finish(0);
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr(e);
+            Finish(1);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        try
+        {
+            ++generation;
+            var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, generation);
+            var run = Advance(world, seed);
+            EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
+
+            var pause = File.Exists(Path.Combine(directory, "..", "PAUSE"));
+            if (generation % interval == 0 || generation == target || pause)
+                SaveProgress();
+
+            if (generation == target || pause)
+                Finish(0);
+        }
+        catch (Exception e)
+        {
+            GD.PrintErr(e);
+            Finish(1);
+        }
+    }
+
+    internal static AutoEvoRun Advance(GameWorld world, long seed)
+    {
+        // Serial steps keep each worker independent of task scheduling. Match the explorer's application order.
+        var run = new AutoEvoRun(world, AutoEvoRun.GetGlobalCache(null, world.WorldSettings), seed)
+        {
+            TrackMemoryInfo = true,
+        };
+
+        while (!run.Finished)
+            run.OneStep();
+
+        if (!run.WasSuccessful)
+            throw new InvalidOperationException("Auto-Evo aborted");
+
+        var results = run.Results!;
+        run.CalculateAndApplyFinalExternalEffectSizes();
+        results.RegisterNewSpeciesForSummary(world);
+        results.StorePreviousPopulations(world.Map);
+        world.OnTimePassed(1);
+        run.ApplyAllResults(true);
+        ++world.PlayerSpecies.Generation;
+        world.GenerationHistory.Add(world.PlayerSpecies.Generation - 1,
+            new GenerationRecord(world.TotalPassedTime, results.GetSpeciesRecords()));
+        return run;
+    }
+
+    internal static GameWorld LoadWorld(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        using var data = new MemoryStream(bytes, 0, bytes.Length, false, true);
+        var manager = new ThriveArchiveManager();
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        var restored = reader.ReadObjectOrNull<GameWorld>() ??
+            throw new InvalidDataException("Missing world");
+        manager.OnFinishRead(reader);
+        return restored;
+    }
+
+    internal static void SaveWorld(GameWorld current, string path)
+    {
+        using var data = new MemoryStream();
+        var manager = new ThriveArchiveManager();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(current);
+        manager.OnFinishWrite(writer);
+        using (var output = File.Create(path + ".tmp"))
+            data.WriteTo(output);
+
+        File.Move(path + ".tmp", path, true);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            lease?.Dispose();
+
+        base.Dispose(disposing);
+    }
+
+    private string SnapshotPath()
+    {
+        return Path.Combine(directory, $"{generation:D6}.json.gz");
+    }
+
+    private void SaveProgress()
+    {
+        SaveWorld(world, Checkpoint);
+        var progress = Path.Combine(directory, "progress");
+        File.WriteAllText(progress + ".tmp", generation.ToString(CultureInfo.InvariantCulture));
+        File.Move(progress + ".tmp", progress, true);
+        GD.Print("Saved lab generation ", generation);
+    }
+
+    private void Finish(int code)
+    {
+        SetProcess(false);
+        lease?.Dispose();
+        GetTree().Quit(code);
+    }
+}

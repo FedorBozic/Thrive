@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thrive · Evolution laboratory</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1350px;padding:4vw;background:#081921;color:#e5f3f1;
+font:15px system-ui;font-variant-numeric:tabular-nums}header,.bar,nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}h1{font-size:32px;letter-spacing:-1px;margin:6px 0}
+small,label,th,p{color:#9fbcc3}small{letter-spacing:2px;font-weight:700}h2{font-size:18px}
+select,button{font:inherit;background:#132e38;color:#d5f2ef;border:1px solid #375562;border-radius:6px;padding:8px}
+button{cursor:pointer}button[aria-pressed=true]{background:#76e6ca;color:#08242c}article,section{border:1px solid #26434e;
+background:#102731;border-radius:12px;padding:20px;margin:16px 0}section{overflow:auto}section h2{margin-top:0}
+nav{margin:26px 0 4px}strong{font-size:27px;display:block;margin-top:6px}#stats{display:grid;
+grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}article{margin:10px 0 0}svg{display:block;width:100%;
+min-width:570px;max-height:410px}text{fill:#a9c2c7;font-size:13px}input{width:100%;accent-color:#76e6ca}
+table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid #27444e}
+td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#ffc683}#detail{color:#76e6ca}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}meter{width:100%;accent-color:#76e6ca}
+@media(max-width:960px){.columns{display:block}}
+</style>
+<header><div><small>THRIVE &nbsp; / &nbsp; AUTO-EVO</small><h1>Evolution laboratory</h1></div><div id="status"></div></header>
+<nav><label>Focus world &nbsp;<select id="focus"></select></label><label>Measure &nbsp;<select id="measure"></select></label>
+<label><input type="checkbox" id="compare" style="width:auto" checked> Compare worlds</label></nav>
+<main hidden>
+<div id="stats"></div>
+<section><div class="bar"><h2 id="title"></h2><b id="detail"></b></div>
+<svg viewBox="0 0 1060 310" role="img" aria-label="Selected measure by generation"></svg>
+<input type="range" id="cursor" min="0" aria-label="Inspect generation"><div class="bar"><p id="hint"></p>
+<span id="point"></span></div></section>
+<section><h2>World comparison · latest checkpoints</h2><div id="worlds"></div><p id="flags"></p></section>
+<div class="columns">
+<section><h2 id="paths"></h2><div id="distribution"></div></section>
+<section><h2>Largest surviving lineages · latest</h2><div id="leaders"></div></section>
+</div>
+<p>Includes the protected player species. Pathways count species carrying a positive-rate process.
+Source counts use awarded energy and group all prey together. Patch averages indicate availability.
+See the lab guide for units and diagnostic thresholds.</p>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), worlds=data.worlds, focusBox=el('focus'), metric=el('measure'), slider=el('cursor');
+const fmt=x=>x.toLocaleString('en',{maximumSignificantDigits:5});
+el('status').textContent=data.scenario+'   ·   '+data.complete+' / '+data.expected+' complete   ·   '+fmt(data.generations)+' generations';
+const names={richness:'Living species',population:'Population',dominance:'Largest population share',shannon:'Shannon diversity',
+simpson:'Gini–Simpson diversity',appearances:'New IDs',losses:'Disappearing IDs',splits:'Recorded splits',mutations:'Recorded mutations',
+designs:'Distinct system combinations',shapeTypes:'Bacterial shapes',meanColonySize:'Mean group size',
+medianPopulation:'Median population',bacteria:'Bacterial species',volume:'Mean bacterial volume',elongation:'Mean absolute elongation',colonies:'Colony species',
+adapted:'Adapted species',expression:'Mean system expression',occupied:'Occupied niches',niches:'Leaf niches',
+predation:'Occupied predation niches',singleSource:'Single energy source',multiSource:'Multiple energy sources',
+energy:'Awarded energy',Oxygen:'Oxygen',Carbondioxide:'Carbon dioxide',Glucose:'Glucose',Iron:'Iron',
+Hydrogensulfide:'Hydrogen sulfide',Ammonia:'Ammonia',Phosphates:'Phosphates',seconds:'Auto-Evo seconds',heapMiB:'Managed heap (MiB)'};
+for(const [key,label] of Object.entries(names))metric.add(new Option(label,key));
+worlds.forEach((w,i)=>focusBox.add(new Option('Seed '+w.seed,i)));
+function table(id,head,rows){
+ const t=document.createElement('table');
+ for(const row of [head,...rows]){
+  const tr=t.insertRow();
+  for(const value of row){const cell=document.createElement(row===head?'th':'td');
+   if(value instanceof Node)cell.append(value);else cell.textContent=value;
+   tr.append(cell)}
+ }
+ el(id).replaceChildren(t);
+}
+function inspect(){
+ const w=worlds[focusBox.value], i=+slider.value, r=w.rows[i], k=metric.value;
+ el('detail').textContent='Generation '+i+'   ·   '+fmt(r[k]);
+ el('point').textContent='Generation '+i+' of '+w.final.generation;
+ el('stats').replaceChildren(...['richness','population','shannon','colonies','occupied','splits'].map(key=>{
+  const box=document.createElement('article'), label=document.createElement('label'), n=document.createElement('strong');
+  label.textContent=names[key];n.textContent=fmt(r[key]);box.append(label,n);return box;
+ }));
+ const mark=el('mark');mark.setAttribute('x1',mark.dataset.step*i+90);mark.setAttribute('x2',mark.dataset.step*i+90);
+ el('paths').textContent='Pathways · generation '+i;
+ table('distribution',['Process','Species','Prevalence'],Object.entries(r.pathways).sort((a,b)=>b[1]-a[1]).map(([name,n])=>{
+  const bar=document.createElement('meter');bar.max=r.richness;bar.value=n;return [name,n,bar];
+ }));
+}
+function draw(reset=false){
+ const w=worlds[focusBox.value], k=metric.value, group=el('compare').checked?worlds:[w];
+ slider.max=w.final.generation;if(reset)slider.value=slider.max;
+ el('title').textContent=names[k];
+ const maxX=Math.max(1,...group.map(s=>s.final.generation)),step=945/maxX;
+ let maxY=0;for(const s of group)for(const r of s.rows)maxY=Math.max(maxY,r[k]);
+ if(!maxY)maxY=1;
+ const svg=document.querySelector('svg');svg.replaceChildren();
+ function add(tag,attrs,label=''){
+  const node=document.createElementNS(svg.namespaceURI,tag);
+  for(const [name,value] of Object.entries(attrs))node.setAttribute(name,value);
+  node.textContent=label;svg.append(node);return node;
+ }
+ for(let i=0;i<=4;i++){
+  const y=270-62*i;add('line',{x1:90,x2:1035,y1:y,y2:y,stroke:'#294853'});
+  add('text',{x:78,y:y+5,'text-anchor':'end'},fmt(maxY*i/4));
+ }
+ for(let i=0;i<=Math.min(8,maxX);i++){
+  const x=Math.round(i*maxX/Math.min(8,maxX));add('text',{x:90+x*step,y:298,'text-anchor':'middle'},x);
+ }
+ for(const s of [...group.filter(s=>s!==w),w]){
+  const line=add('polyline',{points:s.rows.map((r,i)=>(90+i*step)+','+(270-248*r[k]/maxY)).join(' '),
+   fill:'none',stroke:s===w?'#76e6ca':'#6386a6','stroke-width':s===w?3:1.5});
+  const title=document.createElementNS(svg.namespaceURI,'title');title.textContent='Seed '+s.seed;line.append(title);
+ }
+ add('line',{id:'mark',y1:15,y2:270,stroke:'#ffcb84','stroke-dasharray':'4 4'}).dataset.step=step;
+ el('hint').textContent='Mint · seed '+w.seed+(group.length>1?'      /      Blue · other worlds':'');
+ el('flags').textContent=w.flags.join('   ·   ') || 'No diagnostic thresholds crossed in the selected world.';
+ table('leaders',['Species','ID','Parent','First','Population'],w.leaders.map(l=>[l.name,l.id,l.parent??'—',l.first,fmt(l.lastPopulation)]));
+ table('worlds',['Seed','Generation',names[k],'Peak species','New IDs','Lost IDs','Crashes','Recoveries','Flags'],
+ worlds.map((s,i)=>{const b=document.createElement('button');b.textContent=s.seed;b.setAttribute('aria-pressed',s===w);
+ b.onclick=()=>{focusBox.value=i;draw(true)};return [b,s.final.generation,fmt(s.final[k]),s.peakRichness,s.appearances,s.losses,s.crashes,s.recoveries,s.flags.length]}));
+ inspect();
+}
+slider.oninput=inspect;focusBox.onchange=()=>draw(true);metric.onchange=el('compare').onchange=()=>draw();
+if(worlds.length){document.querySelector('main').hidden=false;draw(true)}
+else el('status').textContent='No checkpoints yet. Regenerate this report when a worker has saved progress.';
+</script>
+</html>

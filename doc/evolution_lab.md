@@ -1,0 +1,115 @@
+# Evolution laboratory
+
+Run the lab from a development checkout with the usual [Thrive setup](setup_instructions.md),
+imported assets, restored packages and Python 3.10 or newer on PATH. No Python packages
+or web server are needed. The PowerShell launcher builds the debug game and finds Godot
+.NET via `-Godot`, `GODOT_BIN`, `godot-mono`, the local ThriveGodot installation or `godot`.
+
+## First experiment
+
+```powershell
+.\Simulate.ps1 -Worlds 2 -Workers 2 -Generations 12 -Seed 32 -Output reports/lab/pilot -Background
+Get-Content reports/lab/pilot/batch.log -Wait
+```
+
+The background command returns a coordinator PID. Ctrl+C stops the log viewer.
+Each worker is a separate headless Godot process with its own profile, engine log and
+worker log. The default is one worker, one world, 50 generations, seed 1 and an output
+folder named by date and time under `reports/lab`. Start small. Later generations can be
+much slower as diversity rises. Each process holds a game world and its history in memory.
+Avoid rebuilding the game or changing its data during an experiment.
+
+Worlds use consecutive signed 64-bit seeds. `Default` uses normal world settings.
+`IronRich` and `SulfurRich` set the iron or hydrogen sulfide level to VeryHigh respectively.
+Use the same seeds in different folders to compare scenarios.
+
+```powershell
+.\Simulate.ps1 -Scenario IronRich -Worlds 2 -Generations 12 -Seed 32 -Output reports/lab/iron
+```
+
+## Progress, interruptions and continuation
+
+The default checkpoint interval is 10 generations. Set `-Checkpoint 5` for more frequent saves.
+The initial state, final generation and orderly pauses also get checkpoints.
+Each world's `progress` contains its last saved generation. Refresh the dashboard from
+saved data at any time, including during a run.
+
+```powershell
+.\Simulate.ps1 -Output reports/lab/pilot -ReportOnly
+```
+
+To pause a running batch, create a marker and wait for the coordinator to finish reporting.
+
+```powershell
+New-Item -ItemType File reports/lab/pilot/PAUSE
+```
+
+Active workers finish their generation and save. Queued worlds wait for the next launch.
+Rename the marker before resuming. After a crash simply resume without creating a marker.
+
+```powershell
+Rename-Item reports/lab/pilot/PAUSE pause-history-1
+.\Simulate.ps1 -Output reports/lab/pilot -Resume -Workers 2 -Background
+```
+
+Include `-Generations 100` with `-Resume` to extend the total target to 100. Completed worlds
+at the target are skipped. Work after the last checkpoint may be recalculated. The launcher
+checks the assembly, project and simulation data fingerprint. Use separate output folders
+when comparing builds. Only resume your own trusted world archives.
+
+## Reading results
+
+- Start with **report.txt** for a short experiment overview. **summary.json** holds the
+  configuration, completed counts, latest world measurements, flags and leading lineages.
+- **dashboard.html** works offline. Choose a world and metric, compare curves and move
+  the generation slider to inspect pathway prevalence. The world and lineage tables
+  always describe the latest checkpoints. Reload the page after regenerating.
+- **experiment.json** records the seed range, scenario, target, Git revision and dirty
+  flag, build fingerprint and engine path. Archive the code separately for experiments
+  run from an uncommitted checkout.
+- Each **world-0001** style directory has a **generations.jsonl** time series and
+  **lineages.json** with IDs, parents, first/last observations, mutation counts and
+  peak populations. IDs are local to one world.
+- **000012.json.gz** is the detailed observation at generation 12. Use Python's
+  `json.load(gzip.open(path))` for a targeted query. Match species and patches by ID.
+  **world.bin** is a Thrive archive for the lab. **resumes.txt** records requested
+  continuation points. Ignore snapshots newer than **progress** until saved.
+
+## Interpretation
+
+Generation zero is the initial world. Each later observation follows one seeded
+Auto-Evo run in serial steps, the explorer's world effects and result application.
+The player is protected from extinction and included in population statistics.
+The seed of each run is derived from the world seed and generation and written to
+the snapshot. Seeds fix inputs. Evolution can diverge across runs, particularly after
+archive reload. Compare distributions over many worlds and separate resumed samples
+when testing reproducibility.
+
+Richness counts living species. Shannon diversity uses natural logarithms and
+Gini–Simpson diversity is one minus the sum of squared population shares.
+Appearances and losses compare successive living IDs. Splits and mutations count
+Auto-Evo records, including events involving short-lived species. They do not count
+all attempted mutations. Age counts observed samples including the first.
+
+Bacterial volume is relative to a reference cell. Shape counts use exact elongation,
+taper and curvature tuples. System combinations count distinct multisets of organelle
+names. Group size includes solitary bacteria. Pathways and pigments count species
+with a positive configured process rate. These describe capacity. Source breadth counts
+distinct positive energy awards by English source description, grouping all prey as one.
+Species without awards contribute to neither breadth category. Niche occupants and
+prey IDs describe selection opportunities, not observed kills.
+
+Oxygen and carbon dioxide use mean ambient levels, iron uses mean chunk availability
+and cloud resources use mean amount times density. Missing compounds contribute zero.
+Patch gains and losses sum positive and negative changes separately as magnitudes.
+They include all world effects. E1 cannot separate gross production, consumption and
+transport from these observations. Energy is the sum of recorded allocations to
+surviving species. Timing covers the Auto-Evo steps and heap figures sample managed
+memory, excluding native memory and archive/report overhead.
+
+Diagnostics highlight a final richness at most half a peak of five or more, a
+dominant share of at least 80% in a multispecies world, 25 generations without
+a split, mismatched patch totals and availability below 10% of initial glucose,
+iron or sulfide. A crash is a one-step population loss of at least half. Recovery
+requires returning to the pre-crash total before another crash is counted.
+These thresholds are prompts for investigation. They have no effect on gameplay.

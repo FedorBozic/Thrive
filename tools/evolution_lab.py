@@ -1,0 +1,385 @@
+"""Headless Thrive experiment runner and offline analysis. Python 3.10+, standard library only."""
+import argparse
+import concurrent.futures
+import gzip
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import statistics
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENARIOS = ("Default", "IronRich", "SulfurRich")
+
+
+def publish(path, content):
+    temp = path.with_suffix(path.suffix + f".{os.getpid()}.tmp")
+    temp.write_text(content, encoding="utf-8")
+    temp.replace(path)
+
+
+def executable(explicit):
+    local = Path.home() / "AppData/Local/Programs/ThriveGodot/Godot_v4.7.2-stable_mono_win64"
+    for name in ([explicit] if explicit else ["godot-mono", local / (local.name + ".exe"), "godot"]):
+        found = shutil.which(str(name))
+        if found:
+            return str(Path(found).resolve())
+    raise SystemExit("Supply -Godot with the path to the Godot .NET executable.")
+
+
+def fingerprint():
+    digest = hashlib.sha256()
+    for path in [ROOT / ".godot/mono/temp/bin/Debug/Thrive.dll", ROOT / "project.godot",
+                 *sorted((ROOT / "simulation_parameters").rglob("*.json"))]:
+        digest.update(path.relative_to(ROOT).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def progress(folder):
+    path = folder / "progress"
+    return int(path.read_text()) if path.exists() else -1
+
+
+def simulate(folder, seed, config, godot):
+    folder.mkdir(exist_ok=True)
+    target = config["generations"]
+    if (folder.parent / "PAUSE").exists():
+        return
+    if progress(folder) >= target:
+        return
+    if progress(folder) >= 0 and not (folder / "world.bin").exists():
+        raise RuntimeError(f"Missing checkpoint in {folder}")
+    if fingerprint() != config["build"]:
+        raise RuntimeError("Build changed during experiment. Pausing new workers.")
+    print(f"{folder.name}   seed {seed}   starting at {max(progress(folder), 0)}", flush=True)
+    # Godot user data (including achievements and disk cache) must be private to each worker.
+    user = str(folder / "profile")
+    env = dict(os.environ, APPDATA=user, XDG_DATA_HOME=user, XDG_CONFIG_HOME=user, XDG_CACHE_HOME=user)
+    command = [godot, "--headless", "--language", "en", "--log-file", str(folder / "engine.log"),
+               "res://src/tools/EvolutionLab.tscn", "--", str(folder), str(seed), str(target),
+               str(config["checkpoint"]), config["scenario"]]
+    boundary = progress(folder)
+    if boundary >= 0:
+        with (folder / "resumes.txt").open("a", encoding="utf-8") as history:
+            history.write(f"{boundary}\n")
+    with (folder / "worker.log").open("ab") as log:
+        result = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
+    if not result.returncode and (folder.parent / "PAUSE").exists():
+        print(f"{folder.name}   paused at {progress(folder)}", flush=True)
+        return
+    if result.returncode or progress(folder) != target:
+        raise RuntimeError(f"Worker failed at {progress(folder)}. See {folder / 'worker.log'}")
+    print(f"{folder.name}   finished generation {target}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--godot")
+    parser.add_argument("--worlds", type=int, default=1)
+    parser.add_argument("--generations", type=int)
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--scenario", choices=SCENARIOS, default="Default")
+    parser.add_argument("--checkpoint", type=int, default=10)
+    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--background", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--resume", action="store_true")
+    mode.add_argument("--report-only", action="store_true")
+    args = parser.parse_args()
+    output = args.output.resolve()
+    manifest = output / "experiment.json"
+    if args.report_only or args.resume:
+        config = json.loads(manifest.read_text(encoding="utf-8"))
+        if config["schema"] != 1:
+            parser.error("Unsupported experiment format")
+        if args.report_only:
+            report(output, config)
+            return
+        if args.generations is not None:
+            if args.generations < config["generations"]:
+                parser.error("Resume can only extend the original target")
+            config["generations"] = args.generations
+    else:
+        if output.exists() and any(p.name not in ("batch.log", "batch.lock", ".gdignore")
+                                   for p in output.iterdir()):
+            parser.error("Choose an empty directory or use -Resume")
+        if not -2**63 <= args.seed <= 2**63 - args.worlds:
+            parser.error("Seed range exceeds signed 64 bits")
+        config = dict(schema=1, scenario=args.scenario, worlds=args.worlds, seed=args.seed,
+                      generations=50 if args.generations is None else args.generations, checkpoint=args.checkpoint)
+    if min(args.workers, config["generations"], config["checkpoint"], config["worlds"]) < 1:
+        parser.error("Worlds, generations, checkpoint and workers must be positive")
+    if (output / "PAUSE").exists():
+        parser.error("Remove the PAUSE marker before resuming")
+    godot = executable(args.godot)
+    output.mkdir(parents=True, exist_ok=True)
+    print(output, flush=True)
+    if args.background:
+        # Re-enter with the original settings after validation. Never use a shell to launch workers.
+        options = (dict(creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
+                   if os.name == "nt" else dict(start_new_session=True))
+        command = [sys.executable, "-u", __file__, *[v for v in sys.argv[1:] if v != "--background"]]
+        with (output / "batch.log").open("ab") as log:
+            process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                       **options)
+        print(f"Batch PID {process.pid}   progress in batch.log")
+        return
+
+    # Avoid duplicate launches against a live manifest. The OS releases the lock on exit or crash.
+    with (output / "batch.lock").open("a+b") as lock:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            parser.error("This experiment already has a running batch")
+        if not args.resume and manifest.exists():
+            parser.error("Experiment already exists")
+        (output / ".gdignore").touch()
+        batch(args, output, manifest, config, godot)
+
+
+def batch(args, output, manifest, config, godot):
+    subprocess.run(["dotnet", "build", "Thrive.csproj", "--no-restore", "-v:q"], cwd=ROOT, check=True)
+    build = fingerprint()
+    if args.resume and config["build"] != build:
+        parser.error("Assembly or simulation data changed. Start a new experiment.")
+    config["build"] = build
+    config["godot"] = godot
+    if not args.resume:
+        config["revision"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        config["dirty"] = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT))
+    publish(manifest, json.dumps(config, indent=2))
+    errors = []
+    start = time.monotonic()
+    with concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
+        futures = [pool.submit(simulate, output / f"world-{i+1:04}", config["seed"] + i, config, godot)
+                   for i in range(config["worlds"])]
+        for future in concurrent.futures.as_completed(futures):
+            if error := future.exception():
+                errors.append(str(error))
+                print(error, file=sys.stderr)
+    print(f"Simulation wall time {time.monotonic() - start:.1f}s")
+    report(output, config)
+    if errors:
+        raise SystemExit(1)
+
+
+
+def ratio(part, total):
+    return part / total if total else 0
+
+
+def summarise(sample, previous, lines, last_resources):
+    species = sample["Species"]
+    patches = sample["Patches"]
+    events = {e["ID"]: e for e in sample["Events"]}
+    ids = {s["ID"] for s in species}
+    generation = sample["Generation"]
+    total = sum(s["Population"] for s in species)
+    fractions = [ratio(s["Population"], total) for s in species]
+    bacteria = [s for s in species if s["IsBacteria"]]
+    leaves = [n for p in patches for n in p["Niches"]]
+    occupied = [n for n in leaves if n["Occupant"] is not None]
+    resources = {}
+    rises, falls = {}, {}
+    for name in ("Oxygen", "Carbondioxide", "Glucose", "Hydrogensulfide", "Ammonia", "Phosphates", "Iron"):
+        values = {}
+        for patch in patches:
+            compound = patch["Compounds"].get(name, {})
+            if name == "Iron":
+                value = patch["Iron"]
+            elif name in ("Oxygen", "Carbondioxide"):
+                value = compound.get("Ambient", 0)
+            else:
+                value = compound.get("Amount", 0) * compound.get("Density", 0)
+            values[patch["ID"]] = value
+        resources[name] = statistics.fmean(values.values())
+        prior = last_resources.get(name, {})
+        changes = [value - prior.get(key, value) for key, value in values.items()]
+        rises[name] = sum(max(change, 0) for change in changes)
+        falls[name] = sum(max(-change, 0) for change in changes)
+        last_resources[name] = values
+
+    pathways = {}
+    pigments = {}
+    breadth = []
+    adaptations = 0
+    expression = []
+    mismatches = 0
+    energy = 0
+    designs = set()
+    sizes = []
+    for s in species:
+        key = s["ID"]
+        population = s["Population"]
+        if sum(p["Population"].get(str(key), 0) for p in patches) != population:
+            mismatches += 1
+        lineage = lines.setdefault(key, dict(id=key, name=s["FormattedName"], parent=events.get(key, {}).get("Parent"),
+                                             first=generation, peak=0, mutations=0))
+        lineage.update(last=generation, peak=max(population, lineage["peak"]), lastPopulation=population)
+        lineage["mutations"] += int(events.get(key, {}).get("Mutation") is not None)
+        designs.add(tuple(sorted(system["InternalName"] for system in s["Systems"])))
+        sizes.append(population)
+        processes = [p for system in s["Systems"] for p in system["Pathways"] if p["Rate"] * p["SpeedMultiplier"] > 0]
+        for name in {p["InternalName"] for p in processes}:
+            pathways[name] = pathways.get(name, 0) + 1
+        for pigment in {p["Pigment"] for p in processes} - {"None"}:
+            pigments[pigment] = pigments.get(pigment, 0) + 1
+        if s["IsBacteria"]:
+            expression.extend(system["Expression"] for system in s["Systems"])
+            adaptations += any(any(system["Protein"][k] for k in ("Quality", "Bias", "Local"))
+                               for system in s["Systems"])
+        # Distinct sources actually awarded energy, merging prey IDs into one predation category.
+        sources = set()
+        for patch in s["Energy"]:
+            energy += patch["TotalEnergyGathered"]
+            for source in patch["Sources"]:
+                if source["CurrentSpeciesEnergy"] > 0:
+                    label = source["Source"]
+                    sources.add("predation" if "url=species:" in label else label)
+        if sources:
+            breadth.append(len(sources))
+
+    counts = dict(richness=len(ids), population=total, dominance=max(fractions, default=0),
+                  shannon=-sum(p * math.log(p) for p in fractions if p),
+                  simpson=1 - sum(p*p for p in fractions) if total else 0,
+                  appearances=len(ids - previous) if generation else 0, losses=len(previous - ids),
+                  splits=sum(e["Parent"] is not None for e in events.values()),
+                  mutations=sum(e["Mutation"] is not None for e in events.values()),
+                  colonies=sum(s["ColonySize"] > 1 for s in bacteria),
+                  bacteria=len(bacteria), adapted=adaptations, designs=len(designs),
+                  medianPopulation=statistics.median(sizes) if sizes else 0,
+                  meanColonySize=ratio(sum(s["ColonySize"] for s in bacteria), len(bacteria)),
+                  shapeTypes=len({(s["Elongation"], s["Taper"], s["Curvature"]) for s in bacteria}),
+                  volume=ratio(sum(s["RelativeVolume"] for s in bacteria), len(bacteria)),
+                  elongation=ratio(sum(abs(s["Elongation"]) for s in bacteria), len(bacteria)),
+                  expression=ratio(sum(expression), len(expression)),
+                  occupied=len(occupied), niches=len(leaves),
+                  predation=sum(n["Prey"] is not None for n in occupied),
+                  singleSource=breadth.count(1), multiSource=len(breadth)-breadth.count(1),
+                  energy=energy, mismatches=mismatches, seconds=sample["Seconds"],
+                  heapMiB=sample["HeapBytes"] / 2**20, **resources)
+    return dict(generation=generation, **counts, pathways=pathways, pigments=pigments,
+                patchGains=rises, patchLosses=falls), ids
+
+
+def diagnose(rows):
+    findings = []
+    peak = 0
+    last_split = 0
+    crashes = 0
+    recoveries = 0
+    baseline = None
+    for i, row in enumerate(rows):
+        peak = max(peak, row["richness"])
+        if row["splits"]:
+            last_split = i
+        if i and baseline is None and row["population"] <= rows[i-1]["population"] / 2:
+            baseline = rows[i-1]["population"]
+            crashes += 1
+        if baseline and row["population"] >= baseline:
+            recoveries += 1
+            baseline = None
+    final = rows[-1]
+    if crashes > recoveries:
+        findings.append("Population has not recovered from a single-step drop of at least 50%")
+    if peak >= 5 and final["richness"] <= peak / 2:
+        findings.append("Final richness at most half its peak")
+    if final["richness"] >= 2 and final["dominance"] >= 0.8:
+        findings.append("One species holds at least 80% of final population")
+    if final["generation"] - last_split >= 25:
+        findings.append("No recorded split in the last 25 generations")
+    if any(row["mismatches"] for row in rows):
+        findings.append("Patch totals differ from global populations")
+    for name in ("Glucose", "Iron", "Hydrogensulfide"):
+        if rows[0][name] > 0 and final[name] < rows[0][name] * 0.1:
+            findings.append(f"{name} availability below 10% of initial mean")
+    return dict(peakRichness=peak, crashes=crashes, recoveries=recoveries, flags=findings,
+                appearances=sum(r["appearances"] for r in rows), losses=sum(r["losses"] for r in rows),
+                splits=sum(r["splits"] for r in rows), mutations=sum(r["mutations"] for r in rows),
+                runSeconds=sum(r["seconds"] for r in rows), peakMiB=max(r["heapMiB"] for r in rows))
+
+
+def report(output, config):
+    worlds = []
+    for i in range(config["worlds"]):
+        folder = output / f"world-{i+1:04}"
+        seed = config["seed"] + i
+        rows, previous, lines, last_resources = [], set(), {}, {}
+        history = folder / "resumes.txt"
+        resumes = [int(n) for n in history.read_text().splitlines()] if history.exists() else []
+        for generation in range(progress(folder) + 1):
+            with gzip.open(folder / f"{generation:06}.json.gz") as stream:
+                sample = json.load(stream)
+            if sample["Seed"] != seed or sample["Generation"] != generation:
+                raise ValueError(f"Unexpected seed or generation in {folder} at {generation}")
+            row, previous = summarise(sample, previous, lines, last_resources)
+            rows.append(row)
+        if not rows:
+            continue
+        publish(folder / "generations.jsonl", "".join(json.dumps(r) + "\n" for r in rows))
+        publish(folder / "lineages.json", json.dumps(list(lines.values())))
+        living = [lines[key] for key in previous]
+        ages = [rows[-1]["generation"] - line["first"] + 1 for line in living]
+        stats = diagnose(rows)
+        stats["resumes"] = resumes
+        if resumes:
+            stats["flags"].append("Checkpoint reload requested after generation " + ", ".join(map(str, resumes)))
+        worlds.append(dict(world=i+1, seed=str(seed), **stats, medianAge=statistics.median(ages) if ages else 0,
+                           final=rows[-1], rows=rows, leaders=sorted(living, key=lambda l: -l["lastPopulation"])[:10]))
+
+    complete = sum(w["final"]["generation"] == config["generations"] for w in worlds)
+    steps = sum(w["final"]["generation"] for w in worlds)
+    totals = dict(complete=complete, generations=steps, expected=config["worlds"])
+    text = [f"THRIVE   {config['scenario']}   {complete}/{config['worlds']} complete   {steps} generations",
+            f"First seed {config['seed']}   target {config['generations']}   build {config['build'][:12]}"]
+    if worlds:
+        text.append("Latest checkpoints (including partial worlds)")
+        for key in ("richness", "population", "shannon", "dominance", "volume", "colonies", "designs",
+                    "shapeTypes", "predation", "adapted",
+                    "singleSource", "multiSource", "Oxygen", "Glucose", "Iron"):
+            values = [w["final"][key] for w in worlds]
+            text.append(f"{key:16} median {statistics.median(values):.4g}   range {min(values):.4g} to {max(values):.4g}")
+        text.append(f"Median surviving lineage age {statistics.median(w['medianAge'] for w in worlds):.1f} "
+                    "(median of world medians, in samples)")
+        for group in ("pathways", "pigments"):
+            counts = {}
+            for w in worlds:
+                for key, value in w["final"][group].items():
+                    counts[key] = counts.get(key, 0) + value
+            top = sorted(counts, key=counts.get, reverse=True)[:6]
+            text.append(f"Most prevalent {group} (species counts)   " +
+                        (", ".join(f"{key} {counts[key]}" for key in top) or "none"))
+        seconds = sum(w["runSeconds"] for w in worlds)
+        text.append(f"Auto-Evo {ratio(seconds, steps):.3f} s/generation   peak managed heap "
+                    f"{max(w['peakMiB'] for w in worlds):.1f} MiB")
+        for key in ("appearances", "losses", "splits", "mutations", "crashes", "recoveries"):
+            text.append(f"{key:16} {sum(w[key] for w in worlds)}")
+        for flag in sorted({flag for w in worlds for flag in w["flags"]}):
+            hits = [w["seed"] for w in worlds if flag in w["flags"]]
+            text.append(f"{len(hits)}/{len(worlds)}  {flag}  (first seeds {', '.join(hits[:5])})")
+    text.append("Source counts describe awarded energy. Resources are patch means. Player extinction is disabled.")
+    summary = dict(config=config, **totals, worlds=[{k: v for k, v in w.items() if k != "rows"} for w in worlds])
+    publish(output / "summary.json", json.dumps(summary, indent=2))
+    publish(output / "report.txt", "\n".join(text) + "\n")
+    template = Path(__file__).with_name("evolution_lab.html").read_text(encoding="utf-8")
+    data = json.dumps(dict(**totals, scenario=config["scenario"], target=config["generations"], worlds=worlds),
+                      separators=(",", ":")).replace("<", "\\u003c")
+    publish(output / "dashboard.html", template.replace("/*DATA*/", data))
+    print("\n".join(text))
+
+
+if __name__ == "__main__":
+    main()

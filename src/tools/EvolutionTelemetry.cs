@@ -1,0 +1,136 @@
+﻿using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text.Json;
+using AutoEvo;
+using Systems;
+
+/// <summary>
+///   Writes detached observations after results are applied. Energy and niches describe the preceding selection.
+/// </summary>
+internal static class EvolutionTelemetry
+{
+    public static void Write(string path, GameWorld world, int generation, long? seed, AutoEvoRun? run)
+    {
+        var records = world.GenerationHistory[generation].AllSpeciesData;
+        var results = run?.Results;
+        var trees = results?.InspectPatchMicheData();
+        var sample = new
+        {
+            Generation = generation,
+            world.WorldSettings.Seed,
+            RunSeed = seed,
+            world.TotalPassedTime,
+            Seconds = run?.RunDuration.TotalSeconds ?? 0,
+            HeapBytes = run?.PeakMemoryUsage ?? 0,
+            Player = world.PlayerSpecies.ID,
+            Events = records.Select(r => new
+            {
+                ID = r.Key,
+                Parent = r.Value.SplitFromID,
+                Mutation = r.Value.MutatedPropertiesID,
+                r.Value.Population,
+            }),
+            Species = world.Species.Values.OfType<MicrobeSpecies>().Where(s => s.Population > 0).Select(s => new
+            {
+                s.ID,
+                s.FormattedName,
+                s.Population,
+                s.IsBacteria,
+                s.ColonySize,
+                s.CompactColony,
+                s.BaseHexSize,
+                s.Morphology.RelativeVolume,
+                s.Morphology.Elongation,
+                s.Morphology.Taper,
+                s.Morphology.Curvature,
+                s.Morphology.GrowthShare,
+                s.Morphology.TransportShare,
+                s.Physiology,
+                Systems = s.Organelles.Organelles.Select(o => new
+                {
+                    o.Definition.InternalName,
+                    Expression = o.Upgrades?.Expression ?? 1,
+                    Development = o.Upgrades?.Development ?? 0,
+                    Protein = o.Upgrades?.Protein ?? default,
+                    Pathways = ProcessSystem.GetOrganelleProcesses(o).Select(p => new
+                    {
+                        p.Process.InternalName,
+                        Pigment = p.Process.Pigment.ToString(),
+                        p.Rate,
+                        p.SpeedMultiplier,
+                    }),
+                }),
+                Energy = Energy(results, s),
+            }),
+            Patches = world.Map.Patches.Values.Select(p => new
+            {
+                p.ID,
+                Biome = p.BiomeType.ToString(),
+                p.Biome.Ph,
+                p.Biome.Pressure,
+                Iron = p.GetTotalChunkCompoundAmount(Compound.Iron),
+                Compounds = p.Biome.Compounds.ToDictionary(c => c.Key.ToString(),
+                    c => new { c.Value.Amount, c.Value.Density, c.Value.Ambient }),
+                Population = p.SpeciesInPatch.ToDictionary(s => s.Key.ID, s => s.Value),
+                Niches = Niches(trees?.GetValueOrDefault(p)),
+            }),
+        };
+
+        using (var output = new GZipStream(File.Create(path + ".tmp"), CompressionLevel.Fastest))
+            JsonSerializer.Serialize(output, sample);
+
+        File.Move(path + ".tmp", path, true);
+    }
+
+    private static IEnumerable<object> Energy(RunResults? results, Species species)
+    {
+        if (results == null || !results.SpeciesHasResults(species))
+            yield break;
+
+        foreach (var (patch, energy) in results.GetPatchEnergyResults(species))
+        {
+            yield return new
+            {
+                patch.ID,
+                energy.TotalEnergyGathered,
+                energy.IndividualCost,
+                Sources = energy.PerNicheEnergy.Select(n => new
+                {
+                    n.Key.TranslationKey,
+                    Source = n.Key.ToString(),
+                    n.Value.CurrentSpeciesEnergy,
+                    n.Value.TotalAvailableEnergy,
+                    n.Value.CurrentSpeciesFitness,
+                    n.Value.TotalFitness,
+                }),
+            };
+        }
+    }
+
+    private static IEnumerable<object> Niches(Miche? root)
+    {
+        if (root == null)
+            yield break;
+
+        var leaves = new List<Miche>();
+        root.GetLeafNodes(leaves);
+        foreach (var leaf in leaves)
+        {
+            yield return new
+            {
+                Pressure = leaf.Pressure.GetType().Name,
+                Compound = leaf.Pressure switch
+                {
+                    EnvironmentalCompoundPressure environment => environment.GetUsedCompoundType().ToString(),
+                    CompoundCloudPressure cloud => cloud.GetUsedCompoundType().ToString(),
+                    ChunkCompoundPressure chunk => chunk.GetUsedCompoundType().ToString(),
+                    _ => null,
+                },
+                Occupant = leaf.Occupant?.ID,
+                Prey = (leaf.Pressure as PredationEffectivenessPressure)?.Prey.ID,
+            };
+        }
+    }
+}
