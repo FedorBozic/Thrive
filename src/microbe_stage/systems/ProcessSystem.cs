@@ -132,7 +132,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             int resultCount = result.Count;
             for (int j = 0; j < resultCount; ++j)
             {
-                if (result[j].Process == processKey)
+                if (result[j].Process == processKey && result[j].Protein == process.Protein)
                 {
                     var replacedEntry = result[j];
 
@@ -157,6 +157,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
                         // Add without copying the base rate as that is outdated data we don't want to add to
                         result[j] = new TweakedProcess(processKey, process.Rate)
                         {
+                            Protein = process.Protein,
                             SpeedMultiplier = replacedEntry.SpeedMultiplier,
                             Marked = true,
                         };
@@ -166,6 +167,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
                         // Add to the existing rate. As TweakedProcess is a struct, this doesn't allocate memory
                         result[j] = new TweakedProcess(processKey, process.Rate + replacedEntry.Rate)
                         {
+                            Protein = process.Protein,
                             SpeedMultiplier = replacedEntry.SpeedMultiplier,
                             Marked = true,
                         };
@@ -182,6 +184,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             // If not found, then create a new result
             result.Add(new TweakedProcess(processKey, process.Rate)
             {
+                Protein = process.Protein,
                 Marked = true,
             });
         }
@@ -766,7 +769,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         result.Efficiency = efficiency;
 
         // Apply capacity and speed together so equal products give identical process information.
-        speedFactor *= process.Rate * speedModifier;
+        speedFactor *= process.Rate * speedModifier * process.Protein.Factor(process.Process, biome);
 
         // Note that we don't consider storage constraints here, so we don't use spaceConstraintModifier calculations
 
@@ -1415,7 +1418,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         // Bool for can your cell do the process
         bool canDoProcess = true;
 
-        float effectiveRate = process.Rate * overallSpeedModifier;
+        float effectiveRate = process.Rate * overallSpeedModifier * process.Protein.Factor(processData, biome!);
 
         float environmentModifier = Photosynthesis.Efficiency(processData.Pigment, spectrum);
 

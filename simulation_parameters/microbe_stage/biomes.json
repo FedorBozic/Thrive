@@ -42,6 +42,7 @@
     "CompoundCloudBrightness": 1.3,
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 8.1,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -244,6 +245,7 @@
     "GasVolume": 1,
     "TemperatureVarianceScale": 70,
     "Conditions": {
+      "Ph": 5.5,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -922,6 +924,7 @@
     "GasVolume": 1,
     "TemperatureVarianceScale": 20,
     "Conditions": {
+      "Ph": 8.4,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -1337,6 +1340,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.7,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -1564,6 +1568,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.6,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -2098,6 +2103,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.9,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -2411,6 +2417,7 @@
     "GasVolume": 1,
     "TemperatureVarianceScale": 15,
     "Conditions": {
+      "Ph": 8.0,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -3073,6 +3080,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.2,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -3530,6 +3538,7 @@
     "CompoundCloudBrightness": 1.1,
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 8.1,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -3859,6 +3868,7 @@
     "GasVolume": 1,
     "TemperatureVarianceScale": 18,
     "Conditions": {
+      "Ph": 7.5,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -4300,6 +4310,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.8,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",

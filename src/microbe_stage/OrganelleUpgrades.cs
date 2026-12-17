@@ -8,7 +8,7 @@ using SharedBase.Archive;
 /// </summary>
 public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IReadOnlyOrganelleUpgrades
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     private float expression = 1;
     private volatile ExpressedProcesses? cachedProcesses;
@@ -21,6 +21,10 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
         get => expression;
         set => expression = BacterialExpression.Clamp(value);
     }
+
+    public ProteinAdaptation Protein { get; set; }
+
+    public int Development { get; set; }
 
     /// <summary>
     ///   A list of "feature" names that have been unlocked for this organelle. Depends on the organelle components
@@ -51,6 +55,8 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
             ModifiableUnlockedFeatures = reader.ReadObject<List<string>>(),
             CustomUpgradeData = reader.ReadObjectOrNull<IComponentSpecificUpgrades>(),
             Expression = version >= 2 ? reader.ReadFloat() : 1,
+            Protein = version >= 3 ? ProteinAdaptation.Read(reader) : default,
+            Development = version >= 4 ? Math.Clamp(reader.ReadInt32(), 0, BiochemicalHistory.Mature) : 0,
         };
     }
 
@@ -59,6 +65,8 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
         writer.WriteObject(ModifiableUnlockedFeatures);
         writer.WriteObjectOrNull(CustomUpgradeData);
         writer.Write(Expression);
+        Protein.Write(writer);
+        writer.Write(Development);
     }
 
     // Definitions and override lists are shared. Publish a complete snapshot so parallel predictions
@@ -66,31 +74,38 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
     public List<TweakedProcess> GetExpressedProcesses(List<TweakedProcess> source)
     {
         float level = Expression;
-        if (level == 1 || source.Count == 0)
+        if ((level == 1 && Protein == default && Development == 0) || source.Count == 0)
             return source;
 
         var cached = cachedProcesses;
-        if (cached != null && ReferenceEquals(cached.Source, source) && cached.Level == level)
+        if (cached != null && ReferenceEquals(cached.Source, source) && cached.Level == level &&
+            cached.Protein == Protein && cached.Development == Development)
+        {
             return cached.Result;
+        }
 
         var result = new List<TweakedProcess>(source.Count);
-        float output = BacterialExpression.Output(level);
+        float output = BacterialExpression.Output(level) * BiochemicalHistory.Activity(Development);
         foreach (var item in source)
         {
             var process = item;
             process.Rate *= output;
+            process.Protein = Protein;
             result.Add(process);
         }
 
-        cachedProcesses = new ExpressedProcesses(source, level, result);
+        cachedProcesses = new ExpressedProcesses(source, level, Protein, Development, result);
         return result;
     }
 
     public bool Equals(OrganelleUpgrades? other)
     {
         // TODO: allow default value to equal null, see: https://github.com/Revolutionary-Games/Thrive/issues/4091
-        if (other == null || Expression != other.Expression)
+        if (other == null || Expression != other.Expression || Protein != other.Protein ||
+            Development != other.Development)
+        {
             return false;
+        }
 
         if (!UnlockedFeatures.SequenceEqual(other.UnlockedFeatures))
             return false;
@@ -114,6 +129,8 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
         return new OrganelleUpgrades
         {
             Expression = Expression,
+            Development = Development,
+            Protein = Protein,
             ModifiableUnlockedFeatures = new List<string>(UnlockedFeatures),
             CustomUpgradeData = (IComponentSpecificUpgrades?)CustomUpgradeData?.Clone(),
         };
@@ -121,7 +138,8 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
 
     public override int GetHashCode()
     {
-        var unlockedFeaturesHash = 17 ^ (Expression == 1 ? 0 : Expression.GetHashCode());
+        var unlockedFeaturesHash = 17 ^ Protein.GetHashCode() ^ Development ^
+            (Expression == 1 ? 0 : Expression.GetHashCode());
         foreach (var feature in UnlockedFeatures)
             unlockedFeaturesHash = unlockedFeaturesHash * 31 + feature.GetHashCode();
 
@@ -137,5 +155,6 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
             (CustomUpgradeData != null ? CustomUpgradeData.GetVisualHashCode() : 1) * 1151;
     }
 
-    private sealed record ExpressedProcesses(List<TweakedProcess> Source, float Level, List<TweakedProcess> Result);
+    private sealed record ExpressedProcesses(List<TweakedProcess> Source, float Level, ProteinAdaptation Protein,
+        int Development, List<TweakedProcess> Result);
 }

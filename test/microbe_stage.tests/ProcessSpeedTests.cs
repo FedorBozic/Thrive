@@ -14,6 +14,47 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class ProcessSpeedTests
 {
+    [TestCase("bacterial_rhodopsin")]
+    [TestCase("bacterial_sulfidePhototrophy")]
+    [TestCase("bacterial_photoferrotrophy")]
+    public void PhototrophicInnovationsRequireLightAndDoNotProduceOxygen(string name)
+    {
+        var process = SimulationParameters.Instance.GetBioProcess(name);
+        var dark = CreateBiome(process, 0);
+        AssertClose(Run(process, dark, 1, 1, 1).Speed, 0);
+        var light = CreateBiome(process);
+        var actual = Run(process, light, 1, 1, 1);
+        AssertThat(actual.Speed > 0).IsTrue();
+        AssertClose(actual.After.GetValueOrDefault(Compound.Oxygen), 0);
+        bool pump = name == "bacterial_rhodopsin";
+        AssertThat(actual.After.GetValueOrDefault(Compound.ATP) > 0).IsEqual(pump);
+        AssertThat(actual.After.GetValueOrDefault(Compound.Glucose) > 0).IsEqual(!pump);
+        if (pump)
+            return;
+
+        var donor = name == "bacterial_photoferrotrophy" ? Compound.Iron : Compound.Hydrogensulfide;
+        AssertThat(actual.Before[donor] > actual.After[donor]).IsTrue();
+        var bag = new CompoundBag(100);
+        RunProcesses([new TweakedProcess(process)], bag, light, 1, 1);
+        AssertClose(bag.GetCompoundAmount(Compound.Glucose), 0);
+    }
+
+    [TestCase("glycolysis")]
+    [TestCase("chromatophore_photosynthesis")]
+    public void SpecializedProteinAgreesWithLiveProcessSpeed(string name)
+    {
+        var process = SimulationParameters.Instance.GetBioProcess(name);
+        var biome = CreateBiome(process, 1);
+        var protein = new ProteinAdaptation(3, -2, 3, ProteinAdaptation.PatchTemperature(biome), biome.Ph);
+        var active = new TweakedProcess(process, 1) { Protein = protein };
+        var predicted = ProcessSystem.CalculateProcessMaximumSpeed(active, 1, biome, CompoundAmountType.Current, false);
+        var baseline = Run(process, biome, 1, 1, 1);
+        var actual = Run(process, biome, 1, 1, 1, protein: protein);
+        AssertThat(actual.Speed > 0).IsTrue();
+        AssertClose(actual.Speed, baseline.Speed * protein.Factor(process, biome));
+        AssertClose(predicted.CurrentSpeed, actual.Speed);
+    }
+
     [TestCase("glycolysis")]
     [TestCase("respiration")]
     [TestCase("photosynthesis")]
@@ -22,6 +63,9 @@ public class ProcessSpeedTests
     [TestCase("chromatophore_photosynthesis")]
     [TestCase("chromatophore_photosynthesisRed")]
     [TestCase("chromatophore_photosynthesisPurple")]
+    [TestCase("bacterial_rhodopsin")]
+    [TestCase("bacterial_sulfidePhototrophy")]
+    [TestCase("bacterial_photoferrotrophy")]
     public void MaximumSpeed_AgreesWithRuntimeAndStoichiometry(string processName)
     {
         var process = SimulationParameters.Instance.GetBioProcess(processName);
@@ -391,7 +435,8 @@ public class ProcessSpeedTests
     }
 
     private static RunResult Run(BioProcess process, BiomeConditions biome, float rate, float modifier, float delta,
-        float? glucose = null, float? atpCapacity = null, float manual = 1, float toxin = 0)
+        float? glucose = null, float? atpCapacity = null, float manual = 1, float toxin = 0,
+        ProteinAdaptation protein = default)
     {
         var bag = new CompoundBag(0);
         foreach (var compound in SimulationParameters.Instance.GetAllCompounds().Values)
@@ -407,7 +452,7 @@ public class ProcessSpeedTests
             bag.Compounds[Compound.Glucose] = glucose.Value;
 
         var before = new Dictionary<Compound, float>(bag.Compounds);
-        var tweaked = new TweakedProcess(process, rate) { SpeedMultiplier = manual };
+        var tweaked = new TweakedProcess(process, rate) { SpeedMultiplier = manual, Protein = protein };
         var statistics = RunProcesses(new List<TweakedProcess> { tweaked }, bag, biome, modifier, delta, toxin);
         var speed = statistics.Processes.TryGetValue(tweaked, out var processStatistics) ?
             processStatistics.CurrentSpeed :

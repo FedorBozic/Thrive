@@ -336,5 +336,39 @@
     "Outputs": {
       "luciferase": 1.5
     }
+  },
+  "bacterial_rhodopsin": {
+    "Name": "RHODOPSIN",
+    "Pigment": "Purple",
+    "Inputs": {
+      "sunlight": 1
+    },
+    "Outputs": {
+      "atp": 2.2
+    }
+  },
+  "bacterial_sulfidePhototrophy": {
+    "Name": "SULFIDE_PHOTOTROPHY",
+    "Pigment": "Red",
+    "Inputs": {
+      "sunlight": 1,
+      "carbondioxide": 0.081,
+      "hydrogensulfide": 0.03
+    },
+    "Outputs": {
+      "glucose": 0.024
+    }
+  },
+  "bacterial_photoferrotrophy": {
+    "Name": "PHOTOFERROTROPHY",
+    "Pigment": "Purple",
+    "Inputs": {
+      "sunlight": 1,
+      "carbondioxide": 0.081,
+      "iron": 0.035
+    },
+    "Outputs": {
+      "glucose": 0.022
+    }
   }
 }

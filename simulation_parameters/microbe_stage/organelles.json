@@ -1727,5 +1727,102 @@
       "calciumCarbonate",
       "silica"
     ]
+  },
+  "rhodopsin": {
+    "MPCost": 20,
+    "AutoEvoCanPlace": false,
+    "Innovation": "Pump",
+    "EditorButtonOrder": 1,
+    "InitialComposition": {
+      "ammonia": 0.8,
+      "phosphates": 0.6
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {
+      "bacterial_rhodopsin": 1
+    },
+    "Components": {},
+    "Density": 1200,
+    "Graphics": {
+      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    },
+    "Name": "RHODOPSIN",
+    "Description": "RHODOPSIN_DESCRIPTION",
+    "ProcessesDescription": "RHODOPSIN_DESCRIPTION",
+    "ProductionColour": "#bc8bd9",
+    "ConsumptionColour": "#e5b06a",
+    "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
+    "EditorButtonGroup": "Hidden"
+  },
+  "sulfidePhototrophy": {
+    "MPCost": 30,
+    "AutoEvoCanPlace": false,
+    "Innovation": "Sulfur",
+    "EditorButtonOrder": 2,
+    "InitialComposition": {
+      "ammonia": 0.8,
+      "phosphates": 0.6
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {
+      "bacterial_sulfidePhototrophy": 1
+    },
+    "Components": {},
+    "Density": 1200,
+    "Graphics": {
+      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    },
+    "Name": "SULFIDE_PHOTOTROPHY",
+    "Description": "SULFIDE_PHOTOTROPHY_DESCRIPTION",
+    "ProcessesDescription": "SULFIDE_PHOTOTROPHY_DESCRIPTION",
+    "ProductionColour": "#bf6446",
+    "ConsumptionColour": "#e5b06a",
+    "IconPath": "res://assets/textures/gui/bevel/parts/ChemoproteinsIcon.png",
+    "EditorButtonGroup": "Hidden"
+  },
+  "photoferrotrophy": {
+    "MPCost": 30,
+    "AutoEvoCanPlace": false,
+    "Innovation": "Iron",
+    "EditorButtonOrder": 3,
+    "InitialComposition": {
+      "ammonia": 0.8,
+      "phosphates": 0.6
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {
+      "bacterial_photoferrotrophy": 1
+    },
+    "Components": {},
+    "Density": 1200,
+    "Enzymes": {
+      "rusticyanin": 1
+    },
+    "IronBreakdownEfficiency": 1,
+    "Graphics": {
+      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    },
+    "Name": "PHOTOFERROTROPHY",
+    "Description": "PHOTOFERROTROPHY_DESCRIPTION",
+    "ProcessesDescription": "PHOTOFERROTROPHY_DESCRIPTION",
+    "ProductionColour": "#8d699e",
+    "ConsumptionColour": "#e5b06a",
+    "IconPath": "res://assets/textures/gui/bevel/parts/RusticyaninIcon.png",
+    "EditorButtonGroup": "Hidden"
   }
 }

@@ -592,6 +592,12 @@ descriptionLabel = NodePath("../metabolosome/MarginContainer/VBoxContainer/Descr
 DisplayDelay = 0.0
 Positioning = 1
 
+[node name="rhodopsin" parent="GroupHolder/processesProduction" instance=ExtResource("1")]
+visible = false
+layout_mode = 0
+DisplayDelay = 0.0
+Positioning = 1
+
 [node name="chromatophore" parent="GroupHolder/processesProduction" unique_id=319091486 instance=ExtResource("1")]
 visible = false
 layout_mode = 0

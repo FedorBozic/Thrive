@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 17:40+0100\n"
+"POT-Creation-Date: 2026-12-17 22:30+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -488,11 +488,29 @@ msgstr "Backspace"
 msgid "BACK_TO_SETTINGS"
 msgstr "Back to Settings"
 
+msgid "BACTERIAL_AFFINITY"
+msgstr "High affinity  {0}/4"
+
 msgid "BACTERIAL_ALLOCATION"
 msgstr "Protein allocation"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr "These shares add up to 100%. Growth proteins help the cell divide sooner. Transporters collect compounds from the water. Both leave fewer proteins for metabolism. Multipliers show rates relative to a standard cell."
+
+msgid "BACTERIAL_BALANCED"
+msgstr "Balanced"
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr "Minus favours scarce nutrients. Plus favours fast turnover in rich patches."
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr "Catalysis  {0}/8   ×{1}"
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr "More output per protein. Each step gives a smaller gain."
+
+msgid "BACTERIAL_EVOLVE"
+msgstr "Evolve proteins"
 
 msgid "BACTERIAL_GENERATION_LIMIT"
 msgstr "Protein limit this generation  ×{0}"
@@ -502,6 +520,12 @@ msgstr "Cell growth"
 
 msgid "BACTERIAL_INVESTMENT"
 msgstr "Protein use  ×{0}"
+
+msgid "BACTERIAL_LOCAL"
+msgstr "Local adaptation  {0}/4"
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr "Specialists work faster near their optimum and slower in other conditions."
 
 msgid "BACTERIAL_MACHINERY"
 msgstr "Machinery"
@@ -515,8 +539,17 @@ msgstr "Metabolism"
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr "Morphology"
 
+msgid "BACTERIAL_OPTIMUM"
+msgstr "Optimum   {0} °C    pH {1}"
+
 msgid "BACTERIAL_OUTPUT"
 msgstr "Output  ×{0}"
+
+msgid "BACTERIAL_PATCH"
+msgstr "Here   {0} °C    pH {1}"
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr "One step per trait each generation. Catalysis costs 18 MP, nutrient preference 10 MP and local adaptation 12 MP."
 
 msgid "BACTERIAL_SYSTEMS"
 msgstr "Bacterial systems"
@@ -532,6 +565,9 @@ msgstr "Enzyme load"
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Bacterial Thermosynthesis"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr "Fast turnover  {0}/4"
 
 msgid "BACTERIAL_UPTAKE"
 msgstr "Nutrient uptake"
@@ -646,6 +682,54 @@ msgstr "Press [thrive:input]g_toggle_binding[/thrive:input] to toggle binding mo
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Bind axes together"
+
+msgid "BIOCHEMISTRY"
+msgstr "Biochemistry"
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr "Develop precursor"
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr "Duplicate and specialize"
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr "Inherited families   {0}"
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr "One stage per generation. Duplication unlocks independent expression and protein evolution in Machinery."
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr "iron exposure"
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr "Sunlit generations   {0} / 2"
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr "Light harvesting"
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr "Mature pathway"
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr "Requires {0}"
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr "thylakoids or a duplicated light pump"
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr "Refine pathway"
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr "sulfide exposure"
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr "another sunlit generation"
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr "This patch lacks a required resource."
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr "Continue next generation"
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Bioluminescent Vacuole"
@@ -5542,6 +5626,12 @@ msgstr "Phosphates Cost:"
 msgid "PHOSPHATES_LEVELS"
 msgstr "Phosphates level"
 
+msgid "PHOTOFERROTROPHY"
+msgstr "Photoferrotrophy"
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr "Light, iron and CO₂ produce glucose without releasing oxygen."
+
 msgid "PHOTOSYNTHESIS"
 msgstr "Photosynthesis"
 
@@ -6037,6 +6127,12 @@ msgstr "Revert To The Editor?"
 
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr "Visit official Revolutionary Games sites"
+
+msgid "RHODOPSIN"
+msgstr "Rhodopsin pump"
+
+msgid "RHODOPSIN_DESCRIPTION"
+msgstr "Light drives ATP production. No carbon is fixed."
 
 msgid "RIGHT_ARROW"
 msgstr "→"
@@ -6863,6 +6959,12 @@ msgstr "Result indicated success but no ID was returned"
 
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr "Perish instantly"
+
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr "Sulfur phototrophy"
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr "Light, sulfide and CO₂ produce glucose without releasing oxygen."
 
 msgid "SUNLIGHT"
 msgstr "Sunlight"

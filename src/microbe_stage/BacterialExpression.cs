@@ -25,23 +25,27 @@ public static class BacterialExpression
 
     public static float InheritedLevel(MicrobeSpecies parent, OrganelleTemplate system)
     {
+        return InheritedSystem(parent, system)?.Upgrades?.Expression ?? 1;
+    }
+
+    public static OrganelleTemplate? InheritedSystem(MicrobeSpecies parent, OrganelleTemplate system)
+    {
         // Old saves may contain multiple copies. Prefer the original position, with a fallback
         // for systems relocated by automatic repacking or removed and acquired again.
-        float? fallback = null;
+        OrganelleTemplate? fallback = null;
         for (int i = 0; i < parent.Organelles.Count; ++i)
         {
             var original = parent.Organelles[i];
             if (original.Definition != system.Definition)
                 continue;
 
-            float level = original.Upgrades?.Expression ?? 1;
             if (original.Position == system.Position)
-                return level;
+                return original;
 
-            fallback ??= level;
+            fallback ??= original;
         }
 
-        return fallback ?? 1;
+        return fallback;
     }
 
     public static bool WithinGenerationLimit(MicrobeSpecies parent, MicrobeSpecies candidate)
@@ -75,7 +79,7 @@ public static class BacterialExpression
     // Half of the construction budget is fixed scaffolding, the rest scales with protein synthesis.
     public static float Construction(IReadOnlyPositionedOrganelle system)
     {
-        return 0.5f * (1 + (system.Upgrades?.Expression ?? 1));
+        return 0.5f * (1 + (system.Upgrades?.Expression ?? 1)) * BiochemicalHistory.Investment(system.Upgrades);
     }
 
     public static void AddComposition(IReadOnlyPositionedOrganelle system, Dictionary<Compound, float> result)

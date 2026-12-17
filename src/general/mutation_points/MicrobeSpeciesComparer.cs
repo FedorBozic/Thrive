@@ -263,7 +263,12 @@ public class MicrobeSpeciesComparer
                 cost += Math.Min(newOrganelle.Definition.MPCost * costMultiplier, maxSingleActionCost);
 
             if (bacterial)
+            {
                 cost += BacterialExpression.Cost(1, newOrganelle.Upgrades?.Expression ?? 1) * costMultiplier;
+                cost += Math.Max(0, (newOrganelle.Upgrades?.Development ?? 0) - 1) *
+                    BiochemicalHistory.DevelopmentCost * costMultiplier;
+                cost += default(ProteinAdaptation).CostTo(newOrganelle.Upgrades?.Protein ?? default) * costMultiplier;
+            }
 
             // If placed and upgraded at once, add that cost as well
             cost += CalculateUpgradeCost(newOrganelle.Definition.AvailableUpgrades,
@@ -318,6 +323,14 @@ public class MicrobeSpeciesComparer
         double expressionCost = bacterial ?
             BacterialExpression.Cost(originalOrganelle.Upgrades?.Expression ?? 1,
                 newOrganelle.Upgrades?.Expression ?? 1) * costMultiplier : 0;
+        if (bacterial)
+        {
+            int advance = (newOrganelle.Upgrades?.Development ?? 0) - (originalOrganelle.Upgrades?.Development ?? 0);
+            expressionCost += Math.Max(0, advance) * BiochemicalHistory.DevelopmentCost * costMultiplier;
+            var previous = originalOrganelle.Upgrades?.Protein ?? default;
+            expressionCost += previous.CostTo(newOrganelle.Upgrades?.Protein ?? default) * costMultiplier;
+        }
+
         return expressionCost + CalculateUpgradeCost(originalOrganelle.Definition.AvailableUpgrades,
             newOrganelle.Upgrades?.UnlockedFeatures ?? emptyList,
             originalOrganelle.Upgrades?.UnlockedFeatures ?? emptyList, maxSingleActionCost, costMultiplier);

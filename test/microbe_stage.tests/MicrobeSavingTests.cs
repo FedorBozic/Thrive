@@ -86,7 +86,13 @@ public class MicrobeSavingTests
         var species = CreateSpecies(1, "Rod", parameters.GetMembrane("single"),
             parameters.GetOrganelleType("cytoplasm"), parameters.GetOrganelleType("chemoreceptor"));
         species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10);
-        species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 1.73f };
+        var profile = new ProteinAdaptation(4, -2, 3, 28, 6.5f);
+        species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 1.73f, Protein = profile };
+        species.History = new BiochemicalHistory(2, true, false, ProteinFamilies.SulfurOxidation);
+        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0)
+        {
+            ModifiableUpgrades = new OrganelleUpgrades { Development = 3 },
+        });
         species.ColonySize = 9;
         var clone = species.Clone(true);
         var properties = new CellProperties(clone);
@@ -108,7 +114,10 @@ public class MicrobeSavingTests
         AssertThat(loaded!.Morphology == species.Morphology).IsTrue();
         AssertThat(cell.Morphology == species.Morphology).IsTrue();
         AssertThat(loaded.ColonySize).IsEqual(9);
+        AssertThat(loaded.History == species.History).IsTrue();
+        AssertThat(loaded.Organelles[2].Upgrades!.Development).IsEqual(3);
         AssertThat(loaded.Organelles[0].Upgrades!.Expression).IsEqual(1.73f);
+        AssertThat(loaded.Organelles[0].Upgrades!.Protein == profile).IsTrue();
     }
 
     [TestCase]

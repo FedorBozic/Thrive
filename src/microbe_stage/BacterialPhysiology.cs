@@ -30,8 +30,12 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
                 _ => (0.30f, 0.06f, 0.25f),
             };
 
+            if (definition.Innovation != PhototrophicPathway.None)
+                demand = (0.12f, 0.28f, 0.20f);
+
             float expression = ReferenceEquals(systems[i], preview) ? previewLevel :
                 systems[i].Upgrades?.Expression ?? 1;
+            expression *= BiochemicalHistory.Investment(systems[i].Upgrades);
             cytoplasm += demand.Interior * expression;
             membrane += demand.Surface * expression;
             proteins += demand.Enzymes * expression;

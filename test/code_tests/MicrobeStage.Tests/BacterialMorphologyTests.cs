@@ -7,6 +7,56 @@ using Xunit;
 public class BacterialMorphologyTests
 {
     [Fact]
+    public void ProteinQualityAndSpecializationHaveDifferentTradeOffs()
+    {
+        var baseline = default(ProteinAdaptation);
+        var first = baseline with { Quality = 1 };
+        var second = baseline with { Quality = 2 };
+        Assert.Equal(1, baseline.Performance(1, 20, 7));
+        Assert.True(second.Catalysis > first.Catalysis);
+        Assert.True(second.Catalysis - first.Catalysis < first.Catalysis - baseline.Catalysis);
+        var affinity = baseline with { Bias = -4 };
+        var speed = baseline with { Bias = 4 };
+        Assert.True(affinity.Performance(0.1f, 20, 7) > speed.Performance(0.1f, 20, 7));
+        Assert.True(affinity.Performance(10, 20, 7) < speed.Performance(10, 20, 7));
+        var adapted = new ProteinAdaptation(0, 0, 4, 25, 8);
+        Assert.True(adapted.Performance(1, 25, 8) > 1);
+        Assert.True(adapted.Performance(1, 80, 8) < 1);
+        Assert.True(adapted.Performance(1, 25, 5) < 1);
+    }
+
+    [Fact]
+    public void ProteinLimitsUseTheInheritedOptimum()
+    {
+        var biome = new BiomeConditions(new Dictionary<Compound, BiomeCompoundProperties>(), null, null, null, null)
+        {
+            Ph = 6,
+        };
+        var parent = default(ProteinAdaptation);
+        var requested = new ProteinAdaptation(8, -4, 4, 0, 0);
+        var child = parent.Limit(requested, biome, false);
+        Assert.Equal(new ProteinAdaptation(1, -1, 1, 20, 6), child);
+        Assert.Equal(40, parent.CostTo(child));
+        Assert.Equal(child, parent.Limit(child with { Quality = 2 }, biome, false));
+        biome.Ph = 8;
+        Assert.Equal(6, child.Limit(requested, biome, false).Ph);
+        Assert.Equal(8, parent.Limit(requested, biome, true).Quality);
+        Assert.Equal(parent, child.Limit(default, biome, false));
+    }
+
+    [Fact]
+    public void PathwayDevelopmentIsBoundedByTheInheritedStage()
+    {
+        Assert.Equal(1, BiochemicalHistory.NextStage(0, 0, false));
+        Assert.Equal(1, BiochemicalHistory.NextStage(0, 1, false));
+        Assert.Equal(2, BiochemicalHistory.NextStage(1, 1, false));
+        Assert.Equal(2, BiochemicalHistory.NextStage(2, 0, false));
+        Assert.Equal(3, BiochemicalHistory.NextStage(2, 3, false));
+        Assert.Equal(4, BiochemicalHistory.NextStage(0, 3, true));
+        Assert.Equal(4, BiochemicalHistory.NextStage(4, 4, false));
+    }
+
+    [Fact]
     public void HigherInvestmentTakesMoreGenerations()
     {
         Assert.Equal(1.5f, BacterialExpression.NextMaximum(1));

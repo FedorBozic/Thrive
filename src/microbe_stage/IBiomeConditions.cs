@@ -9,6 +9,7 @@ public interface IBiomeConditions
     public Dictionary<string, ChunkConfiguration> Chunks { get; }
 
     public float Pressure { get; }
+    public float Ph { get; }
 
     public BiomeCompoundProperties GetCompound(Compound compound, CompoundAmountType amountType);
     public bool TryGetCompound(Compound compound, CompoundAmountType amountType, out BiomeCompoundProperties result);

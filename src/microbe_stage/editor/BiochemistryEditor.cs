@@ -1,0 +1,161 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+/// <summary>
+///   Shows inherited opportunities alongside environmental constraints. The current patch
+///   affects production, while only completed generations count toward lineage history.
+/// </summary>
+public partial class BiochemistryEditor : ScrollContainer
+{
+    private readonly List<PathwayRow> rows = new();
+
+#pragma warning disable CA2213 // Child controls belong to this node.
+    private readonly Label exposure = new();
+    private readonly Label families = new();
+#pragma warning restore CA2213
+
+    public void Initialize(List<OrganelleDefinition> innovations, Action<OrganelleDefinition> develop, Action back)
+    {
+        Name = "Pathways";
+        Visible = false;
+        HorizontalScrollMode = ScrollMode.Disabled;
+        SizeFlagsVertical = SizeFlags.ExpandFill;
+        var list = new VBoxContainer { Name = "List", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        list.AddThemeConstantOverride("separation", 5);
+        AddChild(list);
+        var header = new HBoxContainer();
+        list.AddChild(header);
+        var close = new Button { Text = "BACK", Name = "Back" };
+        close.AddThemeFontSizeOverride("font_size", 14);
+        close.Pressed += back;
+        header.AddChild(close);
+        AddLabel(header, new Label { Text = Localization.Translate("BIOCHEMISTRY") }, 18);
+        AddLabel(list, exposure, 14);
+        AddLabel(list, families, 13);
+        foreach (var definition in innovations)
+        {
+            list.AddChild(new HSeparator());
+            var line = new HBoxContainer();
+            list.AddChild(line);
+            line.AddChild(new TextureRect
+            {
+                Texture = definition.LoadedIcon,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                CustomMinimumSize = new Vector2(26, 26),
+            });
+            AddLabel(line, new Label { Text = definition.UntranslatedName }, 16);
+            var progress = new Label();
+            AddLabel(line, progress, 14);
+            progress.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+            progress.AutowrapMode = TextServer.AutowrapMode.Off;
+            progress.Modulate = Colors.Aquamarine;
+            AddLabel(list, new Label { Text = definition.Description, Modulate = Colors.LightGray }, 13);
+            var status = new Label();
+            AddLabel(list, status, 13);
+            var action = new Button { Name = definition.InternalName };
+            action.AddThemeFontSizeOverride("font_size", 14);
+            action.Pressed += () => develop(definition);
+            list.AddChild(action);
+            rows.Add(new PathwayRow(definition, progress, status, action));
+        }
+
+        AddLabel(list, new Label { Text = Localization.Translate("BIOCHEMISTRY_HELP") }, 13);
+    }
+
+    public void Refresh(IReadOnlyList<OrganelleTemplate> systems, MicrobeSpecies parent, IBiomeConditions biome,
+        bool freebuild, double costMultiplier)
+    {
+        var history = parent.History;
+        exposure.Text = Localization.Translate("BIOCHEMISTRY_LIGHT").FormatSafe(history.Sunlit);
+        var known = new List<string>();
+        if (history.Families.HasFlag(ProteinFamilies.LightHarvesting))
+            known.Add(Localization.Translate("BIOCHEMISTRY_LIGHT_FAMILY"));
+        if (history.Families.HasFlag(ProteinFamilies.SulfurOxidation))
+            known.Add(Localization.Translate("CHEMO_SYNTHESIS"));
+        if (history.Families.HasFlag(ProteinFamilies.IronOxidation))
+            known.Add(Localization.Translate("IRON_OXIDATION"));
+
+        families.Text = Localization.Translate("BIOCHEMISTRY_FAMILIES").FormatSafe(
+            known.Count == 0 ? "\u2014" : string.Join(", ", known));
+
+        foreach (var row in rows)
+        {
+            var definition = row.Definition;
+            var current = systems.FirstOrDefault(o => o.Definition == definition);
+            var inherited = parent.Organelles.FirstOrDefault(o => o.Definition == definition);
+            int stage = current?.Upgrades?.Development ?? 0;
+            int next = BiochemicalHistory.NextStage(inherited?.Upgrades?.Development ?? 0, stage, freebuild);
+            bool eligible = freebuild || inherited != null || history.CanDevelop(definition.Innovation);
+            row.Progress.Text = stage == 0 ? string.Empty :
+                $"{stage}/4   \u00d7{BiochemicalHistory.Activity(stage):F2}";
+            row.Action.Visible = eligible && next > stage;
+            var price = (stage == 0 ? definition.MPCost : BiochemicalHistory.DevelopmentCost) * costMultiplier;
+            var verb = stage switch
+            {
+                0 => Localization.Translate("BIOCHEMISTRY_DIVERSIFY"),
+                1 => Localization.Translate("BIOCHEMISTRY_DUPLICATE"),
+                _ => Localization.Translate("BIOCHEMISTRY_REFINE"),
+            };
+            row.Action.Text = freebuild ? verb : verb + "   " + Localization.Translate("MP_COST").FormatSafe(price);
+            row.Status.Modulate = Colors.LightGray;
+            if (!eligible)
+            {
+                row.Status.Text = Requirements(history, definition.Innovation);
+            }
+            else if (!BiochemicalHistory.Suitable(biome, definition.Innovation))
+            {
+                row.Status.Text = Localization.Translate("BIOCHEMISTRY_UNSUITABLE");
+                row.Status.Modulate = Colors.Orange;
+            }
+            else if (stage == BiochemicalHistory.Mature)
+            {
+                row.Status.Text = Localization.Translate("BIOCHEMISTRY_MATURE");
+            }
+            else
+            {
+                row.Status.Text = next == stage ? Localization.Translate("BIOCHEMISTRY_WAIT") : string.Empty;
+            }
+
+            row.Status.Visible = row.Status.Text.Length > 0;
+        }
+    }
+
+    private static string Requirements(BiochemicalHistory history, PhototrophicPathway pathway)
+    {
+        var missing = new List<string>();
+        if (history.Sunlit < (pathway == PhototrophicPathway.Pump ? 1 : 2))
+            missing.Add(Localization.Translate("BIOCHEMISTRY_SUN_REQUIRED"));
+        if (pathway != PhototrophicPathway.Pump && !history.Families.HasFlag(ProteinFamilies.LightHarvesting))
+            missing.Add(Localization.Translate("BIOCHEMISTRY_PHOTON_REQUIRED"));
+
+        if (pathway == PhototrophicPathway.Sulfur)
+        {
+            if (!history.Sulfide)
+                missing.Add(Localization.Translate("BIOCHEMISTRY_SULFIDE_REQUIRED"));
+            if (!history.Families.HasFlag(ProteinFamilies.SulfurOxidation))
+                missing.Add(SimulationParameters.Instance.GetOrganelleType("chemoSynthesizingProteins").Name);
+        }
+        else if (pathway == PhototrophicPathway.Iron)
+        {
+            if (!history.Iron)
+                missing.Add(Localization.Translate("BIOCHEMISTRY_IRON_REQUIRED"));
+            if (!history.Families.HasFlag(ProteinFamilies.IronOxidation))
+                missing.Add(SimulationParameters.Instance.GetOrganelleType("rusticyanin").Name);
+        }
+
+        return Localization.Translate("BIOCHEMISTRY_NEEDS").FormatSafe(string.Join(", ", missing));
+    }
+
+    private static void AddLabel(Control parent, Label label, int size)
+    {
+        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.AddThemeFontSizeOverride("font_size", size);
+        parent.AddChild(label);
+    }
+
+    private sealed record PathwayRow(OrganelleDefinition Definition, Label Progress, Label Status, Button Action);
+}

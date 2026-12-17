@@ -60,8 +60,11 @@ public static class Photosynthesis
     public static void ApplyPigment(ShaderMaterial material, OrganelleDefinition definition,
         IReadOnlyOrganelleUpgrades? upgrades)
     {
-        if (!definition.AvailableUpgrades.ContainsKey("pigmentRed"))
+        if (definition.Innovation == PhototrophicPathway.None &&
+            !definition.AvailableUpgrades.ContainsKey("pigmentRed"))
+        {
             return;
+        }
 
         var processes = upgrades == null ? null : definition.GetUpgradeProcesses(upgrades);
         foreach (var process in processes ?? definition.RunnableProcesses)
@@ -96,7 +99,8 @@ public static class Photosynthesis
             if (organelle is PlacedOrganelle { IsDuplicate: true })
                 continue;
 
-            float size = organelle.Definition.HexCount * BacterialExpression.Output(organelle.Upgrades);
+            float size = organelle.Definition.HexCount * BacterialExpression.Output(organelle.Upgrades) *
+                BiochemicalHistory.Investment(organelle.Upgrades);
             area += size;
             var pigment = GetPigment(organelle);
             if (pigment == Pigment.None)
@@ -173,7 +177,7 @@ public static class Photosynthesis
                     continue;
 
                 float area = population * organelle.Definition.HexCount *
-                    BacterialExpression.Output(organelle.Upgrades);
+                    BacterialExpression.Output(organelle.Upgrades) * BiochemicalHistory.Investment(organelle.Upgrades);
                 reflected += (Vector3.One - Absorption(pigment)) * area;
                 biomass += area;
             }

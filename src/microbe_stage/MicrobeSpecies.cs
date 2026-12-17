@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 6;
+    public const ushort SERIALIZATION_VERSION = 7;
 
     private readonly Dictionary<BiomeConditions, Dictionary<Compound, (float TimeToFill, float Storage)>>
         cachedFillTimes = new();
@@ -44,6 +44,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         Morphology = (withCellDefinition as MicrobeSpecies)?.Morphology ?? default;
         if (withCellDefinition is MicrobeSpecies microbe)
         {
+            History = microbe.History;
             ColonySize = microbe.ColonySize;
             CompactColony = microbe.CompactColony;
         }
@@ -62,6 +63,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     public float MembraneRigidity { get; set; }
 
     public MorphologySettings Morphology { get; set; }
+
+    public BiochemicalHistory History { get; set; }
 
     public BacterialPhysiology Physiology => IsBacteria ?
         BacterialPhysiology.Calculate(Organelles.Organelles, Morphology) :
@@ -237,6 +240,9 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             instance.CellTypeSpecializationBonus = 1;
         }
 
+        if (version >= 7)
+            instance.History = BiochemicalHistory.Read(reader);
+
         return instance;
     }
 
@@ -254,6 +260,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         writer.WriteObject(Organelles);
         writer.Write(BaseRotationSpeed);
         writer.Write(CellTypeSpecializationBonus);
+        History.Write(writer);
     }
 
     public void UpdateIsBacteria()
@@ -449,6 +456,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         IsBacteria = casted.IsBacteria;
         Morphology = casted.Morphology;
+        History = casted.History;
         ColonySize = casted.ColonySize;
         CompactColony = casted.CompactColony;
         MembraneType = casted.MembraneType;
@@ -558,6 +566,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         result.IsBacteria = IsBacteria;
         result.Morphology = Morphology;
+        result.History = History;
         result.ColonySize = ColonySize;
         result.CompactColony = CompactColony;
         result.MembraneType = MembraneType;

@@ -11,7 +11,7 @@ using ThriveScriptsShared;
 /// </summary>
 public class BiomeConditions : IBiomeConditions, ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     private Dictionary<Compound, BiomeCompoundProperties> compounds;
 
@@ -73,6 +73,11 @@ public class BiomeConditions : IBiomeConditions, ICloneable, IArchivable
     ///   </para>
     /// </remarks>
     public float Pressure { get; set; } = 101325;
+
+    /// <summary>
+    ///   Patch water pH used for bacterial protein adaptation. Older patches default to neutral.
+    /// </summary>
+    public float Ph { get; set; } = 7;
 
     /// <summary>
     ///   Starting sunlight and temperature values for this biome when a patch is created. They are used in
@@ -187,6 +192,9 @@ public class BiomeConditions : IBiomeConditions, ICloneable, IArchivable
             biomeConditions.StartingTemperatureValue = startingTemperatureValue;
         }
 
+        if (version >= 3)
+            biomeConditions.Ph = reader.ReadFloat();
+
         return biomeConditions;
     }
 
@@ -202,6 +210,7 @@ public class BiomeConditions : IBiomeConditions, ICloneable, IArchivable
         writer.Write(Pressure);
         writer.Write(StartingSunlightValue);
         writer.Write(StartingTemperatureValue);
+        writer.Write(Ph);
     }
 
     public BiomeCompoundProperties GetCompound(Compound compound, CompoundAmountType amountType)
@@ -550,6 +559,7 @@ public class BiomeConditions : IBiomeConditions, ICloneable, IArchivable
         {
             Chunks = Chunks.CloneShallow(),
             Pressure = Pressure,
+            Ph = Ph,
         };
 
         return result;
