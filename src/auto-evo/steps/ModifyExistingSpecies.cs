@@ -545,6 +545,23 @@ public class ModifyExistingSpecies : IRunStep
 
                     if (mutated != null)
                     {
+                        // Multiple pressures can modify one lineage in the same generation. Compare against
+                        // the unmodified ancestor before scoring, even if a strategy removed and reacquired a system.
+                        if (baseSpecies is MicrobeSpecies { IsBacteria: true } parent)
+                        {
+                            for (int j = mutated.Count - 1; j >= 0; --j)
+                            {
+                                if (mutated[j].Species is MicrobeSpecies { IsBacteria: true } child &&
+                                    !BacterialExpression.WithinGenerationLimit(parent, child))
+                                {
+                                    mutated.RemoveAt(j);
+                                }
+                            }
+
+                            if (mutated.Count == 0)
+                                continue;
+                        }
+
                         // Make sure the species stats are up to date as pruning will calculate scores etc.
                         foreach (var tuple in mutated)
                         {

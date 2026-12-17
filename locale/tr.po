@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 17:03+0100\n"
+"POT-Creation-Date: 2026-12-17 17:40+0100\n"
 "PO-Revision-Date: 2026-12-10 17:21+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -488,7 +488,34 @@ msgstr "Backspace"
 msgid "BACK_TO_SETTINGS"
 msgstr "Ayarlara Dön"
 
+msgid "BACTERIAL_ALLOCATION"
+msgstr ""
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_MACHINERY"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
 msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
 msgstr ""
 
 #, fuzzy
@@ -503,8 +530,14 @@ msgstr ""
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
+msgid "BACTERIAL_SYSTEM_PROTEINS"
+msgstr ""
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Bakteri Termosentezi"
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "Gündüz vaktiymiş gibi hesapla"

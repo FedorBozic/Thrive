@@ -60,6 +60,27 @@ public class RandomOrganelleSelectionTests
     }
 
     [TestCase]
+    public void RepeatedMutationsCannotStackExpressionWithinOneGeneration()
+    {
+        var parent = CreateMicrobe();
+        var strategy = new AddOrganelleAnywhere(o => o == cytoplasm);
+        var random = new Random(1);
+        var first = (MicrobeSpecies)strategy.MutationsOf(parent, 100, false, random, biome, cache)!.Single().Species;
+        var second = (MicrobeSpecies)strategy.MutationsOf(first, 100, false, random, biome, cache)!.Single().Species;
+
+        AssertThat(BacterialExpression.WithinGenerationLimit(parent, first)).IsTrue();
+        AssertThat(BacterialExpression.WithinGenerationLimit(parent, second)).IsFalse();
+        AssertThat(BacterialExpression.WithinGenerationLimit(first, second)).IsTrue();
+        AssertThat(second.Organelles[0].Upgrades!.Expression).IsEqual(1.83f);
+
+        // Removing and acquiring a weak system at its default level must respect its inherited limit too.
+        parent.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.1f };
+        var reacquired = CreateMicrobe();
+        reacquired.Organelles[0].Position = new Hex(0, 1);
+        AssertThat(BacterialExpression.WithinGenerationLimit(parent, reacquired)).IsFalse();
+    }
+
+    [TestCase]
     public void AddCandidatesCoverEveryOrderForThreeCandidates()
     {
         var strategy = new AddOrganelleAnywhere(o =>

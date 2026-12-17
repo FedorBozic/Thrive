@@ -132,7 +132,7 @@ public static class CommonMutationFunctions
     {
         mutant = default;
         float previous = parent.Organelles[index].Upgrades?.Expression ?? 1;
-        float level = BacterialExpression.Clamp(previous + delta);
+        float level = Math.Min(BacterialExpression.Clamp(previous + delta), BacterialExpression.NextMaximum(previous));
         double cost = BacterialExpression.Cost(previous, level);
         if (cost <= 0 || cost > mp)
             return false;

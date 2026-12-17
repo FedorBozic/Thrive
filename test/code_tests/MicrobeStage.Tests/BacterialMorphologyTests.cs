@@ -7,6 +7,16 @@ using Xunit;
 public class BacterialMorphologyTests
 {
     [Fact]
+    public void HigherInvestmentTakesMoreGenerations()
+    {
+        Assert.Equal(1.5f, BacterialExpression.NextMaximum(1));
+        Assert.Equal(2.25f, BacterialExpression.NextMaximum(2));
+        Assert.Equal(3.16f, BacterialExpression.NextMaximum(3));
+        Assert.Equal(BacterialExpression.Maximum, BacterialExpression.NextMaximum(3.99f));
+        Assert.Equal(BacterialExpression.Maximum, BacterialExpression.NextMaximum(BacterialExpression.Maximum));
+    }
+
+    [Fact]
     public void ExpressionHasDiminishingReturnsAndLinearCost()
     {
         Assert.Equal(1, BacterialExpression.Output(1));

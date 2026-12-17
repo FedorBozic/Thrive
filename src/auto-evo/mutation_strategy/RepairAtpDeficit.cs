@@ -73,28 +73,11 @@ public class RepairAtpDeficit : IMutationStrategy<Species>
         if (parent.IsBacteria)
         {
             int index = FindSystem(parent, definition);
-            mutant = default;
-            bool improved = false;
-            for (float delta = 0.5f; delta <= BacterialExpression.Maximum; delta += 0.5f)
-            {
-                if (!TryAdjustExpression(parent, index, delta, remainingMp, out var variant))
-                    break;
+            if (!TryAdjustExpression(parent, index, 0.5f, remainingMp, out mutant))
+                return false;
 
-                var bacterium = (MicrobeSpecies)variant.Species;
-                var surplus = CalculateBalance(bacterium, moving, workMemory.ParentMovementDirection,
-                    biome, cache, workMemory);
-                if (surplus > parentBalance)
-                {
-                    parentBalance = surplus;
-                    mutant = variant;
-                    improved = true;
-                }
-
-                if (bacterium.Organelles[index].Upgrades!.Expression >= BacterialExpression.Maximum)
-                    break;
-            }
-
-            return improved;
+            return CalculateBalance((MicrobeSpecies)mutant.Species, moving, workMemory.ParentMovementDirection,
+                biome, cache, workMemory) > parentBalance;
         }
 
         var candidate = parent.Clone(true);

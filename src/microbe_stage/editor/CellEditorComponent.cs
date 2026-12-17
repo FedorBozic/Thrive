@@ -538,7 +538,7 @@ public partial class CellEditorComponent :
             systemsPanel = new BacterialSystemsPanel { Visible = false };
             structureTab.AddChild(systemsPanel);
             systemsPanel.Initialize(placeablePartSelectionElements, AddSystem, RemoveSystem, ModifyOrganelle,
-                SetSystemExpression,
+                SetSystemExpression, SystemExpressionLimit, morphologyPanel,
                 OnEndosymbiosisButtonPressed, undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
         }
 
@@ -1898,6 +1898,7 @@ public partial class CellEditorComponent :
                 if (draggingMorphology)
                 {
                     UpdateMorphologyControls(requested);
+                    systemsPanel?.PreviewAllocation(requested);
                     cellPreview.ApplyMorphology(requested);
                 }
                 else
@@ -1907,7 +1908,10 @@ public partial class CellEditorComponent :
             };
         }
 
-        morphologyPanel.GetNode<Button>("Header/Reset").Pressed += () => CommitMorphology(default);
+        morphologyPanel.GetNode<Button>("Header/Reset").Pressed += () => CommitMorphology(morphology with
+        {
+            VolumeChange = 0, Elongation = 0, Taper = 0, Curvature = 0,
+        });
     }
 
     /// <summary>
@@ -2770,6 +2774,14 @@ public partial class CellEditorComponent :
         }
     }
 
+    private float SystemExpressionLimit(OrganelleTemplate system)
+    {
+        if (Editor.FreeBuilding || Editor.EditedBaseSpecies is not MicrobeSpecies parent)
+            return BacterialExpression.Maximum;
+
+        return BacterialExpression.NextMaximum(BacterialExpression.InheritedLevel(parent, system));
+    }
+
     private void SetSystemExpression(OrganelleTemplate system, float level, bool preview)
     {
         if (!preview)
@@ -2778,6 +2790,7 @@ public partial class CellEditorComponent :
         if (!EditingSystems || CanCancelAction || !editedMicrobeOrganelles.Contains(system))
             return;
 
+        level = Math.Min(level, SystemExpressionLimit(system));
         var previous = system.ModifiableUpgrades ?? new OrganelleUpgrades();
         if (!preview && Math.Abs(level - previous.Expression) < 0.0001f)
             return;
@@ -2804,6 +2817,10 @@ public partial class CellEditorComponent :
         }
 
         var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        float limit = SystemExpressionLimit(addition);
+        if (limit < 1)
+            addition.ModifiableUpgrades = new OrganelleUpgrades { Expression = limit };
+
         if (!BacterialSystemLayout.FindSpace(editedMicrobeOrganelles, addition))
         {
             Editor.OnInvalidAction();

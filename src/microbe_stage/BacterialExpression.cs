@@ -15,6 +15,48 @@ public static class BacterialExpression
         return float.IsFinite(level) ? Math.Clamp(level, Minimum, Maximum) : 1;
     }
 
+    // A generation can add half a standard complement of machinery at baseline. As investment
+    // rises, smaller increments remain available. Round to the editor's hundredth-unit steps.
+    public static float NextMaximum(float inherited)
+    {
+        float step = MathF.Floor(50 / Math.Max(1, inherited));
+        return Math.Min(Maximum, (MathF.Round(inherited * 100) + step) / 100);
+    }
+
+    public static float InheritedLevel(MicrobeSpecies parent, OrganelleTemplate system)
+    {
+        // Old saves may contain multiple copies. Prefer the original position, with a fallback
+        // for systems relocated by automatic repacking or removed and acquired again.
+        float? fallback = null;
+        for (int i = 0; i < parent.Organelles.Count; ++i)
+        {
+            var original = parent.Organelles[i];
+            if (original.Definition != system.Definition)
+                continue;
+
+            float level = original.Upgrades?.Expression ?? 1;
+            if (original.Position == system.Position)
+                return level;
+
+            fallback ??= level;
+        }
+
+        return fallback ?? 1;
+    }
+
+    public static bool WithinGenerationLimit(MicrobeSpecies parent, MicrobeSpecies candidate)
+    {
+        for (int i = 0; i < candidate.Organelles.Count; ++i)
+        {
+            var system = candidate.Organelles[i];
+            float level = system.Upgrades?.Expression ?? 1;
+            if (level > NextMaximum(InheritedLevel(parent, system)))
+                return false;
+        }
+
+        return true;
+    }
+
     public static float Output(float level)
     {
         return 2 * level / (1 + level);

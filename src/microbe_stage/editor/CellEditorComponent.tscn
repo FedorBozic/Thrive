@@ -1019,7 +1019,7 @@ theme_override_constants/separation = 5
 [node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/GrowthRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "REPRODUCTION"
+text = "BACTERIAL_GROWTH"
 
 [node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/GrowthRow"]
 layout_mode = 2
@@ -1046,7 +1046,7 @@ theme_override_constants/separation = 5
 [node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/TransportRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "RESOURCE_ABSORBTION_SPEED"
+text = "BACTERIAL_UPTAKE"
 
 [node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/TransportRow"]
 layout_mode = 2
@@ -1073,7 +1073,7 @@ theme_override_constants/separation = 5
 [node name="Name" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/MetabolismRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "INFO_BOX_PROCESSES"
+text = "BACTERIAL_METABOLISM"
 
 [node name="Value" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology/MetabolismRow"]
 layout_mode = 2
