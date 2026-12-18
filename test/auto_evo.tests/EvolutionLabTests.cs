@@ -22,13 +22,13 @@ public class EvolutionLabTests
             AssertThat(trial.Test.Energy + trial.Control.Energy).IsLessEqual(trial.Available + 0.01f);
             AssertThat((double)trial.Test.Energy).IsLessEqual(trial.Test.Limit + 0.01);
             AssertThat((double)trial.Control.Energy).IsLessEqual(trial.Control.Limit + 0.01);
-            AssertThat(trial.Test.Killed).IsBetween(0L, (long)trial.Opening / 4);
+            AssertThat(trial.Test.Killed).IsBetween(0L, (long)trial.TestOpening / 4);
             AssertThat(trial.Control.Killed).IsBetween(0L, (long)trial.Opening / 4);
             if (trial.Grazer == 0 || trial.Test.Refuge)
                 AssertThat(trial.TestLoss).IsEqual(0L);
 
             double eaten = trial.TestLoss * trial.Test.Biomass + trial.ControlLoss * trial.Control.Biomass;
-            AssertThat(System.Math.Abs(trial.GrazerEnergy - 0.32 * eaten)).IsLess(0.001);
+            AssertThat(System.Math.Abs(trial.GrazerEnergy - trial.YieldPerBiomass * eaten)).IsLess(0.001);
             if (trial.Axis != "Supply")
                 continue;
 
@@ -49,10 +49,53 @@ public class EvolutionLabTests
         AssertThat(crowded.Single(t => t.Variant == "3").Test.Killed).IsGreater(0L);
         AssertThat(protectedChain.Final).IsGreater(protectedChain.ControlFinal);
 
+        var matched = trials.Single(t => t.Axis == "Matched" && t.Variant == "4" &&
+            t.Grazer == 0 && t.Opening == 100 && t.Glucose == 6);
+        AssertThat(matched.TestOpening).IsEqual(4 * matched.Opening);
+        var ore = trials.Single(t => t.Axis == "Breadth" && t.Opening == 1000 && t.Iron == 1 && t.Variant == "Iron");
+        AssertThat(ore.Test.Energy + ore.Control.Energy).IsLessEqual(600.01f);
+
         var affinity = trials.Single(t => t.Axis == "Protein" && t.Variant == "Affinity" &&
             t.Glucose == 0.25f && t.Opening == 100);
         AssertThat(affinity.Test.Limit).IsGreater(affinity.Control.Limit);
         AssertThat(affinity.Control.Limit).IsGreater(0.0);
+    }
+
+    [TestCase]
+    public void HunterYieldCannotAlterPhysicalCatchesOrSupportUnlimitedGrowth()
+    {
+        var trials = EvolutionCalibration.RunHunts(101);
+        AssertThat(trials.Count).IsEqual(144);
+        foreach (var group in trials.GroupBy(t => (t.Volume, t.Prey, t.Hunters, t.Linear)))
+        {
+            var low = group.Single(t => t.Yield == 0.32);
+            var high = group.Single(t => t.Yield == ResourceSupply.EnergyPerBiomass);
+            AssertThat(high.Killed).IsEqual(low.Killed);
+            AssertThat(high.Killed).IsBetween(0L, (long)high.Prey / 4);
+            AssertThat(high.Energy).IsLessEqual(high.Limit + 0.001);
+            AssertThat(System.Math.Abs(high.Killed * high.Yield - high.Energy)).IsLess(0.001);
+        }
+
+        var current = trials.Where(t => !t.Linear && t.Yield == ResourceSupply.EnergyPerBiomass);
+        AssertThat(current.Any(t => t.Prey == 10000 && t.Selected > t.Hunters)).IsTrue();
+        AssertThat(current.All(t => t.Prey != 100 || t.Selected < t.Hunters)).IsTrue();
+    }
+
+    [TestCase]
+    public void SpecialistHuntsRespectSizeAndDigestionAndDisplaceIndependentFood()
+    {
+        var rows = EvolutionCalibration.RunSpecialists(101);
+        AssertThat(rows.Count).IsEqual(216);
+        AssertThat(rows.All(t => t.Killed <= t.Prey / 4)).IsTrue();
+        AssertThat(rows.Where(t => t.Form == "Cellulose" || (t.Volume == 2 && t.Form == "Chain"))
+            .All(t => t.Killed == 0 && t.Food == 0)).IsTrue();
+        AssertThat(rows.Any(t => t.Form == "Chain" && t.Volume == 5 && t.Killed > 0)).IsTrue();
+
+        var rich = rows.Where(t => t.Volume == 2 && t.Form == "Single" && t.Prey == 30000 && t.Stock == 6);
+        var normal = rich.Single(t => t.Aggression == 100);
+        var hunter = rich.Single(t => t.Aggression == 400);
+        AssertThat(hunter.Food).IsGreater(normal.Food);
+        AssertThat(hunter.Glucose).IsLess(normal.Glucose);
     }
 
     [TestCase]
@@ -102,7 +145,7 @@ public class EvolutionLabTests
             AssertThat(root.GetProperty("Patches").GetArrayLength()).IsEqual(world.Map.Patches.Count);
 
             var accounting = root.GetProperty("Accounting");
-            AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(1);
+            AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(2);
             AssertThat(accounting.GetProperty("CompetitionVersion").GetInt32()).IsEqual(2);
             AssertThat(accounting.GetProperty("ResourceChanges").EnumerateArray()
                 .Any(c => c.GetProperty("Consumed").GetDouble() > 0)).IsTrue();

@@ -10,20 +10,25 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     double Stock, double MaxWithdrawal, Species? Prey = null, long Exposed = 0, double EnergyPerKill = 0,
     float PreyBiomass = 0)
 {
+    // Population energy units per unit of consumed structural biomass.
+    public const double EnergyPerBiomass = Constants.AUTO_EVO_ENERGY_PER_PREY_BIOMASS;
+
+    public double ExposedBiomass => Exposed * (double)PreyBiomass;
+
     public bool IsPrey => Prey != null;
 
-    public static ResourceSupply FromPrey(Species prey, long opening)
+    public static ResourceSupply FromPrey(Species prey, long opening, double yieldPerBiomass = EnergyPerBiomass)
     {
-        // At most a quarter of the local census is exposed in one step. Keep the old maximum
-        // energy per unit of standing biomass (80% of the gross predation niche estimate).
-        long exposed = Math.Max(0, opening) / 4;
+        // At most a quarter of the local census is exposed in one step. Exposure and handling
+        // are physical limits, independent of the usable energy obtained per unit of biomass.
+        long exposed = Math.Max(0, opening) / Constants.AUTO_EVO_PREY_EXPOSURE_DIVISOR;
 
         // Registration can mutate the parent in place before the lab writes its observations.
         float biomass = PredationEffectivenessPressure.Biomass(prey);
         if (!float.IsFinite(biomass) || biomass <= 0)
             biomass = 0;
 
-        double energy = biomass * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER * 3.2;
+        double energy = biomass * yieldPerBiomass;
         return new ResourceSupply(Compound.Invalid, null, (float)(exposed * energy), 0, 0, prey, exposed, energy,
             biomass);
     }
@@ -82,23 +87,36 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         return new ResourceSupply(Compound.Invalid, null, gross, 0, 0);
     }
 
+    public bool RunoffOnly(Species species, Patch patch, SimulationCache cache)
+    {
+        return Chunk != null &&
+            !ChunkCompoundPressure.GetEngulfingCapability(species, patch.Biome.Chunks[Chunk], cache, out _);
+    }
+
+    public float AccessibleEnergy(Species species, Patch patch, SimulationCache cache)
+    {
+        return RunoffOnly(species, patch, cache) ? Available * Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER : Available;
+    }
+
+    /// <summary>
+    ///   Biomass handled by one hunter. Share effort across edible prey before converting any
+    ///   catch to energy. The linear curve is the previous calibration, in biomass units.
+    /// </summary>
+    public double HuntingLimit(double size, double pool, float attack, bool linear)
+    {
+        size = Math.Max(0.1, size);
+        double handling = linear ? size / 0.32 : 4.5 * Math.Pow(size, 2.0 / 3);
+        return handling * (attack / (attack + 0.5)) * ExposedBiomass / (pool + 312.5);
+    }
+
     /// <summary>
     ///   Maximum useful energy per individual. Competition partitions energy within this limit.
     ///   Several chunk sizes and dissolved sources of the same chemical share a processing budget.
     /// </summary>
-    public double Uptake(Species species, Patch patch, SimulationCache cache, double pool, float attack)
+    public double Uptake(Species species, Patch patch, SimulationCache cache, double pool)
     {
         if (Available <= 0)
             return 0;
-
-        if (IsPrey)
-        {
-            // Handling time is shared between potential prey. Capture already includes cell size,
-            // colony defences, digestive compatibility, weapons and pursuit.
-            // One energy unit per predator size unit gives small hunting cohorts a finite intake.
-            double handling = Math.Max(0.1f, cache.GetBaseHexSizeForSpecies(species));
-            return handling * (attack / (attack + 0.5)) * Available / (pool + 100);
-        }
 
         if (Compound == Compound.Invalid)
             return Available;

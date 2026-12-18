@@ -67,8 +67,21 @@ if(worlds.every(w=>w.accounting.demographicSteps>0)){
   limitedFounders:'Splits lacking enough cells',ineligibleEnergy:'Energy awarded without a niche',
   demographicErrors:'Demographic discrepancies'});
 }
+if(worlds.every(w=>w.accounting.accessSteps>0)){
+ Object.assign(names,{offered:'Energy offered',accessible:'Energy accessible to any local consumer',
+  processable:'Energy within local uptake and handling limits',awarded:'Energy actually awarded',
+  mineralOffer:'Energy offered by chunks',mineralAccess:'Accessible chunk energy',
+  mineralProcessed:'Awarded chunk energy',accessErrors:'Food access discrepancies',
+  pursuitCells:'Bacteria with at least half hunting effort',searchMs:'Mutation search (ms across patches)',
+  pruningMs:'Pruning time (ms across patches)',sortingMs:'Ranking time (ms across patches)',
+  prunedCandidates:'Candidates evaluated during pruning',sortedVariants:'Candidates sent to ranking',
+  skippedSelf:'Self-predation searches skipped',testedHunters:'Targeted hunter trials',
+  testedDefences:'Targeted defence trials'});
+}
 if(worlds.every(w=>w.accounting.predationSteps>0)){
- Object.assign(names,{preyKilled:'Cells eaten',huntedCohorts:'Cohorts losing prey',sharedCatches:'Catches shared by predators',
+ Object.assign(names,{hunters:'Hunter cohorts',majorityHunters:'Cohorts getting at least half their energy from prey',
+  viableHunters:'Hunting supports at least five cells',supportedHunters:'Hunting supports starting density',
+  preyKilled:'Cells eaten',huntedCohorts:'Cohorts losing prey',sharedCatches:'Catches shared by predators',
   biomassEaten:'Structural biomass eaten',preyEnergy:'Energy from prey',exposedPrey:'Maximum exposed prey',
   founderKills:'Founder cells eaten',predationErrors:'Predation discrepancies',births:'Recruitment',deaths:'Deaths including predation'});
 }
@@ -78,10 +91,19 @@ if(worlds.every(w=>w.accounting.resourceSteps>0)){
   sulfideRenewed:'Hydrogen sulfide replenished',ironRenewed:'Iron replenished',resourceErrors:'Stock discrepancies'});
 }
 if(worlds.every(w=>w.accounting.competitionSteps>0)){
- Object.assign(names,{usedSources:'Sources with consumers',sharedSources:'Sources shared by several cohorts',
+ Object.assign(names,{runoffLimited:'Mineral sources at runoff limit',ironRunoff:'Energy from iron runoff',
+  ironEnergy:'All energy from iron',usedSources:'Sources with consumers',sharedSources:'Sources shared by several cohorts',
   contestedEnergy:'Energy from shared sources',nonOccupantEnergy:'Energy won without holding a niche',
   nonOccupantCapacity:'Capacity without a winning niche',competitionErrors:'Resource share discrepancies',
   ineligibleEnergy:'Energy awarded without resource access'});
+}
+if(worlds.every(w=>'longerTested' in w.final)){
+ for(const [key,label] of Object.entries({chain3:'Three-cell chains',longer:'Longer chains',rosette:'Rosettes'})){
+  for(const [k,d] of Object.entries({Proposed:'proposed',Passed:'passing first screen',Tested:'tested',Won:'winning a niche'})){
+   names[key+k]=label+' '+d;
+   worlds.forEach(w=>w.rows[0][key+k]=0);
+  }
+ }
 }
 for(const [key,label] of Object.entries(names)){
  if(worlds.every(w=>w.rows.every(r=>key in r)))metric.add(new Option(label,key));

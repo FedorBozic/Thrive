@@ -73,6 +73,26 @@ holding a leaf must pass both the initial viability screen and competition with
 the residents and other candidates. Failed candidates give up their leaves and
 the patch is scored again.
 
+Ranking compares candidate pressure scores with the parent's. When the parent
+has no access, use `1 + score / (1 + score)`. This keeps ties finite and allows
+different levels of new access to compete. A lineage cannot hunt itself, so
+skip that target's mutation search.
+
+Up to three of the twenty patch trials can test local opportunities for wild
+bacteria. The other slots still use the shuffled shortlist. An existing
+adhesion proposal can take a chain or rosette slot if it reduces attacks by
+a resident grazer that can engulf the parent. Rank the benefit by grazer
+abundance and reduction in capture, discounted by physical costs. A hunter
+slot tests increased aggression and, where needed, enough volume for a
+locally abundant, digestible prey type. This proposal rounds growth up to a
+quarter of ancestral volume, allows at most one doubling and charges normal
+size MP. Aggression can increase by 100 up to the existing behaviour limit.
+To reserve this slot, a trial cohort of five cells taken from the parent
+must cover its cost on the selected prey after competing with the actual
+residents. The trial shares handling across prey without debiting the patch.
+The ordinary search can still produce mixed-diet hunters. All trials still
+require admission and must compete for food.
+
 #### Population step
 
 The winning occupant guides mutation and determines which offspring can found
@@ -138,7 +158,7 @@ scale. One step represents a long evolutionary interval.
 | Iron and sulfur chunks | 0.55 | 0.12 |
 | Sunlight | 1.20 | Renewed each interval |
 | Heat and radiation | 1.00 | Renewed each interval |
-| Prey | 0.80 | Limited by accessible prey biomass and predator handling |
+| Prey | Up to 0.24 per unit of standing biomass | At most one quarter of opening cells |
 
 For clouds and chunks the per-cell limit starts at the smaller of four times
 the ATP production rate and a transport rate. For bacteria the transport rate
@@ -160,6 +180,17 @@ chunk sizes and dissolved forms therefore share one processing capacity.
 Light, heat and radiation use effective process rates directly. For pathways
 producing glucose, the ability to convert it to ATP also limits throughput.
 
+##### Mineral access
+
+The mineral budget includes both whole chunks and runoff. All consumers that
+cannot engulf a given chunk share a ceiling of 20% of that budget, the existing
+leak factor. First allocate normally. If the combined indirect award exceeds the
+ceiling, repeat capped sharing within the indirect group at 20% and within the
+whole-chunk group at 80%. An unused share stays in the patch. This applies to
+iron and sulphur chunks, independently of dissolved clouds. A lone small collector
+can no longer access the whole chunk just because it has no competitors. Founder
+screening also respects this ceiling. Withdrawals still use the full source budget.
+
 ##### Predation and mortality
 
 Each predation leaf identifies a prey species in the patch. The population step
@@ -169,23 +200,40 @@ biomass and separate census. A failed trial discards both the catch and its
 energy awards. Endosymbiosis keeps its separate host budget.
 
 The provisional exposure ceiling is one quarter of each opening census, rounded
-down. A kill yields 0.32 energy units per unit of structural biomass. For
+down. A kill yields 0.96 energy units per unit of structural biomass. For
 non-bacterial targets the existing predation size factor estimates biomass.
-This preserves the previous upper bound of 0.08 energy per unit of standing
-biomass, apart from rounding. These are game balance parameters.
+The gross energy estimate is therefore 0.24 per unit of standing biomass
+before rounding and handling. These are provisional game balance parameters.
 
 The existing pair score includes relative size, pursuit, digestive compatibility,
 defensive tools and weapons. Engulfment tests the entire colony, while weapons
 can attack individual members. Deaths measure changes in the sampled density
 of cells across the patch. They do not count encounters or entire colonies.
-The avoidance pressure continues to influence foraging performance.
+Mutation search retains the relative defence score. Starting at one, add
+three minus the attack score for each other cellular species scoring at most
+one, or the reciprocal of the attack score otherwise. For colonies multiply
+by one plus 0.65 times the abundance of grazers blocked by grouping divided
+by total local abundance plus 100. Physical costs from crowding, cell size
+and shear reduce this score. Only those costs affect food allocation.
+The actual catch accounts for mortality. The adhesion mutation also tests the
+shortest affordable chain and compact group that can cross each local microbial
+grazer's size threshold. A blocked mouth can still leave the group vulnerable
+to weapons. Existing shape restrictions and mutation point costs apply.
 
-1. Multiply each hunting cohort's opening count by its size in hex equivalents
-   (minimum 0.1) and its capture score divided by that score plus 0.5.
-   Multiply by the target's exposed energy divided by the summed exposed energy
-   of prey accessible to that hunter plus 100. This limits handling across targets.
-2. Sum these energy limits across hunters to get demand D. For each target with
-   exposed energy A, the expected catch is its exposed count times D / (A + D).
+1. Each hunter handles up to 4.5 times its size in hex equivalents (minimum 0.1)
+   raised to the power two thirds. This approximates a surface limit. Multiply by
+   the opening number of hunters and by the capture score divided by that score
+   plus 0.5. Multiply by the target's exposed biomass divided by the total exposed
+   biomass accessible to that hunter plus 312.5. This half-saturation point equals
+   100 energy units under the former 0.32 yield.
+   For bacteria, hunting effort increases linearly from zero at the ancestral
+   aggression of 100 to one at 400. For intact prey within size and enzyme
+   limits, multiply handling by one plus effort times the fraction of glucose
+   ATP production left after stationary maintenance. Negative spare production
+   gives no bonus. Independent food uptake limits fall by 65% times effort,
+   even in an empty hunting ground. This leaves the endosymbiosis budget intact.
+2. Sum these biomass limits across hunters to get demand D. For each target with
+   exposed biomass A, the expected catch is its exposed count times D / (A + D).
    This accounts for multiple hunters finding the same prey. Round to the nearest
    individual, capped by how many whole prey the combined handling limits allow.
 3. Split the energy from that catch once, using the same capped competition as

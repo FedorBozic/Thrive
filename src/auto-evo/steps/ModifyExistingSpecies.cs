@@ -6,6 +6,7 @@ using System.Threading;
 using Godot;
 using Xoshiro.PRNG64;
 using static CommonMutationFunctions;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 /// <summary>
 ///   Uses miches to create a mutation for an existing species. Also creates new species from existing ones as
@@ -81,6 +82,13 @@ public class ModifyExistingSpecies : IRunStep
 
     private Dictionary<Species, long>.Enumerator speciesEnumerator;
 
+    private Dictionary<(int Size, bool Compact), PopulationAccounting.ColonySearch>? colonyTrials;
+    private PopulationAccounting.MutationProfile? profile;
+    private ResourceCompetition? huntingTrial;
+    private List<Miche>? huntingTargets;
+    private (Mutation Candidate, double Value) chain;
+    private (Mutation Candidate, double Value) rosette;
+    private (Mutation Candidate, double Value) hunter;
     private Miche? miche;
 
     private Step step;
@@ -135,6 +143,11 @@ public class ModifyExistingSpecies : IRunStep
         if (miche == null)
         {
             miche = results.GetModifiableMicheForPatch(patch);
+            if (results.Accounting != null)
+            {
+                colonyTrials = new Dictionary<(int, bool), PopulationAccounting.ColonySearch>();
+                profile = new PopulationAccounting.MutationProfile(patch.ID, patch.SpeciesInPatch.Count);
+            }
 
             miche.GetOccupants(speciesWorkMemory);
 
@@ -206,6 +219,18 @@ public class ModifyExistingSpecies : IRunStep
                 // Then shuffle and take only as many mutations as we want to try
                 mutationsToTry.Shuffle(random);
 
+                // Protect a small number of locally useful alternatives through the random
+                // shortlist only. They must win a niche and establish like any other variant.
+                int reserved = 0;
+                Reserve(chain, ref reserved);
+                Reserve(rosette, ref reserved);
+                Reserve(hunter, ref reserved);
+                if (profile != null)
+                {
+                    profile.HuntersTested = hunter.Value > 0 ? 1 : 0;
+                    profile.DefencesTested = reserved - profile.HuntersTested;
+                }
+
                 while (mutationsToTry.Count > TotalMutationsToTry)
                 {
                     mutationsToTry.RemoveAt(mutationsToTry.Count - 1);
@@ -261,6 +286,16 @@ public class ModifyExistingSpecies : IRunStep
             {
                 foreach (var mutation in mutationsToTry)
                 {
+                    if (colonyTrials != null && mutation.MutatedSpecies is MicrobeSpecies { ColonySize: > 1 } child &&
+                        mutation.ParentSpecies is MicrobeSpecies parent &&
+                        (parent.ColonySize != child.ColonySize || parent.CompactColony != child.CompactColony))
+                    {
+                        var trial = GetColonyTrial(child);
+                        ++trial.Tested;
+                        if (newOccupantsWorkMemory.Contains(child))
+                            ++trial.Won;
+                    }
+
                     // Before adding the results for the species we verify the mutations were not overridden in the
                     // miche tree by a better mutation. This prevents species from instantly going extinct.
                     // TODO: make sure that the handledMutations contains check here properly detects duplicate
@@ -332,6 +367,15 @@ public class ModifyExistingSpecies : IRunStep
                     }
                 }
 
+                if (colonyTrials != null && results.Accounting is { } accounting)
+                {
+                    lock (accounting.ColonyTrials)
+                    {
+                        accounting.ColonyTrials.AddRange(colonyTrials.Values);
+                        accounting.MutationProfiles.Add(profile!);
+                    }
+                }
+
                 // For any leaf node occupied by a mutant that was rejected, restore the previous occupant.
                 foreach (var (leaf, previousOccupant) in leafOccupantsBeforeMutations)
                 {
@@ -350,6 +394,25 @@ public class ModifyExistingSpecies : IRunStep
         return false;
     }
 
+    // A ratio is undefined when the parent lacks a pathway. Preserve equal scores as a
+    // tie and reward new access with a finite, increasing score instead of infinity or NaN.
+    internal static float RelativeScore(float score, float parent)
+    {
+        return parent > 0 ? score / parent : 1 + score / (1 + score);
+    }
+
+    internal static int HuntingVolume(MicrobeSpecies parent, MicrobeSpecies prey)
+    {
+        float threshold = prey.BaseHexSize * prey.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ;
+        int current = 100 + parent.Morphology.VolumeChange;
+        if (parent.BaseHexSize >= threshold)
+            return current;
+
+        // Follow the existing quarter-volume grid and allow at most one doubling per step.
+        int volume = 25 * (int)MathF.Ceiling(threshold * Constants.EUKARYOTIC_ENGULF_SIZE_MULTIPLIER * 4);
+        return volume <= Math.Min(800, 2 * current) ? volume : 0;
+    }
+
     private static void CaptureLeafOccupants(Miche node, List<(Miche Leaf, Species? Occupant)> snapshot)
     {
         if (node.IsLeafNode())
@@ -364,10 +427,11 @@ public class ModifyExistingSpecies : IRunStep
         }
     }
 
-    private static void PruneMutations(List<Mutant> addResultsTo, Species baseSpecies,
+    private void PruneMutations(List<Mutant> addResultsTo, Species baseSpecies,
         List<Mutant> mutated, Patch patch, SimulationCache cache,
         Stack<SelectionPressure> selectionPressures)
     {
+        long start = profile == null ? 0 : Stopwatch.GetTimestamp();
         foreach (var potentialVariant in mutated)
         {
             var combinedScores = 0.0;
@@ -405,13 +469,20 @@ public class ModifyExistingSpecies : IRunStep
                 addResultsTo.Add(potentialVariant);
             }
         }
+
+        if (profile != null)
+        {
+            profile.Candidates += mutated.Count;
+            profile.PruningMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        }
     }
 
-    private static void GetTopMutations(List<Mutant> result,
+    private void GetTopMutations(List<Mutant> result,
         List<Mutant> mutated, int amount, MutationSorter sorter)
     {
         result.Clear();
 
+        long start = profile == null ? 0 : Stopwatch.GetTimestamp();
         try
         {
             mutated.Sort(sorter);
@@ -421,12 +492,126 @@ public class ModifyExistingSpecies : IRunStep
             sorter.Clear();
         }
 
+        if (profile != null)
+        {
+            profile.Sorted += mutated.Count;
+            profile.SortingMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        }
+
         foreach (var tuple in mutated)
         {
             result.Add(tuple);
             if (result.Count >= amount)
                 break;
         }
+    }
+
+    private void Reserve((Mutation Candidate, double Value) choice, ref int reserved)
+    {
+        if (choice.Value <= 0)
+            return;
+
+        // A defence can already be among the candidates from the standard search.
+        int index = mutationsToTry.IndexOf(choice.Candidate);
+        if (index >= 0)
+            mutationsToTry.RemoveAt(index);
+
+        mutationsToTry.Insert(reserved++, choice.Candidate);
+    }
+
+    private void ConsiderDefences(MicrobeSpecies parent, List<Mutant> variants)
+    {
+        foreach (var variant in variants)
+        {
+            var group = (MicrobeSpecies)variant.Species;
+            if (group.ColonySize <= parent.ColonySize)
+                continue;
+
+            double blocked = 0;
+            foreach (var (resident, population) in patch.SpeciesInPatch)
+            {
+                if (population <= 0 || resident.ID == parent.ID ||
+                    !cache.ColonyPreventsFeeding(resident, group) ||
+                    (parent.ColonySize > 1 && cache.ColonyPreventsFeeding(resident, parent)))
+                {
+                    continue;
+                }
+
+                float before = PredationEffectivenessPressure.ScoreAgainst(resident, parent, patch, cache);
+                if (before <= 0)
+                    continue;
+
+                // Weapons can remain effective even after engulfment becomes impossible.
+                float after = PredationEffectivenessPressure.ScoreAgainst(resident, group, patch, cache);
+                blocked += population * Math.Max(0, before / (before + 0.5) - after / (after + 0.5));
+            }
+
+            if (blocked <= 0)
+                continue;
+
+            double value = blocked * GeneralAvoidPredationSelectionPressure.ForagingFactor(group, patch, cache) /
+                MichePopulation.CalculateIndividualCost(group, patch.Biome, cache);
+            ref var best = ref (group.CompactColony ? ref rosette : ref chain);
+            if (value > best.Value)
+                best = (new Mutation(parent, group, RunResults.NewSpeciesType.SplitDueToMutation), value);
+        }
+    }
+
+    private void ConsiderHunter(MicrobeSpecies parent, double mp)
+    {
+        MicrobeSpecies? target = null;
+        double bestFood = 0;
+        var shape = parent.Morphology;
+        foreach (var (resident, population) in patch.SpeciesInPatch)
+        {
+            if (resident.ID == parent.ID || resident is not MicrobeSpecies prey || population < 4)
+                continue;
+
+            int volume = HuntingVolume(parent, prey);
+            var candidate = parent.Morphology with { VolumeChange = volume - 100 };
+            if (volume == 0 || parent.Morphology.MutationCostTo(candidate) > mp ||
+                !PredationEffectivenessPressure.CanDigest(parent, prey))
+            {
+                continue;
+            }
+
+            var supply = ResourceSupply.FromPrey(prey, population);
+            double food = supply.Available / candidate.RelativeVolume;
+            if (food <= bestFood)
+                continue;
+
+            bestFood = food;
+            target = prey;
+            shape = candidate;
+        }
+
+        if (target == null)
+            return;
+
+        // Behaviour changes are free like ChangeBehaviorScore. Physical growth spends normal MP.
+        float aggression = Math.Min(Constants.MAX_SPECIES_AGGRESSION, parent.Behaviour.Aggression + 100);
+        if (aggression == parent.Behaviour.Aggression && shape == parent.Morphology)
+            return;
+
+        var candidateHunter = parent.Clone(true);
+        candidateHunter.Morphology = shape;
+        candidateHunter.ModifiableBehaviour.Aggression = aggression;
+        candidateHunter.OnAttemptedInAutoEvo(true, false, specializationMemory);
+        float attack = PredationEffectivenessPressure.ScoreAgainst(candidateHunter, target, patch, cache);
+        if (attack <= 0)
+            return;
+
+        if (huntingTargets == null)
+        {
+            huntingTargets = new List<Miche>();
+            miche!.GetLeafNodes(huntingTargets, node => node.Pressure is PredationEffectivenessPressure);
+        }
+
+        huntingTrial ??= new ResourceCompetition();
+        double value = huntingTrial.HuntingReturn(parent, candidateHunter, target, patch, huntingTargets,
+            cache, worldSettings.AutoEvoConfiguration.StrictNicheCompetition);
+        if (value >= 1 && value > hunter.Value)
+            hunter = (new Mutation(parent, candidateHunter, RunResults.NewSpeciesType.FillNiche), value);
     }
 
     private void AddRandomMutations(List<Mutant> result,
@@ -440,6 +625,18 @@ public class ModifyExistingSpecies : IRunStep
             if (result.Count >= amount)
                 break;
         }
+    }
+
+    private PopulationAccounting.ColonySearch GetColonyTrial(MicrobeSpecies cell)
+    {
+        var key = (cell.ColonySize, cell.CompactColony);
+        if (!colonyTrials!.TryGetValue(key, out var trial))
+        {
+            trial = new PopulationAccounting.ColonySearch(patch.ID, cell.ColonySize, cell.CompactColony);
+            colonyTrials.Add(key, trial);
+        }
+
+        return trial;
     }
 
     private void GetMutationsForSpecies(Species species, int speciesInPatch, Species? trueParent = null)
@@ -456,7 +653,13 @@ public class ModifyExistingSpecies : IRunStep
         var inputSpecies = generateMutationsWorkingMemory.GetMutationsAtDepth(0);
         inputSpecies.Add(new Mutant(species, totalMP));
 
+        long start = profile == null ? 0 : Stopwatch.GetTimestamp();
         GenerateMutations(species, miche!, 1, false, speciesInPatch, trueParent);
+        if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, CanEngulf: true } cell)
+            ConsiderHunter(cell, totalMP);
+
+        if (profile != null)
+            profile.SearchMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
         // Only the shortlisted candidates can be used again. Release discarded variants and reuse
         // the dictionary storage for the next parent instead of retaining a whole patch of attempts.
@@ -499,6 +702,18 @@ public class ModifyExistingSpecies : IRunStep
     private void GenerateMutations(Species baseSpecies, Miche currentMiche, int depth, bool lastChild,
         int speciesInPatch, Species? trueParent = null)
     {
+        // A mutant keeps its parent's ID during search, so it cannot hunt this target.
+        if (currentMiche.Pressure is PredationEffectivenessPressure target && target.Prey.ID == baseSpecies.ID)
+        {
+            if (lastChild)
+                generateMutationsWorkingMemory.ClearDepth(depth - 1);
+
+            if (profile != null)
+                ++profile.SkippedSelf;
+
+            return;
+        }
+
         var baseSpeciesMutant = new Mutant(baseSpecies,
             Constants.BASE_MUTATION_POINTS * worldSettings.AIMutationMultiplier);
 
@@ -552,8 +767,10 @@ public class ModifyExistingSpecies : IRunStep
                     {
                         // TODO: this seems like the longest part, so splitting this into multiple steps (maybe bundling
                         // up mutation strategies) would be good to have the auto-evo steps flow more smoothly
-                        mutated = mutationStrategy.MutationsOf(speciesTuple.Species, speciesTuple.MP, lawk, random,
-                            patch.Biome, cache);
+                        mutated = mutationStrategy is GeneralAvoidPredationSelectionPressure.ChangeColonySize colony ?
+                            colony.Propose(speciesTuple.Species, speciesTuple.MP, patch) :
+                            mutationStrategy.MutationsOf(speciesTuple.Species, speciesTuple.MP, lawk, random,
+                                patch.Biome, cache);
                     }
 
                     if (mutated != null)
@@ -597,8 +814,30 @@ public class ModifyExistingSpecies : IRunStep
                             // tuple.Species.OnEdited();
                         }
 
+                        if (mutationStrategy is GeneralAvoidPredationSelectionPressure.ChangeColonySize &&
+                            ReferenceEquals(speciesTuple.Species, baseSpecies) && baseSpecies is MicrobeSpecies cell)
+                        {
+                            ConsiderDefences(cell, mutated);
+                        }
+
+                        int start = temporaryMutations2.Count;
                         PruneMutations(temporaryMutations2, speciesTuple.Species, mutated, patch, cache,
                             pressureStack);
+                        if (colonyTrials != null &&
+                            mutationStrategy is GeneralAvoidPredationSelectionPressure.ChangeColonySize)
+                        {
+                            foreach (var variant in mutated)
+                            {
+                                if (variant.Species is MicrobeSpecies { ColonySize: > 1 } proposal)
+                                    ++GetColonyTrial(proposal).Proposed;
+                            }
+
+                            for (int j = start; j < temporaryMutations2.Count; ++j)
+                            {
+                                if (temporaryMutations2[j].Species is MicrobeSpecies { ColonySize: > 1 } passed)
+                                    ++GetColonyTrial(passed).Passed;
+                            }
+                        }
                     }
                 }
 
@@ -827,8 +1066,8 @@ public class ModifyExistingSpecies : IRunStep
                 if (index == baseScores.Count)
                     baseScores.Add(cache.GetPressureScore(pressure, patch, baseSpecies));
 
-                strength += cache.GetPressureScore(pressure, patch, mutant.Species) /
-                    baseScores[index] * pressure.Weight;
+                float score = cache.GetPressureScore(pressure, patch, mutant.Species);
+                strength += RelativeScore(score, baseScores[index]) * pressure.Weight;
                 ++index;
             }
 

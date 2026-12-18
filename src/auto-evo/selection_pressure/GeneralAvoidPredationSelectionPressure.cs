@@ -125,24 +125,33 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             score += 1 / predationScore;
         }
 
-        if (count <= 1)
-            return score;
-
-        // A compact cluster has less exposed span in shifting flow, but interior cells compete
-        // for resources. Large cells are expensive to coordinate even in still water.
-        var water = patch.BiomeTemplate.WaterCurrents;
-        float shear = Math.Clamp(water.Speed * water.InverseScale * MathF.Sqrt(water.Chaoticness), 0, 3);
-        float span = colony!.CompactColony ? MathF.Sqrt(count) : count - 1;
-        float crowding = colony.CompactColony ? 0.02f * (count - 1) : 0;
-        float size = cache.GetBaseHexSizeForSpecies(species) / Constants.BACTERIA_CELL_SCALE;
-        float cost = crowding + 0.012f * (count - 1) * size + 0.005f * span * span * (1 + shear);
+        // Keep the established relative score for ranking mutations. The population step
+        // resolves actual attacks separately and only uses the physical foraging factor.
         float refuge = (float)(avoided / (abundance + 100));
-        return score * (1 + 0.65f * refuge) / (1 + cost);
+        return score * (1 + 0.65f * refuge) * ForagingFactor(species, patch, cache);
     }
 
     public override float GetEnergy(Patch patch)
     {
         return 0;
+    }
+
+    internal static float ForagingFactor(Species species, Patch patch, SimulationCache cache)
+    {
+        if (species is not MicrobeSpecies { ColonySize: > 1 } colony)
+            return 1;
+
+        int count = colony.ColonySize;
+
+        // A compact cluster has less exposed span in shifting flow, but interior cells compete
+        // for resources. Large cells are expensive to coordinate even in still water.
+        var water = patch.BiomeTemplate.WaterCurrents;
+        float shear = Math.Clamp(water.Speed * water.InverseScale * MathF.Sqrt(water.Chaoticness), 0, 3);
+        float span = colony.CompactColony ? MathF.Sqrt(count) : count - 1;
+        float crowding = colony.CompactColony ? 0.02f * (count - 1) : 0;
+        float size = cache.GetBaseHexSizeForSpecies(species) / Constants.BACTERIA_CELL_SCALE;
+        float cost = crowding + 0.012f * (count - 1) * size + 0.005f * span * span * (1 + shear);
+        return 1 / (1 + cost);
     }
 
     /// <summary>
@@ -199,6 +208,11 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
         public List<Mutant>? MutationsOf(Species baseSpecies, double mp, bool lawk, Random random,
             BiomeConditions biomeToConsider, SimulationCache cache)
         {
+            return Propose(baseSpecies, mp, null);
+        }
+
+        public List<Mutant>? Propose(Species baseSpecies, double mp, Patch? patch)
+        {
             if (baseSpecies is not MicrobeSpecies { IsBacteria: true, PlayerSpecies: false } microbe)
                 return null;
 
@@ -226,6 +240,35 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
                 Offer(count, !microbe.CompactColony);
             }
 
+            // Also test the smallest group that closes each local engulfment window.
+            // Equality still permits engulfment. Scoring checks the actual attack and digestion.
+            if (patch != null)
+            {
+                float size = microbe.BaseHexSize;
+                foreach (var (resident, population) in patch.SpeciesInPatch)
+                {
+                    if (population <= 0 || resident.ID == microbe.ID ||
+                        resident is not MicrobeSpecies { CanEngulf: true } grazer)
+                    {
+                        continue;
+                    }
+
+                    float mouth = grazer.BaseHexSize;
+                    if (mouth < size * count * Constants.ENGULF_SIZE_RATIO_REQ)
+                        continue;
+
+                    int needed = Math.Max(count + 1, 3);
+                    while (needed <= FilamentPhysics.MaxLinks &&
+                        mouth >= size * needed * Constants.ENGULF_SIZE_RATIO_REQ)
+                    {
+                        ++needed;
+                    }
+
+                    Offer(needed, false);
+                    Offer(Math.Max(4, needed), true);
+                }
+            }
+
             return variants;
 
             void Offer(int size, bool compact)
@@ -248,6 +291,13 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
 
                 if (cost > mp)
                     return;
+
+                foreach (var variant in variants)
+                {
+                    var existing = (MicrobeSpecies)variant.Species;
+                    if (existing.ColonySize == size && existing.CompactColony == compact)
+                        return;
+                }
 
                 var mutant = microbe.Clone(true);
                 mutant.ColonySize = size;

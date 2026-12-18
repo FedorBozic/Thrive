@@ -1599,7 +1599,10 @@ public static class Constants
     public const float AUTO_EVO_CHEMORECEPTOR_VARIABLE_CLOUD_SCORE = 8;
     public const float AUTO_EVO_CHEMORECEPTOR_VARIABLE_CHUNK_SCORE = 0.00007f;
     public const float AUTO_EVO_CHUNK_LEAK_MULTIPLIER = 0.2f;
-    public const float AUTO_EVO_PREDATION_ENERGY_MULTIPLIER = 0.1f;
+    public const int AUTO_EVO_PREY_EXPOSURE_DIVISOR = 4;
+    public const double AUTO_EVO_ENERGY_PER_PREY_BIOMASS = 0.96;
+    public const float AUTO_EVO_PREDATION_ENERGY_MULTIPLIER =
+        (float)(AUTO_EVO_ENERGY_PER_PREY_BIOMASS / AUTO_EVO_PREY_EXPOSURE_DIVISOR);
     public const float AUTO_EVO_COMPOUND_ENERGY_AMOUNT = 2400;
     public const float AUTO_EVO_CHUNK_ENERGY_AMOUNT = 90000000;
     public const float AUTO_EVO_CHUNK_AMOUNT_NERF = 0.01f;

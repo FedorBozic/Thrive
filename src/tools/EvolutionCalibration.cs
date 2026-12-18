@@ -14,6 +14,12 @@ internal static class EvolutionCalibration
     public static void Write(string directory, long seed, int rounds)
     {
         var rows = Run(seed, rounds);
+        var hunts = Path.Combine(directory, "hunts.json");
+        File.WriteAllText(hunts + ".tmp", JsonSerializer.Serialize(RunHunts(seed)));
+        File.Move(hunts + ".tmp", hunts, true);
+        var specialists = Path.Combine(directory, "specialists.json");
+        File.WriteAllText(specialists + ".tmp", JsonSerializer.Serialize(RunSpecialists(seed)));
+        File.Move(specialists + ".tmp", specialists, true);
         var path = Path.Combine(directory, "trials.json");
         File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(rows));
         File.Move(path + ".tmp", path, true);
@@ -51,6 +57,21 @@ internal static class EvolutionCalibration
                         foreach (int size in new[] { 3, 4, 5, 7, 8, 12, 17 })
                             Compare("Chain", $"{size}", opening, stock, new Design(Size: size), grazer, density);
 
+                        foreach (int size in new[] { 3, 4, 5, 7 })
+                        {
+                            Compare("Small", $"{size}", opening, stock, new Design(Volume: 50, Size: size),
+                                grazer, density, referenceVolume: 50);
+
+                            // Match the volume presented to a grazer, at equal initial cell densities.
+                            Compare("Defence", $"{size}", opening, stock, new Design(Volume: 50, Size: size),
+                                grazer, density, referenceVolume: 50 * size);
+                            Compare("Matched", $"{size}", opening, stock, new Design(Volume: 50, Size: size),
+                                grazer, density, referenceVolume: 50 * size);
+                        }
+
+                        foreach (int size in new[] { 3, 4, 5, 7, 8, 12, 17 })
+                            Compare("Avoidance", $"{size}", opening, stock, new Design(Size: size), grazer, density);
+
                         foreach (int size in new[] { 4, 5, 7 })
                         {
                             Compare("Rosette", $"{size}", opening, stock, new Design(Size: size, Compact: true),
@@ -71,19 +92,24 @@ internal static class EvolutionCalibration
                 SetMinerals(patch, cache, global, iron);
                 Compare("Breadth", "Iron", opening, 0, new Design(IronShare: 1), iron: iron);
                 Compare("Breadth", "Sulphide", opening, 0, new Design(IronShare: 0), iron: iron);
+                Compare("Unrestricted", "Iron", opening, 0, new Design(IronShare: 1), iron: iron);
+                Compare("Unrestricted", "Sulphide", opening, 0, new Design(IronShare: 0), iron: iron);
             }
         }
 
         return trials;
 
         void Compare(string axis, string variant, int opening, float stock, Design? design = null, int grazer = 0,
-            int density = 0, float iron = -1)
+            int density = 0, float iron = -1, int referenceVolume = 100)
         {
             var test = CreateCell(1, design ?? new Design());
-            var reference = CreateCell(2, new Design(IronShare: iron >= 0 ? 0.5f : -1));
+            var reference = CreateCell(2, new Design(Volume: referenceVolume, IronShare: iron >= 0 ? 0.5f : -1));
             var predator = grazer > 0 ? CreateCell(3, new Design(Volume: grazer * 100)) : null;
             patch.SpeciesInPatch.Clear();
-            patch.AddSpecies(test, opening);
+
+            // Equal starting group counts also equalise the total volume across the two strains.
+            int testOpening = axis == "Matched" ? opening * test.ColonySize : opening;
+            patch.AddSpecies(test, testOpening);
             patch.AddSpecies(reference, opening);
 
             // Maintain a fixed grazer density independently of its catch. Only the two strains compete for food.
@@ -97,7 +123,11 @@ internal static class EvolutionCalibration
                 (iron > 0 && node.Pressure == global.SmallIronChunkPressure) ||
                 (iron < 1 && node.Pressure == global.HydrogenSulfideCloudPressure));
 
-            var competition = new ResourceCompetition();
+            var competition = new ResourceCompetition
+            {
+                IncludeAvoidanceInForaging = axis == "Avoidance",
+                UnrestrictedMinerals = axis == "Unrestricted",
+            };
             competition.Prepare(leaves, patch, cache);
             var available = competition.Supplies.Sum(s => s.Available);
             if (available <= 0 || (iron >= 0 && Math.Abs(available - 3000) > 0.01))
@@ -182,7 +212,7 @@ internal static class EvolutionCalibration
 
             trials.Add(new Trial(seed, axis, variant, opening, stock, iron, grazer, density, available, first, control,
                 patch.GetSpeciesSimulationPopulation(test), patch.GetSpeciesSimulationPopulation(reference),
-                testLoss, controlLoss, grazerEnergy));
+                testLoss, controlLoss, grazerEnergy, ResourceSupply.EnergyPerBiomass, testOpening));
 
             Cohort Advance(MicrobeSpecies cell, float energy, double limit)
             {
@@ -209,6 +239,143 @@ internal static class EvolutionCalibration
                 }
             }
         }
+    }
+
+    /// <summary>
+    ///   One interval on a prey-only diet. Every combination starts from the same census so
+    ///   recruitment cannot change the encounter rate between handling and yield treatments.
+    /// </summary>
+    internal static List<Hunt> RunHunts(long seed)
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var global = world.AutoEvoGlobalCache;
+        var cache = new SimulationCache(world.WorldSettings);
+        var trials = new List<Hunt>();
+        var prey = CreateCell(1, new Design());
+
+        foreach (int volume in new[] { 2, 5, 8 })
+        {
+            var hunter = CreateCell(2, new Design(Volume: volume * 100));
+            foreach (int count in new[] { 100, 1000, 10000, 30000 })
+            {
+                foreach (int population in new[] { 10, 100, 1000 })
+                {
+                    patch.SpeciesInPatch.Clear();
+                    patch.AddSpecies(prey, count);
+                    patch.AddSpecies(hunter, population);
+                    cache.Clear();
+                    var tree = new GenerateMiche(patch, cache, global).GenerateMicheTree(global);
+                    var targets = new List<Miche>();
+                    tree.GetLeafNodes(targets, node => node.Pressure is PredationEffectivenessPressure target &&
+                        target.Prey == prey);
+
+                    foreach (bool linear in new[] { true, false })
+                    {
+                        foreach (double yield in new[] { 0.32, ResourceSupply.EnergyPerBiomass })
+                        {
+                            var competition = new ResourceCompetition
+                            {
+                                YieldPerBiomass = yield,
+                                LinearHandling = linear,
+                            };
+                            competition.Opening.Add(hunter, population);
+                            competition.Opening.Add(prey, count);
+                            competition.Prepare(targets, patch, cache);
+                            competition.Score(targets.Single(), competition.Supplies.Single(), patch, cache,
+                                world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition, onlyConsumer: hunter);
+                            var claim = competition.Claims.SingleOrDefault();
+                            float cost = MichePopulation.CalculateIndividualCost(hunter, patch.Biome, cache);
+                            long capacity = PopulationDynamics.Capacity(claim.Energy, cost);
+                            trials.Add(new Hunt(seed, volume, count, population, linear, yield,
+                                competition.Kills.GetValueOrDefault(prey), claim.Energy, claim.Limit, cost, capacity,
+                                PopulationDynamics.Advance(population, capacity)));
+                        }
+                    }
+                }
+            }
+        }
+
+        return trials;
+    }
+
+    /// <summary>
+    ///   Isolate the time trade-off at a fixed census. Only the hunter draws glucose.
+    ///   Its prey are supplied independently and vary in abundance and accessibility.
+    /// </summary>
+    internal static List<Specialist> RunSpecialists(long seed)
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var global = world.AutoEvoGlobalCache;
+        var cache = new SimulationCache(world.WorldSettings);
+        var trials = new List<Specialist>();
+        const int hunters = 100;
+
+        foreach (string form in new[] { "Single", "Chain", "Cellulose" })
+        {
+            var prey = CreateCell(1, new Design(Size: form == "Chain" ? 3 : 1));
+            if (form == "Cellulose")
+            {
+                prey.MembraneType = SimulationParameters.Instance.GetMembrane("cellulose");
+                prey.OnEdited();
+            }
+
+            foreach (int volume in new[] { 2, 5, 8 })
+            {
+                foreach (int aggression in new[] { 100, 250, 400 })
+                {
+                    var hunter = CreateCell(2, new Design(Volume: volume * 100));
+                    hunter.ModifiableBehaviour.Aggression = aggression;
+                    hunter.OnEdited();
+                    foreach (float stock in new[] { 0.01f, 6 })
+                    {
+                        SetCloud(patch, Compound.Glucose, stock);
+                        foreach (int population in new[] { 100, 1000, 10000, 30000 })
+                        {
+                            patch.SpeciesInPatch.Clear();
+                            patch.AddSpecies(prey, population);
+                            patch.AddSpecies(hunter, hunters);
+                            cache.Clear();
+                            var tree = new GenerateMiche(patch, cache, global).GenerateMicheTree(global);
+                            var leaves = new List<Miche>();
+                            tree.GetLeafNodes(leaves, m => m.Pressure == global.GlucoseCloudPressure ||
+                                (m.Pressure is PredationEffectivenessPressure target && target.Prey == prey));
+
+                            var competition = new ResourceCompetition();
+                            competition.Opening.Add(hunter, hunters);
+                            competition.Opening.Add(prey, population);
+                            competition.Prepare(leaves, patch, cache);
+                            float food = 0;
+                            float glucose = 0;
+                            for (int i = 0; i < competition.Supplies.Count; ++i)
+                            {
+                                var supply = competition.Supplies[i];
+                                competition.Score(leaves[competition.SourceIndices[i]], supply, patch, cache,
+                                    world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition,
+                                    onlyConsumer: hunter);
+                                var claim = competition.Claims.SingleOrDefault();
+                                if (supply.IsPrey)
+                                {
+                                    food += claim.Energy;
+                                }
+                                else
+                                {
+                                    glucose += claim.Energy;
+                                }
+                            }
+
+                            float cost = MichePopulation.CalculateIndividualCost(hunter, patch.Biome, cache);
+                            trials.Add(new Specialist(seed, volume, form, population, stock, aggression, hunters,
+                                competition.Kills.GetValueOrDefault(prey), prey.BiomassPerCell, food, glucose, cost,
+                                PopulationDynamics.Capacity(food + glucose, cost)));
+                        }
+                    }
+                }
+            }
+        }
+
+        return trials;
     }
 
     private static MicrobeSpecies CreateCell(uint id, Design design)
@@ -276,7 +443,13 @@ internal static class EvolutionCalibration
 
     internal sealed record Trial(long Seed, string Axis, string Variant, int Opening, float Glucose, float Iron,
         int Grazer, int Density, float Available, Cohort Test, Cohort Control, long Final, long ControlFinal,
-        long TestLoss, long ControlLoss, double GrazerEnergy);
+        long TestLoss, long ControlLoss, double GrazerEnergy, double YieldPerBiomass, int TestOpening);
+
+    internal sealed record Hunt(long Seed, int Volume, int Prey, int Hunters, bool Linear, double Yield,
+        long Killed, double Energy, double Limit, float Cost, long Capacity, long Selected);
+
+    internal sealed record Specialist(long Seed, int Volume, string Form, int Prey, float Stock, int Aggression,
+        int Hunters, long Killed, float Biomass, double Food, double Glucose, float Cost, long Capacity);
 
     private sealed record Design(int Volume = 100, int Transport = 0, int Quality = 0, int Bias = 0, int Size = 1,
         bool Compact = false, float IronShare = -1);

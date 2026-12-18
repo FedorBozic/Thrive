@@ -30,8 +30,11 @@ internal static class EvolutionTelemetry
             {
                 DemographyVersion = 1,
                 CompetitionVersion = 2,
-                PredationVersion = 1,
+                PredationVersion = 2,
+                RunoffFraction = Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER,
                 ResourceChanges = results.ResourceUse.Changes,
+                results.Accounting.MutationProfiles,
+                results.Accounting.ColonyTrials,
                 results.Accounting.Budgets,
                 results.Accounting.Transfers,
                 results.Accounting.Rejections,
@@ -48,6 +51,7 @@ internal static class EvolutionTelemetry
             Species = world.Species.Values.OfType<MicrobeSpecies>().Where(s => s.Population > 0).Select(s => new
             {
                 s.ID,
+                HuntingEffort = PredationEffectivenessPressure.HuntingEffort(s),
                 s.FormattedName,
                 s.Population,
                 s.IsBacteria,

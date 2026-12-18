@@ -11,11 +11,19 @@ internal sealed class ResourceCompetition
     private readonly List<Miche> path = new();
     private readonly List<(Species Species, long Count, double LogScore, float Attack)> scores = new();
     private readonly List<Miche> leaves = new();
+    private readonly List<Claim> runoff = new();
+    private readonly List<Claim> direct = new();
 
     private readonly Dictionary<Compound, double> pools = new();
 
     private readonly Dictionary<Species, double> accessiblePrey = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Species, int> preyLeaves = new(ReferenceEqualityComparer.Instance);
+
+    // Each isolated calibration can vary handling, yield and avoidance independently.
+    public double YieldPerBiomass { get; init; } = ResourceSupply.EnergyPerBiomass;
+    public bool LinearHandling { get; init; }
+    public bool UnrestrictedMinerals { get; init; }
+    public bool IncludeAvoidanceInForaging { get; init; }
 
     public Dictionary<Species, long> Kills { get; } = new(ReferenceEqualityComparer.Instance);
     public List<int> SourceIndices { get; } = new();
@@ -71,7 +79,7 @@ internal sealed class ResourceCompetition
             {
                 var prey = cache.ResolveSpecies(target.Prey);
                 if (preyLeaves.TryAdd(prey, i))
-                    Add(i, ResourceSupply.FromPrey(prey, Opening.GetValueOrDefault(prey)));
+                    Add(i, ResourceSupply.FromPrey(prey, Opening.GetValueOrDefault(prey), YieldPerBiomass));
             }
             else
             {
@@ -88,7 +96,7 @@ internal sealed class ResourceCompetition
                 if (preyLeaves.TryGetValue(parent, out int index) && Opening.TryGetValue(child, out long count) &&
                     preyLeaves.TryAdd(child, index))
                 {
-                    Add(index, ResourceSupply.FromPrey(child, count));
+                    Add(index, ResourceSupply.FromPrey(child, count, YieldPerBiomass));
                 }
             }
         }
@@ -148,12 +156,28 @@ internal sealed class ResourceCompetition
             // Strict competition magnifies biological differences without squaring the population.
             double performance = Math.Exp((score - best) * (strict ? 2 : 1));
             double weight = count * performance;
-            double food = supply.IsPrey ? AccessiblePrey(species, patch, cache) : pool;
-            double uptake = count * supply.Uptake(species, patch, cache, food, attack);
+            double uptake = supply.IsPrey ?
+                count * supply.HuntingLimit(cache.GetBaseHexSizeForSpecies(species),
+                    AccessiblePrey(species, patch, cache), attack, LinearHandling) :
+                count * supply.Uptake(species, patch, cache, pool);
+
+            // A time budget costs independent production even when the patch runs out of prey.
+            // Endosymbiosis has its own host budget and is independent of foraging.
+            if (supply.Prey is { } target)
+            {
+                uptake *= PredationEffectivenessPressure.HandlingFactor(species, target, patch, cache);
+            }
+            else if (supply.Compound != Compound.Invalid)
+            {
+                uptake *= 1 - 0.65 * PredationEffectivenessPressure.HuntingEffort(species);
+            }
+
             if (!double.IsFinite(uptake) || uptake <= 0 || weight <= 0)
                 continue;
 
-            Claims.Add(new Claim(species, performance, weight, uptake));
+            double limit = supply.IsPrey ? uptake * YieldPerBiomass : uptake;
+            bool runoffOnly = !UnrestrictedMinerals && supply.RunoffOnly(species, patch, cache);
+            Claims.Add(new Claim(species, performance, weight, limit, RunoffOnly: runoffOnly));
             total += weight;
             demand += uptake;
         }
@@ -164,13 +188,16 @@ internal sealed class ResourceCompetition
             // Hunters increasingly encounter the same exposed prey. Pool their effort before
             // rounding to whole deaths, then share only the energy of that single catch.
             // Even a rounded-up catch must fit within the hunters' combined handling limits.
-            double expected = supply.Exposed * (demand / (available + demand));
-            long killed = (long)Math.Min(Math.Floor(expected + 0.5), demand / supply.EnergyPerKill);
+            double expected = supply.Exposed * (demand / (supply.ExposedBiomass + demand));
+            long killed = (long)Math.Min(Math.Floor(expected + 0.5), demand / supply.PreyBiomass);
             Kills.Add(prey, killed);
             available = killed * supply.EnergyPerKill;
         }
 
         Distribute(Claims, available, total);
+        if (supply.Chunk != null && !UnrestrictedMinerals)
+            LimitRunoff(available);
+
         return total;
     }
 
@@ -213,6 +240,88 @@ internal sealed class ResourceCompetition
         return false;
     }
 
+    /// <summary>
+    ///   Screen the extra hunter trial against the actual residents. The candidate has
+    ///   to cover a minimum founding cohort on its target alone. Other prey still draw
+    ///   handling time. This dry run never settles a catch or edits the patch.
+    /// </summary>
+    internal double HuntingReturn(Species parent, Species hunter, Species target, Patch patch,
+        List<Miche> preyLeavesToTest, SimulationCache cache, bool strict)
+    {
+        const int founders = Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
+        if (patch.SpeciesInPatch.GetValueOrDefault(parent) < founders)
+            return 0;
+
+        Opening.Clear();
+        Opening.Add(hunter, founders);
+        foreach (var (resident, count) in patch.SpeciesInPatch)
+            Opening.Add(resident, resident == parent ? count - founders : count);
+
+        Prepare(preyLeavesToTest, patch, cache);
+        for (int i = 0; i < Supplies.Count; ++i)
+        {
+            if (Supplies[i].Prey != target)
+                continue;
+
+            Score(preyLeavesToTest[SourceIndices[i]], Supplies[i], patch, cache, strict, required: hunter);
+            foreach (var claim in Claims)
+            {
+                if (claim.Species != hunter)
+                    continue;
+
+                float cost = MichePopulation.CalculateIndividualCost(hunter, patch.Biome, cache);
+                return cost > 0 ? claim.Energy / (founders * cost) : 0;
+            }
+
+            break;
+        }
+
+        return 0;
+    }
+
+    /// <summary>
+    ///   Collection scores alone cannot limit the amount dissolved from a mineral when every
+    ///   consumer is too small to ingest it. Cap their combined share and release any surplus
+    ///   to whole-chunk consumers, still respecting each individual's processing limit.
+    /// </summary>
+    internal void LimitRunoff(double available)
+    {
+        double budget = available * Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER;
+        double requested = 0;
+        foreach (var claim in Claims)
+        {
+            if (claim.RunoffOnly)
+                requested += claim.Energy;
+        }
+
+        if (requested <= budget)
+            return;
+
+        runoff.Clear();
+        direct.Clear();
+        double runoffWeight = 0;
+        double directWeight = 0;
+        foreach (var claim in Claims)
+        {
+            if (claim.RunoffOnly)
+            {
+                runoff.Add(claim);
+                runoffWeight += claim.Weight;
+            }
+            else
+            {
+                direct.Add(claim);
+                directWeight += claim.Weight;
+            }
+        }
+
+        Distribute(runoff, budget, runoffWeight);
+        Distribute(direct, available - budget, directWeight);
+        Claims.Clear();
+        Claims.AddRange(runoff);
+        Claims.AddRange(direct);
+    }
+
     private double AccessiblePrey(Species predator, Patch patch, SimulationCache cache)
     {
         if (accessiblePrey.TryGetValue(predator, out double total))
@@ -225,7 +334,7 @@ internal sealed class ResourceCompetition
             if (source.Prey is { } prey && source.Available > 0 &&
                 PredationEffectivenessPressure.ScoreAgainst(predator, prey, patch, cache) > 0)
             {
-                total += source.Available;
+                total += source.ExposedBiomass;
             }
         }
 
@@ -252,6 +361,12 @@ internal sealed class ResourceCompetition
             {
                 attack = PredationEffectivenessPressure.ScoreAgainst(species, prey, patch, cache);
                 raw = attack;
+            }
+            else if (pressure is GeneralAvoidPredationSelectionPressure && !IncludeAvoidanceInForaging)
+            {
+                // Threat guides mutation, but the catch already charges the victims. Only the
+                // physical cost of the group's shape should also influence food collection.
+                raw = GeneralAvoidPredationSelectionPressure.ForagingFactor(species, patch, cache);
             }
             else
             {
@@ -287,5 +402,5 @@ internal sealed class ResourceCompetition
     }
 
     public readonly record struct Claim(Species Species, double Performance, double Weight, double Limit,
-        float Energy = 0);
+        float Energy = 0, bool RunoffOnly = false);
 }

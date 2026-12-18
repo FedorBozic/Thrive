@@ -9,7 +9,8 @@ import tempfile
 import unittest
 
 from compare_evolution_lab import compare
-from evolution_lab import accounting_metrics, calibration_report, capped_shares, diagnose, resource_metrics, summarise
+from evolution_lab import (access_metrics, accounting_metrics, calibration_report, capped_shares, competition_metrics,
+                           diagnose, hunt_trials, resource_metrics, specialist_trials, summarise)
 
 
 def sample(generation, populations, glucose):
@@ -102,6 +103,19 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual([r["changed"] for r in rows], ["", ""])
         self.assertEqual(rows[1]["candidateHeapBytes"], 101)
         self.assertEqual(rows[1]["referenceSeconds"], 2)
+
+    def test_profile_timings_are_ignored_but_candidate_counts_are_compared(self):
+        for index, root in enumerate(self.roots):
+            folder = root / "world-0001"
+            with gzip.open(folder / "000001.json.gz") as stream:
+                row = json.load(stream)
+            row["Accounting"]["MutationProfiles"] = [
+                dict(Patch=2, Candidates=40, SearchMs=10 + index, PruningMs=5 + index, SortingMs=2 + index)]
+            self.write_sample(folder, row)
+        self.assertEqual(list(compare(*self.roots, first=1))[0]["changed"], "")
+        row["Accounting"]["MutationProfiles"][0]["Candidates"] += 1
+        self.write_sample(folder, row)
+        self.assertEqual(list(compare(*self.roots, first=1))[0]["changed"], "Accounting")
 
     def test_detects_ids_and_accounting_even_at_equal_population(self):
         folder = self.roots[1] / "world-0001"
@@ -260,6 +274,69 @@ class LabTests(unittest.TestCase):
         source["Awards"][0]["Energy"] = 1.6
         ledger["Budgets"].append(source)
         self.assertGreater(accounting_metrics(observation)["predationErrors"], 0)
+
+    def test_runoff_cap_is_shared_and_surplus_needs_a_direct_consumer(self):
+        cohorts = [dict(Patch=1, ID=k, Founder=False, Opening=n, Eligible=True, Energy=1, HoldsNiche=True)
+                   for k, n in [(1, 100), (2, 100), (3, 1)]]
+        awards = [dict(ID=k, Founder=False, Performance=1, Limit=limit, Energy=a, RunoffOnly=k != 3)
+                  for k, limit, a in [(1, 100, 15), (2, 5, 5), (3, 55, 55)]]
+        budget = dict(Patch=1, Chunk="ironSmallChunk", Compound="Iron", Available=100, Awards=awards)
+        ledger = dict(CompetitionVersion=2, RunoffFraction=0.2, Outcomes=cohorts, Budgets=[budget])
+        result = competition_metrics(ledger)
+        self.assertEqual((result["ironEnergy"], result["ironRunoff"], result["runoffLimited"]), (75, 20, 1))
+        self.assertEqual(result["competitionErrors"], 0)
+        awards[0]["Energy"] = 20
+        self.assertGreater(competition_metrics(ledger)["competitionErrors"], 0)
+
+    def test_access_limits_separate_no_consumer_and_underused_supply(self):
+        source = dict(Available=100, Accessible=20, Processable=15, Allocated=12, Chunk="ironSmallChunk")
+        ledger = dict(MutationProfiles=[], RunoffFraction=0.2, Budgets=[source])
+        result = access_metrics(ledger)
+        self.assertEqual((result["mineralOffer"], result["mineralAccess"], result["awarded"]), (100, 20, 12))
+        self.assertEqual(result["accessErrors"], 0)
+        for field, value in [("Accessible", 21), ("Processable", 22), ("Allocated", 16)]:
+            ledger["Budgets"] = [{**source, field: value}]
+            self.assertEqual(access_metrics(ledger)["accessErrors"], 1)
+        self.assertEqual(access_metrics(dict(Budgets=[source]))["accessSteps"], 0)
+
+    def test_diet_report_rejects_impossible_digestion_and_missing_treatments(self):
+        rows = [dict(Seed=101, Form=f, Volume=v, Hunters=100, Stock=g, Aggression=a, Prey=p, Glucose=10,
+                     Killed=0, Food=0, Cost=1, Capacity=10, Biomass=1)
+                for f in ("Cellulose", "Chain", "Single") for v in (2, 5, 8) for g in (0.01, 6)
+                for a in (100, 250, 400) for p in (100, 1000, 10000, 30000)]
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path = folder / "specialists.json"
+            path.write_text(json.dumps(rows))
+            self.assertEqual(len(specialist_trials(folder, 101)), 216)
+            rows[0].update(Killed=1, Food=0.96)
+            path.write_text(json.dumps(rows))
+            with self.assertRaisesRegex(ValueError, "Invalid specialist"):
+                specialist_trials(folder, 101)
+            path.write_text(json.dumps(rows[1:]))
+            with self.assertRaisesRegex(ValueError, "Incomplete specialist"):
+                specialist_trials(folder, 101)
+
+    def test_hunt_matrix_rejects_yield_dependent_catch_and_missing_rows(self):
+        rows = [dict(Volume=v, Prey=p, Hunters=n, Linear=linear, Yield=y, Killed=10, Limit=20,
+                     Energy=y * 10, Capacity=int(y * 10), Cost=1, Seed=101)
+                for v in (2, 5, 8) for p in (100, 1000, 10000, 30000) for n in (10, 100, 1000)
+                for linear in (False, True) for y in (0.32, 0.96)]
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path = folder / "hunts.json"
+            path.write_text(json.dumps(rows))
+            self.assertEqual(len(hunt_trials(folder, 101)), 144)
+            path.write_text(json.dumps([dict(row, Volume=9) for row in rows[:2]] + rows[2:]))
+            with self.assertRaisesRegex(ValueError, "Invalid hunter"):
+                hunt_trials(folder, 101)
+            rows[0].update(Killed=5, Energy=1.6, Capacity=1)
+            path.write_text(json.dumps(rows))
+            with self.assertRaisesRegex(ValueError, "Invalid hunter"):
+                hunt_trials(folder, 101)
+            path.write_text(json.dumps(rows[2:]))
+            with self.assertRaisesRegex(ValueError, "Incomplete hunter"):
+                hunt_trials(folder, 101)
 
     def test_consumers_release_unused_shares_up_to_their_limits(self):
         weights = {1: 5, 2: 2, 3: 1}

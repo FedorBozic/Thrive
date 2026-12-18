@@ -61,7 +61,9 @@ public static class MichePopulation
 
         var individualCost = CalculateIndividualCost(species, patch.Biome, cache);
 
-        return (int)(leafNodes.Sum(x => ResourceSupply.Read(x.Pressure, patch, cache).Available) / individualCost);
+        var available = leafNodes.Sum(x =>
+            ResourceSupply.Read(x.Pressure, patch, cache).AccessibleEnergy(species, patch, cache));
+        return (int)(available / individualCost);
     }
 
     /// <summary>
@@ -355,6 +357,7 @@ public static class MichePopulation
                     source.Demand += claim.Limit;
             }
 
+            source.RecordAccess(workMemory.Competition.Claims);
             accounting.Sources.Add(source);
         }
 
@@ -371,7 +374,7 @@ public static class MichePopulation
 
             allocated += energy;
             source?.Awards.Add((species, workMemory.Founders.Contains(species), energy, claim.Performance,
-                claim.Limit));
+                claim.Limit, claim.RunoffOnly));
             if (trackEnergy)
             {
                 populations.AddTrackedEnergyForSpecies(species, patch, node.Pressure, (float)claim.Weight,

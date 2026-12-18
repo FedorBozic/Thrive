@@ -20,7 +20,7 @@ td,th{padding:11px 9px;border-bottom:1px solid #254550}th{font-weight:500}td:fir
 strong{color:white;font-size:22px}summary{cursor:pointer;color:#92dfd5}tr:hover{background:#183946}
 </style>
 <header><div><small>THRIVE &nbsp; / &nbsp; AUTO-EVO LAB</small><h1>Controlled competitions</h1></div><div id="count"></div></header>
-<p>Two strains start at equal density in a vent. Food is renewed each round. Only the two strains
+<p>Two strains compete in a vent. The Matched treatment starts at equal total volume. Other pairs start at equal density. Food is renewed each round. Only the two strains
 compete for it. Compare their first allocation with their final share of cells.</p>
 <nav id="filters"></nav>
 <section>
@@ -29,10 +29,40 @@ compete for it. Compare their first allocation with their final share of cells.<
 <div class="scroll"><table>
 <thead><tr><th>Variant</th><th>Supply used</th><th>Capacity</th><th>Refuge</th>
 <th class="test loss">Lost</th><th class="control loss">Lost</th><th class="test">Cells/µL</th>
-<th class="control">Cells/µL</th><th class="share">Final share</th><th>%</th></tr></thead>
+<th class="control">Cells/µL</th><th class="share" id="shareLabel">Final share</th><th>%</th></tr></thead>
 <tbody id="results"></tbody></table></div>
 <p>Supply used combines both strains in round one. Capacity is the first round’s energy-supported density of
 the variant. Refuge means the group blocks engulfment by this grazer. <span id="lossNote">Grazers affect avoidance scores only.</span></p>
+</section>
+<section id="diets" hidden>
+<h2>When does pursuit pay?</h2>
+<p id="dietNote"></p>
+<div class="legend">
+<label>Prey type <select id="form"><option value="Single">Solitary</option>
+<option value="Chain">Three-cell chain</option><option>Cellulose</option></select></label>
+<label>Glucose stock <select id="stock"><option>0.01</option><option>6</option></select></label>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Prey/µL</th><th>Effort</th><th>Catch</th><th>Prey energy</th>
+<th>Glucose energy</th><th>Supported hunters/µL</th></tr></thead>
+<tbody id="dietRows"></tbody></table></div>
+<p>Each row starts with 100 hunters per µL. Mint highlights the highest supported density at each prey density.
+All glucose goes to hunters. Prey are supplied separately. Effort increases with inherited aggression above
+the ancestral level. Compare both glucose stocks to see the cost of time spent hunting.</p>
+<a class="test" href="specialists.csv">Download all diet trials</a>
+</section>
+<section id="hunt" hidden>
+<h2>Can the hunter live on prey alone?</h2>
+<p id="huntNote"></p>
+<div class="scroll"><table>
+<thead><tr><th>Hunters/µL</th><th>Prey/µL</th><th>Linear catch</th><th>Surface catch</th>
+<th>Linear · 0.32</th><th>Surface · 0.32</th><th>Linear · 0.96</th><th>Surface · 0.96</th></tr></thead>
+<tbody id="hunts"></tbody></table></div>
+<p>The first two catch columns count prey eaten. The last four columns give the percentage of the starting
+hunters supported by that catch alone. At 100% or more the hunter can maintain its starting density.
+The linear curve and 0.32 yield reproduce the earlier handling and energy assumptions.
+The surface curve and 0.96 yield are active in the evolving worlds.</p>
+<a class="test" href="hunts.csv">Download all hunting trials</a>
 </section>
 <details><summary>Experiment design and raw data</summary>
 <p>Each row is an independent competition. There is no migration or mutation.
@@ -49,6 +79,11 @@ const notes={
  Protein:'Affinity and turnover are opposite enzyme specialisations. Catalysis raises enzyme quality. The reference has ancestral enzymes.',
  Chain:'Each chain competes with solitary cells. The numbers are cells per mature chain.',
  Rosette:'Each compact group competes with solitary cells. The numbers are cells per mature group.',
+ Avoidance:'A chain competes with solitary cells. Here predation risk also affects food allocation. Compare with Chain.',
+ Small:'Half-volume cells competing at equal density. The only difference is whether they form chains.',
+ Defence:'Chains of half-volume cells face single cells the volume of a whole chain. Both start with equal cell counts.',
+ Matched:'One chain per large solitary cell at the start. Each chain member has half ancestral volume. Growth share compares final volumes.',
+ Unrestricted:'Same strains and mineral supply as Breadth, with no shared limit on mineral runoff.',
  Breadth:'The variant invests in one pathway. The reference splits the same investment evenly between iron and sulphide.'};
 function field(key,title,values,initial){
  const label=document.createElement('label'), select=document.createElement('select');label.textContent=title;
@@ -59,16 +94,18 @@ function field(key,title,values,initial){
 const choices=k=>[...new Set(data.rows.map(r=>r[k]))];
 const live=data.rows.some(r=>'GrazerEnergy' in r);
 if(live)el('lossNote').textContent='Lost counts cells per µL eaten over all rounds. Grazer density is fixed as a percentage of one strain’s starting density.';
-field('Axis','Treatment',Object.keys(notes),live?'Chain':'Protein');
+field('Axis','Treatment',Object.keys(notes).filter(k=>choices('Axis').includes(k)),live?'Chain':'Protein');
 field('Seed','World seed',choices('Seed'));
-field('Opening','Starting cells/µL each',choices('Opening'),live?1000:100);
+field('Opening','Reference cells/µL',choices('Opening'),live?1000:100);
 field('Glucose','Glucose stock',choices('Glucose').filter(x=>x>0),live?6:1);
 field('Grazer','Grazer volume',choices('Grazer'),5);
 if(live)field('Density','Grazer density (%)',choices('Density').filter(n=>n>0),200);
 field('Iron','Iron fraction',choices('Iron').filter(x=>x>=0),0.5);
 el('count').textContent=data.trials.toLocaleString()+' pairs · '+data.complete+' / '+data.expected+' worlds';
 function render(){
- const axis=el('Axis').value, mineral=axis==='Breadth', groups=['Chain','Rosette'].includes(axis);
+ const axis=el('Axis').value, mineral=['Breadth','Unrestricted'].includes(axis);
+ const groups=['Chain','Rosette','Small','Avoidance','Defence','Matched'].includes(axis);
+ el('shareLabel').textContent=axis==='Matched'?'Growth share':'Final share';
  el('Glucose').parentElement.hidden=mineral||axis==='Supply';el('Grazer').parentElement.hidden=!groups;
  const hunting=live&&groups&&+el('Grazer').value>0;
  if(live)el('Density').parentElement.hidden=!hunting;
@@ -76,7 +113,7 @@ function render(){
  el('Iron').parentElement.hidden=!mineral;el('title').textContent=axis+' · after '+data.rounds+' rounds';
  el('note').textContent=notes[axis];el('results').replaceChildren();
  for(const r of data.rows){
-  if([...document.querySelectorAll('select')].some(s=>!s.parentElement.hidden&&String(r[s.id])!==s.value))continue;
+  if([...document.querySelectorAll('#filters select')].some(s=>!s.parentElement.hidden&&String(r[s.id])!==s.value))continue;
   const tr=el('results').insertRow(), cell=v=>{const td=tr.insertCell();td.textContent=v;return td};
   cell(axis==='Supply'?r.Glucose+' stock':r.Variant);cell((100*r.Used).toFixed(1)+'%');
   cell(r.TestCapacity.toLocaleString());cell(groups&&r.Grazer?(r.TestRefuge?'Yes':'No'):'—');
@@ -84,14 +121,45 @@ function render(){
    cell(r.TestLoss.toLocaleString()).className='test';cell(r.ControlLoss.toLocaleString()).className='control';
   }
   cell(r.Final.toLocaleString()).className='test';cell(r.ControlFinal.toLocaleString()).className='control';
-  const share=cell('');
+  const share=cell(''), fraction=axis==='Matched'?r.GrowthShare:r.Share;
   if(r.Final+r.ControlFinal>0){
    const bar=document.createElement('div');bar.className='bar';
-   bar.append(document.createElement('div'));bar.firstChild.style.width=100*r.Share+'%';share.append(bar);
-   cell((100*r.Share).toFixed(1));
+   bar.append(document.createElement('div'));bar.firstChild.style.width=100*fraction+'%';share.append(bar);
+   cell((100*fraction).toFixed(1));
   }else{share.textContent='Both extinct';cell('—')}
  }
+ if(!data.hunts)return;
+ const volume=groups&&+el('Grazer').value||5;
+ if(data.specialists){
+  el('diets').hidden=false;el('dietRows').replaceChildren();
+  el('dietNote').textContent='Seed '+el('Seed').value+', hunter volume '+volume+
+   ' times ancestral. Use the Chain treatment and grazer volume above to change hunter size.';
+  const diets=data.specialistsData.filter(r=>r.Seed===el('Seed').value&&r.Volume===volume&&
+   r.Form===el('form').value&&r.Stock===+el('stock').value);
+  diets.sort((a,b)=>a.Prey-b.Prey||a.Aggression-b.Aggression);
+  for(const r of diets){
+   const tr=el('dietRows').insertRow();
+   const best=Math.max(...diets.filter(d=>d.Prey===r.Prey).map(d=>d.Capacity));
+   for(const v of [r.Prey.toLocaleString(),(r.Aggression-100)/3+'%',r.Killed,r.Food.toFixed(1),
+    r.Glucose.toFixed(1),r.Capacity.toLocaleString()])tr.insertCell().textContent=v;
+   if(r.Capacity===best)tr.lastChild.className='test';
+  }
+ }
+ el('hunt').hidden=false;el('hunts').replaceChildren();
+ el('huntNote').textContent='One round, seed '+el('Seed').value+', hunter volume '+volume+
+  ' times ancestral. Select the Chain treatment and a grazer volume to switch hunters. With no grazer selected this panel shows volume 5.';
+ const rows=data.hunters.filter(r=>r.Seed===el('Seed').value&&r.Volume===volume);
+ for(const r of rows.filter(t=>t.Linear&&t.Yield===0.32)){
+  const tr=el('hunts').insertRow(),group=rows.filter(t=>t.Hunters===r.Hunters&&t.Prey===r.Prey);
+  const cell=v=>{const td=tr.insertCell();td.textContent=v;return td};
+  cell(r.Hunters.toLocaleString());cell(r.Prey.toLocaleString());cell(r.Killed);cell(group.find(t=>!t.Linear).Killed);
+  for(const y of [0.32,0.96])for(const linear of [true,false]){
+   const t=group.find(t=>t.Linear===linear&&t.Yield===y);
+   cell((100*t.Capacity/t.Hunters).toFixed(1)+'%').className=t.Capacity>=t.Hunters?'test':'';
+  }
+ }
 }
+el('form').onchange=el('stock').onchange=render;
 render();
 </script>
 </html>

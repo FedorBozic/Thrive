@@ -135,23 +135,23 @@ public class MichePopulationTests
         var cell = fixture.Species[0];
         var patch = fixture.Patch;
         var glucose = new ResourceSupply(Compound.Glucose, null, 1200, 1, 0.2);
-        double uptake = glucose.Uptake(cell, patch, cache, 1200, 0);
+        double uptake = glucose.Uptake(cell, patch, cache, 1200);
         AssertThat(uptake).IsGreater(0.0);
         var twice = glucose with { Available = 2400 };
-        double more = twice.Uptake(cell, patch, cache, 2400, 0);
+        double more = twice.Uptake(cell, patch, cache, 2400);
         AssertThat(more).IsGreater(uptake).IsLess(2 * uptake);
-        AssertThat(2 * glucose.Uptake(cell, patch, cache, 2400, 0)).IsEqual(more);
+        AssertThat(2 * glucose.Uptake(cell, patch, cache, 2400)).IsEqual(more);
 
         // Limit transport in this small cell. For equal cell counts, a compact colony exposes
         // less surface than a chain, and a chain less than independent cells.
         cell.Morphology = new MorphologySettings(0, 0, 0, -65, TransportChange: -15);
         cell.OnAttemptedInAutoEvo(true, false);
-        double solitary = glucose.Uptake(cell, patch, cache, 1200, 0);
+        double solitary = glucose.Uptake(cell, patch, cache, 1200);
         cell.ColonySize = 5;
-        double chain = glucose.Uptake(cell, patch, cache, 1200, 0);
+        double chain = glucose.Uptake(cell, patch, cache, 1200);
         cell.CompactColony = true;
         AssertThat(chain).IsLess(solitary);
-        AssertThat(glucose.Uptake(cell, patch, cache, 1200, 0)).IsLess(chain);
+        AssertThat(glucose.Uptake(cell, patch, cache, 1200)).IsLess(chain);
     }
 
     [TestCase(false)]
@@ -386,6 +386,121 @@ public class MichePopulationTests
     }
 
     [TestCase]
+    public void RunoffConsumersShareASingleCapAndOnlyWholeChunkConsumersGetTheRemainder()
+    {
+        var cells = CreateFixture().Species;
+        var competition = new ResourceCompetition();
+        var claims = competition.Claims;
+        claims.Add(new ResourceCompetition.Claim(cells[0], 1, 100, 100, RunoffOnly: true));
+        claims.Add(new ResourceCompetition.Claim(cells[1], 1, 100, 5, RunoffOnly: true));
+        claims.Add(new ResourceCompetition.Claim(cells[2], 1, 1, 55));
+        ResourceCompetition.Distribute(claims, 100, 201);
+        competition.LimitRunoff(100);
+        AssertThat(claims.Find(c => c.Species == cells[0]).Energy).IsEqual(15.0f);
+        AssertThat(claims.Find(c => c.Species == cells[1]).Energy).IsEqual(5.0f);
+        AssertThat(claims.Find(c => c.Species == cells[2]).Energy).IsEqual(55.0f);
+    }
+
+    [TestCase]
+    public void AccessAndProcessingAreDistinctEvenWithoutAnAward()
+    {
+        var cells = CreateFixture().Species;
+        var supply = new ResourceSupply(Compound.Iron, "ironSmallChunk", 100, 1, 1);
+        var source = new PopulationAccounting.Source(1, 0, "test", supply);
+        var competition = new ResourceCompetition();
+        source.RecordAccess(competition.Claims);
+        AssertThat(source.Accessible).IsEqual(0.0);
+        competition.Claims.Add(new ResourceCompetition.Claim(cells[0], 1, 1, 45, RunoffOnly: true));
+        source.RecordAccess(competition.Claims);
+        AssertThat(source.Accessible).IsBetween(19.99, 20.01);
+        AssertThat(source.Processable).IsBetween(19.99, 20.01);
+        competition.Claims.Add(new ResourceCompetition.Claim(cells[1], 1, 1, 30));
+        source.RecordAccess(competition.Claims);
+        AssertThat(source.Accessible).IsEqual(100.0);
+        AssertThat(source.Processable).IsBetween(49.99, 50.01);
+        AssertThat(source.Allocated).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void RankingNewNichesUsesFiniteScores()
+    {
+        AssertThat(ModifyExistingSpecies.RelativeScore(0, 0)).IsEqual(1.0f);
+        AssertThat(ModifyExistingSpecies.RelativeScore(3, 0)).IsGreater(ModifyExistingSpecies.RelativeScore(1, 0));
+        AssertThat(ModifyExistingSpecies.RelativeScore(3, 0)).IsLess(2.0f);
+        AssertThat(ModifyExistingSpecies.RelativeScore(3, 2)).IsEqual(1.5f);
+    }
+
+    [TestCase]
+    public void GrazerGrowthRespectsTheWholeGroupAndOneDoubling()
+    {
+        var cells = CreateFixture().Species;
+        var parent = cells[0];
+        var prey = cells[1];
+        parent.IsBacteria = true;
+        prey.IsBacteria = true;
+        parent.Morphology = default;
+        prey.Morphology = default;
+        AssertThat(ModifyExistingSpecies.HuntingVolume(parent, prey)).IsEqual(150);
+        prey.ColonySize = 3;
+        AssertThat(ModifyExistingSpecies.HuntingVolume(parent, prey)).IsEqual(0);
+        parent.Morphology = new MorphologySettings(0, 0, 0, 150);
+        AssertThat(ModifyExistingSpecies.HuntingVolume(parent, prey)).IsEqual(450);
+    }
+
+    [TestCase]
+    public void FoundingChainCanJustClearALocalFeedingThreshold()
+    {
+        var fixture = CreateFixture();
+        var cell = fixture.Species[1];
+        var hunter = fixture.Species[2];
+        cell.IsBacteria = true;
+        hunter.IsBacteria = true;
+        hunter.Morphology = new MorphologySettings(0, 0, 0, 400);
+        hunter.OnEdited();
+        cell.OnEdited();
+        var mutation = new GeneralAvoidPredationSelectionPressure.ChangeColonySize();
+        var limited = mutation.Propose(cell, 69, fixture.Patch)!;
+        AssertThat(limited.Exists(m => ((MicrobeSpecies)m.Species).ColonySize == 4)).IsFalse();
+        var offered = mutation.Propose(cell, 70, fixture.Patch)!;
+        var chains = offered.FindAll(m => m.Species is MicrobeSpecies { ColonySize: 4, CompactColony: false });
+        AssertThat(chains.Count).IsEqual(1);
+        AssertThat(chains[0].MP).IsEqual(0.0);
+        AssertThat(cell.ColonySize).IsEqual(1);
+    }
+
+    [TestCase]
+    public void TargetedHunterMustCoverItsCostsAgainstResidentsWithoutSpendingPrey()
+    {
+        var fixture = CreateFixture();
+        var prey = fixture.Species[0];
+        var parent = fixture.Species[1];
+        var rival = fixture.Species[2];
+        var patch = fixture.Patch;
+        patch.SpeciesInPatch[prey] = 30000;
+        patch.SpeciesInPatch[rival] = 0;
+        foreach (var cell in fixture.Species)
+        {
+            cell.IsBacteria = true;
+            cell.Morphology = new MorphologySettings(0, 0, 0, cell == rival ? 100 : 0);
+            cell.OnEdited();
+        }
+
+        var hunter = parent.Clone(true);
+        hunter.Morphology = rival.Morphology;
+        hunter.OnAttemptedInAutoEvo(true, false);
+        var leaves = new List<Miche> { new(new PredationEffectivenessPressure(prey, 8)) };
+        var cache = new SimulationCache(fixture.Settings);
+        var competition = new ResourceCompetition();
+        AssertThat(competition.HuntingReturn(parent, hunter, prey, patch, leaves, cache, false)).IsGreater(1.0);
+        AssertThat(competition.Opening[parent] + competition.Opening[hunter]).IsEqual(1000L);
+        patch.SpeciesInPatch[rival] = 1000000;
+        cache.Clear();
+        AssertThat(competition.HuntingReturn(parent, hunter, prey, patch, leaves, cache, false)).IsLess(1.0);
+        AssertThat(patch.SpeciesInPatch[prey]).IsEqual(30000L);
+        AssertThat(patch.SpeciesInPatch[parent]).IsEqual(1000L);
+    }
+
+    [TestCase]
     public void HuntersShareOneCatchAndPreyLoseThoseCells()
     {
         var fixture = CreateFixture();
@@ -410,7 +525,8 @@ public class MichePopulationTests
         // Without a food source 500 cells would survive. Duplicate leaves cannot double the catch.
         long killed = 500 - results.GetPopulationInPatch(prey, patch);
         AssertThat(killed).IsGreater(0L).IsLessEqual(250L);
-        AssertThat(Math.Abs(first + second - killed * 0.32 * prey.BiomassPerCell)).IsLess(0.001);
+        double captured = killed * ResourceSupply.EnergyPerBiomass * prey.BiomassPerCell;
+        AssertThat(Math.Abs(first + second - captured)).IsLess(0.001);
         AssertThat(patch.SpeciesInPatch[prey]).IsEqual(1000L);
     }
 

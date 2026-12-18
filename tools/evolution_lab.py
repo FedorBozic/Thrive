@@ -300,11 +300,14 @@ def resource_metrics(ledger):
 def predation_metrics(ledger):
     """Reconcile the pooled catch against each opening cohort, its deaths and its predators' awards."""
     counts = dict(predationSteps=0, predationErrors=0, preyKilled=0, biomassEaten=0, preyEnergy=0,
-                  huntedCohorts=0, sharedCatches=0, exposedPrey=0, founderKills=0)
-    if not ledger or ledger.get("PredationVersion") != 1:
+                  huntedCohorts=0, sharedCatches=0, exposedPrey=0, founderKills=0,
+                  hunters=0, majorityHunters=0, supportedHunters=0, viableHunters=0)
+    if not ledger or ledger.get("PredationVersion") not in (1, 2):
         return counts
 
+    consumers = {}
     counts["predationSteps"] = 1
+    yield_per_mass = 0.96 if ledger["PredationVersion"] == 2 else 0.32
     outcomes = {(r["Patch"], r["ID"], r["Founder"]): r for r in ledger["Outcomes"]}
     seen = set()
     for source in ledger["Budgets"]:
@@ -320,19 +323,23 @@ def predation_metrics(ledger):
         awards = source["Awards"]
         expected = 0
         if source["Available"] > 0 and unit > 0 and demand > 0:
-            encounters = exposed * (demand / (source["Available"] + demand))
+            available = source["Available"] if ledger["PredationVersion"] == 1 else exposed * unit
+            encounters = exposed * (demand / (available + demand))
             expected = min(math.floor(encounters + 0.5), math.floor(demand / unit))
         energy = math.fsum(a["Energy"] for a in awards)
         counts["predationErrors"] += (
             not source["IsPrey"] or key in seen or exposed != outcome.get("Opening", 0) // 4 or
             not 0 <= killed <= exposed or killed != expected or killed != outcome.get("Killed", 0) or
             killed > outcome.get("Deaths", 0) or demand < 0 or
-            not math.isclose(unit, 0.32 * hunt["Biomass"], rel_tol=1e-5) or
+            not math.isclose(unit, yield_per_mass * hunt["Biomass"], rel_tol=1e-5) or
             not math.isclose(source["Available"], exposed * unit, rel_tol=1e-5) or
             not math.isclose(energy, killed * unit, rel_tol=1e-5, abs_tol=1e-6) or
             (killed > 0 and not math.isclose(demand, math.fsum(a["Limit"] for a in awards), rel_tol=1e-5)) or
             any((source["Patch"], a["ID"], a["Founder"]) == key for a in awards))
         seen.add(key)
+        for award in awards:
+            consumer = (source["Patch"], award["ID"], award["Founder"])
+            consumers[consumer] = consumers.get(consumer, 0) + award["Energy"]
         counts["exposedPrey"] += exposed
         counts["huntedCohorts"] += killed > 0
         counts["sharedCatches"] += len(awards) > 1
@@ -341,6 +348,16 @@ def predation_metrics(ledger):
         counts["biomassEaten"] += killed * hunt["Biomass"]
         counts["preyEnergy"] += energy
 
+    for key, received in consumers.items():
+        if key not in outcomes:
+            counts["predationErrors"] += 1
+            continue
+        hunter = outcomes[key]
+        counts["hunters"] += 1
+        counts["majorityHunters"] += 2 * received >= hunter["Energy"]
+        counts["viableHunters"] += received >= 5 * hunter["Cost"]
+        counts["supportedHunters"] += received >= hunter["Opening"] * hunter["Cost"]
+
     counts["predationErrors"] += sum(k not in seen and r["Killed"] != 0 for k, r in outcomes.items())
     return counts
 
@@ -348,7 +365,8 @@ def predation_metrics(ledger):
 def competition_metrics(ledger):
     """Reconstruct source shares independently, keeping parents distinct from same-ID successors."""
     counts = dict(competitionSteps=0, competitionErrors=0, usedSources=0, sharedSources=0,
-                  contestedEnergy=0, nonOccupantEnergy=0, nonOccupantCapacity=0)
+                  contestedEnergy=0, nonOccupantEnergy=0, nonOccupantCapacity=0,
+                  runoffLimited=0, ironRunoff=0, ironEnergy=0)
     if not ledger or ledger.get("CompetitionVersion") not in (1, 2):
         return counts
 
@@ -387,11 +405,56 @@ def competition_metrics(ledger):
             hunt = source.get("Hunt")
             budget = hunt["Killed"] * hunt["EnergyPerKill"] if hunt else source["Available"]
             expected_shares = capped_shares(budget, weights, limits)
+            runoff = {(source["Patch"], a["ID"], a["Founder"]) for a in awards if a.get("RunoffOnly")}
+            if source.get("Compound") == "Iron":
+                counts["ironEnergy"] += math.fsum(a["Energy"] for a in awards)
+                counts["ironRunoff"] += math.fsum(a["Energy"] for a in awards if a.get("RunoffOnly"))
+            if runoff:
+                fraction = ledger.get("RunoffFraction", 0)
+                counts["competitionErrors"] += not source.get("Chunk") or not 0 < fraction <= 1
+                cap = fraction * budget
+                if math.fsum(expected_shares[k] for k in runoff) > cap:
+                    counts["runoffLimited"] += 1
+                    for keys, amount in ((runoff, cap), (weights.keys() - runoff, budget - cap)):
+                        expected_shares.update(capped_shares(amount, {k: weights[k] for k in keys}, limits))
             for award in awards:
                 key = (source["Patch"], award["ID"], award["Founder"])
                 expected = expected_shares[key]
                 counts["competitionErrors"] += not math.isclose(expected, award["Energy"], rel_tol=1e-5, abs_tol=1e-5)
     return counts
+
+
+def access_metrics(ledger):
+    """Distinguish inaccessible supply from an uptake or handling bottleneck."""
+    totals = dict(accessSteps=0, accessErrors=0, offered=0, accessible=0, processable=0, awarded=0,
+                  mineralOffer=0, mineralAccess=0, mineralProcessed=0, searchMs=0, sortingMs=0, pruningMs=0,
+                  sortedVariants=0, prunedCandidates=0, skippedSelf=0, testedHunters=0, testedDefences=0)
+    if not ledger or "MutationProfiles" not in ledger:
+        return totals
+
+    totals["accessSteps"] = 1
+    for item in ledger["MutationProfiles"]:
+        for key, field in (("searchMs", "SearchMs"), ("sortingMs", "SortingMs"), ("pruningMs", "PruningMs"),
+                           ("sortedVariants", "Sorted"), ("prunedCandidates", "Candidates"),
+                           ("skippedSelf", "SkippedSelf"), ("testedHunters", "HuntersTested"),
+                           ("testedDefences", "DefencesTested")):
+            totals[key] += item[field]
+    for source in ledger["Budgets"]:
+        supply, access, limit, taken = (source[k] for k in ("Available", "Accessible", "Processable", "Allocated"))
+        allowed = [0, supply]
+        if source.get("Chunk"):
+            allowed.append(supply * ledger["RunoffFraction"])
+            totals["mineralOffer"] += supply
+            totals["mineralAccess"] += access
+            totals["mineralProcessed"] += taken
+        totals["accessErrors"] += (
+            not any(math.isclose(access, x, rel_tol=1e-5) for x in allowed) or
+            not 0 <= limit <= access or not 0 <= taken <= limit * 1.00001 + 1e-6)
+        totals["offered"] += supply
+        totals["accessible"] += access
+        totals["processable"] += limit
+        totals["awarded"] += taken
+    return totals
 
 
 def accounting_metrics(sample, previous=None):
@@ -400,7 +463,8 @@ def accounting_metrics(sample, previous=None):
     counts = dict(audited=0, sourcesChecked=0, overdrawn=0, energyErrors=0, populationErrors=0,
                   rejectedFounders=0, acceptedFounders=0, unusedEnergy=0, discardedEnergy=0,
                   moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0, **demographic_metrics(ledger, previous),
-                  **competition_metrics(ledger), **resource_metrics(ledger), **predation_metrics(ledger))
+                  **competition_metrics(ledger), **resource_metrics(ledger), **predation_metrics(ledger),
+                  **access_metrics(ledger))
     if not ledger:
         return counts
 
@@ -590,6 +654,15 @@ def summarise(sample, previous, lines, last_resources, previous_local=None):
                   heapMiB=sample["HeapBytes"] / 2**20, **resources)
     if "Player" in sample:
         counts["playerPopulation"] = sum(p["Population"].get(str(sample["Player"]), 0) for p in patches)
+    if any("HuntingEffort" in s for s in bacteria):
+        counts["pursuitCells"] = sum(s["Population"] for s in bacteria if s.get("HuntingEffort", 0) >= 0.5)
+    if sample.get("Accounting") and "ColonyTrials" in sample["Accounting"]:
+        trials = sample["Accounting"]["ColonyTrials"]
+        for name, selected in (("chain3", [t for t in trials if t["Size"] == 3]),
+                               ("longer", [t for t in trials if t["Size"] > 3 and not t["Compact"]]),
+                               ("rosette", [t for t in trials if t["Compact"]])):
+            for step in ("Proposed", "Passed", "Tested", "Won"):
+                counts[name + step] = sum(t[step] for t in selected)
     return dict(generation=generation, **counts, **accounting_metrics(sample, previous_local), **biomass_metrics(sample),
                 pathways=pathways, pigments=pigments, patchGains=rises, patchLosses=falls), ids
 
@@ -632,6 +705,8 @@ def diagnose(rows):
     checks = {k: sum(row[k] for row in rows) for k in accounting_metrics({})}
     if checks["predationErrors"]:
         findings.append("Predator awards and prey mortality disagree")
+    if checks["accessErrors"]:
+        findings.append("Food awards or processing limits exceed accessible energy")
     if checks["resourceErrors"]:
         findings.append("Energy awards and chemical withdrawals disagree")
     if checks["competitionErrors"]:
@@ -646,9 +721,55 @@ def diagnose(rows):
                 runSeconds=sum(r["seconds"] for r in rows), peakMiB=max(r["heapMiB"] for r in rows))
 
 
+def hunt_trials(folder, seed):
+    """Audit the two handling curves and two energy yields at each frozen starting census."""
+    rows = json.loads((folder / "hunts.json").read_text(encoding="utf-8"))
+    seen = set()
+    catches = {}
+    for row in rows:
+        key = tuple(row[k] for k in ("Volume", "Prey", "Hunters", "Linear"))
+        treatment = (*key, row["Yield"])
+        if (row["Seed"] != seed or treatment in seen or row["Yield"] not in (0.32, 0.96) or
+                row["Volume"] not in (2, 5, 8) or row["Prey"] not in (100, 1000, 10000, 30000) or
+                row["Hunters"] not in (10, 100, 1000) or not isinstance(row["Linear"], bool) or
+                row["Killed"] != catches.setdefault(key, row["Killed"]) or
+                not 0 <= row["Killed"] <= row["Prey"] // 4 or not 0 <= row["Energy"] <= row["Limit"] * 1.00001 or
+                not math.isclose(row["Energy"], row["Killed"] * row["Yield"], rel_tol=1e-5) or
+                row["Cost"] <= 0 or not row["Capacity"] - 0.001 <= row["Energy"] / row["Cost"] <= row["Capacity"] + 1.001):
+            raise ValueError(f"Invalid hunter trial in {folder}")
+        seen.add(treatment)
+    if len(seen) != 144 or len(catches) != 72:
+        raise ValueError(f"Incomplete hunter matrix in {folder}")
+    return rows
+
+
+def specialist_trials(folder, seed):
+    """Check each diet at fixed hunter density and matched pursuit levels."""
+    rows = json.loads((folder / "specialists.json").read_text(encoding="utf-8"))
+    seen = set()
+    for row in rows:
+        key = tuple(row[k] for k in ("Form", "Volume", "Prey", "Stock", "Aggression"))
+        form, volume, population, stock, aggression = key
+        blocked = form == "Cellulose" or (form == "Chain" and volume < 4.5)
+        if (key in seen or row["Seed"] != seed or row["Hunters"] != 100 or volume not in (2, 5, 8) or
+                stock not in (0.01, 6) or population not in (100, 1000, 10000, 30000) or
+                aggression not in (100, 250, 400) or form not in ("Single", "Chain", "Cellulose") or
+                not 0 <= row["Killed"] <= (0 if blocked else population // 4) or row["Glucose"] < 0 or
+                not math.isclose(row["Food"], row["Biomass"] * 0.96 * row["Killed"], rel_tol=1e-5) or
+                row["Cost"] <= 0 or
+                not row["Capacity"] - 0.001 <= (row["Glucose"] + row["Food"]) / row["Cost"] <= row["Capacity"] + 1.001):
+            raise ValueError(f"Invalid specialist trial in {folder}")
+        seen.add(key)
+    if len(seen) != 216:
+        raise ValueError(f"Incomplete specialist matrix in {folder}")
+    return rows
+
+
 def calibration_report(output, config):
-    """Report independent, equal-start competitions. Each world has one atomic trial matrix."""
+    """Report independent competitions. Each world has one atomic trial matrix."""
     trials = []
+    hunts = []
+    specialists = []
     complete = 0
     for index in range(config["worlds"]):
         folder = output / f"world-{index+1:04}"
@@ -671,12 +792,13 @@ def calibration_report(output, config):
                 mass = 0
                 for side in ("Test", "Control"):
                     lost = row[side + "Loss"]
-                    if not 0 <= row[side]["Killed"] <= min(lost, row["Opening"] // 4):
+                    opening = row.get(side + "Opening", row["Opening"])
+                    if not 0 <= row[side]["Killed"] <= min(lost, opening // 4):
                         raise ValueError(f"Invalid prey loss in {folder}")
                     if lost and (not row["Grazer"] or row[side]["Refuge"]):
                         raise ValueError(f"Inaccessible prey consumed in {folder}")
                     mass += lost * row[side]["Biomass"]
-                if not math.isclose(row["GrazerEnergy"], mass * 0.32, rel_tol=1e-5):
+                if not math.isclose(row["GrazerEnergy"], mass * row.get("YieldPerBiomass", 0.32), rel_tol=1e-5):
                     raise ValueError(f"Catch energy mismatch in {folder}")
             award = row["Test"]["Energy"] + row["Control"]["Energy"]
             if not 0 <= award <= row["Available"] * 1.00001:
@@ -685,7 +807,14 @@ def calibration_report(output, config):
                 raise ValueError(f"Identical strains diverged in {folder}")
             trial["Used"] = ratio(award, row["Available"])
             trial["Share"] = ratio(row["Final"], row["Final"] + row["ControlFinal"])
+            # Compare proportional growth when the two strains start with equal total volume.
+            multiplier = row.get("TestOpening", row["Opening"]) / row["Opening"]
+            trial["GrowthShare"] = ratio(row["Final"], row["Final"] + row["ControlFinal"] * multiplier)
             trials.append(trial)
+        if rows and "YieldPerBiomass" in rows[0]:
+            hunts.extend(hunt_trials(folder, config["seed"] + index))
+        if any(row["Axis"] == "Small" for row in rows):
+            specialists.extend(specialist_trials(folder, config["seed"] + index))
         if not rows:
             raise ValueError(f"No calibration trials in {folder}")
         complete += 1
@@ -696,24 +825,49 @@ def calibration_report(output, config):
         writer.writeheader()
         writer.writerows(trials)
         publish(output / "trials.csv", buffer.getvalue())
-    totals = dict(complete=complete, expected=config["worlds"], rounds=config["generations"], trials=len(trials))
+    if hunts:
+        buffer = io.StringIO()
+        writer = csv.DictWriter(buffer, fieldnames=hunts[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(hunts)
+        publish(output / "hunts.csv", buffer.getvalue())
+    if specialists:
+        buffer = io.StringIO()
+        writer = csv.DictWriter(buffer, fieldnames=specialists[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(specialists)
+        publish(output / "specialists.csv", buffer.getvalue())
+    totals = dict(complete=complete, expected=config["worlds"], rounds=config["generations"], trials=len(trials),
+                  hunts=len(hunts), specialists=len(specialists))
     text = [f"THRIVE   Calibration   {complete}/{config['worlds']} complete   {len(trials)} paired trials",
             f"{config['generations']} selection rounds per pair. All densities in cells per microlitre.",
-            "Each treatment begins at the reference density. Supply pairs are identical controls.",
+            "Wins compare relative growth. Matched starts with equal total volume. Supply pairs are identical.",
             "Breadth uses equal total investment split evenly in the reference."]
     if trials and "GrazerEnergy" in trials[0]:
         text.append("Grazers hunt at a fixed density. Losses count all rounds.")
     else:
         text.append("Grazers affect avoidance only.")
+    if specialists:
+        text.append(f"{len(specialists)} trials with glucose and prey at three levels of hunting effort.")
+    if hunts:
+        text.append(f"{len(hunts)} one-step prey-only trials. Hunters covering the opening census")
+        for linear in (True, False):
+            for value in (0.32, 0.96):
+                group = [t for t in hunts if t["Linear"] == linear and t["Yield"] == value]
+                supported = sum(t["Capacity"] >= t["Hunters"] for t in group)
+                text.append(f"{'Linear' if linear else 'Surface'}  yield {value}   {supported}/{len(group)}")
     for axis in sorted({t["Axis"] for t in trials}):
         group = [t for t in trials if t["Axis"] == axis]
-        wins = sum(t["Final"] > t["ControlFinal"] for t in group)
-        losses = sum(t["Final"] < t["ControlFinal"] for t in group)
+        wins = sum(t["GrowthShare"] > 0.5 for t in group)
+        losses = sum(t["GrowthShare"] < 0.5 and t["ControlFinal"] > 0 for t in group)
         text.append(f"{axis:12} {wins} wins   {losses} losses   {len(group)-wins-losses} ties")
     publish(output / "summary.json", json.dumps(totals, indent=2))
     publish(output / "report.txt", "\n".join(text) + "\n")
     template = Path(__file__).with_name("evolution_calibration.html").read_text(encoding="utf-8")
-    data = json.dumps(dict(**totals, rows=[dict(t, Seed=str(t["Seed"])) for t in trials]), separators=(",", ":")).replace("<", "\\u003c")
+    data = json.dumps(dict(**totals, rows=[dict(t, Seed=str(t["Seed"])) for t in trials],
+                           specialistsData=[dict(t, Seed=str(t["Seed"])) for t in specialists],
+                           hunters=[dict(t, Seed=str(t["Seed"])) for t in hunts]),
+                      separators=(",", ":")).replace("<", "\\u003c")
     publish(output / "dashboard.html", template.replace("/*DATA*/", data))
     print("\n".join(text))
 
@@ -784,7 +938,8 @@ def report(output, config):
                         if (checks["demographicSteps"] or key not in demographic_metrics(None, None))
                         and (checks["competitionSteps"] or key not in competition_metrics(None))
                         and (checks["resourceSteps"] or key not in resource_metrics(None))
-                        and (checks["predationSteps"] or key not in predation_metrics(None)))
+                        and (checks["predationSteps"] or key not in predation_metrics(None))
+                        and (checks["accessSteps"] or key not in access_metrics(None)))
         measured = [r for w in worlds for r in w["rows"] if "biomassErrors" in r]
         if measured:
             text.append(f"Biomass and groups   {len(measured)} samples   "

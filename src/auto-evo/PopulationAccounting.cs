@@ -11,6 +11,10 @@ internal sealed class PopulationAccounting
 {
     private readonly Dictionary<Species, Species> successors = new(ReferenceEqualityComparer.Instance);
 
+    public List<ColonySearch> ColonyTrials { get; } = new();
+
+    public List<MutationProfile> MutationProfiles { get; } = new();
+
     public List<Source> Sources { get; } = new();
     public List<Outcome> Results { get; } = new();
 
@@ -43,6 +47,8 @@ internal sealed class PopulationAccounting
         s.Leaf,
         s.Pressure,
         s.Available,
+        s.Accessible,
+        s.Processable,
         Compound = s.Supply.Compound.ToString(),
         s.Supply.IsPrey,
         Hunt = s.Supply.Prey is { } prey ? new
@@ -68,6 +74,7 @@ internal sealed class PopulationAccounting
             a.Energy,
             a.Performance,
             a.Limit,
+            a.RunoffOnly,
         }),
     });
 
@@ -79,10 +86,39 @@ internal sealed class PopulationAccounting
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
         long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed);
 
+    /// <summary>
+    ///   The first two counts concern individual size mutations. The last two concern complete
+    ///   designs reaching the patch competition, potentially after additional mutations.
+    /// </summary>
+    internal sealed class ColonySearch(int patch, int size, bool compact)
+    {
+        public int Patch => patch;
+        public int Size => size;
+        public bool Compact => compact;
+        public int Proposed { get; set; }
+        public int Passed { get; set; }
+        public int Tested { get; set; }
+        public int Won { get; set; }
+    }
+
+    internal sealed class MutationProfile(int patch, int residents)
+    {
+        public int Patch => patch;
+        public int Residents => residents;
+        public long Candidates { get; set; }
+        public long Sorted { get; set; }
+        public int SkippedSelf { get; set; }
+        public int HuntersTested { get; set; }
+        public int DefencesTested { get; set; }
+        public double SearchMs { get; set; }
+        public double PruningMs { get; set; }
+        public double SortingMs { get; set; }
+    }
+
     internal sealed class Source(int patch, int leaf, string pressure, ResourceSupply supply)
     {
-        public readonly List<(Species Recipient, bool Founder, float Energy, double Performance, double Limit)>
-            Awards = new();
+        public readonly List<(Species Recipient, bool Founder, float Energy, double Performance, double Limit,
+            bool RunoffOnly)> Awards = new();
 
         public bool PreyFounder { get; set; }
         public long Killed { get; set; }
@@ -93,5 +129,30 @@ internal sealed class PopulationAccounting
         public ResourceSupply Supply => supply;
         public double Available => supply.Available;
         public double Allocated => Awards.Sum(a => (double)a.Energy);
+        public double Accessible { get; private set; }
+        public double Processable { get; private set; }
+
+        // Record eligibility before rounding catches and dropping zero awards. Access describes
+        // the source, whereas processing also includes the current cohorts' uptake limits.
+        public void RecordAccess(List<ResourceCompetition.Claim> claims)
+        {
+            double direct = 0;
+            double runoff = 0;
+            foreach (var claim in claims)
+            {
+                if (claim.RunoffOnly)
+                {
+                    runoff += claim.Limit;
+                }
+                else
+                {
+                    direct += claim.Limit;
+                }
+            }
+
+            double leak = Available * Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER;
+            Accessible = direct > 0 ? Available : runoff > 0 ? leak : 0;
+            Processable = Math.Min(Accessible, direct + Math.Min(leak, runoff));
+        }
     }
 }

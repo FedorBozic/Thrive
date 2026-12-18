@@ -33,8 +33,8 @@ Use the same seeds in different folders to compare scenarios.
 .\Simulate.ps1 -Scenario Calibration -Worlds 4 -Workers 4 -Seed 101 -Generations 6 -Output reports/lab/calibration
 ```
 
-Each worker builds a normal seeded vent world, then runs 676 independent
-competitions in the starting patch. Each pair starts at 100 or 1,000 cells/µL
+Each worker builds a normal seeded vent world, then runs 1,752 independent
+competitions in the starting patch. Except for Matched, pairs start at 100 or 1,000 cells/µL
 per strain. The number of selection rounds defaults to six. The lab reuses
 the game's full scoring paths for the selected food sources, competition,
 uptake limits, costs and demographic update. Food is held constant between
@@ -50,8 +50,13 @@ are excluded. Pressure scores are recalculated after every population change.
 | Chain | 3, 4, 5, 7, 8, 12 or 17 cells | Solitary cells |
 | Rosette | 4, 5 or 7 cells | Solitary cells |
 | Breadth | Full investment in iron or sulphide | Half expression of each |
+| Avoidance | Same chain sizes, also apply risk to food allocation | Solitary cells |
+| Small | Half-volume cells in a chain | Solitary cells of the same half volume |
+| Defence | 3, 4, 5 or 7 half-volume cells in a chain | Solitary cell the size of the group |
+| Matched | Same as Defence, with equal initial group counts | Same total volume |
+| Unrestricted | Breadth without the shared runoff cap | Half expression of each |
 
-Only the breadth trials use minerals. The iron fraction is 0, 0.5 or 1 of
+Only Breadth and Unrestricted use minerals. The iron fraction is 0, 0.5 or 1 of
 a fixed 3,000 energy units from small iron chunks and dissolved sulphide.
 All other trials use each glucose stock. Colony trials include no additional
 grazer or a grazer of 2, 5 or 8 times ancestral volume. The grazer hunts
@@ -66,12 +71,35 @@ can exceed the initial cell count as births replace losses. `GrazerEnergy`
 sums all rounds. The report checks it against the biomass of both catches.
 Grazers in the evolving worlds must maintain their own populations.
 
+Defence starts with the same number of individual cells. Matched starts with
+one chain for every large solitary cell. In Matched the chain strain therefore
+starts with its group size times the reference cell count. The dashboard
+reports its share of final volume using `GrowthShare`. Other treatments start
+at equal densities, so this also equals their cell share.
+
+Each seed additionally tests 144 one-interval prey-only diets. Use `hunts.csv`
+to compare three hunter sizes, four prey densities and three hunter densities,
+crossed with both handling curves and yields. The linear treatment handles
+size divided by 0.32 biomass units. The surface treatment uses the active
+two-thirds exponent. Each pair at fixed handling must catch the same number
+of cells at yields of 0.32 and 0.96. Capacity at or above opening counts as
+support for the starting hunters. The test omits alternative foods and
+long-term prey replacement.
+
+A further 216 specialist trials per seed expose 100 hunters per microlitre to
+four prey densities and two glucose stocks. Single cells, three-cell chains
+and cellulose-protected cells test feeding windows and enzyme requirements.
+The hunter has two, five or eight times ancestral volume. Its aggression of
+100, 250 or 400 corresponds to zero, half or full extra pursuit effort. Only
+the hunter consumes glucose, with prey replenished independently between
+trials. Compare the same diet across effort levels in `specialists.csv`.
+
 Open `dashboard.html` to filter the pairs. `trials.csv` gives first-round
 costs, intake limits, awards, capacities, selected densities and avoidance
 scores for both strains, followed by final densities. `Used` is the first
 round's combined awarded fraction. `Share` is the final fraction belonging
 to the variant. If both go extinct it is stored as zero and displayed as
-undefined. Each worker publishes a single `trials.json` and progress marker
+undefined. Each worker publishes `trials.json`, `hunts.json`, `specialists.json` and a progress marker
 when finished. Pause and resume operate between matrices. Choose a fresh
 folder to change the number of rounds. Repeated outcomes in similar vent
 worlds are sensitivity checks, not independent estimates of evolutionary odds.
@@ -289,7 +317,7 @@ Sums of capacities, survivors and vacancies across steps count repeated observat
 
 ### Predation accounting
 
-With `Accounting.PredationVersion` 1, each prey budget has a `Hunt` record.
+From `Accounting.PredationVersion` 1 onward, each prey budget has a `Hunt` record.
 Several budgets may share the parent's leaf. Match the prey outcome using
 patch, `Prey` and `PreyFounder`. The biomass per prey is fixed at feeding
 time, before a mutation can change the parent's phenotype. The report checks
@@ -301,6 +329,37 @@ and verifies total energy, shares, deaths and the resulting population.
 `preyEnergy` and `biomassEaten` sum the energy received and biomass lost.
 These are flows per generation, distinct from the surviving population.
 A zero `predationSteps` count indicates that mortality observations are unavailable.
+
+Version 2 uses a yield of 0.96 per unit of biomass. The report retains version
+1's 0.32 for historical samples. `hunters` counts local cohorts with prey
+awards. `majorityHunters` obtain at least half their energy from prey,
+`viableHunters` can support at least five individuals on prey and
+`supportedHunters` can support their opening population on prey alone.
+
+`ColonyTrials` counts proposed adhesion and size changes and those passing
+their first pruning comparison. The other two counts describe complete
+mutants differing in size or arrangement from their parent that reach the
+patch test and win any leaf. Additional mutations and repeated proposals
+mean the four counts describe different stages of the search. A leaf winner
+must still pass admission and population competition.
+
+### Food access and mutation profiling
+
+Where `MutationProfiles` is present, `offered` sums source energy before
+competition. `accessible` counts the share with at least one eligible consumer,
+including the shared runoff ceiling where appropriate. `processable` also
+applies the combined handling and uptake limits of the actual cohorts.
+`awarded` reflects the final catch or allocation. These are per-step energy
+units. The difference between accessible and processable can include prey
+that hunters lack the capacity to handle. Mineral figures isolate chunks.
+
+Each profile records the patch and number of resident species. Search time
+includes pruning and sorting, with elapsed milliseconds summed over searches.
+Concurrent patches can overlap. Candidate counts include repeated evaluations.
+The shortlist counts describe targeted trials before admission. The comparison
+tool ignores elapsed timings while retaining search counts for replay checks.
+The pursuit cell count uses at least half extra hunting effort. This measures
+a behavioural trait separately from energy actually obtained by hunting.
 
 ### Resource competition
 
@@ -331,6 +390,11 @@ the proportional split after redistributing any excess above these limits.
 `MaxWithdrawal` describe the chemical amount available at scoring and the
 most the population can draw this interval. Compare these within a compound.
 Light, heat, radiation and prey have energy budgets but no chemical withdrawals.
+
+When `RunoffFraction` is present, the report also checks collective limits on
+`RunoffOnly` awards and recomputes both shares after redistribution.
+`runoffLimited` counts binding constraints. `ironRunoff` measures the iron
+energy received through indirect access. Older runs lack this distinction.
 
 `ResourceChanges` records the actual settlement for each affected patch,
 compound and chunk type. The report reconciles the requests against the

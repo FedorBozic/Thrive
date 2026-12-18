@@ -164,7 +164,7 @@ public class ChunkCompoundPressure : SelectionPressure
     /// <summary>
     ///   Determines whether the species can eat whole chunks and reads its nominal storage capacity.
     /// </summary>
-    private static bool GetEngulfingCapability(Species species, ChunkConfiguration chunk, SimulationCache cache,
+    internal static bool GetEngulfingCapability(Species species, ChunkConfiguration chunk, SimulationCache cache,
         out float nominalStorageCapacity)
     {
         var canEngulf = false;

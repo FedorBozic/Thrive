@@ -1,5 +1,6 @@
 ﻿namespace AutoEvo;
 
+using System;
 using SharedBase.Archive;
 
 public class PredationEffectivenessPressure : SelectionPressure
@@ -170,6 +171,48 @@ public class PredationEffectivenessPressure : SelectionPressure
         }
 
         return predatorScore;
+    }
+
+    /// <summary>
+    ///   Above ancestral aggression, bacteria devote more time to active hunting. This is
+    ///   inherited through the same behaviour that guides pursuit during the stage.
+    /// </summary>
+    internal static double HuntingEffort(Species species)
+    {
+        if (species is not MicrobeSpecies { IsBacteria: true })
+            return 0;
+
+        return Math.Clamp((species.Behaviour.Aggression - Constants.DEFAULT_BEHAVIOUR_VALUE) /
+            (Constants.MAX_SPECIES_AGGRESSION - Constants.DEFAULT_BEHAVIOUR_VALUE), 0, 1);
+    }
+
+    internal static bool CanDigest(MicrobeSpecies hunter, MicrobeSpecies prey)
+    {
+        return hunter.CanEngulf &&
+            SimulationCache.GetEnzymesScore(hunter, prey.MembraneType.DissolverEnzyme,
+                hunter.CellTypeSpecializationBonus) > 0;
+    }
+
+    /// <summary>
+    ///   Pursuit helps process intact, digestible prey. Attacks on individual colony
+    ///   members with weapons retain their normal handling rate. Only glucose conversion
+    ///   above stationary maintenance can support extra digestion.
+    /// </summary>
+    internal static double HandlingFactor(Species species, Species prey, Patch patch, SimulationCache cache)
+    {
+        var effort = HuntingEffort(species);
+        if (effort <= 0 || species is not MicrobeSpecies hunter || prey is not MicrobeSpecies target ||
+            cache.GetBaseHexSizeForSpecies(hunter) <
+            cache.GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ ||
+            !CanDigest(hunter, target))
+        {
+            return 1;
+        }
+
+        float conversion = cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Glucose),
+            SimulationParameters.GetCompound(Compound.ATP), hunter, patch.Biome);
+        float maintenance = cache.GetEnergyBalanceForSpecies(hunter, patch.Biome).TotalConsumptionStationary;
+        return conversion > maintenance ? 1 + effort * (1 - maintenance / conversion) : 1;
     }
 
     internal static float Biomass(Species prey)

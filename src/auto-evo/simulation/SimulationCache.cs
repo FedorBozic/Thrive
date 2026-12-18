@@ -1115,6 +1115,12 @@ public class SimulationCache
         return predationToolsRawScores;
     }
 
+    internal static float GetEnzymesScore(MicrobeSpecies species, string dissolverEnzyme, float specializationBonus)
+    {
+        var organelles = species.Organelles.Organelles;
+        return GetEnzymesScore(organelles, dissolverEnzyme, specializationBonus);
+    }
+
     internal BacterialPhysiology GetPhysiology(MicrobeSpecies cell)
     {
         var key = GetSpeciesCacheKey(cell);
@@ -1290,12 +1296,6 @@ public class SimulationCache
         }
 
         return 0.0f;
-    }
-
-    private static float GetEnzymesScore(MicrobeSpecies species, string dissolverEnzyme, float specializationBonus)
-    {
-        var organelles = species.Organelles.Organelles;
-        return GetEnzymesScore(organelles, dissolverEnzyme, specializationBonus);
     }
 
     private static float GetEnzymesScore(CellType cellType, string dissolverEnzyme, float specializationBonus)
