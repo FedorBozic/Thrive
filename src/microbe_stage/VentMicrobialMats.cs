@@ -93,24 +93,48 @@ internal sealed class VentMicrobialMats
         float radius = species.IsBacteria ? Math.Clamp(shape.HalfWidth * 2.4f, 2.65f, 5.8f) :
             Math.Clamp(MathF.Sqrt(species.BaseHexSize) * 2.2f, 5, 8);
 
-        // Grow an irregular patch from a founder. Use a stretched local coordinate system to keep
-        // neighbouring rods roughly aligned, with smaller cells and gaps around the margins.
-        int count = random.Next(10, 23);
+        // Pack overlapping microcolonies around a branching path. Local alignment lets the rods
+        // turn with each lobe, leaving open channels between branches of the same mat.
+        radius *= 0.78f;
+        int lobes = random.Next(4, 9);
+        Span<Vector2> centres = stackalloc Vector2[lobes];
+        centres[0] = center;
+        var heading = Vector2.FromAngle(random.NextSingle() * MathF.Tau);
+        float spacing = radius * MathF.Sqrt(aspect);
+        for (int i = 0; i < lobes; ++i)
+        {
+            if (i > 0)
+            {
+                int parent = random.NextSingle() < 0.65f ? i - 1 : random.Next(i);
+                heading = heading.Rotated((random.NextSingle() - 0.5f) * 3.8f);
+                centres[i] = centres[parent] + heading * spacing * (4.25f + 3.35f * random.NextSingle());
+            }
+
+            var axis = heading.Rotated((random.NextSingle() - 0.5f) * 2.4f);
+            float scale = i == 0 ? 1 : 0.62f + random.NextSingle() * 0.48f;
+            DrawLobe(pixels, random, centres[i], axis, radius * scale, aspect, shape, tint);
+        }
+    }
+
+    private static void DrawLobe(byte[] pixels, Random random, Vector2 center, Vector2 axis, float radius,
+        float aspect, MorphologySettings shape, Color tint)
+    {
+        int count = random.Next(8, 21);
+        tint *= 0.64f + random.NextSingle() * 0.52f;
         Span<Vector2> cells = stackalloc Vector2[count];
         cells[0] = Vector2.Zero;
-        var axis = Vector2.FromAngle(random.NextSingle() * MathF.Tau);
         int placed = 1;
         for (int attempt = 0; attempt < count * 6 && placed < count; ++attempt)
         {
             var offset = cells[random.Next(placed)] + Vector2.FromAngle(random.NextSingle() * MathF.Tau) *
-                (1.64f + 0.54f * random.NextSingle());
-            if (Math.Abs(offset.X) * aspect > 9 || Math.Abs(offset.Y) > 7)
+                (1.49f + 0.45f * random.NextSingle());
+            if (offset.LengthSquared() > 25 || Math.Abs(offset.X) * aspect > 7)
                 continue;
 
             bool occupied = false;
             for (int i = 0; i < placed; ++i)
             {
-                if (offset.DistanceSquaredTo(cells[i]) < 2.35f)
+                if (offset.DistanceSquaredTo(cells[i]) < 1.78f)
                 {
                     occupied = true;
                     break;
@@ -124,8 +148,8 @@ internal sealed class VentMicrobialMats
         foreach (var offset in cells[..placed])
         {
             var point = center + (axis * (aspect * offset.X) + axis.Orthogonal() * offset.Y) * radius;
-            float scale = 0.78f + 0.31f * random.NextSingle() - 0.013f * offset.Length();
-            float angle = (random.NextSingle() - 0.5f) * 1.32f / MathF.Sqrt(aspect) + offset.Y * 0.05f;
+            float scale = 0.87f + 0.34f * random.NextSingle() - 0.042f * offset.Length();
+            float angle = (random.NextSingle() - 0.5f) * 1.18f / MathF.Sqrt(aspect) + offset.Y * 0.05f;
             var direction = axis.Rotated(angle);
             DrawCell(pixels, point, direction, radius * scale, aspect, shape, tint, random.NextSingle());
         }
@@ -134,11 +158,12 @@ internal sealed class VentMicrobialMats
     private static void DrawCell(byte[] pixels, Vector2 center, Vector2 axis, float radius, float aspect,
         MorphologySettings shape, Color tint, float variation)
     {
-        int reach = (int)MathF.Ceiling(radius * (aspect + 0.9f));
+        // Bound the rotated capsule, including its curved ends and the translucent film.
         var side = axis.Orthogonal();
-        for (int y = (int)center.Y - reach; y <= (int)center.Y + reach; ++y)
+        var extent = (axis.Abs() * (aspect - 1) + Vector2.One * 2.1f) * radius;
+        for (int y = (int)MathF.Ceiling(center.Y - extent.Y); y <= center.Y + extent.Y; ++y)
         {
-            for (int x = (int)center.X - reach; x <= (int)center.X + reach; ++x)
+            for (int x = (int)MathF.Ceiling(center.X - extent.X); x <= center.X + extent.X; ++x)
             {
                 var delta = (new Vector2(x, y) - center) / radius;
                 float along = delta.Dot(axis);
@@ -147,16 +172,16 @@ internal sealed class VentMicrobialMats
                 across /= 1 - shape.Taper * 0.006f * pole;
                 float cap = Math.Max(0, Math.Abs(along) - aspect + 1);
                 float d = across * across + cap * cap;
-                if (d > 1.65f)
+                if (d > 2.56f)
                     continue;
 
-                // A shadow at the contact, a thin membrane and a darker inclusion in the interior.
-                float cover = Math.Clamp((1.65f - d) * 1.35f, 0, 1);
+                // A faint shared film connects the cells, with a thin rim and a darker inclusion on each.
+                float cover = Math.Clamp((2.56f - d) * 0.22f + Math.Max(0, 1.32f - d) * 2, 0, 1);
                 float body = Math.Clamp((1.08f - d) * 6, 0, 1);
                 float rim = Math.Max(0, 1 - Math.Abs(d - 0.71f) * 2.9f);
                 float spot = Math.Max(0, 1 - 4 * (across * across + MathUtils.Square(along - variation + 0.5f)));
-                float value = (0.28f + variation * 0.32f - spot * 0.22f - across * 0.13f) * body;
-                var colour = tint * value + new Color(0.45f, 0.68f, 0.74f) * (0.10f * body + rim * 0.61f);
+                float value = (0.16f + variation * 0.49f - spot * 0.22f - across * 0.13f) * body;
+                var colour = tint * (value + 0.12f) + new Color(0.45f, 0.68f, 0.74f) * (0.08f + rim * 0.49f);
                 int index = ((y + Size) % Size * Size + (x + Size) % Size) * 4;
                 if (cover * 255 < pixels[index + 3])
                     continue;
