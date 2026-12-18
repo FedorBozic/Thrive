@@ -113,3 +113,36 @@ a split, mismatched patch totals and availability below 10% of initial glucose,
 iron or sulfide. A crash is a one-step population loss of at least half. Recovery
 requires returning to the pre-crash total before another crash is counted.
 These thresholds are prompts for investigation. They have no effect on gameplay.
+
+## Population accounting
+
+The headless lab records the final competition pass for each simulated patch.
+Existing E1 observations remain readable. Their accounting coverage is zero.
+Use the audited generation count in the report to distinguish missing records from
+verified zero discrepancies. To compare builds, keep the old experiment folder,
+use the same seeds and scenario in a fresh folder and compare equal generations.
+Earlier versions did not record founder energy, so raw award totals are not directly
+comparable across that boundary.
+
+The compressed snapshot's `Accounting` object contains the following arrays.
+
+- `Budgets` uses patch ID and zero-based leaf index into the patch's `Niches` array.
+  Available energy is shared across all eligible residents and candidates. Unused
+  energy had no recipient. Awards record allocation before the survival filters.
+- `Outcomes` gives energy, individual cost and population after those filters.
+  Join awards on patch, ID and Founder together. When a candidate replaces the
+  parent, its final ID matches the displaced resident. Founder distinguishes them.
+  Candidate estimates used during mutation search are never additional awards.
+- `Rejections` records candidates failing the shared allocation after passing the
+  initial screen. That patch is rescored with the previous niche occupants restored.
+- `Adjustments` describes the player population clamp. `Transfers` gives requested,
+  available and moved populations after that clamp. Transfers cannot borrow from
+  incoming migrants. A capped request can move zero individuals.
+
+The report checks source limits and reconciles individual energy and patch
+populations after player adjustments and dispersal. Energy comparisons tolerate
+floating-point rounding (relative tolerance 0.00001). Population checks are exact.
+Discarded energy is assigned to zero-population outcomes, including non-occupants.
+It excludes rounding of viable populations. These are accounting checks within
+Auto-Evo, not measurements of chemical consumption. Each generation is independent
+for the purpose of counting checks and capped transfers.

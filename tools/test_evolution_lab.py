@@ -2,7 +2,7 @@
 import math
 import unittest
 
-from evolution_lab import diagnose, summarise
+from evolution_lab import accounting_metrics, diagnose, summarise
 
 
 def sample(generation, populations, glucose):
@@ -17,6 +17,27 @@ def sample(generation, populations, glucose):
 
 
 class LabTests(unittest.TestCase):
+    def test_player_adjustment_and_capped_transfer(self):
+        observation = sample(1, [80], [1, 1])
+        observation["Player"] = 1
+        observation["Patches"][0]["Population"].clear()
+        observation["Patches"][1]["Population"]["1"] = 80
+        ledger = observation["Accounting"] = dict(
+            Budgets=[dict(Patch=0, Leaf=0, Available=100, Unused=0,
+                          Awards=[dict(ID=1, Energy=100, Founder=False)])],
+            Outcomes=[dict(Patch=0, ID=1, Founder=False, Energy=100, Cost=1, Population=100)],
+            Adjustments=[dict(Patch=0, Previous=60, Selected=100, Adjusted=80)],
+            Transfers=[dict(ID=1, From=0, To=1, Requested=140, Available=80, Moved=80)], Rejections=[])
+        row = accounting_metrics(observation)
+        self.assertEqual(row["preventedOverdraft"], 60)
+        self.assertEqual(row["populationErrors"] + row["overdrawn"] + row["energyErrors"], 0)
+        ledger["Transfers"][0]["Moved"] = 140
+        ledger["Budgets"][0]["Awards"][0]["Energy"] = 200
+        row = accounting_metrics(observation)
+        self.assertGreater(row["populationErrors"], 0)
+        self.assertEqual(row["overdrawn"], 1)
+        self.assertGreater(row["energyErrors"], 0)
+
     def test_turnover_diversity_and_patch_deltas(self):
         lines, resources = {}, {}
         initial, ids = summarise(sample(0, [50, 50], [1, 2]), set(), lines, resources)

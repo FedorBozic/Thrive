@@ -181,6 +181,63 @@ def ratio(part, total):
     return part / total if total else 0
 
 
+def accounting_metrics(sample):
+    """Reconcile the final scoring pass with pre-migration results and observed patch populations."""
+    ledger = sample.get("Accounting")
+    counts = dict(audited=0, sourcesChecked=0, overdrawn=0, energyErrors=0, populationErrors=0,
+                  rejectedFounders=0, acceptedFounders=0, unusedEnergy=0, discardedEnergy=0,
+                  moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0)
+    if not ledger:
+        return counts
+
+    counts.update(audited=1, rejectedFounders=len(ledger["Rejections"]))
+    expected, energy = {}, {}
+    for source in ledger["Budgets"]:
+        counts["sourcesChecked"] += 1
+        allocated = sum(a["Energy"] for a in source["Awards"])
+        available = source["Available"]
+        if allocated > available and not math.isclose(allocated, available, rel_tol=1e-5, abs_tol=1e-5):
+            counts["overdrawn"] += 1
+        counts["unusedEnergy"] += source["Unused"]
+        for award in source["Awards"]:
+            key = (source["Patch"], award["ID"], award["Founder"])
+            energy[key] = energy.get(key, 0) + award["Energy"]
+
+    for result in ledger["Outcomes"]:
+        key = (result["Patch"], result["ID"])
+        amount = result["Population"]
+        expected[key] = expected.get(key, 0) + amount
+        received = energy.pop((*key, result["Founder"]), 0)
+        if not math.isclose(received, result["Energy"], rel_tol=1e-5, abs_tol=1e-5):
+            counts["energyErrors"] += 1
+        if not amount:
+            counts["discardedEnergy"] += received
+        elif result["Founder"]:
+            counts["acceptedFounders"] += 1
+        if amount and (result["Cost"] <= 0 or amount * result["Cost"] > received * 1.00001):
+            counts["energyErrors"] += 1
+    counts["energyErrors"] += len(energy)
+
+    for change in ledger["Adjustments"]:
+        key = (change["Patch"], sample["Player"])
+        counts["populationErrors"] += expected.get(key, 0) != change["Selected"]
+        expected[key] = change["Adjusted"]
+    for move in ledger["Transfers"]:
+        source, target = (move["From"], move["ID"]), (move["To"], move["ID"])
+        moved = move["Moved"]
+        counts["moves"] += 1
+        counts["limitedMoves"] += moved < move["Requested"]
+        counts["preventedOverdraft"] += move["Requested"] - moved
+        counts["migrated"] += moved
+        counts["populationErrors"] += not 0 <= moved <= min(move["Available"], move["Requested"])
+        expected[source] = expected.get(source, 0) - moved
+        expected[target] = expected.get(target, 0) + moved
+    observed = {(p["ID"], int(k)): n for p in sample["Patches"] for k, n in p["Population"].items()}
+    counts["populationErrors"] += sum(expected.get(k, 0) != observed.get(k, 0) or expected.get(k, 0) < 0
+                                      for k in expected.keys() | observed.keys())
+    return counts
+
+
 def summarise(sample, previous, lines, last_resources):
     species = sample["Species"]
     patches = sample["Patches"]
@@ -271,7 +328,7 @@ def summarise(sample, previous, lines, last_resources):
                   singleSource=breadth.count(1), multiSource=len(breadth)-breadth.count(1),
                   energy=energy, mismatches=mismatches, seconds=sample["Seconds"],
                   heapMiB=sample["HeapBytes"] / 2**20, **resources)
-    return dict(generation=generation, **counts, pathways=pathways, pigments=pigments,
+    return dict(generation=generation, **counts, **accounting_metrics(sample), pathways=pathways, pigments=pigments,
                 patchGains=rises, patchLosses=falls), ids
 
 
@@ -306,7 +363,10 @@ def diagnose(rows):
     for name in ("Glucose", "Iron", "Hydrogensulfide"):
         if rows[0][name] > 0 and final[name] < rows[0][name] * 0.1:
             findings.append(f"{name} availability below 10% of initial mean")
-    return dict(peakRichness=peak, crashes=crashes, recoveries=recoveries, flags=findings,
+    checks = {k: sum(row[k] for row in rows) for k in accounting_metrics({})}
+    if checks["overdrawn"] or checks["energyErrors"] or checks["populationErrors"]:
+        findings.append("Population or energy accounting failed")
+    return dict(accounting=checks, peakRichness=peak, crashes=crashes, recoveries=recoveries, flags=findings,
                 appearances=sum(r["appearances"] for r in rows), losses=sum(r["losses"] for r in rows),
                 splits=sum(r["splits"] for r in rows), mutations=sum(r["mutations"] for r in rows),
                 runSeconds=sum(r["seconds"] for r in rows), peakMiB=max(r["heapMiB"] for r in rows))
@@ -362,6 +422,10 @@ def report(output, config):
             top = sorted(counts, key=counts.get, reverse=True)[:6]
             text.append(f"Most prevalent {group} (species counts)   " +
                         (", ".join(f"{key} {counts[key]}" for key in top) or "none"))
+        checks = {k: sum(w["accounting"][k] for w in worlds) for k in accounting_metrics({})}
+        if checks["audited"]:
+            text.append("Accounting totals across audited generations")
+            text.extend(f"{key:20} {value:,.5g}" for key, value in checks.items())
         seconds = sum(w["runSeconds"] for w in worlds)
         text.append(f"Auto-Evo {ratio(seconds, steps):.3f} s/generation   peak managed heap "
                     f"{max(w['peakMiB'] for w in worlds):.1f} MiB")

@@ -55,7 +55,12 @@ public class RegisterNewSpeciesTests
             new ActionStep(results =>
             {
                 AssertThat(results.GetPopulationInPatch(parent, patch)).IsEqual(0L);
-                var energy = results.GetPatchEnergyResults(parent)[patch];
+                var accepted = results.GetPossibleSpeciesList()[0];
+                AssertThat(accepted.InitialPopulationInPatches.Value < candidatePopulation).IsTrue();
+                candidatePopulation = accepted.InitialPopulationInPatches.Value;
+                var energy = results.GetPatchEnergyResults(candidate!)[patch];
+                var resident = results.GetPatchEnergyResults(parent)[patch];
+                AssertThat(energy.TotalEnergyGathered + resident.TotalEnergyGathered).IsEqual(1000000.0f);
                 recordedEnergy = energy.TotalEnergyGathered;
                 recordedCost = energy.IndividualCost;
             }),
@@ -94,9 +99,9 @@ public class RegisterNewSpeciesTests
         AssertThat(tracked.TotalEnergyGathered).IsEqual(recordedEnergy);
         AssertThat(tracked.IndividualCost).IsEqual(recordedCost);
 
-        // The recorded competition used the parent's old phenotype, before the candidate population boost.
+        // The share credited to the successor uses its own phenotype, even though its ID was inherited.
         var finalCost = MichePopulation.CalculateIndividualCost(parent, patch.Biome, new SimulationCache(settings));
-        AssertThat(finalCost > tracked.IndividualCost).IsTrue();
+        AssertThat(finalCost).IsEqual(tracked.IndividualCost);
     }
 
     /// <summary>
@@ -407,6 +412,96 @@ public class RegisterNewSpeciesTests
         AssertThat(results.SpeciesHasResults(world.PlayerSpecies)).IsFalse();
     }
 #endif
+
+    /// <summary>
+    ///   Seed 101 had a 6073 request against 4847 survivors and a separate 34 request against zero.
+    /// </summary>
+    [TestCase(4847, 6073)]
+    [TestCase(0, 34)]
+    [TestCase(90, 30)]
+    public void TransferCannotExceedSurvivors(int survivors, int requested)
+    {
+        var world = CreateWorld(2);
+        var patches = new List<Patch>(world.Map.Patches.Values);
+        var parent = CreateParent(world);
+        patches[0].AddSpecies(parent, 17207);
+        var results = new RunResults();
+        results.AddPopulationResultForSpecies(parent, patches[0], survivors);
+        results.AddMigrationResultForSpecies(parent, new SpeciesMigration(patches[0], patches[1], requested));
+        results.LimitMigrations();
+        results.ApplyResults(world, false);
+
+        long moved = Math.Min(survivors, requested);
+        AssertThat(patches[0].GetSpeciesSimulationPopulation(parent)).IsEqual(survivors - moved);
+        AssertThat(patches[1].GetSpeciesSimulationPopulation(parent)).IsEqual(moved);
+        AssertThat(world.Map.GetSpeciesGlobalSimulationPopulation(parent)).IsEqual((long)survivors);
+        AssertThat(patches[1].SpeciesInPatch.ContainsKey(parent)).IsEqual(moved > 0);
+    }
+
+    /// <summary>
+    ///   A parent and two founders with identical scores share three budgets despite matching IDs.
+    /// </summary>
+    [TestCase]
+    public void SiblingsAndParentShareEverySource()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var settings = world.WorldSettings;
+        var parent = CreateParent(world);
+        patch.AddSpecies(parent, 100);
+        var root = new Miche(new MutationPressure(0));
+        var results = new RunResults { Accounting = new PopulationAccounting() };
+        foreach (var species in new[] { parent, (Species)parent.Clone(), (Species)parent.Clone() })
+        {
+            root.AddChild(new Miche(new MutationPressure(3000)) { Occupant = species });
+            if (species != parent)
+            {
+                results.AddPossibleMutation(species, new KeyValuePair<Patch, long>(patch, 100000),
+                    RunResults.NewSpeciesType.SplitDueToMutation, parent);
+            }
+        }
+
+        results.AddNewMicheForPatch(patch, root);
+        new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map, null, true).RunStep(results);
+        new RegisterNewSpecies(world, [parent]).RunStep(results);
+        AssertThat(results.Accounting.Sources.Count).IsEqual(3);
+        foreach (var source in results.Accounting.Sources)
+            AssertThat(source.Allocated).IsEqual(source.Available);
+
+        foreach (var node in root.Children)
+        {
+            var species = node.Occupant!;
+            var energy = results.GetPatchEnergyResults(species)[patch];
+            AssertThat(energy.TotalEnergyGathered).IsEqual(3000.0f);
+            AssertThat(results.GetPopulationInPatch(species, patch)).IsEqual(energy.UnadjustedPopulation);
+        }
+    }
+
+    [TestCase]
+    public void FailedFounderRestoresLoneResidentAndRemovesTrialAwards()
+    {
+        var world = CreateWorld();
+        var settings = world.WorldSettings;
+        var patch = world.Map.CurrentPatch!;
+        var parent = CreateParent(world);
+        patch.AddSpecies(parent, 100);
+        var cost = MichePopulation.CalculateIndividualCost(parent, patch.Biome, new SimulationCache(settings));
+        var leaf = new Miche(new MutationPressure(cost * 8.5f)) { Occupant = parent };
+        var results = new RunResults { Accounting = new PopulationAccounting() };
+        results.AddNewMicheForPatch(patch, leaf);
+        var candidate = (Species)parent.Clone();
+        leaf.Occupant = candidate;
+        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, long>(patch, 8),
+            RunResults.NewSpeciesType.SplitDueToMutation, parent);
+
+        new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map, null, true).RunStep(results);
+        AssertThat(results.GetPossibleSpeciesList()).IsEmpty();
+        AssertThat(results.SpeciesHasResults(candidate)).IsFalse();
+        AssertThat(leaf.Occupant).IsSame(parent);
+        AssertThat(results.GetPopulationInPatch(parent, patch)).IsEqual(8L);
+        AssertThat(results.Accounting.Sources.Count).IsEqual(1);
+        AssertThat(results.Accounting.Rejections.Count).IsEqual(1);
+    }
 
     private static MicrobeSpecies CreateParent(GameWorld world)
     {

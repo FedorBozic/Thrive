@@ -48,7 +48,10 @@ designs:'Distinct system combinations',shapeTypes:'Bacterial shapes',meanColonyS
 medianPopulation:'Median population',bacteria:'Bacterial species',volume:'Mean bacterial volume',elongation:'Mean absolute elongation',colonies:'Colony species',
 adapted:'Adapted species',expression:'Mean system expression',occupied:'Occupied niches',niches:'Leaf niches',
 predation:'Occupied predation niches',singleSource:'Single energy source',multiSource:'Multiple energy sources',
-energy:'Awarded energy',Oxygen:'Oxygen',Carbondioxide:'Carbon dioxide',Glucose:'Glucose',Iron:'Iron',
+energy:'Recorded species energy',overdrawn:'Overdrawn sources',energyErrors:'Energy discrepancies',
+populationErrors:'Population discrepancies',acceptedFounders:'Established founders',rejectedFounders:'Failed founders',
+limitedMoves:'Capped transfers',preventedOverdraft:'Population withheld',migrated:'Moved population',
+unusedEnergy:'Unallocated energy',discardedEnergy:'Awards below survival cutoffs',Oxygen:'Oxygen',Carbondioxide:'Carbon dioxide',Glucose:'Glucose',Iron:'Iron',
 Hydrogensulfide:'Hydrogen sulfide',Ammonia:'Ammonia',Phosphates:'Phosphates',seconds:'Auto-Evo seconds',heapMiB:'Managed heap (MiB)'};
 for(const [key,label] of Object.entries(names))metric.add(new Option(label,key));
 worlds.forEach((w,i)=>focusBox.add(new Option('Seed '+w.seed,i)));

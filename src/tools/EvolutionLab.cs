@@ -102,6 +102,7 @@ public partial class EvolutionLab : Node
         var run = new AutoEvoRun(world, AutoEvoRun.GetGlobalCache(null, world.WorldSettings), seed)
         {
             TrackMemoryInfo = true,
+            Accounting = new PopulationAccounting(),
         };
 
         while (!run.Finished)

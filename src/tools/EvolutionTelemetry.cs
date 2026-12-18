@@ -25,6 +25,14 @@ internal static class EvolutionTelemetry
             Seconds = run?.RunDuration.TotalSeconds ?? 0,
             HeapBytes = run?.PeakMemoryUsage ?? 0,
             Player = world.PlayerSpecies.ID,
+            Accounting = results?.Accounting == null ? null : new
+            {
+                results.Accounting.Budgets,
+                results.Accounting.Transfers,
+                results.Accounting.Rejections,
+                results.Accounting.Adjustments,
+                results.Accounting.Outcomes,
+            },
             Events = records.Select(r => new
             {
                 ID = r.Key,

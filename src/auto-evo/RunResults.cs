@@ -64,6 +64,8 @@ public class RunResults : IArchivable
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.RunResults;
     public bool CanBeReferencedInArchive => false;
 
+    internal PopulationAccounting? Accounting { get; set; }
+
     public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)
     {
         if (type != (ArchiveObjectType)ThriveArchiveObjectType.RunResults)
@@ -139,6 +141,16 @@ public class RunResults : IArchivable
         MakeSureResultExistsForSpecies(species);
 
         results[species].MutatedProperties = mutated;
+
+        // An in-place successor keeps the parent ID. Retire its temporary result and preserve its own
+        // competition cost and awards in the founding patch, including when both objects share an ID.
+        if (mutated != null && mutated != species && results.TryRemove(mutated, out var candidate))
+        {
+            Accounting?.Rebind(mutated, species);
+            var patch = populationBoostInPatches.Key;
+            if (candidate.EnergyResults.TryGetValue(patch, out var energy))
+                results[species].EnergyResults[patch] = energy;
+        }
 
         // Fix the successor's generation before any mutations are applied to its parent.
         // Other species splitting from the same parent this run must receive the same generation.
@@ -1502,6 +1514,44 @@ public class RunResults : IArchivable
         }
     }
 
+    internal void DiscardCandidate(Species candidate)
+    {
+        results.TryRemove(candidate, out _);
+    }
+
+    /// <summary>
+    ///   Reserve migrants from post-selection populations after external effects and before summaries.
+    ///   Arrivals cannot fund another departure in the same generation.
+    /// </summary>
+    internal void LimitMigrations()
+    {
+        foreach (var (species, result) in results)
+        {
+            if (result.SpreadToPatches.Count == 0)
+                continue;
+
+            var remaining = new Dictionary<Patch, long>(result.NewPopulationInPatches);
+            foreach (var move in result.SpreadToPatches)
+            {
+                var available = Math.Max(0, remaining.GetValueOrDefault(move.From));
+                var requested = move.Population;
+                move.Population = Math.Clamp(requested, 0, available);
+                remaining[move.From] = available - move.Population;
+                Accounting?.Transfers.Add(new
+                {
+                    species.ID,
+                    From = move.From.ID,
+                    To = move.To.ID,
+                    Available = available,
+                    Requested = requested,
+                    Moved = move.Population,
+                });
+            }
+
+            result.SpreadToPatches.RemoveAll(m => m.Population == 0);
+        }
+    }
+
     /// <summary>
     ///   Returns the results for a given species for use by auto-evo internally
     /// </summary>
@@ -1531,8 +1581,14 @@ public class RunResults : IArchivable
             var from = world.Map.GetPatch(spreadEntry.From.ID);
             var to = world.Map.GetPatch(spreadEntry.To.ID);
 
-            long remainingPopulation = from.GetSpeciesSimulationPopulation(species) - spreadEntry.Population;
-            long newPopulation = to.GetSpeciesSimulationPopulation(species) + spreadEntry.Population;
+            // Direct application and older archives may bypass the summary preparation step.
+            var source = from.GetSpeciesSimulationPopulation(species);
+            var moved = Math.Clamp(spreadEntry.Population, 0, Math.Max(0, source));
+            if (moved == 0 || from == to)
+                continue;
+
+            long remainingPopulation = source - moved;
+            long newPopulation = to.GetSpeciesSimulationPopulation(species) + moved;
 
             if (!from.UpdateSpeciesSimulationPopulation(species, remainingPopulation))
             {

@@ -202,6 +202,12 @@ public class AutoEvoRun
         }
     }
 
+    internal PopulationAccounting? Accounting
+    {
+        get => results.Accounting;
+        init => results.Accounting = value;
+    }
+
     protected RunParameters Parameters { get; }
 
     public static AutoEvoGlobalCache GetGlobalCache(AutoEvoRun? autoEvoRun, WorldGenerationSettings worldSettings)
@@ -336,7 +342,10 @@ public class AutoEvoRun
     public void CalculateAndApplyFinalExternalEffectSizes()
     {
         if (ExternalEffects.Count < 1)
+        {
+            results.LimitMigrations();
             return;
+        }
 
         // For subsequent effects to work, we need to track the changes we do
         var adjustedPopulations = new Dictionary<(Species, Patch), long>();
@@ -376,6 +385,7 @@ public class AutoEvoRun
         }
 
         ApplyExternalEffects();
+        results.LimitMigrations();
     }
 
     /// <summary>
@@ -488,17 +498,15 @@ public class AutoEvoRun
 
         // End concurrent steps.
 
-        // The new populations don't depend on the mutations but will take into account changes in the miche tree.
-        // This is so that when the player edits their species, the other species they are competing
-        // against are the same (so we can show some performance predictions in the editor and suggested changes)
+        // Residents and successful candidates compete in the same allocation. Editor predictions have
+        // no mutation search and continue to use their explicit replacement species.
         steps.Enqueue(new CalculatePopulation(autoEvoConfiguration, worldSettings, map, null, true));
 
         steps.Enqueue(new RegisterNewSpecies(Parameters.World, allSpecies));
 
         AddPlayerSpeciesPopulationChangeClampStep(steps, map, worldSettings, Parameters.World.PlayerSpecies);
 
-        // TODO: should this also adjust / remove migrations that are no longer possible due to updated population
-        // numbers?
+        // The population cap is applied after external effects, before results are summarised.
         steps.Enqueue(new RemoveInvalidMigrations(allSpecies));
     }
 
@@ -545,6 +553,13 @@ public class AutoEvoRun
 
                 change = (long)Math.Round(change * worldSettings.PlayerAutoEvoStrength);
 
+                result.Accounting?.Adjustments.Add(new
+                {
+                    Patch = entry.Value.ID,
+                    Previous = previousPopulation,
+                    Selected = resultPopulation,
+                    Adjusted = previousPopulation + change,
+                });
                 result.AddPopulationResultForSpecies(playerSpecies, entry.Value, previousPopulation + change);
             }
         }));
