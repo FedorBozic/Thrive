@@ -337,11 +337,13 @@ public class WaterOpticsTests
             var existing = rock.Instantiate<Node3D>();
             terrain.AddChild(existing);
             var mesh = existing.GetChild<MeshInstance3D>(0);
-            var original = mesh.GetActiveMaterial(0);
+            var original = (BaseMaterial3D)mesh.GetActiveMaterial(0);
             plane.SetTerrainRoot(terrain);
             plane.SetBackground(parameters.GetBackground("vent"));
             var material = (ShaderMaterial)mesh.MaterialOverride;
             AssertThat(material.Shader.ResourcePath).IsEqual("res://shaders/VentRock.gdshader");
+            AssertThat(original.AOTexture).IsNotNull();
+            AssertThat(material.GetShaderParameter("rockOcclusion").As<Texture2D>()).IsSame(original.AOTexture);
 
             var spawned = rock.Instantiate<Node3D>();
             terrain.AddChild(spawned);
@@ -350,7 +352,29 @@ public class WaterOpticsTests
             AssertThat(otherMesh.HasNode("VentRockShade")).IsTrue();
             AssertThat(mesh.GetSurfaceOverrideMaterial(0)).IsSame(original);
 
+            // A different shape needs its own UV layout but the same water and lighting as existing rocks.
+            plane.UpdateLightLevel(0.41f);
+            var secondPath = parameters.GetVisualResource(VisualResourceIdentifier.PyriteTerrain2).NormalQualityPath;
+            using var secondRock = GD.Load<PackedScene>(secondPath);
+            var variant = secondRock.Instantiate<Node3D>();
+            var variantMesh = variant.GetChild<MeshInstance3D>(0);
+            var variantOriginal = (BaseMaterial3D)variantMesh.GetActiveMaterial(0);
+            terrain.AddChild(variant);
+            var variantMaterial = (ShaderMaterial)variantMesh.MaterialOverride;
+            AssertThat(variantMaterial).IsNotSame(material);
+            AssertThat(variantMaterial.GetShaderParameter("rockOcclusion").As<Texture2D>())
+                .IsSame(variantOriginal.AOTexture);
+            AssertThat(variantMaterial.GetShaderParameter("detailNoise").As<Texture2D>())
+                .IsSame(material.GetShaderParameter("detailNoise").As<Texture2D>());
+            AssertThat(variantMaterial.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.41f);
+
+            plane.UpdateLightLevel(0.72f);
+            AssertThat(material.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.72f);
+            AssertThat(variantMaterial.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.72f);
+
             plane.SetBackground(parameters.GetBackground("ocean"));
+            AssertThat(variantMesh.MaterialOverride).IsNull();
+            AssertThat(variantMesh.GetActiveMaterial(0)).IsSame(variantOriginal);
             AssertThat(mesh.MaterialOverride).IsNull();
             AssertThat(otherMesh.GetActiveMaterial(0)).IsSame(original);
             AssertThat(otherMesh.HasNode("VentRockShade")).IsFalse();

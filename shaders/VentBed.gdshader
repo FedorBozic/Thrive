@@ -91,25 +91,60 @@ void fragment() {
     float fracture = abs(grain + 0.19 * grit - 0.58);
     float seam = 1.0 - smoothstep(0.0, 0.073, fracture);
     float relief = 0.43 * mass + 0.21 * grain + 0.074 * grit + 0.029 * fine - 0.085 * seam;
-    n = rockNormal(p, n, relief * mix(1.0, 0.43, outcrop));
+    vec3 facet = n;
+    n = rockNormal(p, n, relief * mix(1.0, 0.31, outcrop));
 
     float face = max(dot(n, VENT_KEY), 0.0);
     float rim = max(dot(n, VENT_RIM), 0.0);
-    float glint = max(dot(n, normalize(eye + VENT_KEY)), 0.0);
     float light = (0.094 + face * face * 1.43 + rim * rim * 0.32) * COLOR.a * COLOR.a;
     float shade = (0.24 + 1.34 * grit * grit + 0.86 * fine * fine) * (1.0 - 0.31 * seam);
     vec3 rock = mix(vec3(0.008, 0.019, 0.038), vec3(0.128, 0.226, 0.278),
         pow(0.53 * grain + 0.47 * COLOR.g, 2.0));
     float ore = mix(COLOR.r, 0.29, outcrop);
     float growth = 0.24 * ore + 0.27 * mass + 0.19 * grain + 0.21 * grit + 0.10 * fine;
-    float deposit = smoothstep(0.571, 0.744, growth + (0.115 + seam * 0.11) * hot + 0.122 * spring);
-    vec3 mineral = precipitate(site.type, smoothstep(0.24, 0.82, grain), grit);
+    // A weathered rind follows the edges of the deposits. Inside, broken terraces
+    // surround fresh mineral faces along the fracture and catch light in groups.
+    float crust = growth + (0.13 + seam * 0.13) * hot + 0.13 * spring;
+    float deposit = smoothstep(0.54, 0.69, crust);
     float coverage = deposit * max(hot, 0.58 * smoothstep(0.57, 0.93, ore));
+    float terraces = abs(fract((grain + 0.19 * grit + 0.05 * fine) * 4.3) - 0.5);
+    float strata = 1.0 - smoothstep(0.015, 0.18, terraces);
+    float fresh = smoothstep(0.59, 0.85, crust + 0.095 * strata);
+    vec3 mineral = precipitate(site.type, smoothstep(0.24, 0.86, grain + 0.15 * strata), grit);
+    mineral *= mix(vec3(0.29, 0.22, 0.21), vec3(1.0), fresh);
+    float flakes = smoothstep(0.52, 0.82, fine + 0.47 * (grit - 0.5));
     vec3 stone = mix(rock, COLOR.rgb * vec3(0.54, 0.63, 0.78), outcrop);
     stone = mix(stone, mineral, coverage * (1.0 - 0.72 * outcrop));
-    vec3 lit = stone * light * shade;
-    if (UV2.x > 0.5 && UV2.x < 6.5)
-        lit += stone * (0.11 + pow(glint, 27.0) * 0.85) * COLOR.a;
+    vec3 lustre = mix(vec3(0.006, 0.013, 0.019), vec3(0.055, 0.094, 0.104), raised * grit);
+    float polish = 0.28;
+    float scatter = 0.0;
+
+    // UV2.x identifies the embedded specimens. Keep their vertex paint and
+    // baked contact shade, with a separate finish for each family of crystals.
+    if (UV2.x > 0.5 && UV2.x < 6.5) {
+        int kind = int(UV2.x + 0.5);
+        if (kind == 1 || kind == 2 || kind == 5) {
+            // Pyrite, chalcopyrite and the finer branching sulphides.
+            vec3 metal = kind == 2 ? vec3(0.76, 0.33, 0.12) : vec3(0.85, 0.56, 0.23);
+            float tarnish = smoothstep(0.47, 0.79, grain + 0.22 * (grit - 0.5));
+            lustre = mix(metal, vec3(0.07, 0.115, 0.17), tarnish) * (0.29 + 0.72 * fine);
+            stone *= 0.65 + 0.32 * grit;
+            polish = kind == 5 ? 0.34 : 0.79;
+        } else if (kind == 6) {
+            // Rounded silica has a continuous glaze across each lobe.
+            lustre = vec3(0.21, 0.28, 0.33);
+            polish = 0.86;
+            scatter = 0.14;
+        } else {
+            // Barite blades and aragonite needles have softer, pearly reflections.
+            lustre = kind == 3 ? vec3(0.25, 0.32, 0.39) : vec3(0.24, 0.32, 0.26);
+            polish = 0.39;
+            scatter = 0.19 + 0.15 * grit;
+        }
+    }
+    vec3 reflection = ventReflection(normalize(mix(facet, n, 0.28)), eye, polish);
+    vec3 lit = stone * (light * shade + scatter * COLOR.a);
+    lit += reflection * lustre * COLOR.a * COLOR.a * (0.61 + 0.65 * flakes);
 
     // Scattered blue light fills the channels. The optical path is measured
     // from the play plane rather than the camera, keeping zoom colour-stable.
@@ -118,12 +153,11 @@ void fragment() {
     float clarity = 0.104 + 0.54 * crest + 0.53 * raised + 0.23 * hot;
     vec3 deep = mix(vec3(0.0006, 0.003, 0.012), vec3(0.003, 0.019, 0.051), mass);
     vec3 bed = deep * (1.0 - 0.71 * raised) + lit * clarity * mix(vec3(1.0), water.transmission, 0.47);
-    bed += mineral * coverage * (0.026 + 0.26 * grit * grit) * (0.28 + 0.72 * hot);
-    // Fresh edges and isolated facets give glints rather than a uniform
-    // light source. The surrounding rock remains visible through the haze.
-    float flakes = smoothstep(0.67, 0.85, fine + (grit - 0.5) * 0.44);
-    bed += mineral * (coverage + spring * 0.32) * (0.056 * seam + 0.95 * flakes + 0.09 * spring);
-    bed += vec3(0.11, 0.17, 0.22) * pow(glint, 25.0) * raised * grit * COLOR.a;
+    // Keep the warm core visible through the mineral plume. Only exposed
+    // flakes catch the directional reflection as the camera passes over them.
+    float exposed = coverage * (0.26 + 0.74 * hot) * (1.0 - 0.76 * outcrop);
+    bed += mineral * exposed * (0.021 + 0.17 * grit * grit + 0.13 * strata + 0.14 * spring);
+    bed += mineral * exposed * (vec3(0.18) + 1.42 * reflection) * (flakes + 0.31 * seam) * COLOR.a;
     bed += waterColour * (1.0 - water.transmission) * 0.018 * path;
 
     // Surface-bound copies follow the bed through parallax, haze and defocus. Fade them off the

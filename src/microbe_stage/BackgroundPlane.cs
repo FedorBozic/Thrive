@@ -19,7 +19,8 @@ public partial class BackgroundPlane : Node3D
     // Cover the entire bed visible at maximum zoom with room for camera motion between uploads.
     private const int HEIGHT_SAMPLES = 225;
 
-    private readonly Dictionary<string, int> ventMinerals = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (int Kind, ShaderMaterial? Material)> ventMinerals =
+        new(StringComparer.Ordinal);
 
     private readonly StringName bedDistanceParameter = new("bedDistance");
     private readonly StringName iceViewParameter = new("iceView");
@@ -75,7 +76,8 @@ public partial class BackgroundPlane : Node3D
 
     private ShaderMaterial currentBackgroundMaterial = null!;
 
-    private ShaderMaterial[] waterMaterials = null!;
+    // Terrain variants can appear after the mat models, and remain when those models are disabled.
+    private List<ShaderMaterial> waterMaterials = null!;
 
     private ShaderMaterial spatialBlurMaterial = null!;
 
@@ -401,7 +403,7 @@ public partial class BackgroundPlane : Node3D
         matMaterial.SetShaderParameter("dissolveTexture",
             GD.Load<Texture2D>("res://assets/textures/dissolve_noise.tres"));
         matMaterial.SetShaderParameter("nucleoidFrame", new Vector4(0, 0, 1, 0));
-        waterMaterials = [.. waterMaterials, matMaterial];
+        waterMaterials.Add(matMaterial);
         var models = new MultiMeshInstance3D
         {
             Name = "VentMatCells",
@@ -427,8 +429,8 @@ public partial class BackgroundPlane : Node3D
         spatialBlurMaterial.SetShaderParameter("matMask", default);
         matModels.DetachAndQueueFree();
         matModels = null;
+        waterMaterials.Remove(matMaterial!);
         matMaterial = null;
-        waterMaterials = waterMaterials[..^1];
     }
 
     private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze, Patch? patch)
@@ -552,7 +554,15 @@ public partial class BackgroundPlane : Node3D
             if (ventMaterial != null)
             {
                 SetRockOverrides(false);
-                waterMaterials = waterMaterials[..^2];
+                foreach (var variant in ventMinerals.Values)
+                {
+                    if (variant.Material != null)
+                        waterMaterials.Remove(variant.Material);
+                }
+
+                ventMinerals.Clear();
+                waterMaterials.Remove(ventMaterial);
+                waterMaterials.Remove(ventRockMaterial!);
                 ventRockShade = null;
                 ventRockMaterial = null;
                 ventMaterial = null;
@@ -593,7 +603,8 @@ public partial class BackgroundPlane : Node3D
             },
         };
 
-        waterMaterials = [.. waterMaterials, ventMaterial, ventRockMaterial];
+        waterMaterials.Add(ventMaterial);
+        waterMaterials.Add(ventRockMaterial);
         SetRockOverrides(true);
         ApplyDistortionEffect();
 
@@ -609,7 +620,7 @@ public partial class BackgroundPlane : Node3D
             iceShelf = null;
             if (iceMaterial != null)
             {
-                waterMaterials = waterMaterials[..^1];
+                waterMaterials.Remove(iceMaterial);
                 currentBackgroundMaterial.SetShaderParameter("iceMap", default);
                 canvasBlurMaterial.SetShaderParameter(iceViewParameter, Vector3.Zero);
                 spatialBlurMaterial.SetShaderParameter(iceViewParameter, Vector3.Zero);
@@ -647,7 +658,7 @@ public partial class BackgroundPlane : Node3D
 
         // Light through the shelf openings must line up on the ice, water and both particle layers.
         var rays = GD.Load<Texture2D>("res://assets/models/microbe_terrain/ice_details/IceRays.res");
-        waterMaterials = [.. waterMaterials, iceMaterial];
+        waterMaterials.Add(iceMaterial);
         foreach (var material in waterMaterials)
             material.SetShaderParameter("iceRays", rays);
 
@@ -730,8 +741,9 @@ public partial class BackgroundPlane : Node3D
             {
                 ApplyRockMaterial(child);
             }
-            else if (ventMinerals.ContainsKey(child.SceneFilePath) && child.GetChildCount() > 0 &&
-                child.GetChild(0) is MeshInstance3D mesh && mesh.MaterialOverride == ventRockMaterial)
+            else if (ventMinerals.TryGetValue(child.SceneFilePath, out var variant) && variant.Material != null &&
+                child.GetChildCount() > 0 && child.GetChild(0) is MeshInstance3D mesh &&
+                mesh.MaterialOverride == variant.Material)
             {
                 mesh.MaterialOverride = null;
                 mesh.GetNodeOrNull<MeshInstance3D>("VentRockShade")?.DetachAndQueueFree();
@@ -742,19 +754,32 @@ public partial class BackgroundPlane : Node3D
     private void RegisterMineral(int mineral, params VisualResourceIdentifier[] variants)
     {
         foreach (var variant in variants)
-            ventMinerals[SimulationParameters.Instance.GetVisualResource(variant).NormalQualityPath] = mineral;
+            ventMinerals[SimulationParameters.Instance.GetVisualResource(variant).NormalQualityPath] = (mineral, null);
     }
 
     private void ApplyRockMaterial(Node child)
     {
-        if (!ventMinerals.TryGetValue(child.SceneFilePath, out int mineral) || child.GetChildCount() < 1 ||
+        var path = child.SceneFilePath;
+        if (!ventMinerals.TryGetValue(path, out var variant) || child.GetChildCount() < 1 ||
             child.GetChild(0) is not MeshInstance3D mesh || mesh.MaterialOverride != null)
         {
             return;
         }
 
-        mesh.MaterialOverride = ventRockMaterial;
-        mesh.SetInstanceShaderParameter("mineral", mineral);
+        // Each mesh has its own baked crevice shadows. Share the texture and shader across all
+        // instances of that variant, leaving the original surface material intact for other patches.
+        if (variant.Material == null)
+        {
+            variant.Material = (ShaderMaterial)ventRockMaterial!.Duplicate();
+            if (mesh.GetActiveMaterial(0) is BaseMaterial3D original && original.AOTexture != null)
+                variant.Material.SetShaderParameter("rockOcclusion", original.AOTexture);
+
+            ventMinerals[path] = variant;
+            waterMaterials.Add(variant.Material);
+        }
+
+        mesh.MaterialOverride = variant.Material;
+        mesh.SetInstanceShaderParameter("mineral", variant.Kind);
 
         // Keep the shadow with the visual instance so despawning terrain also removes it.
         var bounds = mesh.GetAabb();
