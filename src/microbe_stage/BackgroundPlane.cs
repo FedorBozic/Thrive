@@ -9,6 +9,10 @@ public partial class BackgroundPlane : Node3D
 {
     private const int BACKGROUND_LAYER_COUNT = 4;
 
+    // Width and length of the seamless relief in VentBed.res, in world units.
+    private const float VENT_TILE_SIZE = 256;
+
+    private readonly StringName bedDistanceParameter = new("bedDistance");
     private readonly StringName blurAmountParameter = new("blurAmount");
     private readonly StringName textureAlbedoParameter = new("textureAlbedo");
     private readonly StringName worldPositionParameter = new("worldPos");
@@ -30,6 +34,8 @@ public partial class BackgroundPlane : Node3D
     private ColorRect blurColorRect = null!;
 
     private GpuParticles3D? backgroundParticles;
+    private Node3D? ventBed;
+    private ShaderMaterial? ventMaterial;
 
     [Export]
     private GpuParticles3D suspendedDebris = null!;
@@ -213,6 +219,7 @@ public partial class BackgroundPlane : Node3D
     {
         if (disposing)
         {
+            bedDistanceParameter.Dispose();
             textureAlbedoParameter.Dispose();
             blurAmountParameter.Dispose();
             lightLevelParameter.Dispose();
@@ -267,6 +274,9 @@ public partial class BackgroundPlane : Node3D
 
     private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze)
     {
+        if (appliedBackground?.VisualBiome != background.VisualBiome)
+            SetVentBed(background.VisualBiome == BiomeType.Vents);
+
         appliedBackground = background;
         SetBlurStrength(Settings.Instance.MicrobeBackgroundBlurStrength);
         ApplyWaterHaze(haze);
@@ -352,9 +362,65 @@ public partial class BackgroundPlane : Node3D
         UpdateSubViewportResolution();
     }
 
+    private void SetVentBed(bool enabled)
+    {
+        if (!enabled)
+        {
+            ventBed?.DetachAndQueueFree();
+            ventBed = null;
+            if (ventMaterial != null)
+            {
+                waterMaterials = waterMaterials[..^1];
+                ventMaterial = null;
+            }
+
+            return;
+        }
+
+        // Only the vents need this geometry. Share the mesh buffers across repeated tiles and
+        // use this camera's material so patch chemistry, distortion and light stay in sync.
+        var scene = GD.Load<PackedScene>("res://assets/models/microbe_terrain/vent_details/VentBed.res");
+        ventMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/VentBed.gdshader") };
+        foreach (var parameter in new[] { "noiseTex1", "noiseTex2", "detailNoise", "layerAnimateSpeed", "lightLevel" })
+            ventMaterial.SetShaderParameter(parameter, currentBackgroundMaterial.GetShaderParameter(parameter));
+
+        waterMaterials = [.. waterMaterials, ventMaterial];
+        ApplyDistortionEffect();
+
+        ventBed = new Node3D { Name = "VentGeology" };
+        backgroundPlane.AddChild(ventBed);
+
+        for (int z = -1; z <= 1; ++z)
+        {
+            for (int x = -1; x <= 1; ++x)
+            {
+                var tile = scene.Instantiate<Node3D>();
+                tile.Position = new Vector3(x * VENT_TILE_SIZE, 0, z * VENT_TILE_SIZE);
+                foreach (GeometryInstance3D section in tile.GetChildren())
+                    section.MaterialOverride = ventMaterial;
+
+                ventBed.AddChild(tile);
+            }
+        }
+
+        SetWorldPosition(new Vector2(GlobalPosition.X, GlobalPosition.Z));
+    }
+
     private void SetWorldPosition(Vector2 position)
     {
         currentBackgroundMaterial.SetShaderParameter(worldPositionParameter, position);
+        if (ventBed == null || ventMaterial == null)
+            return;
+
+        ventMaterial.SetShaderParameter(worldPositionParameter, position);
+        ventMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
+
+        // The water plane follows the camera. Cancel that motion in its local XZ plane,
+        // wrapping only by whole tiles. The blur viewport has a separate camera set back
+        // from the origin. Compensate so enabling blur doesn't move the geology.
+        float offset = blurEnabledLastTime ? backgroundSubViewport.GetCamera3D().Position.Z : 0;
+        ventBed.Position = new Vector3(-MathF.IEEERemainder(position.X, VENT_TILE_SIZE), offset,
+            -MathF.IEEERemainder(position.Y, VENT_TILE_SIZE));
     }
 
     private void OnDisplayBackgroundParticlesChanged(bool displayed)
@@ -387,8 +453,9 @@ public partial class BackgroundPlane : Node3D
 
     private void ApplyDistortionEffect()
     {
-        currentBackgroundMaterial.SetShaderParameter(distortionStrengthParameter,
-            Settings.Instance.MicrobeDistortionStrength.Value);
+        float strength = Settings.Instance.MicrobeDistortionStrength.Value;
+        currentBackgroundMaterial.SetShaderParameter(distortionStrengthParameter, strength);
+        ventMaterial?.SetShaderParameter(distortionStrengthParameter, strength);
     }
 
     private void OnBackgroundBlurStrengthChanged(float value)

@@ -188,6 +188,44 @@ public class WaterOpticsTests
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
+    [TestCase]
+    public async Task VentGeometryFollowsTheBackgroundAndIsRemovedInOpenWater()
+    {
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn");
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = scene.Instantiate<BackgroundPlane>();
+        try
+        {
+            tree.Root.AddChild(plane);
+            var parameters = SimulationParameters.Instance;
+            var vents = parameters.GetBackground("vent");
+            plane.SetBackground(vents);
+            var bed = (Node3D)plane.FindChild("VentGeology", true, false);
+            var section = bed.GetChild(0).GetChild<GeometryInstance3D>(0);
+            var material = (ShaderMaterial)section.MaterialOverride;
+            AssertThat(material.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Vents);
+            plane.UpdateLightLevel(0.35f);
+            AssertThat(material.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.35f);
+            AssertThat(bed.GetChildCount()).IsEqual(9);
+
+            plane.Position = new Vector3(260, 0, -263);
+            plane._Process(0);
+            AssertThat(bed.Position.X).IsEqual(-4.0f);
+            AssertThat(bed.Position.Z).IsEqual(7.0f);
+            plane.SetBackground(vents);
+            AssertThat(plane.FindChild("VentGeology", true, false)).IsSame(bed);
+
+            plane.SetBackground(parameters.GetBackground("ocean"));
+            AssertThat(plane.FindChild("VentGeology", true, false)).IsNull();
+        }
+        finally
+        {
+            plane.Free();
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
     private static Patch CreatePatch(string name, BiomeType type, int id)
     {
         var biome = SimulationParameters.Instance.GetBiome(name);
