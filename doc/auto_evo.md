@@ -68,8 +68,39 @@ creating a list of all those Miche's Selection Pressures. All of the Mutation
 Strategy from the Each Mutation Strategy is repeatably applied (until the
 species runs out of MP) to generate a set of new mutated creatures. After all
 occupants have been mutated, a set of the best performing creatures from all of
-the occupants are inserted into Miche Tree just like in the Insert Step. Any
-mutation that occupy a Leaf Miche by time all mutations are inserted are added
-to the patch as a new species. Any species that no longer occupy any Leaf Miche
-are marked as extinct from the patch (An exception to this is the player who
-just needs enough energy to survive.)
+the occupants are inserted into the Miche Tree as in the Insert Step. A mutant
+holding a leaf must pass both the initial viability screen and competition with
+the residents and other candidates. Failed candidates give up their leaves and
+the patch is scored again.
+
+#### Population step
+
+For each species in a patch, divide the energy it wins by the cost per individual
+and round down to obtain the supported population. A non-player species with no
+remaining leaf has zero support. Losing the last leaf can therefore start a decline
+that takes several generations to reach local extinction.
+
+Each accepted lineage needs a founding cohort from its parent in that patch.
+A parent retaining a niche, or the player, contributes at most a quarter of its
+population. A displaced parent with viable successors contributes its whole local
+population. Siblings share the available cells as evenly as integer counts allow.
+If there are too few cells to give each at least five, prefer higher supported
+populations, breaking ties by seeded mutation order. A rejected split costs no cells.
+The best same-stage successor of a globally displaced non-player parent can retain
+the parent ID as before.
+
+Starting from the resulting local count N and supported population K, the current
+balance rules are as follows.
+
+- When K exceeds N, potential recruitment is twice N and available space is K minus N.
+  Multiply potential by available space, divide by their sum and round up. The result
+  approaches two new individuals per existing individual in abundant conditions and
+  approaches the remaining space near capacity. An empty population cannot grow.
+- When N exceeds K, the supported individuals and half the excess survive. Round the
+  excess survivors down. Existing individuals can temporarily exceed capacity.
+- A population below the viability minimum of five after this step disappears locally.
+  Apply the existing player adjustment, external effects and capped migration after
+  selection. Arrivals contribute to growth from the following generation.
+
+These rates describe net changes during an Auto-Evo interval. The model does not
+simulate each division or deplete chemical stocks during the population step.

@@ -79,6 +79,40 @@ class LabTests(unittest.TestCase):
         self.assertEqual(row["overdrawn"], 1)
         self.assertGreater(row["energyErrors"], 0)
 
+    def test_founding_and_survival_share_one_local_history(self):
+        observation = sample(1, [30, 25], [1])
+        parent = dict(Patch=0, ID=1, Founder=False, Parent=None, Energy=0, Cost=1, Previous=80,
+                      Opening=60, Eligible=False, Capacity=0, Births=0, Deaths=30, Population=30)
+        child = dict(Patch=0, ID=2, Founder=True, Parent=1, Energy=25, Cost=1, Previous=0,
+                     Opening=20, Eligible=True, Capacity=25, Births=5, Deaths=0, Population=25)
+        observation["Accounting"] = dict(
+            DemographyVersion=1, Outcomes=[parent, child], Adjustments=[], Rejections=[], Transfers=[],
+            Budgets=[dict(Available=25, Patch=0, Unused=0, Awards=[dict(ID=2, Founder=True, Energy=25)])])
+        row = accounting_metrics(observation, {(0, 1): 80})
+        self.assertEqual(row["demographicErrors"] + row["energyErrors"] + row["populationErrors"], 0)
+        self.assertEqual((row["births"], row["deaths"], row["aboveCapacity"]), (5, 30, 30))
+        self.assertEqual(row["founderCells"], 20)
+        self.assertGreater(accounting_metrics(observation, {(0, 1): 81})["demographicErrors"], 0)
+        child["Parent"] = 3
+        self.assertGreater(accounting_metrics(observation)["demographicErrors"], 0)
+        child["Parent"] = 1
+        child["Births"] = 10
+        self.assertGreater(accounting_metrics(observation)["demographicErrors"], 0)
+        child["Births"] = 5
+        child["Capacity"] = 35
+        self.assertGreater(accounting_metrics(observation)["energyErrors"], 0)
+        child["Capacity"] = 15
+        self.assertGreater(accounting_metrics(observation)["energyErrors"], 0)
+
+    def test_unfunded_recruitment_is_detected(self):
+        observation = sample(1, [130], [1])
+        observation["Accounting"] = dict(
+            DemographyVersion=1, Adjustments=[], Rejections=[], Transfers=[],
+            Outcomes=[dict(Patch=0, ID=1, Founder=False, Parent=None, Energy=100, Cost=1, Previous=40,
+                           Opening=40, Eligible=True, Capacity=100, Births=90, Deaths=0, Population=130)],
+            Budgets=[dict(Available=100, Patch=0, Unused=0, Awards=[dict(ID=1, Founder=False, Energy=100)])])
+        self.assertGreater(accounting_metrics(observation)["demographicErrors"], 0)
+
     def test_turnover_diversity_and_patch_deltas(self):
         lines, resources = {}, {}
         initial, ids = summarise(sample(0, [50, 50], [1, 2]), set(), lines, resources)

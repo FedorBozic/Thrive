@@ -176,7 +176,30 @@ The compressed snapshot's `Accounting` object contains the following arrays.
 The report checks source limits and reconciles individual energy and patch
 populations after player adjustments and dispersal. Energy comparisons tolerate
 floating-point rounding (relative tolerance 0.00001). Population checks are exact.
-Discarded energy is assigned to zero-population outcomes, including non-occupants.
-It excludes rounding of viable populations. These are accounting checks within
-Auto-Evo, not measurements of chemical consumption. Each generation is independent
-for the purpose of counting checks and capped transfers.
+Discarded energy counts awards to zero-population outcomes. A declining lineage
+can still have survivors after losing its last niche, so this measure alone
+cannot identify all awards to species without a niche. The lab measures
+allocations within Auto-Evo, independently of chemical consumption.
+
+### Demographic continuity
+
+With `Accounting.DemographyVersion` 1, an outcome records `Previous` individuals before splitting,
+`Opening` individuals after splitting and the local `Capacity` supported by energy and
+niche eligibility. Founders start with zero prior population and identify their
+local donor through `Parent`. Group by patch and donor, including the resident,
+to reconcile the starting counts against both the recorded prior and the
+preceding snapshot. A founder retaining its parent's ID still has a separate row.
+
+`Births` and `Deaths` measure net recruitment and losses per outcome.
+Only one can be positive for a given outcome. Starting count plus recruitment
+minus losses gives the selected population before player adjustments and migration.
+The report checks those identities, founding transfers, growth limits, survival
+and the final patch counts. See the [population step](auto_evo.md#population-step)
+for the current rates. A zero demographic step count means older observations
+lack coverage.
+
+The dashboard separates survivors above capacity from vacant capacity.
+Both can occur in one world because energy and competition are local.
+Energy awarded without a niche measures awards to ineligible recipients even
+when a fraction of their existing population survives. Sums of capacities,
+survivors and vacancies across steps count repeated observations.

@@ -58,7 +58,10 @@ public class RejectedMutationRecoveryTests
             null, true).RunStep(results)).IsTrue();
         AssertThat(new RegisterNewSpecies(fixture.World, new HashSet<Species> { fixture.Parent, prior })
             .RunStep(results)).IsTrue();
-        AssertThat(results.GetPopulationInPatch(prior, fixture.Patch)).IsEqual(expectedPopulation);
+        AssertThat(results.GetPatchEnergyResults(prior)[fixture.Patch].UnadjustedPopulation)
+            .IsEqual((long)expectedPopulation);
+        AssertThat(results.GetPopulationInPatch(prior, fixture.Patch))
+            .IsEqual(PopulationDynamics.Advance(100, expectedPopulation));
         AssertThat(results.SpeciesHasResults(rejected)).IsFalse();
         AssertThat(results.GetPossibleSpeciesList()).IsEmpty();
     }

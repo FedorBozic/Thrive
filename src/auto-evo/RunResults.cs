@@ -314,9 +314,10 @@ public class RunResults : IArchivable
             results[parentSpecies].NewPopulationInPatches.TryGetValue(initialPopulationInPatch.Key,
                 out var existing);
             population += existing;
+            results[parentSpecies].NewPopulationInPatches[initialPopulationInPatch.Key] = 0;
 
-            // Also transfer any migrations from the parent species to the new species.
-            TransferMigrationsBetween(species, parentSpecies);
+            // Declining parent populations in other patches keep their own migrations.
+            TransferMigrationsBetween(species, parentSpecies, initialPopulationInPatch.Key);
         }
 
         results[species].NewPopulationInPatches[initialPopulationInPatch.Key] =
@@ -791,20 +792,28 @@ public class RunResults : IArchivable
     }
 
     /// <summary>
-    ///   Copies all migrations from a parent species to a child species and deletes them from the parent species.
+    ///   Transfers migrations from a parent to a child, optionally limited to one source patch.
     ///   This is used for stage-transition mutants that can't be applied to the parent species directly.
     ///   Note: both species must have results already, or this will throw an exception.
     /// </summary>
-    public void TransferMigrationsBetween(Species childSpecies, Species parentSpecies)
+    public void TransferMigrationsBetween(Species childSpecies, Species parentSpecies, Patch? source = null)
     {
         var speciesMigrations = results[parentSpecies].SpreadToPatches;
 
         foreach (var migration in speciesMigrations)
         {
-            results[childSpecies].SpreadToPatches.Add(migration);
+            if (source == null || migration.From == source)
+                results[childSpecies].SpreadToPatches.Add(migration);
         }
 
-        speciesMigrations.Clear();
+        if (source == null)
+        {
+            speciesMigrations.Clear();
+        }
+        else
+        {
+            speciesMigrations.RemoveAll(m => m.From == source);
+        }
     }
 
     public Dictionary<Patch, SpeciesPatchEnergyResults> GetPatchEnergyResults(Species species)
@@ -1917,10 +1926,9 @@ public class RunResults : IArchivable
         }
 
         /// <summary>
-        ///   Unadjusted population based the energy sources. Doesn't take
-        ///   <see cref="Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION"/> into account.
+        ///   Energy-supported population before occupancy, demographic limits and player adjustments.
         /// </summary>
-        public long UnadjustedPopulation => (long)MathF.Floor(TotalEnergyGathered / IndividualCost);
+        public long UnadjustedPopulation => PopulationDynamics.Capacity(TotalEnergyGathered, IndividualCost);
 
         public ushort CurrentArchiveVersion => SERIALIZATION_VERSION_ENERGY;
 

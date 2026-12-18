@@ -12,8 +12,7 @@ internal sealed class PopulationAccounting
     private readonly Dictionary<Species, Species> successors = new(ReferenceEqualityComparer.Instance);
 
     public List<Source> Sources { get; } = new();
-    public List<(Species Species, int Patch, bool Founder, float Energy, float Cost, long Population)> Results
-        { get; } = new();
+    public List<Outcome> Results { get; } = new();
 
     public List<object> Transfers { get; } = new();
     public List<object> Rejections { get; } = new();
@@ -23,7 +22,14 @@ internal sealed class PopulationAccounting
     {
         successors.GetValueOrDefault(r.Species, r.Species).ID,
         r.Patch,
-        r.Founder,
+        Founder = r.Parent.HasValue,
+        r.Parent,
+        r.Previous,
+        r.Opening,
+        r.Eligible,
+        r.Capacity,
+        Births = Math.Max(0, r.Population - r.Opening),
+        Deaths = Math.Max(0, r.Opening - r.Population),
         r.Energy,
         r.Cost,
         r.Population,
@@ -49,6 +55,9 @@ internal sealed class PopulationAccounting
     {
         successors[candidate] = parent;
     }
+
+    internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
+        long Previous, long Opening, bool Eligible, long Capacity, long Population);
 
     internal sealed class Source(int patch, int leaf, string pressure, double available)
     {

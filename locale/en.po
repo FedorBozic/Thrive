@@ -370,7 +370,7 @@ msgid "AUTO"
 msgstr "Auto"
 
 msgid "AUTO-EVO_EXPLANATION_EXPLANATION"
-msgstr "This panel shows the numbers that the auto-evo prediction works from. The total energy a species is able to capture, and the cost per individual of the species, determines the final population. Auto-evo uses a simplified model of reality to calculate how well species are performing based on the energy they are able to gather. For each food source, it is shown how much energy the species gains from it. Additionally the total energy that is available from that source is shown. The fraction the species gains out of the total energy is based on how large the fitness is compared to the total fitness. Fitness is a metric of how well the species can utilize that food source."
+msgstr "Auto-Evo estimates how much energy each species can gather from each food source. Fitness measures how well the species uses that source compared with its competitors. Total energy divided by the cost per individual gives the population that the patch can support. Growth depends on how many individuals are already present. When resources run short or a species loses its last niche, its population can decline over several generations. Migration and your own performance can also change the final population."
 
 msgid "AUTO-EVO_POPULATION_CHANGED_2"
 msgstr "{0} population changed by {1} in {2} because of: {3}"
@@ -2523,7 +2523,7 @@ msgid "ENERGY_SOURCES"
 msgstr "Energy Sources:"
 
 msgid "ENERGY_SUMMARY_LINE"
-msgstr "Total energy gathered is {0} with individual cost of {1} resulting in unadjusted population of {2}"
+msgstr "With {0} total energy and a cost of {1} per individual, available energy can support a population of {2}."
 
 msgid "ENGULF_CELL_OR_CHUNK"
 msgstr "Engulf another cell or a chunk"

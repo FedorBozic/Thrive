@@ -56,9 +56,15 @@ predation:'Occupied predation niches',singleSource:'Single energy source',multiS
 energy:'Recorded species energy',overdrawn:'Overdrawn sources',energyErrors:'Energy discrepancies',
 populationErrors:'Population discrepancies',acceptedFounders:'Established founders',rejectedFounders:'Failed founders',
 limitedMoves:'Capped transfers',preventedOverdraft:'Population withheld',migrated:'Moved population',
-unusedEnergy:'Unallocated energy',discardedEnergy:'Awards below survival cutoffs',Oxygen:'Oxygen',Carbondioxide:'Carbon dioxide',Glucose:'Glucose',Iron:'Iron',
+unusedEnergy:'Unallocated energy',discardedEnergy:'Energy awarded to zero outcomes',Oxygen:'Oxygen',Carbondioxide:'Carbon dioxide',Glucose:'Glucose',Iron:'Iron',
 Hydrogensulfide:'Hydrogen sulfide',Ammonia:'Ammonia',Phosphates:'Phosphates',seconds:'Auto-Evo seconds',heapMiB:'Managed heap (MiB)'};
 const hasMass=worlds.every(w=>w.rows.every(r=>'biomass' in r));
+if(worlds.every(w=>w.accounting.demographicSteps>0)){
+ Object.assign(names,{births:'Net recruitment',deaths:'Net deaths',capacity:'Supported population',
+  aboveCapacity:'Survivors above capacity',vacantCapacity:'Vacant capacity',founderCells:'Cells transferred to founders',
+  limitedFounders:'Splits lacking enough cells',ineligibleEnergy:'Energy awarded without a niche',
+  demographicErrors:'Demographic discrepancies'});
+}
 for(const [key,label] of Object.entries(names)){
  if(worlds.every(w=>w.rows.every(r=>key in r)))metric.add(new Option(label,key));
 }

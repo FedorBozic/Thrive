@@ -1194,7 +1194,10 @@ public class SimulationCache
     {
         var sizeHitFactor = Constants.AUTO_EVO_SIZE_AFFECTED_PROJECTILE_MISS_FACTOR / float.Sqrt(targetHexSize);
         var toxicityHitFactor = toxicity / Constants.AUTO_EVO_TOXICITY_HIT_MODIFIER;
-        return 1 - sizeHitFactor - toxicityHitFactor;
+
+        // Small bacterial targets can have a miss estimate above one. A negative hit probability
+        // would feed negative damage into the fractional power in ApplyToxinStorageAndResistance.
+        return Math.Clamp(1 - sizeHitFactor - toxicityHitFactor, 0, 1);
     }
 
     private static float CalculateBaseToxinDamage(in ToxinToolScores toxins, float targetOxygenUsingOrganellesCount,

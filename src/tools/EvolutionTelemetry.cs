@@ -28,6 +28,7 @@ internal static class EvolutionTelemetry
             Player = world.PlayerSpecies.ID,
             Accounting = results?.Accounting == null ? null : new
             {
+                DemographyVersion = 1,
                 results.Accounting.Budgets,
                 results.Accounting.Transfers,
                 results.Accounting.Rejections,

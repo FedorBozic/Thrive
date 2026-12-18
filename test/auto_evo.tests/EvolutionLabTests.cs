@@ -31,6 +31,17 @@ public class EvolutionLabTests
             AssertThat(root.GetProperty("RunSeed").GetInt64()).IsEqual(17);
             AssertThat(root.GetProperty("Patches").GetArrayLength()).IsEqual(world.Map.Patches.Count);
 
+            var outcomes = root.GetProperty("Accounting").GetProperty("Outcomes").EnumerateArray().ToArray();
+            AssertThat(outcomes.Sum(o => o.GetProperty("Previous").GetInt64())).IsEqual(100L);
+            AssertThat(outcomes.Sum(o => o.GetProperty("Opening").GetInt64())).IsEqual(100L);
+            foreach (var outcome in outcomes)
+            {
+                long opening = outcome.GetProperty("Opening").GetInt64();
+                long capacity = outcome.GetProperty("Capacity").GetInt64();
+                AssertThat(outcome.GetProperty("Population").GetInt64())
+                    .IsEqual(AutoEvo.PopulationDynamics.Advance(opening, capacity));
+            }
+
             var loaded = EvolutionLab.LoadWorld(archive);
             AssertThat(loaded.WorldSettings.Seed).IsEqual(32);
             AssertThat(loaded.TotalPassedTime).IsEqual(world.TotalPassedTime);

@@ -181,12 +181,60 @@ def ratio(part, total):
     return part / total if total else 0
 
 
-def accounting_metrics(sample):
+def demographic_metrics(ledger, previous):
+    """Verify opening cohorts against local donors, before player adjustments and migrations."""
+    counts = dict(demographicSteps=0, demographicErrors=0, births=0, deaths=0, founderCells=0,
+                  capacity=0, aboveCapacity=0, vacantCapacity=0, ineligibleEnergy=0, limitedFounders=0)
+    if not ledger or ledger.get("DemographyVersion") != 1:
+        return counts
+
+    counts.update(demographicSteps=1, limitedFounders=sum(r["InsufficientFounders"] for r in ledger["Rejections"]))
+    donors, openings = {}, {}
+    for outcome in ledger["Outcomes"]:
+        patch, parent = outcome["Patch"], outcome["Parent"]
+        initial, capacity, amount = outcome["Opening"], outcome["Capacity"], outcome["Population"]
+        births, deaths = outcome["Births"], outcome["Deaths"]
+        if parent is None:
+            key = (patch, outcome["ID"])
+            donors[key] = outcome["Previous"]
+        else:
+            key = (patch, parent)
+            counts["founderCells"] += initial
+            counts["demographicErrors"] += outcome["Previous"] != 0 or initial < 5
+        openings[key] = openings.get(key, 0) + initial
+        counts["births"] += births
+        counts["deaths"] += deaths
+        counts["capacity"] += capacity
+        counts["aboveCapacity"] += max(0, amount - capacity)
+        counts["vacantCapacity"] += max(0, capacity - amount)
+        if not outcome["Eligible"]:
+            counts["ineligibleEnergy"] += outcome["Energy"]
+        # Reconstruct the version 1 transition separately from the recorded changes.
+        if capacity > initial >= 0:
+            potential, space = 2.0 * initial, capacity - initial
+            expected = initial + min(space, math.ceil(potential * space / (potential + space)))
+        else:
+            expected = capacity + (initial - capacity) // 2
+        if expected < 5:
+            expected = 0
+        counts["demographicErrors"] += (
+            min(initial, capacity, amount, births, deaths) < 0 or amount != initial + births - deaths or
+            (births > 0 and deaths > 0) or outcome["Founder"] != (parent is not None) or
+            (not outcome["Eligible"] and capacity != 0) or amount != expected)
+    counts["demographicErrors"] += sum(openings.get(k, 0) != donors.get(k, 0)
+                                       for k in openings.keys() | donors.keys())
+    if previous is not None:
+        counts["demographicErrors"] += sum(previous.get(k, 0) != donors.get(k, 0)
+                                           for k in previous.keys() | donors.keys())
+    return counts
+
+
+def accounting_metrics(sample, previous=None):
     """Reconcile the final scoring pass with pre-migration results and observed patch populations."""
     ledger = sample.get("Accounting")
     counts = dict(audited=0, sourcesChecked=0, overdrawn=0, energyErrors=0, populationErrors=0,
                   rejectedFounders=0, acceptedFounders=0, unusedEnergy=0, discardedEnergy=0,
-                  moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0)
+                  moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0, **demographic_metrics(ledger, previous))
     if not ledger:
         return counts
 
@@ -214,7 +262,11 @@ def accounting_metrics(sample):
             counts["discardedEnergy"] += received
         elif result["Founder"]:
             counts["acceptedFounders"] += 1
-        if amount and (result["Cost"] <= 0 or amount * result["Cost"] > received * 1.00001):
+        # Some existing cells survive above capacity for a time. Only the supported part is funded.
+        supported = result.get("Capacity", amount)
+        if supported and (result["Cost"] <= 0 or supported * result["Cost"] > received * 1.00001):
+            counts["energyErrors"] += 1
+        elif result.get("Eligible") and received > (supported + 1) * result["Cost"] * 1.00001:
             counts["energyErrors"] += 1
     counts["energyErrors"] += len(energy)
 
@@ -273,7 +325,7 @@ def biomass_metrics(sample):
                 biomassErrors=errors)
 
 
-def summarise(sample, previous, lines, last_resources):
+def summarise(sample, previous, lines, last_resources, previous_local=None):
     species = sample["Species"]
     patches = sample["Patches"]
     events = {e["ID"]: e for e in sample["Events"]}
@@ -365,7 +417,7 @@ def summarise(sample, previous, lines, last_resources):
                   singleSource=breadth.count(1), multiSource=len(breadth)-breadth.count(1),
                   energy=energy, mismatches=mismatches, seconds=sample["Seconds"],
                   heapMiB=sample["HeapBytes"] / 2**20, **resources)
-    return dict(generation=generation, **counts, **accounting_metrics(sample), **biomass_metrics(sample),
+    return dict(generation=generation, **counts, **accounting_metrics(sample, previous_local), **biomass_metrics(sample),
                 pathways=pathways, pigments=pigments, patchGains=rises, patchLosses=falls), ids
 
 
@@ -403,6 +455,8 @@ def diagnose(rows):
         if rows[0][name] > 0 and final[name] < rows[0][name] * 0.1:
             findings.append(f"{name} availability below 10% of initial mean")
     checks = {k: sum(row[k] for row in rows) for k in accounting_metrics({})}
+    if checks["demographicErrors"]:
+        findings.append("Starting populations, founder transfers or population changes disagree")
     if checks["overdrawn"] or checks["energyErrors"] or checks["populationErrors"]:
         findings.append("Population or energy accounting failed")
     return dict(accounting=checks, peakRichness=peak, crashes=crashes, recoveries=recoveries, flags=findings,
@@ -417,6 +471,7 @@ def report(output, config):
         folder = output / f"world-{i+1:04}"
         seed = config["seed"] + i
         rows, previous, lines, last_resources = [], set(), {}, {}
+        previous_local = None
         history = folder / "resumes.txt"
         resumes = [int(n) for n in history.read_text().splitlines()] if history.exists() else []
         for generation in range(progress(folder) + 1):
@@ -424,7 +479,8 @@ def report(output, config):
                 sample = json.load(stream)
             if sample["Seed"] != seed or sample["Generation"] != generation:
                 raise ValueError(f"Unexpected seed or generation in {folder} at {generation}")
-            row, previous = summarise(sample, previous, lines, last_resources)
+            row, previous = summarise(sample, previous, lines, last_resources, previous_local)
+            previous_local = {(p["ID"], int(k)): n for p in sample["Patches"] for k, n in p["Population"].items()}
             rows.append(row)
         if not rows:
             continue
@@ -467,7 +523,8 @@ def report(output, config):
         checks = {k: sum(w["accounting"][k] for w in worlds) for k in accounting_metrics({})}
         if checks["audited"]:
             text.append("Accounting totals across audited generations")
-            text.extend(f"{key:20} {value:,.5g}" for key, value in checks.items())
+            text.extend(f"{key:20} {value:,.5g}" for key, value in checks.items()
+                        if checks["demographicSteps"] or key not in demographic_metrics(None, None))
         measured = [r for w in worlds for r in w["rows"] if "biomassErrors" in r]
         if measured:
             text.append(f"Biomass and groups   {len(measured)} samples   "

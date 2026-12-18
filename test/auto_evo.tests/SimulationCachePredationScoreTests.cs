@@ -8,6 +8,28 @@ using static SimulationCacheTestFixtures;
 [RequireGodotRuntime]
 public class SimulationCachePredationScoreTests
 {
+    [TestCase(-65)]
+    [TestCase(-50)]
+    public void SmallPreyCannotGiveNegativeProjectileHitChance(int volumeChange)
+    {
+        // Seed 102 reached a half-volume bacterium and a high-toxicity predator in a vent.
+        var predator = CreateMicrobe(80, "ToxinHunter", "cellulose", "cytoplasm");
+        predator.Organelles.Add(CreateToxin(new Hex(1, 0), ToxinType.Cytotoxin, 1));
+        predator.ModifiableBehaviour.Aggression = Constants.MAX_SPECIES_AGGRESSION;
+        predator.ModifiableBehaviour.Activity = Constants.MAX_SPECIES_ACTIVITY;
+        predator.OnEdited();
+        var prey = CreateMicrobe(81, "SmallPrey", "single", "cytoplasm");
+        prey.Morphology = new MorphologySettings(0, 0, 0, volumeChange);
+        prey.OnEdited();
+        var larger = CreateMicrobe(82, "LargePrey", "single", "cytoplasm");
+        larger.Morphology = new MorphologySettings(0, 0, 0, 100);
+        larger.OnEdited();
+        var cache = CreateCache();
+        var biome = CreateBiome();
+        AssertThat(cache.GetPredationScore(predator, prey, biome)).IsEqual(0.0f);
+        AssertThat(cache.GetPredationScore(predator, larger, biome)).IsGreater(0.0f);
+    }
+
     [TestCase("cellulose", Constants.CELLULASE_ENZYME, false)]
     [TestCase("chitin", Constants.CHITINASE_ENZYME, false)]
     [TestCase("cellulose", Constants.CELLULASE_ENZYME, true)]
