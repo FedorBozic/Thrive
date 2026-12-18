@@ -506,6 +506,7 @@ public partial class BackgroundPlane : Node3D
             if (iceMaterial != null)
             {
                 waterMaterials = waterMaterials[..^1];
+                currentBackgroundMaterial.SetShaderParameter("iceMap", default);
                 iceMaterial = null;
             }
 
@@ -513,11 +514,22 @@ public partial class BackgroundPlane : Node3D
         }
 
         var scene = GD.Load<PackedScene>("res://assets/models/microbe_terrain/ice_details/IceShelf.res");
-        iceMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/IceRelief.gdshader") };
+        iceMaterial = new ShaderMaterial
+        {
+            Shader = GD.Load<Shader>("res://shaders/IceRelief.gdshader"),
+
+            // Blend the thin crystals over the water plane (-100), behind suspended material.
+            RenderPriority = -99,
+        };
         foreach (var parameter in new[] { "noiseTex1", "noiseTex2", "detailNoise", "layerAnimateSpeed", "lightLevel" })
         {
             iceMaterial.SetShaderParameter(parameter, currentBackgroundMaterial.GetShaderParameter(parameter));
         }
+
+        // One periodic map for the crystal interiors, cast shadows and open water.
+        var map = GD.Load<Texture2D>("res://assets/models/microbe_terrain/ice_details/IceTransmission.res");
+        iceMaterial.SetShaderParameter("iceMap", map);
+        currentBackgroundMaterial.SetShaderParameter("iceMap", map);
 
         waterMaterials = [.. waterMaterials, iceMaterial];
         iceShelf = CreateTiles(scene, iceMaterial, "IceShelf", ICE_TILE_SIZE, false);
@@ -547,9 +559,9 @@ public partial class BackgroundPlane : Node3D
                     }
                     else
                     {
-                        // IceRelief compresses heights towards zero. Keep raised edges visible even
-                        // if an entire section is above the base plane before projection.
-                        section.CustomAabb = bounds.Expand(new Vector3(bounds.Position.X, 0, bounds.Position.Z));
+                        // Account for vertical displacement and compressed perspective in IceRelief.
+                        section.CustomAabb = bounds.Expand(new Vector3(bounds.Position.X, -55, bounds.Position.Z))
+                            .Expand(new Vector3(bounds.Position.X, 12, bounds.Position.Z));
                     }
 
                     section.MaterialOverride = material;
@@ -787,7 +799,7 @@ public partial class BackgroundPlane : Node3D
     {
         // Preserve fine frost branches. Vent focus varies with the relief in both blur passes.
         if (appliedBackground?.VisualBiome == BiomeType.IceShelf)
-            value *= 0.32f;
+            value *= 0.27f;
 
         canvasBlurMaterial.SetShaderParameter(blurAmountParameter, value);
         spatialBlurMaterial.SetShaderParameter(blurAmountParameter, value);

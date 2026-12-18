@@ -1,3 +1,25 @@
+// Baked from IceShelf.res in the same 512-unit XZ tile. RGB encode the top of
+// the slab, top including crystals, and upper limit of the cast shadow, all in
+// [-28, 12]. Alpha is slab coverage. Coarse mips measure nearby shelter.
+uniform sampler2D iceMap : filter_linear_mipmap, repeat_enable;
+
+vec4 sampleIce(vec2 p, float lod) {
+    vec4 ice = textureLod(iceMap, p / 512.0, lod);
+    return vec4(ice.rgb * 40.0 - 28.0, ice.a);
+}
+
+// Shafts broaden and lose contrast under thick cover. Offset the footprint
+// towards the light source so the transmitted bands cross the cut walls.
+float shelfLight(vec2 p, float drift) {
+    vec2 q = vec2(p.x + 0.34 * p.y, p.y);
+    float cloud = textureLod(detailNoise, p * 0.00058 + drift * vec2(0.0007, -0.0005), 1.0).r;
+    q.x += (cloud - 0.5) * 6.0;
+    float sweep = textureLod(noiseTex1, q * vec2(0.010, 0.002) + drift * 0.010, 2.0).r;
+    float ray = textureLod(noiseTex2, q * vec2(0.036, 0.003) + sweep * 0.31 - drift * 0.018, 1.0).r;
+    float light = smoothstep(0.28, 0.73, sweep * 0.39 + ray * 0.24 + cloud * 0.37);
+    return light * smoothstep(0.14, 0.90, lightLevel) * waterLightStrength;
+}
+
 // Interlocking crystals, with side growth at sixty degrees from each spine.
 // All geometry stays anchored to the shelf as the light moves through it.
 vec2 frostPlate(vec2 point, float seed, float footprint) {
@@ -56,20 +78,13 @@ vec2 frostLayer(vec2 p, float pixel) {
 }
 
 vec3 iceShelf(vec3 water, vec2 position, WaterLight light, float drift) {
-    vec2 p = position + vec2(26.0f, 5.0f);
-    // Distant sheets cast a soft offset shadow below the moving light.
-    float depth = texture(detailNoise, p * 0.00042f).r;
-    float shadow = texture(detailNoise, (p - vec2(4.0f, 9.0f)) * 0.00042f).r;
-    float cleft = texture(detailNoise, p.yx * 0.00122f + depth * 0.014f).r;
-    float grit = texture(detailNoise, p * 0.0092f).r;
-    float field = depth * 0.72f + cleft * 0.28f;
-
-    float diffuse = texture(noiseTex2, p * 0.006f + drift * vec2(0.009f, 0.017f)).r;
-    vec3 sea = water * vec3(0.29f, 0.56f, 0.95f);
-    sea += vec3(0.004f, 0.059f, 0.092f) * (0.25f * diffuse + light.shafts * 1.6f);
-    sea *= 1.0f - 0.57f * smoothstep(0.39f, 0.63f, shadow);
-    // Keep channels open. Only the diffuse shadow and scattered light from distant
-    // ice remain here. The crystal growth pattern follows the 3D surface above.
-    float distanceGlow = smoothstep(0.40f, 0.63f, field + 0.04f * grit);
-    return sea * (0.62f + 0.38f * diffuse) + vec3(0.002f, 0.019f, 0.031f) * distanceGlow;
+    float cover = sampleIce(position - vec2(6.0, 7.0), 4.6).a;
+    float shelter = sampleIce(position, 5.8).a;
+    float beam = shelfLight(position, drift);
+    float diffuse = texture(noiseTex2, position * 0.006 + drift * vec2(0.009, 0.017)).r;
+    vec3 sea = water * vec3(0.17, 0.43, 0.85) + vec3(0.001, 0.006, 0.021) * diffuse;
+    sea += vec3(0.009, 0.086, 0.13) * (beam * 0.32 + light.shafts * 0.48);
+    float veil = textureLod(detailNoise, position * 0.00064 + drift * 0.0005, 1.0).r;
+    sea *= (0.57 + 0.79 * veil) * (1.0 - 0.68 * cover) * (1.0 - 0.55 * shelter);
+    return sea;
 }

@@ -180,6 +180,11 @@ public class WaterOpticsTests
             AssertThat(material.GetShaderParameter("bedDistance").AsSingle()).IsEqual(45.0f);
             AssertThat(material.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.IceShelf);
 
+            var water = (ShaderMaterial)shelf.GetParent<MeshInstance3D>().MaterialOverride;
+            var map = material.GetShaderParameter("iceMap").As<Texture2D>();
+            AssertThat(map.GetSize()).IsEqual(new Vector2(1024, 1024));
+            AssertThat(water.GetShaderParameter("iceMap").As<Texture2D>()).IsSame(map);
+
             float iceBlur = result.GetShaderParameter("blurAmount").AsSingle();
             if (normalBlur > 0)
             {
@@ -192,6 +197,7 @@ public class WaterOpticsTests
 
             plane.SetBackground(parameters.GetBackground("vent"));
             AssertThat(plane.FindChild("IceShelf", true, false)).IsNull();
+            AssertThat(water.GetShaderParameter("iceMap").As<Texture2D>()).IsNull();
             plane.SetBackground(parameters.GetBackground("iceshelf"));
             AssertThat(plane.FindChild("VentGeology", true, false)).IsNull();
             plane.SetBackground(ocean);
