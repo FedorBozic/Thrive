@@ -184,6 +184,9 @@ public class WaterOpticsTests
             var map = material.GetShaderParameter("iceMap").As<Texture2D>();
             AssertThat(map.GetSize()).IsEqual(new Vector2(1024, 1024));
             AssertThat(water.GetShaderParameter("iceMap").As<Texture2D>()).IsSame(map);
+            var inclusions = material.GetShaderParameter("inclusions").As<Texture2D>();
+            AssertThat(inclusions.GetSize()).IsEqual(new Vector2(1024, 1024));
+            AssertThat(inclusions).IsNotSame(map);
 
             float iceBlur = result.GetShaderParameter("blurAmount").AsSingle();
             if (normalBlur > 0)

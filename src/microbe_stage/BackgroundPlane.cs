@@ -530,6 +530,8 @@ public partial class BackgroundPlane : Node3D
         var map = GD.Load<Texture2D>("res://assets/models/microbe_terrain/ice_details/IceTransmission.res");
         iceMaterial.SetShaderParameter("iceMap", map);
         currentBackgroundMaterial.SetShaderParameter("iceMap", map);
+        iceMaterial.SetShaderParameter("inclusions",
+            GD.Load<Texture2D>("res://assets/models/microbe_terrain/ice_details/IceInclusions.res"));
 
         waterMaterials = [.. waterMaterials, iceMaterial];
         iceShelf = CreateTiles(scene, iceMaterial, "IceShelf", ICE_TILE_SIZE, false);
