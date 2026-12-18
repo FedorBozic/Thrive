@@ -115,7 +115,7 @@ public partial class EvolutionLab : Node
         run.CalculateAndApplyFinalExternalEffectSizes();
         results.RegisterNewSpeciesForSummary(world);
         results.StorePreviousPopulations(world.Map);
-        world.OnTimePassed(1);
+        world.OnTimePassed(1, results);
         run.ApplyAllResults(true);
         ++world.PlayerSpecies.Generation;
         world.GenerationHistory.Add(world.PlayerSpecies.Generation - 1,

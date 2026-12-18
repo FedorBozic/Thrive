@@ -61,44 +61,17 @@ public class HydrogenSulfideConsumptionEffect : IWorldEffect
                 continue;
             }
 
-            // Reduce the amount if there are species consuming it
-            bool speciesEatIt = false;
-            foreach (var species in patch.SpeciesInPatch)
+            bool speciesEatIt;
+            if (targetWorld.ActiveResourceUse is { } use)
             {
-                var balanceModifier = AmmoniaProductionEffect.GetSpeciesModifiersForEffect(species.Key,
-                    out var resolvedTolerances, out var specialization, microbeProcesses, microbeSupplyLimits,
-                    patch.Biome, targetWorld.WorldSettings);
-
-                foreach (var process in microbeProcesses)
-                {
-                    // Only handle relevant processes
-                    if (!IsProcessRelevant(process.Process))
-                        continue;
-
-                    var effectiveSpeed =
-                        ProcessSystem.CalculateEffectiveProcessSpeedForEffect(process, balanceModifier, patch.Biome,
-                            resolvedTolerances.ProcessSpeedModifier, specialization, microbeSupplyLimits.Biome);
-
-                    if (effectiveSpeed <= 0)
-                        continue;
-
-                    // Inputs take away compounds scaled by the speed and population of the species
-                    foreach (var input in process.Process.Inputs)
-                    {
-                        if (input.Key.ID is Compound.Hydrogensulfide)
-                        {
-                            // Calculated as a double as the multipliers are really low to get this into a reasonable
-                            // range
-                            hydrogenSulfide.Density -= (float)(input.Value *
-                                Constants.HYDROGEN_SULFIDE_ENVIRONMENT_EATING_MULTIPLIER * effectiveSpeed *
-                                species.Value);
-                            speciesEatIt = true;
-                        }
-                    }
-
-                    // For now there are no processes that produce hydrogen sulfide, but if some are added in the
-                    // future, then some kind of max is probably needed to be configured
-                }
+                float initial = hydrogenSulfide.Density;
+                hydrogenSulfide.Density = use.ApplyCloud(patch, Compound.Hydrogensulfide, hydrogenSulfide);
+                speciesEatIt = hydrogenSulfide.Density < initial;
+            }
+            else
+            {
+                // Standalone time steps have no accepted allocation to settle.
+                speciesEatIt = EstimateConsumption(patch, ref hydrogenSulfide);
             }
 
             var minimum =
@@ -133,12 +106,60 @@ public class HydrogenSulfideConsumptionEffect : IWorldEffect
                     hydrogenSulfide.Density = 0;
             }
 
-            // If fell below the minimum, cannot change
-            if (hydrogenSulfide.Density < minimum.Density * Constants.MIN_HYDROGEN_SULFIDE_FRACTION)
+            // The gradual geological supply replaces the old instantaneous floor in Auto-Evo.
+            if (targetWorld.ActiveResourceUse == null &&
+                hydrogenSulfide.Density < minimum.Density * Constants.MIN_HYDROGEN_SULFIDE_FRACTION)
+            {
                 hydrogenSulfide.Density = minimum.Density * Constants.MIN_HYDROGEN_SULFIDE_FRACTION;
+            }
 
             patch.Biome.ModifyLongTermCondition(Compound.Hydrogensulfide, hydrogenSulfide);
         }
+    }
+
+    private bool EstimateConsumption(Patch patch, ref BiomeCompoundProperties hydrogenSulfide)
+    {
+        // Reduce the amount if there are species consuming it
+        bool speciesEatIt = false;
+        foreach (var species in patch.SpeciesInPatch)
+        {
+            var balanceModifier = AmmoniaProductionEffect.GetSpeciesModifiersForEffect(species.Key,
+                out var resolvedTolerances, out var specialization, microbeProcesses, microbeSupplyLimits,
+                patch.Biome, targetWorld.WorldSettings);
+
+            foreach (var process in microbeProcesses)
+            {
+                // Only handle relevant processes
+                if (!IsProcessRelevant(process.Process))
+                    continue;
+
+                var effectiveSpeed =
+                    ProcessSystem.CalculateEffectiveProcessSpeedForEffect(process, balanceModifier, patch.Biome,
+                        resolvedTolerances.ProcessSpeedModifier, specialization, microbeSupplyLimits.Biome);
+
+                if (effectiveSpeed <= 0)
+                    continue;
+
+                // Inputs take away compounds scaled by the speed and population of the species
+                foreach (var input in process.Process.Inputs)
+                {
+                    if (input.Key.ID is Compound.Hydrogensulfide)
+                    {
+                        // Calculated as a double as the multipliers are really low to get this into a reasonable
+                        // range
+                        hydrogenSulfide.Density -= (float)(input.Value *
+                            Constants.HYDROGEN_SULFIDE_ENVIRONMENT_EATING_MULTIPLIER * effectiveSpeed *
+                            species.Value);
+                        speciesEatIt = true;
+                    }
+                }
+
+                // For now there are no processes that produce hydrogen sulfide, but if some are added in the
+                // future, then some kind of max is probably needed to be configured
+            }
+        }
+
+        return speciesEatIt;
     }
 
     private bool IsProcessRelevant(BioProcess process)

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from compare_evolution_lab import compare
-from evolution_lab import accounting_metrics, diagnose, summarise
+from evolution_lab import accounting_metrics, capped_shares, diagnose, resource_metrics, summarise
 
 
 def sample(generation, populations, glucose):
@@ -176,6 +176,28 @@ class LabTests(unittest.TestCase):
         awards[1]["Performance"] = 1
         outcomes[1]["Opening"] = 0
         self.assertGreater(accounting_metrics(observation)["competitionErrors"], 0)
+
+    def test_consumers_release_unused_shares_up_to_their_limits(self):
+        weights = {1: 5, 2: 2, 3: 1}
+        limits = {1: 2, 2: 4, 3: 20}
+        self.assertEqual(capped_shares(15, weights, limits), {1: 2, 2: 4, 3: 9})
+        self.assertEqual(capped_shares(100, weights, limits), limits)
+
+    def test_resource_accounting_links_awards_to_physical_stock(self):
+        source = dict(Patch=1, Compound="Iron", Chunk="ironBigChunk", Available=100, Stock=12,
+                      MaxWithdrawal=2, Allocated=50, Awards=[dict(Energy=50)])
+        change = dict(Patch=1, Compound="Iron", Chunk="ironBigChunk", Before=12, Requested=1,
+                      Consumed=1, Replenished=0.25, After=11.25)
+        ledger = dict(CompetitionVersion=2, Budgets=[source], ResourceChanges=[change])
+        row = resource_metrics(ledger)
+        self.assertEqual((row["resourceErrors"], row["uptakeLimited"], row["ironConsumed"]), (0, 1, 1))
+        change["After"] = 12
+        self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
+        change["After"] = 11.25
+        source["MaxWithdrawal"] = 1
+        self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
+        ledger["ResourceChanges"] = []
+        self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
 
     def test_unfunded_recruitment_is_detected(self):
         observation = sample(1, [130], [1])

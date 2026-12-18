@@ -32,10 +32,14 @@ public class EvolutionLabTests
             AssertThat(root.GetProperty("Patches").GetArrayLength()).IsEqual(world.Map.Patches.Count);
 
             var accounting = root.GetProperty("Accounting");
-            AssertThat(accounting.GetProperty("CompetitionVersion").GetInt32()).IsEqual(1);
+            AssertThat(accounting.GetProperty("CompetitionVersion").GetInt32()).IsEqual(2);
+            AssertThat(accounting.GetProperty("ResourceChanges").EnumerateArray()
+                .Any(c => c.GetProperty("Consumed").GetDouble() > 0)).IsTrue();
             var awards = accounting.GetProperty("Budgets").EnumerateArray()
                 .SelectMany(b => b.GetProperty("Awards").EnumerateArray()).ToArray();
             AssertThat(awards.Length > 0).IsTrue();
+            AssertThat(awards.All(a => a.GetProperty("Energy").GetDouble() <=
+                a.GetProperty("Limit").GetDouble() * 1.00001)).IsTrue();
             foreach (var award in awards)
                 AssertThat(award.GetProperty("Performance").GetDouble() is > 0 and <= 1).IsTrue();
 

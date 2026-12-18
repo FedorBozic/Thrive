@@ -229,11 +229,70 @@ def demographic_metrics(ledger, previous):
     return counts
 
 
+def capped_shares(available, weights, limits):
+    """Independently redistribute above-limit shares until the remaining cohorts can use their awards."""
+    result = {}
+    pending = set(weights)
+    while pending:
+        scale = available / math.fsum(weights[k] for k in pending)
+        saturated = {k for k in pending if limits[k] < scale * weights[k]}
+        if not saturated:
+            result.update((k, weights[k] * scale) for k in pending)
+            break
+        result.update((k, limits[k]) for k in saturated)
+        available = max(0, available - math.fsum(limits[k] for k in saturated))
+        pending -= saturated
+    return result
+
+
+def resource_metrics(ledger):
+    """Check physical stock changes separately from energy, event pulses, diffusion and oxidation."""
+    counts = dict(resourceSteps=0, resourceErrors=0, stockChanges=0, uptakeLimited=0,
+                  glucoseConsumed=0, sulfideConsumed=0, ironConsumed=0, ironRenewed=0, sulfideRenewed=0)
+    if not ledger or ledger.get("CompetitionVersion") != 2:
+        return counts
+
+    counts["resourceSteps"] = 1
+    requests = {}
+    for source in ledger["Budgets"]:
+        energy = math.fsum(a["Energy"] for a in source["Awards"])
+        available = source["Available"]
+        counts["resourceErrors"] += not 0 <= source["MaxWithdrawal"] <= source["Stock"]
+        counts["resourceErrors"] += not math.isclose(energy, source["Allocated"], rel_tol=1e-5, abs_tol=1e-6)
+        if not energy or available <= 0:
+            continue
+        if energy < available * 0.99999:
+            counts["uptakeLimited"] += 1
+        if source["MaxWithdrawal"] > 0:
+            key = (source["Patch"], source["Compound"], source["Chunk"])
+            requests[key] = requests.get(key, 0) + source["MaxWithdrawal"] * min(1, energy / available)
+
+    seen = set()
+    for change in ledger.get("ResourceChanges") or []:
+        key = (change["Patch"], change["Compound"], change["Chunk"])
+        counts["stockChanges"] += 1
+        before, consumed, renewed, after = [change[k] for k in ("Before", "Consumed", "Replenished", "After")]
+        requested = requests.pop(key, 0)
+        counts["resourceErrors"] += (key in seen or not 0 <= consumed <= before or renewed < 0 or after < 0 or
+                                     not math.isclose(requested, change["Requested"], rel_tol=1e-5, abs_tol=1e-12) or
+                                     not math.isclose(min(before, requested), consumed, rel_tol=1e-5, abs_tol=1e-12) or
+                                     not math.isclose(before - consumed + renewed, after, rel_tol=1e-5, abs_tol=1e-12))
+        seen.add(key)
+        compound = {"Glucose": "glucose", "Hydrogensulfide": "sulfide", "Iron": "iron"}[change["Compound"]]
+        counts[compound + "Consumed"] += consumed
+        if compound != "glucose":
+            counts[compound + "Renewed"] += renewed
+        elif renewed:
+            counts["resourceErrors"] += 1
+    counts["resourceErrors"] += len(requests)
+    return counts
+
+
 def competition_metrics(ledger):
     """Reconstruct source shares independently, keeping parents distinct from same-ID successors."""
     counts = dict(competitionSteps=0, competitionErrors=0, usedSources=0, sharedSources=0,
                   contestedEnergy=0, nonOccupantEnergy=0, nonOccupantCapacity=0)
-    if not ledger or ledger.get("CompetitionVersion") != 1:
+    if not ledger or ledger.get("CompetitionVersion") not in (1, 2):
         return counts
 
     counts["competitionSteps"] = 1
@@ -256,7 +315,7 @@ def competition_metrics(ledger):
         if len(awards) > 1:
             counts["sharedSources"] += 1
             counts["contestedEnergy"] += source["Available"]
-        weights = {}
+        weights, limits = {}, {}
         for award in awards:
             key = (source["Patch"], award["ID"], award["Founder"])
             performance = award["Performance"]
@@ -264,11 +323,14 @@ def competition_metrics(ledger):
             counts["competitionErrors"] += (
                 key in weights or not 0 < performance <= 1 or weight <= 0 or award["Energy"] <= 0)
             weights[key] = weight
-        total = sum(weights.values())
-        if total > 0:
+            limit = award.get("Limit", 0) if ledger["CompetitionVersion"] == 2 else source["Available"]
+            counts["competitionErrors"] += not math.isfinite(limit) or limit <= 0
+            limits[key] = max(0, limit)
+        if all(w > 0 and math.isfinite(w) for w in weights.values()):
+            expected_shares = capped_shares(source["Available"], weights, limits)
             for award in awards:
                 key = (source["Patch"], award["ID"], award["Founder"])
-                expected = source["Available"] * weights[key] / total
+                expected = expected_shares[key]
                 counts["competitionErrors"] += not math.isclose(expected, award["Energy"], rel_tol=1e-5, abs_tol=1e-5)
     return counts
 
@@ -279,7 +341,7 @@ def accounting_metrics(sample, previous=None):
     counts = dict(audited=0, sourcesChecked=0, overdrawn=0, energyErrors=0, populationErrors=0,
                   rejectedFounders=0, acceptedFounders=0, unusedEnergy=0, discardedEnergy=0,
                   moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0, **demographic_metrics(ledger, previous),
-                  **competition_metrics(ledger))
+                  **competition_metrics(ledger), **resource_metrics(ledger))
     if not ledger:
         return counts
 
@@ -500,6 +562,8 @@ def diagnose(rows):
         if rows[0][name] > 0 and final[name] < rows[0][name] * 0.1:
             findings.append(f"{name} availability below 10% of initial mean")
     checks = {k: sum(row[k] for row in rows) for k in accounting_metrics({})}
+    if checks["resourceErrors"]:
+        findings.append("Energy awards and chemical withdrawals disagree")
     if checks["competitionErrors"]:
         findings.append("Resource shares disagree with cohort sizes or performance")
     if checks["demographicErrors"]:
@@ -572,7 +636,8 @@ def report(output, config):
             text.append("Accounting totals across audited generations")
             text.extend(f"{key:20} {value:,.5g}" for key, value in checks.items()
                         if (checks["demographicSteps"] or key not in demographic_metrics(None, None))
-                        and (checks["competitionSteps"] or key not in competition_metrics(None)))
+                        and (checks["competitionSteps"] or key not in competition_metrics(None))
+                        and (checks["resourceSteps"] or key not in resource_metrics(None)))
         measured = [r for w in worlds for r in w["rows"] if "biomassErrors" in r]
         if measured:
             text.append(f"Biomass and groups   {len(measured)} samples   "

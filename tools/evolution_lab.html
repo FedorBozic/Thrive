@@ -65,6 +65,11 @@ if(worlds.every(w=>w.accounting.demographicSteps>0)){
   limitedFounders:'Splits lacking enough cells',ineligibleEnergy:'Energy awarded without a niche',
   demographicErrors:'Demographic discrepancies'});
 }
+if(worlds.every(w=>w.accounting.resourceSteps>0)){
+ Object.assign(names,{stockChanges:'Chemical stock changes',uptakeLimited:'Sources limited by uptake',
+  glucoseConsumed:'Glucose consumed',sulfideConsumed:'Hydrogen sulfide consumed',ironConsumed:'Iron consumed',
+  sulfideRenewed:'Hydrogen sulfide replenished',ironRenewed:'Iron replenished',resourceErrors:'Stock discrepancies'});
+}
 if(worlds.every(w=>w.accounting.competitionSteps>0)){
  Object.assign(names,{usedSources:'Sources with consumers',sharedSources:'Sources shared by several cohorts',
   contestedEnergy:'Energy from shared sources',nonOccupantEnergy:'Energy won without holding a niche',

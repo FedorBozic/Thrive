@@ -107,6 +107,131 @@ public class MichePopulationTests
     }
 
     [TestCase]
+    public void SaturatedConsumersReleaseEnergyToOthersAndLeaveExcessUnclaimed()
+    {
+        var species = CreateFixture().Species;
+        var claims = new List<ResourceCompetition.Claim>
+        {
+            new(species[0], 1, 100, 15),
+            new(species[1], 1, 10, 75),
+            new(species[2], 1, 10, 25),
+        };
+
+        ResourceCompetition.Distribute(claims, 100, 120);
+        AssertThat(claims.Find(c => c.Species == species[0]).Energy).IsEqual(15.0f);
+        AssertThat(claims.Find(c => c.Species == species[1]).Energy).IsEqual(60.0f);
+        AssertThat(claims.Find(c => c.Species == species[2]).Energy).IsEqual(25.0f);
+
+        ResourceCompetition.Distribute(claims, 1000, 120);
+        foreach (var claim in claims)
+            AssertThat(claim.Energy).IsEqual((float)claim.Limit);
+    }
+
+    [TestCase]
+    public void UptakeSaturatesAndMultipleSourcesShareOneTransportBudget()
+    {
+        var fixture = CreateFixture();
+        var cache = new SimulationCache(fixture.Settings);
+        var cell = fixture.Species[0];
+        var patch = fixture.Patch;
+        var glucose = new ResourceSupply(Compound.Glucose, null, 1200, 1, 0.2);
+        double uptake = glucose.Uptake(cell, patch, cache, 1200, 0);
+        AssertThat(uptake).IsGreater(0.0);
+        var twice = glucose with { Available = 2400 };
+        double more = twice.Uptake(cell, patch, cache, 2400, 0);
+        AssertThat(more).IsGreater(uptake).IsLess(2 * uptake);
+        AssertThat(2 * glucose.Uptake(cell, patch, cache, 2400, 0)).IsEqual(more);
+
+        // Limit transport in this small cell. For equal cell counts, a compact colony exposes
+        // less surface than a chain, and a chain less than independent cells.
+        cell.Morphology = new MorphologySettings(0, 0, 0, -65, TransportChange: -15);
+        cell.OnAttemptedInAutoEvo(true, false);
+        double solitary = glucose.Uptake(cell, patch, cache, 1200, 0);
+        cell.ColonySize = 5;
+        double chain = glucose.Uptake(cell, patch, cache, 1200, 0);
+        cell.CompactColony = true;
+        AssertThat(chain).IsLess(solitary);
+        AssertThat(glucose.Uptake(cell, patch, cache, 1200, 0)).IsLess(chain);
+    }
+
+    [TestCase]
+    public void PredictionDoesNotWithdrawGlucoseAndConsumptionDependsOnActualAwards()
+    {
+        var fixture = CreateFixture(1);
+        var species = fixture.Species[0];
+        var patch = fixture.Patch;
+        var glucose = patch.Biome.ChangeableCompounds[Compound.Glucose];
+        glucose.Amount = 100000;
+        glucose.Density = 0.001f;
+        patch.Biome.ModifyLongTermCondition(Compound.Glucose, glucose);
+        var leaf = new Miche(new CompoundCloudPressure(Compound.Glucose, Compound.ATP, false, 1))
+        {
+            Occupant = species,
+        };
+
+        patch.SpeciesInPatch[species] = 10;
+        var small = Simulate(fixture, leaf, true);
+        patch.SpeciesInPatch[species] = 100;
+        var large = Simulate(fixture, new Miche(leaf.Pressure) { Occupant = species }, false);
+        AssertThat(patch.Biome.ChangeableCompounds[Compound.Glucose].Density).IsEqual(glucose.Density);
+        var smaller = small.ResourceUse.ApplyCloud(patch, Compound.Glucose, glucose);
+        var larger = large.ResourceUse.ApplyCloud(patch, Compound.Glucose, glucose);
+        AssertThat(smaller).IsLess(glucose.Density);
+        AssertThat(larger).IsLess(smaller).IsGreater(glucose.Density * fixture.Settings.GlucoseDecay);
+        AssertThat(new ResourceUse().ApplyCloud(patch, Compound.Glucose, glucose)).IsEqual(glucose.Density);
+    }
+
+    [TestCase]
+    public void SettleBothCloudsAgainstTheOpeningStockBeforeWorldEvents()
+    {
+        var fixture = CreateFixture();
+        var patch = fixture.Patch;
+        var results = new RunResults { Accounting = new PopulationAccounting() };
+        foreach (var compound in new[] { Compound.Glucose, Compound.Hydrogensulfide })
+        {
+            var cloud = patch.Biome.ChangeableCompounds[compound];
+            cloud.Density = 1.0f / 1024;
+            cloud.Amount = 1024;
+            patch.Biome.ModifyLongTermCondition(compound, cloud);
+            results.ResourceUse.Record(patch, new ResourceSupply(compound, null, 200, 1, 0.25), 100);
+        }
+
+        fixture.World.OnTimePassed(1, results);
+        var changes = results.ResourceUse.Changes!.FindAll(c => c.Patch == patch.ID && c.Chunk == null);
+        AssertThat(changes.Count).IsEqual(2);
+        foreach (var change in changes)
+        {
+            AssertThat(change.Before).IsEqual(1.0);
+            AssertThat(change.Consumed).IsEqual(0.125);
+        }
+
+        AssertThat(fixture.World.ActiveResourceUse).IsNull();
+    }
+
+    [TestCase]
+    public void MineralsReplenishPartOfDeficitAndCannotBeDebitedTwice()
+    {
+        var fixture = CreateFixture();
+        var patch = fixture.Patch;
+        const string name = "ironSmallChunk";
+        var chunk = patch.BiomeTemplate.Conditions.Chunks[name];
+        AssertThat(chunk.Density).IsGreater(0.0f);
+        patch.Biome.Chunks[name] = chunk;
+        var oxygen = patch.Biome.ChangeableCompounds[Compound.Oxygen];
+        oxygen.Ambient = 0;
+        patch.Biome.ModifyLongTermCondition(Compound.Oxygen, oxygen);
+        double stock = (double)chunk.Density * chunk.Compounds![Compound.Iron].Amount;
+        var use = new ResourceUse();
+        use.Record(patch, new ResourceSupply(Compound.Iron, name, 100, stock, stock * 0.2), 50);
+        use.Begin(fixture.World, false);
+        var remaining = patch.Biome.Chunks[name].Density;
+        AssertThat(remaining).IsGreater(chunk.Density * 0.9f).IsLess(chunk.Density);
+        AssertThrown(() => use.Begin(fixture.World, false)).IsInstanceOf<InvalidOperationException>();
+        new ResourceUse().Begin(fixture.World, false);
+        AssertThat(patch.Biome.Chunks[name].Density).IsGreater(remaining).IsLess(chunk.Density);
+    }
+
+    [TestCase]
     public void MigrantsCanEstablishWithoutDisplacingResidentsOnlyIfTheirShareSuffices()
     {
         var fixture = CreateFixture();

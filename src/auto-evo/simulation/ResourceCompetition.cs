@@ -12,20 +12,73 @@ internal sealed class ResourceCompetition
     private readonly List<(Species Species, long Count, double LogScore)> scores = new();
     private readonly List<Miche> leaves = new();
 
+    private readonly Dictionary<Compound, double> pools = new();
+
+    public List<ResourceSupply> Supplies { get; } = new();
+
     public Dictionary<Species, long> Opening { get; } = new(ReferenceEqualityComparer.Instance);
     public List<Claim> Claims { get; } = new();
+
+    /// <summary>
+    ///   Saturated consumers leave their excess for the remaining competitors. At the final
+    ///   price each award is the lesser of its uptake limit and its weight times that price.
+    /// </summary>
+    public static void Distribute(List<Claim> claims, double available, double total)
+    {
+        claims.Sort(static (a, b) => (a.Limit / a.Weight).CompareTo(b.Limit / b.Weight));
+        for (int i = 0; i < claims.Count; ++i)
+        {
+            var claim = claims[i];
+            double share = total > 0 ? available * (claim.Weight / total) : 0;
+            if (share > claim.Limit)
+            {
+                claims[i] = claim with { Energy = (float)claim.Limit };
+                available = Math.Max(0, available - claim.Limit);
+                total -= claim.Weight;
+                continue;
+            }
+
+            // All remaining claims can accept their weighted share.
+            for (int j = i; j < claims.Count; ++j)
+            {
+                var other = claims[j];
+                double amount = total > 0 ? available * (other.Weight / total) : 0;
+                claims[j] = other with { Energy = (float)Math.Min(other.Limit, amount) };
+            }
+
+            break;
+        }
+    }
+
+    public void Prepare(List<Miche> sources, Patch patch, SimulationCache cache)
+    {
+        pools.Clear();
+        Supplies.Clear();
+        foreach (var leaf in sources)
+        {
+            var supply = ResourceSupply.Read(leaf.Pressure, patch, cache);
+            Supplies.Add(supply);
+            if (supply.Compound != Compound.Invalid || supply.IsPrey)
+                pools[supply.Compound] = pools.GetValueOrDefault(supply.Compound) + supply.Available;
+        }
+    }
 
     /// <summary>
     ///   Fills Claims and returns their total weight. Scaling by the best per capita score keeps the
     ///   weights finite even when pressures use very different units. The scale cancels in each share.
     /// </summary>
-    public double Score(Miche leaf, Patch patch, SimulationCache cache, bool strict, Species? required = null)
+    public double Score(Miche leaf, ResourceSupply supply, Patch patch, SimulationCache cache, bool strict,
+        Species? required = null)
     {
         path.Clear();
         leaf.BackTraversal(path);
         scores.Clear();
         Claims.Clear();
 
+        if (supply.Available <= 0)
+            return 0;
+
+        double pool = pools.GetValueOrDefault(supply.Compound);
         double best = double.NegativeInfinity;
         foreach (var (species, count) in Opening)
         {
@@ -52,10 +105,16 @@ internal sealed class ResourceCompetition
             // Strict competition magnifies biological differences without squaring the population.
             double performance = Math.Exp((score - best) * (strict ? 2 : 1));
             double weight = count * performance;
-            Claims.Add(new Claim(species, performance, weight));
+            float attack = supply.IsPrey ? cache.GetPressureScore(leaf.Pressure, patch, species) : 0;
+            double uptake = count * supply.Uptake(species, patch, cache, pool, attack);
+            if (!double.IsFinite(uptake) || uptake <= 0 || weight <= 0)
+                continue;
+
+            Claims.Add(new Claim(species, performance, weight, uptake));
             total += weight;
         }
 
+        Distribute(Claims, supply.Available, total);
         return total;
     }
 
@@ -78,19 +137,16 @@ internal sealed class ResourceCompetition
 
         float cost = MichePopulation.CalculateIndividualCost(migrant, target.Biome, cache);
         float energy = 0;
-        foreach (var leaf in leaves)
+        Prepare(leaves, target, cache);
+        for (int i = 0; i < leaves.Count; ++i)
         {
-            float available = leaf.Pressure.GetEnergy(target, cache);
-            if (available <= 0)
-                continue;
-
-            double total = Score(leaf, target, cache, strict, migrant);
+            Score(leaves[i], Supplies[i], target, cache, strict, migrant);
             foreach (var claim in Claims)
             {
                 if (claim.Species != migrant)
                     continue;
 
-                energy += claim.Share(available, total);
+                energy += claim.Energy;
                 if (PopulationDynamics.Capacity(energy, cost) >= count)
                     return true;
 
@@ -141,11 +197,6 @@ internal sealed class ResourceCompetition
         return (resource / resourceWeight + survival / survivalWeight) * 0.5;
     }
 
-    public readonly record struct Claim(Species Species, double Performance, double Weight)
-    {
-        public float Share(float available, double total)
-        {
-            return (float)(available * (Weight / total));
-        }
-    }
+    public readonly record struct Claim(Species Species, double Performance, double Weight, double Limit,
+        float Energy = 0);
 }

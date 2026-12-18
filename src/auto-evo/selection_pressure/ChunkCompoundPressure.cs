@@ -66,6 +66,8 @@ public class ChunkCompoundPressure : SelectionPressure
     public override ArchiveObjectType ArchiveObjectType =>
         (ArchiveObjectType)ThriveArchiveObjectType.ChunkCompoundPressure;
 
+    internal string ChunkType => chunkType;
+
     public static ChunkCompoundPressure ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         if (version is > SERIALIZATION_VERSION or <= 0)

@@ -104,15 +104,66 @@ shared pressures from overwhelming differences in resource use.
 
 Normalise per capita performance against the best competitor on that source.
 Strict competition squares the relative performance. Multiply by the opening
-local population and divide by the sum of these weights to obtain a fraction
-of the source budget. Identical cells collectively win the same share even if
-they are divided among several lineages. A small population specialising in an
-underused resource can have a large share of that source.
+local population to get the cohort's weight. Divide each weight by the total
+to obtain its initial fraction of the source budget. If that award exceeds
+the cohort's uptake limit, give it only what it can use and redistribute the
+remainder proportionally among the other consumers. Repeat until every remaining
+award fits. The unused balance stays unallocated when all consumers saturate.
+Identical cells collectively win the same share even if divided among several
+lineages. A rare specialist can still increase on an underused source.
 
 The sum of awards divided by individual cost, rounded down, gives supported
 population K. A species can decline gradually under competition even with
 positive support. Capacity describes potential support this interval. Vacant
 capacity does not carry over or move to other sources.
+
+##### Uptake and stock changes
+
+The following are experimental balance parameters. The units of the population
+model are relative, and one step represents a long evolutionary interval.
+
+| Source | Fraction of gross energy offered | Maximum draw from opening stock |
+| --- | ---: | ---: |
+| Glucose cloud | 0.65 | 1 minus the difficulty's glucose retention |
+| Hydrogen sulfide cloud | 0.30 | 0.18 |
+| Iron and sulfur chunks | 0.55 | 0.12 |
+| Sunlight | 1.20 | Renewed each interval |
+| Heat and radiation | 1.00 | Renewed each interval |
+| Prey | 0.80 | Limited by accessible prey biomass and predator handling |
+
+For clouds and chunks the per-cell limit starts at the smaller of four times
+the ATP production rate and a transport rate. For bacteria the transport rate
+is 14 times relative membrane area, membrane absorption and the physiology
+uptake factor. Colony contacts remove a fraction of exposed membrane, estimated
+as 0.10 for chains or 0.22 for compact groups times one minus the reciprocal of
+group size. Colony abundance already counts every cell. Other cells and
+multicellular organisms use a two-thirds power approximation from their size.
+
+Divide the source budget by the summed budget for the same compound plus a
+half-saturation constant (1,200 for glucose and 800 for other chemicals).
+Multiply that fraction by the per-cell limit and opening abundance. Multiple
+chunk sizes and dissolved forms therefore share one processing capacity.
+Light, heat and radiation use effective process rates directly. For pathways
+producing glucose, the ability to convert it to ATP also limits throughput.
+
+Predation uses the existing capture score with a saturating response, capped
+by handling capacity across the patch's combined prey supply. This represents
+a fraction of prey production. It does not yet model individual kills or
+deduct a second mortality term from the prey. Endosymbiosis keeps its host budget.
+
+A stock is the local amount times spawn density. Only the accepted population
+pass records withdrawals. Each source spends its maximum draw times the
+fraction of energy actually awarded. The world applies these requests once
+during time advancement, bounded by the stock then present. Cloud consumption
+replaces the previous independent glucose and sulfide reductions for that step.
+Sulfide clouds recover 8% of the deficit to the local geological target, and
+mineral chunks recover 2.5%. The targets use biome templates and the world's
+event production coefficients. Oxygenated patches suppress iron recovery.
+Diffusion, oxidation and environmental events still change availability
+independently. Light capture never depletes the next interval's sunlight.
+
+Updated densities are part of existing biome saves. Mutation trials, migration
+estimates and editor predictions do not modify those densities.
 
 ##### Demography and dispersal
 
@@ -135,4 +186,4 @@ support the proposed count. Simultaneous arrivals are planned independently
 and compete together from the next step.
 
 These rates describe net changes during an Auto-Evo interval. The model does not
-simulate each division or deplete chemical stocks during the population step.
+simulate individual divisions. Resource withdrawals take effect when world time advances.

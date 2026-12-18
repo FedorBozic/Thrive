@@ -246,6 +246,9 @@ public class GameWorld : IArchivable
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.GameWorld;
     public bool CanBeReferencedInArchive => true;
 
+    // Only valid while timed effects settle the current interval. Never saved.
+    internal ResourceUse? ActiveResourceUse { get; private set; }
+
     public static void SetInitialSpeciesProperties(MicrobeSpecies species, List<Hex> workMemory1, List<Hex> workMemory2)
     {
         species.IsBacteria = true;
@@ -531,11 +534,23 @@ public class GameWorld : IArchivable
     /// <summary>
     ///   Simulate long-term world time passing
     /// </summary>
-    public void OnTimePassed(double timePassed)
+    public void OnTimePassed(double timePassed, RunResults? results = null)
     {
-        TotalPassedTime = CalculateNextTimeStep(timePassed);
+        // The editor uses the world's run. The explorer and lab supply their own completed run.
+        if (results == null && autoEvo?.WasSuccessful == true)
+            results = autoEvo.Results;
 
-        TimedEffects.OnTimePassed(timePassed, TotalPassedTime);
+        try
+        {
+            ActiveResourceUse = results?.ResourceUse;
+            ActiveResourceUse?.Begin(this, results?.Accounting != null);
+            TotalPassedTime = CalculateNextTimeStep(timePassed);
+            TimedEffects.OnTimePassed(timePassed, TotalPassedTime, ActiveResourceUse != null);
+        }
+        finally
+        {
+            ActiveResourceUse = null;
+        }
     }
 
     public double CalculateNextTimeStep(double timePassed)

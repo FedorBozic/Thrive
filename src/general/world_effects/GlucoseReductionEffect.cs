@@ -62,7 +62,7 @@ public class GlucoseReductionEffect : IWorldEffect
             if (!patch.Biome.ChangeableCompounds.TryGetValue(Compound.Glucose,
                     out BiomeCompoundProperties glucoseValue))
             {
-                return;
+                continue;
             }
 
             // Change stats are calculated either for all patches or only patches the player has discovered already
@@ -77,9 +77,12 @@ public class GlucoseReductionEffect : IWorldEffect
             // But only if there is any glucose
             var initialGlucose = Math.Round(glucoseValue.Density * glucoseValue.Amount +
                 patch.GetTotalChunkCompoundAmount(Compound.Glucose), 3);
-            if (patch.SpeciesInPatch.Count > 0 && initialGlucose > 0)
+            if (patch.SpeciesInPatch.Count > 0 && glucoseValue.Density > 0)
             {
-                glucoseValue.Density = Math.Max(glucoseValue.Density * targetWorld.WorldSettings.GlucoseDecay,
+                // Full consumption still obeys the difficulty setting. A small or glucose-independent
+                // population leaves the rest in the patch. Preserve decay for standalone time steps.
+                glucoseValue.Density = targetWorld.ActiveResourceUse?.ApplyCloud(patch, Compound.Glucose,
+                    glucoseValue) ?? Math.Max(glucoseValue.Density * targetWorld.WorldSettings.GlucoseDecay,
                     Constants.GLUCOSE_MIN);
 
                 patch.Biome.ModifyLongTermCondition(Compound.Glucose, glucoseValue);
@@ -87,7 +90,8 @@ public class GlucoseReductionEffect : IWorldEffect
                 var finalGlucose = Math.Round(glucoseValue.Density * glucoseValue.Amount +
                     patch.GetTotalChunkCompoundAmount(Compound.Glucose), 3);
 
-                var localReduction = Math.Round((initialGlucose - finalGlucose) / initialGlucose * 100, 1);
+                var localReduction = initialGlucose > 0 ?
+                    Math.Round((initialGlucose - finalGlucose) / initialGlucose * 100, 1) : 0;
 
                 // Don't log an event if we didn't change the glucose amount
                 if (localReduction > 0)

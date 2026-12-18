@@ -622,7 +622,7 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
         world.RunResultsList.Add(results.MakeSummary(true));
 
         // Apply the results (and pass time for world effects)
-        gameWorld.OnTimePassed(1);
+        gameWorld.OnTimePassed(1, results);
         autoEvoRun.ApplyAllResults(true);
         ++gameWorld.PlayerSpecies.Generation;
         ++world.CurrentGeneration;

@@ -1,0 +1,114 @@
+﻿namespace AutoEvo;
+
+using System;
+using System.Collections.Generic;
+
+/// <summary>
+///   Physical withdrawals owed by one finished Auto-Evo run. Only world time advancement commits
+///   them. This keeps concurrent predictions and mutation trials isolated from the live biome.
+/// </summary>
+internal sealed class ResourceUse
+{
+    private readonly Dictionary<(int Patch, Compound Compound, string? Chunk), double> requests = new();
+    private bool applied;
+    private float sulfideSupply = 1;
+
+    public List<Change>? Changes { get; private set; }
+
+    public void Record(Patch patch, ResourceSupply supply, double energy)
+    {
+        if (supply.Available <= 0 || energy <= 0 || supply.MaxWithdrawal <= 0)
+            return;
+
+        var key = (patch.ID, supply.Compound, supply.Chunk);
+        double requested = supply.MaxWithdrawal * Math.Min(1, energy / supply.Available);
+        requests[key] = requests.GetValueOrDefault(key) + requested;
+    }
+
+    public void Begin(GameWorld world, bool trackChanges)
+    {
+        if (applied)
+            throw new InvalidOperationException("Resource use has already been applied");
+
+        applied = true;
+        sulfideSupply = world.GetEventCompoundProductionCoefficient(Compound.Hydrogensulfide);
+        if (trackChanges)
+            Changes = new List<Change>();
+
+        foreach (var patch in world.Map.Patches.Values)
+        {
+            // Deplete minerals before this interval's impacts and oxidation. Each size has its own
+            // patch-local density. Radiation is a flux, so capture never destroys radioactive rocks.
+            var biome = patch.Biome;
+            foreach (var name in biome.Chunks.Keys)
+            {
+                var chunk = biome.Chunks[name];
+                if (chunk.Compounds == null || chunk.Density <= 0)
+                    continue;
+
+                var compound = name switch
+                {
+                    "ironSmallChunk" or "ironBigChunk" => Compound.Iron,
+                    "sulfurSmallChunk" or "sulfurMediumChunk" or "sulfurLargeChunk" => Compound.Hydrogensulfide,
+                    _ => Compound.Invalid,
+                };
+
+                if (compound == Compound.Invalid || !chunk.Compounds.TryGetValue(compound, out var contents))
+                    continue;
+
+                float target = 0;
+                if (patch.BiomeTemplate.Conditions.Chunks.TryGetValue(name, out var natural))
+                    target = natural.Density * world.GetEventCompoundProductionCoefficient(compound);
+
+                // Do not continually undo iron oxidation in oxygenated water.
+                if (compound == Compound.Iron && biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome,
+                        out var oxygen) && oxygen.Ambient > Constants.MIN_OXYGEN_BEFORE_OXIDATION)
+                {
+                    target = 0;
+                }
+
+                chunk.Density = Update(patch, compound, name, chunk.Density, contents.Amount, target, 0.025);
+                biome.Chunks[name] = chunk;
+            }
+        }
+    }
+
+    public float ApplyCloud(Patch patch, Compound compound, BiomeCompoundProperties value)
+    {
+        float target = 0;
+        if (compound == Compound.Hydrogensulfide && patch.BiomeTemplate.Conditions.TryGetCompound(compound,
+                CompoundAmountType.Biome, out var natural))
+        {
+            target = natural.Density * sulfideSupply;
+        }
+
+        return Update(patch, compound, null, value.Density, value.Amount, target, 0.08);
+    }
+
+    private float Update(Patch patch, Compound compound, string? chunk, float density, float amount,
+        float target, double recovery)
+    {
+        if (amount <= 0 || density <= 0)
+            return density;
+
+        // Settle against the opening stock before events and diffusion. Local geological
+        // supply replaces part of the deficit relative to the biome's long-term conditions.
+        double before = (double)density * amount;
+        double requested = requests.GetValueOrDefault((patch.ID, compound, chunk));
+        double consumed = Math.Min(requested, before);
+        double remaining = before - consumed;
+        double replenished = recovery * Math.Max(0, (double)target * amount - remaining);
+        float result = (float)((remaining + replenished) / amount);
+
+        if (Changes != null && (requested > 0 || replenished > 0))
+        {
+            Changes.Add(new Change(patch.ID, compound.ToString(), chunk, before, requested, consumed,
+                replenished, (double)result * amount));
+        }
+
+        return result;
+    }
+
+    public readonly record struct Change(int Patch, string Compound, string? Chunk, double Before, double Requested,
+        double Consumed, double Replenished, double After);
+}

@@ -222,7 +222,7 @@ Sums of capacities, survivors and vacancies across steps count repeated observat
 
 ### Resource competition
 
-With `Accounting.CompetitionVersion` 1, `HoldsNiche` records whether a cohort
+From `Accounting.CompetitionVersion` 1 onward, `HoldsNiche` records whether a cohort
 won any leaf in that patch. `Eligible` records actual access to food. In older
 observations eligibility required a winning leaf or the player exemption.
 The meaning of `ineligibleEnergy` therefore changes across this boundary.
@@ -240,3 +240,21 @@ multiple recipients and `contestedEnergy` sums the budgets of shared sources.
 `nonOccupantEnergy` and `nonOccupantCapacity` measure support for cohorts
 without a winning leaf. These include the player. A zero `competitionSteps`
 count indicates older records without these observations.
+
+### Resource stocks and capped uptake
+
+Competition version 2 adds an energy `Limit` per award. The report reconstructs
+the proportional split after redistributing any excess above these limits.
+`uptakeLimited` counts used sources with unclaimed energy. `Stock` and
+`MaxWithdrawal` describe the chemical amount available at scoring and the
+most the population can draw this interval. Compare these within a compound.
+Light, heat, radiation and prey have energy budgets but no chemical withdrawals.
+
+`ResourceChanges` records the actual settlement for each affected patch,
+compound and chunk type. The report reconciles the requests against the
+accepted awards, checks that consumption never exceeds the stock present
+and verifies that `After` equals `Before` minus `Consumed` plus `Replenished`.
+These are local values at settlement. Other events and diffusion can change
+the final snapshot. An entry with zero consumption can reflect geological
+replenishment in an unoccupied patch. `resourceErrors` counts discrepancies
+and `resourceSteps` indicates how many steps had this accounting.

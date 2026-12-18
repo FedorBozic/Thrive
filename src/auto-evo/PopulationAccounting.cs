@@ -42,6 +42,11 @@ internal sealed class PopulationAccounting
         s.Leaf,
         s.Pressure,
         s.Available,
+        Compound = s.Supply.Compound.ToString(),
+        s.Supply.IsPrey,
+        s.Supply.Chunk,
+        s.Supply.Stock,
+        s.Supply.MaxWithdrawal,
         s.Allocated,
         Unused = Math.Max(0, s.Available - s.Allocated),
         Awards = s.Awards.Select(a => new
@@ -50,6 +55,7 @@ internal sealed class PopulationAccounting
             a.Founder,
             a.Energy,
             a.Performance,
+            a.Limit,
         }),
     });
 
@@ -61,14 +67,16 @@ internal sealed class PopulationAccounting
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
         long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche);
 
-    internal sealed class Source(int patch, int leaf, string pressure, double available)
+    internal sealed class Source(int patch, int leaf, string pressure, ResourceSupply supply)
     {
-        public readonly List<(Species Recipient, bool Founder, float Energy, double Performance)> Awards = new();
+        public readonly List<(Species Recipient, bool Founder, float Energy, double Performance, double Limit)>
+            Awards = new();
 
         public int Patch => patch;
         public int Leaf => leaf;
         public string Pressure => pressure;
-        public double Available => available;
+        public ResourceSupply Supply => supply;
+        public double Available => supply.Available;
         public double Allocated => Awards.Sum(a => (double)a.Energy);
     }
 }

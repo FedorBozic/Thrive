@@ -61,7 +61,7 @@ public static class MichePopulation
 
         var individualCost = CalculateIndividualCost(species, patch.Biome, cache);
 
-        return (int)(leafNodes.Sum(x => x.Pressure.GetEnergy(patch, cache)) / individualCost);
+        return (int)(leafNodes.Sum(x => ResourceSupply.Read(x.Pressure, patch, cache).Available) / individualCost);
     }
 
     /// <summary>
@@ -222,17 +222,20 @@ public static class MichePopulation
 
         // Each failed pass removes at least one candidate. Only the final allocation is committed.
         var sourceStart = populations.Accounting?.Sources.Count ?? 0;
+        workMemory.Competition.Prepare(workMemory.LeafNodes, patch, cache);
         bool strict = simulationConfiguration.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
         while (true)
         {
             PrepareDemography(populations, patch, workMemory);
+            workMemory.Withdrawals.Clear();
             for (int i = 0; i < workMemory.LeafNodes.Count; ++i)
             {
                 var node = workMemory.LeafNodes[i];
-                double totalScore = workMemory.Competition.Score(node, patch, cache, strict);
+                var supply = workMemory.Competition.Supplies[i];
+                double totalScore = workMemory.Competition.Score(node, supply, patch, cache, strict);
 
                 if (totalScore > 0 || populations.Accounting != null)
-                    AccumulateLeafEnergy(populations, patch, node, trackEnergy, workMemory, totalScore, cache, i);
+                    AccumulateLeafEnergy(populations, patch, node, trackEnergy, workMemory, totalScore, supply, i);
             }
 
             if (!workMemory.FirstStep || workMemory.Founders.Count == 0 ||
@@ -251,6 +254,10 @@ public static class MichePopulation
                     populations.GetPatchEnergyResults(species).Remove(patch);
             }
         }
+
+        // Only the accepted pass may affect stocks. Predictions never apply their results to the world.
+        foreach (var withdrawal in workMemory.Withdrawals)
+            populations.ResourceUse.Record(patch, withdrawal.Source, withdrawal.Energy);
 
         WritePatchPopulationResults(patch, populations, trackEnergy, workMemory, cache);
     }
@@ -319,27 +326,30 @@ public static class MichePopulation
     }
 
     private static void AccumulateLeafEnergy(RunResults populations, Patch patch, Miche node, bool trackEnergy,
-        WorkingMemory workMemory, double totalScore, SimulationCache cache, int leaf)
+        WorkingMemory workMemory, double totalScore, ResourceSupply supply, int leaf)
     {
-        var availableEnergy = node.Pressure.GetEnergy(patch, cache);
+        var availableEnergy = supply.Available;
         PopulationAccounting.Source? source = null;
         if (populations.Accounting is { } accounting)
         {
-            source = new PopulationAccounting.Source(patch.ID, leaf, node.Pressure.GetType().Name, availableEnergy);
+            source = new PopulationAccounting.Source(patch.ID, leaf, node.Pressure.GetType().Name, supply);
             accounting.Sources.Add(source);
         }
 
         if (totalScore <= 0)
             return;
 
+        double allocated = 0;
         foreach (var claim in workMemory.Competition.Claims)
         {
             var species = claim.Species;
-            float energy = claim.Share(availableEnergy, totalScore);
+            float energy = claim.Energy;
             if (energy <= 0)
                 continue;
 
-            source?.Awards.Add((species, workMemory.Founders.Contains(species), energy, claim.Performance));
+            allocated += energy;
+            source?.Awards.Add((species, workMemory.Founders.Contains(species), energy, claim.Performance,
+                claim.Limit));
             if (trackEnergy)
             {
                 populations.AddTrackedEnergyForSpecies(species, patch, node.Pressure, (float)claim.Weight,
@@ -348,6 +358,9 @@ public static class MichePopulation
 
             workMemory.Energy[species] += energy;
         }
+
+        if (supply.MaxWithdrawal > 0 && allocated > 0)
+            workMemory.Withdrawals.Add((supply, allocated));
     }
 
     /// <summary>
@@ -538,6 +551,7 @@ public static class MichePopulation
         public readonly HashSet<Species> Species = new();
         public readonly HashSet<Species> Occupants = new(ReferenceEqualityComparer.Instance);
         public readonly ResourceCompetition Competition = new();
+        public readonly List<(ResourceSupply Source, double Energy)> Withdrawals = new();
         public readonly Dictionary<Species, int> FounderIndices = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Species, (long Remaining, int Count)> Families =
             new(ReferenceEqualityComparer.Instance);

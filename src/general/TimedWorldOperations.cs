@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using Godot;
 using SharedBase.Archive;
 
@@ -43,11 +44,21 @@ public class TimedWorldOperations : IArchivable
     /// </remarks>
     /// <param name="timePassed">Time passed since last call</param>
     /// <param name="totalPassed">Total time passed</param>
-    public void OnTimePassed(double timePassed, double totalPassed)
+    /// <param name="settleResources">Apply accepted withdrawals before events can change the opening stocks</param>
+    public void OnTimePassed(double timePassed, double totalPassed, bool settleResources = false)
     {
         GD.Print("TimedWorldOperations: running effects. elapsed: ", timePassed, " total passed: ", totalPassed);
 
-        foreach (var effect in effects)
+        // The registration order is saved in old worlds. A stable ordering for this step alone
+        // preserves event ordering and avoids treating new deposits as food for the previous interval.
+        IEnumerable<IWorldEffect> ordered = effects;
+        if (settleResources)
+        {
+            ordered = effects.OrderByDescending(static effect =>
+                effect is HydrogenSulfideConsumptionEffect or GlucoseReductionEffect);
+        }
+
+        foreach (var effect in ordered)
         {
             try
             {

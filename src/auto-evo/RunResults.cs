@@ -66,6 +66,9 @@ public class RunResults : IArchivable
 
     internal PopulationAccounting? Accounting { get; set; }
 
+    // Temporary between scoring and the world time step. Only the resulting biome stocks are saved.
+    internal ResourceUse ResourceUse { get; } = new();
+
     public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)
     {
         if (type != (ArchiveObjectType)ThriveArchiveObjectType.RunResults)
