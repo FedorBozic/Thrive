@@ -1,5 +1,7 @@
 """Run with python -B tools/test_evolution_lab.py."""
+import contextlib
 import gzip
+import io
 import json
 import math
 from pathlib import Path
@@ -7,7 +9,7 @@ import tempfile
 import unittest
 
 from compare_evolution_lab import compare
-from evolution_lab import accounting_metrics, capped_shares, diagnose, resource_metrics, summarise
+from evolution_lab import accounting_metrics, calibration_report, capped_shares, diagnose, resource_metrics, summarise
 
 
 def sample(generation, populations, glucose):
@@ -19,6 +21,49 @@ def sample(generation, populations, glucose):
                for i, n in enumerate(glucose)]
     patches[0]["Population"] = {str(s["ID"]): s["Population"] for s in species}
     return dict(Species=species, Generation=generation, Patches=patches, Events=[], Seconds=0, HeapBytes=0)
+
+
+class CalibrationTests(unittest.TestCase):
+    def test_density_keeps_empty_patches_separate_and_counts_members_once(self):
+        observation = sample(1, [100, 30], [1, 1, 1])
+        observation["Species"][1]["ColonySize"] = 5
+        observation["Patches"][0]["Population"]["2"] = 10
+        observation["Patches"][1]["Population"]["2"] = 20
+        row, _ = summarise(observation, set(), {}, {})
+        self.assertEqual(row["population"], 130)
+        self.assertEqual(row["occupiedPatches"], 2)
+        self.assertAlmostEqual(row["meanDensity"], 130 / 3)
+        self.assertEqual(row["occupiedDensity"], 65)
+        self.assertEqual(row["peakDensity"], 110)
+
+    def test_calibration_rejects_asymmetric_controls_and_overdraft(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "world-0001"
+            folder.mkdir()
+            (folder / "progress").write_text("6")
+            config = dict(worlds=1, generations=6, seed=42)
+            row = dict(Seed=42, Axis="Supply", Variant="Identical", Opening=100, Glucose=1, Iron=-1, Grazer=0,
+                       Available=100, Test=dict(Energy=50, Limit=55), Control=dict(Energy=50, Limit=55),
+                       Final=10, ControlFinal=10)
+
+            def render():
+                (folder / "trials.json").write_text(json.dumps([row]))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    calibration_report(root, config)
+
+            render()
+            self.assertIn("TestEnergy", (root / "trials.csv").read_text())
+            self.assertIn('"Share":0.5', (root / "dashboard.html").read_text(encoding="utf-8"))
+            row["ControlFinal"] = 11
+            with self.assertRaisesRegex(ValueError, "diverged"):
+                render()
+            row["Available"] = 99
+            with self.assertRaisesRegex(ValueError, "Budget"):
+                render()
+            row["Test"]["Limit"] = 43
+            with self.assertRaisesRegex(ValueError, "uptake"):
+                render()
 
 
 class ComparisonTests(unittest.TestCase):

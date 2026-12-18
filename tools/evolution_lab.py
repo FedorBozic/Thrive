@@ -1,8 +1,10 @@
 """Headless Thrive experiment runner and offline analysis. Python 3.10+, standard library only."""
 import argparse
 import concurrent.futures
+import csv
 import gzip
 import hashlib
+import io
 import json
 import math
 import os
@@ -14,7 +16,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ("Default", "IronRich", "SulfurRich")
+SCENARIOS = ("Default", "IronRich", "SulfurRich", "Calibration")
 
 
 def publish(path, content):
@@ -53,7 +55,7 @@ def simulate(folder, seed, config, godot):
         return
     if progress(folder) >= target:
         return
-    if progress(folder) >= 0 and not (folder / "world.bin").exists():
+    if config["scenario"] != "Calibration" and progress(folder) >= 0 and not (folder / "world.bin").exists():
         raise RuntimeError(f"Missing checkpoint in {folder}")
     if fingerprint() != config["build"]:
         raise RuntimeError("Build changed during experiment. Pausing new workers.")
@@ -102,6 +104,8 @@ def main():
         if args.report_only:
             report(output, config)
             return
+        if config["scenario"] == "Calibration" and args.generations not in (None, config["generations"]):
+            parser.error("Calibration trials have a fixed round count. Start a separate matrix to change it.")
         if args.generations is not None:
             if args.generations < config["generations"]:
                 parser.error("Resume can only extend the original target")
@@ -113,7 +117,8 @@ def main():
         if not -2**63 <= args.seed <= 2**63 - args.worlds:
             parser.error("Seed range exceeds signed 64 bits")
         config = dict(schema=1, scenario=args.scenario, worlds=args.worlds, seed=args.seed,
-                      generations=50 if args.generations is None else args.generations, checkpoint=args.checkpoint)
+                      generations=args.generations if args.generations is not None else
+                      (6 if args.scenario == "Calibration" else 50), checkpoint=args.checkpoint)
     if min(args.workers, config["generations"], config["checkpoint"], config["worlds"]) < 1:
         parser.error("Worlds, generations, checkpoint and workers must be positive")
     if (output / "PAUSE").exists():
@@ -154,7 +159,7 @@ def batch(args, output, manifest, config, godot):
     subprocess.run(["dotnet", "build", "Thrive.csproj", "--no-restore", "-v:q"], cwd=ROOT, check=True)
     build = fingerprint()
     if args.resume and config["build"] != build:
-        parser.error("Assembly or simulation data changed. Start a new experiment.")
+        raise SystemExit("Assembly or simulation data changed. Start a new experiment.")
     config["build"] = build
     config["godot"] = godot
     if not args.resume:
@@ -171,7 +176,8 @@ def batch(args, output, manifest, config, godot):
                 errors.append(str(error))
                 print(error, file=sys.stderr)
     print(f"Simulation wall time {time.monotonic() - start:.1f}s")
-    report(output, config)
+    if not errors or config["scenario"] != "Calibration":
+        report(output, config)
     if errors:
         raise SystemExit(1)
 
@@ -505,7 +511,12 @@ def summarise(sample, previous, lines, last_resources, previous_local=None):
         if sources:
             breadth.append(len(sources))
 
-    counts = dict(richness=len(ids), population=total, dominance=max(fractions, default=0),
+    # Pool equal water samples. Skip later stages, whose individuals are not single cells.
+    densities = [sum(n for key, n in p["Population"].items() if int(key) in ids) for p in patches]
+    inhabited = [n for n in densities if n > 0]
+    counts = dict(meanDensity=ratio(sum(densities), len(patches)), occupiedPatches=len(inhabited),
+                  occupiedDensity=ratio(sum(inhabited), len(inhabited)), peakDensity=max(densities, default=0),
+                  richness=len(ids), population=total, dominance=max(fractions, default=0),
                   shannon=-sum(p * math.log(p) for p in fractions if p),
                   simpson=1 - sum(p*p for p in fractions) if total else 0,
                   appearances=len(ids - previous) if generation else 0, losses=len(previous - ids),
@@ -576,7 +587,66 @@ def diagnose(rows):
                 runSeconds=sum(r["seconds"] for r in rows), peakMiB=max(r["heapMiB"] for r in rows))
 
 
+def calibration_report(output, config):
+    """Report independent, equal-start competitions. Each world has one atomic trial matrix."""
+    trials = []
+    complete = 0
+    for index in range(config["worlds"]):
+        folder = output / f"world-{index+1:04}"
+        if progress(folder) != config["generations"]:
+            continue
+        rows = json.loads((folder / "trials.json").read_text(encoding="utf-8"))
+        seen = set()
+        for row in rows:
+            key = tuple(row[k] for k in ("Axis", "Variant", "Glucose", "Iron", "Opening", "Grazer"))
+            if key in seen or row["Seed"] != config["seed"] + index:
+                raise ValueError(f"Invalid or duplicate trial in {folder}")
+            seen.add(key)
+            trial = {k: value for k, value in row.items() if k not in ("Test", "Control")}
+            for side in ("Test", "Control"):
+                trial.update({side + k: v for k, v in row[side].items()})
+                if not 0 <= row[side]["Energy"] <= row[side]["Limit"] * 1.00001:
+                    raise ValueError(f"Invalid uptake in {folder}")
+            award = row["Test"]["Energy"] + row["Control"]["Energy"]
+            if not 0 <= award <= row["Available"] * 1.00001:
+                raise ValueError(f"Budget exceeded in {folder}")
+            if row["Axis"] == "Supply" and (row["Test"] != row["Control"] or row["Final"] != row["ControlFinal"]):
+                raise ValueError(f"Identical strains diverged in {folder}")
+            trial["Used"] = ratio(award, row["Available"])
+            trial["Share"] = ratio(row["Final"], row["Final"] + row["ControlFinal"])
+            trials.append(trial)
+        if not rows:
+            raise ValueError(f"No calibration trials in {folder}")
+        complete += 1
+
+    if trials:
+        buffer = io.StringIO()
+        writer = csv.DictWriter(buffer, fieldnames=trials[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(trials)
+        publish(output / "trials.csv", buffer.getvalue())
+    totals = dict(complete=complete, expected=config["worlds"], rounds=config["generations"], trials=len(trials))
+    text = [f"THRIVE   Calibration   {complete}/{config['worlds']} complete   {len(trials)} paired trials",
+            f"{config['generations']} selection rounds per pair. All densities in cells per microlitre.",
+            "Each treatment begins at the reference density. Supply pairs are identical controls.",
+            "Breadth uses equal total investment split evenly in the reference. Grazers affect avoidance only."]
+    for axis in sorted({t["Axis"] for t in trials}):
+        group = [t for t in trials if t["Axis"] == axis]
+        wins = sum(t["Final"] > t["ControlFinal"] for t in group)
+        losses = sum(t["Final"] < t["ControlFinal"] for t in group)
+        text.append(f"{axis:12} {wins} wins   {losses} losses   {len(group)-wins-losses} ties")
+    publish(output / "summary.json", json.dumps(totals, indent=2))
+    publish(output / "report.txt", "\n".join(text) + "\n")
+    template = Path(__file__).with_name("evolution_calibration.html").read_text(encoding="utf-8")
+    data = json.dumps(dict(**totals, rows=[dict(t, Seed=str(t["Seed"])) for t in trials]), separators=(",", ":")).replace("<", "\\u003c")
+    publish(output / "dashboard.html", template.replace("/*DATA*/", data))
+    print("\n".join(text))
+
+
 def report(output, config):
+    if config["scenario"] == "Calibration":
+        return calibration_report(output, config)
+
     worlds = []
     for i in range(config["worlds"]):
         folder = output / f"world-{i+1:04}"
@@ -613,7 +683,8 @@ def report(output, config):
             f"First seed {config['seed']}   target {config['generations']}   build {config['build'][:12]}"]
     if worlds:
         text.append("Latest checkpoints (including partial worlds)")
-        for key in ("richness", "population", "biomass", "biomassPerCell", "groups", "colonyGroups",
+        for key in ("richness", "population", "meanDensity", "occupiedDensity", "peakDensity", "occupiedPatches",
+                    "biomass", "biomassPerCell", "groups", "colonyGroups",
                     "colonialCells", "colonialBiomass", "shannon", "dominance", "volume", "colonies", "designs",
                     "shapeTypes", "predation", "adapted",
                     "singleSource", "multiSource", "Oxygen", "Glucose", "Iron"):

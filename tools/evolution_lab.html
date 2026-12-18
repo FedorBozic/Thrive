@@ -33,7 +33,8 @@ td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#f
 <section><h2 id="paths"></h2><div id="distribution"></div></section>
 <section><h2>Largest surviving lineages · latest</h2><div id="leaders"></div></section>
 </div>
-<p>Includes the protected player species. Pathways count species carrying a positive-rate process.
+<p>Each patch contributes one microlitre. Sampled cells sum those counts.
+Mean density includes empty patches. Occupied density excludes them. Includes the protected player species. Pathways count species carrying a positive-rate process.
 Source counts use awarded energy and group all prey together. Patch averages indicate availability.
 Biomass uses the starting bacterium as one unit. Groups estimate independent cells and mature colonies.
 See the lab guide for units and diagnostic thresholds.</p>
@@ -43,7 +44,8 @@ const data=/*DATA*/;
 const el=id=>document.getElementById(id), worlds=data.worlds, focusBox=el('focus'), metric=el('measure'), slider=el('cursor');
 const fmt=x=>x.toLocaleString('en',Number.isInteger(x)?{}:{maximumSignificantDigits:6});
 el('status').textContent=data.scenario+'   ·   '+data.complete+' / '+data.expected+' complete   ·   '+fmt(data.generations)+' generations';
-const names={richness:'Living species',population:'Living cells',
+const names={richness:'Living species',population:'Sampled cells',
+meanDensity:'Mean cells/µL',occupiedDensity:'Occupied cells/µL',peakDensity:'Peak cells/µL',occupiedPatches:'Occupied patches',
 biomass:'Structural biomass',biomassPerCell:'Biomass per cell',biomassDominance:'Largest biomass share',
 groups:'Adult group equivalents',colonyGroups:'Mature colony equivalents',colonialCells:'Cells in colonial species',
 colonialBiomass:'Biomass in colonial species',biomassErrors:'Biomass or group discrepancies',
@@ -94,7 +96,7 @@ function inspect(){
  const w=worlds[focusBox.value], i=+slider.value, r=w.rows[i], k=metric.value;
  el('detail').textContent='Generation '+i+'   ·   '+fmt(r[k]);
  el('point').textContent='Generation '+i+' of '+w.final.generation;
- const stats=hasMass?['richness','population','biomass','groups','colonies','colonyGroups']:
+ const stats=hasMass?['richness','population','occupiedDensity','biomass','groups','colonies','colonyGroups']:
   ['richness','population','shannon','colonies','occupied','splits'];
  el('stats').replaceChildren(...stats.map(key=>{
   const box=document.createElement('article'), label=document.createElement('label'), n=document.createElement('strong');

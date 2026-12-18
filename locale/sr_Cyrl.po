@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:30+0100\n"
+"POT-Creation-Date: 2026-12-18 02:57+0100\n"
 "PO-Revision-Date: 2026-11-13 17:46+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Serbian (Cyrillic script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Cyrl/>\n"
@@ -584,15 +584,12 @@ msgstr ""
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -4684,8 +4681,27 @@ msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Статистика Организма"
 
 #, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "Учитавање Уређивача Микроба"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr "Наставити"
+
+#, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Откажи претходну акцију"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr ""
+"На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
+"\n"
+"Живот.\n"
+"\n"
+"Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
+"\n"
+"Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
 
 #, fuzzy
 msgid "MICROBE_EDITOR"
@@ -4799,6 +4815,10 @@ msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "Статистика Организма"
 
 #, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Мутације Поени"
+
+#, fuzzy
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "Статистика Организма"
 
@@ -4809,6 +4829,21 @@ msgstr "Статистика Организма"
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "MICROBE_SAMPLED_CELLS"
+msgstr ""
+"На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
+"\n"
+"Живот.\n"
+"\n"
+"Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
+"\n"
+"Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "Број популације од {0} променио се за {1} због: {2}"
 
 #, fuzzy
 msgid "MICROBE_SPECIES_DETAIL_TEXT"

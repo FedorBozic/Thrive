@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:30+0100\n"
+"POT-Creation-Date: 2026-12-18 02:57+0100\n"
 "PO-Revision-Date: 2026-12-10 17:21+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -551,15 +551,12 @@ msgstr ""
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -4303,8 +4300,23 @@ msgstr "Mikrop Performansı"
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Mikrop kamera hareketi"
 
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "Mikrop Editörü"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"Bir hücre beden boşluğu iken, diğer hücrelerin içinden geçmesine izin verir ve yakınlık bonusu sağlar.\n"
+"Ancak bir boşluk hücresinin düzgün bir şekilde bağlı olması için birçok taraftan yeterli desteğe ihtiyacı vardır.\n"
+"İlk hücre, beden boşluğu olamaz."
+
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Mevcut mikrop parçacıkları:"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "Mikrop sayısı:"
 
 msgid "MICROBE_EDITOR"
 msgstr "Mikrop Editörü"
@@ -4390,6 +4402,10 @@ msgstr "{0}: {1} türde bulundu"
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]Hücre Zarı Verisi:[/b]"
 
+#, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "İmha Et"
+
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0}: {1} türde bulundu, her birinde ortalama {2} değerinde"
 
@@ -4398,6 +4414,14 @@ msgstr "[b]Organel Yükseltme Verileri:[/b]"
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Mikrop hareketi dalga etkisi"
+
+#, fuzzy
+msgid "MICROBE_SAMPLED_CELLS"
+msgstr "Mikrop Evresi"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "Bu panel, organizmanızda gerçekleşen işlemlerin durumunu görüntüler. Verimli işlemler, tüketime bağlı olarak dinamik bir şekilde ölçeklenir. Bu nedenle, bu işlemler bazen tam hızlarının yalnızca bir kısmını kullanarak çalışabilir. Bu yüzden burada gösterilen veriler, bu işlemlerin maksimum hızda çalıştığını varsayan ATP dengesi çubukları ile tutarsız görünebilir."
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""

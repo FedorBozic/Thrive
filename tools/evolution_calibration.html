@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrive · Controlled competitions</title>
+<style>
+*{box-sizing:border-box}body{background:#071921;color:#ecf8f4;max-width:1320px;margin:auto;padding:4vw;
+font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(26px,4vw,43px);letter-spacing:-1.5px;margin:8px 0}h2{font-size:18px;margin:0}
+header,nav,.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+header{justify-content:space-between}small{color:#7ae4cd;letter-spacing:2px;font-weight:bold}
+p,label,th,#count{color:#abc5cc}p{max-width:90ch}nav,section{border:1px solid #254550;background:#0e2833;
+border-radius:12px;margin:22px 0;padding:18px}nav{align-items:end}select{display:block;font:inherit;
+background:#133744;color:white;border:1px solid #416875;padding:7px;border-radius:6px;margin:5px 0 0}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}
+td,th{padding:11px 9px;border-bottom:1px solid #254550}th{font-weight:500}td:first-child,th:first-child{text-align:left}
+.share{width:23%;min-width:170px}.bar{height:10px;border-radius:4px;position:relative;background:#a79ee4}
+.bar:after{content:'';position:absolute;left:50%;top:-3px;height:16px;border-left:2px solid #081921}
+.bar div{height:100%;background:#6fe3be;border-radius:4px 0 0 4px}.test{color:#6fe3be}.control{color:#c1b6ff}
+strong{color:white;font-size:22px}summary{cursor:pointer;color:#92dfd5}tr:hover{background:#183946}
+</style>
+<header><div><small>THRIVE &nbsp; / &nbsp; AUTO-EVO LAB</small><h1>Controlled competitions</h1></div><div id="count"></div></header>
+<p>Two strains start at equal density in a vent. Food is renewed each round. Only the two strains
+compete for it. Compare their first allocation with their final share of cells.</p>
+<nav id="filters"></nav>
+<section>
+<h2 id="title"></h2><p id="note"></p>
+<div class="legend"><span class="test">■ Variant</span><span class="control">■ Reference</span><span>Centre line marks a tie</span></div>
+<div class="scroll"><table>
+<thead><tr><th>Variant</th><th>Supply used</th><th>Capacity</th><th>Refuge</th><th class="test">Cells/µL</th>
+<th class="control">Cells/µL</th><th class="share">Final share</th><th>%</th></tr></thead>
+<tbody id="results"></tbody></table></div>
+<p>Supply used combines both strains in round one. Capacity is the first round’s energy-supported density of
+the variant. Refuge means the group blocks engulfment by this grazer. Grazers affect avoidance scores only.</p>
+</section>
+<details><summary>Experiment design and raw data</summary>
+<p>Each row is an independent competition. There is no migration, mutation or direct prey mortality.
+All doses use the same seeded background water conditions. Glucose stock is amount times density.
+Mineral trials supply 3,000 energy units in total. Grazer size is relative to the ancestral cell.
+The final share is undefined if both strains go extinct.</p>
+<a class="test" href="trials.csv">Download all trials as CSV</a></details>
+<script>
+const data=/*DATA*/, el=id=>document.getElementById(id);
+const notes={
+ Supply:'Identical reference cells at four glucose stocks. Equal final densities check symmetry.',
+ Transport:'Membrane transport receives the indicated share of protein production. The reference allocates 20%.',
+ Volume:'Only cell volume varies. 100% is the ancestral cell. Larger cells expose more membrane and cost more to replace.',
+ Protein:'Affinity and turnover are opposite enzyme specialisations. Catalysis raises enzyme quality. The reference has ancestral enzymes.',
+ Chain:'Each chain competes with solitary cells. The numbers are cells per mature chain.',
+ Rosette:'Each compact group competes with solitary cells. The numbers are cells per mature group.',
+ Breadth:'The variant invests in one pathway. The reference splits the same investment evenly between iron and sulphide.'};
+function field(key,title,values,initial){
+ const label=document.createElement('label'), select=document.createElement('select');label.textContent=title;
+ label.append(select);el('filters').append(label);select.id=key;
+ for(const v of values)select.add(new Option(v,v,false,v===initial));
+ select.onchange=render;
+}
+const choices=k=>[...new Set(data.rows.map(r=>r[k]))];
+field('Axis','Treatment',Object.keys(notes),'Protein');
+field('Seed','World seed',choices('Seed'));
+field('Opening','Starting cells/µL each',choices('Opening'));
+field('Glucose','Glucose stock',choices('Glucose').filter(x=>x>0),1);
+field('Grazer','Grazer volume',choices('Grazer'),5);
+field('Iron','Iron fraction',choices('Iron').filter(x=>x>=0),0.5);
+el('count').textContent=data.trials.toLocaleString()+' pairs · '+data.complete+' / '+data.expected+' worlds';
+function render(){
+ const axis=el('Axis').value, mineral=axis==='Breadth', groups=['Chain','Rosette'].includes(axis);
+ el('Glucose').parentElement.hidden=mineral||axis==='Supply';el('Grazer').parentElement.hidden=!groups;
+ el('Iron').parentElement.hidden=!mineral;el('title').textContent=axis+' · after '+data.rounds+' rounds';
+ el('note').textContent=notes[axis];el('results').replaceChildren();
+ for(const r of data.rows){
+  if([...document.querySelectorAll('select')].some(s=>!s.parentElement.hidden&&String(r[s.id])!==s.value))continue;
+  const tr=el('results').insertRow(), cell=v=>{const td=tr.insertCell();td.textContent=v;return td};
+  cell(axis==='Supply'?r.Glucose+' stock':r.Variant);cell((100*r.Used).toFixed(1)+'%');
+  cell(r.TestCapacity.toLocaleString());cell(groups&&r.Grazer?(r.TestRefuge?'Yes':'No'):'—');
+  cell(r.Final.toLocaleString()).className='test';cell(r.ControlFinal.toLocaleString()).className='control';
+  const share=cell('');
+  if(r.Final+r.ControlFinal>0){
+   const bar=document.createElement('div');bar.className='bar';
+   bar.append(document.createElement('div'));bar.firstChild.style.width=100*r.Share+'%';share.append(bar);
+   cell((100*r.Share).toFixed(1));
+  }else{share.textContent='Both extinct';cell('—')}
+ }
+}
+render();
+</script>
+</html>
+

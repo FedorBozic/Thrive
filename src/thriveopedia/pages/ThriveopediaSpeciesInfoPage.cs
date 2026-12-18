@@ -112,7 +112,8 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
 
             foreach (var (_, patch) in CurrentGame.GameWorld.Map.Patches)
             {
-                if (patch.FindSpeciesByID(SpeciesToShow.ID) != null)
+                if (patch.FindSpeciesByID(SpeciesToShow.ID) is { } resident &&
+                    patch.GetSpeciesSimulationPopulation(resident) > 0)
                 {
                     ++areas;
                 }
@@ -123,10 +124,16 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
 
         var stageText = Localization.Translate(stage.GetAttribute<DescriptionAttribute>().Description);
 
-        var population = Species.ScalePopulationByType(SpeciesToShow, SpeciesToShow.Population);
+        var population = MicrobePopulation.Global(SpeciesToShow, SpeciesToShow.Population);
 
         mainText.ExtendedBbcode = Localization.Translate("THRIVEOPEDIA_SPECIES_PAGE_INTRO_TEXT")
-            .FormatSafe(SpeciesToShow.FormattedNameBbCode, population.FormatNumber(), areas, stageText);
+            .FormatSafe(SpeciesToShow.FormattedNameBbCode, population, areas, stageText);
+
+        if (SpeciesToShow is MicrobeSpecies && areas > 0)
+        {
+            mainText.ExtendedBbcode += "\n\n" + Localization.Translate("MICROBE_SAMPLE_EXPLANATION")
+                .FormatSafe(SpeciesToShow.Population / (double)areas);
+        }
 
         UpdateInfoBox();
     }

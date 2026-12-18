@@ -185,6 +185,9 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     private float damageEffectCurrentValue;
 
     private bool strainIsRed;
+    private long displayedPopulation = long.MinValue;
+    private CultureInfo? populationCulture;
+    private bool showingMicrobeDensity;
 
     /// <summary>
     ///   Gets and sets the text that appears at the upper HUD.
@@ -935,17 +938,32 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     protected void UpdatePopulation()
     {
         var playerSpecies = stage!.GameWorld.PlayerSpecies;
-        double population = stage.GameWorld.Map.CurrentPatch!.GetSpeciesGameplayPopulation(playerSpecies);
+        long population = stage.GameWorld.Map.CurrentPatch!.GetSpeciesGameplayPopulation(playerSpecies);
 
         // Don't show 0 for population before the player is extinct so that players don't report that as a bug
         if (population <= 0 && stage.HasPlayer)
             population = 1;
 
-        population = Species.ScalePopulationByType(playerSpecies, population);
+        if (playerSpecies is MicrobeSpecies)
+        {
+            if (showingMicrobeDensity && displayedPopulation == population &&
+                ReferenceEquals(populationCulture, CultureInfo.CurrentCulture))
+            {
+                return;
+            }
 
-        // TODO: skip updating the label if value has not changed to save on memory allocations
-        populationLabel.Text = population.FormatNumber();
-        populationLabel.TooltipText = population.ToString("N0", CultureInfo.CurrentCulture);
+            showingMicrobeDensity = true;
+            displayedPopulation = population;
+            populationCulture = CultureInfo.CurrentCulture;
+            populationLabel.Text = MicrobePopulation.Density(population).ToString();
+            populationLabel.TooltipText = MicrobePopulation.Explain(population);
+            return;
+        }
+
+        showingMicrobeDensity = false;
+        double scaled = Species.ScalePopulationByType(playerSpecies, population);
+        populationLabel.Text = scaled.FormatNumber();
+        populationLabel.TooltipText = scaled.ToString("N0", CultureInfo.CurrentCulture);
     }
 
     /// <summary>

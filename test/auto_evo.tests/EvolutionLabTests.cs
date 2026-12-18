@@ -13,6 +13,43 @@ using static GdUnit4.Assertions;
 public class EvolutionLabTests
 {
     [TestCase]
+    public void ControlledCompetitionsConserveSupplyAndReproduceFeedingWindows()
+    {
+        var trials = EvolutionCalibration.Run(101, 2);
+        foreach (var trial in trials)
+        {
+            AssertThat(trial.Test.Energy + trial.Control.Energy).IsLessEqual(trial.Available + 0.01f);
+            AssertThat((double)trial.Test.Energy).IsLessEqual(trial.Test.Limit + 0.01);
+            AssertThat((double)trial.Control.Energy).IsLessEqual(trial.Control.Limit + 0.01);
+            if (trial.Axis != "Supply")
+                continue;
+
+            AssertThat(trial.Test == trial.Control).IsTrue();
+            AssertThat(trial.Final).IsEqual(trial.ControlFinal);
+        }
+
+        var crowded = trials.Where(t => t.Axis == "Chain" && t.Grazer == 5 && t.Opening == 1000 && t.Glucose == 6);
+        AssertThat(crowded.Single(t => t.Variant == "3").Test.Refuge).IsFalse();
+        AssertThat(crowded.Single(t => t.Variant == "4").Test.Refuge).IsTrue();
+        AssertThat(crowded.Single(t => t.Variant == "5").Test.Capacity).IsGreater(0L);
+
+        var affinity = trials.Single(t => t.Axis == "Protein" && t.Variant == "Affinity" &&
+            t.Glucose == 0.25f && t.Opening == 100);
+        AssertThat(affinity.Test.Limit).IsGreater(affinity.Control.Limit);
+        AssertThat(affinity.Control.Limit).IsGreater(0.0);
+    }
+
+    [TestCase]
+    public void PopulationLabelsDistinguishDensityFromCombinedSamples()
+    {
+        var cell = new MicrobeSpecies(1, "Test", "density") { ColonySize = 5 };
+        AssertThat(Species.ScalePopulationByType(cell, 100)).IsEqual(100.0);
+        AssertThat(MicrobePopulation.Density(100).TranslationKey).IsEqual("MICROBE_CELL_DENSITY");
+        AssertThat(MicrobePopulation.SampleTotal(100).TranslationKey).IsEqual("MICROBE_SAMPLED_CELLS");
+        AssertThat(MicrobePopulation.Global(cell, 100)).IsEqual(MicrobePopulation.SampleTotal(100).ToString());
+    }
+
+    [TestCase]
     public void CheckpointAndTelemetryPreserveWorld()
     {
         var directory = Directory.CreateTempSubdirectory();

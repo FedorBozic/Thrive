@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:30+0100\n"
+"POT-Creation-Date: 2026-12-18 02:57+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: mousleep <willowisp0919@gmail.com>\n"
 "Language-Team: Japanese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ja/>\n"
@@ -566,15 +566,12 @@ msgstr ""
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -4126,8 +4123,22 @@ msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr ""
 
 #, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "微生物エディター"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"細胞の回転速度。大きな細胞ほど回転は遅くなりますが、線毛を追加することで補えます。\n"
+"細胞小器官の配置も回転に影響し、中心から遠いほど回転速度は低下します。"
+
+#, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "現在の行動をキャンセル"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "微生物エディター"
 
 msgid "MICROBE_EDITOR"
 msgstr "微生物エディター"
@@ -4214,6 +4225,9 @@ msgstr ""
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr ""
 
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr ""
+
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr ""
 
@@ -4222,6 +4236,17 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
+
+msgid "MICROBE_SAMPLED_CELLS"
+msgstr ""
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr ""
+"攻撃的な微生物はより遠くまで獲物を追い、\n"
+"捕食者に対して反撃する可能性が高い。\n"
+"平和的な微生物は他の生物を深追いせず、\n"
+"捕食者に対して毒素を使いにくい。"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""

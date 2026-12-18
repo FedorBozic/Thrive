@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:30+0100\n"
+"POT-Creation-Date: 2026-12-18 02:57+0100\n"
 "PO-Revision-Date: 2025-05-25 15:00+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -510,15 +510,12 @@ msgstr ""
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -4037,7 +4034,17 @@ msgstr ""
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr ""
 
+msgid "MICROBE_CELL_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
+
 msgid "MICROBE_CURRENT_PARTICLES"
+msgstr ""
+
+msgid "MICROBE_DENSITY_UNIT"
 msgstr ""
 
 msgid "MICROBE_EDITOR"
@@ -4125,6 +4132,9 @@ msgstr ""
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr ""
 
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr ""
+
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr ""
 
@@ -4133,6 +4143,14 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
+
+#, fuzzy
+msgid "MICROBE_SAMPLED_CELLS"
+msgstr "3D redakteurder"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "3D redakteurder"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""

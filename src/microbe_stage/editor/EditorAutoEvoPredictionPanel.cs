@@ -138,8 +138,9 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
         var formatted = StringUtils.ThreeDigitFormat(totalEnergy);
 
-        totalEnergyLabel.SetMultipartValue($"{formatted} ({newPopulation} {Constants.MICROBE_POPULATION_SUFFIX})",
-            totalEnergy);
+        var total = playerSpeciesNew is MicrobeSpecies ? MicrobePopulation.SampleTotal(newPopulation).ToString() :
+            $"{newPopulation} {Constants.MICROBE_POPULATION_SUFFIX}";
+        totalEnergyLabel.SetMultipartValue($"{formatted} ({total})", totalEnergy);
 
         // Set the best and worst patch displays
         worstPatchName = worstPatch?.Name.ToString();
@@ -163,7 +164,7 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
         }
 
         CreateAutoEvoPredictionDetailsText(results.GetPatchEnergyResults(playerSpeciesNew),
-            playerSpeciesOriginal.FormattedNameBbCode);
+            playerSpeciesOriginal.FormattedNameBbCode, playerSpeciesNew is MicrobeSpecies);
 
         UpdateAutoEvoPredictionTranslations();
 
@@ -247,7 +248,8 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
     }
 
     private void CreateAutoEvoPredictionDetailsText(
-        Dictionary<Patch, RunResults.SpeciesPatchEnergyResults> energyResults, string playerSpeciesName)
+        Dictionary<Patch, RunResults.SpeciesPatchEnergyResults> energyResults, string playerSpeciesName,
+        bool showDensity)
     {
         predictionDetailsText = new LocalizedStringBuilder(300);
 
@@ -270,7 +272,8 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
             predictionDetailsText.Append(new LocalizedString("ENERGY_SUMMARY_LINE",
                 Round(energyResult.Value.TotalEnergyGathered), Round(energyResult.Value.IndividualCost),
-                $"{energyResult.Value.UnadjustedPopulation} {Constants.MICROBE_POPULATION_SUFFIX}"));
+                showDensity ? MicrobePopulation.Density(energyResult.Value.UnadjustedPopulation) :
+                    $"{energyResult.Value.UnadjustedPopulation} {Constants.MICROBE_POPULATION_SUFFIX}"));
 
             predictionDetailsText.Append('\n');
             predictionDetailsText.Append('\n');

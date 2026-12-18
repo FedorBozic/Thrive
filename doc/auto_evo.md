@@ -113,14 +113,23 @@ Identical cells collectively win the same share even if divided among several
 lineages. A rare specialist can still increase on an underused source.
 
 The sum of awards divided by individual cost, rounded down, gives supported
-population K. A species can decline gradually under competition even with
+population K. For bacteria, multiply the activity-weighted cost of a mature cell
+by `1 + 0.15 × (relative structural biomass - 1)`.
+This represents replacement over an interval. A reference cell retains its cost.
+A larger cell needs to earn back the extra expense through its capabilities.
+Adhesion adds a fraction of the osmoregulation cost per cell. With n other cells
+in the group, that fraction is 0.01 n + 0.0025 n² in both Auto-Evo and live play.
+
+A species can decline gradually under competition even with
 positive support. Capacity describes potential support this interval. Vacant
 capacity does not carry over or move to other sources.
 
 ##### Uptake and stock changes
 
-The following are experimental balance parameters. The units of the population
-model are relative, and one step represents a long evolutionary interval.
+The following are experimental balance parameters. Each patch represents an equal
+one-microlitre sample for microbes. Every colony member contributes one cell.
+Population K and the current local population therefore use the same density
+scale. One step represents a long evolutionary interval.
 
 | Source | Fraction of gross energy offered | Maximum draw from opening stock |
 | --- | ---: | ---: |
@@ -140,8 +149,13 @@ group size. Colony abundance already counts every cell. Other cells and
 multicellular organisms use a two-thirds power approximation from their size.
 
 Divide the source budget by the summed budget for the same compound plus a
-half-saturation constant (1,200 for glucose and 800 for other chemicals).
-Multiply that fraction by the per-cell limit and opening abundance. Multiple
+half-saturation constant (1,000 for glucose and 800 for other chemicals).
+For bacteria, divide that constant by the physiology uptake factor. This lets
+a higher transporter investment improve capture in dilute patches, while
+reducing the protein share available to metabolism. Enzyme quality and affinity
+affect process throughput even when two competitors express the same quantity
+of the same enzyme. The process speed cache includes this environmental response.
+Multiply the resulting supply fraction by the per-cell limit and opening abundance. Multiple
 chunk sizes and dissolved forms therefore share one processing capacity.
 Light, heat and radiation use effective process rates directly. For pathways
 producing glucose, the ability to convert it to ATP also limits throughput.

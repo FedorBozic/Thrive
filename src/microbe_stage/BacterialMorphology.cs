@@ -65,7 +65,9 @@ public static class BacterialMorphology
 
     public static float MaintenanceFactor(int count)
     {
-        return 1 + 0.02f * (count - 1) + 0.006f * (count - 1) * (count - 1);
+        // Keep the first few links affordable even for low-output cells. Long chains still pay
+        // progressively more per member. This multiplier is shared with live osmoregulation.
+        return 1 + 0.01f * (count - 1) + 0.0025f * (count - 1) * (count - 1);
     }
 
     /// <summary>

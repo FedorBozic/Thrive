@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:30+0100\n"
+"POT-Creation-Date: 2026-12-18 02:57+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: Nozt <alib.athq@gmail.com>\n"
 "Language-Team: Indonesian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/id/>\n"
@@ -572,15 +572,12 @@ msgstr ""
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -4671,8 +4668,20 @@ msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Statistika Organisme"
 
 #, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "Editor Mikrob"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr "Lanjutkan"
+
+#, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Batal tindakan ini"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "Tahapan Mikrob"
 
 msgid "MICROBE_EDITOR"
 msgstr "Editor Mikrob"
@@ -4785,6 +4794,10 @@ msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "Statistika Organisme"
 
 #, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Poin Mutasi"
+
+#, fuzzy
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "Statistika Organisme"
 
@@ -4795,6 +4808,14 @@ msgstr "Statistika Organisme"
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Statistika Organisme"
+
+#, fuzzy
+msgid "MICROBE_SAMPLED_CELLS"
+msgstr "Tahapan Mikrob"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "Proses Sel"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""

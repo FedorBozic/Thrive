@@ -40,7 +40,7 @@ using Systems;
 /// </remarks>
 public class SimulationCache
 {
-    private readonly Dictionary<MicrobeSpecies, BacterialPhysiology> physiology = new();
+    private readonly Dictionary<int, BacterialPhysiology> physiology = new();
 
     private readonly CompoundDefinition oxytoxy = SimulationParameters.GetCompound(Compound.Oxytoxy);
     private readonly CompoundDefinition mucilage = SimulationParameters.GetCompound(Compound.Mucilage);
@@ -576,8 +576,10 @@ public class SimulationCache
             requireInputs = false;
         }
 
-        // For caching resolve some data already to have better cache hits
-        var effectiveMultiplier = process.Rate * speedModifier;
+        // Match the product in ProcessSystem.CalculateProcessMaximumSpeed. Two strains expressing
+        // the same amount of an enzyme can have different affinities in the same patch.
+        var effectiveMultiplier = process.Rate * speedModifier *
+            process.Protein.Factor(process.Process, biomeConditions);
 
         // 16 low bits of the key (as process amounts are limited, we save bits on them)
         ulong key = process.Process.ProcessId;
@@ -1061,15 +1063,7 @@ public class SimulationCache
 
             var resolved = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(tolerances);
             if (microbeSpecies.IsBacteria)
-            {
-                if (!physiology.TryGetValue(microbeSpecies, out var budget))
-                {
-                    budget = microbeSpecies.Physiology;
-                    physiology.Add(microbeSpecies, budget);
-                }
-
-                resolved.ProcessSpeedModifier *= budget.MetabolismFactor;
-            }
+                resolved.ProcessSpeedModifier *= GetPhysiology(microbeSpecies).MetabolismFactor;
 
             return resolved;
         }
@@ -1119,6 +1113,18 @@ public class SimulationCache
 
         cachedPredationToolsRawScores.Add(key, predationToolsRawScores);
         return predationToolsRawScores;
+    }
+
+    internal BacterialPhysiology GetPhysiology(MicrobeSpecies cell)
+    {
+        var key = GetSpeciesCacheKey(cell);
+        if (!physiology.TryGetValue(key, out var budget))
+        {
+            budget = cell.Physiology;
+            physiology.Add(key, budget);
+        }
+
+        return budget;
     }
 
     /// <summary>

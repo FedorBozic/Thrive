@@ -972,7 +972,14 @@ public class RunResults : IArchivable
                 builder.Append(' ');
                 builder.Append(new LocalizedString("POPULATION_COLON"));
                 builder.Append(' ');
-                builder.Append(population);
+                if (species is MicrobeSpecies)
+                {
+                    builder.Append(MicrobePopulation.Density(population));
+                }
+                else
+                {
+                    builder.Append(population);
+                }
             }
             else
             {
@@ -986,7 +993,14 @@ public class RunResults : IArchivable
             builder.Append(new LocalizedString("PREVIOUS_COLON"));
             builder.Append(' ');
             results[species].OldPopulationInPatches.TryGetValue(patch, out var oldPopulation);
-            builder.Append(oldPopulation);
+            if (species is MicrobeSpecies)
+            {
+                builder.Append(MicrobePopulation.Density(oldPopulation));
+            }
+            else
+            {
+                builder.Append(oldPopulation);
+            }
 
             builder.Append('\n');
         }
@@ -1381,7 +1395,7 @@ public class RunResults : IArchivable
                 }
             }
 
-            resultDisplay.DisplayPopulation(totalNewPopulation, totalOldPopulation, false);
+            resultDisplay.DisplayPopulation(totalNewPopulation, totalOldPopulation, false, global: true);
 
             // Definitely don't want to show the extra global population line here
             resultDisplay.HideGlobalPopulation();
@@ -1436,13 +1450,15 @@ public class RunResults : IArchivable
                     if (finalPatchPopulation > previousPatchPopulation)
                     {
                         patch.LogEvent(new LocalizedString("TIMELINE_SPECIES_POPULATION_INCREASE",
-                                species.FormattedNameBbCodeUnstyled, finalPatchPopulation),
+                                species.FormattedNameBbCodeUnstyled, species is MicrobeSpecies ?
+                                    MicrobePopulation.Density(finalPatchPopulation) : finalPatchPopulation),
                             species.PlayerSpecies, false, "popUp.png");
                     }
                     else
                     {
                         patch.LogEvent(new LocalizedString("TIMELINE_SPECIES_POPULATION_DECREASE",
-                                species.FormattedNameBbCodeUnstyled, finalPatchPopulation),
+                                species.FormattedNameBbCodeUnstyled, species is MicrobeSpecies ?
+                                    MicrobePopulation.Density(finalPatchPopulation) : finalPatchPopulation),
                             species.PlayerSpecies, false, "popDown.png");
                     }
                 }
@@ -1457,13 +1473,15 @@ public class RunResults : IArchivable
                     if (globalPopulation > previousGlobalPopulation)
                     {
                         world.LogEvent(new LocalizedString("TIMELINE_SPECIES_POPULATION_INCREASE",
-                                species.FormattedNameBbCodeUnstyled, globalPopulation),
+                                species.FormattedNameBbCodeUnstyled, species is MicrobeSpecies ?
+                                    MicrobePopulation.SampleTotal(globalPopulation) : globalPopulation),
                             species.PlayerSpecies, false, "popUp.png");
                     }
                     else
                     {
                         world.LogEvent(new LocalizedString("TIMELINE_SPECIES_POPULATION_DECREASE",
-                                species.FormattedNameBbCodeUnstyled, globalPopulation),
+                                species.FormattedNameBbCodeUnstyled, species is MicrobeSpecies ?
+                                    MicrobePopulation.SampleTotal(globalPopulation) : globalPopulation),
                             species.PlayerSpecies, false, "popDown.png");
                     }
                 }

@@ -99,10 +99,16 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         }
 
         double transport;
+        double halfSaturation = Compound == Compound.Glucose ? 1000 : 800;
         if (species is MicrobeSpecies { IsBacteria: true } cell)
         {
             var area = cell.Morphology.SurfaceArea / default(MorphologySettings).SurfaceArea;
-            transport = 14 * area * cell.MembraneType.ResourceAbsorptionFactor * cell.Physiology.UptakeFactor;
+
+            // Transporters improve capture at low concentration even when enzymes limit peak output.
+            // The same proteins displace metabolic machinery, which lowers that peak.
+            float uptake = cache.GetPhysiology(cell).UptakeFactor;
+            halfSaturation /= uptake;
+            transport = 14 * area * cell.MembraneType.ResourceAbsorptionFactor * uptake;
 
             // Contacts hide membrane from the water. Rosettes have more neighbours than chains.
             double contacts = 1 - 1.0 / cell.ColonySize;
@@ -114,7 +120,6 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         }
 
         // A saturating response to the combined accessible supply, partitioned by source.
-        double halfSaturation = Compound == Compound.Glucose ? 1200 : 800;
         return Math.Min(transport, throughput) * Available / (pool + halfSaturation);
     }
 }

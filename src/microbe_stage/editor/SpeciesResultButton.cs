@@ -6,14 +6,6 @@ using Godot;
 /// </summary>
 public partial class SpeciesResultButton : Button
 {
-    /// <summary>
-    ///   Adds a suffix to the population number so that they are not shown in a confusing way to the player.
-    ///   This is done so that the base numbers are nice and small to understand, but for realism and to avoid
-    ///   players complaining, we add a suffix to pretend that the real value is much, much higher.
-    /// </summary>
-    [Export]
-    public string AmountSuffix = Constants.MICROBE_POPULATION_SUFFIX;
-
 #pragma warning disable CA2213
     [Export]
     private Label nameLabel = null!;
@@ -85,11 +77,21 @@ public partial class SpeciesResultButton : Button
         }
     }
 
-    public void DisplayPopulation(long newPopulation, long oldPopulation, bool showNewInPatchIndicator)
+    public void DisplayPopulation(long newPopulation, long oldPopulation, bool showNewInPatchIndicator,
+        bool global = false)
     {
         partialExtinctionIndicator.Visible = newPopulation < 1;
 
-        resultPatchPopulation.Text = $"{newPopulation} {AmountSuffix}";
+        if (shownForSpecies is MicrobeSpecies)
+        {
+            var value = global ? MicrobePopulation.SampleTotal(newPopulation) :
+                MicrobePopulation.Density(newPopulation);
+            resultPatchPopulation.Text = value.ToString();
+        }
+        else
+        {
+            resultPatchPopulation.Text = $"{newPopulation} {Constants.MICROBE_POPULATION_SUFFIX}";
+        }
 
         var difference = newPopulation - oldPopulation;
 

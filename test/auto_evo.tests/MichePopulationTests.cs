@@ -154,6 +154,48 @@ public class MichePopulationTests
         AssertThat(glucose.Uptake(cell, patch, cache, 1200, 0)).IsLess(chain);
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ProteinActivityIsIndependentOfWhichStrainIsScoredFirst(bool specialistFirst)
+    {
+        var fixture = CreateFixture(2);
+        var normal = fixture.Species[0];
+        var enhanced = fixture.Species[1];
+        enhanced.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades
+        {
+            Protein = new ProteinAdaptation(4, 0, 0, 0, 0),
+        };
+        enhanced.OnEdited();
+
+        var cache = new SimulationCache(fixture.Settings);
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var atp = SimulationParameters.GetCompound(Compound.ATP);
+        var biome = fixture.Patch.Biome;
+        cache.GetCompoundGeneratedFrom(glucose, atp, specialistFirst ? enhanced : normal, biome);
+        float baseline = cache.GetCompoundGeneratedFrom(glucose, atp, normal, biome);
+        float adapted = cache.GetCompoundGeneratedFrom(glucose, atp, enhanced, biome);
+        AssertThat(baseline).IsGreater(0.0f);
+        AssertThat(adapted / baseline).IsGreater(1.299f).IsLess(1.301f);
+    }
+
+    [TestCase]
+    public void LargerBacteriaPayForBiomassEvenWithTheSameSystems()
+    {
+        var fixture = CreateFixture();
+        var cache = new SimulationCache(fixture.Settings);
+        var small = fixture.Species[0];
+        var large = fixture.Species[2];
+        small.Morphology = new MorphologySettings(0, 0, 0, -50);
+        large.Morphology = new MorphologySettings(0, 0, 0, 100);
+        small.OnEdited();
+        large.OnEdited();
+
+        var biome = fixture.Patch.Biome;
+        float reference = MichePopulation.CalculateIndividualCost(fixture.Species[1], biome, cache);
+        AssertThat(MichePopulation.CalculateIndividualCost(small, biome, cache)).IsLess(reference);
+        AssertThat(MichePopulation.CalculateIndividualCost(large, biome, cache)).IsGreater(reference);
+    }
+
     [TestCase]
     public void PredictionDoesNotWithdrawGlucoseAndConsumptionDependsOnActualAwards()
     {

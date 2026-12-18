@@ -172,9 +172,9 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
 
     public static double ScalePopulationByType(Species speciesType, double rawPopulation)
     {
-        // To not confuse the player that might see a 1 as the population but still seeing plenty of their species,
-        // scale up the displayed numbers.
-        if (speciesType is MicrobeSpecies or MulticellularSpecies)
+        // Microbe counts now represent a standard sample. Keep the previous display scale for
+        // multicellular organisms, where an individual contains a variable number of cells.
+        if (speciesType is MulticellularSpecies)
         {
             // Scale is trillions to make it somewhat realistic for the entire oceans of microbes
             rawPopulation *= Constants.MICROBE_POPULATION_MULTIPLIER;

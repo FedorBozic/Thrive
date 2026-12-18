@@ -437,8 +437,9 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
         foreach (var species in SelectedPatch.SpeciesInPatch.Keys.OrderBy(s => s.FormattedName,
                      StringComparer.CurrentCulture))
         {
+            long count = SelectedPatch.GetSpeciesSimulationPopulation(species);
             speciesList.AppendLine(Localization.Translate("SPECIES_WITH_POPULATION").FormatSafe(
-                species.FormattedNameBbCode, SelectedPatch.GetSpeciesSimulationPopulation(species)));
+                species.FormattedNameBbCode, species is MicrobeSpecies ? MicrobePopulation.Density(count) : count));
         }
 
         speciesInfoDisplay.ExtendedBbcode = speciesList.ToString();
@@ -848,7 +849,9 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
         }
         else
         {
-            migrationStatusLabel.Text = Localization.Translate("MIGRATION_STATUS_TEXT")
+            string message = SpeciesToUseForMigrations is MicrobeSpecies ?
+                Localization.Translate("MICROBE_MIGRATION_DENSITY") : Localization.Translate("MIGRATION_STATUS_TEXT");
+            migrationStatusLabel.Text = message
                 .FormatSafe(currentlyEditedMigration.SourcePatch.Name, currentlyEditedMigration.DestinationPatch.Name,
                     currentlyEditedMigration.Amount);
         }

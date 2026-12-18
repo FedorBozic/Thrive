@@ -143,12 +143,10 @@ public partial class ExtinctionBox : CustomWindow
         {
             continueButton.Visible = true;
 
-            double population = ShowContinueAs.Population;
-
-            population = Species.ScalePopulationByType(ShowContinueAs, population);
+            var population = MicrobePopulation.Global(ShowContinueAs, ShowContinueAs.Population);
 
             continueText.ExtendedBbcode = Localization.Translate("CONTINUE_AS_SPECIES")
-                .FormatSafe(ShowContinueAs.FormattedNameBbCode, population.FormatNumber());
+                .FormatSafe(ShowContinueAs.FormattedNameBbCode, population);
             continueText.Visible = true;
         }
         else

@@ -34,6 +34,15 @@ public partial class EvolutionLab : Node
             lease = File.Open(Path.Combine(directory, "worker.lock"), FileMode.OpenOrCreate,
                 FileAccess.ReadWrite, FileShare.None);
 
+            if (arguments[4] == "Calibration")
+            {
+                EvolutionCalibration.Write(directory, seed, target);
+                generation = target;
+                WriteProgress();
+                Finish(0);
+                return;
+            }
+
             if (File.Exists(Checkpoint))
             {
                 world = LoadWorld(Checkpoint);
@@ -166,6 +175,11 @@ public partial class EvolutionLab : Node
     private void SaveProgress()
     {
         SaveWorld(world, Checkpoint);
+        WriteProgress();
+    }
+
+    private void WriteProgress()
+    {
         var progress = Path.Combine(directory, "progress");
         File.WriteAllText(progress + ".tmp", generation.ToString(CultureInfo.InvariantCulture));
         File.Move(progress + ".tmp", progress, true);

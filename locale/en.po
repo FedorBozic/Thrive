@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:30+0100\n"
+"POT-Creation-Date: 2026-12-18 02:57+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -4301,8 +4301,17 @@ msgstr "Microbe Benchmark"
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Microbe camera tilt"
 
+msgid "MICROBE_CELL_DENSITY"
+msgstr "{0:N0} cells/µL"
+
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr "Estimated local density of your species\n{0:N0} cells per microlitre, or about {2:N0} in a {1} µL drop.\nEach member of a colony counts as one cell.\nGlobal totals combine one microlitre from each patch."
+
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Microbe current particles:"
+
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "cells/µL"
 
 msgid "MICROBE_EDITOR"
 msgstr "Microbe Editor"
@@ -4388,6 +4397,9 @@ msgstr "{0}: Found in {1} species"
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]Membranes Data:[/b]"
 
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Migration will lower density in {0} by {2:N0} cells/µL and raise it in {1} by the same amount."
+
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0}: Found in {1} species, averaging {2} each"
 
@@ -4396,6 +4408,12 @@ msgstr "[b]Organelle Upgrades Data:[/b]"
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Microbe movement ripple effect"
+
+msgid "MICROBE_SAMPLED_CELLS"
+msgstr "{0:N0} sampled cells"
+
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "The global total counts cells in a one-microlitre sample from each patch. The mean density across occupied patches is {0:N1} cells/µL. Each cell in a colony counts separately."
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""

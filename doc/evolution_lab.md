@@ -27,6 +27,48 @@ Use the same seeds in different folders to compare scenarios.
 .\Simulate.ps1 -Scenario IronRich -Worlds 2 -Generations 12 -Seed 32 -Output reports/lab/iron
 ```
 
+## Controlled competitions
+
+```powershell
+.\Simulate.ps1 -Scenario Calibration -Worlds 4 -Workers 4 -Seed 101 -Generations 6 -Output reports/lab/calibration
+```
+
+Each worker builds a normal seeded vent world, then runs 436 independent
+competitions in the starting patch. Each pair starts at 100 or 1,000 cells/µL
+per strain. The number of selection rounds defaults to six. The lab reuses
+the game's full scoring paths for the selected food sources, competition,
+uptake limits, costs and demographic update. Food is held constant between
+rounds. Mutation, migration, the player, world effects and chemical settlement
+are excluded. Pressure scores are recalculated after every population change.
+
+| Treatment | What varies | Reference |
+| --- | --- | --- |
+| Supply | Glucose stock of 0.25, 1, 6 or 20 | Identical ancestral strain |
+| Transport | 5%, 15%, 25% or 35% of protein | 20% for transport |
+| Volume | 50%, 75%, 150%, 200% or 400% | Ancestral volume |
+| Protein | Maximum affinity or turnover bias, or quality 4 | Ancestral enzyme |
+| Chain | 3, 4, 5, 7, 8, 12 or 17 cells | Solitary cells |
+| Rosette | 4, 5 or 7 cells | Solitary cells |
+| Breadth | Full investment in iron or sulphide | Half expression of each |
+
+Only the breadth trials use minerals. The iron fraction is 0, 0.5 or 1 of
+a fixed 3,000 energy units from small iron chunks and dissolved sulphide.
+All other trials use each glucose stock. Colony trials include no additional
+grazer or a grazer of 2, 5 or 8 times ancestral volume at a fixed density
+equal to the combined starting density. It affects the avoidance pressure
+without competing for glucose. `Refuge` indicates that adhesion closes a
+feeding window. There is no direct killing in this experiment.
+
+Open `dashboard.html` to filter the pairs. `trials.csv` gives first-round
+costs, intake limits, awards, capacities, selected densities and avoidance
+scores for both strains, followed by final densities. `Used` is the first
+round's combined awarded fraction. `Share` is the final fraction belonging
+to the variant. If both go extinct it is stored as zero and displayed as
+undefined. Each worker publishes a single `trials.json` and progress marker
+when finished. Pause and resume operate between matrices. Choose a fresh
+folder to change the number of rounds. Repeated outcomes in similar vent
+worlds are sensitivity checks, not independent estimates of evolutionary odds.
+
 ## Progress, interruptions and continuation
 
 The default checkpoint interval is 10 generations. Set `-Checkpoint 5` for more frequent saves.
@@ -134,9 +176,23 @@ These thresholds are prompts for investigation. They have no effect on gameplay.
 
 ## Cells, biomass and groups
 
-Microbe population counts living cells in the existing game units. Every member
-of a bacterial colony counts once. Population remains the quantity transferred
-between patches and shown to the player. The lab measures the following additional
+The microbe stage estimates local density in cells per microlitre. Each patch
+contributes an equal one-microlitre sample. One simulation unit is one sampled
+cell, including every member of a bacterial colony. An initial density of
+100 cells/µL corresponds to about 5,000 cells in a 50 µL drop. The HUD shows the
+player species in the current patch, including gameplay changes. The lab uses
+the saved simulation counts for all microbe species after selection and dispersal.
+
+The global total (`population`) pools these samples. Transferring ten units
+lowers one patch by ten cells/µL and raises another by the same amount.
+This preserves existing saves, founding thresholds, death penalties and spawn
+rules. The sampling volume is a display convention. Patch water volumes are
+unknown, so the global total cannot estimate all living cells on the planet.
+
+The lab reports `meanDensity` across every patch, `occupiedDensity` across
+inhabited patches only, `occupiedPatches` and `peakDensity`. Unoccupied worlds
+report zero for all four. When comparing differently sized worlds, use density
+and the number of occupied patches together. The lab measures the following additional
 quantities for each living microbe species and sums them by patch and world.
 
 - **Structural biomass** equals cells times the cost of building one newborn cell

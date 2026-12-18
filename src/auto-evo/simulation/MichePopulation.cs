@@ -79,8 +79,15 @@ public static class MichePopulation
 
         var energyBalanceInfo = cache.GetEnergyBalanceForSpecies(species, biomeConditions);
 
-        return energyBalanceInfo.TotalConsumptionStationary + energyBalanceInfo.TotalMovement
+        float cost = energyBalanceInfo.TotalConsumptionStationary + energyBalanceInfo.TotalMovement
             * species.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;
+
+        // The live ATP balance describes a mature cell. Over an evolutionary interval a fraction of
+        // that budget must also replace lost biomass. The ancestral cell retains its existing cost.
+        if (species is MicrobeSpecies { IsBacteria: true } cell)
+            cost *= 1 + 0.15f * (cell.BiomassPerCell - 1);
+
+        return cost;
     }
 
     /// <summary>
