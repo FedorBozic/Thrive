@@ -7,10 +7,36 @@ using System;
 ///   density in the biome, while Available is an energy budget. Light and prey have no mineral stock.
 /// </summary>
 internal readonly record struct ResourceSupply(Compound Compound, string? Chunk, float Available,
-    double Stock, double MaxWithdrawal, bool IsPrey = false)
+    double Stock, double MaxWithdrawal, Species? Prey = null, long Exposed = 0, double EnergyPerKill = 0,
+    float PreyBiomass = 0)
 {
+    public bool IsPrey => Prey != null;
+
+    public static ResourceSupply FromPrey(Species prey, long opening)
+    {
+        // At most a quarter of the local census is exposed in one step. Keep the old maximum
+        // energy per unit of standing biomass (80% of the gross predation niche estimate).
+        long exposed = Math.Max(0, opening) / 4;
+
+        // Registration can mutate the parent in place before the lab writes its observations.
+        float biomass = PredationEffectivenessPressure.Biomass(prey);
+        if (!float.IsFinite(biomass) || biomass <= 0)
+            biomass = 0;
+
+        double energy = biomass * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER * 3.2;
+        return new ResourceSupply(Compound.Invalid, null, (float)(exposed * energy), 0, 0, prey, exposed, energy,
+            biomass);
+    }
+
     public static ResourceSupply Read(SelectionPressure pressure, Patch patch, SimulationCache cache)
     {
+        if (pressure is PredationEffectivenessPressure target)
+        {
+            // Admission estimate only. During competition use the actual post-split census.
+            var prey = cache.ResolveSpecies(target.Prey);
+            return FromPrey(prey, cache.GetSpeciesPopulation(patch, prey));
+        }
+
         float gross = pressure.GetEnergy(patch, cache);
         if (!float.IsFinite(gross) || gross <= 0)
             return default;
@@ -52,9 +78,6 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
             return new ResourceSupply(compound, null, flux, 0, 0);
         }
 
-        if (pressure is PredationEffectivenessPressure)
-            return new ResourceSupply(Compound.Invalid, null, gross * 0.8f, 0, 0, true);
-
         // Special cases such as endosymbiosis keep their existing host-based budget.
         return new ResourceSupply(Compound.Invalid, null, gross, 0, 0);
     }
@@ -72,7 +95,8 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         {
             // Handling time is shared between potential prey. Capture already includes cell size,
             // colony defences, digestive compatibility, weapons and pursuit.
-            double handling = 10 * Math.Max(0.1f, cache.GetBaseHexSizeForSpecies(species));
+            // One energy unit per predator size unit gives small hunting cohorts a finite intake.
+            double handling = Math.Max(0.1f, cache.GetBaseHexSizeForSpecies(species));
             return handling * (attack / (attack + 0.5)) * Available / (pool + 100);
         }
 

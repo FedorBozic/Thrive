@@ -335,6 +335,17 @@ public class RunResults : IArchivable
         var dataReceiver = results[species].GetEnergyResults(patch);
 
         var nicheDescription = pressure.GetDescription();
+
+        // A founder and its parent can both contribute to the same predation niche.
+        if (pressure is PredationEffectivenessPressure &&
+            dataReceiver.PerNicheEnergy.TryGetValue(nicheDescription, out var previous))
+        {
+            speciesFitness += previous.CurrentSpeciesFitness;
+            speciesEnergy += previous.CurrentSpeciesEnergy;
+            totalFitness += previous.TotalFitness;
+            totalAvailableEnergy += previous.TotalAvailableEnergy;
+        }
+
         dataReceiver.PerNicheEnergy[nicheDescription] = new SpeciesPatchEnergyResults.NicheInfo
         {
             CurrentSpeciesFitness = speciesFitness,

@@ -33,7 +33,7 @@ Use the same seeds in different folders to compare scenarios.
 .\Simulate.ps1 -Scenario Calibration -Worlds 4 -Workers 4 -Seed 101 -Generations 6 -Output reports/lab/calibration
 ```
 
-Each worker builds a normal seeded vent world, then runs 436 independent
+Each worker builds a normal seeded vent world, then runs 676 independent
 competitions in the starting patch. Each pair starts at 100 or 1,000 cells/µL
 per strain. The number of selection rounds defaults to six. The lab reuses
 the game's full scoring paths for the selected food sources, competition,
@@ -54,10 +54,17 @@ are excluded. Pressure scores are recalculated after every population change.
 Only the breadth trials use minerals. The iron fraction is 0, 0.5 or 1 of
 a fixed 3,000 energy units from small iron chunks and dissolved sulphide.
 All other trials use each glucose stock. Colony trials include no additional
-grazer or a grazer of 2, 5 or 8 times ancestral volume at a fixed density
-equal to the combined starting density. It affects the avoidance pressure
-without competing for glucose. `Refuge` indicates that adhesion closes a
-feeding window. There is no direct killing in this experiment.
+grazer or a grazer of 2, 5 or 8 times ancestral volume. The grazer hunts
+both strains without competing for glucose. Its density stays fixed at 5%
+or 200% of one strain's starting density. The 200% treatment matches the
+grazer density in the earlier avoidance-only experiment. `Refuge` means
+adhesion closes the engulfment window for this unarmed grazer.
+
+`TestKilled` and `ControlKilled` measure first-round predation losses.
+`TestLoss` and `ControlLoss` accumulate losses over all rounds, so either
+can exceed the initial cell count as births replace losses. `GrazerEnergy`
+sums all rounds. The report checks it against the biomass of both catches.
+Grazers in the evolving worlds must maintain their own populations.
 
 Open `dashboard.html` to filter the pairs. `trials.csv` gives first-round
 costs, intake limits, awards, capacities, selected densities and avoidance
@@ -139,7 +146,10 @@ For two continuations from generation 12, use `--first 13` to exclude their comm
 
 Generation zero is the initial world. Each later observation follows one seeded
 Auto-Evo run in serial steps, the explorer's world effects and result application.
-The player is protected from extinction and included in population statistics.
+The lab keeps the player species record even if its last population falls below
+the viability threshold. Living player cells contribute to the totals. Check
+`playerPopulation` for the combined count across patches. The report flags
+a final count of zero. No human plays or edits this lineage during the assay.
 The seed of each run is derived from the world seed and generation and written to
 the snapshot. Seeds fix inputs. Evolution can diverge across runs, particularly after
 archive reload. Compare distributions over many worlds and separate resumed samples
@@ -215,7 +225,7 @@ systems add their usual construction costs once. The weights are initial tuning
 choices. The resulting nutrient costs apply to live division, reproductive
 selection and the existing environmental ammonia calculation. Auto-Evo values
 bacterial prey by biomass. Whole-group engulfment still uses physical size.
-Eukaryotes keep their existing reproduction and predation rules.
+Eukaryotes retain their existing reproduction costs and prey size factors.
 
 Snapshots with `BiomassVersion` 1 include `Biomass` and `Groups` in species and
 patch records, and `BiomassPerCell`, `AmmoniaCost` and `PhosphateCost` per species.
@@ -264,9 +274,10 @@ local donor through `Parent`. Group by patch and donor, including the resident,
 to reconcile the starting counts against both the recorded prior and the
 preceding snapshot. A founder retaining its parent's ID still has a separate row.
 
-`Births` and `Deaths` measure net recruitment and losses per outcome.
-Only one can be positive for a given outcome. Starting count plus recruitment
-minus losses gives the selected population before player adjustments and migration.
+`Births` and `Deaths` measure recruitment and losses per outcome.
+With predation, both can be positive. `Deaths` already includes `Killed`.
+Starting count plus recruitment minus losses gives the selected population
+before player adjustments and migration.
 The report checks those identities, founding transfers, growth limits, survival
 and the final patch counts. See the [population step](auto_evo.md#population-step)
 for the current rates. A zero demographic step count means older observations
@@ -275,6 +286,21 @@ lack coverage.
 The dashboard separates survivors above capacity from vacant capacity.
 Both can occur in one world because energy and competition are local.
 Sums of capacities, survivors and vacancies across steps count repeated observations.
+
+### Predation accounting
+
+With `Accounting.PredationVersion` 1, each prey budget has a `Hunt` record.
+Several budgets may share the parent's leaf. Match the prey outcome using
+patch, `Prey` and `PreyFounder`. The biomass per prey is fixed at feeding
+time, before a mutation can change the parent's phenotype. The report checks
+exposure against opening count, reconstructs the catch from handling demand,
+and verifies total energy, shares, deaths and the resulting population.
+
+`preyKilled` counts cells eaten in all patch samples, including `founderKills`.
+`sharedCatches` counts prey cohorts that fed more than one hunter cohort.
+`preyEnergy` and `biomassEaten` sum the energy received and biomass lost.
+These are flows per generation, distinct from the surviving population.
+A zero `predationSteps` count indicates that mortality observations are unavailable.
 
 ### Resource competition
 

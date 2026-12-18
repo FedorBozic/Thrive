@@ -386,6 +386,73 @@ public class MichePopulationTests
     }
 
     [TestCase]
+    public void HuntersShareOneCatchAndPreyLoseThoseCells()
+    {
+        var fixture = CreateFixture();
+        var prey = fixture.Species[0];
+        foreach (var cell in fixture.Species)
+        {
+            cell.IsBacteria = true;
+            cell.Morphology = new MorphologySettings(0, 0, 0, cell == prey ? 0 : 200);
+            cell.OnEdited();
+        }
+
+        var root = new Miche(new CountingPressure(1200, _ => 1));
+        root.AddChild(new Miche(new PredationEffectivenessPressure(prey, 8)));
+        root.AddChild(new Miche(new PredationEffectivenessPressure(prey, 8)));
+        var results = Simulate(fixture, root, true);
+        var patch = fixture.Patch;
+        var first = results.GetPatchEnergyResults(fixture.Species[1])[patch].TotalEnergyGathered;
+        var second = results.GetPatchEnergyResults(fixture.Species[2])[patch].TotalEnergyGathered;
+        AssertThat(first).IsGreater(0.0f).IsEqual(second);
+        AssertThat(results.GetPatchEnergyResults(prey)[patch].TotalEnergyGathered).IsEqual(0.0f);
+
+        // Without a food source 500 cells would survive. Duplicate leaves cannot double the catch.
+        long killed = 500 - results.GetPopulationInPatch(prey, patch);
+        AssertThat(killed).IsGreater(0L).IsLessEqual(250L);
+        AssertThat(Math.Abs(first + second - killed * 0.32 * prey.BiomassPerCell)).IsLess(0.001);
+        AssertThat(patch.SpeciesInPatch[prey]).IsEqual(1000L);
+    }
+
+    [TestCase]
+    public void FounderDefencesAndOpeningReplaceTheOriginalPreyBudget()
+    {
+        var fixture = CreateFixture();
+        var parent = fixture.Species[0];
+        var child = fixture.Species[1];
+        var hunter = fixture.Species[2];
+        foreach (var cell in fixture.Species)
+        {
+            cell.IsBacteria = true;
+            cell.Morphology = new MorphologySettings(0, 0, 0, cell == hunter ? 200 : 0);
+            cell.ColonySize = cell == child ? 5 : 1;
+            cell.OnEdited();
+        }
+
+        var leaves = new List<Miche> { new(new PredationEffectivenessPressure(parent, 8)) };
+        var competition = new ResourceCompetition();
+        var cache = new SimulationCache(fixture.Settings);
+        competition.Opening[parent] = 400;
+        competition.Opening[child] = 600;
+        competition.Opening[hunter] = 100;
+        competition.Prepare(leaves, fixture.Patch, cache, new Dictionary<Species, Species> { { child, parent } });
+        AssertThat(competition.Supplies.Count).IsEqual(2);
+        AssertThat(competition.Supplies[0].Exposed).IsEqual(100L);
+        AssertThat(competition.Supplies[1].Exposed).IsEqual(150L);
+        foreach (var supply in competition.Supplies)
+            competition.Score(leaves[0], supply, fixture.Patch, cache, false);
+
+        AssertThat(competition.Kills[parent]).IsGreater(0L).IsLessEqual(100L);
+        AssertThat(competition.Kills[child]).IsEqual(0L);
+
+        // A retry without this prey must ignore both earlier kills and the original patch census.
+        competition.Opening.Remove(parent);
+        competition.Prepare(leaves, fixture.Patch, cache);
+        AssertThat(competition.Kills.Count).IsEqual(0);
+        AssertThat(competition.Supplies[0].Available).IsEqual(0.0f);
+    }
+
+    [TestCase]
     public void ColonyFormationPreservesCellBiomassAndPredationBudget()
     {
         var fixture = CreateFixture();

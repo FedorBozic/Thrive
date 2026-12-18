@@ -20,7 +20,7 @@ public static class PopulationDynamics
         return supported >= long.MaxValue ? long.MaxValue : (long)supported;
     }
 
-    public static long Advance(long initial, long capacity)
+    public static long Advance(long initial, long capacity, long killed = 0)
     {
         if (initial <= 0)
             return 0;
@@ -43,6 +43,11 @@ public static class PopulationDynamics
             population = capacity + (initial - capacity) / 2;
         }
 
+        // Recruitment and hunting both use opening cohorts. Charge the catch once, before
+        // applying the local viability threshold, so births cannot hide predation deaths.
+        ArgumentOutOfRangeException.ThrowIfNegative(killed);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(killed, population);
+        population -= killed;
         return population >= Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION ? population : 0;
     }
 }

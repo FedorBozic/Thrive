@@ -46,11 +46,17 @@ internal static class EvolutionCalibration
 
                 foreach (int grazer in new[] { 0, 2, 5, 8 })
                 {
-                    foreach (int size in new[] { 3, 4, 5, 7, 8, 12, 17 })
-                        Compare("Chain", $"{size}", opening, stock, new Design(Size: size), grazer);
+                    foreach (int density in grazer == 0 ? new[] { 0 } : new[] { 200, 5 })
+                    {
+                        foreach (int size in new[] { 3, 4, 5, 7, 8, 12, 17 })
+                            Compare("Chain", $"{size}", opening, stock, new Design(Size: size), grazer, density);
 
-                    foreach (int size in new[] { 4, 5, 7 })
-                        Compare("Rosette", $"{size}", opening, stock, new Design(Size: size, Compact: true), grazer);
+                        foreach (int size in new[] { 4, 5, 7 })
+                        {
+                            Compare("Rosette", $"{size}", opening, stock, new Design(Size: size, Compact: true),
+                                grazer, density);
+                        }
+                    }
                 }
             }
         }
@@ -71,7 +77,7 @@ internal static class EvolutionCalibration
         return trials;
 
         void Compare(string axis, string variant, int opening, float stock, Design? design = null, int grazer = 0,
-            float iron = -1)
+            int density = 0, float iron = -1)
         {
             var test = CreateCell(1, design ?? new Design());
             var reference = CreateCell(2, new Design(IronShare: iron >= 0 ? 0.5f : -1));
@@ -80,9 +86,9 @@ internal static class EvolutionCalibration
             patch.AddSpecies(test, opening);
             patch.AddSpecies(reference, opening);
 
-            // Grazers influence avoidance only. They do not receive food awards or change in abundance.
+            // Maintain a fixed grazer density independently of its catch. Only the two strains compete for food.
             if (predator != null)
-                patch.AddSpecies(predator, opening * 2);
+                patch.AddSpecies(predator, opening * density / 100);
 
             cache.Clear();
             var tree = new GenerateMiche(patch, cache, global).GenerateMicheTree(global);
@@ -97,6 +103,17 @@ internal static class EvolutionCalibration
             if (available <= 0 || (iron >= 0 && Math.Abs(available - 3000) > 0.01))
                 throw new InvalidDataException("Missing calibration supply");
 
+            var targets = new List<Miche>();
+            if (predator != null)
+            {
+                tree.GetLeafNodes(targets, node => node.Pressure is PredationEffectivenessPressure prey &&
+                    prey.Prey != predator);
+            }
+
+            var hunting = new ResourceCompetition();
+            long testLoss = 0;
+            long controlLoss = 0;
+            double grazerEnergy = 0;
             Cohort first = default;
             Cohort control = default;
             for (int step = 0; step < rounds; ++step)
@@ -133,8 +150,26 @@ internal static class EvolutionCalibration
                     }
                 }
 
+                if (predator != null)
+                {
+                    hunting.Opening.Clear();
+                    foreach (var (species, population) in patch.SpeciesInPatch)
+                        hunting.Opening.Add(species, population);
+
+                    hunting.Prepare(targets, patch, cache);
+                    for (int i = 0; i < hunting.Supplies.Count; ++i)
+                    {
+                        hunting.Score(targets[hunting.SourceIndices[i]], hunting.Supplies[i], patch, cache,
+                            world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition, onlyConsumer: predator);
+                        foreach (var claim in hunting.Claims)
+                            grazerEnergy += claim.Energy;
+                    }
+                }
+
                 var a = Advance(test, testEnergy, testLimit);
                 var b = Advance(reference, referenceEnergy, referenceLimit);
+                testLoss += a.Killed;
+                controlLoss += b.Killed;
                 if (step == 0)
                 {
                     first = a;
@@ -145,17 +180,21 @@ internal static class EvolutionCalibration
                 Apply(reference, b.Selected);
             }
 
-            trials.Add(new Trial(seed, axis, variant, opening, stock, iron, grazer, available, first, control,
-                patch.GetSpeciesSimulationPopulation(test), patch.GetSpeciesSimulationPopulation(reference)));
+            trials.Add(new Trial(seed, axis, variant, opening, stock, iron, grazer, density, available, first, control,
+                patch.GetSpeciesSimulationPopulation(test), patch.GetSpeciesSimulationPopulation(reference),
+                testLoss, controlLoss, grazerEnergy));
 
             Cohort Advance(MicrobeSpecies cell, float energy, double limit)
             {
                 float cost = MichePopulation.CalculateIndividualCost(cell, patch.Biome, cache);
                 long capacity = PopulationDynamics.Capacity(energy, cost);
-                long selected = PopulationDynamics.Advance(competition.Opening.GetValueOrDefault(cell), capacity);
+                long killed = hunting.Kills.GetValueOrDefault(cell);
+                long selected = PopulationDynamics.Advance(competition.Opening.GetValueOrDefault(cell), capacity,
+                    killed);
                 bool refuge = predator != null && cache.ColonyPreventsFeeding(predator, cell);
                 float avoidance = cache.GetPressureScore(global.GeneralAvoidPredationSelectionPressure, patch, cell);
-                return new Cohort(cost, limit, energy, capacity, selected, refuge, avoidance);
+                return new Cohort(cost, limit, energy, capacity, selected, refuge, avoidance, killed,
+                    cell.BiomassPerCell);
             }
 
             void Apply(MicrobeSpecies cell, long count)
@@ -233,10 +272,11 @@ internal static class EvolutionCalibration
     }
 
     internal readonly record struct Cohort(float Cost, double Limit, float Energy, long Capacity, long Selected,
-        bool Refuge, float Avoidance);
+        bool Refuge, float Avoidance, long Killed, float Biomass);
 
     internal sealed record Trial(long Seed, string Axis, string Variant, int Opening, float Glucose, float Iron,
-        int Grazer, float Available, Cohort Test, Cohort Control, long Final, long ControlFinal);
+        int Grazer, int Density, float Available, Cohort Test, Cohort Control, long Final, long ControlFinal,
+        long TestLoss, long ControlLoss, double GrazerEnergy);
 
     private sealed record Design(int Volume = 100, int Transport = 0, int Quality = 0, int Bias = 0, int Size = 1,
         bool Compact = false, float IronShare = -1);

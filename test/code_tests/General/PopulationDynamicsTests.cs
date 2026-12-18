@@ -22,6 +22,17 @@ public class PopulationDynamicsTests
         Assert.Equal(expected, PopulationDynamics.Advance(initial, capacity));
     }
 
+    [Theory]
+    [InlineData(100, 100, 25, 75)]
+    [InlineData(100, 300, 25, 175)]
+    [InlineData(100, 0, 25, 25)]
+    [InlineData(10, 0, 1, 0)]
+    [InlineData(6, 6, 1, 5)]
+    public void PredationIsChargedOnceBeforeViability(long opening, long capacity, long killed, long expected)
+    {
+        Assert.Equal(expected, PopulationDynamics.Advance(opening, capacity, killed));
+    }
+
     [Fact]
     public void RepeatedStepsConvergeWithoutOvershootOrImmortalRemnants()
     {

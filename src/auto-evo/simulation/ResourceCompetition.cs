@@ -9,11 +9,16 @@ using System.Collections.Generic;
 internal sealed class ResourceCompetition
 {
     private readonly List<Miche> path = new();
-    private readonly List<(Species Species, long Count, double LogScore)> scores = new();
+    private readonly List<(Species Species, long Count, double LogScore, float Attack)> scores = new();
     private readonly List<Miche> leaves = new();
 
     private readonly Dictionary<Compound, double> pools = new();
 
+    private readonly Dictionary<Species, double> accessiblePrey = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Species, int> preyLeaves = new(ReferenceEqualityComparer.Instance);
+
+    public Dictionary<Species, long> Kills { get; } = new(ReferenceEqualityComparer.Instance);
+    public List<int> SourceIndices { get; } = new();
     public List<ResourceSupply> Supplies { get; } = new();
 
     public Dictionary<Species, long> Opening { get; } = new(ReferenceEqualityComparer.Instance);
@@ -50,15 +55,49 @@ internal sealed class ResourceCompetition
         }
     }
 
-    public void Prepare(List<Miche> sources, Patch patch, SimulationCache cache)
+    public void Prepare(List<Miche> sources, Patch patch, SimulationCache cache,
+        Dictionary<Species, Species>? parents = null)
     {
         pools.Clear();
         Supplies.Clear();
-        foreach (var leaf in sources)
+        SourceIndices.Clear();
+        preyLeaves.Clear();
+        accessiblePrey.Clear();
+        Kills.Clear();
+        for (int i = 0; i < sources.Count; ++i)
         {
-            var supply = ResourceSupply.Read(leaf.Pressure, patch, cache);
+            var pressure = sources[i].Pressure;
+            if (pressure is PredationEffectivenessPressure target)
+            {
+                var prey = cache.ResolveSpecies(target.Prey);
+                if (preyLeaves.TryAdd(prey, i))
+                    Add(i, ResourceSupply.FromPrey(prey, Opening.GetValueOrDefault(prey)));
+            }
+            else
+            {
+                Add(i, ResourceSupply.Read(pressure, patch, cache));
+            }
+        }
+
+        // Founders share their parent's path through the tree, but have their own defences,
+        // biomass and opening population. Never charge the same cells to two prey budgets.
+        if (parents != null)
+        {
+            foreach (var (child, parent) in parents)
+            {
+                if (preyLeaves.TryGetValue(parent, out int index) && Opening.TryGetValue(child, out long count) &&
+                    preyLeaves.TryAdd(child, index))
+                {
+                    Add(index, ResourceSupply.FromPrey(child, count));
+                }
+            }
+        }
+
+        void Add(int index, ResourceSupply supply)
+        {
+            SourceIndices.Add(index);
             Supplies.Add(supply);
-            if (supply.Compound != Compound.Invalid || supply.IsPrey)
+            if (supply.Compound != Compound.Invalid)
                 pools[supply.Compound] = pools.GetValueOrDefault(supply.Compound) + supply.Available;
         }
     }
@@ -68,7 +107,7 @@ internal sealed class ResourceCompetition
     ///   weights finite even when pressures use very different units. The scale cancels in each share.
     /// </summary>
     public double Score(Miche leaf, ResourceSupply supply, Patch patch, SimulationCache cache, bool strict,
-        Species? required = null)
+        Species? required = null, Species? onlyConsumer = null)
     {
         path.Clear();
         leaf.BackTraversal(path);
@@ -85,7 +124,10 @@ internal sealed class ResourceCompetition
             if (count <= 0 || species is not MicrobeSpecies and not MulticellularSpecies)
                 continue;
 
-            double score = LogPerformance(species, patch, cache);
+            if (onlyConsumer != null && species != onlyConsumer)
+                continue;
+
+            double score = LogPerformance(species, patch, cache, supply.Prey, out float attack);
             if (!double.IsFinite(score))
             {
                 // Migration checks the proposed cohort first and can skip unrelated sources.
@@ -95,26 +137,40 @@ internal sealed class ResourceCompetition
                 continue;
             }
 
-            scores.Add((species, count, score));
+            scores.Add((species, count, score, attack));
             best = Math.Max(best, score);
         }
 
         double total = 0;
-        foreach (var (species, count, score) in scores)
+        double demand = 0;
+        foreach (var (species, count, score, attack) in scores)
         {
             // Strict competition magnifies biological differences without squaring the population.
             double performance = Math.Exp((score - best) * (strict ? 2 : 1));
             double weight = count * performance;
-            float attack = supply.IsPrey ? cache.GetPressureScore(leaf.Pressure, patch, species) : 0;
-            double uptake = count * supply.Uptake(species, patch, cache, pool, attack);
+            double food = supply.IsPrey ? AccessiblePrey(species, patch, cache) : pool;
+            double uptake = count * supply.Uptake(species, patch, cache, food, attack);
             if (!double.IsFinite(uptake) || uptake <= 0 || weight <= 0)
                 continue;
 
             Claims.Add(new Claim(species, performance, weight, uptake));
             total += weight;
+            demand += uptake;
         }
 
-        Distribute(Claims, supply.Available, total);
+        double available = supply.Available;
+        if (supply.Prey is { } prey && available > 0)
+        {
+            // Hunters increasingly encounter the same exposed prey. Pool their effort before
+            // rounding to whole deaths, then share only the energy of that single catch.
+            // Even a rounded-up catch must fit within the hunters' combined handling limits.
+            double expected = supply.Exposed * (demand / (available + demand));
+            long killed = (long)Math.Min(Math.Floor(expected + 0.5), demand / supply.EnergyPerKill);
+            Kills.Add(prey, killed);
+            available = killed * supply.EnergyPerKill;
+        }
+
+        Distribute(Claims, available, total);
         return total;
     }
 
@@ -138,9 +194,9 @@ internal sealed class ResourceCompetition
         float cost = MichePopulation.CalculateIndividualCost(migrant, target.Biome, cache);
         float energy = 0;
         Prepare(leaves, target, cache);
-        for (int i = 0; i < leaves.Count; ++i)
+        for (int i = 0; i < Supplies.Count; ++i)
         {
-            Score(leaves[i], Supplies[i], target, cache, strict, migrant);
+            Score(leaves[SourceIndices[i]], Supplies[i], target, cache, strict, migrant);
             foreach (var claim in Claims)
             {
                 if (claim.Species != migrant)
@@ -157,8 +213,31 @@ internal sealed class ResourceCompetition
         return false;
     }
 
-    private double LogPerformance(Species species, Patch patch, SimulationCache cache)
+    private double AccessiblePrey(Species predator, Patch patch, SimulationCache cache)
     {
+        if (accessiblePrey.TryGetValue(predator, out double total))
+            return total;
+
+        // Share handling time across edible targets only. An inaccessible colony or the
+        // predator's own population should never dilute the supply of another prey species.
+        foreach (var source in Supplies)
+        {
+            if (source.Prey is { } prey && source.Available > 0 &&
+                PredationEffectivenessPressure.ScoreAgainst(predator, prey, patch, cache) > 0)
+            {
+                total += source.Available;
+            }
+        }
+
+        accessiblePrey.Add(predator, total);
+        return total;
+    }
+
+    private double LogPerformance(Species species, Patch patch, SimulationCache cache, Species? prey,
+        out float attack)
+    {
+        attack = 0;
+
         // Give acquisition and conversion a voice independent of the number of common survival
         // pressures. Geometric means preserve ratios within each pressure and reward specialisation.
         double resource = 0;
@@ -168,7 +247,17 @@ internal sealed class ResourceCompetition
         for (int i = 0; i < path.Count; ++i)
         {
             var pressure = path[i].Pressure;
-            float raw = cache.GetPressureScore(pressure, patch, species);
+            float raw;
+            if (prey != null && i == path.Count - 1)
+            {
+                attack = PredationEffectivenessPressure.ScoreAgainst(species, prey, patch, cache);
+                raw = attack;
+            }
+            else
+            {
+                raw = cache.GetPressureScore(pressure, patch, species);
+            }
+
             if (raw <= 0 || !float.IsFinite(raw))
                 return double.NegativeInfinity;
 

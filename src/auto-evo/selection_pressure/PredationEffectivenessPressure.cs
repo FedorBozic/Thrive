@@ -105,23 +105,7 @@ public class PredationEffectivenessPressure : SelectionPressure
 
     public override float Score(Species species, Patch patch, SimulationCache cache)
     {
-        // No Cannibalism
-        // Compared by ID here to make sure temporary species variants are not allowed to predate themselves
-        if (species.ID == Prey.ID)
-        {
-            return 0.0f;
-        }
-
-        var predatorScore = cache.GetPredationScore(species, Prey, patch.Biome);
-        var reversePredatorScore = cache.GetPredationScore(Prey, species, patch.Biome);
-
-        // Explicitly prohibit circular predation relationships
-        if (reversePredatorScore > predatorScore)
-        {
-            return 0.0f;
-        }
-
-        return predatorScore;
+        return ScoreAgainst(species, Prey, patch, cache);
     }
 
     public override float GetEnergy(Patch patch, SimulationCache cache)
@@ -167,12 +151,37 @@ public class PredationEffectivenessPressure : SelectionPressure
         return $"{Name} ({Prey.FormattedName})";
     }
 
-    private static float PreyEnergy(Species prey, long population)
+    internal static float ScoreAgainst(Species species, Species prey, Patch patch, SimulationCache cache)
+    {
+        // No Cannibalism
+        // Compared by ID here to make sure temporary species variants are not allowed to predate themselves
+        if (species.ID == prey.ID)
+        {
+            return 0.0f;
+        }
+
+        var predatorScore = cache.GetPredationScore(species, prey, patch.Biome);
+        var reversePredatorScore = cache.GetPredationScore(prey, species, patch.Biome);
+
+        // Explicitly prohibit circular predation relationships
+        if (reversePredatorScore > predatorScore)
+        {
+            return 0.0f;
+        }
+
+        return predatorScore;
+    }
+
+    internal static float Biomass(Species prey)
     {
         // The population already counts every member. Colony size affects capture in SimulationCache.
-        float value = prey is MicrobeSpecies { IsBacteria: true } cell ?
+        return prey is MicrobeSpecies { IsBacteria: true } cell ?
             cell.BiomassPerCell :
             prey.GetPredationTargetSizeFactor();
-        return population * value * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
+    }
+
+    private static float PreyEnergy(Species prey, long population)
+    {
+        return population * Biomass(prey) * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
     }
 }

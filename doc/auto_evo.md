@@ -160,10 +160,37 @@ chunk sizes and dissolved forms therefore share one processing capacity.
 Light, heat and radiation use effective process rates directly. For pathways
 producing glucose, the ability to convert it to ATP also limits throughput.
 
-Predation uses the existing capture score with a saturating response, capped
-by handling capacity across the patch's combined prey supply. This represents
-a fraction of prey production. It does not yet model individual kills or
-deduct a second mortality term from the prey. Endosymbiosis keeps its host budget.
+##### Predation and mortality
+
+Each predation leaf identifies a prey species in the patch. The population step
+uses the opening census after the split between a parent and its founders.
+A founder uses the parent's path through the tree with its own capture score,
+biomass and separate census. A failed trial discards both the catch and its
+energy awards. Endosymbiosis keeps its separate host budget.
+
+The provisional exposure ceiling is one quarter of each opening census, rounded
+down. A kill yields 0.32 energy units per unit of structural biomass. For
+non-bacterial targets the existing predation size factor estimates biomass.
+This preserves the previous upper bound of 0.08 energy per unit of standing
+biomass, apart from rounding. These are game balance parameters.
+
+The existing pair score includes relative size, pursuit, digestive compatibility,
+defensive tools and weapons. Engulfment tests the entire colony, while weapons
+can attack individual members. Deaths measure changes in the sampled density
+of cells across the patch. They do not count encounters or entire colonies.
+The avoidance pressure continues to influence foraging performance.
+
+1. Multiply each hunting cohort's opening count by its size in hex equivalents
+   (minimum 0.1) and its capture score divided by that score plus 0.5.
+   Multiply by the target's exposed energy divided by the summed exposed energy
+   of prey accessible to that hunter plus 100. This limits handling across targets.
+2. Sum these energy limits across hunters to get demand D. For each target with
+   exposed energy A, the expected catch is its exposed count times D / (A + D).
+   This accounts for multiple hunters finding the same prey. Round to the nearest
+   individual, capped by how many whole prey the combined handling limits allow.
+3. Split the energy from that catch once, using the same capped competition as
+   for other foods. All cohorts feed simultaneously. A predator can itself be
+   eaten in this interval. No additional chemical stock is created by a death.
 
 A stock is the local amount times spawn density. Only the accepted population
 pass records withdrawals. Each source spends its maximum draw times the
@@ -190,6 +217,8 @@ balance rules are as follows.
   approaches the remaining space near capacity. An empty population cannot grow.
 - When N exceeds K, the supported individuals and half the excess survive. Round the
   excess survivors down. Existing individuals can temporarily exceed capacity.
+- Subtract predation deaths from this result. A cohort can recruit and suffer
+  predation in the same interval. Both processes use its opening population.
 - A population below the viability minimum of five after this step disappears locally.
   Apply the existing player adjustment, external effects and capped migration after
   selection. Arrivals contribute to growth from the following generation.

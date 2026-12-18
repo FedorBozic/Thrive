@@ -229,20 +229,22 @@ public static class MichePopulation
 
         // Each failed pass removes at least one candidate. Only the final allocation is committed.
         var sourceStart = populations.Accounting?.Sources.Count ?? 0;
-        workMemory.Competition.Prepare(workMemory.LeafNodes, patch, cache);
+        var competition = workMemory.Competition;
         bool strict = simulationConfiguration.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
         while (true)
         {
             PrepareDemography(populations, patch, workMemory);
+            competition.Prepare(workMemory.LeafNodes, patch, cache, workMemory.Parents);
             workMemory.Withdrawals.Clear();
-            for (int i = 0; i < workMemory.LeafNodes.Count; ++i)
+            for (int i = 0; i < competition.Supplies.Count; ++i)
             {
-                var node = workMemory.LeafNodes[i];
-                var supply = workMemory.Competition.Supplies[i];
-                double totalScore = workMemory.Competition.Score(node, supply, patch, cache, strict);
+                int leaf = competition.SourceIndices[i];
+                var node = workMemory.LeafNodes[leaf];
+                var supply = competition.Supplies[i];
+                double totalScore = competition.Score(node, supply, patch, cache, strict);
 
                 if (totalScore > 0 || populations.Accounting != null)
-                    AccumulateLeafEnergy(populations, patch, node, trackEnergy, workMemory, totalScore, supply, i);
+                    AccumulateLeafEnergy(populations, patch, node, trackEnergy, workMemory, totalScore, supply, leaf);
             }
 
             if (!workMemory.FirstStep || workMemory.Founders.Count == 0 ||
@@ -327,6 +329,11 @@ public static class MichePopulation
         foreach (var currentSpecies in species)
         {
             energyDictionary.Add(currentSpecies, 0.0f);
+            if (!workMemory.FirstStep && simulationConfiguration.CollectEnergyInformation &&
+                populations.SpeciesHasResults(currentSpecies))
+            {
+                populations.GetPatchEnergyResults(currentSpecies).Remove(patch);
+            }
         }
 
         return true;
@@ -340,6 +347,14 @@ public static class MichePopulation
         if (populations.Accounting is { } accounting)
         {
             source = new PopulationAccounting.Source(patch.ID, leaf, node.Pressure.GetType().Name, supply);
+            if (supply.Prey is { } prey)
+            {
+                source.PreyFounder = workMemory.Founders.Contains(prey);
+                source.Killed = workMemory.Competition.Kills.GetValueOrDefault(prey);
+                foreach (var claim in workMemory.Competition.Claims)
+                    source.Demand += claim.Limit;
+            }
+
             accounting.Sources.Add(source);
         }
 
@@ -391,6 +406,7 @@ public static class MichePopulation
         }
 
         memory.FounderIndices.Clear();
+        memory.Parents.Clear();
         if (memory.Founders.Count > 0)
             AllocateFounders(results.GetPossibleSpeciesList(), memory);
     }
@@ -407,6 +423,7 @@ public static class MichePopulation
                 continue;
 
             memory.FounderIndices.Add(species, i);
+            memory.Parents.Add(species, candidate.ParentSpecies);
             if (!memory.FirstStep)
             {
                 // Subsequent simulation steps advance the same cohort without splitting the parent again.
@@ -478,8 +495,12 @@ public static class MichePopulation
 
             var cost = CalculateIndividualCost(species, patch.Biome, cache);
             var population = PopulationDynamics.Capacity(memory.Energy[species], cost);
-            if (population > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
+            if (population > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION &&
+                PopulationDynamics.Advance(memory.Opening[species], population,
+                    memory.Competition.Kills.GetValueOrDefault(species)) > 0)
+            {
                 continue;
+            }
 
             // Mutation search only changes occupants. The original tree has the same leaf order.
             if (!retry)
@@ -525,7 +546,8 @@ public static class MichePopulation
             long opening = memory.Opening[species];
             bool eligible = opening > 0 && energy > 0;
             long capacity = PopulationDynamics.Capacity(energy, individualCost);
-            long population = PopulationDynamics.Advance(opening, capacity);
+            long killed = memory.Competition.Kills.GetValueOrDefault(species);
+            long population = PopulationDynamics.Advance(opening, capacity, killed);
 
             if (trackEnergy)
                 populations.AddTrackedEnergyConsumptionForSpecies(species, patch, energy, individualCost);
@@ -534,7 +556,7 @@ public static class MichePopulation
             populations.Accounting?.Results.Add(new PopulationAccounting.Outcome(species, patch.ID,
                 founder ? candidates[index].ParentSpecies.ID : null, energy, individualCost,
                 founder ? 0 : populations.GetPopulationInPatch(species, patch), opening, eligible, capacity,
-                population, memory.Occupants.Contains(species)));
+                population, memory.Occupants.Contains(species), killed));
 
             // Registration assigns this population once, either to a new ID or to a displaced parent.
             if (founder)
@@ -559,6 +581,7 @@ public static class MichePopulation
         public readonly HashSet<Species> Occupants = new(ReferenceEqualityComparer.Instance);
         public readonly ResourceCompetition Competition = new();
         public readonly List<(ResourceSupply Source, double Energy)> Withdrawals = new();
+        public readonly Dictionary<Species, Species> Parents = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Species, int> FounderIndices = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Species, (long Remaining, int Count)> Families =
             new(ReferenceEqualityComparer.Instance);

@@ -34,7 +34,7 @@ td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#f
 <section><h2>Largest surviving lineages · latest</h2><div id="leaders"></div></section>
 </div>
 <p>Each patch contributes one microlitre. Sampled cells sum those counts.
-Mean density includes empty patches. Occupied density excludes them. Includes the protected player species. Pathways count species carrying a positive-rate process.
+Mean density includes empty patches. Occupied density excludes them. Player cells count while present. The player record can persist at zero cells. Pathways count species carrying a positive-rate process.
 Source counts use awarded energy and group all prey together. Patch averages indicate availability.
 Biomass uses the starting bacterium as one unit. Groups estimate independent cells and mature colonies.
 See the lab guide for units and diagnostic thresholds.</p>
@@ -49,7 +49,7 @@ meanDensity:'Mean cells/µL',occupiedDensity:'Occupied cells/µL',peakDensity:'P
 biomass:'Structural biomass',biomassPerCell:'Biomass per cell',biomassDominance:'Largest biomass share',
 groups:'Adult group equivalents',colonyGroups:'Mature colony equivalents',colonialCells:'Cells in colonial species',
 colonialBiomass:'Biomass in colonial species',biomassErrors:'Biomass or group discrepancies',
-dominance:'Largest population share',shannon:'Shannon diversity',
+playerPopulation:'Player population across patches',dominance:'Largest population share',shannon:'Shannon diversity',
 simpson:'Gini–Simpson diversity',appearances:'New IDs',losses:'Disappearing IDs',splits:'Recorded splits',mutations:'Recorded mutations',
 designs:'Distinct system combinations',shapeTypes:'Bacterial shapes',meanColonySize:'Mean bacterial target size',
 medianPopulation:'Median population',bacteria:'Bacterial species',volume:'Mean bacterial volume',elongation:'Mean absolute elongation',colonies:'Colony species',
@@ -66,6 +66,11 @@ if(worlds.every(w=>w.accounting.demographicSteps>0)){
   aboveCapacity:'Survivors above capacity',vacantCapacity:'Vacant capacity',founderCells:'Cells transferred to founders',
   limitedFounders:'Splits lacking enough cells',ineligibleEnergy:'Energy awarded without a niche',
   demographicErrors:'Demographic discrepancies'});
+}
+if(worlds.every(w=>w.accounting.predationSteps>0)){
+ Object.assign(names,{preyKilled:'Cells eaten',huntedCohorts:'Cohorts losing prey',sharedCatches:'Catches shared by predators',
+  biomassEaten:'Structural biomass eaten',preyEnergy:'Energy from prey',exposedPrey:'Maximum exposed prey',
+  founderKills:'Founder cells eaten',predationErrors:'Predation discrepancies',births:'Recruitment',deaths:'Deaths including predation'});
 }
 if(worlds.every(w=>w.accounting.resourceSteps>0)){
  Object.assign(names,{stockChanges:'Chemical stock changes',uptakeLimited:'Sources limited by uptake',

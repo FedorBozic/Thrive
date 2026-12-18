@@ -36,6 +36,14 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual(row["occupiedDensity"], 65)
         self.assertEqual(row["peakDensity"], 110)
 
+    def test_player_can_reach_zero_while_the_world_remains_populated(self):
+        observation = sample(1, [50], [1])
+        observation["Player"] = 2
+        row, _ = summarise(observation, set(), {}, {})
+        self.assertEqual(row["playerPopulation"], 0)
+        self.assertEqual(row["population"], 50)
+        self.assertIn("Player lineage has zero sampled cells", diagnose([row])["flags"])
+
     def test_calibration_rejects_asymmetric_controls_and_overdraft(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -221,6 +229,37 @@ class LabTests(unittest.TestCase):
         awards[1]["Performance"] = 1
         outcomes[1]["Opening"] = 0
         self.assertGreater(accounting_metrics(observation)["competitionErrors"], 0)
+
+    def test_predation_reconciles_deaths_even_when_the_prey_grow(self):
+        observation = sample(1, [105, 10], [1])
+        hunt = dict(Prey=1, PreyFounder=False, Biomass=1, EnergyPerKill=0.32, Demand=2, Killed=5, Exposed=25)
+        source = dict(Available=8, Patch=0, IsPrey=True, Hunt=hunt, Unused=6.4, Allocated=1.6,
+                      MaxWithdrawal=0, Stock=0, Awards=[dict(ID=2, Founder=False, Energy=1.6, Performance=1, Limit=2)])
+        food = dict(Available=110, Patch=0, IsPrey=False, Unused=0, Allocated=110, MaxWithdrawal=0, Stock=0,
+                    Awards=[dict(ID=1, Founder=False, Energy=110, Performance=1, Limit=120)])
+        prey = dict(Patch=0, ID=1, Founder=False, Parent=None, Energy=110, Cost=1, Previous=100,
+                    Opening=100, Eligible=True, Capacity=110, Births=10, Deaths=5, Killed=5,
+                    Population=105, HoldsNiche=True)
+        hunter = dict(Patch=0, ID=2, Founder=False, Parent=None, Energy=1.6, Cost=0.16, Previous=10,
+                      Opening=10, Eligible=True, Capacity=10, Births=0, Deaths=0, Killed=0,
+                      Population=10, HoldsNiche=True)
+        ledger = observation["Accounting"] = dict(
+            DemographyVersion=1, CompetitionVersion=2, PredationVersion=1, Outcomes=[prey, hunter],
+            Adjustments=[], Rejections=[], Transfers=[], Budgets=[source, food])
+        row = accounting_metrics(observation)
+        self.assertEqual(row["preyKilled"], 5)
+        self.assertEqual(sum(v for k, v in row.items() if k.endswith("Errors")), 0)
+        prey["Killed"] = 4
+        self.assertGreater(accounting_metrics(observation)["predationErrors"], 0)
+        prey["Killed"] = 5
+        hunt["Biomass"] = 2
+        self.assertGreater(accounting_metrics(observation)["predationErrors"], 0)
+        hunt["Biomass"] = 1
+        source["Awards"][0]["Energy"] = 2
+        self.assertGreater(accounting_metrics(observation)["predationErrors"], 0)
+        source["Awards"][0]["Energy"] = 1.6
+        ledger["Budgets"].append(source)
+        self.assertGreater(accounting_metrics(observation)["predationErrors"], 0)
 
     def test_consumers_release_unused_shares_up_to_their_limits(self):
         weights = {1: 5, 2: 2, 3: 1}

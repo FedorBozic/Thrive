@@ -2,6 +2,7 @@
 using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
+using AutoEvo;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
@@ -21,6 +22,13 @@ public class EvolutionLabTests
             AssertThat(trial.Test.Energy + trial.Control.Energy).IsLessEqual(trial.Available + 0.01f);
             AssertThat((double)trial.Test.Energy).IsLessEqual(trial.Test.Limit + 0.01);
             AssertThat((double)trial.Control.Energy).IsLessEqual(trial.Control.Limit + 0.01);
+            AssertThat(trial.Test.Killed).IsBetween(0L, (long)trial.Opening / 4);
+            AssertThat(trial.Control.Killed).IsBetween(0L, (long)trial.Opening / 4);
+            if (trial.Grazer == 0 || trial.Test.Refuge)
+                AssertThat(trial.TestLoss).IsEqual(0L);
+
+            double eaten = trial.TestLoss * trial.Test.Biomass + trial.ControlLoss * trial.Control.Biomass;
+            AssertThat(System.Math.Abs(trial.GrazerEnergy - 0.32 * eaten)).IsLess(0.001);
             if (trial.Axis != "Supply")
                 continue;
 
@@ -28,15 +36,40 @@ public class EvolutionLabTests
             AssertThat(trial.Final).IsEqual(trial.ControlFinal);
         }
 
-        var crowded = trials.Where(t => t.Axis == "Chain" && t.Grazer == 5 && t.Opening == 1000 && t.Glucose == 6);
+        var crowded = trials.Where(t => t.Axis == "Chain" && t.Grazer == 5 &&
+            t.Density == 200 && t.Opening == 1000 && t.Glucose == 6);
         AssertThat(crowded.Single(t => t.Variant == "3").Test.Refuge).IsFalse();
         AssertThat(crowded.Single(t => t.Variant == "4").Test.Refuge).IsTrue();
         AssertThat(crowded.Single(t => t.Variant == "5").Test.Capacity).IsGreater(0L);
+
+        var protectedChain = crowded.Single(t => t.Variant == "4");
+        var sparse = trials.Single(t => t.Axis == "Chain" && t.Variant == "4" && t.Grazer == 5 &&
+            t.Density == 5 && t.Opening == 1000 && t.Glucose == 6);
+        AssertThat(sparse.Control.Killed).IsGreater(0L).IsLess(protectedChain.Control.Killed);
+        AssertThat(crowded.Single(t => t.Variant == "3").Test.Killed).IsGreater(0L);
+        AssertThat(protectedChain.Final).IsGreater(protectedChain.ControlFinal);
 
         var affinity = trials.Single(t => t.Axis == "Protein" && t.Variant == "Affinity" &&
             t.Glucose == 0.25f && t.Opening == 100);
         AssertThat(affinity.Test.Limit).IsGreater(affinity.Control.Limit);
         AssertThat(affinity.Control.Limit).IsGreater(0.0);
+    }
+
+    [TestCase]
+    public void PreyBiomassIsRecordedBeforeTheParentMutates()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;
+        var prey = (MicrobeSpecies)world.PlayerSpecies;
+        float before = prey.BiomassPerCell;
+        var ledger = new PopulationAccounting();
+        var supply = ResourceSupply.FromPrey(prey, 100);
+        ledger.Sources.Add(new PopulationAccounting.Source(1, 0, "PredationEffectivenessPressure", supply));
+
+        prey.Morphology = new MorphologySettings(0, 0, 0, 200);
+        prey.OnEdited();
+        AssertThat(prey.BiomassPerCell).IsGreater(before);
+        var budget = JsonSerializer.SerializeToElement(ledger.Budgets.Single());
+        AssertThat(budget.GetProperty("Hunt").GetProperty("Biomass").GetSingle()).IsEqual(before);
     }
 
     [TestCase]
@@ -69,6 +102,7 @@ public class EvolutionLabTests
             AssertThat(root.GetProperty("Patches").GetArrayLength()).IsEqual(world.Map.Patches.Count);
 
             var accounting = root.GetProperty("Accounting");
+            AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(1);
             AssertThat(accounting.GetProperty("CompetitionVersion").GetInt32()).IsEqual(2);
             AssertThat(accounting.GetProperty("ResourceChanges").EnumerateArray()
                 .Any(c => c.GetProperty("Consumed").GetDouble() > 0)).IsTrue();
@@ -88,7 +122,7 @@ public class EvolutionLabTests
                 long opening = outcome.GetProperty("Opening").GetInt64();
                 long capacity = outcome.GetProperty("Capacity").GetInt64();
                 AssertThat(outcome.GetProperty("Population").GetInt64())
-                    .IsEqual(AutoEvo.PopulationDynamics.Advance(opening, capacity));
+                    .IsEqual(PopulationDynamics.Advance(opening, capacity, outcome.GetProperty("Killed").GetInt64()));
             }
 
             var loaded = EvolutionLab.LoadWorld(archive);

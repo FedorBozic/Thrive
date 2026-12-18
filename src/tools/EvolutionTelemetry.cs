@@ -30,6 +30,7 @@ internal static class EvolutionTelemetry
             {
                 DemographyVersion = 1,
                 CompetitionVersion = 2,
+                PredationVersion = 1,
                 ResourceChanges = results.ResourceUse.Changes,
                 results.Accounting.Budgets,
                 results.Accounting.Transfers,

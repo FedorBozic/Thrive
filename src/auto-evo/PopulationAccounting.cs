@@ -29,8 +29,9 @@ internal sealed class PopulationAccounting
         r.Eligible,
         r.HoldsNiche,
         r.Capacity,
-        Births = Math.Max(0, r.Population - r.Opening),
-        Deaths = Math.Max(0, r.Opening - r.Population),
+        r.Killed,
+        Births = Math.Max(0, r.Population - r.Opening + r.Killed),
+        Deaths = Math.Max(r.Killed, r.Opening - r.Population),
         r.Energy,
         r.Cost,
         r.Population,
@@ -44,6 +45,17 @@ internal sealed class PopulationAccounting
         s.Available,
         Compound = s.Supply.Compound.ToString(),
         s.Supply.IsPrey,
+        Hunt = s.Supply.Prey is { } prey ? new
+        {
+            Prey = successors.GetValueOrDefault(prey, prey).ID,
+            s.PreyFounder,
+            s.Supply.Exposed,
+            Biomass = s.Supply.PreyBiomass,
+            s.Supply.EnergyPerKill,
+            s.Demand,
+            s.Killed,
+        }
+        : null,
         s.Supply.Chunk,
         s.Supply.Stock,
         s.Supply.MaxWithdrawal,
@@ -65,13 +77,16 @@ internal sealed class PopulationAccounting
     }
 
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
-        long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche);
+        long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed);
 
     internal sealed class Source(int patch, int leaf, string pressure, ResourceSupply supply)
     {
         public readonly List<(Species Recipient, bool Founder, float Energy, double Performance, double Limit)>
             Awards = new();
 
+        public bool PreyFounder { get; set; }
+        public long Killed { get; set; }
+        public double Demand { get; set; }
         public int Patch => patch;
         public int Leaf => leaf;
         public string Pressure => pressure;

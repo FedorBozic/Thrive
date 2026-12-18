@@ -27,14 +27,15 @@ compete for it. Compare their first allocation with their final share of cells.<
 <h2 id="title"></h2><p id="note"></p>
 <div class="legend"><span class="test">■ Variant</span><span class="control">■ Reference</span><span>Centre line marks a tie</span></div>
 <div class="scroll"><table>
-<thead><tr><th>Variant</th><th>Supply used</th><th>Capacity</th><th>Refuge</th><th class="test">Cells/µL</th>
+<thead><tr><th>Variant</th><th>Supply used</th><th>Capacity</th><th>Refuge</th>
+<th class="test loss">Lost</th><th class="control loss">Lost</th><th class="test">Cells/µL</th>
 <th class="control">Cells/µL</th><th class="share">Final share</th><th>%</th></tr></thead>
 <tbody id="results"></tbody></table></div>
 <p>Supply used combines both strains in round one. Capacity is the first round’s energy-supported density of
-the variant. Refuge means the group blocks engulfment by this grazer. Grazers affect avoidance scores only.</p>
+the variant. Refuge means the group blocks engulfment by this grazer. <span id="lossNote">Grazers affect avoidance scores only.</span></p>
 </section>
 <details><summary>Experiment design and raw data</summary>
-<p>Each row is an independent competition. There is no migration, mutation or direct prey mortality.
+<p>Each row is an independent competition. There is no migration or mutation.
 All doses use the same seeded background water conditions. Glucose stock is amount times density.
 Mineral trials supply 3,000 energy units in total. Grazer size is relative to the ancestral cell.
 The final share is undefined if both strains go extinct.</p>
@@ -56,16 +57,22 @@ function field(key,title,values,initial){
  select.onchange=render;
 }
 const choices=k=>[...new Set(data.rows.map(r=>r[k]))];
-field('Axis','Treatment',Object.keys(notes),'Protein');
+const live=data.rows.some(r=>'GrazerEnergy' in r);
+if(live)el('lossNote').textContent='Lost counts cells per µL eaten over all rounds. Grazer density is fixed as a percentage of one strain’s starting density.';
+field('Axis','Treatment',Object.keys(notes),live?'Chain':'Protein');
 field('Seed','World seed',choices('Seed'));
-field('Opening','Starting cells/µL each',choices('Opening'));
-field('Glucose','Glucose stock',choices('Glucose').filter(x=>x>0),1);
+field('Opening','Starting cells/µL each',choices('Opening'),live?1000:100);
+field('Glucose','Glucose stock',choices('Glucose').filter(x=>x>0),live?6:1);
 field('Grazer','Grazer volume',choices('Grazer'),5);
+if(live)field('Density','Grazer density (%)',choices('Density').filter(n=>n>0),200);
 field('Iron','Iron fraction',choices('Iron').filter(x=>x>=0),0.5);
 el('count').textContent=data.trials.toLocaleString()+' pairs · '+data.complete+' / '+data.expected+' worlds';
 function render(){
  const axis=el('Axis').value, mineral=axis==='Breadth', groups=['Chain','Rosette'].includes(axis);
  el('Glucose').parentElement.hidden=mineral||axis==='Supply';el('Grazer').parentElement.hidden=!groups;
+ const hunting=live&&groups&&+el('Grazer').value>0;
+ if(live)el('Density').parentElement.hidden=!hunting;
+ document.querySelectorAll('.loss').forEach(h=>h.hidden=!hunting);
  el('Iron').parentElement.hidden=!mineral;el('title').textContent=axis+' · after '+data.rounds+' rounds';
  el('note').textContent=notes[axis];el('results').replaceChildren();
  for(const r of data.rows){
@@ -73,6 +80,9 @@ function render(){
   const tr=el('results').insertRow(), cell=v=>{const td=tr.insertCell();td.textContent=v;return td};
   cell(axis==='Supply'?r.Glucose+' stock':r.Variant);cell((100*r.Used).toFixed(1)+'%');
   cell(r.TestCapacity.toLocaleString());cell(groups&&r.Grazer?(r.TestRefuge?'Yes':'No'):'—');
+  if(hunting){
+   cell(r.TestLoss.toLocaleString()).className='test';cell(r.ControlLoss.toLocaleString()).className='control';
+  }
   cell(r.Final.toLocaleString()).className='test';cell(r.ControlFinal.toLocaleString()).className='control';
   const share=cell('');
   if(r.Final+r.ControlFinal>0){
