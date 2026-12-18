@@ -53,6 +53,80 @@ public class PopulationDynamicsTests
     }
 
     [Fact]
+    public void StableCellsCanTurnOverWithoutChangingTheCensus()
+    {
+        var rates = OrganicMatterFlux.Reference;
+        var flux = OrganicMatterFlux.Estimate(100, 100, 0, 2, rates);
+        Assert.Equal(10, flux.Replacements);
+        Assert.Equal(0, flux.Recruits);
+        Assert.Equal(0, flux.ShortfallDeaths);
+        Assert.Equal(4, flux.Leakage);
+        Assert.Equal(11, flux.Dissolved);
+        Assert.Equal(13, flux.Particulate);
+        Assert.Equal(24, flux.Production);
+
+        var inert = OrganicMatterFlux.Estimate(100, 100, 0, 2, rates with { Turnover = 0, Leakage = 0 });
+        Assert.Equal(0, inert.Dissolved + inert.Particulate);
+    }
+
+    [Fact]
+    public void ExtinctionThresholdDoesNotTurnSurvivorsIntoDetritus()
+    {
+        var flux = OrganicMatterFlux.Estimate(10, 0, 1, 1, OrganicMatterFlux.Reference);
+        Assert.Equal(5, flux.ShortfallDeaths);
+        Assert.Equal(4, flux.BelowThreshold);
+        Assert.Equal(0, flux.Replacements);
+        Assert.Equal(0, flux.Leakage);
+        Assert.Equal(0.7, flux.Ingested);
+        Assert.Equal(5.3, flux.Dissolved + flux.Particulate, 10);
+    }
+
+    [Fact]
+    public void OnlyUnconsumedPreyIsAvailableToDecomposers()
+    {
+        var rates = OrganicMatterFlux.Reference with { Turnover = 0, Leakage = 0, Ingestion = 1 };
+        var clean = OrganicMatterFlux.Estimate(100, 300, 25, 0.5, rates);
+        Assert.Equal(12.5, clean.Ingested);
+        Assert.Equal(0, clean.GrazingResidue + clean.Dissolved + clean.Particulate);
+        var waste = OrganicMatterFlux.Estimate(100, 300, 25, 0.5, rates with { Ingestion = 0 });
+        Assert.Equal(12.5, waste.GrazingResidue);
+        Assert.Equal(12.5, waste.Dissolved + waste.Particulate);
+    }
+
+    [Fact]
+    public void MaterialBalancesForEveryLocalTransition()
+    {
+        foreach (int opening in new[] { 0, 1, 5, 9, 50, 1000 })
+        {
+            foreach (int capacity in new[] { 0, 1, 5, 50, 1000, 100000 })
+            {
+                foreach (int killed in new[] { 0, opening / 4 })
+                {
+                    const double mass = 0.875;
+                    var f = OrganicMatterFlux.Estimate(opening, capacity, killed, mass, OrganicMatterFlux.Reference);
+                    long selected = PopulationDynamics.Advance(opening, capacity, killed);
+                    Assert.Equal(opening + f.Recruits, selected + f.BelowThreshold + f.ShortfallDeaths + killed);
+                    Assert.Equal(opening * mass + f.Production,
+                        (selected + f.BelowThreshold) * mass + f.Ingested + f.Dissolved + f.Particulate, 8);
+                    Assert.InRange(f.Replacements, 0, Math.Min(selected, capacity));
+                    Assert.True(f.Dissolved >= 0 && f.Particulate >= 0);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void RejectsInvalidMassOrFractions()
+    {
+        var rates = OrganicMatterFlux.Reference;
+        Assert.Throws<ArgumentOutOfRangeException>(() => OrganicMatterFlux.Estimate(2, 2, 0, double.NaN, rates));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            OrganicMatterFlux.Estimate(2, 2, 0, 1, rates with { Turnover = -0.1 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            OrganicMatterFlux.Estimate(2, 2, 0, 1, rates with { Ingestion = 1.1 }));
+    }
+
+    [Fact]
     public void InvalidEnergyCannotGenerateCells()
     {
         Assert.Equal(0, PopulationDynamics.Capacity(10, 0));

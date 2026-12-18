@@ -25,6 +25,7 @@ def observation(path, seed, generation):
             # Implementation costs vary with caching. Keep all candidate, ranking and trial counts.
             for key in ("SearchMs", "PruningMs", "SortingMs", "ReusedDecisions", "StrengthEvaluations"):
                 profile.pop(key, None)
+    sample.pop("ReservoirMs", None)
     seconds = sample.pop("Seconds")
     heap = sample.pop("HeapBytes")
     return sample, seconds, heap

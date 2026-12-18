@@ -314,3 +314,76 @@ and compete together from the next step.
 
 These rates describe net changes during an Auto-Evo interval. The model does not
 simulate individual divisions. Resource withdrawals take effect when world time advances.
+
+##### Organic matter production
+
+The accepted local selection step estimates material flows even outside
+the laboratory. It captures structural mass before registration can
+change a parent in place. Use newborn biomass per microbe, counting each member
+of a colony once. For multicellular species the predation size factor is a proxy.
+Only the last successful competition pass contributes. Split founders enter
+with their own assigned cells and unit mass. Migration, player adjustments
+and the mass difference between parent and offspring designs fall outside
+this boundary. The lab records individual contributions. The world receives
+the aggregate release, but no consumer can use it yet.
+
+Let N denote the opening count after splitting, K food-supported capacity,
+H actual kills and V the survivors after the viability threshold. Reconstruct
+recruits and shortfall deaths from the demographic result **before** applying
+that threshold and with the catch added back. Track survivors falling below
+five separately. Their fate is unknown. In particular, losing a patch or
+transferring a founder does not create a corpse.
+
+The supported count is the smallest of K, V and the opening cells left after
+shortfall deaths and H. The following fractions are provisional scenarios per
+selection step. They are independent of the elapsed geological time.
+
+- Replace 10% of supported cells. Count equal births and deaths even when
+  density is stable. Use fractional expectations, with no extra random draws.
+- Estimate release from living cells at 2% of supported biomass. Include it in
+  gross synthesis required. This is an assumed cost, not a measurement of
+  carbon fixation, photosynthetic overflow or energy expenditure.
+- Reserve 70% of killed biomass for the predators. Only the remaining 30%
+  joins the debris from shortfall and replacement deaths. This split is
+  independent of the existing prey energy yield and never pays it again.
+- Dissolve 35% of that debris and add the live release. The rest of the debris
+  is particulate. Neither fraction says how much is immediately digestible.
+
+For each cohort, opening biomass plus required synthesis equals selected
+biomass plus material below threshold, ingested biomass, dissolved release
+and particulate release. Synthesis includes recruitment, replacement and
+live release. This is a structural material balance within one cohort.
+There is no conversion between these units and glucose amounts, elemental
+carbon or ATP. A future recycling model must fund production, account for
+respiratory losses and avoid charging the same detritus to multiple consumers.
+
+##### Persistent organic stocks
+
+Each patch snapshot stores dissolved (DOM) and particulate (POM) organic
+material per equal one-microlitre sample. A new patch starts with a finite
+25 units of dissolved material and no particles. Older snapshots (versions
+1 and 2) have no recorded inventory and load empty. Snapshot version 3
+saves both pools, including zeros. Neither pool has a replenishment target.
+
+`ResourceUse.Begin` advances the entire map once per committed population
+step. Predictions record releases only in their own results. Empty patches
+still exchange and lose material. Perform these operations in order.
+
+1. Mineralise 20% of opening DOM and 5% of opening POM. Convert another
+   15% of opening POM into DOM. These losses represent a terminal sink
+   outside the organic ledger. They do not credit ambient compounds or ATP.
+2. Exchange dissolved material across each connection. Transfer 25% of
+   the positive difference in remaining DOM, divided by the larger of the
+   two neighbour counts. Equal concentrations produce no net exchange.
+3. Move 30% of the remaining particles to adjacent, deeper layers, split
+   equally. A destination must be in the same region and start at or below
+   the source layer's bottom. Ignore unknown or zero-depth intervals.
+   With no deeper neighbour the particles stay in place.
+4. Apply all incoming and outgoing transfers simultaneously. Deposit the
+   current local release last. No transferred material moves twice during
+   this step and a cell's death cannot support the same selection round.
+
+These percentages are provisional step fractions, independent of real
+elapsed time. Organic stocks never enter a feeding budget, and they remain
+separate from existing marine snow, cloud and mineral resources. The next
+step can inspect only the closing stock, never the accumulated sum of releases.

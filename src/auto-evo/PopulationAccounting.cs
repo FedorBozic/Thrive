@@ -41,6 +41,16 @@ internal sealed class PopulationAccounting
         r.Population,
     });
 
+    // Capture cell mass at selection, before a successor can replace its parent in place.
+    // Resolve IDs here, after registration, just as for the matching demographic outcomes.
+    public IEnumerable<object> OrganicMatter => Results.Select(r => new
+    {
+        successors.GetValueOrDefault(r.Species, r.Species).ID,
+        r.Patch,
+        Founder = r.Parent.HasValue,
+        r.Flux,
+    });
+
     public IEnumerable<object> Budgets => Sources.Select(s => new
     {
         s.Patch,
@@ -84,7 +94,8 @@ internal sealed class PopulationAccounting
     }
 
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
-        long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed);
+        long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed,
+        OrganicMatterFlux Flux);
 
     /// <summary>
     ///   The first two counts concern individual size mutations. The last two concern complete

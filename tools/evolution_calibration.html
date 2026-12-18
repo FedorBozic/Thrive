@@ -34,6 +34,25 @@ compete for it. Compare their first allocation with their final share of cells.<
 <p>Supply used combines both strains in round one. Capacity is the first round’s energy-supported density of
 the variant. Refuge means the group blocks engulfment by this grazer. <span id="lossNote">Grazers affect avoidance scores only.</span></p>
 </section>
+<section id="columns" hidden>
+<h2>Where does organic material accumulate?</h2>
+<p>Only the surface receives fresh material from the recovery experiments. Each column starts with
+25 dissolved units per layer unless indicated. The table averages closing stocks over all rounds,
+including extinct populations. Material cannot yet feed any cell.</p>
+<div class="scroll"><table><thead><tr><th>Treatment</th><th>Surface</th><th>Middle</th><th>Deep</th>
+<th>Total</th></tr></thead><tbody id="columnRows"></tbody></table></div>
+<a class="test" href="columns.csv">Download every layer balance</a>
+</section>
+<section id="organics" hidden>
+<h2>How much organic matter would be released?</h2>
+<p>Each scenario reuses the same shortage and recovery histories. Values average one round across all worlds
+and treatments of the focal strain, including rounds after extinction. Fixed rivals and grazers contribute no debris.</p>
+<div class="scroll"><table><thead><tr><th>Assumptions</th><th>Dissolved</th><th>Particulate</th>
+<th>Total released</th><th>Change from reference</th></tr></thead><tbody id="organicRows"></tbody></table></div>
+<p>Reference rates per step assume 10% replacement, 2% live release, 70% of prey taken by predators and
+35% of debris dissolved. One unit equals the biomass of a newborn ancestral cell. No release enters the food supply.</p>
+<a class="test" href="organic.csv">Download every treatment and round</a>
+</section>
 <section id="invasions" hidden>
 <h2>Can a rare strain establish?</h2>
 <p id="invasionNote"></p>
@@ -150,6 +169,29 @@ field('Grazer','Grazer volume',choices('Grazer'),5);
 if(live)field('Density','Grazer density (%)',choices('Density').filter(n=>n>0),200);
 field('Iron','Iron fraction',choices('Iron').filter(x=>x>=0),0.5);
 el('count').textContent=data.trials.toLocaleString()+' pairs · '+data.complete+' / '+data.expected+' worlds';
+if(data.columns.length){
+ el('columns').hidden=false;
+ const labels={Reference:'Reference',Closed:'No exchange',NoPrimordial:'No initial stock',
+  NoDiffusion:'No diffusion',NoSinking:'No sinking',NoLoss:'No mineralisation',
+  Sterile:'Initial stock only',Pulse:'First release only, no initial stock'};
+ for(const r of data.columns){
+  const row=el('columnRows').insertRow();
+  row.insertCell().textContent=labels[r.name];
+  for(const v of [...r.layers,r.layers.reduce((a,b)=>a+b,0)])row.insertCell().textContent=v.toFixed(2);
+ }
+}
+if(data.matter.length){
+ el('organics').hidden=false;
+ const labels={Reference:'Reference',MortalityOnly:'No turnover or live release',NoTurnover:'No turnover',
+  FastTurnover:'30% turnover',CleanCatch:'100% of prey ingested',MessyCatch:'40% of prey ingested',
+  MoreSoluble:'70% of debris dissolved'};
+ const first=data.matter.find(t=>t.name==='Reference'),total=first.dissolved+first.particulate;
+ for(const r of data.matter){
+  const row=el('organicRows').insertRow(),sum=r.dissolved+r.particulate;
+  for(const v of [labels[r.name],r.dissolved.toFixed(2),r.particulate.toFixed(2),sum.toFixed(2),
+   total?(100*(sum/total-1)).toFixed(1)+'%':'-'])row.insertCell().textContent=v;
+ }
+}
 function invasionTable(){
  if(!data.invasions)return;
  el('invasions').hidden=false;el('invasionRows').replaceChildren();

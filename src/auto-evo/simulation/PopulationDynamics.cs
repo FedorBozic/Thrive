@@ -22,6 +22,13 @@ public static class PopulationDynamics
 
     public static long Advance(long initial, long capacity, long killed = 0)
     {
+        long population = BeforeViability(initial, capacity, killed);
+        return population >= Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION ? population : 0;
+    }
+
+    // Keep the census threshold separate from observed mortality in the laboratory.
+    internal static long BeforeViability(long initial, long capacity, long killed)
+    {
         if (initial <= 0)
             return 0;
 
@@ -47,7 +54,6 @@ public static class PopulationDynamics
         // applying the local viability threshold, so births cannot hide predation deaths.
         ArgumentOutOfRangeException.ThrowIfNegative(killed);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(killed, population);
-        population -= killed;
-        return population >= Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION ? population : 0;
+        return population - killed;
     }
 }

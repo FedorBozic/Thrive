@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
 
 /// <summary>
 ///   Physical withdrawals owed by one finished Auto-Evo run. Only world time advancement commits
@@ -10,10 +12,20 @@ using System.Collections.Generic;
 internal sealed class ResourceUse
 {
     private readonly Dictionary<(int Patch, Compound Compound, string? Chunk), double> requests = new();
+    private readonly Dictionary<int, OrganicReservoir.Stock> releases = new();
     private bool applied;
     private float sulfideSupply = 1;
 
     public List<Change>? Changes { get; private set; }
+
+    public OrganicReservoir.Balance[]? OrganicBalances { get; private set; }
+    public double ReservoirMilliseconds { get; private set; }
+
+    public void RecordRelease(int patch, OrganicMatterFlux flux)
+    {
+        releases[patch] = releases.GetValueOrDefault(patch) +
+            new OrganicReservoir.Stock(flux.Dissolved, flux.Particulate);
+    }
 
     public void Record(Patch patch, ResourceSupply supply, double energy)
     {
@@ -31,6 +43,23 @@ internal sealed class ResourceUse
             throw new InvalidOperationException("Resource use has already been applied");
 
         applied = true;
+
+        // Advance the entire map, including patches without residents. The stock belongs
+        // to the patch, so no material follows a migrating or newly registered species.
+        long start = trackChanges ? Stopwatch.GetTimestamp() : 0;
+        var patches = world.Map.Patches;
+        var balances = OrganicReservoir.Advance(OrganicReservoir.Describe(world.Map),
+            patches.ToDictionary(p => p.Key, p => p.Value.CurrentSnapshot.OrganicMatter), releases,
+            OrganicReservoir.Reference);
+        foreach (var balance in balances)
+            patches[balance.Patch].CurrentSnapshot.OrganicMatter = balance.Closing;
+
+        if (trackChanges)
+        {
+            OrganicBalances = balances;
+            ReservoirMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        }
+
         sulfideSupply = world.WorldSettings.HydrogenSulfideLevel == WorldGenerationSettings.CompoundLevel.None ?
             0 : world.GetEventCompoundProductionCoefficient(Compound.Hydrogensulfide);
         float ironSupply = world.WorldSettings.IronLevel == WorldGenerationSettings.CompoundLevel.None ?

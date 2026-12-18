@@ -82,7 +82,28 @@ public class EvolutionLabTests
     [TestCase]
     public void RecoveryTracksShortagesWithoutResurrectionOrHuntingProtectedChains()
     {
-        var rows = EvolutionCalibration.RunRecovery(101);
+        var organic = new List<EvolutionCalibration.OrganicTrial>();
+        var rows = EvolutionCalibration.RunRecovery(101, organic);
+        AssertThat(organic.Count).IsEqual(7 * rows.Count);
+        var columns = EvolutionCalibration.RunColumns(rows, organic).ToList();
+        AssertThat(columns.Count).IsEqual(8 * rows.Count);
+        AssertThat(columns.Where(c => c.Treatment == "Closed").All(c =>
+            c.Changes[2].Closing.Particulate == 0)).IsTrue();
+        AssertThat(columns.Any(c => c.Treatment == "NoPrimordial" && c.Changes[2].Closing.Particulate > 0))
+            .IsTrue();
+        AssertThat(columns.Where(c => c.Treatment == "Sterile").All(c =>
+            c.Changes.All(b => b.Release == default && b.Closing.Particulate == 0))).IsTrue();
+        foreach (var trial in organic)
+        {
+            var step = rows[trial.RecoveryIndex];
+            var flux = trial.Flux;
+            if (step.Opening == 0)
+                AssertThat(flux.Dissolved + flux.Particulate).IsEqual(0.0);
+
+            if (trial.Treatment == "CleanCatch" || step.Size == 3)
+                AssertThat(flux.GrazingResidue).IsEqual(0.0);
+        }
+
         AssertThat(rows.Count).IsEqual(576);
         AssertThat(rows.Any(r => r.Killed > 0)).IsTrue();
         AssertThat(rows.Any(r => r.Selected == 0)).IsTrue();
@@ -215,6 +236,23 @@ public class EvolutionLabTests
     }
 
     [TestCase]
+    public void OrganicStockAdvancesWithoutLabAccounting()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var results = new RunResults();
+        var flux = OrganicMatterFlux.Estimate(100, 0, 0, 1, OrganicMatterFlux.Reference);
+        results.ResourceUse.RecordRelease(patch.ID, flux);
+        AssertThat(patch.CurrentSnapshot.OrganicMatter == OrganicReservoir.Primordial).IsTrue();
+        var before = (PatchSnapshot)patch.CurrentSnapshot.Clone();
+        world.OnTimePassed(1, results);
+        AssertThat(before.OrganicMatter == OrganicReservoir.Primordial).IsTrue();
+        AssertThat(patch.CurrentSnapshot.OrganicMatter.Dissolved).IsEqual(20 + flux.Dissolved);
+        AssertThat(patch.CurrentSnapshot.OrganicMatter.Particulate).IsEqual(flux.Particulate);
+        AssertThat(results.ResourceUse.OrganicBalances == null).IsTrue();
+    }
+
+    [TestCase]
     public void CheckpointAndTelemetryPreserveWorld()
     {
         var directory = Directory.CreateTempSubdirectory();
@@ -233,6 +271,9 @@ public class EvolutionLabTests
             AssertThat(root.GetProperty("RunSeed").GetInt64()).IsEqual(17);
             AssertThat(root.GetProperty("Patches").GetArrayLength()).IsEqual(world.Map.Patches.Count);
 
+            var reservoir = root.GetProperty("Reservoir");
+            AssertThat(reservoir.GetProperty("Changes").GetArrayLength()).IsEqual(world.Map.Patches.Count);
+            AssertThat(reservoir.GetProperty("Sites").GetArrayLength()).IsEqual(world.Map.Patches.Count);
             var accounting = root.GetProperty("Accounting");
             AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(2);
             AssertThat(accounting.GetProperty("CompetitionVersion").GetInt32()).IsEqual(2);
@@ -247,6 +288,17 @@ public class EvolutionLabTests
                 AssertThat(award.GetProperty("Performance").GetDouble() is > 0 and <= 1).IsTrue();
 
             var outcomes = accounting.GetProperty("Outcomes").EnumerateArray().ToArray();
+            var matter = accounting.GetProperty("OrganicMatter");
+            AssertThat(matter.GetProperty("Version").GetInt32()).IsEqual(1);
+            var cohorts = matter.GetProperty("Cohorts").EnumerateArray().ToArray();
+            AssertThat(cohorts.Length).IsEqual(outcomes.Length);
+            foreach (var (cohort, outcome) in cohorts.Zip(outcomes))
+            {
+                AssertThat(cohort.GetProperty("ID").GetUInt32()).IsEqual(outcome.GetProperty("ID").GetUInt32());
+                var flux = cohort.GetProperty("Flux");
+                AssertThat(flux.GetProperty("UnitMass").GetDouble() > 0).IsTrue();
+            }
+
             AssertThat(outcomes.Sum(o => o.GetProperty("Previous").GetInt64())).IsEqual(100L);
             AssertThat(outcomes.Sum(o => o.GetProperty("Opening").GetInt64())).IsEqual(100L);
             foreach (var outcome in outcomes)
@@ -281,6 +333,7 @@ public class EvolutionLabTests
             foreach (var (id, patch) in world.Map.Patches)
             {
                 var replay = loaded.Map.Patches[id];
+                AssertThat(replay.CurrentSnapshot.OrganicMatter == patch.CurrentSnapshot.OrganicMatter).IsTrue();
                 AssertThat(replay.Biome.Compounds.Count).IsEqual(patch.Biome.Compounds.Count);
                 foreach (var (compound, value) in patch.Biome.Compounds)
                 {

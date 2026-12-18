@@ -26,8 +26,23 @@ internal static class EvolutionTelemetry
             Seconds = run?.RunDuration.TotalSeconds ?? 0,
             HeapBytes = run?.PeakMemoryUsage ?? 0,
             Player = world.PlayerSpecies.ID,
+            ReservoirMs = results?.ResourceUse.ReservoirMilliseconds ?? 0,
+            Reservoir = new
+            {
+                Version = 1,
+                Rates = OrganicReservoir.Reference,
+                Sites = OrganicReservoir.Describe(world.Map),
+                Stocks = world.Map.Patches.ToDictionary(p => p.Key, p => p.Value.CurrentSnapshot.OrganicMatter),
+                Changes = results?.ResourceUse.OrganicBalances,
+            },
             Accounting = results?.Accounting == null ? null : new
             {
+                OrganicMatter = new
+                {
+                    Version = 1,
+                    Rates = OrganicMatterFlux.Reference,
+                    Cohorts = results.Accounting.OrganicMatter,
+                },
                 DemographyVersion = 1,
                 CompetitionVersion = 2,
                 PredationVersion = 2,

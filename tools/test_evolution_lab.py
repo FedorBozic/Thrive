@@ -9,9 +9,11 @@ import tempfile
 import unittest
 
 from compare_evolution_lab import compare
-from evolution_lab import (access_metrics, accounting_metrics, calibration_report, capped_shares, competition_metrics,
-                           diagnose, hunt_trials, invasion_trials, recovery_trials, resource_metrics, specialist_trials, summarise,
-                           withdrawal_trials)
+from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
+                           balanced_flux, column_trials, reservoir_metrics, reservoir_rows,
+                           calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
+                           invasion_trials, organic_metrics, organic_trials, recovery_trials, resource_metrics,
+                           specialist_trials, summarise, withdrawal_trials)
 
 
 def sample(generation, populations, glucose):
@@ -23,6 +25,124 @@ def sample(generation, populations, glucose):
                for i, n in enumerate(glucose)]
     patches[0]["Population"] = {str(s["ID"]): s["Population"] for s in species}
     return dict(Species=species, Generation=generation, Patches=patches, Events=[], Seconds=0, HeapBytes=0)
+
+
+class ReservoirTests(unittest.TestCase):
+    def setUp(self):
+        self.sites = [dict(ID=i, Region=1, Top=i, Bottom=i+1, Adjacent=[1-i]) for i in (0, 1)]
+        self.opening = {0: (100, 100), 1: (0, 0)}
+        self.releases = {1: (5, 5)}
+
+        def pair(d, p):
+            return dict(Dissolved=d, Particulate=p)
+
+        self.rows = [
+            dict(Patch=0, Opening=pair(100, 100), Release=pair(0, 0), Mineralised=pair(20, 5), Dissolution=15,
+                 Inflow=pair(0, 0), Outflow=pair(23.75, 24), Closing=pair(71.25, 56)),
+            dict(Patch=1, Opening=pair(0, 0), Release=pair(5, 5), Mineralised=pair(0, 0), Dissolution=0,
+                 Inflow=pair(23.75, 24), Outflow=pair(0, 0), Closing=pair(28.75, 29)),
+        ]
+
+    def audit(self):
+        return reservoir_rows(self.sites, self.opening, self.releases, RESERVOIR_RATES, self.rows)
+
+    def test_local_balance_and_delayed_release(self):
+        self.assertEqual(29, self.audit()[1]["ClosingPOM"])
+        self.rows[1]["Inflow"]["Particulate"] = 23
+        self.rows[1]["Closing"]["Particulate"] = 28
+        with self.assertRaises(ValueError):
+            self.audit()
+
+    def test_rejects_horizontal_particle_transport(self):
+        self.sites[1]["Region"] = 2
+        with self.assertRaises(ValueError):
+            self.audit()
+
+    def test_rejects_nonfinite_and_duplicate_entries(self):
+        self.rows[1]["Closing"]["Dissolved"] = math.nan
+        with self.assertRaises(ValueError):
+            self.audit()
+        self.rows[1] = self.rows[0]
+        with self.assertRaises(ValueError):
+            self.audit()
+
+    def test_initial_legacy_and_missing_stock(self):
+        self.assertEqual(({}, None, []), reservoir_metrics({}, None, {}))
+        stock = dict(Dissolved=25, Particulate=0)
+        ledger = dict(Version=1, Sites=self.sites, Stocks={"0": stock, "1": stock},
+                      Changes=None, Rates=RESERVOIR_RATES)
+        sample = dict(Generation=0, Reservoir=ledger, ReservoirMs=0, Patches=[dict(ID=i) for i in (0, 1)])
+        metrics, before, entries = reservoir_metrics(sample, None, {})
+        self.assertEqual(50, metrics["domStock"])
+        self.assertEqual([], entries)
+        with self.assertRaises(ValueError):
+            reservoir_metrics({}, before, {})
+        sample["Reservoir"]["Stocks"]["0"] = dict(Dissolved=0, Particulate=0)
+        with self.assertRaises(ValueError):
+            reservoir_metrics(sample, None, {})
+
+    def test_partial_column_matrix_is_not_a_complete_experiment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "columns.json").write_text("[]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                list(column_trials(folder, [dict(Round=1)], []))
+
+
+class OrganicMatterTests(unittest.TestCase):
+    def setUp(self):
+        self.flux = dict(UnitMass=2, Recruits=0, ShortfallDeaths=0, BelowThreshold=0, Replacements=10,
+                         Ingested=0, GrazingResidue=0, Leakage=4, Dissolved=11, Particulate=13, Production=24)
+        self.row = dict(Patch=6, ID=1, Founder=False, Opening=100, Capacity=100, Killed=0, Population=100)
+        self.cohort = dict(Patch=6, ID=1, Founder=False, Flux=self.flux)
+        self.ledger = dict(Outcomes=[self.row], OrganicMatter=dict(Version=1, Rates=ORGANIC_RATES,
+                                                                 Cohorts=[self.cohort]))
+
+    def test_stable_population_has_two_balanced_flows(self):
+        self.assertEqual(organic_metrics({})["organicSteps"], 0)
+        result = organic_metrics(self.ledger)
+        self.assertEqual(result["organicRelease"], 24)
+        self.assertEqual(result["grossBirths"], result["grossDeaths"])
+        self.assertEqual(result["organicErrors"], 0)
+        for field in self.flux:
+            bad = dict(self.flux, **{field: self.flux[field] + 0.1})
+            self.assertFalse(balanced_flux(bad, ORGANIC_RATES, 100, 100, 0, 100), field)
+
+    def test_rebound_ids_and_patch_totals(self):
+        cohorts = self.ledger["OrganicMatter"]["Cohorts"]
+        self.ledger["Outcomes"].append(dict(self.row, Founder=True))
+        cohorts.append(dict(self.cohort, Founder=True))
+        patches = {}
+        totals = organic_metrics(self.ledger, patches)
+        self.assertEqual(totals["organicErrors"], 0)
+        self.assertEqual(patches[6]["organicRelease"], 48)
+        cohorts.pop()
+        self.assertGreater(organic_metrics(self.ledger)["organicErrors"], 0)
+        cohorts.append(self.cohort)
+        self.assertGreater(organic_metrics(self.ledger)["organicErrors"], 0)
+
+    def test_cutoff_and_predation_cannot_be_recycled_twice(self):
+        flux = dict(UnitMass=1, Recruits=0, ShortfallDeaths=5, BelowThreshold=4, Replacements=0, Ingested=0.7,
+                    GrazingResidue=0.3, Leakage=0, Dissolved=1.855, Particulate=3.445, Production=0)
+        self.assertTrue(balanced_flux(flux, ORGANIC_RATES, 10, 0, 1, 0))
+        for amount in (4, 0.7):
+            bad = dict(flux, Particulate=flux["Particulate"] + amount)
+            self.assertFalse(balanced_flux(bad, ORGANIC_RATES, 10, 0, 1, 0))
+
+    def test_calibration_requires_complete_matched_treatments(self):
+        recovery = [dict(Opening=0, Selected=0, Capacity=0, Killed=0)]
+        flux = {key: int(key == "UnitMass") for key in self.flux}
+        rows = [dict(Treatment=name, RecoveryIndex=0, Rates=rates, Flux=flux)
+                for name, rates in ORGANIC_TREATMENTS.items()]
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            path = folder / "organic.json"
+            path.write_text(json.dumps(rows))
+            self.assertEqual(len(organic_trials(folder, recovery)), 7)
+            for bad in (rows[:-1], rows + rows[:1], [dict(rows[0], Rates={})] + rows[1:]):
+                path.write_text(json.dumps(bad))
+                with self.assertRaises(ValueError):
+                    organic_trials(folder, recovery)
 
 
 class CalibrationTests(unittest.TestCase):
@@ -184,6 +304,18 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual([r["changed"] for r in rows], ["", ""])
         self.assertEqual(rows[1]["candidateHeapBytes"], 101)
         self.assertEqual(rows[1]["referenceSeconds"], 2)
+
+    def test_stock_timing_is_ignored_but_inventory_changes_are_compared(self):
+        for index, root in enumerate(self.roots):
+            folder = root / "world-0001"
+            with gzip.open(folder / "000001.json.gz") as stream:
+                row = json.load(stream)
+            row.update(ReservoirMs=0.1 + index, Reservoir=dict(Stocks={"0": dict(Dissolved=1, Particulate=0)}))
+            self.write_sample(folder, row)
+        self.assertEqual(list(compare(*self.roots, first=1))[0]["changed"], "")
+        row["Reservoir"]["Stocks"]["0"]["Particulate"] = 1
+        self.write_sample(folder, row)
+        self.assertEqual(list(compare(*self.roots, first=1))[0]["changed"], "Reservoir")
 
     def test_profile_timings_are_ignored_but_candidate_counts_are_compared(self):
         for index, root in enumerate(self.roots):

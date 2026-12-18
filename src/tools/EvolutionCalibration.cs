@@ -25,7 +25,17 @@ internal static class EvolutionCalibration
         File.Move(withdrawal + ".tmp", withdrawal, true);
         File.Move(specialists + ".tmp", specialists, true);
         var recovery = Path.Combine(directory, "recovery.json");
-        File.WriteAllText(recovery + ".tmp", JsonSerializer.Serialize(RunRecovery(seed)));
+        var organic = Path.Combine(directory, "organic.json");
+        var material = new List<OrganicTrial>();
+        var shortages = RunRecovery(seed, material);
+        File.WriteAllText(organic + ".tmp", JsonSerializer.Serialize(material));
+        File.Move(organic + ".tmp", organic, true);
+        var columns = Path.Combine(directory, "columns.json");
+        using (var output = File.Create(columns + ".tmp"))
+            JsonSerializer.Serialize(output, RunColumns(shortages, material));
+
+        File.Move(columns + ".tmp", columns, true);
+        File.WriteAllText(recovery + ".tmp", JsonSerializer.Serialize(shortages));
         File.Move(recovery + ".tmp", recovery, true);
         var invasions = Path.Combine(directory, "invasions.json");
         File.WriteAllText(invasions + ".tmp", JsonSerializer.Serialize(RunInvasions(seed)));
@@ -452,7 +462,7 @@ internal static class EvolutionCalibration
     ///   The competing strain and the grazer are maintained externally at fixed densities.
     ///   Only the focal strain is exposed to hunting. Extinction is absorbing in this isolated patch.
     /// </summary>
-    internal static List<Recovery> RunRecovery(long seed)
+    internal static List<Recovery> RunRecovery(long seed, List<OrganicTrial>? organic = null)
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;
         var patch = world.Map.CurrentPatch!;
@@ -541,8 +551,11 @@ internal static class EvolutionCalibration
                 float cost = MichePopulation.CalculateIndividualCost(focal, patch.Biome, cache);
                 long capacity = PopulationDynamics.Capacity(energy, cost);
                 long selected = PopulationDynamics.Advance(opening, capacity, killed);
-                rows.Add(new Recovery(seed, initial, size, competitors, grazers, shortage, round, stock,
-                    opening, energy, cost, capacity, killed, selected));
+                var observation = new Recovery(seed, initial, size, competitors, grazers, shortage, round, stock,
+                    opening, energy, cost, capacity, killed, selected);
+                rows.Add(observation);
+                if (organic != null)
+                    MeasureOrganicMatter(organic, rows.Count - 1, observation, focal.BiomassPerCell);
                 opening = selected;
             }
         }
@@ -634,6 +647,80 @@ internal static class EvolutionCalibration
         }
     }
 
+    // Replay one accepted producer at the surface of a three-layer column. Deeper layers
+    // have no residents. Reset every inventory at the start of each independent history.
+    internal static IEnumerable<ColumnTrial> RunColumns(List<Recovery> recovery, List<OrganicTrial> material)
+    {
+        OrganicReservoir.Site[] sites =
+        [
+            new(0, 0, 0, 200, [1]),
+            new(1, 0, 200, 1000, [0, 2]),
+            new(2, 0, 1000, 4000, [1]),
+        ];
+
+        var rates = OrganicReservoir.Reference;
+        (string Name, OrganicReservoir.Rates Rates)[] treatments =
+        [
+            ("Reference", rates),
+            ("Closed", rates with { Diffusion = 0, Sinking = 0 }),
+            ("NoPrimordial", rates),
+            ("NoDiffusion", rates with { Diffusion = 0 }),
+            ("NoSinking", rates with { Sinking = 0 }),
+            ("NoLoss", rates with { DissolvedLoss = 0, ParticleLoss = 0 }),
+            ("Sterile", rates),
+            ("Pulse", rates),
+        ];
+
+        var opening = new Dictionary<int, OrganicReservoir.Stock>();
+        var release = new Dictionary<int, OrganicReservoir.Stock>();
+        foreach (var (name, treatment) in treatments)
+        {
+            foreach (var trial in material)
+            {
+                if (trial.Treatment != "Reference")
+                    continue;
+
+                var step = recovery[trial.RecoveryIndex];
+                if (step.Round == 1)
+                {
+                    foreach (var site in sites)
+                    {
+                        opening[site.ID] = name is "NoPrimordial" or "Pulse" ?
+                            default : OrganicReservoir.Primordial;
+                    }
+                }
+
+                release[0] = name == "Sterile" || (name == "Pulse" && step.Round > 1) ?
+                    default : new OrganicReservoir.Stock(trial.Flux.Dissolved, trial.Flux.Particulate);
+                var changes = OrganicReservoir.Advance(sites, opening, release, treatment);
+                foreach (var change in changes)
+                    opening[change.Patch] = change.Closing;
+
+                yield return new ColumnTrial(trial.RecoveryIndex, name, treatment, changes);
+            }
+        }
+    }
+
+    // Vary one assumption at a time on exactly the same demographic history. Fixed rivals
+    // and grazers in the recovery experiment do not contribute additional material.
+    private static void MeasureOrganicMatter(List<OrganicTrial> trials, int index, Recovery step, double mass)
+    {
+        var rates = OrganicMatterFlux.Reference;
+        Measure("Reference", rates);
+        Measure("MortalityOnly", rates with { Turnover = 0, Leakage = 0 });
+        Measure("NoTurnover", rates with { Turnover = 0 });
+        Measure("FastTurnover", rates with { Turnover = 0.30 });
+        Measure("CleanCatch", rates with { Ingestion = 1 });
+        Measure("MessyCatch", rates with { Ingestion = 0.4 });
+        Measure("MoreSoluble", rates with { Soluble = 0.70 });
+
+        void Measure(string treatment, OrganicMatterFlux.Rates assumptions)
+        {
+            trials.Add(new OrganicTrial(index, treatment, assumptions, OrganicMatterFlux.Estimate(step.Opening,
+                step.Capacity, step.Killed, mass, assumptions)));
+        }
+    }
+
     private static MicrobeSpecies CreateCell(uint id, Design design)
     {
         var parameters = SimulationParameters.Instance;
@@ -713,6 +800,12 @@ internal static class EvolutionCalibration
     internal sealed record Invasion(long Seed, int Transport, float Supply, int Renewal, bool Rare, int Round,
         float Stock, float Available, double Consumed, long Opening, long Resident, float Energy, float Other,
         float Cost, float OtherCost, long Capacity, long OtherCapacity, long Selected, long OtherSelected);
+
+    internal sealed record ColumnTrial(int RecoveryIndex, string Treatment, OrganicReservoir.Rates Rates,
+        OrganicReservoir.Balance[] Changes);
+
+    internal sealed record OrganicTrial(int RecoveryIndex, string Treatment, OrganicMatterFlux.Rates Rates,
+        OrganicMatterFlux Flux);
 
     internal sealed record Recovery(long Seed, int Initial, int Size, int Competitors, int Grazers, int Shortage,
         int Round, float Stock, long Opening, float Energy, float Cost, long Capacity, long Killed, long Selected);

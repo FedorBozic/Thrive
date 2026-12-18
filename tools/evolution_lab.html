@@ -28,6 +28,18 @@ td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#f
 <svg viewBox="0 0 1060 310" role="img" aria-label="Selected measure by generation"></svg>
 <input type="range" id="cursor" min="0" aria-label="Inspect generation"><div class="bar"><p id="hint"></p>
 <span id="point"></span></div></section>
+<section id="reservoir" hidden>
+<div class="bar"><h2 id="stockTitle">Organic stocks</h2><a style="color:#76e6ca" id="stockCSV">Stock balances (CSV)</a></div>
+<div id="stockTable"></div><p id="stockNote"></p>
+<p>Each sample represents one microlitre. The starting supply is 25 units of dissolved material per patch.
+Only opening stocks can move or decay. Releases enter at the end of selection and cannot feed cells yet.</p>
+</section>
+<section id="organic" hidden>
+<div class="bar"><h2 id="organicTitle">Organic matter</h2><a style="color:#76e6ca" id="organicCSV">Patch data (CSV)</a></div>
+<div id="matterTable"></div><p id="organicNote"></p>
+<p>One unit is the structural biomass of the ancestral cell. Values pool one microlitre per patch for one step.
+Turnover and leakage are assumptions. This material is recorded before migration and remains unavailable as food.</p>
+</section>
 <section><h2>World comparison · latest checkpoints</h2><div id="worlds"></div>
 <p id="starter"></p><p id="flags"></p></section>
 <div class="columns">
@@ -62,6 +74,18 @@ limitedMoves:'Capped transfers',preventedOverdraft:'Population withheld',migrate
 unusedEnergy:'Unallocated energy',discardedEnergy:'Energy awarded to zero outcomes',Oxygen:'Oxygen',Carbondioxide:'Carbon dioxide',Glucose:'Glucose',Iron:'Iron',
 Hydrogensulfide:'Hydrogen sulfide',Ammonia:'Ammonia',Phosphates:'Phosphates',seconds:'Auto-Evo seconds',heapMiB:'Managed heap (MiB)'};
 const hasMass=worlds.every(w=>w.rows.every(r=>'biomass' in r));
+if(worlds.every(w=>w.final.reservoirPatches)){
+ Object.assign(names,{domStock:'Dissolved inventory',pomStock:'Particulate inventory',
+  mineralised:'Mineralised material',dissolvedFromParticles:'Dissolved from particles',
+  domExchange:'Dissolved material exchanged',pomSinking:'Material sinking',reservoirMs:'Stock update (ms)'});
+}
+if(worlds.every(w=>w.accounting.organicSteps>0)){
+ Object.assign(names,{organicRelease:'Organic matter released',dissolved:'Dissolved organic matter released',
+  particulate:'Particulate organic matter released',leakage:'Estimated live release',shortfallMass:'Shortfall mortality (biomass)',
+  turnoverMass:'Replacement turnover (biomass)',grazingResidue:'Uneaten prey (biomass)',ingestedMass:'Material taken by predators',
+  thresholdMass:'Unresolved loss at viability cutoff',production:'Gross synthesis required',grossBirths:'Gross recruitment (cells)',
+  grossDeaths:'Gross mortality (cells)',organicErrors:'Material balance discrepancies'});
+}
 if(worlds.every(w=>w.accounting.demographicSteps>0)){
  Object.assign(names,{births:'Net recruitment',deaths:'Net deaths',capacity:'Supported population',
   aboveCapacity:'Survivors above capacity',vacantCapacity:'Vacant capacity',founderCells:'Cells transferred to founders',
@@ -146,6 +170,27 @@ function inspect(){
   box.title=names[key];n.textContent=fmt(r[key]);box.append(label,n);return box;
  }));
  const mark=el('mark');mark.setAttribute('x1',mark.dataset.step*i+90);mark.setAttribute('x2',mark.dataset.step*i+90);
+ el('reservoir').hidden=!r.reservoirPatches;
+ if(r.reservoirPatches){
+  el('stockTitle').textContent='Closing stock / generation '+i+' / seed '+w.seed;
+  el('stockCSV').href='world-'+String(w.world).padStart(4,'0')+'/reservoirs.csv';
+  el('stockCSV').hidden=w.rows.length<2;
+  table('stockTable',['Sample','Dissolved','Particulate','Total'],[
+   ['All patches',fmt(r.domStock),fmt(r.pomStock),fmt(r.domStock+r.pomStock)],
+   ['Mean per patch',...[r.domStock,r.pomStock,r.domStock+r.pomStock].map(v=>fmt(v/r.reservoirPatches))]]);
+  el('stockNote').textContent=fmt(r.mineralised)+' mineralised, '+fmt(r.dissolvedFromParticles)+
+   ' converted from particles, '+fmt(r.domExchange)+' exchanged by diffusion and '+fmt(r.pomSinking)+
+   ' transported to deeper water across '+r.reservoirPatches+' patches.';
+ }
+ el('organic').hidden=!r.organicSteps;
+ if(r.organicSteps){
+  el('organicTitle').textContent='Estimated release · generation '+i+' · seed '+w.seed;
+  el('organicCSV').href='world-'+String(w.world).padStart(4,'0')+'/organic.csv';
+  table('matterTable',['Source','Shortfall','Turnover','Grazing residue','Live release','Total'],[
+   ['Biomass',r.shortfallMass,r.turnoverMass,r.grazingResidue,r.leakage,r.organicRelease].map((v,j)=>j?fmt(v):v)]);
+  el('organicNote').textContent=fmt(r.dissolved)+' dissolved and '+fmt(r.particulate)+' particulate. '+
+   fmt(r.ingestedMass)+' taken by predators and '+fmt(r.thresholdMass)+' lost at the census cutoff are excluded.';
+ }
  el('paths').textContent='Pathways · generation '+i;
  table('distribution',['Process','Species','Prevalence'],Object.entries(r.pathways).sort((a,b)=>b[1]-a[1]).map(([name,n])=>{
   const bar=document.createElement('meter');bar.max=r.richness;bar.value=n;return [name,n,bar];

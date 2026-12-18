@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using AutoEvo;
 using Godot;
 using Nito.Collections;
 using SharedBase.Archive;
@@ -811,7 +812,9 @@ public class Patch : IArchivable
 /// </summary>
 public class PatchSnapshot : ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
+
+    public OrganicReservoir.Stock OrganicMatter = OrganicReservoir.Primordial;
 
     public double TimePeriod;
 
@@ -857,6 +860,10 @@ public class PatchSnapshot : ICloneable, IArchivable
             ActivePatchEvents = version <= 1 ?
                 new Dictionary<PatchEventTypes, PatchEventProperties>() :
                 reader.ReadObject<Dictionary<PatchEventTypes, PatchEventProperties>>(),
+
+            // An existing ecosystem must not receive a new primordial supply on load.
+            OrganicMatter = version < 3 ? default :
+                new OrganicReservoir.Stock(reader.ReadDouble(), reader.ReadDouble()),
         };
     }
 
@@ -869,6 +876,8 @@ public class PatchSnapshot : ICloneable, IArchivable
         writer.WriteObject(RecordedSpeciesInfo);
         writer.WriteObject(EventsLog);
         writer.WriteObject(ActivePatchEvents);
+        writer.Write(OrganicMatter.Dissolved);
+        writer.Write(OrganicMatter.Particulate);
     }
 
     public void ReplaceSpecies(Species old, Species newSpecies)
@@ -894,6 +903,7 @@ public class PatchSnapshot : ICloneable, IArchivable
         var result = new PatchSnapshot((BiomeConditions)Biome.Clone(), Background)
         {
             TimePeriod = TimePeriod,
+            OrganicMatter = OrganicMatter,
             SpeciesInPatch = new Dictionary<Species, long>(SpeciesInPatch),
             RecordedSpeciesInfo = new Dictionary<Species, SpeciesInfo>(RecordedSpeciesInfo),
 

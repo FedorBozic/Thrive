@@ -1,0 +1,96 @@
+﻿namespace ThriveTest.General;
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AutoEvo;
+using Xunit;
+using static AutoEvo.OrganicReservoir;
+
+public class OrganicReservoirTests
+{
+    [Fact]
+    public void ClosedPatchProcessesOnlyOpeningMaterial()
+    {
+        Site[] map = [new(4, 0, 0, 10, [])];
+        var opening = new Dictionary<int, Stock> { [4] = new(100, 100) };
+        var release = new Dictionary<int, Stock> { [4] = new(30, 10) };
+        var step = Assert.Single(Advance(map, opening, release, Reference));
+        Assert.Equal(new Stock(20, 5), step.Mineralised);
+        Assert.Equal(15, step.Dissolution);
+        Assert.Equal(new Stock(125, 90), step.Closing);
+        Assert.Equal(new Stock(100, 100), opening[4]);
+    }
+
+    [Fact]
+    public void OnlyConnectedDeeperWaterReceivesParticlesAndOnlyOnce()
+    {
+        Site[] map =
+        [
+            new(8, 1, 0, 10, [1, 2, 3, 4]),
+            new(1, 1, 10, 20, [5, 8]),
+            new(2, 1, 10, 20, [8]),
+            new(3, 1, 0, 10, [8]),
+            new(4, 2, 30, 40, [8]),
+            new(5, 1, 20, 30, [1]),
+        ];
+
+        var opening = map.ToDictionary(s => s.ID, _ => new Stock(20, 0));
+        opening[8] = new Stock(20, 100);
+        var step = Advance(map, opening, new Dictionary<int, Stock>(), new Rates(0, 0, 0, 1, 1));
+        Assert.Equal(new double[] { 50, 50, 0, 0, 0, 0 }, step.Select(b => b.Closing.Particulate));
+        Assert.All(step, b => Assert.Equal(20, b.Closing.Dissolved));
+        Assert.Equal(step, Advance(map.Reverse().ToArray(), opening, new Dictionary<int, Stock>(),
+            new Rates(0, 0, 0, 1, 1)));
+    }
+
+    [Fact]
+    public void DiffusionConservesMassAtUnequalDegreesAndDoesNotRelayIncomingStock()
+    {
+        Site[] map = [new(0, 0, 0, 10, [1]), new(1, 0, 0, 10, [0, 2]), new(2, 0, 0, 10, [1])];
+        var opening = map.ToDictionary(s => s.ID, _ => default(Stock));
+        opening[0] = new Stock(100, 0);
+        var rates = new Rates(0, 0, 0, 1, 0);
+        var none = new Dictionary<int, Stock>();
+        var step = Advance(map, opening, none, rates);
+        Assert.Equal(new double[] { 50, 50, 0 }, step.Select(b => b.Closing.Dissolved));
+        opening[0] = default;
+        opening[1] = new Stock(100, 0);
+        step = Advance(map, opening, none, rates);
+        Assert.Equal(new double[] { 50, 0, 50 }, step.Select(b => b.Closing.Dissolved));
+    }
+
+    [Fact]
+    public void SinglePulseCannotRegenerateAfterExhaustion()
+    {
+        Site[] map = [new(1, 0, 0, 100, [2]), new(2, 0, 100, 500, [1])];
+        var opening = map.ToDictionary(s => s.ID, _ => Primordial);
+        var release = new Dictionary<int, Stock> { [1] = new(50, 120) };
+        double total = 220;
+        for (int i = 0; i < 150; ++i)
+        {
+            var step = Advance(map, opening, release, Reference);
+            release.Clear();
+            total -= step.Sum(b => b.Mineralised.Dissolved + b.Mineralised.Particulate);
+            Assert.Equal(total, step.Sum(b => b.Closing.Dissolved + b.Closing.Particulate), 9);
+            opening = step.ToDictionary(b => b.Patch, b => b.Closing);
+        }
+
+        Assert.InRange(total, -1e-10, 1e-8);
+    }
+
+    [Fact]
+    public void RejectsInvalidMaterialAndOverdrawnTransformationRates()
+    {
+        Site[] map = [new(0, 0, 0, 10, [])];
+        var input = new Dictionary<int, Stock> { [0] = new(double.NaN, 1) };
+        Assert.Throws<ArgumentException>(() => Advance(map, input, input, Reference));
+        input[0] = new Stock(1, -1);
+        Assert.Throws<ArgumentException>(() => Advance(map, input, input, Reference));
+        input[0] = default;
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Advance(map, input, input, Reference with { Dissolution = 1 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Advance(map, input, input, Reference with { Diffusion = double.PositiveInfinity }));
+    }
+}

@@ -471,14 +471,271 @@ def access_metrics(ledger):
     return totals
 
 
-def accounting_metrics(sample, previous=None):
+# The lab estimates material released during selection only. The stock and food ledgers
+# remain independent. Check the rates, integer census and mass balance from raw observations.
+ORGANIC_RATES = dict(Turnover=0.10, Leakage=0.02, Ingestion=0.70, Soluble=0.35)
+ORGANIC_TREATMENTS = {
+    "Reference": ORGANIC_RATES,
+    "MortalityOnly": dict(ORGANIC_RATES, Turnover=0, Leakage=0),
+    "NoTurnover": dict(ORGANIC_RATES, Turnover=0),
+    "FastTurnover": dict(ORGANIC_RATES, Turnover=0.30),
+    "CleanCatch": dict(ORGANIC_RATES, Ingestion=1),
+    "MessyCatch": dict(ORGANIC_RATES, Ingestion=0.40),
+    "MoreSoluble": dict(ORGANIC_RATES, Soluble=0.70),
+}
+
+
+def balanced_flux(flux, rates, opening, capacity, killed, closing):
+    """Reconstruct overlapping losses without counting the viability cutoff as mortality."""
+    mass = flux["UnitMass"]
+    if not math.isfinite(mass) or mass <= 0 or not 0 <= killed <= opening or capacity < 0:
+        return False
+    if closing != selected_cells(opening, capacity, killed):
+        return False
+    # Recruits are independent of mortality. A growing small cohort can still fall below five.
+    vacancies = max(0, capacity - opening)
+    potential = 2.0 * opening
+    recruits = math.ceil(potential * vacancies / (potential + vacancies)) if vacancies else 0
+    shortfall = (max(0, opening - capacity) + 1) // 2
+    cutoff = opening + recruits - shortfall - killed - closing
+    if not 0 <= cutoff < 5 or (cutoff and closing):
+        return False
+    supported = min(capacity, closing, opening - shortfall - killed)
+    turnover = supported * rates["Turnover"]
+    leakage = supported * rates["Leakage"] * mass
+    residue = killed * (1 - rates["Ingestion"]) * mass
+    debris = (turnover + shortfall) * mass + residue
+    expected = dict(Recruits=recruits, ShortfallDeaths=shortfall, BelowThreshold=cutoff,
+                    Replacements=turnover, Leakage=leakage, GrazingResidue=residue,
+                    Ingested=killed * mass - residue, Production=(recruits + turnover) * mass + leakage,
+                    Dissolved=leakage + rates["Soluble"] * debris, Particulate=(1 - rates["Soluble"]) * debris)
+    if any(flux[key] < 0 or not math.isclose(flux[key], value, rel_tol=1e-8, abs_tol=1e-9)
+           for key, value in expected.items()):
+        return False
+    return math.isclose(opening * mass + flux["Production"],
+                        (closing + cutoff) * mass + flux["Ingested"] + flux["Dissolved"] + flux["Particulate"],
+                        rel_tol=1e-8, abs_tol=1e-9)
+
+
+def organic_metrics(ledger, patches=None):
+    """Match each material observation to one accepted cohort, including rebound founder IDs."""
+    totals = dict(organicSteps=0, organicErrors=0, organicCohorts=0, openingMass=0, selectedMass=0,
+                  production=0, grossBirths=0, grossDeaths=0, turnoverMass=0, shortfallMass=0,
+                  thresholdMass=0, ingestedMass=0, grazingResidue=0, leakage=0, dissolved=0,
+                  particulate=0, organicRelease=0)
+    if not ledger or "OrganicMatter" not in ledger:
+        return totals
+    material = ledger["OrganicMatter"]
+    if material["Version"] != 1 or material["Rates"] != ORGANIC_RATES:
+        raise ValueError("Unsupported organic matter accounting")
+    totals["organicSteps"] = 1
+    outcomes = {(r["Patch"], r["ID"], r["Founder"]): r for r in ledger["Outcomes"]}
+    totals["organicErrors"] += len(ledger["Outcomes"]) - len(outcomes)
+    for record in material["Cohorts"]:
+        key = record["Patch"], record["ID"], record["Founder"]
+        row = outcomes.pop(key, None)
+        if row is None:
+            totals["organicErrors"] += 1
+            continue
+        flux = record["Flux"]
+        opening, capacity, killed, closing = (row[k] for k in ("Opening", "Capacity", "Killed", "Population"))
+        if not balanced_flux(flux, material["Rates"], opening, capacity, killed, closing):
+            totals["organicErrors"] += 1
+            continue
+        mass = flux["UnitMass"]
+        parts = dict(organicCohorts=1, openingMass=opening * mass, selectedMass=closing * mass,
+                     grossBirths=flux["Recruits"] + flux["Replacements"],
+                     grossDeaths=killed + flux["ShortfallDeaths"] + flux["Replacements"],
+                     production=flux["Production"], turnoverMass=flux["Replacements"] * mass,
+                     shortfallMass=flux["ShortfallDeaths"] * mass, thresholdMass=flux["BelowThreshold"] * mass,
+                     ingestedMass=flux["Ingested"], grazingResidue=flux["GrazingResidue"], leakage=flux["Leakage"],
+                     dissolved=flux["Dissolved"], particulate=flux["Particulate"],
+                     organicRelease=flux["Dissolved"] + flux["Particulate"])
+        for field, amount in parts.items():
+            totals[field] += amount
+        if patches is not None:
+            patch = patches.setdefault(key[0], dict.fromkeys(parts, 0))
+            for field, amount in parts.items():
+                patch[field] += amount
+    totals["organicErrors"] += len(outcomes)
+    return totals
+
+
+def organic_trials(folder, recovery):
+    """Reconcile material for all seven treatments against the unmodified recovery control."""
+    rows = json.loads((folder / "organic.json").read_text(encoding="utf-8"))
+    seen = set()
+    result = []
+    for trial in sorted(rows, key=lambda r: r["RecoveryIndex"]):
+        index, name = trial["RecoveryIndex"], trial["Treatment"]
+        if (not 0 <= index < len(recovery) or (index, name) in seen or name not in ORGANIC_TREATMENTS or
+                trial["Rates"] != ORGANIC_TREATMENTS[name]):
+            raise ValueError(f"Invalid organic treatment in {folder}")
+        seen.add((index, name))
+        step = recovery[index]
+        flux = trial["Flux"]
+        if not balanced_flux(flux, trial["Rates"], step["Opening"], step["Capacity"],
+                             step["Killed"], step["Selected"]):
+            raise ValueError(f"Unbalanced organic material in {folder}")
+        result.append(dict(**step, Treatment=name, **flux))
+    if len(seen) != len(recovery) * len(ORGANIC_TREATMENTS):
+        raise ValueError(f"Incomplete organic matrix in {folder}")
+    return result
+
+
+# Reconstruct the stock independently of the engine, using only the previous census,
+# the map and the accepted local releases. A missing old ledger is not a zero stock.
+RESERVOIR_RATES = dict(DissolvedLoss=0.20, ParticleLoss=0.05, Dissolution=0.15, Diffusion=0.25, Sinking=0.30)
+COLUMN_TREATMENTS = {
+    "Reference": RESERVOIR_RATES,
+    "Closed": dict(RESERVOIR_RATES, Diffusion=0, Sinking=0),
+    "NoPrimordial": RESERVOIR_RATES,
+    "NoDiffusion": dict(RESERVOIR_RATES, Diffusion=0),
+    "NoSinking": dict(RESERVOIR_RATES, Sinking=0),
+    "NoLoss": dict(RESERVOIR_RATES, DissolvedLoss=0, ParticleLoss=0),
+    "Sterile": RESERVOIR_RATES,
+    "Pulse": RESERVOIR_RATES,
+}
+PRIMORDIAL = (25.0, 0.0)
+
+
+def stock_pair(stock):
+    return stock["Dissolved"], stock["Particulate"]
+
+
+def check_stock(observed, expected, context):
+    if any(x < 0 or not math.isfinite(x) or not math.isclose(x, y, rel_tol=1e-9, abs_tol=1e-9)
+           for x, y in zip(observed, expected, strict=True)):
+        raise ValueError(f"Organic inventory mismatch at {context}: {observed} vs {expected}")
+
+
+def reservoir_rows(sites, opening, releases, rates, changes):
+    """Audit every source, destination, chemical transformation and final amount."""
+    by_id = {s["ID"]: s for s in sites}
+    records = {r["Patch"]: r for r in changes}
+    if (len(by_id) != len(sites) or len(records) != len(changes) or by_id.keys() != records.keys()
+            or by_id.keys() != opening.keys() or not releases.keys() <= by_id.keys()):
+        raise ValueError("Missing or duplicated organic inventory records")
+    mobile = {}
+    inflow = {i: [0.0, 0.0] for i in by_id}
+    outflow = {i: [0.0, 0.0] for i in by_id}
+    for i, (d, p) in opening.items():
+        mobile[i] = (d * (1 - rates["DissolvedLoss"]) + p * rates["Dissolution"],
+                     p * (1 - rates["ParticleLoss"] - rates["Dissolution"]))
+    for i, s in by_id.items():
+        adjacent = s["Adjacent"]
+        if (len(set(adjacent)) != len(adjacent) or i in adjacent or
+                any(j not in by_id or i not in by_id[j]["Adjacent"] for j in adjacent)):
+            raise ValueError("Invalid patch connections in organic inventory")
+        below = [j for j in adjacent if by_id[j]["Region"] == s["Region"] and
+                 0 <= s["Top"] < s["Bottom"] <= by_id[j]["Top"] < by_id[j]["Bottom"]]
+        for j in adjacent:
+            if j in below:
+                amount = rates["Sinking"] * mobile[i][1] / len(below)
+                outflow[i][1] += amount
+                inflow[j][1] += amount
+            if j > i:
+                # One signed flux per undirected edge.
+                gradient = mobile[i][0] - mobile[j][0]
+                amount = rates["Diffusion"] * gradient / max(len(adjacent), len(by_id[j]["Adjacent"]))
+                source, target = (i, j) if amount > 0 else (j, i)
+                outflow[source][0] += abs(amount)
+                inflow[target][0] += abs(amount)
+    result = {}
+    for i, r in records.items():
+        d, p = opening[i]
+        release = releases.get(i, (0, 0))
+        mineralised = d * rates["DissolvedLoss"], p * rates["ParticleLoss"]
+        closing = tuple(mobile[i][k] + inflow[i][k] - outflow[i][k] + release[k] for k in (0, 1))
+        check_stock([r["Dissolution"]], [p * rates["Dissolution"]], f"patch {i} dissolution")
+        row = dict(patch=i, dissolution=r["Dissolution"])
+        for field, expected in (("Opening", opening[i]), ("Release", release), ("Mineralised", mineralised),
+                                ("Inflow", inflow[i]), ("Outflow", outflow[i]), ("Closing", closing)):
+            observed = stock_pair(r[field])
+            check_stock(observed, expected, f"patch {i} {field}")
+            row[field + "DOM"], row[field + "POM"] = observed
+        result[i] = row
+    for phase in ("DOM", "POM"):
+        check_stock([math.fsum(r["Inflow" + phase] for r in result.values())],
+                    [math.fsum(r["Outflow" + phase] for r in result.values())], phase + " exchange")
+    return result
+
+
+def reservoir_metrics(sample, previous, patches):
+    ledger = sample.get("Reservoir")
+    if ledger is None and previous is None:
+        return {}, None, []
+    if not ledger or ledger["Version"] != 1 or ledger["Rates"] != RESERVOIR_RATES:
+        raise ValueError("Missing or unsupported organic inventory")
+    sites = ledger["Sites"]
+    stocks = {int(k): stock_pair(v) for k, v in ledger["Stocks"].items()}
+    by_id = {p["ID"]: p for p in sample["Patches"]}
+    if stocks.keys() != by_id.keys() or {s["ID"] for s in sites} != stocks.keys() or len(sites) != len(stocks):
+        raise ValueError("Missing patch stock or site")
+    changes = {}
+    entries = []
+    if sample["Generation"] == 0:
+        if ledger["Changes"] is not None or any(v != PRIMORDIAL for v in stocks.values()):
+            raise ValueError("Incorrect primordial supply")
+    else:
+        if previous is None or previous[0] != sites:
+            raise ValueError("Missing or changed organic inventory map")
+        releases = {i: (r["dissolved"], r["particulate"]) for i, r in patches.items()}
+        changes = reservoir_rows(sites, previous[1], releases, ledger["Rates"], ledger["Changes"])
+        for site in sites:
+            i = site["ID"]
+            row = changes[i]
+            check_stock(stocks[i], (row["ClosingDOM"], row["ClosingPOM"]), f"patch {i} stored stock")
+            entries.append(dict(seed=sample["Seed"], generation=sample["Generation"], biome=by_id[i]["Biome"],
+                                region=site["Region"], top=site["Top"], bottom=site["Bottom"],
+                                openingMass=patches.get(i, {}).get("openingMass", 0), **row))
+    metrics = dict(domStock=math.fsum(v[0] for v in stocks.values()),
+                   pomStock=math.fsum(v[1] for v in stocks.values()), reservoirPatches=len(stocks),
+                   mineralised=math.fsum(r["MineralisedDOM"] + r["MineralisedPOM"] for r in entries),
+                   dissolvedFromParticles=math.fsum(r["dissolution"] for r in entries),
+                   domExchange=math.fsum(r["InflowDOM"] for r in entries),
+                   pomSinking=math.fsum(r["InflowPOM"] for r in entries), reservoirMs=sample["ReservoirMs"])
+    return metrics, (sites, stocks), entries
+
+
+def column_trials(folder, recovery, organic):
+    """Rebuild the three-layer column on the same focal-strain histories as the release controls."""
+    sites = [dict(ID=i, Region=0, Top=i, Bottom=i+1, Adjacent=[j for j in range(3) if abs(i-j) == 1])
+             for i in range(3)]
+    sources = [(r["Dissolved"], r["Particulate"]) for r in organic if r["Treatment"] == "Reference"]
+    trials = json.loads((folder / "columns.json").read_text(encoding="utf-8"))
+    treatments = {}
+    for trial in trials:
+        key = trial["Treatment"], trial["RecoveryIndex"]
+        if key in treatments or trial["Rates"] != COLUMN_TREATMENTS.get(key[0]):
+            raise ValueError(f"Unexpected water column treatment in {folder}")
+        treatments[key] = trial
+    if len(treatments) != len(recovery) * len(COLUMN_TREATMENTS):
+        raise ValueError(f"Incomplete water column experiment in {folder}")
+    for name, rates in COLUMN_TREATMENTS.items():
+        for i, step in enumerate(recovery):
+            if step["Round"] == 1:
+                start = (0, 0) if name in ("NoPrimordial", "Pulse") else PRIMORDIAL
+                opening = dict.fromkeys(range(3), start)
+            release = {} if name == "Sterile" or (name == "Pulse" and step["Round"] > 1) else {0: sources[i]}
+            trial = treatments.get((name, i))
+            if trial is None:
+                raise ValueError(f"Missing water column treatment in {folder}")
+            rows = reservoir_rows(sites, opening, release, rates, trial["Changes"])
+            for layer, row in rows.items():
+                opening[layer] = row["ClosingDOM"], row["ClosingPOM"]
+                yield dict(Seed=step["Seed"], RecoveryIndex=i, Treatment=name, Round=step["Round"],
+                           Shortage=step["Shortage"], **row)
+
+
+def accounting_metrics(sample, previous=None, organic_patches=None):
     """Reconcile the final scoring pass with pre-migration results and observed patch populations."""
     ledger = sample.get("Accounting")
     counts = dict(audited=0, sourcesChecked=0, overdrawn=0, energyErrors=0, populationErrors=0,
                   rejectedFounders=0, acceptedFounders=0, unusedEnergy=0, discardedEnergy=0,
                   moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0, **demographic_metrics(ledger, previous),
                   **competition_metrics(ledger), **resource_metrics(ledger), **predation_metrics(ledger),
-                  **access_metrics(ledger))
+                  **access_metrics(ledger), **organic_metrics(ledger, organic_patches))
     if not ledger:
         return counts
 
@@ -569,7 +826,7 @@ def biomass_metrics(sample):
                 biomassErrors=errors)
 
 
-def summarise(sample, previous, lines, last_resources, previous_local=None):
+def summarise(sample, previous, lines, last_resources, previous_local=None, organic_patches=None):
     species = sample["Species"]
     patches = sample["Patches"]
     events = {e["ID"]: e for e in sample["Events"]}
@@ -685,7 +942,8 @@ def summarise(sample, previous, lines, last_resources, previous_local=None):
                                ("rosette", [t for t in trials if t["Compact"]])):
             for step in ("Proposed", "Passed", "Tested", "Won"):
                 counts[name + step] = sum(t[step] for t in selected)
-    return dict(generation=generation, **counts, **accounting_metrics(sample, previous_local), **biomass_metrics(sample),
+    return dict(generation=generation, **counts, **accounting_metrics(sample, previous_local, organic_patches),
+                **biomass_metrics(sample),
                 pathways=pathways, pigments=pigments, patchGains=rises, patchLosses=falls), ids
 
 
@@ -728,6 +986,10 @@ def diagnose(rows):
             findings.append(f"{name} availability below 10% of initial mean")
     checks = {k: sum(row[k] for row in rows) for k in accounting_metrics({})}
     checks["peakResidents"] = max(row["peakResidents"] for row in rows)
+    if checks["organicErrors"]:
+        findings.append("Organic matter does not balance with accepted local cohorts")
+    if 0 < checks["organicSteps"] < len(rows) - 1:
+        findings.append("Incomplete organic matter observations")
     if checks["predationErrors"]:
         findings.append("Predator awards and prey mortality disagree")
     if checks["accessErrors"]:
@@ -886,6 +1148,10 @@ def calibration_report(output, config):
     recovery = []
     diets = []
     invasions = []
+    organic = []
+    columns = []
+    has_columns = any(output.glob("world-*/columns.json"))
+    has_organic = has_columns or any(output.glob("world-*/organic.json"))
     reciprocal = any(output.glob("world-*/invasions.json"))
     # Older complete matrices predate both longitudinal controls. Once one is present,
     # every completed world must contain both, including after a pause or restart.
@@ -938,7 +1204,13 @@ def calibration_report(output, config):
             specialists.extend(matrix)
             if longitudinal:
                 diets.extend(withdrawal_trials(folder, config["seed"] + index, matrix))
-                recovery.extend(recovery_trials(folder, config["seed"] + index))
+                observed = recovery_trials(folder, config["seed"] + index)
+                recovery.extend(observed)
+                if has_organic:
+                    material = organic_trials(folder, observed)
+                    organic.extend(material)
+                    if has_columns:
+                        columns.extend(column_trials(folder, observed, material))
         if reciprocal:
             invasions.extend(invasion_trials(folder, config["seed"] + index))
         if not rows:
@@ -946,7 +1218,8 @@ def calibration_report(output, config):
         complete += 1
 
     for name, records in (("trials", trials), ("hunts", hunts), ("specialists", specialists),
-                          ("recovery", recovery), ("withdrawal", diets), ("invasions", invasions)):
+                          ("recovery", recovery), ("withdrawal", diets), ("invasions", invasions),
+                          ("organic", organic), ("columns", columns)):
         if records:
             buffer = io.StringIO()
             writer = csv.DictWriter(buffer, fieldnames=records[0], lineterminator="\n")
@@ -974,6 +1247,25 @@ def calibration_report(output, config):
             stable = sum(r["Selected"] >= r["Opening"] > 0 for r in arm)
             label = "Glucose withdrawn" if withdraw else "Glucose retained"
             text.append(f"{label}   {surviving}/{len(arm)} survive   {stable} stable or growing in round eight")
+    column_summary = []
+    if columns:
+        totals["columnObservations"] = len(columns)
+        text.append(f"{len(columns)} verified water column balances. Mean closing stock per layer follows.")
+        for name in COLUMN_TREATMENTS:
+            layers = [statistics.fmean(r["ClosingDOM"] + r["ClosingPOM"] for r in columns
+                                       if r["Treatment"] == name and r["patch"] == layer) for layer in range(3)]
+            column_summary.append(dict(name=name, layers=layers))
+            text.append(f"{name:16} surface {layers[0]:.4g}   middle {layers[1]:.4g}   deep {layers[2]:.4g}")
+    matter_summary = []
+    if organic:
+        totals["organicRounds"] = len(organic)
+        text.append(f"{len(organic)} organic observations over matched recovery histories.")
+        for name in ORGANIC_TREATMENTS:
+            arm = [r for r in organic if r["Treatment"] == name]
+            dom = statistics.fmean(r["Dissolved"] for r in arm)
+            pom = statistics.fmean(r["Particulate"] for r in arm)
+            text.append(f"{name:16} mean release per round   dissolved {dom:.4g}   particulate {pom:.4g}")
+            matter_summary.append(dict(name=name, dissolved=dom, particulate=pom))
     if invasions:
         totals["invasions"] = len(invasions) // 12
         text.append(f"{totals['invasions']} reciprocal invasions. Both densities respond over 12 rounds.")
@@ -1008,6 +1300,7 @@ def calibration_report(output, config):
                            specialistsData=[dict(t, Seed=str(t["Seed"])) for t in specialists],
                            recovery=[dict(t, Seed=str(t["Seed"])) for t in recovery],
                            invasionData=[dict(t, Seed=str(t["Seed"])) for t in invasions],
+                           matter=matter_summary, columns=column_summary,
                            endings=[dict(t, Seed=str(t["Seed"])) for t in endings],
                            hunters=[dict(t, Seed=str(t["Seed"])) for t in hunts]),
                       separators=(",", ":")).replace("<", "\\u003c")
@@ -1025,6 +1318,11 @@ def report(output, config):
         seed = config["seed"] + i
         rows, previous, lines, last_resources = [], set(), {}, {}
         previous_local = None
+        reservoir_buffer = io.StringIO()
+        reservoir_writer = None
+        previous_stock = None
+        organic_buffer = io.StringIO()
+        organic_writer = None
         history = folder / "resumes.txt"
         resumes = [int(n) for n in history.read_text().splitlines()] if history.exists() else []
         for generation in range(progress(folder) + 1):
@@ -1032,13 +1330,33 @@ def report(output, config):
                 sample = json.load(stream)
             if sample["Seed"] != seed or sample["Generation"] != generation:
                 raise ValueError(f"Unexpected seed or generation in {folder} at {generation}")
-            row, previous = summarise(sample, previous, lines, last_resources, previous_local)
+            patches = {}
+            row, previous = summarise(sample, previous, lines, last_resources, previous_local, patches)
+            inventory, previous_stock, entries = reservoir_metrics(sample, previous_stock, patches)
+            row.update(inventory)
+            for entry in entries:
+                if reservoir_writer is None:
+                    reservoir_writer = csv.DictWriter(reservoir_buffer, fieldnames=entry, lineterminator="\n")
+                    reservoir_writer.writeheader()
+                reservoir_writer.writerow(entry)
+            if patches:
+                biomes = {p["ID"]: p["Biome"] for p in sample["Patches"]}
+                for patch, flux in sorted(patches.items()):
+                    entry = dict(seed=seed, generation=generation, patch=patch, biome=biomes[patch], **flux)
+                    if organic_writer is None:
+                        organic_writer = csv.DictWriter(organic_buffer, fieldnames=entry, lineterminator="\n")
+                        organic_writer.writeheader()
+                    organic_writer.writerow(entry)
             previous_local = {(p["ID"], int(k)): n for p in sample["Patches"] for k, n in p["Population"].items()}
             rows.append(row)
         if not rows:
             continue
         publish(folder / "generations.jsonl", "".join(json.dumps(r) + "\n" for r in rows))
         publish(folder / "lineages.json", json.dumps(list(lines.values())))
+        if reservoir_writer is not None:
+            publish(folder / "reservoirs.csv", reservoir_buffer.getvalue())
+        if organic_writer is not None:
+            publish(folder / "organic.csv", organic_buffer.getvalue())
         living = [lines[key] for key in previous]
         ages = [rows[-1]["generation"] - line["first"] + 1 for line in living]
         stats = diagnose(rows)
@@ -1087,11 +1405,19 @@ def report(output, config):
                         and (checks["competitionSteps"] or key not in competition_metrics(None))
                         and (checks["resourceSteps"] or key not in resource_metrics(None))
                         and (checks["predationSteps"] or key not in predation_metrics(None))
-                        and (checks["accessSteps"] or key not in access_metrics(None)))
+                        and (checks["accessSteps"] or key not in access_metrics(None))
+                        and (checks["organicSteps"] or key not in organic_metrics(None)))
+            if checks["organicSteps"]:
+                text.append("Organic release is estimated newborn biomass per selection step, before migration.")
+                text.append("Totals pool patch samples across steps. No release feeds the simulation.")
         measured = [r for w in worlds for r in w["rows"] if "biomassErrors" in r]
         if measured:
             text.append(f"Biomass and groups   {len(measured)} samples   "
                         f"{sum(r['biomassErrors'] for r in measured)} discrepancies")
+        stocks = [r for w in worlds for r in w["rows"] if r.get("reservoirPatches") and r["generation"]]
+        if stocks:
+            text.append(f"Balanced organic stocks in {sum(r['reservoirPatches'] for r in stocks)} patch steps.")
+            text.append(f"Mean reservoir update {statistics.fmean(r['reservoirMs'] for r in stocks):.3f} ms.")
         seconds = sum(w["runSeconds"] for w in worlds)
         text.append(f"Auto-Evo {ratio(seconds, steps):.3f} s/generation   peak managed heap "
                     f"{max(w['peakMiB'] for w in worlds):.1f} MiB")

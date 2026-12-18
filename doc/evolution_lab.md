@@ -131,7 +131,8 @@ scores for both strains, followed by final densities. `Used` is the first
 round's combined awarded fraction. `Share` is the final fraction belonging
 to the variant. If both go extinct it is stored as zero and displayed as
 undefined. Each worker publishes `trials.json`, `hunts.json`, `specialists.json`,
-`withdrawal.json`, `recovery.json`, `invasions.json` and a progress marker when finished.
+`withdrawal.json`, `recovery.json`, `invasions.json`, `organic.json`, `columns.json` and a progress
+marker when finished.
 Pause and resume operate between matrices. Choose a fresh
 folder to change the number of rounds. Repeated outcomes in similar vent
 worlds are sensitivity checks, not independent estimates of evolutionary odds.
@@ -151,6 +152,42 @@ Neither twelve rounds of persistence nor simultaneous growth establishes
 long-term coexistence. Integer losses and local extinction can eliminate even
 identical rare strains. The report validates both censuses, food allocation,
 the stock transition and all 648 observations per completed world.
+
+### Organic matter controls
+
+Each Calibration world also applies seven release models to each round of
+the same 64 recovery histories, with and without a grazer, rival, adhesion
+and food shortage. Only the focal strain contributes. The same simulated
+histories are reused, so the seven estimates per round are paired.
+The dashboard reports mean release per focal round across all worlds.
+Longer histories contribute more observations and extinct cohorts release zero.
+
+The reference assumes 10% replacement, 2% leakage, 70% ingestion and 35%
+solubilisation. MortalityOnly disables both replacement and leakage.
+NoTurnover disables just replacement. FastTurnover raises it to 30%.
+CleanCatch and MessyCatch assume 100% and 40% ingestion respectively.
+MoreSoluble doubles the dissolved fraction of debris to 70%. These are
+sensitivity tests. None of these values has been fitted to real ecosystems.
+
+The worker writes `organic.json` with a zero-based index into `recovery.json`.
+The report checks each treatment against that round and exports the joined
+observations as `Calibration/organic.csv` when using that output directory.
+
+### Organic stock controls
+
+The same producer histories supply only the surface of a three-layer
+water column. The middle and deep layers have no producers. Each history
+starts afresh. The reference gives each layer the one-time primordial DOM
+stock. Closed disables both transport mechanisms. NoDiffusion and NoSinking
+disable one each. NoPrimordial starts empty. NoLoss disables mineralisation
+but leaves dissolution enabled. Sterile retains only the primordial supply.
+Pulse starts empty, admits only the first release and tracks its disappearance.
+
+The reporter verifies the full treatment matrix from `columns.json`. The
+`columns.csv` export contains one balance per layer, round and treatment.
+Use seed and RecoveryIndex to join the focal strain in `recovery.json`.
+Patch IDs 0, 1 and 2 denote surface, middle and deep water respectively.
+Means include every round. Longer histories contribute more observations.
 
 ## Progress, interruptions and continuation
 
@@ -376,6 +413,55 @@ lack coverage.
 The dashboard separates survivors above capacity from vacant capacity.
 Both can occur in one world because energy and competition are local.
 Sums of capacities, survivors and vacancies across steps count repeated observations.
+
+### Organic matter accounting
+
+`Accounting.OrganicMatter` version 1 stores the rates and a list of cohort
+flows keyed by patch, assigned species ID and founder status. See
+[the material balance](auto_evo.md#organic-matter-production).
+The reporter reconstructs each release, verifies the census and mass balance,
+and flags missing or duplicated cohorts. `organicSteps` measures coverage.
+The initial census and older snapshots have no organic observations.
+
+Each world exports `organic.csv` with one row per patch and step represented
+by accepted cohorts. A patch that loses its last cells can release material.
+Patches without cohorts produce nothing and have no row. All material figures
+use newborn ancestral biomass per one-microlitre sample per selection interval.
+The generation report pools patch samples. Divide by the number of patches
+in the chosen sample to obtain its mean. Avoid dividing by the closing census
+when estimating release in a crash.
+
+- `organicRelease` equals `dissolved` plus `particulate`. It also equals
+  `shortfallMass` plus `turnoverMass` plus `grazingResidue` plus `leakage`.
+  These are two views of the same production. Never add the views together.
+- `grossBirths` and `grossDeaths` are expected cell counts including balanced
+  turnover. `thresholdMass` is neither a death nor a release.
+- `openingMass` plus `production` equals `selectedMass` plus `thresholdMass`,
+  `ingestedMass` and `organicRelease`. `organicErrors` counts discrepancies.
+  `production` is required gross synthesis, including live release.
+- Summed release measures throughput. Actual retained material is tracked
+  independently in the patch inventory.
+
+### Organic stock accounting
+
+`Reservoir` version 1 stores the patch graph, depth intervals, rates and
+closing stocks. After generation zero it also stores one balance per patch,
+including patches with no cells. The reporter reconstructs both pools
+from the previous census, the local release and all connected neighbours.
+An incomplete or inconsistent balance fails the report. Older experiments
+with no inventory can still be read.
+
+Each world's `reservoirs.csv` records opening stocks, local releases, inflows,
+outflows, dissolution, mineralisation and closing stocks. For each phase
+the closing amount equals opening plus local release and net inflow minus
+mineralisation, plus dissolution for DOM or minus dissolution for POM.
+Only opening stock is present at selection. Do not use closing stock or
+release to estimate availability to that same cohort.
+
+The dashboard shows pooled stocks and means over all map patches.
+`ReservoirMs` measures the stock update during world advancement separately
+from Auto-Evo run time. The comparator ignores this timing and retains
+every field of the organic ledger. See [the transport model](auto_evo.md#persistent-organic-stocks).
 
 ### Predation accounting
 

@@ -556,10 +556,14 @@ public static class MichePopulation
                 populations.AddTrackedEnergyConsumptionForSpecies(species, patch, energy, individualCost);
 
             bool founder = memory.FounderIndices.TryGetValue(species, out int index);
+            var flux = OrganicMatterFlux.Estimate(opening, capacity, killed,
+                species is MicrobeSpecies cell ? cell.BiomassPerCell : species.GetPredationTargetSizeFactor(),
+                OrganicMatterFlux.Reference);
+            populations.ResourceUse.RecordRelease(patch.ID, flux);
             populations.Accounting?.Results.Add(new PopulationAccounting.Outcome(species, patch.ID,
                 founder ? candidates[index].ParentSpecies.ID : null, energy, individualCost,
                 founder ? 0 : populations.GetPopulationInPatch(species, patch), opening, eligible, capacity,
-                population, memory.Occupants.Contains(species), killed));
+                population, memory.Occupants.Contains(species), killed, flux));
 
             // Registration assigns this population once, either to a new ID or to a displaced parent.
             if (founder)
