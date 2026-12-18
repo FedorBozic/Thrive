@@ -71,6 +71,21 @@ resource_local_to_scene = true
 render_priority = -90
 shader = ExtResource("5_debris")
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_foreground"]
+resource_local_to_scene = true
+render_priority = 20
+shader = ExtResource("5_debris")
+shader_parameter/foreground = true
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_foreground"]
+emission_shape = 3
+emission_box_extents = Vector3(60, 40, 1)
+direction = Vector3(1, 0, 0)
+spread = 75.0
+initial_velocity_min = 0.15
+initial_velocity_max = 0.7
+gravity = Vector3(0, 0, 0)
+
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_debris"]
 emission_shape = 3
 emission_box_extents = Vector3(112, 74, 1)
@@ -82,12 +97,13 @@ gravity = Vector3(0, 0, 0)
 
 [sub_resource type="QuadMesh" id="QuadMesh_debris"]
 
-[node name="BackgroundPlane" type="Node3D" unique_id=682653162 node_paths=PackedStringArray("backgroundPlane", "blurResultPlane", "blurColorRect", "suspendedDebris", "backgroundSubViewport", "partialBlurSubViewport")]
+[node name="BackgroundPlane" type="Node3D" unique_id=682653162 node_paths=PackedStringArray("backgroundPlane", "blurResultPlane", "blurColorRect", "suspendedDebris", "foregroundDebris", "backgroundSubViewport", "partialBlurSubViewport")]
 script = ExtResource("2_eprmh")
 backgroundPlane = NodePath("BackgroundPlane")
 blurResultPlane = NodePath("BlurResultPlane")
 blurColorRect = NodePath("PartialBlurViewport/ColorRect")
 suspendedDebris = NodePath("SuspendedDebris")
+foregroundDebris = NodePath("ForegroundDebris")
 backgroundSubViewport = NodePath("BackgroundViewport")
 partialBlurSubViewport = NodePath("PartialBlurViewport")
 
@@ -95,12 +111,24 @@ partialBlurSubViewport = NodePath("PartialBlurViewport")
 process_mode = 1
 material_override = SubResource("ShaderMaterial_debris")
 cast_shadow = 0
-amount = 960
+amount = 1664
 lifetime = 12.0
 preprocess = 12.0
 fixed_fps = 20
 visibility_aabb = AABB(-128, -90, -150, 256, 180, 151)
 process_material = SubResource("ParticleProcessMaterial_debris")
+draw_pass_1 = SubResource("QuadMesh_debris")
+
+[node name="ForegroundDebris" type="GPUParticles3D" parent="."]
+process_mode = 1
+material_override = SubResource("ShaderMaterial_foreground")
+cast_shadow = 0
+amount = 80
+lifetime = 12.0
+preprocess = 12.0
+fixed_fps = 20
+visibility_aabb = AABB(-80, -60, -150, 160, 120, 151)
+process_material = SubResource("ParticleProcessMaterial_foreground")
 draw_pass_1 = SubResource("QuadMesh_debris")
 
 [node name="BackgroundPlane" type="MeshInstance3D" parent="." unique_id=1138134470]

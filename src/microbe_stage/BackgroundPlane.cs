@@ -35,6 +35,9 @@ public partial class BackgroundPlane : Node3D
     private GpuParticles3D suspendedDebris = null!;
 
     [Export]
+    private GpuParticles3D foregroundDebris = null!;
+
+    [Export]
     private SubViewport backgroundSubViewport = null!;
 
     [Export]
@@ -210,6 +213,13 @@ public partial class BackgroundPlane : Node3D
         base.Dispose(disposing);
     }
 
+    private static void ApplyDebrisHaze(GpuParticles3D particles, Background.WaterHaze haze)
+    {
+        var debris = (ShaderMaterial)particles.MaterialOverride;
+        debris.SetShaderParameter("ironPrecipitate", haze.Rust);
+        debris.SetShaderParameter("plankton", haze.Bloom);
+    }
+
     private void ApplyLoadedBackground()
     {
         if (pendingBackground == null || pendingBackgroundTextures == null)
@@ -248,9 +258,8 @@ public partial class BackgroundPlane : Node3D
         currentBackgroundMaterial.SetShaderParameter("ironPrecipitate", haze.Rust);
         currentBackgroundMaterial.SetShaderParameter("plankton", haze.Bloom);
 
-        var debris = (ShaderMaterial)suspendedDebris.MaterialOverride;
-        debris.SetShaderParameter("ironPrecipitate", haze.Rust);
-        debris.SetShaderParameter("plankton", haze.Bloom);
+        ApplyDebrisHaze(suspendedDebris, haze);
+        ApplyDebrisHaze(foregroundDebris, haze);
     }
 
     private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze)
@@ -342,6 +351,8 @@ public partial class BackgroundPlane : Node3D
     {
         suspendedDebris.Emitting = displayed;
         suspendedDebris.Visible = displayed;
+        foregroundDebris.Emitting = displayed;
+        foregroundDebris.Visible = displayed;
 
         // Some backgrounds have no additional biome-specific particles.
         if (backgroundParticles == null)
