@@ -55,32 +55,7 @@ vec3 sedimentBed(vec3 water, vec2 position, float drift) {
     return mix(water, bed * (0.12f + face) * grain, 0.93f - 0.65f * veil);
 }
 
-// The gap between the two nearest crystal centres gives a network of fine
-// boundaries through the ice. Keep the crystal geometry static as light shifts.
-vec3 iceShelf(vec3 water, vec2 position, float drift) {
-    vec2 ice = position * vec2(0.019f, 0.039f);
-    float frost = texture(noiseTex1, ice * 0.8f).r;
-    ice.x += 0.32f * ice.y;
-    ice += 0.09f * frost + texture(detailNoise, position * 0.002f).r * 0.045f;
-    vec2 cell = floor(ice);
-    vec2 local = fract(ice);
-    vec2 nearest = vec2(8.0f);
-    for (int y = -1; y <= 1; ++y) {
-        for (int x = -1; x <= 1; ++x) {
-            vec2 neighbour = vec2(float(x), float(y));
-            vec2 point = cell + neighbour;
-            vec2 random = fract(sin(vec2(dot(point, vec2(127.1f, 311.7f)),
-                dot(point, vec2(269.5f, 183.3f)))) * 43758.5453f);
-            vec2 delta = neighbour + 0.16f + 0.68f * random - local;
-            float d = dot(delta, delta);
-            nearest = vec2(min(nearest.x, d), min(nearest.y, max(nearest.x, d)));
-        }
-    }
-    float crack = 1.0f - smoothstep(0.0f, 0.047f, nearest.y - nearest.x);
-    float light = texture(noiseTex2, ice * 0.24f + drift * 0.013f).r;
-    vec3 diffuse = vec3(0.21f, 0.54f, 0.66f) * light * (0.12f + frost * frost);
-    return water * vec3(0.62f, 0.92f, 1.18f) + diffuse * (0.71f + crack * smoothstep(0.25f, 0.72f, frost));
-}
+#include "res://shaders/IceShelf.gdshaderinc"
 
 vec3 biomeScenery(vec3 water, vec2 position, float depth, WaterLight light, float time) {
     float drift = time * layerAnimateSpeed;
@@ -90,7 +65,7 @@ vec3 biomeScenery(vec3 water, vec2 position, float depth, WaterLight light, floa
     if (visualBiome == SEAFLOOR)
         return sedimentBed(water, position, drift);
     if (visualBiome == ICE_SHELF)
-        return iceShelf(water, position, drift);
+        return iceShelf(water, position, light, drift);
 
     // Wind and tide pull shallow suspended material into streaks along the coast.
     if (visualBiome == COASTAL || visualBiome == ESTUARY) {

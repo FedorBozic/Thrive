@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Threading.Tasks;
 using GdUnit4;
+using Godot;
 using static GdUnit4.Assertions;
 
 [TestSuite]
@@ -143,6 +145,47 @@ public class WaterOpticsTests
         var ocean = CreatePatch("default", BiomeType.Epipelagic, 2);
         ocean.CurrentSnapshot.Background = "iceshelf";
         AssertThat(Background.CalculateWaterHaze(ocean).Minerals).IsEqual(0.0f);
+    }
+
+    [TestCase]
+    public async Task IceShelfFocusResetsWhenOpenWaterReturns()
+    {
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn");
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = scene.Instantiate<BackgroundPlane>();
+        try
+        {
+            tree.Root.AddChild(plane);
+            var parameters = SimulationParameters.Instance;
+            var ocean = parameters.GetBackground("ocean");
+            var result = (ShaderMaterial)plane.GetNode<MeshInstance3D>("BlurResultPlane").MaterialOverride;
+            var debris = (ShaderMaterial)plane.GetNode<GpuParticles3D>("SuspendedDebris").MaterialOverride;
+
+            plane.SetBackground(ocean);
+            float normalBlur = result.GetShaderParameter("blurAmount").AsSingle();
+            plane.SetBackground(parameters.GetBackground("iceshelf"));
+            AssertThat(debris.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.IceShelf);
+            float iceBlur = result.GetShaderParameter("blurAmount").AsSingle();
+            if (normalBlur > 0)
+            {
+                AssertThat(iceBlur).IsLess(normalBlur);
+            }
+            else
+            {
+                AssertThat(iceBlur).IsEqual(0.0f);
+            }
+
+            plane.SetBackground(ocean);
+            AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(normalBlur);
+            AssertThat(debris.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Epipelagic);
+        }
+        finally
+        {
+            plane.Free();
+        }
+
+        // Background changes queue the old particle emitters for deletion at the end of the frame.
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
     private static Patch CreatePatch(string name, BiomeType type, int id)

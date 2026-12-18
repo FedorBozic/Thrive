@@ -432,8 +432,8 @@ public partial class BackgroundPlane : Node3D
 
     private void SetBlurStrength(float value)
     {
-        // The vent bed is closer to the focal plane. Keep the mineral rims visible through the water.
-        if (appliedBackground?.VisualBiome == BiomeType.Vents)
+        // Preserve nearby mineral rims and fine frost branches while keeping the player's blur preference.
+        if (appliedBackground?.VisualBiome is BiomeType.Vents or BiomeType.IceShelf)
             value *= 0.22f;
 
         canvasBlurMaterial.SetShaderParameter(blurAmountParameter, value);
