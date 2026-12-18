@@ -51,14 +51,14 @@ VentSite nearestVent(vec2 position) {
 // Composite successive cross sections from the mouth towards the camera.
 // Turbulence is advected along the jet. It spreads out and loses fine detail
 // as the effluent mixes with the surrounding water.
-vec3 ventSmoke(vec3 bed, VentSite site, vec2 slope, float drift) {
+vec3 ventSmoke(vec3 bed, VentSite site, vec2 slope, float drift, float surfaceHeight) {
     vec2 offset = site.offset;
     if (dot(offset, offset) > 841.0f)
         return bed;
 
     bool black = site.type == BLACK_SMOKER;
     bool diffuse = site.type == DIFFUSE_VENT;
-    float density = black ? 0.76f : 0.35f;
+    float density = black ? 0.70f : 0.31f;
     if (diffuse || site.type == ALKALINE_VENT)
         density = 0.075f;
 
@@ -69,7 +69,9 @@ vec3 ventSmoke(vec3 bed, VentSite site, vec2 slope, float drift) {
     float fade = 1.0f - smoothstep(21.0f, 29.0f, length(offset));
     for (int i = 0; i < 9; ++i) {
         float h = (float(i) + 0.5f) / 9.0f;
-        float z = 13.5f * h;
+        float z = 12.0f * h;
+        // A ridge in front of the plume blocks the lower slices.
+        float exposed = smoothstep(surfaceHeight - 0.6, surfaceHeight + 0.6, z);
         float width = (diffuse ? 6.4f : 1.55f) + 9.3f * h;
         vec2 centre = z * (flow + 0.17f * vec2(sin(phase - 4.0f * h), cos(phase * 0.68f - 3.0f * h)));
         vec2 q = (offset + slope * z - centre) / width;
@@ -79,7 +81,7 @@ vec3 ventSmoke(vec3 bed, VentSite site, vec2 slope, float drift) {
         q += (vec2(roll, fold) - 0.5f) * 1.26f;
         float body = 1.0f - smoothstep(0.08f, 1.42f, dot(q, q));
         float billow = smoothstep(0.22f, 0.76f, 0.62f * roll + 0.38f * fold);
-        float opacity = body * density * (0.29f + billow) * (1.0f - h * h) * fade;
+        float opacity = exposed * body * density * (0.29f + billow) * (1.0f - h * h) * fade;
         float edge = (1.0f - body) * billow * billow;
         if (black)
             edge += smoothstep(0.56f, 0.93f, roll) * 0.22f;
@@ -160,5 +162,5 @@ vec3 ventField(vec3 water, vec2 position, vec2 slope, WaterLight optics, float d
     vec3 sea = vec3(0.0008f, 0.003f, 0.014f) + waterColour * (haze + 0.22f * channel * channel * optics.transmission.b);
     sea *= 0.40f + 0.77f * smoothstep(0.27f, 0.61f, channel);
     vec3 bed = mix(sea, stone + sea * 0.13f, bank * (0.42f + 0.58f * max(spire, mound)));
-    return ventSmoke(bed, site, slope, drift);
+    return ventSmoke(bed, site, slope, drift, 0.0);
 }

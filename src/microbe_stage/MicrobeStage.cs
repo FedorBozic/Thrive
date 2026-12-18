@@ -2243,7 +2243,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
     private void UpdateBackground()
     {
-        Camera.SetPatchBackground(GameWorld.Map.CurrentPatch!, false);
+        Camera.SetPatchBackground(GameWorld.Map.CurrentPatch!, false, rootOfDynamicallySpawned);
     }
 
     private void UpdatePatchLightLevelSettings()

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
 
@@ -11,6 +12,8 @@ public partial class BackgroundPlane : Node3D
 
     // Width and length of the seamless relief in VentBed.res, in world units.
     private const float VENT_TILE_SIZE = 256;
+
+    private readonly Dictionary<string, int> ventMinerals = new(StringComparer.Ordinal);
 
     private readonly StringName bedDistanceParameter = new("bedDistance");
     private readonly StringName blurAmountParameter = new("blurAmount");
@@ -36,6 +39,9 @@ public partial class BackgroundPlane : Node3D
     private GpuParticles3D? backgroundParticles;
     private Node3D? ventBed;
     private ShaderMaterial? ventMaterial;
+    private ShaderMaterial? ventRockMaterial;
+    private QuadMesh? ventRockShade;
+    private Node? terrainRoot;
 
     [Export]
     private GpuParticles3D suspendedDebris = null!;
@@ -215,6 +221,22 @@ public partial class BackgroundPlane : Node3D
         ApplyLoadedBackground();
     }
 
+    /// <summary>
+    ///   Only the stage has interactive terrain. Leave the gallery and editor scenes alone.
+    /// </summary>
+    internal void SetTerrainRoot(Node? root)
+    {
+        if (terrainRoot == root)
+            return;
+
+        if (terrainRoot != null && ventRockMaterial != null)
+            SetRockOverrides(false);
+
+        terrainRoot = root;
+        if (root != null && ventRockMaterial != null)
+            SetRockOverrides(true);
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -370,7 +392,10 @@ public partial class BackgroundPlane : Node3D
             ventBed = null;
             if (ventMaterial != null)
             {
-                waterMaterials = waterMaterials[..^1];
+                SetRockOverrides(false);
+                waterMaterials = waterMaterials[..^2];
+                ventRockShade = null;
+                ventRockMaterial = null;
                 ventMaterial = null;
             }
 
@@ -381,10 +406,26 @@ public partial class BackgroundPlane : Node3D
         // use this camera's material so patch chemistry, distortion and light stay in sync.
         var scene = GD.Load<PackedScene>("res://assets/models/microbe_terrain/vent_details/VentBed.res");
         ventMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/VentBed.gdshader") };
+        ventRockMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/VentRock.gdshader") };
         foreach (var parameter in new[] { "noiseTex1", "noiseTex2", "detailNoise", "layerAnimateSpeed", "lightLevel" })
-            ventMaterial.SetShaderParameter(parameter, currentBackgroundMaterial.GetShaderParameter(parameter));
+        {
+            var value = currentBackgroundMaterial.GetShaderParameter(parameter);
+            ventMaterial.SetShaderParameter(parameter, value);
+            ventRockMaterial.SetShaderParameter(parameter, value);
+        }
 
-        waterMaterials = [.. waterMaterials, ventMaterial];
+        ventRockShade = new QuadMesh
+        {
+            Size = new Vector2(2, 2),
+            Material = new ShaderMaterial
+            {
+                Shader = GD.Load<Shader>("res://shaders/VentRockShade.gdshader"),
+                RenderPriority = -95,
+            },
+        };
+
+        waterMaterials = [.. waterMaterials, ventMaterial, ventRockMaterial];
+        SetRockOverrides(true);
         ApplyDistortionEffect();
 
         ventBed = new Node3D { Name = "VentGeology" };
@@ -404,6 +445,82 @@ public partial class BackgroundPlane : Node3D
         }
 
         SetWorldPosition(new Vector2(GlobalPosition.X, GlobalPosition.Z));
+    }
+
+    private void SetRockOverrides(bool enable)
+    {
+        if (terrainRoot == null)
+            return;
+
+        if (enable)
+        {
+            if (ventMinerals.Count == 0)
+            {
+                // Matches the six mineral finishes in VentRock.gdshader.
+                RegisterMineral(0, VisualResourceIdentifier.PyriteTerrain1, VisualResourceIdentifier.PyriteTerrain2);
+                RegisterMineral(1, VisualResourceIdentifier.ChalcopyriteTerrain1,
+                    VisualResourceIdentifier.ChalcopyriteTerrain2);
+                RegisterMineral(2, VisualResourceIdentifier.SerpentiniteTerrain1,
+                    VisualResourceIdentifier.SerpentiniteTerrain2);
+                RegisterMineral(3, VisualResourceIdentifier.BariteTerrainChunk1,
+                    VisualResourceIdentifier.BariteTerrainChunk2);
+                RegisterMineral(4, VisualResourceIdentifier.CalciteTerrainChunk1,
+                    VisualResourceIdentifier.CalciteTerrainChunk2);
+                RegisterMineral(5, VisualResourceIdentifier.QuartzTerrain1, VisualResourceIdentifier.QuartzTerrain2,
+                    VisualResourceIdentifier.QuartzTerrain3);
+            }
+
+            terrainRoot.ChildEnteredTree += ApplyRockMaterial;
+        }
+        else
+        {
+            terrainRoot.ChildEnteredTree -= ApplyRockMaterial;
+        }
+
+        // Restored games can already have terrain when the patch is applied.
+        foreach (var child in terrainRoot.GetChildren())
+        {
+            if (enable)
+            {
+                ApplyRockMaterial(child);
+            }
+            else if (ventMinerals.ContainsKey(child.SceneFilePath) && child.GetChildCount() > 0 &&
+                child.GetChild(0) is MeshInstance3D mesh && mesh.MaterialOverride == ventRockMaterial)
+            {
+                mesh.MaterialOverride = null;
+                mesh.GetNodeOrNull<MeshInstance3D>("VentRockShade")?.DetachAndQueueFree();
+            }
+        }
+    }
+
+    private void RegisterMineral(int mineral, params VisualResourceIdentifier[] variants)
+    {
+        foreach (var variant in variants)
+            ventMinerals[SimulationParameters.Instance.GetVisualResource(variant).NormalQualityPath] = mineral;
+    }
+
+    private void ApplyRockMaterial(Node child)
+    {
+        if (!ventMinerals.TryGetValue(child.SceneFilePath, out int mineral) || child.GetChildCount() < 1 ||
+            child.GetChild(0) is not MeshInstance3D mesh || mesh.MaterialOverride != null)
+        {
+            return;
+        }
+
+        mesh.MaterialOverride = ventRockMaterial;
+        mesh.SetInstanceShaderParameter("mineral", mineral);
+
+        // Keep the shadow with the visual instance so despawning terrain also removes it.
+        var bounds = mesh.GetAabb();
+        mesh.AddChild(new MeshInstance3D
+        {
+            Name = "VentRockShade",
+            Mesh = ventRockShade,
+            Position = bounds.GetCenter(),
+            Scale = bounds.Size * 0.96f,
+            ExtraCullMargin = bounds.Size.Length(),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
     }
 
     private void SetWorldPosition(Vector2 position)

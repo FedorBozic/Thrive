@@ -226,6 +226,54 @@ public class WaterOpticsTests
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
+    [TestCase]
+    public async Task VentRockOverridesFollowThePatchAndPreserveOriginalMaterials()
+    {
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn");
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = scene.Instantiate<BackgroundPlane>();
+        var terrain = new Node();
+        var parameters = SimulationParameters.Instance;
+        var path = parameters.GetVisualResource(VisualResourceIdentifier.PyriteTerrain1).NormalQualityPath;
+        using var rock = GD.Load<PackedScene>(path);
+        try
+        {
+            tree.Root.AddChild(terrain);
+            tree.Root.AddChild(plane);
+            var existing = rock.Instantiate<Node3D>();
+            terrain.AddChild(existing);
+            var mesh = existing.GetChild<MeshInstance3D>(0);
+            var original = mesh.GetActiveMaterial(0);
+            plane.SetTerrainRoot(terrain);
+            plane.SetBackground(parameters.GetBackground("vent"));
+            var material = (ShaderMaterial)mesh.MaterialOverride;
+            AssertThat(material.Shader.ResourcePath).IsEqual("res://shaders/VentRock.gdshader");
+
+            var spawned = rock.Instantiate<Node3D>();
+            terrain.AddChild(spawned);
+            var otherMesh = spawned.GetChild<MeshInstance3D>(0);
+            AssertThat(otherMesh.MaterialOverride).IsSame(material);
+            AssertThat(otherMesh.HasNode("VentRockShade")).IsTrue();
+            AssertThat(mesh.GetSurfaceOverrideMaterial(0)).IsSame(original);
+
+            plane.SetBackground(parameters.GetBackground("ocean"));
+            AssertThat(mesh.MaterialOverride).IsNull();
+            AssertThat(otherMesh.GetActiveMaterial(0)).IsSame(original);
+            AssertThat(otherMesh.HasNode("VentRockShade")).IsFalse();
+
+            var later = rock.Instantiate<Node3D>();
+            terrain.AddChild(later);
+            AssertThat(later.GetChild<MeshInstance3D>(0).MaterialOverride).IsNull();
+        }
+        finally
+        {
+            plane.Free();
+            terrain.Free();
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
     private static Patch CreatePatch(string name, BiomeType type, int id)
     {
         var biome = SimulationParameters.Instance.GetBiome(name);
