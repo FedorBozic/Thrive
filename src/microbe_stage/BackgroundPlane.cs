@@ -438,7 +438,15 @@ public partial class BackgroundPlane : Node3D
                 var tile = scene.Instantiate<Node3D>();
                 tile.Position = new Vector3(x * VENT_TILE_SIZE, 0, z * VENT_TILE_SIZE);
                 foreach (GeometryInstance3D section in tile.GetChildren())
+                {
+                    var bounds = section.GetAabb();
+
+                    // VentBed displaces the grid and mineral clusters vertically in the vertex shader.
+                    // Extend just the Y interval so a steep wall stays visible across tile boundaries.
+                    section.CustomAabb = new Aabb(bounds.Position - Vector3.Up * 24,
+                        bounds.Size + Vector3.Up * 54);
                     section.MaterialOverride = ventMaterial;
+                }
 
                 ventBed.AddChild(tile);
             }

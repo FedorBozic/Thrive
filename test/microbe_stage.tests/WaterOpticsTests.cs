@@ -208,6 +208,13 @@ public class WaterOpticsTests
             AssertThat(material.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.35f);
             AssertThat(bed.GetChildCount()).IsEqual(9);
 
+            // Include both sides of the height range for bed panels and instanced mineral clusters.
+            foreach (GeometryInstance3D part in bed.GetChild(0).GetChildren())
+            {
+                AssertThat(part.CustomAabb.Position.Y).IsLess(part.GetAabb().Position.Y);
+                AssertThat(part.CustomAabb.End.Y).IsGreater(part.GetAabb().End.Y);
+            }
+
             plane.Position = new Vector3(260, 0, -263);
             plane._Process(0);
             AssertThat(bed.Position.X).IsEqual(-4.0f);

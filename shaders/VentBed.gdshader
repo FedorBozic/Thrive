@@ -11,8 +11,46 @@ uniform float bedDistance;
 
 #include "res://shaders/HydrothermalVents.gdshaderinc"
 
-varying vec3 bedPoint;
 const float PLUME_BASE = 5.0;
+
+varying vec3 bedPoint;
+varying float fault;
+
+// The local mesh repeats, but the rift and parallel fault blocks cross many
+// tiles. Work in a frame along the fault (s) and across it (d). Changing
+// throw along strike widens the trough into basins and splits off splays.
+float faultHeight(vec2 p) {
+    vec2 axis = vec2(dot(p, vec2(0.94, 0.34)), dot(p, vec2(-0.34, 0.94)));
+    float s = axis.y;
+    vec2 uv = axis * vec2(0.00038, 0.00018);
+    float bend = textureLod(detailNoise, uv + 0.37, 2.0).r - 0.5;
+    float ledge = textureLod(detailNoise, uv * 4.1, 1.5).r - 0.5;
+    float chip = textureLod(detailNoise, uv * 15.7, 0.0).r - 0.5;
+    float warp = 61.0 * bend + 22.0 * ledge + 7.0 * chip;
+    float d = axis.x - 80.0 + 39.0 * sin(0.009 * s + 0.002 * axis.x) + warp;
+    d += 8.5 * sin(0.049 * s + 0.018 * axis.x + 3.0 * bend);
+    float block = mod(d + 300.0, 600.0) - 300.0;
+    // Where the downthrown side retreats, the channel opens out into a
+    // broad drop-off. Both ends taper to zero before the next fault.
+    float retreat = 108.0 * smoothstep(0.53, 1.0, sin(0.010 * s + 0.001 * axis.x + 0.39 * bend));
+    float gap = max(-block, block - retreat);
+    float basin = smoothstep(-0.6, 0.86, sin(s * 0.013 - axis.x * 0.004) - 1.4 * bend);
+    float width = 8.0 + 53.0 * basin;
+    float trench = 1.0 - smoothstep(width * 0.22, width + 26.0, gap);
+    float branch = gap - width - 29.0 + 39.0 * sin(0.021 * s + axis.x * 0.009) + 21.0 * ledge;
+    float split = (1.0 - smoothstep(0.0, 17.0, abs(branch))) * (0.43 + 0.57 * basin);
+    float drop = max(trench, split);
+
+    // The uplifted side is wider where the fault has opened out. Secondary
+    // breaks divide the high ground and run back down towards the main rift.
+    float shoulder = 118.0 - 28.0 * basin + 31.0 * sin(0.022 * s) + 27.0 * bend;
+    float rise = smoothstep(0.0, 49.0, -block - shoulder);
+    rise *= 1.0 - smoothstep(214.0 + 35.0 * basin, 298.0, -block);
+    rise *= smoothstep(-0.85, 0.22, cos(0.012 * s + 0.005 * axis.x) + 1.65 * bend);
+    float notch = abs(sin(0.024 * s + 0.018 * d + 0.94 * ledge));
+    rise *= 0.46 + 0.54 * smoothstep(0.01, 0.26, notch);
+    return rise * (1.0 - drop) - drop;
+}
 
 void vertex() {
     // Keep the uncompressed coordinates for deposits and shading. Compress
@@ -22,7 +60,21 @@ void vertex() {
     bedPoint = vec3(worldPos.x + point.x, bedDistance + point.z, worldPos.y - point.y);
     float relief = mix(0.47, 0.69, smoothstep(17.0, 60.0, bedDistance));
     point.z = mix(PLUME_BASE - bedDistance, point.z, relief);
+    fault = faultHeight(bedPoint.xz);
+    // Let high walls project above the swimming plane, but keep a little
+    // water between the virtual crest and the lens even at maximum zoom.
+    float rise = min(26.0, 6.8 + 0.42 * max(0.0, bedDistance - 15.0));
+    point.z += fault * (fault > 0.0 ? rise : 15.0);
+    point.z = min(point.z, -3.0);
     VERTEX = point;
+
+    // Retain perspective and depth ordering within the landscape. Reserve
+    // a depth interval behind the player and in front of the flat backdrop
+    // even when rendering directly without the blur viewport.
+    POSITION = PROJECTION_MATRIX * vec4(point, 1.0);
+    float depth = clamp((point.z + bedDistance + 17.0) / 54.0, 0.0, 1.0);
+    vec4 proxy = PROJECTION_MATRIX * vec4(0.0, 0.0, -bedDistance + 0.5 + 11.0 * depth, 1.0);
+    POSITION.z = POSITION.w * proxy.z / proxy.w;
     NORMAL = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
 }
 
@@ -40,9 +92,23 @@ vec3 precipitate(int kind, float grain, float fine) {
 
 void fragment() {
     vec3 p = bedPoint;
+    float uplift = max(0.0, fault);
+    float depth = max(0.0, -fault);
+    float cliff = smoothstep(0.03, 0.44, uplift);
+    float crown = smoothstep(0.44, 0.92, uplift);
+    float abyss = smoothstep(0.07, 0.84, depth);
+    float localHeight = p.y;
+    p.y += fault * 18.0;
     vec3 eye = normalize(vec3(-VERTEX.x, -VERTEX.z, VERTEX.y));
     vec2 slope = eye.xz / max(0.1, eye.y);
     vec3 n = normalize(vec3(NORMAL.x, NORMAL.z, -NORMAL.y));
+    // The fault bends the surface, including the embedded outcrops.
+    vec2 dx = dFdx(p.xz);
+    vec2 dy = dFdy(p.xz);
+    float det = dx.x * dy.y - dx.y * dy.x;
+    vec2 gradient = dFdx(fault) * vec2(dy.y, -dy.x) + dFdy(fault) * vec2(-dx.y, dx.x);
+    gradient *= 12.0 * sign(det) / max(0.00001, abs(det));
+    n = normalize(n - n.y * vec3(gradient.x, 0.0, gradient.y));
     vec3 weights = rockWeights(n);
     float drift = TIME * layerAnimateSpeed;
     VentSite site = nearestVent(p.xz);
@@ -52,11 +118,11 @@ void fragment() {
     vec2 axis = vec2(cos(site.seed * 35.0), sin(site.seed * 35.0));
     vec2 local = vec2(dot(site.offset, axis), dot(site.offset, vec2(-axis.y, axis.x)));
     float vein = abs(local.y + 1.1 * sin(local.x * 0.81) + 0.23 * local.x);
-    float hot = 1.0 - smoothstep(0.0, 18.0, reach);
+    float hot = (1.0 - smoothstep(0.0, 18.0, reach)) * (1.0 - abyss) * (1.0 - crown);
     float spring = (1.0 - smoothstep(0.0, 3.6, vein)) * hot;
     float outcrop = step(UV2.x, 6.5);
     float crest = mix(COLOR.b, 1.0, outcrop);
-    float raised = smoothstep(1.0, 10.0, p.y);
+    float raised = smoothstep(1.0, 10.0, localHeight);
 
     // Turbulence refracts the fine details near the rising fluid. The host
     // and its larger veins stay fixed, even across a tile boundary.
@@ -111,5 +177,18 @@ void fragment() {
 
     vec2 flow = p.xz * 0.0007 + vec2(0.004, -0.003) * drift;
     vec2 noise = vec2(texture(noiseTex1, flow).r, texture(noiseTex2, flow).r);
-    ALBEDO = applyWaterHaze(bed, raised, flow, flow.yx, noise);
+    // High faces catch an oblique rim before entering the shadow above
+    // the focal plane. Deep water loses contrast and colour together.
+    float band = cliff * (1.0 - crown);
+    vec3 edge = vec3(0.11, 0.245, 0.287) * (0.12 + face * face + 0.28 * rim) * grit;
+    bed += band * (edge * COLOR.a + lit * 0.64);
+    // Narrow strata catch the light on descending faces before the water
+    // absorbs it. Keep the dark upper silhouette distinct from open water.
+    float lip = smoothstep(0.01, 0.22, depth) * (1.0 - smoothstep(0.23, 0.76, depth));
+    bed += lip * (edge * 0.23 + rock * 0.18) * COLOR.a;
+    bed = applyWaterHaze(bed, raised, flow, flow.yx, noise);
+    vec3 shadow = vec3(0.0012, 0.0028, 0.0058) + rock * (0.028 + 0.082 * light) * shade;
+    bed = mix(bed, shadow * LightInfluence(lightLevel), crown);
+    vec3 voidColour = vec3(0.0008, 0.0039, 0.013) * (1.0 - smoothstep(0.34, 0.98, depth));
+    ALBEDO = mix(bed, voidColour, abyss);
 }
