@@ -57,38 +57,19 @@ vec2 frostLayer(vec2 p, float pixel) {
 
 vec3 iceShelf(vec3 water, vec2 position, WaterLight light, float drift) {
     vec2 p = position + vec2(26.0f, 5.0f);
-    // Large sheets cast a soft, offset shadow into the water below. Only the
-    // transmitted light moves. Perspective comes from the nearer debris.
+    // Distant sheets cast a soft offset shadow below the moving light.
     float depth = texture(detailNoise, p * 0.00042f).r;
     float shadow = texture(detailNoise, (p - vec2(4.0f, 9.0f)) * 0.00042f).r;
     float cleft = texture(detailNoise, p.yx * 0.00122f + depth * 0.014f).r;
     float grit = texture(detailNoise, p * 0.0092f).r;
     float field = depth * 0.72f + cleft * 0.28f;
-    float cover = smoothstep(0.496f, 0.55f, field);
-    float granules = texture(detailNoise, p * 0.028f).r;
+
     float diffuse = texture(noiseTex2, p * 0.006f + drift * vec2(0.009f, 0.017f)).r;
     vec3 sea = water * vec3(0.29f, 0.56f, 0.95f);
     sea += vec3(0.004f, 0.059f, 0.092f) * (0.25f * diffuse + light.shafts * 1.6f);
     sea *= 1.0f - 0.57f * smoothstep(0.39f, 0.63f, shadow);
-    float pixel = max(fwidth(position.x), fwidth(position.y));
-    if (field < 0.415f)
-        return sea;
-
-    p += (vec2(grit, cleft) - 0.5f) * 0.48f;
-    // Smaller overlapping fans fill the gaps between the larger plates.
-    // The second component carries coverage and the first carries brightness.
-    vec2 plates = frostLayer(p * 0.034f, pixel * 0.034f);
-    vec2 needles = frostLayer(p.yx * 0.068f + 0.37f, pixel * 0.068f);
-    float density = field + 0.026f * plates.y + 0.019f * needles.y + 0.038f * (grit - 0.5f);
-    float surface = smoothstep(0.522f, 0.552f, density);
-    float lip = 1.0f - smoothstep(0.0f, 0.012f, abs(density - 0.539f));
-    float ridges = 0.51f * plates.x + 0.38f * needles.x + 0.24f * grit;
-    ridges += 0.36f * (granules - 0.5f) + 0.13f * cover;
-    float transmission = 0.38f + 0.51f * diffuse + 0.63f * light.shafts;
-    vec3 ice = mix(vec3(0.018f, 0.081f, 0.123f), vec3(0.33f, 0.52f, 0.66f), ridges * ridges);
-    ice += vec3(0.025f, 0.11f, 0.15f) * (1.0f - cover);
-    float glints = smoothstep(0.61f, 0.83f, granules) * smoothstep(0.57f, 0.86f, ridges);
-    ice += vec3(0.54f, 0.73f, 0.86f) * glints * (0.32f + light.shafts);
-    sea += vec3(0.008f, 0.067f, 0.081f) * smoothstep(0.49f, 0.54f, density);
-    return mix(sea, ice * transmission, surface * 0.87f) + vec3(0.11f, 0.20f, 0.24f) * lip * grit;
+    // Keep channels open. Only the diffuse shadow and scattered light from distant
+    // ice remain here. The crystal growth pattern follows the 3D surface above.
+    float distanceGlow = smoothstep(0.40f, 0.63f, field + 0.04f * grit);
+    return sea * (0.62f + 0.38f * diffuse) + vec3(0.002f, 0.019f, 0.031f) * distanceGlow;
 }

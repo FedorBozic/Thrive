@@ -13,6 +13,9 @@ public partial class BackgroundPlane : Node3D
     // Width and length of the seamless relief in VentBed.res, in world units.
     private const float VENT_TILE_SIZE = 256;
 
+    // The shelf repeats over a larger area to leave room for open water and long channels.
+    private const float ICE_TILE_SIZE = 512;
+
     // Cover the entire bed visible at maximum zoom with room for camera motion between uploads.
     private const int HEIGHT_SAMPLES = 225;
 
@@ -41,6 +44,8 @@ public partial class BackgroundPlane : Node3D
     private ColorRect blurColorRect = null!;
 
     private GpuParticles3D? backgroundParticles;
+    private Node3D? iceShelf;
+    private ShaderMaterial? iceMaterial;
     private Node3D? ventBed;
     private ShaderMaterial? ventMaterial;
     private ImageTexture? ventHeights;
@@ -331,7 +336,26 @@ public partial class BackgroundPlane : Node3D
     private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze, Patch? patch)
     {
         if (appliedBackground?.VisualBiome != background.VisualBiome)
-            SetVentBed(background.VisualBiome == BiomeType.Vents);
+        {
+            // Remove the previous biome's materials before appending the new ones.
+            if (appliedBackground?.VisualBiome == BiomeType.Vents)
+            {
+                SetVentBed(false);
+            }
+            else if (appliedBackground?.VisualBiome == BiomeType.IceShelf)
+            {
+                SetIceShelf(false);
+            }
+
+            if (background.VisualBiome == BiomeType.Vents)
+            {
+                SetVentBed(true);
+            }
+            else if (background.VisualBiome == BiomeType.IceShelf)
+            {
+                SetIceShelf(true);
+            }
+        }
 
         appliedBackground = background;
         SetBlurStrength(Settings.Instance.MicrobeBackgroundBlurStrength);
@@ -469,31 +493,73 @@ public partial class BackgroundPlane : Node3D
         SetRockOverrides(true);
         ApplyDistortionEffect();
 
-        ventBed = new Node3D { Name = "VentGeology" };
-        backgroundPlane.AddChild(ventBed);
+        ventBed = CreateTiles(scene, ventMaterial, "VentGeology", VENT_TILE_SIZE, true);
+        SetWorldPosition(new Vector2(GlobalPosition.X, GlobalPosition.Z));
+    }
+
+    private void SetIceShelf(bool enabled)
+    {
+        if (!enabled)
+        {
+            iceShelf?.DetachAndQueueFree();
+            iceShelf = null;
+            if (iceMaterial != null)
+            {
+                waterMaterials = waterMaterials[..^1];
+                iceMaterial = null;
+            }
+
+            return;
+        }
+
+        var scene = GD.Load<PackedScene>("res://assets/models/microbe_terrain/ice_details/IceShelf.res");
+        iceMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/IceRelief.gdshader") };
+        foreach (var parameter in new[] { "noiseTex1", "noiseTex2", "detailNoise", "layerAnimateSpeed", "lightLevel" })
+        {
+            iceMaterial.SetShaderParameter(parameter, currentBackgroundMaterial.GetShaderParameter(parameter));
+        }
+
+        waterMaterials = [.. waterMaterials, iceMaterial];
+        iceShelf = CreateTiles(scene, iceMaterial, "IceShelf", ICE_TILE_SIZE, false);
+        SetWorldPosition(new Vector2(GlobalPosition.X, GlobalPosition.Z));
+    }
+
+    private Node3D CreateTiles(PackedScene scene, ShaderMaterial material, string name, float size, bool displace)
+    {
+        var terrain = new Node3D { Name = name };
+        backgroundPlane.AddChild(terrain);
 
         for (int z = -1; z <= 1; ++z)
         {
             for (int x = -1; x <= 1; ++x)
             {
                 var tile = scene.Instantiate<Node3D>();
-                tile.Position = new Vector3(x * VENT_TILE_SIZE, 0, z * VENT_TILE_SIZE);
+                tile.Position = new Vector3(x * size, 0, z * size);
                 foreach (GeometryInstance3D section in tile.GetChildren())
                 {
                     var bounds = section.GetAabb();
+                    if (displace)
+                    {
+                        // VentBed displaces the grid and mineral clusters vertically in the vertex shader.
+                        // Extend just the Y interval so a steep wall stays visible across tile boundaries.
+                        section.CustomAabb = new Aabb(bounds.Position - Vector3.Up * 24,
+                            bounds.Size + Vector3.Up * 54);
+                    }
+                    else
+                    {
+                        // IceRelief compresses heights towards zero. Keep raised edges visible even
+                        // if an entire section is above the base plane before projection.
+                        section.CustomAabb = bounds.Expand(new Vector3(bounds.Position.X, 0, bounds.Position.Z));
+                    }
 
-                    // VentBed displaces the grid and mineral clusters vertically in the vertex shader.
-                    // Extend just the Y interval so a steep wall stays visible across tile boundaries.
-                    section.CustomAabb = new Aabb(bounds.Position - Vector3.Up * 24,
-                        bounds.Size + Vector3.Up * 54);
-                    section.MaterialOverride = ventMaterial;
+                    section.MaterialOverride = material;
                 }
 
-                ventBed.AddChild(tile);
+                terrain.AddChild(tile);
             }
         }
 
-        SetWorldPosition(new Vector2(GlobalPosition.X, GlobalPosition.Z));
+        return terrain;
     }
 
     private void SetRockOverrides(bool enable)
@@ -575,6 +641,13 @@ public partial class BackgroundPlane : Node3D
     private void SetWorldPosition(Vector2 position)
     {
         currentBackgroundMaterial.SetShaderParameter(worldPositionParameter, position);
+        if (iceShelf != null && iceMaterial != null)
+        {
+            iceMaterial.SetShaderParameter(worldPositionParameter, position);
+            iceMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
+            iceShelf.Position = TileOffset(position, ICE_TILE_SIZE);
+        }
+
         if (ventBed == null || ventMaterial == null)
             return;
 
@@ -596,12 +669,16 @@ public partial class BackgroundPlane : Node3D
             spatialBlurMaterial.SetShaderParameter(ventViewParameter, view);
         }
 
+        ventBed.Position = TileOffset(position, VENT_TILE_SIZE);
+    }
+
+    private Vector3 TileOffset(Vector2 position, float size)
+    {
         // The water plane follows the camera. Cancel that motion in its local XZ plane,
         // wrapping only by whole tiles. The blur viewport has a separate camera set back
-        // from the origin. Compensate so enabling blur doesn't move the geology.
+        // from the origin. Compensate so enabling blur doesn't move the terrain.
         float offset = blurEnabledLastTime ? backgroundSubViewport.GetCamera3D().Position.Z : 0;
-        ventBed.Position = new Vector3(-MathF.IEEERemainder(position.X, VENT_TILE_SIZE), offset,
-            -MathF.IEEERemainder(position.Y, VENT_TILE_SIZE));
+        return new Vector3(-MathF.IEEERemainder(position.X, size), offset, -MathF.IEEERemainder(position.Y, size));
     }
 
     private void UpdateVentHeights(Vector2I center, ShaderMaterial material)
@@ -710,7 +787,7 @@ public partial class BackgroundPlane : Node3D
     {
         // Preserve fine frost branches. Vent focus varies with the relief in both blur passes.
         if (appliedBackground?.VisualBiome == BiomeType.IceShelf)
-            value *= 0.22f;
+            value *= 0.32f;
 
         canvasBlurMaterial.SetShaderParameter(blurAmountParameter, value);
         spatialBlurMaterial.SetShaderParameter(blurAmountParameter, value);

@@ -116,9 +116,13 @@ void fragment() {
     float scatter = 0.10 + 0.59 * milk + 0.11 * grain + edge * 0.39;
     vec3 transmission = exp(-vec3(4.2, 1.8, 1.27) * thickness);
     ALBEDO = max(diffuse, vec3(0.0)) * exposure;
-    BACKLIGHT = transmission * scatter * 0.29 * exposure;
+    // Approximate transmission through thick overlapping pieces with backlighting.
+    // Alpha blending is reserved for the thin platelets to keep fractures depth sorted.
+    float backlight = slab ? mix(0.84, 0.18, thickness) : 0.29;
+    BACKLIGHT = transmission * scatter * backlight * exposure;
     EMISSION = (transmission * scatter * 0.12 + vec3(0.048, 0.14, 0.23) * grazing) * exposure;
     ROUGHNESS = clamp(0.13 + 0.24 * milk + 0.13 * frost, 0.12, 0.62);
     SPECULAR = 0.28 * exposure;
-    ALPHA = plate ? clamp(0.29 + 0.35 * milk + edge + 0.61 * grazing + detail + 0.5 * air, 0.3, 1.0) : 1.0;
+    float opacity = 0.29 + 0.35 * milk + edge + 0.61 * grazing + detail + 0.5 * air;
+    ALPHA = plate ? clamp(opacity, 0.3, 1.0) : 1.0;
 }

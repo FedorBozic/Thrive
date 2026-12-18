@@ -167,6 +167,19 @@ public class WaterOpticsTests
             float normalBlur = result.GetShaderParameter("blurAmount").AsSingle();
             plane.SetBackground(parameters.GetBackground("iceshelf"));
             AssertThat(debris.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.IceShelf);
+            var shelf = (Node3D)plane.FindChild("IceShelf", true, false);
+            AssertThat(shelf.GetChildCount()).IsEqual(9);
+            var section = shelf.GetChild(0).GetChild<MeshInstance3D>(0);
+            var material = (ShaderMaterial)section.MaterialOverride;
+            AssertThat(material.Shader.ResourcePath).IsEqual("res://shaders/IceRelief.gdshader");
+            plane.PlaneOffset = -45;
+            plane.Position = new Vector3(260, 0, -263);
+            plane._Process(0);
+            AssertThat(shelf.Position.X).IsEqual(252.0f);
+            AssertThat(shelf.Position.Z).IsEqual(-249.0f);
+            AssertThat(material.GetShaderParameter("bedDistance").AsSingle()).IsEqual(45.0f);
+            AssertThat(material.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.IceShelf);
+
             float iceBlur = result.GetShaderParameter("blurAmount").AsSingle();
             if (normalBlur > 0)
             {
@@ -177,7 +190,12 @@ public class WaterOpticsTests
                 AssertThat(iceBlur).IsEqual(0.0f);
             }
 
+            plane.SetBackground(parameters.GetBackground("vent"));
+            AssertThat(plane.FindChild("IceShelf", true, false)).IsNull();
+            plane.SetBackground(parameters.GetBackground("iceshelf"));
+            AssertThat(plane.FindChild("VentGeology", true, false)).IsNull();
             plane.SetBackground(ocean);
+            AssertThat(plane.FindChild("IceShelf", true, false)).IsNull();
             AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(normalBlur);
             AssertThat(debris.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Epipelagic);
         }
