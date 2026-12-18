@@ -507,6 +507,8 @@ public partial class BackgroundPlane : Node3D
             {
                 waterMaterials = waterMaterials[..^1];
                 currentBackgroundMaterial.SetShaderParameter("iceMap", default);
+                foreach (var material in waterMaterials)
+                    material.SetShaderParameter("iceRays", default);
                 iceMaterial = null;
             }
 
@@ -533,7 +535,12 @@ public partial class BackgroundPlane : Node3D
         iceMaterial.SetShaderParameter("inclusions",
             GD.Load<Texture2D>("res://assets/models/microbe_terrain/ice_details/IceInclusions.res"));
 
+        // Light through the shelf openings must line up on the ice, water and both particle layers.
+        var rays = GD.Load<Texture2D>("res://assets/models/microbe_terrain/ice_details/IceRays.res");
         waterMaterials = [.. waterMaterials, iceMaterial];
+        foreach (var material in waterMaterials)
+            material.SetShaderParameter("iceRays", rays);
+
         iceShelf = CreateTiles(scene, iceMaterial, "IceShelf", ICE_TILE_SIZE, false);
         SetWorldPosition(new Vector2(GlobalPosition.X, GlobalPosition.Z));
     }

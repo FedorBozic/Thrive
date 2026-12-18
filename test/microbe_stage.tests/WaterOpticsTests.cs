@@ -188,6 +188,16 @@ public class WaterOpticsTests
             AssertThat(inclusions.GetSize()).IsEqual(new Vector2(1024, 1024));
             AssertThat(inclusions).IsNotSame(map);
 
+            var foreground = (ShaderMaterial)plane.GetNode<GpuParticles3D>("ForegroundDebris").MaterialOverride;
+            var rays = material.GetShaderParameter("iceRays").As<Texture2D>();
+            AssertThat(rays.GetSize()).IsEqual(new Vector2(2048, 2048));
+            plane.UpdateLightLevel(0.35f);
+            foreach (var layer in new[] { water, material, debris, foreground })
+            {
+                AssertThat(layer.GetShaderParameter("iceRays").As<Texture2D>()).IsSame(rays);
+                AssertThat(layer.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.35f);
+            }
+
             float iceBlur = result.GetShaderParameter("blurAmount").AsSingle();
             if (normalBlur > 0)
             {
@@ -201,9 +211,14 @@ public class WaterOpticsTests
             plane.SetBackground(parameters.GetBackground("vent"));
             AssertThat(plane.FindChild("IceShelf", true, false)).IsNull();
             AssertThat(water.GetShaderParameter("iceMap").As<Texture2D>()).IsNull();
+            foreach (var layer in new[] { water, debris, foreground })
+                AssertThat(layer.GetShaderParameter("iceRays").As<Texture2D>()).IsNull();
+
             plane.SetBackground(parameters.GetBackground("iceshelf"));
             AssertThat(plane.FindChild("VentGeology", true, false)).IsNull();
+            AssertThat(debris.GetShaderParameter("iceRays").As<Texture2D>()).IsSame(rays);
             plane.SetBackground(ocean);
+            AssertThat(debris.GetShaderParameter("iceRays").As<Texture2D>()).IsNull();
             AssertThat(plane.FindChild("IceShelf", true, false)).IsNull();
             AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(normalBlur);
             AssertThat(debris.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Epipelagic);

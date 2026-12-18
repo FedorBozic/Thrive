@@ -8,17 +8,7 @@ vec4 sampleIce(vec2 p, float lod) {
     return vec4(ice.rgb * 40.0 - 28.0, ice.a);
 }
 
-// Shafts broaden and lose contrast under thick cover. Offset the footprint
-// towards the light source so the transmitted bands cross the cut walls.
-float shelfLight(vec2 p, float drift) {
-    vec2 q = vec2(p.x + 0.34 * p.y, p.y);
-    float cloud = textureLod(detailNoise, p * 0.00058 + drift * vec2(0.0007, -0.0005), 1.0).r;
-    q.x += (cloud - 0.5) * 6.0;
-    float sweep = textureLod(noiseTex1, q * vec2(0.010, 0.002) + drift * 0.010, 2.0).r;
-    float ray = textureLod(noiseTex2, q * vec2(0.036, 0.003) + sweep * 0.31 - drift * 0.018, 1.0).r;
-    float light = smoothstep(0.28, 0.73, sweep * 0.39 + ray * 0.24 + cloud * 0.37);
-    return light * smoothstep(0.14, 0.90, lightLevel) * waterLightStrength;
-}
+#include "res://shaders/IceLight.gdshaderinc"
 
 // Interlocking crystals, with side growth at sixty degrees from each spine.
 // All geometry stays anchored to the shelf as the light moves through it.
@@ -77,14 +67,15 @@ vec2 frostLayer(vec2 p, float pixel) {
     return result;
 }
 
-vec3 iceShelf(vec3 water, vec2 position, WaterLight light, float drift) {
+vec3 iceShelf(vec3 water, vec2 position, vec2 viewSlope, WaterLight light, float drift) {
     float cover = sampleIce(position - vec2(6.0, 7.0), 4.6).a;
     float shelter = sampleIce(position, 5.8).a;
-    float beam = shelfLight(position, drift);
+    IceLight rays = sampleIceLight(position, 0.0, viewSlope, 15.0, 1.6, drift);
     float diffuse = texture(noiseTex2, position * 0.006 + drift * vec2(0.009, 0.017)).r;
     vec3 sea = water * vec3(0.17, 0.43, 0.85) + vec3(0.001, 0.006, 0.021) * diffuse;
-    sea += vec3(0.009, 0.086, 0.13) * (beam * 0.32 + light.shafts * 0.48);
+    sea += vec3(0.009, 0.086, 0.13) * (rays.beam * 0.53);
     float veil = textureLod(detailNoise, position * 0.00064 + drift * 0.0005, 1.0).r;
     sea *= (0.57 + 0.79 * veil) * (1.0 - 0.68 * cover) * (1.0 - 0.55 * shelter);
+    sea += vec3(0.018, 0.28, 0.41) * rays.scatter * light.transmission;
     return sea;
 }

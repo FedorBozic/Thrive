@@ -51,7 +51,8 @@ WaterLight sampleWaterLight(vec2 position, float distanceThroughWater, float tim
 
     // Deep patches can have a full day/night multiplier even without sunlight.
     float daylight = smoothstep(0.12f, 0.93f, lightLevel);
-    if (waterLightStrength > 0.0f && daylight > 0.0f) {
+    // Ice uses its own projected light field on the shelf, in water and on debris.
+    if (visualBiome != ICE_SHELF && waterLightStrength > 0.0f && daylight > 0.0f) {
         vec2 rays = vec2(position.x + 0.34f * position.y, position.y);
         float beam = textureLod(noiseTex1, rays * vec2(0.012f, 0.003f) + drift * 0.015f, 3.0f).r;
         float streak = textureLod(noiseTex2, rays * vec2(0.052f, 0.006f) + beam * 0.21f - drift * 0.024f, 2.0f).r;

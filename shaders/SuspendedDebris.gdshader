@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled, depth_draw_never, skip_vertex_transform;
 
 #include "res://shaders/WaterLight.gdshaderinc"
+#include "res://shaders/IceLight.gdshaderinc"
 
 uniform bool foreground = false;
 
@@ -13,6 +14,7 @@ varying float shape;
 varying float grain;
 varying vec3 illumination;
 varying vec3 debrisTint;
+varying float iceGlint;
 
 // The same emitter supplies every patch. Change the distribution of shapes
 // before sizing them, then carry them with the local flow over their lifetime.
@@ -141,6 +143,16 @@ void vertex() {
     WaterLight water = sampleWaterLight(centre.xz, distanceThroughWater, TIME);
     illumination = water.transmission * (0.86f + 1.45f * water.shafts + 1.8f * water.caustics);
 
+    iceGlint = 0.0;
+    if (visualBiome == ICE_SHELF) {
+        // The shelf's reference plane sits 15 units below the swimming plane.
+        IceLight rays = sampleIceLight(centre.xz, centre.y + 15.0, vec2(0.0), 0.0, 1.0 + blur,
+            TIME * layerAnimateSpeed);
+        iceGlint = (rays.beam + 2.7 * rays.focus) * (foreground ? 0.19 : 1.0);
+        illumination *= 0.71 + 2.7 * iceGlint;
+        opacity *= 0.87 + 1.12 * iceGlint;
+    }
+
     float angle = seed * 3.17f + TIME * (grain - 0.5f) * 0.72f + 0.24f * sin(phase);
     vec2 axis = vec2(cos(angle), sin(angle));
     vec2 flake = VERTEX.xy * vec2(1.0f, aspect);
@@ -192,6 +204,8 @@ void fragment() {
     vec3 oxide = mix(vec3(0.39f, 0.065f, 0.012f), vec3(0.95f, 0.24f, 0.035f), disc);
     ALBEDO = mix(ALBEDO, oxide, sqrt(rust));
     ALBEDO = mix(ALBEDO, plankton.rgb * (0.65f + 0.68f * disc), bloom);
+    // Light scattered towards the camera by the flake itself.
+    EMISSION = vec3(0.71, 1.37, 1.67) * iceGlint * (1.0 - 0.67 * blur);
     ALBEDO *= illumination;
     ALPHA = min(0.78f, coverage * opacity);
 }

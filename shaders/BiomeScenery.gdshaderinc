@@ -57,7 +57,7 @@ vec3 sedimentBed(vec3 water, vec2 position, float drift) {
 
 #include "res://shaders/IceShelf.gdshaderinc"
 
-vec3 biomeScenery(vec3 water, vec2 position, float depth, WaterLight light, float time) {
+vec3 biomeScenery(vec3 water, vec2 position, vec2 viewSlope, float depth, WaterLight light, float time) {
     float drift = time * layerAnimateSpeed;
     if (visualBiome == TIDEPOOL || visualBiome == CAVE)
         return rockShelf(water, position, light.caustics);
@@ -65,7 +65,7 @@ vec3 biomeScenery(vec3 water, vec2 position, float depth, WaterLight light, floa
     if (visualBiome == SEAFLOOR)
         return sedimentBed(water, position, drift);
     if (visualBiome == ICE_SHELF)
-        return iceShelf(water, position, light, drift);
+        return iceShelf(water, position, viewSlope, light, drift);
 
     // Wind and tide pull shallow suspended material into streaks along the coast.
     if (visualBiome == COASTAL || visualBiome == ESTUARY) {

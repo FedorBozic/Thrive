@@ -154,10 +154,13 @@ void fragment() {
     vec4 relief = sampleIce(point.xz, 0.0);
     float visibility = smoothstep(-1.4, 1.2, point.y - relief.b);
     float shelter = sampleIce(point.xz, 3.7).a;
-    float beam = shelfLight(point.xz + vec2(0.42, 0.46) * height, drift);
+    float pixel = max(fwidth(point.x), fwidth(point.z));
+    vec2 viewSlope = eye.xz / max(0.01, eye.y);
+    float pathToCell = min(18.0, 15.0 - height);
+    IceLight rays = sampleIceLight(point.xz, height, viewSlope, pathToCell, log2(max(1.0, 4.0 * pixel)), drift);
+    float beam = rays.beam;
     float skylight = 0.29 + 0.71 * visibility;
     float openness = 1.0 - shelter;
-    float pixel = max(fwidth(point.x), fwidth(point.z));
     vec3 scattered;
     float edge;
     float opacity = 1.0;
@@ -236,16 +239,19 @@ void fragment() {
     float glint = pow(max(0.0, dot(n, normalize(eye + key))), 61.0);
     float sun = (0.30 + 1.52 * beam) * skylight;
     WaterLight light = sampleWaterLight(point.xz, 0.18 + 0.72 * depth, TIME);
-    ice *= (0.15 + 0.23 * light.shafts + sun) * exposure;
+    ice *= (0.15 + 0.21 * beam + sun) * exposure;
     ice += scattered * (0.11 + 0.96 * beam) * (0.55 + 0.50 * grain + 0.41 * fog) * exposure;
     ice += vec3(0.042, 0.57, 0.53) * edge * beam * (face + 0.54) * visibility * exposure;
     ice += vec3(0.51, 0.85, 0.99) * glint * (0.19 + frost) * sun * exposure;
     // Small pockets of trapped gas catch glancing light, mainly in hazy bands.
     float pocket = smoothstep(0.755, 0.94, frost + 0.24 * (grain - 0.5));
     ice += vec3(0.14, 0.32, 0.37) * pocket * sun * fog * exposure;
+    // Concentrated sunlight falls across lit facets and disappears in deep cuts.
+    ice += vec3(0.52, 1.17, 1.32) * rays.focus * (0.29 + face) * skylight * exposure;
     ice *= exp(-vec3(2.39, 1.76, 1.16) * depth) * light.transmission;
     vec3 deep = vec3(0.0007, 0.008, 0.026) + vec3(0.003, 0.042, 0.11) * beam * openness;
     ice = mix(ice, deep, depth * depth);
+    ice += vec3(0.031, 0.30, 0.4) * rays.scatter * light.transmission;
     vec2 uv = point.xz * 0.001 + TIME * layerAnimateSpeed * vec2(0.001, -0.002);
     ALPHA = opacity;
     ALBEDO = applyWaterHaze(ice, exposure, uv, uv.yx, vec2(grain, frost));

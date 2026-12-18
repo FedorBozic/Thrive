@@ -39,7 +39,7 @@ void vertex(){
     // The blur viewport has its own camera. Use the plane's local horizontal
     // coordinates and the main camera's position in both rendering paths.
     waterPosition = worldPos + VERTEX.xz;
-    // Ray displacement per unit of height above the vent bed, including the blur camera.
+    // Ray displacement per unit of height above the background, including the blur camera.
     viewSlope = -VERTEX.xz / max(1.0f, -MODELVIEW_MATRIX[3].z);
     vec2 offset = (repeats - 1.0f) / 2.0f;
 
@@ -101,7 +101,7 @@ void fragment(){
     if (visualBiome == VENTS)
         composition = ventField(composition, waterPosition, viewSlope, water, TIME * layerAnimateSpeed);
     else
-        composition = biomeScenery(composition, waterPosition, SCREEN_UV.y, water, TIME);
+        composition = biomeScenery(composition, waterPosition, viewSlope, SCREEN_UV.y, water, TIME);
 
     ALBEDO.rgb = applyWaterHaze(composition, max(colour2.a, colour3.a), distortedUV1, distortedUV2, noise1);
     ALPHA = 1.0f;
