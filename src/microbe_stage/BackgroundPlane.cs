@@ -24,6 +24,7 @@ public partial class BackgroundPlane : Node3D
     private readonly StringName bedDistanceParameter = new("bedDistance");
     private readonly StringName iceViewParameter = new("iceView");
     private readonly StringName matViewParameter = new("matView");
+    private readonly StringName ventCameraParameter = new("ventCamera");
     private readonly StringName ventViewParameter = new("ventView");
     private readonly StringName blurAmountParameter = new("blurAmount");
     private readonly StringName textureAlbedoParameter = new("textureAlbedo");
@@ -273,6 +274,7 @@ public partial class BackgroundPlane : Node3D
             textureAlbedoParameter.Dispose();
             iceViewParameter.Dispose();
             matViewParameter.Dispose();
+            ventCameraParameter.Dispose();
             ventViewParameter.Dispose();
             blurAmountParameter.Dispose();
             lightLevelParameter.Dispose();
@@ -556,6 +558,8 @@ public partial class BackgroundPlane : Node3D
                 ventMaterial = null;
                 canvasBlurMaterial.SetShaderParameter(ventViewParameter, Vector4.Zero);
                 spatialBlurMaterial.SetShaderParameter(ventViewParameter, Vector4.Zero);
+                spatialBlurMaterial.SetShaderParameter(ventCameraParameter, Vector3.Zero);
+                spatialBlurMaterial.SetShaderParameter("detailNoise", default);
                 canvasBlurMaterial.SetShaderParameter("ventHeights", default);
                 spatialBlurMaterial.SetShaderParameter("ventHeights", default);
                 ventHeights?.Dispose();
@@ -575,6 +579,8 @@ public partial class BackgroundPlane : Node3D
             var value = currentBackgroundMaterial.GetShaderParameter(parameter);
             ventMaterial.SetShaderParameter(parameter, value);
             ventRockMaterial.SetShaderParameter(parameter, value);
+            if (parameter is "detailNoise" or "layerAnimateSpeed")
+                spatialBlurMaterial.SetShaderParameter(parameter, value);
         }
 
         ventRockShade = new QuadMesh
@@ -807,11 +813,13 @@ public partial class BackgroundPlane : Node3D
             canvasBlurMaterial.SetShaderParameter(ventViewParameter, view);
             spatialBlurMaterial.SetShaderParameter(ventViewParameter, view);
 
+            // Refract the combined scenery once, after rendering both the bed and any attached cells.
+            var camera = new Vector3(position.X, position.Y, -PlaneOffset);
+            spatialBlurMaterial.SetShaderParameter(ventCameraParameter, camera);
             if (matModels != null)
             {
-                var matView = new Vector3(position.X, position.Y, -PlaneOffset);
-                canvasBlurMaterial.SetShaderParameter(matViewParameter, matView);
-                spatialBlurMaterial.SetShaderParameter(matViewParameter, matView);
+                canvasBlurMaterial.SetShaderParameter(matViewParameter, camera);
+                spatialBlurMaterial.SetShaderParameter(matViewParameter, camera);
             }
         }
 
@@ -889,6 +897,7 @@ public partial class BackgroundPlane : Node3D
         float strength = Settings.Instance.MicrobeDistortionStrength.Value;
         currentBackgroundMaterial.SetShaderParameter(distortionStrengthParameter, strength);
         ventMaterial?.SetShaderParameter(distortionStrengthParameter, strength);
+        spatialBlurMaterial.SetShaderParameter(distortionStrengthParameter, strength);
     }
 
     private void OnBackgroundBlurStrengthChanged(float value)

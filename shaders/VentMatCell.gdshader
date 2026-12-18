@@ -4,10 +4,8 @@ render_mode unshaded, skip_vertex_transform, depth_draw_never;
 #include "res://shaders/WaterLight.gdshaderinc"
 #include "res://shaders/WaterHaze.gdshaderinc"
 #include "res://shaders/VentMinerals.gdshaderinc"
+#include "res://shaders/VentFlow.gdshaderinc"
 #include "res://shaders/VentRelief.gdshaderinc"
-
-uniform float distortionFactor;
-#include "res://shaders/HydrothermalVents.gdshaderinc"
 
 uniform sampler2D bedMap : filter_linear, repeat_enable;
 uniform sampler2D dissolveTexture : source_color;

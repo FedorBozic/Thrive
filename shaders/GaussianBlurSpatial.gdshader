@@ -9,8 +9,13 @@ uniform float blurAmount = 1.0f;
 
 #include "res://shaders/BackgroundBlur.gdshaderinc"
 
+#include "res://shaders/VentRefraction.gdshaderinc"
+
 void fragment() {
     // Use SCREEN_UV instead of UV, because otherwise the textureAlbedo is stretched
     // across the plane and only a small part of it is visible on the screen
-    ALBEDO = blurBackground(SCREEN_UV);
+    if (ventView.w > 0.0 && distortionFactor > 0.0)
+        ALBEDO = refractVent(SCREEN_UV, TIME * layerAnimateSpeed);
+    else
+        ALBEDO = blurBackground(SCREEN_UV);
 }

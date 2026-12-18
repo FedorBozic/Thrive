@@ -1,7 +1,6 @@
 uniform vec2 worldPos;
 uniform float bedDistance;
 
-const float PLUME_BASE = 5.0;
 const mat2 MAT_ROTATION = mat2(vec2(0.8, -0.6), vec2(0.6, 0.8));
 const float MAT_SIZE = 128.0;
 

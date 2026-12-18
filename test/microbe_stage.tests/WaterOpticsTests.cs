@@ -270,6 +270,11 @@ public class WaterOpticsTests
 
             var horizontal = (ShaderMaterial)plane.GetNode<ColorRect>("PartialBlurViewport/ColorRect").Material;
             var vertical = (ShaderMaterial)plane.GetNode<MeshInstance3D>("BlurResultPlane").MaterialOverride;
+            AssertThat(vertical.GetShaderParameter("detailNoise").As<Texture2D>())
+                .IsSame(material.GetShaderParameter("detailNoise").As<Texture2D>());
+            AssertThat(vertical.GetShaderParameter("layerAnimateSpeed").AsSingle())
+                .IsEqual(material.GetShaderParameter("layerAnimateSpeed").AsSingle());
+
             var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
             var settler = SimulationCacheTestFixtures.CreateMicrobe(2, "Settler", "single", "cytoplasm");
             settler.ModifiableBehaviour.Activity = 0;
@@ -294,6 +299,7 @@ public class WaterOpticsTests
                 AssertThat(view.Z).IsEqual(30.0f / VentGeology.Spacing);
                 AssertThat(view.W).IsGreater(0.0f);
                 AssertThat(vertical.GetShaderParameter("ventView").AsVector4()).IsEqual(view);
+                AssertThat(vertical.GetShaderParameter("ventCamera").AsVector3()).IsEqual(new Vector3(260, -263, 45));
             }
 
             plane.SetBackground(vents);
@@ -303,6 +309,8 @@ public class WaterOpticsTests
             AssertThat(plane.FindChild("VentGeology", true, false)).IsNull();
             AssertThat(horizontal.GetShaderParameter("ventView").AsVector4()).IsEqual(Vector4.Zero);
             AssertThat(vertical.GetShaderParameter("ventView").AsVector4()).IsEqual(Vector4.Zero);
+            AssertThat(vertical.GetShaderParameter("ventCamera").AsVector3()).IsEqual(Vector3.Zero);
+            AssertThat(vertical.GetShaderParameter("detailNoise").As<Texture2D>()).IsNull();
         }
         finally
         {
@@ -462,7 +470,13 @@ public class WaterOpticsTests
             AssertThat(plane.FindChild("VentMatCells", true, false)).IsNull();
             AssertThat(rock.GetShaderParameter("hasMats").AsBool()).IsTrue();
 
+            // Even without modelled mats the final pass should follow the live distortion setting.
+            AssertThat(blur.GetShaderParameter("distortionFactor").AsSingle()).IsGreater(0.0f);
+            settings.MicrobeDistortionStrength.Value = 0;
+            AssertThat(blur.GetShaderParameter("distortionFactor").AsSingle()).IsEqual(0.0f);
+
             GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.High, settings);
+            AssertThat(blur.GetShaderParameter("distortionFactor").AsSingle()).IsGreater(0.0f);
             plane._Process(1.1);
             var models = (MultiMeshInstance3D)plane.FindChild("VentMatCells", true, false);
             AssertThat(models.Multimesh.InstanceCount).IsGreater(0);
