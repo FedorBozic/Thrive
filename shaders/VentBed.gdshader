@@ -16,40 +16,22 @@ const float PLUME_BASE = 5.0;
 varying vec3 bedPoint;
 varying float fault;
 
-// The local mesh repeats, but the rift and parallel fault blocks cross many
-// tiles. Work in a frame along the fault (s) and across it (d). Changing
-// throw along strike widens the trough into basins and splits off splays.
-float faultHeight(vec2 p) {
-    vec2 axis = vec2(dot(p, vec2(0.94, 0.34)), dot(p, vec2(-0.34, 0.94)));
-    float s = axis.y;
-    vec2 uv = axis * vec2(0.00038, 0.00018);
-    float bend = textureLod(detailNoise, uv + 0.37, 2.0).r - 0.5;
-    float ledge = textureLod(detailNoise, uv * 4.1, 1.5).r - 0.5;
-    float chip = textureLod(detailNoise, uv * 15.7, 0.0).r - 0.5;
-    float warp = 61.0 * bend + 22.0 * ledge + 7.0 * chip;
-    float d = axis.x - 80.0 + 39.0 * sin(0.009 * s + 0.002 * axis.x) + warp;
-    d += 8.5 * sin(0.049 * s + 0.018 * axis.x + 3.0 * bend);
-    float block = mod(d + 300.0, 600.0) - 300.0;
-    // Where the downthrown side retreats, the channel opens out into a
-    // broad drop-off. Both ends taper to zero before the next fault.
-    float retreat = 108.0 * smoothstep(0.53, 1.0, sin(0.010 * s + 0.001 * axis.x + 0.39 * bend));
-    float gap = max(-block, block - retreat);
-    float basin = smoothstep(-0.6, 0.86, sin(s * 0.013 - axis.x * 0.004) - 1.4 * bend);
-    float width = 8.0 + 53.0 * basin;
-    float trench = 1.0 - smoothstep(width * 0.22, width + 26.0, gap);
-    float branch = gap - width - 29.0 + 39.0 * sin(0.021 * s + axis.x * 0.009) + 21.0 * ledge;
-    float split = (1.0 - smoothstep(0.0, 17.0, abs(branch))) * (0.43 + 0.57 * basin);
-    float drop = max(trench, split);
+uniform sampler2D faultMap : filter_nearest, repeat_disable;
+uniform vec2 faultOrigin;
+uniform float faultSpacing;
+uniform float faultLevel;
 
-    // The uplifted side is wider where the fault has opened out. Secondary
-    // breaks divide the high ground and run back down towards the main rift.
-    float shoulder = 118.0 - 28.0 * basin + 31.0 * sin(0.022 * s) + 27.0 * bend;
-    float rise = smoothstep(0.0, 49.0, -block - shoulder);
-    rise *= 1.0 - smoothstep(214.0 + 35.0 * basin, 298.0, -block);
-    rise *= smoothstep(-0.85, 0.22, cos(0.012 * s + 0.005 * axis.x) + 1.65 * bend);
-    float notch = abs(sin(0.024 * s + 0.018 * d + 0.94 * ledge));
-    rise *= 0.46 + 0.54 * smoothstep(0.01, 0.26, notch);
-    return rise * (1.0 - drop) - drop;
+// Same two triangles as VentWalls. Heights are quantized once, before building either representation.
+float faultHeight(vec2 p) {
+    vec2 grid = p / faultSpacing - faultOrigin;
+    ivec2 cell = clamp(ivec2(floor(grid)), ivec2(0), textureSize(faultMap, 0) - 2);
+    vec2 f = fract(grid);
+    float a = texelFetch(faultMap, cell, 0).r;
+    float d = texelFetch(faultMap, cell + ivec2(1), 0).r;
+    ivec2 side = f.x > f.y ? ivec2(1, 0) : ivec2(0, 1);
+    float b = texelFetch(faultMap, cell + side, 0).r;
+    float height = a * (1.0 - max(f.x, f.y)) + b * abs(f.x - f.y) + d * min(f.x, f.y);
+    return height * (255.0 / 127.0) - 1.0;
 }
 
 void vertex() {
@@ -61,10 +43,13 @@ void vertex() {
     float relief = mix(0.47, 0.69, smoothstep(17.0, 60.0, bedDistance));
     point.z = mix(PLUME_BASE - bedDistance, point.z, relief);
     fault = faultHeight(bedPoint.xz);
-    // Let high walls project above the swimming plane, but keep a little
-    // water between the virtual crest and the lens even at maximum zoom.
-    float rise = min(26.0, 6.8 + 0.42 * max(0.0, bedDistance - 15.0));
-    point.z += fault * (fault > 0.0 ? rise : 15.0);
+    // Pin the rock-water intersection to the play plane at every zoom. Keep parallax below
+    // the contact line and above the shadowed rim, without projecting rock over open water.
+    float base = point.z + min(0.0, fault) * 15.0;
+    float plane = 15.0 - bedDistance;
+    float foot = smoothstep(0.0, faultLevel - 0.08, fault);
+    float rise = min(10.0, 0.22 * max(0.0, -plane - 3.0));
+    point.z = mix(base, plane, foot) + rise * smoothstep(faultLevel + 0.05, 1.0, fault);
     point.z = min(point.z, -3.0);
     VERTEX = point;
 
@@ -95,7 +80,10 @@ void fragment() {
     float uplift = max(0.0, fault);
     float depth = max(0.0, -fault);
     float cliff = smoothstep(0.03, 0.44, uplift);
-    float crown = smoothstep(0.44, 0.92, uplift);
+    // Evaluate the cut at the cell plane, even where a high face projects across another triangle.
+    vec2 onPlane = worldPos + vec2(VERTEX.x, -VERTEX.y) * ((bedDistance - 15.0) / -VERTEX.z);
+    float surface = faultHeight(onPlane) - faultLevel;
+    float crown = smoothstep(-0.035, 0.055, surface);
     float abyss = smoothstep(0.07, 0.84, depth);
     float localHeight = p.y;
     p.y += fault * 18.0;
@@ -189,6 +177,8 @@ void fragment() {
     bed = applyWaterHaze(bed, raised, flow, flow.yx, noise);
     vec3 shadow = vec3(0.0012, 0.0028, 0.0058) + rock * (0.028 + 0.082 * light) * shade;
     bed = mix(bed, shadow * LightInfluence(lightLevel), crown);
+    float rimLight = 1.0 - smoothstep(0.0, 0.028, abs(surface + 0.015));
+    bed += vec3(0.038, 0.09, 0.106) * rimLight * (0.15 + grit * grit + face);
     vec3 voidColour = vec3(0.0008, 0.0039, 0.013) * (1.0 - smoothstep(0.34, 0.98, depth));
     ALBEDO = mix(bed, voidColour, abyss);
 }

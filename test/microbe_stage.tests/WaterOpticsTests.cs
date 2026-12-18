@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Arch.Core.Extensions;
+using Components;
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
@@ -215,10 +217,13 @@ public class WaterOpticsTests
                 AssertThat(part.CustomAabb.End.Y).IsGreater(part.GetAabb().End.Y);
             }
 
+            var initialOrigin = material.GetShaderParameter("faultOrigin").AsVector2();
             plane.Position = new Vector3(260, 0, -263);
             plane._Process(0);
             AssertThat(bed.Position.X).IsEqual(-4.0f);
             AssertThat(bed.Position.Z).IsEqual(7.0f);
+            var offset = material.GetShaderParameter("faultOrigin").AsVector2() - initialOrigin;
+            AssertThat(offset).IsEqual(new Vector2(65, -66));
             plane.SetBackground(vents);
             AssertThat(plane.FindChild("VentGeology", true, false)).IsSame(bed);
 
@@ -279,6 +284,83 @@ public class WaterOpticsTests
         }
 
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
+    public void VentWallsBlockMovementAndUnloadWhenLeavingThePatch()
+    {
+        using var simulation = new MicrobeWorldSimulation();
+        simulation.ResolveNodeReferences();
+        var terrain = simulation.MicrobeTerrainSystem;
+        var physics = simulation.PhysicalWorld;
+        physics.RemoveGravity();
+        terrain.SetPatch(CreatePatch("aavolcanic_vent", BiomeType.Vents, 1));
+        var highGround = new Vector3(-120, 0, -5);
+        var oldCell = simulation.EntitySystem.Create(new WorldPosition(highGround), default(CellProperties),
+            PhysicsHelpers.CreatePhysicsForMicrobe());
+
+        terrain.PrepareVentWalls(simulation, Vector3.Zero);
+        AssertThat(terrain.IsPositionBlocked(highGround, 1)).IsTrue();
+        AssertThat(terrain.IsPositionBlocked(oldCell.Get<WorldPosition>().Position, 1)).IsFalse();
+        AssertThat(terrain.IsPositionBlocked(new Vector3(75, 0, 0), 1)).IsFalse();
+
+        // Approach from open water along a section seam. The exposed edge, ray hit and body must agree.
+        var hits = new PhysicsRayWithUserData[16];
+        var direction = Vector3.Left * 125;
+        int count = physics.CastRayGetAllHits(Vector3.Zero, direction, hits);
+        AssertThat(count).IsGreater(0);
+        float fraction = 1;
+        for (int i = 0; i < count; ++i)
+            fraction = Math.Min(fraction, hits[i].HitFraction);
+
+        var contact = direction * fraction;
+        AssertThat(terrain.Walls.TryFindSurface(contact, 0.05f, out var point, out var normal)).IsTrue();
+        AssertThat(normal.X).IsGreater(0.0f);
+        AssertThat(terrain.IsPositionBlocked(point + Vector3.Right * 0.25f, 0.5f)).IsTrue();
+        using var shape = PhysicsShape.CreateCylinder(0.5f, 0.65f);
+        var body = simulation.CreateMovingBodyWithAxisLock(shape, contact + Vector3.Right * 3,
+            Quaternion.Identity, Vector3.Up, true);
+        for (int i = 0; i < 60; ++i)
+        {
+            physics.SetOnlyBodyVelocity(body, -normal * 10);
+            physics.ProcessPhysics(1.0f / 60);
+            AssertThat(VentGeology.IsSolid(physics.ReadBodyPosition(body).Position)).IsFalse();
+        }
+
+        AssertThat(terrain.Walls.TryFindSurface(physics.ReadBodyPosition(body).Position, 1, out _, out _)).IsTrue();
+        simulation.DestroyBody(body);
+
+        terrain.PrepareVentWalls(simulation, Vector3.Right * 1400);
+        AssertThat(physics.CastRayGetAllHits(Vector3.Zero, direction, hits)).IsEqual(0);
+        terrain.PrepareVentWalls(simulation, Vector3.Zero);
+        AssertThat(physics.CastRayGetAllHits(Vector3.Zero, direction, hits)).IsGreater(0);
+        terrain.SetPatch(CreatePatch("default", BiomeType.Epipelagic, 2));
+        terrain.PrepareVentWalls(simulation, Vector3.Zero);
+        AssertThat(physics.CastRayGetAllHits(Vector3.Zero, direction, hits)).IsEqual(0);
+        AssertThat(terrain.IsPositionBlocked(highGround, 1)).IsFalse();
+    }
+
+    [TestCase]
+    public void VentMapShiftsMatchFreshSamplesOnBothSidesOfTheOrigin()
+    {
+        const int width = 33;
+        var samples = new byte[width * width];
+        var previous = new Vector2I(width, 0);
+        Vector2I[] origins = [Vector2I.Zero, new(-21, 13), new(-9, -10), new(605, -403)];
+        foreach (var origin in origins)
+        {
+            VentGeology.FillHeightMap(samples, width, origin, origin - previous);
+            for (int z = 0; z < width; ++z)
+            {
+                for (int x = 0; x < width; ++x)
+                {
+                    var expected = VentGeology.Sample(origin.X + x, origin.Y + z);
+                    AssertThat((int)samples[z * width + x]).IsEqual((int)expected);
+                }
+            }
+
+            previous = origin;
+        }
     }
 
     private static Patch CreatePatch(string name, BiomeType type, int id)

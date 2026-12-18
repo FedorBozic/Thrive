@@ -458,6 +458,8 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 
     protected override void OnProcessFixedLogic(float delta)
     {
+        MicrobeTerrainSystem.PrepareVentWalls(this, PlayerPosition);
+
         int availableThreads = TaskExecutor.Instance.ParallelTasks;
 
         var settings = Settings.Instance;

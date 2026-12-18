@@ -13,6 +13,9 @@ public partial class BackgroundPlane : Node3D
     // Width and length of the seamless relief in VentBed.res, in world units.
     private const float VENT_TILE_SIZE = 256;
 
+    // Cover the entire bed visible at maximum zoom with room for camera motion between uploads.
+    private const int HEIGHT_SAMPLES = 225;
+
     private readonly Dictionary<string, int> ventMinerals = new(StringComparer.Ordinal);
 
     private readonly StringName bedDistanceParameter = new("bedDistance");
@@ -39,6 +42,9 @@ public partial class BackgroundPlane : Node3D
     private GpuParticles3D? backgroundParticles;
     private Node3D? ventBed;
     private ShaderMaterial? ventMaterial;
+    private ImageTexture? ventHeights;
+    private Vector2I ventCenter;
+    private byte[]? ventSamples;
     private ShaderMaterial? ventRockMaterial;
     private QuadMesh? ventRockShade;
     private Node? terrainRoot;
@@ -241,6 +247,7 @@ public partial class BackgroundPlane : Node3D
     {
         if (disposing)
         {
+            ventHeights?.Dispose();
             bedDistanceParameter.Dispose();
             textureAlbedoParameter.Dispose();
             blurAmountParameter.Dispose();
@@ -397,6 +404,8 @@ public partial class BackgroundPlane : Node3D
                 ventRockShade = null;
                 ventRockMaterial = null;
                 ventMaterial = null;
+                ventHeights?.Dispose();
+                ventHeights = null;
             }
 
             return;
@@ -537,6 +546,10 @@ public partial class BackgroundPlane : Node3D
         if (ventBed == null || ventMaterial == null)
             return;
 
+        var cell = (Vector2I)(position / VentGeology.Spacing).Floor();
+        if (ventHeights == null || ((Vector2)cell - ventCenter).LengthSquared() >= 32 * 32)
+            UpdateVentHeights(cell, ventMaterial);
+
         ventMaterial.SetShaderParameter(worldPositionParameter, position);
         ventMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
 
@@ -546,6 +559,32 @@ public partial class BackgroundPlane : Node3D
         float offset = blurEnabledLastTime ? backgroundSubViewport.GetCamera3D().Position.Z : 0;
         ventBed.Position = new Vector3(-MathF.IEEERemainder(position.X, VENT_TILE_SIZE), offset,
             -MathF.IEEERemainder(position.Y, VENT_TILE_SIZE));
+    }
+
+    private void UpdateVentHeights(Vector2I center, ShaderMaterial material)
+    {
+        var offset = center - ventCenter;
+        ventCenter = center;
+        var origin = center - Vector2I.One * (HEIGHT_SAMPLES / 2);
+        var data = ventSamples ??= new byte[HEIGHT_SAMPLES * HEIGHT_SAMPLES];
+
+        VentGeology.FillHeightMap(data, HEIGHT_SAMPLES, origin,
+            ventHeights == null ? new Vector2I(HEIGHT_SAMPLES, 0) : offset);
+
+        using var image = Image.CreateFromData(HEIGHT_SAMPLES, HEIGHT_SAMPLES, false, Image.Format.R8, data);
+        if (ventHeights == null)
+        {
+            ventHeights = ImageTexture.CreateFromImage(image);
+            material.SetShaderParameter("faultMap", ventHeights);
+            material.SetShaderParameter("faultSpacing", VentGeology.Spacing);
+            material.SetShaderParameter("faultLevel", (VentGeology.SwimmingLevel - 127) / 127);
+        }
+        else
+        {
+            ventHeights.Update(image);
+        }
+
+        material.SetShaderParameter("faultOrigin", (Vector2)origin);
     }
 
     private void OnDisplayBackgroundParticlesChanged(bool displayed)
