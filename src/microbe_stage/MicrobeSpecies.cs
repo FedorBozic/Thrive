@@ -12,6 +12,10 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
     public const ushort SERIALIZATION_VERSION = 7;
 
+    // One biomass unit is the construction budget of an ancestral sphere with one cytoplasm.
+    private const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
+        Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES + 2;
+
     private readonly Dictionary<BiomeConditions, Dictionary<Compound, (float TimeToFill, float Storage)>>
         cachedFillTimes = new();
 
@@ -69,6 +73,13 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     public BacterialPhysiology Physiology => IsBacteria ?
         BacterialPhysiology.Calculate(Organelles.Organelles, Morphology) :
         BacterialPhysiology.Unrestricted;
+
+    /// <summary>
+    ///   Relative structural biomass of a newborn cell. Includes its expressed machinery once.
+    ///   Stored compounds and partly grown daughters are transient and excluded.
+    /// </summary>
+    public float BiomassPerCell => (TotalReproductionCost.GetValueOrDefault(Compound.Ammonia) +
+        TotalReproductionCost.GetValueOrDefault(Compound.Phosphates)) / ReferenceCellCost;
 
     // Target adult size. Actual protection and running costs depend on the surviving members.
     public int ColonySize { get; set; } = 1;
@@ -466,6 +477,15 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         cachedFillTimes.Clear();
     }
 
+    /// <summary>
+    ///   Estimate independent groups at adult size. Keep fractions so splitting a population between
+    ///   patches conserves its abundance. Live colonies can be smaller while growing or regenerating.
+    /// </summary>
+    public double GetGroupEquivalents(long cells)
+    {
+        return IsBacteria && !PlayerSpecies && ColonySize > 1 ? (double)cells / ColonySize : cells;
+    }
+
     public override float GetPredationTargetSizeFactor()
     {
         return IsBacteria ? Morphology.RelativeVolume : Organelles.Count;
@@ -629,6 +649,24 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 Tolerances.PressureMinimum + Tolerances.PressureTolerance,
                 Math.Round(Tolerances.OxygenResistance * 100, 2),
                 Math.Round((Tolerances.UVResistance + Constants.TOLERANCE_UV_DEFAULT_VALUE) * 100, 2));
+    }
+
+    protected override Dictionary<Compound, float> CalculateBaseReproductionCost()
+    {
+        var result = base.CalculateBaseReproductionCost();
+        if (!IsBacteria)
+            return result;
+
+        // Split the ancestral budget between bulk cytoplasm and envelope. These are balance weights.
+        // The usual organelle growth step pays separately for expressed machinery.
+        const float envelopeShare = 0.25f;
+        float area = Morphology.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        float factor = (1 - envelopeShare) * Morphology.RelativeVolume + envelopeShare * area;
+
+        foreach (var compound in result.Keys)
+            result[compound] *= factor;
+
+        return result;
     }
 
     protected override Dictionary<Compound, float> CalculateTotalReproductionCost()

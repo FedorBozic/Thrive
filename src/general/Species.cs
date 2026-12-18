@@ -101,7 +101,8 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
     public BehaviourDictionary ModifiableBehaviour { get; set; } = new();
 
     /// <summary>
-    ///   This is the global population (the sum of population in all patches)
+    ///   This is the global population (the sum of population in all patches).
+    ///   Microbial populations count cells, including each member of a bacterial colony.
     /// </summary>
     /// <remarks>
     ///   <para>
@@ -319,6 +320,7 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
         SpeciesColour = mutation.SpeciesColour;
 
         cachedBaseReproductionCost = null;
+        cachedTotalReproductionCost = null;
 
         // These don't mutate for a species
         // genus;

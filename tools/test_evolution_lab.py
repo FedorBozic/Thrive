@@ -17,6 +17,47 @@ def sample(generation, populations, glucose):
 
 
 class LabTests(unittest.TestCase):
+    def test_structural_mass_and_fractional_groups(self):
+        observation = sample(0, [10, 5], [1, 1])
+        row, _ = summarise(observation, set(), {}, {})
+        self.assertNotIn("biomass", row)
+        observation["BiomassVersion"] = 1
+        observation["Species"][0].update(BiomassPerCell=1, Biomass=10, Groups=10)
+        observation["Species"][1].update(ColonySize=4, BiomassPerCell=3, Biomass=15, Groups=1.25)
+        observation["Patches"][0].update(Population={"1": 10, "2": 3}, Biomass=19, Groups=10.75)
+        observation["Patches"][1].update(Population={"2": 2}, Biomass=6, Groups=0.5)
+        row, _ = summarise(observation, set(), {}, {})
+        self.assertEqual(row["population"], 15)
+        self.assertEqual(row["groups"], 11.25)
+        self.assertEqual(row["colonyGroups"], 1.25)
+        self.assertEqual(row["colonialCells"], 5)
+        self.assertEqual(row["colonialBiomass"], 15)
+        self.assertEqual(row["biomass"], 25)
+        self.assertEqual(row["biomassPerCell"], 25 / 15)
+        self.assertEqual(row["biomassDominance"], 0.6)
+        self.assertEqual(row["biomassErrors"], 0)
+
+        # Exchanging patch totals would pass a global-only audit.
+        observation["Patches"][0]["Biomass"] -= 1
+        observation["Patches"][1]["Biomass"] += 1
+        row, _ = summarise(observation, set(), {}, {})
+        self.assertEqual(row["biomassErrors"], 2)
+
+        # An incorrect species estimate also causes a failed world reconciliation.
+        observation["Species"][1]["Groups"] = 5
+        row, _ = summarise(observation, set(), {}, {})
+        self.assertEqual(row["biomassErrors"], 4)
+        self.assertTrue(diagnose([row])["flags"])
+
+    def test_empty_microbe_population(self):
+        observation = sample(0, [], [1])
+        observation["BiomassVersion"] = 1
+        observation["Patches"][0].update(Biomass=0, Groups=0)
+        row, _ = summarise(observation, set(), {}, {})
+        self.assertEqual(row["biomassPerCell"], 0)
+        self.assertEqual(row["biomassDominance"], 0)
+        self.assertEqual(row["biomassErrors"], 0)
+
     def test_player_adjustment_and_capped_transfer(self):
         observation = sample(1, [80], [1, 1])
         observation["Player"] = 1

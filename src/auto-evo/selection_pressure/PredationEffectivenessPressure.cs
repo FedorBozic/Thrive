@@ -131,7 +131,7 @@ public class PredationEffectivenessPressure : SelectionPressure
         if (population <= 0)
             return 0;
 
-        return population * prey.GetPredationTargetSizeFactor() * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
+        return PreyEnergy(prey, population);
     }
 
     public override float GetEnergy(Patch patch)
@@ -154,7 +154,7 @@ public class PredationEffectivenessPressure : SelectionPressure
         if (population <= 0)
             return 0;
 
-        return population * Prey.GetPredationTargetSizeFactor() * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
+        return PreyEnergy(Prey, population);
     }
 
     public override LocalizedString GetDescription()
@@ -165,5 +165,14 @@ public class PredationEffectivenessPressure : SelectionPressure
     public override string ToString()
     {
         return $"{Name} ({Prey.FormattedName})";
+    }
+
+    private static float PreyEnergy(Species prey, long population)
+    {
+        // The population already counts every member. Colony size affects capture in SimulationCache.
+        float value = prey is MicrobeSpecies { IsBacteria: true } cell ?
+            cell.BiomassPerCell :
+            prey.GetPredationTargetSizeFactor();
+        return population * value * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
     }
 }

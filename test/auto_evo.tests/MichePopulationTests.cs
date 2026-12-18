@@ -147,6 +147,26 @@ public class MichePopulationTests
         }
     }
 
+    [TestCase]
+    public void ColonyFormationPreservesCellBiomassAndPredationBudget()
+    {
+        var fixture = CreateFixture();
+        var prey = fixture.Species[1];
+        prey.Morphology = new MorphologySettings(80, 0, 0, 100);
+        prey.OnEdited();
+        var pressure = new PredationEffectivenessPressure(prey, 1);
+        float expected = 1000 * prey.BiomassPerCell * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
+        AssertFloatBits(pressure.GetEnergy(fixture.Patch), expected);
+        AssertThat(prey.GetGroupEquivalents(1000)).IsEqual(1000.0);
+
+        prey.ColonySize = 7;
+        prey.OnEdited();
+        AssertThat(prey.GetGroupEquivalents(1000)).IsEqual(1000.0 / 7);
+        AssertThat(prey.GetGroupEquivalents(3)).IsEqual(3.0 / 7);
+        AssertFloatBits(pressure.GetEnergy(fixture.Patch), expected);
+        AssertFloatBits(pressure.GetEnergy(fixture.Patch, new SimulationCache(fixture.Settings)), expected);
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public void ReplacementIsUsedDuringMicheGenerationAndPredation(bool multicellular)
@@ -163,6 +183,12 @@ public class MichePopulationTests
         }
 
         var replacement = (Species)original.Clone();
+        if (replacement is MicrobeSpecies cell)
+        {
+            cell.Morphology = new MorphologySettings(60, 0, 0, 50);
+            cell.OnEdited();
+        }
+
         var replacements = new Dictionary<Species, Species> { { original, replacement } };
         var cache = new SimulationCache(fixture.Settings);
         cache.SetSpeciesReplacements(replacements);
@@ -196,8 +222,10 @@ public class MichePopulationTests
         AssertThat(results.SpeciesHasResults(original)).IsFalse();
 
         var pressure = new PredationEffectivenessPressure(original, 1);
-        var expectedEnergy = 1000 * replacement.GetPredationTargetSizeFactor() *
-            Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
+        float value = replacement is MicrobeSpecies bacterium ?
+            bacterium.BiomassPerCell :
+            replacement.GetPredationTargetSizeFactor();
+        var expectedEnergy = 1000 * value * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
         AssertFloatBits(pressure.GetEnergy(fixture.Patch, cache), expectedEnergy);
         AssertFloatBits(new PredationEffectivenessPressure(replacement, 1).GetEnergy(fixture.Patch), expectedEnergy);
         var expectedPredation = cache.GetPredationScore(replacement, fixture.Species[1], fixture.Patch.Biome);

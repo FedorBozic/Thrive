@@ -238,6 +238,41 @@ def accounting_metrics(sample):
     return counts
 
 
+def biomass_metrics(sample):
+    """Check independent patch and lineage totals. Old snapshots have no structural observations."""
+    if sample.get("BiomassVersion") != 1:
+        return {}
+
+    species = {str(s["ID"]): s for s in sample["Species"]}
+    cells = sum(s["Population"] for s in species.values())
+    biomass = sum(s["Biomass"] for s in species.values())
+    groups = sum(s["Groups"] for s in species.values())
+    colonial = [s for s in species.values() if s["IsBacteria"] and s["ColonySize"] > 1]
+    errors = 0
+
+    def check(record, mass, count):
+        return int(not math.isclose(record["Biomass"], mass, rel_tol=1e-6) or
+                   not math.isclose(record["Groups"], count, rel_tol=1e-9))
+
+    def group_size(s):
+        return s["ColonySize"] if s["IsBacteria"] and s["ColonySize"] > 1 else 1
+
+    for s in species.values():
+        errors += check(s, s["Population"] * s["BiomassPerCell"], s["Population"] / group_size(s))
+    for patch in sample["Patches"]:
+        local = [(species[key], n) for key, n in patch["Population"].items() if key in species]
+        errors += check(patch, sum(s["BiomassPerCell"] * n for s, n in local),
+                        sum(n / group_size(s) for s, n in local))
+    errors += check(dict(Biomass=biomass, Groups=groups), sum(p["Biomass"] for p in sample["Patches"]),
+                    sum(p["Groups"] for p in sample["Patches"]))
+    return dict(biomass=biomass, biomassPerCell=ratio(biomass, cells), groups=groups,
+                colonyGroups=sum(s["Groups"] for s in colonial),
+                colonialCells=sum(s["Population"] for s in colonial),
+                colonialBiomass=sum(s["Biomass"] for s in colonial),
+                biomassDominance=ratio(max((s["Biomass"] for s in species.values()), default=0), biomass),
+                biomassErrors=errors)
+
+
 def summarise(sample, previous, lines, last_resources):
     species = sample["Species"]
     patches = sample["Patches"]
@@ -286,6 +321,8 @@ def summarise(sample, previous, lines, last_resources):
         lineage = lines.setdefault(key, dict(id=key, name=s["FormattedName"], parent=events.get(key, {}).get("Parent"),
                                              first=generation, peak=0, mutations=0))
         lineage.update(last=generation, peak=max(population, lineage["peak"]), lastPopulation=population)
+        if "Biomass" in s:
+            lineage.update(lastBiomass=s["Biomass"], lastGroups=s["Groups"])
         lineage["mutations"] += int(events.get(key, {}).get("Mutation") is not None)
         designs.add(tuple(sorted(system["InternalName"] for system in s["Systems"])))
         sizes.append(population)
@@ -328,8 +365,8 @@ def summarise(sample, previous, lines, last_resources):
                   singleSource=breadth.count(1), multiSource=len(breadth)-breadth.count(1),
                   energy=energy, mismatches=mismatches, seconds=sample["Seconds"],
                   heapMiB=sample["HeapBytes"] / 2**20, **resources)
-    return dict(generation=generation, **counts, **accounting_metrics(sample), pathways=pathways, pigments=pigments,
-                patchGains=rises, patchLosses=falls), ids
+    return dict(generation=generation, **counts, **accounting_metrics(sample), **biomass_metrics(sample),
+                pathways=pathways, pigments=pigments, patchGains=rises, patchLosses=falls), ids
 
 
 def diagnose(rows):
@@ -358,6 +395,8 @@ def diagnose(rows):
         findings.append("One species holds at least 80% of final population")
     if final["generation"] - last_split >= 25:
         findings.append("No recorded split in the last 25 generations")
+    if any(row.get("biomassErrors") for row in rows):
+        findings.append("Cell counts, biomass or adult group estimates disagree")
     if any(row["mismatches"] for row in rows):
         findings.append("Patch totals differ from global populations")
     for name in ("Glucose", "Iron", "Hydrogensulfide"):
@@ -407,9 +446,12 @@ def report(output, config):
             f"First seed {config['seed']}   target {config['generations']}   build {config['build'][:12]}"]
     if worlds:
         text.append("Latest checkpoints (including partial worlds)")
-        for key in ("richness", "population", "shannon", "dominance", "volume", "colonies", "designs",
+        for key in ("richness", "population", "biomass", "biomassPerCell", "groups", "colonyGroups",
+                    "colonialCells", "colonialBiomass", "shannon", "dominance", "volume", "colonies", "designs",
                     "shapeTypes", "predation", "adapted",
                     "singleSource", "multiSource", "Oxygen", "Glucose", "Iron"):
+            if not all(key in w["final"] for w in worlds):
+                continue
             values = [w["final"][key] for w in worlds]
             text.append(f"{key:16} median {statistics.median(values):.4g}   range {min(values):.4g} to {max(values):.4g}")
         text.append(f"Median surviving lineage age {statistics.median(w['medianAge'] for w in worlds):.1f} "
@@ -426,6 +468,10 @@ def report(output, config):
         if checks["audited"]:
             text.append("Accounting totals across audited generations")
             text.extend(f"{key:20} {value:,.5g}" for key, value in checks.items())
+        measured = [r for w in worlds for r in w["rows"] if "biomassErrors" in r]
+        if measured:
+            text.append(f"Biomass and groups   {len(measured)} samples   "
+                        f"{sum(r['biomassErrors'] for r in measured)} discrepancies")
         seconds = sum(w["runSeconds"] for w in worlds)
         text.append(f"Auto-Evo {ratio(seconds, steps):.3f} s/generation   peak managed heap "
                     f"{max(w['peakMiB'] for w in worlds):.1f} MiB")

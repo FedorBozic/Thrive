@@ -114,6 +114,40 @@ iron or sulfide. A crash is a one-step population loss of at least half. Recover
 requires returning to the pre-crash total before another crash is counted.
 These thresholds are prompts for investigation. They have no effect on gameplay.
 
+## Cells, biomass and groups
+
+Microbe population counts living cells in the existing game units. Every member
+of a bacterial colony counts once. Population remains the quantity transferred
+between patches and shown to the player. The lab measures the following additional
+quantities for each living microbe species and sums them by patch and world.
+
+- **Structural biomass** equals cells times the cost of building one newborn cell
+  in units of the ancestral bacterium. One unit currently costs 17 ammonia and
+  17 phosphates. The model adds these nutrient costs and divides by 34. It excludes
+  stores and partial growth. This is a gameplay proxy with no physical mass scale.
+- **Adult group equivalents** sum solitary cells and the estimated number of mature
+  colonies. A colonial species contributes its cell count divided by its inherited
+  adult size. Fourteen cells in a seven-cell species contribute two groups, even
+  when those cells are split across patches. Fractions preserve small populations.
+  Live fragments, growing colonies and newly divided groups can differ from this
+  estimate. The stage uses group abundance in its existing logarithmic spawn curve.
+- **Colony species**, **cells in colonial species**, **mature colony equivalents**
+  and **biomass in colonial species** separate lineage counts from abundance.
+  Mean bacterial target size includes solitary species and weights species equally.
+
+The bacterial base division cost scales with relative volume (75%) and envelope
+area (25%) using the same capsule approximation as membrane capacity. Expressed
+systems add their usual construction costs once. The weights are initial tuning
+choices. The resulting nutrient costs apply to live division, reproductive
+selection and the existing environmental ammonia calculation. Auto-Evo values
+bacterial prey by biomass. Whole-group engulfment still uses physical size.
+Eukaryotes keep their existing reproduction and predation rules.
+
+Snapshots with `BiomassVersion` 1 include `Biomass` and `Groups` in species and
+patch records, and `BiomassPerCell`, `AmmoniaCost` and `PhosphateCost` per species.
+The report recomputes species and patch estimates from cell counts and checks
+their totals against one another. Older snapshots omit these metrics.
+
 ## Population accounting
 
 The headless lab records the final competition pass for each simulated patch.

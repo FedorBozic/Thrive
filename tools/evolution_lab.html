@@ -35,16 +35,21 @@ td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#f
 </div>
 <p>Includes the protected player species. Pathways count species carrying a positive-rate process.
 Source counts use awarded energy and group all prey together. Patch averages indicate availability.
+Biomass uses the starting bacterium as one unit. Groups estimate independent cells and mature colonies.
 See the lab guide for units and diagnostic thresholds.</p>
 </main>
 <script>
 const data=/*DATA*/;
 const el=id=>document.getElementById(id), worlds=data.worlds, focusBox=el('focus'), metric=el('measure'), slider=el('cursor');
-const fmt=x=>x.toLocaleString('en',{maximumSignificantDigits:5});
+const fmt=x=>x.toLocaleString('en',Number.isInteger(x)?{}:{maximumSignificantDigits:6});
 el('status').textContent=data.scenario+'   ·   '+data.complete+' / '+data.expected+' complete   ·   '+fmt(data.generations)+' generations';
-const names={richness:'Living species',population:'Population',dominance:'Largest population share',shannon:'Shannon diversity',
+const names={richness:'Living species',population:'Living cells',
+biomass:'Structural biomass',biomassPerCell:'Biomass per cell',biomassDominance:'Largest biomass share',
+groups:'Adult group equivalents',colonyGroups:'Mature colony equivalents',colonialCells:'Cells in colonial species',
+colonialBiomass:'Biomass in colonial species',biomassErrors:'Biomass or group discrepancies',
+dominance:'Largest population share',shannon:'Shannon diversity',
 simpson:'Gini–Simpson diversity',appearances:'New IDs',losses:'Disappearing IDs',splits:'Recorded splits',mutations:'Recorded mutations',
-designs:'Distinct system combinations',shapeTypes:'Bacterial shapes',meanColonySize:'Mean group size',
+designs:'Distinct system combinations',shapeTypes:'Bacterial shapes',meanColonySize:'Mean bacterial target size',
 medianPopulation:'Median population',bacteria:'Bacterial species',volume:'Mean bacterial volume',elongation:'Mean absolute elongation',colonies:'Colony species',
 adapted:'Adapted species',expression:'Mean system expression',occupied:'Occupied niches',niches:'Leaf niches',
 predation:'Occupied predation niches',singleSource:'Single energy source',multiSource:'Multiple energy sources',
@@ -53,7 +58,10 @@ populationErrors:'Population discrepancies',acceptedFounders:'Established founde
 limitedMoves:'Capped transfers',preventedOverdraft:'Population withheld',migrated:'Moved population',
 unusedEnergy:'Unallocated energy',discardedEnergy:'Awards below survival cutoffs',Oxygen:'Oxygen',Carbondioxide:'Carbon dioxide',Glucose:'Glucose',Iron:'Iron',
 Hydrogensulfide:'Hydrogen sulfide',Ammonia:'Ammonia',Phosphates:'Phosphates',seconds:'Auto-Evo seconds',heapMiB:'Managed heap (MiB)'};
-for(const [key,label] of Object.entries(names))metric.add(new Option(label,key));
+const hasMass=worlds.every(w=>w.rows.every(r=>'biomass' in r));
+for(const [key,label] of Object.entries(names)){
+ if(worlds.every(w=>w.rows.every(r=>key in r)))metric.add(new Option(label,key));
+}
 worlds.forEach((w,i)=>focusBox.add(new Option('Seed '+w.seed,i)));
 function table(id,head,rows){
  const t=document.createElement('table');
@@ -69,9 +77,12 @@ function inspect(){
  const w=worlds[focusBox.value], i=+slider.value, r=w.rows[i], k=metric.value;
  el('detail').textContent='Generation '+i+'   ·   '+fmt(r[k]);
  el('point').textContent='Generation '+i+' of '+w.final.generation;
- el('stats').replaceChildren(...['richness','population','shannon','colonies','occupied','splits'].map(key=>{
+ const stats=hasMass?['richness','population','biomass','groups','colonies','colonyGroups']:
+  ['richness','population','shannon','colonies','occupied','splits'];
+ el('stats').replaceChildren(...stats.map(key=>{
   const box=document.createElement('article'), label=document.createElement('label'), n=document.createElement('strong');
-  label.textContent=names[key];n.textContent=fmt(r[key]);box.append(label,n);return box;
+  label.textContent=({groups:'Groups (est.)',colonyGroups:'Colonies (est.)'})[key]??names[key];
+  box.title=names[key];n.textContent=fmt(r[key]);box.append(label,n);return box;
  }));
  const mark=el('mark');mark.setAttribute('x1',mark.dataset.step*i+90);mark.setAttribute('x2',mark.dataset.step*i+90);
  el('paths').textContent='Pathways · generation '+i;
@@ -107,7 +118,9 @@ function draw(reset=false){
  add('line',{id:'mark',y1:15,y2:270,stroke:'#ffcb84','stroke-dasharray':'4 4'}).dataset.step=step;
  el('hint').textContent='Mint · seed '+w.seed+(group.length>1?'      /      Blue · other worlds':'');
  el('flags').textContent=w.flags.join('   ·   ') || 'No diagnostic thresholds crossed in the selected world.';
- table('leaders',['Species','ID','Parent','First','Population'],w.leaders.map(l=>[l.name,l.id,l.parent??'—',l.first,fmt(l.lastPopulation)]));
+ const extra=hasMass?['Biomass','Groups']:[];
+ table('leaders',['Species','ID','Parent','First','Cells',...extra],w.leaders.map(l=>[
+  l.name,l.id,l.parent??'—',l.first,fmt(l.lastPopulation),...(hasMass?[fmt(l.lastBiomass),fmt(l.lastGroups)]:[])]));
  table('worlds',['Seed','Generation',names[k],'Peak species','New IDs','Lost IDs','Crashes','Recoveries','Flags'],
  worlds.map((s,i)=>{const b=document.createElement('button');b.textContent=s.seed;b.setAttribute('aria-pressed',s===w);
  b.onclick=()=>{focusBox.value=i;draw(true)};return [b,s.final.generation,fmt(s.final[k]),s.peakRichness,s.appearances,s.losses,s.crashes,s.recoveries,s.flags.length]}));

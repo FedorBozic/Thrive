@@ -66,6 +66,60 @@ public class MicrobeSpeciesTests
     }
 
     [TestCase]
+    public void CellConstructionScalesWithVolumeAndSurface()
+    {
+        var cell = CreateMicrobe(71, "Biomass", "single", "cytoplasm");
+        AssertBits(cell.BiomassPerCell, 1);
+        AssertBits(cell.BaseReproductionCost[Compound.Ammonia], 16);
+        AssertBits(cell.TotalReproductionCost[Compound.Phosphates], 17);
+
+        cell.Morphology = new MorphologySettings(100, 0, 0);
+        cell.OnEdited();
+        AssertThat(cell.BiomassPerCell).IsGreater(1.0f);
+
+        cell.Morphology = new MorphologySettings(0, 0, 0, 700);
+        cell.OnEdited();
+
+        // Double radius gives eight times the volume and four times the area.
+        AssertThat(cell.BaseReproductionCost[Compound.Ammonia]).IsEqualApprox(112.0f, 0.001f);
+        AssertThat(cell.TotalReproductionCost[Compound.Phosphates]).IsEqualApprox(113.0f, 0.001f);
+        AssertThat(cell.BiomassPerCell).IsEqualApprox(113.0f / 17, 0.0001f);
+
+        cell.Morphology = new MorphologySettings(0, 0, 0, -65);
+        cell.OnEdited();
+        AssertThat(cell.BiomassPerCell).IsLess(1.0f);
+        AssertThat(cell.BiomassPerCell).IsGreater(0.35f);
+    }
+
+    [TestCase]
+    public void ApplyingMutationRefreshesStructuralAndMachineryCosts()
+    {
+        var cell = CreateMicrobe(72, "Ancestor", "single", "cytoplasm");
+        var mutant = cell.Clone(true);
+        AssertBits(cell.BiomassPerCell, 1);
+        AssertBits(cell.BaseReproductionCost[Compound.Ammonia], 16);
+        mutant.Morphology = new MorphologySettings(50, 0, 0, 100);
+        mutant.Organelles.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 3 };
+        mutant.OnEdited();
+        cell.ApplyMutation(mutant);
+        AssertThat(cell.BaseReproductionCost[Compound.Ammonia]).IsGreater(16.0f);
+        AssertBits(cell.TotalReproductionCost[Compound.Ammonia], cell.BaseReproductionCost[Compound.Ammonia] + 2);
+        AssertBits(cell.BiomassPerCell, mutant.BiomassPerCell);
+    }
+
+    [TestCase]
+    public void EukaryoticConstructionIgnoresBacterialMorphology()
+    {
+        var cell = CreateMicrobe(73, "Nucleated", "single", "cytoplasm", "nucleus");
+        cell.Morphology = new MorphologySettings(90, 0, 0, 700);
+        cell.OnEdited();
+        AssertThat(cell.IsBacteria).IsFalse();
+        AssertBits(cell.BaseReproductionCost[Compound.Phosphates], 16);
+        AssertBits(cell.GetPredationTargetSizeFactor(), 2);
+        AssertThat(cell.GetGroupEquivalents(100)).IsEqual(100.0);
+    }
+
+    [TestCase]
     public void MembraneCrowdingRespondsToShapeAtFixedVolume()
     {
         var cell = testSpecies2.Clone(true);

@@ -19,6 +19,7 @@ internal static class EvolutionTelemetry
         var sample = new
         {
             Generation = generation,
+            BiomassVersion = 1,
             world.WorldSettings.Seed,
             RunSeed = seed,
             world.TotalPassedTime,
@@ -46,6 +47,11 @@ internal static class EvolutionTelemetry
                 s.FormattedName,
                 s.Population,
                 s.IsBacteria,
+                s.BiomassPerCell,
+                Biomass = s.Population * (double)s.BiomassPerCell,
+                Groups = s.GetGroupEquivalents(s.Population),
+                AmmoniaCost = s.TotalReproductionCost[Compound.Ammonia],
+                PhosphateCost = s.TotalReproductionCost[Compound.Phosphates],
                 s.ColonySize,
                 s.CompactColony,
                 s.BaseHexSize,
@@ -82,6 +88,10 @@ internal static class EvolutionTelemetry
                 Compounds = p.Biome.Compounds.ToDictionary(c => c.Key.ToString(),
                     c => new { c.Value.Amount, c.Value.Density, c.Value.Ambient }),
                 Population = p.SpeciesInPatch.ToDictionary(s => s.Key.ID, s => s.Value),
+                Biomass = p.SpeciesInPatch.Where(s => s.Key is MicrobeSpecies)
+                    .Sum(s => s.Value * (double)((MicrobeSpecies)s.Key).BiomassPerCell),
+                Groups = p.SpeciesInPatch.Where(s => s.Key is MicrobeSpecies)
+                    .Sum(s => ((MicrobeSpecies)s.Key).GetGroupEquivalents(s.Value)),
                 Niches = Niches(trees?.GetValueOrDefault(p)),
             }),
         };

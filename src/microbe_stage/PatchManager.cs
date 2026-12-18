@@ -250,7 +250,9 @@ public class PatchManager
                 continue;
             }
 
-            var density = MathF.Max(MathF.Log(population / Constants.MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER) *
+            // A colony spawner creates a complete adult group for each spawn opportunity.
+            float groups = species is MicrobeSpecies cell ? (float)cell.GetGroupEquivalents(population) : population;
+            var density = MathF.Max(MathF.Log(groups / Constants.MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER) *
                 Constants.MICROBE_SPAWN_DENSITY_SCALE_FACTOR, 0.0f);
 
             if (entry.Key.PlayerSpecies)
