@@ -10,6 +10,43 @@ using static AutoEvo.OrganicReservoir;
 public class OrganicReservoirTests
 {
     [Fact]
+    public void HydrolysisConsumesParticlesBeforeDecayAndSharesProductsAfterExchange()
+    {
+        Site[] sites = [new(0, 0, 0, 10, [1]), new(1, 0, 10, 100, [0])];
+        var stock = new Dictionary<int, Stock> { [0] = new(0, 100), [1] = default };
+        var activity = new Dictionary<int, Processing> { [0] = new(12, 40) };
+        var step = Advance(sites, stock, new Dictionary<int, Stock>(), Reference, processing: activity);
+        Assert.Equal(14, step[0].Activity.Shared, 8);
+        Assert.Equal(9, step[0].Dissolution);
+        Assert.Equal(3, step[0].Mineralised.Particulate);
+        Assert.Equal(2.25, step[1].Closing.Dissolved);
+        Assert.Equal(14.4, step[1].Closing.Particulate, 8);
+        Assert.Equal(12 + 14 + 6.75, step[0].Closing.Dissolved, 8);
+        Assert.Equal(100 + 12 - 26 - 3, step.Sum(t => t.Closing.Dissolved + t.Closing.Particulate), 8);
+        foreach (double invalid in new[] { 40.1, -1, double.NaN })
+        {
+            activity[0] = new Processing(0, invalid);
+            Assert.Throws<ArgumentException>(() => Advance(sites, stock, stock, Reference, processing: activity));
+        }
+    }
+
+    [Fact]
+    public void HydrolasesRequireImportersAndLeaveMetabolicCapacity()
+    {
+        var parent = default(MorphologySettings);
+        Assert.Equal(parent, (parent with { HydrolaseShare = 5 }).LimitHydrolases());
+        var importer = parent with { OrganicShare = 5 };
+        var child = importer with { HydrolaseShare = 5 };
+        Assert.Equal(25, importer.MutationCostTo(child));
+        Assert.Equal(5, child.MutationCostTo(child with { HydrolaseShare = 10 }));
+        Assert.Equal(importer.MetabolismShare - 5, child.MetabolismShare);
+        Assert.Equal(parent.Geometry, child.Geometry);
+        var crowded = new MorphologySettings(0, 0, 0, 0, 15, 15, 15, 10).LimitHydrolases();
+        Assert.Equal(5, crowded.HydrolaseShare);
+        Assert.Equal(5, crowded.MetabolismShare);
+    }
+
+    [Fact]
     public void OrganicTransportHasDiminishingReturnsAndCostsProtein()
     {
         double Rate(int expression, double stock = 120)

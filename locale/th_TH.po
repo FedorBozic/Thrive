@@ -5955,6 +5955,21 @@ msgstr "เลื่อนไปทางขวา"
 msgid "PAN_CAMERA_UP"
 msgstr "เลื่อนขึ้น"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "ไนโตรเจน"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "กลับไปที่เมนู"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} B"
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

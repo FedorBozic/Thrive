@@ -5282,6 +5282,19 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
+msgid "PARTICLE_HYDROLASES"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "広大な世界にするとシミュレーション速度が低下する可能性があります。動作の遅いコンピューターでは非推奨です。"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

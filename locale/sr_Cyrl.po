@@ -6105,6 +6105,21 @@ msgstr "Окрените камеру удесно"
 msgid "PAN_CAMERA_UP"
 msgstr "Окрените камеру према горе"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Нитрогеназа"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Вратите се у Мени"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "/секунду"
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

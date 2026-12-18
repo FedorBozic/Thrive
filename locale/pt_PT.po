@@ -5812,6 +5812,21 @@ msgstr "Mover a câmara para a direita"
 msgid "PAN_CAMERA_UP"
 msgstr "Mover a câmara para cima"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Nitrogenase"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Caverna"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} mM"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Desenvolvedores anteriores"
 

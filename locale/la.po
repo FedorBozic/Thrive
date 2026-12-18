@@ -5395,6 +5395,20 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Aerobicum Nitrogenii Fingentem"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Movere ad Gradum Excitantem. In promptu cum semel satis mentis potentem habes (textus coporis generem cum axonibus)."
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

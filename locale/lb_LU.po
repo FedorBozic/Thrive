@@ -5565,6 +5565,26 @@ msgstr "No riets schwenken"
 msgid "PAN_CAMERA_UP"
 msgstr "Erop schwenken"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Anaerobe Stéckstofffixeirung"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr ""
+"Dei hei Sektioun weist di total Balance (Produktioun - Verbrauch) fier all Stoff.\n"
+"Fir ze iwwerliewen muss d'Balance positif sinn.\n"
+"Den Menü hei drenner kann benotzt ginn fir ze gesinn wat passéiert wann d'Zell verschidde Stoffer net huet.\n"
+"Verschidden Zellen kennen nemmen eng positif ATB Balance areechen wann se multipel Substanzen hun fir ATP ze generéieren.\n"
+"Des sort Zell ass méi schwéier ze spillen."
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Mrd"
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

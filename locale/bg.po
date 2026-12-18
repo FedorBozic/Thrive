@@ -5979,6 +5979,21 @@ msgstr "Преместване надясно"
 msgid "PAN_CAMERA_UP"
 msgstr "Преместване нагоре"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Нитрогеназа"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Връщане в главното меню"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} млрд"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Бивши разработчици"
 

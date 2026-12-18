@@ -6207,6 +6207,21 @@ msgstr "Paneerige paremale"
 msgid "PAN_CAMERA_UP"
 msgstr "Panner ülespoole"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Lämmastik"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "{0} {1}"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} B"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Varasemad arendajad"
 

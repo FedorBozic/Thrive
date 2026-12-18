@@ -7,14 +7,24 @@ using SharedBase.Archive;
 ///   The equivalent capsule approximates volume and envelope area even for tapered and bent cells.
 /// </summary>
 public readonly record struct MorphologySettings(int Elongation, int Taper, int Curvature, int VolumeChange = 0,
-    int GrowthChange = 0, int TransportChange = 0, int OrganicShare = 0)
+    int GrowthChange = 0, int TransportChange = 0, int OrganicShare = 0, int HydrolaseShare = 0)
 {
     // Percentage points relative to ancestral expression. Older genomes have zero changes.
     public int GrowthShare => 25 + Math.Clamp(GrowthChange, -15, 15);
     public int TransportShare => 20 + Math.Clamp(TransportChange, -15, 15);
-    public int MetabolismShare => 100 - GrowthShare - TransportShare - OrganicShare;
+    public int MetabolismShare => 100 - GrowthShare - TransportShare - OrganicShare - HydrolaseShare;
     public float GrowthFactor => MathF.Sqrt(GrowthShare / 25.0f);
-    public MorphologySettings Geometry => this with { GrowthChange = 0, TransportChange = 0, OrganicShare = 0 };
+    public MorphologySettings Geometry => this with
+    {
+        GrowthChange = 0,
+        TransportChange = 0,
+        OrganicShare = 0,
+        HydrolaseShare = 0,
+    };
+
+    // Hydrolysis needs a way to import the products. Keep at least one metabolic increment.
+    public int HydrolaseLimit => OrganicShare > 0 ?
+        Math.Min(10, 95 - GrowthShare - TransportShare - OrganicShare) : 0;
 
     public bool IsRound => Elongation == 0 && Taper == 0 && Curvature == 0;
     public float RelativeVolume => (100 + Math.Clamp(VolumeChange, -65, 700)) / 100.0f;
@@ -33,14 +43,20 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         Constants.BACTERIA_CELL_SCALE * Constants.BACTERIA_CELL_SCALE;
 
     public static MorphologySettings Read(ISArchiveReader reader, bool hasSize, bool hasAllocation = false,
-        bool hasOrganicTransport = false)
+        bool hasOrganicTransport = false, bool hasHydrolases = false)
     {
         return new MorphologySettings(Math.Clamp(reader.ReadInt32(), -100, 100),
             Math.Clamp(reader.ReadInt32(), 0, 100), Math.Clamp(reader.ReadInt32(), -100, 100),
             hasSize ? Math.Clamp(reader.ReadInt32(), -65, 700) : 0,
             hasAllocation ? Math.Clamp(reader.ReadInt32(), -15, 15) : 0,
             hasAllocation ? Math.Clamp(reader.ReadInt32(), -15, 15) : 0,
-            hasOrganicTransport ? Math.Clamp(reader.ReadInt32(), 0, 15) : 0);
+            hasOrganicTransport ? Math.Clamp(reader.ReadInt32(), 0, 15) : 0,
+            hasHydrolases ? reader.ReadInt32() : 0).LimitHydrolases();
+    }
+
+    public MorphologySettings LimitHydrolases()
+    {
+        return this with { HydrolaseShare = Math.Clamp(HydrolaseShare, 0, HydrolaseLimit) };
     }
 
     /// <summary>
@@ -53,6 +69,10 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
             Math.Abs(TransportShare - target.TransportShare));
         double organicCost = Math.Abs(OrganicShare - target.OrganicShare);
         if (OrganicShare == 0 && target.OrganicShare > 0)
+            organicCost += 20;
+
+        organicCost += Math.Abs(HydrolaseShare - target.HydrolaseShare);
+        if (HydrolaseShare == 0 && target.HydrolaseShare > 0)
             organicCost += 20;
 
         return sizeCost + allocationCost + organicCost + 0.2 * (Math.Abs(Elongation - target.Elongation) +
@@ -68,5 +88,6 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         writer.Write(GrowthChange);
         writer.Write(TransportChange);
         writer.Write(OrganicShare);
+        writer.Write(HydrolaseShare);
     }
 }

@@ -5252,6 +5252,20 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "জাগ্রত পর্যায়ে চলে যাওয়া। আপনার পর্যাপ্ত মস্তিষ্কের শক্তি (অ্যাক্সন সহ টিস্যু টাইপ) থাকলে উপলব্ধ।"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

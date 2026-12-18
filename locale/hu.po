@@ -6070,6 +6070,21 @@ msgstr "Pásztázás jobbra"
 msgid "PAN_CAMERA_UP"
 msgstr "Pásztázás felfelé"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Nitrogenáz"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Kilépés a főmenübe"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} B"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Korábbi Fejlesztők"
 

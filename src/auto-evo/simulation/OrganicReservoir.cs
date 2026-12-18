@@ -6,7 +6,7 @@ using System.Linq;
 
 /// <summary>
 ///   Material per equal-volume patch sample. Transform the opening inventory, exchange once,
-///   then deposit this step's releases. Neither migration nor the feeding budgets use these pools.
+///   then deposit this step's releases. A feeding budget can draw only on its patch's opening stock.
 /// </summary>
 public static class OrganicReservoir
 {
@@ -16,7 +16,8 @@ public static class OrganicReservoir
 
     public static Balance[] Advance(Site[] sites, IReadOnlyDictionary<int, Stock> opening,
         IReadOnlyDictionary<int, Stock> releases, Rates rates,
-        IReadOnlyDictionary<int, double>? consumption = null)
+        IReadOnlyDictionary<int, double>? consumption = null,
+        IReadOnlyDictionary<int, Processing>? processing = null)
     {
         if (!Fraction(rates.DissolvedLoss) || !Fraction(rates.ParticleLoss) || !Fraction(rates.Dissolution) ||
             !Fraction(rates.Diffusion) || !Fraction(rates.Sinking) || rates.ParticleLoss + rates.Dissolution > 1)
@@ -46,12 +47,21 @@ public static class OrganicReservoir
                 throw new ArgumentException("Invalid organic withdrawal", nameof(consumption));
 
             double remaining = start.Dissolved - consumed;
-            var mineralised = new Stock(remaining * rates.DissolvedLoss, start.Particulate * rates.ParticleLoss);
-            double converted = start.Particulate * rates.Dissolution;
+            var activity = processing?.GetValueOrDefault(site.ID) ?? default;
+            if (!double.IsFinite(activity.Hydrolysed) || activity.Hydrolysed < 0 ||
+                activity.Hydrolysed > start.Particulate * ParticulateOrganicPressure.HydrolysableFraction ||
+                !double.IsFinite(activity.Exuded) || activity.Exuded < 0)
+            {
+                throw new ArgumentException("Invalid particle conversion or exudation", nameof(processing));
+            }
+
+            double particles = start.Particulate - activity.Hydrolysed;
+            var mineralised = new Stock(remaining * rates.DissolvedLoss, particles * rates.ParticleLoss);
+            double converted = particles * rates.Dissolution;
             mobile[i] = new Stock(remaining - mineralised.Dissolved + converted,
-                Math.Max(0, start.Particulate - mineralised.Particulate - converted));
+                Math.Max(0, particles - mineralised.Particulate - converted));
             balances[i] = new Balance(site.ID, start, release, mineralised, converted, default, default, default,
-                consumed);
+                consumed, activity);
         }
 
         for (int i = 0; i < ordered.Length; ++i)
@@ -85,7 +95,11 @@ public static class OrganicReservoir
         {
             var retained = new Stock(Math.Max(0, mobile[i].Dissolved - outgoing[i].Dissolved),
                 Math.Max(0, mobile[i].Particulate - outgoing[i].Particulate));
-            var closing = retained + incoming[i] + balances[i].Release;
+
+            // Products lost from particle surfaces and fresh exudate are available next step.
+            var activity = balances[i].Activity;
+            var closing = retained + incoming[i] + balances[i].Release +
+                new Stock(activity.Exuded + activity.Shared, 0);
             if (!closing.Valid)
                 throw new InvalidOperationException("Organic stock overflow");
 
@@ -129,6 +143,12 @@ public static class OrganicReservoir
     public readonly record struct Rates(double DissolvedLoss, double ParticleLoss, double Dissolution,
         double Diffusion, double Sinking);
 
+    public readonly record struct Processing(double Exuded, double Hydrolysed)
+    {
+        public double Shared => Hydrolysed * (1 - ParticulateOrganicPressure.PrivateFraction);
+    }
+
     public readonly record struct Balance(int Patch, Stock Opening, Stock Release, Stock Mineralised,
-        double Dissolution, Stock Inflow, Stock Outflow, Stock Closing, double Consumed = 0);
+        double Dissolution, Stock Inflow, Stock Outflow, Stock Closing, double Consumed = 0,
+        Processing Activity = default);
 }

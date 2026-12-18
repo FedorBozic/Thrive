@@ -191,7 +191,12 @@ scale. One step represents a long evolutionary interval.
 | Iron and sulfur chunks | 0.55 | 0.12 |
 | Sunlight | 1.20 | Renewed each interval |
 | Heat and radiation | 1.00 | Renewed each interval |
+| Dissolved organics | 0.72 per unit consumed | 0.50 |
+| Particulate organics | 0.468 per unit hydrolysed | 0.40 |
 | Prey | Up to 0.24 per unit of standing biomass | At most one quarter of opening cells |
+
+For glucose-producing pathways, the gross offer above is measured before
+deducting extracellular release. See [producer exudation](#producer-exudation).
 
 For clouds and chunks the per-cell limit starts at the smaller of four times
 the ATP production rate and a transport rate. For bacteria the transport rate
@@ -368,10 +373,11 @@ saves both pools, including zeros. Neither pool has a replenishment target.
 step. Predictions record releases only in their own results. Empty patches
 still exchange and lose material. Perform these operations in order.
 
-1. Debit consumed DOM once using final allocation after founder rejection.
-   Mineralise 20% of remaining DOM and 5% of opening POM. Convert another
-   15% of opening POM into DOM. These losses represent a terminal sink
-   outside the organic ledger. They do not credit ambient compounds or ATP.
+1. Debit consumed DOM and hydrolysed POM once using final allocation after
+   founder rejection. Mineralise 20% of remaining DOM and 5% of remaining
+   POM. Passively dissolve another 15% of remaining POM into DOM.
+   Mineralisation represents a terminal sink outside the organic ledger.
+   It does not credit ambient compounds or ATP.
 2. Exchange dissolved material across each connection. Transfer 25% of
    the positive difference in remaining DOM, divided by the larger of the
    two neighbour counts. Equal concentrations produce no net exchange.
@@ -380,13 +386,36 @@ still exchange and lose material. Perform these operations in order.
    the source layer's bottom. Ignore unknown or zero-depth intervals.
    With no deeper neighbour the particles stay in place.
 4. Apply all incoming and outgoing transfers simultaneously. Deposit the
-   current local release last. No transferred material moves twice during
-   this step and a cell's death cannot support the same selection round.
+   current local release, producer exudate and shared digestion products
+   last. No transferred material moves twice during this step and a cell's
+   death cannot support the same selection round.
 
 These percentages are provisional step fractions, independent of real
-elapsed time. Organic stocks remain separate from existing marine snow,
-cloud and mineral resources. POM can supply food only after dissolution
-and a subsequent selection step.
+elapsed time. Sinking POM represents marine snow in Auto-Evo. The stage's
+existing snow chunks still depend on source populations and available meshes.
+Multiply their density by 0.5 + 0.5 P / (P + 100), where P is the local
+particulate inventory. This leaves some background snow and never exceeds
+the legacy density. Auto-Evo never counts the chunks as an extra carbon source.
+
+##### Producer exudation
+
+The three existing routes from sunlight, hydrogen sulfide and heat through
+glucose retain 90% of captured production. Both the available energy and
+the per-cell limit reflect this cost. Substrate saturation still uses
+gross concentrations. Following final competition, a net award E from
+one of these routes adds E / (9 × 0.96) biomass to this patch's DOM at
+the end of the interval. This includes sulfur chunks and clouds. Only
+awards count. Iron oxidation and radiation generate ATP directly in the
+current process definitions. They create no exudate. Imported food,
+predation, unused flux and failed founders also create none.
+
+Producer exudation is a separate flux from the turnover and leakage estimated
+for each cohort. The energy-equivalent yield is a game parameter. No
+elemental carbon or atmospheric gas inventory is inferred from it.
+[The ocean's labile DOC supply chain](https://aslopubs.onlinelibrary.wiley.com/doi/10.1002/lno.12053)
+reviews extracellular release by phytoplankton and its variability.
+The fixed release fraction and its application to other energy sources
+are modelling assumptions.
 
 ##### Bacterial uptake of dissolved organics
 
@@ -414,3 +443,31 @@ per unit of biomass. Their pre-surcharge cost has a floor of 0.96 per
 biomass unit. This limits the biomass a recycled unit can support even
 when maintenance costs are low. Unused substrate stays in the inventory
 and is subject to mineralisation and exchange as usual.
+
+##### Extracellular digestion of particles
+
+Bacteria with organic transporters can allocate 5 or 10 percentage points of
+protein to extracellular hydrolases. Acquisition costs 20 MP plus 1 MP per
+point. Expression reduces metabolic protein and costs 0.015 energy per point
+per unit of biomass even without particles. At least five percentage points
+remain for metabolism. Losing all organic transport removes enzyme allocation
+as well. Older genomes begin without hydrolases.
+
+A particle leaf offers at most 40% of the patch's opening POM to competing
+decomposers. Each unit hydrolysed returns 65% to the secreting cell for
+processing at the existing DOM yield. The other 35% becomes public DOM
+next step. Food from particles and dissolved material shares a single
+transport and catabolism limit. For D dissolved units, P particle units
+and H percentage points of enzymes, the respective demand factors are
+D / (D + 120) and P / (P + 160) × H / (H + 5). Divide each by their sum
+when it exceeds one. The score for each source uses its share of the
+common throughput. Ordinary competition and handling limits still apply.
+
+[Observations of particle-associated and free-living bacteria](https://pmc.ncbi.nlm.nih.gov/articles/PMC4992077/)
+motivate the distinction between extracellular hydrolysis and uptake.
+The fractions for access and local capture are experimental balance choices.
+
+Adding both inventories cancels dissolution and the shared fraction of
+digestion. World closing mass equals opening mass plus local releases
+and producer exudate minus mineralisation, DOM consumption and privately
+captured POM. Exchange and sinking cancel across the whole map.

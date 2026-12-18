@@ -5699,6 +5699,21 @@ msgstr "Pohyb kamery doprava"
 msgid "PAN_CAMERA_UP"
 msgstr "Pohyb kamery nahor"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Nitrogenáza"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Vrátiť sa do hlavného menu"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} mld"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Bývalí vývojári"
 

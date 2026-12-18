@@ -34,6 +34,20 @@ compete for it. Compare their first allocation with their final share of cells.<
 <p>Supply used combines both strains in round one. Capacity is the first round’s energy-supported density of
 the variant. Refuge means the group blocks engulfment by this grazer. <span id="lossNote">Grazers affect avoidance scores only.</span></p>
 </section>
+<section id="decomposition" hidden>
+<h2>When does secreting enzymes pay?</h2>
+<p>All strains invest 5% in organic uptake. Columns show additional protein spent on extracellular enzymes.
+Each strain starts at 100 cells per &micro;L. Values are mean final densities across seeds after 24 rounds,
+including extinctions. In mixed trials, the rival invests nothing in enzymes.</p>
+<div class="scroll"><table><thead><tr><th>Supply</th><th>Competition</th>
+<th>0%</th><th>5%</th><th>10%</th></tr></thead><tbody id="particleRows"></tbody></table></div>
+<p><span class="test">Focal cells</span> / <span class="control">rival cells</span>.
+Pulse starts with 5,000 particles. Snow begins at 600 and adds 320 per round. SnowShutdown stops
+that input after round eight. Soluble supplies the same mass as dissolved food. Exudate starts empty
+and receives the exudate of 300 chemosynthetic cells supplied with sulfide each round.
+All treatments allow passive dissolution and recycling of dead cells.</p>
+<a class="test" href="decomposition.csv">Download all producer, particle and consumer balances</a>
+</section>
 <section id="uptake" hidden>
 <h2>Can transporters sustain a population?</h2>
 <p>Mean focal density (cells per &micro;L) after 24 rounds across seeds, including extinctions.
@@ -181,6 +195,22 @@ field('Grazer','Grazer volume',choices('Grazer'),5);
 if(live)field('Density','Grazer density (%)',choices('Density').filter(n=>n>0),200);
 field('Iron','Iron fraction',choices('Iron').filter(x=>x>=0),0.5);
 el('count').textContent=data.trials.toLocaleString()+' pairs · '+data.complete+' / '+data.expected+' worlds';
+if(data.particles.length){
+ el('decomposition').hidden=false;
+ for(const r of data.particles){
+  const row=el('particleRows').insertRow();
+  row.insertCell().textContent=r.name;
+  row.insertCell().textContent=r.mixed?'Mixed':'Alone';
+  r.final.forEach((n,i)=>{
+   const cell=row.insertCell(),value=document.createElement('span');
+   value.textContent=n.toFixed(2);value.className='test';cell.append(value);
+   if(r.mixed){
+    const other=document.createElement('span');
+    other.textContent=r.rivals[i].toFixed(2);other.className='control';cell.append(' / ',other);
+   }
+  });
+ }
+}
 if(data.uptake.length){
  el('uptake').hidden=false;
  for(const r of data.uptake){

@@ -106,7 +106,10 @@ internal sealed class ResourceCompetition
             SourceIndices.Add(index);
             Supplies.Add(supply);
             if (supply.Compound != Compound.Invalid)
-                pools[supply.Compound] = pools.GetValueOrDefault(supply.Compound) + supply.Available;
+            {
+                // Supply and uptake limits are net. Saturation depends on gross substrate concentration.
+                pools[supply.Compound] = pools.GetValueOrDefault(supply.Compound) + supply.Available / supply.Retained;
+            }
         }
     }
 

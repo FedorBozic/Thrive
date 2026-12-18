@@ -5539,6 +5539,23 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
+msgid "PARTICLE_HYDROLASES"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr ""
+"Schalt de Prozess a oder uus. Das erlaubt fortgschritteni Kontrolle über Zelleprozess.\n"
+"Zum Biispiel chammer Toxinproduktion abstelle sofern unnötig.\n"
+"Oder mer chann manuell balanciere welli Energiequelle mer benutze wett um effizienter z'sii, aber das isch e Fortschritteni Taktik."
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Q"
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

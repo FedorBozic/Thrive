@@ -6118,6 +6118,21 @@ msgstr "Panorera höger"
 msgid "PAN_CAMERA_UP"
 msgstr "Panorera uppåt"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Kvävegenas"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Tillbaka till Menyn"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} B"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Tidigare utvecklare"
 

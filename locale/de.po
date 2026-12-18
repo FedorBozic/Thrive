@@ -5634,6 +5634,21 @@ msgstr "Nach rechts schwenken"
 msgid "PAN_CAMERA_UP"
 msgstr "Nach oben schwenken"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Nitrogenase"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Jüngste oder alle Thrive-Patch-Notizen jetzt ansehen"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Mrd"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Frühere Entwickler(innen)"
 

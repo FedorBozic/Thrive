@@ -15,7 +15,7 @@ public partial class CellEditorComponent :
     HexEditorComponentBase<ICellEditorData, CombinedEditorAction, EditorAction, OrganelleTemplate, CellType>,
     ICellEditorComponent, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 5;
+    public const ushort SERIALIZATION_VERSION = 6;
 
     [Export]
     public bool IsMulticellularEditor;
@@ -116,6 +116,8 @@ public partial class CellEditorComponent :
     private Slider transportSlider = null!;
     private Slider organicSlider = null!;
     private Label organicValue = null!;
+    private Slider hydrolaseSlider = null!;
+    private Label hydrolaseValue = null!;
     private Label growthValue = null!;
     private Label transportValue = null!;
     private Label metabolismValue = null!;
@@ -834,7 +836,7 @@ public partial class CellEditorComponent :
         colour = reader.ReadColor();
         rigidity = reader.ReadFloat();
         morphology = version >= 2 ?
-            MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5) : default;
+            MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6) : default;
         editedMicrobeOrganelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         PendingEndosymbiontPlace = reader.ReadObjectOrNull<EndosymbiontPlaceActionData>();
 
@@ -1868,6 +1870,8 @@ public partial class CellEditorComponent :
         transportSlider = morphologyPanel.GetNode<Slider>("Transport");
         organicSlider = morphologyPanel.GetNode<Slider>("Organic");
         organicValue = morphologyPanel.GetNode<Label>("OrganicRow/Value");
+        hydrolaseSlider = morphologyPanel.GetNode<Slider>("Hydrolase");
+        hydrolaseValue = morphologyPanel.GetNode<Label>("HydrolaseRow/Value");
         growthValue = morphologyPanel.GetNode<Label>("GrowthRow/Value");
         transportValue = morphologyPanel.GetNode<Label>("TransportRow/Value");
         metabolismValue = morphologyPanel.GetNode<Label>("MetabolismRow/Value");
@@ -1886,7 +1890,7 @@ public partial class CellEditorComponent :
         var sliders = new[]
         {
             sizeSlider, elongationSlider, taperSlider, curvatureSlider, growthSlider, transportSlider,
-            organicSlider,
+            organicSlider, hydrolaseSlider,
         };
 
         foreach (var slider in sliders)
@@ -2024,7 +2028,7 @@ public partial class CellEditorComponent :
     {
         return new MorphologySettings((int)elongationSlider.Value, (int)taperSlider.Value, (int)curvatureSlider.Value,
             (int)sizeSlider.Value, (int)growthSlider.Value, (int)transportSlider.Value,
-            (int)organicSlider.Value);
+            (int)organicSlider.Value, (int)hydrolaseSlider.Value).LimitHydrolases();
     }
 
     private void CommitMorphology(MorphologySettings requested)
@@ -2062,6 +2066,9 @@ public partial class CellEditorComponent :
         transportSlider.SetValueNoSignal(value.TransportChange);
         organicSlider.SetValueNoSignal(value.OrganicShare);
         organicValue.Text = $"{value.OrganicShare}%";
+        hydrolaseSlider.Editable = value.HydrolaseLimit > 0;
+        hydrolaseSlider.SetValueNoSignal(value.HydrolaseShare);
+        hydrolaseValue.Text = $"{value.HydrolaseShare}%";
         var budget = CalculatePhysiology(value);
         ShowLoad(interiorValue, budget.CytoplasmLoad);
         ShowLoad(surfaceValue, budget.MembraneLoad);

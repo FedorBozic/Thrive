@@ -5680,6 +5680,21 @@ msgstr "Mover a câmera para a direita"
 msgid "PAN_CAMERA_UP"
 msgstr "Mover a câmera para cima"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Hidrogenase"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Ver todas as notas de atualização do jogo ou as mais recentes"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Qua"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Desenvolvedores Anteriores"
 

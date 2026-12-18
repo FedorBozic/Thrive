@@ -6,7 +6,7 @@ using SharedBase.Archive;
 /// </summary>
 public class MorphologyActionData : EditorCombinableActionData<CellType>
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     public MorphologyActionData(MorphologySettings previous, MorphologySettings next)
     {
@@ -36,8 +36,8 @@ public class MorphologyActionData : EditorCombinableActionData<CellType>
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         var instance = new MorphologyActionData(
-            MorphologySettings.Read(reader, version >= 2, version >= 3, version >= 4),
-            MorphologySettings.Read(reader, version >= 2, version >= 3, version >= 4));
+            MorphologySettings.Read(reader, version >= 2, version >= 3, version >= 4, version >= 5),
+            MorphologySettings.Read(reader, version >= 2, version >= 3, version >= 4, version >= 5));
         instance.ReadBasePropertiesFromArchive(reader, reader.ReadUInt16());
         return instance;
     }

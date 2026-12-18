@@ -5479,6 +5479,20 @@ msgstr "تحريك الكاميرا الى اليمين"
 msgid "PAN_CAMERA_UP"
 msgstr "تحريك الكاميرا الى الاعلى"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "فترة الميكروبات"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "PAST_DEVELOPERS"
 msgstr "المطورين الماضين"
 

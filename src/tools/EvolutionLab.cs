@@ -63,6 +63,8 @@ public partial class EvolutionLab : Node
                     case "SulfurRich":
                         settings.HydrogenSulfideLevel = WorldGenerationSettings.CompoundLevel.VeryHigh;
                         break;
+                    case "NoHydrolysis":
+                    case "FadeNoHydrolysis":
                     case "NoUptake":
                     case "GlucoseFade":
                     case "FadeNoUptake":
@@ -102,10 +104,11 @@ public partial class EvolutionLab : Node
 
             ++generation;
             var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, generation);
-            if (scenario is "GlucoseFade" or "FadeNoUptake" && generation >= 5)
+            if (scenario is "GlucoseFade" or "FadeNoUptake" or "FadeNoHydrolysis" && generation >= 5)
                 FadeGlucose(world, generation);
 
-            var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake");
+            var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake",
+                scenario is "NoHydrolysis" or "FadeNoHydrolysis");
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
 
             var pause = File.Exists(Path.Combine(directory, "..", "PAUSE"));
@@ -138,10 +141,14 @@ public partial class EvolutionLab : Node
     }
 
     internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false,
-        bool disableOrganicUptake = false)
+        bool disableOrganicUptake = false, bool disableHydrolysis = false)
     {
         // Serial steps keep each worker independent of task scheduling. Match the explorer's application order.
-        var global = new AutoEvoGlobalCache(world.WorldSettings) { DisableOrganicUptake = disableOrganicUptake };
+        var global = new AutoEvoGlobalCache(world.WorldSettings)
+        {
+            DisableOrganicUptake = disableOrganicUptake,
+            DisableHydrolysis = disableHydrolysis,
+        };
         var run = new AutoEvoRun(world, global, seed)
         {
             ExhaustivePreySearch = exhaustivePreySearch,

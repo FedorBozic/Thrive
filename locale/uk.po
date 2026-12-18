@@ -5582,6 +5582,21 @@ msgstr "Повернути панораму вправо"
 msgid "PAN_CAMERA_UP"
 msgstr "Повернути панораму вгору"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Нітрогеназа"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Показати останні з усіх новин про зміни Thrive зараз"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} квдрлн."
+
 msgid "PAST_DEVELOPERS"
 msgstr "Колишні розробники"
 

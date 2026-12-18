@@ -5671,6 +5671,21 @@ msgstr "向右平移"
 msgid "PAN_CAMERA_UP"
 msgstr "向上平移"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "氫化酶"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "查看最新或所有 Thrive 更新說明"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Q"
+
 msgid "PAST_DEVELOPERS"
 msgstr "過去的開發人員"
 

@@ -5649,6 +5649,20 @@ msgstr "Panorer til højre"
 msgid "PAN_CAMERA_UP"
 msgstr "Panorer opad"
 
+msgid "PARTICLE_HYDROLASES"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Vis den seneste eller alle Thrive patch notes nu"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Bia."
+
 msgid "PAST_DEVELOPERS"
 msgstr "Tidligere udviklere"
 

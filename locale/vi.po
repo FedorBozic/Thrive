@@ -5400,6 +5400,19 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
+msgid "PARTICLE_HYDROLASES"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Giá trị dùng để tạo thế giới, phải là số nguyên dương"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

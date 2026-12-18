@@ -5878,6 +5878,21 @@ msgstr "Draai naar rechts"
 msgid "PAN_CAMERA_UP"
 msgstr "Beweeg omhoog"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Hydrogenase"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Sluit en terug naar hoofdmenu"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Mld"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Eerdere Ontwikkelaars"
 

@@ -64,6 +64,12 @@ public class GenerateMiche : IRunStep
         if (!globalCache.DisableOrganicUptake && patch.CurrentSnapshot.OrganicMatter.Dissolved > 0)
             ammoniaMiche.AddChild(new Miche(globalCache.OrganicPressure));
 
+        if (!globalCache.DisableOrganicUptake && !globalCache.DisableHydrolysis &&
+            patch.CurrentSnapshot.OrganicMatter.Particulate > 0)
+        {
+            ammoniaMiche.AddChild(new Miche(globalCache.ParticlePressure));
+        }
+
         AddIronBranch(ammoniaMiche, globalCache);
         AddHydrogenSulfideBranch(ammoniaMiche, globalCache);
         AddRadiationBranch(ammoniaMiche, globalCache);

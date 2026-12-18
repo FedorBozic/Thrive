@@ -179,6 +179,9 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             if (shape.OrganicShare > 0)
                 Offer(shape with { OrganicShare = Math.Max(0, shape.OrganicShare - 5) });
 
+            if (shape.HydrolaseShare > 0)
+                Offer(shape with { HydrolaseShare = Math.Max(0, shape.HydrolaseShare - 5) });
+
             Offer(shape with { VolumeChange = Math.Min(700, shape.VolumeChange + 50) });
             Offer(shape with { VolumeChange = Math.Max(-65, shape.VolumeChange - 25) });
             if (!microbe.CompactColony)
@@ -191,6 +194,7 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
 
             void Offer(MorphologySettings candidate)
             {
+                candidate = candidate.LimitHydrolases();
                 double cost = shape.MutationCostTo(candidate);
                 if (cost <= 0 || cost > mp)
                     return;

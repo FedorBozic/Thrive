@@ -5408,6 +5408,21 @@ msgstr "მარჯვნივ მიწევა"
 msgid "PAN_CAMERA_UP"
 msgstr "აბრუნება"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "ჰიდროგენაზა"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Thrive-ის უახლესი ან ყველა პაჩის შენიშვნების ჩვენება"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} კვადრილიონი"
+
 msgid "PAST_DEVELOPERS"
 msgstr "ყოფილი პროგრამისტები"
 

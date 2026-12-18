@@ -5563,6 +5563,21 @@ msgstr "向右平移"
 msgid "PAN_CAMERA_UP"
 msgstr "向上平移"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "氢化酶"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "查看最近或所有的Thrive补丁信息"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} ×10¹⁵"
+
 msgid "PAST_DEVELOPERS"
 msgstr "过去的开发人员"
 

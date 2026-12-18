@@ -5999,6 +5999,21 @@ msgstr "זוז ימינה"
 msgid "PAN_CAMERA_UP"
 msgstr "זוז מעלה"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "ניטרוגנאז"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "צא לתפריט הראשי"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} מיליארד"
+
 msgid "PAST_DEVELOPERS"
 msgstr "מפתחים לשעבר"
 

@@ -57,8 +57,16 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
 
     public override float Score(Species species, Patch patch, SimulationCache cache)
     {
-        if (species is not MicrobeSpecies { IsBacteria: true } cell || cell.Morphology.OrganicShare <= 0)
+        return ImportScore(species, patch, cache, false);
+    }
+
+    internal static float ImportScore(Species species, Patch patch, SimulationCache cache, bool particles)
+    {
+        if (species is not MicrobeSpecies { IsBacteria: true } cell || cell.Morphology.OrganicShare <= 0 ||
+            (particles && cell.Morphology.HydrolaseShare <= 0))
+        {
             return 0;
+        }
 
         var shape = cell.Morphology;
         var budget = cache.GetPhysiology(cell);
@@ -72,8 +80,19 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
         // or withdrawn by this path. High expression saturates both transport and catabolism.
         float catabolism = cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Glucose),
             SimulationParameters.GetCompound(Compound.ATP), cell, patch.Biome);
-        return (float)Uptake(patch.CurrentSnapshot.OrganicMatter.Dissolved, shape.OrganicShare, exposed,
+        var stock = patch.CurrentSnapshot.OrganicMatter;
+        double dissolved = Uptake(stock.Dissolved, shape.OrganicShare, exposed, 4 * catabolism);
+        if (shape.HydrolaseShare <= 0)
+            return (float)dissolved;
+
+        // The same transporters and catabolic machinery handle both kinds of soluble substrate.
+        // Surface digestion saturates with enzyme investment and with local particle abundance.
+        double contact = stock.Particulate / (stock.Particulate + 160);
+        double hydrolysis = contact * shape.HydrolaseShare / (shape.HydrolaseShare + 5.0);
+        double load = stock.Dissolved / (stock.Dissolved + 120) + hydrolysis;
+        double capacity = Math.Min(9 * exposed * shape.OrganicShare / (shape.OrganicShare + 5.0) * NetYield,
             4 * catabolism);
+        return (float)((particles ? capacity * hydrolysis : dissolved) / Math.Max(1, load));
     }
 
     internal sealed class IncreaseTransport : IMutationStrategy<Species>
@@ -91,6 +110,9 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
                 return null;
 
             var next = shape with { OrganicShare = Math.Min(15, shape.OrganicShare + 5) };
+            if (next.HydrolaseShare > next.HydrolaseLimit)
+                return null;
+
             double cost = shape.MutationCostTo(next);
             if (cost > mp)
                 return null;

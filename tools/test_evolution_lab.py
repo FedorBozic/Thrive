@@ -10,7 +10,7 @@ import unittest
 
 from compare_evolution_lab import compare
 from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
-                           balanced_flux, column_trials, organic_withdrawals, reservoir_metrics, reservoir_rows,
+                           balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
                            invasion_trials, organic_metrics, organic_trials, recovery_trials, resource_metrics,
                            specialist_trials, summarise, uptake_trials, withdrawal_trials)
@@ -101,12 +101,61 @@ class ReservoirTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             organic_withdrawals(sample, self.opening)
 
+    def test_only_primary_awards_generate_exudate(self):
+        sources = [dict(Patch=0, Compound=k, Allocated=8.64, Exuded=1)
+                   for k in ("Sunlight", "Hydrogensulfide", "Temperature")]
+        sources.extend(dict(Patch=0, Compound=k, Allocated=8.64, Exuded=0)
+                       for k in ("Glucose", "Iron", "Radiation", "DOM", "POM", "Invalid"))
+        sample = dict(Accounting=dict(Budgets=sources))
+        self.assertAlmostEqual(primary_release(sample)[0], 3)
+        sources[-1]["Exuded"] = 1
+        with self.assertRaises(ValueError):
+            primary_release(sample)
+        sources[-1]["Exuded"] = 0
+        sources[1]["Allocated"] = 0
+        with self.assertRaises(ValueError):
+            primary_release(sample)
+
+    def test_particle_awards_require_both_traits(self):
+        source = dict(Pressure="ParticulateOrganicPressure", Compound="POM", Patch=0, Stock=100, MaxWithdrawal=40,
+                      Available=18.72, Allocated=9.36, Awards=[dict(ID=7, Founder=True, Limit=10, Energy=9.36)])
+        cell = dict(Patch=0, ID=7, Founder=True, OrganicShare=5, HydrolaseShare=5, Opening=10, Eligible=True)
+        sample = dict(Accounting=dict(Budgets=[source], Outcomes=[cell]))
+        self.assertEqual(({0: 20}, 9.36, 1), organic_withdrawals(sample, self.opening, True))
+        for key in ("HydrolaseShare", "OrganicShare"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                organic_withdrawals(dict(Accounting=dict(Budgets=[source], Outcomes=[{**cell, key: 0}])),
+                                    self.opening, True)
+
+    def test_particle_products_cannot_move_in_the_release_round(self):
+        row = self.rows[0]
+        row["Activity"] = dict(Hydrolysed=40, Shared=14, Exuded=12)
+        row["Dissolution"] = 9
+        row["Mineralised"]["Particulate"] = 3
+        row["Outflow"] = dict(Dissolved=22.25, Particulate=14.4)
+        row["Closing"] = dict(Dissolved=92.75, Particulate=33.6)
+        self.rows[1]["Inflow"] = row["Outflow"].copy()
+        self.rows[1]["Closing"] = dict(Dissolved=27.25, Particulate=19.4)
+
+        def audit():
+            return reservoir_rows(self.sites, self.opening, self.releases, RESERVOIR_RATES, self.rows,
+                                  hydrolysis={0: 40}, exudates={0: 12})
+
+        self.assertEqual(26, audit()[0]["capturedPOM"])
+        self.rows[1]["Inflow"]["Dissolved"] += 1
+        row["Outflow"]["Dissolved"] += 1
+        with self.assertRaises(ValueError):
+            audit()
+
     def test_incomplete_uptake_experiment(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             (folder / "uptake.json").write_text("[]", encoding="utf-8")
             with self.assertRaises(ValueError):
                 list(uptake_trials(folder, 101))
+            (folder / "decomposition.json").write_text("[]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                list(uptake_trials(folder, 101, True))
 
     def test_partial_column_matrix_is_not_a_complete_experiment(self):
         with tempfile.TemporaryDirectory() as tmp:

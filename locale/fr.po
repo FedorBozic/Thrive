@@ -5829,6 +5829,21 @@ msgstr "Panoramique droit"
 msgid "PAN_CAMERA_UP"
 msgstr "Panoramique vers le haut"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Hydrogénase"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Retour au menu principal"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Mrd"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Anciens développeurs"
 

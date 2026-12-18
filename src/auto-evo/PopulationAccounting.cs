@@ -39,6 +39,7 @@ internal sealed class PopulationAccounting
         r.Energy,
         r.Cost,
         r.OrganicShare,
+        r.HydrolaseShare,
         r.Population,
     });
 
@@ -60,7 +61,13 @@ internal sealed class PopulationAccounting
         s.Available,
         s.Accessible,
         s.Processable,
-        Compound = s.Supply.Organic != null ? "DOM" : s.Supply.Compound.ToString(),
+        Compound = s.Supply.Organic switch
+        {
+            ParticulateOrganicPressure => "POM",
+            DissolvedOrganicPressure => "DOM",
+            _ => s.Supply.Compound.ToString(),
+        },
+        Exuded = s.Supply.ExudedBiomass(s.Allocated),
         s.Supply.IsPrey,
         Hunt = s.Supply.Prey is { } prey ? new
         {
@@ -96,7 +103,7 @@ internal sealed class PopulationAccounting
 
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
         long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed,
-        OrganicMatterFlux Flux, int OrganicShare);
+        OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare);
 
     /// <summary>
     ///   The first two counts concern individual size mutations. The last two concern complete

@@ -25,12 +25,18 @@ Use the same seeds in different folders to compare scenarios.
 
 To separate organic uptake from the synthesis cost and glucose effects,
 run four cases at the same seeds. `Default` enables uptake. `NoUptake`
-removes the dissolved food niche while retaining stock dynamics and
-synthesis costs. `GlucoseFade` and `FadeNoUptake` repeat those cases
+removes both organic food niches while retaining stock dynamics, producer
+exudation and synthesis costs. `GlucoseFade` and `FadeNoUptake` repeat those cases
 with a cloud intervention before selection. Scale remaining glucose
 density by 3/4 at generation 5, 2/3 at 6, 1/2 at 7 and zero from 8
 onward in every patch. Normal depletion continues. Check cloud awards
 at selection, as later world events can change the census stock.
+
+Add `NoHydrolysis` and `FadeNoHydrolysis` to leave dissolved feeding and
+exudation enabled but suppress the enzyme niche. Passive dissolution,
+mineralisation and sinking remain active. These arms separate the effect of
+enzyme competition from adding primary production to the dissolved pool.
+All six scenarios use the same producer cost.
 
 `SulfurAdapted` keeps default world chemistry. Immediately after the generation 3
 census it adds one standard expression unit of chemosynthesizing proteins to
@@ -140,7 +146,7 @@ scores for both strains, followed by final densities. `Used` is the first
 round's combined awarded fraction. `Share` is the final fraction belonging
 to the variant. If both go extinct it is stored as zero and displayed as
 undefined. Each worker publishes `trials.json`, `hunts.json`, `specialists.json`,
-`withdrawal.json`, `recovery.json`, `invasions.json`, `organic.json`, `columns.json`, `uptake.json` and a progress
+`withdrawal.json`, `recovery.json`, `invasions.json`, `organic.json`, `columns.json`, `uptake.json`, `decomposition.json` and a progress
 marker when finished.
 Pause and resume operate between matrices. Choose a fresh
 folder to change the number of rounds. Repeated outcomes in similar vent
@@ -198,6 +204,24 @@ The reporter verifies both populations, capacity, energy, releases and
 stock balances including rounds after extinction. Use FocalStationaryBalance
 to distinguish ATP failure from food shortage. The dashboard averages
 final focal density across seeds, including zeros.
+
+### Particle and producer controls
+
+`decomposition.json` and `decomposition.csv` cover 30 histories per seed.
+Use the same 24 rounds and starting densities as the uptake experiments.
+All consumers have 5% organic uptake. Share now denotes enzyme allocation
+(0, 5 or 10%). The optional rival has zero enzymes. Pulse starts at
+5,000 particulate units with no replenishment. Snow starts at 600 and adds
+320 at the end of each round. SnowShutdown stops after eight inputs.
+Soluble repeats Snow with the same mass in dissolved form.
+
+Exudate starts empty. A separate fixed producer cohort of 300 cells uses a
+renewed hydrogen sulfide cloud of stock 5. Only what it actually exudes
+enters the system. Its own births and mortality are outside the trial.
+All arms include consumer turnover, mortality and passive dissolution.
+Primary is the producer's retained energy. ParticleFood is the focal
+strain's net energy from private capture. The reporter checks the cost
+of exudation and both fractions of each hydrolysis event.
 
 ### Organic stock controls
 
@@ -470,7 +494,7 @@ when estimating release in a crash.
 
 ### Organic stock accounting
 
-`Reservoir` versions 1 and 2 store the patch graph, depth intervals, rates and
+`Reservoir` versions 1 to 3 store the patch graph, depth intervals, rates and
 closing stocks. After generation zero each record includes one balance per patch,
 including patches with no cells. The reporter reconstructs both pools
 from the previous census, the local release and all connected neighbours.
@@ -488,6 +512,17 @@ patch cohorts at selection. `importers` and `importerPopulation` count
 carrier species and their cells at the later census.
 Only opening stock is present at selection. Do not use closing stock or
 release to estimate availability to that same cohort.
+
+Version 3 also audits `exuded` against net primary awards, checks each
+particle consumer's transporter and enzyme investment and splits
+`hydrolysed` into `capturedPOM` and `sharedDOM`. Subtract the full amount
+hydrolysed before passive dissolution, mineralisation and sinking. Add
+exuded and shared material to closing DOM after transport. Keep these
+separate from `organicRelease`, which covers only the original cohort
+balance. Total energy from recycled food is `organicEnergy + particleEnergy`.
+Both values already exclude processing costs. `particleConsumers` counts
+paid local cohorts, while `decomposers` and `decomposerPopulation` count
+enzyme-carrying species and cells in the final census.
 
 The dashboard shows pooled stocks and means over all map patches.
 `ReservoirMs` measures the stock update during world advancement separately

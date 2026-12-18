@@ -5608,6 +5608,21 @@ msgstr "Przesuń w prawo"
 msgid "PAN_CAMERA_UP"
 msgstr "Przesuń w górę"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Hydrogenaza"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Wróć do menu główego"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} BLD"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Dawni Developerzy"
 

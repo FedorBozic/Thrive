@@ -84,6 +84,12 @@ if(worlds.every(w=>'organicEnergy' in w.final)){
   processingLoss:'Organic processing cost',organicConsumers:'Cohorts receiving organic energy',
   importers:'Species with organic transporters',importerPopulation:'Cells with organic transporters'});
 }
+if(worlds.every(w=>'hydrolysed' in w.final)){
+ Object.assign(names,{exuded:'Exudate from primary production',hydrolysed:'Particle mass digested by enzymes',
+  capturedPOM:'Digestion products captured',sharedDOM:'Digestion products shared',particleEnergy:'Net particle energy',
+  particleConsumers:'Cohorts earning particle energy',particleProcessing:'Particle processing cost',
+  decomposers:'Species secreting enzymes',decomposerPopulation:'Cells secreting enzymes'});
+}
 if(worlds.every(w=>w.accounting.organicSteps>0)){
  Object.assign(names,{organicRelease:'Organic matter released',dissolved:'Dissolved organic matter released',
   particulate:'Particulate organic matter released',leakage:'Estimated live release',shortfallMass:'Shortfall mortality (biomass)',
@@ -190,6 +196,10 @@ function inspect(){
    fmt(r.consumedDOM)+' dissolved units, earning '+fmt(r.organicEnergy)+' energy after processing cost '+
    fmt(r.processingLoss)+'. At census, '+fmt(r.importers)+' species carry transporters ('+
    fmt(r.importerPopulation)+' cells across all patches).';
+  if('hydrolysed' in r)el('stockNote').textContent+=' Enzymes broke down '+fmt(r.hydrolysed)+
+   ' particle units. '+fmt(r.particleConsumers)+' cohorts captured '+fmt(r.capturedPOM)+' for '+
+   fmt(r.particleEnergy)+' energy. The next round receives '+fmt(r.sharedDOM)+' shared units plus '+
+   fmt(r.exuded)+' from primary producers. '+fmt(r.decomposers)+' species carry enzymes at census.';
  }
  el('organic').hidden=!r.organicSteps;
  if(r.organicSteps){

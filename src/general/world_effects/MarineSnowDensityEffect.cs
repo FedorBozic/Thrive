@@ -122,7 +122,11 @@ public class MarineSnowDensityEffect : IWorldEffect
         availableOrganelles.Clear();
 
         // Finally, adjust the density and reassign the struct to apply the changes
-        snowConfig.Density = CalculateDensity(totalPopulation);
+        // Keep the existing source populations and mesh restrictions. The standing inventory
+        // includes sinking imports and any losses to hydrolysis. Never budget the visual chunks
+        // as a second Auto-Evo food source.
+        double particles = patch.CurrentSnapshot.OrganicMatter.Particulate;
+        snowConfig.Density = CalculateDensity(totalPopulation) * (float)(0.5 + 0.5 * particles / (particles + 100));
 
         // This is left here commented out for further tweaking of the algorithm for calculating marine snow amounts
         // GD.Print("Marine snow density for patch ", patch.Name, ": ", snowConfig.Density, " from population: ",

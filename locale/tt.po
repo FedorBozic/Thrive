@@ -5090,6 +5090,18 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
+msgid "PARTICLE_HYDROLASES"
+msgstr ""
+
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

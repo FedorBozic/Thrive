@@ -20,6 +20,7 @@ public class AutoEvoGlobalCache
     public readonly CompoundConversionEfficiencyPressure GlucoseConversionEfficiencyPressure;
     public readonly CompoundCloudPressure GlucoseCloudPressure;
     public readonly DissolvedOrganicPressure OrganicPressure = new();
+    public readonly ParticulateOrganicPressure ParticlePressure = new();
 
     public readonly CompoundConversionEfficiencyPressure IronConversionEfficiencyPressure;
     public readonly ChunkCompoundPressure SmallIronChunkPressure;
@@ -111,4 +112,5 @@ public class AutoEvoGlobalCache
 
     // Laboratory control for separating the synthesis cost from access to recycled substrates.
     internal bool DisableOrganicUptake { get; init; }
+    internal bool DisableHydrolysis { get; init; }
 }

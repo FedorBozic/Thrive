@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 17:09+0100\n"
+"POT-Creation-Date: 2026-12-18 17:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -684,7 +684,7 @@ msgstr ""
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1103
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1130
 msgid "BACTERIAL_METABOLISM"
 msgstr ""
 
@@ -717,7 +717,7 @@ msgstr ""
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2781
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2788
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -875,7 +875,7 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:5770
 #: ../simulation_parameters/microbe_stage/biomes.json:6046
 #: ../simulation_parameters/microbe_stage/biomes.json:6253
-#: ../src/auto-evo/AutoEvoGlobalCache.cs:74
+#: ../src/auto-evo/AutoEvoGlobalCache.cs:75
 msgid "BIG_IRON_CHUNK"
 msgstr ""
 
@@ -1099,7 +1099,7 @@ msgid "CANCEL"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.tscn:789
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1321
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1348
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1145
 msgid "CANCEL_ACTION_CAPITAL"
 msgstr ""
@@ -1313,7 +1313,7 @@ msgstr ""
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:600
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:602
 msgid "CELL_TYPE_NAME"
 msgstr ""
 
@@ -1331,15 +1331,15 @@ msgstr ""
 msgid "CHANGE_GPU_IN_LAUNCHER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1475
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1502
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1474
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1501
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:1408
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:1410
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE_EXPLANATION_NOT_ENOUGH_MP"
 msgstr ""
 
@@ -1622,7 +1622,7 @@ msgstr ""
 msgid "COLONY_ORGANELLE_SPEED_INCREASE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1169
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1196
 msgid "COLOUR"
 msgstr ""
 
@@ -2776,11 +2776,11 @@ msgstr ""
 msgid "DISCONNECTED_METABALLS_TEXT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1385
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1412
 msgid "DISCONNECTED_ORGANELLES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1384
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1411
 msgid "DISCONNECTED_ORGANELLES_TEXT"
 msgstr ""
 
@@ -2861,11 +2861,11 @@ msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr ""
 
 #: ../src/auto-evo/selection_pressure/DissolvedOrganicPressure.cs:26
-#: ../src/microbe_stage/editor/FoodChainResource.cs:43
+#: ../src/microbe_stage/editor/FoodChainResource.cs:44
 msgid "DISSOLVED_ORGANIC_MATTER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/FoodChainResource.cs:47
+#: ../src/microbe_stage/editor/FoodChainResource.cs:49
 msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
 
@@ -3416,7 +3416,7 @@ msgstr ""
 msgid "EXIT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1375
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1402
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1370
 msgid "EXIT_EDITOR"
 msgstr ""
@@ -3643,11 +3643,11 @@ msgstr ""
 msgid "FLOATING_HAZARD"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1133
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1160
 msgid "FLUID"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1119
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1146
 msgid "FLUIDITY_RIGIDITY"
 msgstr ""
 
@@ -5178,11 +5178,11 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:4453
 #: ../simulation_parameters/microbe_stage/biomes.json:6124
 #: ../simulation_parameters/microbe_stage/biomes.json:6331
-#: ../src/auto-evo/AutoEvoGlobalCache.cs:88
+#: ../src/auto-evo/AutoEvoGlobalCache.cs:89
 msgid "LARGE_SULFUR_CHUNK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2116
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2123
 msgid "LAST_ORGANELLE_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -5633,7 +5633,7 @@ msgstr ""
 msgid "MACROSCOPIC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:1390
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:1392
 msgid "MACROSCOPIC_CANNOT_CHANGE_MEMBRANE_TYPE"
 msgstr ""
 
@@ -5806,7 +5806,7 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:4430
 #: ../simulation_parameters/microbe_stage/biomes.json:6101
 #: ../simulation_parameters/microbe_stage/biomes.json:6308
-#: ../src/auto-evo/AutoEvoGlobalCache.cs:85
+#: ../src/auto-evo/AutoEvoGlobalCache.cs:86
 msgid "MEDIUM_SULFUR_CHUNK"
 msgstr ""
 
@@ -6158,7 +6158,7 @@ msgstr ""
 msgid "MICROBE_SAMPLE_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeSpecies.cs:622
+#: ../src/microbe_stage/MicrobeSpecies.cs:625
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
 
@@ -6886,12 +6886,12 @@ msgstr ""
 msgid "NATIVE_THREAD_ADVICE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1365
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1392
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1198
 msgid "NEGATIVE_ATP_BALANCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1364
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1391
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1197
 msgid "NEGATIVE_ATP_BALANCE_TEXT"
 msgstr ""
@@ -6939,7 +6939,7 @@ msgid "NEW_NAME_COLON"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.tscn:799
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1331
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1358
 #: ../src/microbe_stage/editor/MicrobeEditorPatchMap.tscn:177
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:570
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1155
@@ -7235,7 +7235,7 @@ msgstr ""
 msgid "NUCLEUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2115
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2122
 msgid "NUCLEUS_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -7443,7 +7443,7 @@ msgstr ""
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1222
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1249
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr ""
 
@@ -7654,6 +7654,23 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1103
+msgid "PARTICLE_HYDROLASES"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1116
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr ""
+
+#: ../src/auto-evo/selection_pressure/ParticulateOrganicPressure.cs:24
+#: ../src/microbe_stage/editor/FoodChainResource.cs:43
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#: ../src/microbe_stage/editor/FoodChainResource.cs:48
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 #: ../src/gui_common/CreditsScroll.cs:301
 msgid "PAST_DEVELOPERS"
 msgstr ""
@@ -7753,7 +7770,7 @@ msgstr ""
 msgid "PEACEFUL"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1373
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1400
 msgid "PENDING_ENDOSYMBIOSIS_EXPLANATION"
 msgstr ""
 
@@ -7761,7 +7778,7 @@ msgstr ""
 msgid "PENDING_ENDOSYMBIOSIS_EXPLANATION_MULTICELLULAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1376
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1403
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1371
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
@@ -7924,7 +7941,7 @@ msgstr ""
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2590
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2597
 msgid "PLACEMENT_BLOCKED_BECAUSE_INCOMPATIBLE_MEMBRANE"
 msgstr ""
 
@@ -7988,8 +8005,8 @@ msgid "PLAYER_NAME_HAS_INVALID_NODE_CHARACTERS"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.cs:1361
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3340
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3346
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3347
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3353
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:2953
 msgid "PLAYER_NAME_REQUIREMENTS"
 msgstr ""
@@ -8166,13 +8183,13 @@ msgstr ""
 msgid "PROCESS_INACTIVE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1467
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1494
 #: ../src/microbe_stage/ProcessPanel.tscn:141
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1342
 msgid "PROCESS_PANEL_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1454
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1481
 #: ../src/microbe_stage/ProcessPanel.tscn:128
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1329
 msgid "PROCESS_PANEL_EXPLANATION_TITLE"
@@ -8184,7 +8201,7 @@ msgstr ""
 msgid "PROCESS_PANEL_TITLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1417
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1444
 #: ../src/microbe_stage/ProcessPanel.cs:88
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr ""
@@ -8248,7 +8265,7 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:453
 #: ../simulation_parameters/microbe_stage/biomes.json:3300
 #: ../simulation_parameters/microbe_stage/biomes.json:6193
-#: ../src/auto-evo/AutoEvoGlobalCache.cs:98
+#: ../src/auto-evo/AutoEvoGlobalCache.cs:99
 msgid "RADIOACTIVE_CHUNK"
 msgstr ""
 
@@ -8591,7 +8608,7 @@ msgstr ""
 msgid "RIGHT_MOUSE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1142
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1169
 msgid "RIGID"
 msgstr ""
 
@@ -9057,7 +9074,7 @@ msgstr ""
 msgid "SHOW_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1213
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1240
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:948
 msgid "SHOW_ITEM_COORDINATES"
 msgstr ""
@@ -9230,7 +9247,7 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:5734
 #: ../simulation_parameters/microbe_stage/biomes.json:6010
 #: ../simulation_parameters/microbe_stage/biomes.json:6217
-#: ../src/auto-evo/AutoEvoGlobalCache.cs:72
+#: ../src/auto-evo/AutoEvoGlobalCache.cs:73
 msgid "SMALL_IRON_CHUNK"
 msgstr ""
 
@@ -9260,7 +9277,7 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:4399
 #: ../simulation_parameters/microbe_stage/biomes.json:6074
 #: ../simulation_parameters/microbe_stage/biomes.json:6281
-#: ../src/auto-evo/AutoEvoGlobalCache.cs:82
+#: ../src/auto-evo/AutoEvoGlobalCache.cs:83
 msgid "SMALL_SULFUR_CHUNK"
 msgstr ""
 
@@ -10239,7 +10256,7 @@ msgstr ""
 msgid "TOLERANCES_TOO_LOW_UV_PROTECTION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeSpecies.cs:627
+#: ../src/microbe_stage/MicrobeSpecies.cs:630
 #: ../src/multicellular_stage/MulticellularSpecies.cs:1285
 msgid "TOLERANCE_DETAIL_TEXT"
 msgstr ""
@@ -11066,7 +11083,7 @@ msgstr ""
 msgid "VIEW_PATCH_NOTES_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1374
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1401
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1369
 msgid "VIEW_PENDING_ACTIONS"
 msgstr ""

@@ -236,6 +236,28 @@ public class EvolutionLabTests
     }
 
     [TestCase]
+    public void DecompositionRequiresInvestmentAndCannotRecycleAFinitePulseForever()
+    {
+        var trials = EvolutionCalibration.RunUptake(101, true).ToList();
+        AssertThat(trials.Count).IsEqual(5 * 3 * 2 * 24);
+        AssertThat(trials.Where(t => t.Share == 0).All(t => t.ParticleFood == 0)).IsTrue();
+        AssertThat(trials.Any(t => t.Treatment == "Snow" && t.Share == 5 && t.ParticleFood > 0)).IsTrue();
+        AssertThat(trials.Where(t => t.Round == 24 && t.Treatment is "Pulse" or "SnowShutdown")
+            .All(t => t.Focal.Selected == 0 && t.Rival.Selected == 0)).IsTrue();
+        AssertThat(trials.Any(t => t.Treatment == "Exudate" && t.Primary > 0)).IsTrue();
+        foreach (var row in trials)
+        {
+            var activity = row.Balance.Activity;
+            AssertThat(System.Math.Abs(activity.Hydrolysed * ParticulateOrganicPressure.ParticleYield -
+                row.ParticleFood)).IsLess(0.001);
+            AssertThat(System.Math.Abs(activity.Exuded * ResourceSupply.EnergyPerBiomass -
+                row.Primary / 9)).IsLess(0.001);
+            if (row.Round == 1 && row.Treatment != "Soluble")
+                AssertThat(row.Focal.Organic + row.Rival.Organic).IsEqual(0.0f);
+        }
+    }
+
+    [TestCase]
     public void UptakeRequiresExpressionAndAnIndependentSourceForPersistence()
     {
         var trials = EvolutionCalibration.RunUptake(101).ToList();
@@ -263,7 +285,7 @@ public class EvolutionLabTests
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;
         var player = (MicrobeSpecies)world.PlayerSpecies;
         var original = player.Physiology;
-        player.Morphology = player.Morphology with { OrganicShare = 5 };
+        player.Morphology = player.Morphology with { OrganicShare = 5, HydrolaseShare = 5 };
         player.OnEdited();
         AssertThat(player.Physiology.MembraneLoad).IsGreater(original.MembraneLoad);
         AssertThat(player.Physiology.MetabolismFactor).IsLess(original.MetabolismFactor);
@@ -275,6 +297,7 @@ public class EvolutionLabTests
             EvolutionLab.SaveWorld(world, archive);
             var loaded = EvolutionLab.LoadWorld(archive);
             AssertThat(((MicrobeSpecies)loaded.PlayerSpecies).Morphology.OrganicShare).IsEqual(5);
+            AssertThat(((MicrobeSpecies)loaded.PlayerSpecies).Morphology.HydrolaseShare).IsEqual(5);
             var run = EvolutionLab.Advance(loaded, 17);
             AssertThat(run.Results!.ResourceUse.OrganicBalances!.Any(b => b.Consumed > 0)).IsTrue();
         }

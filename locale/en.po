@@ -5540,6 +5540,18 @@ msgstr "Pan to the right"
 msgid "PAN_CAMERA_UP"
 msgstr "Pan upwards"
 
+msgid "PARTICLE_HYDROLASES"
+msgstr "Extracellular enzymes"
+
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Requires Organic uptake. Secrete enzymes to break down detritus and marine snow between editor visits. You retain some of the dissolved products and share the rest. Making enzymes costs energy and metabolic protein even when particles are scarce."
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr "Particulate organic matter and marine snow"
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "POM"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Past Developers"
 

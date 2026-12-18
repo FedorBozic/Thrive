@@ -8,10 +8,16 @@ using System;
 /// </summary>
 internal readonly record struct ResourceSupply(Compound Compound, string? Chunk, float Available,
     double Stock, double MaxWithdrawal, Species? Prey = null, long Exposed = 0, double EnergyPerKill = 0,
-    float PreyBiomass = 0, DissolvedOrganicPressure? Organic = null)
+    float PreyBiomass = 0, SelectionPressure? Organic = null)
 {
     // Population energy units per unit of consumed structural biomass.
     public const double EnergyPerBiomass = Constants.AUTO_EVO_ENERGY_PER_PREY_BIOMASS;
+
+    // Reserve a fraction of captured primary production. The retained energy alone supports cells.
+    public const double ExudationFraction = 0.10;
+
+    public bool FixesCarbon => Compound is Compound.Hydrogensulfide or Compound.Sunlight or Compound.Temperature;
+    public double Retained => FixesCarbon ? 1 - ExudationFraction : 1;
 
     public double ExposedBiomass => Exposed * (double)PreyBiomass;
 
@@ -55,6 +61,13 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
                 opening * DissolvedOrganicPressure.AccessibleFraction, Organic: organic);
         }
 
+        if (pressure is ParticulateOrganicPressure particles)
+        {
+            double opening = patch.CurrentSnapshot.OrganicMatter.Particulate;
+            return new ResourceSupply(Compound.Invalid, null, gross, opening,
+                opening * ParticulateOrganicPressure.HydrolysableFraction, Organic: particles);
+        }
+
         if (pressure is CompoundCloudPressure cloud)
         {
             var compound = cloud.GetUsedCompoundType();
@@ -69,7 +82,7 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
             // Preserve the difficulty setting as the maximum draw at full utilisation.
             double draw = glucose ? Math.Clamp(1 - cache.WorldSettings.GlucoseDecay, 0, 1) : 0.18;
-            return new ResourceSupply(compound, null, gross * (glucose ? 0.65f : 0.30f), stock, stock * draw);
+            return FromCompound(compound, null, gross * (glucose ? 0.65f : 0.30f), stock, stock * draw);
         }
 
         if (pressure is ChunkCompoundPressure chunk)
@@ -82,14 +95,14 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
             double stock = (double)value.Density * value.Compounds![compound].Amount;
 
             // Gross energy already accounts for the exposed surface of a chunk.
-            return new ResourceSupply(compound, chunk.ChunkType, gross * 0.55f, stock, stock * 0.12);
+            return FromCompound(compound, chunk.ChunkType, gross * 0.55f, stock, stock * 0.12);
         }
 
         if (pressure is EnvironmentalCompoundPressure ambient)
         {
             var compound = ambient.GetUsedCompoundType();
             float flux = compound == Compound.Sunlight ? gross * 1.2f : gross;
-            return new ResourceSupply(compound, null, flux, 0, 0);
+            return FromCompound(compound, null, flux, 0, 0);
         }
 
         // Special cases such as endosymbiosis keep their existing host-based budget.
@@ -111,6 +124,12 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
         float uptake = cache.GetPhysiology(cell).UptakeFactor;
         return uptake > 0 ? (pool + HalfSaturation) / (pool + HalfSaturation / uptake) : 0;
+    }
+
+    public double ExudedBiomass(double awarded)
+    {
+        // Use the final net award, never unused production potential or a rejected founder.
+        return FixesCarbon ? awarded * ExudationFraction / (Retained * EnergyPerBiomass) : 0;
     }
 
     public double Withdrawal(double energy)
@@ -158,9 +177,8 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         var input = SimulationParameters.GetCompound(Compound);
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var atp = SimulationParameters.GetCompound(Compound.ATP);
-        bool fixesCarbon = Compound is Compound.Hydrogensulfide or Compound.Sunlight or Compound.Temperature;
-        double output = cache.GetCompoundGeneratedFrom(input, fixesCarbon ? glucose : atp, species, patch.Biome);
-        if (fixesCarbon)
+        double output = cache.GetCompoundGeneratedFrom(input, FixesCarbon ? glucose : atp, species, patch.Biome);
+        if (FixesCarbon)
         {
             output *= cache.GetCompoundConversionScoreForSpecies(glucose, atp, species);
             output = Math.Min(output, cache.GetCompoundGeneratedFrom(glucose, atp, species, patch.Biome));
@@ -171,7 +189,7 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         if (Compound is Compound.Sunlight or Compound.Temperature or Compound.Radiation)
         {
             // The environmental process speed already includes irradiance or temperature.
-            return throughput;
+            return throughput * Retained;
         }
 
         double transport;
@@ -197,5 +215,12 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
         // A saturating response to the combined accessible supply, partitioned by source.
         return Math.Min(transport, throughput) * Available / (pool + halfSaturation);
+    }
+
+    private static ResourceSupply FromCompound(Compound compound, string? chunk, float gross, double stock,
+        double withdrawal)
+    {
+        var source = new ResourceSupply(compound, chunk, gross, stock, withdrawal);
+        return source with { Available = (float)(gross * source.Retained) };
     }
 }

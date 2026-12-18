@@ -338,6 +338,7 @@ public enum ThriveArchiveObjectType : uint
     TutorialMulticellularSpecializationTips = 4418,
     MorphologyActionData = 4419,
     DissolvedOrganicPressure = 4420,
+    ParticulateOrganicPressure = 4421,
 
     // Special flag types
     ExtendedOrganelleLayout = OrganelleLayout | ArchiveObjectType.ExtendedTypeFlag,

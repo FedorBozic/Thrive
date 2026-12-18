@@ -6080,6 +6080,20 @@ msgstr "Panoramējiet pa labi"
 msgid "PAN_CAMERA_UP"
 msgstr "Panoramējiet uz augšu"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Nitrāzes"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Ala"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

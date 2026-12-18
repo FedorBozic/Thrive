@@ -6055,6 +6055,21 @@ msgstr "오른쪽으로 시야 이동"
 msgid "PAN_CAMERA_UP"
 msgstr "위쪽으로 시야 이동"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "니트로게나아제"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "메뉴로 돌아가기"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} 십억"
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 

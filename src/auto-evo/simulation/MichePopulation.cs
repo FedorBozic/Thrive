@@ -94,6 +94,9 @@ public static class MichePopulation
                 // Limit biomass supported by recycled food even for unusually cheap large cells.
                 cost = Math.Max(cost, (float)ResourceSupply.EnergyPerBiomass * cell.BiomassPerCell);
                 cost += 0.01f * cell.Morphology.OrganicShare * cell.BiomassPerCell;
+
+                // Secreted enzymes must be replaced even if no particle is found.
+                cost += 0.015f * cell.Morphology.HydrolaseShare * cell.BiomassPerCell;
             }
         }
 
@@ -395,7 +398,7 @@ public static class MichePopulation
             workMemory.Energy[species] += energy;
         }
 
-        if (supply.MaxWithdrawal > 0 && allocated > 0)
+        if ((supply.MaxWithdrawal > 0 || supply.FixesCarbon) && allocated > 0)
             workMemory.Withdrawals.Add((supply, allocated));
     }
 
@@ -575,7 +578,8 @@ public static class MichePopulation
                 founder ? candidates[index].ParentSpecies.ID : null, energy, individualCost,
                 founder ? 0 : populations.GetPopulationInPatch(species, patch), opening, eligible, capacity,
                 population, memory.Occupants.Contains(species), killed, flux,
-                species is MicrobeSpecies { IsBacteria: true } bacterium ? bacterium.Morphology.OrganicShare : 0));
+                species is MicrobeSpecies { IsBacteria: true } bacterium ? bacterium.Morphology.OrganicShare : 0,
+                species is MicrobeSpecies { IsBacteria: true } producer ? producer.Morphology.HydrolaseShare : 0));
 
             // Registration assigns this population once, either to a new ID or to a displaced parent.
             if (founder)

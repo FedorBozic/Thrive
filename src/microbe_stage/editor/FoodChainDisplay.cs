@@ -384,6 +384,7 @@ public partial class FoodChainDisplay : Control
                     break;
 
                 case GraphNode.NodeType.OrganicMatter:
+                case GraphNode.NodeType.Particles:
                 case GraphNode.NodeType.CompoundCloud:
                     CreateResourceNode(graphNode);
                     break;
@@ -398,9 +399,9 @@ public partial class FoodChainDisplay : Control
     {
         var resource = resourceScene.Instantiate<FoodChainResource>();
 
-        if (graphNode.Type == GraphNode.NodeType.OrganicMatter)
+        if (graphNode.Type is GraphNode.NodeType.OrganicMatter or GraphNode.NodeType.Particles)
         {
-            resource.ShowOrganicMatter();
+            resource.ShowOrganicMatter(graphNode.Type == GraphNode.NodeType.Particles);
         }
         else
         {
@@ -437,6 +438,10 @@ public partial class FoodChainDisplay : Control
                 case ChunkCompoundPressure chunkCompoundPressure:
                     LinkToCompoundNode(ourNode, chunkCompoundPressure.GetUsedCompoundType(),
                         GraphNode.NodeType.CompoundChunk);
+                    break;
+
+                case ParticulateOrganicPressure:
+                    LinkToCompoundNode(ourNode, Compound.Invalid, GraphNode.NodeType.Particles);
                     break;
 
                 case DissolvedOrganicPressure:
@@ -566,7 +571,7 @@ public partial class FoodChainDisplay : Control
             Type = nodeType;
 
             if (Type != NodeType.CompoundCloud && Type != NodeType.EnvironmentalCompound &&
-                Type != NodeType.CompoundChunk && Type != NodeType.OrganicMatter)
+                Type != NodeType.CompoundChunk && Type != NodeType.OrganicMatter && Type != NodeType.Particles)
             {
                 throw new ArgumentException("Type must be a compound using type", nameof(nodeType));
             }
@@ -580,6 +585,7 @@ public partial class FoodChainDisplay : Control
             CompoundChunk,
             EnvironmentalCompound,
             OrganicMatter,
+            Particles,
         }
 
         public Vector2 GetControlSize()

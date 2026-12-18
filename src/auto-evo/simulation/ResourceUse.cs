@@ -14,6 +14,7 @@ internal sealed class ResourceUse
     private readonly Dictionary<(int Patch, Compound Compound, string? Chunk), double> requests = new();
     private readonly Dictionary<int, OrganicReservoir.Stock> releases = new();
     private readonly Dictionary<int, double> organicConsumption = new();
+    private readonly Dictionary<int, OrganicReservoir.Processing> processing = new();
     private bool applied;
     private float sulfideSupply = 1;
 
@@ -30,9 +31,25 @@ internal sealed class ResourceUse
 
     public void Record(Patch patch, ResourceSupply supply, double energy)
     {
+        if (supply.FixesCarbon && energy > 0)
+        {
+            var current = processing.GetValueOrDefault(patch.ID);
+            processing[patch.ID] = current with { Exuded = current.Exuded + supply.ExudedBiomass(energy) };
+        }
+
         double requested = supply.Withdrawal(energy);
         if (requested <= 0)
             return;
+
+        if (supply.Organic is ParticulateOrganicPressure)
+        {
+            var current = processing.GetValueOrDefault(patch.ID);
+            if (current.Hydrolysed > 0)
+                throw new InvalidOperationException("Particle stock already allocated");
+
+            processing[patch.ID] = current with { Hydrolysed = requested };
+            return;
+        }
 
         if (supply.Organic != null)
         {
@@ -58,7 +75,7 @@ internal sealed class ResourceUse
         var patches = world.Map.Patches;
         var balances = OrganicReservoir.Advance(OrganicReservoir.Describe(world.Map),
             patches.ToDictionary(p => p.Key, p => p.Value.CurrentSnapshot.OrganicMatter), releases,
-            OrganicReservoir.Reference, organicConsumption);
+            OrganicReservoir.Reference, organicConsumption, processing);
         foreach (var balance in balances)
             patches[balance.Patch].CurrentSnapshot.OrganicMatter = balance.Closing;
 
