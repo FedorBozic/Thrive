@@ -184,8 +184,8 @@ allocations within Auto-Evo, independently of chemical consumption.
 ### Demographic continuity
 
 With `Accounting.DemographyVersion` 1, an outcome records `Previous` individuals before splitting,
-`Opening` individuals after splitting and the local `Capacity` supported by energy and
-niche eligibility. Founders start with zero prior population and identify their
+`Opening` individuals after splitting and the local `Capacity` supported by
+the resource allocation. Founders start with zero prior population and identify their
 local donor through `Parent`. Group by patch and donor, including the resident,
 to reconcile the starting counts against both the recorded prior and the
 preceding snapshot. A founder retaining its parent's ID still has a separate row.
@@ -200,6 +200,25 @@ lack coverage.
 
 The dashboard separates survivors above capacity from vacant capacity.
 Both can occur in one world because energy and competition are local.
-Energy awarded without a niche measures awards to ineligible recipients even
-when a fraction of their existing population survives. Sums of capacities,
-survivors and vacancies across steps count repeated observations.
+Sums of capacities, survivors and vacancies across steps count repeated observations.
+
+### Resource competition
+
+With `Accounting.CompetitionVersion` 1, `HoldsNiche` records whether a cohort
+won any leaf in that patch. `Eligible` records actual access to food. In older
+observations eligibility required a winning leaf or the player exemption.
+The meaning of `ineligibleEnergy` therefore changes across this boundary.
+
+Each award records `Performance` relative to the strongest viable competitor
+on that source, including the strict competition setting. The lab multiplies
+this by each recipient's opening population and reconstructs the share of
+the source budget. It checks for duplicate recipients, invalid performance,
+awards to absent cohorts and incorrect shares. These checks verify the
+allocation given the recorded performance. They cannot verify the underlying
+biological fitness calculation independently.
+
+`usedSources` counts sources with awards, `sharedSources` counts those with
+multiple recipients and `contestedEnergy` sums the budgets of shared sources.
+`nonOccupantEnergy` and `nonOccupantCapacity` measure support for cohorts
+without a winning leaf. These include the player. A zero `competitionSteps`
+count indicates older records without these observations.

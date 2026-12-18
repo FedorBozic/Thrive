@@ -104,6 +104,28 @@ class LabTests(unittest.TestCase):
         child["Capacity"] = 15
         self.assertGreater(accounting_metrics(observation)["energyErrors"], 0)
 
+    def test_competition_uses_actual_cohorts_and_per_capita_performance(self):
+        observation = sample(1, [100, 20], [1])
+        awards = [dict(ID=1, Founder=False, Energy=100, Performance=0.5),
+                  dict(ID=2, Founder=False, Energy=20, Performance=1)]
+        outcomes = [dict(Patch=0, ID=i, Founder=False, Parent=None, Energy=n, Cost=n / opening, Previous=opening,
+                         Opening=opening, Eligible=True, Capacity=opening, Births=0, Deaths=0, Population=opening,
+                         HoldsNiche=i == 1) for i, n, opening in [(1, 100, 100), (2, 20, 10)]]
+        observation["Patches"][0]["Population"]["2"] = 10
+        observation["Accounting"] = dict(
+            DemographyVersion=1, CompetitionVersion=1, Outcomes=outcomes, Adjustments=[], Rejections=[], Transfers=[],
+            Budgets=[dict(Available=120, Patch=0, Unused=0, Awards=awards)])
+        row = accounting_metrics(observation)
+        self.assertEqual(row["competitionErrors"] + row["energyErrors"] + row["populationErrors"], 0)
+        self.assertEqual((row["sharedSources"], row["nonOccupantEnergy"], row["nonOccupantCapacity"]), (1, 20, 10))
+
+        # The awards still sum to exactly the budget, but the recorded performance cannot justify them.
+        awards[1]["Performance"] = 0.5
+        self.assertGreater(accounting_metrics(observation)["competitionErrors"], 0)
+        awards[1]["Performance"] = 1
+        outcomes[1]["Opening"] = 0
+        self.assertGreater(accounting_metrics(observation)["competitionErrors"], 0)
+
     def test_unfunded_recruitment_is_detected(self):
         observation = sample(1, [130], [1])
         observation["Accounting"] = dict(

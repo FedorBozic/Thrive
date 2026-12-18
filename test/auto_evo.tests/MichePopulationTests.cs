@@ -24,8 +24,8 @@ public class MichePopulationTests
         root.AddChild(new Miche(leafPressure) { Occupant = missingResident ? null : fixture.Species[0] });
         var results = Simulate(fixture, root, true);
 
-        AssertThat(rootPressure.HashCalls).IsEqual(missingResident ? 3 : 4);
-        AssertThat(leafPressure.HashCalls).IsEqual(missingResident ? 2 : 3);
+        AssertThat(rootPressure.HashCalls).IsEqual(3);
+        AssertThat(leafPressure.HashCalls).IsEqual(2);
         AssertThat(leafPressure.EnergyCalls).IsEqual(1);
         AssertThat(leafPressure.DescriptionCalls).IsEqual(2);
         AssertThat(results.GetPatchEnergyResults(fixture.Species[0])[fixture.Patch].TotalEnergyGathered).IsEqual(0.0f);
@@ -38,58 +38,129 @@ public class MichePopulationTests
             {
                 AssertThat(niche.TotalAvailableEnergy).IsEqual(30000.0f);
                 AssertThat(niche.CurrentSpeciesEnergy).IsEqual(15000.0f);
-                AssertThat(niche.CurrentSpeciesFitness).IsEqual(4.0f);
-                AssertThat(niche.TotalFitness).IsEqual(8.0f);
+                AssertThat(niche.CurrentSpeciesFitness).IsEqual(1000.0f);
+                AssertThat(niche.TotalFitness).IsEqual(2000.0f);
             }
         }
     }
 
     [TestCase(false)]
     [TestCase(true)]
-    public void EachLeafUsesItsOwnResidentAndOriginalFloatingPointOrder(bool strict)
+    public void EachLeafRewardsItsSpecialistRegardlessOfOccupancy(bool strict)
     {
         var fixture = CreateFixture();
         fixture.Settings.AutoEvoConfiguration = new AutoEvoConfiguration { StrictNicheCompetition = strict };
-        var rootPressure = new CountingPressure(401, species => species.ID);
-        var firstPressure = new CountingPressure(402, species => species.ID * 1.3f);
-        var secondPressure = new CountingPressure(403, species => species.ID * 0.7f);
+        var rootPressure = new CountingPressure(401, _ => 1);
+        var firstPressure = new CountingPressure(402, s => s == fixture.Species[0] ? 4 : 1);
+        var secondPressure = new CountingPressure(403, s => s == fixture.Species[2] ? 4 : 1);
         var root = new Miche(rootPressure);
         root.AddChild(new Miche(firstPressure) { Occupant = fixture.Species[0] });
         root.AddChild(new Miche(secondPressure) { Occupant = fixture.Species[2] });
         var results = Simulate(fixture, root, true);
+
+        // Common survival is identical, so a fourfold acquisition advantage doubles per capita
+        // performance. Strict competition squares this advantage.
+        float specialist = strict ? 4 : 2;
+        float share = 30000 / (specialist + 2);
         foreach (var species in fixture.Species)
         {
-            var expectedEnergy = 0.0f;
-            foreach (int residentIndex in new[] { 0, 2 })
-            {
-                var factor = residentIndex == 0 ? 1.3f : 0.7f;
-                var scores = new List<float>();
-                float total = 0;
-                foreach (var entry in fixture.Species)
-                {
-                    var first = (float)entry.ID / fixture.Species[residentIndex].ID;
-                    var second = entry.ID * factor / (fixture.Species[residentIndex].ID * factor);
-                    if (strict)
-                    {
-                        first *= first;
-                        second *= second;
-                    }
-
-                    var score = first + second;
-                    scores.Add(score);
-                    total += score;
-                }
-
-                expectedEnergy += 30000.0f * (scores[fixture.Species.IndexOf(species)] / total);
-            }
-
-            var actual = results.GetPatchEnergyResults(species)[fixture.Patch].TotalEnergyGathered;
-            AssertThat(BitConverter.SingleToInt32Bits(actual)).IsEqual(BitConverter.SingleToInt32Bits(expectedEnergy));
+            var energy = results.GetPatchEnergyResults(species)[fixture.Patch];
+            var first = energy.PerNicheEnergy[firstPressure.GetDescription()].CurrentSpeciesEnergy;
+            var second = energy.PerNicheEnergy[secondPressure.GetDescription()].CurrentSpeciesEnergy;
+            AssertFloatBits(first, species == fixture.Species[0] ? share * specialist : share);
+            AssertFloatBits(second, species == fixture.Species[2] ? share * specialist : share);
+            AssertFloatBits(energy.TotalEnergyGathered, first + second);
+            AssertThat(results.GetPopulationInPatch(species, fixture.Patch))
+                .IsEqual(PopulationDynamics.Advance(1000, energy.UnadjustedPopulation));
         }
 
         AssertThat(firstPressure.EnergyCalls).IsEqual(1);
         AssertThat(secondPressure.EnergyCalls).IsEqual(1);
-        AssertThat(rootPressure.HashCalls).IsEqual(8);
+        AssertThat(rootPressure.HashCalls).IsEqual(6);
+
+        // Swapping the winners changes the mutation search but cannot change competitive shares.
+        var swapped = CopyMiche(root);
+        swapped.Children[0].Occupant = fixture.Species[2];
+        swapped.Children[1].Occupant = fixture.Species[0];
+        AssertPatchResults(fixture, fixture.Patch, results, Simulate(fixture, swapped, true), true);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void LocalAbundanceControlsEqualCompetitorsEvenForSmallCohorts(bool strict)
+    {
+        var fixture = CreateFixture();
+        fixture.Settings.AutoEvoConfiguration = new AutoEvoConfiguration { StrictNicheCompetition = strict };
+        fixture.Patch.SpeciesInPatch[fixture.Species[0]] = 990;
+        fixture.Patch.SpeciesInPatch[fixture.Species[1]] = 10;
+        var leaf = new Miche(new CountingPressure(404, s => s == fixture.Species[2] ? 0 : 1))
+        {
+            Occupant = fixture.Species[0],
+        };
+        var results = Simulate(fixture, leaf, true);
+        var patch = fixture.Patch;
+        AssertFloatBits(results.GetPatchEnergyResults(fixture.Species[0])[patch].TotalEnergyGathered, 29700);
+        AssertFloatBits(results.GetPatchEnergyResults(fixture.Species[1])[patch].TotalEnergyGathered, 300);
+        AssertFloatBits(results.GetPatchEnergyResults(fixture.Species[2])[patch].TotalEnergyGathered, 0);
+        AssertThat(results.GetPopulationInPatch(fixture.Species[1], patch) > 10).IsTrue();
+        AssertThat(results.GetPopulationInPatch(fixture.Species[2], patch)).IsEqual(500L);
+    }
+
+    [TestCase]
+    public void MigrantsCanEstablishWithoutDisplacingResidentsOnlyIfTheirShareSuffices()
+    {
+        var fixture = CreateFixture();
+        var resident = fixture.Species[0];
+        var migrant = fixture.Species[1];
+        var patch = fixture.Patch;
+        patch.SpeciesInPatch.Remove(migrant);
+        patch.SpeciesInPatch.Remove(fixture.Species[2]);
+        var tree = new Miche(new CountingPressure(405, s => s == resident ? 2 : 1)) { Occupant = resident };
+        var competition = new ResourceCompetition();
+        var cache = new SimulationCache(fixture.Settings);
+        AssertThat(competition.CanEstablish(migrant, 10, patch, tree, cache, true)).IsTrue();
+        patch.SpeciesInPatch[resident] = 100000000;
+        AssertThat(competition.CanEstablish(migrant, 10, patch, tree, cache, true)).IsFalse();
+        AssertThat(patch.SpeciesInPatch.ContainsKey(migrant)).IsFalse();
+        AssertThat(tree.Occupant).IsSame(resident);
+    }
+
+    [TestCase]
+    public void InefficientCompetitorDeclinesAcrossStepsDespitePositiveAccess()
+    {
+        var fixture = CreateFixture();
+        fixture.Settings.AutoEvoConfiguration = new AutoEvoConfiguration { StrictNicheCompetition = false };
+        var stronger = fixture.Species[0];
+        var weaker = fixture.Species[1];
+        var patch = fixture.Patch;
+        patch.SpeciesInPatch.Remove(fixture.Species[2]);
+        var leaf = new Miche(new CountingPressure(407, s => s == stronger ? 1000 : 1)) { Occupant = stronger };
+        var trees = new Dictionary<Patch, Miche> { { patch, leaf } };
+        var first = SimulatePatches(fixture, trees, [patch], true, 1);
+        var later = SimulatePatches(fixture, trees, [patch], true, 16);
+        var energy = first.GetPatchEnergyResults(weaker)[patch];
+        AssertThat(energy.TotalEnergyGathered > 0).IsTrue();
+        AssertThat(first.GetPopulationInPatch(weaker, patch) is >= 500 and < 1000).IsTrue();
+        AssertThat(later.GetPopulationInPatch(weaker, patch)).IsEqual(0L);
+        AssertThat(later.GetPopulationInPatch(stronger, patch) > 1000).IsTrue();
+    }
+
+    [TestCase]
+    public void NonFiniteOrFailedScoresCannotDiluteAnotherCohort()
+    {
+        var fixture = CreateFixture();
+        var leaf = new Miche(new CountingPressure(406, s => s.ID switch
+        {
+            1 => float.NaN,
+            2 => float.PositiveInfinity,
+            _ => 1,
+        }));
+        var results = Simulate(fixture, leaf, true);
+        foreach (var species in fixture.Species)
+        {
+            AssertFloatBits(results.GetPatchEnergyResults(species)[fixture.Patch].TotalEnergyGathered,
+                species.ID == 3 ? 30000 : 0);
+        }
     }
 
     [TestCase(false, false, 1)]
@@ -359,6 +430,8 @@ public class MichePopulationTests
 
     private sealed class CountingPressure(int identity, Func<Species, float> score) : SelectionPressure(1, [])
     {
+        private readonly LocalizedString description = new("TEST_MICHE_ENERGY", identity);
+
         public int HashCalls { get; private set; }
         public int EnergyCalls { get; private set; }
         public int DescriptionCalls { get; private set; }
@@ -380,7 +453,7 @@ public class MichePopulationTests
         public override LocalizedString GetDescription()
         {
             ++DescriptionCalls;
-            return new LocalizedString("TEST_MICHE_ENERGY", identity);
+            return description;
         }
 
         public override bool Equals(object? obj)

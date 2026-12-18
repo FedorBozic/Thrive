@@ -370,7 +370,7 @@ msgid "AUTO"
 msgstr "Auto"
 
 msgid "AUTO-EVO_EXPLANATION_EXPLANATION"
-msgstr "Auto-Evo estimates how much energy each species can gather from each food source. Fitness measures how well the species uses that source compared with its competitors. Total energy divided by the cost per individual gives the population that the patch can support. Growth depends on how many individuals are already present. When resources run short or a species loses its last niche, its population can decline over several generations. Migration and your own performance can also change the final population."
+msgstr "Species share each food source they can use. A species' competitive weight combines its local population with how well it gathers and converts that food and survives in the patch. Its share of the total weight determines its share of the energy. A rare specialist can grow by using a resource that others struggle to exploit. Total energy divided by the cost per individual gives the population the patch can support. Growth and decline take time. Migration and your own performance can also change the final population."
 
 msgid "AUTO-EVO_POPULATION_CHANGED_2"
 msgstr "{0} population changed by {1} in {2} because of: {3}"
@@ -2888,7 +2888,7 @@ msgid "FOOD_CHAIN"
 msgstr "Food Chain"
 
 msgid "FOOD_SOURCE_ENERGY_INFO"
-msgstr "{0} energy: {1} (fitness: {2}) total available energy: {3} (total fitness: {4})"
+msgstr "{0} provides {1} of {3} available energy (competitive weight {2} of {4})"
 
 msgid "FORGET_MOD_DETAILS"
 msgstr "Remove Local Data"

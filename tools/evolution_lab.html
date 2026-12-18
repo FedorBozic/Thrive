@@ -65,6 +65,12 @@ if(worlds.every(w=>w.accounting.demographicSteps>0)){
   limitedFounders:'Splits lacking enough cells',ineligibleEnergy:'Energy awarded without a niche',
   demographicErrors:'Demographic discrepancies'});
 }
+if(worlds.every(w=>w.accounting.competitionSteps>0)){
+ Object.assign(names,{usedSources:'Sources with consumers',sharedSources:'Sources shared by several cohorts',
+  contestedEnergy:'Energy from shared sources',nonOccupantEnergy:'Energy won without holding a niche',
+  nonOccupantCapacity:'Capacity without a winning niche',competitionErrors:'Resource share discrepancies',
+  ineligibleEnergy:'Energy awarded without resource access'});
+}
 for(const [key,label] of Object.entries(names)){
  if(worlds.every(w=>w.rows.every(r=>key in r)))metric.add(new Option(label,key));
 }

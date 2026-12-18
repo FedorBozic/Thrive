@@ -29,6 +29,7 @@ internal static class EvolutionTelemetry
             Accounting = results?.Accounting == null ? null : new
             {
                 DemographyVersion = 1,
+                CompetitionVersion = 1,
                 results.Accounting.Budgets,
                 results.Accounting.Transfers,
                 results.Accounting.Rejections,

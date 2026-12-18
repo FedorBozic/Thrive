@@ -48,7 +48,7 @@ public class RegisterNewSpecies : IRunStep
         var modifiedSpecies = results.GetPossibleSpeciesList();
         Dictionary<Species, Species>? selectedParentMutations = null;
 
-        // A displaced lineage can still have declining populations elsewhere. As before, the best
+        // A displaced lineage can still share resources elsewhere. As before, the best
         // same-stage successor carries the parent's identity and phenotype change across all patches.
         foreach (var displaced in displacedSpecies)
         {
@@ -87,7 +87,7 @@ public class RegisterNewSpecies : IRunStep
                 }
 
                 // If the mutant transitions to a new Stage, it cannot be applied to the parent species as a mutation.
-                // It inherits the founding patch. Declining populations in other patches stay with the parent.
+                // It inherits the founding patch. Other patches keep their own parent populations.
                 if (handledSpecies.Add(bestSpecies.Value.Species))
                 {
                     results.AddNewSpecies(bestSpecies.Value.Species,

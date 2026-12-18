@@ -9,7 +9,7 @@ using Xoshiro.PRNG32;
 /// </summary>
 /// <remarks>
 ///   <para>
-///     This doesn't change the miche trees as this only uses the readonly miche trees (with dry run insertions).
+///     This doesn't change the miche trees as this only scores the readonly miche trees.
 ///     That's why this can run concurrently with <see cref="ModifyExistingSpecies"/>. This also means that
 ///     migrations are determined based on the miche trees before mutations were added to them.
 ///   </para>
@@ -21,7 +21,7 @@ public class MigrateSpecies : IRunStep
     private readonly WorldGenerationSettings worldSettings;
     private readonly SimulationCache cache;
     private readonly Random random;
-    private readonly Miche.InsertWorkingMemory insertWorkingMemory = new();
+    private readonly ResourceCompetition competition = new();
 
     public MigrateSpecies(Species species, PatchMap map, WorldGenerationSettings worldSettings, SimulationCache cache,
         long seed)
@@ -138,8 +138,8 @@ public class MigrateSpecies : IRunStep
             var moveAmount = (long)random.Next(population * Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION,
                 population * Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
 
-            if (moveAmount > 0 &&
-                targetMiche.InsertSpecies(species, target, null, cache, true, insertWorkingMemory))
+            if (competition.CanEstablish(species, moveAmount, target, targetMiche, cache,
+                    worldSettings.AutoEvoConfiguration.StrictNicheCompetition))
             {
                 results.AddMigrationResultForSpecies(species, new SpeciesMigration(patch, target, moveAmount));
                 usedTargets.Add(target);

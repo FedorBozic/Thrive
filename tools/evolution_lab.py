@@ -229,12 +229,57 @@ def demographic_metrics(ledger, previous):
     return counts
 
 
+def competition_metrics(ledger):
+    """Reconstruct source shares independently, keeping parents distinct from same-ID successors."""
+    counts = dict(competitionSteps=0, competitionErrors=0, usedSources=0, sharedSources=0,
+                  contestedEnergy=0, nonOccupantEnergy=0, nonOccupantCapacity=0)
+    if not ledger or ledger.get("CompetitionVersion") != 1:
+        return counts
+
+    counts["competitionSteps"] = 1
+    cohorts = {}
+    for outcome in ledger["Outcomes"]:
+        key = (outcome["Patch"], outcome["ID"], outcome["Founder"])
+        opening = outcome["Opening"]
+        counts["competitionErrors"] += key in cohorts or outcome["Eligible"] != (opening > 0 and outcome["Energy"] > 0)
+        cohorts[key] = opening
+        if not outcome["HoldsNiche"]:
+            counts["nonOccupantEnergy"] += outcome["Energy"]
+            counts["nonOccupantCapacity"] += outcome["Capacity"]
+
+    for source in ledger["Budgets"]:
+        awards = source["Awards"]
+        if not awards:
+            continue
+
+        counts["usedSources"] += 1
+        if len(awards) > 1:
+            counts["sharedSources"] += 1
+            counts["contestedEnergy"] += source["Available"]
+        weights = {}
+        for award in awards:
+            key = (source["Patch"], award["ID"], award["Founder"])
+            performance = award["Performance"]
+            weight = performance * cohorts.get(key, 0)
+            counts["competitionErrors"] += (
+                key in weights or not 0 < performance <= 1 or weight <= 0 or award["Energy"] <= 0)
+            weights[key] = weight
+        total = sum(weights.values())
+        if total > 0:
+            for award in awards:
+                key = (source["Patch"], award["ID"], award["Founder"])
+                expected = source["Available"] * weights[key] / total
+                counts["competitionErrors"] += not math.isclose(expected, award["Energy"], rel_tol=1e-5, abs_tol=1e-5)
+    return counts
+
+
 def accounting_metrics(sample, previous=None):
     """Reconcile the final scoring pass with pre-migration results and observed patch populations."""
     ledger = sample.get("Accounting")
     counts = dict(audited=0, sourcesChecked=0, overdrawn=0, energyErrors=0, populationErrors=0,
                   rejectedFounders=0, acceptedFounders=0, unusedEnergy=0, discardedEnergy=0,
-                  moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0, **demographic_metrics(ledger, previous))
+                  moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0, **demographic_metrics(ledger, previous),
+                  **competition_metrics(ledger))
     if not ledger:
         return counts
 
@@ -455,6 +500,8 @@ def diagnose(rows):
         if rows[0][name] > 0 and final[name] < rows[0][name] * 0.1:
             findings.append(f"{name} availability below 10% of initial mean")
     checks = {k: sum(row[k] for row in rows) for k in accounting_metrics({})}
+    if checks["competitionErrors"]:
+        findings.append("Resource shares disagree with cohort sizes or performance")
     if checks["demographicErrors"]:
         findings.append("Starting populations, founder transfers or population changes disagree")
     if checks["overdrawn"] or checks["energyErrors"] or checks["populationErrors"]:
@@ -524,7 +571,8 @@ def report(output, config):
         if checks["audited"]:
             text.append("Accounting totals across audited generations")
             text.extend(f"{key:20} {value:,.5g}" for key, value in checks.items()
-                        if checks["demographicSteps"] or key not in demographic_metrics(None, None))
+                        if (checks["demographicSteps"] or key not in demographic_metrics(None, None))
+                        and (checks["competitionSteps"] or key not in competition_metrics(None)))
         measured = [r for w in worlds for r in w["rows"] if "biomassErrors" in r]
         if measured:
             text.append(f"Biomass and groups   {len(measured)} samples   "

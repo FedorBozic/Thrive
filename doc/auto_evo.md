@@ -75,19 +75,46 @@ the patch is scored again.
 
 #### Population step
 
-For each species in a patch, divide the energy it wins by the cost per individual
-and round down to obtain the supported population. A non-player species with no
-remaining leaf has zero support. Losing the last leaf can therefore start a decline
-that takes several generations to reach local extinction.
+The winning occupant guides mutation and determines which offspring can found
+a population. Every local cohort that can use a resource competes for it, including
+residents without a winning leaf. Only the final pass after founder rejection
+contributes energy and population to the results.
 
 Each accepted lineage needs a founding cohort from its parent in that patch.
 A parent retaining a niche, or the player, contributes at most a quarter of its
 population. A displaced parent with viable successors contributes its whole local
 population. Siblings share the available cells as evenly as integer counts allow.
-If there are too few cells to give each at least five, prefer higher supported
-populations, breaking ties by seeded mutation order. A rejected split costs no cells.
+If there are too few cells to give each at least five, prefer higher admission
+estimates, breaking ties by seeded mutation order. Founders must still support
+more than five individuals after competition. Failed cohorts release their cells
+for another allocation before the remaining unfunded candidates are rejected.
 The best same-stage successor of a globally displaced non-player parent can retain
 the parent ID as before.
+
+##### Sharing each resource
+
+An empty cohort makes no claim. A species needs a positive finite score on
+every pressure along the path. For each viable competitor, take a weighted
+geometric mean of the acquisition and conversion scores (the leaf pressure
+and any compound conversion pressures). Calculate a second weighted geometric
+mean for the other pressures, which include metabolic stability and environmental
+tolerance. Give these two means equal weight in a final geometric mean, using
+the available mean alone on paths with only one group. This keeps numerous
+shared pressures from overwhelming differences in resource use.
+
+Normalise per capita performance against the best competitor on that source.
+Strict competition squares the relative performance. Multiply by the opening
+local population and divide by the sum of these weights to obtain a fraction
+of the source budget. Identical cells collectively win the same share even if
+they are divided among several lineages. A small population specialising in an
+underused resource can have a large share of that source.
+
+The sum of awards divided by individual cost, rounded down, gives supported
+population K. A species can decline gradually under competition even with
+positive support. Capacity describes potential support this interval. Vacant
+capacity does not carry over or move to other sources.
+
+##### Demography and dispersal
 
 Starting from the resulting local count N and supported population K, the current
 balance rules are as follows.
@@ -101,6 +128,11 @@ balance rules are as follows.
 - A population below the viability minimum of five after this step disappears locally.
   Apply the existing player adjustment, external effects and capped migration after
   selection. Arrivals contribute to growth from the following generation.
+
+Migration tests the proposed cohort against the destination's pre-mutation
+residents using the same competition rule. The destination must be able to
+support the proposed count. Simultaneous arrivals are planned independently
+and compete together from the next step.
 
 These rates describe net changes during an Auto-Evo interval. The model does not
 simulate each division or deplete chemical stocks during the population step.

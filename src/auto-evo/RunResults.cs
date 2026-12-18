@@ -316,7 +316,7 @@ public class RunResults : IArchivable
             population += existing;
             results[parentSpecies].NewPopulationInPatches[initialPopulationInPatch.Key] = 0;
 
-            // Declining parent populations in other patches keep their own migrations.
+            // Parent populations in other patches keep their own migrations.
             TransferMigrationsBetween(species, parentSpecies, initialPopulationInPatch.Key);
         }
 

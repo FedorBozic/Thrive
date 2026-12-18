@@ -27,6 +27,7 @@ internal sealed class PopulationAccounting
         r.Previous,
         r.Opening,
         r.Eligible,
+        r.HoldsNiche,
         r.Capacity,
         Births = Math.Max(0, r.Population - r.Opening),
         Deaths = Math.Max(0, r.Opening - r.Population),
@@ -48,6 +49,7 @@ internal sealed class PopulationAccounting
             successors.GetValueOrDefault(a.Recipient, a.Recipient).ID,
             a.Founder,
             a.Energy,
+            a.Performance,
         }),
     });
 
@@ -57,11 +59,11 @@ internal sealed class PopulationAccounting
     }
 
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
-        long Previous, long Opening, bool Eligible, long Capacity, long Population);
+        long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche);
 
     internal sealed class Source(int patch, int leaf, string pressure, double available)
     {
-        public readonly List<(Species Recipient, bool Founder, float Energy)> Awards = new();
+        public readonly List<(Species Recipient, bool Founder, float Energy, double Performance)> Awards = new();
 
         public int Patch => patch;
         public int Leaf => leaf;

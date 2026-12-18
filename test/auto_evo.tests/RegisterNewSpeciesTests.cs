@@ -329,7 +329,7 @@ public class RegisterNewSpeciesTests
     }
 
     /// <summary>
-    ///   Removes a species from the world and patch when it loses its last miche without a replacement, while retaining
+    ///   Removes a species from the world and patch when its last food source disappears, while retaining
     ///   its previous population in the results and its name in the summary. This keeps historical results from being
     ///   discarded when extinction is applied to the live world.
     /// </summary>
@@ -340,9 +340,9 @@ public class RegisterNewSpeciesTests
         var patch = world.Map.CurrentPatch!;
         var parent = CreateParent(world);
 
-        // With no niche, half of nine falls below the viability threshold.
+        // With no energy, half of nine falls below the viability threshold.
         patch.AddSpecies(parent, 9);
-        var emptyLeaf = new Miche(new MutationPressure(1000));
+        var emptyLeaf = new Miche(new MutationPressure(0));
         var run = new ControlledRun(world,
             new ActionStep(results => results.AddNewMicheForPatch(patch, emptyLeaf)),
             new CalculatePopulation(world.WorldSettings.AutoEvoConfiguration, world.WorldSettings, world.Map),
@@ -476,7 +476,10 @@ public class RegisterNewSpeciesTests
         {
             var species = outcome.Species;
             var energy = results.GetPatchEnergyResults(species)[patch];
-            AssertThat(energy.TotalEnergyGathered).IsEqual(3000.0f);
+
+            // Identical phenotypes share in proportion to actual founding cells, regardless of
+            // the admission estimates. Splitting the parent cannot amplify its combined claim.
+            AssertThat(energy.TotalEnergyGathered).IsEqual(90.0f * outcome.Opening);
             AssertThat(outcome.Capacity).IsEqual(energy.UnadjustedPopulation);
             if (species == parent)
             {
@@ -504,7 +507,9 @@ public class RegisterNewSpeciesTests
         var parent = CreateParent(world);
         patch.AddSpecies(parent, 100);
         var cost = MichePopulation.CalculateIndividualCost(parent, patch.Biome, new SimulationCache(settings));
-        var leaf = new Miche(new MutationPressure(cost * 8.5f)) { Occupant = parent };
+
+        // The displaced parent has no opening cells to compete with its successor.
+        var leaf = new Miche(new MutationPressure(cost * 5.5f)) { Occupant = parent };
         var results = new RunResults { Accounting = new PopulationAccounting() };
         results.AddNewMicheForPatch(patch, leaf);
         var candidate = (Species)parent.Clone();
@@ -517,8 +522,8 @@ public class RegisterNewSpeciesTests
         AssertThat(results.SpeciesHasResults(candidate)).IsFalse();
         AssertThat(leaf.Occupant).IsSame(parent);
         AssertThat(results.Accounting.Results[0].Opening).IsEqual(100L);
-        AssertThat(results.Accounting.Results[0].Capacity).IsEqual(8L);
-        AssertThat(results.GetPopulationInPatch(parent, patch)).IsEqual(54L);
+        AssertThat(results.Accounting.Results[0].Capacity).IsEqual(5L);
+        AssertThat(results.GetPopulationInPatch(parent, patch)).IsEqual(52L);
         AssertThat(results.Accounting.Sources.Count).IsEqual(1);
         AssertThat(results.Accounting.Rejections.Count).IsEqual(1);
     }
@@ -579,7 +584,7 @@ public class RegisterNewSpeciesTests
     }
 
     [TestCase]
-    public void LosingLastNicheLeavesDecliningPopulationAcrossSteps()
+    public void UnusableSourceLeavesDecliningPopulationAcrossSteps()
     {
         var world = CreateWorld();
         var patch = world.Map.CurrentPatch!;
@@ -587,7 +592,7 @@ public class RegisterNewSpeciesTests
         patch.AddSpecies(parent, 100);
         var settings = world.WorldSettings;
         var config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings, 3);
-        config.Results.AddNewMicheForPatch(patch, new Miche(new MutationPressure(1000000)));
+        config.Results.AddNewMicheForPatch(patch, new Miche(new MutationPressure(0)));
         MichePopulation.Simulate(config, null, new Random(1));
         AssertThat(config.Results.GetPopulationInPatch(parent, patch)).IsEqual(12L);
         AssertThat(patch.GetSpeciesSimulationPopulation(parent)).IsEqual(100L);
