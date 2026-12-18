@@ -19,6 +19,7 @@ public partial class BackgroundPlane : Node3D
     private readonly Dictionary<string, int> ventMinerals = new(StringComparer.Ordinal);
 
     private readonly StringName bedDistanceParameter = new("bedDistance");
+    private readonly StringName ventViewParameter = new("ventView");
     private readonly StringName blurAmountParameter = new("blurAmount");
     private readonly StringName textureAlbedoParameter = new("textureAlbedo");
     private readonly StringName worldPositionParameter = new("worldPos");
@@ -250,6 +251,7 @@ public partial class BackgroundPlane : Node3D
             ventHeights?.Dispose();
             bedDistanceParameter.Dispose();
             textureAlbedoParameter.Dispose();
+            ventViewParameter.Dispose();
             blurAmountParameter.Dispose();
             lightLevelParameter.Dispose();
             distortionStrengthParameter.Dispose();
@@ -404,6 +406,10 @@ public partial class BackgroundPlane : Node3D
                 ventRockShade = null;
                 ventRockMaterial = null;
                 ventMaterial = null;
+                canvasBlurMaterial.SetShaderParameter(ventViewParameter, Vector4.Zero);
+                spatialBlurMaterial.SetShaderParameter(ventViewParameter, Vector4.Zero);
+                canvasBlurMaterial.SetShaderParameter("ventHeights", default);
+                spatialBlurMaterial.SetShaderParameter("ventHeights", default);
                 ventHeights?.Dispose();
                 ventHeights = null;
             }
@@ -553,6 +559,17 @@ public partial class BackgroundPlane : Node3D
         ventMaterial.SetShaderParameter(worldPositionParameter, position);
         ventMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
 
+        if (blurEnabledLastTime)
+        {
+            // With the stage's 90 degree vertical field of view, half the visible swimming plane
+            // is one camera height. Centre the sample on the same texel as the vent mesh.
+            var center = position / VentGeology.Spacing - ventCenter + Vector2.One * (HEIGHT_SAMPLES * 0.5f);
+            float halfHeight = (-PlaneOffset - 15) / VentGeology.Spacing;
+            var view = new Vector4(center.X, center.Y, halfHeight, VentGeology.SwimmingLevel / 255);
+            canvasBlurMaterial.SetShaderParameter(ventViewParameter, view);
+            spatialBlurMaterial.SetShaderParameter(ventViewParameter, view);
+        }
+
         // The water plane follows the camera. Cancel that motion in its local XZ plane,
         // wrapping only by whole tiles. The blur viewport has a separate camera set back
         // from the origin. Compensate so enabling blur doesn't move the geology.
@@ -575,6 +592,8 @@ public partial class BackgroundPlane : Node3D
         if (ventHeights == null)
         {
             ventHeights = ImageTexture.CreateFromImage(image);
+            canvasBlurMaterial.SetShaderParameter("ventHeights", ventHeights);
+            spatialBlurMaterial.SetShaderParameter("ventHeights", ventHeights);
             material.SetShaderParameter("faultMap", ventHeights);
             material.SetShaderParameter("faultSpacing", VentGeology.Spacing);
             material.SetShaderParameter("faultLevel", (VentGeology.SwimmingLevel - 127) / 127);
@@ -663,8 +682,8 @@ public partial class BackgroundPlane : Node3D
 
     private void SetBlurStrength(float value)
     {
-        // Preserve nearby mineral rims and fine frost branches while keeping the player's blur preference.
-        if (appliedBackground?.VisualBiome is BiomeType.Vents or BiomeType.IceShelf)
+        // Preserve fine frost branches. Vent focus varies with the relief in both blur passes.
+        if (appliedBackground?.VisualBiome == BiomeType.IceShelf)
             value *= 0.22f;
 
         canvasBlurMaterial.SetShaderParameter(blurAmountParameter, value);

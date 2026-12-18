@@ -217,18 +217,31 @@ public class WaterOpticsTests
                 AssertThat(part.CustomAabb.End.Y).IsGreater(part.GetAabb().End.Y);
             }
 
+            var horizontal = (ShaderMaterial)plane.GetNode<ColorRect>("PartialBlurViewport/ColorRect").Material;
+            var vertical = (ShaderMaterial)plane.GetNode<MeshInstance3D>("BlurResultPlane").MaterialOverride;
             var initialOrigin = material.GetShaderParameter("faultOrigin").AsVector2();
+            plane.PlaneOffset = -45;
             plane.Position = new Vector3(260, 0, -263);
             plane._Process(0);
             AssertThat(bed.Position.X).IsEqual(-4.0f);
             AssertThat(bed.Position.Z).IsEqual(7.0f);
             var offset = material.GetShaderParameter("faultOrigin").AsVector2() - initialOrigin;
             AssertThat(offset).IsEqual(new Vector2(65, -66));
+            if (Settings.Instance.MicrobeBackgroundBlurStrength.Value > 0)
+            {
+                var view = horizontal.GetShaderParameter("ventView").AsVector4();
+                AssertThat(view.Z).IsEqual(30.0f / VentGeology.Spacing);
+                AssertThat(view.W).IsGreater(0.0f);
+                AssertThat(vertical.GetShaderParameter("ventView").AsVector4()).IsEqual(view);
+            }
+
             plane.SetBackground(vents);
             AssertThat(plane.FindChild("VentGeology", true, false)).IsSame(bed);
 
             plane.SetBackground(parameters.GetBackground("ocean"));
             AssertThat(plane.FindChild("VentGeology", true, false)).IsNull();
+            AssertThat(horizontal.GetShaderParameter("ventView").AsVector4()).IsEqual(Vector4.Zero);
+            AssertThat(vertical.GetShaderParameter("ventView").AsVector4()).IsEqual(Vector4.Zero);
         }
         finally
         {
