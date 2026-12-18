@@ -6,35 +6,16 @@ render_mode unshaded, skip_vertex_transform;
 #include "res://shaders/VentMinerals.gdshaderinc"
 
 uniform float distortionFactor;
-uniform vec2 worldPos;
-uniform float bedDistance;
+uniform bool raisedMats = false;
 uniform bool hasMats = false;
 uniform sampler2D microbialMats : filter_linear_mipmap, repeat_enable;
 
 #include "res://shaders/HydrothermalVents.gdshaderinc"
 
-const float PLUME_BASE = 5.0;
+#include "res://shaders/VentRelief.gdshaderinc"
 
 varying vec3 bedPoint;
 varying float fault;
-
-uniform sampler2D faultMap : filter_nearest, repeat_disable;
-uniform vec2 faultOrigin;
-uniform float faultSpacing;
-uniform float faultLevel;
-
-// Same two triangles as VentWalls. Heights are quantized once, before building either representation.
-float faultHeight(vec2 p) {
-    vec2 grid = p / faultSpacing - faultOrigin;
-    ivec2 cell = clamp(ivec2(floor(grid)), ivec2(0), textureSize(faultMap, 0) - 2);
-    vec2 f = fract(grid);
-    float a = texelFetch(faultMap, cell, 0).r;
-    float d = texelFetch(faultMap, cell + ivec2(1), 0).r;
-    ivec2 side = f.x > f.y ? ivec2(1, 0) : ivec2(0, 1);
-    float b = texelFetch(faultMap, cell + side, 0).r;
-    float height = a * (1.0 - max(f.x, f.y)) + b * abs(f.x - f.y) + d * min(f.x, f.y);
-    return height * (255.0 / 127.0) - 1.0;
-}
 
 void vertex() {
     // Keep the uncompressed coordinates for deposits and shading. Compress
@@ -42,26 +23,10 @@ void vertex() {
     // the 90-degree camera. Both viewport paths look straight down.
     vec3 point = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
     bedPoint = vec3(worldPos.x + point.x, bedDistance + point.z, worldPos.y - point.y);
-    float relief = mix(0.47, 0.69, smoothstep(17.0, 60.0, bedDistance));
-    point.z = mix(PLUME_BASE - bedDistance, point.z, relief);
     fault = faultHeight(bedPoint.xz);
-    // Pin the rock-water intersection to the play plane at every zoom. Keep parallax below
-    // the contact line and above the shadowed rim, without projecting rock over open water.
-    float base = point.z + min(0.0, fault) * 15.0;
-    float plane = 15.0 - bedDistance;
-    float foot = smoothstep(0.0, faultLevel - 0.08, fault);
-    float rise = min(10.0, 0.22 * max(0.0, -plane - 3.0));
-    point.z = mix(base, plane, foot) + rise * smoothstep(faultLevel + 0.05, 1.0, fault);
-    point.z = min(point.z, -3.0);
+    point.z = bedLevel(point.z, fault);
     VERTEX = point;
-
-    // Retain perspective and depth ordering within the landscape. Reserve
-    // a depth interval behind the player and in front of the flat backdrop
-    // even when rendering directly without the blur viewport.
-    POSITION = PROJECTION_MATRIX * vec4(point, 1.0);
-    float depth = clamp((point.z + bedDistance + 17.0) / 54.0, 0.0, 1.0);
-    vec4 proxy = PROJECTION_MATRIX * vec4(0.0, 0.0, -bedDistance + 0.5 + 11.0 * depth, 1.0);
-    POSITION.z = POSITION.w * proxy.z / proxy.w;
+    POSITION = projectBed(point, PROJECTION_MATRIX);
     NORMAL = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
 }
 
@@ -164,12 +129,19 @@ void fragment() {
     // Surface-bound copies follow the bed through parallax, haze and defocus. Fade them off the
     // hot outlets, steep faces, chasm lips and the walls that intersect the swimming plane.
     if (hasMats) {
-        vec2 matPos = mat2(vec2(0.8, -0.6), vec2(0.6, 0.8)) * p.xz;
-        vec4 mat = texture(microbialMats, matPos / 128.0);
+        vec2 matPos = MAT_ROTATION * p.xz;
+        vec4 mat = texture(microbialMats, matPos / MAT_SIZE);
         float incline = abs(normalize(cross(dFdx(p), dFdy(p))).y);
         float shelf = smoothstep(0.31, 0.79, incline) * (1.0 - smoothstep(0.12, 0.49, abs(fault)));
         float cover = shelf * (1.0 - crown) * (1.0 - smoothstep(0.48, 0.87, hot));
         vec3 cells = mat.rgb * vec3(0.49, 0.59, 0.66) * (0.18 + 0.54 * light + 0.24 * grit);
+        float distanceFade = ventMatDistance(bedDistance + VERTEX.z, slope);
+        cells *= matTransmission(distanceFade);
+        // Keep a thin connecting film and contact shade beneath the translucent models.
+        if (raisedMats && outcrop < 0.5) {
+            float detail = ventMatDetail(p.xz - worldPos);
+            cells = mix(cells, bed * 0.40 + cells * 0.13, detail);
+        }
         bed = mix(bed, cells, mat.a * cover * 0.78);
     }
 

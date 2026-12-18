@@ -32,6 +32,25 @@ float iceBlurSigma(vec2 uv, vec2 size) {
 // the height of the swimming plane. Other biomes leave it at zero.
 uniform sampler2D ventHeights : filter_linear, repeat_disable;
 uniform vec4 ventView = vec4(0.0);
+uniform sampler2D matMask : filter_linear_mipmap, repeat_enable;
+uniform vec3 matView = vec3(0.0);
+
+// Keep some of the nearer cell interiors legible through the water. The coarse
+// coverage mips span whole lobes. Sample along the ray across the range of
+// shelf heights so the focus falls off gently around a patch of cells.
+float matFocus(vec2 ray) {
+    mat2 rotation = mat2(vec2(0.8, -0.6), vec2(0.6, 0.8));
+    vec2 offset = ray * (matView.z - 4.0);
+    vec2 centre = rotation * (matView.xy + offset) / 128.0;
+    vec2 span = rotation * ray * (4.0 / 128.0);
+    // Retain less fine detail on the deeper shelves and at oblique angles.
+    float nearMask = smoothstep(0.014, 0.19, textureLod(matMask, centre - span, 4.6).a);
+    float middleMask = smoothstep(0.014, 0.19, textureLod(matMask, centre, 4.6).a);
+    float farMask = smoothstep(0.014, 0.19, textureLod(matMask, centre + span, 4.6).a);
+    float focus = max(nearMask, max(middleMask * 0.90, farMask * 0.69));
+    return focus * (1.0 - smoothstep(23.0, 55.0, length(offset))) *
+        (1.0 - smoothstep(21.0, 54.0, matView.z));
+}
 
 float ventBlurSigma(vec2 uv, vec2 size) {
     vec2 offset = (uv * 2.0 - 1.0) * vec2(size.x / size.y, 1.0) * ventView.z;
@@ -42,6 +61,9 @@ float ventBlurSigma(vec2 uv, vec2 size) {
     // further out of focus under magnification, leaving the cell and debris clear.
     float defocus = smoothstep(0.025, 0.27, abs(height - ventView.w));
     float farBlur = mix(0.62, 0.42, smoothstep(2.5, 18.0, ventView.z));
+    if (matView.z > 0.0 && matView.z < 58.0)
+        farBlur = mix(farBlur, 0.197, matFocus(offset / max(ventView.z, 0.01)));
+
     return max(0.01, 2.0 * blurAmount * mix(0.22, farBlur, defocus));
 }
 

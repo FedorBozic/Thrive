@@ -438,6 +438,86 @@ public class WaterOpticsTests
     }
 
     [TestCase]
+    public async Task VentMatModelsFollowQualityAndUnload()
+    {
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn");
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = scene.Instantiate<BackgroundPlane>();
+        var settings = Settings.Instance;
+        var original = settings.Clone();
+        try
+        {
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.Medium, settings);
+            tree.Root.AddChild(plane);
+            var parameters = SimulationParameters.Instance;
+            var vents = parameters.GetBackground("vent");
+            var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
+            var settler = SimulationCacheTestFixtures.CreateMicrobe(2, "Settler", "single", "cytoplasm");
+            settler.ModifiableBehaviour.Activity = 0;
+            patch.AddSpecies(settler, 20);
+            plane.SetBackground(vents, patch: patch);
+            var bed = plane.FindChild("VentGeology", true, false);
+            var rock = (ShaderMaterial)bed.GetChild(0).GetChild<GeometryInstance3D>(0).MaterialOverride;
+            var blur = (ShaderMaterial)plane.GetNode<MeshInstance3D>("BlurResultPlane").MaterialOverride;
+            AssertThat(plane.FindChild("VentMatCells", true, false)).IsNull();
+            AssertThat(rock.GetShaderParameter("hasMats").AsBool()).IsTrue();
+
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.High, settings);
+            plane._Process(1.1);
+            var models = (MultiMeshInstance3D)plane.FindChild("VentMatCells", true, false);
+            AssertThat(models.Multimesh.InstanceCount).IsGreater(0);
+            AssertThat(models.GetChildCount()).IsEqual(0);
+            AssertThat(rock.GetShaderParameter("raisedMats").AsBool()).IsTrue();
+            var material = (ShaderMaterial)models.MaterialOverride;
+            AssertThat(material.GetShaderParameter("bedMap").As<Texture2D>().GetSize()).IsEqual(new Vector2(512, 512));
+            AssertThat(blur.GetShaderParameter("matMask").As<Texture2D>())
+                .IsSame(rock.GetShaderParameter("microbialMats").As<Texture2D>());
+
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.VeryHigh, settings);
+            plane.Position = new Vector3(270, 0, -280);
+            plane.PlaneOffset = -45;
+            plane._Process(1.1);
+            AssertThat(plane.FindChild("VentMatCells", true, false)).IsSame(models);
+            AssertThat(material.GetShaderParameter("faultOrigin").AsVector2())
+                .IsEqual(rock.GetShaderParameter("faultOrigin").AsVector2());
+            AssertThat(blur.GetShaderParameter("matView").AsVector3()).IsEqual(new Vector3(270, -280, 45));
+
+            plane.PlaneOffset = -83;
+            plane._Process(0);
+            AssertThat(models.Visible).IsFalse();
+            plane.PlaneOffset = -19;
+            plane._Process(0);
+            AssertThat(models.Visible).IsTrue();
+
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.Low, settings);
+            plane._Process(1.1);
+            AssertThat(plane.FindChild("VentMatCells", true, false)).IsNull();
+            AssertThat(rock.GetShaderParameter("hasMats").AsBool()).IsTrue();
+            AssertThat(rock.GetShaderParameter("raisedMats").AsBool()).IsFalse();
+            AssertThat(blur.GetShaderParameter("matMask").As<Texture2D>()).IsNull();
+            AssertThat(blur.GetShaderParameter("matView").AsVector3()).IsEqual(Vector3.Zero);
+
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.High, settings);
+            plane.SetBackground(vents, patch: patch);
+            AssertThat(plane.FindChild("VentMatCells", true, false)).IsNotNull();
+            plane.QueueBackground(vents, default, CreatePatch("aavolcanic_vent", BiomeType.Vents, 2));
+            AssertThat(plane.FindChild("VentMatCells", true, false)).IsNull();
+            plane.SetBackground(vents, patch: patch);
+            plane.SetBackground(parameters.GetBackground("ocean"));
+            AssertThat(plane.FindChild("VentMatCells", true, false)).IsNull();
+            AssertThat(blur.GetShaderParameter("matMask").As<Texture2D>()).IsNull();
+            AssertThat(patch.GetSpeciesGameplayPopulation(settler)).IsEqual(20L);
+        }
+        finally
+        {
+            plane.Free();
+            settings.LoadFromObject(original);
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
     public void VentMatsUseOnlySessileCellsWeightedByLocalGameplayPopulation()
     {
         var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);

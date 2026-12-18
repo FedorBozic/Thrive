@@ -23,6 +23,7 @@ public partial class BackgroundPlane : Node3D
 
     private readonly StringName bedDistanceParameter = new("bedDistance");
     private readonly StringName iceViewParameter = new("iceView");
+    private readonly StringName matViewParameter = new("matView");
     private readonly StringName ventViewParameter = new("ventView");
     private readonly StringName blurAmountParameter = new("blurAmount");
     private readonly StringName textureAlbedoParameter = new("textureAlbedo");
@@ -49,6 +50,9 @@ public partial class BackgroundPlane : Node3D
     private ShaderMaterial? iceMaterial;
     private Node3D? ventBed;
     private ShaderMaterial? ventMaterial;
+    private VentMicrobialMats? ventMats;
+    private MultiMeshInstance3D? matModels;
+    private ShaderMaterial? matMaterial;
     private ImageTexture? ventHeights;
     private Vector2I ventCenter;
     private byte[]? ventSamples;
@@ -169,6 +173,10 @@ public partial class BackgroundPlane : Node3D
         {
             UpdateSubViewportResolution();
 
+            // Presets are inferred from multiple options. Check once they have all been applied.
+            if (ventMats != null && VentMicrobialMats.UseModels(Settings.Instance) != (matModels != null))
+                RefreshVentMats();
+
             elapsed = 0.0f;
         }
     }
@@ -264,6 +272,7 @@ public partial class BackgroundPlane : Node3D
             bedDistanceParameter.Dispose();
             textureAlbedoParameter.Dispose();
             iceViewParameter.Dispose();
+            matViewParameter.Dispose();
             ventViewParameter.Dispose();
             blurAmountParameter.Dispose();
             lightLevelParameter.Dispose();
@@ -323,7 +332,34 @@ public partial class BackgroundPlane : Node3D
         if (ventMaterial == null)
             return;
 
-        using var image = patch?.BiomeType == BiomeType.Vents ? new VentMicrobialMats(patch).Bake() : null;
+        ventMats = patch?.BiomeType == BiomeType.Vents ? new VentMicrobialMats(patch) : null;
+        RefreshVentMats();
+    }
+
+    private void RefreshVentMats()
+    {
+        if (ventMaterial == null || ventBed == null)
+            return;
+
+        var cells = ventMats != null && VentMicrobialMats.UseModels(Settings.Instance) ?
+            new List<VentMicrobialMats.Cell>() : null;
+        using var image = ventMats?.Bake(cells);
+        if (image == null)
+            ventMats = null;
+
+        if (cells is { Count: > 0 })
+        {
+            if (matModels == null)
+                matModels = CreateVentModels(ventBed, ventMaterial);
+
+            matModels.Multimesh = VentMicrobialMats.CreateModels(cells);
+        }
+        else
+        {
+            RemoveVentModels();
+        }
+
+        ventMaterial.SetShaderParameter("raisedMats", matModels != null);
         ventMaterial.SetShaderParameter("hasMats", image != null);
         if (image == null)
         {
@@ -333,6 +369,64 @@ public partial class BackgroundPlane : Node3D
 
         using var texture = ImageTexture.CreateFromImage(image);
         ventMaterial.SetShaderParameter("microbialMats", texture);
+        if (matModels != null)
+        {
+            canvasBlurMaterial.SetShaderParameter("matMask", texture);
+            spatialBlurMaterial.SetShaderParameter("matMask", texture);
+        }
+    }
+
+    private MultiMeshInstance3D CreateVentModels(Node3D bed, ShaderMaterial rock)
+    {
+        using var bedMap = VentMicrobialMats.CreateBedMap(bed.GetChild<Node3D>(0));
+        matMaterial = new ShaderMaterial
+        {
+            Shader = GD.Load<Shader>("res://shaders/VentMatCell.gdshader"),
+            RenderPriority = -98,
+        };
+
+        foreach (var parameter in new[]
+        {
+            "worldPos", "bedDistance", "faultMap", "faultOrigin", "faultSpacing", "faultLevel", "detailNoise",
+            "noiseTex1", "noiseTex2", "lightLevel", "mineralHaze", "ironPrecipitate", "plankton",
+            "layerAnimateSpeed", "waterColour", "turbidity", "waterLightStrength", "visualBiome",
+        })
+        {
+            matMaterial.SetShaderParameter(parameter, rock.GetShaderParameter(parameter));
+        }
+
+        matMaterial.SetShaderParameter("bedMap", bedMap);
+        matMaterial.SetShaderParameter("dissolveTexture",
+            GD.Load<Texture2D>("res://assets/textures/dissolve_noise.tres"));
+        matMaterial.SetShaderParameter("nucleoidFrame", new Vector4(0, 0, 1, 0));
+        waterMaterials = [.. waterMaterials, matMaterial];
+        var models = new MultiMeshInstance3D
+        {
+            Name = "VentMatCells",
+            MaterialOverride = matMaterial,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+
+            // The shader wraps a rotated 128-unit square around the camera.
+            CustomAabb = new Aabb(-96, -32, -96, 192, 64, 192),
+        };
+
+        backgroundPlane.AddChild(models);
+        return models;
+    }
+
+    private void RemoveVentModels()
+    {
+        if (matModels == null)
+            return;
+
+        canvasBlurMaterial.SetShaderParameter(matViewParameter, Vector3.Zero);
+        spatialBlurMaterial.SetShaderParameter(matViewParameter, Vector3.Zero);
+        canvasBlurMaterial.SetShaderParameter("matMask", default);
+        spatialBlurMaterial.SetShaderParameter("matMask", default);
+        matModels.DetachAndQueueFree();
+        matModels = null;
+        matMaterial = null;
+        waterMaterials = waterMaterials[..^1];
     }
 
     private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze, Patch? patch)
@@ -449,6 +543,8 @@ public partial class BackgroundPlane : Node3D
     {
         if (!enabled)
         {
+            RemoveVentModels();
+            ventMats = null;
             ventBed?.DetachAndQueueFree();
             ventBed = null;
             if (ventMaterial != null)
@@ -693,6 +789,13 @@ public partial class BackgroundPlane : Node3D
 
         ventMaterial.SetShaderParameter(worldPositionParameter, position);
         ventMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
+        if (matModels != null && matMaterial != null)
+        {
+            // Beyond the final fade in ventMatDetail only the painted mat is visible.
+            matModels.Visible = -PlaneOffset < 75;
+            matMaterial.SetShaderParameter(worldPositionParameter, position);
+            matMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
+        }
 
         if (blurEnabledLastTime)
         {
@@ -703,6 +806,13 @@ public partial class BackgroundPlane : Node3D
             var view = new Vector4(center.X, center.Y, halfHeight, VentGeology.SwimmingLevel / 255);
             canvasBlurMaterial.SetShaderParameter(ventViewParameter, view);
             spatialBlurMaterial.SetShaderParameter(ventViewParameter, view);
+
+            if (matModels != null)
+            {
+                var matView = new Vector3(position.X, position.Y, -PlaneOffset);
+                canvasBlurMaterial.SetShaderParameter(matViewParameter, matView);
+                spatialBlurMaterial.SetShaderParameter(matViewParameter, matView);
+            }
         }
 
         ventBed.Position = TileOffset(position, VENT_TILE_SIZE);
@@ -743,6 +853,7 @@ public partial class BackgroundPlane : Node3D
         }
 
         material.SetShaderParameter("faultOrigin", (Vector2)origin);
+        matMaterial?.SetShaderParameter("faultOrigin", (Vector2)origin);
     }
 
     private void OnDisplayBackgroundParticlesChanged(bool displayed)

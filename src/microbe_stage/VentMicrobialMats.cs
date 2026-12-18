@@ -43,6 +43,66 @@ internal sealed class VentMicrobialMats
         candidates.Sort(static (a, b) => a.Species.ID.CompareTo(b.Species.ID));
     }
 
+    internal static bool UseModels(Settings settings)
+    {
+        return GraphicsPresets.GetPreset(settings) is GraphicsPresets.Preset.High or GraphicsPresets.Preset.VeryHigh;
+    }
+
+    internal static MultiMesh CreateModels(List<Cell> cells)
+    {
+        // Deform a shared sphere into the species' curved capsule in the vertex shader.
+        // The whole repeating mat is one draw, including the irregular edges of each lobe.
+        var models = new MultiMesh
+        {
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+            UseColors = true,
+            UseCustomData = true,
+            Mesh = new SphereMesh { Radius = 1, Height = 2, RadialSegments = 10, Rings = 5 },
+            InstanceCount = cells.Count,
+        };
+
+        for (int i = 0; i < cells.Count; ++i)
+        {
+            var cell = cells[i];
+            models.SetInstanceTransform(i, cell.Transform);
+            models.SetInstanceColor(i, cell.Tint);
+            models.SetInstanceCustomData(i, cell.Shape);
+        }
+
+        return models;
+    }
+
+    internal static ImageTexture CreateBedMap(Node3D tile)
+    {
+        // VentBed.res contains a half-unit grid split into panels, plus separate instanced
+        // outcrops. Sample only the grid. Outcrops occlude the cells through the depth buffer.
+        const int size = 512;
+        var samples = new float[size * size * 2];
+        foreach (var child in tile.GetChildren())
+        {
+            if (child is not MeshInstance3D panel)
+                continue;
+
+            using var arrays = panel.Mesh.SurfaceGetArrays(0);
+            var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            for (int i = 0; i < vertices.Length; ++i)
+            {
+                var vertex = vertices[i];
+                int x = ((int)MathF.Round(vertex.X * 2) + size) % size;
+                int z = ((int)MathF.Round(vertex.Z * 2) + size) % size;
+                int offset = (z * size + x) * 2;
+                samples[offset] = vertex.Y;
+                samples[offset + 1] = normals[i].Y;
+            }
+        }
+
+        var bytes = new byte[samples.Length * sizeof(float)];
+        Buffer.BlockCopy(samples, 0, bytes, 0, bytes.Length);
+        using var image = Image.CreateFromData(size, size, false, Image.Format.Rgf, bytes);
+        return ImageTexture.CreateFromImage(image);
+    }
+
     internal MicrobeSpecies? Pick(double fraction)
     {
         double target = fraction * total;
@@ -56,7 +116,7 @@ internal sealed class VentMicrobialMats
         return null;
     }
 
-    internal Image? Bake()
+    internal Image? Bake(List<Cell>? models = null)
     {
         if (candidates.Count == 0)
             return null;
@@ -75,7 +135,7 @@ internal sealed class VentMicrobialMats
 
                 var center = new Vector2(x + random.NextSingle(), z + random.NextSingle()) * (Size / Grid);
                 if (Pick(random.NextDouble()) is { } species)
-                    DrawMat(pixels, details, center, species);
+                    DrawMat(pixels, details, center, species, models);
             }
         }
 
@@ -84,7 +144,8 @@ internal sealed class VentMicrobialMats
         return image;
     }
 
-    private static void DrawMat(byte[] pixels, Random random, Vector2 center, MicrobeSpecies species)
+    private static void DrawMat(byte[] pixels, Random random, Vector2 center, MicrobeSpecies species,
+        List<Cell>? models)
     {
         var pigment = Photosynthesis.CellPigment(species.Organelles.Organelles);
         var tint = species.Colour.Lerp(new Color(pigment.X, pigment.Y, pigment.Z), pigment.W * 0.8f);
@@ -112,12 +173,13 @@ internal sealed class VentMicrobialMats
 
             var axis = heading.Rotated((random.NextSingle() - 0.5f) * 2.4f);
             float scale = i == 0 ? 1 : 0.62f + random.NextSingle() * 0.48f;
-            DrawLobe(pixels, random, centres[i], axis, radius * scale, aspect, shape, tint);
+            DrawLobe(pixels, random, centres[i], axis, radius * scale, aspect, shape, tint, species.IsBacteria,
+                models);
         }
     }
 
     private static void DrawLobe(byte[] pixels, Random random, Vector2 center, Vector2 axis, float radius,
-        float aspect, MorphologySettings shape, Color tint)
+        float aspect, MorphologySettings shape, Color tint, bool bacteria, List<Cell>? models)
     {
         int count = random.Next(8, 21);
         tint *= 0.64f + random.NextSingle() * 0.52f;
@@ -151,7 +213,21 @@ internal sealed class VentMicrobialMats
             float scale = 0.87f + 0.34f * random.NextSingle() - 0.042f * offset.Length();
             float angle = (random.NextSingle() - 0.5f) * 1.18f / MathF.Sqrt(aspect) + offset.Y * 0.05f;
             var direction = axis.Rotated(angle);
-            DrawCell(pixels, point, direction, radius * scale, aspect, shape, tint, random.NextSingle());
+            float variation = random.NextSingle();
+            DrawCell(pixels, point, direction, radius * scale, aspect, shape, tint, variation);
+            if (models == null)
+                continue;
+
+            // Match the painted cell down to the half-texel offset. Leave the mat rotation
+            // and wrapping to the shader so the bed and the models always scroll together.
+            const float unitsPerPixel = 128.0f / Size;
+            var origin = (point + Vector2.One * 0.5f) * unitsPerPixel;
+            var along = new Vector3(direction.X, 0, direction.Y);
+            var axes = new Basis(along * aspect, Vector3.Up, along.Cross(Vector3.Up))
+                .Scaled(Vector3.One * (radius * scale * unitsPerPixel));
+            var transform = new Transform3D(axes, new Vector3(origin.X, 0, origin.Y));
+            var data = new Color(shape.Curvature * 0.0065f, shape.Taper * 0.006f, variation, bacteria ? 1 : 0);
+            models.Add(new Cell(transform, new Color(tint, 1), data));
         }
     }
 
@@ -193,4 +269,6 @@ internal sealed class VentMicrobialMats
             }
         }
     }
+
+    internal readonly record struct Cell(Transform3D Transform, Color Tint, Color Shape);
 }
