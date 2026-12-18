@@ -20,25 +20,10 @@ void vertex() {
     crystalAxis = vec2(cos(TAU * UV2.y), sin(TAU * UV2.y));
     point = vec3(worldPos.x + view.x, VERTEX.y, worldPos.y - view.y);
 
-    // Broad changes in elevation carry whole crystal gardens with their parent
-    // slab. Leave headroom at the closest zoom, even at the highest crest.
-    vec2 p = point.xz;
-    vec2 along = vec2(0.021, -0.013);
-    vec2 across = vec2(0.014, 0.037);
-    float a = dot(p, along);
-    float b = dot(p, across);
-    float relief = sin(a) + 0.58 * cos(b);
-    float t = clamp((relief + 1.23) / 1.44, 0.0, 1.0);
-    float u = clamp((relief - 0.21) / 1.24, 0.0, 1.0);
-    float basin = 1.0 - smoothstep(0.0, 1.0, t);
-    float rise = 4.9 * smoothstep(0.0, 1.0, u);
-    float elevation = point.y * 0.79 + rise - 15.0 * basin;
-    height = min(elevation, 7.0) + 4.6 * (1.0 - exp(-max(0.0, elevation - 7.0) / 4.6));
+    vec2 slope;
+    height = iceElevation(point.xz, point.y, slope);
     view.z = -bedDistance + height;
     VERTEX = view;
-    // Tilt the normals with the long slopes. Derivative of smoothstep is 6t(1-t).
-    vec2 slope = along * cos(a) - across * (0.58 * sin(b));
-    slope *= 6.0 * (15.0 / 1.44 * t * (1.0 - t) + 4.9 / 1.24 * u * (1.0 - u));
     vec3 normal = NORMAL;
     normal.xz -= slope * (normal.y / 0.79);
     NORMAL = normalize(MODELVIEW_NORMAL_MATRIX * normal);
@@ -61,6 +46,23 @@ vec3 diffuseIce(vec3 surface, vec2 towardsLight, float cloud, float thickness, f
     vec3 scatter = vec3(0.28, 0.58, 0.73) * nearLight * cloud * cloud;
     scatter += vec3(0.013, 0.29, 0.45) * farLight * (0.46 + inlet + edge);
     return scatter * exp(-vec3(3.3, 1.7, 1.05) * thickness);
+}
+
+// Thin air wedges can return different colours at different view angles.
+// Below the critical angle, approximate interference at three wavelengths
+// using the round trip through a submicron gap (all lengths in nanometres).
+vec3 fractureColour(vec2 p, vec2 strike, float cosine, float seed) {
+    float transmitted = sqrt(max(0.0, 1.0 - 1.31 * 1.31 * (1.0 - cosine * cosine)));
+    // Keep the wedge in the crystal's local coordinates. Deriving its phase
+    // from the packed fracture orientation would amplify quantisation noise.
+    float wedge = dot(p, vec2(2.4, -1.7)) + 1.8 * seed;
+    float thickness = 475.0 + 230.0 * sin(wedge * TAU);
+    vec3 phase = TAU * (2.0 * thickness * transmitted) / vec3(645.0, 535.0, 455.0);
+    vec3 colour = 0.5 - 0.5 * cos(phase);
+    float thin = smoothstep(0.43, 0.92, abs(dot(strike, crystalAxis)));
+    // Average some of the spectral contrast over a rough fracture face.
+    vec3 sheen = mix(vec3(0.5), colour, 0.67);
+    return sheen * thin * smoothstep(0.65, 0.78, cosine);
 }
 
 // R is the height of a gas dome, G the optical depth of a brine pocket.
@@ -116,6 +118,10 @@ vec3 iceInterior(vec3 ice, vec3 ray, vec3 key, float seed, float thickness, floa
     float sheetLight = mirror * (0.12 + 1.65 * sky);
     ice *= 1.0 - 0.43 * sheet.b * strength;
     ice += vec3(0.56, 0.88, 1.0) * sheet.b * sheetLight * strength * clarity;
+
+    float film = sheet.b * strength * clarity * (1.0 - smoothstep(0.045, 0.11, pixel));
+    if (film > 0.0 && cosine > 0.65)
+        ice += fractureColour(middle, strike, cosine, seed) * film * vec3(0.69, 0.54, 0.61);
 
     // In a spherical cavity the outermost rays are reflected internally.
     // Preserve the clear centre and pick out the sunward lip.
@@ -243,6 +249,17 @@ void fragment() {
     ice += scattered * (0.11 + 0.96 * beam) * (0.55 + 0.50 * grain + 0.41 * fog) * exposure;
     ice += vec3(0.042, 0.57, 0.53) * edge * beam * (face + 0.54) * visibility * exposure;
     ice += vec3(0.51, 0.85, 0.99) * glint * (0.19 + frost) * sun * exposure;
+
+    // Only exposed crystal edges return a narrow specular highlight.
+    // Follow the half-vector so a glint moves with the observer. Fade
+    // unresolved tips before they can flash from pixel to pixel.
+    if (UV2.x < 1.5) {
+        float polish = smoothstep(0.31, 0.65, grain + 0.24 * (frost - 0.5));
+        float resolved = 1.0 - smoothstep(0.05, 0.22, pixel);
+        float flash = pow(glint, 3.8) * polish * smoothstep(0.05, 0.73, rim);
+        ice += vec3(2.15, 2.62, 2.91) * flash * resolved * sun * exposure;
+    }
+
     // Small pockets of trapped gas catch glancing light, mainly in hazy bands.
     float pocket = smoothstep(0.755, 0.94, frost + 0.24 * (grain - 0.5));
     ice += vec3(0.14, 0.32, 0.37) * pocket * sun * fog * exposure;

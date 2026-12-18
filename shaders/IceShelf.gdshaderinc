@@ -1,13 +1,4 @@
-// Baked from IceShelf.res in the same 512-unit XZ tile. RGB encode the top of
-// the slab, top including crystals, and upper limit of the cast shadow, all in
-// [-28, 12]. Alpha is slab coverage. Coarse mips measure nearby shelter.
-uniform sampler2D iceMap : filter_linear_mipmap, repeat_enable;
-
-vec4 sampleIce(vec2 p, float lod) {
-    vec4 ice = textureLod(iceMap, p / 512.0, lod);
-    return vec4(ice.rgb * 40.0 - 28.0, ice.a);
-}
-
+#include "res://shaders/IceHeight.gdshaderinc"
 #include "res://shaders/IceLight.gdshaderinc"
 
 // Interlocking crystals, with side growth at sixty degrees from each spine.

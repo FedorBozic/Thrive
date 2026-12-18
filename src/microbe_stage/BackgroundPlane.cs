@@ -22,6 +22,7 @@ public partial class BackgroundPlane : Node3D
     private readonly Dictionary<string, int> ventMinerals = new(StringComparer.Ordinal);
 
     private readonly StringName bedDistanceParameter = new("bedDistance");
+    private readonly StringName iceViewParameter = new("iceView");
     private readonly StringName ventViewParameter = new("ventView");
     private readonly StringName blurAmountParameter = new("blurAmount");
     private readonly StringName textureAlbedoParameter = new("textureAlbedo");
@@ -262,6 +263,7 @@ public partial class BackgroundPlane : Node3D
             ventHeights?.Dispose();
             bedDistanceParameter.Dispose();
             textureAlbedoParameter.Dispose();
+            iceViewParameter.Dispose();
             ventViewParameter.Dispose();
             blurAmountParameter.Dispose();
             lightLevelParameter.Dispose();
@@ -507,6 +509,10 @@ public partial class BackgroundPlane : Node3D
             {
                 waterMaterials = waterMaterials[..^1];
                 currentBackgroundMaterial.SetShaderParameter("iceMap", default);
+                canvasBlurMaterial.SetShaderParameter(iceViewParameter, Vector3.Zero);
+                spatialBlurMaterial.SetShaderParameter(iceViewParameter, Vector3.Zero);
+                canvasBlurMaterial.SetShaderParameter("iceMap", default);
+                spatialBlurMaterial.SetShaderParameter("iceMap", default);
                 foreach (var material in waterMaterials)
                     material.SetShaderParameter("iceRays", default);
                 iceMaterial = null;
@@ -532,6 +538,8 @@ public partial class BackgroundPlane : Node3D
         var map = GD.Load<Texture2D>("res://assets/models/microbe_terrain/ice_details/IceTransmission.res");
         iceMaterial.SetShaderParameter("iceMap", map);
         currentBackgroundMaterial.SetShaderParameter("iceMap", map);
+        canvasBlurMaterial.SetShaderParameter("iceMap", map);
+        spatialBlurMaterial.SetShaderParameter("iceMap", map);
         iceMaterial.SetShaderParameter("inclusions",
             GD.Load<Texture2D>("res://assets/models/microbe_terrain/ice_details/IceInclusions.res"));
 
@@ -667,6 +675,13 @@ public partial class BackgroundPlane : Node3D
             iceMaterial.SetShaderParameter(worldPositionParameter, position);
             iceMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
             iceShelf.Position = TileOffset(position, ICE_TILE_SIZE);
+
+            if (blurEnabledLastTime)
+            {
+                var view = new Vector3(position.X, position.Y, -PlaneOffset);
+                canvasBlurMaterial.SetShaderParameter(iceViewParameter, view);
+                spatialBlurMaterial.SetShaderParameter(iceViewParameter, view);
+            }
         }
 
         if (ventBed == null || ventMaterial == null)
@@ -806,7 +821,7 @@ public partial class BackgroundPlane : Node3D
 
     private void SetBlurStrength(float value)
     {
-        // Preserve fine frost branches. Vent focus varies with the relief in both blur passes.
+        // Set the base blur for fine frost branches. Both passes increase blur in deeper ice.
         if (appliedBackground?.VisualBiome == BiomeType.IceShelf)
             value *= 0.27f;
 

@@ -183,7 +183,9 @@ public class WaterOpticsTests
             var water = (ShaderMaterial)shelf.GetParent<MeshInstance3D>().MaterialOverride;
             var map = material.GetShaderParameter("iceMap").As<Texture2D>();
             AssertThat(map.GetSize()).IsEqual(new Vector2(1024, 1024));
-            AssertThat(water.GetShaderParameter("iceMap").As<Texture2D>()).IsSame(map);
+            var horizontal = (ShaderMaterial)plane.GetNode<ColorRect>("PartialBlurViewport/ColorRect").Material;
+            foreach (var layer in new[] { water, horizontal, result })
+                AssertThat(layer.GetShaderParameter("iceMap").As<Texture2D>()).IsSame(map);
             var inclusions = material.GetShaderParameter("inclusions").As<Texture2D>();
             AssertThat(inclusions.GetSize()).IsEqual(new Vector2(1024, 1024));
             AssertThat(inclusions).IsNotSame(map);
@@ -202,6 +204,9 @@ public class WaterOpticsTests
             if (normalBlur > 0)
             {
                 AssertThat(iceBlur).IsLess(normalBlur);
+                var view = new Vector3(260, -263, 45);
+                AssertThat(horizontal.GetShaderParameter("iceView").AsVector3()).IsEqual(view);
+                AssertThat(result.GetShaderParameter("iceView").AsVector3()).IsEqual(view);
             }
             else
             {
@@ -210,7 +215,11 @@ public class WaterOpticsTests
 
             plane.SetBackground(parameters.GetBackground("vent"));
             AssertThat(plane.FindChild("IceShelf", true, false)).IsNull();
-            AssertThat(water.GetShaderParameter("iceMap").As<Texture2D>()).IsNull();
+            foreach (var layer in new[] { water, horizontal, result })
+                AssertThat(layer.GetShaderParameter("iceMap").As<Texture2D>()).IsNull();
+
+            AssertThat(horizontal.GetShaderParameter("iceView").AsVector3()).IsEqual(Vector3.Zero);
+            AssertThat(result.GetShaderParameter("iceView").AsVector3()).IsEqual(Vector3.Zero);
             foreach (var layer in new[] { water, debris, foreground })
                 AssertThat(layer.GetShaderParameter("iceRays").As<Texture2D>()).IsNull();
 

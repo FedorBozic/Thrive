@@ -1,10 +1,39 @@
+#include "res://shaders/IceHeight.gdshaderinc"
+
+// Camera XZ and distance to the undeformed shelf. Zero outside the ice biome.
+uniform vec3 iceView = vec3(0.0);
+
+float iceBlurSigma(vec2 uv, vec2 size) {
+    // The translucent layers share a colour viewport. Estimate the nearest
+    // ice along the 90-degree camera ray using the baked tops of the crystals.
+    // Broad samples keep thin, overlapping branches from switching focus abruptly.
+    vec2 ray = (uv * 2.0 - 1.0) * vec2(size.x / size.y, 1.0);
+    float nearest = -6.0;
+    for (int i = 0; i < 4; ++i) {
+        float level = 9.0 - 4.0 * float(i);
+        vec2 p = iceView.xy + ray * (iceView.z - level);
+        vec2 slope;
+        vec4 layer = sampleIce(p, 2.0);
+        // The shadow envelope in B gives narrow overhangs some support
+        // where the filtered crystal tops in G fall into open water.
+        float top = iceElevation(p, max(layer.g, layer.b - 1.5), slope);
+        nearest = max(nearest, min(level, top));
+    }
+
+    // A shallow focal range at close zoom lets high plates stay crisp over
+    // softer blue ice. Pull more of the shelf into focus as the camera retreats.
+    float defocus = 1.0 - smoothstep(-8.5, 8.0, nearest);
+    float range = mix(2.02, 1.44, smoothstep(19.0, 76.0, iceView.z));
+    return max(0.01, 2.0 * blurAmount * mix(0.76, range, defocus));
+}
+
 // Horizontal and vertical passes use the same focus at each point of the vent bed.
 // The view contains the centre in height-map texels, the half-height in texels, and
 // the height of the swimming plane. Other biomes leave it at zero.
 uniform sampler2D ventHeights : filter_linear, repeat_disable;
 uniform vec4 ventView = vec4(0.0);
 
-vec3 blurVentBed(vec2 uv, vec2 size) {
+float ventBlurSigma(vec2 uv, vec2 size) {
     vec2 offset = (uv * 2.0 - 1.0) * vec2(size.x / size.y, 1.0) * ventView.z;
     vec2 mapUV = (ventView.xy + offset) / vec2(textureSize(ventHeights, 0));
     float height = texture(ventHeights, mapUV).r;
@@ -13,8 +42,10 @@ vec3 blurVentBed(vec2 uv, vec2 size) {
     // further out of focus under magnification, leaving the cell and debris clear.
     float defocus = smoothstep(0.025, 0.27, abs(height - ventView.w));
     float farBlur = mix(0.62, 0.42, smoothstep(2.5, 18.0, ventView.z));
-    float sigma = max(0.01, 2.0 * blurAmount * mix(0.22, farBlur, defocus));
+    return max(0.01, 2.0 * blurAmount * mix(0.22, farBlur, defocus));
+}
 
+vec3 blurWithSigma(vec2 uv, vec2 size, float sigma) {
     // Each bilinear lookup combines two adjacent Gaussian weights. Spreading individual
     // samples further apart would leave a grid on the brightest mineral flecks.
     vec2 pixel = blurStep / size;
@@ -38,7 +69,9 @@ vec3 blurVentBed(vec2 uv, vec2 size) {
 vec3 blurBackground(vec2 uv) {
     vec2 size = vec2(textureSize(textureAlbedo, 0));
     if (ventView.w > 0.0)
-        return blurVentBed(uv, size);
+        return blurWithSigma(uv, size, ventBlurSigma(uv, size));
+    if (iceView.z > 0.0)
+        return blurWithSigma(uv, size, iceBlurSigma(uv, size));
 
     vec2 s = blurAmount * blurStep / size;
     return
