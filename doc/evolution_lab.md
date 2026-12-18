@@ -29,6 +29,11 @@ the living player bacterium. The first affected census is generation 4. It
 does not add cells or resources, move the player, or make any later edits.
 It is a controlled intervention outside the editor. Compare it with `Default`
 at the same seed, including when resuming at the intervention boundary.
+`IronAdapted` makes the equivalent edit with rusticyanin. `SulfurLate` waits
+until after generation 8 to add chemosynthesizing proteins. Extinct lineages
+remain extinct. `FullSearch` keeps default chemistry and no player edits, but
+explores all prey branches during mutation search. Compare with `Default` to
+measure timing and ecological effects of the six-target search limit.
 
 ```powershell
 .\Simulate.ps1 -Scenario IronRich -Worlds 2 -Generations 12 -Seed 32 -Output reports/lab/iron
@@ -126,10 +131,26 @@ scores for both strains, followed by final densities. `Used` is the first
 round's combined awarded fraction. `Share` is the final fraction belonging
 to the variant. If both go extinct it is stored as zero and displayed as
 undefined. Each worker publishes `trials.json`, `hunts.json`, `specialists.json`,
-`withdrawal.json`, `recovery.json` and a progress marker when finished.
+`withdrawal.json`, `recovery.json`, `invasions.json` and a progress marker when finished.
 Pause and resume operate between matrices. Choose a fresh
 folder to change the number of rounds. Repeated outcomes in similar vent
 worlds are sensitivity checks, not independent estimates of evolutionary odds.
+
+### Reciprocal invasions
+
+Calibration also writes `invasions.csv`. Each world runs 54 cultures for 12
+rounds with both populations free to change. A strain allocating 10%, 20% or
+30% to transport competes against a 20% reference. Each starts at 25 cells/µL
+in one direction and 1,000 in the other. Compare the rare strain with the
+neutral 20% pair at the same seed, starting stock (0.25, 1 or 6) and external
+feed. After each withdrawal, feed restores 0%, 8% or 100% of the deficit to
+that starting stock. This feed applies only in the experiment.
+
+The dashboard shows survival and changes in density and share separately.
+Neither twelve rounds of persistence nor simultaneous growth establishes
+long-term coexistence. Integer losses and local extinction can eliminate even
+identical rare strains. The report validates both censuses, food allocation,
+the stock transition and all 648 observations per completed world.
 
 ## Progress, interruptions and continuation
 
@@ -216,9 +237,13 @@ recalculates that single step without direct deaths from hunting, using
 the same food and starting counts. It does not simulate a predator-free world.
 
 The seed of each run is derived from the world seed and generation and written to
-the snapshot. Seeds fix inputs. Evolution can diverge across runs, particularly after
-archive reload. Compare distributions over many worlds and separate resumed samples
-when testing reproducibility.
+the snapshot. The serial lab is intended to reproduce the same evolution across
+checkpoint reloads with the same binary, data and settings. Test this by resuming
+a shorter run in one directory and running continuously in another, then compare
+from the first generation after the reload. Archived random streams retain any
+pending half-word from a 32-bit draw. Older saves remain readable but cannot
+recover a draw that was never written. Active patch events consume random draws
+in patch ID order. Compare distributions across seeds for balance changes.
 
 Richness counts living species. Shannon diversity uses natural logarithms and
 Gini–Simpson diversity is one minus the sum of squared population shares.
@@ -390,7 +415,10 @@ applies the combined handling and uptake limits of the actual cohorts.
 units. The difference between accessible and processable can include prey
 that hunters lack the capacity to handle. Mineral figures isolate chunks.
 
-Each profile records the patch and number of resident species. Search time
+Each profile records the patch and number of resident species. `peakResidents`
+is the maximum local richness entering mutation search. `preyConsidered` and
+`preyDeferred` count non-self prey branches reached and explored or skipped,
+respectively. Older snapshots lack these counts and report zeros. Search time
 includes pruning and sorting, with elapsed milliseconds summed over searches.
 Concurrent patches can overlap. Candidate counts include repeated requests.
 `reusedDecisions` counts skipped evaluations against the same parent and

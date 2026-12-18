@@ -10,7 +10,7 @@ import unittest
 
 from compare_evolution_lab import compare
 from evolution_lab import (access_metrics, accounting_metrics, calibration_report, capped_shares, competition_metrics,
-                           diagnose, hunt_trials, recovery_trials, resource_metrics, specialist_trials, summarise,
+                           diagnose, hunt_trials, invasion_trials, recovery_trials, resource_metrics, specialist_trials, summarise,
                            withdrawal_trials)
 
 
@@ -26,6 +26,31 @@ def sample(generation, populations, glucose):
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_invasion_requires_both_censuses_and_balanced_feed(self):
+        rows = []
+        for transport in (10, 20, 30):
+            for supply in (0.25, 1, 6):
+                for renewal in (0, 8, 100):
+                    for rare in (True, False):
+                        a, b = (25, 1000) if rare else (1000, 25)
+                        for step in range(1, 13):
+                            rows.append(dict(Seed=3, Transport=transport, Supply=supply, Renewal=renewal,
+                                             Rare=rare, Round=step, Stock=supply, Consumed=0, Available=a + b,
+                                             Opening=a, Resident=b, Energy=a, Other=b, Cost=1, OtherCost=1,
+                                             Capacity=a, OtherCapacity=b, Selected=a, OtherSelected=b))
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            path = folder / "invasions.json"
+            path.write_text(json.dumps(rows))
+            self.assertEqual(invasion_trials(folder, 3), rows)
+            for field in ("Stock", "Resident", "OtherSelected", "Energy", "Round"):
+                path.write_text(json.dumps([rows[0], dict(rows[1], **{field: 0}), *rows[2:]]))
+                with self.assertRaises(ValueError):
+                    invasion_trials(folder, 3)
+            path.write_text(json.dumps(rows[:-1]))
+            with self.assertRaises(ValueError):
+                invasion_trials(folder, 3)
+
     def test_density_keeps_empty_patches_separate_and_counts_members_once(self):
         observation = sample(1, [100, 30], [1, 1, 1])
         observation["Species"][1]["ColonySize"] = 5

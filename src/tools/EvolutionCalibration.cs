@@ -27,27 +27,37 @@ internal static class EvolutionCalibration
         var recovery = Path.Combine(directory, "recovery.json");
         File.WriteAllText(recovery + ".tmp", JsonSerializer.Serialize(RunRecovery(seed)));
         File.Move(recovery + ".tmp", recovery, true);
+        var invasions = Path.Combine(directory, "invasions.json");
+        File.WriteAllText(invasions + ".tmp", JsonSerializer.Serialize(RunInvasions(seed)));
+        File.Move(invasions + ".tmp", invasions, true);
         var path = Path.Combine(directory, "trials.json");
         File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(rows));
         File.Move(path + ".tmp", path, true);
     }
 
     /// <summary>
-    ///   A single lab intervention between G3 and G4. The completed generation comes from the
+    ///   A single lab intervention after G3 or G8. The completed generation comes from the
     ///   checkpoint, so resuming before or after the edit needs no separate lab state.
     /// </summary>
-    internal static bool TrySulfurAdaptation(GameWorld current, int completed)
+    internal static bool TryAdaptation(GameWorld current, int completed, string scenario)
     {
-        if (completed != 3 || current.PlayerSpecies is not MicrobeSpecies { IsBacteria: true, IsExtinct: false } cell)
+        string? system = (scenario, completed) switch
+        {
+            ("IronAdapted", 3) => "rusticyanin",
+            ("SulfurAdapted", 3) or ("SulfurLate", 8) => "chemoSynthesizingProteins",
+            _ => null,
+        };
+
+        if (system == null || current.PlayerSpecies is not MicrobeSpecies { IsBacteria: true, IsExtinct: false } cell)
             return false;
 
-        var definition = SimulationParameters.Instance.GetOrganelleType("chemoSynthesizingProteins");
+        var definition = SimulationParameters.Instance.GetOrganelleType(system);
         if (cell.Organelles.Any(o => o.Definition == definition))
             return false;
 
         var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0);
         if (!BacterialSystemLayout.FindSpace(cell.Organelles, addition))
-            throw new InvalidOperationException("Cannot place the lab chemosynthesis system");
+            throw new InvalidOperationException("Cannot place the lab metabolic system");
 
         cell.Organelles.Add(addition);
         cell.OnEdited();
@@ -538,6 +548,92 @@ internal static class EvolutionCalibration
         }
     }
 
+    /// <summary>
+    ///   Reciprocal invasions in a glucose culture. Both populations change each round. External
+    ///   feed replaces a fraction of the deficit after withdrawal, only in this experiment.
+    /// </summary>
+    internal static List<Invasion> RunInvasions(long seed)
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var global = world.AutoEvoGlobalCache;
+        var cache = new SimulationCache(world.WorldSettings);
+        var strict = world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
+        var rows = new List<Invasion>();
+        foreach (int change in new[] { -10, 0, 10 })
+        {
+            foreach (float supply in new[] { 0.25f, 1, 6 })
+            {
+                foreach (int renewal in new[] { 0, 8, 100 })
+                {
+                    Trace(change, supply, renewal, true);
+                    Trace(change, supply, renewal, false);
+                }
+            }
+        }
+
+        return rows;
+
+        void Trace(int change, float supply, int renewal, bool rare)
+        {
+            var test = CreateCell(1, new Design(Transport: change));
+            var reference = CreateCell(2, new Design());
+            var competition = new ResourceCompetition();
+            long opening = rare ? 25 : 1000;
+            long resident = rare ? 1000 : 25;
+            patch.SpeciesInPatch.Clear();
+            patch.AddSpecies(test, opening);
+            patch.AddSpecies(reference, resident);
+            SetCloud(patch, Compound.Glucose, supply);
+            cache.Clear();
+            var tree = new GenerateMiche(patch, cache, global).GenerateMicheTree(global);
+            var leaves = new List<Miche>();
+            tree.GetLeafNodes(leaves, node => node.Pressure == global.GlucoseCloudPressure);
+            var glucose = leaves.Single();
+            float stock = supply;
+            for (int round = 1; round <= 12; ++round)
+            {
+                SetCloud(patch, Compound.Glucose, stock);
+                cache.Clear();
+                patch.SpeciesInPatch[test] = opening;
+                patch.SpeciesInPatch[reference] = resident;
+                competition.Opening[test] = opening;
+                competition.Opening[reference] = resident;
+                competition.Prepare(leaves, patch, cache);
+                var source = competition.Supplies[0];
+                competition.Score(glucose, source, patch, cache, strict);
+                float energy = 0;
+                float other = 0;
+                foreach (var claim in competition.Claims)
+                {
+                    if (claim.Species == test)
+                    {
+                        energy += claim.Energy;
+                    }
+                    else
+                    {
+                        other += claim.Energy;
+                    }
+                }
+
+                float cost = MichePopulation.CalculateIndividualCost(test, patch.Biome, cache);
+                float otherCost = MichePopulation.CalculateIndividualCost(reference, patch.Biome, cache);
+                long capacity = PopulationDynamics.Capacity(energy, cost);
+                long otherCapacity = PopulationDynamics.Capacity(other, otherCost);
+                long selected = PopulationDynamics.Advance(opening, capacity);
+                long otherSelected = PopulationDynamics.Advance(resident, otherCapacity);
+                double consumed = source.Withdrawal((double)energy + other);
+                rows.Add(new Invasion(seed, change + 20, supply, renewal, rare, round, stock, source.Available,
+                    consumed, opening, resident, energy, other, cost, otherCost, capacity, otherCapacity,
+                    selected, otherSelected));
+                opening = selected;
+                resident = otherSelected;
+                double remaining = stock - consumed;
+                stock = (float)(remaining + (supply - remaining) * (renewal / 100.0));
+            }
+        }
+    }
+
     private static MicrobeSpecies CreateCell(uint id, Design design)
     {
         var parameters = SimulationParameters.Instance;
@@ -613,6 +709,10 @@ internal static class EvolutionCalibration
 
     internal sealed record Diet(long Seed, int Volume, string Form, int Prey, int Aggression, bool Withdraw,
         int Round, long Opening, long Killed, double Food, double Glucose, float Cost, long Capacity, long Selected);
+
+    internal sealed record Invasion(long Seed, int Transport, float Supply, int Renewal, bool Rare, int Round,
+        float Stock, float Available, double Consumed, long Opening, long Resident, float Energy, float Other,
+        float Cost, float OtherCost, long Capacity, long OtherCapacity, long Selected, long OtherSelected);
 
     internal sealed record Recovery(long Seed, int Initial, int Size, int Competitors, int Grazers, int Shortage,
         int Round, float Stock, long Opening, float Energy, float Cost, long Capacity, long Killed, long Selected);

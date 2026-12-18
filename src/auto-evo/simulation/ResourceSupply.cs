@@ -17,6 +17,8 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
     public bool IsPrey => Prey != null;
 
+    private double HalfSaturation => Compound == Compound.Glucose ? 1000 : 800;
+
     public static ResourceSupply FromPrey(Species prey, long opening, double yieldPerBiomass = EnergyPerBiomass)
     {
         // At most a quarter of the local census is exposed in one step. Exposure and handling
@@ -87,6 +89,28 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         return new ResourceSupply(Compound.Invalid, null, gross, 0, 0);
     }
 
+    /// <summary>
+    ///   Relative capture at a contested cloud. Compare the uptake response to a reference cell
+    ///   at the same supply. Transport investment matters most in dilute water and approaches
+    ///   parity at saturation. Uptake still limits the amount that can actually be processed.
+    /// </summary>
+    public double CaptureFactor(Species species, SimulationCache cache, double pool)
+    {
+        if (Chunk != null || Compound is not (Compound.Glucose or Compound.Hydrogensulfide) ||
+            species is not MicrobeSpecies { IsBacteria: true } cell)
+        {
+            return 1;
+        }
+
+        float uptake = cache.GetPhysiology(cell).UptakeFactor;
+        return uptake > 0 ? (pool + HalfSaturation) / (pool + HalfSaturation / uptake) : 0;
+    }
+
+    public double Withdrawal(double energy)
+    {
+        return Available > 0 && energy > 0 ? MaxWithdrawal * Math.Min(1, energy / Available) : 0;
+    }
+
     public bool RunoffOnly(Species species, Patch patch, SimulationCache cache)
     {
         return Chunk != null &&
@@ -141,7 +165,7 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         }
 
         double transport;
-        double halfSaturation = Compound == Compound.Glucose ? 1000 : 800;
+        double halfSaturation = HalfSaturation;
         if (species is MicrobeSpecies { IsBacteria: true } cell)
         {
             var area = cell.Morphology.SurfaceArea / default(MorphologySettings).SurfaceArea;

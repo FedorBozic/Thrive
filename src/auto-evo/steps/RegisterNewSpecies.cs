@@ -1,6 +1,7 @@
 ﻿namespace AutoEvo;
 
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 ///   Step that selects the best mutation for each species and registers all new species in results
@@ -45,12 +46,15 @@ public class RegisterNewSpecies : IRunStep
                 displacedSpecies.Add(species);
         }
 
-        var modifiedSpecies = results.GetPossibleSpeciesList();
+        // Concurrent patch workers can finish in either order. Keep the seeded order within
+        // each patch, including ties between equally successful children of one parent.
+        var modifiedSpecies = results.GetPossibleSpeciesList().OrderBy(s => s.InitialPopulationInPatches.Key.ID)
+            .ToList();
         Dictionary<Species, Species>? selectedParentMutations = null;
 
         // A displaced lineage can still share resources elsewhere. As before, the best
         // same-stage successor carries the parent's identity and phenotype change across all patches.
-        foreach (var displaced in displacedSpecies)
+        foreach (var displaced in displacedSpecies.OrderBy(s => s.ID))
         {
             if (displaced.PlayerSpecies)
                 continue;

@@ -100,7 +100,11 @@ public class WorldInitializationRandomTests
         var original = CreateWorld(0);
         var sources = ReadSources(original);
         foreach (var source in sources)
+        {
             source.Random.Next64U();
+            source.Random.Next(100);
+        }
+
         var savedStates = sources.Select(source => ReadState(source.Random)).ToArray();
 
         using var data = new MemoryStream();
@@ -126,7 +130,8 @@ public class WorldInitializationRandomTests
             AssertThat(restored[i].Random).IsNotSame(sources[i].Random);
             AssertState(restored[i].Random, savedStates[i]);
 
-            // Full-width draws avoid introducing a cached-half restoration contract here.
+            // A mixed sequence must also return the pending half-word from before the save.
+            AssertThat(restored[i].Random.Next(100)).IsEqual(sources[i].Random.Next(100));
             for (var draw = 0; draw < 3; ++draw)
                 AssertThat(restored[i].Random.Next64U()).IsEqual(sources[i].Random.Next64U());
         }

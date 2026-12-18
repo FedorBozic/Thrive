@@ -17,11 +17,11 @@ internal sealed class ResourceUse
 
     public void Record(Patch patch, ResourceSupply supply, double energy)
     {
-        if (supply.Available <= 0 || energy <= 0 || supply.MaxWithdrawal <= 0)
+        double requested = supply.Withdrawal(energy);
+        if (requested <= 0)
             return;
 
         var key = (patch.ID, supply.Compound, supply.Chunk);
-        double requested = supply.MaxWithdrawal * Math.Min(1, energy / supply.Available);
         requests[key] = requests.GetValueOrDefault(key) + requested;
     }
 
@@ -31,7 +31,10 @@ internal sealed class ResourceUse
             throw new InvalidOperationException("Resource use has already been applied");
 
         applied = true;
-        sulfideSupply = world.GetEventCompoundProductionCoefficient(Compound.Hydrogensulfide);
+        sulfideSupply = world.WorldSettings.HydrogenSulfideLevel == WorldGenerationSettings.CompoundLevel.None ?
+            0 : world.GetEventCompoundProductionCoefficient(Compound.Hydrogensulfide);
+        float ironSupply = world.WorldSettings.IronLevel == WorldGenerationSettings.CompoundLevel.None ?
+            0 : world.GetEventCompoundProductionCoefficient(Compound.Iron);
         if (trackChanges)
             Changes = new List<Change>();
 
@@ -43,7 +46,7 @@ internal sealed class ResourceUse
             foreach (var name in biome.Chunks.Keys)
             {
                 var chunk = biome.Chunks[name];
-                if (chunk.Compounds == null || chunk.Density <= 0)
+                if (chunk.Compounds == null || chunk.Density < 0)
                     continue;
 
                 var compound = name switch
@@ -58,7 +61,7 @@ internal sealed class ResourceUse
 
                 float target = 0;
                 if (patch.BiomeTemplate.Conditions.Chunks.TryGetValue(name, out var natural))
-                    target = natural.Density * world.GetEventCompoundProductionCoefficient(compound);
+                    target = natural.Density * (compound == Compound.Iron ? ironSupply : sulfideSupply);
 
                 // Do not continually undo iron oxidation in oxygenated water.
                 if (compound == Compound.Iron && biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome,
@@ -88,7 +91,9 @@ internal sealed class ResourceUse
     private float Update(Patch patch, Compound compound, string? chunk, float density, float amount,
         float target, double recovery)
     {
-        if (amount <= 0 || density <= 0)
+        // A completely depleted geological source can still recover. Glucose, imported
+        // deposits and oxidised iron have no local supply, so zero remains zero there.
+        if (amount <= 0 || density < 0 || (density == 0 && target <= 0))
             return density;
 
         // Settle against the opening stock before events and diffusion. Local geological

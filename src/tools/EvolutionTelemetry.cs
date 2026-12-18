@@ -48,7 +48,8 @@ internal static class EvolutionTelemetry
                 Mutation = r.Value.MutatedPropertiesID,
                 r.Value.Population,
             }),
-            Species = world.Species.Values.OfType<MicrobeSpecies>().Where(s => s.Population > 0).Select(s => new
+            Species = world.Species.Values.OfType<MicrobeSpecies>().Where(s => s.Population > 0)
+                .OrderBy(s => s.ID).Select(s => new
             {
                 s.ID,
                 HuntingEffort = PredationEffectivenessPressure.HuntingEffort(s),

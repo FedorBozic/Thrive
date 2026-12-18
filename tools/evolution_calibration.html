@@ -34,6 +34,24 @@ compete for it. Compare their first allocation with their final share of cells.<
 <p>Supply used combines both strains in round one. Capacity is the first round’s energy-supported density of
 the variant. Refuge means the group blocks engulfment by this grazer. <span id="lossNote">Grazers affect avoidance scores only.</span></p>
 </section>
+<section id="invasions" hidden>
+<h2>Can a rare strain establish?</h2>
+<p id="invasionNote"></p>
+<div class="legend">
+<label>Initial glucose stock<select id="initialStock"><option>0.25</option><option selected>1</option>
+<option>6</option></select></label>
+<label>Glucose deficit replaced per round<select id="renewal"><option value="0">None</option>
+<option value="8" selected>8%</option><option value="100">100%</option></select></label>
+</div>
+<div class="scroll"><table><thead><tr><th>Transport allocation</th><th>Starts rare</th>
+<th>Rare at 1</th><th>At 4</th><th>At 8</th><th>At 12</th><th>Resident at 12</th>
+<th>Rare strain share</th><th>Glucose at 12</th></tr></thead>
+<tbody id="invasionRows"></tbody></table></div>
+<p>Both populations compete for the same glucose. The reference allocates 20% to transport.
+The 20% variant gives a neutral comparison, including losses from rounding and the viability threshold.
+The feed is experimental. Ordinary patches have no automatic glucose refill.</p>
+<a class="test" href="invasions.csv">Download every invasion round</a>
+</section>
 <section id="shortages" hidden>
 <h2>Can the population recover?</h2>
 <p id="recoveryNote"></p>
@@ -132,6 +150,26 @@ field('Grazer','Grazer volume',choices('Grazer'),5);
 if(live)field('Density','Grazer density (%)',choices('Density').filter(n=>n>0),200);
 field('Iron','Iron fraction',choices('Iron').filter(x=>x>=0),0.5);
 el('count').textContent=data.trials.toLocaleString()+' pairs · '+data.complete+' / '+data.expected+' worlds';
+function invasionTable(){
+ if(!data.invasions)return;
+ el('invasions').hidden=false;el('invasionRows').replaceChildren();
+ el('invasionNote').textContent='Seed '+el('Seed').value+' / The rare strain starts at 25 cells per µL, '+
+  'the resident at 1,000. Their starting shares are 2.44% and 97.56%. Each pair swaps roles.';
+ const group=data.invasionData.filter(r=>r.Seed===el('Seed').value&&r.Supply===+el('initialStock').value&&
+  r.Renewal===+el('renewal').value);
+ for(const allocation of [10,20,30])for(const rare of [true,false]){
+  const rows=group.filter(r=>r.Transport===allocation&&r.Rare===rare);
+  const n=i=>rare?rows[i].Selected:rows[i].OtherSelected;
+  const resident=rare?rows[11].OtherSelected:rows[11].Selected,total=n(11)+resident;
+  const share=total?(100*n(11)/total).toFixed(2)+'%':'Both extinct';
+  const tr=el('invasionRows').insertRow();
+  for(const v of [allocation+'%',rare?'Variant':'Reference',n(0),n(3),n(7),n(11),resident,share,rows[11].Stock.toFixed(3)])
+   tr.insertCell().textContent=v.toLocaleString();
+  tr.cells[1].className=rare?'test':'control';
+  if(n(11)>25)tr.cells[5].className='test';
+ }
+}
+el('initialStock').onchange=el('renewal').onchange=invasionTable;
 function recoveryTable(){
  if(!data.trajectories)return;
  el('shortages').hidden=false;el('recoveryRows').replaceChildren();
@@ -153,6 +191,7 @@ function recoveryTable(){
 }
 el('duration').onchange=el('startCells').onchange=el('groupSize').onchange=recoveryTable;
 function render(){
+ invasionTable();
  recoveryTable();
  const axis=el('Axis').value, mineral=['Breadth','Unrestricted'].includes(axis);
  const groups=['Chain','Rosette','Small','Avoidance','Defence','Matched'].includes(axis);

@@ -180,7 +180,8 @@ public class CurrentDilutionEvent : IWorldEffect
 
     private void ChangePatchProperties()
     {
-        foreach (var patchId in eventDurationsInPatches.Keys.ToList())
+        // Expired events leave holes that disappear on reload. Keep random draws tied to the same patches.
+        foreach (int patchId in eventDurationsInPatches.Keys.Order())
         {
             var patch = targetWorld.Map.Patches[patchId];
             eventDurationsInPatches[patchId] -= 1;

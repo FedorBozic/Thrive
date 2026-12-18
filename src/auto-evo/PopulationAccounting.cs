@@ -108,6 +108,8 @@ internal sealed class PopulationAccounting
         public long Candidates { get; set; }
         public long Sorted { get; set; }
         public int SkippedSelf { get; set; }
+        public int PreyConsidered { get; set; }
+        public int PreyDeferred { get; set; }
         public int HuntersTested { get; set; }
         public int DefencesTested { get; set; }
         public double SearchMs { get; set; }

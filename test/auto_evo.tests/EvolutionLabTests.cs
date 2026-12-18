@@ -21,15 +21,45 @@ public class EvolutionLabTests
         var player = (MicrobeSpecies)world.PlayerSpecies;
         int count = player.Organelles.Count;
         long population = player.Population;
-        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 2)).IsFalse();
-        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 4)).IsFalse();
+        AssertThat(EvolutionCalibration.TryAdaptation(world, 2, "SulfurAdapted")).IsFalse();
+        AssertThat(EvolutionCalibration.TryAdaptation(world, 4, "SulfurAdapted")).IsFalse();
         player.Population = 0;
-        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 3)).IsFalse();
+        AssertThat(EvolutionCalibration.TryAdaptation(world, 3, "SulfurAdapted")).IsFalse();
         player.Population = population;
-        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 3)).IsTrue();
-        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 3)).IsFalse();
+        AssertThat(EvolutionCalibration.TryAdaptation(world, 3, "SulfurAdapted")).IsTrue();
+        AssertThat(EvolutionCalibration.TryAdaptation(world, 3, "SulfurAdapted")).IsFalse();
         AssertThat(player.Organelles.Count).IsEqual(count + 1);
         AssertThat(player.Population).IsEqual(population);
+    }
+
+    [TestCase]
+    public void InvasionTracksBothLineagesAndExternalFeed()
+    {
+        var rows = EvolutionCalibration.RunInvasions(101);
+        AssertThat(rows.Count).IsEqual(648);
+        foreach (var trace in rows.GroupBy(r => (r.Transport, r.Supply, r.Renewal, r.Rare)))
+        {
+            var first = trace.First();
+            AssertThat(first.Stock).IsEqual(first.Supply);
+            AssertThat(first.Opening).IsEqual(first.Rare ? 25L : 1000L);
+            AssertThat(first.Resident).IsEqual(first.Rare ? 1000L : 25L);
+            foreach (var (previous, current) in trace.Zip(trace.Skip(1)))
+            {
+                AssertThat(current.Opening).IsEqual(previous.Selected);
+                AssertThat(current.Resident).IsEqual(previous.OtherSelected);
+                AssertThat(current.Stock <= first.Supply).IsTrue();
+                AssertThat(current.Energy + current.Other <= current.Available * 1.00001).IsTrue();
+            }
+
+            if (first.Renewal == 100)
+            {
+                AssertThat(trace.Last().Stock).IsEqual(first.Supply);
+            }
+            else
+            {
+                AssertThat(trace.Last().Stock < first.Supply).IsTrue();
+            }
+        }
     }
 
     [TestCase]
@@ -241,6 +271,23 @@ public class EvolutionLabTests
             EvolutionLab.Advance(loaded, 18);
             AssertThat(loaded.GenerationHistory.Keys.Max()).IsEqual(2);
             AssertThat(world.GenerationHistory.Keys.Max()).IsEqual(1);
+            EvolutionLab.Advance(world, 18);
+            foreach (var (id, original) in world.Species)
+            {
+                AssertThat(loaded.Species[id].FormattedName).IsEqual(original.FormattedName);
+                AssertThat(loaded.Species[id].Population).IsEqual(original.Population);
+            }
+
+            foreach (var (id, patch) in world.Map.Patches)
+            {
+                var replay = loaded.Map.Patches[id];
+                AssertThat(replay.Biome.Compounds.Count).IsEqual(patch.Biome.Compounds.Count);
+                foreach (var (compound, value) in patch.Biome.Compounds)
+                {
+                    AssertThat(replay.Biome.Compounds[compound].Density).IsEqual(value.Density);
+                    AssertThat(replay.Biome.Compounds[compound].Ambient).IsEqual(value.Ambient);
+                }
+            }
         }
         finally
         {

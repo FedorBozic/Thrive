@@ -16,6 +16,7 @@ public partial class EvolutionLab : Node
     private GameWorld world = null!;
     private string directory = null!;
     private int generation;
+    private string scenario = string.Empty;
     private int target;
     private int interval;
     private FileStream? lease;
@@ -34,7 +35,8 @@ public partial class EvolutionLab : Node
             lease = File.Open(Path.Combine(directory, "worker.lock"), FileMode.OpenOrCreate,
                 FileAccess.ReadWrite, FileShare.None);
 
-            if (arguments[4] == "Calibration")
+            scenario = arguments[4];
+            if (scenario == "Calibration")
             {
                 EvolutionCalibration.Write(directory, seed, target);
                 generation = target;
@@ -53,7 +55,7 @@ public partial class EvolutionLab : Node
             else
             {
                 var settings = new WorldGenerationSettings { Seed = seed };
-                switch (arguments[4])
+                switch (scenario)
                 {
                     case "IronRich":
                         settings.IronLevel = WorldGenerationSettings.CompoundLevel.VeryHigh;
@@ -61,9 +63,15 @@ public partial class EvolutionLab : Node
                     case "SulfurRich":
                         settings.HydrogenSulfideLevel = WorldGenerationSettings.CompoundLevel.VeryHigh;
                         break;
+                    case "FullSearch":
+                    case "SulfurLate":
+                    case "IronAdapted":
                     case "SulfurAdapted":
                     case "Default":
+                    {
                         break;
+                    }
+
                     default:
                         throw new ArgumentException("Unknown lab scenario");
                 }
@@ -87,12 +95,11 @@ public partial class EvolutionLab : Node
     {
         try
         {
-            if (generation == 3 && OS.GetCmdlineUserArgs()[4] == "SulfurAdapted")
-                EvolutionCalibration.TrySulfurAdaptation(world, generation);
+            EvolutionCalibration.TryAdaptation(world, generation, scenario);
 
             ++generation;
             var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, generation);
-            var run = Advance(world, seed);
+            var run = Advance(world, seed, scenario == "FullSearch");
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
 
             var pause = File.Exists(Path.Combine(directory, "..", "PAUSE"));
@@ -109,11 +116,12 @@ public partial class EvolutionLab : Node
         }
     }
 
-    internal static AutoEvoRun Advance(GameWorld world, long seed)
+    internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false)
     {
         // Serial steps keep each worker independent of task scheduling. Match the explorer's application order.
         var run = new AutoEvoRun(world, AutoEvoRun.GetGlobalCache(null, world.WorldSettings), seed)
         {
+            ExhaustivePreySearch = exhaustivePreySearch,
             TrackMemoryInfo = true,
             Accounting = new PopulationAccounting(),
         };

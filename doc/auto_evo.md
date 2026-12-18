@@ -78,6 +78,18 @@ has no access, use `1 + score / (1 + score)`. This keeps ties finite and allows
 different levels of new access to compete. A lineage cannot hunt itself, so
 skip that target's mutation search.
 
+In crowded patches each parent explores up to six other prey branches per
+generation. One target is drawn uniformly. The remaining draws are without
+replacement, weighted by the square root of exposed biomass with a floor of
+one. A separate stream derived from the patch step seed and parent ID makes
+the sample repeatable. This limits proposal diversity in exchange for less
+search work. Every prey remains in the tree for scoring, hunter and defence
+trials, and population accounting. Other food sources are never sampled.
+
+Registration uses patch ID and seeded proposal order to break ties before
+assigning world IDs. Apply populations in ID order and compact local resident
+lists after extinction so that resuming a save preserves future insert order.
+
 The mutation search reuses decisions only inside one node, with one patch,
 one original parent and the same pressure stack. An attempted mutation has a
 unique attempt number even when its species ID matches its parent. Testing
@@ -134,6 +146,14 @@ mean for the other pressures, which include metabolic stability and environmenta
 tolerance. Give these two means equal weight in a final geometric mean, using
 the available mean alone on paths with only one group. This keeps numerous
 shared pressures from overwhelming differences in resource use.
+
+On dissolved glucose and sulfide, multiply bacterial performance by the
+relative capture response `(P + K) / (P + K / U)`. P is the pooled energy
+budget for this compound, K its half-saturation constant, and U the uptake
+factor. This is the same response used for the uptake limit, relative to a
+reference with U = 1. It changes who captures a contested supply even when
+neither strain reaches its processing limit. The advantage fades as P rises.
+It gives no special weight to rarity, ancestry or player status.
 
 Normalise per capita performance against the best competitor on that source.
 Strict competition squares the relative performance. Multiply by the opening
@@ -260,7 +280,10 @@ during time advancement, bounded by the stock then present. Cloud consumption
 replaces the previous independent glucose and sulfide reductions for that step.
 Sulfide clouds recover 8% of the deficit to the local geological target, and
 mineral chunks recover 2.5%. The targets use biome templates and the world's
-event production coefficients. Oxygenated patches suppress iron recovery.
+event production coefficients. A natural deposit can recover from zero density
+if the material is still defined with positive amount. Glucose has no baseline
+refill. Worlds with iron or sulfide set to None have no local replenishment
+of that material. Oxygenated patches suppress iron recovery.
 Diffusion, oxidation and environmental events still change availability
 independently. Light capture never depletes the next interval's sunlight.
 

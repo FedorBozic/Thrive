@@ -202,6 +202,8 @@ public class AutoEvoRun
         }
     }
 
+    internal bool ExhaustivePreySearch { get; init; }
+
     internal PopulationAccounting? Accounting
     {
         get => results.Accounting;
@@ -484,7 +486,10 @@ public class AutoEvoRun
         foreach (var entry in map.Patches)
         {
             steps.Enqueue(new ModifyExistingSpecies(entry.Value, new SimulationCache(worldSettings), worldSettings,
-                WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoModifySpecies, entry.Value.ID)));
+                WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoModifySpecies, entry.Value.ID))
+            {
+                ExhaustivePreySearch = ExhaustivePreySearch,
+            });
         }
 
         foreach (var species in allSpecies)

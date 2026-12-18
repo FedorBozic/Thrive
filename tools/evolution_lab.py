@@ -16,7 +16,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "Calibration")
+SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "Calibration")
 
 
 def publish(path, content):
@@ -434,12 +434,16 @@ def access_metrics(ledger):
     totals = dict(accessSteps=0, accessErrors=0, offered=0, accessible=0, processable=0, awarded=0,
                   mineralOffer=0, mineralAccess=0, mineralProcessed=0, searchMs=0, sortingMs=0, pruningMs=0,
                   sortedVariants=0, prunedCandidates=0, skippedSelf=0, testedHunters=0, testedDefences=0,
+                  preyConsidered=0, preyDeferred=0, peakResidents=0,
                   reuseSteps=0, reusedDecisions=0, strengthEvaluations=0)
     if not ledger or "MutationProfiles" not in ledger:
         return totals
 
     totals["accessSteps"] = 1
     for item in ledger["MutationProfiles"]:
+        totals["peakResidents"] = max(totals["peakResidents"], item.get("Residents", 0))
+        totals["preyConsidered"] += item.get("PreyConsidered", 0)
+        totals["preyDeferred"] += item.get("PreyDeferred", 0)
         if "ReusedDecisions" in item:
             totals["reuseSteps"] = 1
             totals["reusedDecisions"] += item["ReusedDecisions"]
@@ -723,6 +727,7 @@ def diagnose(rows):
         if rows[0][name] > 0 and final[name] < rows[0][name] * 0.1:
             findings.append(f"{name} availability below 10% of initial mean")
     checks = {k: sum(row[k] for row in rows) for k in accounting_metrics({})}
+    checks["peakResidents"] = max(row["peakResidents"] for row in rows)
     if checks["predationErrors"]:
         findings.append("Predator awards and prey mortality disagree")
     if checks["accessErrors"]:
@@ -839,6 +844,40 @@ def recovery_trials(folder, seed):
     return rows
 
 
+def invasion_trials(folder, seed):
+    """Check both evolving populations and the stock carried across rounds of each reciprocal invasion."""
+    rows = json.loads((folder / "invasions.json").read_text(encoding="utf-8"))
+    traces = {}
+    for row in rows:
+        key = tuple(row[k] for k in ("Transport", "Supply", "Renewal", "Rare"))
+        transport, supply, renewal, rare = key
+        history = traces.setdefault(key, [])
+        stock = supply
+        opening, resident = (25, 1000) if rare else (1000, 25)
+        if history:
+            last = history[-1]
+            opening, resident = last["Selected"], last["OtherSelected"]
+            remaining = last["Stock"] - last["Consumed"]
+            stock = remaining + (supply - remaining) * renewal / 100
+        if (row["Seed"] != seed or transport not in (10, 20, 30) or supply not in (0.25, 1, 6) or
+                renewal not in (0, 8, 100) or not isinstance(rare, bool) or row["Round"] != len(history) + 1 or
+                not math.isclose(row["Stock"], stock, rel_tol=1e-5) or not 0 <= row["Consumed"] <= row["Stock"] or
+                row["Opening"] != opening or row["Resident"] != resident or
+                not 0 <= row["Energy"] + row["Other"] <= row["Available"] * 1.00001):
+            raise ValueError(f"Invalid invasion supply or census in {folder}")
+        for count, amount, cost, capacity, result in (
+                (opening, row["Energy"], row["Cost"], row["Capacity"], row["Selected"]),
+                (resident, row["Other"], row["OtherCost"], row["OtherCapacity"], row["OtherSelected"])):
+            if (cost <= 0 or amount < 0 or (not count and amount) or capacity < 0 or
+                    not capacity - 0.001 <= amount / cost <= capacity + 1.001 or
+                    result != selected_cells(count, capacity, 0)):
+                raise ValueError(f"Invalid invasion selection in {folder}")
+        history.append(row)
+    if len(traces) != 54 or any(len(trace) != 12 for trace in traces.values()):
+        raise ValueError(f"Incomplete invasion matrix in {folder}")
+    return rows
+
+
 def calibration_report(output, config):
     """Report independent competitions. Each world has one atomic trial matrix."""
     trials = []
@@ -846,6 +885,8 @@ def calibration_report(output, config):
     specialists = []
     recovery = []
     diets = []
+    invasions = []
+    reciprocal = any(output.glob("world-*/invasions.json"))
     # Older complete matrices predate both longitudinal controls. Once one is present,
     # every completed world must contain both, including after a pause or restart.
     longitudinal = any(output.glob("world-*/withdrawal.json")) or any(output.glob("world-*/recovery.json"))
@@ -898,12 +939,14 @@ def calibration_report(output, config):
             if longitudinal:
                 diets.extend(withdrawal_trials(folder, config["seed"] + index, matrix))
                 recovery.extend(recovery_trials(folder, config["seed"] + index))
+        if reciprocal:
+            invasions.extend(invasion_trials(folder, config["seed"] + index))
         if not rows:
             raise ValueError(f"No calibration trials in {folder}")
         complete += 1
 
     for name, records in (("trials", trials), ("hunts", hunts), ("specialists", specialists),
-                          ("recovery", recovery), ("withdrawal", diets)):
+                          ("recovery", recovery), ("withdrawal", diets), ("invasions", invasions)):
         if records:
             buffer = io.StringIO()
             writer = csv.DictWriter(buffer, fieldnames=records[0], lineterminator="\n")
@@ -931,6 +974,14 @@ def calibration_report(output, config):
             stable = sum(r["Selected"] >= r["Opening"] > 0 for r in arm)
             label = "Glucose withdrawn" if withdraw else "Glucose retained"
             text.append(f"{label}   {surviving}/{len(arm)} survive   {stable} stable or growing in round eight")
+    if invasions:
+        totals["invasions"] = len(invasions) // 12
+        text.append(f"{totals['invasions']} reciprocal invasions. Both densities respond over 12 rounds.")
+        for transport in (10, 20, 30):
+            group = [r for r in invasions if r["Round"] == 12 and r["Rare"] and r["Transport"] == transport]
+            live = sum(r["Selected"] > 0 for r in group)
+            grew = sum(r["Selected"] > 25 for r in group)
+            text.append(f"Rare {transport}% transport   {live}/{len(group)} survive   {grew} above starting density")
     if finals:
         text.append(f"{len(finals)} recovery trials including continuous supply controls.")
         for duration in (0, 2, 4, 6):
@@ -956,6 +1007,7 @@ def calibration_report(output, config):
     data = json.dumps(dict(**totals, rows=[dict(t, Seed=str(t["Seed"])) for t in trials],
                            specialistsData=[dict(t, Seed=str(t["Seed"])) for t in specialists],
                            recovery=[dict(t, Seed=str(t["Seed"])) for t in recovery],
+                           invasionData=[dict(t, Seed=str(t["Seed"])) for t in invasions],
                            endings=[dict(t, Seed=str(t["Seed"])) for t in endings],
                            hunters=[dict(t, Seed=str(t["Seed"])) for t in hunts]),
                       separators=(",", ":")).replace("<", "\\u003c")
@@ -1027,6 +1079,7 @@ def report(output, config):
             text.append(f"Most prevalent {group} (species counts)   " +
                         (", ".join(f"{key} {counts[key]}" for key in top) or "none"))
         checks = {k: sum(w["accounting"][k] for w in worlds) for k in accounting_metrics({})}
+        checks["peakResidents"] = max(w["accounting"]["peakResidents"] for w in worlds)
         if checks["audited"]:
             text.append("Accounting totals across audited generations")
             text.extend(f"{key:20} {value:,.5g}" for key, value in checks.items()

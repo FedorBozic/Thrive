@@ -136,6 +136,10 @@ internal sealed class ResourceCompetition
                 continue;
 
             double score = LogPerformance(species, patch, cache, supply.Prey, out float attack);
+            double capture = supply.CaptureFactor(species, cache, pool);
+            if (capture != 1)
+                score += Math.Log(capture);
+
             if (!double.IsFinite(score))
             {
                 // Migration checks the proposed cohort first and can skip unrelated sources.

@@ -27,10 +27,16 @@ using Stopwatch = System.Diagnostics.Stopwatch;
 /// </remarks>
 public class ModifyExistingSpecies : IRunStep
 {
+    internal const int PreySearchLimit = 6;
+
     // TODO: Possibly make this a performance setting?
     private const int TotalMutationsToTry = 20;
 
     private static int autoEvoCacheCounter;
+
+    private readonly long searchSeed;
+    private readonly List<(uint Id, double Rank)> preyRanks = new();
+    private readonly HashSet<uint> sampledPrey = new();
 
     private readonly Patch patch;
     private readonly SimulationCache cache;
@@ -102,6 +108,7 @@ public class ModifyExistingSpecies : IRunStep
 
         mutationSorter = new MutationSorter(patch, cache);
 
+        searchSeed = seed;
         random = new XoShiRo256starstar(seed);
 
         // Patch species count is used to know how many steps there are to perform
@@ -129,6 +136,8 @@ public class ModifyExistingSpecies : IRunStep
     public int TotalSteps => 4 + field;
 
     public bool CanRunConcurrently => true;
+
+    internal bool ExhaustivePreySearch { get; init; }
 
     public static int GetNextAutoEvoAttemptCacheNumber()
     {
@@ -394,6 +403,42 @@ public class ModifyExistingSpecies : IRunStep
         return false;
     }
 
+    // Only bound the number of prey-specific mutation proposals. The competition, defence and
+    // hunting simulations still see every prey species, including those too rare to expose a cell.
+    internal static void SamplePrey(Patch patch, uint parent, long seed, List<(uint Id, double Rank)> ranks,
+        HashSet<uint> selected)
+    {
+        ranks.Clear();
+        selected.Clear();
+        if (patch.SpeciesInPatch.Count <= PreySearchLimit + 1)
+            return;
+
+        var sampler = new XoShiRo256starstar(WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoModifySpecies, parent));
+        foreach (var (species, count) in patch.SpeciesInPatch)
+        {
+            if (species.ID == parent || species is not MicrobeSpecies and not MulticellularSpecies)
+                continue;
+
+            // Exponential races sample without replacement. Sublinear weights temper the impact of
+            // abundance, and one uniform draw keeps small or newly arrived lineages in play.
+            double biomass = ResourceSupply.FromPrey(species, count).ExposedBiomass;
+            double rank = -Math.Log(1 - sampler.NextDouble()) / Math.Sqrt(Math.Max(1, biomass));
+            ranks.Add((species.ID, rank));
+        }
+
+        if (ranks.Count <= PreySearchLimit)
+            return;
+
+        selected.Add(ranks[sampler.Next(ranks.Count)].Id);
+        ranks.Sort(static (a, b) => a.Rank == b.Rank ? a.Id.CompareTo(b.Id) : a.Rank.CompareTo(b.Rank));
+        foreach (var candidate in ranks)
+        {
+            selected.Add(candidate.Id);
+            if (selected.Count == PreySearchLimit)
+                break;
+        }
+    }
+
     // A ratio is undefined when the parent lacks a pathway. Preserve equal scores as a
     // tie and reward new access with a finite, increasing score instead of infinity or NaN.
     internal static float RelativeScore(float score, float parent)
@@ -616,6 +661,9 @@ public class ModifyExistingSpecies : IRunStep
         inputSpecies.Add(new Mutant(species, totalMP));
 
         long start = profile == null ? 0 : Stopwatch.GetTimestamp();
+        if (!ExhaustivePreySearch)
+            SamplePrey(patch, species.ID, searchSeed, preyRanks, sampledPrey);
+
         GenerateMutations(species, miche!, 1, false, speciesInPatch, trueParent);
         mutationSorter.Clear();
         if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, CanEngulf: true } cell)
@@ -666,15 +714,33 @@ public class ModifyExistingSpecies : IRunStep
         int speciesInPatch, Species? trueParent = null)
     {
         // A mutant keeps its parent's ID during search, so it cannot hunt this target.
-        if (currentMiche.Pressure is PredationEffectivenessPressure target && target.Prey.ID == baseSpecies.ID)
+        if (currentMiche.Pressure is PredationEffectivenessPressure target)
         {
-            if (lastChild)
-                generateMutationsWorkingMemory.ClearDepth(depth - 1);
-
+            bool self = target.Prey.ID == baseSpecies.ID;
+            bool skip = self || (sampledPrey.Count > 0 && !sampledPrey.Contains(target.Prey.ID));
             if (profile != null)
-                ++profile.SkippedSelf;
+            {
+                if (self)
+                {
+                    ++profile.SkippedSelf;
+                }
+                else if (skip)
+                {
+                    ++profile.PreyDeferred;
+                }
+                else
+                {
+                    ++profile.PreyConsidered;
+                }
+            }
 
-            return;
+            if (skip)
+            {
+                if (lastChild)
+                    generateMutationsWorkingMemory.ClearDepth(depth - 1);
+
+                return;
+            }
         }
 
         var baseSpeciesMutant = new Mutant(baseSpecies,
@@ -949,8 +1015,7 @@ public class ModifyExistingSpecies : IRunStep
         // Reference identity keeps different variants with the same species ID separate.
         private readonly Dictionary<Species, float> strengths = new(ReferenceEqualityComparer.Instance);
 
-        // Use the unique attempt number assigned before pruning. Hashing every rejected cell
-        // by reference would change the order of later species IDs in RunResults.
+        // Use the unique attempt number assigned before pruning to avoid hashing every rejected cell.
         private readonly Dictionary<int, bool> decisions = new();
         private readonly List<float> baseScores = new();
 

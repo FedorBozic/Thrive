@@ -332,6 +332,18 @@ public class PatchMap : IArchivable
                     result.Add(speciesEntry.Key);
                 }
             }
+
+            // Dictionary inserts reuse holes left by local extinctions. A checkpoint only
+            // serialises living entries, so compact here too to keep the same future iteration
+            // order for mutation, predation and migration after a reload.
+            if (toRemove.Count > 0)
+            {
+                var residents = patch.Value.SpeciesInPatch;
+                var survivors = residents.ToArray();
+                residents.Clear();
+                foreach (var survivor in survivors)
+                    residents.Add(survivor.Key, survivor.Value);
+            }
         }
 
         return result.ToList();

@@ -47,6 +47,9 @@ public class RunResults : IArchivable
     /// </summary>
     private readonly Dictionary<Patch, Miche> readonlyMicheByPatch = new();
 
+    // Assigned during the serial registration step. Once published, the world IDs persist in the archive.
+    private int registrationOrder;
+
     public enum NewSpeciesType
     {
         /// <summary>
@@ -115,7 +118,7 @@ public class RunResults : IArchivable
     /// <returns>The per-species results with changed species cloned and unchanged species set to null</returns>
     public Dictionary<uint, SpeciesRecordLite> GetSpeciesRecords()
     {
-        return results.ToDictionary(r => r.Key.ID, r => new SpeciesRecordLite(r.Key.Population,
+        return results.OrderBy(r => r.Key.ID).ToDictionary(r => r.Key.ID, r => new SpeciesRecordLite(r.Key.Population,
             r.Value.MutatedProperties?.ID, r.Value.SplitFrom?.ID,
             HasSpeciesChanged(r.Value) ? (Species)r.Key.Clone() : null));
     }
@@ -281,6 +284,7 @@ public class RunResults : IArchivable
     {
         MakeSureResultExistsForSpecies(species);
 
+        results[species].RegistrationOrder = ++registrationOrder;
         results[species].NewlyCreated = addType;
         results[species].SplitFrom = parentSpecies;
 
@@ -302,6 +306,7 @@ public class RunResults : IArchivable
         MakeSureResultExistsForSpecies(species);
         MakeSureResultExistsForSpecies(parentSpecies);
 
+        results[species].RegistrationOrder = ++registrationOrder;
         results[species].NewlyCreated = addType;
         results[species].SplitFrom = parentSpecies;
 
@@ -484,14 +489,11 @@ public class RunResults : IArchivable
 
     public void ApplyResults(GameWorld world, bool skipMutations)
     {
-        foreach (var entry in results)
+        // Summary creation may already have registered the new species. Use the same order
+        // in either case, then apply populations and migrations in permanent ID order.
+        RegisterNewSpeciesForSummary(world);
+        foreach (var entry in results.OrderBy(r => r.Key.ID))
         {
-            if (entry.Value.NewlyCreated != null)
-            {
-                // Summary creation needs to already have species IDs, so it might have already registered this
-                world.RegisterAutoEvoCreatedSpeciesIfNotAlready(entry.Key);
-            }
-
             if (!skipMutations && entry.Value.MutatedProperties != null)
             {
                 entry.Key.ApplyMutation(entry.Value.MutatedProperties);
@@ -842,12 +844,13 @@ public class RunResults : IArchivable
     /// <param name="world">World to register new species in</param>
     public void RegisterNewSpeciesForSummary(GameWorld world)
     {
-        foreach (var entry in results.Values)
+        // ConcurrentDictionary enumeration depends on runtime object hashes. The order of
+        // ID assignment also determines the migration seed of each newly founded lineage.
+        foreach (var entry in results.Values.Where(r => r.NewlyCreated != null)
+                     .OrderBy(r => r.RegistrationOrder).ThenBy(r => r.Species.ID))
         {
-            if (entry.NewlyCreated != null)
-            {
+            if (!world.TryGetSpecies(entry.Species.ID, out var existing) || !ReferenceEquals(existing, entry.Species))
                 world.RegisterAutoEvoCreatedSpeciesIfNotAlready(entry.Species);
-            }
         }
     }
 
@@ -1842,6 +1845,9 @@ public class RunResults : IArchivable
         ///   source and consumption info for this species per-patch where this was simulated
         /// </summary>
         public Dictionary<Patch, SpeciesPatchEnergyResults> EnergyResults;
+
+        // Used only until the permanent ID is assigned. Loaded summaries already have those IDs.
+        internal int RegistrationOrder;
 
         public SpeciesResult(Species species)
         {

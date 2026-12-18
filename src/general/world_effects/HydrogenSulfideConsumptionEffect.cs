@@ -56,7 +56,8 @@ public class HydrogenSulfideConsumptionEffect : IWorldEffect
 
             // Skip patches that don't need handling
             if (!patch.Biome.ChangeableCompounds.TryGetValue(Compound.Hydrogensulfide,
-                    out BiomeCompoundProperties hydrogenSulfide) || hydrogenSulfide.Density <= 0)
+                    out BiomeCompoundProperties hydrogenSulfide) ||
+                (hydrogenSulfide.Density <= 0 && targetWorld.ActiveResourceUse == null))
             {
                 continue;
             }
