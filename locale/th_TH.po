@@ -2191,6 +2191,12 @@ msgstr "ภายในที่เหนอะหนะของเซลล์
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr ""
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr ""
 
@@ -5826,6 +5832,13 @@ msgstr "สัตว์นักล่า"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "แทงเซลล์อื่นด้วยสิ่งนี้"
+
+msgid "ORGANIC_TRANSPORTERS"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "ดำเนินการต่อ"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

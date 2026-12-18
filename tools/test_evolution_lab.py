@@ -10,10 +10,10 @@ import unittest
 
 from compare_evolution_lab import compare
 from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
-                           balanced_flux, column_trials, reservoir_metrics, reservoir_rows,
+                           balanced_flux, column_trials, organic_withdrawals, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
                            invasion_trials, organic_metrics, organic_trials, recovery_trials, resource_metrics,
-                           specialist_trials, summarise, withdrawal_trials)
+                           specialist_trials, summarise, uptake_trials, withdrawal_trials)
 
 
 def sample(generation, populations, glucose):
@@ -80,6 +80,33 @@ class ReservoirTests(unittest.TestCase):
         sample["Reservoir"]["Stocks"]["0"] = dict(Dissolved=0, Particulate=0)
         with self.assertRaises(ValueError):
             reservoir_metrics(sample, None, {})
+
+    def test_only_awarded_opening_stock_can_feed_cells(self):
+        source = dict(Pressure="DissolvedOrganicPressure", Compound="DOM", Patch=0, Stock=100, MaxWithdrawal=50,
+                      Available=36, Allocated=18, Awards=[dict(ID=7, Founder=False, Limit=19, Energy=18)])
+        outcome = dict(Patch=0, ID=7, Founder=False, OrganicShare=5, Opening=10, Eligible=True)
+        sample = dict(Accounting=dict(Budgets=[source], Outcomes=[outcome]))
+        self.assertEqual(({0: 25}, 18, 1), organic_withdrawals(sample, self.opening))
+        with self.assertRaises(ValueError):
+            reservoir_rows(self.sites, self.opening, self.releases, RESERVOIR_RATES, self.rows, {0: 25})
+        for key, value in (("OrganicShare", 0), ("Opening", 0), ("Eligible", False), ("ID", 8)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                organic_withdrawals(dict(Accounting=dict(Budgets=[source], Outcomes=[{**outcome, key: value}])),
+                                    self.opening)
+        for key, value in (("MaxWithdrawal", 55), ("Stock", 105), ("Allocated", 17), ("Patch", 1)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                organic_withdrawals(dict(Accounting=dict(Budgets=[{**source, key: value}], Outcomes=[outcome])),
+                                    self.opening)
+        sample["Accounting"]["Budgets"].append(source)
+        with self.assertRaises(ValueError):
+            organic_withdrawals(sample, self.opening)
+
+    def test_incomplete_uptake_experiment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "uptake.json").write_text("[]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                list(uptake_trials(folder, 101))
 
     def test_partial_column_matrix_is_not_a_complete_experiment(self):
         with tempfile.TemporaryDirectory() as tmp:

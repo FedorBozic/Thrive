@@ -2177,6 +2177,12 @@ msgstr "Bildschirm:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Gleichmäßig verteilte ökologische Nahrungsquelle von {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Nein"
 
@@ -5505,6 +5511,14 @@ msgstr ""
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(WARNUNG: Photosynthese wird wesentlich weniger effizient)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organismus-Statistik"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Wie viel durch Sauerstoff erzeugter Schade von deiner Spezies ignoriert werden kann ohne das schädliche Effekte auftreten. Wenn du in ein Gebiet gehst welches mehr Sauerstoff hat als du Resistenz hast, wirst du negative Effekte erhalten."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

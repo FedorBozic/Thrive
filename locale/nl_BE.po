@@ -2252,6 +2252,12 @@ msgstr "Het kleverige binnenste van een cel. Het cytoplasma is het basismengsel 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Gelijkmatig verdeelde voedselbron in milieu van {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Neen"
 
@@ -5885,6 +5891,14 @@ msgstr ""
 "Gefocuste microben zullen over grotere afstanden naar brokken of prooien zoeken\n"
 "en misschien veel ambitieuzer over brokken zijn.\n"
 "Responsieve microben zullen sneller overschakelen naar nieuwe doelen."
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organismestatistieken"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Hoeveelheid door zuurstof veroorzaakte schade je soort kan verdragen voordat schadelijke effecten zich vertonen. Je zal negatieve gevolgen ervaren als jij je in een zone met te veel zuurstof bevindt vergeleken met je weerstand ervoor."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

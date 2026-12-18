@@ -2121,6 +2121,12 @@ msgstr "Màn hình:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Nguồn thức ăn môi trường đồng đều của {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Không"
 
@@ -5282,6 +5288,13 @@ msgstr ""
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
+
+msgid "ORGANIC_TRANSPORTERS"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Giá trị dùng để tạo thế giới, phải là số nguyên dương"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

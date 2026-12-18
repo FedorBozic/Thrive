@@ -383,6 +383,7 @@ public partial class FoodChainDisplay : Control
                     CreateResourceNode(graphNode);
                     break;
 
+                case GraphNode.NodeType.OrganicMatter:
                 case GraphNode.NodeType.CompoundCloud:
                     CreateResourceNode(graphNode);
                     break;
@@ -397,7 +398,14 @@ public partial class FoodChainDisplay : Control
     {
         var resource = resourceScene.Instantiate<FoodChainResource>();
 
-        resource.CompoundIcon = graphNode.Compound;
+        if (graphNode.Type == GraphNode.NodeType.OrganicMatter)
+        {
+            resource.ShowOrganicMatter();
+        }
+        else
+        {
+            resource.CompoundIcon = graphNode.Compound;
+        }
 
         AddChild(resource);
         graphNode.CreatedControl = resource;
@@ -429,6 +437,10 @@ public partial class FoodChainDisplay : Control
                 case ChunkCompoundPressure chunkCompoundPressure:
                     LinkToCompoundNode(ourNode, chunkCompoundPressure.GetUsedCompoundType(),
                         GraphNode.NodeType.CompoundChunk);
+                    break;
+
+                case DissolvedOrganicPressure:
+                    LinkToCompoundNode(ourNode, Compound.Invalid, GraphNode.NodeType.OrganicMatter);
                     break;
 
                 case CompoundCloudPressure compoundCloudPressure:
@@ -554,7 +566,7 @@ public partial class FoodChainDisplay : Control
             Type = nodeType;
 
             if (Type != NodeType.CompoundCloud && Type != NodeType.EnvironmentalCompound &&
-                Type != NodeType.CompoundChunk)
+                Type != NodeType.CompoundChunk && Type != NodeType.OrganicMatter)
             {
                 throw new ArgumentException("Type must be a compound using type", nameof(nodeType));
             }
@@ -567,6 +579,7 @@ public partial class FoodChainDisplay : Control
             CompoundCloud,
             CompoundChunk,
             EnvironmentalCompound,
+            OrganicMatter,
         }
 
         public Vector2 GetControlSize()

@@ -2257,6 +2257,12 @@ msgstr "Dalaman lengket sebuah sel. Sitoplasma adalah gabungan dasar dari ion, p
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Penyebaran yang merata dari sumber makanan {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr ""
 
@@ -5919,6 +5925,14 @@ msgstr "Organel"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "Tusuk sel lain dengan ini."
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Statistika Organisme"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Tambah keybind baru"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

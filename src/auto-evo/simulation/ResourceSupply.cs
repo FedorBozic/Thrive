@@ -8,7 +8,7 @@ using System;
 /// </summary>
 internal readonly record struct ResourceSupply(Compound Compound, string? Chunk, float Available,
     double Stock, double MaxWithdrawal, Species? Prey = null, long Exposed = 0, double EnergyPerKill = 0,
-    float PreyBiomass = 0)
+    float PreyBiomass = 0, DissolvedOrganicPressure? Organic = null)
 {
     // Population energy units per unit of consumed structural biomass.
     public const double EnergyPerBiomass = Constants.AUTO_EVO_ENERGY_PER_PREY_BIOMASS;
@@ -47,6 +47,13 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         float gross = pressure.GetEnergy(patch, cache);
         if (!float.IsFinite(gross) || gross <= 0)
             return default;
+
+        if (pressure is DissolvedOrganicPressure organic)
+        {
+            double opening = patch.CurrentSnapshot.OrganicMatter.Dissolved;
+            return new ResourceSupply(Compound.Invalid, null, gross, opening,
+                opening * DissolvedOrganicPressure.AccessibleFraction, Organic: organic);
+        }
 
         if (pressure is CompoundCloudPressure cloud)
         {
@@ -141,6 +148,9 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     {
         if (Available <= 0)
             return 0;
+
+        if (Organic != null)
+            return cache.GetPressureScore(Organic, patch, species);
 
         if (Compound == Compound.Invalid)
             return Available;

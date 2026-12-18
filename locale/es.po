@@ -2186,6 +2186,12 @@ msgstr "Monitor:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Fuente de alimento ambiental distribuida uniformemente de {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "No"
 
@@ -5683,6 +5689,16 @@ msgstr ""
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(ADVERTENCIA: la fotosíntesis se vuelve mucho menos viable)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Estadísticas del Organismo"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr ""
+"Esta sección muestra el balance total (producción - consumo) por cada compuesto.\n"
+"Por ejemplo, para hacer una célula vegetal el balance de glucosa tiene que ser positivo."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

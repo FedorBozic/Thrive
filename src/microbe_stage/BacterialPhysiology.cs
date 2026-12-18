@@ -47,7 +47,10 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         float metabolism = shape.MetabolismShare / 55.0f;
         float transport = shape.TransportShare / 20.0f;
         float interiorLoad = cytoplasm / volume;
-        float surfaceLoad = (membrane + 0.1f * transport * volume) / area;
+
+        // Broad organic import also requires membrane binding sites and processing proteins.
+        float organic = shape.OrganicShare / 10.0f;
+        float surfaceLoad = (membrane + (0.1f * transport + 0.22f * organic) * volume) / area;
         float proteinLoad = proteins / (volume * metabolism);
         float storage = 1 / Math.Max(1, interiorLoad);
         float coverage = 1 / Math.Max(1, surfaceLoad);

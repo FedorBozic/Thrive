@@ -2279,6 +2279,12 @@ msgstr "La gluiĝemaj internaĵoj de ĉelo. La citoplasmo estas la baza miksaĵo
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr ""
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr ""
 
@@ -5971,6 +5977,14 @@ msgstr "Organetoj"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "Piku aliajn ĉelojn per ĉi tio."
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organisma Statistiko"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Aldonunovan funkcion por klavo"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

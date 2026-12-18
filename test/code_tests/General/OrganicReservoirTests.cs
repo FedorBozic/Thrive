@@ -10,6 +10,43 @@ using static AutoEvo.OrganicReservoir;
 public class OrganicReservoirTests
 {
     [Fact]
+    public void OrganicTransportHasDiminishingReturnsAndCostsProtein()
+    {
+        double Rate(int expression, double stock = 120)
+        {
+            return DissolvedOrganicPressure.Uptake(stock, expression, 1, 10);
+        }
+
+        Assert.Equal(0, Rate(0));
+        Assert.Equal(0, Rate(10, 0));
+        Assert.True(Rate(5) > 0 && Rate(10) > Rate(5));
+        Assert.True(Rate(15) - Rate(10) < Rate(10) - Rate(5));
+        Assert.True(Rate(10, 240) < 2 * Rate(10));
+        Assert.Equal(0.5, DissolvedOrganicPressure.Uptake(120, 15, 1, 1));
+        var parent = default(MorphologySettings);
+        var child = parent with { OrganicShare = 5 };
+        Assert.Equal(25, parent.MutationCostTo(child));
+        Assert.Equal(5, child.MutationCostTo(child with { OrganicShare = 10 }));
+        Assert.Equal(parent.MetabolismShare - 5, child.MetabolismShare);
+        Assert.Equal(parent.Geometry, child.Geometry);
+    }
+
+    [Fact]
+    public void DebitBeforeDecayAndDoNotEatParticlesOrNewReleases()
+    {
+        Site[] map = [new(2, 0, 0, 10, [])];
+        var opening = new Dictionary<int, Stock> { [2] = new(100, 100) };
+        var release = new Dictionary<int, Stock> { [2] = new(50, 0) };
+        var uptake = new Dictionary<int, double> { [2] = 50 };
+        var step = Assert.Single(Advance(map, opening, release, Reference, uptake));
+        Assert.Equal(new Stock(10, 5), step.Mineralised);
+        Assert.Equal(new Stock(105, 80), step.Closing);
+        Assert.Equal(50, step.Consumed);
+        uptake[2] = 101;
+        Assert.Throws<ArgumentException>(() => Advance(map, opening, release, Reference, uptake));
+    }
+
+    [Fact]
     public void ClosedPatchProcessesOnlyOpeningMaterial()
     {
         Site[] map = [new(4, 0, 0, 10, [])];

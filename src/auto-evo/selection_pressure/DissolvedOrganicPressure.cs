@@ -1,0 +1,103 @@
+﻿namespace AutoEvo;
+
+using System;
+using System.Collections.Generic;
+using SharedBase.Archive;
+using Mutant = CommonMutationFunctions.Mutant;
+
+/// <summary>
+///   Uptake of the accessible, small organic molecules in a patch. Treat imported material
+///   as a carbon substrate for existing catabolic machinery. It is never a glucose cloud.
+/// </summary>
+public sealed class DissolvedOrganicPressure : SelectionPressure
+{
+    public const ushort SERIALIZATION_VERSION = 1;
+
+    // Scenario assumptions, in the same biomass and energy units as prey. Only one half
+    // of the standing pool is accessible per step. Processing consumes a quarter of its yield.
+    public const double AccessibleFraction = 0.5;
+    public const double ProcessingFraction = 0.25;
+    public const double NetYield = ResourceSupply.EnergyPerBiomass * (1 - ProcessingFraction);
+
+    public DissolvedOrganicPressure() : base(1, [new IncreaseTransport()])
+    {
+    }
+
+    public override LocalizedString Name => new LocalizedString("DISSOLVED_ORGANIC_MATTER");
+    public override ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
+
+    public override ArchiveObjectType ArchiveObjectType =>
+        (ArchiveObjectType)ThriveArchiveObjectType.DissolvedOrganicPressure;
+
+    public static DissolvedOrganicPressure ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
+    {
+        if (version is > SERIALIZATION_VERSION or <= 0)
+            throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
+
+        var instance = new DissolvedOrganicPressure();
+        reader.ReadFloat();
+        instance.ReadBasePropertiesFromArchive(reader, 1);
+        return instance;
+    }
+
+    public static double Uptake(double dissolved, int expression, double exposed, double processing)
+    {
+        if (dissolved <= 0 || expression <= 0 || exposed <= 0 || processing <= 0)
+            return 0;
+
+        double transport = 9 * exposed * expression / (expression + 5.0);
+        double saturation = dissolved / (dissolved + 120);
+        return Math.Min(transport * NetYield, processing) * saturation;
+    }
+
+    public override float GetEnergy(Patch patch)
+    {
+        return (float)(patch.CurrentSnapshot.OrganicMatter.Dissolved * AccessibleFraction * NetYield);
+    }
+
+    public override float Score(Species species, Patch patch, SimulationCache cache)
+    {
+        if (species is not MicrobeSpecies { IsBacteria: true } cell || cell.Morphology.OrganicShare <= 0)
+            return 0;
+
+        var shape = cell.Morphology;
+        var budget = cache.GetPhysiology(cell);
+        float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        float coverage = 1 / Math.Max(1, budget.MembraneLoad);
+        double contacts = 1 - 1.0 / cell.ColonySize;
+        double exposed = area * coverage * cell.MembraneType.ResourceAbsorptionFactor *
+            (1 - contacts * (cell.CompactColony ? 0.22 : 0.10));
+
+        // Use glycolytic throughput only as a processing limit. No ambient glucose is required
+        // or withdrawn by this path. High expression saturates both transport and catabolism.
+        float catabolism = cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Glucose),
+            SimulationParameters.GetCompound(Compound.ATP), cell, patch.Biome);
+        return (float)Uptake(patch.CurrentSnapshot.OrganicMatter.Dissolved, shape.OrganicShare, exposed,
+            4 * catabolism);
+    }
+
+    internal sealed class IncreaseTransport : IMutationStrategy<Species>
+    {
+        public bool Repeatable => false;
+
+        public List<Mutant>? MutationsOf(Species baseSpecies, double mp, bool lawk, Random random,
+            BiomeConditions biomeToConsider, SimulationCache cache)
+        {
+            if (baseSpecies is not MicrobeSpecies { IsBacteria: true, PlayerSpecies: false } cell)
+                return null;
+
+            var shape = cell.Morphology;
+            if (shape.OrganicShare >= 15)
+                return null;
+
+            var next = shape with { OrganicShare = Math.Min(15, shape.OrganicShare + 5) };
+            double cost = shape.MutationCostTo(next);
+            if (cost > mp)
+                return null;
+
+            var mutant = cell.Clone(true);
+            mutant.Morphology = next;
+            return [new Mutant(mutant, mp - cost)];
+        }
+    }
+}

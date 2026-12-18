@@ -2162,6 +2162,12 @@ msgstr "Monitor:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Uniformly spread environmental food source of {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr "Dissolved organic matter"
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr "DOM"
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "No"
 
@@ -5419,6 +5425,12 @@ msgstr "Organelle unlocks enabled"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(some organelles will have unlock conditions needed to place them)"
+
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organic uptake"
+
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Allocate protein and membrane space to importing dissolved organic matter (DOM). This can feed your population between editor visits. It leaves less protein for metabolism and costs energy even in poor water. It cannot digest particles."
 
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr ""

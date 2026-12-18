@@ -13,6 +13,7 @@ internal sealed class ResourceUse
 {
     private readonly Dictionary<(int Patch, Compound Compound, string? Chunk), double> requests = new();
     private readonly Dictionary<int, OrganicReservoir.Stock> releases = new();
+    private readonly Dictionary<int, double> organicConsumption = new();
     private bool applied;
     private float sulfideSupply = 1;
 
@@ -33,6 +34,13 @@ internal sealed class ResourceUse
         if (requested <= 0)
             return;
 
+        if (supply.Organic != null)
+        {
+            // One organic leaf per patch. A second charge would spend the same opening stock twice.
+            organicConsumption.Add(patch.ID, requested);
+            return;
+        }
+
         var key = (patch.ID, supply.Compound, supply.Chunk);
         requests[key] = requests.GetValueOrDefault(key) + requested;
     }
@@ -50,7 +58,7 @@ internal sealed class ResourceUse
         var patches = world.Map.Patches;
         var balances = OrganicReservoir.Advance(OrganicReservoir.Describe(world.Map),
             patches.ToDictionary(p => p.Key, p => p.Value.CurrentSnapshot.OrganicMatter), releases,
-            OrganicReservoir.Reference);
+            OrganicReservoir.Reference, organicConsumption);
         foreach (var balance in balances)
             patches[balance.Patch].CurrentSnapshot.OrganicMatter = balance.Closing;
 

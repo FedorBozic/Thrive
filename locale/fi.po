@@ -2284,6 +2284,12 @@ msgstr "Solun täyttävä limainen aines. Solulima on sekoite ioneita, proteiine
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Tasaisesti jakautunut ympäristössä esiintyvä ruuanlähde: {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Ei"
 
@@ -6004,6 +6010,14 @@ msgstr ""
 "Keskittyneet mikrobit etsivät yhdisteitä, kappaleita ja saaliita pidemmän matkan päästä\n"
 "ja voivat olla kunnianhimoisempia löytyvien palasten keruussa.\n"
 "Responssiiviset mikrobit vaihtavat kohdetta nopeammin, jos ei niitä heti saa kiinni."
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Statistiikkaa organismista"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Näytä / piilota ympäristö ja yhdisteet"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

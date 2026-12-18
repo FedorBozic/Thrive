@@ -2228,6 +2228,12 @@ msgstr "Monitor:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Fonte ambientale di {0} sparsa uniformemente"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "No"
 
@@ -5903,6 +5909,16 @@ msgstr "Organuli"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(comincia ogni generazione vicino a una nuvola di glucosio)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Statistiche dell'organismo"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr ""
+"In questa sezione è riportato il bilancio totale (produzione - consumo) per ciascun composto.\n"
+"Ad esempio, per creare una cellula vegetale, il bilancio del glucosio deve essere abbastanza positivo."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

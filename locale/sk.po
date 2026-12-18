@@ -2176,6 +2176,12 @@ msgstr "Zobraziť názvy tlačidiel pri výbere častí"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Rovnomerne rozložený environmentálny zdroj potravy {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Nie"
 
@@ -5566,6 +5572,14 @@ msgstr "Organely"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(začni s oblakom glukózy v blízkosti každou generáciou)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Štatistika organizmu"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Zobraziť / skryť prostredie a zlúčeniny"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

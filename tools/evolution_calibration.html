@@ -34,11 +34,23 @@ compete for it. Compare their first allocation with their final share of cells.<
 <p>Supply used combines both strains in round one. Capacity is the first round’s energy-supported density of
 the variant. Refuge means the group blocks engulfment by this grazer. <span id="lossNote">Grazers affect avoidance scores only.</span></p>
 </section>
+<section id="uptake" hidden>
+<h2>Can transporters sustain a population?</h2>
+<p>Mean focal density (cells per &micro;L) after 24 rounds across seeds, including extinctions.
+Columns give the fraction of protein allocated to organic transport. Each strain starts at 100 cells per &micro;L.
+Mixed treatments add a competitor with 5% allocation.</p>
+<div class="scroll"><table><thead><tr><th>Carbon supply</th><th>Competitor</th>
+<th>0%</th><th>5%</th><th>10%</th><th>15%</th></tr></thead><tbody id="uptakeRows"></tbody></table></div>
+<p>Closed starts with 5,000 dissolved units. All other treatments start with 600 and receive 320 more
+at the end of each round. Shutdown ends that input after round eight. Only Retained, Gradual and Abrupt
+also get glucose, maintained throughout or withdrawn by round eight or five respectively.</p>
+<a class="test" href="uptake.csv">Download every strain, round and stock balance</a>
+</section>
 <section id="columns" hidden>
 <h2>Where does organic material accumulate?</h2>
 <p>Only the surface receives fresh material from the recovery experiments. Each column starts with
 25 dissolved units per layer unless indicated. The table averages closing stocks over all rounds,
-including extinct populations. Material cannot yet feed any cell.</p>
+including extinct populations. These transport controls disable feeding.</p>
 <div class="scroll"><table><thead><tr><th>Treatment</th><th>Surface</th><th>Middle</th><th>Deep</th>
 <th>Total</th></tr></thead><tbody id="columnRows"></tbody></table></div>
 <a class="test" href="columns.csv">Download every layer balance</a>
@@ -169,6 +181,18 @@ field('Grazer','Grazer volume',choices('Grazer'),5);
 if(live)field('Density','Grazer density (%)',choices('Density').filter(n=>n>0),200);
 field('Iron','Iron fraction',choices('Iron').filter(x=>x>=0),0.5);
 el('count').textContent=data.trials.toLocaleString()+' pairs · '+data.complete+' / '+data.expected+' worlds';
+if(data.uptake.length){
+ el('uptake').hidden=false;
+ for(const r of data.uptake){
+  const row=el('uptakeRows').insertRow();
+  row.insertCell().textContent=r.name;
+  row.insertCell().textContent=r.mixed?'5%':'None';
+  for(const n of r.final){
+   const cell=row.insertCell();cell.textContent=n.toFixed(1);
+   if(n>0&&n===Math.max(...r.final))cell.className='test';
+  }
+ }
+}
 if(data.columns.length){
  el('columns').hidden=false;
  const labels={Reference:'Reference',Closed:'No exchange',NoPrimordial:'No initial stock',

@@ -2182,6 +2182,12 @@ msgstr "Монитор:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Равномерно распределенный экологический источник {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Нет"
 
@@ -5459,6 +5465,14 @@ msgstr "Разблокировка органелл включена"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(Некоторые органеллы будут обладать определёнными требованиями для возможности ставить их)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Сколько повреждений, связанных с кислородом, ваша клетка может сократить до возникновения вредных эффектов. Если вы в биоме с кислородом, превышающем ваше сопротивление, вы получите негативные эффекты."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

@@ -2170,6 +2170,12 @@ msgstr "Монітор:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Рівномірно поширені у середовищі джерела їжі {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Ні"
 
@@ -5462,6 +5468,14 @@ msgstr "Ввімкнено відкриття органел"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(деякі органели матимуть умови відкриття, необхідні для їх розміщення)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Статистика Організму"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Скільки ушкодження киснем ваш вид здатен нівелювати до появлення негативних ефектів. Якщо на поточній ділянці надто велика кількість кисню у порівнянні з вашим опором, ви отримаєте негативні ефекти."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

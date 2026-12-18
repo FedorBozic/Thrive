@@ -63,6 +63,9 @@ public partial class EvolutionLab : Node
                     case "SulfurRich":
                         settings.HydrogenSulfideLevel = WorldGenerationSettings.CompoundLevel.VeryHigh;
                         break;
+                    case "NoUptake":
+                    case "GlucoseFade":
+                    case "FadeNoUptake":
                     case "FullSearch":
                     case "SulfurLate":
                     case "IronAdapted":
@@ -99,7 +102,10 @@ public partial class EvolutionLab : Node
 
             ++generation;
             var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, generation);
-            var run = Advance(world, seed, scenario == "FullSearch");
+            if (scenario is "GlucoseFade" or "FadeNoUptake" && generation >= 5)
+                FadeGlucose(world, generation);
+
+            var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake");
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
 
             var pause = File.Exists(Path.Combine(directory, "..", "PAUSE"));
@@ -116,10 +122,27 @@ public partial class EvolutionLab : Node
         }
     }
 
-    internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false)
+    // Remove a quarter of the G4 remainder per step, in addition to ordinary depletion.
+    // Continue enforcing zero after G8 in case an event or diffusion adds a new cloud.
+    internal static void FadeGlucose(GameWorld world, int generation)
+    {
+        float fraction = generation >= 8 ? 0 : (8 - generation) / (float)(9 - generation);
+        foreach (var patch in world.Map.Patches.Values)
+        {
+            if (!patch.Biome.ChangeableCompounds.TryGetValue(Compound.Glucose, out var glucose))
+                continue;
+
+            glucose.Density *= fraction;
+            patch.Biome.ModifyLongTermCondition(Compound.Glucose, glucose);
+        }
+    }
+
+    internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false,
+        bool disableOrganicUptake = false)
     {
         // Serial steps keep each worker independent of task scheduling. Match the explorer's application order.
-        var run = new AutoEvoRun(world, AutoEvoRun.GetGlobalCache(null, world.WorldSettings), seed)
+        var global = new AutoEvoGlobalCache(world.WorldSettings) { DisableOrganicUptake = disableOrganicUptake };
+        var run = new AutoEvoRun(world, global, seed)
         {
             ExhaustivePreySearch = exhaustivePreySearch,
             TrackMemoryInfo = true,

@@ -171,7 +171,7 @@ internal sealed class ResourceCompetition
             {
                 uptake *= PredationEffectivenessPressure.HandlingFactor(species, target, patch, cache);
             }
-            else if (supply.Compound != Compound.Invalid)
+            else if (supply.Compound != Compound.Invalid || supply.Organic != null)
             {
                 uptake *= 1 - 0.65 * PredationEffectivenessPressure.HuntingEffort(species);
             }

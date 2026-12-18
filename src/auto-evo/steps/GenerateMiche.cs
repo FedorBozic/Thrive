@@ -61,6 +61,9 @@ public class GenerateMiche : IRunStep
         phosphateMiche.AddChild(ammoniaMiche);
 
         AddGlucoseBranch(ammoniaMiche, globalCache);
+        if (!globalCache.DisableOrganicUptake && patch.CurrentSnapshot.OrganicMatter.Dissolved > 0)
+            ammoniaMiche.AddChild(new Miche(globalCache.OrganicPressure));
+
         AddIronBranch(ammoniaMiche, globalCache);
         AddHydrogenSulfideBranch(ammoniaMiche, globalCache);
         AddRadiationBranch(ammoniaMiche, globalCache);

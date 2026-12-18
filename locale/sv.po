@@ -2279,6 +2279,12 @@ msgstr "Det slemiga inre av en cell. Cytoplasman är den grundläggande blandnin
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Jämnt spridd miljömatkälla av {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr ""
 
@@ -5986,6 +5992,14 @@ msgstr ""
 "och har större sannolikhet att kämpa emot när rovdjur attackerar.\n"
 "Fredliga mikrober attackerar inte andra över större avstånd\n"
 "och har lägre sannolikhet att använda gifter mot rovdjur."
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organismstatistik"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Hjälp"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

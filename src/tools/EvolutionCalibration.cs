@@ -37,6 +37,11 @@ internal static class EvolutionCalibration
         File.Move(columns + ".tmp", columns, true);
         File.WriteAllText(recovery + ".tmp", JsonSerializer.Serialize(shortages));
         File.Move(recovery + ".tmp", recovery, true);
+        var uptake = Path.Combine(directory, "uptake.json");
+        using (var output = File.Create(uptake + ".tmp"))
+            JsonSerializer.Serialize(output, RunUptake(seed));
+
+        File.Move(uptake + ".tmp", uptake, true);
         var invasions = Path.Combine(directory, "invasions.json");
         File.WriteAllText(invasions + ".tmp", JsonSerializer.Serialize(RunInvasions(seed)));
         File.Move(invasions + ".tmp", invasions, true);
@@ -647,6 +652,126 @@ internal static class EvolutionCalibration
         }
     }
 
+    /// <summary>
+    ///   Replay consumer histories in a closed patch. A prescribed independent producer adds
+    ///   DOM at the end of a round. No energy or glucose is credited for that input until uptake.
+    /// </summary>
+    internal static IEnumerable<UptakeRound> RunUptake(long seed)
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var global = world.AutoEvoGlobalCache;
+        var cache = new SimulationCache(world.WorldSettings);
+        bool strict = world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
+        OrganicReservoir.Site[] column = [new(patch.ID, 0, 0, 200, [])];
+        var opening = new Dictionary<int, OrganicReservoir.Stock>();
+        var release = new Dictionary<int, OrganicReservoir.Stock>();
+        var consumption = new Dictionary<int, double>();
+        foreach (var treatment in new[] { "Closed", "Producer", "Shutdown", "Retained", "Gradual", "Abrupt" })
+        {
+            foreach (int share in new[] { 0, 5, 10, 15 })
+            {
+                foreach (bool mixed in new[] { false, true })
+                {
+                    var focal = CreateCell(1, new Design(Organic: share));
+                    var rival = CreateCell(2, new Design(Organic: 5));
+                    long count = 100;
+                    long other = mixed ? 100 : 0;
+                    patch.SpeciesInPatch.Clear();
+                    patch.AddSpecies(focal, count);
+                    if (mixed)
+                        patch.AddSpecies(rival, other);
+
+                    patch.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(
+                        treatment == "Closed" ? 5000 : 600, 0);
+                    SetCloud(patch, Compound.Glucose, 1);
+                    var tree = new GenerateMiche(patch, cache, global).GenerateMicheTree(global);
+                    var leaves = new List<Miche>();
+                    tree.GetLeafNodes(leaves, n => n.Pressure == global.GlucoseCloudPressure ||
+                        n.Pressure == global.OrganicPressure);
+                    if (leaves.Count != 2)
+                        throw new InvalidDataException("Missing carbon sources in uptake experiment");
+
+                    var competition = new ResourceCompetition();
+                    for (int round = 1; round <= 24; ++round)
+                    {
+                        float glucose = treatment switch
+                        {
+                            "Retained" => 1,
+                            "Gradual" => Math.Clamp((8 - round) / 4.0f, 0, 1),
+                            "Abrupt" when round <= 4 => 1,
+                            _ => 0,
+                        };
+                        double input = treatment == "Closed" || (treatment == "Shutdown" && round > 8) ? 0 : 320;
+                        SetCloud(patch, Compound.Glucose, glucose);
+                        cache.Clear();
+                        opening[patch.ID] = patch.CurrentSnapshot.OrganicMatter;
+                        competition.Opening[focal] = count;
+                        competition.Opening[rival] = other;
+                        competition.Prepare(leaves, patch, cache);
+                        float food = 0;
+                        float competitorFood = 0;
+                        float sugar = 0;
+                        float competitorSugar = 0;
+                        for (int i = 0; i < leaves.Count; ++i)
+                        {
+                            var supply = competition.Supplies[i];
+                            competition.Score(leaves[i], supply, patch, cache, strict);
+                            foreach (var claim in competition.Claims)
+                            {
+                                if (claim.Species == focal)
+                                {
+                                    if (supply.Organic != null)
+                                    {
+                                        food += claim.Energy;
+                                    }
+                                    else
+                                    {
+                                        sugar += claim.Energy;
+                                    }
+                                }
+                                else if (supply.Organic != null)
+                                {
+                                    competitorFood += claim.Energy;
+                                }
+                                else
+                                {
+                                    competitorSugar += claim.Energy;
+                                }
+                            }
+
+                            if (leaves[i].Pressure == global.OrganicPressure)
+                                consumption[patch.ID] = supply.Withdrawal((double)food + competitorFood);
+                        }
+
+                        var a = Select(focal, count, food, sugar);
+                        var b = Select(rival, other, competitorFood, competitorSugar);
+                        release[patch.ID] = new OrganicReservoir.Stock(input + a.Release.Dissolved +
+                            b.Release.Dissolved, a.Release.Particulate + b.Release.Particulate);
+                        var change = OrganicReservoir.Advance(column, opening, release, OrganicReservoir.Reference,
+                            consumption)[0];
+                        yield return new UptakeRound(seed, treatment, share, mixed, round, glucose, input,
+                            a, b, change);
+
+                        patch.CurrentSnapshot.OrganicMatter = change.Closing;
+                        count = a.Selected;
+                        other = b.Selected;
+                    }
+                }
+            }
+        }
+
+        Consumer Select(MicrobeSpecies cell, long previous, float dom, float sugar)
+        {
+            float cost = MichePopulation.CalculateIndividualCost(cell, patch.Biome, cache);
+            long capacity = PopulationDynamics.Capacity(dom + sugar, cost);
+            var energy = cache.GetEnergyBalanceForSpecies(cell, patch.Biome);
+            return new Consumer(previous, dom, sugar, cost, capacity, PopulationDynamics.Advance(previous, capacity),
+                energy.FinalBalanceStationary,
+                OrganicMatterFlux.Estimate(previous, capacity, 0, cell.BiomassPerCell, OrganicMatterFlux.Reference));
+        }
+    }
+
     // Replay one accepted producer at the surface of a three-layer column. Deeper layers
     // have no residents. Reset every inventory at the start of each independent history.
     internal static IEnumerable<ColumnTrial> RunColumns(List<Recovery> recovery, List<OrganicTrial> material)
@@ -727,7 +852,8 @@ internal static class EvolutionCalibration
         var cell = new MicrobeSpecies(id, "Calibration", $"cell{id}")
         {
             MembraneType = parameters.GetMembrane("single"),
-            Morphology = new MorphologySettings(0, 0, 0, design.Volume - 100, TransportChange: design.Transport),
+            Morphology = new MorphologySettings(0, 0, 0, design.Volume - 100, TransportChange: design.Transport,
+                OrganicShare: design.Organic),
             ColonySize = design.Size,
             CompactColony = design.Compact,
             IsBacteria = true,
@@ -801,6 +927,12 @@ internal static class EvolutionCalibration
         float Stock, float Available, double Consumed, long Opening, long Resident, float Energy, float Other,
         float Cost, float OtherCost, long Capacity, long OtherCapacity, long Selected, long OtherSelected);
 
+    internal sealed record Consumer(long Opening, float Organic, float Glucose, float Cost, long Capacity,
+        long Selected, float StationaryBalance, OrganicMatterFlux Release);
+
+    internal sealed record UptakeRound(long Seed, string Treatment, int Share, bool Mixed, int Round, float Glucose,
+        double Input, Consumer Focal, Consumer Rival, OrganicReservoir.Balance Balance);
+
     internal sealed record ColumnTrial(int RecoveryIndex, string Treatment, OrganicReservoir.Rates Rates,
         OrganicReservoir.Balance[] Changes);
 
@@ -811,5 +943,5 @@ internal static class EvolutionCalibration
         int Round, float Stock, long Opening, float Energy, float Cost, long Capacity, long Killed, long Selected);
 
     private sealed record Design(int Volume = 100, int Transport = 0, int Quality = 0, int Bias = 0, int Size = 1,
-        bool Compact = false, float IronShare = -1);
+        bool Compact = false, float IronShare = -1, int Organic = 0);
 }

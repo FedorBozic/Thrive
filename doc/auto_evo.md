@@ -325,7 +325,7 @@ Only the last successful competition pass contributes. Split founders enter
 with their own assigned cells and unit mass. Migration, player adjustments
 and the mass difference between parent and offspring designs fall outside
 this boundary. The lab records individual contributions. The world receives
-the aggregate release, but no consumer can use it yet.
+the aggregate release after selection, ready for the next step.
 
 Let N denote the opening count after splitting, K food-supported capacity,
 H actual kills and V the survivors after the viability threshold. Reconstruct
@@ -353,9 +353,8 @@ For each cohort, opening biomass plus required synthesis equals selected
 biomass plus material below threshold, ingested biomass, dissolved release
 and particulate release. Synthesis includes recruitment, replacement and
 live release. This is a structural material balance within one cohort.
-There is no conversion between these units and glucose amounts, elemental
-carbon or ATP. A future recycling model must fund production, account for
-respiratory losses and avoid charging the same detritus to multiple consumers.
+The ledger uses relative biomass. Its energy yield is a tuning parameter.
+It gives no conversion to glucose concentration or elemental carbon.
 
 ##### Persistent organic stocks
 
@@ -369,7 +368,8 @@ saves both pools, including zeros. Neither pool has a replenishment target.
 step. Predictions record releases only in their own results. Empty patches
 still exchange and lose material. Perform these operations in order.
 
-1. Mineralise 20% of opening DOM and 5% of opening POM. Convert another
+1. Debit consumed DOM once using final allocation after founder rejection.
+   Mineralise 20% of remaining DOM and 5% of opening POM. Convert another
    15% of opening POM into DOM. These losses represent a terminal sink
    outside the organic ledger. They do not credit ambient compounds or ATP.
 2. Exchange dissolved material across each connection. Transfer 25% of
@@ -384,6 +384,33 @@ still exchange and lose material. Perform these operations in order.
    this step and a cell's death cannot support the same selection round.
 
 These percentages are provisional step fractions, independent of real
-elapsed time. Organic stocks never enter a feeding budget, and they remain
-separate from existing marine snow, cloud and mineral resources. The next
-step can inspect only the closing stock, never the accumulated sum of releases.
+elapsed time. Organic stocks remain separate from existing marine snow,
+cloud and mineral resources. POM can supply food only after dissolution
+and a subsequent selection step.
+
+##### Bacterial uptake of dissolved organics
+
+Bacteria can allocate 0, 5, 10 or 15 percentage points of their protein
+budget to organic transporters. The ancestor and older saves start at zero.
+The first step costs 25 MP including 20 MP to acquire transport. Each
+further step costs 5 MP. Transporters use membrane space and displace
+metabolic protein. A wild lineage can acquire them through the DOM niche
+or reduce expression as part of general mutation. Players can set this
+allocation in the bacterial editor. Uptake occurs between editor visits
+and creates no glucose cloud or immediate ATP in the live stage.
+
+Each patch offers half its opening DOM once to all eligible competitors.
+Processing consumes 25% of the gross 0.96 energy per biomass unit, leaving
+0.72. With allocation A and opening DOM D, transport per cell is capped at
+9 times exposed area relative to the ancestor times A / (A + 5).
+Membrane crowding, absorption and colony contacts modify that area.
+Cap net energy by four times the existing glucose-to-ATP throughput,
+then multiply by D / (D + 120). Glucose supplies no energy to this route.
+Ordinary viability, effort, competition and population limits still apply.
+
+All lineages pay for balanced turnover and leakage at the gross yield
+per unit of biomass. Carriers additionally pay 0.01 per allocation point
+per unit of biomass. Their pre-surcharge cost has a floor of 0.96 per
+biomass unit. This limits the biomass a recycled unit can support even
+when maintenance costs are low. Unused substrate stays in the inventory
+and is subject to mineralisation and exchange as usual.

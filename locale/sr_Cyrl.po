@@ -2282,6 +2282,12 @@ msgstr "Лепљива унутрашњост ћелије. Цитоплазма
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr ""
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr ""
 
@@ -5970,6 +5976,14 @@ msgstr "Органеле"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "Избодите друге ћелије са ово."
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Додајте ново везивање тастера"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

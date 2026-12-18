@@ -2248,6 +2248,12 @@ msgstr "Apraksts:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Vienmērīgi izplatīja vides pārtikas avotu {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr ""
 
@@ -5947,6 +5953,14 @@ msgstr ""
 "Koncentrēti mikrobi meklēs gabalus vai upurus tālas distances\n"
 "un visticamāk būs ambiciozāki par gabaliem.\n"
 "Atsaucīgi mikrobi ātrāk pāries uz jauniem mērķiem."
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organisma statistika"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Apskatiet detalizētu informāciju aiz pareģošanas"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

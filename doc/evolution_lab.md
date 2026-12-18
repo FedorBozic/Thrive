@@ -23,6 +23,15 @@ Worlds use consecutive signed 64-bit seeds. `Default` uses normal world settings
 `IronRich` and `SulfurRich` set the iron or hydrogen sulfide level to VeryHigh respectively.
 Use the same seeds in different folders to compare scenarios.
 
+To separate organic uptake from the synthesis cost and glucose effects,
+run four cases at the same seeds. `Default` enables uptake. `NoUptake`
+removes the dissolved food niche while retaining stock dynamics and
+synthesis costs. `GlucoseFade` and `FadeNoUptake` repeat those cases
+with a cloud intervention before selection. Scale remaining glucose
+density by 3/4 at generation 5, 2/3 at 6, 1/2 at 7 and zero from 8
+onward in every patch. Normal depletion continues. Check cloud awards
+at selection, as later world events can change the census stock.
+
 `SulfurAdapted` keeps default world chemistry. Immediately after the generation 3
 census it adds one standard expression unit of chemosynthesizing proteins to
 the living player bacterium. The first affected census is generation 4. It
@@ -131,7 +140,7 @@ scores for both strains, followed by final densities. `Used` is the first
 round's combined awarded fraction. `Share` is the final fraction belonging
 to the variant. If both go extinct it is stored as zero and displayed as
 undefined. Each worker publishes `trials.json`, `hunts.json`, `specialists.json`,
-`withdrawal.json`, `recovery.json`, `invasions.json`, `organic.json`, `columns.json` and a progress
+`withdrawal.json`, `recovery.json`, `invasions.json`, `organic.json`, `columns.json`, `uptake.json` and a progress
 marker when finished.
 Pause and resume operate between matrices. Choose a fresh
 folder to change the number of rounds. Repeated outcomes in similar vent
@@ -172,6 +181,23 @@ sensitivity tests. None of these values has been fitted to real ecosystems.
 The worker writes `organic.json` with a zero-based index into `recovery.json`.
 The report checks each treatment against that round and exports the joined
 observations as `Calibration/organic.csv` when using that output directory.
+
+### Organic uptake controls
+
+`uptake.json` and the combined `uptake.csv` give 24 rounds for each combination
+of treatment, transporter allocation (0, 5, 10 or 15%) and competition.
+Each strain starts at 100 cells per microlitre. Mixed trials add a 5%
+competitor. Closed starts at 5,000 dissolved units with no other source.
+Producer starts at 600 and adds 320 after each round. This external input
+represents an independent producer. Shutdown stops adding it after round 8.
+Retained, Gradual and Abrupt use the Producer input plus a glucose cloud
+reset to stock 1 each round. Gradual lowers that target by 0.25 per round
+from round 5 to zero at 8. Abrupt sets it to zero from round 5.
+
+The reporter verifies both populations, capacity, energy, releases and
+stock balances including rounds after extinction. Use FocalStationaryBalance
+to distinguish ATP failure from food shortage. The dashboard averages
+final focal density across seeds, including zeros.
 
 ### Organic stock controls
 
@@ -444,17 +470,22 @@ when estimating release in a crash.
 
 ### Organic stock accounting
 
-`Reservoir` version 1 stores the patch graph, depth intervals, rates and
-closing stocks. After generation zero it also stores one balance per patch,
+`Reservoir` versions 1 and 2 store the patch graph, depth intervals, rates and
+closing stocks. After generation zero each record includes one balance per patch,
 including patches with no cells. The reporter reconstructs both pools
 from the previous census, the local release and all connected neighbours.
 An incomplete or inconsistent balance fails the report. Older experiments
 with no inventory can still be read.
 
 Each world's `reservoirs.csv` records opening stocks, local releases, inflows,
-outflows, dissolution, mineralisation and closing stocks. For each phase
+outflows, consumption, dissolution, mineralisation and closing stocks. For each phase
 the closing amount equals opening plus local release and net inflow minus
-mineralisation, plus dissolution for DOM or minus dissolution for POM.
+mineralisation and consumption, plus dissolution for DOM or minus dissolution for POM.
+Version 2 checks `consumedDOM` against the awarded energy of eligible
+carriers, including founders, before decay or exchange. `organicEnergy`
+is the net award after `processingLoss`. `organicConsumers` counts paid
+patch cohorts at selection. `importers` and `importerPopulation` count
+carrier species and their cells at the later census.
 Only opening stock is present at selection. Do not use closing stock or
 release to estimate availability to that same cohort.
 

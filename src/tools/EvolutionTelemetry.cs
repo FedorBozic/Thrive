@@ -29,8 +29,11 @@ internal static class EvolutionTelemetry
             ReservoirMs = results?.ResourceUse.ReservoirMilliseconds ?? 0,
             Reservoir = new
             {
-                Version = 1,
+                Version = 2,
                 Rates = OrganicReservoir.Reference,
+                DissolvedOrganicPressure.AccessibleFraction,
+                DissolvedOrganicPressure.ProcessingFraction,
+                DissolvedOrganicPressure.NetYield,
                 Sites = OrganicReservoir.Describe(world.Map),
                 Stocks = world.Map.Patches.ToDictionary(p => p.Key, p => p.Value.CurrentSnapshot.OrganicMatter),
                 Changes = results?.ResourceUse.OrganicBalances,
@@ -85,6 +88,7 @@ internal static class EvolutionTelemetry
                 s.Morphology.Curvature,
                 s.Morphology.GrowthShare,
                 s.Morphology.TransportShare,
+                s.Morphology.OrganicShare,
                 s.Physiology,
                 Systems = s.Organelles.Organelles.Select(o => new
                 {
@@ -166,6 +170,7 @@ internal static class EvolutionTelemetry
                 Compound = leaf.Pressure switch
                 {
                     EnvironmentalCompoundPressure environment => environment.GetUsedCompoundType().ToString(),
+                    DissolvedOrganicPressure => "DOM",
                     CompoundCloudPressure cloud => cloud.GetUsedCompoundType().ToString(),
                     ChunkCompoundPressure chunk => chunk.GetUsedCompoundType().ToString(),
                     _ => null,

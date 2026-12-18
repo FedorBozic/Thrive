@@ -15,7 +15,8 @@ public static class OrganicReservoir
     public static Rates Reference => new(0.20, 0.05, 0.15, 0.25, 0.30);
 
     public static Balance[] Advance(Site[] sites, IReadOnlyDictionary<int, Stock> opening,
-        IReadOnlyDictionary<int, Stock> releases, Rates rates)
+        IReadOnlyDictionary<int, Stock> releases, Rates rates,
+        IReadOnlyDictionary<int, double>? consumption = null)
     {
         if (!Fraction(rates.DissolvedLoss) || !Fraction(rates.ParticleLoss) || !Fraction(rates.Dissolution) ||
             !Fraction(rates.Diffusion) || !Fraction(rates.Sinking) || rates.ParticleLoss + rates.Dissolution > 1)
@@ -40,11 +41,17 @@ public static class OrganicReservoir
             if (!start.Valid || !release.Valid)
                 throw new ArgumentException("Invalid organic stock or release");
 
-            var mineralised = new Stock(start.Dissolved * rates.DissolvedLoss, start.Particulate * rates.ParticleLoss);
+            double consumed = consumption?.GetValueOrDefault(site.ID) ?? 0;
+            if (!double.IsFinite(consumed) || consumed < 0 || consumed > start.Dissolved)
+                throw new ArgumentException("Invalid organic withdrawal", nameof(consumption));
+
+            double remaining = start.Dissolved - consumed;
+            var mineralised = new Stock(remaining * rates.DissolvedLoss, start.Particulate * rates.ParticleLoss);
             double converted = start.Particulate * rates.Dissolution;
-            mobile[i] = new Stock(start.Dissolved - mineralised.Dissolved + converted,
+            mobile[i] = new Stock(remaining - mineralised.Dissolved + converted,
                 Math.Max(0, start.Particulate - mineralised.Particulate - converted));
-            balances[i] = new Balance(site.ID, start, release, mineralised, converted, default, default, default);
+            balances[i] = new Balance(site.ID, start, release, mineralised, converted, default, default, default,
+                consumed);
         }
 
         for (int i = 0; i < ordered.Length; ++i)
@@ -123,5 +130,5 @@ public static class OrganicReservoir
         double Diffusion, double Sinking);
 
     public readonly record struct Balance(int Patch, Stock Opening, Stock Release, Stock Mineralised,
-        double Dissolution, Stock Inflow, Stock Outflow, Stock Closing);
+        double Dissolution, Stock Inflow, Stock Outflow, Stock Closing, double Consumed = 0);
 }

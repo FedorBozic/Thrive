@@ -2182,6 +2182,12 @@ msgstr "Monitor:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Jednolicie rozprowadź środowiskowe źródło {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Nie"
 
@@ -5481,6 +5487,16 @@ msgstr "Włączono odblokowywanie organelli"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(niektóre organelle będą mieć warunki odblokowania wymagane dla ich umieszczenia)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Statystyki Organizmu"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr ""
+"Ta część pokazuje bilans całkowity (produkcja - konsumpcja) dla każdego związku.\n"
+"Na przykład by stworzyć komórkę roślinną, bilans glukozy powinien być pozytywny z zapasem."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

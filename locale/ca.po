@@ -2233,6 +2233,12 @@ msgstr "La lipasa permet a la cèl·lula digerir la major part de membranes. La 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Font d'alimentació distribuïda uniformament de {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "No"
 
@@ -5893,6 +5899,14 @@ msgstr "Orgànuls"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(comença cada generació amb un núvol de glucosa gratuït proper)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Estadístiques de la Cèl·lula"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Mostrar / amagar l'entorn i els compostos"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

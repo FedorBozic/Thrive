@@ -15,7 +15,7 @@ public partial class CellEditorComponent :
     HexEditorComponentBase<ICellEditorData, CombinedEditorAction, EditorAction, OrganelleTemplate, CellType>,
     ICellEditorComponent, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     [Export]
     public bool IsMulticellularEditor;
@@ -114,6 +114,8 @@ public partial class CellEditorComponent :
 
     private Slider growthSlider = null!;
     private Slider transportSlider = null!;
+    private Slider organicSlider = null!;
+    private Label organicValue = null!;
     private Label growthValue = null!;
     private Label transportValue = null!;
     private Label metabolismValue = null!;
@@ -831,7 +833,8 @@ public partial class CellEditorComponent :
         newName = reader.ReadString() ?? throw new NullArchiveObjectException();
         colour = reader.ReadColor();
         rigidity = reader.ReadFloat();
-        morphology = version >= 2 ? MorphologySettings.Read(reader, version >= 3, version >= 4) : default;
+        morphology = version >= 2 ?
+            MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5) : default;
         editedMicrobeOrganelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         PendingEndosymbiontPlace = reader.ReadObjectOrNull<EndosymbiontPlaceActionData>();
 
@@ -1863,6 +1866,8 @@ public partial class CellEditorComponent :
     {
         growthSlider = morphologyPanel.GetNode<Slider>("Growth");
         transportSlider = morphologyPanel.GetNode<Slider>("Transport");
+        organicSlider = morphologyPanel.GetNode<Slider>("Organic");
+        organicValue = morphologyPanel.GetNode<Label>("OrganicRow/Value");
         growthValue = morphologyPanel.GetNode<Label>("GrowthRow/Value");
         transportValue = morphologyPanel.GetNode<Label>("TransportRow/Value");
         metabolismValue = morphologyPanel.GetNode<Label>("MetabolismRow/Value");
@@ -1881,6 +1886,7 @@ public partial class CellEditorComponent :
         var sliders = new[]
         {
             sizeSlider, elongationSlider, taperSlider, curvatureSlider, growthSlider, transportSlider,
+            organicSlider,
         };
 
         foreach (var slider in sliders)
@@ -2017,7 +2023,8 @@ public partial class CellEditorComponent :
     private MorphologySettings GetSliderMorphology()
     {
         return new MorphologySettings((int)elongationSlider.Value, (int)taperSlider.Value, (int)curvatureSlider.Value,
-            (int)sizeSlider.Value, (int)growthSlider.Value, (int)transportSlider.Value);
+            (int)sizeSlider.Value, (int)growthSlider.Value, (int)transportSlider.Value,
+            (int)organicSlider.Value);
     }
 
     private void CommitMorphology(MorphologySettings requested)
@@ -2053,6 +2060,8 @@ public partial class CellEditorComponent :
 
         growthSlider.SetValueNoSignal(value.GrowthChange);
         transportSlider.SetValueNoSignal(value.TransportChange);
+        organicSlider.SetValueNoSignal(value.OrganicShare);
+        organicValue.Text = $"{value.OrganicShare}%";
         var budget = CalculatePhysiology(value);
         ShowLoad(interiorValue, budget.CytoplasmLoad);
         ShowLoad(surfaceValue, budget.MembraneLoad);

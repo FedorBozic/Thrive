@@ -2192,6 +2192,12 @@ msgstr "Skærm:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Spred {0} miljømæssige madkilder ligeligt"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Nej"
 
@@ -5527,6 +5533,14 @@ msgstr "Organel oplåsning aktiveret"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(nogle organeller har oplåsnings krav som skal mødes før de kan placeres)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organismestatistik"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Hvor meget ilt-baseret skade din art kan afbøde før effekten bliver skadefuld. Hvis du er i en patch med for meget ilt i forhold til din resistens, vil det have negative konsekvenser."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

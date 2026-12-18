@@ -16,7 +16,8 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "Calibration")
+SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch",
+             "NoUptake", "GlucoseFade", "FadeNoUptake", "Calibration")
 
 
 def publish(path, content):
@@ -277,7 +278,7 @@ def resource_metrics(ledger):
             continue
         if energy < available * 0.99999:
             counts["uptakeLimited"] += 1
-        if source["MaxWithdrawal"] > 0:
+        if source["MaxWithdrawal"] > 0 and source.get("Compound") != "DOM":
             key = (source["Patch"], source["Compound"], source["Chunk"])
             requests[key] = requests.get(key, 0) + source["MaxWithdrawal"] * min(1, energy / available)
 
@@ -609,18 +610,66 @@ def check_stock(observed, expected, context):
         raise ValueError(f"Organic inventory mismatch at {context}: {observed} vs {expected}")
 
 
-def reservoir_rows(sites, opening, releases, rates, changes):
+DOM_FRACTION = 0.5
+DOM_YIELD = 0.72
+DOM_PROCESSING = 0.25
+
+
+def organic_withdrawals(sample, opening):
+    """Check that a pool was awarded once, exclusively to existing bacterial importers."""
+    ledger = sample["Accounting"]
+    outcomes = {(o["Patch"], o["ID"], o["Founder"]): o for o in ledger["Outcomes"]}
+    withdrawals = {}
+    consumers = set()
+    energy = 0
+    for source in ledger["Budgets"]:
+        if source["Compound"] != "DOM":
+            continue
+        i = source["Patch"]
+        if i in withdrawals or i not in opening or source["Pressure"] != "DissolvedOrganicPressure":
+            raise ValueError("Invalid or repeated organic food source")
+        pool = opening[i][0]
+        check_stock((source["Stock"], source["MaxWithdrawal"]), (pool, pool * DOM_FRACTION), "DOM stock")
+        available = pool * DOM_FRACTION * DOM_YIELD
+        amount = math.fsum(a["Energy"] for a in source["Awards"])
+        if (not 0 < source["Available"] or not 0 <= source["Allocated"] or
+                not math.isclose(source["Available"], available, rel_tol=1e-6, abs_tol=1e-9) or
+                not 0 <= amount <= available * 1.000001):
+            raise ValueError("Invalid organic energy budget")
+        for award in source["Awards"]:
+            key = (i, award["ID"], award["Founder"])
+            cohort = outcomes.get(key)
+            if (key in consumers or not cohort or not cohort["Eligible"] or cohort["Opening"] <= 0 or
+                    not 0 < cohort["OrganicShare"] <= 15 or not 0 < award["Energy"] <= award["Limit"] * 1.000001):
+                raise ValueError("Ineligible or overpaid organic consumer")
+            consumers.add(key)
+        energy += amount
+        # Allocated retains the double sum of single-precision awards before JSON rounding.
+        if not math.isclose(amount, source["Allocated"], rel_tol=1e-6, abs_tol=1e-9):
+            raise ValueError("Organic awards do not match the withdrawal")
+        withdrawals[i] = pool * DOM_FRACTION * min(1, source["Allocated"] / source["Available"]) if amount else 0
+    return withdrawals, energy, len(consumers)
+
+
+def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None):
     """Audit every source, destination, chemical transformation and final amount."""
     by_id = {s["ID"]: s for s in sites}
     records = {r["Patch"]: r for r in changes}
     if (len(by_id) != len(sites) or len(records) != len(changes) or by_id.keys() != records.keys()
             or by_id.keys() != opening.keys() or not releases.keys() <= by_id.keys()):
         raise ValueError("Missing or duplicated organic inventory records")
+    withdrawals = withdrawals or {}
+    if not withdrawals.keys() <= by_id.keys():
+        raise ValueError("Organic consumption outside the patch map")
     mobile = {}
     inflow = {i: [0.0, 0.0] for i in by_id}
     outflow = {i: [0.0, 0.0] for i in by_id}
     for i, (d, p) in opening.items():
-        mobile[i] = (d * (1 - rates["DissolvedLoss"]) + p * rates["Dissolution"],
+        taken = withdrawals.get(i, 0)
+        check_stock([records[i].get("Consumed", 0)], [taken], f"patch {i} withdrawal")
+        if not 0 <= taken <= DOM_FRACTION * d:
+            raise ValueError("Overdrawn DOM inventory")
+        mobile[i] = ((d - taken) * (1 - rates["DissolvedLoss"]) + p * rates["Dissolution"],
                      p * (1 - rates["ParticleLoss"] - rates["Dissolution"]))
     for i, s in by_id.items():
         adjacent = s["Adjacent"]
@@ -645,10 +694,10 @@ def reservoir_rows(sites, opening, releases, rates, changes):
     for i, r in records.items():
         d, p = opening[i]
         release = releases.get(i, (0, 0))
-        mineralised = d * rates["DissolvedLoss"], p * rates["ParticleLoss"]
+        mineralised = (d - withdrawals.get(i, 0)) * rates["DissolvedLoss"], p * rates["ParticleLoss"]
         closing = tuple(mobile[i][k] + inflow[i][k] - outflow[i][k] + release[k] for k in (0, 1))
         check_stock([r["Dissolution"]], [p * rates["Dissolution"]], f"patch {i} dissolution")
-        row = dict(patch=i, dissolution=r["Dissolution"])
+        row = dict(patch=i, dissolution=r["Dissolution"], consumedDOM=r.get("Consumed", 0))
         for field, expected in (("Opening", opening[i]), ("Release", release), ("Mineralised", mineralised),
                                 ("Inflow", inflow[i]), ("Outflow", outflow[i]), ("Closing", closing)):
             observed = stock_pair(r[field])
@@ -665,8 +714,12 @@ def reservoir_metrics(sample, previous, patches):
     ledger = sample.get("Reservoir")
     if ledger is None and previous is None:
         return {}, None, []
-    if not ledger or ledger["Version"] != 1 or ledger["Rates"] != RESERVOIR_RATES:
+    if not ledger or ledger["Version"] not in (1, 2) or ledger["Rates"] != RESERVOIR_RATES:
         raise ValueError("Missing or unsupported organic inventory")
+    withdrawals, organic_energy, consumers = {}, 0, 0
+    if ledger["Version"] == 2:
+        check_stock([ledger[k] for k in ("AccessibleFraction", "NetYield", "ProcessingFraction")],
+                    [DOM_FRACTION, DOM_YIELD, DOM_PROCESSING], "uptake rates")
     sites = ledger["Sites"]
     stocks = {int(k): stock_pair(v) for k, v in ledger["Stocks"].items()}
     by_id = {p["ID"]: p for p in sample["Patches"]}
@@ -681,7 +734,9 @@ def reservoir_metrics(sample, previous, patches):
         if previous is None or previous[0] != sites:
             raise ValueError("Missing or changed organic inventory map")
         releases = {i: (r["dissolved"], r["particulate"]) for i, r in patches.items()}
-        changes = reservoir_rows(sites, previous[1], releases, ledger["Rates"], ledger["Changes"])
+        if ledger["Version"] == 2:
+            withdrawals, organic_energy, consumers = organic_withdrawals(sample, previous[1])
+        changes = reservoir_rows(sites, previous[1], releases, ledger["Rates"], ledger["Changes"], withdrawals)
         for site in sites:
             i = site["ID"]
             row = changes[i]
@@ -695,6 +750,12 @@ def reservoir_metrics(sample, previous, patches):
                    dissolvedFromParticles=math.fsum(r["dissolution"] for r in entries),
                    domExchange=math.fsum(r["InflowDOM"] for r in entries),
                    pomSinking=math.fsum(r["InflowPOM"] for r in entries), reservoirMs=sample["ReservoirMs"])
+    if ledger["Version"] == 2:
+        importers = [s for s in sample["Species"] if s["IsBacteria"] and s["OrganicShare"] > 0]
+        metrics.update(consumedDOM=math.fsum(withdrawals.values()), organicEnergy=organic_energy,
+                       processingLoss=organic_energy * DOM_PROCESSING / (1 - DOM_PROCESSING),
+                       organicConsumers=consumers, importers=len(importers),
+                       importerPopulation=sum(s["Population"] for s in importers))
     return metrics, (sites, stocks), entries
 
 
@@ -1140,6 +1201,59 @@ def invasion_trials(folder, seed):
     return rows
 
 
+UPTAKE_ARMS = ("Closed", "Producer", "Shutdown", "Retained", "Gradual", "Abrupt")
+
+
+def uptake_trials(folder, seed):
+    """Validate closed, subsidised and glucose-dependent histories including post-extinction rounds."""
+    raw = json.loads((folder / "uptake.json").read_text(encoding="utf-8"))
+    patch = raw[0]["Balance"]["Patch"] if raw else 0
+    sites = [dict(ID=patch, Region=0, Top=0, Bottom=200, Adjacent=[])]
+    trajectories = {}
+    for row in raw:
+        name, share, mixed, step = (row[k] for k in ("Treatment", "Share", "Mixed", "Round"))
+        key = name, share, mixed
+        last, count, rival, stock = trajectories.get(key, (0, 100, 100 if mixed else 0,
+                                                          (5000 if name == "Closed" else 600, 0)))
+        if (name not in UPTAKE_ARMS or share not in (0, 5, 10, 15) or not isinstance(mixed, bool) or
+                row["Seed"] != seed or step != last + 1 or step > 24):
+            raise ValueError(f"Invalid DOM history in {folder}")
+        glucose = 1 if name == "Retained" or (name == "Abrupt" and step <= 4) else 0
+        if name == "Gradual":
+            glucose = min(1, max(0, (8 - step) / 4))
+        subsidy = 0 if name == "Closed" or (name == "Shutdown" and step > 8) else 320
+        if row["Input"] != subsidy or row["Glucose"] != glucose:
+            raise ValueError(f"Incorrect carbon supply in {folder}")
+        entry = {k: v for k, v in row.items() if k not in ("Focal", "Rival", "Balance")}
+        balance = row["Balance"]
+        for label, expected, investment in (("Focal", count, share), ("Rival", rival, 5)):
+            cell = row[label]
+            food, sugar = cell["Organic"], cell["Glucose"]
+            if (cell["Opening"] != expected or not 0 <= food or not 0 <= sugar or
+                    (not glucose and sugar) or (not investment and food) or (not expected and food + sugar) or
+                    cell["Cost"] <= 0 or not balanced_flux(cell["Release"], ORGANIC_RATES, expected,
+                                                          cell["Capacity"], 0, cell["Selected"])):
+                raise ValueError(f"Invalid consumer in {folder}")
+            supported = (food + sugar) / cell["Cost"]
+            if not cell["Capacity"] - 1e-4 <= supported < cell["Capacity"] + 1.0001:
+                raise ValueError(f"Invalid organic capacity in {folder}")
+            entry.update({label + k: v for k, v in cell.items() if k != "Release"})
+        focal, other = row["Focal"], row["Rival"]
+        consumed = balance["Consumed"]
+        if (not 0 <= consumed <= DOM_FRACTION * stock[0] or
+                not math.isclose(consumed * DOM_YIELD, focal["Organic"] + other["Organic"],
+                                 rel_tol=1e-6, abs_tol=1e-8)):
+            raise ValueError(f"Invalid stock debit in {folder}")
+        release = (subsidy + focal["Release"]["Dissolved"] + other["Release"]["Dissolved"],
+                   focal["Release"]["Particulate"] + other["Release"]["Particulate"])
+        checked = reservoir_rows(sites, {patch: stock}, {patch: release}, RESERVOIR_RATES, [balance],
+                                 {patch: consumed})[patch]
+        trajectories[key] = step, focal["Selected"], other["Selected"], stock_pair(balance["Closing"])
+        yield dict(**entry, **checked)
+    if len(trajectories) != 48 or any(t[0] != 24 for t in trajectories.values()):
+        raise ValueError(f"Incomplete DOM histories in {folder}")
+
+
 def calibration_report(output, config):
     """Report independent competitions. Each world has one atomic trial matrix."""
     trials = []
@@ -1149,6 +1263,8 @@ def calibration_report(output, config):
     diets = []
     invasions = []
     organic = []
+    uptake = []
+    has_uptake = any(output.glob("world-*/uptake.json"))
     columns = []
     has_columns = any(output.glob("world-*/columns.json"))
     has_organic = has_columns or any(output.glob("world-*/organic.json"))
@@ -1211,6 +1327,8 @@ def calibration_report(output, config):
                     organic.extend(material)
                     if has_columns:
                         columns.extend(column_trials(folder, observed, material))
+        if has_uptake:
+            uptake.extend(uptake_trials(folder, config["seed"] + index))
         if reciprocal:
             invasions.extend(invasion_trials(folder, config["seed"] + index))
         if not rows:
@@ -1219,7 +1337,7 @@ def calibration_report(output, config):
 
     for name, records in (("trials", trials), ("hunts", hunts), ("specialists", specialists),
                           ("recovery", recovery), ("withdrawal", diets), ("invasions", invasions),
-                          ("organic", organic), ("columns", columns)):
+                          ("organic", organic), ("columns", columns), ("uptake", uptake)):
         if records:
             buffer = io.StringIO()
             writer = csv.DictWriter(buffer, fieldnames=records[0], lineterminator="\n")
@@ -1247,6 +1365,17 @@ def calibration_report(output, config):
             stable = sum(r["Selected"] >= r["Opening"] > 0 for r in arm)
             label = "Glucose withdrawn" if withdraw else "Glucose retained"
             text.append(f"{label}   {surviving}/{len(arm)} survive   {stable} stable or growing in round eight")
+    uptake_summary = []
+    if uptake:
+        totals["uptakeRounds"] = len(uptake)
+        text.append(f"{len(uptake)} DOM uptake rounds. Mean final focal density at 0, 5, 10 and 15% allocation.")
+        for name in UPTAKE_ARMS:
+            for mixed in (False, True):
+                arm = [r for r in uptake if r["Treatment"] == name and r["Mixed"] == mixed and r["Round"] == 24]
+                final = [statistics.fmean(r["FocalSelected"] for r in arm if r["Share"] == share)
+                         for share in (0, 5, 10, 15)]
+                uptake_summary.append(dict(name=name, mixed=mixed, final=final))
+                text.append(f"{name:10} {'mixed' if mixed else 'alone':6} " + "  ".join(f"{n:.1f}" for n in final))
     column_summary = []
     if columns:
         totals["columnObservations"] = len(columns)
@@ -1300,7 +1429,7 @@ def calibration_report(output, config):
                            specialistsData=[dict(t, Seed=str(t["Seed"])) for t in specialists],
                            recovery=[dict(t, Seed=str(t["Seed"])) for t in recovery],
                            invasionData=[dict(t, Seed=str(t["Seed"])) for t in invasions],
-                           matter=matter_summary, columns=column_summary,
+                           matter=matter_summary, columns=column_summary, uptake=uptake_summary,
                            endings=[dict(t, Seed=str(t["Seed"])) for t in endings],
                            hunters=[dict(t, Seed=str(t["Seed"])) for t in hunts]),
                       separators=(",", ":")).replace("<", "\\u003c")
@@ -1409,7 +1538,7 @@ def report(output, config):
                         and (checks["organicSteps"] or key not in organic_metrics(None)))
             if checks["organicSteps"]:
                 text.append("Organic release is estimated newborn biomass per selection step, before migration.")
-                text.append("Totals pool patch samples across steps. No release feeds the simulation.")
+                text.append("Totals pool patch samples across steps. Fresh releases enter after selection.")
         measured = [r for w in worlds for r in w["rows"] if "biomassErrors" in r]
         if measured:
             text.append(f"Biomass and groups   {len(measured)} samples   "
@@ -1418,6 +1547,11 @@ def report(output, config):
         if stocks:
             text.append(f"Balanced organic stocks in {sum(r['reservoirPatches'] for r in stocks)} patch steps.")
             text.append(f"Mean reservoir update {statistics.fmean(r['reservoirMs'] for r in stocks):.3f} ms.")
+        feeding = [r for r in stocks if "consumedDOM" in r]
+        if feeding:
+            text.append(f"DOM withdrawn {sum(r['consumedDOM'] for r in feeding):.5g}   "
+                        f"net energy {sum(r['organicEnergy'] for r in feeding):.5g}   "
+                        f"processing cost {sum(r['processingLoss'] for r in feeding):.5g}")
         seconds = sum(w["runSeconds"] for w in worlds)
         text.append(f"Auto-Evo {ratio(seconds, steps):.3f} s/generation   peak managed heap "
                     f"{max(w['peakMiB'] for w in worlds):.1f} MiB")

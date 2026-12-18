@@ -509,6 +509,8 @@ public class ThriveArchiveManager : DefaultArchiveManager, ISaveContext
             typeof(ChunkCompoundPressure), ChunkCompoundPressure.ReadFromArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.CompoundCloudPressure,
             typeof(CompoundCloudPressure), CompoundCloudPressure.ReadFromArchive);
+        RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.DissolvedOrganicPressure,
+            typeof(DissolvedOrganicPressure), DissolvedOrganicPressure.ReadFromArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.CompoundConversionEfficiencyPressure,
             typeof(CompoundConversionEfficiencyPressure), CompoundConversionEfficiencyPressure.ReadFromArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.EndosymbiosisPressure,

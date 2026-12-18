@@ -2248,6 +2248,12 @@ msgstr "ליפאז מאפשרים לתא לפרק את רוב סוגי הממב�
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "פיזור אחיד של מקור מזון סביבתי של {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "לא"
 
@@ -5866,6 +5872,14 @@ msgstr ""
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(מתחיל עם ענן גלוקוז חופשי קרוב בכל דור)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "סטטיסטיקת האורגניזם"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "הראה/החבא תרכובות"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

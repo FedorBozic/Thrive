@@ -2174,6 +2174,12 @@ msgstr "显示器:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "{0}的均匀分布的环境食物来源"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "否"
 
@@ -5443,6 +5449,14 @@ msgstr "已启用细胞器解锁"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "（一些细胞器需要前置解锁条件来放置）"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "生物数据"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "您的物种能耐受多少氧化损伤而不受到负面影响。如果所处区域的氧气浓度超过耐受阈值，您将受到负面效果。"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

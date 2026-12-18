@@ -2159,6 +2159,12 @@ msgstr "Monitor:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Rovnoměrně rozložený environmentální zdroj potravy {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Ne"
 
@@ -5661,6 +5667,14 @@ msgstr "Organely"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(POZOR: fotosyntéza se stává mnohem méně životaschopnou)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Statistika organizmu"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Zobrazit / skrýt sloučeniny"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

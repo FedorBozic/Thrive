@@ -2169,6 +2169,12 @@ msgstr "A lipase permite à célula decompor a maior parte dos tipos de membrana
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Espalhar uniformemente a fonte de comida ambiental de {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Não"
 
@@ -5681,6 +5687,14 @@ msgstr "Desbloqueio de organelos ativado"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(Alguns organelos terão condições de desbloqueio necessárias para os colocar)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Estatísticas de Organismo"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Mostrar / ocultar compostos"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

@@ -2204,6 +2204,12 @@ msgstr "Moniteur :"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Source environnementale de {0} nutritive uniformément répartie"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Non"
 
@@ -5696,6 +5702,16 @@ msgstr "Déverrouillage des organites activé"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(certains organites auront des conditions de déverrouillage requises pour les placer)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Statistiques de l'organisme"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr ""
+"Cette section montre la balance totale (production - consommation) pour chaque composé.\n"
+"Par exemple, pour former une cellule végétale, le bilan du glucose doit être très positif."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

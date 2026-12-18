@@ -2108,6 +2108,12 @@ msgstr "ეკრანი:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "{0}-ის საჭმლის წყაროს ერთგვაროვანი განაწილება გარემოში"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "არა"
 
@@ -5287,6 +5293,14 @@ msgstr "ორგანელების განბლოკვა ჩარ�
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(ზოგიერთი ორგანელა განბლოკავს პირობებს, რომელიც მათ დასასმელადაა საჭირო)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "ორგანიზმის სტატისტიკები"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "რამდენი ჟანგბადისგან მიღებული ზიანის ატანა შეუძლია თქვენს სახეობას დამაზიანებელი ეფექტების გამოჩნებამდე. თუ იმყოფებით ბიომში, რომელიც თქვენს გამძლეობასთან შედარებით მეტიმეტად ბევრ ჟანგბადს შეიცავს, თქვენ უარყოფით ეფექტებს მიიღებთ."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

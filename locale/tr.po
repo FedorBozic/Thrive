@@ -2161,6 +2161,12 @@ msgstr "Monitör:"
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "{0} çevresel besin kaynağı eşit oranda dağıtılarak"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Hayır"
 
@@ -5428,6 +5434,14 @@ msgstr "Organellerin kilidini açma etkin"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(bazı organelleri yerleştirmek için gerekli olan kilit açma koşulları sağlanmalıdır)"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organizma İstatistikleri"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Zararlı etkilere maruz kalmadan önce türünüzün oksijen kaynaklı hasarı ne kadar azaltabileceğini gösterir. Eğer direncinize kıyasla çok fazla oksijen olan bir arazide bulunuyorsanız, olumsuz etkilerle karşılaşırsınız."
 
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr ""

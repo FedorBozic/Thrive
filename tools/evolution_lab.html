@@ -32,7 +32,7 @@ td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#f
 <div class="bar"><h2 id="stockTitle">Organic stocks</h2><a style="color:#76e6ca" id="stockCSV">Stock balances (CSV)</a></div>
 <div id="stockTable"></div><p id="stockNote"></p>
 <p>Each sample represents one microlitre. The starting supply is 25 units of dissolved material per patch.
-Only opening stocks can move or decay. Releases enter at the end of selection and cannot feed cells yet.</p>
+Releases enter after selection. Only material already present at the start of a round is available that round.</p>
 </section>
 <section id="organic" hidden>
 <div class="bar"><h2 id="organicTitle">Organic matter</h2><a style="color:#76e6ca" id="organicCSV">Patch data (CSV)</a></div>
@@ -78,6 +78,11 @@ if(worlds.every(w=>w.final.reservoirPatches)){
  Object.assign(names,{domStock:'Dissolved inventory',pomStock:'Particulate inventory',
   mineralised:'Mineralised material',dissolvedFromParticles:'Dissolved from particles',
   domExchange:'Dissolved material exchanged',pomSinking:'Material sinking',reservoirMs:'Stock update (ms)'});
+}
+if(worlds.every(w=>'organicEnergy' in w.final)){
+ Object.assign(names,{consumedDOM:'Dissolved material consumed',organicEnergy:'Net energy from dissolved organics',
+  processingLoss:'Organic processing cost',organicConsumers:'Cohorts receiving organic energy',
+  importers:'Species with organic transporters',importerPopulation:'Cells with organic transporters'});
 }
 if(worlds.every(w=>w.accounting.organicSteps>0)){
  Object.assign(names,{organicRelease:'Organic matter released',dissolved:'Dissolved organic matter released',
@@ -181,6 +186,10 @@ function inspect(){
   el('stockNote').textContent=fmt(r.mineralised)+' mineralised, '+fmt(r.dissolvedFromParticles)+
    ' converted from particles, '+fmt(r.domExchange)+' exchanged by diffusion and '+fmt(r.pomSinking)+
    ' transported to deeper water across '+r.reservoirPatches+' patches.';
+  if('organicEnergy' in r)el('stockNote').textContent+=' '+fmt(r.organicConsumers)+' cohorts consumed '+
+   fmt(r.consumedDOM)+' dissolved units, earning '+fmt(r.organicEnergy)+' energy after processing cost '+
+   fmt(r.processingLoss)+'. At census, '+fmt(r.importers)+' species carry transporters ('+
+   fmt(r.importerPopulation)+' cells across all patches).';
  }
  el('organic').hidden=!r.organicSteps;
  if(r.organicSteps){

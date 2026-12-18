@@ -236,6 +236,68 @@ public class EvolutionLabTests
     }
 
     [TestCase]
+    public void UptakeRequiresExpressionAndAnIndependentSourceForPersistence()
+    {
+        var trials = EvolutionCalibration.RunUptake(101).ToList();
+        AssertThat(trials.Count).IsEqual(6 * 4 * 2 * 24);
+        AssertThat(trials.Where(t => t.Share == 0).All(t => t.Focal.Organic == 0)).IsTrue();
+        AssertThat(trials.Where(t => t.Round == 24 && t.Treatment is "Closed" or "Shutdown")
+            .All(t => t.Focal.Selected == 0 && t.Rival.Selected == 0)).IsTrue();
+        AssertThat(trials.Any(t => t.Round == 24 && t.Treatment == "Producer" && t.Focal.Selected > 0)).IsTrue();
+        AssertThat(trials.Where(t => t.Mixed && t.Share == 5).All(t => t.Focal.Selected == t.Rival.Selected))
+            .IsTrue();
+        foreach (var row in trials)
+        {
+            double net = (double)row.Focal.Organic + row.Rival.Organic;
+            AssertThat(row.Balance.Consumed).IsLessEqual(row.Balance.Opening.Dissolved * 0.5);
+            AssertThat(System.Math.Abs(row.Balance.Consumed * DissolvedOrganicPressure.NetYield - net))
+                .IsLess(0.001);
+            if (row.Glucose == 0)
+                AssertThat(row.Focal.Glucose + row.Rival.Glucose).IsEqual(0.0f);
+        }
+    }
+
+    [TestCase]
+    public void ImportCostsMembraneSpaceAndSurvivesCheckpoint()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var original = player.Physiology;
+        player.Morphology = player.Morphology with { OrganicShare = 5 };
+        player.OnEdited();
+        AssertThat(player.Physiology.MembraneLoad).IsGreater(original.MembraneLoad);
+        AssertThat(player.Physiology.MetabolismFactor).IsLess(original.MetabolismFactor);
+
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var archive = Path.Combine(directory.FullName, "world.bin");
+            EvolutionLab.SaveWorld(world, archive);
+            var loaded = EvolutionLab.LoadWorld(archive);
+            AssertThat(((MicrobeSpecies)loaded.PlayerSpecies).Morphology.OrganicShare).IsEqual(5);
+            var run = EvolutionLab.Advance(loaded, 17);
+            AssertThat(run.Results!.ResourceUse.OrganicBalances!.Any(b => b.Consumed > 0)).IsTrue();
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
+    [TestCase]
+    public void GlucoseFadePreservesStockUntilSelection()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        float initial = patch.Biome.ChangeableCompounds[Compound.Glucose].Density;
+        EvolutionLab.FadeGlucose(world, 5);
+        AssertThat(patch.Biome.ChangeableCompounds[Compound.Glucose].Density).IsEqual(initial * 0.75f);
+        EvolutionLab.FadeGlucose(world, 8);
+        AssertThat(patch.Biome.ChangeableCompounds[Compound.Glucose].Density).IsEqual(0.0f);
+        AssertThat(patch.CurrentSnapshot.OrganicMatter == OrganicReservoir.Primordial).IsTrue();
+    }
+
+    [TestCase]
     public void OrganicStockAdvancesWithoutLabAccounting()
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;

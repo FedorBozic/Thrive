@@ -84,12 +84,23 @@ public static class MichePopulation
         float cost = energyBalanceInfo.TotalConsumptionStationary + energyBalanceInfo.TotalMovement
             * species.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;
 
-        // The live ATP balance describes a mature cell. Over an evolutionary interval a fraction of
-        // that budget must also replace lost biomass. The ancestral cell retains its existing cost.
+        // Pay for the mature cell and for synthesis associated with balanced turnover and
+        // leakage. Only supported survivors can release that material (see OrganicMatterFlux).
         if (species is MicrobeSpecies { IsBacteria: true } cell)
+        {
             cost *= 1 + 0.15f * (cell.BiomassPerCell - 1);
+            if (cell.Morphology.OrganicShare > 0)
+            {
+                // Limit biomass supported by recycled food even for unusually cheap large cells.
+                cost = Math.Max(cost, (float)ResourceSupply.EnergyPerBiomass * cell.BiomassPerCell);
+                cost += 0.01f * cell.Morphology.OrganicShare * cell.BiomassPerCell;
+            }
+        }
 
-        return cost;
+        var rates = OrganicMatterFlux.Reference;
+        float mass = species is MicrobeSpecies microbe ? microbe.BiomassPerCell :
+            species.GetPredationTargetSizeFactor();
+        return cost + (float)((rates.Turnover + rates.Leakage) * ResourceSupply.EnergyPerBiomass * mass);
     }
 
     /// <summary>
@@ -563,7 +574,8 @@ public static class MichePopulation
             populations.Accounting?.Results.Add(new PopulationAccounting.Outcome(species, patch.ID,
                 founder ? candidates[index].ParentSpecies.ID : null, energy, individualCost,
                 founder ? 0 : populations.GetPopulationInPatch(species, patch), opening, eligible, capacity,
-                population, memory.Occupants.Contains(species), killed, flux));
+                population, memory.Occupants.Contains(species), killed, flux,
+                species is MicrobeSpecies { IsBacteria: true } bacterium ? bacterium.Morphology.OrganicShare : 0));
 
             // Registration assigns this population once, either to a new ID or to a displaced parent.
             if (founder)

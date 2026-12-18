@@ -15,7 +15,7 @@ using Systems;
 /// </summary>
 public struct CellProperties : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     /// <summary>
     ///   Base colour of the cell. This is used when initializing organelles as it would otherwise be difficult to
@@ -131,7 +131,8 @@ public static class CellPropertiesHelpers
             Temperature = reader.ReadFloat(),
             IsBacteria = reader.ReadBool(),
             HeatInitialized = reader.ReadBool(),
-            Morphology = version >= 2 ? MorphologySettings.Read(reader, version >= 3, version >= 4) : default,
+            Morphology = version >= 2 ?
+                MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5) : default,
         };
     }
 

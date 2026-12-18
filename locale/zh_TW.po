@@ -2192,6 +2192,12 @@ msgstr "顯示器："
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "均勻分佈{0}的環境食物來源"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "否"
 
@@ -5549,6 +5555,14 @@ msgstr "啟用細胞器解鎖"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "（某些細胞器需要滿足特定解鎖條件才能放置）"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "生物統計"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "在產生有害影響之前，您的物種可以減輕多少由氧造成的傷害。如果您所處區域的氧含量超過您的抵抗能力，您將會受到負面影響。"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

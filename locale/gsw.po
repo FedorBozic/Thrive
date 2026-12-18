@@ -2206,6 +2206,12 @@ msgstr "Lipase erlaubt es de Zelle die meiste Membrane z'verdaue. Dini Zelle pro
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Gliichmässig verteilti ökologischi Nahrigsquelle vo {0}"
 
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Nei"
 
@@ -5421,6 +5427,13 @@ msgstr ""
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
+
+msgid "ORGANIC_TRANSPORTERS"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "E grossi Welt z'ha chann d'Simulation verlangsame und isch nöd empfohle für langsameri PC."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

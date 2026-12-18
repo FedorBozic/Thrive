@@ -175,6 +175,10 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
                 Offer(shape with { TransportChange = Math.Clamp(shape.TransportChange + step, -15, 15) });
             }
 
+            // Loss must remain possible on other branches, even when all local DOM is gone.
+            if (shape.OrganicShare > 0)
+                Offer(shape with { OrganicShare = Math.Max(0, shape.OrganicShare - 5) });
+
             Offer(shape with { VolumeChange = Math.Min(700, shape.VolumeChange + 50) });
             Offer(shape with { VolumeChange = Math.Max(-65, shape.VolumeChange - 25) });
             if (!microbe.CompactColony)
