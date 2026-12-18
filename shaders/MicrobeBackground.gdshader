@@ -3,6 +3,8 @@ render_mode unshaded;
 
 #include "res://shaders/WaterLight.gdshaderinc"
 
+#include "res://shaders/BiomeScenery.gdshaderinc"
+
 uniform vec2 repeats = vec2(1.0f, 1.0f);
 uniform sampler2D layer0 : source_color;
 uniform sampler2D layer1 : source_color;
@@ -107,6 +109,8 @@ void fragment(){
     float falloff = 1.0f - 0.76f * SCREEN_UV.y;
     vec3 sunlight = mix(waterColour, vec3(1.0f), 0.32f);
     composition += sunlight * ambient * (0.46f * water.shafts * falloff + 0.37f * water.caustics);
+
+    composition = biomeScenery(composition, waterPosition, SCREEN_UV.y, water, TIME);
 
     // The distant layer loses contrast first. Scatter blue light towards jade as minerals
     // accumulate, keeping the nearer drifting particles and the day/night response intact.

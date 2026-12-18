@@ -12,6 +12,56 @@ varying float opacity;
 varying float shape;
 varying float grain;
 varying vec3 illumination;
+varying vec3 debrisTint;
+
+// The same emitter supplies every patch. Change the distribution of shapes
+// before sizing them, then carry them with the local flow over their lifetime.
+void shapeDebris(float age, float grainSize, float phase, inout float kind, inout vec3 centre,
+    inout float visibility, inout vec3 tint) {
+    float travel = age - 0.5f;
+    if (visualBiome == COASTAL) {
+        kind *= 0.69f;
+        centre.x += travel * 12.0f + 1.6f * sin(phase);
+        tint = vec3(0.74f, 1.12f, 0.6f);
+    } else if (visualBiome == ESTUARY) {
+        kind = 0.18f + 0.82f * kind;
+        centre.xz += travel * vec2(19.0f, 3.0f);
+        tint = vec3(1.52f, 0.84f, 0.29f);
+        visibility *= 1.45f;
+    } else if (visualBiome == TIDEPOOL) {
+        centre.xz += vec2(2.1f, 0.72f) * sin(TIME * 0.85f + centre.z * 0.046f);
+        tint = vec3(1.32f, 1.06f, 0.64f);
+    } else if (visualBiome == ICE_SHELF) {
+        kind = 0.47f + 0.53f * kind;
+        tint = vec3(0.84f, 1.52f, 1.95f);
+        visibility *= 0.95f + 0.36f * sin(phase * 2.0f);
+    } else if (visualBiome == VENTS) {
+        centre.z -= travel * (14.0f + grainSize * 13.0f);
+        centre.x += 1.4f * sin(phase + centre.z * 0.17f);
+        tint = mix(vec3(0.23f, 0.25f, 0.31f), vec3(1.67f, 0.83f, 0.27f), grainSize);
+    } else if (visualBiome == SEAFLOOR || visualBiome == CAVE) {
+        kind = 0.32f + 0.68f * kind;
+        if (visualBiome == SEAFLOOR) {
+            centre.x += travel * 8.0f;
+            tint = vec3(1.7f, 1.29f, 0.79f);
+        } else {
+            visibility *= 0.6f;
+            tint = vec3(0.83f, 0.91f, 1.33f);
+        }
+    } else if (visualBiome == EPIPELAGIC) {
+        visibility *= 0.69f;
+        tint = vec3(0.61f, 1.04f, 1.27f);
+    } else if (visualBiome == MESOPELAGIC || visualBiome == BATHYPELAGIC || visualBiome == ABYSSOPELAGIC) {
+        // Fewer, more conspicuous aggregates sink past the focal plane at depth.
+        kind = 0.16f + kind * 0.48f;
+        centre.z += travel * (5.0f + 9.0f * grainSize);
+        tint = vec3(1.04f, 1.47f, 1.63f);
+        if (visualBiome == BATHYPELAGIC)
+            visibility *= 1.32f;
+        if (visualBiome == ABYSSOPELAGIC)
+            visibility *= 1.45f * smoothstep(0.55f, 0.86f, grainSize);
+    }
+}
 
 void vertex() {
     float seed = float(INSTANCE_ID) + 1.0f;
@@ -26,6 +76,9 @@ void vertex() {
     vec3 centre = MODEL_MATRIX[3].xyz;
     float height = CAMERA_POSITION_WORLD.y;
     float spread = max(1.0f, (height + 14.0f) / 46.0f);
+    float phase = seed + TIME * (0.38f + variation.y * 0.4f);
+    debrisTint = vec3(1.0f);
+    shapeDebris(age, grain, phase, shape, centre, fade, debrisTint);
     float diameter;
     float aspect;
     if (foreground) {
@@ -50,6 +103,11 @@ void vertex() {
             size *= 1.92f;
             aspect = 0.8f;
         }
+        if (visualBiome == BATHYPELAGIC || visualBiome == ABYSSOPELAGIC)
+            size *= 1.38f;
+        if (visualBiome == ICE_SHELF)
+            aspect = 0.2f + 0.43f * grain;
+
         diameter = size + blur * blur * (1.0f + 2.8f * grain);
         aspect = mix(aspect, 0.92f, blur);
         opacity = mix(0.59f, 0.057f, sqrt(blur)) * (0.42f + 0.58f * variation.z);
@@ -58,7 +116,6 @@ void vertex() {
     centre.xz = CAMERA_POSITION_WORLD.xz + (centre.xz - CAMERA_POSITION_WORLD.xz) * spread;
     // Nearby fragments share a slow eddy. Fine grains wobble independently within it.
     vec2 flow = centre.xz * 0.115f + TIME * vec2(0.32f, -0.24f);
-    float phase = seed + TIME * (0.38f + variation.y * 0.4f);
     centre.xz += vec2(sin(flow.y), cos(flow.x)) * 1.4f;
     centre.xz += vec2(sin(phase), cos(phase * 1.37f)) * 0.22f;
     float concentration = 0.76f + 0.24f * sin(flow.x + sin(flow.y * 1.7f));
@@ -112,7 +169,10 @@ void fragment() {
             contour = min(contour, length(offset - vec2(0.38f, -0.41f)) - 0.13f);
         } else {
             vec2 facet = abs(point + vec2(0.24f * offset.y, grain * offset.x * 0.4f));
-            contour = max(max(facet.x, facet.y), 0.72f * facet.x + 0.64f * facet.y) - 0.61f;
+            if (visualBiome == ICE_SHELF)
+                contour = max(facet.y, 0.866f * facet.x + 0.5f * facet.y) - 0.66f;
+            else
+                contour = max(max(facet.x, facet.y), 0.72f * facet.x + 0.64f * facet.y) - 0.61f;
         }
         contour = mix(contour, radius - 0.48f, blur);
         float width = min(0.51f, 0.065f + 0.55f * fwidth(contour) + 0.55f * blur);
@@ -125,6 +185,7 @@ void fragment() {
     }
     ALBEDO = mix(vec3(0.62f, 0.78f, 0.74f), vec3(0.32f, 0.64f, 0.72f), blur);
     ALBEDO *= mix(vec3(0.61f, 0.92f, 1.2f), vec3(1.21f, 1.0f, 0.65f), grain);
+    ALBEDO *= debrisTint;
     vec3 oxide = mix(vec3(0.39f, 0.065f, 0.012f), vec3(0.95f, 0.24f, 0.035f), disc);
     ALBEDO = mix(ALBEDO, oxide, sqrt(rust));
     ALBEDO = mix(ALBEDO, plankton.rgb * (0.65f + 0.68f * disc), bloom);

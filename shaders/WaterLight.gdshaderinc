@@ -12,6 +12,20 @@ uniform vec4 plankton = vec4(0.0);
 uniform float ironPrecipitate : hint_range(0.0, 1.0) = 0.0f;
 uniform float mineralHaze : hint_range(0.0, 1.0) = 0.0f;
 
+// Matches the stable values in BiomeType.cs. Unspecified backgrounds use -1.
+uniform int visualBiome = -1;
+const int COASTAL = 0;
+const int ESTUARY = 1;
+const int TIDEPOOL = 2;
+const int EPIPELAGIC = 3;
+const int MESOPELAGIC = 4;
+const int BATHYPELAGIC = 5;
+const int ABYSSOPELAGIC = 6;
+const int SEAFLOOR = 7;
+const int CAVE = 8;
+const int ICE_SHELF = 9;
+const int VENTS = 10;
+
 struct WaterLight {
     vec3 transmission;
     float shafts;

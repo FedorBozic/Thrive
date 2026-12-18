@@ -271,6 +271,7 @@ public partial class BackgroundPlane : Node3D
         ApplyWaterHaze(haze);
         foreach (var material in waterMaterials)
         {
+            material.SetShaderParameter("visualBiome", (int?)background.VisualBiome ?? -1);
             material.SetShaderParameter("waterColour", background.WaterColour);
             material.SetShaderParameter("waterLightStrength", background.LightShaftStrength);
             material.SetShaderParameter("turbidity", background.Turbidity);

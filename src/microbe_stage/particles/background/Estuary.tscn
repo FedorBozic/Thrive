@@ -7,7 +7,7 @@ transparency = 1
 blend_mode = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_color = Color(0.843137, 0.854902, 0.427451, 0.964706)
+albedo_color = Color(0.81, 0.63, 0.36, 0.48)
 albedo_texture = ExtResource("1")
 billboard_mode = 3
 particles_anim_h_frames = 1
@@ -40,8 +40,8 @@ gravity = Vector3(2.5, 0, 0.5)
 scale_max = 1.12
 scale_curve = SubResource("5")
 color_ramp = SubResource("3")
-hue_variation_min = -0.4
-hue_variation_max = 0.8
+hue_variation_min = -0.025
+hue_variation_max = 0.04
 
 [sub_resource type="QuadMesh" id="7"]
 

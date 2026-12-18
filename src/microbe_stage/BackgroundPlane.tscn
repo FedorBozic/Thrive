@@ -25,6 +25,17 @@ frequency = 0.0017
 noise = SubResource("FastNoiseLite_ve355")
 seamless = true
 
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_detail"]
+seed = 53
+frequency = 0.026
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_detail"]
+width = 1024
+height = 1024
+noise = SubResource("FastNoiseLite_detail")
+seamless = true
+
 [sub_resource type="ShaderMaterial" id="2"]
 resource_local_to_scene = true
 render_priority = -100
@@ -37,6 +48,7 @@ shader_parameter/layer2 = ExtResource("7_g3bc7")
 shader_parameter/layer3 = ExtResource("8_yxu5g")
 shader_parameter/noiseTex1 = SubResource("NoiseTexture2D_f6pop")
 shader_parameter/noiseTex2 = SubResource("NoiseTexture2D_tsmw6")
+shader_parameter/detailNoise = SubResource("NoiseTexture2D_detail")
 shader_parameter/distortionFactor = 0.0
 shader_parameter/distortionSpeed = 0.0025
 shader_parameter/layerAnimateSpeed = 0.4

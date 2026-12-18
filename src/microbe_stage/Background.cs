@@ -15,6 +15,12 @@ public class Background : IRegistryType
     public string? ParticleEffect;
 
     /// <summary>
+    ///   Selects the scenery and suspended material. This follows background replacements
+    ///   such as glaciation. Custom backgrounds can leave it unset for plain water.
+    /// </summary>
+    public BiomeType? VisualBiome;
+
+    /// <summary>
     ///   Colour of light scattered in the water, used by the backdrop and suspended debris
     /// </summary>
     public Color WaterColour = Colors.White;
@@ -35,6 +41,9 @@ public class Background : IRegistryType
 
     public void Check(string name)
     {
+        if (VisualBiome is { } biome && !Enum.IsDefined(biome))
+            throw new InvalidRegistryDataException(name, GetType().Name, "Unknown visual biome");
+
         if (LightShaftStrength is < 0 or > 1)
             throw new InvalidRegistryDataException(name, GetType().Name, "Light shaft strength must be in [0, 1]");
 
