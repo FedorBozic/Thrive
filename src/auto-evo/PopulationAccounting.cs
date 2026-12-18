@@ -113,6 +113,8 @@ internal sealed class PopulationAccounting
         public double SearchMs { get; set; }
         public double PruningMs { get; set; }
         public double SortingMs { get; set; }
+        public long ReusedDecisions { get; set; }
+        public long StrengthEvaluations { get; set; }
     }
 
     internal sealed class Source(int patch, int leaf, string pressure, ResourceSupply supply)

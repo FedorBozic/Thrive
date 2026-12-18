@@ -668,6 +668,72 @@ public class MichePopulationTests
         AssertThat(cache.GetPressureScore(pressure, fixture.Patch, original)).IsEqual(1.0f);
     }
 
+    [TestCase]
+    public void PruningMatchesFullPredationAfterChangingTheHunter()
+    {
+        var fixture = CreateFixture();
+        var hunter = fixture.Species[0];
+        var prey = fixture.Species[1];
+        var cache = new SimulationCache(fixture.Settings);
+        var biome = fixture.Patch.Biome;
+        hunter.IsBacteria = true;
+        prey.IsBacteria = true;
+        prey.OnEdited();
+        hunter.OnEdited();
+        AssertThat(cache.GetPredationScore(hunter, prey, biome, false)).IsEqual(0.0f);
+        hunter.Morphology = new MorphologySettings(0, 0, 0, 100);
+        hunter.OnEdited();
+        cache.Clear();
+        AssertThat(cache.GetPredationScore(hunter, prey, biome, false)).IsGreater(0.0f);
+        AssertFloatBits(cache.GetPredationScore(hunter, prey, biome, false),
+            cache.GetPredationScore(hunter, prey, biome));
+
+        prey.ColonySize = 3;
+        prey.OnEdited();
+        cache.Clear();
+        AssertThat(cache.GetPredationScore(hunter, prey, biome, false)).IsEqual(0.0f);
+        hunter.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("pilus"),
+            new Hex(1, 0), 0));
+        hunter.OnEdited();
+        cache.Clear();
+        AssertFloatBits(cache.GetPredationScore(hunter, prey, biome, false),
+            cache.GetPredationScore(hunter, prey, biome));
+    }
+
+    [TestCase]
+    public void MutationDecisionsRespectPrecursorAndPressurePath()
+    {
+        var fixture = CreateFixture();
+        var parent = fixture.Species[0];
+        var child = (MicrobeSpecies)parent.Clone();
+        var precursor = (MicrobeSpecies)parent.Clone();
+        child.OnAttemptedInAutoEvo(true, false);
+        precursor.OnAttemptedInAutoEvo(true, false);
+        var sorter = new ModifyExistingSpecies.MutationSorter(fixture.Patch, new SimulationCache(fixture.Settings));
+        var profile = new PopulationAccounting.MutationProfile(1, 3);
+        var path = new Stack<SelectionPressure>();
+        path.Push(new CountingPressure(1401, s =>
+            ReferenceEquals(s, child) ? 2 : ReferenceEquals(s, precursor) ? 3 : 1));
+        sorter.Setup(parent, path, profile);
+        AssertThat(sorter.Passes(parent, child)).IsTrue();
+        AssertThat(sorter.Passes(precursor, child)).IsFalse();
+        AssertThat(sorter.Passes(parent, child)).IsTrue();
+        AssertThat(profile.ReusedDecisions).IsEqual(1L);
+
+        var expensive = new CommonMutationFunctions.Mutant(child, 5);
+        var cheap = new CommonMutationFunctions.Mutant(child, 10);
+        AssertThat(sorter.Compare(expensive, cheap)).IsGreater(0);
+        AssertThat(profile.StrengthEvaluations).IsEqual(1L);
+
+        path.Push(new CountingPressure(1402, s => ReferenceEquals(s, child) ? 0 : 1));
+        sorter.Setup(parent, path, profile);
+        AssertThat(sorter.Passes(parent, child)).IsFalse();
+        AssertThat(sorter.Passes(parent, child)).IsFalse();
+        AssertThat(profile.ReusedDecisions).IsEqual(2L);
+        AssertThat(sorter.Compare(cheap, expensive)).IsLess(0);
+        AssertThat(profile.StrengthEvaluations).IsEqual(2L);
+    }
+
     private static RunResults SimulatePatches(Fixture fixture, Dictionary<Patch, Miche> trees,
         HashSet<Patch> patches, bool trackEnergy, int steps)
     {

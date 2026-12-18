@@ -10,7 +10,8 @@ import unittest
 
 from compare_evolution_lab import compare
 from evolution_lab import (access_metrics, accounting_metrics, calibration_report, capped_shares, competition_metrics,
-                           diagnose, hunt_trials, resource_metrics, specialist_trials, summarise)
+                           diagnose, hunt_trials, recovery_trials, resource_metrics, specialist_trials, summarise,
+                           withdrawal_trials)
 
 
 def sample(generation, populations, glucose):
@@ -43,7 +44,62 @@ class CalibrationTests(unittest.TestCase):
         row, _ = summarise(observation, set(), {}, {})
         self.assertEqual(row["playerPopulation"], 0)
         self.assertEqual(row["population"], 50)
-        self.assertIn("Player lineage has zero sampled cells", diagnose([row])["flags"])
+        self.assertEqual(diagnose([row])["playerFirstZero"], 1)
+        self.assertIn("Player absent by the generation 3 intervention point", diagnose([row])["flags"])
+        rows = [dict(row, generation=3, playerPopulation=50), dict(row, generation=15)]
+        self.assertEqual(diagnose(rows)["playerFirstZero"], 15)
+        self.assertFalse(diagnose(rows)["flags"])
+
+    def test_recovery_requires_complete_traces_and_no_reseeding(self):
+        rows = []
+        for initial in (100, 1000):
+            for size in (1, 3):
+                for competitors in (0, 1000):
+                    for grazers in (0, 1000):
+                        for shortage in (0, 2, 4, 6):
+                            for step in range(1, shortage + 7):
+                                rows.append(dict(Seed=101, Initial=initial, Size=size, Competitors=competitors,
+                                                 Grazers=grazers, Shortage=shortage, Round=step, Killed=0,
+                                                 Stock=0.01 if step <= shortage else 1, Opening=initial,
+                                                 Cost=1, Energy=initial, Capacity=initial, Selected=initial))
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path = folder / "recovery.json"
+            path.write_text(json.dumps(rows))
+            self.assertEqual(len(recovery_trials(folder, 101)), 576)
+            path.write_text(json.dumps(rows[:-1]))
+            with self.assertRaisesRegex(ValueError, "Incomplete recovery"):
+                recovery_trials(folder, 101)
+            rows[2]["Opening"] += 1
+            path.write_text(json.dumps(rows))
+            with self.assertRaisesRegex(ValueError, "Invalid recovery"):
+                recovery_trials(folder, 101)
+
+    def test_withdrawal_checks_paired_openings_and_absence_of_glucose(self):
+        fed = [dict(Seed=101, Form=f, Volume=v, Hunters=100, Stock=6, Aggression=a, Prey=p, Capacity=100, Biomass=1)
+               for f in ("Cellulose", "Chain", "Single") for v in (2, 5, 8)
+               for a in (100, 250, 400) for p in (100, 1000, 10000, 30000)]
+        rows = []
+        for trial in fed:
+            for withdraw in (True, False):
+                opening = 100
+                for step in range(1, 9):
+                    closing = opening // 2 if withdraw else opening
+                    if closing < 5:
+                        closing = 0
+                    rows.append(dict(trial, Round=step, Opening=opening, Selected=closing, Withdraw=withdraw,
+                                     Food=0, Cost=1, Killed=0, Glucose=0 if withdraw else 100,
+                                     Capacity=0 if withdraw else 100))
+                    opening = closing
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path = folder / "withdrawal.json"
+            path.write_text(json.dumps(rows))
+            self.assertEqual(len(withdrawal_trials(folder, 101, fed)), 1728)
+            for field in ("Opening", "Glucose"):
+                path.write_text(json.dumps([dict(rows[0], **{field: 1}), *rows[1:]]))
+                with self.assertRaisesRegex(ValueError, "Invalid withdrawal"):
+                    withdrawal_trials(folder, 101, fed)
 
     def test_calibration_rejects_asymmetric_controls_and_overdraft(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -112,6 +168,9 @@ class ComparisonTests(unittest.TestCase):
             row["Accounting"]["MutationProfiles"] = [
                 dict(Patch=2, Candidates=40, SearchMs=10 + index, PruningMs=5 + index, SortingMs=2 + index)]
             self.write_sample(folder, row)
+        self.assertEqual(list(compare(*self.roots, first=1))[0]["changed"], "")
+        row["Accounting"]["MutationProfiles"][0].update(ReusedDecisions=18, StrengthEvaluations=19)
+        self.write_sample(folder, row)
         self.assertEqual(list(compare(*self.roots, first=1))[0]["changed"], "")
         row["Accounting"]["MutationProfiles"][0]["Candidates"] += 1
         self.write_sample(folder, row)

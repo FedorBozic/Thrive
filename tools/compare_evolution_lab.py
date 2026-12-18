@@ -22,7 +22,8 @@ def observation(path, seed, generation):
     if ledger:
         ledger["Transfers"].sort(key=lambda t: (t["ID"], t["From"], t["To"]))
         for profile in ledger.get("MutationProfiles", []):
-            for key in ("SearchMs", "PruningMs", "SortingMs"):
+            # Implementation costs vary with caching. Keep all candidate, ranking and trial counts.
+            for key in ("SearchMs", "PruningMs", "SortingMs", "ReusedDecisions", "StrengthEvaluations"):
                 profile.pop(key, None)
     seconds = sample.pop("Seconds")
     heap = sample.pop("HeapBytes")

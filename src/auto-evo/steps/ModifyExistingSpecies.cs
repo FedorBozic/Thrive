@@ -427,47 +427,16 @@ public class ModifyExistingSpecies : IRunStep
         }
     }
 
-    private void PruneMutations(List<Mutant> addResultsTo, Species baseSpecies,
-        List<Mutant> mutated, Patch patch, SimulationCache cache,
-        Stack<SelectionPressure> selectionPressures)
+    private void PruneMutations(List<Mutant> addResultsTo, Species parent, List<Mutant> mutated)
     {
+        if (mutated.Count == 0)
+            return;
+
         long start = profile == null ? 0 : Stopwatch.GetTimestamp();
-        foreach (var potentialVariant in mutated)
+        foreach (var variant in mutated)
         {
-            var combinedScores = 0.0;
-            foreach (var pastPressure in selectionPressures)
-            {
-                // Most variants are pruned. Keep the one score that would otherwise repeat a scan
-                // of every resident predator on each subsequent pruning pass.
-                var newScore = pastPressure is GeneralAvoidPredationSelectionPressure ?
-                    cache.GetPressureScore(pastPressure, patch, potentialVariant.Species) :
-                    pastPressure.Score(potentialVariant.Species, patch, cache);
-                var oldScore = cache.GetPressureScore(pastPressure, patch, baseSpecies);
-
-                // Break if the mutation fails a new pressure check
-                if (newScore <= 0 && oldScore > 0)
-                {
-                    combinedScores = -1;
-                    break;
-                }
-
-                // Never prune if the mutation succeeds a new pressure check
-                // Because the score cannot be compared with a parent that does not fill the same niche
-                if (newScore > 0 && oldScore <= 0)
-                {
-                    combinedScores = 1;
-                    break;
-                }
-
-                combinedScores += pastPressure.WeightedComparedScores(newScore, oldScore);
-            }
-
-            // Not pruning species that don't affect the score can inject more
-            // variety into the species generated
-            if (combinedScores >= 0)
-            {
-                addResultsTo.Add(potentialVariant);
-            }
+            if (mutationSorter.Passes(parent, variant.Species))
+                addResultsTo.Add(variant);
         }
 
         if (profile != null)
@@ -483,14 +452,7 @@ public class ModifyExistingSpecies : IRunStep
         result.Clear();
 
         long start = profile == null ? 0 : Stopwatch.GetTimestamp();
-        try
-        {
-            mutated.Sort(sorter);
-        }
-        finally
-        {
-            sorter.Clear();
-        }
+        mutated.Sort(sorter);
 
         if (profile != null)
         {
@@ -655,6 +617,7 @@ public class ModifyExistingSpecies : IRunStep
 
         long start = profile == null ? 0 : Stopwatch.GetTimestamp();
         GenerateMutations(species, miche!, 1, false, speciesInPatch, trueParent);
+        mutationSorter.Clear();
         if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, CanEngulf: true } cell)
             ConsiderHunter(cell, totalMP);
 
@@ -724,7 +687,7 @@ public class ModifyExistingSpecies : IRunStep
         outputSpecies.AddRange(inputSpecies);
 
         pressureStack.Push(currentMiche.Pressure);
-        mutationSorter.Setup(baseSpecies, pressureStack);
+        mutationSorter.Setup(baseSpecies, pressureStack, profile);
 
         // TODO: avoid this temporary memory allocation somehow (this is slightly tricky as this method is called
         // recursively)
@@ -821,8 +784,7 @@ public class ModifyExistingSpecies : IRunStep
                         }
 
                         int start = temporaryMutations2.Count;
-                        PruneMutations(temporaryMutations2, speciesTuple.Species, mutated, patch, cache,
-                            pressureStack);
+                        PruneMutations(temporaryMutations2, speciesTuple.Species, mutated);
                         if (colonyTrials != null &&
                             mutationStrategy is GeneralAvoidPredationSelectionPressure.ChangeColonySize)
                         {
@@ -842,7 +804,7 @@ public class ModifyExistingSpecies : IRunStep
                 }
 
                 temporaryMutations1.Clear();
-                PruneMutations(temporaryMutations1, baseSpecies, temporaryMutations2, patch, cache, pressureStack);
+                PruneMutations(temporaryMutations1, baseSpecies, temporaryMutations2);
 
                 // This section is complicated to look at, but essentially:
                 // If the number of temporary species going into the next round would be too many,
@@ -851,7 +813,7 @@ public class ModifyExistingSpecies : IRunStep
                 // fall back to selecting pre-pruning, pre-mutation species
                 if (temporaryMutations1.Count + outputSpecies.Count > maxVariants)
                 {
-                    PruneMutations(temporaryMutations1, baseSpecies, outputSpecies, patch, cache, pressureStack);
+                    PruneMutations(temporaryMutations1, baseSpecies, outputSpecies);
                     GetTopMutations(temporaryMutations2, temporaryMutations1, halfMaxVariants, mutationSorter);
 
                     var remainingVariants = halfMaxVariants - temporaryMutations1.Count;
@@ -923,7 +885,7 @@ public class ModifyExistingSpecies : IRunStep
         {
             // Prune out any results that don't improve this branch
             temporaryMutations1.Clear();
-            PruneMutations(temporaryMutations1, baseSpecies, outputSpecies, patch, cache, pressureStack);
+            PruneMutations(temporaryMutations1, baseSpecies, outputSpecies);
             outputSpecies.Clear();
             outputSpecies.AddRange(temporaryMutations1);
 
@@ -978,6 +940,147 @@ public class ModifyExistingSpecies : IRunStep
     private record struct Mutation(Species ParentSpecies, Species MutatedSpecies, RunResults.NewSpeciesType AddType);
 
     /// <summary>
+    ///   One patch, one parent and one fixed path of pressures. Every node calls Setup before
+    ///   pruning or sorting. A parent node never resumes scoring after descending into its children.
+    /// </summary>
+    internal sealed class MutationSorter(Patch patch, SimulationCache cache) : IComparer<Mutant>
+    {
+        // Reuse only within one branch. Strength depends on the species, not its remaining MP.
+        // Reference identity keeps different variants with the same species ID separate.
+        private readonly Dictionary<Species, float> strengths = new(ReferenceEqualityComparer.Instance);
+
+        // Use the unique attempt number assigned before pruning. Hashing every rejected cell
+        // by reference would change the order of later species IDs in RunResults.
+        private readonly Dictionary<int, bool> decisions = new();
+        private readonly List<float> baseScores = new();
+
+        // Use the concrete Stack type to avoid allocating an enumerator in GetStrength.
+        private Stack<SelectionPressure> pressures = null!;
+        private Species baseSpecies = null!;
+        private PopulationAccounting.MutationProfile? profile;
+
+        public void Setup(Species species, Stack<SelectionPressure> selectionPressures,
+            PopulationAccounting.MutationProfile? accounting)
+        {
+            Clear();
+            pressures = selectionPressures;
+            baseSpecies = species;
+            profile = accounting;
+        }
+
+        public void Clear()
+        {
+            strengths.Clear();
+            decisions.Clear();
+            baseScores.Clear();
+        }
+
+        public bool Passes(Species parent, Species candidate)
+        {
+            // A strategy first compares against its immediate precursor, which may be a
+            // temporary variant. Only comparisons against the original parent are reusable.
+            int attempt = candidate.AutoEvoAttemptCache;
+            bool original = ReferenceEquals(parent, baseSpecies);
+            if (original && attempt != 0 && decisions.TryGetValue(attempt, out bool passed))
+            {
+                if (profile != null)
+                    ++profile.ReusedDecisions;
+
+                return passed;
+            }
+
+            var combinedScores = 0.0;
+            int index = 0;
+            foreach (var pressure in pressures)
+            {
+                // Most variants are pruned. Keep the score that would otherwise repeat a scan
+                // of every resident predator on each subsequent pruning pass.
+                float score = pressure is GeneralAvoidPredationSelectionPressure ?
+                    cache.GetPressureScore(pressure, patch, candidate) :
+                    pressure.Score(candidate, patch, cache);
+                float previous = original ?
+                    BaseScore(index, pressure) :
+                    cache.GetPressureScore(pressure, patch, parent);
+                ++index;
+
+                // Break if the mutation fails a new pressure check.
+                if (score <= 0 && previous > 0)
+                {
+                    combinedScores = -1;
+                    break;
+                }
+
+                // Never prune if the mutation succeeds a new pressure check because the parent
+                // does not fill the same niche.
+                if (score > 0 && previous <= 0)
+                {
+                    combinedScores = 1;
+                    break;
+                }
+
+                combinedScores += pressure.WeightedComparedScores(score, previous);
+            }
+
+            // Ties supply variety. Preserve duplicates in the output and the order of random draws.
+            passed = combinedScores >= 0;
+            if (original && attempt != 0)
+                decisions.Add(attempt, passed);
+
+            return passed;
+        }
+
+        public int Compare(Mutant x, Mutant y)
+        {
+            var strengthX = GetStrength(x);
+            var strengthY = GetStrength(y);
+
+            if (strengthX > strengthY)
+                return -1;
+
+            if (strengthY > strengthX)
+                return 1;
+
+            if (x.MP > y.MP)
+                return -1;
+
+            if (x.MP < y.MP)
+                return 1;
+
+            return 0;
+        }
+
+        private float BaseScore(int index, SelectionPressure pressure)
+        {
+            if (index == baseScores.Count)
+                baseScores.Add(cache.GetPressureScore(pressure, patch, baseSpecies));
+
+            return baseScores[index];
+        }
+
+        private float GetStrength(Mutant mutant)
+        {
+            if (strengths.TryGetValue(mutant.Species, out var strength))
+                return strength;
+
+            strength = 0.0f;
+            int index = 0;
+            foreach (var pressure in pressures)
+            {
+                float previous = BaseScore(index, pressure);
+                float score = cache.GetPressureScore(pressure, patch, mutant.Species);
+                strength += RelativeScore(score, previous) * pressure.Weight;
+                ++index;
+            }
+
+            if (profile != null)
+                ++profile.StrengthEvaluations;
+
+            strengths.Add(mutant.Species, strength);
+            return strength;
+        }
+    }
+
+    /// <summary>
     ///   Working memory used to reduce memory allocations in <see cref="GenerateMutations"/>.
     /// </summary>
     private class GenerateMutationsWorkingMemory
@@ -1005,74 +1108,6 @@ public class ModifyExistingSpecies : IRunStep
             {
                 speciesList.Clear();
             }
-        }
-    }
-
-    private class MutationSorter(Patch patch, SimulationCache cache) : IComparer<Mutant>
-    {
-        // This isn't the cleanest, but this class is just optimized for performance, so if someone forgets to set up
-        // this, then bad things will happen
-
-        // Only reused within one sort. Strength depends on the species, not the candidate's remaining MP.
-        // Reference identity keeps different species instances with the same ID separate.
-        private readonly Dictionary<Species, float> strengths = new(ReferenceEqualityComparer.Instance);
-        private readonly List<float> baseScores = new();
-
-        // Use the concrete Stack type to avoid allocating an enumerator in GetStrength.
-        private Stack<SelectionPressure> pressures = null!;
-        private Species baseSpecies = null!;
-
-        public void Setup(Species species, Stack<SelectionPressure> selectionPressures)
-        {
-            pressures = selectionPressures;
-            baseSpecies = species;
-        }
-
-        public void Clear()
-        {
-            strengths.Clear();
-            baseScores.Clear();
-        }
-
-        public int Compare(Mutant x, Mutant y)
-        {
-            var strengthX = GetStrength(x);
-            var strengthY = GetStrength(y);
-
-            if (strengthX > strengthY)
-                return -1;
-
-            if (strengthY > strengthX)
-                return 1;
-
-            if (x.MP > y.MP)
-                return -1;
-
-            if (x.MP < y.MP)
-                return 1;
-
-            return 0;
-        }
-
-        private float GetStrength(Mutant mutant)
-        {
-            if (strengths.TryGetValue(mutant.Species, out var strength))
-                return strength;
-
-            strength = 0.0f;
-            int index = 0;
-            foreach (var pressure in pressures)
-            {
-                if (index == baseScores.Count)
-                    baseScores.Add(cache.GetPressureScore(pressure, patch, baseSpecies));
-
-                float score = cache.GetPressureScore(pressure, patch, mutant.Species);
-                strength += RelativeScore(score, baseScores[index]) * pressure.Weight;
-                ++index;
-            }
-
-            strengths.Add(mutant.Species, strength);
-            return strength;
         }
     }
 }

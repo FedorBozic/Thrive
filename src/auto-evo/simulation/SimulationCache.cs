@@ -41,6 +41,7 @@ using Systems;
 public class SimulationCache
 {
     private readonly Dictionary<int, BacterialPhysiology> physiology = new();
+    private readonly Dictionary<int, float> engulfOnlyLimits = new();
 
     private readonly CompoundDefinition oxytoxy = SimulationParameters.GetCompound(Compound.Oxytoxy);
     private readonly CompoundDefinition mucilage = SimulationParameters.GetCompound(Compound.Mucilage);
@@ -702,7 +703,31 @@ public class SimulationCache
 #endif
 
         if (!cachePair)
+        {
+            // Pruning tests thousands of variants against the same residents. Reject impossible
+            // engulfment before collecting attack and defence data. Armed hunters still need
+            // the full score even when the prey is too large to swallow.
+            if (predatorSpecies is MicrobeSpecies hunter && preySpecies is MicrobeSpecies target)
+            {
+                int hunterKey = GetSpeciesCacheKey(hunter);
+                if (!engulfOnlyLimits.TryGetValue(hunterKey, out var limit))
+                {
+                    limit = float.PositiveInfinity;
+                    if (GetPredationToolsRawScores(hunter).EngulfOnly)
+                        limit = hunter.CanEngulf ? GetBaseHexSizeForSpecies(hunter) : 0;
+
+                    engulfOnlyLimits.Add(hunterKey, limit);
+                }
+
+                if (limit == 0 || (float.IsFinite(limit) &&
+                    limit < GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ))
+                {
+                    return 0;
+                }
+            }
+
             return CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions);
+        }
 
         var key = (MicrobeSpecies: GetSpeciesCacheKey(predatorSpecies), GetSpeciesCacheKey(preySpecies),
             biomeConditions);
@@ -920,6 +945,7 @@ public class SimulationCache
     public void Clear()
     {
         physiology.Clear();
+        engulfOnlyLimits.Clear();
         cachedPressureScores.Clear();
         cachedSimpleEnergyBalances.Clear();
         cachedBaseSpeeds.Clear();
@@ -1611,12 +1637,7 @@ public class SimulationCache
         // Don't bother with the rest if the predator cannot predate
         var engulfOnly = false;
 
-        if (pilusScore == 0 &&
-            injectisomeScore == 0 &&
-            predatorToxins.Oxytoxy == 0 &&
-            predatorToxins.Cytotoxin == 0 &&
-            predatorToxins.OxygenMetabolismInhibitor == 0 &&
-            predatorToxins.ChannelInhibitor == 0)
+        if (predatorToolScores.EngulfOnly)
         {
             if (canEngulf)
             {
@@ -2510,7 +2531,11 @@ public class SimulationCache
         float OxygenMetabolismInhibitorScore,
         float SlimeJetScore,
         float MucocystsScore,
-        float PullingCiliaModifier);
+        float PullingCiliaModifier)
+    {
+        internal bool EngulfOnly => PilusScore == 0 && InjectisomeScore == 0 && OxytoxyScore == 0 &&
+            CytotoxinScore == 0 && OxygenMetabolismInhibitorScore == 0 && ChannelInhibitorScore == 0;
+    }
 
     private readonly record struct ToxinToolScores(float Oxytoxy,
         float Cytotoxin,

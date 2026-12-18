@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
+using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.Json;
@@ -13,6 +14,64 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class EvolutionLabTests
 {
+    [TestCase]
+    public void SulfurTreatmentChangesOnlyAnExtantStarterOnce()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        int count = player.Organelles.Count;
+        long population = player.Population;
+        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 2)).IsFalse();
+        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 4)).IsFalse();
+        player.Population = 0;
+        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 3)).IsFalse();
+        player.Population = population;
+        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 3)).IsTrue();
+        AssertThat(EvolutionCalibration.TrySulfurAdaptation(world, 3)).IsFalse();
+        AssertThat(player.Organelles.Count).IsEqual(count + 1);
+        AssertThat(player.Population).IsEqual(population);
+    }
+
+    [TestCase]
+    public void WithdrawalFollowsPairedHuntersWithReplenishedPrey()
+    {
+        var diets = new List<EvolutionCalibration.Diet>();
+        EvolutionCalibration.RunSpecialists(101, diets);
+        AssertThat(diets.Count).IsEqual(1728);
+        AssertThat(diets.Any(r => r.Withdraw && r.Selected > 0 && r.Round == 8)).IsTrue();
+        foreach (var row in diets)
+        {
+            if (row.Withdraw)
+                AssertThat(row.Glucose).IsEqual(0.0);
+
+            if (row.Withdraw && row.Form == "Cellulose" && row.Round == 8)
+                AssertThat(row.Selected).IsEqual(0L);
+        }
+    }
+
+    [TestCase]
+    public void RecoveryTracksShortagesWithoutResurrectionOrHuntingProtectedChains()
+    {
+        var rows = EvolutionCalibration.RunRecovery(101);
+        AssertThat(rows.Count).IsEqual(576);
+        AssertThat(rows.Any(r => r.Killed > 0)).IsTrue();
+        AssertThat(rows.Any(r => r.Selected == 0)).IsTrue();
+        AssertThat(rows.Any(r => r.Shortage > 0 && r.Round > r.Shortage && r.Selected > r.Opening)).IsTrue();
+        long previous = 0;
+        foreach (var row in rows)
+        {
+            AssertThat(row.Opening).IsEqual(row.Round == 1 ? row.Initial : previous);
+            AssertThat(row.Killed).IsBetween(0L, row.Opening / 4);
+            if (row.Grazers == 0 || row.Size == 3)
+                AssertThat(row.Killed).IsEqual(0L);
+
+            if (row.Opening == 0)
+                AssertThat(row.Selected).IsEqual(0L);
+
+            previous = row.Selected;
+        }
+    }
+
     [TestCase]
     public void ControlledCompetitionsConserveSupplyAndReproduceFeedingWindows()
     {

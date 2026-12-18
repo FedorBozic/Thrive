@@ -18,11 +18,40 @@ internal static class EvolutionCalibration
         File.WriteAllText(hunts + ".tmp", JsonSerializer.Serialize(RunHunts(seed)));
         File.Move(hunts + ".tmp", hunts, true);
         var specialists = Path.Combine(directory, "specialists.json");
-        File.WriteAllText(specialists + ".tmp", JsonSerializer.Serialize(RunSpecialists(seed)));
+        var diets = new List<Diet>();
+        File.WriteAllText(specialists + ".tmp", JsonSerializer.Serialize(RunSpecialists(seed, diets)));
+        var withdrawal = Path.Combine(directory, "withdrawal.json");
+        File.WriteAllText(withdrawal + ".tmp", JsonSerializer.Serialize(diets));
+        File.Move(withdrawal + ".tmp", withdrawal, true);
         File.Move(specialists + ".tmp", specialists, true);
+        var recovery = Path.Combine(directory, "recovery.json");
+        File.WriteAllText(recovery + ".tmp", JsonSerializer.Serialize(RunRecovery(seed)));
+        File.Move(recovery + ".tmp", recovery, true);
         var path = Path.Combine(directory, "trials.json");
         File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(rows));
         File.Move(path + ".tmp", path, true);
+    }
+
+    /// <summary>
+    ///   A single lab intervention between G3 and G4. The completed generation comes from the
+    ///   checkpoint, so resuming before or after the edit needs no separate lab state.
+    /// </summary>
+    internal static bool TrySulfurAdaptation(GameWorld current, int completed)
+    {
+        if (completed != 3 || current.PlayerSpecies is not MicrobeSpecies { IsBacteria: true, IsExtinct: false } cell)
+            return false;
+
+        var definition = SimulationParameters.Instance.GetOrganelleType("chemoSynthesizingProteins");
+        if (cell.Organelles.Any(o => o.Definition == definition))
+            return false;
+
+        var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        if (!BacterialSystemLayout.FindSpace(cell.Organelles, addition))
+            throw new InvalidOperationException("Cannot place the lab chemosynthesis system");
+
+        cell.Organelles.Add(addition);
+        cell.OnEdited();
+        return true;
     }
 
     internal static List<Trial> Run(long seed, int rounds)
@@ -303,7 +332,7 @@ internal static class EvolutionCalibration
     ///   Isolate the time trade-off at a fixed census. Only the hunter draws glucose.
     ///   Its prey are supplied independently and vary in abundance and accessibility.
     /// </summary>
-    internal static List<Specialist> RunSpecialists(long seed)
+    internal static List<Specialist> RunSpecialists(long seed, List<Diet>? diets = null)
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;
         var patch = world.Map.CurrentPatch!;
@@ -342,33 +371,28 @@ internal static class EvolutionCalibration
                             tree.GetLeafNodes(leaves, m => m.Pressure == global.GlucoseCloudPressure ||
                                 (m.Pressure is PredationEffectivenessPressure target && target.Prey == prey));
 
-                            var competition = new ResourceCompetition();
-                            competition.Opening.Add(hunter, hunters);
-                            competition.Opening.Add(prey, population);
-                            competition.Prepare(leaves, patch, cache);
-                            float food = 0;
-                            float glucose = 0;
-                            for (int i = 0; i < competition.Supplies.Count; ++i)
+                            var initial = Feed(hunter, prey, population, leaves, hunters, false);
+                            trials.Add(new Specialist(seed, volume, form, population, stock, aggression, hunters,
+                                initial.Killed, prey.BiomassPerCell, initial.Food, initial.Glucose, initial.Cost,
+                                initial.Capacity));
+                            if (diets == null || stock != 6)
+                                continue;
+
+                            // Split the same fed cohort after its first interval. Keep prey replenished
+                            // in both arms and remove the glucose branch in only one of them.
+                            foreach (bool withdraw in new[] { false, true })
                             {
-                                var supply = competition.Supplies[i];
-                                competition.Score(leaves[competition.SourceIndices[i]], supply, patch, cache,
-                                    world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition,
-                                    onlyConsumer: hunter);
-                                var claim = competition.Claims.SingleOrDefault();
-                                if (supply.IsPrey)
+                                long count = PopulationDynamics.Advance(hunters, initial.Capacity);
+                                for (int round = 1; round <= 8; ++round)
                                 {
-                                    food += claim.Energy;
-                                }
-                                else
-                                {
-                                    glucose += claim.Energy;
+                                    var meal = Feed(hunter, prey, population, leaves, count, withdraw);
+                                    long selected = PopulationDynamics.Advance(count, meal.Capacity);
+                                    diets.Add(new Diet(seed, volume, form, population, aggression, withdraw, round,
+                                        count, meal.Killed, meal.Food, meal.Glucose, meal.Cost, meal.Capacity,
+                                        selected));
+                                    count = selected;
                                 }
                             }
-
-                            float cost = MichePopulation.CalculateIndividualCost(hunter, patch.Biome, cache);
-                            trials.Add(new Specialist(seed, volume, form, population, stock, aggression, hunters,
-                                competition.Kills.GetValueOrDefault(prey), prey.BiomassPerCell, food, glucose, cost,
-                                PopulationDynamics.Capacity(food + glucose, cost)));
                         }
                     }
                 }
@@ -376,6 +400,142 @@ internal static class EvolutionCalibration
         }
 
         return trials;
+
+        (long Killed, float Food, float Glucose, float Cost, long Capacity) Feed(MicrobeSpecies hunter,
+            MicrobeSpecies prey, int population, List<Miche> leaves, long count, bool withdraw)
+        {
+            cache.Clear();
+            patch.SpeciesInPatch[hunter] = count;
+            var competition = new ResourceCompetition();
+            competition.Opening.Add(hunter, count);
+            competition.Opening.Add(prey, population);
+            competition.Prepare(leaves, patch, cache);
+            float food = 0;
+            float glucose = 0;
+            for (int i = 0; count > 0 && i < competition.Supplies.Count; ++i)
+            {
+                var supply = competition.Supplies[i];
+                if (withdraw && !supply.IsPrey)
+                    continue;
+
+                competition.Score(leaves[competition.SourceIndices[i]], supply, patch, cache,
+                    world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition, onlyConsumer: hunter);
+                var claim = competition.Claims.SingleOrDefault();
+                if (supply.IsPrey)
+                {
+                    food += claim.Energy;
+                }
+                else
+                {
+                    glucose += claim.Energy;
+                }
+            }
+
+            float cost = MichePopulation.CalculateIndividualCost(hunter, patch.Biome, cache);
+            return (competition.Kills.GetValueOrDefault(prey), food, glucose, cost,
+                PopulationDynamics.Capacity(food + glucose, cost));
+        }
+    }
+
+    /// <summary>
+    ///   Follow a focal population through a glucose shortage and six restored intervals.
+    ///   The competing strain and the grazer are maintained externally at fixed densities.
+    ///   Only the focal strain is exposed to hunting. Extinction is absorbing in this isolated patch.
+    /// </summary>
+    internal static List<Recovery> RunRecovery(long seed)
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var global = world.AutoEvoGlobalCache;
+        var cache = new SimulationCache(world.WorldSettings);
+        var strict = world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
+        var rows = new List<Recovery>();
+        foreach (int initial in new[] { 100, 1000 })
+        {
+            foreach (int size in new[] { 1, 3 })
+            {
+                foreach (int competitors in new[] { 0, 1000 })
+                {
+                    foreach (int grazers in new[] { 0, 1000 })
+                    {
+                        foreach (int shortage in new[] { 0, 2, 4, 6 })
+                            Trace(initial, size, competitors, grazers, shortage);
+                    }
+                }
+            }
+        }
+
+        return rows;
+
+        void Trace(int initial, int size, int competitors, int grazers, int shortage)
+        {
+            var focal = CreateCell(1, new Design(Size: size));
+            var rival = CreateCell(2, new Design());
+            var hunter = CreateCell(3, new Design(Volume: 200));
+            var feeding = new ResourceCompetition();
+            var hunting = new ResourceCompetition();
+            patch.SpeciesInPatch.Clear();
+            patch.AddSpecies(focal, initial);
+            if (competitors > 0)
+            {
+                patch.AddSpecies(rival, competitors);
+                feeding.Opening.Add(rival, competitors);
+            }
+
+            if (grazers > 0)
+            {
+                patch.AddSpecies(hunter, grazers);
+                hunting.Opening.Add(hunter, grazers);
+            }
+
+            SetCloud(patch, Compound.Glucose, 1);
+            cache.Clear();
+            var tree = new GenerateMiche(patch, cache, global).GenerateMicheTree(global);
+            var glucose = new List<Miche>();
+            var targets = new List<Miche>();
+            tree.GetLeafNodes(glucose, node => node.Pressure == global.GlucoseCloudPressure);
+            tree.GetLeafNodes(targets, node => node.Pressure is PredationEffectivenessPressure prey &&
+                prey.Prey == focal);
+            if (glucose.Count != 1 || (grazers > 0 && targets.Count != 1))
+                throw new InvalidDataException("Missing recovery food source");
+
+            long opening = initial;
+            for (int round = 1; round <= shortage + 6; ++round)
+            {
+                float stock = round <= shortage ? 0.01f : 1;
+                SetCloud(patch, Compound.Glucose, stock);
+                cache.Clear();
+                float energy = 0;
+                long killed = 0;
+                if (opening > 0)
+                {
+                    patch.SpeciesInPatch[focal] = opening;
+                    feeding.Opening[focal] = opening;
+                    feeding.Prepare(glucose, patch, cache);
+                    feeding.Score(glucose[0], feeding.Supplies[0], patch, cache, strict);
+                    foreach (var claim in feeding.Claims)
+                    {
+                        if (claim.Species == focal)
+                            energy += claim.Energy;
+                    }
+
+                    if (grazers > 0)
+                    {
+                        hunting.Opening[focal] = opening;
+                        hunting.Prepare(targets, patch, cache);
+                        hunting.Score(targets[0], hunting.Supplies[0], patch, cache, strict, onlyConsumer: hunter);
+                        killed = hunting.Kills.GetValueOrDefault(focal);
+                    }
+                }
+
+                float cost = MichePopulation.CalculateIndividualCost(focal, patch.Biome, cache);
+                long capacity = PopulationDynamics.Capacity(energy, cost);
+                long selected = PopulationDynamics.Advance(opening, capacity, killed);
+                rows.Add(new Recovery(seed, initial, size, competitors, grazers, shortage, round, stock,
+                    opening, energy, cost, capacity, killed, selected));
+                opening = selected;
+            }
+        }
     }
 
     private static MicrobeSpecies CreateCell(uint id, Design design)
@@ -450,6 +610,12 @@ internal static class EvolutionCalibration
 
     internal sealed record Specialist(long Seed, int Volume, string Form, int Prey, float Stock, int Aggression,
         int Hunters, long Killed, float Biomass, double Food, double Glucose, float Cost, long Capacity);
+
+    internal sealed record Diet(long Seed, int Volume, string Form, int Prey, int Aggression, bool Withdraw,
+        int Round, long Opening, long Killed, double Food, double Glucose, float Cost, long Capacity, long Selected);
+
+    internal sealed record Recovery(long Seed, int Initial, int Size, int Competitors, int Grazers, int Shortage,
+        int Round, float Stock, long Opening, float Energy, float Cost, long Capacity, long Killed, long Selected);
 
     private sealed record Design(int Volume = 100, int Transport = 0, int Quality = 0, int Bias = 0, int Size = 1,
         bool Compact = false, float IronShare = -1);

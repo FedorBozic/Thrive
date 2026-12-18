@@ -61,6 +61,7 @@ public partial class EvolutionLab : Node
                     case "SulfurRich":
                         settings.HydrogenSulfideLevel = WorldGenerationSettings.CompoundLevel.VeryHigh;
                         break;
+                    case "SulfurAdapted":
                     case "Default":
                         break;
                     default:
@@ -86,6 +87,9 @@ public partial class EvolutionLab : Node
     {
         try
         {
+            if (generation == 3 && OS.GetCmdlineUserArgs()[4] == "SulfurAdapted")
+                EvolutionCalibration.TrySulfurAdaptation(world, generation);
+
             ++generation;
             var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, generation);
             var run = Advance(world, seed);

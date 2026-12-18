@@ -23,6 +23,13 @@ Worlds use consecutive signed 64-bit seeds. `Default` uses normal world settings
 `IronRich` and `SulfurRich` set the iron or hydrogen sulfide level to VeryHigh respectively.
 Use the same seeds in different folders to compare scenarios.
 
+`SulfurAdapted` keeps default world chemistry. Immediately after the generation 3
+census it adds one standard expression unit of chemosynthesizing proteins to
+the living player bacterium. The first affected census is generation 4. It
+does not add cells or resources, move the player, or make any later edits.
+It is a controlled intervention outside the editor. Compare it with `Default`
+at the same seed, including when resuming at the intervention boundary.
+
 ```powershell
 .\Simulate.ps1 -Scenario IronRich -Worlds 2 -Generations 12 -Seed 32 -Output reports/lab/iron
 ```
@@ -94,13 +101,33 @@ The hunter has two, five or eight times ancestral volume. Its aggression of
 the hunter consumes glucose, with prey replenished independently between
 trials. Compare the same diet across effort levels in `specialists.csv`.
 
+For the high glucose trials, the lab also advances the hunters once and uses
+that fed population as the opening for both arms of a withdrawal experiment.
+One arm keeps glucose at stock 6, the other loses glucose. Prey density stays
+fixed in both arms. The eight subsequent rounds use the game's actual catch,
+cost and recruitment calculations. `withdrawal.csv` records all 216 trajectories
+per seed. Compare final density and the change in the last round. Surviving
+on diminishing numbers is different from maintaining a population.
+
+Another 64 trajectories per seed test recovery in a single isolated patch.
+Solitary cells and three-cell chains start with 100 or 1,000 individual cells
+per microlitre. Glucose stock is 0.01 for zero, two, four or six rounds, then
+1 for six rounds. The zero-duration treatment is the continuous supply control.
+A rival and an unarmed double-volume grazer are independently present or
+absent, each held at 1,000 cells per microlitre when present. Only the focal
+population is hunted. `recovery.csv` includes every round, including zeros
+after extinction. Compare the final census with both the density just before
+restoration and its matched continuous supply control. Even constant supply
+can support fewer cells than the initial inoculum.
+
 Open `dashboard.html` to filter the pairs. `trials.csv` gives first-round
 costs, intake limits, awards, capacities, selected densities and avoidance
 scores for both strains, followed by final densities. `Used` is the first
 round's combined awarded fraction. `Share` is the final fraction belonging
 to the variant. If both go extinct it is stored as zero and displayed as
-undefined. Each worker publishes `trials.json`, `hunts.json`, `specialists.json` and a progress marker
-when finished. Pause and resume operate between matrices. Choose a fresh
+undefined. Each worker publishes `trials.json`, `hunts.json`, `specialists.json`,
+`withdrawal.json`, `recovery.json` and a progress marker when finished.
+Pause and resume operate between matrices. Choose a fresh
 folder to change the number of rounds. Repeated outcomes in similar vent
 worlds are sensitivity checks, not independent estimates of evolutionary odds.
 
@@ -163,7 +190,8 @@ python -B tools/compare_evolution_lab.py reports/lab/pilot reports/lab/candidate
 ```
 
 The command checks the scenario, seed range, target, checkpoint interval and schema.
-It compares every recorded field except run time and managed heap, sorting independent
+It compares all evolutionary fields, excluding elapsed times, managed heap,
+pruning reuse and ranking computation counts. It sorts independent
 migration records by species, source and destination. A changed species ID counts as a
 difference. Exit codes are 0 for agreement, 1 for a difference and 2 for an input error.
 The optional CSV contains both timings, heap sizes in bytes and changed sections per
@@ -176,8 +204,17 @@ Generation zero is the initial world. Each later observation follows one seeded
 Auto-Evo run in serial steps, the explorer's world effects and result application.
 The lab keeps the player species record even if its last population falls below
 the viability threshold. Living player cells contribute to the totals. Check
-`playerPopulation` for the combined count across patches. The report flags
-a final count of zero. No human plays or edits this lineage during the assay.
+`playerPopulation` for the combined count across patches. `playerFirstZero`
+records the first absent census. Only loss at or before the generation 3
+intervention point raises an early warning. An unedited starter can gradually
+lose to evolving competitors.
+
+`playerOpening`, `playerCapacity`, `playerBirths`, `playerDeaths`,
+`playerKilled` and `playerSelected` describe local selection before player
+adjustments or transfers. Deaths include kills. `playerWithoutCatch`
+recalculates that single step without direct deaths from hunting, using
+the same food and starting counts. It does not simulate a predator-free world.
+
 The seed of each run is derived from the world seed and generation and written to
 the snapshot. Seeds fix inputs. Evolution can diverge across runs, particularly after
 archive reload. Compare distributions over many worlds and separate resumed samples
@@ -355,9 +392,12 @@ that hunters lack the capacity to handle. Mineral figures isolate chunks.
 
 Each profile records the patch and number of resident species. Search time
 includes pruning and sorting, with elapsed milliseconds summed over searches.
-Concurrent patches can overlap. Candidate counts include repeated evaluations.
-The shortlist counts describe targeted trials before admission. The comparison
-tool ignores elapsed timings while retaining search counts for replay checks.
+Concurrent patches can overlap. Candidate counts include repeated requests.
+`reusedDecisions` counts skipped evaluations against the same parent and
+`strengthEvaluations` counts computed ranking scores. A ranking request can
+involve several comparisons or none. `reuseSteps` indicates instrumentation
+coverage. The comparison tool retains candidate counts, sorted list lengths
+and trial counts, which describe the actual search.
 The pursuit cell count uses at least half extra hunting effort. This measures
 a behavioural trait separately from energy actually obtained by hunting.
 

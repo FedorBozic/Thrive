@@ -34,6 +34,25 @@ compete for it. Compare their first allocation with their final share of cells.<
 <p>Supply used combines both strains in round one. Capacity is the first round’s energy-supported density of
 the variant. Refuge means the group blocks engulfment by this grazer. <span id="lossNote">Grazers affect avoidance scores only.</span></p>
 </section>
+<section id="shortages" hidden>
+<h2>Can the population recover?</h2>
+<p id="recoveryNote"></p>
+<div class="legend">
+<label>Starting cells per &micro;L<select id="startCells">
+<option>100</option><option selected>1000</option></select></label>
+<label>Group size<select id="groupSize">
+<option value="1">Solitary</option><option value="3">Chain of three</option></select></label>
+<label>Shortage length<select id="duration">
+<option>0</option><option>2</option><option selected>4</option><option>6</option></select></label>
+</div>
+<div class="scroll"><table><thead><tr><th>Fixed residents</th><th>At restoration</th>
+<th>+1</th><th>+2</th><th>+3</th><th>+4</th><th>+5</th><th>+6</th><th>Outcome</th></tr></thead>
+<tbody id="recoveryRows"></tbody></table></div>
+<p>Each round renews glucose at a stock of 0.01 during the shortage and 1 afterwards.
+The rival and grazer, when present, each stay at 1,000 cells per &micro;L. The grazer has twice the ancestral volume
+and attacks only the focal population. Each row tracks focal cells per &micro;L. A zero ends that population.</p>
+<a class="test" href="recovery.csv">Download every recovery round</a>
+</section>
 <section id="diets" hidden>
 <h2>When does pursuit pay?</h2>
 <p id="dietNote"></p>
@@ -50,6 +69,17 @@ the variant. Refuge means the group blocks engulfment by this grazer. <span id="
 All glucose goes to hunters. Prey are supplied separately. Effort increases with inherited aggression above
 the ancestral level. Compare both glucose stocks to see the cost of time spent hunting.</p>
 <a class="test" href="specialists.csv">Download all diet trials</a>
+</section>
+<section id="withdrawal" hidden>
+<h2>Eight rounds after glucose withdrawal</h2>
+<p id="withdrawNote"></p>
+<div class="scroll"><table><thead><tr><th>Prey per &micro;L</th><th>Effort</th>
+<th>With glucose</th><th>Prey only</th><th>Prey only, final change</th></tr></thead>
+<tbody id="dietEnds"></tbody></table></div>
+<p>Both groups start with the same hunters after one round with glucose stock 6.
+Prey are replenished each round. Final hunter densities are in cells per &micro;L.
+The last column compares rounds seven and eight in the group without glucose.</p>
+<a class="test" href="withdrawal.csv">Download all withdrawal rounds</a>
 </section>
 <section id="hunt" hidden>
 <h2>Can the hunter live on prey alone?</h2>
@@ -102,7 +132,28 @@ field('Grazer','Grazer volume',choices('Grazer'),5);
 if(live)field('Density','Grazer density (%)',choices('Density').filter(n=>n>0),200);
 field('Iron','Iron fraction',choices('Iron').filter(x=>x>=0),0.5);
 el('count').textContent=data.trials.toLocaleString()+' pairs · '+data.complete+' / '+data.expected+' worlds';
+function recoveryTable(){
+ if(!data.trajectories)return;
+ el('shortages').hidden=false;el('recoveryRows').replaceChildren();
+ const n=+el('duration').value,start=+el('startCells').value;
+ el('recoveryNote').textContent='Seed '+el('Seed').value+' · '+
+  (n?n+' rounds of shortage followed by six rounds of restored glucose.':
+  'Continuous supply control. The first column shows the starting density.');
+ const group=data.recovery.filter(r=>r.Seed===el('Seed').value&&r.Initial===start&&
+  r.Size===+el('groupSize').value&&r.Shortage===n);
+ for(const [rival,hunter,label] of [[0,0,'None'],[1000,0,'Rival'],[0,1000,'Grazer'],[1000,1000,'Both']]){
+  const rows=group.filter(r=>r.Competitors===rival&&r.Grazers===hunter&&r.Round>n);
+  const first=rows[0].Opening,last=rows[5].Selected;
+  const result=!last?'Extinct':last>=start?'At or above start':
+   last>first?'Partial rebound':last===first?'Stable below start':'Declining';
+  const tr=el('recoveryRows').insertRow();
+  for(const v of [label,first,...rows.map(r=>r.Selected),result])tr.insertCell().textContent=v.toLocaleString();
+  if(last>=start)tr.lastChild.className='test';
+ }
+}
+el('duration').onchange=el('startCells').onchange=el('groupSize').onchange=recoveryTable;
 function render(){
+ recoveryTable();
  const axis=el('Axis').value, mineral=['Breadth','Unrestricted'].includes(axis);
  const groups=['Chain','Rosette','Small','Avoidance','Defence','Matched'].includes(axis);
  el('shareLabel').textContent=axis==='Matched'?'Growth share':'Final share';
@@ -130,6 +181,22 @@ function render(){
  }
  if(!data.hunts)return;
  const volume=groups&&+el('Grazer').value||5;
+ if(data.diets){
+  el('withdrawal').hidden=false;el('dietEnds').replaceChildren();
+  el('withdrawNote').textContent='Seed '+el('Seed').value+' with '+el('form').value.toLowerCase()+
+   ' prey and hunter volume '+volume+' times ancestral. Change prey type in the panel above.';
+  const endings=data.endings.filter(r=>r.Seed===el('Seed').value&&r.Volume===volume&&r.Form===el('form').value);
+  endings.sort((a,b)=>a.Prey-b.Prey||a.Aggression-b.Aggression);
+  for(const r of endings.filter(r=>r.Withdraw)){
+   const kept=endings.find(t=>!t.Withdraw&&t.Prey===r.Prey&&t.Aggression===r.Aggression);
+   const tr=el('dietEnds').insertRow();
+   const delta=r.Selected-r.Opening;
+   const status=!r.Selected?'Extinct':(delta>0?'+':'')+delta;
+   for(const v of [r.Prey,(r.Aggression-100)/3+'%',kept.Selected,r.Selected,status])
+    tr.insertCell().textContent=v.toLocaleString();
+   if(r.Selected&&delta>=0)tr.lastChild.className='test';
+  }
+ }
  if(data.specialists){
   el('diets').hidden=false;el('dietRows').replaceChildren();
   el('dietNote').textContent='Seed '+el('Seed').value+', hunter volume '+volume+

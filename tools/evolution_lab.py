@@ -16,7 +16,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ("Default", "IronRich", "SulfurRich", "Calibration")
+SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "Calibration")
 
 
 def publish(path, content):
@@ -187,6 +187,19 @@ def ratio(part, total):
     return part / total if total else 0
 
 
+def selected_cells(initial, capacity, killed):
+    """Independently reconstruct the version 1 transition, before migration and player adjustments."""
+    if initial <= 0:
+        return 0
+    if capacity > initial:
+        potential, space = 2.0 * initial, capacity - initial
+        expected = initial + min(space, math.ceil(potential * space / (potential + space)))
+    else:
+        expected = capacity + (initial - capacity) // 2
+    expected -= killed
+    return expected if expected >= 5 else 0
+
+
 def demographic_metrics(ledger, previous):
     """Verify opening cohorts against local donors, before player adjustments and migrations."""
     counts = dict(demographicSteps=0, demographicErrors=0, births=0, deaths=0, founderCells=0,
@@ -215,16 +228,8 @@ def demographic_metrics(ledger, previous):
         counts["vacantCapacity"] += max(0, capacity - amount)
         if not outcome["Eligible"]:
             counts["ineligibleEnergy"] += outcome["Energy"]
-        # Reconstruct the version 1 transition separately from the recorded changes.
-        if capacity > initial >= 0:
-            potential, space = 2.0 * initial, capacity - initial
-            expected = initial + min(space, math.ceil(potential * space / (potential + space)))
-        else:
-            expected = capacity + (initial - capacity) // 2
         killed = outcome.get("Killed", 0)
-        expected -= killed
-        if expected < 5:
-            expected = 0
+        expected = selected_cells(initial, capacity, killed)
         counts["demographicErrors"] += (
             min(initial, capacity, amount, births, deaths) < 0 or amount != initial + births - deaths or
             not 0 <= killed <= deaths or (births > 0 and deaths > killed) or
@@ -428,12 +433,17 @@ def access_metrics(ledger):
     """Distinguish inaccessible supply from an uptake or handling bottleneck."""
     totals = dict(accessSteps=0, accessErrors=0, offered=0, accessible=0, processable=0, awarded=0,
                   mineralOffer=0, mineralAccess=0, mineralProcessed=0, searchMs=0, sortingMs=0, pruningMs=0,
-                  sortedVariants=0, prunedCandidates=0, skippedSelf=0, testedHunters=0, testedDefences=0)
+                  sortedVariants=0, prunedCandidates=0, skippedSelf=0, testedHunters=0, testedDefences=0,
+                  reuseSteps=0, reusedDecisions=0, strengthEvaluations=0)
     if not ledger or "MutationProfiles" not in ledger:
         return totals
 
     totals["accessSteps"] = 1
     for item in ledger["MutationProfiles"]:
+        if "ReusedDecisions" in item:
+            totals["reuseSteps"] = 1
+            totals["reusedDecisions"] += item["ReusedDecisions"]
+            totals["strengthEvaluations"] += item["StrengthEvaluations"]
         for key, field in (("searchMs", "SearchMs"), ("sortingMs", "SortingMs"), ("pruningMs", "PruningMs"),
                            ("sortedVariants", "Sorted"), ("prunedCandidates", "Candidates"),
                            ("skippedSelf", "SkippedSelf"), ("testedHunters", "HuntersTested"),
@@ -653,7 +663,15 @@ def summarise(sample, previous, lines, last_resources, previous_local=None):
                   energy=energy, mismatches=mismatches, seconds=sample["Seconds"],
                   heapMiB=sample["HeapBytes"] / 2**20, **resources)
     if "Player" in sample:
-        counts["playerPopulation"] = sum(p["Population"].get(str(sample["Player"]), 0) for p in patches)
+        player = sample["Player"]
+        counts["playerPopulation"] = sum(p["Population"].get(str(player), 0) for p in patches)
+        ledger = sample.get("Accounting") or {}
+        if ledger.get("DemographyVersion") == 1:
+            cohorts = [r for r in ledger["Outcomes"] if r["ID"] == player]
+            for field in ("Opening", "Capacity", "Births", "Deaths", "Killed", "Population"):
+                key = "Selected" if field == "Population" else field
+                counts["player" + key] = sum(r.get(field, 0) for r in cohorts)
+            counts["playerWithoutCatch"] = sum(selected_cells(r["Opening"], r["Capacity"], 0) for r in cohorts)
     if any("HuntingEffort" in s for s in bacteria):
         counts["pursuitCells"] = sum(s["Population"] for s in bacteria if s.get("HuntingEffort", 0) >= 0.5)
     if sample.get("Accounting") and "ColonyTrials" in sample["Accounting"]:
@@ -685,8 +703,10 @@ def diagnose(rows):
             recoveries += 1
             baseline = None
     final = rows[-1]
-    if final.get("playerPopulation") == 0:
-        findings.append("Player lineage has zero sampled cells")
+    # The unedited starter is a control. Loss later in the arms race is expected.
+    first_zero = next((r["generation"] for r in rows if r.get("playerPopulation") == 0), None)
+    if first_zero is not None and first_zero <= 3:
+        findings.append("Player absent by the generation 3 intervention point")
     if crashes > recoveries:
         findings.append("Population has not recovered from a single-step drop of at least 50%")
     if peak >= 5 and final["richness"] <= peak / 2:
@@ -715,7 +735,8 @@ def diagnose(rows):
         findings.append("Starting populations, founder transfers or population changes disagree")
     if checks["overdrawn"] or checks["energyErrors"] or checks["populationErrors"]:
         findings.append("Population or energy accounting failed")
-    return dict(accounting=checks, peakRichness=peak, crashes=crashes, recoveries=recoveries, flags=findings,
+    return dict(accounting=checks, playerFirstZero=first_zero, peakRichness=peak, crashes=crashes,
+                recoveries=recoveries, flags=findings,
                 appearances=sum(r["appearances"] for r in rows), losses=sum(r["losses"] for r in rows),
                 splits=sum(r["splits"] for r in rows), mutations=sum(r["mutations"] for r in rows),
                 runSeconds=sum(r["seconds"] for r in rows), peakMiB=max(r["heapMiB"] for r in rows))
@@ -765,11 +786,69 @@ def specialist_trials(folder, seed):
     return rows
 
 
+def withdrawal_trials(folder, seed, specialists):
+    """Both arms must start from the same fed cohort. The prey supply is replenished."""
+    rows = json.loads((folder / "withdrawal.json").read_text(encoding="utf-8"))
+    keys = ("Volume", "Form", "Prey", "Aggression")
+    fed = {tuple(t[k] for k in keys): t for t in specialists if t["Stock"] == 6}
+    traces = {}
+    for row in rows:
+        key = tuple(row[k] for k in keys)
+        trial = fed.get(key)
+        if trial is None or not isinstance(row["Withdraw"], bool):
+            raise ValueError(f"Unknown diet in {folder}")
+        history = traces.setdefault((*key, row["Withdraw"]), [])
+        opening = history[-1]["Selected"] if history else selected_cells(trial["Hunters"], trial["Capacity"], 0)
+        killed, food, glucose, cost, capacity = (row[k] for k in ("Killed", "Food", "Glucose", "Cost", "Capacity"))
+        blocked = row["Form"] == "Cellulose" or (row["Form"] == "Chain" and row["Volume"] == 2)
+        if (row["Seed"] != seed or row["Round"] != len(history) + 1 or row["Opening"] != opening or
+                not 0 <= killed <= (0 if blocked or not opening else row["Prey"] // 4) or
+                not math.isclose(food, trial["Biomass"] * 0.96 * killed, rel_tol=1e-5) or
+                glucose < 0 or (glucose and (row["Withdraw"] or not opening)) or cost <= 0 or capacity < 0 or
+                not capacity - 0.001 <= (food + glucose) / cost <= capacity + 1.001 or
+                row["Selected"] != selected_cells(opening, capacity, 0)):
+            raise ValueError(f"Invalid withdrawal sequence in {folder}")
+        history.append(row)
+    if len(traces) != 216 or any(len(trace) != 8 for trace in traces.values()):
+        raise ValueError(f"Incomplete withdrawal matrix in {folder}")
+    return rows
+
+
+def recovery_trials(folder, seed):
+    """Validate the complete shortage matrix and the continuity of every local census."""
+    rows = json.loads((folder / "recovery.json").read_text(encoding="utf-8"))
+    traces = {}
+    for row in rows:
+        key = tuple(row[k] for k in ("Initial", "Size", "Competitors", "Grazers", "Shortage"))
+        initial, size, competitors, grazers, shortage = key
+        history = traces.setdefault(key, [])
+        step = row["Round"]
+        opening = history[-1]["Selected"] if history else initial
+        killed, capacity, cost, energy = (row[k] for k in ("Killed", "Capacity", "Cost", "Energy"))
+        if (row["Seed"] != seed or initial not in (100, 1000) or size not in (1, 3) or
+                competitors not in (0, 1000) or grazers not in (0, 1000) or shortage not in (0, 2, 4, 6) or
+                step != len(history) + 1 or row["Stock"] != (0.01 if step <= shortage else 1) or
+                row["Opening"] != opening or not 0 <= killed <= (opening // 4 if grazers and size == 1 else 0) or
+                cost <= 0 or energy < 0 or (not opening and energy) or capacity < 0 or
+                not capacity - 0.001 <= energy / cost <= capacity + 1.001 or
+                row["Selected"] != selected_cells(opening, capacity, killed)):
+            raise ValueError(f"Invalid recovery sequence in {folder}")
+        history.append(row)
+    if len(traces) != 64 or any(len(trace) != key[-1] + 6 for key, trace in traces.items()):
+        raise ValueError(f"Incomplete recovery matrix in {folder}")
+    return rows
+
+
 def calibration_report(output, config):
     """Report independent competitions. Each world has one atomic trial matrix."""
     trials = []
     hunts = []
     specialists = []
+    recovery = []
+    diets = []
+    # Older complete matrices predate both longitudinal controls. Once one is present,
+    # every completed world must contain both, including after a pause or restart.
+    longitudinal = any(output.glob("world-*/withdrawal.json")) or any(output.glob("world-*/recovery.json"))
     complete = 0
     for index in range(config["worlds"]):
         folder = output / f"world-{index+1:04}"
@@ -814,31 +893,27 @@ def calibration_report(output, config):
         if rows and "YieldPerBiomass" in rows[0]:
             hunts.extend(hunt_trials(folder, config["seed"] + index))
         if any(row["Axis"] == "Small" for row in rows):
-            specialists.extend(specialist_trials(folder, config["seed"] + index))
+            matrix = specialist_trials(folder, config["seed"] + index)
+            specialists.extend(matrix)
+            if longitudinal:
+                diets.extend(withdrawal_trials(folder, config["seed"] + index, matrix))
+                recovery.extend(recovery_trials(folder, config["seed"] + index))
         if not rows:
             raise ValueError(f"No calibration trials in {folder}")
         complete += 1
 
-    if trials:
-        buffer = io.StringIO()
-        writer = csv.DictWriter(buffer, fieldnames=trials[0], lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(trials)
-        publish(output / "trials.csv", buffer.getvalue())
-    if hunts:
-        buffer = io.StringIO()
-        writer = csv.DictWriter(buffer, fieldnames=hunts[0], lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(hunts)
-        publish(output / "hunts.csv", buffer.getvalue())
-    if specialists:
-        buffer = io.StringIO()
-        writer = csv.DictWriter(buffer, fieldnames=specialists[0], lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(specialists)
-        publish(output / "specialists.csv", buffer.getvalue())
+    for name, records in (("trials", trials), ("hunts", hunts), ("specialists", specialists),
+                          ("recovery", recovery), ("withdrawal", diets)):
+        if records:
+            buffer = io.StringIO()
+            writer = csv.DictWriter(buffer, fieldnames=records[0], lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(records)
+            publish(output / f"{name}.csv", buffer.getvalue())
+    endings = [r for r in diets if r["Round"] == 8]
+    finals = [r for r in recovery if r["Round"] == r["Shortage"] + 6]
     totals = dict(complete=complete, expected=config["worlds"], rounds=config["generations"], trials=len(trials),
-                  hunts=len(hunts), specialists=len(specialists))
+                  hunts=len(hunts), specialists=len(specialists), trajectories=len(finals), diets=len(endings))
     text = [f"THRIVE   Calibration   {complete}/{config['worlds']} complete   {len(trials)} paired trials",
             f"{config['generations']} selection rounds per pair. All densities in cells per microlitre.",
             "Wins compare relative growth. Matched starts with equal total volume. Supply pairs are identical.",
@@ -849,6 +924,20 @@ def calibration_report(output, config):
         text.append("Grazers affect avoidance only.")
     if specialists:
         text.append(f"{len(specialists)} trials with glucose and prey at three levels of hunting effort.")
+    if endings:
+        for withdraw in (False, True):
+            arm = [r for r in endings if r["Withdraw"] == withdraw]
+            surviving = sum(r["Selected"] > 0 for r in arm)
+            stable = sum(r["Selected"] >= r["Opening"] > 0 for r in arm)
+            label = "Glucose withdrawn" if withdraw else "Glucose retained"
+            text.append(f"{label}   {surviving}/{len(arm)} survive   {stable} stable or growing in round eight")
+    if finals:
+        text.append(f"{len(finals)} recovery trials including continuous supply controls.")
+        for duration in (0, 2, 4, 6):
+            group = [r for r in finals if r["Shortage"] == duration]
+            survivors = sum(r["Selected"] > 0 for r in group)
+            restored = sum(r["Selected"] >= r["Initial"] for r in group)
+            text.append(f"Shortage {duration}   {survivors}/{len(group)} survive   {restored} reach starting density")
     if hunts:
         text.append(f"{len(hunts)} one-step prey-only trials. Hunters covering the opening census")
         for linear in (True, False):
@@ -866,6 +955,8 @@ def calibration_report(output, config):
     template = Path(__file__).with_name("evolution_calibration.html").read_text(encoding="utf-8")
     data = json.dumps(dict(**totals, rows=[dict(t, Seed=str(t["Seed"])) for t in trials],
                            specialistsData=[dict(t, Seed=str(t["Seed"])) for t in specialists],
+                           recovery=[dict(t, Seed=str(t["Seed"])) for t in recovery],
+                           endings=[dict(t, Seed=str(t["Seed"])) for t in endings],
                            hunters=[dict(t, Seed=str(t["Seed"])) for t in hunts]),
                       separators=(",", ":")).replace("<", "\\u003c")
     publish(output / "dashboard.html", template.replace("/*DATA*/", data))
@@ -923,6 +1014,10 @@ def report(output, config):
             text.append(f"{key:16} median {statistics.median(values):.4g}   range {min(values):.4g} to {max(values):.4g}")
         text.append(f"Median surviving lineage age {statistics.median(w['medianAge'] for w in worlds):.1f} "
                     "(median of world medians, in samples)")
+        if all("playerPopulation" in w["final"] for w in worlds):
+            losses = [w["playerFirstZero"] for w in worlds if w["playerFirstZero"] is not None]
+            text.append(f"First zero player census observed in {len(losses)}/{len(worlds)} worlds" +
+                        (f" at generations {min(losses)} to {max(losses)}" if losses else ""))
         for group in ("pathways", "pigments"):
             counts = {}
             for w in worlds:

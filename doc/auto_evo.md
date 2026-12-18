@@ -78,6 +78,19 @@ has no access, use `1 + score / (1 + score)`. This keeps ties finite and allows
 different levels of new access to compete. A lineage cannot hunt itself, so
 skip that target's mutation search.
 
+The mutation search reuses decisions only inside one node, with one patch,
+one original parent and the same pressure stack. An attempted mutation has a
+unique attempt number even when its species ID matches its parent. Testing
+a second mutation against its immediate precursor still requires a separate
+comparison. Ranking reuses a variant's score while breaking ties by remaining
+MP. Reuse leaves the shortlist, duplicates and random draws intact.
+
+When screening a temporary microbe against resident predators, the cache
+records which residents rely on engulfment alone. The whole group must fit
+for those hunters. Armed predators still undergo normal damage scoring, and
+multicellular feeding uses the cell-specific checks. Population scoring
+continues to resolve actual catches separately.
+
 Up to three of the twenty patch trials can test local opportunities for wild
 bacteria. The other slots still use the shuffled shortlist. An existing
 adhesion proposal can take a chain or rosette slot if it reduces attacks by

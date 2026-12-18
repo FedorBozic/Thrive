@@ -28,7 +28,8 @@ td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#f
 <svg viewBox="0 0 1060 310" role="img" aria-label="Selected measure by generation"></svg>
 <input type="range" id="cursor" min="0" aria-label="Inspect generation"><div class="bar"><p id="hint"></p>
 <span id="point"></span></div></section>
-<section><h2>World comparison · latest checkpoints</h2><div id="worlds"></div><p id="flags"></p></section>
+<section><h2>World comparison · latest checkpoints</h2><div id="worlds"></div>
+<p id="starter"></p><p id="flags"></p></section>
 <div class="columns">
 <section><h2 id="paths"></h2><div id="distribution"></div></section>
 <section><h2>Largest surviving lineages · latest</h2><div id="leaders"></div></section>
@@ -74,9 +75,21 @@ if(worlds.every(w=>w.accounting.accessSteps>0)){
   mineralProcessed:'Awarded chunk energy',accessErrors:'Food access discrepancies',
   pursuitCells:'Bacteria with at least half hunting effort',searchMs:'Mutation search (ms across patches)',
   pruningMs:'Pruning time (ms across patches)',sortingMs:'Ranking time (ms across patches)',
-  prunedCandidates:'Candidates evaluated during pruning',sortedVariants:'Candidates sent to ranking',
+  prunedCandidates:'Pruning requests including repeats',sortedVariants:'Candidates sent to ranking',
   skippedSelf:'Self-predation searches skipped',testedHunters:'Targeted hunter trials',
   testedDefences:'Targeted defence trials'});
+}
+if(worlds.every(w=>w.accounting.reuseSteps>0)){
+ Object.assign(names,{reusedDecisions:'Repeated pruning decisions reused',
+  strengthEvaluations:'Ranking scores computed'});
+}
+if(worlds.every(w=>'playerOpening' in w.final)){
+ const metrics={playerOpening:'Player opening cells',playerCapacity:'Player food-supported cells',
+  playerSelected:'Player cells after selection',playerBirths:'Player recruitment',
+  playerDeaths:'Player deaths including predation',
+  playerKilled:'Player cells eaten',playerWithoutCatch:'Player cells without this step’s catch (same food)'};
+ Object.assign(names,metrics);
+ for(const w of worlds)for(const key in metrics)w.rows[0][key]=0;
 }
 if(worlds.every(w=>w.accounting.predationSteps>0)){
  Object.assign(names,{hunters:'Hunter cohorts',majorityHunters:'Cohorts getting at least half their energy from prey',
@@ -163,6 +176,10 @@ function draw(reset=false){
  }
  add('line',{id:'mark',y1:15,y2:270,stroke:'#ffcb84','stroke-dasharray':'4 4'}).dataset.step=step;
  el('hint').textContent='Mint · seed '+w.seed+(group.length>1?'      /      Blue · other worlds':'');
+ el('starter').textContent='playerPopulation' in w.final?
+  'Seed '+w.seed+' · '+(w.playerFirstZero==null?'Player present at every census.':
+  'First zero player census at generation '+w.playerFirstZero+'.')+
+  ' The unedited starter can lose ground as its competitors evolve.':'';
  el('flags').textContent=w.flags.join('   ·   ') || 'No diagnostic thresholds crossed in the selected world.';
  const extra=hasMass?['Biomass','Groups']:[];
  table('leaders',['Species','ID','Parent','First','Cells',...extra],w.leaders.map(l=>[
