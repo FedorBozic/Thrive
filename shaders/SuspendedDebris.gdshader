@@ -36,9 +36,9 @@ void shapeDebris(float age, float grainSize, float phase, inout float kind, inou
         tint = vec3(0.84f, 1.52f, 1.95f);
         visibility *= 0.95f + 0.36f * sin(phase * 2.0f);
     } else if (visualBiome == VENTS) {
-        centre.z -= travel * (14.0f + grainSize * 13.0f);
-        centre.x += 1.4f * sin(phase + centre.z * 0.17f);
-        tint = mix(vec3(0.23f, 0.25f, 0.31f), vec3(1.67f, 0.83f, 0.27f), grainSize);
+        // Precipitates drift across the field and rise towards the focal plane.
+        centre.xz += travel * vec2(3.4f, 1.1f) + vec2(sin(phase), cos(phase)) * 0.7f;
+        tint = mix(vec3(0.56f, 1.0f, 1.22f), vec3(2.3f, 1.09f, 0.27f), smoothstep(0.76f, 0.95f, grainSize));
     } else if (visualBiome == SEAFLOOR || visualBiome == CAVE) {
         kind = 0.32f + 0.68f * kind;
         if (visualBiome == SEAFLOOR) {
@@ -92,8 +92,11 @@ void vertex() {
     } else {
         // The backdrop is 15 units below the gameplay plane. Small fragments are sharp
         // just beneath the cells, then spread into low-contrast patches with distance.
-        centre.y = -0.8f - 11.0f * variation.x;
-        blur = smoothstep(0.24f, 1.0f, variation.x);
+        float depth = variation.x;
+        if (visualBiome == VENTS)
+            depth = mix(1.0f - age, depth, 0.52f);
+        centre.y = -0.8f - 11.0f * depth;
+        blur = smoothstep(0.24f, 1.0f, depth);
         float size = 0.19f + 0.55f * variation.y * variation.y;
         aspect = 0.48f + 0.45f * grain;
         if (shape < 0.16f) {

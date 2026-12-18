@@ -268,6 +268,7 @@ public partial class BackgroundPlane : Node3D
     private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze)
     {
         appliedBackground = background;
+        SetBlurStrength(Settings.Instance.MicrobeBackgroundBlurStrength);
         ApplyWaterHaze(haze);
         foreach (var material in waterMaterials)
         {
@@ -431,6 +432,10 @@ public partial class BackgroundPlane : Node3D
 
     private void SetBlurStrength(float value)
     {
+        // The vent bed is closer to the focal plane. Keep the mineral rims visible through the water.
+        if (appliedBackground?.VisualBiome == BiomeType.Vents)
+            value *= 0.22f;
+
         canvasBlurMaterial.SetShaderParameter(blurAmountParameter, value);
         spatialBlurMaterial.SetShaderParameter(blurAmountParameter, value);
     }

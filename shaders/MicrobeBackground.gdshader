@@ -19,6 +19,8 @@ uniform float distortionSpeed : hint_range(0.0, 0.01, 0.0001) = 0.001f;
 // movement is applied to the other layers
 // #define DISTORT_ALL_LAYERS
 
+#include "res://shaders/HydrothermalVents.gdshaderinc"
+
 uniform vec2 worldPos;
 
 const vec2 speed0 = vec2(3300.0f);
@@ -27,6 +29,7 @@ const vec2 speed2 = vec2(1800.0f);
 const vec2 speed3 = vec2(1050.0f);
 
 varying vec2 waterPosition;
+varying vec2 viewSlope;
 varying vec2 UV3;
 varying vec2 UV4;
 
@@ -53,6 +56,8 @@ void vertex(){
     // The blur viewport has its own camera. Use the plane's local horizontal
     // coordinates and the main camera's position in both rendering paths.
     waterPosition = worldPos + VERTEX.xz;
+    // Ray displacement per unit of height above the vent bed, including the blur camera.
+    viewSlope = -VERTEX.xz / max(1.0f, -MODELVIEW_MATRIX[3].z);
     vec2 offset = (repeats - 1.0f) / 2.0f;
 
     UV = (UV + worldPos / (speed0 * repeats)) * repeats - offset;
@@ -110,7 +115,10 @@ void fragment(){
     vec3 sunlight = mix(waterColour, vec3(1.0f), 0.32f);
     composition += sunlight * ambient * (0.46f * water.shafts * falloff + 0.37f * water.caustics);
 
-    composition = biomeScenery(composition, waterPosition, SCREEN_UV.y, water, TIME);
+    if (visualBiome == VENTS)
+        composition = ventField(composition, waterPosition, viewSlope, water, TIME * layerAnimateSpeed);
+    else
+        composition = biomeScenery(composition, waterPosition, SCREEN_UV.y, water, TIME);
 
     // The distant layer loses contrast first. Scatter blue light towards jade as minerals
     // accumulate, keeping the nearer drifting particles and the day/night response intact.

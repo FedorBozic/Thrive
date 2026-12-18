@@ -178,9 +178,9 @@
   "vent": {
     "VisualBiome": "Vents",
     "WaterColour": {
-      "r": 1,
-      "g": 0.61,
-      "b": 0.4,
+      "r": 0.19,
+      "g": 0.54,
+      "b": 0.84,
       "a": 1
     },
     "LightShaftStrength": 0,

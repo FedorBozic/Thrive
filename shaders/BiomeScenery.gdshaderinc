@@ -18,8 +18,6 @@ float relief(float height, vec2 position) {
 
 vec3 rockShelf(vec3 water, vec2 position, float caustics) {
     vec2 bed = position;
-    if (visualBiome == VENTS)
-        bed = position * vec2(0.62f, 0.33f) + vec2(17.0f, 29.0f);
     if (visualBiome == CAVE)
         bed = vec2(position.x * 0.57f + position.y * 0.24f, position.y * 0.29f);
     float stone = mineralNoise(bed);
@@ -35,33 +33,14 @@ vec3 rockShelf(vec3 water, vec2 position, float caustics) {
         return mix(water * vec3(0.96f, 1.08f, 0.89f), rock, 0.45f * edge);
     }
 
-    if (visualBiome == CAVE) {
-        // Broken mineral veins trace the walls. Leave the deeper clefts dark.
-        float fracture = texture(detailNoise, bed * 0.0017f + vec2(0.29f, 0.83f)).r;
-        float fault = texture(noiseTex2, bed * 0.015f + vec2(fracture, stone) * 0.27f).r;
-        float seam = 1.0f - smoothstep(0.0f, 0.025f, abs(fault + 0.18f * stone - 0.61f));
-        edge = smoothstep(0.42f, 0.58f, stone * 0.6f + fault * 0.4f);
-        vec3 wall = vec3(0.023f, 0.019f, 0.052f) * (0.12f + face * grain);
-        wall += vec3(0.049f, 0.104f, 0.129f) * (1.4f * seam + glints) * face;
-        return mix(water * 0.42f, wall, edge);
-    }
-
-    vec3 sulphides = vec3(0.064f, 0.046f, 0.029f) * (0.1f + grain * face);
-    sulphides += vec3(0.25f, 0.16f, 0.05f) * glints;
-    return mix(water * vec3(0.58f, 0.85f, 1.1f), sulphides, edge * 0.83f);
-}
-
-vec3 ventPlume(vec3 water, vec2 position, float drift) {
-    // Narrow columns entrain the surrounding water and break up into wisps.
-    vec2 rise = position + vec2(0.0f, drift * 4.2f);
-    float curl = texture(noiseTex1, rise * 0.018f).r;
-    float column = texture(noiseTex2, position * vec2(0.012f, 0.002f) + curl * 0.17f).r;
-    float eddy = texture(detailNoise, rise * vec2(0.0035f, 0.0019f) + column * 0.063f).r;
-    float smoke = smoothstep(0.37f, 0.69f, 0.58f * column + 0.42f * eddy);
-    vec3 plume = mix(vec3(0.113f, 0.064f, 0.034f), vec3(0.001f, 0.0016f, 0.002f), smoke);
-    float wisps = texture(detailNoise, rise * 0.006f + vec2(curl, eddy) * 0.03f).r;
-    float fringe = smoke * (1.0f - smoke);
-    return mix(water, plume, smoke * (0.53f + 0.44f * curl)) + vec3(0.11f, 0.092f, 0.07f) * fringe * wisps;
+    // Broken mineral veins trace the walls. Leave the deeper clefts dark.
+    float fracture = texture(detailNoise, bed * 0.0017f + vec2(0.29f, 0.83f)).r;
+    float fault = texture(noiseTex2, bed * 0.015f + vec2(fracture, stone) * 0.27f).r;
+    float seam = 1.0f - smoothstep(0.0f, 0.025f, abs(fault + 0.18f * stone - 0.61f));
+    edge = smoothstep(0.42f, 0.58f, stone * 0.6f + fault * 0.4f);
+    vec3 wall = vec3(0.023f, 0.019f, 0.052f) * (0.12f + face * grain);
+    wall += vec3(0.049f, 0.104f, 0.129f) * (1.4f * seam + glints) * face;
+    return mix(water * 0.42f, wall, edge);
 }
 
 vec3 sedimentBed(vec3 water, vec2 position, float drift) {
@@ -105,12 +84,8 @@ vec3 iceShelf(vec3 water, vec2 position, float drift) {
 
 vec3 biomeScenery(vec3 water, vec2 position, float depth, WaterLight light, float time) {
     float drift = time * layerAnimateSpeed;
-    if (visualBiome == TIDEPOOL || visualBiome == CAVE || visualBiome == VENTS) {
-        vec3 shelf = rockShelf(water, position, light.caustics);
-        if (visualBiome == VENTS)
-            return ventPlume(shelf, position, drift);
-        return shelf;
-    }
+    if (visualBiome == TIDEPOOL || visualBiome == CAVE)
+        return rockShelf(water, position, light.caustics);
 
     if (visualBiome == SEAFLOOR)
         return sedimentBed(water, position, drift);
