@@ -70,12 +70,18 @@ shader_parameter/blurAmount = 1.0
 resource_local_to_scene = true
 render_priority = -90
 shader = ExtResource("5_debris")
+shader_parameter/noiseTex1 = SubResource("NoiseTexture2D_f6pop")
+shader_parameter/noiseTex2 = SubResource("NoiseTexture2D_tsmw6")
+shader_parameter/layerAnimateSpeed = 0.4
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_foreground"]
 resource_local_to_scene = true
 render_priority = 20
 shader = ExtResource("5_debris")
 shader_parameter/foreground = true
+shader_parameter/noiseTex1 = SubResource("NoiseTexture2D_f6pop")
+shader_parameter/noiseTex2 = SubResource("NoiseTexture2D_tsmw6")
+shader_parameter/layerAnimateSpeed = 0.4
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_foreground"]
 emission_shape = 3

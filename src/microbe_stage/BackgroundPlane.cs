@@ -45,6 +45,8 @@ public partial class BackgroundPlane : Node3D
 
     private ShaderMaterial currentBackgroundMaterial = null!;
 
+    private ShaderMaterial[] waterMaterials = null!;
+
     private ShaderMaterial spatialBlurMaterial = null!;
 
     private ShaderMaterial canvasBlurMaterial = null!;
@@ -86,6 +88,13 @@ public partial class BackgroundPlane : Node3D
         }
 
         currentBackgroundMaterial = (ShaderMaterial)material;
+        waterMaterials =
+        [
+            currentBackgroundMaterial,
+            (ShaderMaterial)suspendedDebris.MaterialOverride,
+            (ShaderMaterial)foregroundDebris.MaterialOverride,
+        ];
+
         spatialBlurMaterial = (ShaderMaterial)planeBlurMaterial;
         canvasBlurMaterial = (ShaderMaterial)colorRectBlurMaterial;
 
@@ -165,7 +174,8 @@ public partial class BackgroundPlane : Node3D
 
     public void UpdateLightLevel(float lightLevel)
     {
-        currentBackgroundMaterial.SetShaderParameter(lightLevelParameter, lightLevel);
+        foreach (var material in waterMaterials)
+            material.SetShaderParameter(lightLevelParameter, lightLevel);
     }
 
     /// <summary>
@@ -213,13 +223,6 @@ public partial class BackgroundPlane : Node3D
         base.Dispose(disposing);
     }
 
-    private static void ApplyDebrisHaze(GpuParticles3D particles, Background.WaterHaze haze)
-    {
-        var debris = (ShaderMaterial)particles.MaterialOverride;
-        debris.SetShaderParameter("ironPrecipitate", haze.Rust);
-        debris.SetShaderParameter("plankton", haze.Bloom);
-    }
-
     private void ApplyLoadedBackground()
     {
         if (pendingBackground == null || pendingBackgroundTextures == null)
@@ -254,20 +257,25 @@ public partial class BackgroundPlane : Node3D
 
     private void ApplyWaterHaze(Background.WaterHaze haze)
     {
-        currentBackgroundMaterial.SetShaderParameter("mineralHaze", haze.Minerals);
-        currentBackgroundMaterial.SetShaderParameter("ironPrecipitate", haze.Rust);
-        currentBackgroundMaterial.SetShaderParameter("plankton", haze.Bloom);
-
-        ApplyDebrisHaze(suspendedDebris, haze);
-        ApplyDebrisHaze(foregroundDebris, haze);
+        foreach (var material in waterMaterials)
+        {
+            material.SetShaderParameter("mineralHaze", haze.Minerals);
+            material.SetShaderParameter("ironPrecipitate", haze.Rust);
+            material.SetShaderParameter("plankton", haze.Bloom);
+        }
     }
 
     private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze)
     {
         appliedBackground = background;
         ApplyWaterHaze(haze);
-        currentBackgroundMaterial.SetShaderParameter("waterColour", background.WaterColour);
-        currentBackgroundMaterial.SetShaderParameter("waterLightStrength", background.LightShaftStrength);
+        foreach (var material in waterMaterials)
+        {
+            material.SetShaderParameter("waterColour", background.WaterColour);
+            material.SetShaderParameter("waterLightStrength", background.LightShaftStrength);
+            material.SetShaderParameter("turbidity", background.Turbidity);
+            material.SetShaderParameter("causticStrength", background.CausticStrength);
+        }
 
         for (int i = 0; i < textures.Length; ++i)
         {

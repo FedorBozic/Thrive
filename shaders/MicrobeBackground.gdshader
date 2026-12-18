@@ -1,8 +1,7 @@
 shader_type spatial;
 render_mode unshaded;
 
-// this is 1 by default to keep the dark BGs looking nice
-uniform float lightLevel = 1.0f;
+#include "res://shaders/WaterLight.gdshaderinc"
 
 uniform vec2 repeats = vec2(1.0f, 1.0f);
 uniform sampler2D layer0 : source_color;
@@ -10,22 +9,13 @@ uniform sampler2D layer1 : source_color;
 uniform sampler2D layer2 : source_color;
 uniform sampler2D layer3 : source_color;
 
-// The noise textures, distortion amount, and distortion speed for the distortion shader
-uniform sampler2D noiseTex1;
-uniform sampler2D noiseTex2;
+// Distortion uses the same noise textures as the water lighting.
 uniform float distortionFactor : hint_range(0.0, 1.0, 0.1);
 uniform float distortionSpeed : hint_range(0.0, 0.01, 0.0001) = 0.001f;
 
 // When defined all (even the bubble layers) are distorted, if false time based
 // movement is applied to the other layers
 // #define DISTORT_ALL_LAYERS
-
-uniform float layerAnimateSpeed : hint_range(0.0, 2.0, 0.1) = 1.0f;
-uniform float waterLightStrength : hint_range(0.0, 1.0) = 0.55f;
-uniform vec3 waterColour : source_color = vec3(1.0f);
-uniform vec4 plankton = vec4(0.0);
-uniform float ironPrecipitate : hint_range(0.0, 1.0) = 0.0f;
-uniform float mineralHaze : hint_range(0.0, 1.0) = 0.0f;
 
 uniform vec2 worldPos;
 
@@ -34,6 +24,7 @@ const vec2 speed1 = vec2(2550.0f);
 const vec2 speed2 = vec2(1800.0f);
 const vec2 speed3 = vec2(1050.0f);
 
+varying vec2 waterPosition;
 varying vec2 UV3;
 varying vec2 UV4;
 
@@ -57,6 +48,9 @@ vec3 LightInfluence(float amount)
 }
 
 void vertex(){
+    // The blur viewport has its own camera. Use the plane's local horizontal
+    // coordinates and the main camera's position in both rendering paths.
+    waterPosition = worldPos + VERTEX.xz;
     vec2 offset = (repeats - 1.0f) / 2.0f;
 
     UV = (UV + worldPos / (speed0 * repeats)) * repeats - offset;
@@ -96,32 +90,24 @@ void fragment(){
     vec4 colour2 = texture(layer2, distortedUV2);
     vec4 colour3 = texture(layer3, distortedUV3);
 
-    vec3 mixture0 = mix(colour1.rgb, colour2.rgb * colour2.a, 1.0f);
-    vec3 mixture1 = mix(colour2.rgb, colour3.rgb * colour3.a, 1.0f);
-    vec3 mixture2 = mix(mixture0.rgb, mixture1.rgb, 0.5f);
-    vec3 composition = mix(colour0.rgb, mixture2.rgb, 0.5f);
+    // The distant backdrop loses contrast first. Keep the nearer parallax layers
+    // distinct, including the faint first layer between the backdrop and the motes.
+    WaterLight water = sampleWaterLight(waterPosition, 1.0f, TIME);
+    vec3 distant = colour0.rgb * 0.5f + colour1.rgb * colour1.a * 0.18f;
+    vec3 nearby = (colour2.rgb * colour2.a + colour3.rgb * colour3.a) * 0.25f;
+    vec3 composition = distant * water.transmission + nearby * sqrt(water.transmission);
 
-    // Absorb more of the complementary colours in the darker layers. Keep this
-    // separate from the cells and compound clouds so they retain their own pigments.
-    float brightness = dot(composition, vec3(0.21f, 0.72f, 0.07f));
-    float absorption = mix(0.55f, 0.22f, smoothstep(0.02f, 0.55f, brightness));
-    composition *= mix(vec3(1.0f), waterColour, absorption);
-    // A small amount of diffuse backscatter preserves shadow detail in the deep ocean.
-    // Tie it to the texture so black areas stay black and night still follows LightInfluence.
-    composition += waterColour * (0.05f * brightness + 0.055f * sqrt(brightness));
+    // Tie diffuse backscatter to the available light so black areas stay black.
+    // Keep it separate from cells and compound clouds so they retain their pigments.
+    float brightness = dot(distant + nearby, vec3(0.21f, 0.72f, 0.07f));
+    float ambient = sqrt(brightness);
+    float scatter = 1.0f - dot(water.transmission, vec3(0.21f, 0.72f, 0.07f));
+    composition += waterColour * ambient * scatter * (0.11f + 0.23f * waterLightStrength);
 
-    // Moving bands of scattered light follow the distant parallax layer. Deep
-    // patches can have a constant full day/night multiplier even without sunlight.
-    if (waterLightStrength > 0.0f) {
-        vec2 water = vec2(UV.x + UV.y * 0.36f, UV.y);
-        float drift = TIME * layerAnimateSpeed;
-        float broad = texture(noiseTex1, water * vec2(7.0f, 1.1f) + drift * 0.014f).r;
-        float fine = texture(noiseTex2, water * vec2(19.0f, 2.0f) + broad * 0.36f - drift * 0.025f).r;
-        float shafts = smoothstep(0.34f, 0.72f, broad * 0.56f + fine * 0.44f);
-        shafts *= 1.0f - 0.65f * SCREEN_UV.y;
-        vec3 scattered = mix(waterColour, vec3(1.0f), 0.46f) * brightness * shafts;
-        composition += waterLightStrength * (scattered - composition * 0.22f);
-    }
+    float falloff = 1.0f - 0.76f * SCREEN_UV.y;
+    vec3 sunlight = mix(waterColour, vec3(1.0f), 0.32f);
+    composition += sunlight * ambient * (0.46f * water.shafts * falloff + 0.37f * water.caustics);
+
     // The distant layer loses contrast first. Scatter blue light towards jade as minerals
     // accumulate, keeping the nearer drifting particles and the day/night response intact.
     if (mineralHaze > 0.0f) {

@@ -15,11 +15,18 @@ public class Background : IRegistryType
     public string? ParticleEffect;
 
     /// <summary>
-    ///   Colour of light scattered in the water, applied only to the background
+    ///   Colour of light scattered in the water, used by the backdrop and suspended debris
     /// </summary>
     public Color WaterColour = Colors.White;
 
     public float LightShaftStrength = 0.55f;
+
+    /// <summary>
+    ///   Baseline scattering before the contributions from minerals, rust and blooms.
+    /// </summary>
+    public float Turbidity = 0.12f;
+
+    public float CausticStrength;
 
     [JsonIgnore]
     public PackedScene? ParticleEffectScene;
@@ -30,6 +37,9 @@ public class Background : IRegistryType
     {
         if (LightShaftStrength is < 0 or > 1)
             throw new InvalidRegistryDataException(name, GetType().Name, "Light shaft strength must be in [0, 1]");
+
+        if (Turbidity is < 0 or > 1 || CausticStrength is < 0 or > 1)
+            throw new InvalidRegistryDataException(name, GetType().Name, "Water optics strengths must be in [0, 1]");
 
         if (Textures == null || Textures.Count != 4)
         {

@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled, depth_draw_never, skip_vertex_transform;
 
-uniform vec4 plankton = vec4(0.0);
-uniform float ironPrecipitate : hint_range(0.0, 1.0) = 0.0f;
+#include "res://shaders/WaterLight.gdshaderinc"
+
 uniform bool foreground = false;
 
 varying float bloom;
@@ -11,6 +11,7 @@ varying float blur;
 varying float opacity;
 varying float shape;
 varying float grain;
+varying vec3 illumination;
 
 void vertex() {
     float seed = float(INSTANCE_ID) + 1.0f;
@@ -74,6 +75,12 @@ void vertex() {
         opacity *= 1.0f + 1.9f * rust + 1.6f * bloom;
     }
 
+    // Evaluate illumination per particle, keeping even the large foreground
+    // flecks soft. Their short optical path preserves more of the original colour.
+    float distanceThroughWater = foreground ? 0.04f : -centre.y / 15.0f;
+    WaterLight water = sampleWaterLight(centre.xz, distanceThroughWater, TIME);
+    illumination = water.transmission * (0.86f + 1.45f * water.shafts + 1.8f * water.caustics);
+
     float angle = seed * 3.17f + TIME * (grain - 0.5f) * 0.72f + 0.24f * sin(phase);
     vec2 axis = vec2(cos(angle), sin(angle));
     vec2 flake = VERTEX.xy * vec2(1.0f, aspect);
@@ -121,5 +128,6 @@ void fragment() {
     vec3 oxide = mix(vec3(0.39f, 0.065f, 0.012f), vec3(0.95f, 0.24f, 0.035f), disc);
     ALBEDO = mix(ALBEDO, oxide, sqrt(rust));
     ALBEDO = mix(ALBEDO, plankton.rgb * (0.65f + 0.68f * disc), bloom);
+    ALBEDO *= illumination;
     ALPHA = min(0.78f, coverage * opacity);
 }

@@ -7,6 +7,7 @@
       "a": 1
     },
     "LightShaftStrength": 0.56,
+    "CausticStrength": 0.16,
     "Textures": [
       "res://assets/textures/background/Thrive_ocean0.png",
       "res://assets/textures/background/Thrive_ocean1.png",
@@ -71,6 +72,8 @@
       "a": 1
     },
     "LightShaftStrength": 0.65,
+    "Turbidity": 0.24,
+    "CausticStrength": 0.52,
     "Textures": [
       "res://assets/textures/background/Thrive_shallow0.png",
       "res://assets/textures/background/Thrive_shallow1.png",
@@ -87,6 +90,7 @@
       "a": 1
     },
     "LightShaftStrength": 0.29,
+    "Turbidity": 0.84,
     "Textures": [
       "res://assets/textures/background/Thrive_estuary0.png",
       "res://assets/textures/background/Thrive_estuary1.png",
@@ -135,6 +139,7 @@
       "a": 1
     },
     "LightShaftStrength": 0,
+    "Turbidity": 0.42,
     "Textures": [
       "res://assets/textures/background/Thrive_seafloor0.png",
       "res://assets/textures/background/Thrive_seafloor1.png",
@@ -151,6 +156,7 @@
       "a": 1
     },
     "LightShaftStrength": 0.73,
+    "CausticStrength": 0.95,
     "Textures": [
       "res://assets/textures/background/Thrive_tidepool0.png",
       "res://assets/textures/background/Thrive_tidepool1.png",
@@ -167,6 +173,7 @@
       "a": 1
     },
     "LightShaftStrength": 0,
+    "Turbidity": 0.58,
     "Textures": [
       "res://assets/textures/background/Thrive_vent0.png",
       "res://assets/textures/background/Thrive_vent1.png",
