@@ -65,10 +65,15 @@ vec2 ventCentre(vec3 current, float h) {
     return 12.0f * h * (current.xy + 0.17f * eddy);
 }
 
+// A given phase of the plume travels up through the successive slices.
+float ventElevation(float phase, float h) {
+    return h * 1.4f - phase * 0.23f;
+}
+
 // XY is the warped position in units of plume width. ZW carries the two
 // eddies so each material can respond differently to the same turbulence.
 vec4 ventSection(vec2 q, float phase, float h, float lodBias) {
-    float elevation = h * 1.4f - phase * 0.23f;
+    float elevation = ventElevation(phase, h);
     float roll = textureLod(detailNoise, (q + elevation * vec2(0.77f, 0.53f)) * 0.036f, 1.0f + h + lodBias).r;
     float fold = textureLod(detailNoise, (q.yx - vec2(elevation, roll)) * 0.072f, 1.0f + 2.5f * h + lodBias).r;
     q += (vec2(roll, fold) - 0.5f) * 1.26f;

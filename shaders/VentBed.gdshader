@@ -10,7 +10,7 @@ uniform bool raisedMats = false;
 uniform bool hasMats = false;
 uniform sampler2D microbialMats : filter_linear_mipmap, repeat_enable;
 
-#include "res://shaders/HydrothermalVents.gdshaderinc"
+#include "res://shaders/VentPlume.gdshaderinc"
 
 #include "res://shaders/VentRelief.gdshaderinc"
 
@@ -147,7 +147,7 @@ void fragment() {
 
     float level = bedDistance + VERTEX.z;
     VentSite plume = nearestVent(p.xz + slope * (PLUME_BASE - level));
-    bed = ventSmoke(bed, plume, slope, drift, max(0.0, level - PLUME_BASE));
+    bed = ventPlume(bed, plume, slope, drift, max(0.0, level - PLUME_BASE));
 
     vec2 flow = p.xz * 0.0007 + vec2(0.004, -0.003) * drift;
     vec2 noise = vec2(texture(noiseTex1, flow).r, texture(noiseTex2, flow).r);

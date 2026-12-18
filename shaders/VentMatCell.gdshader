@@ -4,7 +4,7 @@ render_mode unshaded, skip_vertex_transform, depth_draw_never;
 #include "res://shaders/WaterLight.gdshaderinc"
 #include "res://shaders/WaterHaze.gdshaderinc"
 #include "res://shaders/VentMinerals.gdshaderinc"
-#include "res://shaders/VentFlow.gdshaderinc"
+#include "res://shaders/VentPlume.gdshaderinc"
 #include "res://shaders/VentRelief.gdshaderinc"
 
 uniform sampler2D bedMap : filter_linear, repeat_enable;
@@ -125,7 +125,15 @@ void fragment() {
     float path = clamp((15.0 - bedDistance - VERTEX.z) / 15.0, 0.12, 1.0);
     WaterLight water = sampleWaterLight(p, path, TIME);
     colour *= mix(vec3(1.0), water.transmission, 0.47);
-    vec2 flow = p * 0.0007 + TIME * layerAnimateSpeed * vec2(0.004, -0.003);
+
+    // Use the viewing ray through the finished silhouette. The reduced
+    // perspective on a single cell should not shift the plume in front of it.
+    vec2 slope = (1.0 - 2.0 * SCREEN_UV) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+    VentSite plume = nearestVent(worldPos - slope * (bedDistance - PLUME_BASE));
+    float drift = TIME * layerAnimateSpeed;
+    colour = ventPlume(colour, plume, slope, drift, max(0.0, bedDistance + VERTEX.z - PLUME_BASE));
+
+    vec2 flow = p * 0.0007 + drift * vec2(0.004, -0.003);
     ALBEDO = applyWaterHaze(colour, 0.0, flow, flow.yx, vec2(seed));
     ALPHA = opacity * (0.34 + 0.12 * seed + 0.35 * border) * (1.0 - 0.14 * distanceFade);
 }
