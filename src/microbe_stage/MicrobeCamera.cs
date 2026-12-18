@@ -347,11 +347,11 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
         var haze = Background.CalculateWaterHaze(patch);
         if (queue)
         {
-            backgroundPlane.QueueBackground(background, haze);
+            backgroundPlane.QueueBackground(background, haze, patch);
         }
         else
         {
-            backgroundPlane.SetBackground(background, haze.Minerals, haze.Rust, haze.Bloom);
+            backgroundPlane.SetBackground(background, haze.Minerals, haze.Rust, haze.Bloom, patch);
         }
     }
 

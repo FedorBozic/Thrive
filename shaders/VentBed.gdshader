@@ -8,6 +8,8 @@ render_mode unshaded, skip_vertex_transform;
 uniform float distortionFactor;
 uniform vec2 worldPos;
 uniform float bedDistance;
+uniform bool hasMats = false;
+uniform sampler2D microbialMats : filter_linear_mipmap, repeat_enable;
 
 #include "res://shaders/HydrothermalVents.gdshaderinc"
 
@@ -158,6 +160,18 @@ void fragment() {
     bed += mineral * (coverage + spring * 0.32) * (0.056 * seam + 0.95 * flakes + 0.09 * spring);
     bed += vec3(0.11, 0.17, 0.22) * pow(glint, 25.0) * raised * grit * COLOR.a;
     bed += waterColour * (1.0 - water.transmission) * 0.018 * path;
+
+    // Surface-bound copies follow the bed through parallax, haze and defocus. Fade them off the
+    // hot outlets, steep faces, chasm lips and the walls that intersect the swimming plane.
+    if (hasMats) {
+        vec2 matPos = mat2(vec2(0.8, -0.6), vec2(0.6, 0.8)) * p.xz;
+        vec4 mat = texture(microbialMats, matPos / 128.0);
+        float incline = abs(normalize(cross(dFdx(p), dFdy(p))).y);
+        float shelf = smoothstep(0.31, 0.79, incline) * (1.0 - smoothstep(0.12, 0.49, abs(fault)));
+        float cover = shelf * (1.0 - crown) * (1.0 - smoothstep(0.48, 0.87, hot));
+        vec3 cells = mat.rgb * vec3(0.49, 0.59, 0.66) * (0.18 + 0.54 * light + 0.24 * grit);
+        bed = mix(bed, cells, mat.a * cover * 0.78);
+    }
 
     float level = bedDistance + VERTEX.z;
     VentSite plume = nearestVent(p.xz + slope * (PLUME_BASE - level));

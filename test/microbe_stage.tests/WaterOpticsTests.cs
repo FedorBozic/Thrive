@@ -219,6 +219,16 @@ public class WaterOpticsTests
 
             var horizontal = (ShaderMaterial)plane.GetNode<ColorRect>("PartialBlurViewport/ColorRect").Material;
             var vertical = (ShaderMaterial)plane.GetNode<MeshInstance3D>("BlurResultPlane").MaterialOverride;
+            var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
+            var settler = SimulationCacheTestFixtures.CreateMicrobe(2, "Settler", "single", "cytoplasm");
+            settler.ModifiableBehaviour.Activity = 0;
+            patch.AddSpecies(settler, 10);
+            plane.SetBackground(vents, patch: patch);
+            AssertThat(material.GetShaderParameter("hasMats").AsBool()).IsTrue();
+            AssertThat(material.GetShaderParameter("microbialMats").As<ImageTexture>()).IsNotNull();
+            plane.QueueBackground(vents, default, CreatePatch("aavolcanic_vent", BiomeType.Vents, 2));
+            AssertThat(material.GetShaderParameter("hasMats").AsBool()).IsFalse();
+
             var initialOrigin = material.GetShaderParameter("faultOrigin").AsVector2();
             plane.PlaneOffset = -45;
             plane.Position = new Vector3(260, 0, -263);
@@ -374,6 +384,40 @@ public class WaterOpticsTests
 
             previous = origin;
         }
+    }
+
+    [TestCase]
+    public void VentMatsUseOnlySessileCellsWeightedByLocalGameplayPopulation()
+    {
+        var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
+        var round = SimulationCacheTestFixtures.CreateMicrobe(3, "Round", "single", "cytoplasm");
+        var rod = SimulationCacheTestFixtures.CreateMicrobe(7, "Rod", "single", "cytoplasm");
+        var swimmer = SimulationCacheTestFixtures.CreateMicrobe(1, "Swimmer", "single", "cytoplasm");
+        round.ModifiableBehaviour.Activity = 0;
+        rod.ModifiableBehaviour.Activity = Constants.SESSILE_ACTIVITY_THRESHOLD - 1;
+        swimmer.ModifiableBehaviour.Activity = Constants.SESSILE_ACTIVITY_THRESHOLD;
+        round.Colour = new Color(0.43f, 0.84f, 0.52f);
+        rod.Colour = new Color(0.96f, 0.49f, 0.24f);
+        rod.Morphology = new MorphologySettings(54, 18, -26);
+
+        patch.AddSpecies(swimmer, 100000);
+        patch.AddSpecies(rod, 0);
+        AssertThat(new VentMicrobialMats(patch).Bake()).IsNull();
+
+        patch.AddSpecies(round, 100);
+        patch.UpdateSpeciesGameplayPopulation(rod, 300);
+        var mats = new VentMicrobialMats(patch);
+        AssertThat(mats.Pick(0.249)).IsSame(round);
+        AssertThat(mats.Pick(0.25)).IsSame(rod);
+        AssertThat(mats.Pick(0.999)).IsSame(rod);
+
+        using var first = mats.Bake()!;
+        AssertThat(first.GetUsedRect().HasArea()).IsTrue();
+        patch.RemoveSpecies(rod);
+        patch.AddSpecies(rod, 300);
+        using var second = new VentMicrobialMats(patch).Bake()!;
+        AssertThat(first.GetData().AsSpan().SequenceEqual(second.GetData())).IsTrue();
+        AssertThat(patch.GetSpeciesGameplayPopulation(round)).IsEqual(100L);
     }
 
     private static Patch CreatePatch(string name, BiomeType type, int id)

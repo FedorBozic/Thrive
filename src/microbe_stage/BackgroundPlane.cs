@@ -76,6 +76,7 @@ public partial class BackgroundPlane : Node3D
     private Background? appliedBackground;
     private Background? pendingBackground;
     private Background.WaterHaze pendingHaze;
+    private Patch? pendingPatch;
     private Task<Texture2D?>[]? pendingBackgroundTextures;
 
     private double elapsed;
@@ -139,6 +140,7 @@ public partial class BackgroundPlane : Node3D
         base._ExitTree();
 
         pendingBackground = null;
+        pendingPatch = null;
         pendingBackgroundTextures = null;
 
         Settings.Instance.DisplayBackgroundParticles.OnChanged -= OnDisplayBackgroundParticlesChanged;
@@ -169,9 +171,10 @@ public partial class BackgroundPlane : Node3D
     ///   Set the used background images and particles
     /// </summary>
     public void SetBackground(Background background, float mineralHaze = 0, float rust = 0,
-        Vector4 bloom = default)
+        Vector4 bloom = default, Patch? patch = null)
     {
         pendingBackground = null;
+        pendingPatch = null;
         pendingBackgroundTextures = null;
 
         var textures = new Texture2D[BACKGROUND_LAYER_COUNT];
@@ -180,7 +183,7 @@ public partial class BackgroundPlane : Node3D
             textures[i] = GD.Load<Texture2D>(background.Textures[i]);
         }
 
-        ApplyBackground(background, textures, new Background.WaterHaze(mineralHaze, rust, bloom));
+        ApplyBackground(background, textures, new Background.WaterHaze(mineralHaze, rust, bloom), patch);
     }
 
     public void SetVisibility(bool visible)
@@ -200,20 +203,23 @@ public partial class BackgroundPlane : Node3D
     /// <summary>
     ///   Load the selected background's textures on worker threads and apply them together when ready.
     /// </summary>
-    internal void QueueBackground(Background background, Background.WaterHaze haze)
+    internal void QueueBackground(Background background, Background.WaterHaze haze, Patch patch)
     {
         if (currentBackgroundMaterial == null)
             throw new SceneTreeAttachRequired();
 
         // Neighbouring patches can share textures while having different chemistry.
         pendingHaze = haze;
+        pendingPatch = patch;
         if (pendingBackground == background)
             return;
 
         if (appliedBackground == background)
         {
             ApplyWaterHaze(haze);
+            ApplyVentMats(patch);
             pendingBackground = null;
+            pendingPatch = null;
             pendingBackgroundTextures = null;
             return;
         }
@@ -274,7 +280,9 @@ public partial class BackgroundPlane : Node3D
 
         var background = pendingBackground;
         var textureLoads = pendingBackgroundTextures;
+        var patch = pendingPatch;
         pendingBackground = null;
+        pendingPatch = null;
         pendingBackgroundTextures = null;
 
         var textures = new Texture2D[textureLoads.Length];
@@ -290,7 +298,7 @@ public partial class BackgroundPlane : Node3D
             textures[i] = texture;
         }
 
-        ApplyBackground(background, textures, pendingHaze);
+        ApplyBackground(background, textures, pendingHaze, patch);
     }
 
     private void ApplyWaterHaze(Background.WaterHaze haze)
@@ -303,7 +311,24 @@ public partial class BackgroundPlane : Node3D
         }
     }
 
-    private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze)
+    private void ApplyVentMats(Patch? patch)
+    {
+        if (ventMaterial == null)
+            return;
+
+        using var image = patch?.BiomeType == BiomeType.Vents ? new VentMicrobialMats(patch).Bake() : null;
+        ventMaterial.SetShaderParameter("hasMats", image != null);
+        if (image == null)
+        {
+            ventMaterial.SetShaderParameter("microbialMats", default);
+            return;
+        }
+
+        using var texture = ImageTexture.CreateFromImage(image);
+        ventMaterial.SetShaderParameter("microbialMats", texture);
+    }
+
+    private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze, Patch? patch)
     {
         if (appliedBackground?.VisualBiome != background.VisualBiome)
             SetVentBed(background.VisualBiome == BiomeType.Vents);
@@ -311,6 +336,7 @@ public partial class BackgroundPlane : Node3D
         appliedBackground = background;
         SetBlurStrength(Settings.Instance.MicrobeBackgroundBlurStrength);
         ApplyWaterHaze(haze);
+        ApplyVentMats(patch);
         foreach (var material in waterMaterials)
         {
             material.SetShaderParameter("visualBiome", (int?)background.VisualBiome ?? -1);
