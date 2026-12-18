@@ -49,6 +49,12 @@ public class ModifyExistingSpecies : IRunStep
 
     private readonly List<Miche> predatorCalculationMemory2 = new();
 
+    // Specialization only needs equality by internal name. Avoid the global persistent hash lock
+    // and reuse this step's scratch dictionary across variants.
+    private readonly Dictionary<OrganelleDefinition, int> specializationMemory = new(
+        EqualityComparer<OrganelleDefinition>.Create(static (a, b) => Equals(a, b),
+            static definition => definition.InternalName.GetHashCode()));
+
     private readonly List<Mutant> temporaryMutations1 = new();
     private readonly List<Mutant> temporaryMutations2 = new();
 
@@ -367,8 +373,11 @@ public class ModifyExistingSpecies : IRunStep
             var combinedScores = 0.0;
             foreach (var pastPressure in selectionPressures)
             {
-                // Caching a score for a species very likely to be pruned wastes memory
-                var newScore = pastPressure.Score(potentialVariant.Species, patch, cache);
+                // Most variants are pruned. Keep the one score that would otherwise repeat a scan
+                // of every resident predator on each subsequent pruning pass.
+                var newScore = pastPressure is GeneralAvoidPredationSelectionPressure ?
+                    cache.GetPressureScore(pastPressure, patch, potentialVariant.Species) :
+                    pastPressure.Score(potentialVariant.Species, patch, cache);
                 var oldScore = cache.GetPressureScore(pastPressure, patch, baseSpecies);
 
                 // Break if the mutation fails a new pressure check
@@ -448,6 +457,10 @@ public class ModifyExistingSpecies : IRunStep
         inputSpecies.Add(new Mutant(species, totalMP));
 
         GenerateMutations(species, miche!, 1, false, speciesInPatch, trueParent);
+
+        // Only the shortlisted candidates can be used again. Release discarded variants and reuse
+        // the dictionary storage for the next parent instead of retaining a whole patch of attempts.
+        cache.Clear();
     }
 
     /// <summary>
@@ -570,7 +583,14 @@ public class ModifyExistingSpecies : IRunStep
                                 throw new Exception("Mutation shouldn't have a cache number yet");
 #endif
 
-                            tuple.Species.OnAttemptedInAutoEvo(true, false);
+                            if (tuple.Species is MicrobeSpecies microbe)
+                            {
+                                microbe.OnAttemptedInAutoEvo(true, false, specializationMemory);
+                            }
+                            else
+                            {
+                                tuple.Species.OnAttemptedInAutoEvo(true, false);
+                            }
 
                             // If the visual hash of a species needs to be consistent while in the cache, then this
                             // would need to be called

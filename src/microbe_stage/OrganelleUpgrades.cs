@@ -128,6 +128,9 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
     {
         return new OrganelleUpgrades
         {
+            // The published process snapshot is read-only. A change to either copy's source or
+            // expression settings replaces just that copy's snapshot on the next lookup.
+            cachedProcesses = cachedProcesses,
             Expression = Expression,
             Development = Development,
             Protein = Protein,

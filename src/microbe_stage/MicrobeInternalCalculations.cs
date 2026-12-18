@@ -154,12 +154,13 @@ public static class MicrobeInternalCalculations
         return new Vector3((int)weightedSum.X, weightedSum.Y, (int)weightedSum.Z);
     }
 
-    public static float GetTotalNominalCapacity(IEnumerable<OrganelleTemplate> organelles,
+    public static float GetTotalNominalCapacity(IReadOnlyList<OrganelleTemplate> organelles,
         float totalSpecializationBonus, StorageValueBreakdown? breakdown = null)
     {
         float capacity = 0;
-        foreach (var organelle in organelles)
+        for (int i = 0; i < organelles.Count; ++i)
         {
+            var organelle = organelles[i];
             capacity += GetNominalCapacityForOrganelle(organelle.Definition, organelle.Upgrades,
                 totalSpecializationBonus, breakdown);
         }

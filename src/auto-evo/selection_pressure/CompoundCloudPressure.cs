@@ -109,7 +109,7 @@ public class CompoundCloudPressure : SelectionPressure
 
         if (species is MicrobeSpecies microbeSpecies)
         {
-            nominalStorageCapacity = microbeSpecies.NominalStorageCapacity;
+            nominalStorageCapacity = cache.GetNominalStorageCapacity(microbeSpecies);
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {

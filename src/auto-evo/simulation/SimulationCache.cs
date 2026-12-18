@@ -60,6 +60,8 @@ public class SimulationCache
 
     private readonly Dictionary<int, float> cachedBaseSpeeds = new();
     private readonly Dictionary<int, float> cachedBaseHexSizes = new();
+    private readonly Dictionary<int, float> cachedNominalStorage = new();
+    private readonly Dictionary<int, float> cachedRotationSpeeds = new();
 
     private readonly Dictionary<(int, int, IBiomeConditions), float> predationScores = new();
 
@@ -80,7 +82,7 @@ public class SimulationCache
 
     private readonly SelfSupplySolver supplySolver = new();
 
-    private readonly Dictionary<OrganelleDefinition, int> workMemory1 = new();
+    private readonly HashSet<BioProcess> varyingProcessMemory = new();
 
 #if CHECK_HASH_CODE_REUSED_INSTANCES
     /// <summary>
@@ -404,12 +406,28 @@ public class SimulationCache
         return cellType.BaseHexSize;
     }
 
+    /// <summary>
+    ///   Storage depends on the current expression and morphology. Share the calculation across pressures
+    ///   for this mutation attempt only, as simultaneous variants can have the same species ID.
+    /// </summary>
+    public float GetNominalStorageCapacity(MicrobeSpecies species)
+    {
+        var key = GetSpeciesCacheKey(species);
+        if (!cachedNominalStorage.TryGetValue(key, out var capacity))
+        {
+            capacity = species.NominalStorageCapacity;
+            cachedNominalStorage.Add(key, capacity);
+        }
+
+        return capacity;
+    }
+
     public float GetRotationSpeedForSpecies(Species species)
     {
-        // TODO: this might be useful to cache though this is just used from a single place (though targeted
-        // prey species by multiple predators might benefit ever so slightly, but it seems kind of unlikely).
-        // A more useful thing would be to cache this directly in the species when calculating other movement cached
-        // properties.
+        var key = GetSpeciesCacheKey(species);
+        if (cachedRotationSpeeds.TryGetValue(key, out var speed))
+            return speed;
+
         if (species is MicrobeSpecies microbeSpecies)
         {
             var organelles = microbeSpecies.Organelles;
@@ -417,17 +435,21 @@ public class SimulationCache
             // For MicrobeSpecies, Cell Type Specialization = Total Specialization Bonus
             var totalSpecializationBonus = microbeSpecies.CellTypeSpecializationBonus;
 
-            return MicrobeInternalCalculations.CalculateRotationSpeed(organelles.Organelles, totalSpecializationBonus,
+            speed = MicrobeInternalCalculations.CalculateRotationSpeed(organelles.Organelles, totalSpecializationBonus,
                 isBacteria: microbeSpecies.IsBacteria, morphology: microbeSpecies.Morphology);
         }
-
-        if (species is MulticellularSpecies multicellularSpecies)
+        else if (species is MulticellularSpecies multicellularSpecies)
         {
-            return CellBodyPlanInternalCalculations.CalculateRotationSpeed(multicellularSpecies.ModifiableEditorCells,
+            speed = CellBodyPlanInternalCalculations.CalculateRotationSpeed(multicellularSpecies.ModifiableEditorCells,
                 multicellularSpecies.GetSizeCostMultiplier(worldSettings));
         }
+        else
+        {
+            throw new ArgumentException("Incompatible species type given");
+        }
 
-        throw new ArgumentException("Incompatible species type given");
+        cachedRotationSpeeds.Add(key, speed);
+        return speed;
     }
 
     public float GetCompoundConversionScoreForSpecies(CompoundDefinition fromCompound, CompoundDefinition toCompound,
@@ -644,18 +666,20 @@ public class SimulationCache
             throw new ArgumentException("Incompatible species type given");
         }
 
-        var result = new SelfSupplyLimits();
-        supplySolver.Solve(CompoundAmountType.Average, result);
-
-        // When nothing needs to be self-supplied, the limits would just be the same as checking the biome, so null
-        // is returned to skip the extra work
-        cached = result.HasSelfSuppliedCompounds ? result : null;
+        // Without missing inputs the limits are identical to checking the biome. Cache the null
+        // result without solving or allocating per-process and per-cell result dictionaries.
+        if (supplySolver.HasSelfSuppliedCompounds)
+        {
+            cached = new SelfSupplyLimits();
+            supplySolver.Solve(CompoundAmountType.Average, cached);
+        }
 
         cachedSupplyLimits.Add(key, cached);
         return cached;
     }
 
-    public float GetPredationScore(Species predatorSpecies, Species preySpecies, BiomeConditions biomeConditions)
+    public float GetPredationScore(Species predatorSpecies, Species preySpecies, BiomeConditions biomeConditions,
+        bool cachePair = true)
     {
         predatorSpecies = ResolveSpecies(predatorSpecies);
         preySpecies = ResolveSpecies(preySpecies);
@@ -674,6 +698,9 @@ public class SimulationCache
         CheckSpecies(predatorSpecies);
         CheckSpecies(preySpecies);
 #endif
+
+        if (!cachePair)
+            return CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions);
 
         var key = (MicrobeSpecies: GetSpeciesCacheKey(predatorSpecies), GetSpeciesCacheKey(preySpecies),
             biomeConditions);
@@ -706,7 +733,7 @@ public class SimulationCache
         if (species is MicrobeSpecies microbeSpecies)
         {
             cached = MicrobeInternalCalculations.UsesDayVaryingCompounds(microbeSpecies.Organelles, biomeConditions,
-                null);
+                varyingProcessMemory);
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {
@@ -719,7 +746,7 @@ public class SimulationCache
                         break;
 
                     cached = MicrobeInternalCalculations.UsesDayVaryingCompounds(cell.Organelles,
-                        biomeConditions, null);
+                        biomeConditions, varyingProcessMemory);
                 }
             }
         }
@@ -895,6 +922,8 @@ public class SimulationCache
         cachedSimpleEnergyBalances.Clear();
         cachedBaseSpeeds.Clear();
         cachedBaseHexSizes.Clear();
+        cachedNominalStorage.Clear();
+        cachedRotationSpeeds.Clear();
         predationScores.Clear();
         cachedProcessSpeeds.Clear();
         cachedPredationToolsRawScores.Clear();
@@ -1585,6 +1614,15 @@ public class SimulationCache
         {
             if (canEngulf)
             {
+                // With no weapons, failing the whole-prey size test guarantees a zero enzyme score.
+                // Multicellular hunters and prey need the cell-specific checks below.
+                if (predatorSpecies is MicrobeSpecies && preySpecies is MicrobeSpecies prey &&
+                    GetBaseHexSizeForSpecies(predatorSpecies) <
+                    GetBaseHexSizeForSpecies(prey) * prey.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ)
+                {
+                    return noPredationScore;
+                }
+
                 engulfOnly = true;
             }
             else
@@ -2106,7 +2144,7 @@ public class SimulationCache
             // Only engulfment requires swallowing the entire chain. Damage still targets one cell.
             smallestPreyHexSize = preyHexSize * microbePrey.ColonySize;
             dissolverEnzyme = microbePrey.MembraneType.DissolverEnzyme;
-            preyStorageNominal = microbePrey.NominalStorageCapacity;
+            preyStorageNominal = GetNominalStorageCapacity(microbePrey);
 
             // uses an HP estimate without taking into account environmental tolerance effect
             preyHP = microbePrey.MembraneType.Hitpoints + microbePrey.MembraneRigidity *
@@ -2235,7 +2273,7 @@ public class SimulationCache
             predatorToxinResistance = microbePredator.MembraneType.ToxinResistance;
             predatorPhysicalResistance = microbePredator.MembraneType.PhysicalResistance;
 
-            predatorStorageNominal = microbePredator.NominalStorageCapacity;
+            predatorStorageNominal = GetNominalStorageCapacity(microbePredator);
 
             var organelles = microbePredator.Organelles.Organelles;
             int count = organelles.Count;

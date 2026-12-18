@@ -1,7 +1,12 @@
 """Run with python -B tools/test_evolution_lab.py."""
+import gzip
+import json
 import math
+from pathlib import Path
+import tempfile
 import unittest
 
+from compare_evolution_lab import compare
 from evolution_lab import accounting_metrics, diagnose, summarise
 
 
@@ -14,6 +19,52 @@ def sample(generation, populations, glucose):
                for i, n in enumerate(glucose)]
     patches[0]["Population"] = {str(s["ID"]): s["Population"] for s in species}
     return dict(Species=species, Generation=generation, Patches=patches, Events=[], Seconds=0, HeapBytes=0)
+
+
+class ComparisonTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.roots = [Path(temporary.name) / name for name in ("reference", "candidate")]
+        for index, root in enumerate(self.roots):
+            folder = root / "world-0001"
+            folder.mkdir(parents=True)
+            config = dict(schema=1, seed=42, worlds=1, scenario="Default", generations=1, checkpoint=1, build=index)
+            (root / "experiment.json").write_text(json.dumps(config), encoding="utf-8")
+            (folder / "progress").write_text("1", encoding="utf-8")
+            for generation in range(2):
+                row = sample(generation, [20], [1])
+                moves = [dict(ID=1, From=3, To=n, Moved=n) for n in (1, 2)]
+                row.update(Seed=42, Seconds=2 + index, HeapBytes=100 + index,
+                           Accounting=dict(Transfers=list(reversed(moves)) if index else moves))
+                self.write_sample(folder, row)
+
+    @staticmethod
+    def write_sample(folder, row):
+        with gzip.open(folder / f"{row['Generation']:06}.json.gz", "wt", encoding="utf-8") as stream:
+            json.dump(row, stream)
+
+    def test_timings_and_independent_transfer_order_do_not_change_evolution(self):
+        rows = list(compare(*self.roots))
+        self.assertEqual([r["changed"] for r in rows], ["", ""])
+        self.assertEqual(rows[1]["candidateHeapBytes"], 101)
+        self.assertEqual(rows[1]["referenceSeconds"], 2)
+
+    def test_detects_ids_and_accounting_even_at_equal_population(self):
+        folder = self.roots[1] / "world-0001"
+        with gzip.open(folder / "000001.json.gz") as stream:
+            row = json.load(stream)
+        row["Species"][0]["ID"] = 9
+        row["Accounting"]["Transfers"][0]["Moved"] += 1
+        self.write_sample(folder, row)
+        rows = list(compare(*self.roots, first=1))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["changed"], "Accounting Species")
+
+    def test_rejects_incomplete_checkpoint(self):
+        (self.roots[1] / "world-0001" / "progress").write_text("0", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            list(compare(*self.roots))
 
 
 class LabTests(unittest.TestCase):

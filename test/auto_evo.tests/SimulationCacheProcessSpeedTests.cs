@@ -11,6 +11,25 @@ using static GdUnit4.Assertions;
 public class SimulationCacheProcessSpeedTests
 {
     [TestCase]
+    public void ClonedUpgradesRecomputeExpressionIndependently()
+    {
+        var source = SimulationParameters.Instance.GetOrganelleType("cytoplasm").RunnableProcesses;
+        var original = new OrganelleUpgrades { Expression = 2 };
+        var rate = original.GetExpressedProcesses(source)[0].Rate;
+        var copy = original.Clone();
+        AssertThat(copy.GetExpressedProcesses(source)[0].Rate).IsEqual(rate);
+
+        copy.Expression = 3;
+        var changed = copy.GetExpressedProcesses(source)[0].Rate;
+        AssertThat(changed).IsGreater(rate);
+        AssertThat(original.GetExpressedProcesses(source)[0].Rate).IsEqual(rate);
+
+        original.Expression = 1;
+        AssertThat(original.GetExpressedProcesses(source)[0].Rate).IsEqual(source[0].Rate);
+        AssertThat(copy.GetExpressedProcesses(source)[0].Rate).IsEqual(changed);
+    }
+
+    [TestCase]
     public void GeneratedCompound_IncludesMicrobeSpecializationAcrossCacheLifetimes()
     {
         var parameters = SimulationParameters.Instance;

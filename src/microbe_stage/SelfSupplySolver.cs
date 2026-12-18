@@ -60,6 +60,12 @@ public class SelfSupplySolver
     private int groupCount;
 
     /// <summary>
+    ///   Adding processes creates one pool for each missing input in its sharing group. With no
+    ///   pools all process limits would be one and no compound supply results would be written.
+    /// </summary>
+    internal bool HasSelfSuppliedCompounds => pools.Count > 0;
+
+    /// <summary>
     ///   Calculates limits for a single cell. Allocates a new solver so this should not be used in performance
     ///   critical code.
     /// </summary>

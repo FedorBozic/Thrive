@@ -77,7 +77,7 @@ public class ReproductionCompoundPressure : SelectionPressure
 
         if (species is MicrobeSpecies microbeSpecies)
         {
-            nominalStorageCapacity = microbeSpecies.NominalStorageCapacity;
+            nominalStorageCapacity = cache.GetNominalStorageCapacity(microbeSpecies);
             microbeBaseHexSize = cache.GetBaseHexSizeForSpecies(microbeSpecies);
             microbeCanEngulf = microbeSpecies.CanEngulf;
         }

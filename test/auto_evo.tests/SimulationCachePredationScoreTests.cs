@@ -8,6 +8,57 @@ using static SimulationCacheTestFixtures;
 [RequireGodotRuntime]
 public class SimulationCachePredationScoreTests
 {
+    [TestCase]
+    public void ColonySizeBlocksEngulfmentButLeavesArmedAttackScoresIntact()
+    {
+        var prey = CreatePrey(61, false);
+        prey.ColonySize = 5;
+        prey.OnAttemptedInAutoEvo(true, false);
+
+        var armed = CreateSlimeJetPredator(62);
+        armed.MembraneType = SimulationParameters.Instance.GetMembrane("single");
+        armed.OnAttemptedInAutoEvo(true, false);
+        var grazer = CreateMicrobe(63, "Grazer", "single", "cytoplasm");
+        var cache = CreateCache();
+        var biome = CreateBiome();
+
+        AssertThat(armed.CanEngulf).IsTrue();
+        AssertThat(armed.BaseHexSize).IsLess(prey.BaseHexSize * prey.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ);
+        AssertThat(cache.GetPredationScore(grazer, prey, biome)).IsEqual(0.0f);
+        var score = cache.GetPredationScore(armed, prey, biome, cachePair: false);
+        AssertThat(score).IsGreater(0.0f);
+        AssertBits(cache.GetPredationScore(armed, prey, biome), score);
+        cache.Clear();
+        AssertBits(cache.GetPredationScore(armed, prey, biome), score);
+    }
+
+    [TestCase]
+    public void StorageAndRotationTrackMutationAttemptsAndCacheClears()
+    {
+        var original = CreateMicrobe(64, "SharedID", "single", "cytoplasm");
+        var variant = original.Clone(true);
+        variant.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 };
+        variant.Morphology = new MorphologySettings(40, 0, 0, 100);
+        variant.OnAttemptedInAutoEvo(true, false);
+
+        var cache = CreateCache();
+        AssertThat(variant.ID).IsEqual(original.ID);
+        AssertDifferentBits(variant.NominalStorageCapacity, original.NominalStorageCapacity);
+        AssertBits(cache.GetNominalStorageCapacity(original), original.NominalStorageCapacity);
+        AssertBits(cache.GetNominalStorageCapacity(variant), variant.NominalStorageCapacity);
+        AssertBits(cache.GetRotationSpeedForSpecies(variant), CreateCache().GetRotationSpeedForSpecies(variant));
+
+        variant.Organelles[0].ModifiableUpgrades!.Expression = 3;
+        variant.OnAttemptedInAutoEvo(true, false);
+        AssertBits(cache.GetNominalStorageCapacity(variant), variant.NominalStorageCapacity);
+
+        variant.Organelles[0].ModifiableUpgrades!.Expression = 1;
+        variant.Morphology = default;
+        cache.Clear();
+        AssertBits(cache.GetNominalStorageCapacity(variant), original.NominalStorageCapacity);
+        AssertBits(cache.GetRotationSpeedForSpecies(variant), cache.GetRotationSpeedForSpecies(original));
+    }
+
     [TestCase(-65)]
     [TestCase(-50)]
     public void SmallPreyCannotGiveNegativeProjectileHitChance(int volumeChange)

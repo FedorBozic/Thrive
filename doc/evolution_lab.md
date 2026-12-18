@@ -75,6 +75,24 @@ when comparing builds. Only resume your own trusted world archives.
   **world.bin** is a Thrive archive for the lab. **resumes.txt** records requested
   continuation points. Ignore snapshots newer than **progress** until saved.
 
+## Comparing builds
+
+For a performance regression check, run the same experiment in two different folders.
+Use the same worker count and resume points to make timings comparable. After both
+runs finish, compare the observations directly from the checkout.
+
+```powershell
+python -B tools/compare_evolution_lab.py reports/lab/pilot reports/lab/candidate --csv reports/lab/paired.csv
+```
+
+The command checks the scenario, seed range, target, checkpoint interval and schema.
+It compares every recorded field except run time and managed heap, sorting independent
+migration records by species, source and destination. A changed species ID counts as a
+difference. Exit codes are 0 for agreement, 1 for a difference and 2 for an input error.
+The optional CSV contains both timings, heap sizes in bytes and changed sections per
+observation. Generation zero is compared but excluded from performance statistics.
+For two continuations from generation 12, use `--first 13` to exclude their common history.
+
 ## Interpretation
 
 Generation zero is the initial world. Each later observation follows one seeded

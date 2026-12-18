@@ -169,7 +169,7 @@ public class ChunkCompoundPressure : SelectionPressure
 
         if (species is MicrobeSpecies microbeSpecies)
         {
-            nominalStorageCapacity = microbeSpecies.NominalStorageCapacity;
+            nominalStorageCapacity = cache.GetNominalStorageCapacity(microbeSpecies);
 
             if (microbeSpecies.CanEngulf &&
                 cache.GetBaseHexSizeForSpecies(microbeSpecies) >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ)

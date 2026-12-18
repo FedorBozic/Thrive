@@ -308,26 +308,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public override void OnAttemptedInAutoEvo(bool refreshCache, bool updateInitialCompounds = true)
     {
-        base.OnAttemptedInAutoEvo(refreshCache, updateInitialCompounds);
-
-        CellTypeSpecializationBonus = MicrobeInternalCalculations.CalculateSpecializationBonus(Organelles,
-            new Dictionary<OrganelleDefinition, int>());
-        if (updateInitialCompounds)
-        {
-            UpdateInitialCompounds();
-
-            if (InitialCompounds.Count < 1)
-                throw new InvalidOperationException("Initial compounds initialization failed in microbe species");
-        }
-
-        UpdateIsBacteria();
-        if (!IsBacteria || PlayerSpecies)
-            ColonySize = 1;
-
-        if (ColonySize <= 1 || !Morphology.IsRound)
-            CompactColony = false;
-
-        cachedFillTimes.Clear();
+        OnAttemptedInAutoEvo(refreshCache, updateInitialCompounds, new Dictionary<OrganelleDefinition, int>());
     }
 
     public override bool RepositionToOrigin()
@@ -649,6 +630,31 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 Tolerances.PressureMinimum + Tolerances.PressureTolerance,
                 Math.Round(Tolerances.OxygenResistance * 100, 2),
                 Math.Round((Tolerances.UVResistance + Constants.TOLERANCE_UV_DEFAULT_VALUE) * 100, 2));
+    }
+
+    internal void OnAttemptedInAutoEvo(bool refreshCache, bool updateInitialCompounds,
+        Dictionary<OrganelleDefinition, int> specializationMemory)
+    {
+        base.OnAttemptedInAutoEvo(refreshCache, updateInitialCompounds);
+
+        CellTypeSpecializationBonus = MicrobeInternalCalculations.CalculateSpecializationBonus(Organelles,
+            specializationMemory);
+        if (updateInitialCompounds)
+        {
+            UpdateInitialCompounds();
+
+            if (InitialCompounds.Count < 1)
+                throw new InvalidOperationException("Initial compounds initialization failed in microbe species");
+        }
+
+        UpdateIsBacteria();
+        if (!IsBacteria || PlayerSpecies)
+            ColonySize = 1;
+
+        if (ColonySize <= 1 || !Morphology.IsRound)
+            CompactColony = false;
+
+        cachedFillTimes.Clear();
     }
 
     protected override Dictionary<Compound, float> CalculateBaseReproductionCost()
