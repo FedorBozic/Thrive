@@ -1143,7 +1143,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
                 engulfed = entity.Get<Engulfable>().PhagocytosisStep != PhagocytosisPhase.None;
             }
 
-            var outOfATP = compounds.TakeCompound(Compound.ATP, cost) < cost - 0.001f;
+            var outOfATP = compounds.TakeCompound(Compound.ATP, cost, "FLOW_ENGULFMENT", true) < cost - 0.001f;
 
             if (engulfed || outOfATP)
             {

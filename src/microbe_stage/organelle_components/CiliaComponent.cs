@@ -106,7 +106,7 @@ public class CiliaComponent : IOrganelleComponent
 
             var compounds = microbeEntity.Get<CompoundStorage>().Compounds;
 
-            var availableEnergy = compounds.TakeCompound(Compound.ATP, requiredEnergy);
+            var availableEnergy = compounds.TakeCompound(Compound.ATP, requiredEnergy, "MOVEMENT", true);
 
             if (availableEnergy < requiredEnergy)
             {

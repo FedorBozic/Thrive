@@ -8,6 +8,7 @@ using Godot;
 public partial class ProcessList : VBoxContainer
 {
 #pragma warning disable CA2213
+    [Export]
     private PackedScene chemicalEquationScene = null!;
 #pragma warning restore CA2213
 
@@ -17,7 +18,7 @@ public partial class ProcessList : VBoxContainer
     private List<StrictProcessDisplayInfoEquality>? processesToShow;
 
     [Signal]
-    public delegate void ToggleProcessPressedEventHandler(ChemicalEquation equation);
+    public delegate void ToggleProcessPressedEventHandler(ChemicalEquation equation, bool enabled);
 
     public IEnumerable<IProcessDisplayInfo>? ProcessesToShow
     {
@@ -69,7 +70,7 @@ public partial class ProcessList : VBoxContainer
 
     public override void _Ready()
     {
-        chemicalEquationScene = GD.Load<PackedScene>("res://src/gui_common/ChemicalEquation.tscn");
+        chemicalEquationScene ??= GD.Load<PackedScene>("res://src/gui_common/ChemicalEquation.tscn");
 
         // To ensure chemical equations are up to date we use this strict comparison helper here as now normal
         // process equality doesn't take speed into account to make some other parts of the code work much better

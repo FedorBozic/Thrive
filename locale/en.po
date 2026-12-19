@@ -2863,6 +2863,54 @@ msgstr "Fluidity / Rigidity"
 msgid "FOCUSED"
 msgstr "Focused"
 
+msgid "FLOW_ABSORPTION"
+msgstr "Absorption"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr "Other transfers"
+
+msgid "FLOW_BINDING"
+msgstr "Binding"
+
+msgid "FLOW_DIGESTION"
+msgstr "Digestion"
+
+msgid "FLOW_ENGULFMENT"
+msgstr "Engulfment"
+
+msgid "FLOW_EXTRA_HINT"
+msgstr "Orange: {0} {1}/s of unused capacity. {2}"
+
+msgid "FLOW_GAIN_HINT"
+msgstr "{0} supplied {1} {2}/s to your cell."
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Limited by available {0}."
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr "Limited by free storage for {0}."
+
+msgid "FLOW_MIXED"
+msgstr "Several constraints applied during this sample."
+
+msgid "FLOW_OTHER_GAIN"
+msgstr "Other intake"
+
+msgid "FLOW_OTHER_USE"
+msgstr "Other use"
+
+msgid "FLOW_PANEL_TITLE"
+msgstr "Compounds & Processes"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr "Movement input was below full strength."
+
+msgid "FLOW_RESERVE_HINT"
+msgstr "{0} stored in your cell: {1} / {2}. Recent net change: {3}/s. Select to show or hide its sources and uses."
+
+msgid "FLOW_USE_HINT"
+msgstr "{0} spent {1} {2}/s from your cell."
+
 msgid "FOCUS_EXPLANATION"
 msgstr ""
 "Focused microbes will seek down chunks or prey over greater distances\n"

@@ -172,7 +172,7 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
         if (playerSpecies)
             osmoregulationCost *= gameWorld!.WorldSettings.EnergyCostMultiplier;
 
-        compounds.TakeCompound(Compound.ATP, osmoregulationCost);
+        compounds.TakeCompound(Compound.ATP, osmoregulationCost, "OSMOREGULATION", true);
     }
 
     /// <summary>

@@ -1319,6 +1319,16 @@ public partial class ProcessSystem : BaseSystem<World, float>
     private void Update([Data] in float delta, in Entity entity, ref CompoundStorage storage,
         ref BioProcesses processes)
     {
+        if (entity.Has<PlayerMarker>())
+        {
+            var bag = storage.Compounds;
+            (bag.FlowAccount ??= new CompoundFlowAccount()).BeginTick(bag, delta);
+        }
+        else
+        {
+            storage.Compounds.FlowAccount = null;
+        }
+
         float overallSpeedModifier = 1.0f;
 
         // TODO: remove this if check if it is decided this system is only to be used for the microbe stage
@@ -1423,7 +1433,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         if (produced <= 0)
             return;
 
-        bag.AddCompound(Compound.ATP, produced);
+        bag.AddCompound(Compound.ATP, produced, false, "DISSOLVED_ORGANIC_MATTER");
         if (absorber.TotalAbsorbedCompounds is { } totals)
         {
             const Compound dom = Compound.DissolvedOrganicMatter;
@@ -1518,6 +1528,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
         // so if there is *some* but not enough space for results (and also inputs) this can run the process as
         // fraction of the speed to allow the cell to still function well
         float spaceConstraintModifier = 1.0f;
+        Compound limitingStore = Compound.Invalid;
+        var limit = CompoundFlowAccount.Limit.None;
 
         // First check the environmental compounds so that we can build the right environment modifier for accurate
         // check of normal compound input amounts
@@ -1573,6 +1585,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
             var availableAmount = bag.GetCompoundAmount(inputCompound);
             if (availableAmount < inputRemoved)
             {
+                limitingStore = inputCompound;
+                limit = CompoundFlowAccount.Limit.Input;
                 bool canRun = false;
 
                 if (availableAmount > MathUtils.EPSILON)
@@ -1620,6 +1634,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
             var remainingSpace = bag.GetCapacityForCompound(outputCompound) - bag.GetCompoundAmount(outputCompound);
             if (outputAdded > remainingSpace)
             {
+                limitingStore = outputCompound;
+                limit = CompoundFlowAccount.Limit.Space;
                 bool canRun = false;
 
                 if (remainingSpace > MathUtils.EPSILON)
@@ -1645,6 +1661,26 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             if (outputCompound == Compound.ATP)
                 isATPProducer = true;
+        }
+
+        // Headroom at the current expression and ambient conditions, before storage constraints.
+        if (bag.FlowAccount is { } account && limitingStore != Compound.Invalid && process.SpeedMultiplier > 0)
+        {
+            float regulation = isATPProducer && processorInfo.ATPProductionSpeedModifier != 0 ?
+                Math.Max(0, processorInfo.ATPProductionSpeedModifier) : 1;
+            float extra = effectiveRate * environmentModifier * process.SpeedMultiplier * regulation * delta *
+                (canDoProcess ? 1 - spaceConstraintModifier : 1);
+            foreach (var (input, ratio) in processData.Inputs)
+            {
+                if (!input.IsEnvironmental)
+                    account.Record(input.ID, processData.Name, false, 0, ratio * extra, limit, limitingStore);
+            }
+
+            foreach (var (output, ratio) in processData.Outputs)
+            {
+                if (!output.IsEnvironmental)
+                    account.Record(output.ID, processData.Name, true, 0, ratio * extra, limit, limitingStore);
+            }
         }
 
         // Only carry out this process if you have all the required ingredients and enough space for the outputs
@@ -1689,7 +1725,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             // This should always succeed (due to the earlier check), so it is always assumed here that this
             // succeeded. Caveat: see: BioProcesses.ATPProductionSpeedModifier
-            bag.TakeCompound(inputCompound, inputRemoved);
+            bag.TakeCompound(inputCompound, inputRemoved, processData.Name);
         }
 
         // Add outputs
@@ -1702,7 +1738,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             var outputGenerated = entry.Value * totalModifier;
 
-            bag.AddCompound(outputCompound, outputGenerated);
+            bag.AddCompound(outputCompound, outputGenerated, false, processData.Name);
         }
     }
 }

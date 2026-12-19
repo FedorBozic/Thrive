@@ -703,7 +703,7 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     }
 
     /// <summary>
-    ///   Hides both the compounds panel and the environment panel for tutorial purposes
+    ///   Hides both left-hand panels when a stage needs an unobstructed tutorial view.
     /// </summary>
     public void HideEnvironmentAndCompoundPanels(bool playAnimation)
     {
@@ -711,14 +711,23 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         {
             compoundsPanel.ShowPanel = false;
             environmentPanel.ShowPanel = false;
+            bottomLeftBar.EnvironmentPressed = false;
         }
         else
         {
             compoundsPanel.HideWithoutAnimation();
-            environmentPanel.HideWithoutAnimation();
+            HideEnvironmentForTutorial();
         }
 
         bottomLeftBar.CompoundsPressed = false;
+    }
+
+    /// <summary>
+    ///   Keeps the environment hidden until introduced by the tutorial.
+    /// </summary>
+    public void HideEnvironmentForTutorial()
+    {
+        environmentPanel.HideWithoutAnimation();
         bottomLeftBar.EnvironmentPressed = false;
     }
 

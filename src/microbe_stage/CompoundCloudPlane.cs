@@ -842,7 +842,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
 
                 // This should never fail to add the full amount of compound as we checked the free space above and
                 // scaled the take amount accordingly
-                storage.AddCompound(compound, taken);
+                storage.AddCompound(compound, taken, false, "FLOW_ABSORPTION");
 
                 if (totals != null)
                 {

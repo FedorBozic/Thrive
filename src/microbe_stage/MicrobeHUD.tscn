@@ -35,7 +35,7 @@
 [ext_resource type="PackedScene" uid="uid://br2qdth74t78h" path="res://src/thriveopedia/fossilisation/FossilisationButton.tscn" id="58"]
 [ext_resource type="PackedScene" uid="uid://bdwkyuskd3u3r" path="res://src/microbe_stage/HUDBottomBar.tscn" id="59"]
 [ext_resource type="PackedScene" uid="uid://g70pm5ndiqf2" path="res://src/microbe_stage/gui/PatchExtinctionBox.tscn" id="60"]
-[ext_resource type="PackedScene" uid="uid://dgqw7nudbxobi" path="res://src/microbe_stage/ProcessPanel.tscn" id="61"]
+[ext_resource type="PackedScene" path="res://src/microbe_stage/gui/MicrobeProcessWindow.tscn" id="61"]
 [ext_resource type="LabelSettings" uid="uid://cns7wsfktfld4" path="res://src/gui_common/fonts/Title-SemiBold-Bigger.tres" id="61_5q73x"]
 [ext_resource type="PackedScene" uid="uid://qwg2dluu8ow0" path="res://src/microbe_stage/PausePrompt.tscn" id="62"]
 [ext_resource type="PackedScene" uid="uid://bjx6dmh0m3fim" path="res://src/gui_common/dialogs/StagePrototypeConfirm.tscn" id="64"]
@@ -49,6 +49,20 @@
 [ext_resource type="Script" path="res://src/microbe_stage/gui/CockpitPanel.cs" id="yaw_script"]
 
 [ext_resource type="Texture2D" path="res://assets/textures/gui/microbe_toolbar.svg" id="toolbar_icons"]
+
+[ext_resource type="Script" path="res://src/microbe_stage/gui/CompoundFlowView.cs" id="flow_view"]
+[ext_resource type="ShaderMaterial" path="res://src/gui_common/InterfaceAccentIcon.tres" id="flow_accent"]
+
+[sub_resource type="StyleBoxFlat" id="flow_hint"]
+bg_color = Color(0.025, 0.065, 0.09, 0.96)
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+
+[sub_resource type="AtlasTexture" id="flow_details"]
+atlas = ExtResource("toolbar_icons")
+region = Rect2(160, 0, 32, 32)
 
 [sub_resource type="ShaderMaterial" id="yaw_left"]
 shader = ExtResource("yaw_shader")
@@ -374,7 +388,7 @@ anchor_top = -0.139
 anchor_bottom = 1.0
 offset_left = 8.0
 offset_top = 5.8479996
-offset_right = 264.0
+offset_right = 315.0
 offset_bottom = -54.0
 pivot_offset_ratio = Vector2(0, 1)
 scale = Vector2(0.92, 1)
@@ -449,6 +463,25 @@ theme_override_constants/margin_left = 10
 
 [node name="Label" parent="BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels/CompoundsPanel/VBoxContainer/Header/HBoxContainer" index="1"]
 label_settings = ExtResource("5_environment_title")
+text = "FLOW_PANEL_TITLE"
+
+[node name="FlowDetails" type="TextureButton" parent="BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels/CompoundsPanel/VBoxContainer/Header/HBoxContainer"]
+custom_minimum_size = Vector2(21, 21)
+tooltip_text = "PROCESS_PANEL_TITLE_MICROBE"
+material = ExtResource("flow_accent")
+texture_normal = SubResource("flow_details")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="FlowScroll" type="ScrollContainer" parent="BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels/CompoundsPanel/VBoxContainer/Body"]
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="CompoundFlow" type="Control" parent="BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels/CompoundsPanel/VBoxContainer/Body/FlowScroll"]
+size_flags_horizontal = 3
+focus_mode = 2
+mouse_filter = 1
+script = ExtResource("flow_view")
 
 [node name="HUDBottomBar" parent="." unique_id=1653640078 instance=ExtResource("59")]
 layout_mode = 1
@@ -462,6 +495,7 @@ pivot_offset_ratio = Vector2(0.5, 1)
 scale = Vector2(0.9, 0.9)
 grow_horizontal = 2
 alignment = 1
+ShowProcessesButton = false
 ToolbarIcons = ExtResource("toolbar_icons")
 
 [node name="HSeparator" parent="HUDBottomBar" index="11"]
@@ -611,10 +645,10 @@ grow_vertical = 2
 
 [node name="ProcessPanel" parent="." unique_id=1378601291 instance=ExtResource("61")]
 layout_mode = 0
-offset_left = 2.0
+offset_left = 10.0
 offset_top = 71.0
-offset_right = 402.0
-offset_bottom = 671.0
+offset_right = 410.0
+offset_bottom = 542.0
 
 [node name="MicrobeCheatMenu" parent="." unique_id=713905242 instance=ExtResource("55")]
 layout_mode = 0
@@ -929,6 +963,16 @@ max_value = 0.9
 step = 0.001
 show_percentage = false
 
+[node name="FlowHint" type="Label" parent="."]
+visible = false
+z_index = 30
+custom_minimum_size = Vector2(255, 0)
+mouse_filter = 2
+theme_override_styles/normal = SubResource("flow_hint")
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[connection signal="pressed" from="BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels/CompoundsPanel/VBoxContainer/Header/HBoxContainer/FlowDetails" to="." method="ProcessPanelButtonPressed"]
 [connection signal="OnCompoundsToggled" from="HUDBottomBar" to="." method="CompoundButtonPressed"]
 [connection signal="OnEnvironmentToggled" from="HUDBottomBar" to="." method="EnvironmentButtonPressed"]
 [connection signal="OnHeatToggled" from="HUDBottomBar" to="." method="HeatViewButtonPressed"]

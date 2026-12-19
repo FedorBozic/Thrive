@@ -41,6 +41,9 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
     private readonly List<BioProcess> tempProcesses = new();
 
+    private CompoundFlowView compoundFlow = null!;
+    private Control originalCompoundGrid = null!;
+    private ScrollContainer flowScroll = null!;
     private CursorInspectionMark inspectionMark = null!;
     private Vector2 lastInspectionPoint;
 
@@ -155,7 +158,16 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             new LocalizedString("INGESTED_MATTER"), 0, 1);
         ingestedMatterBar.FillColour = IngestedMatterBarFillColour;
 
-        compoundsPanel.AddPrimaryBar(ingestedMatterBar);
+        var contents = compoundsPanel.GetNode<VBoxContainer>("CompoundsPanel/VBoxContainer");
+        contents.AddChild(ingestedMatterBar);
+        if (compoundsPanel.ReadingSettings != null)
+            ingestedMatterBar.ApplyReadingStyle(compoundsPanel.ReadingSettings);
+
+        originalCompoundGrid = contents.GetNode<Control>("Body/BarContainer");
+        flowScroll = contents.GetNode<ScrollContainer>("Body/FlowScroll");
+        compoundFlow = flowScroll.GetNode<CompoundFlowView>("CompoundFlow");
+        compoundFlow.SetHint(GetNode<Label>("FlowHint"));
+        bottomLeftBar.ProcessPanelButtonControl = contents.GetNode<Control>("Header/HBoxContainer/FlowDetails");
         ingestedMatterBar.Visible = false;
 
         mouseHoverPanel.AddCategory(SPECIES_CATEGORY, new LocalizedString("SPECIES_COLON"));
@@ -195,6 +207,10 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         if (stage == null)
             return;
+
+        originalCompoundGrid.Visible = compoundsPanel.PanelCompressed;
+        flowScroll.Visible = !compoundsPanel.PanelCompressed;
+        compoundFlow.Refresh(stage.HasAlivePlayer ? stage.Player.Get<CompoundStorage>().Compounds : null);
 
         inspectionMark.Track(stage.Camera, mouseHoverPanel, stage.HasAlivePlayer, (float)delta);
 
@@ -672,6 +688,9 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
     protected override bool ShouldShowAgentsPanel()
     {
+        if (!compoundsPanel.PanelCompressed)
+            return false;
+
         if (!stage!.Player.Has<MicrobeColony>())
         {
             return GetPlayerUsefulCompounds()!.AreAnySpecificallySetUseful(AllAgents);
