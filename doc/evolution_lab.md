@@ -35,10 +35,49 @@ Both remove the thermal energy branch without disabling plumes.
 The surface control starts the ancestor in the lowest-ID epipelagic
 patch, falling back to ice shelf water when necessary. `SunlitNoIron`
 also starts with the iron level set to None. Later events and mixing
-can reintroduce iron, so inspect the opening stock for each step. These scenarios preserve
-the ordinary organelle registry. In particular, enabling the iron
-phototrophy innovation for wild species requires a separate experimental
-registry. A sunlight award alone cannot identify the pathway.
+can reintroduce iron, so inspect the opening stock for each step. These scenarios preserve the ordinary organelle registry, including
+[inherited photoferrotrophy](auto_evo.md#iron-phototrophy-in-wild-lineages).
+
+Five additional heat-free surface controls transfer a quarter of the starting
+population to a wild forager. Each receives five points each in organic
+transport and hydrolases, the ancestor's tolerances and two prior exposures
+to the starting habitat. `SunlitForager` has no pump. `SunlitPump` and
+`SunlitPump2` have a stage-one or stage-two pump. `SunlitRedox` has the
+second stage and rusticyanin at 0.10 expression. `SunlitRedoxHigh` starts
+with the same equipment at 0.50 rusticyanin expression to vary the cost
+of carrying the protein. None starts with carbon fixation.
+These controls keep the ordinary registry unless run in an isolated
+experiment with separate restrictions.
+
+In the compressed censuses, `PhototrophyTrials` follows the reserved
+proposal. `Target` describes the DOM or sunlight branch, while `Won`
+counts any niche. A missing `Estimate` means there was no admission bid.
+An estimate of five or less fails admission. A zero `Opening` means
+insufficient donor cells. Compare `Energy`, `Cost`, `Capacity` and
+`Closing` for funded trials. The last value precedes migration.
+
+`PhotosystemTrials` follows the separate chromatophore search in lit
+patches. `First` distinguishes initial recruitment from higher expression.
+`Route` separates unmet prerequisites, addition and reallocation.
+`Unavailable` means the route could not produce a valid proposal.
+`Spent` measures mutation points. Compare `Supported` at fixed
+`TrialSize` to the subsequent admission estimate. A proposal left at
+`Rank` did not advance to niche competition. For both lists, `Tested`
+records entry into competition and `Inserted` records initial success
+before later competitors. A `Minority` can enter with five donated
+cells even when `Won` is false. The final pass may still reject it.
+Older samples omit these additional diagnostics.
+
+`DispersalTrials` records the proposed `Count`, how many of those
+cells the destination could support (`Supported`) and the rechecked
+`Accepted` cohort before subsequent cancellation or competition.
+`Tolerance` and `Metabolic` are destination scores when available.
+Sunlight awards include
+`IronEnergy`, the net energy from iron-dependent fixation. Its sum
+divided by 1,000 should equal the patch's `FerricPrecipitate`. The lab
+checks the combined withdrawal with respiration against resource changes.
+Older observations lack attribution, so interpret their sunlight totals
+only in the context of the pathways that were enabled.
 
 To separate organic uptake from the synthesis cost and glucose effects,
 run four cases at the same seeds. `Default` enables uptake. `NoUptake`

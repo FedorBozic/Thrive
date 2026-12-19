@@ -290,6 +290,7 @@
     "EquivalentInSpecializationTo": "oxytoxy"
   },
   "chromatophore": {
+    "RequiresPhototrophicAdaptation": true,
     "MPCost": 50,
     "AvailableUpgrades": {
       "none": {
@@ -1793,6 +1794,7 @@
   "photoferrotrophy": {
     "MPCost": 30,
     "AutoEvoCanPlace": false,
+    "AutoEvoCanDevelop": true,
     "Innovation": "Iron",
     "EditorButtonOrder": 3,
     "InitialComposition": {

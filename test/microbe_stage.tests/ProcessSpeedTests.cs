@@ -74,6 +74,9 @@ public class ProcessSpeedTests
             var biome = CreateBiome(process, ambientFactor);
             var environmentModifier = Photosynthesis.Efficiency(process.Pigment, biome) *
                 MathF.Pow(ambientFactor, process.Inputs.Count(input => input.Key.IsEnvironmental));
+            if (processName == "bacterial_photoferrotrophy")
+                environmentModifier *= 1.12f / (0.12f + ambientFactor);
+
             foreach (var (rate, modifier, delta) in new[]
                      {
                          (1.0f, 1.0f, 1.0f), (2, 1, 0.5f), (1, 2, 0.5f), (1, 0.64f, 1), (5, 0.8f, 0.25f),

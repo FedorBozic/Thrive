@@ -16,6 +16,11 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     // Reserve a fraction of captured primary production. The retained energy alone supports cells.
     public const double ExudationFraction = 0.10;
 
+    // One shared, mobile fraction of opening Fe(II). The yield is a game energy conversion,
+    // independent of the stage's instantaneous chemical rates.
+    public const double MobileFraction = 0.18;
+    public const double LightEnergyPerIron = 1000;
+
     public bool FixesCarbon => Compound is Compound.Hydrogensulfide or Compound.Sunlight or Compound.Temperature;
     public double Retained => FixesCarbon ? 1 - ExudationFraction : 1;
 
@@ -81,7 +86,7 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
             bool glucose = compound == Compound.Glucose;
 
             // Preserve the difficulty setting as the maximum draw at full utilisation.
-            double draw = glucose ? Math.Clamp(1 - cache.WorldSettings.GlucoseDecay, 0, 1) : 0.18;
+            double draw = glucose ? Math.Clamp(1 - cache.WorldSettings.GlucoseDecay, 0, 1) : MobileFraction;
             return FromCompound(compound, null, gross * (glucose ? 0.65f : 0.30f), stock, stock * draw);
         }
 
@@ -145,6 +150,17 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
     public float AccessibleEnergy(Species species, Patch patch, SimulationCache cache)
     {
+        if (Compound == Compound.Sunlight)
+        {
+            cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Sunlight),
+                SimulationParameters.GetCompound(Compound.Glucose), species, patch.Biome, out double fraction);
+            if (fraction >= 1)
+            {
+                return (float)Math.Min(Available,
+                    MarineChemistry.Stock(patch, Compound.Iron) * MobileFraction * LightEnergyPerIron);
+            }
+        }
+
         return RunoffOnly(species, patch, cache) ? Available * Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER : Available;
     }
 
@@ -165,6 +181,12 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     /// </summary>
     public double Uptake(Species species, Patch patch, SimulationCache cache, double pool)
     {
+        return Uptake(species, patch, cache, pool, out _);
+    }
+
+    public double Uptake(Species species, Patch patch, SimulationCache cache, double pool, out double ironFraction)
+    {
+        ironFraction = 0;
         if (Available <= 0)
             return 0;
 
@@ -177,7 +199,8 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         var input = SimulationParameters.GetCompound(Compound);
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var atp = SimulationParameters.GetCompound(Compound.ATP);
-        double output = cache.GetCompoundGeneratedFrom(input, FixesCarbon ? glucose : atp, species, patch.Biome);
+        double output = cache.GetCompoundGeneratedFrom(input, FixesCarbon ? glucose : atp, species, patch.Biome,
+            out ironFraction);
         if (FixesCarbon)
         {
             output *= cache.GetCompoundConversionScoreForSpecies(glucose, atp, species);

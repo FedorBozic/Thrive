@@ -108,7 +108,7 @@ internal sealed class DissolvedOrganics
     ///   Only pay out net ATP for substrate successfully withdrawn.
     /// </summary>
     public float Consume(Vector3 position, int expression, double exposure, float processing, float freeATP,
-        float delta)
+        float delta, double affinity = 1)
     {
         var cloud = plane;
         if (cloud == null || freeATP <= 0 || processing <= 0 || expression <= 0 ||
@@ -125,7 +125,7 @@ internal sealed class DissolvedOrganics
             if (density <= 0)
                 return 0;
 
-            double rate = DissolvedOrganicPressure.Uptake(density * 0.5, expression, exposure, processing);
+            double rate = DissolvedOrganicPressure.Uptake(density * 0.5 * affinity, expression, exposure, processing);
             float demand = Math.Min(freeATP, (float)rate * delta);
             if (demand <= 0)
                 return 0;

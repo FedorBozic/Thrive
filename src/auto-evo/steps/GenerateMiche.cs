@@ -199,9 +199,9 @@ public class GenerateMiche : IRunStep
 
     private void AddSunlightBranch(Miche parentMiche, AutoEvoGlobalCache globalCache)
     {
-        // TODO: should there be a dynamic energy level requirement rather than an absolute value?
+        // Include the dim photic zone. Actual production still depends on local irradiance.
         if (patch.Biome.TryGetCompound(Compound.Sunlight, CompoundAmountType.Biome, out var sunlightAmount) &&
-            sunlightAmount.Ambient >= 0.25f)
+            sunlightAmount.Ambient >= BiochemicalHistory.MinimumLight)
         {
             var sunlightMiche = new Miche(globalCache.SunlightConversionEfficiencyPressure);
             var generateATP = new Miche(globalCache.MinorGlucoseConversionEfficiencyPressure);

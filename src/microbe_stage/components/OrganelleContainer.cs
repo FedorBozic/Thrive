@@ -119,6 +119,9 @@ public struct OrganelleContainer : IArchivableComponent
 
     public int HexCount;
 
+    // Derived after loading and on layout changes. Physical geometry continues to use HexCount.
+    public float Maintenance;
+
     /// <summary>
     ///   Count of how many oxygen-using parts this cell has. Used, for example, to adjust different toxin damage in
     ///   relation to oxygen users.
@@ -234,6 +237,15 @@ public static class OrganelleContainerHelpers
     private static readonly Lazy<Enzyme> Lipase = new(() =>
         SimulationParameters.Instance.GetEnzyme(Constants.LIPASE_ENZYME));
 
+    public static float CalculateMaintenance(OrganelleLayout<PlacedOrganelle> organelles)
+    {
+        float maintenance = 0;
+        for (int i = 0; i < organelles.Count; ++i)
+            maintenance += BacterialExpression.Maintenance(organelles[i]);
+
+        return Math.Max(1, maintenance);
+    }
+
     public static OrganelleContainer ReadFromArchive(ISArchiveReader reader, ushort version)
     {
         if (version is > OrganelleContainer.SERIALIZATION_VERSION or <= 0)
@@ -270,6 +282,9 @@ public static class OrganelleContainerHelpers
             HasSignalingAgent = reader.ReadBool(),
             HasBindingAgent = reader.ReadBool(),
         };
+
+        if (result.Organelles != null)
+            result.Maintenance = CalculateMaintenance(result.Organelles);
 
         if (version >= 3 && reader.ReadBool())
         {
@@ -690,6 +705,7 @@ public static class OrganelleContainerHelpers
         }
 
         container.HexCount = container.Organelles.HexCount;
+        container.Maintenance = CalculateMaintenance(container.Organelles);
 
         var organelles = container.Organelles;
         int count = organelles.Count;

@@ -47,6 +47,23 @@ public static class Photosynthesis
         return photons / (photons.X + photons.Y + photons.Z);
     }
 
+    // A saturating antenna response normalised at full daylight. This changes per-cell
+    // kinetics only. It cannot increase the patch photon budget or supply light in the dark.
+    public static float EffectiveLight(BioProcess process, float light)
+    {
+        if (light <= 0 || process.InternalName != "bacterial_photoferrotrophy")
+            return light;
+
+        return light * 1.12f / (0.12f + light);
+    }
+
+    // Light-driven proton pumps can support active transport. The uptake cost and the
+    // finite pool of organic carbon still apply. Pumping alone cannot fix carbon.
+    public static double PumpTransport(double activity)
+    {
+        return 1 + activity / (activity + 0.25);
+    }
+
     public static float Efficiency(Pigment pigment, IBiomeConditions biome)
     {
         return pigment == Pigment.None ? 1 : Efficiency(pigment, Spectrum(biome));

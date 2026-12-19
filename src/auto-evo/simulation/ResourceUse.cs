@@ -13,6 +13,7 @@ internal sealed class ResourceUse
 {
     private readonly Dictionary<(int Patch, Compound Compound, string? Chunk), double> requests = new();
     private readonly Dictionary<int, OrganicReservoir.Stock> releases = new();
+    private readonly Dictionary<int, double> photoOxidation = new();
     private readonly Dictionary<int, double> organicConsumption = new();
     private readonly Dictionary<int, OrganicReservoir.Processing> processing = new();
     private bool applied;
@@ -37,8 +38,16 @@ internal sealed class ResourceUse
             new OrganicReservoir.Stock(flux.Dissolved, flux.Particulate);
     }
 
-    public void Record(Patch patch, ResourceSupply supply, double energy)
+    public void Record(Patch patch, ResourceSupply supply, double energy, double ironEnergy = 0)
     {
+        if (ironEnergy > 0)
+        {
+            double oxidized = ironEnergy / ResourceSupply.LightEnergyPerIron;
+            photoOxidation[patch.ID] = photoOxidation.GetValueOrDefault(patch.ID) + oxidized;
+            var donor = (patch.ID, Compound.Iron, (string?)null);
+            requests[donor] = requests.GetValueOrDefault(donor) + oxidized;
+        }
+
         if (supply.FixesCarbon && energy > 0)
         {
             var current = processing.GetValueOrDefault(patch.ID);
@@ -107,6 +116,7 @@ internal sealed class ResourceUse
         foreach (var patch in world.Map.Patches.Values)
         {
             var biome = patch.Biome;
+            patch.CurrentSnapshot.FerricPrecipitate = 0;
 
             // Other habitats inherit a finite pool and rely on mixing.
             if (biome.ChangeableCompounds.TryGetValue(Compound.Iron, out var iron))
@@ -176,6 +186,12 @@ internal sealed class ResourceUse
         double before = (double)density * amount;
         double requested = requests.GetValueOrDefault((patch.ID, compound, chunk));
         double consumed = Math.Min(requested, before);
+
+        // Photo-oxidised Fe(III) precipitates out of the mobile pool. Count iron equivalents,
+        // separately from FeS formed later in the mixing step. Never recycle it as edible Fe(II).
+        if (compound == Compound.Iron && chunk == null && requested > 0)
+            patch.CurrentSnapshot.FerricPrecipitate = photoOxidation.GetValueOrDefault(patch.ID) * consumed / requested;
+
         double remaining = before - consumed;
         double replenished = recovery * Math.Max(0, (double)target * amount - remaining);
         float result = (float)((remaining + replenished) / amount);

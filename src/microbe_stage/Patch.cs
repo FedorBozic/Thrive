@@ -820,7 +820,10 @@ public class Patch : IArchivable
 /// </summary>
 public class PatchSnapshot : ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
+
+    // Iron stock units deposited by photoferrotrophs in this interval.
+    public double FerricPrecipitate;
 
     public OrganicReservoir.Stock OrganicMatter = OrganicReservoir.Primordial;
 
@@ -872,6 +875,7 @@ public class PatchSnapshot : ICloneable, IArchivable
             // An existing ecosystem must not receive a new primordial supply on load.
             OrganicMatter = version < 3 ? default :
                 new OrganicReservoir.Stock(reader.ReadDouble(), reader.ReadDouble()),
+            FerricPrecipitate = version < 4 ? 0 : reader.ReadDouble(),
         };
     }
 
@@ -886,6 +890,7 @@ public class PatchSnapshot : ICloneable, IArchivable
         writer.WriteObject(ActivePatchEvents);
         writer.Write(OrganicMatter.Dissolved);
         writer.Write(OrganicMatter.Particulate);
+        writer.Write(FerricPrecipitate);
     }
 
     public void ReplaceSpecies(Species old, Species newSpecies)
@@ -912,6 +917,7 @@ public class PatchSnapshot : ICloneable, IArchivable
         {
             TimePeriod = TimePeriod,
             OrganicMatter = OrganicMatter,
+            FerricPrecipitate = FerricPrecipitate,
             SpeciesInPatch = new Dictionary<Species, long>(SpeciesInPatch),
             RecordedSpeciesInfo = new Dictionary<Species, SpeciesInfo>(RecordedSpeciesInfo),
 

@@ -725,6 +725,45 @@ class LabTests(unittest.TestCase):
         self.assertEqual(capped_shares(15, weights, limits), {1: 2, 2: 4, 3: 9})
         self.assertEqual(capped_shares(100, weights, limits), limits)
 
+    def test_respiratory_shares_use_remaining_mobile_iron(self):
+        cohorts = [dict(Patch=1, ID=k, Founder=False, Opening=10, Eligible=True, Energy=1, HoldsNiche=True)
+                   for k in (1, 2)]
+        awards = [dict(ID=k, Founder=False, Performance=1, Limit=100, Energy=40, RunoffOnly=False)
+                  for k in (1, 2)]
+        light = dict(Patch=1, Compound="Sunlight", Available=100, Chunk=None, Awards=[
+            dict(ID=1, Founder=False, Performance=1, Limit=100, Energy=100, IronEnergy=100, RunoffOnly=False)])
+        iron = dict(Patch=1, Compound="Iron", Available=180, Chunk=None, MaxWithdrawal=0.18, Awards=awards)
+        ledger = dict(CompetitionVersion=2, Outcomes=cohorts, Budgets=[iron, light])
+        self.assertEqual(competition_metrics(ledger)["competitionErrors"], 0)
+        awards[0]["Energy"] = 90
+        self.assertGreater(competition_metrics(ledger)["competitionErrors"], 0)
+
+        # Rounding a nearly fully spent light cap must not swallow the much smaller
+        # respiratory allocation or mask a genuine overdraw.
+        iron.update(Available=4000, MaxWithdrawal=1)
+        light.update(Available=999.89996)
+        light["Awards"][0].update(Limit=999.9, Energy=999.89996, IronEnergy=999.89996)
+        for award in awards:
+            award["Energy"] = 0.2
+        self.assertEqual(competition_metrics(ledger)["competitionErrors"], 0)
+        awards[0]["Energy"] = 0.21
+        self.assertGreater(competition_metrics(ledger)["competitionErrors"], 0)
+
+    def test_iron_light_competes_for_the_same_dissolved_stock(self):
+        light = dict(Patch=1, Compound="Sunlight", Chunk=None, Available=300, Stock=0, MaxWithdrawal=0,
+                     Allocated=200, Awards=[dict(Energy=200, IronEnergy=100)])
+        cloud = dict(Patch=1, Compound="Iron", Chunk=None, Available=180, Stock=1,
+                     MaxWithdrawal=0.18, Allocated=80, Awards=[dict(Energy=80)])
+        change = dict(Patch=1, Compound="Iron", Chunk=None, Before=1, Requested=0.18,
+                      Consumed=0.18, Replenished=0, After=0.82)
+        ledger = dict(CompetitionVersion=2, Budgets=[light, cloud], ResourceChanges=[change])
+        self.assertEqual(resource_metrics(ledger)["resourceErrors"], 0)
+        light["Awards"][0]["IronEnergy"] = 120
+        change.update(Requested=0.2, Consumed=0.2, After=0.8)
+        self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
+        ledger["ResourceChanges"] = []
+        self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
+
     def test_resource_accounting_links_awards_to_physical_stock(self):
         source = dict(Patch=1, Compound="Iron", Chunk="ironBigChunk", Available=100, Stock=12,
                       MaxWithdrawal=2, Allocated=50, Awards=[dict(Energy=50)])

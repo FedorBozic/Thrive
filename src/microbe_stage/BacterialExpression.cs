@@ -76,6 +76,18 @@ public static class BacterialExpression
         return Math.Round(15.0 * Math.Abs(previous - next), 2);
     }
 
+    // A partially expressed system should not incur the movement and maintenance cost of a
+    // whole extra hex. Full complements retain their original costs. Extra copies compete
+    // for protein and membrane capacity. Keep the ancestral one-unit minimum on the total.
+    public static float Maintenance(IReadOnlyPositionedOrganelle system)
+    {
+        var upgrades = system.Upgrades;
+        if (upgrades == null)
+            return system.Definition.HexCount;
+
+        return system.Definition.HexCount * Math.Min(1, upgrades.Expression * BiochemicalHistory.Investment(upgrades));
+    }
+
     // Half of the construction budget is fixed scaffolding, the rest scales with protein synthesis.
     public static float Construction(IReadOnlyPositionedOrganelle system)
     {

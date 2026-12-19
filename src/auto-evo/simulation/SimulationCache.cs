@@ -509,6 +509,12 @@ public class SimulationCache
     /// </summary>
     public float GetCatabolicCapacity(Species species, BiomeConditions biome)
     {
+        return GetCatabolicCapacity(species, biome, out _);
+    }
+
+    public float GetCatabolicCapacity(Species species, BiomeConditions biome, out float pumping)
+    {
+        pumping = 0;
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var atp = SimulationParameters.GetCompound(Compound.ATP);
         float modifier = GetEnvironmentalTolerances(species, biome).ProcessSpeedModifier;
@@ -516,6 +522,12 @@ public class SimulationCache
         foreach (var process in GetActiveProcessList(species))
         {
             var data = process.Process;
+            if (data.InternalName == "bacterial_rhodopsin")
+            {
+                pumping += process.Rate * modifier * process.Protein.Factor(data, biome) *
+                    ProcessSystem.CalculateEnvironmentalSpeedFactor(data, biome, CompoundAmountType.Average);
+            }
+
             if (!data.Inputs.ContainsKey(glucose) || !data.Outputs.TryGetValue(atp, out var output))
                 continue;
 
@@ -530,6 +542,16 @@ public class SimulationCache
     public float GetCompoundGeneratedFrom(CompoundDefinition fromCompound, CompoundDefinition toCompound,
         Species species, BiomeConditions biomeConditions)
     {
+        return GetCompoundGeneratedFrom(fromCompound, toCompound, species, biomeConditions, out _);
+    }
+
+    // Mixed producers compete for sunlight once. Only the fraction of their glucose flux
+    // that actually depends on Fe(II) can draw on the dissolved iron reservoir.
+    public float GetCompoundGeneratedFrom(CompoundDefinition fromCompound, CompoundDefinition toCompound,
+        Species species, BiomeConditions biomeConditions, out double ironFraction)
+    {
+        float ironOutput = 0;
+
         // This method was faster for microbe species when not using caching
         // With cache: 2 408 ms for 776 344 calls
         // Without caching: 1 257 ms for 680 411 calls
@@ -551,11 +573,23 @@ public class SimulationCache
                         GetProcessMaximumSpeed(process, tolerances.ProcessSpeedModifier, biomeConditions,
                             supplyLimits).CurrentSpeed;
 
-                    cached += outputAmount * processSpeed;
+                    float output = outputAmount * processSpeed;
+                    if (process.Process.InternalName == "bacterial_photoferrotrophy")
+                    {
+                        // Insoluble deposits do not substitute for dissolved ferrous iron.
+                        // Half-saturation at two stock units is a provisional uptake parameter.
+                        biomeConditions.TryGetCompound(Compound.Iron, CompoundAmountType.Biome, out var iron);
+                        float stock = iron.Amount * iron.Density;
+                        output *= stock / (stock + 2);
+                        ironOutput += output;
+                    }
+
+                    cached += output;
                 }
             }
         }
 
+        ironFraction = cached > 0 ? ironOutput / cached : 0;
         return cached;
     }
 

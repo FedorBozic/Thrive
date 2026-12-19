@@ -103,7 +103,7 @@ for those hunters. Armed predators still undergo normal damage scoring, and
 multicellular feeding uses the cell-specific checks. Population scoring
 continues to resolve actual catches separately.
 
-Up to three of the twenty patch trials can test local opportunities for wild
+Up to five of the twenty patch trials can test local opportunities for wild
 bacteria. The other slots still use the shuffled shortlist. An existing
 adhesion proposal can take a chain or rosette slot if it reduces attacks by
 a resident grazer that can engulf the parent. Rank the benefit by grazer
@@ -118,23 +118,105 @@ residents. The trial shares handling across prey without debiting the patch.
 The ordinary search can still produce mixed-diet hunters. All trials still
 require admission and must compete for food.
 
+##### Iron phototrophy in wild lineages
+
+One trial can test an inherited innovation in lit, iron-bearing water.
+The normal placement filter stays closed for this system. Instead,
+the registry flag `AutoEvoCanDevelop` enables a separate proposal for
+bacteria. After applying results, observe the habitats of each surviving
+wild species. Combine exposure and protein families across patches.
+At most one lit generation counts per step. Descendants inherit this
+record. The player continues to observe habitats through the editor.
+
+The search can try rhodopsin at half expression, then weakly expressed
+rusticyanin (0.10) once light machinery is present. Each costs its full
+acquisition price. Unspent MP can fund organic transport, hydrolases
+and local tolerance changes. As in the ordinary metabolic search, a
+precursor can reduce activity. A fixation trial can redirect up to five
+points each from organic transport and hydrolases, keeping basal import
+if present, and raise weak glycolytic expression within the normal MP
+and generation limits. The pump can develop from the
+first lit exposure. The transition to stage two doubles investment per
+unit of expression. When MP permit, the proposal pays to halve expression
+to keep the previous membrane footprint while increasing pump activity.
+At stage two it qualifies as light-harvesting
+machinery, as does a chromatophore. The iron pathway requires two
+lit exposures, iron exposure and inherited light-harvesting and iron
+oxidation families. New machinery cannot satisfy the same trial's
+prerequisites. Development starts at one and advances at most one
+stage per generation, paying 15 MP per upgrade through stage four.
+The most advanced proposal has priority, breaking ties by abundance.
+It must found a viable population and compete for resources.
+
+For a first bacterial chromatophore, `RequiresPhototrophicAdaptation`
+requires two lit exposures and an inherited light family, together with
+a stage-three or better pump or at least stage-two iron or sulfur fixation.
+Legacy fully functional systems count as mature. The pump branch can
+continue in iron-poor water. In iron-rich water a stage-two pump may also
+advance through the ordinary shortlist alongside the iron proposal.
+
+Eligible bacteria can add a chromatophore at half expression for its
+full acquisition cost or increase expression by half a unit if below one. A second
+proposal can also redirect up to half a unit of expression from inherited
+phototrophic machinery. This costs additional MP and leaves at least
+the minimum expression of the older systems. Both routes test a cohort
+of five taken from the same parent against the opening community without
+settling withdrawals. The proposal with greatest support gets one slot
+in the existing shortlist, with the first proposal winning ties. Ordinary
+expression mutations remain available. The player editor and eukaryotic
+placement rules are unchanged.
+
+This is a gameplay proxy for the complexity of
+[coupling photosystems and oxidising water](https://web.gps.caltech.edu/~wfischer/pubs/Fischeretal2016a.pdf).
+It does not imply that modern photochemical reaction centres descended
+from rhodopsin or that a particular donor had to evolve first.
+
+For movement and osmoregulation, weight each system's hex contribution
+by expression times developmental investment, capped at one. Keep the
+equivalent of at least one hex per cell. Full-expression costs, physical
+layouts and collisions are unchanged. The stage and metabolic estimates
+use the same rule. Following observations of
+[light-assisted nutrient uptake](https://pmc.ncbi.nlm.nih.gov/articles/PMC10284914/),
+the stage and Auto-Evo multiply the effective DOM concentration in the
+uptake response by 1 + A / (A + 0.25), where A is pump activity in local
+light. This can improve affinity in dilute water. The actual stock,
+maximum transport rate and processing ceiling stay fixed.
+The pump has no carbon fixation award. Organic uptake still requires
+food, transport allocation and catabolic capacity.
+
 #### Population step
 
-The winning occupant guides mutation and determines which offspring can found
-a population. Every local cohort that can use a resource competes for it, including
+The winning occupant guides mutation and normally determines which offspring
+can found a population. Every local cohort that can use a resource competes for it, including
 residents without a winning leaf. Only the final pass after founder rejection
 contributes energy and population to the results.
 
 Each accepted lineage needs a founding cohort from its parent in that patch.
-A parent retaining a niche, or the player, contributes at most a quarter of its
-population. A displaced parent with viable successors contributes its whole local
+Admission for an organic specialist estimates the combined accessible
+dissolved and particulate diet when it wins either organic niche. Actual
+support still depends on uptake limits and competing claims.
+A parent retaining a niche normally contributes at most a quarter of its
+population. A wild parent with 10–19 cells may instead contribute five
+and keep at least five. The player retains the quarter limit.
+
+One locally novel light-dependent variant per patch may found a population
+without winning a niche. Try the first chromatophore proposal before the
+reserved pump, redox partner or first iron fixation proposal. The wild
+parent must retain a niche and at least five of its own cells, and no
+sibling can have won a niche. The variant takes exactly five cells and
+must support more than five in both a trial against residents and the final
+competition pass. A failed trial leaves no resource claim. The niche
+occupant keeps its position.
+
+A displaced parent with viable successors contributes its whole local
 population. Siblings share the available cells as evenly as integer counts allow.
 If there are too few cells to give each at least five, prefer higher admission
 estimates, breaking ties by seeded mutation order. Founders must still support
 more than five individuals after competition. Failed cohorts release their cells
 for another allocation before the remaining unfunded candidates are rejected.
 The best same-stage successor of a globally displaced non-player parent can retain
-the parent ID as before.
+the parent ID as before. It retains the winning microbe's environmental
+tolerances along with its other traits.
 
 ##### Sharing each resource
 
@@ -218,6 +300,37 @@ Multiply the resulting supply fraction by the per-cell limit and opening abundan
 chunk sizes and dissolved forms therefore share one processing capacity.
 Light, heat and radiation use effective process rates directly. For pathways
 producing glucose, the ability to convert it to ATP also limits throughput.
+
+##### Joint light and dissolved iron allocation
+
+The photic zone extends down to 1% of surface daylight, including the
+mesopelagic template. For iron phototrophy the effective per-cell light
+response is 1.12 L / (0.12 + L), normalised at full light L = 1.
+All phototrophs compete for the same unmodified photon budget. The
+low-light advantage follows the mechanism explored by
+[Ozaki et al. (2019)](https://www.nature.com/articles/s41467-019-10872-z).
+The curve and game energy conversion are experimental balance choices.
+
+For the anaerobic pathway, multiply potential carbon fixation in Auto-Evo
+by F / (F + 2) for dissolved Fe(II) stock F. In the live stage the reaction
+instead draws iron from the cell's compound bag. Only the iron-dependent
+share of a mixed producer's glucose flux draws Fe(II) from the patch.
+Potential production from this share is worth 1,000 net population energy
+units per stock unit. Insoluble chunks cannot fund this reaction.
+
+1. Estimate feasible awards from light and dissolved iron respiration.
+   When the combined demand exceeds 18% of opening dissolved iron, divide
+   that mobile pool in proportion to the two demands.
+2. Cap the iron-dependent part of each light claim and share the remaining
+   photons again, allowing mixed cells to use their independent machinery.
+   Chunks have separate limits. Predictions and rejected founders withdraw
+   nothing.
+3. Record only the final awards. Combine both dissolved withdrawals before
+   recovery, transport and FeS formation. The light-driven portion deposits
+   an equal amount of iron equivalents as insoluble ferric precipitate.
+   This flux neither releases oxygen nor supplies edible mineral chunks.
+   Snapshot version 4 records the latest interval for the water haze and
+   lab diagnostics. Earlier snapshots start with zero precipitate.
 
 ##### Hydrothermal energy
 
@@ -392,8 +505,12 @@ balance rules are as follows.
 
 Migration tests the proposed cohort against the destination's pre-mutation
 residents using the same competition rule. The destination must be able to
-support the proposed count. Simultaneous arrivals are planned independently
-and compete together from the next step.
+support the entire arriving cohort. When the original group is too large,
+try the supported count again against the residents, then the minimum
+cohort if needed. A smaller group may lose its competitive share. Discard
+proposals with fewer than five supported cells. Only the accepted group
+can leave the source. Simultaneous arrivals are planned independently and
+compete together from the next step.
 
 These rates describe net changes during an Auto-Evo interval. The model does not
 simulate individual divisions. Resource withdrawals take effect when world time advances.
@@ -492,7 +609,7 @@ the per-cell limit reflect this cost. Substrate saturation still uses
 gross concentrations. Following final competition, a net award E from
 one of these routes adds E / (9 × 0.96) biomass to this patch's DOM at
 the end of the interval. This includes sulfur chunks and clouds. Only
-awards count. Iron oxidation and radiation generate ATP directly in the
+awards count. Aerobic iron oxidation and radiation generate ATP directly in the
 current process definitions. They create no exudate. Imported food,
 predation, unused flux and failed founders also create none.
 

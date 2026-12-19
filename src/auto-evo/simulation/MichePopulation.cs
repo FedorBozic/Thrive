@@ -59,11 +59,20 @@ public static class MichePopulation
         var leafNodes = new List<Miche>();
         miche.GetLeafNodes(leafNodes, x => x.Occupant == species);
 
+        // Both organic leaves share the same survival pressures. Winning either can support
+        // a mixed diet, just as in the actual allocation. Count each accessible source once.
+        if (leafNodes.Any(x => x.Pressure is DissolvedOrganicPressure or ParticulateOrganicPressure))
+        {
+            miche.GetLeafNodes(leafNodes, x => x.Occupant != species &&
+                x.Pressure is DissolvedOrganicPressure or ParticulateOrganicPressure &&
+                cache.GetPressureScore(x.Pressure, patch, species) > 0);
+        }
+
         var individualCost = CalculateIndividualCost(species, patch.Biome, cache);
 
         var available = leafNodes.Sum(x =>
             ResourceSupply.Read(x.Pressure, patch, cache).AccessibleEnergy(species, patch, cache));
-        return (int)(available / individualCost);
+        return (int)Math.Min(int.MaxValue, PopulationDynamics.Capacity(available, individualCost));
     }
 
     /// <summary>
@@ -282,7 +291,7 @@ public static class MichePopulation
 
         // Only the accepted pass may affect stocks. Predictions never apply their results to the world.
         foreach (var withdrawal in workMemory.Withdrawals)
-            populations.ResourceUse.Record(patch, withdrawal.Source, withdrawal.Energy);
+            populations.ResourceUse.Record(patch, withdrawal.Source, withdrawal.Energy, withdrawal.IronEnergy);
 
         WritePatchPopulationResults(patch, populations, trackEnergy, workMemory, cache);
     }
@@ -379,6 +388,7 @@ public static class MichePopulation
             return;
 
         double allocated = 0;
+        double ironEnergy = 0;
         foreach (var claim in workMemory.Competition.Claims)
         {
             var species = claim.Species;
@@ -387,8 +397,9 @@ public static class MichePopulation
                 continue;
 
             allocated += energy;
+            ironEnergy += claim.IronEnergy;
             source?.Awards.Add((species, workMemory.Founders.Contains(species), energy, claim.Performance,
-                claim.Limit, claim.RunoffOnly));
+                claim.Limit, claim.RunoffOnly, claim.IronEnergy));
             if (trackEnergy)
             {
                 populations.AddTrackedEnergyForSpecies(species, patch, node.Pressure, (float)claim.Weight,
@@ -399,7 +410,7 @@ public static class MichePopulation
         }
 
         if ((supply.MaxWithdrawal > 0 || supply.FixesCarbon) && allocated > 0)
-            workMemory.Withdrawals.Add((supply, allocated));
+            workMemory.Withdrawals.Add((supply, allocated, ironEnergy));
     }
 
     /// <summary>
@@ -448,6 +459,22 @@ public static class MichePopulation
                 continue;
             }
 
+            // A single minority phenotype can bud from a resident that still holds
+            // its niche. It has no siblings in this patch and no exclusive food.
+            if (candidate.Minority)
+            {
+                const int minimum = Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
+                var donor = candidate.ParentSpecies;
+                if (!donor.PlayerSpecies && memory.Occupants.Contains(donor) &&
+                    memory.Opening.GetValueOrDefault(donor) >= 2 * minimum)
+                {
+                    memory.Opening[donor] -= minimum;
+                    memory.Opening[species] = minimum;
+                }
+
+                continue;
+            }
+
             if (!memory.Occupants.Contains(species))
                 continue;
 
@@ -457,11 +484,18 @@ public static class MichePopulation
             var parent = candidate.ParentSpecies;
             if (!memory.Families.TryGetValue(parent, out var family))
             {
-                // A parent retaining a niche (or the protected player) can bud off at most a quarter.
+                // An established parent normally buds off a quarter. In small wild populations
+                // allow one viable split if both sides can retain the minimum cohort.
                 // If displaced entirely, its successors inherit the whole local population between them.
                 long available = memory.Opening.GetValueOrDefault(parent);
                 if (parent.PlayerSpecies || memory.Occupants.Contains(parent))
+                {
+                    const int minimum = Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
+                    bool canSplit = !parent.PlayerSpecies && available >= 2 * minimum;
                     available /= 4;
+                    if (canSplit)
+                        available = Math.Max(minimum, available);
+                }
 
                 family = (available, 0);
             }
@@ -533,6 +567,8 @@ public static class MichePopulation
                     memory.LeafNodes[j].Occupant = memory.OriginalLeaves[j].Occupant;
             }
 
+            results.Accounting?.RecordFounder(species, memory.Opening.GetValueOrDefault(species),
+                memory.Energy[species], cost, population, 0);
             results.Accounting?.Rejections.Add(new
             {
                 Patch = patch.ID,
@@ -584,6 +620,7 @@ public static class MichePopulation
             // Registration assigns this population once, either to a new ID or to a displaced parent.
             if (founder)
             {
+                populations.Accounting?.RecordFounder(species, opening, energy, individualCost, capacity, population);
                 var candidate = candidates[index];
                 candidate.InitialPopulationInPatches = new KeyValuePair<Patch, long>(patch, population);
                 candidates[index] = candidate;
@@ -603,7 +640,7 @@ public static class MichePopulation
         public readonly HashSet<Species> Species = new();
         public readonly HashSet<Species> Occupants = new(ReferenceEqualityComparer.Instance);
         public readonly ResourceCompetition Competition = new();
-        public readonly List<(ResourceSupply Source, double Energy)> Withdrawals = new();
+        public readonly List<(ResourceSupply Source, double Energy, double IronEnergy)> Withdrawals = new();
         public readonly Dictionary<Species, Species> Parents = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Species, int> FounderIndices = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Species, (long Remaining, int Count)> Families =

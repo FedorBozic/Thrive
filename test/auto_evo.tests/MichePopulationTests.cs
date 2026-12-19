@@ -360,6 +360,29 @@ public class MichePopulationTests
     }
 
     [TestCase]
+    public void DispersalCanShrinkButMustStillCoverTheEntireArrivingCohort()
+    {
+        var fixture = CreateFixture();
+        var migrant = fixture.Species[1];
+        var patch = fixture.Patch;
+        patch.SpeciesInPatch.Clear();
+        var tree = new Miche(new CountingPressure(406, _ => 1));
+        var competition = new ResourceCompetition();
+        var cache = new SimulationCache(fixture.Settings);
+        long accepted = competition.SizeMigration(migrant, 1000000, patch, tree, cache, true, out long supported);
+        AssertThat(accepted).IsEqual(supported).IsBetween(5L, 999999L);
+        AssertThat(competition.CanEstablish(migrant, accepted, patch, tree, cache, true)).IsTrue();
+        AssertThat(competition.SizeMigration(migrant, 4, patch, tree, cache, true, out _)).IsEqual(0L);
+
+        // An oversized pulse temporarily wins a large share. A smaller group loses
+        // that advantage and cannot persist, even at the minimum viable size.
+        patch.AddSpecies(fixture.Species[0], 1000000);
+        AssertThat(competition.SizeMigration(migrant, 1000000, patch, tree, cache, true, out supported)).IsEqual(0L);
+        AssertThat(supported).IsGreater(5L);
+        AssertThat(patch.SpeciesInPatch.Count).IsEqual(1);
+    }
+
+    [TestCase]
     public void InefficientCompetitorDeclinesAcrossStepsDespitePositiveAccess()
     {
         var fixture = CreateFixture();

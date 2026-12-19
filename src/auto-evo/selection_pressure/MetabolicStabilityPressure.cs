@@ -77,7 +77,20 @@ public class MetabolicStabilityPressure : SelectionPressure
                 }
             }
 
-            float fed = organics || prey ? cache.GetCatabolicCapacity(species, patch.Biome) : 0;
+            float fed = 0;
+            if (organics || prey)
+            {
+                fed = cache.GetCatabolicCapacity(species, patch.Biome, out float pumping);
+
+                // A fed photoheterotroph can power its membrane and metabolise imported
+                // carbon at the same time. Do not count self-made glucose a second time.
+                if (pumping > 0)
+                {
+                    fed += cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Sunlight),
+                        SimulationParameters.GetCompound(Compound.ATP), species, patch.Biome);
+                }
+            }
+
             if (fed > energyBalance.TotalConsumption)
                 return 1.0f;
 

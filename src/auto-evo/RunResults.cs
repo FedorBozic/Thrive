@@ -270,12 +270,13 @@ public class RunResults : IArchivable
     }
 
     public void AddPossibleMutation(Species species, KeyValuePair<Patch, long> initialPopulationInPatches,
-        NewSpeciesType addType, Species parentSpecies)
+        NewSpeciesType addType, Species parentSpecies, bool minority = false)
     {
         // Patch mutation steps can accept candidates concurrently
         lock (modifiedSpecies)
         {
-            modifiedSpecies.Add(new PossibleSpecies(species, initialPopulationInPatches, addType, parentSpecies));
+            modifiedSpecies.Add(new PossibleSpecies(species, initialPopulationInPatches, addType, parentSpecies,
+                minority));
         }
     }
 
@@ -503,6 +504,17 @@ public class RunResults : IArchivable
             ApplyBasePopulations(world, entry.Key, entry.Value);
             ApplyMigrations(world, entry.Key, entry.Value);
             ApplySpeciesSplit(world, entry.Key, entry.Value);
+        }
+
+        // Observe only committed lineages. A species living in several lit patches still
+        // accumulates at most one generation of exposure. Players observe in the editor.
+        if (!skipMutations)
+        {
+            foreach (var species in world.Species.Values)
+            {
+                if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false } cell)
+                    cell.History = cell.History.ObserveResidents(cell, world.Map);
+            }
         }
 
 #if DEBUG
@@ -1784,7 +1796,7 @@ public class RunResults : IArchivable
     ///   resolved by <see cref="RegisterNewSpecies"/>
     /// </summary>
     public record struct PossibleSpecies(Species Species, KeyValuePair<Patch, long>
-        InitialPopulationInPatches, NewSpeciesType AddType, Species ParentSpecies);
+        InitialPopulationInPatches, NewSpeciesType AddType, Species ParentSpecies, bool Minority = false);
 
     public class SpeciesResult : IArchivable
     {

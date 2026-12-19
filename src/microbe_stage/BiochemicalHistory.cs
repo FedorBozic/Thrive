@@ -26,6 +26,7 @@ public readonly record struct BiochemicalHistory(int Sunlit, bool Sulfide, bool 
 {
     public const int DevelopmentCost = 15;
     public const int Mature = 4;
+    public const float MinimumLight = 0.01f;
 
     public static BiochemicalHistory Read(ISArchiveReader reader)
     {
@@ -102,12 +103,34 @@ public readonly record struct BiochemicalHistory(int Sunlit, bool Sulfide, bool 
 
             if (system.Definition.Innovation == PhototrophicPathway.Pump && system.Upgrades?.Development >= 2)
                 families |= ProteinFamilies.LightHarvesting;
+
+            if (system.Definition.Innovation is PhototrophicPathway.Iron or PhototrophicPathway.Sulfur &&
+                system.Upgrades?.Development is null or 0 or >= 2)
+            {
+                families |= ProteinFamilies.LightHarvesting;
+            }
         }
 
         bool illuminated = biome.TryGetCompound(Compound.Sunlight, CompoundAmountType.Biome, out var light) &&
-            light.Ambient >= 0.05f;
+            light.Ambient >= MinimumLight;
         return new BiochemicalHistory(illuminated ? Math.Min(2, Sunlit + 1) : Sunlit,
             Sulfide || HasSupply(biome, Compound.Hydrogensulfide), Iron || HasSupply(biome, Compound.Iron), families);
+    }
+
+    public BiochemicalHistory ObserveResidents(MicrobeSpecies species, PatchMap map)
+    {
+        var result = this;
+        foreach (var patch in map.Patches.Values)
+        {
+            if (patch.GetSpeciesSimulationPopulation(species) <= 0)
+                continue;
+
+            var local = Observe(species, patch.Biome);
+            result = new BiochemicalHistory(Math.Max(result.Sunlit, local.Sunlit),
+                result.Sulfide || local.Sulfide, result.Iron || local.Iron, result.Families | local.Families);
+        }
+
+        return result;
     }
 
     public bool CanDevelop(PhototrophicPathway pathway)

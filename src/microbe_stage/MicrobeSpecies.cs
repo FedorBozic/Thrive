@@ -452,6 +452,10 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         IsBacteria = casted.IsBacteria;
         Morphology = casted.Morphology;
         History = casted.History;
+
+        // The replacement retains the parent's identity but was selected at the
+        // candidate's environmental tolerances, just like a separately registered child.
+        ModifiableTolerances.CopyFrom(casted.Tolerances);
         ColonySize = casted.ColonySize;
         CompactColony = casted.CompactColony;
         MembraneType = casted.MembraneType;

@@ -78,9 +78,13 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
 
         // Use glycolytic throughput only as a processing limit. No ambient glucose is required
         // or withdrawn by this path. High expression saturates both transport and catabolism.
-        float catabolism = cache.GetCatabolicCapacity(cell, patch.Biome);
+        float catabolism = cache.GetCatabolicCapacity(cell, patch.Biome, out float pumping);
+
+        // Light can maintain an inward gradient in dilute water. Apply it to the
+        // effective substrate concentration, leaving maximum throughput unchanged.
         var stock = patch.CurrentSnapshot.OrganicMatter;
-        double dissolved = Uptake(stock.Dissolved, shape.OrganicShare, exposed, 4 * catabolism);
+        double concentration = stock.Dissolved * Photosynthesis.PumpTransport(pumping);
+        double dissolved = Uptake(concentration, shape.OrganicShare, exposed, 4 * catabolism);
         if (shape.HydrolaseShare <= 0)
             return (float)dissolved;
 
@@ -88,7 +92,7 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
         // Surface digestion saturates with enzyme investment and with local particle abundance.
         double contact = stock.Particulate / (stock.Particulate + 160);
         double hydrolysis = contact * shape.HydrolaseShare / (shape.HydrolaseShare + 5.0);
-        double load = stock.Dissolved / (stock.Dissolved + 120) + hydrolysis;
+        double load = concentration / (concentration + 120) + hydrolysis;
         double capacity = Math.Min(9 * exposed * shape.OrganicShare / (shape.OrganicShare + 5.0) * NetYield,
             4 * catabolism);
         return (float)((particles ? capacity * hydrolysis : dissolved) / Math.Max(1, load));

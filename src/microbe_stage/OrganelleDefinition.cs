@@ -70,7 +70,17 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public bool AutoEvoCanPlace = true;
 
     /// <summary>
-    ///   Biochemical innovations are acquired through lineage history in the bacterial editor.
+    ///   Permit the separate inherited pathway search without enabling unrestricted placement.
+    /// </summary>
+    public bool AutoEvoCanDevelop;
+
+    /// <summary>
+    ///   Require prior adaptation to light use before Auto-Evo can add this bacterial system.
+    /// </summary>
+    public bool RequiresPhototrophicAdaptation;
+
+    /// <summary>
+    ///   Biochemical innovations are acquired through lineage history.
     /// </summary>
     public PhototrophicPathway Innovation;
 

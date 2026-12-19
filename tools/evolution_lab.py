@@ -18,7 +18,8 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch",
              "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis",
-             "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "Calibration")
+             "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "SunlitForager",
+             "SunlitPump", "SunlitPump2", "SunlitRedox", "SunlitRedoxHigh", "Calibration")
 
 
 def publish(path, content):
@@ -275,6 +276,17 @@ def resource_metrics(ledger):
         available = source["Available"]
         counts["resourceErrors"] += not 0 <= source["MaxWithdrawal"] <= source["Stock"]
         counts["resourceErrors"] += not math.isclose(energy, source["Allocated"], rel_tol=1e-5, abs_tol=1e-6)
+        iron_light = 0
+        for award in source["Awards"]:
+            photo = award.get("IronEnergy", 0)
+            # Energy is written as a single, its pathway contribution as a double.
+            counts["resourceErrors"] += (not math.isfinite(photo) or photo < 0 or
+                                         photo > award["Energy"] * (1 + 1e-7))
+            iron_light += photo
+        if iron_light:
+            counts["resourceErrors"] += source.get("Compound") != "Sunlight"
+            key = (source["Patch"], "Iron", None)
+            requests[key] = requests.get(key, 0) + iron_light / 1000
         if not energy or available <= 0:
             continue
         if energy < available * 0.99999:
@@ -293,6 +305,8 @@ def resource_metrics(ledger):
                                      not math.isclose(requested, change["Requested"], rel_tol=1e-5, abs_tol=1e-12) or
                                      not math.isclose(min(before, requested), consumed, rel_tol=1e-5, abs_tol=1e-12) or
                                      not math.isclose(before - consumed + renewed, after, rel_tol=1e-5, abs_tol=1e-12))
+        if change["Compound"] == "Iron" and change["Chunk"] is None:
+            counts["resourceErrors"] += requested > before * 0.180001
         seen.add(key)
         compound = {"Glucose": "glucose", "Hydrogensulfide": "sulfide", "Iron": "iron"}[change["Compound"]]
         counts[compound + "Consumed"] += consumed
@@ -388,6 +402,13 @@ def competition_metrics(ledger):
             counts["nonOccupantEnergy"] += outcome["Energy"]
             counts["nonOccupantCapacity"] += outcome["Capacity"]
 
+    # The light route already used part of the same mobile Fe(II) pool. Reconstruct
+    # the remaining respiratory ceiling independently of reported respiratory awards.
+    photo_iron = {}
+    for source in ledger["Budgets"]:
+        if source.get("Compound") == "Sunlight":
+            photo_iron[source["Patch"]] = math.fsum(a.get("IronEnergy", 0) for a in source["Awards"]) / 1000
+
     for source in ledger["Budgets"]:
         awards = source["Awards"]
         if not awards:
@@ -411,6 +432,14 @@ def competition_metrics(ledger):
         if all(w > 0 and math.isfinite(w) for w in weights.values()):
             hunt = source.get("Hunt")
             budget = hunt["Killed"] * hunt["EnergyPerKill"] if hunt else source["Available"]
+            share_tolerance = 1e-5
+            if source.get("Compound") == "Iron" and not source.get("Chunk") and source.get("MaxWithdrawal", 0) > 0:
+                reserved = photo_iron.get(source["Patch"], 0) / source["MaxWithdrawal"]
+                # A capped light award can round down to a float after the donor split.
+                # Propagate half a single-precision ULP through the subtraction, especially
+                # when only a tiny fraction of the original budget remains for respiration.
+                share_tolerance += budget * reserved * 2 ** -24
+                budget *= max(0, 1 - reserved)
             expected_shares = capped_shares(budget, weights, limits)
             runoff = {(source["Patch"], a["ID"], a["Founder"]) for a in awards if a.get("RunoffOnly")}
             if source.get("Compound") == "Iron":
@@ -427,7 +456,8 @@ def competition_metrics(ledger):
             for award in awards:
                 key = (source["Patch"], award["ID"], award["Founder"])
                 expected = expected_shares[key]
-                counts["competitionErrors"] += not math.isclose(expected, award["Energy"], rel_tol=1e-5, abs_tol=1e-5)
+                counts["competitionErrors"] += not math.isclose(expected, award["Energy"], rel_tol=1e-5,
+                                                                 abs_tol=share_tolerance)
     return counts
 
 

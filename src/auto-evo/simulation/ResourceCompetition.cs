@@ -19,6 +19,9 @@ internal sealed class ResourceCompetition
     private readonly Dictionary<Species, double> accessiblePrey = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Species, int> preyLeaves = new(ReferenceEqualityComparer.Instance);
 
+    private double photoBudget;
+    private double respiratoryShare;
+
     // Each isolated calibration can vary handling, yield and avoidance independently.
     public double YieldPerBiomass { get; init; } = ResourceSupply.EnergyPerBiomass;
     public bool LinearHandling { get; init; }
@@ -63,6 +66,35 @@ internal sealed class ResourceCompetition
         }
     }
 
+    // Return photons unused by iron-limited pathways to the common pool. A mixed lineage
+    // can still use its independent photosystems up to their original processing limit.
+    public static void LimitIron(List<Claim> claims, double light, double weight, double budget)
+    {
+        double demand = 0;
+        foreach (var claim in claims)
+            demand += claim.IronEnergy;
+
+        if (demand <= budget)
+            return;
+
+        double fraction = budget / demand;
+        for (int i = 0; i < claims.Count; ++i)
+        {
+            var claim = claims[i];
+            if (claim.IronFraction <= 0)
+                continue;
+
+            double cap = claim.IronEnergy * fraction;
+            claims[i] = claim with
+            {
+                IronLimit = cap,
+                Limit = claim.Limit * (1 - claim.IronFraction) + cap,
+            };
+        }
+
+        Distribute(claims, light, weight);
+    }
+
     public void Prepare(List<Miche> sources, Patch patch, SimulationCache cache,
         Dictionary<Species, Species>? parents = null)
     {
@@ -100,6 +132,14 @@ internal sealed class ResourceCompetition
                 }
             }
         }
+
+        // Resolve competing claims before visiting either leaf. A migration prediction also needs
+        // the residents' demand on the other route, even if the migrant cannot use that route.
+        photoBudget = MarineChemistry.Stock(patch, Compound.Iron) * ResourceSupply.MobileFraction *
+            ResourceSupply.LightEnergyPerIron;
+        respiratoryShare = 1;
+        if (photoBudget > 0 && pools.ContainsKey(Compound.Sunlight) && pools.ContainsKey(Compound.Iron))
+            ShareIron(sources, patch, cache);
 
         void Add(int index, ResourceSupply supply)
         {
@@ -163,10 +203,11 @@ internal sealed class ResourceCompetition
             // Strict competition magnifies biological differences without squaring the population.
             double performance = Math.Exp((score - best) * (strict ? 2 : 1));
             double weight = count * performance;
+            double ironFraction = 0;
             double uptake = supply.IsPrey ?
                 count * supply.HuntingLimit(cache.GetBaseHexSizeForSpecies(species),
                     AccessiblePrey(species, patch, cache), attack, LinearHandling) :
-                count * supply.Uptake(species, patch, cache, pool);
+                count * supply.Uptake(species, patch, cache, pool, out ironFraction);
 
             // A time budget costs independent production even when the patch runs out of prey.
             // Endosymbiosis has its own host budget and is independent of foraging.
@@ -184,7 +225,8 @@ internal sealed class ResourceCompetition
 
             double limit = supply.IsPrey ? uptake * YieldPerBiomass : uptake;
             bool runoffOnly = !UnrestrictedMinerals && supply.RunoffOnly(species, patch, cache);
-            Claims.Add(new Claim(species, performance, weight, limit, RunoffOnly: runoffOnly));
+            Claims.Add(new Claim(species, performance, weight, limit, RunoffOnly: runoffOnly,
+                IronFraction: ironFraction));
             total += weight;
             demand += uptake;
         }
@@ -201,7 +243,13 @@ internal sealed class ResourceCompetition
             available = killed * supply.EnergyPerKill;
         }
 
+        if (supply.Compound == Compound.Iron && supply.Chunk == null)
+            available *= respiratoryShare;
+
         Distribute(Claims, available, total);
+        if (supply.Compound == Compound.Sunlight)
+            LimitIron(Claims, available, total, photoBudget);
+
         if (supply.Chunk != null && !UnrestrictedMinerals)
             LimitRunoff(available);
 
@@ -214,37 +262,26 @@ internal sealed class ResourceCompetition
     /// </summary>
     public bool CanEstablish(Species migrant, long count, Patch target, Miche tree, SimulationCache cache, bool strict)
     {
-        if (count < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
-            return false;
+        return SupportedMigrants(migrant, count, target, tree, cache, strict) == count &&
+            count >= Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
+    }
 
-        Opening.Clear();
-        Opening.Add(migrant, count);
-        foreach (var (resident, population) in target.SpeciesInPatch)
-            Opening.Add(resident, population);
+    /// <summary>
+    ///   A large dispersal pulse can overshoot a small food supply. Recheck the smaller cohort
+    ///   against residents because it can lose some of the share won by the original group.
+    /// </summary>
+    internal long SizeMigration(Species migrant, long proposed, Patch target, Miche tree, SimulationCache cache,
+        bool strict, out long supported)
+    {
+        supported = SupportedMigrants(migrant, proposed, target, tree, cache, strict);
+        if (supported < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
+            return 0;
 
-        leaves.Clear();
-        tree.GetLeafNodes(leaves);
+        if (supported == proposed || CanEstablish(migrant, supported, target, tree, cache, strict))
+            return supported;
 
-        float cost = MichePopulation.CalculateIndividualCost(migrant, target.Biome, cache);
-        float energy = 0;
-        Prepare(leaves, target, cache);
-        for (int i = 0; i < Supplies.Count; ++i)
-        {
-            Score(leaves[SourceIndices[i]], Supplies[i], target, cache, strict, migrant);
-            foreach (var claim in Claims)
-            {
-                if (claim.Species != migrant)
-                    continue;
-
-                energy += claim.Energy;
-                if (PopulationDynamics.Capacity(energy, cost) >= count)
-                    return true;
-
-                break;
-            }
-        }
-
-        return false;
+        const int minimum = Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
+        return supported > minimum && CanEstablish(migrant, minimum, target, tree, cache, strict) ? minimum : 0;
     }
 
     /// <summary>
@@ -329,6 +366,92 @@ internal sealed class ResourceCompetition
         Claims.AddRange(direct);
     }
 
+    // A dry run for a rare phenotype uses actual resident competitors. Split the
+    // trial cells off their parent and never settle resource withdrawals here.
+    internal long TrialCapacity(Species parent, Species candidate, long count, Patch patch, Miche tree,
+        SimulationCache cache, bool strict)
+    {
+        if (count < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION ||
+            count > patch.SpeciesInPatch.GetValueOrDefault(parent))
+        {
+            return 0;
+        }
+
+        return SupportedMigrants(candidate, count, patch, tree, cache, strict, parent);
+    }
+
+    private long SupportedMigrants(Species migrant, long count, Patch target, Miche tree, SimulationCache cache,
+        bool strict, Species? parent = null)
+    {
+        if (count < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
+            return 0;
+
+        Opening.Clear();
+        Opening.Add(migrant, count);
+        foreach (var (resident, population) in target.SpeciesInPatch)
+            Opening.Add(resident, resident == parent ? population - count : population);
+
+        leaves.Clear();
+        tree.GetLeafNodes(leaves);
+
+        float cost = MichePopulation.CalculateIndividualCost(migrant, target.Biome, cache);
+        float energy = 0;
+        Prepare(leaves, target, cache);
+        for (int i = 0; i < Supplies.Count; ++i)
+        {
+            Score(leaves[SourceIndices[i]], Supplies[i], target, cache, strict, migrant);
+            foreach (var claim in Claims)
+            {
+                if (claim.Species != migrant)
+                    continue;
+
+                energy += claim.Energy;
+                if (parent == null && PopulationDynamics.Capacity(energy, cost) >= count)
+                    return count;
+
+                break;
+            }
+        }
+
+        return PopulationDynamics.Capacity(energy, cost);
+    }
+
+    // First pass measures feasible demand under the photon and enzyme limits. If the two
+    // pathways together exceed the mobile iron pool, scale each by the same fraction.
+    private void ShareIron(List<Miche> sources, Patch patch, SimulationCache cache)
+    {
+        int cloud = Supplies.FindIndex(static s => s.Compound == Compound.Iron && s.Chunk == null);
+        if (cloud < 0)
+            return;
+
+        int light = Supplies.FindIndex(static s => s.Compound == Compound.Sunlight);
+        bool strict = cache.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
+        double budget = photoBudget;
+        photoBudget = double.PositiveInfinity;
+        Score(sources[SourceIndices[light]], Supplies[light], patch, cache, strict);
+        double photo = 0;
+        foreach (var claim in Claims)
+            photo += claim.IronEnergy;
+
+        photoBudget = budget;
+        if (photo <= 0)
+            return;
+
+        Score(sources[SourceIndices[cloud]], Supplies[cloud], patch, cache, strict);
+        double respiratory = 0;
+        foreach (var claim in Claims)
+            respiratory += claim.Energy;
+
+        var supply = Supplies[cloud];
+        double demand = supply.Withdrawal(respiratory) + photo / ResourceSupply.LightEnergyPerIron;
+        if (demand > supply.MaxWithdrawal)
+        {
+            double scale = supply.MaxWithdrawal / demand;
+            photoBudget = photo * scale;
+            respiratoryShare = respiratory * scale / supply.Available;
+        }
+    }
+
     private double AccessiblePrey(Species predator, Patch patch, SimulationCache cache)
     {
         if (accessiblePrey.TryGetValue(predator, out double total))
@@ -409,5 +532,8 @@ internal sealed class ResourceCompetition
     }
 
     public readonly record struct Claim(Species Species, double Performance, double Weight, double Limit,
-        float Energy = 0, bool RunoffOnly = false);
+        float Energy = 0, bool RunoffOnly = false, double IronFraction = 0, double IronLimit = double.PositiveInfinity)
+    {
+        public double IronEnergy => Math.Min(IronLimit, Energy * IronFraction);
+    }
 }

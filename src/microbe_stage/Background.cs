@@ -118,6 +118,11 @@ public class Background : IRegistryType
         const float start = Constants.MIN_OXYGEN_BEFORE_OXIDATION;
         float oxidation = MathUtils.SmoothStep((oxygen.Ambient - start) / (0.15f - start));
         float rust = RecentPrecipitation(patch, oxygen.Ambient) * Math.Min(1, supply * 1.4f);
+
+        // The fresh ferric pulse is already a measured local flux. It does not need oxygen
+        // or a second weighting by the iron left in solution.
+        double deposited = patch.CurrentSnapshot.FerricPrecipitate;
+        rust = Math.Min(1, rust + 0.35f * (float)(deposited / (deposited + 1)));
         return new WaterHaze(influence * minerals * (1 - oxidation), influence * rust, bloom);
     }
 

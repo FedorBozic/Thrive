@@ -18,6 +18,9 @@ internal sealed class PopulationAccounting
     public List<Source> Sources { get; } = new();
     public List<Outcome> Results { get; } = new();
 
+    public List<object> DispersalTrials { get; } = new();
+    public List<PhototrophyTrial> PhototrophyTrials { get; } = new();
+    public List<PhototrophyTrial> PhotosystemTrials { get; } = new();
     public List<object> Transfers { get; } = new();
     public List<object> Rejections { get; } = new();
     public List<object> Adjustments { get; } = new();
@@ -93,6 +96,7 @@ internal sealed class PopulationAccounting
             a.Performance,
             a.Limit,
             a.RunoffOnly,
+            a.IronEnergy,
         }),
     });
 
@@ -101,9 +105,54 @@ internal sealed class PopulationAccounting
         successors[candidate] = parent;
     }
 
+    public void RecordFounder(Species species, long opening, float energy, float cost, long capacity, long closing)
+    {
+        foreach (var trial in PhototrophyTrials.Concat(PhotosystemTrials))
+        {
+            if (ReferenceEquals(trial.Candidate, species))
+            {
+                trial.Opening = opening;
+                trial.Energy = energy;
+                trial.Cost = cost;
+                trial.Capacity = capacity;
+                trial.Closing = closing;
+                return;
+            }
+        }
+    }
+
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
         long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed,
         OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare);
+
+    // Candidate IDs can change during registration. Match by reference until the
+    // population pass has recorded a definitive rejection or successful recruitment.
+    internal sealed class PhototrophyTrial(int patch, MicrobeSpecies parent, MicrobeSpecies? candidate,
+        bool won, int? estimate, int development, int pump, string target)
+    {
+        public int Patch => patch;
+        public uint Parent { get; } = parent.ID;
+        public BiochemicalHistory History { get; } = parent.History;
+        public bool Won { get; set; } = won;
+        public int? Estimate { get; set; } = estimate;
+        public int Development => development;
+        public int Pump => pump;
+        public string Target { get; set; } = target;
+        public string Route { get; init; } = "Precursor";
+        public bool First { get; init; }
+        public double Spent { get; init; }
+        public long TrialSize { get; init; }
+        public long? Supported { get; set; }
+        public bool Tested { get; set; }
+        public bool Inserted { get; set; }
+        public bool Minority { get; set; }
+        public long? Opening { get; set; }
+        public float Energy { get; set; }
+        public float Cost { get; set; }
+        public long Capacity { get; set; }
+        public long Closing { get; set; }
+        internal MicrobeSpecies? Candidate => candidate;
+    }
 
     /// <summary>
     ///   The first two counts concern individual size mutations. The last two concern complete
@@ -141,7 +190,7 @@ internal sealed class PopulationAccounting
     internal sealed class Source(int patch, int leaf, string pressure, ResourceSupply supply)
     {
         public readonly List<(Species Recipient, bool Founder, float Energy, double Performance, double Limit,
-            bool RunoffOnly)> Awards = new();
+            bool RunoffOnly, double IronEnergy)> Awards = new();
 
         public bool PreyFounder { get; set; }
         public long Killed { get; set; }

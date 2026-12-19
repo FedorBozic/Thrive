@@ -126,7 +126,7 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
         ref OrganelleContainer organelles, ref MicrobeEnvironmentalEffects environmentalEffects, CompoundBag compounds,
         bool playerSpecies, float delta)
     {
-        var osmoregulationCost = organelles.HexCount * cellProperties.MembraneType.OsmoregulationFactor *
+        var osmoregulationCost = organelles.Maintenance * cellProperties.MembraneType.OsmoregulationFactor *
             Constants.ATP_COST_FOR_OSMOREGULATION * delta;
 
         int colonySize = 0;

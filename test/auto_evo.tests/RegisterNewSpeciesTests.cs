@@ -44,6 +44,7 @@ public class RegisterNewSpeciesTests
                 AssertThat(candidate).IsNotNull().IsNotSame(parent);
                 AssertThat(candidate!.ID).IsEqual(parent.ID);
                 AssertThat(candidate.Generation).IsEqual(7);
+                candidate.ModifiableTolerances.PressureMinimum = 12345;
                 AssertThat(results.GetPossibleSpeciesList().Count).IsEqual(1);
                 var accepted = results.GetPossibleSpeciesList()[0];
                 AssertThat(accepted.Species).IsSame(candidate);
@@ -89,6 +90,7 @@ public class RegisterNewSpeciesTests
 
         AssertThat(leaf.Occupant).IsSame(parent);
         AssertThat(parent.Generation).IsEqual(8);
+        AssertThat(parent.Tolerances.PressureMinimum).IsEqual(12345.0f);
         AssertThat(final.GetSpeciesRecords()[parent.ID].Species!.Generation).IsEqual(8);
         AssertThat(world.Species[parent.ID]).IsSame(parent);
         AssertThat(patch.GetSpeciesSimulationPopulation(parent)).IsEqual(candidatePopulation);
@@ -496,6 +498,85 @@ public class RegisterNewSpeciesTests
         }
 
         AssertThat(initial).IsEqual(100L);
+    }
+
+    [TestCase(9, false, 0)]
+    [TestCase(10, false, 5)]
+    [TestCase(16, false, 5)]
+    [TestCase(16, true, 0)]
+    [TestCase(24, true, 6)]
+    public void SmallWildSplitsKeepEnoughCellsOnBothSides(int opening, bool player, int expected)
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var parent = player ? (MicrobeSpecies)world.PlayerSpecies : CreateParent(world);
+        patch.AddSpecies(parent, opening);
+        var settings = world.WorldSettings;
+        var root = new Miche(new MutationPressure(0));
+        var child = parent.Clone(true);
+        var results = new RunResults { Accounting = new PopulationAccounting() };
+        root.AddChild(new Miche(new MutationPressure(3000)) { Occupant = parent });
+        root.AddChild(new Miche(new MutationPressure(3000)));
+        results.AddNewMicheForPatch(patch, root);
+        root.Children[1].Occupant = child;
+        results.AddPossibleMutation(child, new KeyValuePair<Patch, long>(patch, 1000),
+            RunResults.NewSpeciesType.FillNiche, parent);
+        new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map).RunStep(results);
+
+        long donated = 0;
+        long retained = 0;
+        foreach (var outcome in results.Accounting.Results)
+        {
+            if (outcome.Species == child)
+            {
+                donated += outcome.Opening;
+            }
+            else
+            {
+                retained += outcome.Opening;
+            }
+        }
+
+        AssertThat(donated).IsEqual((long)expected);
+        AssertThat(donated + retained).IsEqual((long)opening);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void RareVariantCompetesWithoutTakingTheResidentNiche(bool abundant)
+    {
+        var world = CreateWorld();
+        var settings = world.WorldSettings;
+        var patch = world.Map.CurrentPatch!;
+        var parent = CreateParent(world);
+        patch.AddSpecies(parent, 100);
+        var candidate = parent.Clone(true);
+        var tree = new Miche(new MutationPressure(abundant ? 100000 : 10)) { Occupant = parent };
+        var results = new RunResults { Accounting = new PopulationAccounting() };
+        results.AddNewMicheForPatch(patch, tree);
+        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, long>(patch, 50),
+            RunResults.NewSpeciesType.FillNiche, parent, true);
+        new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map).RunStep(results);
+
+        AssertThat(tree.Occupant).IsSame(parent);
+        AssertThat(results.Accounting.Sources.Count).IsEqual(1);
+        AssertThat(results.Accounting.Sources[0].Awards.Count).IsEqual(abundant ? 2 : 1);
+        AssertThat(results.Accounting.Rejections.Count).IsEqual(abundant ? 0 : 1);
+        AssertThat(results.GetPossibleSpeciesList().Count).IsEqual(abundant ? 1 : 0);
+        foreach (var row in results.Accounting.Results)
+        {
+            if (row.Species == parent)
+            {
+                AssertThat(row.Opening).IsEqual(abundant ? 95L : 100L);
+            }
+            else
+            {
+                AssertThat(row.Species).IsSame(candidate);
+                AssertThat(row.Opening).IsEqual(5L);
+                AssertThat(row.HoldsNiche).IsFalse();
+                AssertThat(row.Capacity).IsGreater(5L);
+            }
+        }
     }
 
     [TestCase]

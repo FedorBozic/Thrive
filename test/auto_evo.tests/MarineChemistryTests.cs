@@ -221,6 +221,295 @@ public class MarineChemistryTests
     }
 
     [TestCase]
+    public void PartialSystemsPayForExpressedMachineryInBothBalances()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        var pump = SimulationParameters.Instance.GetOrganelleType("rhodopsin");
+        var precursor = new OrganelleUpgrades { Expression = 0.25f, Development = 1 };
+        var location = new Hex(1, 0);
+        cell.Organelles.Add(new OrganelleTemplate(pump, location, 0) { ModifiableUpgrades = precursor });
+        cell.OnEdited();
+
+        var layout = new OrganelleLayout<PlacedOrganelle>();
+        layout.Add(new PlacedOrganelle(cell.Organelles[0].Definition, new Hex(0, 0), 0, null));
+        layout.Add(new PlacedOrganelle(pump, location, 0, precursor));
+        float burden = Components.OrganelleContainerHelpers.CalculateMaintenance(layout);
+        AssertThat(burden).IsEqual(1.125f);
+        var balance = new SimulationCache(world.WorldSettings).GetEnergyBalanceForSpecies(cell, patch.Biome);
+        AssertThat(balance.BaseMovement).IsEqual(burden * Constants.BASE_MOVEMENT_ATP_COST);
+        AssertThat(layout.HexCount).IsEqual(2);
+    }
+
+    [TestCase]
+    public void MultipleLitPatchesOnlyAdvanceExposureOnce()
+    {
+        var world = CreateWorld();
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        int samples = 0;
+        foreach (var patch in world.Map.Patches.Values)
+        {
+            if (patch.BiomeType is not (BiomeType.Epipelagic or BiomeType.IceShelf))
+                continue;
+
+            patch.AddSpecies(cell, 10);
+            ++samples;
+        }
+
+        AssertThat(samples).IsGreater(1);
+        var observed = cell.History.ObserveResidents(cell, world.Map);
+        AssertThat(observed.Sunlit).IsEqual(1);
+        AssertThat(cell.History.Sunlit).IsEqual(0);
+        AssertThat(observed.ObserveResidents(cell, world.Map).Sunlit).IsEqual(2);
+    }
+
+    [TestCase]
+    public void IronLimitedPhotosystemsReturnUnusedLightToOxygenicProducers()
+    {
+        var world = CreateWorld();
+        var iron = world.PlayerSpecies;
+        var mixed = (Species)iron.Clone();
+        var oxygenic = (Species)iron.Clone();
+        var claims = new System.Collections.Generic.List<ResourceCompetition.Claim>
+        {
+            new(iron, 1, 1, 100, IronFraction: 1),
+            new(mixed, 1, 1, 100, IronFraction: 0.5),
+            new(oxygenic, 1, 1, 100),
+        };
+
+        ResourceCompetition.Distribute(claims, 90, 3);
+        ResourceCompetition.LimitIron(claims, 90, 3, 9);
+        AssertThat(claims.Sum(c => c.IronEnergy)).IsEqual(9.0);
+        AssertThat(claims.Sum(c => c.Energy)).IsEqual(90.0f);
+        AssertThat(claims.Single(c => c.Species == iron).Energy).IsEqual(6.0f);
+        AssertThat(claims.Single(c => c.Species == mixed).IronEnergy).IsEqual(3.0);
+        AssertThat(claims.Single(c => c.Species == oxygenic).Energy).IsEqual(42.0f);
+    }
+
+    [TestCase]
+    public void OnlyCommittedIronProductionPrecipitatesAndSurvivesReload()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        var results = new RunResults { Accounting = new PopulationAccounting() };
+        double before = MarineChemistry.Stock(patch, Compound.Iron);
+        var light = new ResourceSupply(Compound.Sunlight, null, 400, 0, 0);
+        var dissolved = new ResourceSupply(Compound.Iron, null, 100, before, 0.3);
+        results.ResourceUse.Record(patch, light, 400, 250);
+        results.ResourceUse.Record(patch, dissolved, 50);
+        AssertThat(patch.CurrentSnapshot.FerricPrecipitate).IsEqual(0.0);
+        AssertThat(MarineChemistry.Stock(patch, Compound.Iron)).IsEqual(before);
+        world.OnTimePassed(1, results);
+        var change = results.ResourceUse.Changes!.Single(c =>
+            c.Patch == patch.ID && c.Compound == "Iron" && c.Chunk == null);
+        AssertThat(change.Consumed).IsEqual(0.4);
+        AssertThat(patch.CurrentSnapshot.FerricPrecipitate).IsEqual(0.25);
+        var copy = (PatchSnapshot)patch.CurrentSnapshot.Clone();
+        var file = Path.GetTempFileName();
+        try
+        {
+            EvolutionLab.SaveWorld(world, file);
+            var loaded = EvolutionLab.LoadWorld(file);
+            var current = loaded.Map.Patches[patch.ID].CurrentSnapshot;
+            AssertThat(current.FerricPrecipitate).IsEqual(0.25);
+            loaded.OnTimePassed(1, new RunResults());
+            AssertThat(loaded.Map.Patches[patch.ID].CurrentSnapshot.FerricPrecipitate).IsEqual(0.0);
+            AssertThat(copy.FerricPrecipitate).IsEqual(0.25);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [TestCase]
+    public void LabPrecursorsKeepTheOriginalCensusAndRequireNewFixation()
+    {
+        var scenarios = new[] { "SunlitForager", "SunlitPump", "SunlitPump2", "SunlitRedox", "SunlitRedoxHigh" };
+        foreach (var scenario in scenarios)
+        {
+            var world = CreateWorld();
+            var patch = world.Map.CurrentPatch!;
+            long opening = patch.GetSpeciesSimulationPopulation(world.PlayerSpecies);
+            EvolutionCalibration.SeedForager(world, scenario);
+            var forager = (MicrobeSpecies)patch.SpeciesInPatch.Keys.Single(s => !s.PlayerSpecies);
+            AssertThat(forager.Population).IsEqual(opening / 4);
+            AssertThat(world.PlayerSpecies.Population + forager.Population).IsEqual(opening);
+            AssertThat(forager.Organelles.Any(o => o.Definition.Innovation == PhototrophicPathway.Iron)).IsFalse();
+            bool redox = scenario is "SunlitRedox" or "SunlitRedoxHigh";
+            AssertThat(forager.History.Families.HasFlag(ProteinFamilies.LightHarvesting))
+                .IsEqual(scenario == "SunlitPump2" || redox);
+            AssertThat(forager.History.Families.HasFlag(ProteinFamilies.IronOxidation)).IsEqual(redox);
+            if (redox)
+            {
+                var protein = forager.Organelles.Single(o => o.Definition.InternalName == "rusticyanin");
+                AssertThat(protein.Upgrades!.Expression).IsEqual(scenario == "SunlitRedoxHigh" ? 0.5f : 0.1f);
+            }
+        }
+    }
+
+    [TestCase]
+    public void WildOxygenicMutationRequiresInheritedAdaptationButNoIron()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        patch.Biome.ModifyLongTermCondition(Compound.Iron, default);
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        var strategy = new AddOrganelleAnywhere(o => o.InternalName == "chromatophore");
+        var random = new Random(103);
+        cell.History = cell.History.Observe(cell, patch.Biome);
+        for (int i = 1; i <= 3; ++i)
+        {
+            AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random)!).IsEmpty();
+            cell = ModifyExistingSpecies.DevelopPhototrophy(cell, patch, 100, true, out _)!;
+            AssertThat(cell.Organelles.Single(o => o.Definition.Innovation == PhototrophicPathway.Pump)
+                .Upgrades!.Development).IsEqual(i);
+            AssertThat(cell.Organelles.Any(o => o.Definition.InternalName == "rusticyanin")).IsFalse();
+            cell.History = cell.History.Observe(cell, patch.Biome);
+        }
+
+        AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random)!.Count).IsEqual(1);
+        AssertThat(ModifyExistingSpecies.DevelopPhototrophy(cell, patch, 100, true, out _)).IsNull();
+    }
+
+    [TestCase]
+    public void MixedDetritivoreAdmissionCountsOnlyDigestibleSourcesOnce()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        patch.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(100, 200);
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        var tree = new Miche(new RootPressure());
+        var dissolved = new Miche(new DissolvedOrganicPressure()) { Occupant = cell };
+        var particles = new Miche(new ParticulateOrganicPressure());
+        tree.AddChild(dissolved);
+        tree.AddChild(particles);
+        foreach (int enzymes in new[] { 0, 5 })
+        {
+            cell.Morphology = cell.Morphology with { OrganicShare = 5, HydrolaseShare = enzymes };
+            cell.OnEdited();
+            var cache = new SimulationCache(world.WorldSettings);
+            float total = dissolved.Pressure.GetEnergy(patch);
+            if (enzymes > 0)
+                total += particles.Pressure.GetEnergy(patch);
+
+            int estimate = (int)(total / MichePopulation.CalculateIndividualCost(cell, patch.Biome, cache));
+            AssertThat(MichePopulation.CalculatePopulationInPatch(cell, tree, patch, cache)).IsEqual(estimate);
+            if (enzymes > 0)
+            {
+                particles.Occupant = cell;
+                AssertThat(MichePopulation.CalculatePopulationInPatch(cell, tree, patch, cache)).IsEqual(estimate);
+            }
+        }
+    }
+
+    [TestCase]
+    public void PhotosystemAlternativesSpendPointsAndPreserveTheAncestor()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        var parent = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(parent, 100, true, false, out _)).IsNull();
+        parent.History = parent.History.Observe(parent, patch.Biome);
+        for (int i = 0; i < 4; ++i)
+        {
+            parent = ModifyExistingSpecies.DevelopPhototrophy(parent, patch, 100, true, out _)!;
+            parent.History = parent.History.Observe(parent, patch.Biome);
+        }
+
+        var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
+        var strategy = new AddOrganelleAnywhere(o => o == definition);
+        AssertThat(strategy.GenerateOrganelleAdditionMutants(parent, 100, true, new Random(1), true)!).IsEmpty();
+        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(parent, 49, true, false, out _)).IsNull();
+        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(parent, 50, true, true, out _)).IsNull();
+        var add = AddOrganelleAnywhere.RecruitPhotosystem(parent, 100, true, false, out double addition)!;
+        var shift = AddOrganelleAnywhere.RecruitPhotosystem(parent, 100, true, true, out double change)!;
+        AssertThat(addition).IsEqual(50.0);
+        AssertThat(change).IsEqual(57.5);
+        AssertThat(parent.Organelles.Any(o => o.Definition == definition)).IsFalse();
+        AssertThat(add.Organelles.Single(o => o.Definition == definition).Upgrades!.Expression).IsEqual(0.5f);
+        AssertThat(shift.Organelles.Single(o => o.Definition == definition).Upgrades!.Expression).IsEqual(0.5f);
+        AssertThat(LightExpression(add)).IsEqual(LightExpression(parent));
+        AssertThat(LightExpression(shift)).IsBetween(LightExpression(parent) - 0.501f,
+            LightExpression(parent) - 0.499f);
+        var next = AddOrganelleAnywhere.RecruitPhotosystem(shift, 100, true, true, out _)!;
+        AssertThat(next.Organelles.Single(o => o.Definition == definition).Upgrades!.Expression).IsEqual(1.0f);
+        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(next, 100, true, true, out _)).IsNull();
+        AssertThat(BacterialExpression.WithinGenerationLimit(shift, next)).IsTrue();
+
+        static float LightExpression(MicrobeSpecies cell)
+        {
+            return cell.Organelles.Where(o => o.Definition.Innovation != PhototrophicPathway.None)
+                .Sum(o => o.Upgrades!.Expression);
+        }
+    }
+
+    [TestCase]
+    public void WildIronPathwayNeedsInheritedProteinsAndDevelopsOneStagePerGeneration()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        var parent = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        AssertThat(ModifyExistingSpecies.DevelopPhototrophy(parent, patch, 100, true, out _)).IsNull();
+        parent.History = parent.History.Observe(parent, patch.Biome);
+        var first = ModifyExistingSpecies.DevelopPhototrophy(parent, patch, 100, true, out _)!;
+        first.History = first.History.Observe(first, patch.Biome);
+        AssertThat(first.History.CanDevelop(PhototrophicPathway.Iron)).IsFalse();
+        var second = ModifyExistingSpecies.DevelopPhototrophy(first, patch, 100, true, out _)!;
+        var firstPump = first.Organelles.Single(o => o.Definition.Innovation == PhototrophicPathway.Pump);
+        var secondPump = second.Organelles.Single(o => o.Definition.Innovation == PhototrophicPathway.Pump);
+        AssertThat(firstPump.Upgrades!.Expression).IsEqual(0.5f);
+        AssertThat(secondPump.Upgrades!.Expression).IsEqual(0.25f);
+        AssertThat(BacterialExpression.Maintenance(firstPump)).IsEqual(BacterialExpression.Maintenance(secondPump));
+        AssertThat(BacterialExpression.Output(secondPump.Upgrades) * BiochemicalHistory.Activity(2))
+            .IsGreater(BacterialExpression.Output(firstPump.Upgrades) * BiochemicalHistory.Activity(1));
+        second.History = second.History.Observe(second, patch.Biome);
+        AssertThat(second.History.CanDevelop(PhototrophicPathway.Iron)).IsTrue();
+        AssertThat(ModifyExistingSpecies.DevelopPhototrophy(second, patch, 1, true, out _)).IsNull();
+        var definition = SimulationParameters.Instance.GetOrganelleType("photoferrotrophy");
+        AssertThat(definition.AutoEvoCanPlace).IsFalse();
+        for (int i = 1; i <= BiochemicalHistory.Mature; ++i)
+        {
+            second = ModifyExistingSpecies.DevelopPhototrophy(second, patch, 100, true, out _)!;
+            AssertThat(second.Organelles.Single(o => o.Definition == definition).Upgrades!.Development).IsEqual(i);
+        }
+
+        AssertThat(ModifyExistingSpecies.DevelopPhototrophy(second, patch, 100, true, out _)).IsNull();
+        AssertThat(first.Organelles.Single(o => o.Definition.Innovation == PhototrophicPathway.Pump)
+            .Upgrades!.Development).IsEqual(1);
+        AssertThat(parent.Organelles.Count).IsEqual(1);
+    }
+
+    [TestCase]
+    public void DimLightBenefitsIronPhotosystemsButDarknessAndMissingDonorDoNot()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        cell.History = new BiochemicalHistory(2, false, true,
+            ProteinFamilies.LightHarvesting | ProteinFamilies.IronOxidation);
+        var carrier = ModifyExistingSpecies.DevelopPhototrophy(cell, patch, 100, true, out _)!;
+        carrier.OnEdited();
+        var process = SimulationParameters.Instance.GetBioProcess("bacterial_photoferrotrophy");
+        AssertThat(Photosynthesis.EffectiveLight(process, 0)).IsEqual(0.0f);
+        AssertThat(Photosynthesis.EffectiveLight(process, 1)).IsEqual(1.0f);
+        AssertThat(Photosynthesis.EffectiveLight(process, 0.01f)).IsBetween(0.08f, 0.09f);
+        var light = SimulationParameters.GetCompound(Compound.Sunlight);
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var cache = new SimulationCache(world.WorldSettings);
+        AssertThat(cache.GetCompoundGeneratedFrom(light, glucose, carrier, patch.Biome, out double share))
+            .IsGreater(0.0f);
+        AssertThat(share).IsEqual(1.0);
+        var iron = patch.Biome.ChangeableCompounds[Compound.Iron];
+        iron.Density = 0;
+        patch.Biome.ModifyLongTermCondition(Compound.Iron, iron);
+        cache = new SimulationCache(world.WorldSettings);
+        AssertThat(cache.GetCompoundGeneratedFrom(light, glucose, carrier, patch.Biome)).IsEqual(0.0f);
+        AssertThat(ModifyExistingSpecies.DevelopPhototrophy(cell, patch, 100, true, out _)).IsNull();
+    }
+
+    [TestCase]
     public void IronOxidationNeedsOxygen()
     {
         var patch = CreateWorld().Map.CurrentPatch!;

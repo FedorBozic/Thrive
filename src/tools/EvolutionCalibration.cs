@@ -84,6 +84,47 @@ internal static class EvolutionCalibration
         return true;
     }
 
+    // Separate a common forager cohort from the starting census. Only the inherited
+    // precursor equipment varies. Even the redox treatment must evolve fixation itself.
+    internal static void SeedForager(GameWorld current, string scenario)
+    {
+        var ancestor = (MicrobeSpecies)current.PlayerSpecies;
+        var patch = current.Map.CurrentPatch!;
+        long opening = patch.GetSpeciesSimulationPopulation(ancestor);
+        long cohort = opening / 4;
+        var cell = current.NewMicrobeSpecies("Primum", "socius");
+        cell.ApplyMutation(ancestor);
+        cell.Morphology = cell.Morphology with { OrganicShare = 5, HydrolaseShare = 5 };
+        if (scenario != "SunlitForager")
+            Add("rhodopsin", scenario == "SunlitPump" ? 1 : 2, 0.5f);
+
+        // Vary the burden of carrying the precursor independently of its acquisition price.
+        if (scenario is "SunlitRedox" or "SunlitRedoxHigh")
+            Add("rusticyanin", 0, scenario == "SunlitRedoxHigh" ? 0.5f : 0.1f);
+
+        cell.OnEdited();
+        cell.History = cell.History.Observe(cell, patch.Biome).Observe(cell, patch.Biome);
+        patch.UpdateSpeciesSimulationPopulation(ancestor, opening - cohort);
+        patch.AddSpecies(cell, cohort);
+        current.Map.UpdateGlobalPopulations();
+        var initial = current.GenerationHistory[0].AllSpeciesData;
+        initial[ancestor.ID] = new SpeciesRecordLite(ancestor.Population, ancestor.Clone(true));
+        initial.Add(cell.ID, new SpeciesRecordLite(cohort, cell.Clone(true)));
+
+        void Add(string name, int stage, float level)
+        {
+            var definition = SimulationParameters.Instance.GetOrganelleType(name);
+            var system = new OrganelleTemplate(definition, new Hex(0, 0), 0)
+            {
+                ModifiableUpgrades = new OrganelleUpgrades { Development = stage, Expression = level },
+            };
+            if (!BacterialSystemLayout.FindSpace(cell.Organelles, system))
+                throw new InvalidOperationException("Cannot place the lab precursor");
+
+            cell.Organelles.Add(system);
+        }
+    }
+
     internal static List<Trial> Run(long seed, int rounds)
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;

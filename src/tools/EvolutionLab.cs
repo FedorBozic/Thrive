@@ -57,7 +57,7 @@ public partial class EvolutionLab : Node
                 var settings = new WorldGenerationSettings
                 {
                     Seed = seed,
-                    PreferSunlitWater = scenario is "SunlitOrigin" or "SunlitNoIron",
+                    PreferSunlitWater = IsSurfaceScenario(scenario),
                 };
                 switch (scenario)
                 {
@@ -71,8 +71,16 @@ public partial class EvolutionLab : Node
                         settings.IronLevel = WorldGenerationSettings.CompoundLevel.None;
                         goto case "SunlitOrigin";
                     case "SunlitOrigin":
+                    case "SunlitForager":
+                    case "SunlitPump":
+                    case "SunlitPump2":
+                    case "SunlitRedox":
+                    case "SunlitRedoxHigh":
+                    {
                         settings.Origin = WorldGenerationSettings.LifeOrigin.Panspermia;
                         break;
+                    }
+
                     case "PondOrigin":
                         settings.Origin = WorldGenerationSettings.LifeOrigin.Pond;
                         break;
@@ -97,6 +105,9 @@ public partial class EvolutionLab : Node
                 }
 
                 world = GameProperties.StartNewMicrobeGame(settings).GameWorld;
+                if (scenario is "SunlitForager" or "SunlitPump" or "SunlitPump2" or "SunlitRedox" or "SunlitRedoxHigh")
+                    EvolutionCalibration.SeedForager(world, scenario);
+
                 EvolutionTelemetry.Write(SnapshotPath(), world, 0, null, null);
                 SaveProgress();
             }
@@ -125,7 +136,7 @@ public partial class EvolutionLab : Node
 
             var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake",
                 scenario is "NoHydrolysis" or "FadeNoHydrolysis",
-                scenario is "NoThermosynthesis" or "SunlitOrigin" or "SunlitNoIron", scenario == "NoPlume", fade);
+                scenario == "NoThermosynthesis" || IsSurfaceScenario(scenario), scenario == "NoPlume", fade);
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
 
             var pause = File.Exists(Path.Combine(directory, "..", "PAUSE"));
@@ -228,6 +239,12 @@ public partial class EvolutionLab : Node
             lease?.Dispose();
 
         base.Dispose(disposing);
+    }
+
+    private static bool IsSurfaceScenario(string name)
+    {
+        return name is "SunlitOrigin" or "SunlitNoIron" or "SunlitForager" or "SunlitPump" or "SunlitPump2" or
+            "SunlitRedox" or "SunlitRedoxHigh";
     }
 
     private string SnapshotPath()

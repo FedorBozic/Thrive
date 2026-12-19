@@ -138,10 +138,34 @@ public class MigrateSpecies : IRunStep
             var moveAmount = (long)random.Next(population * Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION,
                 population * Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
 
-            if (competition.CanEstablish(species, moveAmount, target, targetMiche, cache,
-                    worldSettings.AutoEvoConfiguration.StrictNicheCompetition))
+            long accepted = competition.SizeMigration(species, moveAmount, target, targetMiche, cache,
+                worldSettings.AutoEvoConfiguration.StrictNicheCompetition, out long supported);
+            if (results.Accounting is { } accounting)
             {
-                results.AddMigrationResultForSpecies(species, new SpeciesMigration(patch, target, moveAmount));
+                lock (accounting.DispersalTrials)
+                {
+                    accounting.DispersalTrials.Add(new
+                    {
+                        species.ID,
+                        From = patch.ID,
+                        To = target.ID,
+                        Count = moveAmount,
+                        Supported = supported,
+                        Accepted = accepted,
+                        Tolerance = species is MicrobeSpecies cell ?
+                            MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(cell, target.Biome) :
+                            (double?)null,
+                        Metabolic = targetMiche.Children.Count > 0 &&
+                            targetMiche.Children[0].Pressure is MetabolicStabilityPressure stability ?
+                            cache.GetPressureScore(stability, target, species) : (float?)null,
+                        Viable = accepted > 0,
+                    });
+                }
+            }
+
+            if (accepted > 0)
+            {
+                results.AddMigrationResultForSpecies(species, new SpeciesMigration(patch, target, accepted));
                 usedTargets.Add(target);
 
                 // Only one migration per patch
