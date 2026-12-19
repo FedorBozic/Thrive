@@ -338,9 +338,12 @@ public class WaterOpticsTests
             terrain.AddChild(existing);
             var mesh = existing.GetChild<MeshInstance3D>(0);
             var original = (BaseMaterial3D)mesh.GetActiveMaterial(0);
+            var originalMesh = mesh.Mesh;
             plane.SetTerrainRoot(terrain);
             plane.SetBackground(parameters.GetBackground("vent"));
             var material = (ShaderMaterial)mesh.MaterialOverride;
+            AssertThat(mesh.Mesh).IsNotSame(originalMesh);
+            AssertThat(mesh.Mesh.GetSurfaceCount()).IsEqual(1);
             AssertThat(material.Shader.ResourcePath).IsEqual("res://shaders/VentRock.gdshader");
             AssertThat(original.AOTexture).IsNotNull();
             AssertThat(material.GetShaderParameter("rockOcclusion").As<Texture2D>()).IsSame(original.AOTexture);
@@ -348,6 +351,7 @@ public class WaterOpticsTests
             var spawned = rock.Instantiate<Node3D>();
             terrain.AddChild(spawned);
             var otherMesh = spawned.GetChild<MeshInstance3D>(0);
+            AssertThat(otherMesh.Mesh).IsSame(mesh.Mesh);
             AssertThat(otherMesh.MaterialOverride).IsSame(material);
             AssertThat(otherMesh.HasNode("VentRockShade")).IsTrue();
             AssertThat(mesh.GetSurfaceOverrideMaterial(0)).IsSame(original);
@@ -359,8 +363,11 @@ public class WaterOpticsTests
             var variant = secondRock.Instantiate<Node3D>();
             var variantMesh = variant.GetChild<MeshInstance3D>(0);
             var variantOriginal = (BaseMaterial3D)variantMesh.GetActiveMaterial(0);
+            var secondOriginalMesh = variantMesh.Mesh;
             terrain.AddChild(variant);
             var variantMaterial = (ShaderMaterial)variantMesh.MaterialOverride;
+            AssertThat(variantMesh.Mesh).IsNotSame(secondOriginalMesh);
+            AssertThat(variantMesh.Mesh).IsNotSame(mesh.Mesh);
             AssertThat(variantMaterial).IsNotSame(material);
             AssertThat(variantMaterial.GetShaderParameter("rockOcclusion").As<Texture2D>())
                 .IsSame(variantOriginal.AOTexture);
@@ -373,6 +380,9 @@ public class WaterOpticsTests
             AssertThat(variantMaterial.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.72f);
 
             plane.SetBackground(parameters.GetBackground("ocean"));
+            AssertThat(mesh.Mesh).IsSame(originalMesh);
+            AssertThat(otherMesh.Mesh).IsSame(originalMesh);
+            AssertThat(variantMesh.Mesh).IsSame(secondOriginalMesh);
             AssertThat(variantMesh.MaterialOverride).IsNull();
             AssertThat(variantMesh.GetActiveMaterial(0)).IsSame(variantOriginal);
             AssertThat(mesh.MaterialOverride).IsNull();

@@ -19,8 +19,7 @@ public partial class BackgroundPlane : Node3D
     // Cover the entire bed visible at maximum zoom with room for camera motion between uploads.
     private const int HEIGHT_SAMPLES = 225;
 
-    private readonly Dictionary<string, (int Kind, ShaderMaterial? Material)> ventMinerals =
-        new(StringComparer.Ordinal);
+    private readonly Dictionary<string, VentMineral> ventMinerals = new(StringComparer.Ordinal);
 
     private readonly StringName bedDistanceParameter = new("bedDistance");
     private readonly StringName iceViewParameter = new("iceView");
@@ -746,6 +745,9 @@ public partial class BackgroundPlane : Node3D
                 mesh.MaterialOverride == variant.Material)
             {
                 mesh.MaterialOverride = null;
+                if (mesh.Mesh == variant.RefinedMesh)
+                    mesh.Mesh = variant.OriginalMesh;
+
                 mesh.GetNodeOrNull<MeshInstance3D>("VentRockShade")?.DetachAndQueueFree();
             }
         }
@@ -754,7 +756,10 @@ public partial class BackgroundPlane : Node3D
     private void RegisterMineral(int mineral, params VisualResourceIdentifier[] variants)
     {
         foreach (var variant in variants)
-            ventMinerals[SimulationParameters.Instance.GetVisualResource(variant).NormalQualityPath] = (mineral, null);
+        {
+            var path = SimulationParameters.Instance.GetVisualResource(variant).NormalQualityPath;
+            ventMinerals[path] = new VentMineral(mineral);
+        }
     }
 
     private void ApplyRockMaterial(Node child)
@@ -774,10 +779,15 @@ public partial class BackgroundPlane : Node3D
             if (mesh.GetActiveMaterial(0) is BaseMaterial3D original && original.AOTexture != null)
                 variant.Material.SetShaderParameter("rockOcclusion", original.AOTexture);
 
-            ventMinerals[path] = variant;
+            // The vent sculpt keeps the original UVs and local scale. Other biomes and the gallery
+            // share the imported mesh, so swap only this instance's visual geometry.
+            variant.OriginalMesh = mesh.Mesh;
+            variant.RefinedMesh = GD.Load<ArrayMesh>(
+                $"res://assets/models/microbe_terrain/vent_details/{path.GetFile().GetBaseName()}.mesh");
             waterMaterials.Add(variant.Material);
         }
 
+        mesh.Mesh = variant.RefinedMesh;
         mesh.MaterialOverride = variant.Material;
         mesh.SetInstanceShaderParameter("mineral", variant.Kind);
 
@@ -972,5 +982,13 @@ public partial class BackgroundPlane : Node3D
 
         canvasBlurMaterial.SetShaderParameter(blurAmountParameter, value);
         spatialBlurMaterial.SetShaderParameter(blurAmountParameter, value);
+    }
+
+    private sealed class VentMineral(int kind)
+    {
+        public int Kind { get; } = kind;
+        public ShaderMaterial? Material { get; set; }
+        public Mesh? OriginalMesh { get; set; }
+        public ArrayMesh? RefinedMesh { get; set; }
     }
 }

@@ -33,8 +33,10 @@ void fragment() {
     float pits = rockNoise(p * 0.083, weights);
     float fissure = abs(rough + grain * 0.14 + 0.05 * pits - 0.64);
     float seam = 1.0 - smoothstep(0.0, 0.025 + 0.32 * fwidth(fissure), fissure);
-    float ao = texture(rockOcclusion, UV).r;
-    float occlusion = 0.08 + 0.92 * ao * ao;
+    // The etched host keeps its UV map. The younger crystals use their own baked contact
+    // shading, including the shadows they cast across neighbouring facets of the host.
+    float ao = mix(1.0, texture(rockOcclusion, UV).r, COLOR.g);
+    float occlusion = (0.08 + 0.92 * ao * ao) * COLOR.r;
     float skin = smoothstep(0.29, 0.55, 0.38 * broad + 0.27 * rough + 0.18 * grain + 0.17 * pits);
     vec3 facet = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
     vec3 eye = normalize(CAMERA_POSITION_WORLD - worldPoint);
@@ -139,7 +141,8 @@ void fragment() {
         reflection = mix(reflection, vec3(dot(reflection, vec3(0.32, 0.48, 0.20))), 0.35 * skin);
 
     lit += reflection * mix(vec3(0.043), lustre, skin) * (0.85 + 1.24 * inclusion);
-    lit *= occlusion * (1.0 - 0.31 * seam);
+    // Weathered pits stay dull beside freshly exposed faces.
+    lit *= occlusion * (1.0 - 0.31 * seam) * (1.0 - 0.25 * COLOR.b);
     float depth = 1.0 - smoothstep(-7.0, 10.0, worldPoint.y);
     lit *= mix(vec3(0.9, 0.975, 1.0), vec3(0.38, 0.56, 0.71), depth);
 
