@@ -46,6 +46,9 @@ public class ReproductionCompoundPressure : SelectionPressure
     public override ArchiveObjectType ArchiveObjectType =>
         (ArchiveObjectType)ThriveArchiveObjectType.ReproductionCompoundPressure;
 
+    // Only set on an isolated laboratory pressure. Saved and ordinary game pressures use current rules.
+    internal bool LegacyAmmonia { get; init; }
+
     public static ReproductionCompoundPressure ReadFromArchive(ISArchiveReader reader, ushort version,
         int referenceId)
     {
@@ -229,12 +232,23 @@ public class ReproductionCompoundPressure : SelectionPressure
         finalScore += score * (1 - activityScore * focusScore) *
             Constants.AUTO_EVO_PASSIVE_COMPOUND_COLLECTION_FRACTION;
 
-        // Score from organelles that produce this compound
-        foreach (var process in cache.GetActiveProcessList(species))
+        // A carbon source and nitrogenase can share the same ATP budget. Count the
+        // ammonia that could be made during one reference growth interval, up to the
+        // amount this cell needs to divide. No compound is awarded by this estimate.
+        if (compound == Compound.Ammonia && !LegacyAmmonia)
         {
-            if (process.Process.Outputs.TryGetValue(compoundDefinition, out var producedCompoundAmount))
+            const float interval = (Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
+                Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES) / Constants.MICROBE_REPRODUCTION_FREE_COMPOUNDS;
+            finalScore += Math.Min(species.TotalReproductionCost[compound],
+                FeasibleAmmonia(species, patch, cache) * interval);
+        }
+        else
+        {
+            // Score from organelles that produce this compound
+            foreach (var process in cache.GetActiveProcessList(species))
             {
-                finalScore += producedCompoundAmount * Constants.AUTO_EVO_REPRODUCTION_COMPOUND_PRODUCTION_SCORE;
+                if (process.Process.Outputs.TryGetValue(compoundDefinition, out var producedCompoundAmount))
+                    finalScore += producedCompoundAmount * Constants.AUTO_EVO_REPRODUCTION_COMPOUND_PRODUCTION_SCORE;
             }
         }
 
@@ -265,5 +279,56 @@ public class ReproductionCompoundPressure : SelectionPressure
     public override string ToString()
     {
         return $"{Name} ({compoundDefinition.Name})";
+    }
+
+    internal static float FeasibleAmmonia(Species species, Patch patch, SimulationCache cache)
+    {
+        var ammonia = SimulationParameters.GetCompound(Compound.Ammonia);
+        float output = 0;
+        float demand = 0;
+        foreach (var process in cache.GetActiveProcessList(species))
+        {
+            if (!process.Process.Outputs.TryGetValue(ammonia, out var produced))
+                continue;
+
+            var biome = patch.Biome;
+            var speed = cache.GetProcessMaximumSpeed(process,
+                cache.GetEnvironmentalTolerances(species, biome).ProcessSpeedModifier, biome,
+                cache.GetSelfSupplyLimits(species, biome));
+            output += speed.CurrentSpeed * produced;
+            demand += speed.ATPConsumption;
+        }
+
+        if (output <= 0 || demand <= 0)
+            return output;
+
+        var balance = cache.GetEnergyBalanceForSpecies(species, patch.Biome);
+        float production = balance.TotalProduction;
+        if (species is MicrobeSpecies { IsBacteria: true, Morphology.OrganicShare: > 0 })
+        {
+            // Organic uptake and environmental glucose use the same catabolic machinery.
+            // The import scores are already limited by stock, processing and transport.
+            float organic = DissolvedOrganicPressure.ImportScore(species, patch, cache, false) +
+                DissolvedOrganicPressure.ImportScore(species, patch, cache, true);
+            production = Math.Max(production, organic / DissolvedOrganicPressure.EnergyPerCatabolicCapacity);
+        }
+
+        // The stationary balance already includes the ATP cost of all fixation reactions.
+        // Reserve other costs once, then scale the reactions together by the remaining ATP.
+        float consumption = balance.TotalConsumptionStationary + balance.TotalMovement *
+            (species.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY);
+        return SupportedOutput(output, demand, production, consumption);
+    }
+
+    internal static float SupportedOutput(float output, float demand, float production, float consumption)
+    {
+        if (!float.IsFinite(output) || !float.IsFinite(demand) || !float.IsFinite(production) ||
+            !float.IsFinite(consumption) || output <= 0 || demand <= 0)
+        {
+            return 0;
+        }
+
+        float available = production - Math.Max(0, consumption - demand);
+        return output * Math.Clamp(available / demand, 0, 1);
     }
 }

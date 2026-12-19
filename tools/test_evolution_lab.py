@@ -46,6 +46,12 @@ class PrecursorTests(unittest.TestCase):
         self.assertEqual(7, row["supported"])
         self.assertIsNone(row["opening"])
         self.assertEqual(0, row["closing"])
+        self.assertIsNone(row["retry"])
+        trial.update(MinorityDecision="ParentDisplaced", RetryDecision="Admitted", Opening=5)
+        retried, = precursor_rows(census)
+        self.assertEqual("ParentDisplaced", retried["decision"])
+        self.assertEqual("Admitted", retried["retry"])
+        self.assertEqual(0, retried["closing"])
         trace.update(Contest="Blocked")
         self.assertIsNone(next(precursor_rows(census))["margin"])
 

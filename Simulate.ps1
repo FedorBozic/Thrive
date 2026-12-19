@@ -3,7 +3,8 @@ param(
     [ValidateRange(1, 10000)][int]$Worlds = 1,
     [ValidateRange(1, 1000000)][int]$Generations = 50,
     [long]$Seed = 1,
-    [ValidateSet("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "Calibration")][string]$Scenario = "Default",
+    [ValidateSet("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "SunlitForager", "SunlitPump", "SunlitPump2", "SunlitRedox", "SunlitRedoxHigh", "SunlitRedoxPending", "SunlitIronHistory", "Calibration")][string]$Scenario = "Default",
+    [ValidateSet("reference", "ammonia", "founders", "combined")][string]$Treatment,
     [ValidateRange(1, 64)][int]$Workers = 1,
     [ValidateRange(1, 1000000)][int]$Checkpoint = 10,
     [string]$Output = (Join-Path $PSScriptRoot ("reports/lab/" + (Get-Date -Format "yyyyMMdd-HHmmss"))),
@@ -14,9 +15,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Scenario = @("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "Calibration") | Where-Object { $_ -eq $Scenario }
+$Scenario = $MyInvocation.MyCommand.Parameters['Scenario'].Attributes.ValidValues | Where-Object { $_ -eq $Scenario }
 if ($Scenario -eq "Calibration" -and !$PSBoundParameters.ContainsKey("Generations")) { $Generations = 6 }
 $arguments = @("$PSScriptRoot/tools/evolution_lab.py", "--output", $Output, "--workers", $Workers)
+if ($Treatment) { $arguments += @("--treatment", $Treatment.ToLowerInvariant()) }
 if ($ReportOnly) {
     $arguments += "--report-only"
 } else {

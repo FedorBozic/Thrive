@@ -19,6 +19,8 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
     public const double ProcessingFraction = 0.25;
     public const double NetYield = ResourceSupply.EnergyPerBiomass * (1 - ProcessingFraction);
 
+    internal const float EnergyPerCatabolicCapacity = 4;
+
     public DissolvedOrganicPressure() : base(1, [new IncreaseTransport()])
     {
     }
@@ -84,7 +86,7 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
         // effective substrate concentration, leaving maximum throughput unchanged.
         var stock = patch.CurrentSnapshot.OrganicMatter;
         double concentration = stock.Dissolved * Photosynthesis.PumpTransport(pumping);
-        double dissolved = Uptake(concentration, shape.OrganicShare, exposed, 4 * catabolism);
+        double dissolved = Uptake(concentration, shape.OrganicShare, exposed, EnergyPerCatabolicCapacity * catabolism);
         if (shape.HydrolaseShare <= 0)
             return (float)dissolved;
 
@@ -94,7 +96,7 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
         double hydrolysis = contact * shape.HydrolaseShare / (shape.HydrolaseShare + 5.0);
         double load = concentration / (concentration + 120) + hydrolysis;
         double capacity = Math.Min(9 * exposed * shape.OrganicShare / (shape.OrganicShare + 5.0) * NetYield,
-            4 * catabolism);
+            EnergyPerCatabolicCapacity * catabolism);
         return (float)((particles ? capacity * hydrolysis : dissolved) / Math.Max(1, load));
     }
 

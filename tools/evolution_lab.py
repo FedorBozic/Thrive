@@ -69,7 +69,7 @@ def simulate(folder, seed, config, godot):
     env = dict(os.environ, APPDATA=user, XDG_DATA_HOME=user, XDG_CONFIG_HOME=user, XDG_CACHE_HOME=user)
     command = [godot, "--headless", "--language", "en", "--log-file", str(folder / "engine.log"),
                "res://src/tools/EvolutionLab.tscn", "--", str(folder), str(seed), str(target),
-               str(config["checkpoint"]), config["scenario"]]
+               str(config["checkpoint"]), config["scenario"], config.get("treatment", "combined")]
     boundary = progress(folder)
     if boundary >= 0:
         with (folder / "resumes.txt").open("a", encoding="utf-8") as history:
@@ -92,6 +92,7 @@ def main():
     parser.add_argument("--generations", type=int)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--scenario", choices=SCENARIOS, default="Default")
+    parser.add_argument("--treatment", choices=("reference", "ammonia", "founders", "combined"))
     parser.add_argument("--checkpoint", type=int, default=10)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--background", action="store_true")
@@ -103,6 +104,8 @@ def main():
     manifest = output / "experiment.json"
     if args.report_only or args.resume:
         config = json.loads(manifest.read_text(encoding="utf-8"))
+        if args.treatment is not None and args.treatment != config.get("treatment", "combined"):
+            parser.error("Treatment is fixed by the original experiment")
         if config["schema"] != 1:
             parser.error("Unsupported experiment format")
         if args.report_only:
@@ -120,7 +123,10 @@ def main():
             parser.error("Choose an empty directory or use -Resume")
         if not -2**63 <= args.seed <= 2**63 - args.worlds:
             parser.error("Seed range exceeds signed 64 bits")
-        config = dict(schema=1, scenario=args.scenario, worlds=args.worlds, seed=args.seed,
+        if args.scenario == "Calibration" and args.treatment is not None:
+            parser.error("Calibration runs a fixed matrix without mutation search")
+        config = dict(schema=1, scenario=args.scenario, treatment=args.treatment or "combined",
+                      worlds=args.worlds, seed=args.seed,
                       generations=args.generations if args.generations is not None else
                       (6 if args.scenario == "Calibration" else 50), checkpoint=args.checkpoint)
     if min(args.workers, config["generations"], config["checkpoint"], config["worlds"]) < 1:
@@ -1705,7 +1711,8 @@ def precursor_rows(sample):
                    redox=trace["CandidateRedox"], fixation=trial["Development"], contest=trace["Contest"],
                    competitor=trace["Competitor"], margin=math.fsum(margins) if compared else None,
                    largestPenalty=worst["Pressure"] if worst else None, target=trial["Target"], won=trial["Won"],
-                   decision=trial["MinorityDecision"], trialSize=trial["TrialSize"], supported=trial["Supported"],
+                   decision=trial["MinorityDecision"], retry=trial.get("RetryDecision"),
+                   trialSize=trial["TrialSize"], supported=trial["Supported"],
                    trialEnergy=trace["Energy"], trialCost=trace["UnitCost"], trialDOM=trace["Dissolved"],
                    trialParticles=trace["Particulate"], estimate=trial["Estimate"], opening=trial["Opening"],
                    capacity=trial["Capacity"], closing=trial["Closing"])

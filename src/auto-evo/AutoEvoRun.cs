@@ -489,6 +489,7 @@ public class AutoEvoRun
                 WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoModifySpecies, entry.Value.ID))
             {
                 ExhaustivePreySearch = ExhaustivePreySearch,
+                ReconsiderFounders = !GlobalCache.DisableFounderReconsideration,
             });
         }
 

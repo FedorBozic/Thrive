@@ -184,6 +184,22 @@ maximum transport rate and processing ceiling stay fixed.
 The pump has no carbon fixation award. Organic uptake still requires
 food, transport allocation and catabolic capacity.
 
+#### Nitrogen fixation in reproduction scoring
+
+The ammonia collection score includes the amount the cell could produce
+over a reference growth interval, capped at its ammonia cost for one division.
+Use the active process rates at local concentrations and tolerances, including
+expression and protein effects. Reserve stationary and activity-weighted movement
+costs, excluding the fixation reactions themselves. Scale all ammonia-producing
+reactions together to fit the remaining ATP. For organic importers use the higher
+of the metabolic ATP estimate and the throughput supported by organic uptake
+to avoid counting the same catabolic capacity twice.
+
+The reference interval divides the base ammonia and phosphate costs by the
+free growth rate, currently (16 + 16) / 0.25 = 128 simulation seconds. This
+is a scoring assumption. It neither changes the generation length nor deposits
+ammonia, awards energy or alters the cost of the reaction.
+
 #### Population step
 
 The winning occupant guides mutation and normally determines which offspring
@@ -207,6 +223,13 @@ sibling can have won a niche. The variant takes exactly five cells and
 must support more than five in both a trial against residents and the final
 competition pass. A failed trial leaves no resource claim. The niche
 occupant keeps its position.
+
+If provisional winners fail admission and a displaced parent regains a
+niche, retry a proposal blocked by that displacement once. Reuse the
+existing proposal, priority, local novelty and support tests. A remaining
+winning sibling blocks the split. There is still only one minority slot
+per patch. Rejections during the later population pass cannot trigger
+another retry.
 
 A displaced parent with viable successors contributes its whole local
 population. Siblings share the available cells as evenly as integer counts allow.

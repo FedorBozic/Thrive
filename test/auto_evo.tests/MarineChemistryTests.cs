@@ -349,6 +349,72 @@ public class MarineChemistryTests
         }
     }
 
+    [TestCase]
+    public void FixationSharesSurplusAtpAfterOtherCosts()
+    {
+        // Two reactions together need 4 ATP. Non-fixation costs account for another 3.
+        AssertThat(ReproductionCompoundPressure.SupportedOutput(2, 4, 3, 7)).IsEqual(0.0f);
+        AssertThat(ReproductionCompoundPressure.SupportedOutput(2, 4, 5, 7)).IsEqual(1.0f);
+        AssertThat(ReproductionCompoundPressure.SupportedOutput(2, 4, 9, 7)).IsEqual(2.0f);
+    }
+
+    [TestCase]
+    public void NitrogenFixationDependsOnExpressionAndAvailableNitrogen()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        patch.Biome.ModifyLongTermCondition(Compound.Nitrogen, new BiomeCompoundProperties { Ambient = 1 });
+        AssertThat(Rate()).IsEqual(0.0f);
+        var definition = SimulationParameters.Instance.GetOrganelleType("nitrogenase");
+        var upgrades = new OrganelleUpgrades { Expression = 0.1f };
+        var system = new OrganelleTemplate(definition, new Hex(0, 0), 0) { ModifiableUpgrades = upgrades };
+        AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, system)).IsTrue();
+        cell.Organelles.Add(system);
+        cell.OnEdited();
+        float low = Rate();
+        AssertThat(low).IsGreater(0.0f);
+        upgrades.Expression = 0.5f;
+        cell.OnEdited();
+        AssertThat(Rate()).IsGreater(low);
+        patch.Biome.ModifyLongTermCondition(Compound.Nitrogen, default);
+        AssertThat(Rate()).IsEqual(0.0f);
+
+        float Rate()
+        {
+            return ReproductionCompoundPressure.FeasibleAmmonia(cell, patch, new SimulationCache(world.WorldSettings));
+        }
+    }
+
+    [TestCase("reference", false)]
+    [TestCase("founders", true)]
+    public void RestoredDonorCanFundOneSmallPrecursor(string treatment, bool retry)
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
+        {
+            Seed = 108,
+            Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
+            PreferSunlitWater = true,
+        }).GameWorld;
+        EvolutionCalibration.SeedForager(world, "SunlitPump2");
+        var patch = world.Map.CurrentPatch!;
+        var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, 1);
+        var run = EvolutionLab.Advance(world, seed, disableThermosynthesis: true, treatment: treatment);
+        var trial = run.Results!.Accounting!.PhototrophyTrials.Single(t => t.Patch == patch.ID);
+        AssertThat(trial.MinorityDecision).IsEqual("ParentDisplaced");
+        AssertThat(trial.Minority).IsEqual(retry);
+        AssertThat(trial.Won).IsFalse();
+        if (retry)
+        {
+            AssertThat(trial.RetryDecision).IsEqual("Admitted");
+            AssertThat(trial.Opening).IsEqual(5L);
+        }
+        else
+        {
+            AssertThat(trial.RetryDecision).IsNull();
+        }
+    }
+
     [TestCase("SunlitPump2", false, false)]
     [TestCase("SunlitRedoxPending", true, false)]
     [TestCase("SunlitIronHistory", false, true)]

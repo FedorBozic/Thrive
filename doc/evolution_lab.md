@@ -23,6 +23,21 @@ Worlds use consecutive signed 64-bit seeds. `Default` uses normal world settings
 `IronRich` and `SulfurRich` set the iron or hydrogen sulfide level to VeryHigh respectively.
 Use the same seeds in different folders to compare scenarios.
 
+For mutation experiments, `-Treatment` selects two rules independently of
+the scenario. The default `combined` runs both current game rules. For
+example, run `./Simulate.ps1 -Scenario SunlitPump2 -Treatment founders
+-Generations 10 -Seed 108` to isolate the effect of a restored donor.
+
+| Treatment | Ammonia from fixation | Retry after parent regains a niche |
+| --- | --- | --- |
+| `reference` | Previous fixed reward per process | No |
+| `ammonia` | Achievable output | No |
+| `founders` | Previous fixed reward per process | Yes |
+| `combined` | Achievable output | Yes |
+
+The manifest fixes the treatment on resume. Calibration has its own
+fixed comparisons and does not accept a treatment.
+
 Three controls isolate [hydrothermal effects](auto_evo.md#hydrothermal-energy).
 `NoPlume` retains ordinary exchange, sinking and the shared heat budget.
 `NoThermosynthesis` removes heat as an Auto-Evo food source but keeps plume
@@ -98,6 +113,10 @@ at the loss. The per-pressure scores and weighted differences are in
 summed margin for complete contests. A blocked branch has no total.
 
 `MinorityDecision` gives the first applicable outcome in admission order.
+When a displaced donor regains a niche after preliminary rejection,
+`RetryDecision` (CSV `retry`) records the second decision separately.
+An empty field means no retry was recorded. `Admitted` still requires
+confirmation from the final population pass. Use `closing` for survival.
 A parent may be displaced, too small, or already funding a winning sibling.
 The slot can also be taken, the stage ineligible, the trait already present
 or support insufficient. In the lab a non-fixing precursor with at least

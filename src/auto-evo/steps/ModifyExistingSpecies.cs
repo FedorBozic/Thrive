@@ -102,6 +102,8 @@ public class ModifyExistingSpecies : IRunStep
     private PopulationAccounting.PhototrophyTrial? selectedPhotosystem;
     private Species? minority;
     private int minoritySupport;
+    private bool displacedPhotosystemParent;
+    private bool displacedPrecursorParent;
     private PopulationAccounting.PhototrophyTrial? precursorTrial;
     private Miche? miche;
 
@@ -146,6 +148,7 @@ public class ModifyExistingSpecies : IRunStep
     public bool CanRunConcurrently => true;
 
     internal bool ExhaustivePreySearch { get; init; }
+    internal bool ReconsiderFounders { get; init; } = true;
 
     public static int GetNextAutoEvoAttemptCacheNumber()
     {
@@ -342,11 +345,14 @@ public class ModifyExistingSpecies : IRunStep
                 newOccupantsWorkMemory.Clear();
                 miche.GetOccupants(newOccupantsWorkMemory);
 
-                var decision = ConsiderMinority(photosystem.Candidate);
+                var decision = ConsiderMinority(photosystem.Candidate, newOccupantsWorkMemory);
+                displacedPhotosystemParent = decision == "ParentDisplaced";
                 if (selectedPhotosystem != null)
                     selectedPhotosystem.MinorityDecision = decision;
 
-                decision = minority == null ? ConsiderMinority(phototroph.Candidate) : "SlotTaken";
+                decision = minority == null ? ConsiderMinority(phototroph.Candidate, newOccupantsWorkMemory) :
+                    "SlotTaken";
+                displacedPrecursorParent = decision == "ParentDisplaced";
                 if (precursorTrial != null)
                     TracePrecursor(precursorTrial, decision, organic, opponent, heldOrganic);
 
@@ -445,6 +451,17 @@ public class ModifyExistingSpecies : IRunStep
                     }
                 }
 
+                // Preserve the competition result separately from the admission decision.
+                if (precursorTrial?.Candidate is { } precursor)
+                    precursorTrial.Target = DiagnoseTrial(precursor);
+
+                if (selectedPhotosystem?.Candidate is { } system)
+                    selectedPhotosystem.Target = DiagnoseTrial(system, true);
+
+                RestoreRejectedOccupants(results);
+                if (ReferenceEquals(phototroph.Candidate.MutatedSpecies, minority) && minority != null)
+                    estimate = minoritySupport;
+
                 if (colonyTrials != null && results.Accounting is { } accounting)
                 {
                     lock (accounting.ColonyTrials)
@@ -454,7 +471,6 @@ public class ModifyExistingSpecies : IRunStep
                             precursorTrial.Won = newOccupantsWorkMemory.Contains(trial);
                             precursorTrial.Estimate = estimate;
                             precursorTrial.Minority = ReferenceEquals(minority, trial);
-                            precursorTrial.Target = DiagnoseTrial(trial);
                             accounting.PhototrophyTrials.Add(precursorTrial);
                         }
 
@@ -462,7 +478,6 @@ public class ModifyExistingSpecies : IRunStep
                         {
                             selectedPhotosystem.Won = newOccupantsWorkMemory.Contains(oxygenic);
                             selectedPhotosystem.Minority = ReferenceEquals(minority, oxygenic);
-                            selectedPhotosystem.Target = DiagnoseTrial(oxygenic, true);
                         }
 
                         if (photosystemTrials != null)
@@ -471,13 +486,6 @@ public class ModifyExistingSpecies : IRunStep
                         accounting.ColonyTrials.AddRange(colonyTrials.Values);
                         accounting.MutationProfiles.Add(profile!);
                     }
-                }
-
-                // For any leaf node occupied by a mutant that was rejected, restore the previous occupant.
-                foreach (var (leaf, previousOccupant) in leafOccupantsBeforeMutations)
-                {
-                    if (leaf.Occupant != null && rejectedMutations.Contains(leaf.Occupant))
-                        leaf.Occupant = previousOccupant;
                 }
 
                 return true;
@@ -825,7 +833,7 @@ public class ModifyExistingSpecies : IRunStep
     // A resident can support a rare variant without losing its entire niche.
     // Limit this to one novel intermediate per patch and never take founders
     // from a sibling that won a niche. The full population pass checks it again.
-    private string ConsiderMinority(Mutation proposal)
+    private string ConsiderMinority(Mutation proposal, HashSet<Species> occupants)
     {
         if (proposal.MutatedSpecies is not MicrobeSpecies candidate ||
             proposal.ParentSpecies is not MicrobeSpecies { PlayerSpecies: false } parent)
@@ -833,16 +841,16 @@ public class ModifyExistingSpecies : IRunStep
             return "Ineligible";
         }
 
-        if (newOccupantsWorkMemory.Contains(candidate))
+        if (occupants.Contains(candidate))
             return "WonNiche";
-        if (!newOccupantsWorkMemory.Contains(parent))
+        if (!occupants.Contains(parent))
             return "ParentDisplaced";
         if (patch.GetSpeciesSimulationPopulation(parent) < 2 * Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
             return "SmallParent";
 
         foreach (var trial in mutationsToTry)
         {
-            if (trial.ParentSpecies == parent && newOccupantsWorkMemory.Contains(trial.MutatedSpecies))
+            if (trial.ParentSpecies == parent && occupants.Contains(trial.MutatedSpecies))
                 return "SiblingWon";
         }
 
@@ -887,6 +895,55 @@ public class ModifyExistingSpecies : IRunStep
         minority = candidate;
         minoritySupport = (int)Math.Min(int.MaxValue, support);
         return "Admitted";
+    }
+
+    private void RestoreRejectedOccupants(RunResults results)
+    {
+        // For any leaf node occupied by a mutant that was rejected, restore the previous occupant.
+        if (rejectedMutations.Count == 0)
+            return;
+
+        foreach (var (leaf, previousOccupant) in leafOccupantsBeforeMutations)
+        {
+            if (leaf.Occupant != null && rejectedMutations.Contains(leaf.Occupant))
+                leaf.Occupant = previousOccupant;
+        }
+
+        // Only the preliminary loss of a parent's last niche is reversible here. Do not
+        // reopen failed bids, take another minority slot, or displace a surviving sibling.
+        if (!ReconsiderFounders || minority != null || (!displacedPhotosystemParent && !displacedPrecursorParent))
+            return;
+
+        speciesWorkMemory.Clear();
+        miche!.GetOccupants(speciesWorkMemory);
+        if (displacedPhotosystemParent)
+            Retry(photosystem.Candidate, selectedPhotosystem);
+
+        if (minority == null && displacedPrecursorParent)
+            Retry(phototroph.Candidate, precursorTrial);
+
+        void Retry(Mutation proposal, PopulationAccounting.PhototrophyTrial? trace)
+        {
+            if (!speciesWorkMemory.Contains(proposal.ParentSpecies))
+                return;
+
+            string decision = ConsiderMinority(proposal, speciesWorkMemory);
+            if (trace != null)
+                trace.RetryDecision = decision;
+
+            if (minority == null)
+                return;
+
+            var cell = (MicrobeSpecies)proposal.MutatedSpecies;
+            var parent = (MicrobeSpecies)proposal.ParentSpecies;
+            cell.OnEdited();
+            MutationLogicFunctions.NameNewSpecies(random, cell, parent);
+            MutationLogicFunctions.ColourNewMicrobeSpecies(random, cell, parent);
+            results.AddPossibleMutation(cell, new KeyValuePair<Patch, long>(patch, minoritySupport),
+                proposal.AddType, parent, true);
+            if (trace != null)
+                trace.Estimate = minoritySupport;
+        }
     }
 
     // Laboratory only. Replay a small split even when an earlier admission rule

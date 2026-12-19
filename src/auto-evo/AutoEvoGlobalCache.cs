@@ -48,7 +48,11 @@ public class AutoEvoGlobalCache
 
     public readonly TemperatureSessilityPressure TemperatureSessilityPressure;
 
-    public AutoEvoGlobalCache(WorldGenerationSettings worldSettings)
+    public AutoEvoGlobalCache(WorldGenerationSettings worldSettings) : this(worldSettings, false)
+    {
+    }
+
+    internal AutoEvoGlobalCache(WorldGenerationSettings worldSettings, bool legacyAmmonia)
     {
         RootPressure = new RootPressure();
         MetabolicStabilityPressure = new MetabolicStabilityPressure(10.0f);
@@ -58,7 +62,10 @@ public class AutoEvoGlobalCache
 
         PhosphatePressure = new ReproductionCompoundPressure(
             Compound.Phosphates, worldSettings.DayNightCycleEnabled, 0.03f);
-        AmmoniaPressure = new ReproductionCompoundPressure(Compound.Ammonia, worldSettings.DayNightCycleEnabled, 0.03f);
+        AmmoniaPressure = new ReproductionCompoundPressure(Compound.Ammonia, worldSettings.DayNightCycleEnabled, 0.03f)
+        {
+            LegacyAmmonia = legacyAmmonia,
+        };
 
         MinorGlucoseConversionEfficiencyPressure =
             new CompoundConversionEfficiencyPressure(Compound.Glucose, Compound.ATP, true, 0.45f);
@@ -117,4 +124,5 @@ public class AutoEvoGlobalCache
     internal bool DisableOrganicUptake { get; init; }
     internal bool DisableHydrolysis { get; init; }
     internal bool DisableThermosynthesis { get; init; }
+    internal bool DisableFounderReconsideration { get; init; }
 }

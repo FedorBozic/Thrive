@@ -17,6 +17,7 @@ public partial class EvolutionLab : Node
     private string directory = null!;
     private int generation;
     private string scenario = string.Empty;
+    private string treatment = "combined";
     private int target;
     private int interval;
     private FileStream? lease;
@@ -36,6 +37,9 @@ public partial class EvolutionLab : Node
                 FileAccess.ReadWrite, FileShare.None);
 
             scenario = arguments[4];
+            if (arguments.Length > 5)
+                treatment = arguments[5];
+
             if (scenario == "Calibration")
             {
                 EvolutionCalibration.Write(directory, seed, target);
@@ -132,7 +136,8 @@ public partial class EvolutionLab : Node
 
             var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake",
                 scenario is "NoHydrolysis" or "FadeNoHydrolysis",
-                scenario == "NoThermosynthesis" || IsSurfaceScenario(scenario), scenario == "NoPlume", fade);
+                scenario == "NoThermosynthesis" || IsSurfaceScenario(scenario), scenario == "NoPlume", fade,
+                treatment);
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
 
             var pause = File.Exists(Path.Combine(directory, "..", "PAUSE"));
@@ -166,11 +171,15 @@ public partial class EvolutionLab : Node
 
     internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false,
         bool disableOrganicUptake = false, bool disableHydrolysis = false, bool disableThermosynthesis = false,
-        bool disablePlumes = false, bool useLegacyGlucoseDecay = false)
+        bool disablePlumes = false, bool useLegacyGlucoseDecay = false, string treatment = "combined")
     {
+        if (treatment is not ("reference" or "ammonia" or "founders" or "combined"))
+            throw new ArgumentException("Unknown lab treatment", nameof(treatment));
+
         // Serial steps keep each worker independent of task scheduling. Match the explorer's application order.
-        var global = new AutoEvoGlobalCache(world.WorldSettings)
+        var global = new AutoEvoGlobalCache(world.WorldSettings, treatment is "reference" or "founders")
         {
+            DisableFounderReconsideration = treatment is "reference" or "ammonia",
             DisableOrganicUptake = disableOrganicUptake,
             DisableHydrolysis = disableHydrolysis,
             DisableThermosynthesis = disableThermosynthesis,

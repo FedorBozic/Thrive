@@ -150,6 +150,7 @@ internal sealed class PopulationAccounting
         public bool Inserted { get; set; }
         public bool Minority { get; set; }
         public string? MinorityDecision { get; set; }
+        public string? RetryDecision { get; set; }
         public PrecursorTrial? Precursor { get; set; }
         public long? Opening { get; set; }
         public float Energy { get; set; }
