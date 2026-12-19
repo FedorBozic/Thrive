@@ -16,6 +16,8 @@ public static class WorldSeed
         NitrogenControl = 2,
         AutoEvoModifySpecies = 3,
         AutoEvoMigrateSpecies = 4,
+        OrganicGraveyards = 5,
+        OrganicFragments = 6,
     }
 
     /// <summary>

@@ -225,7 +225,7 @@ public partial class BackgroundPlane : Node3D
 
     // A new game can apply its first patch before the cloud planes exist. Start with the
     // current debris lighting, then follow the same patch, ice and day/night updates.
-    internal void RegisterCloudMaterial(ShaderMaterial material)
+    internal void RegisterWaterMaterial(ShaderMaterial material, bool useDetailNoise = false)
     {
         var source = (ShaderMaterial)suspendedDebris.MaterialOverride;
         foreach (var parameter in new[]
@@ -237,6 +237,9 @@ public partial class BackgroundPlane : Node3D
         {
             material.SetShaderParameter(parameter, source.GetShaderParameter(parameter));
         }
+
+        if (useDetailNoise)
+            material.SetShaderParameter("detailNoise", currentBackgroundMaterial.GetShaderParameter("detailNoise"));
 
         waterMaterials.Add(material);
     }

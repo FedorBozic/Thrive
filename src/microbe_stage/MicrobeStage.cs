@@ -34,6 +34,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
     private float tempPatchManagerBrightness;
 
 #pragma warning disable CA2213
+    private OrganicGraveyards graveyards = null!;
+
     [Export]
     private Node3D heatViewOverlay = null!;
 
@@ -449,6 +451,9 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         {
             // If game logic didn't run, the debug labels don't need to update
             DebugOverlays.Instance.UpdateActiveEntities(WorldSimulation);
+
+            graveyards.Update(Camera.GlobalPosition, WorldSimulation.FluidCurrentsSystem,
+                WorldSimulation.MicrobeTerrainSystem.Walls, Clouds.ChemicalView, delta);
         }
 
         if (gameOver || playerExtinctInCurrentPatch)
@@ -1677,6 +1682,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             tempPatchManagerCurrentPatch = null;
         }
 
+        graveyards = new OrganicGraveyards { Name = "OrganicGraveyards" };
+        world.AddChild(graveyards);
         base.SetupStage();
 
         // Hook up the simulation to some of the other systems
@@ -1690,7 +1697,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         // Init the simulation and finish setting up the systems (for example, cloud init happens here)
         WorldSimulation.InitForCurrentGame(CurrentGame!);
-        Camera.BindCloudLighting(Clouds);
+        Camera.BindWaterLighting(Clouds, graveyards.Material);
         UpdateTerrainDensityModifier();
 
         tutorialGUI.EventReceiver = TutorialState;
@@ -2003,6 +2010,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         HUD.UpdateEnvironmentalBars(currentPatch.Biome);
 
         UpdateBackground();
+        graveyards.SetPatch(currentPatch);
 
         UpdatePatchLightLevelSettings();
 

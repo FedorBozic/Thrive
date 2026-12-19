@@ -172,6 +172,16 @@ public class PatchManager
         return compoundCloudBrightness;
     }
 
+    // The meteor event reuses the same mineral models under different biome keys. Suppress their
+    // stage spawners only. Patch inventories and Auto-Evo still use the geological resource data.
+    internal static bool IsFloatingMineral(string name)
+    {
+        return name is "SMALL_IRON_CHUNK" or "BIG_IRON_CHUNK" or "SMALL_SULFUR_CHUNK" or
+            "MEDIUM_SULFUR_CHUNK" or "LARGE_SULFUR_CHUNK" or "SMALL_PHOSPHATE_CHUNK" or
+            "BIG_PHOSPHATE_CHUNK" or "RADIOACTIVE_CHUNK" or "SMALL_IRON_CHUNK_BANANA" or
+            "BIG_IRON_CHUNK_BANANA" or "SMALL_PHOSPHATE_CHUNK_BANANA" or "BIG_PHOSPHATE_CHUNK_BANANA";
+    }
+
     private void HandleChunkSpawns(BiomeConditions biome)
     {
         if (CurrentGame == null)
@@ -185,6 +195,9 @@ public class PatchManager
 
         foreach (var entry in biome.Chunks)
         {
+            if (IsFloatingMineral(entry.Value.Name))
+                continue;
+
             // Don't spawn Easter eggs if the player has chosen not to
             if (entry.Value.EasterEgg && !CurrentGame.GameWorld.WorldSettings.EasterEggs)
                 continue;
