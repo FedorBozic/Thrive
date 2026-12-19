@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 02:57+0100\n"
+"POT-Creation-Date: 2026-12-19 02:42+0100\n"
 "PO-Revision-Date: 2026-12-10 17:21+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -7363,6 +7363,10 @@ msgstr "Bağ kurma moduna geç"
 
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr "Bağ kurma moduna geç. Bir koloni oluşturmak için diğer hücrelere dokunun."
+
+#, fuzzy
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr "Normal ve termal görüş arasında geçiş yap"
 
 msgid "TOGGLE_DEBUG_CONSOLE"
 msgstr "Hata ayıklama konsolunu aç"

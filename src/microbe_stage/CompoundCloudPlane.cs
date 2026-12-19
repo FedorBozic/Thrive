@@ -327,6 +327,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
 
         material.SetShaderParameter("colour1", cloud1Definition.Colour);
         material.SetShaderParameter("mucilageChannel", Array.IndexOf(Compounds, Compound.Mucilage));
+        material.SetShaderParameter("sulfideChannel", Array.IndexOf(Compounds, Compound.Hydrogensulfide));
 
         var blank = new Color(0, 0, 0, 0);
 
@@ -858,6 +859,12 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     {
         Array.Clear(Density, 0, Density.Length);
         Array.Clear(OldDensity, 0, OldDensity.Length);
+    }
+
+    public void SetChemicalView(bool enabled)
+    {
+        var material = (ShaderMaterial)MaterialOverride;
+        material.SetShaderParameter("chemicalView", enabled);
     }
 
     public void SetBrightness(float brightness)

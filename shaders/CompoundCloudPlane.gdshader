@@ -17,6 +17,8 @@ uniform vec4 colour4 : source_color = vec4(0, 0, 0, 0);
 uniform vec2 UVOffset = vec2(0, 0);
 
 uniform int mucilageChannel = -1;
+uniform int sulfideChannel = -1;
+uniform bool chemicalView = false;
 uniform float NoiseScale = 14;
 
 uniform float BrightnessMultiplier = 1.0;
@@ -85,6 +87,16 @@ void fragment() {
     float pixel = length(fwidth(waterPosition));
     vec4 density = sampleDensitiesBSpline(UV + UVOffset);
 
+    // Trace each compound separately so weaker deposits remain legible inside
+    // stronger ones. Measure screen-space slopes before discarding empty pixels.
+    vec4 contours = vec4(0.0);
+    if (chemicalView) {
+        vec4 width = max(fwidth(density), vec4(0.0001));
+        vec4 distanceToBand = min(abs(density - 0.14), abs(density - 0.32));
+        distanceToBand = min(distanceToBand, abs(density - 0.55));
+        contours = exp(-distanceToBand / width) * smoothstep(vec4(0.0001), vec4(0.002), width);
+    }
+
     // Fourth-root encoding keeps dilute trails visible. Fade the lowest texels to
     // zero so interpolation across empty water doesn't expand their apparent reach.
     float peak = max(max(density.r, density.g), max(density.b, density.a));
@@ -127,22 +139,42 @@ void fragment() {
     // Preserve the compound colours against the water, with clear gaps between
     // folds. Mucilage gathers into more pronounced translucent strands.
     float concentration = smoothstep(0.045, 0.15, peak) * (1.0 - exp(-2.5 * sqrt(sum)));
-    float structure = 0.08 + 1.04 * wisps * wisps + threads * (0.73 + 1.22 * gel) * detail;
-    float opacity = concentration * (mix(0.55, structure, turbulence) + grains * 2.4 + gel * 0.48);
-    float brightness = sqrt(BrightnessMultiplier);
+    if (chemicalView) {
+        // False colour is independent of depth and sunlight. Use the undistorted
+        // field for the bands, with a little suspended texture between them.
+        vec3 bands = colour1.rgb * contours.r + colour2.rgb * contours.g +
+            colour3.rgb * contours.b + colour4.rgb * contours.a;
+        float line = min(1.0, dot(contours, vec4(1.0)));
+        vec3 signal = tint / max(0.25, max(tint.r, max(tint.g, tint.b)));
+        // A dark shoulder keeps the fine bright centre visible even over white ice.
+        float shoulder = smoothstep(0.012, 0.21, line);
+        vec3 field = signal * (0.45 + 0.56 * peak + 0.32 * wisps) +
+            vec3(0.018 + 0.10 * threads * detail + grains);
+        ALBEDO = field * (1.0 - 0.84 * shoulder) + bands * (2.6 * line) + 0.17 * line;
+        ALPHA = min(0.88, concentration * (0.54 + 0.24 * wisps + 0.16 * peak) + 0.48 * shoulder);
+    } else {
+        float structure = 0.08 + 1.04 * wisps * wisps + threads * (0.73 + 1.22 * gel) * detail;
+        float opacity = concentration * (mix(0.55, structure, turbulence) + grains * 2.4 + gel * 0.48);
+        float brightness = sqrt(BrightnessMultiplier);
 
-    WaterLight water = sampleWaterLight(waterPosition, 0.19, TIME);
-    float lighting = 0.84 + 0.86 * water.shafts + 1.36 * water.caustics;
-    if (visualBiome == ICE_SHELF) {
-        IceLight ice = sampleIceLight(waterPosition, 15.0, vec2(0.0), 0.0, 1.0, TIME * layerAnimateSpeed);
-        lighting += 0.33 + 0.42 * ice.beam + 0.87 * ice.focus;
+        WaterLight water = sampleWaterLight(waterPosition, 0.19, TIME);
+        float lighting = 0.84 + 0.86 * water.shafts + 1.36 * water.caustics;
+        if (visualBiome == ICE_SHELF) {
+            IceLight ice = sampleIceLight(waterPosition, 15.0, vec2(0.0), 0.0, 1.0, TIME * layerAnimateSpeed);
+            lighting += 0.33 + 0.42 * ice.beam + 0.87 * ice.focus;
+        }
+
+        // A trace of scattered light preserves dark mineral colours in deep water.
+        float edge = threads * detail * (0.18 + gel * 0.28);
+        vec3 scatter = mix(tint, vec3(0.54), min(0.74, 0.066 + edge + grains * 0.38));
+        scatter += 0.24 * tint * (1.0 - max(tint.r, max(tint.g, tint.b)));
+        scatter += grains * (0.42 + tint * 0.52);
+        ALBEDO = scatter * water.transmission * lighting * brightness;
+        // Keep the original warning contrast for sulfide and sticky trails.
+        float warning = gel;
+        if (sulfideChannel >= 0) {
+            warning += weights[sulfideChannel] / sum;
+        }
+        ALPHA = min(0.60, mix(0.135, 0.255, warning) * opacity * brightness);
     }
-
-    // A trace of scattered light preserves dark mineral colours in deep water.
-    float edge = threads * detail * (0.18 + gel * 0.28);
-    vec3 scatter = mix(tint, vec3(0.54), min(0.74, 0.066 + edge + grains * 0.38));
-    scatter += 0.24 * tint * (1.0 - max(tint.r, max(tint.g, tint.b)));
-    scatter += grains * (0.42 + tint * 0.52);
-    ALBEDO = scatter * water.transmission * lighting * brightness;
-    ALPHA = min(0.60, 0.255 * opacity * brightness);
 }

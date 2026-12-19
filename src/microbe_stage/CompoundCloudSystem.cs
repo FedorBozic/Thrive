@@ -33,6 +33,9 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
 
     private float currentBrightness = 1.0f;
 
+    // Local display preference for this stage, independent of saved cloud contents.
+    private bool chemicalView;
+
     /// <summary>
     ///   The cloud resolution of the first cloud
     /// </summary>
@@ -389,6 +392,16 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         {
             cloudGridCenter = targetCenter;
             PositionClouds();
+        }
+    }
+
+    public void ToggleChemicalView()
+    {
+        chemicalView = !chemicalView;
+
+        foreach (var cloud in clouds)
+        {
+            cloud.SetChemicalView(chemicalView);
         }
     }
 
