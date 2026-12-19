@@ -3154,6 +3154,9 @@ msgstr "Growth Order"
 msgid "GUI"
 msgstr "GUI"
 
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Interface accent colour"
+
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
 "Enables the light flashing effects on GUIs (e.g editor button flash).\n"

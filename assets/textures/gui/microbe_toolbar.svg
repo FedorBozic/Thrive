@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="32" viewBox="0 0 352 32" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Menu, pause, resume, environment, compounds, processes, statistics, search, cell death, help, heat. -->
+  <path d="M7 10h18M7 16h13M7 22h18"/>
+  <path d="M45 9v14m6-14v14" stroke-width="3"/>
+  <path d="m76 8 12 8-12 8z"/>
+  <g transform="translate(96)">
+    <path d="M5 19q3-3 6 0t6 0 6 0 4 0M5 24q3-3 6 0t6 0 6 0 4 0M9 14a7 7 0 0 1 14 0"/>
+    <path d="M16 4v2M6 8l2 2m16 0 2-2"/>
+  </g>
+  <g transform="translate(128)">
+    <circle cx="10" cy="19" r="4"/><circle cx="21" cy="10" r="3.5"/><circle cx="23" cy="23" r="3"/>
+    <path d="m13 16 5-4m-4 8 6 2"/>
+  </g>
+  <g transform="translate(160)">
+    <path d="M7 13a9.5 9.5 0 0 1 16-4l2 3m0-6v6h-6M25 19A9.5 9.5 0 0 1 9 23l-2-3m0 6v-6h6"/>
+    <circle cx="16" cy="16" r="2"/>
+  </g>
+  <path d="M199 23h19m-16-4v-5m6 5V8m6 11v-8"/>
+  <circle cx="237" cy="14" r="7"/><path d="m242 19 7 7"/>
+  <g transform="translate(256)">
+    <path d="M22 21v3l-12 0v-4a8 8 0 1 1 12 0zM13 23v-2m6 2v-2"/>
+    <circle cx="12.5" cy="15.5" r="1.3"/><circle cx="19.5" cy="15.5" r="1.3"/>
+  </g>
+  <g transform="translate(288)">
+    <circle cx="16" cy="16" r="10"/><path d="M12 13c0-5 9-5 8 0-.6 3-4 3-4 5m0 3v.3"/>
+  </g>
+  <g transform="translate(320)">
+    <path d="M8 23c-4-6 6-8 2-15m6 17c-5-7 6-10 2-19m5 17c-4-6 5-8 2-15"/>
+  </g>
+</svg>

@@ -92,13 +92,13 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     protected TextureProgressBar healthBar = null!;
 
     [Export]
-    protected Label atpLabel = null!;
+    protected Label? atpLabel;
 
     [Export]
-    protected Label hpLabel = null!;
+    protected Label? hpLabel;
 
     [Export]
-    protected Label populationLabel = null!;
+    protected Label? populationLabel;
 
     [Export]
     protected PatchNameOverlay patchName = null!;
@@ -807,12 +807,16 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         healthBar.MaxValue = maxHP;
         GUICommon.SmoothlyUpdateBar(healthBar, hp, delta);
 
-        // TODO: might need to consider some effects of the rounding if max health is for example 58.8 there could be
-        // situations where there's slight confusion possibility as the displayed value is higher than it really is
-        // Max HP is rounded now as well so that it matches what the HP can end up displaying as
-        var hpText = StringUtils.FormatNumber(MathF.Round(hp)) + " / " + StringUtils.FormatNumber(MathF.Round(maxHP));
-        hpLabel.Text = hpText;
-        hpLabel.TooltipText = hpText;
+        if (hpLabel != null)
+        {
+            // TODO: consider rounding when max health is fractional. A rounded value can look higher
+            // than the actual health.
+            // Max HP is rounded now as well so that it matches what the HP can end up displaying as
+            var hpText = StringUtils.FormatNumber(MathF.Round(hp)) + " / " +
+                StringUtils.FormatNumber(MathF.Round(maxHP));
+            hpLabel.Text = hpText;
+            hpLabel.TooltipText = hpText;
+        }
 
         if (Settings.Instance.ScreenDamageEffect.Value)
         {
@@ -938,6 +942,9 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
 
     protected void UpdatePopulation()
     {
+        if (populationLabel == null)
+            return;
+
         var playerSpecies = stage!.GameWorld.PlayerSpecies;
         long population = stage.GameWorld.Map.CurrentPatch!.GetSpeciesGameplayPopulation(playerSpecies);
 
@@ -1116,6 +1123,9 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         GUICommon.SmoothlyUpdateBar(atpBar, atpAmount * 10.0f, delta);
 
         // TODO: skip updating the label if value has not changed to save on memory allocations
+        if (atpLabel == null)
+            return;
+
         var atpText = StringUtils.SlashSeparatedNumbersFormat(atpAmount, maxATP);
         atpLabel.Text = atpText;
         atpLabel.TooltipText = atpText;

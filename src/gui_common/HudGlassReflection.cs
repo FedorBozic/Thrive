@@ -11,7 +11,8 @@ internal static class HudGlassReflection
     public static void Update(Control surface, ShaderMaterial material, ref Vector2 previousOffset)
     {
         // A finite viewing distance keeps movement gentle even on ultrawide screens.
-        var offset = (surface.GetLocalMousePosition() - surface.Size * 0.5f) / MathF.Max(surface.Size.X, 1);
+        var plane = surface.GetViewport().GetParent() as CockpitPanel ?? surface;
+        var offset = (plane.GetLocalMousePosition() - plane.Size * 0.5f) / MathF.Max(plane.Size.X, 1);
         var direction = offset / MathF.Sqrt(1 + offset.LengthSquared());
         if (previousOffset.IsEqualApprox(direction))
             return;

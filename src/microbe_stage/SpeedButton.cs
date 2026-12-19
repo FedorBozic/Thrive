@@ -32,7 +32,13 @@ public partial class SpeedButton : TextureButton
 
     public void ApplyState(bool value)
     {
-        label.Modulate = value ? Colors.Black : Colors.White;
+        label.Modulate = value && label.Material == null ? Colors.Black : Colors.White;
+    }
+
+    public void UseLightLabel(ShaderMaterial accent)
+    {
+        label.Material = accent;
+        label.Modulate = Colors.White;
     }
 
     private void OnChanged(float value)

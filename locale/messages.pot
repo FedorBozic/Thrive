@@ -4094,6 +4094,10 @@ msgstr ""
 msgid "GUI"
 msgstr ""
 
+#: ../src/gui_common/menus/OptionsMenu.tscn:764
+msgid "GUI_ACCENT_COLOUR"
+msgstr ""
+
 #: ../src/gui_common/menus/OptionsMenu.tscn:1370
 #: ../src/gui_common/menus/OptionsMenu.tscn:1377
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:806

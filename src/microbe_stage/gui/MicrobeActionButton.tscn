@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/gui_common/ActionButton.tscn" id="button"]
+[ext_resource type="ShaderMaterial" path="res://src/gui_common/InterfaceAccentIcon.tres" id="accent"]
+
+[sub_resource type="StyleBoxFlat" id="active"]
+bg_color = Color(1, 1, 1, 1)
+
+[node name="MicrobeActionButton" instance=ExtResource("button")]
+custom_minimum_size = Vector2(38, 51)
+size_flags_vertical = 8
+IdleIconColour = Color(1, 1, 1, 0.82)
+
+[node name="Highlight" parent="." index="0"]
+custom_minimum_size = Vector2(0, 0)
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_right = 6.0
+offset_top = -2.0
+offset_bottom = 0.0
+mouse_filter = 2
+material = ExtResource("accent")
+theme_override_styles/panel = SubResource("active")
+
+[node name="MarginContainer" parent="." index="1"]
+offset_right = 38.0
+offset_bottom = 51.0
+theme_override_constants/margin_left = 1
+theme_override_constants/margin_right = 1
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_bottom = 2
+
+[node name="VBoxContainer" parent="MarginContainer" index="0"]
+theme_override_constants/separation = -1
+
+[node name="Icon" parent="MarginContainer/VBoxContainer" index="0"]
+custom_minimum_size = Vector2(27, 27)
+material = ExtResource("accent")
+
+[node name="KeyPrompt" parent="MarginContainer/VBoxContainer" index="1"]
+custom_minimum_size = Vector2(23, 23)
+UnpressedColour = Color(1, 1, 1, 1)
+
+[node name="Mask" parent="." index="2"]
+enabled = false

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bk6re4dgb8r3n"]
 
+[ext_resource type="Material" path="res://src/gui_common/InterfaceAccentIcon.tres" id="accent_icon"]
 [ext_resource type="Script" uid="uid://d2yfv0dpe61wm" path="res://src/microbe_stage/gui/CompoundPanels.cs" id="1_x6jrf"]
 [ext_resource type="LabelSettings" uid="uid://2wocwdhy8088" path="res://src/gui_common/fonts/Title-SemiBold-AlmostSmaller.tres" id="2_a755s"]
 [ext_resource type="Texture2D" uid="uid://beeiribndheui" path="res://assets/textures/gui/bevel/Compounds.svg" id="2_ix6mf"]
@@ -648,6 +649,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Icon" type="TextureRect" parent="CompoundsPanel/VBoxContainer/Header/HBoxContainer" unique_id=1105791180]
+material = ExtResource("accent_icon")
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
 size_flags_vertical = 4
@@ -663,6 +665,7 @@ text = "COMPOUNDS"
 label_settings = ExtResource("2_a755s")
 
 [node name="CompoundExpandButton" type="Button" parent="CompoundsPanel/VBoxContainer/Header/HBoxContainer" unique_id=619267707]
+material = ExtResource("accent_icon")
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -677,6 +680,7 @@ action_mode = 0
 button_group = SubResource("ButtonGroup_31tdv")
 
 [node name="CompoundCompressButton" type="Button" parent="CompoundsPanel/VBoxContainer/Header/HBoxContainer" unique_id=1563859239]
+material = ExtResource("accent_icon")
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -727,6 +731,7 @@ theme_override_constants/margin_right = 10
 layout_mode = 2
 
 [node name="Icon" type="TextureRect" parent="AgentsPanel/VBoxContainer/Header/HBoxContainer" unique_id=732163486]
+material = ExtResource("accent_icon")
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
 size_flags_vertical = 4

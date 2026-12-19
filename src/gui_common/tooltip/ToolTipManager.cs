@@ -457,9 +457,9 @@ public partial class ToolTipManager : CanvasLayer
                 var control = ToolTipHelper.GetControlAssociatedWithToolTip(MainToolTip);
                 if (control != null)
                 {
-                    position = new Vector2(control.GlobalPosition.X + control.Size.X,
-                        control.GlobalPosition.Y);
-                    offset = new Vector2(0, control.Size.Y);
+                    var rect = CockpitPanel.GetHudRect(control);
+                    position = new Vector2(rect.End.X, rect.Position.Y);
+                    offset = new Vector2(0, rect.Size.Y);
                 }
                 else
                 {

@@ -18,6 +18,9 @@ public partial class ActionButton : Button
 
     private string actionName = string.Empty;
 
+    [Export]
+    public Color IdleIconColour { get; set; } = new(0.70f, 0.70f, 0.70f, 0.59f);
+
     public bool Highlighted
     {
         get => highlighted;
@@ -97,7 +100,7 @@ public partial class ActionButton : Button
         iconRect.Texture = ActionIcon;
         iconRect.Modulate = highlighted || ButtonPressed ?
             new Color(1.0f, 1.0f, 1.0f, 0.78f) :
-            new Color(0.70f, 0.70f, 0.70f, 0.59f);
+            IdleIconColour;
         highlight.Visible = ButtonPressed;
     }
 

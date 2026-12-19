@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Arch.Core;
 using Arch.Core.Extensions;
@@ -567,7 +566,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             playerAlive = !health.Dead;
             playerEngulfed = engulfable.PhagocytosisStep != PhagocytosisPhase.None;
 
-            // Reset engulfed status to avoid the "devoured" text unnecessarily
+            // Reset the digestion state when the player is free
             if (!playerEngulfed)
                 playerWasDigested = false;
         }
@@ -584,33 +583,22 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         float hp = 0;
 
-        string hpText = playerWasDigested ?
-            Localization.Translate("DEVOURED") :
-            hp.ToString(CultureInfo.CurrentCulture);
-
         if (stage.HasPlayer && !playerAlive && playerEngulfed)
         {
-            hpText = Localization.Translate("DEVOURED");
             playerWasDigested = true;
             FlashHealthBar(new Color(0.96f, 0.5f, 0.27f), delta);
         }
         else if (stage.HasPlayer && (playerEngulfed || playerWasDigested))
         {
-            // Update to the player's current digested progress, unless the player does not exist
-            var percentageValue = Localization.Translate("PERCENTAGE_VALUE");
-
             // Show the digestion progress to the player
             hp = 1 - stage.Player.Get<Engulfable>().DigestedAmount;
             maxHP = Constants.FULLY_DIGESTED_LIMIT;
-            hpText = percentageValue.FormatSafe(MathF.Round((1 - hp) * 100));
             playerWasDigested = true;
             FlashHealthBar(new Color(0.96f, 0.5f, 0.27f), delta);
         }
 
         healthBar.MaxValue = maxHP;
         GUICommon.SmoothlyUpdateBar(healthBar, hp, delta);
-        hpLabel.Text = hpText;
-        hpLabel.TooltipText = hpText;
     }
 
     protected override CompoundBag? GetPlayerUsefulCompounds()
