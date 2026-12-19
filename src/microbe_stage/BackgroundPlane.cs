@@ -58,7 +58,8 @@ public partial class BackgroundPlane : Node3D
     private Vector2I ventCenter;
     private byte[]? ventSamples;
     private ShaderMaterial? ventRockMaterial;
-    private QuadMesh? ventRockShade;
+    private ShaderMaterial? ventContactMaterial;
+    private ArrayMesh? ventRockShade;
     private Node? terrainRoot;
 
     [Export]
@@ -353,7 +354,7 @@ public partial class BackgroundPlane : Node3D
         if (cells is { Count: > 0 })
         {
             if (matModels == null)
-                matModels = CreateVentModels(ventBed, ventMaterial);
+                matModels = CreateVentModels(ventMaterial);
 
             matModels.Multimesh = VentMicrobialMats.CreateModels(cells);
         }
@@ -379,9 +380,8 @@ public partial class BackgroundPlane : Node3D
         }
     }
 
-    private MultiMeshInstance3D CreateVentModels(Node3D bed, ShaderMaterial rock)
+    private MultiMeshInstance3D CreateVentModels(ShaderMaterial rock)
     {
-        using var bedMap = VentMicrobialMats.CreateBedMap(bed.GetChild<Node3D>(0));
         matMaterial = new ShaderMaterial
         {
             Shader = GD.Load<Shader>("res://shaders/VentMatCell.gdshader"),
@@ -398,7 +398,7 @@ public partial class BackgroundPlane : Node3D
             matMaterial.SetShaderParameter(parameter, rock.GetShaderParameter(parameter));
         }
 
-        matMaterial.SetShaderParameter("bedMap", bedMap);
+        matMaterial.SetShaderParameter("bedMap", ventContactMaterial!.GetShaderParameter("bedMap"));
         matMaterial.SetShaderParameter("dissolveTexture",
             GD.Load<Texture2D>("res://assets/textures/dissolve_noise.tres"));
         matMaterial.SetShaderParameter("nucleoidFrame", new Vector4(0, 0, 1, 0));
@@ -562,6 +562,8 @@ public partial class BackgroundPlane : Node3D
                 ventMinerals.Clear();
                 waterMaterials.Remove(ventMaterial);
                 waterMaterials.Remove(ventRockMaterial!);
+                waterMaterials.Remove(ventContactMaterial!);
+                ventContactMaterial = null;
                 ventRockShade = null;
                 ventRockMaterial = null;
                 ventMaterial = null;
@@ -583,31 +585,35 @@ public partial class BackgroundPlane : Node3D
         var scene = GD.Load<PackedScene>("res://assets/models/microbe_terrain/vent_details/VentBed.res");
         ventMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/VentBed.gdshader") };
         ventRockMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/VentRock.gdshader") };
+        ventContactMaterial = new ShaderMaterial
+        {
+            Shader = GD.Load<Shader>("res://shaders/VentRockShade.gdshader"),
+            RenderPriority = -95,
+        };
+
         foreach (var parameter in new[] { "noiseTex1", "noiseTex2", "detailNoise", "layerAnimateSpeed", "lightLevel" })
         {
             var value = currentBackgroundMaterial.GetShaderParameter(parameter);
             ventMaterial.SetShaderParameter(parameter, value);
             ventRockMaterial.SetShaderParameter(parameter, value);
+            ventContactMaterial.SetShaderParameter(parameter, value);
             if (parameter is "detailNoise" or "layerAnimateSpeed")
                 spatialBlurMaterial.SetShaderParameter(parameter, value);
         }
 
-        ventRockShade = new QuadMesh
-        {
-            Size = new Vector2(2, 2),
-            Material = new ShaderMaterial
-            {
-                Shader = GD.Load<Shader>("res://shaders/VentRockShade.gdshader"),
-                RenderPriority = -95,
-            },
-        };
+        // Draped sediment and microbial mats both read the same uncompressed seafloor.
+        ventBed = CreateTiles(scene, ventMaterial, "VentGeology", VENT_TILE_SIZE, true);
+        using var bedMap = VentMicrobialMats.CreateBedMap(ventBed.GetChild<Node3D>(0));
+        ventContactMaterial.SetShaderParameter("bedMap", bedMap);
+        ventContactMaterial.SetShaderParameter("contactMap",
+            GD.Load<Texture3D>("res://assets/models/microbe_terrain/vent_details/VentContacts.res"));
+        ventRockShade = GD.Load<ArrayMesh>("res://assets/models/microbe_terrain/vent_details/VentSediment.mesh");
 
         waterMaterials.Add(ventMaterial);
         waterMaterials.Add(ventRockMaterial);
+        waterMaterials.Add(ventContactMaterial);
         SetRockOverrides(true);
         ApplyDistortionEffect();
-
-        ventBed = CreateTiles(scene, ventMaterial, "VentGeology", VENT_TILE_SIZE, true);
         SetWorldPosition(new Vector2(GlobalPosition.X, GlobalPosition.Z));
     }
 
@@ -782,8 +788,12 @@ public partial class BackgroundPlane : Node3D
             // The vent sculpt keeps the original UVs and local scale. Other biomes and the gallery
             // share the imported mesh, so swap only this instance's visual geometry.
             variant.OriginalMesh = mesh.Mesh;
-            variant.RefinedMesh = GD.Load<ArrayMesh>(
-                $"res://assets/models/microbe_terrain/vent_details/{path.GetFile().GetBaseName()}.mesh");
+            var name = path.GetFile().GetBaseName();
+            variant.RefinedMesh = GD.Load<ArrayMesh>($"res://assets/models/microbe_terrain/vent_details/{name}.mesh");
+
+            // The texture records the block for each mesh by name, independent of spawn order.
+            var volume = ventContactMaterial!.GetShaderParameter("contactMap").As<Texture3D>();
+            variant.ContactIndex = volume.GetMeta(name).AsInt32();
             waterMaterials.Add(variant.Material);
         }
 
@@ -793,15 +803,19 @@ public partial class BackgroundPlane : Node3D
 
         // Keep the shadow with the visual instance so despawning terrain also removes it.
         var bounds = mesh.GetAabb();
-        mesh.AddChild(new MeshInstance3D
+        var shade = new MeshInstance3D
         {
             Name = "VentRockShade",
             Mesh = ventRockShade,
+            MaterialOverride = ventContactMaterial,
             Position = bounds.GetCenter(),
-            Scale = bounds.Size * 0.96f,
+            Scale = Vector3.One * bounds.Size[(int)bounds.Size.MaxAxisIndex()],
             ExtraCullMargin = bounds.Size.Length(),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        });
+        };
+
+        shade.SetInstanceShaderParameter("contactIndex", variant.ContactIndex);
+        mesh.AddChild(shade);
     }
 
     private void SetWorldPosition(Vector2 position)
@@ -830,6 +844,7 @@ public partial class BackgroundPlane : Node3D
 
         ventMaterial.SetShaderParameter(worldPositionParameter, position);
         ventMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
+        ventContactMaterial!.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
         if (matModels != null && matMaterial != null)
         {
             // Beyond the final fade in ventMatDetail only the painted mat is visible.
@@ -886,9 +901,12 @@ public partial class BackgroundPlane : Node3D
             ventHeights = ImageTexture.CreateFromImage(image);
             canvasBlurMaterial.SetShaderParameter("ventHeights", ventHeights);
             spatialBlurMaterial.SetShaderParameter("ventHeights", ventHeights);
-            material.SetShaderParameter("faultMap", ventHeights);
-            material.SetShaderParameter("faultSpacing", VentGeology.Spacing);
-            material.SetShaderParameter("faultLevel", (VentGeology.SwimmingLevel - 127) / 127);
+            foreach (var target in new[] { material, ventContactMaterial! })
+            {
+                target.SetShaderParameter("faultMap", ventHeights);
+                target.SetShaderParameter("faultSpacing", VentGeology.Spacing);
+                target.SetShaderParameter("faultLevel", (VentGeology.SwimmingLevel - 127) / 127);
+            }
         }
         else
         {
@@ -896,6 +914,7 @@ public partial class BackgroundPlane : Node3D
         }
 
         material.SetShaderParameter("faultOrigin", (Vector2)origin);
+        ventContactMaterial!.SetShaderParameter("faultOrigin", (Vector2)origin);
         matMaterial?.SetShaderParameter("faultOrigin", (Vector2)origin);
     }
 
@@ -987,6 +1006,7 @@ public partial class BackgroundPlane : Node3D
     private sealed class VentMineral(int kind)
     {
         public int Kind { get; } = kind;
+        public int ContactIndex { get; set; }
         public ShaderMaterial? Material { get; set; }
         public Mesh? OriginalMesh { get; set; }
         public ArrayMesh? RefinedMesh { get; set; }

@@ -375,14 +375,41 @@ public class WaterOpticsTests
                 .IsSame(material.GetShaderParameter("detailNoise").As<Texture2D>());
             AssertThat(variantMaterial.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.41f);
 
+            // Each rotated mesh samples its own volume, but all instances share the sediment surface.
+            var shade = mesh.GetNode<MeshInstance3D>("VentRockShade");
+            var secondShade = variantMesh.GetNode<MeshInstance3D>("VentRockShade");
+            var contact = (ShaderMaterial)shade.MaterialOverride;
+            AssertThat(secondShade.Mesh).IsSame(shade.Mesh);
+            AssertThat(secondShade.MaterialOverride).IsSame(contact);
+            var map = contact.GetShaderParameter("contactMap").As<Texture3D>();
+            int first = shade.GetInstanceShaderParameter("contactIndex").AsInt32();
+            int second = secondShade.GetInstanceShaderParameter("contactIndex").AsInt32();
+            AssertThat(first).IsEqual(map.GetMeta(path.GetFile().GetBaseName()).AsInt32());
+            AssertThat(second).IsEqual(map.GetMeta(secondPath.GetFile().GetBaseName()).AsInt32());
+            AssertThat(second).IsNotEqual(first);
+            AssertThat(map.GetDepth()).IsGreater(Math.Max(first, second) * map.GetWidth());
+
+            var bed = plane.FindChild("VentGeology", true, false);
+            var floor = (ShaderMaterial)bed.GetChild(0).GetChild<GeometryInstance3D>(0).MaterialOverride;
+            AssertThat(contact.GetShaderParameter("faultMap").As<Texture2D>())
+                .IsSame(floor.GetShaderParameter("faultMap").As<Texture2D>());
+            plane.Position = new Vector3(260, 0, -263);
+            plane.PlaneOffset = -45;
+            plane._Process(0);
+            AssertThat(contact.GetShaderParameter("faultOrigin").AsVector2())
+                .IsEqual(floor.GetShaderParameter("faultOrigin").AsVector2());
+            AssertThat(contact.GetShaderParameter("bedDistance").AsSingle()).IsEqual(45.0f);
+
             plane.UpdateLightLevel(0.72f);
             AssertThat(material.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.72f);
             AssertThat(variantMaterial.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.72f);
+            AssertThat(contact.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.72f);
 
             plane.SetBackground(parameters.GetBackground("ocean"));
             AssertThat(mesh.Mesh).IsSame(originalMesh);
             AssertThat(otherMesh.Mesh).IsSame(originalMesh);
             AssertThat(variantMesh.Mesh).IsSame(secondOriginalMesh);
+            AssertThat(variantMesh.HasNode("VentRockShade")).IsFalse();
             AssertThat(variantMesh.MaterialOverride).IsNull();
             AssertThat(variantMesh.GetActiveMaterial(0)).IsSame(variantOriginal);
             AssertThat(mesh.MaterialOverride).IsNull();

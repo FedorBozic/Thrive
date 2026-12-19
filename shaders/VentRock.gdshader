@@ -4,6 +4,7 @@ render_mode unshaded;
 #include "res://shaders/WaterLight.gdshaderinc"
 #include "res://shaders/WaterHaze.gdshaderinc"
 #include "res://shaders/VentMinerals.gdshaderinc"
+#include "res://shaders/VentFlow.gdshaderinc"
 
 uniform sampler2D rockOcclusion : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;
 
@@ -13,6 +14,7 @@ varying vec3 localPoint;
 varying vec3 localNormal;
 varying vec3 localView;
 varying vec3 worldPoint;
+varying vec4 crust;
 
 void vertex() {
     vec3 size = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz),
@@ -20,6 +22,7 @@ void vertex() {
     localPoint = VERTEX * size;
     localNormal = NORMAL;
     worldPoint = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    crust = ventCrust(worldPoint.xz);
     localView = (transpose(mat3(MODEL_MATRIX)) * (CAMERA_POSITION_WORLD - worldPoint)) / size;
 }
 
@@ -126,6 +129,26 @@ void fragment() {
         }
     }
 
+    // Let the darker matrix climb up battered surfaces and inside cracks.
+    // Use real elevation even when a terrain chunk has been turned on its side.
+    float pocket = 1.0 - occlusion;
+    float elevation = worldPoint.y + (broad - 0.5) * 5.6 + (rough - 0.5) * 3.2;
+    float foot = 1.0 - smoothstep(-4.5, 6.5, elevation);
+    float shelter = clamp(0.69 * pocket + 0.21 * seam + 0.29 * COLOR.b, 0.0, 1.0);
+    float weather = 0.62 * foot + 0.36 * shelter + 0.10 * crust.a;
+    float coverageNoise = 0.47 * rough + 0.29 * grain + 0.16 * pits + 0.08 * flecks;
+    float matrix = smoothstep(0.52, 0.88, weather + 0.49 * (1.0 - coverageNoise));
+
+    // Fresh growth breaks into bands around the weathering front. Fine sediment
+    // settles on the upper sides of sheltered ledges, leaving clean tips exposed.
+    float edge = 1.0 - smoothstep(0.0, 0.26, abs(weather + 0.42 * (1.0 - coverageNoise) - 0.64));
+    float grains = 0.43 * grain + 0.29 * pits + 0.28 * flecks;
+    float depositMask = smoothstep(0.68, 0.93, grains + 0.20 * edge + 0.20 * shelter + 0.095 * crust.a);
+    float salt = depositMask * clamp(foot + 0.51 * shelter + 0.31 * edge, 0.0, 1.0);
+    float shelf = smoothstep(0.24, 0.84, facet.y) * (1.0 - 0.6 * crust.a);
+    float sediment = shelf * smoothstep(0.63, 0.91, coverageNoise + 0.41 * shelter + 0.24 * foot);
+    relief += 0.035 * salt + 0.013 * sediment;
+
     // Small pits break up diffuse light without turning each grain into a mirror.
     vec3 n = rockNormal(worldPoint, facet, relief - 0.021 * seam);
     float face = max(0.0, dot(n, VENT_KEY));
@@ -143,6 +166,19 @@ void fragment() {
     lit += reflection * mix(vec3(0.043), lustre, skin) * (0.85 + 1.24 * inclusion);
     // Weathered pits stay dull beside freshly exposed faces.
     lit *= occlusion * (1.0 - 0.31 * seam) * (1.0 - 0.25 * COLOR.b);
+
+    vec3 dark = mix(vec3(0.006, 0.016, 0.032), vec3(0.061, 0.123, 0.144), grain);
+    vec3 basalt = dark * light * (0.39 + pits + 0.42 * flecks) + 0.048 * reflection;
+    lit = mix(lit, basalt * occlusion, matrix * 0.78);
+
+    vec3 silt = mix(vec3(0.056, 0.065, 0.059), vec3(0.29, 0.265, 0.19), grains);
+    vec3 coating = mix(silt, crust.rgb * (0.22 + 0.81 * pits), salt);
+    vec3 bounce = vec3(0.068, 0.105, 0.135) + crust.rgb * crust.a * 0.24;
+    vec3 diffuse = coating * (light * 0.81 + bounce) * (0.4 + 1.16 * flecks);
+    diffuse += crust.rgb * (0.12 + 0.31 * crust.a) * salt * (0.14 + 1.84 * inclusion + 0.37 * edge);
+    lit = mix(lit, diffuse * (0.19 + 0.81 * occlusion), max(salt, 0.82 * sediment));
+    lit += foot * crust.a * crust.rgb * (0.009 + 0.035 * rim) * occlusion;
+
     float depth = 1.0 - smoothstep(-7.0, 10.0, worldPoint.y);
     lit *= mix(vec3(0.9, 0.975, 1.0), vec3(0.38, 0.56, 0.71), depth);
 

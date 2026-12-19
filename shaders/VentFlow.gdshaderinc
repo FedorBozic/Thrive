@@ -49,6 +49,22 @@ VentSite nearestVent(vec2 position) {
     return site;
 }
 
+// Match the precipitates on the bed. Fade to a common weathered rind well
+// before the boundary between sites, including on the large foreground rocks.
+vec4 ventCrust(vec2 position) {
+    VentSite site = nearestVent(position);
+    float radius = length(site.offset);
+    float reach = 1.0 - smoothstep(3.0, 29.0, radius);
+    float strength = reach * (1.0 - smoothstep(4.0, 35.0, radius / site.scale));
+    vec3 salt = vec3(0.88, 0.34, 0.047);
+    if (site.type == WHITE_SMOKER)
+        salt = vec3(0.67, 0.78, 0.81);
+    else if (site.type == ALKALINE_VENT)
+        salt = vec3(0.16, 0.66, 0.52);
+
+    return vec4(mix(vec3(0.24, 0.18, 0.096), salt, reach), strength);
+}
+
 // The mineral cloud and the clear mixing water follow the same jet.
 // XY is the cross-current and Z is the phase of the rising eddies.
 vec3 ventCurrent(float seed, float drift) {
