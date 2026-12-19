@@ -2011,6 +2011,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         UpdateBackground();
         graveyards.SetPatch(currentPatch);
+        Clouds.Organics.SetPatch(currentPatch, GameWorld.PlayerSpecies.Generation);
 
         UpdatePatchLightLevelSettings();
 

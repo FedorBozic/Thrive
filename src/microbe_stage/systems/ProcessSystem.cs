@@ -34,6 +34,11 @@ using World = Arch.Core.World;
 [RunsBefore(typeof(OsmoregulationAndHealingSystem))]
 [RunsBefore(typeof(MicrobeMovementSystem))]
 [ReadsComponent(typeof(MicrobeEnvironmentalEffects))]
+[ReadsComponent(typeof(MicrobeSpeciesMember))]
+[ReadsComponent(typeof(MicrobeColony))]
+[ReadsComponent(typeof(MicrobeColonyMember))]
+[ReadsComponent(typeof(Health))]
+[WritesToComponent(typeof(CompoundAbsorber))]
 [RunsOnMainThread]
 [RuntimeCost(26)]
 public partial class ProcessSystem : BaseSystem<World, float>
@@ -42,11 +47,13 @@ public partial class ProcessSystem : BaseSystem<World, float>
     private readonly List<ProcessStatistics> usedStatistics = new();
 #endif
 
+    private readonly DissolvedOrganics? organics;
     private BiomeConditions? biome;
     private Vector3 spectrum;
 
-    public ProcessSystem(World world) : base(world)
+    public ProcessSystem(World world, CompoundCloudSystem? clouds = null) : base(world)
     {
+        organics = clouds?.Organics;
     }
 
     /// <summary>
@@ -1337,7 +1344,75 @@ public partial class ProcessSystem : BaseSystem<World, float>
         }
 #endif
 
+        if (organics != null && entity.Has<CompoundAbsorber>() &&
+            entity.Get<CompoundAbsorber>().OrganicSamplePosition is { } sample &&
+            entity.Get<Health>() is { Dead: false, CurrentHealth: > 0 })
+        {
+            ProcessOrganics(in entity, sample, ref processes, storage.Compounds, overallSpeedModifier, delta);
+        }
+
         ProcessNode(ref processes, ref storage, overallSpeedModifier, delta);
+    }
+
+    private void ProcessOrganics(in Entity entity, Vector3 position, ref BioProcesses processes, CompoundBag bag,
+        float speed, float delta)
+    {
+        var species = entity.Get<MicrobeSpeciesMember>().Species;
+        var shape = species.Morphology;
+
+        // Maintaining expressed import proteins costs energy even between plumes.
+        bag.TakeCompound(Compound.ATP, 0.01f * shape.OrganicShare * shape.RelativeVolume * delta);
+        float free = bag.GetFreeSpaceForCompound(Compound.ATP);
+        if (free <= 0 || processes.ActiveProcesses == null || processes.ATPProductionSpeedModifier < 0)
+            return;
+
+        // The same catabolic capacity bound as Auto-Evo, using live enzyme expression, environment
+        // and process toggles. Imported carbon supplies its own substrate, never depleting glucose.
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var atp = SimulationParameters.GetCompound(Compound.ATP);
+        float catabolism = 0;
+        foreach (var process in processes.ActiveProcesses)
+        {
+            var data = process.Process;
+            if (process.SpeedMultiplier <= 0 || process.Rate <= 0 || !data.Inputs.ContainsKey(glucose) ||
+                !data.Outputs.TryGetValue(atp, out float output))
+            {
+                continue;
+            }
+
+            float rate = process.Rate * process.SpeedMultiplier * process.Protein.Factor(data, biome!);
+            catabolism += output * rate * CalculateEnvironmentalSpeedFactor(data, biome!, CompoundAmountType.Current);
+        }
+
+        ref var absorber = ref entity.Get<CompoundAbsorber>();
+        int size = 1;
+        if (entity.Has<MicrobeColony>())
+        {
+            size = entity.Get<MicrobeColony>().ColonyMembers.Length;
+        }
+        else if (entity.Has<MicrobeColonyMember>() &&
+            entity.Get<MicrobeColonyMember>().GetColonyFromMember(out var leader))
+        {
+            size = leader.Get<MicrobeColony>().ColonyMembers.Length;
+        }
+
+        // The absorber already includes membrane permeability and crowding. Remove the general
+        // transport allocation multiplier, since organic import has its own protein budget.
+        double exposure = shape.SurfaceArea / default(MorphologySettings).SurfaceArea *
+            absorber.AbsorptionRate / MathF.Sqrt(shape.TransportShare / 20.0f) *
+            (1 - (1 - 1.0 / size) * (species.CompactColony ? 0.22 : 0.10));
+        float modifier = processes.ATPProductionSpeedModifier;
+        float produced = organics!.Consume(position, shape.OrganicShare, exposure, 4 * catabolism * speed,
+            free, delta * (modifier > 0 ? modifier : 1));
+        if (produced <= 0)
+            return;
+
+        bag.AddCompound(Compound.ATP, produced);
+        if (absorber.TotalAbsorbedCompounds is { } totals)
+        {
+            const Compound dom = Compound.DissolvedOrganicMatter;
+            totals[dom] = totals.GetValueOrDefault(dom) + produced / (float)DissolvedOrganicPressure.NetYield;
+        }
     }
 
     private void ProcessNode(ref BioProcesses processor, ref CompoundStorage storage, float overallSpeedModifier,

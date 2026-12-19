@@ -11,7 +11,7 @@ using Xoshiro.PRNG32;
 /// </summary>
 internal sealed partial class OrganicGraveyards : Node3D
 {
-    private const int Spacing = 42;
+    internal const int Spacing = 42;
 
     private readonly Dictionary<Vector2I, Tile> visible = new();
     private readonly OrganicFloc floc = new();
@@ -43,8 +43,6 @@ internal sealed partial class OrganicGraveyards : Node3D
         if (stock.Particulate <= 0)
             return;
 
-        // Dissolved material alone never generates particles. Only stain the interstitial gel in chemical view.
-        Material.SetShaderParameter("dissolved", (float)(stock.Dissolved / (stock.Dissolved + 120)));
         floc.SetSources(patch);
     }
 

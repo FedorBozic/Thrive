@@ -1489,6 +1489,12 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
 
         ComputeCompoundsSearchWeights(ref ai, compounds);
 
+        // Imported DOM is processed immediately, so it never appears in the storage keys.
+        // Follow the change in actual uptake, including the first step out of a plume.
+        const Compound dom = Compound.DissolvedOrganicMatter;
+        if (absorber.TotalAbsorbedCompounds!.ContainsKey(dom) || ai.PreviouslyAbsorbedCompounds!.ContainsKey(dom))
+            ai.CompoundsSearchWeights![dom] = 1;
+
         float gradientValue = 0.0f;
         foreach (var compoundWeight in ai.CompoundsSearchWeights!)
         {

@@ -425,8 +425,8 @@ The first step costs 25 MP including 20 MP to acquire transport. Each
 further step costs 5 MP. Transporters use membrane space and displace
 metabolic protein. A wild lineage can acquire them through the DOM niche
 or reduce expression as part of general mutation. Players can set this
-allocation in the bacterial editor. Uptake occurs between editor visits
-and creates no glucose cloud or immediate ATP in the live stage.
+allocation in the bacterial editor. The population model and the live
+stage use the same transporter kinetics and net energy yield.
 
 Each patch offers half its opening DOM once to all eligible competitors.
 Processing consumes 25% of the gross 0.96 energy per biomass unit, leaving
@@ -443,6 +443,25 @@ per unit of biomass. Their pre-surcharge cost has a floor of 0.96 per
 biomass unit. This limits the biomass a recycled unit can support even
 when maintenance costs are low. Unused substrate stays in the inventory
 and is subject to mineralisation and exchange as usual.
+
+In the microbe stage each 42 by 42 water sample represents the patch at
+the start of a generation. Half the dissolved inventory is available
+locally. A graveyard concentrates 68% of that supply around the deposit,
+compared with 32% around a random focus in open water. A delayed pulse
+releases the last 35% of the focused share after 9 to 34 seconds. The
+rest starts dispersed. Solid vent rock excludes sources. The ordinary
+cloud solver moves and dilutes the resulting green chemical signal.
+Particle inventory only affects placement. Off-plane debris has no effect.
+
+One accessible unit contributes 1600 density times area in the cloud grid.
+Half saturation is 240 local density. Live bacteria sample at their centre,
+spend 0.01 ATP per second per allocation point per unit of relative volume
+on upkeep and convert imported substrate directly into ATP up to available
+storage. The processing limit uses current enzyme activity, environmental
+conditions and process controls. Cells following gradients use their own
+uptake history. A depleted sample cannot be refreshed by swimming back or
+reloading. Water that leaves the simulated grid is lost. These local
+withdrawals never debit the patch a second time.
 
 ##### Extracellular digestion of particles
 

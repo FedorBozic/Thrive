@@ -18,6 +18,7 @@ public static class WorldSeed
         AutoEvoMigrateSpecies = 4,
         OrganicGraveyards = 5,
         OrganicFragments = 6,
+        DissolvedOrganics = 7,
     }
 
     /// <summary>

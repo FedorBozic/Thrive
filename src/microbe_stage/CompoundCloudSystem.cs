@@ -12,7 +12,7 @@ using Systems;
 [RuntimeCost(17.5f)]
 public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveLoadedTracked, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     private int neededCloudsAtOnePosition;
 
@@ -45,6 +45,8 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.CompoundCloudSystem;
+
+    internal DissolvedOrganics Organics { get; } = new();
 
     public override void _Ready()
     {
@@ -87,10 +89,27 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         // CompoundCloudPlanes have a negative render priority, so they are drawn beneath organelles
         int renderPriority = -1;
 
-        // TODO: if the compound types have changed since we saved, that needs to be handled
         if (IsLoadedFromSave)
         {
             bool loadSucceeded = true;
+
+            // Legacy saves have two unused channels on the last plane. Keep every occupied
+            // channel in place as the density vectors in the archive depend on this order.
+            if (!clouds.Exists(c => c.Compounds != null && c.HandlesCompound(Compound.DissolvedOrganicMatter)))
+            {
+                foreach (var plane in clouds)
+                {
+                    if (plane.Compounds == null)
+                        continue;
+
+                    int slot = Array.IndexOf(plane.Compounds, Compound.Invalid);
+                    if (slot < 0)
+                        continue;
+
+                    plane.Compounds[slot] = Compound.DissolvedOrganicMatter;
+                    break;
+                }
+            }
 
             foreach (var cloud in clouds)
             {
@@ -125,7 +144,10 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
             }
 
             if (loadSucceeded)
+            {
+                Organics.Bind(clouds);
                 return;
+            }
 
             // If the load didn't succeed, we fall back to the normal initialisation logic
         }
@@ -152,6 +174,8 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
             --renderPriority;
             clouds[i].Position = new Vector3(0, 0, 0);
         }
+
+        Organics.Bind(clouds);
     }
 
     public override void _Process(double delta)
@@ -372,6 +396,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     /// </summary>
     public void EmptyAllClouds()
     {
+        Organics.CancelPulses();
         foreach (var cloud in clouds)
             cloud.ClearContents();
     }
@@ -424,6 +449,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         writer.Write(cloudGridCenter);
         writer.Write(elapsed);
         writer.WriteObject(clouds);
+        Organics.Write(writer);
     }
 
     public void ReadPropertiesFromArchive(ISArchiveReader reader, ushort version)
@@ -437,6 +463,8 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         cloudGridCenter = reader.ReadVector3();
         elapsed = reader.ReadDouble();
         clouds = reader.ReadObject<List<CompoundCloudPlane>>();
+        if (version >= 2)
+            Organics.Read(reader);
     }
 
     [SuppressMessage("ReSharper", "PossibleLossOfFraction",

@@ -345,7 +345,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         // Systems stored in properties
         CameraFollowSystem = new CameraFollowSystem(EntitySystem);
 
-        ProcessSystem = new ProcessSystem(EntitySystem);
+        ProcessSystem = new ProcessSystem(EntitySystem, cloudSystem);
 
         TimedLifeSystem = new TimedLifeSystem(this, EntitySystem);
 
@@ -459,6 +459,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     protected override void OnProcessFixedLogic(float delta)
     {
         MicrobeTerrainSystem.PrepareVentWalls(this, PlayerPosition);
+        CloudSystem.Organics.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, delta);
 
         int availableThreads = TaskExecutor.Instance.ParallelTasks;
 

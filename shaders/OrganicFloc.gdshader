@@ -6,7 +6,6 @@ render_mode unshaded, depth_draw_never, skip_vertex_transform;
 
 uniform sampler2D detailNoise : repeat_enable;
 uniform bool chemicalView = false;
-uniform float dissolved = 0.0;
 instance uniform vec2 flow = vec2(0.0);
 
 // OrganicFloc.Kind. The long axis of each piece is local Y.
@@ -155,7 +154,8 @@ void fragment() {
             float edgeFade = smoothstep(0.0, 0.71, 1.0 - dot(shell.xy, shell.xy) + fine * 0.37 - 0.23);
             alpha = (0.13 + solids * 0.65 + 0.32 * speckle + seam * 0.18) * edgeFade;
             if (chemicalView) {
-                color += vec3(0.92, 0.45, 0.12) * (0.18 + 0.66 * dissolved);
+                // Amber identifies the particulate matrix. Solutes have their own advected signal.
+                color += vec3(0.92, 0.45, 0.12) * 0.28;
             }
         } else {
             // A weak secondary internal reflection and a jagged edge bordering each tear.

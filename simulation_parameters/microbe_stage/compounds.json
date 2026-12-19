@@ -268,5 +268,18 @@
       "b": 1
     },
     "IconPath": "res://assets/textures/gui/bevel/Luciferase.svg"
+  },
+  "dissolvedOrganicMatter": {
+    "Name": "DISSOLVED_ORGANIC_MATTER",
+    "Volume": 1,
+    "IsCloud": true,
+    "IsAbsorbable": false,
+    "CanBeInitialCompound": false,
+    "Colour": {
+      "r": 0.52,
+      "g": 0.96,
+      "b": 0.39
+    },
+    "IconPath": "res://assets/textures/gui/bevel/AminoAcids.png"
   }
 }

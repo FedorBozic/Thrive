@@ -18,6 +18,7 @@ uniform vec2 UVOffset = vec2(0, 0);
 
 uniform int mucilageChannel = -1;
 uniform int sulfideChannel = -1;
+uniform int organicChannel = -1;
 uniform bool chemicalView = false;
 uniform float NoiseScale = 14;
 
@@ -86,6 +87,13 @@ float suspendedGrains(vec2 point, float pixel) {
 void fragment() {
     float pixel = length(fwidth(waterPosition));
     vec4 density = sampleDensitiesBSpline(UV + UVOffset);
+
+    // Dissolved substrates are nearly transparent. Reveal their gradient in chemical
+    // view without letting them mask iron, slime or other compounds in ordinary light.
+    if (organicChannel >= 0) {
+        float dom = density[organicChannel];
+        density[organicChannel] = chemicalView ? dom * (0.48 + 0.78 * smoothstep(0.06, 0.20, dom)) : dom * 0.27;
+    }
 
     // Trace each compound separately so weaker deposits remain legible inside
     // stronger ones. Measure screen-space slopes before discarding empty pixels.
