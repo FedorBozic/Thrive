@@ -13,7 +13,7 @@ from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, a
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
                            habitat_metrics, invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
-                           specialist_trials, summarise, uptake_trials, withdrawal_trials)
+                           precursor_rows, specialist_trials, summarise, uptake_trials, withdrawal_trials)
 
 
 def sample(generation, populations, glucose):
@@ -25,6 +25,29 @@ def sample(generation, populations, glucose):
                for i, n in enumerate(glucose)]
     patches[0]["Population"] = {str(s["ID"]): s["Population"] for s in species}
     return dict(Species=species, Generation=generation, Patches=patches, Events=[], Seconds=0, HeapBytes=0)
+
+
+class PrecursorTests(unittest.TestCase):
+    def test_older_censuses_have_no_replay(self):
+        self.assertEqual([], list(precursor_rows({"Accounting": None})))
+        self.assertEqual([], list(precursor_rows({"Accounting": {"PhototrophyTrials": [{"Pump": 1}]}})))
+
+    def test_support_does_not_imply_establishment(self):
+        trace = dict(ParentPopulation=18, ParentPump=2, ParentRedox=False, CandidateRedox=True,
+                     UnitCost=2, Energy=14, Dissolved=10, Particulate=4, Contest="Displaced", Competitor="Sibling",
+                     Pressures=[dict(Pressure="Transport", Margin=1), dict(Pressure="Maintenance", Margin=-2)])
+        trial = dict(Precursor=trace, Patch=1, Parent=4, History=dict(Families=1), Pump=2, Development=0,
+                     Target="Competition", Won=False, MinorityDecision="SiblingWon", TrialSize=5, Supported=7,
+                     Estimate=None, Opening=None, Capacity=0, Closing=0)
+        census = dict(Seed=101, Generation=2, Accounting=dict(PhototrophyTrials=[trial]))
+        row, = precursor_rows(census)
+        self.assertEqual("Maintenance", row["largestPenalty"])
+        self.assertEqual(-1, row["margin"])
+        self.assertEqual(7, row["supported"])
+        self.assertIsNone(row["opening"])
+        self.assertEqual(0, row["closing"])
+        trace.update(Contest="Blocked")
+        self.assertIsNone(next(precursor_rows(census))["margin"])
 
 
 class MineralTests(unittest.TestCase):

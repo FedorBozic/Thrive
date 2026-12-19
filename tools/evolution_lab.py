@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch",
              "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis",
              "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "SunlitForager",
-             "SunlitPump", "SunlitPump2", "SunlitRedox", "SunlitRedoxHigh", "Calibration")
+             "SunlitPump", "SunlitPump2", "SunlitRedox", "SunlitRedoxHigh", "SunlitRedoxPending",
+             "SunlitIronHistory", "Calibration")
 
 
 def publish(path, content):
@@ -1687,6 +1688,29 @@ def habitat_metrics(sample):
     return metrics, rows
 
 
+def precursor_rows(sample):
+    """Keep hypothetical support, niche competition and committed founder outcomes separate."""
+    for trial in (sample.get("Accounting") or {}).get("PhototrophyTrials", []):
+        trace = trial.get("Precursor")
+        if not trace:
+            continue
+        pressures = trace.get("Pressures") or []
+        losses = [p for p in pressures if p["Margin"] is not None and p["Margin"] < 0]
+        worst = min(losses, key=lambda p: p["Margin"]) if losses else None
+        margins = [p["Margin"] for p in pressures]
+        compared = trace["Contest"] in ("Lost", "Displaced") and margins and None not in margins
+        yield dict(seed=sample["Seed"], generation=sample["Generation"], patch=trial["Patch"],
+                   parent=trial["Parent"], population=trace["ParentPopulation"], families=trial["History"]["Families"],
+                   parentPump=trace["ParentPump"], pump=trial["Pump"], parentRedox=trace["ParentRedox"],
+                   redox=trace["CandidateRedox"], fixation=trial["Development"], contest=trace["Contest"],
+                   competitor=trace["Competitor"], margin=math.fsum(margins) if compared else None,
+                   largestPenalty=worst["Pressure"] if worst else None, target=trial["Target"], won=trial["Won"],
+                   decision=trial["MinorityDecision"], trialSize=trial["TrialSize"], supported=trial["Supported"],
+                   trialEnergy=trace["Energy"], trialCost=trace["UnitCost"], trialDOM=trace["Dissolved"],
+                   trialParticles=trace["Particulate"], estimate=trial["Estimate"], opening=trial["Opening"],
+                   capacity=trial["Capacity"], closing=trial["Closing"])
+
+
 def report(output, config):
     if config["scenario"] == "Calibration":
         return calibration_report(output, config)
@@ -1706,6 +1730,8 @@ def report(output, config):
         previous_stock = None
         organic_buffer = io.StringIO()
         organic_writer = None
+        precursor_buffer = io.StringIO()
+        precursor_writer = None
         history = folder / "resumes.txt"
         resumes = [int(n) for n in history.read_text().splitlines()] if history.exists() else []
         for generation in range(progress(folder) + 1):
@@ -1713,6 +1739,11 @@ def report(output, config):
                 sample = json.load(stream)
             if sample["Seed"] != seed or sample["Generation"] != generation:
                 raise ValueError(f"Unexpected seed or generation in {folder} at {generation}")
+            for entry in precursor_rows(sample):
+                if precursor_writer is None:
+                    precursor_writer = csv.DictWriter(precursor_buffer, fieldnames=entry, lineterminator="\n")
+                    precursor_writer.writeheader()
+                precursor_writer.writerow(entry)
             patches = {}
             row, previous = summarise(sample, previous, lines, last_resources, previous_local, patches)
             geography, habitats = habitat_metrics(sample)
@@ -1758,6 +1789,8 @@ def report(output, config):
             publish(folder / "reservoirs.csv", reservoir_buffer.getvalue())
         if organic_writer is not None:
             publish(folder / "organic.csv", organic_buffer.getvalue())
+        if precursor_writer is not None:
+            publish(folder / "precursor_trials.csv", precursor_buffer.getvalue())
         living = [lines[key] for key in previous]
         ages = [rows[-1]["generation"] - line["first"] + 1 for line in living]
         stats = diagnose(rows)

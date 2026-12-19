@@ -125,6 +125,9 @@ internal sealed class PopulationAccounting
         long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed,
         OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare);
 
+    internal readonly record struct PressureComparison(string Pressure, float Candidate, float Opponent,
+        float? Margin);
+
     // Candidate IDs can change during registration. Match by reference until the
     // population pass has recorded a definitive rejection or successful recruitment.
     internal sealed class PhototrophyTrial(int patch, MicrobeSpecies parent, MicrobeSpecies? candidate,
@@ -141,17 +144,36 @@ internal sealed class PopulationAccounting
         public string Route { get; init; } = "Precursor";
         public bool First { get; init; }
         public double Spent { get; init; }
-        public long TrialSize { get; init; }
+        public long TrialSize { get; set; }
         public long? Supported { get; set; }
         public bool Tested { get; set; }
         public bool Inserted { get; set; }
         public bool Minority { get; set; }
+        public string? MinorityDecision { get; set; }
+        public PrecursorTrial? Precursor { get; set; }
         public long? Opening { get; set; }
         public float Energy { get; set; }
         public float Cost { get; set; }
         public long Capacity { get; set; }
         public long Closing { get; set; }
         internal MicrobeSpecies? Candidate => candidate;
+    }
+
+    // The five-cell challenge uses the opening residents, even when admission rules prevent
+    // a split. Its energy and capacity must stay separate from the final, settled awards.
+    internal sealed class PrecursorTrial
+    {
+        public long ParentPopulation { get; init; }
+        public int ParentPump { get; init; }
+        public bool ParentRedox { get; init; }
+        public bool CandidateRedox { get; init; }
+        public float UnitCost { get; set; }
+        public float Energy { get; set; }
+        public float Dissolved { get; set; }
+        public float Particulate { get; set; }
+        public string? Contest { get; set; }
+        public string? Competitor { get; set; }
+        public List<PressureComparison>? Pressures { get; set; }
     }
 
     /// <summary>

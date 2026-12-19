@@ -349,6 +349,50 @@ public class MarineChemistryTests
         }
     }
 
+    [TestCase("SunlitPump2", false, false)]
+    [TestCase("SunlitRedoxPending", true, false)]
+    [TestCase("SunlitIronHistory", false, true)]
+    [TestCase("SunlitRedox", true, true)]
+    public void RedoxControlsSeparateProteinFromFirstTurnEligibility(string scenario, bool expressed, bool inherited)
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
+        {
+            Seed = 101,
+            Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
+            PreferSunlitWater = true,
+        }).GameWorld;
+        EvolutionCalibration.SeedForager(world, scenario);
+        var patch = world.Map.CurrentPatch!;
+        var cell = (MicrobeSpecies)patch.SpeciesInPatch.Keys.Single(s => !s.PlayerSpecies);
+        var protein = cell.Organelles.SingleOrDefault(o => o.Definition.InternalName == "rusticyanin");
+        AssertThat(protein?.Upgrades?.Expression ?? 0).IsEqual(expressed ? 0.1f : 0);
+        AssertThat(cell.History.CanDevelop(PhototrophicPathway.Iron)).IsEqual(inherited);
+        AssertThat(cell.History.ObserveResidents(cell, world.Map).CanDevelop(PhototrophicPathway.Iron))
+            .IsEqual(expressed || inherited);
+
+        var candidate = ModifyExistingSpecies.DevelopPhototrophy(cell, patch, 100, true, out _);
+        AssertThat(candidate?.Organelles.Any(o => o.Definition.Innovation == PhototrophicPathway.Iron) ?? false)
+            .IsEqual(inherited);
+        AssertThat(cell.History.CanDevelop(PhototrophicPathway.Iron)).IsEqual(inherited);
+        AssertThat(cell.Population + world.PlayerSpecies.Population)
+            .IsEqual((long)Constants.INITIAL_SPECIES_POPULATION);
+
+        var run = EvolutionLab.Advance(world, 123, disableThermosynthesis: true);
+        var trial = run.Results!.Accounting!.PhototrophyTrials.Single(t => t.Patch == patch.ID);
+        AssertThat(trial.Precursor!.ParentRedox).IsEqual(expressed);
+        AssertThat(trial.Precursor.CandidateRedox).IsEqual(expressed || !inherited);
+        AssertThat(trial.Precursor.ParentPump).IsEqual(2);
+        AssertThat(trial.Development).IsEqual(inherited ? 1 : 0);
+        if (!inherited)
+        {
+            AssertThat(trial.TrialSize).IsEqual(5L);
+            AssertThat(trial.Precursor.ParentPopulation).IsEqual(25L);
+            AssertThat(trial.Supported!.Value)
+                .IsEqual(PopulationDynamics.Capacity(trial.Precursor.Energy, trial.Precursor.UnitCost));
+            AssertThat(trial.MinorityDecision).IsNotNull();
+        }
+    }
+
     [TestCase]
     public void WildOxygenicMutationRequiresInheritedAdaptationButNoIron()
     {

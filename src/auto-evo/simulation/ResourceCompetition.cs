@@ -369,7 +369,7 @@ internal sealed class ResourceCompetition
     // A dry run for a rare phenotype uses actual resident competitors. Split the
     // trial cells off their parent and never settle resource withdrawals here.
     internal long TrialCapacity(Species parent, Species candidate, long count, Patch patch, Miche tree,
-        SimulationCache cache, bool strict)
+        SimulationCache cache, bool strict, PopulationAccounting.PrecursorTrial? trace = null)
     {
         if (count < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION ||
             count > patch.SpeciesInPatch.GetValueOrDefault(parent))
@@ -377,11 +377,11 @@ internal sealed class ResourceCompetition
             return 0;
         }
 
-        return SupportedMigrants(candidate, count, patch, tree, cache, strict, parent);
+        return SupportedMigrants(candidate, count, patch, tree, cache, strict, parent, trace);
     }
 
     private long SupportedMigrants(Species migrant, long count, Patch target, Miche tree, SimulationCache cache,
-        bool strict, Species? parent = null)
+        bool strict, Species? parent = null, PopulationAccounting.PrecursorTrial? trace = null)
     {
         if (count < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
             return 0;
@@ -395,6 +395,9 @@ internal sealed class ResourceCompetition
         tree.GetLeafNodes(leaves);
 
         float cost = MichePopulation.CalculateIndividualCost(migrant, target.Biome, cache);
+        if (trace != null)
+            trace.UnitCost = cost;
+
         float energy = 0;
         Prepare(leaves, target, cache);
         for (int i = 0; i < Supplies.Count; ++i)
@@ -406,6 +409,20 @@ internal sealed class ResourceCompetition
                     continue;
 
                 energy += claim.Energy;
+                if (trace != null)
+                {
+                    trace.Energy = energy;
+                    var pressure = leaves[SourceIndices[i]].Pressure;
+                    if (pressure is DissolvedOrganicPressure)
+                    {
+                        trace.Dissolved += claim.Energy;
+                    }
+                    else if (pressure is ParticulateOrganicPressure)
+                    {
+                        trace.Particulate += claim.Energy;
+                    }
+                }
+
                 if (parent == null && PopulationDynamics.Capacity(energy, cost) >= count)
                     return count;
 

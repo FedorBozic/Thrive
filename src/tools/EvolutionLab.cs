@@ -71,11 +71,7 @@ public partial class EvolutionLab : Node
                         settings.IronLevel = WorldGenerationSettings.CompoundLevel.None;
                         goto case "SunlitOrigin";
                     case "SunlitOrigin":
-                    case "SunlitForager":
-                    case "SunlitPump":
-                    case "SunlitPump2":
-                    case "SunlitRedox":
-                    case "SunlitRedoxHigh":
+                    case string name when IsForagerScenario(name):
                     {
                         settings.Origin = WorldGenerationSettings.LifeOrigin.Panspermia;
                         break;
@@ -105,7 +101,7 @@ public partial class EvolutionLab : Node
                 }
 
                 world = GameProperties.StartNewMicrobeGame(settings).GameWorld;
-                if (scenario is "SunlitForager" or "SunlitPump" or "SunlitPump2" or "SunlitRedox" or "SunlitRedoxHigh")
+                if (IsForagerScenario(scenario))
                     EvolutionCalibration.SeedForager(world, scenario);
 
                 EvolutionTelemetry.Write(SnapshotPath(), world, 0, null, null);
@@ -243,8 +239,13 @@ public partial class EvolutionLab : Node
 
     private static bool IsSurfaceScenario(string name)
     {
-        return name is "SunlitOrigin" or "SunlitNoIron" or "SunlitForager" or "SunlitPump" or "SunlitPump2" or
-            "SunlitRedox" or "SunlitRedoxHigh";
+        return name is "SunlitOrigin" or "SunlitNoIron" || IsForagerScenario(name);
+    }
+
+    private static bool IsForagerScenario(string name)
+    {
+        return name is "SunlitForager" or "SunlitPump" or "SunlitPump2" or "SunlitRedox" or "SunlitRedoxHigh"
+            or "SunlitRedoxPending" or "SunlitIronHistory";
     }
 
     private string SnapshotPath()
