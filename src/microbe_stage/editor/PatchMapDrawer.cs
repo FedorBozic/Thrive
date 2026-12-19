@@ -1116,7 +1116,7 @@ public partial class PatchMapDrawer : Control
         var playerSpecies = patch.FindSpeciesByID(PlayerSpeciesID);
         if (playerSpecies != null)
         {
-            var playerPopulation = patch.GetSpeciesSimulationPopulation(playerSpecies);
+            var playerPopulation = (float)patch.GetSpeciesDensity(playerSpecies);
 
             var speciesSizeModifier = 1.0;
 

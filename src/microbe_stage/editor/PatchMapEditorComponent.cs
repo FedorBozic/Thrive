@@ -219,21 +219,7 @@ public partial class PatchMapEditorComponent<TEditor> : EditorComponentBase<TEdi
 
             var playerSpecies = Editor.CurrentGame.GameWorld.PlayerSpecies;
 
-            var sourcePreviousPopulation = migration.SourcePatch.GetSpeciesSimulationPopulation(playerSpecies);
-
-            // Max is used here to ensure no negative population ends up being set
-            migration.SourcePatch.UpdateSpeciesSimulationPopulation(playerSpecies,
-                Math.Max(sourcePreviousPopulation - migration.Amount, 0));
-
-            if (migration.DestinationPatch.FindSpeciesByID(playerSpecies.ID) != null)
-            {
-                migration.DestinationPatch.UpdateSpeciesSimulationPopulation(playerSpecies,
-                    migration.DestinationPatch.GetSpeciesSimulationPopulation(playerSpecies) + migration.Amount);
-            }
-            else
-            {
-                migration.DestinationPatch.AddSpecies(playerSpecies, migration.Amount);
-            }
+            migration.SourcePatch.MovePopulationTo(migration.DestinationPatch, playerSpecies, migration.Amount);
         }
     }
 

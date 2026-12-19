@@ -272,7 +272,7 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
             predictionDetailsText.Append(new LocalizedString("ENERGY_SUMMARY_LINE",
                 Round(energyResult.Value.TotalEnergyGathered), Round(energyResult.Value.IndividualCost),
-                showDensity ? MicrobePopulation.Density(energyResult.Value.UnadjustedPopulation) :
+                showDensity ? MicrobePopulation.SampleTotal(energyResult.Value.UnadjustedPopulation) :
                     $"{energyResult.Value.UnadjustedPopulation} {Constants.MICROBE_POPULATION_SUFFIX}"));
 
             predictionDetailsText.Append('\n');

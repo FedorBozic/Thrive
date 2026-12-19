@@ -17,14 +17,30 @@ internal sealed class HabitatBalance
 
     private readonly Dictionary<int, Diet> diets = new();
 
+    // In-place mutations are assigned their final identity after the accepted diet was recorded.
+    public void Rebind(int patch, Species candidate, Species parent)
+    {
+        if (diets.TryGetValue(patch, out var diet) && diet.Residents.TryGetValue(candidate, out var resident))
+            resident.Identity = parent;
+    }
+
+    public double Scale(Patch patch, Species species)
+    {
+        if (diets.TryGetValue(patch.ID, out var diet) && diet.Settled.TryGetValue(species, out var scale))
+            return scale;
+
+        return patch.DensityPerMember(species);
+    }
+
     public void Record(int patch, List<Award> awards, Dictionary<Species, Cohort> survivors)
     {
         var diet = new Diet();
-        foreach (var cohort in survivors.Values)
+        foreach (var (species, cohort) in survivors)
         {
-            diet.Cells += cohort.Population;
-            diet.Mass += cohort.Mass * cohort.Population;
-            diet.Quota += cohort.Phosphate * cohort.Population;
+            diet.Residents.Add(species, new Resident(species, cohort));
+            diet.Cells += cohort.Abundance;
+            diet.Mass += cohort.Mass * cohort.Abundance;
+            diet.Quota += cohort.Phosphate * cohort.Abundance;
         }
 
         if (diet.Cells <= 0)
@@ -37,9 +53,10 @@ internal sealed class HabitatBalance
         diet.Quota /= diet.Cells;
         foreach (var award in awards)
         {
-            if (!survivors.TryGetValue(award.Consumer, out var cohort) || cohort.Capacity <= 0)
+            if (!diet.Residents.TryGetValue(award.Consumer, out var resident) || resident.Cohort.Capacity <= 0)
                 continue;
 
+            var cohort = resident.Cohort;
             double conversion = cohort.Capacity / cohort.Energy;
             var source = award.Source;
             double energy = award.Energy;
@@ -49,10 +66,10 @@ internal sealed class HabitatBalance
                 {
                     // Hunters share one prey cohort's turnover, even when their conversion efficiencies differ.
                     var existing = diet.Prey.GetValueOrDefault(prey);
+                    double gain = energy * conversion * OrganicMatterFlux.Reference.Ingestion;
                     diet.Prey[prey] = new Catch(existing.Request + energy / source.EnergyPerKill,
-                        source.PreyBiomass,
-                        existing.Capacity + energy * conversion * OrganicMatterFlux.Reference.Ingestion,
-                        target.Population / diet.Cells);
+                        source.PreyBiomass, existing.Capacity + gain, target.Abundance / diet.Cells);
+                    resident.Hunts.Add((prey, gain));
                 }
 
                 continue;
@@ -62,6 +79,7 @@ internal sealed class HabitatBalance
             {
                 diet.Dissolved += energy / DissolvedOrganicPressure.NetYield;
                 diet.DissolvedCapacity += energy * conversion;
+                resident.Dissolved += energy * conversion;
                 continue;
             }
 
@@ -69,18 +87,29 @@ internal sealed class HabitatBalance
             {
                 diet.Particles += energy / ParticulateOrganicPressure.ParticleYield;
                 diet.ParticleCapacity += energy * conversion;
+                resident.Particles += energy * conversion;
                 continue;
             }
 
             // Deposits and glucose still pay today's consumers but have no perpetual yield.
-            if ((source.Chunk != null && source.Compound != Compound.Radiation) || source.Compound == Compound.Glucose)
+            if (source.Compound == Compound.Glucose)
+            {
+                resident.Glucose += energy * conversion;
                 continue;
+            }
+
+            if (source.Chunk != null && source.Compound != Compound.Radiation)
+            {
+                resident.DepositShare += energy / cohort.Energy;
+                continue;
+            }
 
             double carbon = conversion * cohort.Mass * CarbonPerBiomass * Turnover;
             if (award.IronEnergy > 0)
             {
                 diet.Iron += award.IronEnergy * carbon * 4 / Retained;
                 diet.IronCapacity += award.IronEnergy * conversion;
+                resident.Iron += award.IronEnergy * conversion;
                 diet.PhotoIron += award.IronEnergy;
                 energy = Math.Max(0, energy - award.IronEnergy);
             }
@@ -89,16 +118,19 @@ internal sealed class HabitatBalance
             {
                 diet.Iron += energy * carbon * 30 / 0.70;
                 diet.IronCapacity += energy * conversion;
+                resident.Iron += energy * conversion;
             }
             else if (source.Compound == Compound.Hydrogensulfide)
             {
                 diet.Sulfide += energy * carbon / (0.465 * Retained);
                 diet.SulfideCapacity += energy * conversion;
+                resident.Sulfide += energy * conversion;
                 diet.SulfurProduction += energy;
             }
             else
             {
                 diet.Independent += energy * conversion;
+                resident.Independent += energy * conversion;
                 if (source.FixesCarbon)
                     diet.Primary += energy;
             }
@@ -206,6 +238,7 @@ internal sealed class HabitatBalance
             for (int i = 0; i < sites.Length; ++i)
             {
                 var cell = active[i];
+                cell.Settle();
                 patches[i].CurrentSnapshot.Support = cell.Cells > 0 ?
                     new HabitatSupport(true, cell.Density, cell.IronShare, cell.SulfurShare, cell.SolubleShare,
                         cell.ParticleShare, cell.PhosphateShare) : default;
@@ -230,12 +263,31 @@ internal sealed class HabitatBalance
     internal readonly record struct Award(Species Consumer, ResourceSupply Source, double Energy, double IronEnergy);
 
     internal readonly record struct Cohort(long Population, double Mass, double Phosphate, double Energy,
-        long Capacity);
+        double Capacity, double Surviving = -1)
+    {
+        public double Abundance => Surviving < 0 ? Population : Surviving;
+    }
 
     internal readonly record struct Catch(double Request, double Mass, double Capacity, double Fraction);
 
+    internal sealed class Resident(Species species, Cohort cohort)
+    {
+        public readonly Cohort Cohort = cohort;
+        public readonly List<(Species Prey, double Capacity)> Hunts = new();
+        public Species Identity = species;
+        public double Independent;
+        public double Iron;
+        public double Sulfide;
+        public double Dissolved;
+        public double Particles;
+        public double Glucose;
+        public double DepositShare;
+    }
+
     internal sealed class Diet
     {
+        public readonly Dictionary<Species, Resident> Residents = new(ReferenceEqualityComparer.Instance);
+        public readonly Dictionary<Species, double> Settled = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Species, Catch> Prey = new(ReferenceEqualityComparer.Instance);
         public double Cells;
         public double Mass;
@@ -259,5 +311,26 @@ internal sealed class HabitatBalance
         public double SolubleShare;
         public double ParticleShare;
         public double PhosphateShare;
+
+        // Resolve each diet only once, after the entire network has converged. Preserve the same
+        // prey turnover and nutrient limits used by the community calculation.
+        public void Settle()
+        {
+            foreach (var resident in Residents.Values)
+            {
+                double target = resident.Independent + resident.Iron * IronShare + resident.Sulfide * SulfurShare +
+                    resident.Dissolved * SolubleShare + resident.Particles * ParticleShare;
+                foreach (var (species, capacity) in resident.Hunts)
+                {
+                    var prey = Prey[species];
+                    target += capacity * Share(Density * Turnover * prey.Fraction, prey.Request);
+                }
+
+                var cohort = resident.Cohort;
+                double next = PopulationDynamics.AdvanceDensity(cohort.Abundance,
+                    target * PhosphateShare + resident.Glucose, resident.DepositShare);
+                Settled[resident.Identity] = next / cohort.Population;
+            }
+        }
     }
 }

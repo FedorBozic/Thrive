@@ -442,7 +442,8 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
         {
             long count = SelectedPatch.GetSpeciesSimulationPopulation(species);
             speciesList.AppendLine(Localization.Translate("SPECIES_WITH_POPULATION").FormatSafe(
-                species.FormattedNameBbCode, species is MicrobeSpecies ? MicrobePopulation.Density(count) : count));
+                species.FormattedNameBbCode, species is MicrobeSpecies ?
+                    MicrobePopulation.Density(SelectedPatch.GetSpeciesDensity(species)) : count));
         }
 
         speciesInfoDisplay.ExtendedBbcode = speciesList.ToString();

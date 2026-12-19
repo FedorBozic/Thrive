@@ -4308,14 +4308,14 @@ msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Microbe camera tilt"
 
 msgid "MICROBE_CELL_DENSITY"
-msgstr "{0:N0} cells/µL"
+msgstr "{0} cells/µL"
 
 msgid "MICROBE_CELL_DENSITY_TOOLTIP"
 msgstr ""
 "Estimated local density of your species\n"
-"{0:N0} cells per microlitre, or about {2:N0} in a {1} µL drop.\n"
+"{0} cells per microlitre, or about {2} in a {1} µL drop.\n"
 "Each member of a colony counts as one cell.\n"
-"Global totals combine one microlitre from each patch."
+"Density changes as local food supplies and migration change."
 
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Microbe current particles:"
@@ -4423,10 +4423,10 @@ msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Microbe movement ripple effect"
 
 msgid "MICROBE_SAMPLED_CELLS"
-msgstr "{0:N0} sampled cells"
+msgstr "{0:N0} population units"
 
 msgid "MICROBE_SAMPLE_EXPLANATION"
-msgstr "The global total counts cells in a one-microlitre sample from each patch. The mean density across occupied patches is {0:N1} cells/µL. Each cell in a colony counts separately."
+msgstr "The global total tracks the sample used for evolution. Mean density across occupied patches is {0} cells/µL. Each cell in a colony counts separately."
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""

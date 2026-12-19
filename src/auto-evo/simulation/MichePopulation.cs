@@ -601,14 +601,16 @@ public static class MichePopulation
             float energy = memory.Energy[species];
             long opening = memory.Opening[species];
             bool eligible = opening > 0 && energy > 0;
-            long capacity = PopulationDynamics.Capacity(energy, individualCost);
+            bool founder = memory.FounderIndices.TryGetValue(species, out int index);
+            long capacity = founder ? PopulationDynamics.Capacity(energy, individualCost) :
+                PopulationDynamics.ResidentCapacity(energy, individualCost, patch.DensityPerMember(species),
+                    patch.CurrentSnapshot.Support.Density);
             long killed = memory.Competition.Kills.GetValueOrDefault(species);
             long population = PopulationDynamics.Advance(opening, capacity, killed);
 
             if (trackEnergy)
                 populations.AddTrackedEnergyConsumptionForSpecies(species, patch, energy, individualCost);
 
-            bool founder = memory.FounderIndices.TryGetValue(species, out int index);
             var flux = OrganicMatterFlux.Estimate(opening, capacity, killed,
                 species is MicrobeSpecies cell ? cell.BiomassPerCell : species.GetPredationTargetSizeFactor(),
                 OrganicMatterFlux.Reference);
@@ -619,8 +621,11 @@ public static class MichePopulation
                     (Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES + 1);
                 if (quota > 0)
                 {
+                    // Splitting partitions the parent's concentration in exactly the same ratio as its sample.
+                    var donor = founder ? candidates[index].ParentSpecies : species;
+                    double surviving = (opening - killed) * patch.DensityPerMember(donor);
                     memory.Survivors[species] = new HabitatBalance.Cohort(population, flux.UnitMass, quota,
-                        energy, capacity);
+                        energy, individualCost > 0 ? energy / (double)individualCost : 0, surviving);
                 }
             }
 

@@ -139,7 +139,9 @@ public class MigrateSpecies : IRunStep
                 population * Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
 
             long accepted = competition.SizeMigration(species, moveAmount, target, targetMiche, cache,
-                worldSettings.AutoEvoConfiguration.StrictNicheCompetition, out long supported);
+                worldSettings.AutoEvoConfiguration.StrictNicheCompetition, out long supported,
+                species is MicrobeSpecies ?
+                    patch.DensityPerMember(species) * HabitatWater.Delivery(patch.BiomeType, target.BiomeType) : 1);
             if (results.Accounting is { } accounting)
             {
                 lock (accounting.DispersalTrials)

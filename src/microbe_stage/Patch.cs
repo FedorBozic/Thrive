@@ -361,6 +361,7 @@ public class Patch : IArchivable
     /// <returns>True when a species was removed</returns>
     public bool RemoveSpecies(Species species)
     {
+        currentSnapshot.DensityScale.Remove(species);
         return currentSnapshot.SpeciesInPatch.Remove(species);
     }
 
@@ -387,7 +388,45 @@ public class Patch : IArchivable
             return false;
 
         currentSnapshot.SpeciesInPatch[species] = newPopulation;
+        if (newPopulation <= 0)
+            currentSnapshot.DensityScale.Remove(species);
+
         return true;
+    }
+
+    /// <summary>
+    ///   Standing abundance in cells per microlitre. The integer sample remains available to founder selection.
+    /// </summary>
+    public double GetSpeciesDensity(Species species)
+    {
+        return GetSpeciesSimulationPopulation(species) * DensityPerMember(species);
+    }
+
+    public double DensityPerMember(Species species)
+    {
+        return currentSnapshot.DensityScale.GetValueOrDefault(species, 1.0);
+    }
+
+    /// <summary>
+    ///   Transfer the same fraction of the source density as of its sample. Mix the two concentrations
+    ///   before updating the destination's scale, including when a sparse population joins a dense one.
+    /// </summary>
+    public void MovePopulationTo(Patch destination, Species species, long requested, double delivery = 1)
+    {
+        long source = GetSpeciesSimulationPopulation(species);
+        long moved = Math.Min(source, requested);
+        if (moved <= 0 || destination == this)
+            return;
+
+        long previous = destination.GetSpeciesSimulationPopulation(species);
+        double incoming = moved * DensityPerMember(species) * delivery;
+        double total = destination.GetSpeciesDensity(species) + incoming;
+        UpdateSpeciesSimulationPopulation(species, source - moved);
+        if (!destination.UpdateSpeciesSimulationPopulation(species, previous + moved))
+            destination.AddSpecies(species, previous + moved);
+
+        if (species is MicrobeSpecies)
+            destination.CurrentSnapshot.DensityScale[species] = total / (previous + moved);
     }
 
     /// <summary>
@@ -820,7 +859,7 @@ public class Patch : IArchivable
 /// </summary>
 public class PatchSnapshot : ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 5;
+    public const ushort SERIALIZATION_VERSION = 6;
 
     // Iron stock units deposited by photoferrotrophs in this interval.
     public double FerricPrecipitate;
@@ -842,6 +881,7 @@ public class PatchSnapshot : ICloneable, IArchivable
     // Reactive Fe(III) in pmol/µL, separate from this interval's photo-oxidation event.
     internal double ReactiveFerric;
     internal HabitatSupport Support;
+    internal Dictionary<Species, double> DensityScale = new();
 
     public PatchSnapshot(BiomeConditions biome, string? background)
     {
@@ -866,7 +906,7 @@ public class PatchSnapshot : ICloneable, IArchivable
         if (version is > SERIALIZATION_VERSION or <= 0)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
-        return new PatchSnapshot(reader.ReadObject<BiomeConditions>(), reader.ReadString())
+        var snapshot = new PatchSnapshot(reader.ReadObject<BiomeConditions>(), reader.ReadString())
         {
             TimePeriod = reader.ReadDouble(),
             SpeciesInPatch = reader.ReadObject<Dictionary<Species, long>>(),
@@ -885,6 +925,16 @@ public class PatchSnapshot : ICloneable, IArchivable
                 new HabitatSupport(reader.ReadBool(), reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble(),
                     reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble()),
         };
+
+        // Older saves and newly introduced species start at one cell/µL per sample member.
+        if (version >= 6)
+        {
+            int count = reader.ReadInt32();
+            for (int i = 0; i < count; ++i)
+                snapshot.DensityScale.Add(reader.ReadObject<Species>(), reader.ReadDouble());
+        }
+
+        return snapshot;
     }
 
     public void WriteToArchive(ISArchiveWriter writer)
@@ -907,6 +957,12 @@ public class PatchSnapshot : ICloneable, IArchivable
         writer.Write(Support.Dissolved);
         writer.Write(Support.Particulate);
         writer.Write(Support.Phosphate);
+        writer.Write(DensityScale.Count);
+        foreach (var (species, scale) in DensityScale)
+        {
+            writer.WriteObject(species);
+            writer.Write(scale);
+        }
     }
 
     public void ReplaceSpecies(Species old, Species newSpecies)
@@ -915,6 +971,8 @@ public class PatchSnapshot : ICloneable, IArchivable
         {
             SpeciesInPatch.Remove(old);
             SpeciesInPatch.Add(newSpecies, population);
+            if (DensityScale.Remove(old, out double scale) && newSpecies is MicrobeSpecies)
+                DensityScale[newSpecies] = scale;
         }
 
         if (RecordedSpeciesInfo.TryGetValue(old, out var info))
@@ -936,6 +994,7 @@ public class PatchSnapshot : ICloneable, IArchivable
             FerricPrecipitate = FerricPrecipitate,
             ReactiveFerric = ReactiveFerric,
             Support = Support,
+            DensityScale = new Dictionary<Species, double>(DensityScale),
             SpeciesInPatch = new Dictionary<Species, long>(SpeciesInPatch),
             RecordedSpeciesInfo = new Dictionary<Species, SpeciesInfo>(RecordedSpeciesInfo),
 

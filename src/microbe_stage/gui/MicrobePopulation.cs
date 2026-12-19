@@ -1,12 +1,16 @@
 ﻿/// <summary>
-///   Each patch represents an equal one-microlitre sample. Only local counts are concentrations.
-///   Global counts pool one sample per patch, so moving cells preserves their total.
+///   Local densities are continuous. Global counts pool the integer samples used for selection.
 /// </summary>
 internal static class MicrobePopulation
 {
-    public static LocalizedString Density(long count)
+    public static LocalizedString Density(double count)
     {
-        return new LocalizedString("MICROBE_CELL_DENSITY", count);
+        return new LocalizedString("MICROBE_CELL_DENSITY", FormatDensity(count));
+    }
+
+    public static string FormatDensity(double density)
+    {
+        return density.ToString(System.Math.Abs(density) < 1 ? "G3" : "#,0.##");
     }
 
     public static LocalizedString SampleTotal(long count)
@@ -20,12 +24,12 @@ internal static class MicrobePopulation
             Species.ScalePopulationByType(species, count).FormatNumber();
     }
 
-    public static string Explain(long count)
+    public static string Explain(double count)
     {
         // A defined volume avoids relying on the size of a real drop. Use double for very large counts.
         const int dropVolume = 50;
-        return Localization.Translate("MICROBE_CELL_DENSITY_TOOLTIP").FormatSafe(count, dropVolume,
-            (double)count * dropVolume);
+        return Localization.Translate("MICROBE_CELL_DENSITY_TOOLTIP").FormatSafe(FormatDensity(count), dropVolume,
+            FormatDensity(count * dropVolume));
     }
 
     /// <summary>

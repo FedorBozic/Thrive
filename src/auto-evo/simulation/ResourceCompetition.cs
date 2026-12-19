@@ -21,6 +21,9 @@ internal sealed class ResourceCompetition
 
     private double photoBudget;
     private double respiratoryShare;
+    private Dictionary<Species, Species>? donors;
+    private Species? trial;
+    private double trialScale;
 
     // Each isolated calibration can vary handling, yield and avoidance independently.
     public double YieldPerBiomass { get; init; } = ResourceSupply.EnergyPerBiomass;
@@ -96,8 +99,11 @@ internal sealed class ResourceCompetition
     }
 
     public void Prepare(List<Miche> sources, Patch patch, SimulationCache cache,
-        Dictionary<Species, Species>? parents = null)
+        Dictionary<Species, Species>? parents = null, Species? candidate = null, double scale = 1)
     {
+        donors = parents;
+        trial = candidate;
+        trialScale = scale;
         pools.Clear();
         Supplies.Clear();
         SourceIndices.Clear();
@@ -183,6 +189,13 @@ internal sealed class ResourceCompetition
             if (capture != 1)
                 score += Math.Log(capture);
 
+            // Competition is proportional to standing density. Apply the concentration conversion
+            // outside the strict fitness exponent so strict competition doesn't square abundance.
+            var donor = donors?.GetValueOrDefault(species) ?? species;
+            double scale = ReferenceEquals(species, trial) ? trialScale : patch.DensityPerMember(donor);
+            if (scale != 1)
+                score += Math.Log(scale) / (strict ? 2 : 1);
+
             if (!double.IsFinite(score))
             {
                 // Migration checks the proposed cohort first and can skip unrelated sources.
@@ -264,9 +277,10 @@ internal sealed class ResourceCompetition
     ///   Tests a proposed cohort against the unmodified destination population. Each migration plans
     ///   independently. Actual arrivals will compete together in the following population step.
     /// </summary>
-    public bool CanEstablish(Species migrant, long count, Patch target, Miche tree, SimulationCache cache, bool strict)
+    public bool CanEstablish(Species migrant, long count, Patch target, Miche tree, SimulationCache cache, bool strict,
+        double scale = 1)
     {
-        return SupportedMigrants(migrant, count, target, tree, cache, strict) == count &&
+        return SupportedMigrants(migrant, count, target, tree, cache, strict, scale: scale) == count &&
             count >= Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
     }
 
@@ -275,17 +289,17 @@ internal sealed class ResourceCompetition
     ///   against residents because it can lose some of the share won by the original group.
     /// </summary>
     internal long SizeMigration(Species migrant, long proposed, Patch target, Miche tree, SimulationCache cache,
-        bool strict, out long supported)
+        bool strict, out long supported, double scale = 1)
     {
-        supported = SupportedMigrants(migrant, proposed, target, tree, cache, strict);
+        supported = SupportedMigrants(migrant, proposed, target, tree, cache, strict, scale: scale);
         if (supported < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
             return 0;
 
-        if (supported == proposed || CanEstablish(migrant, supported, target, tree, cache, strict))
+        if (supported == proposed || CanEstablish(migrant, supported, target, tree, cache, strict, scale))
             return supported;
 
         const int minimum = Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
-        return supported > minimum && CanEstablish(migrant, minimum, target, tree, cache, strict) ? minimum : 0;
+        return supported > minimum && CanEstablish(migrant, minimum, target, tree, cache, strict, scale) ? minimum : 0;
     }
 
     /// <summary>
@@ -305,7 +319,7 @@ internal sealed class ResourceCompetition
         foreach (var (resident, count) in patch.SpeciesInPatch)
             Opening.Add(resident, resident == parent ? count - founders : count);
 
-        Prepare(preyLeavesToTest, patch, cache);
+        Prepare(preyLeavesToTest, patch, cache, candidate: hunter, scale: patch.DensityPerMember(parent));
         for (int i = 0; i < Supplies.Count; ++i)
         {
             if (Supplies[i].Prey != target)
@@ -385,7 +399,7 @@ internal sealed class ResourceCompetition
     }
 
     private long SupportedMigrants(Species migrant, long count, Patch target, Miche tree, SimulationCache cache,
-        bool strict, Species? parent = null, PopulationAccounting.PrecursorTrial? trace = null)
+        bool strict, Species? parent = null, PopulationAccounting.PrecursorTrial? trace = null, double scale = 1)
     {
         if (count < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
             return 0;
@@ -403,7 +417,8 @@ internal sealed class ResourceCompetition
             trace.UnitCost = cost;
 
         float energy = 0;
-        Prepare(leaves, target, cache);
+        Prepare(leaves, target, cache, candidate: migrant,
+            scale: parent == null ? scale : target.DensityPerMember(parent));
         for (int i = 0; i < Supplies.Count; ++i)
         {
             Score(leaves[SourceIndices[i]], Supplies[i], target, cache, strict, migrant);

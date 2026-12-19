@@ -45,6 +45,7 @@ public partial class SpeciesResultButton : Button
 #pragma warning restore CA2213
 
     private Species? shownForSpecies;
+    private RunResults.SpeciesResult? displayedResult;
 
     [Signal]
     public delegate void SpeciesSelectedEventHandler(uint id);
@@ -63,6 +64,7 @@ public partial class SpeciesResultButton : Button
     public void DisplaySpecies(RunResults.SpeciesResult speciesResult, bool showNewGloballyIndicator)
     {
         shownForSpecies = speciesResult.Species;
+        displayedResult = speciesResult;
         preview.PreviewSpecies = shownForSpecies;
 
         // TODO: underline when showing the player species?
@@ -78,14 +80,22 @@ public partial class SpeciesResultButton : Button
     }
 
     public void DisplayPopulation(long newPopulation, long oldPopulation, bool showNewInPatchIndicator,
-        bool global = false)
+        bool global = false, Patch? localPatch = null)
     {
         partialExtinctionIndicator.Visible = newPopulation < 1;
+        double difference = newPopulation - oldPopulation;
 
         if (shownForSpecies is MicrobeSpecies)
         {
+            double density = localPatch?.GetSpeciesDensity(shownForSpecies) ?? newPopulation;
+            if (localPatch != null && displayedResult != null)
+            {
+                difference = density - (displayedResult.PreviousDensities.TryGetValue(localPatch.ID, out var old) ?
+                    old : oldPopulation);
+            }
+
             var value = global ? MicrobePopulation.SampleTotal(newPopulation) :
-                MicrobePopulation.Density(newPopulation);
+                MicrobePopulation.Density(density);
             resultPatchPopulation.Text = value.ToString();
         }
         else
@@ -93,16 +103,16 @@ public partial class SpeciesResultButton : Button
             resultPatchPopulation.Text = $"{newPopulation} {Constants.MICROBE_POPULATION_SUFFIX}";
         }
 
-        var difference = newPopulation - oldPopulation;
+        string change = MicrobePopulation.FormatDensity(difference);
 
         if (difference < 0)
         {
-            resultPatchPopulationDifference.Text = difference.ToString();
+            resultPatchPopulationDifference.Text = change;
             resultPatchPopulationDifference.LabelSettings = negativePopulationChangeSettings;
         }
         else
         {
-            resultPatchPopulationDifference.Text = $"+{difference}";
+            resultPatchPopulationDifference.Text = $"+{change}";
             resultPatchPopulationDifference.LabelSettings = positivePopulationChangeSettings;
         }
 

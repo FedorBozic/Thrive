@@ -1185,11 +1185,11 @@ def column_trials(folder, recovery, organic):
                            Shortage=step["Shortage"], **row)
 
 
-def accounting_metrics(sample, previous=None, organic_patches=None):
+def accounting_metrics(sample, previous=None, organic_patches=None, previous_density=None):
     """Reconcile the final scoring pass with pre-migration results and observed patch populations."""
     ledger = sample.get("Accounting")
     counts = dict(audited=0, sourcesChecked=0, overdrawn=0, energyErrors=0, populationErrors=0,
-                  rejectedFounders=0, acceptedFounders=0, unusedEnergy=0, discardedEnergy=0,
+                  rejectedFounders=0, acceptedFounders=0, unusedEnergy=0, discardedEnergy=0, diluteSamples=0,
                   moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0, **demographic_metrics(ledger, previous),
                   **competition_metrics(ledger), **resource_metrics(ledger), **predation_metrics(ledger),
                   **access_metrics(ledger), **organic_metrics(ledger, organic_patches))
@@ -1222,7 +1222,16 @@ def accounting_metrics(sample, previous=None, organic_patches=None):
             counts["acceptedFounders"] += 1
         # Some existing cells survive above capacity for a time. Only the supported part is funded.
         supported = result.get("Capacity", amount)
-        if supported and (result["Cost"] <= 0 or supported * result["Cost"] > received * 1.00001):
+        # A five-member sample can stand for less than one cell/µL. Verify the exception
+        # independently from the previous census, before splitting or migration.
+        required = supported
+        if (supported == 5 and not result["Founder"] and received < supported * result["Cost"] and
+                previous and previous.get(key, 0) > 0 and previous_density and key in previous_density):
+            scale = previous_density[key] / previous[key]
+            if 0 < scale < 1 and supported * scale * result["Cost"] <= received * 1.00001:
+                required = supported * scale
+                counts["diluteSamples"] += 1
+        if supported and (result["Cost"] <= 0 or required * result["Cost"] > received * 1.00001):
             counts["energyErrors"] += 1
         elif result.get("Eligible") and received > (supported + 1) * result["Cost"] * 1.00001:
             counts["energyErrors"] += 1
@@ -1283,7 +1292,23 @@ def biomass_metrics(sample):
                 biomassErrors=errors)
 
 
-def summarise(sample, previous, lines, last_resources, previous_local=None, organic_patches=None):
+def local_density(patch, microbes):
+    """Legacy archives used integer samples as concentrations. New snapshots include both measures."""
+    population = patch["Population"]
+    values = patch.get("Density")
+    if values is None:
+        return sum(n for key, n in population.items() if int(key) in microbes)
+    for key, value in values.items():
+        if (key not in population or not math.isfinite(value) or value < 0 or
+                (value > 0) != (population[key] > 0)):
+            raise ValueError("Invalid standing density")
+    if any(key not in values for key in population if int(key) in microbes):
+        raise ValueError("Missing standing density")
+    return math.fsum(value for key, value in values.items() if int(key) in microbes)
+
+
+def summarise(sample, previous, lines, last_resources, previous_local=None, organic_patches=None,
+              previous_density=None):
     species = sample["Species"]
     patches = sample["Patches"]
     events = {e["ID"]: e for e in sample["Events"]}
@@ -1357,7 +1382,7 @@ def summarise(sample, previous, lines, last_resources, previous_local=None, orga
             breadth.append(len(sources))
 
     # Pool equal water samples. Skip later stages, whose individuals are not single cells.
-    densities = [sum(n for key, n in p["Population"].items() if int(key) in ids) for p in patches]
+    densities = [local_density(p, ids) for p in patches]
     inhabited = [n for n in densities if n > 0]
     counts = dict(meanDensity=ratio(sum(densities), len(patches)), occupiedPatches=len(inhabited),
                   occupiedDensity=ratio(sum(inhabited), len(inhabited)), peakDensity=max(densities, default=0),
@@ -1399,7 +1424,8 @@ def summarise(sample, previous, lines, last_resources, previous_local=None, orga
                                ("rosette", [t for t in trials if t["Compact"]])):
             for step in ("Proposed", "Passed", "Tested", "Won"):
                 counts[name + step] = sum(t[step] for t in selected)
-    return dict(generation=generation, **counts, **accounting_metrics(sample, previous_local, organic_patches),
+    return dict(generation=generation, **counts,
+                **accounting_metrics(sample, previous_local, organic_patches, previous_density),
                 **biomass_metrics(sample),
                 pathways=pathways, pigments=pigments, patchGains=rises, patchLosses=falls), ids
 
@@ -1883,11 +1909,24 @@ def habitat_metrics(sample):
         key = "Prey" if b["IsPrey"] else b["Compound"]
         awards[b["Patch"]][key if key in sources else "Other"] += b["Allocated"]
 
+    departures, arrivals = dict.fromkeys(sites, 0.0), dict.fromkeys(sites, 0.0)
+    for transfer in (sample.get("Accounting") or {}).get("DensityTransfers", []):
+        sent, received = transfer["Departed"], transfer["Arrived"]
+        if not 0 <= received <= sent or not math.isfinite(sent):
+            raise ValueError("Invalid migrant density")
+        departures[transfer["From"]] += sent
+        arrivals[transfer["To"]] += received
+
     rows = []
     for patch in sample["Patches"]:
         i = patch["ID"]
         site = sites[i]
-        cells = sum(n for k, n in patch["Population"].items() if int(k) in microbes)
+        cells = local_density(patch, microbes)
+        support = patch.get("Support", {})
+        target = support["Density"] if support.get("Assessed") else None
+        selected = cells + departures[i] - arrivals[i] if "Density" in patch else None
+        if selected is not None and selected < -1e-8:
+            raise ValueError("Arrivals exceed observed density")
         # Vents and caves can overlap a water layer in depth. Only the open column has
         # a defined thickness and a plausible common footprint per horizontal region.
         thickness = 0
@@ -1895,7 +1934,11 @@ def habitat_metrics(sample):
             thickness = max(0, site["Bottom"] - site["Top"])
         rows.append(dict(seed=sample["Seed"], generation=sample["Generation"], patch=i, region=site["Region"],
                          biome=patch["Biome"], top=site["Top"], bottom=site["Bottom"], columnWeight=thickness,
-                         cellsPerMicrolitre=cells, awarded=math.fsum(awards[i].values()), **awards[i]))
+                         cellsPerMicrolitre=cells, supportedCellsPerMicrolitre=target,
+                         beforeMigration=max(0, selected) if selected is not None else None,
+                         arrived=arrivals[i], departed=departures[i],
+                         densityGap=cells - target if target is not None else None,
+                         awarded=math.fsum(awards[i].values()), **awards[i]))
     metrics = {}
     depth = sum(r["columnWeight"] for r in rows)
     if depth:
@@ -1942,6 +1985,7 @@ def report(output, config):
         seed = config["seed"] + i
         rows, previous, lines, last_resources = [], set(), {}, {}
         previous_local = None
+        previous_density = None
         habitat_buffer = io.StringIO()
         habitat_writer = None
         mineral_buffer = io.StringIO()
@@ -1979,7 +2023,8 @@ def report(output, config):
                     precursor_writer.writeheader()
                 precursor_writer.writerow(entry)
             patches = {}
-            row, previous = summarise(sample, previous, lines, last_resources, previous_local, patches)
+            row, previous = summarise(sample, previous, lines, last_resources, previous_local, patches,
+                                      previous_density)
             geography, habitats = habitat_metrics(sample)
             row.update(geography)
             for entry in habitats:
@@ -2044,6 +2089,10 @@ def report(output, config):
                         organic_writer.writeheader()
                     organic_writer.writerow(entry)
             previous_local = {(p["ID"], int(k)): n for p in sample["Patches"] for k, n in p["Population"].items()}
+            # Only a patch with positive recurring support can retain an affordable dilute sample.
+            previous_density = {(p["ID"], int(k)): n for p in sample["Patches"]
+                                if p.get("Support", {}).get("Density", 0) > 0
+                                for k, n in p.get("Density", {}).items()}
             rows.append(row)
         if not rows:
             continue

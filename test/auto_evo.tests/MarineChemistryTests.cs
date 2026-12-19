@@ -861,6 +861,59 @@ public class MarineChemistryTests
     }
 
     [TestCase]
+    public void FractionalDensityMixesAndSurvivesReload()
+    {
+        var world = CreateWorld();
+        var source = world.Map.CurrentPatch!;
+        var target = world.Map.Patches.Values.First(p => p != source);
+        var species = world.PlayerSpecies;
+        source.UpdateSpeciesSimulationPopulation(species, 100);
+        source.CurrentSnapshot.DensityScale[species] = 0.005;
+        target.AddSpecies(species, 10);
+        target.CurrentSnapshot.DensityScale[species] = 0.025;
+        source.MovePopulationTo(target, species, 50);
+        AssertThat(source.GetSpeciesDensity(species)).IsEqual(0.25);
+        AssertThat(target.GetSpeciesDensity(species)).IsEqual(0.5);
+        AssertThat(MicrobePopulation.FormatDensity(0.00001)).IsNotEqual("0");
+        var snapshot = (PatchSnapshot)source.CurrentSnapshot.Clone();
+        source.MovePopulationTo(target, species, 500, 0.001);
+        AssertThat(source.GetSpeciesDensity(species)).IsEqual(0.0);
+        AssertThat(snapshot.DensityScale[species]).IsEqual(0.005);
+        AssertThat(Math.Abs(target.GetSpeciesDensity(species) - 0.50025)).IsLess(1e-12);
+
+        var file = Path.GetTempFileName();
+        try
+        {
+            EvolutionLab.SaveWorld(world, file);
+            var restored = EvolutionLab.LoadWorld(file);
+            AssertThat(restored.Map.Patches[target.ID].GetSpeciesDensity(restored.PlayerSpecies))
+                .IsEqual(target.GetSpeciesDensity(species));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [TestCase]
+    public void DiluteLineageKeepsItsOwnDietThroughInPlaceSuccession()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var parent = world.PlayerSpecies;
+        var candidate = (Species)parent.Clone();
+        var habitat = new HabitatBalance();
+        var light = new ResourceSupply(Compound.Sunlight, null, 100, 0, 0);
+        habitat.Record(patch.ID, [new(candidate, light, 1, 0)],
+            new() { [candidate] = new HabitatBalance.Cohort(5, 1, 0.000015, 1, 0.5, 0.5) });
+        habitat.Rebind(patch.ID, candidate, parent);
+        AssertThat(habitat.Calculate(world, OrganicReservoir.Describe(world.Map), null)).IsGreater(0);
+        AssertThat(patch.CurrentSnapshot.Support.Density).IsEqual(0.5);
+        AssertThat(habitat.Scale(patch, parent)).IsEqual(0.1);
+        AssertThat(patch.DensityPerMember(parent)).IsEqual(1.0);
+    }
+
+    [TestCase]
     public void LocalBudgetsRespectDilutionAndPhosphateSupply()
     {
         var world = CreateWorld();

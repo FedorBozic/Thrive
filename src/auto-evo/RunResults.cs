@@ -147,6 +147,8 @@ public class RunResults : IArchivable
         MakeSureResultExistsForSpecies(species);
 
         results[species].MutatedProperties = mutated;
+        if (mutated != null)
+            ResourceUse.Habitat.Rebind(populationBoostInPatches.Key.ID, mutated, species);
 
         // An in-place successor keeps the parent ID. Retire its temporary result and preserve its own
         // competition cost and awards in the founding patch, including when both objects share an ID.
@@ -502,7 +504,7 @@ public class RunResults : IArchivable
             }
 
             ApplyBasePopulations(world, entry.Key, entry.Value);
-            ApplyMigrations(world, entry.Key, entry.Value);
+            ApplyMigrations(world, entry.Key, entry.Value, Accounting);
             ApplySpeciesSplit(world, entry.Key, entry.Value);
         }
 
@@ -881,7 +883,11 @@ public class RunResults : IArchivable
             {
                 var population = patch.GetSpeciesSimulationPopulation(result.Key);
                 if (population > 0)
+                {
                     result.Value.OldPopulationInPatches[patch] = population;
+                    if (result.Key is MicrobeSpecies)
+                        result.Value.PreviousDensities[patch.ID] = patch.GetSpeciesDensity(result.Key);
+                }
             }
         }
     }
@@ -1000,7 +1006,7 @@ public class RunResults : IArchivable
                 builder.Append(' ');
                 if (species is MicrobeSpecies)
                 {
-                    builder.Append(MicrobePopulation.Density(population));
+                    builder.Append(MicrobePopulation.Density(ProjectedDensity(species, patch, population)));
                 }
                 else
                 {
@@ -1021,7 +1027,8 @@ public class RunResults : IArchivable
             results[species].OldPopulationInPatches.TryGetValue(patch, out var oldPopulation);
             if (species is MicrobeSpecies)
             {
-                builder.Append(MicrobePopulation.Density(oldPopulation));
+                builder.Append(MicrobePopulation.Density(results[species].PreviousDensities
+                    .GetValueOrDefault(patch.ID, oldPopulation)));
             }
             else
             {
@@ -1318,7 +1325,7 @@ public class RunResults : IArchivable
 
             var newPopulation = GetNewSpeciesPopulationInPatch(entry, forPatch, resolveMigrations, resolveSplits);
 
-            resultDisplay.DisplayPopulation(newPopulation, oldPopulation, true);
+            resultDisplay.DisplayPopulation(newPopulation, oldPopulation, true, localPatch: forPatch);
 
             // TODO: add this if desired
             // resultDisplay.DisplayGlobalPopulation()
@@ -1471,20 +1478,24 @@ public class RunResults : IArchivable
                     continue;
                 }
 
-                if (finalPatchPopulation > 0 && finalPatchPopulation != previousPatchPopulation)
+                double current = species is MicrobeSpecies ?
+                    ProjectedDensity(species, patch, finalPatchPopulation) : finalPatchPopulation;
+                double previous = species is MicrobeSpecies ?
+                    patch.GetSpeciesDensity(species) : previousPatchPopulation;
+                if (finalPatchPopulation > 0 && current != previous)
                 {
-                    if (finalPatchPopulation > previousPatchPopulation)
+                    if (current > previous)
                     {
                         patch.LogEvent(new LocalizedString("TIMELINE_SPECIES_POPULATION_INCREASE",
                                 species.FormattedNameBbCodeUnstyled, species is MicrobeSpecies ?
-                                    MicrobePopulation.Density(finalPatchPopulation) : finalPatchPopulation),
+                                    MicrobePopulation.Density(current) : finalPatchPopulation),
                             species.PlayerSpecies, false, "popUp.png");
                     }
                     else
                     {
                         patch.LogEvent(new LocalizedString("TIMELINE_SPECIES_POPULATION_DECREASE",
                                 species.FormattedNameBbCodeUnstyled, species is MicrobeSpecies ?
-                                    MicrobePopulation.Density(finalPatchPopulation) : finalPatchPopulation),
+                                    MicrobePopulation.Density(current) : finalPatchPopulation),
                             species.PlayerSpecies, false, "popDown.png");
                     }
                 }
@@ -1630,7 +1641,8 @@ public class RunResults : IArchivable
         return result;
     }
 
-    private static void ApplyMigrations(GameWorld world, Species species, SpeciesResult result)
+    private static void ApplyMigrations(GameWorld world, Species species, SpeciesResult result,
+        PopulationAccounting? accounting)
     {
         foreach (var spreadEntry in result.SpreadToPatches)
         {
@@ -1638,24 +1650,22 @@ public class RunResults : IArchivable
             var to = world.Map.GetPatch(spreadEntry.To.ID);
 
             // Direct application and older archives may bypass the summary preparation step.
-            var source = from.GetSpeciesSimulationPopulation(species);
-            var moved = Math.Clamp(spreadEntry.Population, 0, Math.Max(0, source));
-            if (moved == 0 || from == to)
-                continue;
-
-            long remainingPopulation = source - moved;
-            long newPopulation = to.GetSpeciesSimulationPopulation(species) + moved;
-
-            if (!from.UpdateSpeciesSimulationPopulation(species, remainingPopulation))
+            // A vent sample carried into open water disperses beyond the receiving sample.
+            // Only natural dispersal uses the same delivery factor as the local water model.
+            double delivery = species is MicrobeSpecies ? HabitatWater.Delivery(from.BiomeType, to.BiomeType) : 1;
+            double before = from.GetSpeciesDensity(species);
+            from.MovePopulationTo(to, species, spreadEntry.Population, delivery);
+            if (accounting != null && species is MicrobeSpecies)
             {
-                GD.PrintErr("RunResults failed to update population for a species in a patch it moved from");
-            }
-
-            if (!to.UpdateSpeciesSimulationPopulation(species, newPopulation) &&
-                !to.AddSpecies(species, newPopulation))
-            {
-                GD.PrintErr("RunResults failed to update population and also add species failed on " +
-                    "migration target patch");
+                double departed = before - from.GetSpeciesDensity(species);
+                accounting.DensityTransfers.Add(new
+                {
+                    species.ID,
+                    From = from.ID,
+                    To = to.ID,
+                    Departed = departed,
+                    Arrived = departed * delivery,
+                });
             }
         }
     }
@@ -1682,6 +1692,7 @@ public class RunResults : IArchivable
             if (population <= 0)
                 continue;
 
+            double scale = patch.DensityPerMember(species);
             if (!patch.UpdateSpeciesSimulationPopulation(species, 0))
             {
                 GD.PrintErr("RunResults failed to update population for a species that split");
@@ -1690,6 +1701,10 @@ public class RunResults : IArchivable
             if (!patch.AddSpecies(result.SplitOff, population))
             {
                 GD.PrintErr("RunResults failed to add species to patch that split off");
+            }
+            else if (result.SplitOff is MicrobeSpecies)
+            {
+                patch.CurrentSnapshot.DensityScale[result.SplitOff] = scale;
             }
         }
     }
@@ -1710,6 +1725,10 @@ public class RunResults : IArchivable
                 {
                     GD.PrintErr("RunResults has new species that already exists in patch");
                 }
+                else if (species is MicrobeSpecies && populationEntry.Value > 0)
+                {
+                    patch.CurrentSnapshot.DensityScale[species] = ResourceUse.Habitat.Scale(patch, species);
+                }
             }
 
             return;
@@ -1726,6 +1745,10 @@ public class RunResults : IArchivable
             {
                 GD.PrintErr($"Failed to apply species ({species}) population ({populationEntry.Value}) to patch " +
                     $"({patch.Name}) it should be in");
+            }
+            else if (species is MicrobeSpecies && populationEntry.Value > 0)
+            {
+                patch.CurrentSnapshot.DensityScale[species] = ResourceUse.Habitat.Scale(patch, species);
             }
         }
     }
@@ -1753,6 +1776,25 @@ public class RunResults : IArchivable
 
             results[species] = new SpeciesResult(species);
         }
+    }
+
+    private double ProjectedDensity(Species species, Patch patch, long finalPopulation)
+    {
+        if (finalPopulation <= 0)
+            return 0;
+
+        double arrivals = 0;
+        foreach (var move in results[species].SpreadToPatches)
+        {
+            if (move.To != patch)
+                continue;
+
+            finalPopulation -= move.Population;
+            arrivals += move.Population * ResourceUse.Habitat.Scale(move.From, species) *
+                HabitatWater.Delivery(move.From.BiomeType, patch.BiomeType);
+        }
+
+        return arrivals + Math.Max(0, finalPopulation) * ResourceUse.Habitat.Scale(patch, species);
     }
 
     private long CountSpeciesSpreadPopulation(Species species, Patch targetPatch)
@@ -1800,7 +1842,7 @@ public class RunResults : IArchivable
 
     public class SpeciesResult : IArchivable
     {
-        public const ushort SERIALIZATION_VERSION_RESULT = 1;
+        public const ushort SERIALIZATION_VERSION_RESULT = 2;
 
         public Species Species;
 
@@ -1858,6 +1900,8 @@ public class RunResults : IArchivable
         /// </summary>
         public Dictionary<Patch, SpeciesPatchEnergyResults> EnergyResults;
 
+        internal readonly Dictionary<int, double> PreviousDensities = new();
+
         // Used only until the permanent ID is assigned. Loaded summaries already have those IDs.
         internal int RegistrationOrder;
 
@@ -1904,7 +1948,7 @@ public class RunResults : IArchivable
             if (version is > SERIALIZATION_VERSION_RESULT or <= 0)
                 throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION_RESULT);
 
-            return new SpeciesResult(reader.ReadObject<Species>(), reader.ReadObject<Dictionary<Patch, long>>(),
+            var result = new SpeciesResult(reader.ReadObject<Species>(), reader.ReadObject<Dictionary<Patch, long>>(),
                 reader.ReadObject<Dictionary<Patch, long>>(), reader.ReadObject<List<SpeciesMigration>>(),
                 reader.ReadObject<Dictionary<Patch, SpeciesPatchEnergyResults>>())
             {
@@ -1914,6 +1958,15 @@ public class RunResults : IArchivable
                 SplitFrom = reader.ReadObjectOrNull<Species>(),
                 SplitOffPatches = reader.ReadObjectOrNull<List<Patch>>(),
             };
+
+            if (version >= 2)
+            {
+                int count = reader.ReadInt32();
+                for (int i = 0; i < count; ++i)
+                    result.PreviousDensities.Add(reader.ReadInt32(), reader.ReadDouble());
+            }
+
+            return result;
         }
 
         public void WriteToArchive(ISArchiveWriter writer)
@@ -1933,6 +1986,12 @@ public class RunResults : IArchivable
             writer.WriteObjectOrNull(SplitOff);
             writer.WriteObjectOrNull(SplitFrom);
             writer.WriteObjectOrNull(SplitOffPatches);
+            writer.Write(PreviousDensities.Count);
+            foreach (var (id, density) in PreviousDensities)
+            {
+                writer.Write(id);
+                writer.Write(density);
+            }
         }
 
         public SpeciesPatchEnergyResults GetEnergyResults(Patch patch)

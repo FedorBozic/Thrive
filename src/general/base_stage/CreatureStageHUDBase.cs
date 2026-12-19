@@ -185,7 +185,7 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     private float damageEffectCurrentValue;
 
     private bool strainIsRed;
-    private long displayedPopulation = long.MinValue;
+    private double displayedPopulation = -1;
     private double displayedSupport = -1;
     private CultureInfo? populationCulture;
     private bool showingMicrobeDensity;
@@ -950,18 +950,19 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
             var patch = stage.GameWorld.Map.CurrentPatch!;
             var support = patch.CurrentSnapshot.Support;
             double density = support.Assessed ? support.Density : -1;
-            if (showingMicrobeDensity && displayedPopulation == population && displayedSupport == density &&
+            double standing = population * patch.DensityPerMember(playerSpecies);
+            if (showingMicrobeDensity && displayedPopulation == standing && displayedSupport == density &&
                 ReferenceEquals(populationCulture, CultureInfo.CurrentCulture))
             {
                 return;
             }
 
             showingMicrobeDensity = true;
-            displayedPopulation = population;
+            displayedPopulation = standing;
             displayedSupport = density;
             populationCulture = CultureInfo.CurrentCulture;
-            populationLabel.Text = MicrobePopulation.Density(population).ToString();
-            populationLabel.TooltipText = MicrobePopulation.Explain(population);
+            populationLabel.Text = MicrobePopulation.Density(standing).ToString();
+            populationLabel.TooltipText = MicrobePopulation.Explain(standing);
             if (support.Assessed)
                 populationLabel.TooltipText += "\n\n" + MicrobePopulation.DescribeSupport(patch);
 

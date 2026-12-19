@@ -7,6 +7,37 @@ using Xunit;
 public class PopulationDynamicsTests
 {
     [Theory]
+    [InlineData(0.0001, 0.565)]
+    [InlineData(500, 0.025)]
+    [InlineData(500, 500)]
+    [InlineData(0.01, 1000)]
+    public void ContinuousDensityConvergesWithoutOvershooting(double initial, double target)
+    {
+        double value = initial;
+        for (int i = 0; i < 40; ++i)
+        {
+            var next = PopulationDynamics.AdvanceDensity(value, target, 0);
+            Assert.InRange(next, Math.Min(value, target), Math.Max(value, target));
+            Assert.True(next <= 3 * value);
+            value = next;
+        }
+
+        Assert.Equal(target, value, 10);
+    }
+
+    [Fact]
+    public void FiniteFoodOnlyDelaysDeclineAndEmptyHabitatsNeedArrivals()
+    {
+        Assert.Equal(0, PopulationDynamics.AdvanceDensity(0, 1, 1));
+        Assert.Equal(0.125, PopulationDynamics.AdvanceDensity(0.5, 0, 0));
+        Assert.Equal(0.25, PopulationDynamics.AdvanceDensity(0.5, 0, 1));
+        Assert.Equal(5, PopulationDynamics.ResidentCapacity(0.5f, 1, 0.1, 0.5));
+        Assert.Equal(0, PopulationDynamics.ResidentCapacity(0.4f, 1, 0.1, 0.5));
+        Assert.Equal(0, PopulationDynamics.ResidentCapacity(0, 1, 0.001, 1));
+        Assert.Equal(0, PopulationDynamics.ResidentCapacity(0.5f, 1, 0.001, 0));
+    }
+
+    [Theory]
     [InlineData(0, 10000, 0)]
     [InlineData(5, 5, 5)]
     [InlineData(100, 101, 101)]

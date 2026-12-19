@@ -105,6 +105,7 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
     private void RebuildInfo()
     {
         var areas = -1;
+        double density = 0;
 
         if (CurrentGame != null)
         {
@@ -116,6 +117,7 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
                     patch.GetSpeciesSimulationPopulation(resident) > 0)
                 {
                     ++areas;
+                    density += patch.GetSpeciesDensity(resident);
                 }
             }
         }
@@ -132,7 +134,7 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
         if (SpeciesToShow is MicrobeSpecies && areas > 0)
         {
             mainText.ExtendedBbcode += "\n\n" + Localization.Translate("MICROBE_SAMPLE_EXPLANATION")
-                .FormatSafe(SpeciesToShow.Population / (double)areas);
+                .FormatSafe(MicrobePopulation.FormatDensity(density / areas));
         }
 
         UpdateInfoBox();

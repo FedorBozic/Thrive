@@ -25,6 +25,7 @@ internal sealed class PopulationAccounting
     public List<object> Transfers { get; } = new();
     public List<object> Rejections { get; } = new();
     public List<object> Adjustments { get; } = new();
+    public List<object> DensityTransfers { get; } = new();
 
     public IEnumerable<object> Outcomes => Results.Select(r => new
     {

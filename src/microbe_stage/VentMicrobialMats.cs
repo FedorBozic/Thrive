@@ -13,7 +13,7 @@ internal sealed class VentMicrobialMats
     private const int Size = 768;
     private const int Grid = 8;
 
-    private readonly List<(MicrobeSpecies Species, long Population)> candidates = new();
+    private readonly List<(MicrobeSpecies Species, double Population)> candidates = new();
     private readonly double total;
     private readonly long seed;
 
@@ -32,7 +32,7 @@ internal sealed class VentMicrobialMats
                 continue;
             }
 
-            var population = patch.GetSpeciesGameplayPopulation(species);
+            double population = patch.GetSpeciesGameplayPopulation(species) * patch.DensityPerMember(species);
             if (population <= 0)
                 continue;
 

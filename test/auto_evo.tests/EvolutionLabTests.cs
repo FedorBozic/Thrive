@@ -357,6 +357,15 @@ public class EvolutionLabTests
             AssertThat(root.GetProperty("Patches").GetArrayLength()).IsEqual(world.Map.Patches.Count);
             AssertThat(root.GetProperty("HabitatIterations").GetInt32()).IsGreater(0);
             AssertThat(world.Map.CurrentPatch!.CurrentSnapshot.Support.Assessed).IsTrue();
+            foreach (var patch in root.GetProperty("Patches").EnumerateArray())
+            {
+                var live = world.Map.Patches[patch.GetProperty("ID").GetInt32()];
+                foreach (var resident in live.SpeciesInPatch.Keys.OfType<MicrobeSpecies>())
+                {
+                    AssertThat(patch.GetProperty("Density").GetProperty(resident.ID.ToString()).GetDouble())
+                        .IsEqual(live.GetSpeciesDensity(resident));
+                }
+            }
 
             var reservoir = root.GetProperty("Reservoir");
             AssertThat(reservoir.GetProperty("Changes").GetArrayLength()).IsEqual(world.Map.Patches.Count);

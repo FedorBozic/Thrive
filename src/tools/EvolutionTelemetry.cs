@@ -74,6 +74,7 @@ internal static class EvolutionTelemetry
                 results.Accounting.PhotosystemTrials,
                 results.Accounting.Budgets,
                 results.Accounting.Transfers,
+                results.Accounting.DensityTransfers,
                 results.Accounting.Rejections,
                 results.Accounting.Adjustments,
                 results.Accounting.Outcomes,
@@ -146,6 +147,8 @@ internal static class EvolutionTelemetry
                 Compounds = p.Biome.Compounds.ToDictionary(c => c.Key.ToString(),
                     c => new { c.Value.Amount, c.Value.Density, c.Value.Ambient }),
                 Population = p.SpeciesInPatch.ToDictionary(s => s.Key.ID, s => s.Value),
+                Density = p.SpeciesInPatch.Keys.OfType<MicrobeSpecies>()
+                    .ToDictionary(s => s.ID, s => p.GetSpeciesDensity(s)),
                 Biomass = p.SpeciesInPatch.Where(s => s.Key is MicrobeSpecies)
                     .Sum(s => s.Value * (double)((MicrobeSpecies)s.Key).BiomassPerCell),
                 Groups = p.SpeciesInPatch.Where(s => s.Key is MicrobeSpecies)

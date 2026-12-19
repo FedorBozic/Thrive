@@ -361,8 +361,8 @@ When the world accepts a census, `HabitatBalance` uses the final food awards,
 surviving cohorts and their structural phosphorus quotas to estimate how many
 cells per microlitre the current community can sustain. It samples the diets
 before migration. The patch panel and population tooltip show the estimate
-for all species together. Integer cohorts still determine survival, migration
-and extinction. A density below one cell per microlitre can represent a
+for all species together. Integer cohorts determine founder selection
+and external population effects. A density below one cell per microlitre can represent a
 viable lineage.
 
 `HabitatWater` balances daily iron, sulfide and phosphorus inputs against
@@ -596,10 +596,52 @@ enrichments. No single composition is known for the prebiotic ocean.
   phosphate with event and world modifiers. These are assumed loads
   in receiving water. Solid phosphate deposits remain separate.
 
+##### Fractional population density
+
+A microbe lineage has two local measures. The integer sample sizes the
+founder trials and budgets used for selection. Standing density in cells/µL
+is the sample times a species-specific conversion saved in each patch.
+Version 6 patch snapshots retain this factor across saves and history.
+Older snapshots start at one. Species result version 2 also stores the
+previous local densities for the editor.
+
+After splitting the opening sample between parent and founders, use the
+same concentration per member for each. Apply this factor once to the
+competitive weight, outside the strict fitness exponent. Remove hunted
+cells once from the opening concentration. Surviving density determines
+the mass, phosphorus quota and prey fractions of the local community.
+The existing per-sample intake limits, energy ledgers and organic reservoir
+remain in selection units.
+
+When the renewal calculation converges, allocate its support back to each
+lineage according to its own accepted food awards, including partial
+iron dependence, phosphorus limitation and shared prey turnover. Use
+unrounded energy divided by individual cost. Awarded glucose can add
+temporary capacity for that interval. Mineral deposits slow decline
+without adding permanent support.
+
+For surviving concentration N and target K, an empty cohort stays empty.
+If K exceeds N, add `2N × (K − N) / (2N + K − N)`. If K is smaller,
+retain `K + (N − K) × (1 + deposit share) / 4`. These provisional rates
+apply once per Auto-Evo interval. The result changes the concentration per
+member of the selected sample. Player events then adjust density in
+proportion to changes in that sample.
+
+Moving a fraction of a sample removes that fraction of its concentration.
+Natural dispersal uses the directed water delivery factor on arrival. For
+example, vent discharge spreads through a much larger area and only 0.001
+of the outgoing concentration reaches a neighbouring non-vent sample.
+Player-directed transfers deliver the entire outgoing concentration. The
+receiving species mixes residents and arrivals. Arrivals compete next turn.
+
 ##### Demography and dispersal
 
-Starting from the resulting local count N and supported population K, the current
-balance rules are as follows.
+For the integer selection sample, start with local count N and funded capacity K.
+If the previous patch had renewable support, retain a minimum sample of five
+for an established dilute lineage whose energy can pay for the concentration
+those five represent. This exception cannot qualify a new founder, add to
+the continuous target or keep a community alive solely on its own debris.
+The sample then changes as follows.
 
 - When K exceeds N, potential recruitment is twice N and available space is K minus N.
   Multiply potential by available space, divide by their sum and round up. The result

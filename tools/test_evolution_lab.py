@@ -1054,6 +1054,18 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual(row["occupiedDensity"], 65)
         self.assertEqual(row["peakDensity"], 110)
 
+    def test_standing_density_does_not_round_or_replace_integer_selection_counts(self):
+        observation = sample(1, [100], [1, 1])
+        for patch in observation["Patches"]:
+            patch["Density"] = {key: 0.005 * count for key, count in patch["Population"].items()}
+        row, _ = summarise(observation, set(), {}, {})
+        self.assertEqual(row["population"], 100)
+        self.assertEqual(row["meanDensity"], 0.25)
+        self.assertEqual(row["occupiedDensity"], 0.5)
+        observation["Patches"][0]["Density"]["1"] = -0.1
+        with self.assertRaises(ValueError):
+            summarise(observation, set(), {}, {})
+
     def test_player_can_reach_zero_while_the_world_remains_populated(self):
         observation = sample(1, [50], [1])
         observation["Player"] = 2
@@ -1283,6 +1295,20 @@ class LabTests(unittest.TestCase):
         self.assertGreater(row["populationErrors"], 0)
         self.assertEqual(row["overdrawn"], 1)
         self.assertGreater(row["energyErrors"], 0)
+
+    def test_dilute_sample_must_pay_for_its_actual_concentration(self):
+        observation = sample(1, [5], [1])
+        outcome = dict(Patch=0, ID=1, Founder=False, Energy=0.5, Cost=1, Capacity=5, Population=5)
+        award = dict(ID=1, Founder=False, Energy=0.5)
+        observation["Accounting"] = dict(Outcomes=[outcome], Adjustments=[], Rejections=[], Transfers=[],
+                                         Budgets=[dict(Available=1, Patch=0, Unused=0.5, Awards=[award])])
+        previous = {(0, 1): 5}
+        density = {(0, 1): 0.5}
+        row = accounting_metrics(observation, previous, previous_density=density)
+        self.assertEqual((row["energyErrors"], row["diluteSamples"]), (0, 1))
+        self.assertEqual(accounting_metrics(observation, previous)["energyErrors"], 1)
+        density[0, 1] = 0.51
+        self.assertEqual(accounting_metrics(observation, previous, previous_density=density)["energyErrors"], 1)
 
     def test_founding_and_survival_share_one_local_history(self):
         observation = sample(1, [30, 25], [1])

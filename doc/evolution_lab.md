@@ -482,18 +482,27 @@ These thresholds are prompts for investigation. They have no effect on gameplay.
 
 ## Cells, biomass and groups
 
-The microbe stage estimates local density in cells per microlitre. Each patch
-contributes an equal one-microlitre sample. One simulation unit is one sampled
-cell, including every member of a bacterial colony. An initial density of
-100 cells/µL corresponds to about 5,000 cells in a 50 µL drop. The HUD shows the
-player species in the current patch, including gameplay changes. The lab uses
-the saved simulation counts for all microbe species after selection and dispersal.
+Each patch reports a `Density` mapping from microbe species ID to standing
+cells per microlitre after selection and dispersal. An initial density of
+100 cells/µL corresponds to about 5,000 cells in a 50 µL drop. The HUD shows
+the player species in the current patch, including gameplay changes. Each
+member of a bacterial colony contributes to the concentration.
 
-The global total (`population`) pools these samples. Transferring ten units
-lowers one patch by ten cells/µL and raises another by the same amount.
-This preserves existing saves, founding thresholds, death penalties and spawn
-rules. The sampling volume is a display convention. Patch water volumes are
-unknown, so the global total cannot estimate all living cells on the planet.
+`Population` holds the integer sample used for lineage selection, founding
+and external events. Its global sum (`population`) is in population units.
+The energy, structural biomass, organic stock and nutrient ledgers continue
+to describe this representative sample. Density statistics use `Density`
+where present and the previous one-cell-per-unit convention for older
+histories. Patch volumes are unknown, so summing concentrations cannot
+estimate all living cells on the planet.
+
+The habitat report includes `beforeMigration`, `departed`, `arrived`,
+`cellsPerMicrolitre` and `supportedCellsPerMicrolitre`. The signed
+`densityGap` uses the final standing concentration minus the renewable
+estimate for the accepted diets. An unassessed patch has a blank gap.
+Dispersal can change this difference even when the residents are in balance.
+Compare each census to its own support and check how much support itself
+changes before interpreting proximity as a stable equilibrium.
 
 The lab reports `meanDensity` across every patch, `occupiedDensity` across
 inhabited patches only, `occupiedPatches` and `peakDensity`. Unoccupied worlds

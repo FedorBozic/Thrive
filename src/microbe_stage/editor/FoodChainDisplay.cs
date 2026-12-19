@@ -347,7 +347,8 @@ public partial class FoodChainDisplay : Control
                     speciesResult.OldPopulationInPatches.TryGetValue(forPatch, out var oldPopulation);
 
                     resultDisplay.DisplayPopulation(
-                        autoEvoResults.GetNewSpeciesPopulationInPatch(speciesResult, forPatch), oldPopulation, true);
+                        autoEvoResults.GetNewSpeciesPopulationInPatch(speciesResult, forPatch), oldPopulation, true,
+                        localPatch: forPatch);
                     resultDisplay.HideGlobalPopulation();
 
                     // Ensure the control size doesn't blow up

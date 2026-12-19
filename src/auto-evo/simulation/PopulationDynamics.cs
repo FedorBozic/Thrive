@@ -26,6 +26,42 @@ public static class PopulationDynamics
         return population >= Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION ? population : 0;
     }
 
+    /// <summary>
+    ///   Keep a minimum representative sample if its actual concentration is affordable. This may
+    ///   retain a dilute resident but cannot increase its physical yield or admit a new founder.
+    ///   Without renewable support, recycling alone must not sustain its own minimum sample.
+    /// </summary>
+    public static long ResidentCapacity(float energy, float cost, double scale, double renewableSupport)
+    {
+        long capacity = Capacity(energy, cost);
+        const int minimum = Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
+        if (renewableSupport > 0 && capacity < minimum && scale is > 0 and < 1 && float.IsFinite(energy) &&
+            cost > 0 && energy / (double)cost >= minimum * scale)
+        {
+            return minimum;
+        }
+
+        return capacity;
+    }
+
+    /// <summary>
+    ///   Advance living cells per microlitre after splitting and predation. Recruitment needs surviving
+    ///   cells and vacant capacity. One quarter of an unsupported excess carries into the next interval.
+    ///   Finite mineral food can extend that reprieve to one half without creating permanent support.
+    /// </summary>
+    public static double AdvanceDensity(double surviving, double target, double depositShare)
+    {
+        if (surviving <= 0)
+            return 0;
+
+        if (target <= surviving)
+            return target + (surviving - target) * (0.25 + 0.25 * Math.Clamp(depositShare, 0, 1));
+
+        double potential = MaximumRecruitmentPerCell * surviving;
+        double vacancies = target - surviving;
+        return surviving + potential * vacancies / (potential + vacancies);
+    }
+
     // Keep the census threshold separate from observed mortality in the laboratory.
     internal static long BeforeViability(long initial, long capacity, long killed)
     {
