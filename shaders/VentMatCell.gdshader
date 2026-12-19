@@ -21,8 +21,34 @@ varying float distanceFade;
 
 const float LOCAL_PERSPECTIVE = 0.34;
 
+// Integrate unit tangents along the tube instead of displacing its vertices independently.
+// Nearby tufts share the same drift. Smaller travelling bends lag further behind towards the tip.
+vec3 streamerTangent(float t, float direction, float pulse, vec2 strand) {
+    float phase = strand.y * 6.283185;
+    float bend = 0.47 * sin(pulse - 4.1 * t + 0.34 * strand.x);
+    bend += 0.27 * sin(pulse * 1.39 - 8.7 * t + phase);
+    bend += 0.14 * t * sin(13.4 * t - pulse * 1.72 + 2.0 * phase);
+    float angle = direction + bend + strand.x * (0.63 - 0.44 * t);
+    float lift = 1.26 * exp(-5.7 * t) + 0.15 + 0.23 * cos(phase + pulse - 5.2 * t);
+    return normalize(vec3(cos(angle), lift, sin(angle)));
+}
+
+vec3 streamerPath(float t, float lengthAlong, vec2 root, vec2 strand, VentSite site, out vec3 tangent) {
+    vec3 flow = ventCurrent(site.seed, TIME * layerAnimateSpeed);
+    float plume = 1.0 - smoothstep(8.0, 28.0, length(site.offset));
+    vec2 current = mix(vec2(0.53, -0.37), flow.xy, plume);
+    float turn = 0.74 * sin(dot(root, vec2(0.035, 0.057))) + 0.33 * sin(root.x * 0.19);
+    float direction = atan(current.y, current.x) + turn;
+    float pulse = TIME * layerAnimateSpeed * (2.4 + 1.3 * plume) + dot(root, vec2(0.12, -0.075));
+    vec3 path = vec3(0.0);
+    for (int i = 0; i < 6; ++i)
+        path += streamerTangent(t * (float(i) + 0.5) / 6.0, direction, pulse, strand);
+    tangent = streamerTangent(t, direction, pulse, strand);
+    return path * (t * lengthAlong / 6.0);
+}
+
 void vertex() {
-    // A single batch follows the camera. Wrap whole cells in mat coordinates, never
+    // Both batches follow the camera. Wrap whole cells in mat coordinates, never
     // individual vertices, so crossing a repeat cannot stretch a capsule across the bed.
     vec2 origin = MODELVIEW_MATRIX[3].xy * vec2(1.0, -1.0);
     vec2 delta = origin - MAT_ROTATION * worldPos;
@@ -37,31 +63,9 @@ void vertex() {
     // Outer cells on the lit side of the column receive more light than the sheltered core.
     exposure = clamp(0.62 + 0.36 * dot(layer, VENT_KEY.xz) / max(0.001, radius), 0.18, 1.0);
     bool gel = INSTANCE_CUSTOM.w < -0.5;
-    float aspect = length(axis) / radius;
-    axis = transpose(MAT_ROTATION) * normalize(axis);
-    vec2 side = vec2(-axis.y, axis.x);
+    bool streamer = INSTANCE_CUSTOM.w > 1.5;
+    float span = length(axis);
 
-    // Extend the poles of a low-resolution sphere, then bend and taper it
-    // with the same coefficients as the cells painted onto the rock.
-    vec3 unit = gel ? VERTEX : vec3(VERTEX.y, -VERTEX.x, VERTEX.z);
-    float along = unit.x + (aspect - 1.0) * clamp(4.0 * unit.x, -1.0, 1.0);
-    float pole = (along / aspect) * (along / aspect);
-    float across = unit.z * (1.0 - INSTANCE_CUSTOM.y * pole) - INSTANCE_CUSTOM.x * (pole - 0.35);
-    // The same mesh also encloses the colony in two overlapping volumes of hydrated
-    // matrix. Broaden the upper shoulder and break up the outline around the cells.
-    float thickness = 0.74 * radius;
-    if (gel) {
-        float phase = INSTANCE_CUSTOM.z * 6.283185;
-        float bulge = 1.0 + INSTANCE_CUSTOM.y * unit.y + 0.14 * sin(3.8 * unit.x + phase)
-            * cos(3.7 * unit.z + 2.2 * unit.y);
-        along = unit.x * aspect * bulge;
-        across = unit.z * bulge;
-        thickness = INSTANCE_CUSTOM.x;
-    }
-
-    // A cell sits on the shelf as a unit. Let the ends follow a gentle incline
-    // without draping the membrane down every step in the rock beneath it.
-    vec2 local = (axis * along + side * across) * radius;
     vec2 p = worldPos + centre;
     vec2 uv = p / 256.0 + 0.5 / vec2(textureSize(bedMap, 0));
     vec2 ground = textureLod(bedMap, uv, 0.0).rg;
@@ -71,36 +75,92 @@ void vertex() {
     float clearance = 15.0 - bedDistance - bottom;
     float scale = clamp((clearance - 1.3) / max(0.001, towerHeight), 0.0, 1.0);
     float anchor = bottom + (towerHeight > 0.001 ? elevation * scale : radius * 0.35);
-    float under = textureLod(bedMap, uv + local / 256.0, 0.0).r;
-    float limit = 0.34 * length(local);
-    float tilt = towerHeight > 0.001 ? 0.0 : clamp((under - ground.x) * 0.5, -limit, limit);
-    float height = anchor + tilt + thickness * unit.y * scale;
-    vec2 offset = centre + layer + local;
-    vec3 point = vec3(offset.x, -offset.y, height);
-    VERTEX = point;
-    POSITION = projectBed(point, PROJECTION_MATRIX);
-
-    // Retain depth testing and full parallax between cells. Use weak perspective
-    // within each small shell to avoid radial stretching at the edge of the view.
-    POSITION.xy *= mix(height / anchor, 1.0, gel ? 1.0 : LOCAL_PERSPECTIVE);
-    distanceFade = ventMatDistance(bedDistance + anchor, centre / -anchor);
-    if (detail <= 0.0 || scale <= 0.0)
-        POSITION = vec4(0.0, 0.0, 0.0, 1.0);
-
-    vec2 facing = axis * unit.x + side * unit.z;
-    NORMAL = vec3(facing.x, -facing.y, gel ? unit.y * radius / thickness : unit.y);
-    cellPosition = vec2(along, unit.z);
-    shell = vec3(along / aspect, unit.z, unit.y);
     traits = INSTANCE_CUSTOM.zw;
     coverage = detail * smoothstep(0.31, 0.79, ground.y) * (1.0 - smoothstep(0.12, 0.49, abs(fault)));
+
+    if (streamer) {
+        // The base uses the very same shelf sample, tilt-free anchor and offset as its host cell.
+        float t = 0.5 + 0.5 * VERTEX.y;
+        vec2 ringPos = VERTEX.xz;
+        VentSite source = nearestVent(p + layer);
+        vec3 tangent;
+        vec3 path = streamerPath(t, span, p, INSTANCE_CUSTOM.yz, source, tangent);
+        float headroom = max(0.1, 15.0 - bedDistance - anchor - 0.65);
+        float compression = exp(-path.y / headroom);
+        float rise = headroom * (1.0 - compression);
+        tangent.y *= compression;
+        vec3 lateral = normalize(vec3(-tangent.z, 0.0, tangent.x));
+        vec3 ring = lateral * VERTEX.x + cross(lateral, normalize(tangent)) * VERTEX.z;
+        float width = radius * (1.0 - 0.53 * t * t) * (1.0 - smoothstep(0.95, 1.0, t));
+        width *= 1.0 + 0.12 * sin(span * t * 2.1 + INSTANCE_CUSTOM.z * 13.0);
+        vec3 delta3 = path + ring * width;
+        vec2 end = centre + layer + delta3.xz;
+        VERTEX = vec3(end.x, -end.y, anchor + rise + ring.y * width);
+        POSITION = projectBed(VERTEX, PROJECTION_MATRIX);
+        NORMAL = vec3(ring.x, -ring.z, ring.y);
+        shell = vec3(t, ringPos);
+        cellPosition = vec2(t * span / (2.6 * radius * INSTANCE_CUSTOM.x), ringPos.x);
+        distanceFade = ventMatDistance(bedDistance + VERTEX.z, end / VERTEX.z);
+        // Fade the whole tuft with the attachment site, even if a tip crosses a hot outlet.
+        coverage *= smoothstep(4.0, 9.0, length(source.offset / source.scale));
+    } else {
+        float aspect = span / radius;
+        axis = transpose(MAT_ROTATION) * normalize(axis);
+        vec2 side = vec2(-axis.y, axis.x);
+
+        // Extend the poles of a low-resolution sphere, then bend and taper it
+        // with the same coefficients as the cells painted onto the rock.
+        vec3 unit = gel ? VERTEX : vec3(VERTEX.y, -VERTEX.x, VERTEX.z);
+        float along = unit.x + (aspect - 1.0) * clamp(4.0 * unit.x, -1.0, 1.0);
+        float pole = (along / aspect) * (along / aspect);
+        float across = unit.z * (1.0 - INSTANCE_CUSTOM.y * pole) - INSTANCE_CUSTOM.x * (pole - 0.35);
+        // The same mesh also encloses the colony in two overlapping volumes of hydrated
+        // matrix. Broaden the upper shoulder and break up the outline around the cells.
+        float thickness = 0.74 * radius;
+        if (gel) {
+            float phase = INSTANCE_CUSTOM.z * 6.283185;
+            float bulge = 1.0 + INSTANCE_CUSTOM.y * unit.y + 0.20 * sin(4.5 * unit.x + phase)
+                * cos(3.7 * unit.z + 2.2 * unit.y);
+            along = unit.x * aspect * bulge + 0.26 * unit.y * sin(phase);
+            across = unit.z * bulge;
+            thickness = INSTANCE_CUSTOM.x;
+        }
+
+        // A cell sits on the shelf as a unit. Let the ends follow a gentle incline
+        // without draping the membrane down every step in the rock beneath it.
+        vec2 local = (axis * along + side * across) * radius;
+        float under = textureLod(bedMap, uv + local / 256.0, 0.0).r;
+        float limit = 0.34 * length(local);
+        float tilt = towerHeight > 0.001 ? 0.0 : clamp((under - ground.x) * 0.5, -limit, limit);
+        float height = anchor + tilt + thickness * unit.y * scale;
+        vec2 offset = centre + layer + local;
+        vec3 point = vec3(offset.x, -offset.y, height);
+        VERTEX = point;
+        POSITION = projectBed(point, PROJECTION_MATRIX);
+
+        // Retain depth testing and full parallax between cells. Use weak perspective
+        // within each small shell to avoid radial stretching at the edge of the view.
+        POSITION.xy *= mix(height / anchor, 1.0, gel ? 1.0 : LOCAL_PERSPECTIVE);
+        distanceFade = ventMatDistance(bedDistance + anchor, centre / -anchor);
+
+        vec2 facing = axis * unit.x + side * unit.z;
+        NORMAL = vec3(facing.x, -facing.y, gel ? unit.y * radius / thickness : unit.y);
+        cellPosition = vec2(along, unit.z);
+        shell = vec3(along / aspect, unit.z, unit.y);
+    }
+
+    if (detail <= 0.0 || scale <= 0.0)
+        POSITION = vec4(0.0, 0.0, 0.0, 1.0);
 }
 
 void fragment() {
     vec2 p = worldPos + vec2(VERTEX.x, -VERTEX.y);
-    VentSite site = nearestVent(p);
-    float reach = length(site.offset / site.scale);
-    float cool = smoothstep(4.0, 9.0, reach);
-    float opacity = coverage * cool;
+    bool streamer = traits.y > 1.5;
+    float opacity = coverage;
+    if (!streamer) {
+        VentSite site = nearestVent(p);
+        opacity *= smoothstep(4.0, 9.0, length(site.offset / site.scale));
+    }
     vec2 footprint = fwidth(cellPosition);
     float pixel = max(footprint.x, footprint.y);
     if (opacity < 0.01)
@@ -108,7 +168,7 @@ void fragment() {
 
     vec3 n = normalize(vec3(NORMAL.x, NORMAL.z, -NORMAL.y));
     bool gel = traits.y < -0.5;
-    float perspective = gel ? 1.0 : LOCAL_PERSPECTIVE;
+    float perspective = gel || streamer ? 1.0 : LOCAL_PERSPECTIVE;
     vec3 eye = normalize(vec3(-VERTEX.x * perspective, -VERTEX.z, VERTEX.y * perspective));
     float face = max(dot(n, VENT_KEY), 0.0);
     float grazing = 1.0 - clamp(dot(n, eye), 0.0, 1.0);
@@ -122,7 +182,7 @@ void fragment() {
     // already filters out individual inclusions, so skip those samples entirely.
     vec2 inner = cellPosition + 0.09 * eye.xz * shell.z;
     float resolved = (1.0 - smoothstep(0.13, 0.42, pixel)) * (1.0 - 0.34 * distanceFade);
-    if (!gel && resolved > 0.0) {
+    if (!gel && !streamer && resolved > 0.0) {
         vec2 q = inner + vec2(19.0, 37.0) * seed;
         vec3 content = packedInterior(q, pixel, length(shell.xy), pigment, 0.48);
         vec4 vesicle = inclusions(q * 1.04, pixel * 1.04, true);
@@ -170,6 +230,27 @@ void fragment() {
         colour += vec3(0.46, 0.85, 0.97) * (0.36 * specular * veil + 0.36 * fleck * fringe + 0.10 * threads);
         alpha = 0.135 + 0.16 * veil + 0.39 * fringe + 0.12 * specular + 0.24 * fleck;
         alpha *= 1.0 - smoothstep(0.81, 1.0, grazing) * 0.82;
+    }
+    // Darker, more opaque sheltered cores give way to fresh, clear growth at the edges.
+    float coreShade = COLOR.a * (1.0 - 0.74 * sunlit) * smoothstep(0.0, 0.18, colony);
+    colour *= 1.0 - 0.61 * coreShade;
+    alpha += 0.21 * coreShade - 0.08 * (1.0 - COLOR.a);
+    if (streamer) {
+        // Short cellular compartments enclosed in a longer translucent sheath. Suppress
+        // unresolved cross walls to keep the distant forest from flickering in motion.
+        float segment = cellPosition.x + seed;
+        segment += 0.12 * sin(1.68 * segment + 5.4 * seed);
+        float visible = 1.0 - smoothstep(0.16, 0.56, footprint.x);
+        float end = abs(fract(segment) - 0.5);
+        float wall = smoothstep(0.34, 0.48, end) * visible;
+        float granule = texture(detailNoise, vec2(segment * 0.037, cellPosition.y * 0.041 + seed)).r;
+        float inclusion = smoothstep(0.39, 0.78, granule) * visible;
+        vec3 sheath = mix(vec3(0.38, 0.79, 0.87), scatter, 0.57);
+        vec3 core = mix(vec3(0.19, 0.23, 0.12), pigment, 0.75);
+        colour = core * (0.058 + 0.30 * inclusion) * (0.38 + face);
+        colour += sheath * (0.042 + 0.28 * rim + 0.155 * wall + 0.42 * specular);
+        colour *= 0.56 + 0.37 * face + 0.44 * smoothstep(0.0, 0.27, shell.x);
+        alpha = (0.34 + 0.26 * rim + 0.13 * wall + 0.17 * inclusion) * (1.0 - 0.24 * shell.x);
     }
     colour *= matTransmission(distanceFade);
     float path = clamp((15.0 - bedDistance - VERTEX.z) / 15.0, 0.12, 1.0);

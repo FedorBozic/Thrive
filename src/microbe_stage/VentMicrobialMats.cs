@@ -21,8 +21,9 @@ internal sealed class VentMicrobialMats
     {
         seed = patch.DynamicDataSeed ^ ((long)patch.ID << 32);
 
-        // TODO: When encrusting evolves as a trait, use the real attachment rules here and reserve
-        // the interactive wall surfaces for living encrusters. These distant copies remain scenery.
+        // TODO: Replace the shared sessile/population proxy with separate attachment, EPS and
+        // streamer suitability rules when those traits evolve. Keep interactive walls for real
+        // encrusters. Both kinds of scenery must still come from living patch residents.
         foreach (var species in patch.SpeciesInPatch.Keys)
         {
             if (species is not MicrobeSpecies microbe || species.Obsolete ||
@@ -48,10 +49,9 @@ internal sealed class VentMicrobialMats
         return GraphicsPresets.GetPreset(settings) is GraphicsPresets.Preset.High or GraphicsPresets.Preset.VeryHigh;
     }
 
-    internal static MultiMesh CreateModels(List<Cell> cells)
+    internal static MultiMesh CreateModels(List<Cell> cells, bool streamers = false)
     {
-        // Deform a shared sphere into the species' curved capsule in the vertex shader.
-        // The whole repeating mat is one draw, including the irregular edges of each lobe.
+        // One batch of capsules and matrix, plus one batch of hollow tubes for the whole forest.
         // Translucent instances within a MultiMesh are drawn in buffer order, from bed to crown.
         cells.Sort(static (a, b) => a.SurfaceHeight.CompareTo(b.SurfaceHeight));
         var models = new MultiMesh
@@ -59,7 +59,18 @@ internal sealed class VentMicrobialMats
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
             UseColors = true,
             UseCustomData = true,
-            Mesh = new SphereMesh { Radius = 1, Height = 2, RadialSegments = 14, Rings = 7 },
+            Mesh = streamers ?
+                new CylinderMesh
+                {
+                    TopRadius = 1,
+                    BottomRadius = 1,
+                    Height = 2,
+                    RadialSegments = 6,
+                    Rings = 27,
+                    CapTop = false,
+                    CapBottom = false,
+                }
+                : new SphereMesh { Radius = 1, Height = 2, RadialSegments = 14, Rings = 7 },
             InstanceCount = cells.Count,
         };
 
@@ -118,7 +129,7 @@ internal sealed class VentMicrobialMats
         return null;
     }
 
-    internal Image? Bake(List<Cell>? models = null)
+    internal Image? Bake(List<Cell>? models = null, List<Cell>? streamers = null)
     {
         if (candidates.Count == 0)
             return null;
@@ -138,7 +149,10 @@ internal sealed class VentMicrobialMats
 
                 var center = new Vector2(x + random.NextSingle(), z + random.NextSingle()) * (Size / Grid);
                 if (Pick(random.NextDouble()) is { } species)
-                    DrawMat(pixels, details, center, species, models, growth);
+                {
+                    // Keep the host species of each lobe. A eukaryotic mat cannot seed bacterial filaments.
+                    DrawMat(pixels, details, center, species, models, growth, species.IsBacteria ? streamers : null);
+                }
             }
         }
 
@@ -148,7 +162,7 @@ internal sealed class VentMicrobialMats
     }
 
     private static void DrawMat(byte[] pixels, Random random, Vector2 center, MicrobeSpecies species,
-        List<Cell>? models, Random? growth)
+        List<Cell>? models, Random? growth, List<Cell>? streamers)
     {
         var pigment = Photosynthesis.CellPigment(species.Organelles.Organelles);
         var tint = species.Colour.Lerp(new Color(pigment.X, pigment.Y, pigment.Z), pigment.W * 0.8f);
@@ -181,7 +195,7 @@ internal sealed class VentMicrobialMats
                 models);
 
             if (models != null && growth != null && (i == 0 || growth.NextSingle() < 0.46f))
-                BuildTower(models, models[first], growth);
+                BuildTower(models, models[first], growth, -heading, streamers);
         }
     }
 
@@ -238,7 +252,8 @@ internal sealed class VentMicrobialMats
         }
     }
 
-    private static void BuildTower(List<Cell> models, Cell founder, Random random)
+    private static void BuildTower(List<Cell> models, Cell founder, Random random, Vector2 branch,
+        List<Cell>? streamers)
     {
         // Use the cell at the centre of this lobe as the template for every layer, including its
         // pigment, curvature and taper. Leave channels between towers and vary the width of the crown.
@@ -254,17 +269,29 @@ internal sealed class VentMicrobialMats
         float stalk = height - cap;
         float top = height + cap + radius;
 
+        // A stable visual maturity for the whole lobe, independent of generation or population.
+        // Extend an asymmetric shoulder back along the existing branch towards its parent.
+        float maturity = founder.Shape.B;
+        var tint = new Color(founder.Tint, maturity);
+        var shoulder = branch * (spread * (0.52f + 0.86f * maturity));
+
         // Overlapping volumes of extracellular polymeric substances (EPS) form the narrower
         // stalk and the lobed cap. A negative fourth component selects the matrix shader.
-        AddLayer(Vector2.Zero, stalk * 0.49f, spread * 0.87f, 1.0f, phase,
-            new Color(stalk * 0.73f, 0.07f, random.NextSingle(), -1));
-        AddLayer(Vector2.Zero, height - cap * 0.38f, spread * 1.23f, 1.15f, phase,
-            new Color(cap * 1.65f, 0.29f, random.NextSingle(), -1));
+        models.Add(Layer(Vector2.Zero, stalk * 0.49f, spread * 0.87f, 1.0f, phase,
+            new Color(stalk * 0.73f, 0.07f, random.NextSingle(), -1)));
+        models.Add(Layer(Vector2.Zero, height - cap * 0.38f, spread * 1.23f, 1.15f, phase,
+            new Color(cap * 1.52f, 0.29f, random.NextSingle(), -1)));
+        models.Add(Layer(shoulder, stalk * 0.74f, spread * 0.72f, 1.5f, branch.Angle(),
+            new Color(cap * 1.27f, 0.12f, maturity, -1)));
 
         // Stagger the cells around the column, then curl out over the cap. Scatter both the
         // angle and height to break up regular rings without losing the spaces between cells.
         int sides = (int)MathF.Ceiling(stalk / radius * 2.4f);
         int crown = (int)MathF.Ceiling(2.4f * MathUtils.Square(spread / width));
+
+        // Only some crowns carry tufts. Reuse the variation sampled for each cell so enabling
+        // or omitting the second batch never changes the species, placement or geometry of a mat.
+        int tuft = maturity > 0.25f ? Math.Min(crown, 3 + (int)(maturity * 6)) : 0;
         float angle = phase;
         for (int i = 0; i < sides + crown; ++i)
         {
@@ -274,13 +301,36 @@ internal sealed class VentMicrobialMats
             float elevation = i < sides ? stalk * t : height + cap * (0.65f - fraction * fraction);
             float reach = spread * fraction * (0.80f + 0.32f * random.NextSingle());
             var offset = Vector2.FromAngle(angle) * reach;
+            float towardsBranch = Math.Max(0, offset.Dot(branch) / spread);
+            offset += shoulder * towardsBranch * 0.69f;
+            elevation *= 1 - 0.31f * towardsBranch;
             var traits = founder.Shape;
             traits.B = random.NextSingle();
             float size = radius * (0.75f + 0.25f * random.NextSingle());
-            AddLayer(offset, elevation, size, aspect, angle + 1.1f + random.NextSingle(), traits);
+            models.Add(Layer(offset, elevation, size, aspect, angle + 1.1f + random.NextSingle(), traits));
+
+            if (streamers != null && i >= sides && i < sides + tuft)
+            {
+                float length = (4.0f + 14.0f * traits.B) * (0.6f + 0.64f * maturity);
+                float thickness = Math.Clamp(size * (0.23f + 0.13f * MathF.Cos(angle)), 0.046f, 0.21f);
+
+                // The tube starts at this exact crown cell. Its first axis carries the length,
+                // and the fourth custom channel distinguishes it from cells and matrix.
+                var data = new Color(aspect, MathF.Sin(angle), traits.B, 2);
+                streamers.Add(Layer(offset, elevation, thickness, length / thickness, angle, data));
+
+                // Fine companions initially follow the same bend, then separate downstream.
+                if (thickness > 0.085f && traits.B > 0.4f)
+                {
+                    data.G += 0.19f;
+                    data.B += 0.075f;
+                    float fine = thickness * 0.54f;
+                    streamers.Add(Layer(offset, elevation, fine, 0.88f * length / fine, angle, data));
+                }
+            }
         }
 
-        void AddLayer(Vector2 offset, float elevation, float size, float elongation, float rotation, Color shape)
+        Cell Layer(Vector2 offset, float elevation, float size, float elongation, float rotation, Color shape)
         {
             // Keep a single bed anchor so the whole tower wraps and fades together. The shader
             // reads the lateral offset from the up axis and the clearance needed from the third axis.
@@ -289,7 +339,7 @@ internal sealed class VentMicrobialMats
             var basis = new Basis(axis * (size * elongation), new Vector3(offset.X, size, offset.Y),
                 axis.Cross(Vector3.Up) * (size + top));
             var transform = new Transform3D(basis, founder.Transform.Origin + Vector3.Up * elevation);
-            models.Add(new Cell(transform, founder.Tint, shape));
+            return new Cell(transform, tint, shape);
         }
     }
 

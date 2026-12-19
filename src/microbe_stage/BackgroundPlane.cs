@@ -351,7 +351,8 @@ public partial class BackgroundPlane : Node3D
 
         var cells = ventMats != null && VentMicrobialMats.UseModels(Settings.Instance) ?
             new List<VentMicrobialMats.Cell>() : null;
-        using var image = ventMats?.Bake(cells);
+        var streamers = cells == null ? null : new List<VentMicrobialMats.Cell>();
+        using var image = ventMats?.Bake(cells, streamers);
         if (image == null)
             ventMats = null;
 
@@ -361,6 +362,29 @@ public partial class BackgroundPlane : Node3D
                 matModels = CreateVentModels(ventMaterial);
 
             matModels.Multimesh = VentMicrobialMats.CreateModels(cells);
+            var forest = matModels.GetNodeOrNull<MultiMeshInstance3D>("VentStreamers");
+            if (streamers is { Count: > 0 })
+            {
+                if (forest == null)
+                {
+                    // Inherit wrapping, visibility, camera compensation and lifetime from the mats.
+                    forest = new MultiMeshInstance3D
+                    {
+                        Name = "VentStreamers",
+                        MaterialOverride = matMaterial,
+                        CustomAabb = matModels.CustomAabb,
+                        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                    };
+
+                    matModels.AddChild(forest);
+                }
+
+                forest.Multimesh = VentMicrobialMats.CreateModels(streamers, true);
+            }
+            else
+            {
+                forest?.DetachAndQueueFree();
+            }
         }
         else
         {

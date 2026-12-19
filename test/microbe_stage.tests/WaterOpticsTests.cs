@@ -543,7 +543,10 @@ public class WaterOpticsTests
             plane._Process(1.1);
             var models = (MultiMeshInstance3D)plane.FindChild("VentMatCells", true, false);
             AssertThat(models.Multimesh.InstanceCount).IsGreater(0);
-            AssertThat(models.GetChildCount()).IsEqual(0);
+            var forest = models.GetNode<MultiMeshInstance3D>("VentStreamers");
+            AssertThat(forest.Multimesh.InstanceCount).IsGreater(0);
+            AssertThat(forest.MaterialOverride).IsSame(models.MaterialOverride);
+            AssertThat(forest.Multimesh.Mesh).IsInstanceOf<CylinderMesh>();
             AssertThat(rock.GetShaderParameter("raisedMats").AsBool()).IsTrue();
             var material = (ShaderMaterial)models.MaterialOverride;
             AssertThat(material.GetShaderParameter("bedMap").As<Texture2D>().GetSize()).IsEqual(new Vector2(512, 512));
@@ -568,6 +571,7 @@ public class WaterOpticsTests
             plane.PlaneOffset = -83;
             plane._Process(0);
             AssertThat(models.Visible).IsFalse();
+            AssertThat(forest.IsVisibleInTree()).IsFalse();
             plane.PlaneOffset = -19;
             plane._Process(0);
             AssertThat(models.Visible).IsTrue();
@@ -582,7 +586,18 @@ public class WaterOpticsTests
 
             GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.High, settings);
             plane.SetBackground(vents, patch: patch);
+            AssertThat(plane.FindChild("VentStreamers", true, false)).IsNotNull();
+
+            // A neighbouring patch can keep its eukaryotic mat without retaining old bacterial streamers.
+            var adjacent = CreatePatch("aavolcanic_vent", BiomeType.Vents, 3);
+            var eukaryote = SimulationCacheTestFixtures.CreateMicrobe(4, "Attached", "single", "cytoplasm", "nucleus");
+            eukaryote.ModifiableBehaviour.Activity = 0;
+            eukaryote.IsBacteria = false;
+            adjacent.AddSpecies(eukaryote, 50);
+            plane.QueueBackground(vents, default, adjacent);
             AssertThat(plane.FindChild("VentMatCells", true, false)).IsNotNull();
+            AssertThat(plane.FindChild("VentStreamers", true, false)).IsNull();
+
             plane.QueueBackground(vents, default, CreatePatch("aavolcanic_vent", BiomeType.Vents, 2));
             AssertThat(plane.FindChild("VentMatCells", true, false)).IsNull();
             plane.SetBackground(vents, patch: patch);
@@ -668,6 +683,39 @@ public class WaterOpticsTests
         AssertThat(new VentMicrobialMats(patch).Bake(models)).IsNull();
         AssertThat(models.Count).IsEqual(0);
         AssertThat(patch.GetSpeciesGameplayPopulation(resident)).IsEqual(20L);
+    }
+
+    [TestCase]
+    public void VentStreamersStayAttachedToResidentBacteria()
+    {
+        var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
+        var settler = SimulationCacheTestFixtures.CreateMicrobe(2, "Settler", "single", "cytoplasm");
+        var swimmer = SimulationCacheTestFixtures.CreateMicrobe(3, "Swimmer", "single", "cytoplasm");
+        settler.ModifiableBehaviour.Activity = 0;
+        swimmer.ModifiableBehaviour.Activity = Constants.SESSILE_ACTIVITY_THRESHOLD;
+        settler.Colour = new Color(0.16f, 0.9f, 0.52f);
+        settler.Morphology = new MorphologySettings(45, 12, -17);
+        patch.AddSpecies(settler, 30);
+        patch.AddSpecies(swimmer, 100000);
+
+        var models = new List<VentMicrobialMats.Cell>();
+        var strands = new List<VentMicrobialMats.Cell>();
+        using var image = new VentMicrobialMats(patch).Bake(models, strands);
+        AssertThat(strands.Count).IsGreater(0);
+        var hosts = models.Where(m => m.Shape.A == 1 && m.Transform.Origin.Y > 0)
+            .Select(m => (m.Transform.Origin, m.Transform.Basis.Y.X, m.Transform.Basis.Y.Z, m.Tint)).ToHashSet();
+        AssertThat(strands.TrueForAll(s => hosts.Contains((s.Transform.Origin, s.Transform.Basis.Y.X,
+            s.Transform.Basis.Y.Z, s.Tint)) && s.Tint.G > s.Tint.R)).IsTrue();
+
+        var repeat = new List<VentMicrobialMats.Cell>();
+        using var repeated = new VentMicrobialMats(patch).Bake(repeat);
+        AssertThat(repeat.SequenceEqual(models)).IsTrue();
+
+        patch.UpdateSpeciesGameplayPopulation(settler, 0);
+        strands.Clear();
+        models.Clear();
+        AssertThat(new VentMicrobialMats(patch).Bake(models, strands)).IsNull();
+        AssertThat(strands.Count).IsEqual(0);
     }
 
     private static Patch CreatePatch(string name, BiomeType type, int id)
