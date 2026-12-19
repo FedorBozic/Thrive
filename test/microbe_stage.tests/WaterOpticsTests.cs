@@ -522,6 +522,14 @@ public class WaterOpticsTests
             tree.Root.AddChild(plane);
             var parameters = SimulationParameters.Instance;
             var vents = parameters.GetBackground("vent");
+            var terrain = new Node();
+            plane.AddChild(terrain);
+            plane.SetTerrainRoot(terrain);
+            var path = parameters.GetVisualResource(VisualResourceIdentifier.PyriteTerrain1).NormalQualityPath;
+            using var pyrite = GD.Load<PackedScene>(path);
+            var crystal = pyrite.Instantiate<Node3D>();
+            terrain.AddChild(crystal);
+            var face = crystal.GetChild<MeshInstance3D>(0);
             var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
             var settler = SimulationCacheTestFixtures.CreateMicrobe(2, "Settler", "single", "cytoplasm");
             settler.ModifiableBehaviour.Activity = 0;
@@ -544,6 +552,15 @@ public class WaterOpticsTests
             var models = (MultiMeshInstance3D)plane.FindChild("VentMatCells", true, false);
             AssertThat(models.Multimesh.InstanceCount).IsGreater(0);
             var forest = models.GetNode<MultiMeshInstance3D>("VentStreamers");
+            var wall = models.GetNode<MultiMeshInstance3D>("VentGarden");
+            var fringe = face.GetNode<MultiMeshInstance3D>("VentGarden");
+            AssertThat(fringe.MaterialOverride).IsSame(wall.MaterialOverride);
+            AssertThat(fringe.Multimesh.InstanceCount).IsGreater(0);
+
+            var spawned = pyrite.Instantiate<Node3D>();
+            terrain.AddChild(spawned);
+            AssertThat(spawned.GetChild(0).GetNode<MultiMeshInstance3D>("VentGarden").Multimesh)
+                .IsSame(fringe.Multimesh);
             AssertThat(forest.Multimesh.InstanceCount).IsGreater(0);
             AssertThat(forest.MaterialOverride).IsSame(models.MaterialOverride);
             AssertThat(forest.Multimesh.Mesh).IsInstanceOf<CylinderMesh>();
@@ -572,6 +589,7 @@ public class WaterOpticsTests
             plane._Process(0);
             AssertThat(models.Visible).IsFalse();
             AssertThat(forest.IsVisibleInTree()).IsFalse();
+            AssertThat(wall.IsVisibleInTree()).IsFalse();
             plane.PlaneOffset = -19;
             plane._Process(0);
             AssertThat(models.Visible).IsTrue();
@@ -581,6 +599,7 @@ public class WaterOpticsTests
             AssertThat(plane.FindChild("VentMatCells", true, false)).IsNull();
             AssertThat(rock.GetShaderParameter("hasMats").AsBool()).IsTrue();
             AssertThat(rock.GetShaderParameter("raisedMats").AsBool()).IsFalse();
+            AssertThat(plane.FindChild("VentGarden", true, false)).IsNull();
             AssertThat(blur.GetShaderParameter("matMask").As<Texture2D>()).IsNull();
             AssertThat(blur.GetShaderParameter("matView").AsVector3()).IsEqual(Vector3.Zero);
 
@@ -597,6 +616,7 @@ public class WaterOpticsTests
             plane.QueueBackground(vents, default, adjacent);
             AssertThat(plane.FindChild("VentMatCells", true, false)).IsNotNull();
             AssertThat(plane.FindChild("VentStreamers", true, false)).IsNull();
+            AssertThat(plane.FindChild("VentGarden", true, false)).IsNull();
 
             plane.QueueBackground(vents, default, CreatePatch("aavolcanic_vent", BiomeType.Vents, 2));
             AssertThat(plane.FindChild("VentMatCells", true, false)).IsNull();
@@ -716,6 +736,36 @@ public class WaterOpticsTests
         models.Clear();
         AssertThat(new VentMicrobialMats(patch).Bake(models, strands)).IsNull();
         AssertThat(strands.Count).IsEqual(0);
+    }
+
+    [TestCase]
+    public void HangingGardensStayOnTheSameExposedWallWhenTheCameraMoves()
+    {
+        var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
+        var settler = SimulationCacheTestFixtures.CreateMicrobe(2, "Settler", "single", "cytoplasm");
+        settler.ModifiableBehaviour.Activity = 0;
+        patch.AddSpecies(settler, 20);
+        var residents = new VentMicrobialMats(patch);
+
+        const int width = 81;
+        var samples = new byte[width * width];
+        var origin = new Vector2I(-40, -40);
+        AssertThat(VentGardens.CreateWalls(residents, Vector2I.Zero, samples, width, origin).Count).IsEqual(0);
+
+        // The swimming boundary lies halfway across the square, with open water to the right.
+        for (int i = 0; i < samples.Length; ++i)
+            samples[i] = i % width <= 40 ? (byte)233 : (byte)190;
+
+        var garden = VentGardens.CreateWalls(residents, Vector2I.Zero, samples, width, origin);
+        AssertThat(garden.Count).IsGreater(0);
+        AssertThat(garden.TrueForAll(s => s.Transform.Origin.X == 0.5f * VentGeology.Spacing &&
+            s.Transform.Origin.Y == 0 && s.Transform.Basis.X == Vector3.Right)).IsTrue();
+        var shifted = VentGardens.CreateWalls(residents, new Vector2I(9, 0), samples, width, origin);
+        AssertThat(shifted.SequenceEqual(garden)).IsTrue();
+
+        patch.UpdateSpeciesGameplayPopulation(settler, 0);
+        residents = new VentMicrobialMats(patch);
+        AssertThat(VentGardens.CreateWalls(residents, Vector2I.Zero, samples, width, origin).Count).IsEqual(0);
     }
 
     private static Patch CreatePatch(string name, BiomeType type, int id)

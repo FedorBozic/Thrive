@@ -39,11 +39,18 @@ vec3 streamerPath(float t, float lengthAlong, vec2 root, vec2 strand, VentSite s
     vec2 current = mix(vec2(0.53, -0.37), flow.xy, plume);
     float turn = 0.74 * sin(dot(root, vec2(0.035, 0.057))) + 0.33 * sin(root.x * 0.19);
     float direction = atan(current.y, current.x) + turn;
+    // Short turf bristles fan out near the rock. The longest bundles turn back on
+    // themselves, with different phases along neighbouring strands.
+    float tangled = smoothstep(15.0, 28.0, lengthAlong);
+    direction += strand.x * (1.0 - smoothstep(2.0, 5.0, lengthAlong));
     float pulse = TIME * layerAnimateSpeed * (2.4 + 1.3 * plume) + dot(root, vec2(0.12, -0.075));
+    float curl = tangled * (1.72 * strand.x + 0.48 * sin(pulse * 0.71));
     vec3 path = vec3(0.0);
-    for (int i = 0; i < 6; ++i)
-        path += streamerTangent(t * (float(i) + 0.5) / 6.0, direction, pulse, strand);
-    tangent = streamerTangent(t, direction, pulse, strand);
+    for (int i = 0; i < 6; ++i) {
+        float u = t * (float(i) + 0.5) / 6.0;
+        path += streamerTangent(u, direction + curl * u, pulse, strand);
+    }
+    tangent = streamerTangent(t, direction + curl * t, pulse, strand);
     return path * (t * lengthAlong / 6.0);
 }
 

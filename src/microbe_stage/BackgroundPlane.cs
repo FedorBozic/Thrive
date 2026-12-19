@@ -54,6 +54,8 @@ public partial class BackgroundPlane : Node3D
     private VentMicrobialMats? ventMats;
     private MultiMeshInstance3D? matModels;
     private ShaderMaterial? matMaterial;
+    private ShaderMaterial? gardenMaterial;
+    private VentGardens? gardens;
     private ImageTexture? ventHeights;
     private Vector2I ventCenter;
     private byte[]? ventSamples;
@@ -361,6 +363,10 @@ public partial class BackgroundPlane : Node3D
             if (matModels == null)
                 matModels = CreateVentModels(ventMaterial);
 
+            gardens?.RemoveWalls();
+            gardens = ventMats is { HasBacteria: true } ? new VentGardens(ventMats, matModels, gardenMaterial!) :
+                null;
+            RefreshRockGardens();
             matModels.Multimesh = VentMicrobialMats.CreateModels(cells);
             var forest = matModels.GetNodeOrNull<MultiMeshInstance3D>("VentStreamers");
             if (streamers is { Count: > 0 })
@@ -416,6 +422,12 @@ public partial class BackgroundPlane : Node3D
             RenderPriority = -98,
         };
 
+        gardenMaterial = new ShaderMaterial
+        {
+            Shader = GD.Load<Shader>("res://shaders/VentGarden.gdshader"),
+            RenderPriority = -97,
+        };
+
         foreach (var parameter in new[]
         {
             "worldPos", "bedDistance", "faultMap", "faultOrigin", "faultSpacing", "faultLevel", "detailNoise",
@@ -423,10 +435,15 @@ public partial class BackgroundPlane : Node3D
             "layerAnimateSpeed", "waterColour", "turbidity", "waterLightStrength", "visualBiome",
         })
         {
-            matMaterial.SetShaderParameter(parameter, rock.GetShaderParameter(parameter));
+            var value = rock.GetShaderParameter(parameter);
+            matMaterial.SetShaderParameter(parameter, value);
+            gardenMaterial.SetShaderParameter(parameter, value);
         }
 
-        matMaterial.SetShaderParameter("bedMap", ventContactMaterial!.GetShaderParameter("bedMap"));
+        var bedMap = ventContactMaterial!.GetShaderParameter("bedMap");
+        gardenMaterial.SetShaderParameter("bedMap", bedMap);
+        matMaterial.SetShaderParameter("bedMap", bedMap);
+        waterMaterials.Add(gardenMaterial);
         matMaterial.SetShaderParameter("dissolveTexture",
             GD.Load<Texture2D>("res://assets/textures/dissolve_noise.tres"));
         matMaterial.SetShaderParameter("nucleoidFrame", new Vector4(0, 0, 1, 0));
@@ -455,6 +472,10 @@ public partial class BackgroundPlane : Node3D
         spatialBlurMaterial.SetShaderParameter(matViewParameter, Vector3.Zero);
         canvasBlurMaterial.SetShaderParameter("matMask", default);
         spatialBlurMaterial.SetShaderParameter("matMask", default);
+        gardens = null;
+        RefreshRockGardens();
+        waterMaterials.Remove(gardenMaterial!);
+        gardenMaterial = null;
         matModels.DetachAndQueueFree();
         matModels = null;
         waterMaterials.Remove(matMaterial!);
@@ -784,6 +805,7 @@ public partial class BackgroundPlane : Node3D
                     mesh.Mesh = variant.OriginalMesh;
 
                 mesh.GetNodeOrNull<MeshInstance3D>("VentRockShade")?.DetachAndQueueFree();
+                mesh.GetNodeOrNull<MultiMeshInstance3D>("VentGarden")?.DetachAndQueueFree();
             }
         }
     }
@@ -845,6 +867,25 @@ public partial class BackgroundPlane : Node3D
 
         shade.SetInstanceShaderParameter("contactIndex", variant.ContactIndex);
         mesh.AddChild(shade);
+        gardens?.AttachRock(mesh, variant.ContactIndex);
+    }
+
+    private void RefreshRockGardens()
+    {
+        if (terrainRoot == null)
+            return;
+
+        foreach (var child in terrainRoot.GetChildren())
+        {
+            if (!ventMinerals.TryGetValue(child.SceneFilePath, out var variant) || child.GetChildCount() < 1 ||
+                child.GetChild(0) is not MeshInstance3D mesh || mesh.Mesh != variant.RefinedMesh)
+            {
+                continue;
+            }
+
+            mesh.GetNodeOrNull<MultiMeshInstance3D>("VentGarden")?.DetachAndQueueFree();
+            gardens?.AttachRock(mesh, variant.ContactIndex);
+        }
     }
 
     private void SetWorldPosition(Vector2 position)
@@ -880,6 +921,13 @@ public partial class BackgroundPlane : Node3D
             matModels.Visible = -PlaneOffset < 75;
             matMaterial.SetShaderParameter(worldPositionParameter, position);
             matMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
+            gardenMaterial!.SetShaderParameter(worldPositionParameter, position);
+            gardenMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
+            if (matModels.Visible)
+            {
+                var origin = ventCenter - Vector2I.One * (HEIGHT_SAMPLES / 2);
+                gardens?.UpdateWalls(cell, ventSamples!, HEIGHT_SAMPLES, origin);
+            }
         }
 
         if (blurEnabledLastTime)
@@ -944,6 +992,7 @@ public partial class BackgroundPlane : Node3D
         material.SetShaderParameter("faultOrigin", (Vector2)origin);
         ventContactMaterial!.SetShaderParameter("faultOrigin", (Vector2)origin);
         matMaterial?.SetShaderParameter("faultOrigin", (Vector2)origin);
+        gardenMaterial?.SetShaderParameter("faultOrigin", (Vector2)origin);
     }
 
     private void OnDisplayBackgroundParticlesChanged(bool displayed)

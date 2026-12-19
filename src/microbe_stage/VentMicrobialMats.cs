@@ -22,8 +22,8 @@ internal sealed class VentMicrobialMats
         seed = patch.DynamicDataSeed ^ ((long)patch.ID << 32);
 
         // TODO: Replace the shared sessile/population proxy with separate attachment, EPS and
-        // streamer suitability rules when those traits evolve. Keep interactive walls for real
-        // encrusters. Both kinds of scenery must still come from living patch residents.
+        // streamer suitability rules when those traits evolve. Mats, streamers and hanging gardens
+        // must still use living patch residents. Reserve interactive walls for real encrusters.
         foreach (var species in patch.SpeciesInPatch.Keys)
         {
             if (species is not MicrobeSpecies microbe || species.Obsolete ||
@@ -36,6 +36,7 @@ internal sealed class VentMicrobialMats
             if (population <= 0)
                 continue;
 
+            HasBacteria |= microbe.IsBacteria;
             candidates.Add((microbe, population));
             total += population;
         }
@@ -44,6 +45,8 @@ internal sealed class VentMicrobialMats
         candidates.Sort(static (a, b) => a.Species.ID.CompareTo(b.Species.ID));
     }
 
+    internal bool HasBacteria { get; }
+
     internal static bool UseModels(Settings settings)
     {
         return GraphicsPresets.GetPreset(settings) is GraphicsPresets.Preset.High or GraphicsPresets.Preset.VeryHigh;
@@ -51,7 +54,7 @@ internal sealed class VentMicrobialMats
 
     internal static MultiMesh CreateModels(List<Cell> cells, bool streamers = false)
     {
-        // One batch of capsules and matrix, plus one batch of hollow tubes for the whole forest.
+        // Each batch shares its geometry, including the tubes used by hanging gardens.
         // Translucent instances within a MultiMesh are drawn in buffer order, from bed to crown.
         cells.Sort(static (a, b) => a.SurfaceHeight.CompareTo(b.SurfaceHeight));
         var models = new MultiMesh
@@ -116,6 +119,17 @@ internal sealed class VentMicrobialMats
         return ImageTexture.CreateFromImage(image);
     }
 
+    internal static Color Pigment(MicrobeSpecies species)
+    {
+        var pigment = Photosynthesis.CellPigment(species.Organelles.Organelles);
+        return species.Colour.Lerp(new Color(pigment.X, pigment.Y, pigment.Z), pigment.W * 0.8f);
+    }
+
+    internal Random GardenRandom(long site)
+    {
+        return new XoShiRo128starstar(seed ^ site);
+    }
+
     internal MicrobeSpecies? Pick(double fraction)
     {
         double target = fraction * total;
@@ -164,8 +178,7 @@ internal sealed class VentMicrobialMats
     private static void DrawMat(byte[] pixels, Random random, Vector2 center, MicrobeSpecies species,
         List<Cell>? models, Random? growth, List<Cell>? streamers)
     {
-        var pigment = Photosynthesis.CellPigment(species.Organelles.Organelles);
-        var tint = species.Colour.Lerp(new Color(pigment.X, pigment.Y, pigment.Z), pigment.W * 0.8f);
+        var tint = Pigment(species);
         var shape = species.IsBacteria ? species.Morphology : default;
         float aspect = Math.Min(4, shape.AspectRatio);
         float radius = species.IsBacteria ? Math.Clamp(shape.HalfWidth * 2.4f, 2.65f, 5.8f) :
@@ -289,9 +302,10 @@ internal sealed class VentMicrobialMats
         int sides = (int)MathF.Ceiling(stalk / radius * 2.4f);
         int crown = (int)MathF.Ceiling(2.4f * MathUtils.Square(spread / width));
 
-        // Only some crowns carry tufts. Reuse the variation sampled for each cell so enabling
+        // Crown cells carry short tufts or longer streamers. Reuse their variation so enabling
         // or omitting the second batch never changes the species, placement or geometry of a mat.
-        int tuft = maturity > 0.25f ? Math.Min(crown, 3 + (int)(maturity * 6)) : 0;
+        bool turf = maturity < 0.36f;
+        int tuft = turf ? crown : Math.Min(crown, 3 + (int)(maturity * 6));
         float angle = phase;
         for (int i = 0; i < sides + crown; ++i)
         {
@@ -313,6 +327,15 @@ internal sealed class VentMicrobialMats
             {
                 float length = (4.0f + 14.0f * traits.B) * (0.6f + 0.64f * maturity);
                 float thickness = Math.Clamp(size * (0.23f + 0.13f * MathF.Cos(angle)), 0.046f, 0.21f);
+                if (turf)
+                {
+                    length = 0.9f + 2.6f * traits.B;
+                    thickness *= 0.56f;
+                }
+                else if (maturity > 0.87f)
+                {
+                    length *= 1.44f;
+                }
 
                 // The tube starts at this exact crown cell. Its first axis carries the length,
                 // and the fourth custom channel distinguishes it from cells and matrix.
@@ -320,9 +343,9 @@ internal sealed class VentMicrobialMats
                 streamers.Add(Layer(offset, elevation, thickness, length / thickness, angle, data));
 
                 // Fine companions initially follow the same bend, then separate downstream.
-                if (thickness > 0.085f && traits.B > 0.4f)
+                if (turf || (thickness > 0.085f && traits.B > 0.4f))
                 {
-                    data.G += 0.19f;
+                    data.G += turf ? 0.63f : 0.19f;
                     data.B += 0.075f;
                     float fine = thickness * 0.54f;
                     streamers.Add(Layer(offset, elevation, fine, 0.88f * length / fine, angle, data));
