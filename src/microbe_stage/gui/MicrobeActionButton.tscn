@@ -1,18 +1,77 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://src/gui_common/ActionButton.tscn" id="button"]
+[ext_resource type="Script" path="res://src/gui_common/ActionButton.cs" id="button"]
+[ext_resource type="PackedScene" path="res://src/gui_common/KeyPrompt.tscn" id="prompt"]
 [ext_resource type="ShaderMaterial" path="res://src/gui_common/InterfaceAccentIcon.tres" id="accent"]
+[ext_resource type="FontFile" path="res://assets/fonts/Lato-Bold.ttf" id="font"]
 
-[sub_resource type="StyleBoxFlat" id="active"]
+[sub_resource type="StyleBoxFlat" id="line"]
 bg_color = Color(1, 1, 1, 1)
 
-[node name="MicrobeActionButton" instance=ExtResource("button")]
-custom_minimum_size = Vector2(38, 51)
+[sub_resource type="StyleBoxFlat" id="badge"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.03, 0.055, 0.075, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.68, 0.68, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+
+[node name="MicrobeActionButton" type="Button" node_paths=PackedStringArray("iconRect", "keyPrompt", "hoverOverlay")]
+custom_minimum_size = Vector2(36, 36)
+size_flags_horizontal = 0
 size_flags_vertical = 8
+focus_mode = 0
+script = ExtResource("button")
+iconRect = NodePath("Icon")
+keyPrompt = NodePath("Badge")
+hoverOverlay = NodePath("Hover")
 IdleIconColour = Color(1, 1, 1, 0.82)
 
-[node name="Highlight" parent="." index="0"]
-custom_minimum_size = Vector2(0, 0)
+[node name="Hover" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = ExtResource("accent")
+color = Color(1, 1, 1, 0.17)
+modulate = Color(1, 1, 1, 0)
+
+[node name="Icon" type="TextureRect" parent="."]
+offset_left = 4.5
+offset_top = 4.5
+offset_right = 31.5
+offset_bottom = 31.5
+mouse_filter = 2
+expand_mode = 1
+material = ExtResource("accent")
+
+[node name="Badge" parent="." node_paths=PackedStringArray("badgeLabel") instance=ExtResource("prompt")]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -17.0
+offset_top = -8.0
+offset_right = 1.0
+offset_bottom = 10.0
+mouse_behavior_recursive = 1
+badgeLabel = NodePath("Binding")
+
+[node name="Binding" type="Label" parent="Badge"]
+layout_mode = 2
+custom_minimum_size = Vector2(18, 18)
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("badge")
+material = ExtResource("accent")
+
+[node name="Highlight" type="Panel" parent="."]
+visible = false
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 1.0
@@ -20,29 +79,9 @@ anchor_bottom = 1.0
 offset_left = -6.0
 offset_right = 6.0
 offset_top = -2.0
-offset_bottom = 0.0
 mouse_filter = 2
 material = ExtResource("accent")
-theme_override_styles/panel = SubResource("active")
+theme_override_styles/panel = SubResource("line")
 
-[node name="MarginContainer" parent="." index="1"]
-offset_right = 38.0
-offset_bottom = 51.0
-theme_override_constants/margin_left = 1
-theme_override_constants/margin_right = 1
-theme_override_constants/margin_top = 0
-theme_override_constants/margin_bottom = 2
-
-[node name="VBoxContainer" parent="MarginContainer" index="0"]
-theme_override_constants/separation = -1
-
-[node name="Icon" parent="MarginContainer/VBoxContainer" index="0"]
-custom_minimum_size = Vector2(27, 27)
-material = ExtResource("accent")
-
-[node name="KeyPrompt" parent="MarginContainer/VBoxContainer" index="1"]
-custom_minimum_size = Vector2(23, 23)
-UnpressedColour = Color(1, 1, 1, 1)
-
-[node name="Mask" parent="." index="2"]
-enabled = false
+[connection signal="mouse_entered" from="." to="." method="OnMouseEntered"]
+[connection signal="mouse_exited" from="." to="." method="OnMouseExited"]

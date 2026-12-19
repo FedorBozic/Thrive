@@ -32,7 +32,7 @@ corner_radius_bottom_left = 1
 [sub_resource type="StyleBoxFlat" id="2"]
 bg_color = Color(0.0666667, 1, 0.835294, 0.588235)
 
-[node name="ActionButton" type="Button" unique_id=2014487089]
+[node name="ActionButton" type="Button" unique_id=2014487089 node_paths=PackedStringArray("iconRect", "keyPrompt")]
 light_mask = 2
 custom_minimum_size = Vector2(46, 51)
 anchors_preset = -1
@@ -44,6 +44,8 @@ theme_override_styles/normal = SubResource("3")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("1")
 script = ExtResource("2")
+iconRect = NodePath("MarginContainer/VBoxContainer/Icon")
+keyPrompt = NodePath("MarginContainer/VBoxContainer/KeyPrompt")
 
 [node name="Highlight" type="Panel" parent="." unique_id=1778634333]
 visible = false

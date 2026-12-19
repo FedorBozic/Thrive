@@ -303,10 +303,10 @@ mouse_filter = 2
 theme = ExtResource("5")
 script = ExtResource("13")
 WinBoxScene = ExtResource("53")
-bindingModeHotkey = NodePath("ScrollContainer/HotBar/BindingMode")
-unbindAllHotkey = NodePath("ScrollContainer/HotBar/UnbindAll")
-siderophoreHotkey = NodePath("ScrollContainer/HotBar/Siderophore")
-germinateSporeHotkey = NodePath("ScrollContainer/HotBar/GerminateSpore")
+bindingModeHotkey = NodePath("ScrollContainer/HotBar/BindingModeSlot/BindingMode")
+unbindAllHotkey = NodePath("ScrollContainer/HotBar/UnbindAllSlot/UnbindAll")
+siderophoreHotkey = NodePath("ScrollContainer/HotBar/SiderophoreSlot/Siderophore")
+germinateSporeHotkey = NodePath("ScrollContainer/HotBar/GerminateSporeSlot/GerminateSpore")
 multicellularButton = NodePath("RightSurface/VBoxContainer/Control/Multicellular")
 multicellularConfirmPopup = NodePath("StagePrototypeConfirm")
 previousSaveLoadAdvicePopup = NodePath("RevertToEditor")
@@ -320,22 +320,22 @@ mouseHoverPanel = NodePath("InspectionMark/MouseHoverPanel")
 environmentPanel = NodePath("BottomLeft/LeftPanels/InstrumentSurface/View/Stack/EnvironmentPanel")
 compoundsPanel = NodePath("BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels")
 editorButton = NodePath("RightSurface/View/BottomRight/EditorButton")
-mucocystHotkey = NodePath("ScrollContainer/HotBar/Mucocyst")
-engulfHotkey = NodePath("ScrollContainer/HotBar/Engulfment")
-secreteSlimeHotkey = NodePath("ScrollContainer/HotBar/SecreteSlime")
-ejectEngulfedHotkey = NodePath("ScrollContainer/HotBar/EjectEngulfed")
-signalingAgentsHotkey = NodePath("ScrollContainer/HotBar/SignalingAgents")
+mucocystHotkey = NodePath("ScrollContainer/HotBar/MucocystSlot/Mucocyst")
+engulfHotkey = NodePath("ScrollContainer/HotBar/EngulfmentSlot/Engulfment")
+secreteSlimeHotkey = NodePath("ScrollContainer/HotBar/SecreteSlimeSlot/SecreteSlime")
+ejectEngulfedHotkey = NodePath("ScrollContainer/HotBar/EjectEngulfedSlot/EjectEngulfed")
+signalingAgentsHotkey = NodePath("ScrollContainer/HotBar/SignalingAgentsSlot/SignalingAgents")
 atpBar = NodePath("RightSurface/View/BottomRight/ATPBar")
 healthBar = NodePath("RightSurface/View/BottomRight/HealthBar")
 hintText = NodePath("HintText")
 packControlRadial = NodePath("RadialPopup")
 bottomLeftBar = NodePath("HUDBottomBar")
 processPanel = NodePath("ProcessPanel")
-sprintHotkey = NodePath("ScrollContainer/HotBar/Sprint")
+sprintHotkey = NodePath("ScrollContainer/HotBar/SprintSlot/Sprint")
 strainBar = NodePath("Strain")
 damageScreenEffect = NodePath("DamageEffect")
 hotBar = NodePath("ScrollContainer/HotBar")
-fireToxinHotkey = NodePath("ScrollContainer/HotBar/FireToxin")
+fireToxinHotkey = NodePath("ScrollContainer/HotBar/FireToxinSlot/FireToxin")
 strainBarRedFill = SubResource("StyleBoxFlat_b2vtv")
 pausePrompt = NodePath("PausePrompt")
 pauseInfo = NodePath("PausePrompt/PauseInfo")
@@ -701,119 +701,174 @@ size_flags_vertical = 3
 theme_override_constants/separation = 1
 alignment = 1
 
-[node name="Engulfment" parent="ScrollContainer/HotBar" unique_id=1985978967 instance=ExtResource("65")]
+[node name="EngulfmentSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="Engulfment" parent="ScrollContainer/HotBar/EngulfmentSlot" unique_id=1985978967 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "TOGGLE_ENGULF_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 theme_override_styles/disabled = SubResource("43")
 toggle_mode = true
 ActionIcon = ExtResource("9")
 ActionName = "g_toggle_engulf"
 
-[node name="EjectEngulfed" parent="ScrollContainer/HotBar" unique_id=347004879 instance=ExtResource("65")]
+[node name="EjectEngulfedSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="EjectEngulfed" parent="ScrollContainer/HotBar/EjectEngulfedSlot" unique_id=347004879 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "EJECT_ENGULFED_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 ActionIcon = ExtResource("7")
 ActionName = "g_eject_engulfed"
 
-[node name="FireToxin" parent="ScrollContainer/HotBar" unique_id=1022582168 instance=ExtResource("65")]
+[node name="FireToxinSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="FireToxin" parent="ScrollContainer/HotBar/FireToxinSlot" unique_id=1022582168 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "FIRE_TOXIN_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 ActionIcon = ExtResource("10")
 ActionName = "g_fire_toxin"
 
-[node name="BindingMode" parent="ScrollContainer/HotBar" unique_id=949283854 instance=ExtResource("65")]
+[node name="BindingModeSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="BindingMode" parent="ScrollContainer/HotBar/BindingModeSlot" unique_id=949283854 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "TOGGLE_BINDING_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 toggle_mode = true
 ActionIcon = ExtResource("72")
 ActionName = "g_toggle_binding"
 
-[node name="UnbindAll" parent="ScrollContainer/HotBar" unique_id=1799180156 instance=ExtResource("65")]
+[node name="UnbindAllSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="UnbindAll" parent="ScrollContainer/HotBar/UnbindAllSlot" unique_id=1799180156 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "UNBIND_ALL_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 ActionIcon = ExtResource("70")
 ActionName = "g_unbind_all"
 
-[node name="SignalingAgents" parent="ScrollContainer/HotBar" unique_id=1141467582 instance=ExtResource("65")]
+[node name="SignalingAgentsSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="SignalingAgents" parent="ScrollContainer/HotBar/SignalingAgentsSlot" unique_id=1141467582 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "SIGNALING_AGENTS_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 toggle_mode = true
 ActionIcon = ExtResource("68")
 ActionName = "g_pack_commands"
 
-[node name="SecreteSlime" parent="ScrollContainer/HotBar" unique_id=284039704 instance=ExtResource("65")]
+[node name="SecreteSlimeSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="SecreteSlime" parent="ScrollContainer/HotBar/SecreteSlimeSlot" unique_id=284039704 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "SECRETE_SLIME_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 ActionIcon = ExtResource("21")
 ActionName = "g_secrete_slime"
 
-[node name="Sprint" parent="ScrollContainer/HotBar" unique_id=1478146988 instance=ExtResource("65")]
+[node name="SprintSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="Sprint" parent="ScrollContainer/HotBar/SprintSlot" unique_id=1478146988 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "SPRINT_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 toggle_mode = true
 ActionIcon = ExtResource("32_qhyce")
 ActionName = "g_sprint"
 
-[node name="Mucocyst" parent="ScrollContainer/HotBar" unique_id=1975421576 instance=ExtResource("65")]
+[node name="MucocystSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="Mucocyst" parent="ScrollContainer/HotBar/MucocystSlot" unique_id=1975421576 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "MUCOCYST_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 toggle_mode = true
 ActionIcon = ExtResource("33_qrk4q")
 ActionName = "g_toggle_mucocyst"
 
-[node name="Siderophore" parent="ScrollContainer/HotBar" unique_id=54926622 instance=ExtResource("65")]
+[node name="SiderophoreSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="Siderophore" parent="ScrollContainer/HotBar/SiderophoreSlot" unique_id=54926622 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "SIDEROPHORE_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 ActionIcon = ExtResource("34_bs2fk")
 ActionName = "g_fire_siderophore"
 
-[node name="GerminateSpore" parent="ScrollContainer/HotBar" unique_id=2014487089 instance=ExtResource("65")]
+[node name="GerminateSporeSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="GerminateSpore" parent="ScrollContainer/HotBar/GerminateSporeSlot" unique_id=2014487089 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
 tooltip_text = "GERMINATE_SPORE_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("1")
+theme_override_styles/hover = SubResource("46")
 ActionIcon = ExtResource("37_frsvs")
 ActionName = "g_germinate_spore"
 
@@ -888,16 +943,16 @@ show_percentage = false
 [connection signal="hidden" from="ProcessPanel" to="." method="OnProcessPanelClosed"]
 [connection signal="Closed" from="RevertToEditor" to="." method="OnRevertPromptClosed"]
 [connection signal="pressed" from="RevertToEditor/VBoxContainer/LoadSave" to="." method="OnAcceptRevertPrompt"]
-[connection signal="pressed" from="ScrollContainer/HotBar/Engulfment" to="." method="OnEngulfmentPressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/EjectEngulfed" to="." method="OnEjectEngulfedPressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/FireToxin" to="." method="OnFireToxinPressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/BindingMode" to="." method="OnBindingModePressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/UnbindAll" to="." method="OnUnbindAllPressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/SecreteSlime" to="." method="OnSecreteSlimePressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/Sprint" to="." method="OnSprintPressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/Mucocyst" to="." method="OnMucocystPressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/Siderophore" to="." method="OnSiderophorePressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/GerminateSpore" to="." method="OnGerminateSporePressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/EngulfmentSlot/Engulfment" to="." method="OnEngulfmentPressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/EjectEngulfedSlot/EjectEngulfed" to="." method="OnEjectEngulfedPressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/FireToxinSlot/FireToxin" to="." method="OnFireToxinPressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/BindingModeSlot/BindingMode" to="." method="OnBindingModePressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/UnbindAllSlot/UnbindAll" to="." method="OnUnbindAllPressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/SecreteSlimeSlot/SecreteSlime" to="." method="OnSecreteSlimePressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/SprintSlot/Sprint" to="." method="OnSprintPressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/MucocystSlot/Mucocyst" to="." method="OnMucocystPressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/SiderophoreSlot/Siderophore" to="." method="OnSiderophorePressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/GerminateSporeSlot/GerminateSpore" to="." method="OnGerminateSporePressed"]
 [connection signal="OnItemSelected" from="RadialPopup" to="." method="OnRadialItemSelected"]
 [connection signal="Canceled" from="StagePrototypeConfirm" to="." method="OnBecomeMacroscopicCanceled"]
 [connection signal="Confirmed" from="StagePrototypeConfirm" to="." method="OnBecomeMacroscopicConfirmed"]
