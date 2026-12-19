@@ -126,6 +126,8 @@ internal static class EvolutionTelemetry
                 DissolvedIron = MarineChemistry.Stock(p, Compound.Iron),
                 p.CurrentSnapshot.FerricPrecipitate,
                 DissolvedSulfide = MarineChemistry.Stock(p, Compound.Hydrogensulfide),
+                DissolvedAmmonia = MarineChemistry.Stock(p, Compound.Ammonia),
+                DissolvedPhosphate = MarineChemistry.Stock(p, Compound.Phosphates),
                 MarineChemistry.MicromolarPerUnit,
                 Upwelling = p.ActivePatchEvents.ContainsKey(PatchEventTypes.Upwelling),
                 Compounds = p.Biome.Compounds.ToDictionary(c => c.Key.ToString(),

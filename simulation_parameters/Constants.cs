@@ -1783,7 +1783,6 @@ public static class Constants
     public const float RUNOFF_FINAL_CHANCE = 0.1f;
     public const int RUNOFF_CHANCE_DIMINISH_DURATION = 15;
     public const float RUNOFF_CHANCE_OF_AFFECTING_ANOTHER_COMPOUND = 0.8f;
-    public const float RUNOFF_COMPOUND_CHANGE = 0.00002f;
     public const float RUNOFF_MIN_CHUNK_DENSITY_MULTIPLIER = 20.0f;
     public const float RUNOFF_MAX_CHUNK_DENSITY_MULTIPLIER = 40.0f;
 
@@ -1793,7 +1792,6 @@ public static class Constants
     public const float UPWELLING_FINAL_CHANCE = 0.1f;
     public const int UPWELLING_CHANCE_DIMINISH_DURATION = 15;
     public const float UPWELLING_CHANCE_OF_AFFECTING_ANOTHER_COMPOUND = 0.8f;
-    public const float UPWELLING_DILUTION_COMPOUND_CHANGE = 0.00002f;
 
     public const int CURRENT_DILUTION_MIN_DURATION = 2;
     public const int CURRENT_DILUTION_MAX_DURATION = 4;
@@ -1801,7 +1799,6 @@ public static class Constants
     public const float CURRENT_DILUTION_FINAL_CHANCE = 0.11f;
     public const int CURRENT_DILUTION_CHANCE_DIMINISH_DURATION = 18;
     public const float CURRENT_DILUTION_CHANCE_OF_AFFECTING_ANOTHER_COMPOUND = 0.8f;
-    public const float CURRENT_DILUTION_COMPOUND_CHANGE = -0.000025f;
     public const float CURRENT_DILUTION_MIN_CHUNK_DENSITY_MULTIPLIER = 20.0f;
     public const float CURRENT_DILUTION_MAX_CHUNK_DENSITY_MULTIPLIER = 40.0f;
 

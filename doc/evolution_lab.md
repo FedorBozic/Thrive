@@ -637,6 +637,24 @@ in that interval. A positive exchange is an import. FeS removes the same molar
 amount from both pools. The reporter checks each balance against the saved cloud
 and requires net exchange across the map to be zero.
 
+New censuses also track total ammonia and dissolved inorganic phosphate.
+For each nutrient, closing stock equals opening plus exchange plus any
+`ventAmmonia` input minus losses. Values in `minerals.csv` are µmol/L,
+numerically equal to pmol/µL. `dissolvedAmmonia` and `dissolvedPhosphate`
+use the [nutrient calibration](auto_evo.md#dissolved-nitrogen-and-phosphorus).
+The old cloud metrics remain in pickup units. Earlier runs lack this
+calibration, even when using the lab's reference mutation rules.
+
+`referenceN2`, `referenceO2` and `referenceCO2` estimate dissolved gas
+equivalents from ambient fractions at one bar, using water at 25 °C
+and 1 kg/L. The Henry coefficients come from NIST for
+[nitrogen](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=10),
+[oxygen](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782447&Mask=10)
+and [carbon dioxide](https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=10).
+These comparison values omit salinity, pressure and local temperature
+effects. CO₂ excludes bicarbonate and carbonate. Ambient gas fractions
+continue to drive metabolism.
+
 The dashboard shows all-patch means in µmol/L on the provisional
 [early ocean scale](auto_evo.md#dissolved-iron-and-sulfide). The historical Iron
 metric still measures chunks in game units. Older runs without dissolved mineral

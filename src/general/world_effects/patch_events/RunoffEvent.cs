@@ -151,16 +151,14 @@ public class RunoffEvent : IWorldEffect
                     continue;
                 }
 
-                var compoundDefinition = SimulationParameters.Instance.GetCompoundDefinition(compound);
-                if (patch.Biome.ChangeableCompounds.TryGetValue(compound, out var compoundLevel))
+                if (patch.Biome.ChangeableCompounds.ContainsKey(compound))
                 {
-                    if (!compoundDefinition.IsEnvironmental)
+                    if (compound is Compound.Ammonia or Compound.Phosphates)
                     {
-                        // Ammonia and phosphates
-                        compoundLevel.Amount = compoundLevel.Amount == 0 ? 90000 : compoundLevel.Amount;
-                        compoundChanges[compound] = Constants.RUNOFF_COMPOUND_CHANGE * random.Next(0.8f, 1.2f)
-                            * targetWorld.GetEventCompoundProductionCoefficient(compound);
-                        cloudSizes[compound] = compoundLevel.Amount;
+                        // Small weathering pulses in the receiving water, independent of pickup size.
+                        double micromolar = compound == Compound.Ammonia ? 0.05 : 0.02;
+                        MarineChemistry.AddRunoff(targetWorld, patch, compound,
+                            micromolar * random.Next(0.8f, 1.2f) / MarineChemistry.MicromolarPerUnit);
                     }
                     else
                     {

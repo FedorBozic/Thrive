@@ -191,17 +191,13 @@ public class UpwellingEvent : IWorldEffect
                 if (compound is Compound.Hydrogensulfide or Compound.Iron)
                     continue;
 
-                var compoundDefinition = SimulationParameters.Instance.GetCompoundDefinition(compound);
-                if (patch.Biome.ChangeableCompounds.TryGetValue(compound, out var compoundLevel))
+                if (patch.Biome.ChangeableCompounds.ContainsKey(compound))
                 {
-                    if (!compoundDefinition.IsEnvironmental)
+                    if (compound is Compound.Ammonia or Compound.Phosphates)
                     {
-                        // Ammonia and phosphates
-                        compoundLevel.Amount = compoundLevel.Amount == 0 ? 90000 : compoundLevel.Amount;
-                        compoundChanges[compound] =
-                            Constants.UPWELLING_DILUTION_COMPOUND_CHANGE * random.Next(0.8f, 1.2f)
-                            * targetWorld.GetEventCompoundProductionCoefficient(compound);
-                        cloudSizes[compound] = compoundLevel.Amount;
+                        // MarineChemistry exchanges these solutes too. Keep the existing random
+                        // stream for phosphate particles and future events on the same seed.
+                        _ = random.Next(0.8f, 1.2f);
                     }
                     else
                     {

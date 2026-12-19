@@ -471,7 +471,7 @@ The model makes no estimate of primordial seawater glucose concentration.
 
 The experimental early ocean is ferruginous. Cloud stock represents dissolved
 ferrous iron or the total dissolved reduced sulfide pool, including HS⁻.
-For these two solutes only, one stock unit represents roughly 5 µmol/L. Iron
+One dissolved stock unit represents roughly 5 µmol/L, or 5 pmol/µL. Iron
 and sulfur in chunks are separate deposits and never enter the dissolved ratio.
 The opening templates give typical open water 100 µmol/L Fe(II) and no local
 sulfide source. A vent patch represents mixed habitat water with 400 µmol/L
@@ -508,6 +508,56 @@ mixing and reactions start after any earlier uptake, recovery and event changes.
 
 Updated densities are part of existing biome saves. Mutation trials, migration
 estimates and editor predictions do not modify those densities.
+
+##### Dissolved nitrogen and phosphorus
+
+Use the same dissolved stock unit for total ammonia (NH₃ plus NH₄⁺) and
+inorganic phosphate, expressed as P. The conversion from pickup units is
+compound-specific. Divide cloud amount times density by 2 for ammonia or
+750 for phosphate before comparing dissolved stocks. This preserves the
+stage pickup doses, old save representation and editor costs. Auto-Evo uses
+the calibrated stock in the collection part of reproduction scoring. Its
+baseline score and chunk terms are separate. There is no nitrogen or
+phosphorus budget limiting births yet.
+
+| Nominal habitat | Fe(II) | Reduced sulfide | Total ammonia | Phosphate |
+|---|---:|---:|---:|---:|
+| Open surface water | 100 | 0 | 30 | 0.10 |
+| Abyssopelagic water | 100 | 0 | 20 | 0.083 |
+| Mixed vent water | 400 | 25 | 50 | 0.133 |
+| Estuary | 75 | 0.94 | 30 | 0.10 |
+
+All values are pmol/µL before local variation and world settings. Zero
+sulfide means no resolved initial pool. The target is an iron-rich,
+anoxic early ocean. These are scenario choices, including the local
+enrichments. No single composition is known for the prebiotic ocean.
+
+- [Galloway et al.](https://doi.org/10.1098/rstb.2024.0288) discuss a
+  10–100 µM ammonium scenario at pH 6–7 with substantial fixed nitrogen
+  inputs. Higher pH favours NH₃ escape. Rock weathering alone can give
+  [far lower levels](https://www.geochemicalperspectivesletters.org/article2517/).
+  Model reducing hydrothermal inputs as recovery of 8% of the local
+  deficit per step, only at non-dormant vents with N₂, little oxygen
+  and ammonia sources enabled. [Hydrothermal reduction](https://www.nature.com/articles/s41467-025-65711-1)
+  is one plausible mechanism. No depletion date is imposed.
+- In open surface, coastal, estuary and tidepool patches remove one
+  un-ionised fraction per interval, 1 / (1 + 10^(9.45 − pH)). The
+  apparent pKa approximates [seawater near 25 °C](https://www.canada.ca/en/health-canada/services/environmental-workplace-health/reports-publications/environmental-contaminants/canadian-environmental-protection-act-1999-priority-substances-list-assessment-report-ammonia-aquatic-environment.html).
+  This is a sensitivity to the existing biome pH, which can be more
+  alkaline than [early ocean models](https://arxiv.org/abs/1804.00763).
+  Neither the exchange frequency nor the vent recovery rate is measured.
+- The low-P scenario follows [Archean iron formation estimates](https://academic.oup.com/pnasnexus/article/2/3/pgad025/7031409).
+  [Mineral solubility models](https://www.nature.com/articles/s41467-022-32815-x)
+  permit much richer waters. For new abiotic ferric precipitates take
+  dissolved P after sorption as P before sorption divided by
+  (1 + 0.02 × oxidised Fe in µM). This provisional partition coefficient
+  lies between reported silica-bearing seawater cases. FeS precipitation
+  does not trigger this sink.
+- Exchange both nutrients with the same donor limits as iron, including
+  during upwelling. Current dilution removes 15% of an affected stock.
+  A selected runoff pulse adds a nominal 0.05 µM ammonia or 0.02 µM
+  phosphate with event and world modifiers. These are assumed loads
+  in receiving water. Solid phosphate deposits remain separate.
 
 ##### Demography and dispersal
 

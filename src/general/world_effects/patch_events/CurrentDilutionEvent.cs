@@ -208,8 +208,7 @@ public class CurrentDilutionEvent : IWorldEffect
                     if (!compoundDefinition.IsEnvironmental)
                     {
                         // A current flushes a fraction of the trace solutes present, independent of cloud size.
-                        compoundChanges[compound] = compound is Compound.Hydrogensulfide or Compound.Iron ?
-                            -0.15f * compoundLevel.Density : Constants.CURRENT_DILUTION_COMPOUND_CHANGE;
+                        compoundChanges[compound] = -0.15f * compoundLevel.Density;
                         cloudSizes[compound] = compoundLevel.Amount;
                     }
                     else

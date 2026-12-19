@@ -84,6 +84,65 @@ public class MarineChemistryTests
     }
 
     [TestCase]
+    public void OpenWaterConcentrationsExcludeSolidDeposits()
+    {
+        var world = CreateWorld();
+        var ocean = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        var vent = world.Map.CurrentPatch!;
+        AssertThat(Concentration(ocean, Compound.Iron)).IsBetween(99.99, 100.01);
+        AssertThat(Concentration(ocean, Compound.Hydrogensulfide)).IsEqual(0.0);
+        AssertThat(Concentration(ocean, Compound.Ammonia)).IsBetween(29.99, 30.01);
+        AssertThat(Concentration(ocean, Compound.Phosphates)).IsBetween(0.0999, 0.1001);
+        AssertThat(Concentration(vent, Compound.Iron)).IsBetween(399.99, 400.01);
+        AssertThat(Concentration(vent, Compound.Hydrogensulfide)).IsBetween(24.99, 25.01);
+        AssertThat(Concentration(vent, Compound.Ammonia)).IsBetween(49.99, 50.01);
+
+        static double Concentration(Patch patch, Compound compound)
+        {
+            var cloud = patch.BiomeTemplate.Conditions.GetCompound(compound, CompoundAmountType.Biome);
+            return MarineChemistry.DissolvedStock(compound, cloud) * MarineChemistry.MicromolarPerUnit;
+        }
+    }
+
+    [TestCase]
+    public void DissolvedNutrientsRespondToAirContactAndIronOxidation()
+    {
+        var water = new MarineChemistry.Water(20, 0, 6, 0.02);
+        var deep = MarineChemistry.React(0, water, default, 0, false);
+        var acidic = MarineChemistry.React(0, water, default, 0, false, surfacePh: 6.6);
+        var alkaline = MarineChemistry.React(0, water, default, 0, false, surfacePh: 8.1);
+        var oxic = MarineChemistry.React(0, water, default, 0.2, false);
+        AssertThat(deep.Closing.Ammonia).IsEqual(6.0);
+        AssertThat(acidic.Lost.Ammonia).IsGreater(0.0);
+        AssertThat(alkaline.Lost.Ammonia).IsGreater(acidic.Lost.Ammonia);
+        AssertThat(deep.Lost.Phosphate).IsEqual(0.0);
+        AssertThat(oxic.Lost.Phosphate).IsGreater(0.0);
+        AssertThat(oxic.Closing.Phosphate).IsGreater(0.0);
+        AssertThat(oxic.Lost.Phosphate + oxic.Closing.Phosphate).IsEqual(water.Phosphate);
+    }
+
+    [TestCase]
+    public void AbioticNitrogenRecoveryRequiresAnActiveSource()
+    {
+        var world = CreateWorld();
+        var vent = world.Map.CurrentPatch!;
+        foreach (var patch in world.Map.Patches.Values)
+            patch.Biome.ModifyLongTermCondition(Compound.Ammonia, default);
+
+        world.WorldSettings.AmmoniaLevel = WorldGenerationSettings.CompoundLevel.None;
+        MarineChemistry.Advance(world);
+        MarineChemistry.AddRunoff(world, vent, Compound.Ammonia, 1);
+        AssertThat(MarineChemistry.Stock(vent, Compound.Ammonia)).IsEqual(0.0);
+        world.WorldSettings.AmmoniaLevel = WorldGenerationSettings.CompoundLevel.Average;
+        world.WorldSettings.GeologicalActivity = WorldGenerationSettings.GeologicalActivityEnum.Dormant;
+        MarineChemistry.Advance(world);
+        AssertThat(MarineChemistry.Stock(vent, Compound.Ammonia)).IsEqual(0.0);
+        world.WorldSettings.GeologicalActivity = WorldGenerationSettings.GeologicalActivityEnum.Average;
+        MarineChemistry.Advance(world);
+        AssertThat(MarineChemistry.Stock(vent, Compound.Ammonia)).IsBetween(0.7999, 0.8001);
+    }
+
+    [TestCase]
     public void MixingCannotCreateMaterialOrMoveTheSamePulseTwice()
     {
         var world = CreateWorld();
@@ -386,13 +445,15 @@ public class MarineChemistryTests
         }
     }
 
-    [TestCase("reference", false)]
-    [TestCase("founders", true)]
-    public void RestoredDonorCanFundOneSmallPrecursor(string treatment, bool retry)
+    [TestCase(101, "reference", null)]
+    [TestCase(101, "founders", "Admitted")]
+    [TestCase(102, "founders", "SiblingWon")]
+    [TestCase(108, "founders", null)]
+    public void RestoredDonorCanFundOneSmallPrecursor(int worldSeed, string treatment, string? decision)
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
         {
-            Seed = 108,
+            Seed = worldSeed,
             Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
             PreferSunlitWater = true,
         }).GameWorld;
@@ -402,16 +463,18 @@ public class MarineChemistryTests
         var run = EvolutionLab.Advance(world, seed, disableThermosynthesis: true, treatment: treatment);
         var trial = run.Results!.Accounting!.PhototrophyTrials.Single(t => t.Patch == patch.ID);
         AssertThat(trial.MinorityDecision).IsEqual("ParentDisplaced");
-        AssertThat(trial.Minority).IsEqual(retry);
+        AssertThat(trial.Minority).IsEqual(decision == "Admitted");
         AssertThat(trial.Won).IsFalse();
-        if (retry)
-        {
-            AssertThat(trial.RetryDecision).IsEqual("Admitted");
+        if (decision == "Admitted")
             AssertThat(trial.Opening).IsEqual(5L);
+
+        if (decision == null)
+        {
+            AssertThat(trial.RetryDecision).IsNull();
         }
         else
         {
-            AssertThat(trial.RetryDecision).IsNull();
+            AssertThat(trial.RetryDecision).IsEqual(decision);
         }
     }
 
@@ -645,6 +708,8 @@ public class MarineChemistryTests
         AssertThat(balances.Count).IsEqual(world.Map.Patches.Count);
         AssertThat(Math.Abs(balances.Sum(b => b.Exchange.Iron))).IsLess(1e-8);
         AssertThat(Math.Abs(balances.Sum(b => b.Exchange.Sulfide))).IsLess(1e-8);
+        AssertThat(Math.Abs(balances.Sum(b => b.Exchange.Ammonia))).IsLess(1e-8);
+        AssertThat(Math.Abs(balances.Sum(b => b.Exchange.Phosphate))).IsLess(1e-8);
 
         var file = Path.GetTempFileName();
         try
@@ -657,6 +722,10 @@ public class MarineChemistryTests
                 AssertThat(Math.Abs(MarineChemistry.Stock(patch, Compound.Iron) - entry.Closing.Iron)).IsLess(0.0001);
                 AssertThat(Math.Abs(MarineChemistry.Stock(patch, Compound.Hydrogensulfide) - entry.Closing.Sulfide))
                     .IsLess(0.0001);
+                AssertThat(Math.Abs(MarineChemistry.Stock(patch, Compound.Ammonia) - entry.Closing.Ammonia))
+                    .IsLess(0.0001);
+                AssertThat(Math.Abs(MarineChemistry.Stock(patch, Compound.Phosphates) - entry.Closing.Phosphate))
+                    .IsLess(0.000001);
             }
         }
         finally

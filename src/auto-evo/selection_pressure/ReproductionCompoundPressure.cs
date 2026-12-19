@@ -100,7 +100,7 @@ public class ReproductionCompoundPressure : SelectionPressure
 
         if (patch.Biome.AverageCompounds.TryGetValue(compound, out var compoundData))
         {
-            compoundAmount += compoundData.Density * compoundData.Amount;
+            compoundAmount += (float)MarineChemistry.DissolvedStock(compound, compoundData);
         }
 
         var speed = cache.GetSpeedForSpecies(species);

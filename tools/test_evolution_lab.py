@@ -77,6 +77,27 @@ class MineralTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mineral_metrics(self.data)
 
+    def test_nutrients_use_separate_scales_and_only_vents_supply_ammonia(self):
+        for p, b in zip(self.data["Patches"], self.balances):
+            p.update(DissolvedAmmonia=6, DissolvedPhosphate=0.02)
+            p["Compounds"].update(Ammonia=dict(Density=0.00006, Amount=200000),
+                                  Phosphates=dict(Density=0.00006, Amount=250000), Nitrogen=dict(Ambient=0.6))
+            b.update(AmmoniaInput=1)
+            b["Opening"].update(Ammonia=5, Phosphate=0.025)
+            b["Exchange"].update(Ammonia=0, Phosphate=0)
+            b["Lost"].update(Ammonia=0, Phosphate=0.005)
+            b["Closing"].update(Ammonia=6, Phosphate=0.02)
+        means, rows = mineral_metrics(self.data)
+        self.assertEqual(30, means["dissolvedAmmonia"])
+        self.assertEqual(0.1, means["dissolvedPhosphate"])
+        self.assertEqual(390, rows[0]["referenceN2"])
+        self.data["Patches"][0]["Biome"] = "Epipelagic"
+        with self.assertRaises(ValueError):
+            mineral_metrics(self.data)
+        self.balances[0]["AmmoniaInput"] = 0
+        with self.assertRaises(ValueError):
+            mineral_metrics(self.data)
+
     def test_missing_duplicate_or_invented_material(self):
         b = self.balances.pop()
         with self.assertRaises(ValueError):

@@ -29,10 +29,10 @@ td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#f
 <input type="range" id="cursor" min="0" aria-label="Inspect generation"><div class="bar"><p id="hint"></p>
 <span id="point"></span></div></section>
 <section id="minerals" hidden>
-<div class="bar"><h2>Dissolved minerals</h2><a style="color:#76e6ca" id="mineralCSV">Patch balances (CSV)</a></div>
+<div class="bar"><h2>Dissolved minerals and nutrients</h2><a style="color:#76e6ca" id="mineralCSV">Patch balances (CSV)</a></div>
 <div id="mineralTable"></div>
 <p>Means across all patches. Sulfide includes dissolved reduced sulfur. Solid deposits are excluded.
-The early-ocean concentration scale is provisional.</p>
+One µM equals one pmol/µL. The early-ocean concentration scale is provisional.</p>
 </section>
 <section id="habitats" hidden>
 <div class="bar"><h2>Habitat density and energy</h2><a style="color:#76e6ca" id="habitatCSV">Patch budgets (CSV)</a></div>
@@ -90,6 +90,10 @@ Hydrogensulfide:'Hydrogen sulfide',Ammonia:'Ammonia',Phosphates:'Phosphates',sec
 if(worlds.every(w=>w.rows.every(r=>'dissolvedIron' in r))){
  Object.assign(names,{dissolvedIron:'Dissolved Fe(II) (µM)',dissolvedSulfide:'Dissolved sulfide (µM)',
   FeS:'FeS precipitated (µM per interval)'});
+}
+if(worlds.every(w=>w.rows.every(r=>'dissolvedPhosphate' in r))){
+ Object.assign(names,{Ammonia:'Ammonia cloud units',Phosphates:'Phosphate cloud units',
+  dissolvedAmmonia:'Total ammonia (pmol/µL)',dissolvedPhosphate:'Dissolved phosphate (pmol/µL)'});
 }
 const hasMass=worlds.every(w=>w.rows.every(r=>'biomass' in r));
 if(worlds.every(w=>w.final.reservoirPatches)){
@@ -202,9 +206,14 @@ function inspect(){
  el('minerals').hidden=!('dissolvedIron' in r);
  if(!el('minerals').hidden){
   el('mineralCSV').href='world-'+String(w.world).padStart(4,'0')+'/minerals.csv';
-  table('mineralTable',['Generation','Fe(II) (µM)','Sulfide (µM)','Sulfide / Fe(II)','FeS lost (µM)'],
-   [[i,fmt(r.dissolvedIron),fmt(r.dissolvedSulfide),r.dissolvedIron?fmt(r.dissolvedSulfide/r.dissolvedIron):'—',
-    i?fmt(r.FeS):'—']]);
+  const headers=['Generation','Fe(II) (µM)','Sulfide (µM)','Sulfide / Fe(II)','FeS lost (µM)'];
+  const values=[i,fmt(r.dissolvedIron),fmt(r.dissolvedSulfide),r.dissolvedIron?fmt(r.dissolvedSulfide/r.dissolvedIron):'—',
+   i?fmt(r.FeS):'—'];
+  if('dissolvedPhosphate' in r){
+   headers.push('NH₃ + NH₄⁺ (µM)','Phosphate (µM)');
+   values.push(fmt(r.dissolvedAmmonia),fmt(r.dissolvedPhosphate));
+  }
+  table('mineralTable',headers,[values]);
  }
  el('habitats').hidden=!('heatEnergy' in r);
  if(!el('habitats').hidden){

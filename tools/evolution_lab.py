@@ -818,7 +818,7 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
 
 
 def mineral_metrics(sample):
-    """Audit the mixing and reaction step separately from withdrawals, events and solid deposits."""
+    """Audit dissolved stocks in pmol/µL separately from earlier uptake, events and solid deposits."""
     patches = sample["Patches"]
     balances = (sample.get("Accounting") or {}).get("MineralBalances")
     if balances is None and not any("MicromolarPerUnit" in p for p in patches):
@@ -831,6 +831,12 @@ def mineral_metrics(sample):
     elif len(by_id) != len(balances or []) or len(by_id) != len(patches) or by_id.keys() != {p["ID"] for p in patches}:
         raise ValueError("Missing or duplicate mineral balance")
 
+    # Old samples only calibrated the two minerals. Do not retrofit their nutrient scores.
+    solutes = [("Iron", "Iron", 1), ("Sulfide", "Hydrogensulfide", 1)]
+    nutrients = "DissolvedAmmonia" in patches[0]
+    if nutrients:
+        solutes.extend([("Ammonia", "Ammonia", 2), ("Phosphate", "Phosphates", 750)])
+
     entries = []
     for p in patches:
         factor = p["MicromolarPerUnit"]
@@ -842,17 +848,29 @@ def mineral_metrics(sample):
             raise ValueError("Invalid iron sulfide precipitation")
         row = dict(seed=sample["Seed"], generation=sample["Generation"], patch=p["ID"], biome=p["Biome"],
                    cells=sum(p["Population"].values()), upwelling=p["Upwelling"], FeS=precipitated * factor)
-        for key, compound in (("Iron", "Iron"), ("Sulfide", "Hydrogensulfide")):
+        if nutrients:
+            supply = b["AmmoniaInput"] if b else 0
+            if not math.isfinite(supply) or supply < 0 or (supply and p["Biome"] != "Vents"):
+                raise ValueError("Invalid hydrothermal ammonia source")
+            row["ventAmmonia"] = supply * factor
+            # Henry-law reference only, in water at 25 °C and one bar total pressure.
+            for name, gas, coefficient in (("N2", "Nitrogen", 650), ("O2", "Oxygen", 1300),
+                                           ("CO2", "Carbondioxide", 34000)):
+                row["reference" + name] = p["Compounds"].get(gas, {}).get("Ambient", 0) * coefficient
+        for key, compound, scale in solutes:
             cloud = p["Compounds"].get(compound, {})
             actual = p["Dissolved" + key]
             opening = b["Opening"][key] if b else actual
             exchange = b["Exchange"][key] if b else 0
             lost = b["Lost"][key] if b else 0
             closing = b["Closing"][key] if b else actual
+            reaction = -precipitated if key in ("Iron", "Sulfide") else 0
+            if key == "Ammonia":
+                reaction = supply
             if (any(v < 0 or not math.isfinite(v) for v in (opening, lost, closing, actual)) or
-                    not math.isclose(opening + exchange - precipitated - lost, closing, abs_tol=1e-7) or
+                    not math.isclose(opening + exchange + reaction - lost, closing, abs_tol=1e-7) or
                     not math.isclose(actual, closing, rel_tol=1e-6, abs_tol=1e-7) or
-                    not math.isclose(actual, cloud.get("Density", 0) * cloud.get("Amount", 0), rel_tol=1e-6)):
+                    not math.isclose(actual, cloud.get("Density", 0) * cloud.get("Amount", 0) / scale, rel_tol=1e-6)):
                 raise ValueError(f"Invalid dissolved {key} balance in patch {p['ID']}")
             row["opening" + key] = opening * factor
             row["exchange" + key] = exchange * factor
@@ -860,10 +878,12 @@ def mineral_metrics(sample):
             row["dissolved" + key] = actual * factor
         entries.append(row)
 
-    for key in ("exchangeIron", "exchangeSulfide"):
+    for name, _, _ in solutes:
+        key = "exchange" + name
         if not math.isclose(math.fsum(r[key] for r in entries), 0, abs_tol=1e-6):
             raise ValueError(f"Unbalanced water exchange for {key}")
-    return {k: statistics.fmean(r[k] for r in entries) for k in ("dissolvedIron", "dissolvedSulfide", "FeS")}, entries
+    fields = ["dissolved" + name for name, _, _ in solutes] + ["FeS"]
+    return {k: statistics.fmean(r[k] for r in entries) for k in fields}, entries
 
 
 def reservoir_metrics(sample, previous, patches):
@@ -1819,7 +1839,8 @@ def report(output, config):
                     "colonialCells", "colonialBiomass", "shannon", "dominance", "volume", "colonies", "designs",
                     "shapeTypes", "predation", "adapted",
                     "singleSource", "multiSource", "Oxygen", "Glucose", "Iron",
-                    "dissolvedIron", "dissolvedSulfide", "FeS", "columnDensity", "ventDensity", "heatEnergy",
+                    "dissolvedIron", "dissolvedSulfide", "dissolvedAmmonia", "dissolvedPhosphate", "FeS",
+                    "columnDensity", "ventDensity", "heatEnergy",
                     "columnEnergy", "liftedDOM", "liftedPOM"):
             if not all(key in w["final"] for w in worlds):
                 continue
