@@ -676,8 +676,9 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
 
         bool isSessile = speciesActivity < Constants.SESSILE_ACTIVITY_THRESHOLD;
 
-        // If I'm very far from the player, and I have not been near the player yet, get on stage
-        if (!ai.HasBeenNearPlayer)
+        // Only multicellular spawns still enter from the edge. Directing every sampled microbe towards
+        // the player would concentrate the entire surrounding water sample in the middle of the screen.
+        if (!ai.HasBeenNearPlayer && ourSpecies.Species is MulticellularSpecies)
         {
             if (potentiallyKnownPlayerPosition != null)
             {

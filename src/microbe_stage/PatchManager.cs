@@ -244,18 +244,12 @@ public class PatchManager
 
         GD.Print("Number of species in this patch = ", patch.SpeciesInPatch.Count);
 
+        spawnSystem.PlayerRadius =
+            spawnEnvironment.GetSpeciesTerrainCollisionRadius(CurrentGame.GameWorld.PlayerSpecies);
+
         foreach (var entry in patch.SpeciesInPatch.OrderByDescending(s => s.Value))
         {
             var species = entry.Key;
-
-            // To allow player deaths to immediately impact populations, get the gameplay-adjusted population here
-            var population = patch.GetSpeciesGameplayPopulation(species);
-
-            if (population <= 0)
-            {
-                GD.Print(entry.Key.FormattedName, " population <= 0. Skipping Cell Spawn in patch.");
-                continue;
-            }
 
             if (species.Obsolete)
             {
@@ -263,36 +257,24 @@ public class PatchManager
                 continue;
             }
 
-            // A colony spawner creates a complete adult group for each spawn opportunity.
-            float groups = species is MicrobeSpecies cell ?
-                (float)(cell.GetGroupEquivalents(population) * patch.DensityPerMember(species)) : population;
-
-            // Keep a finite chance of encountering dilute microbes below the old logarithmic cutoff.
-            float ratio = groups / Constants.MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER;
-            var density = MathF.Max(MathF.Log(species is MicrobeSpecies ? 1 + ratio : ratio) *
-                Constants.MICROBE_SPAWN_DENSITY_SCALE_FACTOR, 0.0f);
-
-            if (entry.Key.PlayerSpecies)
+            float density;
+            if (species is MicrobeSpecies cell)
             {
-                // Adjust player species spawn rate as there have been too many complaints about the player just seeing
-                // their own species
+                // Each roll creates a whole adult group. Include conspecifics at their actual density, even
+                // when the player lineage is the only inhabitant. The controlled cell is spawned separately.
+                density = MicrobeSpawner.ExpectedGroups(patch, cell);
+            }
+            else
+            {
+                // Multicellular populations still use the original integer scale and per-attempt probability.
+                long population = patch.GetSpeciesGameplayPopulation(species);
+                if (population <= 0)
+                    continue;
 
-                // Except if the player is maybe looking for binding opportunities, then reduce the spawns much less
-                bool hasBinding = false;
-
-                if (entry.Key is MicrobeSpecies microbeSpecies)
-                {
-                    hasBinding = microbeSpecies.Organelles.Any(o => o.Definition.HasBindingFeature);
-                }
-
-                if (hasBinding)
-                {
-                    density *= Constants.PLAYER_SPECIES_SPAWN_MULTIPLIER_BINDING_AGENTS;
-                }
-                else
-                {
+                float ratio = population / Constants.MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER;
+                density = MathF.Max(MathF.Log(ratio) * Constants.MICROBE_SPAWN_DENSITY_SCALE_FACTOR, 0.0f);
+                if (species.PlayerSpecies)
                     density *= Constants.PLAYER_SPECIES_SPAWN_MULTIPLIER;
-                }
             }
 
             var name = species.ID.ToString(CultureInfo.InvariantCulture);

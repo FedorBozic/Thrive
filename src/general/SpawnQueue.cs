@@ -47,15 +47,18 @@ public abstract class SpawnQueue : IDisposable
     /// </summary>
     /// <param name="positions">The location list to prune</param>
     /// <param name="playerPosition">Approximate player position</param>
+    /// <param name="cancelCheck">Optional placement rule for cells sampled in nearby water</param>
     /// <returns>True if there are no more valid positions and the list is now empty</returns>
-    public static bool PruneSpawnListPositions(IList<Vector3> positions, Vector3 playerPosition)
+    public static bool PruneSpawnListPositions(IList<Vector3> positions, Vector3 playerPosition,
+        SingleItemSpawnQueue.CheckTooCloseToPlayer? cancelCheck = null)
     {
+        cancelCheck ??= IsTooCloseToPlayer;
         while (true)
         {
             if (positions.Count < 1)
                 return true;
 
-            if (IsTooCloseToPlayer(positions[0], playerPosition))
+            if (cancelCheck(positions[0], playerPosition))
             {
                 positions.RemoveAt(0);
             }
@@ -251,13 +254,14 @@ public class CombinedSpawnQueue : SpawnQueue
 
     public override void CheckIsSpawningStillPossible(Vector3 playerPosition)
     {
-        if (Ended)
-            return;
+        // Cancelling the leader can expose a second queue. Check its first position before spawning it too.
+        while (!Ended)
+        {
+            spawnQueues[usedSpawnIndex].CheckIsSpawningStillPossible(playerPosition);
+            if (!spawnQueues[usedSpawnIndex].Ended)
+                break;
 
-        spawnQueues[usedSpawnIndex].CheckIsSpawningStillPossible(playerPosition);
-
-        // Automatically end the queue if CheckIsSpawningStillPossible set it to ended status
-        if (spawnQueues[usedSpawnIndex].Ended)
             ++usedSpawnIndex;
+        }
     }
 }
