@@ -355,6 +355,43 @@ units per stock unit. Insoluble chunks cannot fund this reaction.
    Snapshot version 4 records the latest interval for the water haze and
    lab diagnostics. Earlier snapshots start with zero precipitate.
 
+##### Local renewal and sustainable density
+
+When the world accepts a census, `HabitatBalance` uses the final food awards,
+surviving cohorts and their structural phosphorus quotas to estimate how many
+cells per microlitre the current community can sustain. It samples the diets
+before migration. The patch panel and population tooltip show the estimate
+for all species together. Integer cohorts still determine survival, migration
+and extinction. A density below one cell per microlitre can represent a
+viable lineage.
+
+`HabitatWater` balances daily iron, sulfide and phosphorus inputs against
+flushing, exchange, chemical losses and uptake. Transfer out of a vent is
+diluted by a factor of 1,000. Empty habitats still transport material.
+Turnover replaces 10% of the community per day. Most structural phosphorus
+returns locally and the rest settles towards regional beds, with some burial.
+Hunters share each prey cohort's turnover. The existing organic reservoir
+handles debris, exudation, consumption, sinking and plume transport. These
+iterations spend no live stocks. Glucose and consumable deposits can support
+the current census but provide no perpetual yield.
+
+In the following competition, renewable uptake gets a provisional multiplier
+of `0.5 + 0.5 × resource fraction × phosphorus fraction`. This gives equal
+weight to present conditions and sustained supply. It applies to residents,
+trials and migrants. Mixed photosystems retain separate iron-dependent and
+independent components. Prey, glucose and mineral chunks keep their existing
+budgets. An unassessed patch starts at full uptake. If the calculation fails
+to converge, the game retains the previous assessment.
+
+The live iron cycle advances once per committed interval. Actual consumption
+of dissolved Fe(II) produces reactive Fe(III). Under low oxygen, carbon already
+processed by dissolved and particulate organic consumers can reduce up to
+10% of the opening stock without earning extra energy. Of the remainder,
+5% is buried and particles can sink along the marine snow routes. Fresh
+particles and imports become eligible next interval. Snapshot version 5
+persists the assessment and reactive stock. Earlier saves start unassessed
+with an empty reactive pool.
+
 ##### Hydrothermal energy
 
 Thermosynthesis remains a speculative, non-LAWK pathway. The existing cell

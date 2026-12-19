@@ -4419,6 +4419,10 @@ msgstr ""
 "[b]sona pi tomo lon sike:[/b]"
 
 #, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
+#, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
 "[b]tenpo lon:[/b]\n"

@@ -6146,6 +6146,10 @@ msgstr ""
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr ""
 
+#: ../src/microbe_stage/gui/MicrobePopulation.cs:41
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 #: ../src/gui_common/menus/OptionsMenu.tscn:1032
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""

@@ -4500,6 +4500,10 @@ msgstr ""
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
 

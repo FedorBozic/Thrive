@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AutoEvo;
@@ -372,6 +373,8 @@ public class MarineChemistryTests
             var loaded = EvolutionLab.LoadWorld(file);
             var current = loaded.Map.Patches[patch.ID].CurrentSnapshot;
             AssertThat(current.FerricPrecipitate).IsEqual(0.25);
+            AssertThat(current.ReactiveFerric).IsEqual(2.0);
+            AssertThat(current.ReactiveFerric).IsEqual(copy.ReactiveFerric);
             loaded.OnTimePassed(1, new RunResults());
             AssertThat(loaded.Map.Patches[patch.ID].CurrentSnapshot.FerricPrecipitate).IsEqual(0.0);
             AssertThat(copy.FerricPrecipitate).IsEqual(0.25);
@@ -732,6 +735,146 @@ public class MarineChemistryTests
         {
             File.Delete(file);
         }
+    }
+
+    [TestCase]
+    public void OrganicRespirationPaysForIronOnceAndOnlyAfterDeposition()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var first = new RunResults { Accounting = new PopulationAccounting() };
+        first.ResourceUse.Record(patch, new ResourceSupply(Compound.Sunlight, null, 400, 0, 0), 400, 250);
+        var food = new ResourceSupply(Compound.Invalid, null, 10, 20, 10, Organic: new DissolvedOrganicPressure());
+        first.ResourceUse.Record(patch, food, 10);
+        world.OnTimePassed(1, first);
+        var opening = first.ResourceUse.IronBalances!.Single(b => b.Patch == patch.ID);
+        AssertThat(opening.Reduced).IsEqual(0.0);
+        AssertThat(opening.Closing).IsEqual(1.25);
+
+        var second = new RunResults { Accounting = new PopulationAccounting() };
+        second.ResourceUse.Record(patch, food, 10);
+        world.OnTimePassed(1, second);
+        var closing = second.ResourceUse.IronBalances!.Single(b => b.Patch == patch.ID);
+        AssertThat(closing.Opening).IsEqual(opening.Closing);
+        AssertThat(closing.Reduced).IsEqual(IronCycle.Reduce(1.25, 10, 0));
+        AssertThat(closing.Reduced).IsGreater(0.0);
+        AssertThat(second.ResourceUse.OrganicBalances!.Single(b => b.Patch == patch.ID).Consumed).IsEqual(10.0);
+        AssertThat(Math.Abs(closing.Opening - closing.Closing - closing.Buried - closing.Reduced)).IsLess(1e-12);
+        AssertThat(IronCycle.Reduce(1, 10000, 0)).IsEqual(0.1);
+        AssertThat(IronCycle.Reduce(1, 10000, 0.2)).IsEqual(0.0);
+        AssertThat(IronCycle.Reduce(1, 0, 0)).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void FerricParticlesSettleOneLayerAndOnlyPrivateHydrolysisPays()
+    {
+        var world = CreateWorld();
+        var sites = OrganicReservoir.Describe(world.Map);
+        var patches = sites.Select(s => world.Map.Patches[s.ID]).ToArray();
+        int origin = Array.FindIndex(patches, p => p.BiomeType == BiomeType.Epipelagic);
+        var ferric = new double[sites.Length];
+        ferric[origin] = 10;
+        var stock = sites.ToDictionary(s => s.ID, _ => new OrganicReservoir.Stock(0, 100));
+        var activity = sites.ToDictionary(s => s.ID, _ => new OrganicReservoir.Processing(0, 10));
+        var organic = OrganicReservoir.Advance(sites, stock, sites.ToDictionary(s => s.ID,
+            _ => default(OrganicReservoir.Stock)), OrganicReservoir.Reference, processing: activity);
+        var balances = new IronCycle(sites).Advance(patches, organic, ferric, new double[sites.Length]);
+        AssertThat(balances[origin].Reduced).IsEqual(IronCycle.Reduce(10, 6.5, 0));
+        AssertThat(balances[origin].Exported).IsGreater(0.0);
+        AssertThat(balances.Sum(r => r.Imported)).IsEqual(balances[origin].Exported);
+        AssertThat(balances.Where(r => r.Imported > 0).All(r => r.Exported == 0 && r.Reduced == 0)).IsTrue();
+    }
+
+    [TestCase]
+    public void PartialRenewalOnlyRestrictsIronDependentPhotosystems()
+    {
+        var light = new ResourceSupply(Compound.Sunlight, null, 200, 0, 0);
+        var support = new HabitatSupport(true, 0.42, 0, 1, 1, 1, 1);
+        double fraction = 0.5;
+        AssertThat(default(HabitatSupport).Throughput(light, ref fraction)).IsEqual(1.0);
+        double remaining = support.Throughput(light, ref fraction);
+        AssertThat(remaining).IsEqual(0.75);
+        AssertThat(remaining * fraction).IsEqual(0.25);
+        AssertThat(remaining * (1 - fraction)).IsEqual(0.5);
+        AssertThat(support.Throughput(light with { Compound = Compound.Glucose }, ref fraction)).IsEqual(1.0);
+    }
+
+    [TestCase]
+    public void AcceptedDietComputesFractionalSupportWithoutLabAccounting()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        var species = world.PlayerSpecies;
+        var results = new RunResults();
+        var light = new ResourceSupply(Compound.Sunlight, null, 1000, 0, 0);
+        results.ResourceUse.Habitat.Record(patch.ID, [new HabitatBalance.Award(species, light, 1000, 1000)],
+            new() { [species] = new HabitatBalance.Cohort(1000, 1, 0.000015, 1000, 1000) });
+        AssertThat(patch.CurrentSnapshot.Support.Assessed).IsFalse();
+        world.OnTimePassed(1, results);
+        AssertThat(results.ResourceUse.HabitatIterations).IsGreater(0);
+        var support = patch.CurrentSnapshot.Support;
+        AssertThat(support.Assessed).IsTrue();
+        AssertThat(support.Density).IsGreater(0.0).IsLess(1000.0);
+        AssertThat(support.Iron).IsLess(1.0);
+        AssertThat(patch.CurrentSnapshot.ReactiveFerric).IsEqual(0.0);
+        AssertThat(results.ResourceUse.IronBalances == null).IsTrue();
+        AssertThat(((PatchSnapshot)patch.CurrentSnapshot.Clone()).Support == support).IsTrue();
+
+        var file = Path.GetTempFileName();
+        try
+        {
+            EvolutionLab.SaveWorld(world, file);
+            var restored = EvolutionLab.LoadWorld(file).Map.Patches[patch.ID];
+            AssertThat(restored.CurrentSnapshot.Support == support).IsTrue();
+            AssertThat(MicrobePopulation.DescribeSupport(restored)).IsEqual(MicrobePopulation.DescribeSupport(patch));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [TestCase]
+    public void SplittingACatchBetweenHuntersDoesNotMultiplyPreyTurnover()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Vents);
+        var prey = world.PlayerSpecies;
+        var first = (Species)prey.Clone();
+        var second = (Species)prey.Clone();
+        var light = new ResourceSupply(Compound.Sunlight, null, 100, 0, 0);
+        var hunt = new ResourceSupply(Compound.Invalid, null, 100, 0, 0, prey, 100, 1, 1);
+        var cohort = new HabitatBalance.Cohort(100, 1, 0.000015, 100, 100);
+        var balance = new HabitatBalance();
+        balance.Record(patch.ID, [new(prey, light, 2, 0), new(first, hunt, 50, 0), new(second, hunt, 50, 0)],
+            new(ReferenceEqualityComparer.Instance)
+            {
+                [prey] = cohort,
+                [first] = cohort,
+                [second] = cohort,
+            });
+        AssertThat(balance.Calculate(world, OrganicReservoir.Describe(world.Map), null)).IsGreater(0);
+
+        // Two cells from light, plus 70% conversion of turnover from one third of the community.
+        double expected = 2 / (1 - 0.70 * 0.1 / 3);
+        AssertThat(Math.Abs(patch.CurrentSnapshot.Support.Density - expected)).IsLess(0.000001);
+    }
+
+    [TestCase]
+    public void LocalBudgetsRespectDilutionAndPhosphateSupply()
+    {
+        var world = CreateWorld();
+        var patches = world.Map.Patches.Values.OrderBy(p => p.ID).ToArray();
+        var diets = patches.Select(_ => new HabitatBalance.Diet { Quota = 0.000015 }).ToArray();
+        int vent = Array.FindIndex(patches, p => p.BiomeType == BiomeType.Vents);
+        AssertThat(new HabitatWater(world, patches).PhosphateLimit(vent, diets)).IsGreater(0.0);
+        world.WorldSettings.PhosphatesLevel = WorldGenerationSettings.CompoundLevel.None;
+        AssertThat(new HabitatWater(world, patches).PhosphateLimit(vent, diets)).IsEqual(0.0);
+        AssertThat(HabitatWater.Source(BiomeType.Vents, 0).Iron).IsEqual(4.0);
+        AssertThat(HabitatWater.Source(BiomeType.Vents, 0.2).Iron).IsEqual(0.0);
+        AssertThat(HabitatWater.Source(BiomeType.Epipelagic, 0).Sulfide).IsEqual(0.0);
+        AssertThat(HabitatWater.Delivery(BiomeType.Vents, BiomeType.Seafloor)).IsEqual(0.001);
+        AssertThat(HabitatWater.Delivery(BiomeType.Seafloor, BiomeType.Vents)).IsEqual(1.0);
     }
 
     private static GameWorld CreateWorld()

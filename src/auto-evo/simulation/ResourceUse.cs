@@ -14,6 +14,7 @@ internal sealed class ResourceUse
     private readonly Dictionary<(int Patch, Compound Compound, string? Chunk), double> requests = new();
     private readonly Dictionary<int, OrganicReservoir.Stock> releases = new();
     private readonly Dictionary<int, double> photoOxidation = new();
+    private readonly Dictionary<int, double> oxidisedIron = new();
     private readonly Dictionary<int, double> organicConsumption = new();
     private readonly Dictionary<int, OrganicReservoir.Processing> processing = new();
     private bool applied;
@@ -25,6 +26,10 @@ internal sealed class ResourceUse
 
     public OrganicReservoir.Balance[]? OrganicBalances { get; private set; }
     public double ReservoirMilliseconds { get; private set; }
+    public double HabitatMilliseconds { get; private set; }
+    public int HabitatIterations { get; private set; }
+    public HabitatBalance Habitat { get; } = new();
+    public IronCycle.Balance[]? IronBalances { get; private set; }
 
     // The laboratory can isolate the thermal budget with normal diffusion but no plume export.
     internal bool DisablePlumes { get; set; }
@@ -90,10 +95,11 @@ internal sealed class ResourceUse
         // to the patch, so no material follows a migrating or newly registered species.
         long start = trackChanges ? Stopwatch.GetTimestamp() : 0;
         var patches = world.Map.Patches;
-        var balances = OrganicReservoir.Advance(OrganicReservoir.Describe(world.Map),
+        var sites = OrganicReservoir.Describe(world.Map);
+        var plumes = DisablePlumes ? null : HydrothermalFlow.Plumes(world);
+        var balances = OrganicReservoir.Advance(sites,
             patches.ToDictionary(p => p.Key, p => p.Value.CurrentSnapshot.OrganicMatter), releases,
-            OrganicReservoir.Reference, organicConsumption, processing,
-            DisablePlumes ? null : HydrothermalFlow.Plumes(world));
+            OrganicReservoir.Reference, organicConsumption, processing, plumes);
         foreach (var balance in balances)
             patches[balance.Patch].CurrentSnapshot.OrganicMatter = balance.Closing;
 
@@ -101,7 +107,15 @@ internal sealed class ResourceUse
         {
             OrganicBalances = balances;
             ReservoirMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            start = Stopwatch.GetTimestamp();
         }
+
+        HabitatIterations = Habitat.Calculate(world, sites, plumes);
+        if (HabitatIterations < 0)
+            Godot.GD.PushWarning("Local renewal did not converge. Retaining the last assessment.");
+
+        if (trackChanges)
+            HabitatMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
         sulfideSupply = world.WorldSettings.HydrogenSulfideLevel == WorldGenerationSettings.CompoundLevel.None ?
             0 : world.GetEventCompoundProductionCoefficient(Compound.Hydrogensulfide);
@@ -159,6 +173,25 @@ internal sealed class ResourceUse
                 biome.Chunks[name] = chunk;
             }
         }
+
+        // Process only old reactive particles. Today's oxidation and imports become accessible next interval.
+        var ordered = sites.Select(s => patches[s.ID]).ToArray();
+        var cycle = new IronCycle(sites).Advance(ordered, balances,
+            ordered.Select(p => p.CurrentSnapshot.ReactiveFerric).ToArray(),
+            ordered.Select(p => oxidisedIron.GetValueOrDefault(p.ID)).ToArray());
+        foreach (var row in cycle)
+        {
+            var patch = patches[row.Patch];
+            patch.CurrentSnapshot.ReactiveFerric = row.Closing;
+            if (row.Reduced > 0)
+            {
+                MarineChemistry.SetStock(patch, Compound.Iron,
+                    MarineChemistry.Stock(patch, Compound.Iron) + row.Reduced / MarineChemistry.MicromolarPerUnit);
+            }
+        }
+
+        if (trackChanges)
+            IronBalances = cycle;
     }
 
     public float ApplyCloud(Patch patch, Compound compound, BiomeCompoundProperties value)
@@ -187,10 +220,13 @@ internal sealed class ResourceUse
         double requested = requests.GetValueOrDefault((patch.ID, compound, chunk));
         double consumed = Math.Min(requested, before);
 
-        // Photo-oxidised Fe(III) precipitates out of the mobile pool. Count iron equivalents,
-        // separately from FeS formed later in the mixing step. Never recycle it as edible Fe(II).
+        // Keep the photo-oxidation event separate from all reactive ferric material.
+        // Neither includes FeS formed later in the mixing step.
         if (compound == Compound.Iron && chunk == null && requested > 0)
+        {
             patch.CurrentSnapshot.FerricPrecipitate = photoOxidation.GetValueOrDefault(patch.ID) * consumed / requested;
+            oxidisedIron[patch.ID] = consumed * MarineChemistry.MicromolarPerUnit;
+        }
 
         double remaining = before - consumed;
         double replenished = recovery * Math.Max(0, (double)target * amount - remaining);

@@ -136,16 +136,16 @@ public static class OrganicReservoir
             p.Depth[1], p.Adjacent.Select(n => n.ID).Order().ToArray())).ToArray();
     }
 
-    private static bool Fraction(double value)
-    {
-        return value is >= 0 and <= 1;
-    }
-
     // A horizontal map connection is not evidence of a continuous water column.
-    private static bool Below(Site from, Site to)
+    internal static bool Below(Site from, Site to)
     {
         return from.Region == to.Region && from.Top >= 0 && from.Bottom > from.Top &&
             to.Top >= from.Bottom && to.Bottom > to.Top;
+    }
+
+    private static bool Fraction(double value)
+    {
+        return value is >= 0 and <= 1;
     }
 
     public readonly record struct Stock(double Dissolved, double Particulate)

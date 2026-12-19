@@ -4521,6 +4521,10 @@ msgstr "  {0}: Organela encontrada em {1} espécie(s), tendo em média {2} cada"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Dados de Melhorias de Organelas:[/b]"
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Efeito de onda de movimento microbial"
 

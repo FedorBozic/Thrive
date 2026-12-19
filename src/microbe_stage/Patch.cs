@@ -820,7 +820,7 @@ public class Patch : IArchivable
 /// </summary>
 public class PatchSnapshot : ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     // Iron stock units deposited by photoferrotrophs in this interval.
     public double FerricPrecipitate;
@@ -838,6 +838,10 @@ public class PatchSnapshot : ICloneable, IArchivable
     public List<GameEventDescription> EventsLog = [];
 
     public Dictionary<PatchEventTypes, PatchEventProperties> ActivePatchEvents = new();
+
+    // Reactive Fe(III) in pmol/µL, separate from this interval's photo-oxidation event.
+    internal double ReactiveFerric;
+    internal HabitatSupport Support;
 
     public PatchSnapshot(BiomeConditions biome, string? background)
     {
@@ -876,6 +880,10 @@ public class PatchSnapshot : ICloneable, IArchivable
             OrganicMatter = version < 3 ? default :
                 new OrganicReservoir.Stock(reader.ReadDouble(), reader.ReadDouble()),
             FerricPrecipitate = version < 4 ? 0 : reader.ReadDouble(),
+            ReactiveFerric = version < 5 ? 0 : reader.ReadDouble(),
+            Support = version < 5 ? default :
+                new HabitatSupport(reader.ReadBool(), reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble(),
+                    reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble()),
         };
     }
 
@@ -891,6 +899,14 @@ public class PatchSnapshot : ICloneable, IArchivable
         writer.Write(OrganicMatter.Dissolved);
         writer.Write(OrganicMatter.Particulate);
         writer.Write(FerricPrecipitate);
+        writer.Write(ReactiveFerric);
+        writer.Write(Support.Assessed);
+        writer.Write(Support.Density);
+        writer.Write(Support.Iron);
+        writer.Write(Support.Sulfide);
+        writer.Write(Support.Dissolved);
+        writer.Write(Support.Particulate);
+        writer.Write(Support.Phosphate);
     }
 
     public void ReplaceSpecies(Species old, Species newSpecies)
@@ -918,6 +934,8 @@ public class PatchSnapshot : ICloneable, IArchivable
             TimePeriod = TimePeriod,
             OrganicMatter = OrganicMatter,
             FerricPrecipitate = FerricPrecipitate,
+            ReactiveFerric = ReactiveFerric,
+            Support = Support,
             SpeciesInPatch = new Dictionary<Species, long>(SpeciesInPatch),
             RecordedSpeciesInfo = new Dictionary<Species, SpeciesInfo>(RecordedSpeciesInfo),
 

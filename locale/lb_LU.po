@@ -4488,6 +4488,10 @@ msgstr ""
 "[b]Algeméng Organellen Daten:[/b]"
 
 #, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
+#, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
 "[b]Generatiounen[/b]\n"

@@ -4807,6 +4807,10 @@ msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "0}: Megtalálható a {1} fajokban, átlagosan {2} darabja"
 
 #, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
+#, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "{0}: Megtalálható a {1} fajokban, átlagosan {2} darabja"
 

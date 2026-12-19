@@ -4416,6 +4416,9 @@ msgstr "  {0}: Found in {1} species, averaging {2} each"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Organelle Upgrades Data:[/b]"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr "Renewable resources can sustain about {0:G3} cells/µL across all local species at their current diets."
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Microbe movement ripple effect"
 

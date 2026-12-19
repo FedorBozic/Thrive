@@ -10,8 +10,10 @@ import unittest
 
 from compare_evolution_lab import compare
 from evolution_calibration import MineralCost, Yields, inputs, scenarios, snapshot
+from evolution_local import Habitat, Trial, available, check_day, delivery, finite_window, perturb, solve, source, summarize
 from evolution_phosphorus import PhosphorusLedger, Stock, move_cells, route_organics, settle, water_links
 from evolution_planet import Community, Experiment, Planet, mix, replacement_density
+from evolution_recycling import CARBON, Recycling, Routing, reduction
 from evolution_turnover import Rates, ecological_metrics, supported_cells, window
 from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
@@ -351,6 +353,147 @@ class PlanetTests(unittest.TestCase):
     def planet(self):
         return Planet(self.data, {p["ID"]: p for p in self.data["Patches"]}, self.stocks, [(5, 9, 0.08)])
 
+    def habitat(self, trial=Trial()):
+        self.data["Accounting"]["OrganicMatter"] = dict(
+            Cohorts=[dict(ID=7, Patch=5, Founder=False, Flux=dict(UnitMass=1))])
+        for s in self.data["Reservoir"]["Sites"]:
+            s.setdefault("Top", 0)
+            s.update(Adjacent=[9 if s["ID"] == 5 else 5])
+        return Habitat(self.data, self.stocks, trial)
+
+    def test_local_supplies_are_independent_of_opening_concentrations(self):
+        self.patch["Biome"] = "Vents"
+        expected = source(self.patch, Trial())
+        self.patch.update(DissolvedIron=100, DissolvedSulfide=1)
+        self.assertEqual(expected, source(self.patch, Trial(continental=0, sedimentary=0)))
+        self.assertEqual(0, source(self.patch, Trial(hydrothermal=0))[0][1])
+        self.assertGreater(expected[0][1], 0)
+        self.patch["Biome"] = "Epipelagic"
+        self.assertEqual((0, 0, 0), source(self.patch, Trial())[0])
+
+    def test_exchange_dilutes_vent_water_and_preserves_uniform_concentrations(self):
+        self.patch["Biome"] = "Vents"
+        m = self.habitat()
+        control = self.habitat(Trial(dilution=False))
+        self.assertAlmostEqual(m.links[1][0][1], 0.001 * control.links[1][0][1])
+        self.assertEqual(m.links[0], control.links[0])
+        self.assertEqual(1, delivery("Epipelagic", "Epipelagic", Trial()))
+        self.assertAlmostEqual(m.incoming([(1, 0, 0)] * 2, 1, 0) - m.inputs[1][0], m.links[1][0][1])
+
+    def test_local_supply_and_exposure_limits(self):
+        for request in (0, 0.0001, 100):
+            for use in (0, 0.25, 1):
+                concentration = available(0.03, 0.005, request, use)
+                self.assertAlmostEqual(0.03, concentration * 0.005 + use * min(request, 0.18 * concentration))
+
+    def test_independent_dilution_controls(self):
+        trial = Trial(bed_delivery=0.01, vent_delivery=0.0001)
+        self.assertEqual(0.01, delivery("Seafloor", "Mesopelagic", trial))
+        self.assertEqual(0.0001, delivery("Vents", "Seafloor", trial))
+        self.assertEqual(0.1, delivery("Coastal", "Epipelagic", trial))
+        self.assertEqual(1, delivery("Seafloor", "Vents", trial))
+
+    def test_local_stationary_solution_replays_daily_budget(self):
+        m = self.habitat()
+        result, _ = solve(m)
+        check_day(m, result)
+        self.assertGreater(result[0].density, 0)
+        self.assertLessEqual(result[0].density, 100)
+        self.assertEqual("Empty", result[1].limit)
+        self.assertAlmostEqual(result[0].density, perturb(m, result, 1)[0])
+        self.assertIsNone(perturb(m, result, 0.8)[1])
+        self.assertEqual(100, m.cells[0].cells)
+        self.assertAlmostEqual(0.0015, m.cells[0].live)
+
+    def test_depleting_stock_cannot_fund_a_stationary_community(self):
+        self.patch["Biome"] = "Epipelagic"
+        self.patch["DissolvedSulfide"] = 5
+        self.budget.update(Compound="Hydrogensulfide", MaxWithdrawal=1, Available=100)
+        m = self.habitat()
+        result, _ = solve(m)
+        check_day(m, result)
+        self.assertEqual(0, result[0].density)
+        self.assertGreater(finite_window(m, 1)[0][0], 0)
+
+    def column(self, trial, consumer=False):
+        self.data["Reservoir"]["Rates"] = RESERVOIR_RATES
+        self.data["Reservoir"]["Sites"][0].update(Bottom=10)
+        self.data["Reservoir"]["Sites"][1].update(Top=10, Bottom=20)
+        if consumer:
+            self.data["Patches"][1].update(Population={"8": 10}, Biomass=10)
+            self.stocks[1]["live"] = 0.00015
+            self.data["Accounting"]["Outcomes"].append(dict(self.award, ID=8, Patch=9, Population=10, Capacity=100))
+            self.data["Accounting"]["Budgets"].append(
+                dict(self.budget, Compound="POM", Patch=9, Awards=[dict(self.award, ID=8)]))
+        model = self.habitat()
+        cycle = Recycling(model, self.data["Reservoir"], trial)
+        states, _ = solve(model, cycle)
+        check_day(model, states, cycle)
+        return states, cycle.rows
+
+    def test_snow_reaches_an_empty_bed_without_creating_consumers(self):
+        states, rows = self.column(Routing())
+        self.assertEqual("Empty", states[1].limit)
+        self.assertGreater(states[1].pom, 0)
+        self.assertGreater(states[1].dom, 0)
+        self.assertEqual(0, rows[9]["captured"])
+        self.assertEqual(rows[5]["OutflowPOM"], rows[9]["InflowPOM"])
+        self.assertEqual(0, rows[9]["reduced"])
+
+    def test_snow_can_support_a_recorded_particle_consumer(self):
+        states, rows = self.column(Routing(), True)
+        self.assertGreater(states[1].density, 0)
+        self.assertAlmostEqual(states[1].density, rows[9]["capturedPOM"] * 0.72)
+        self.assertEqual(0, rows[9]["consumedDOM"])
+        self.assertGreater(rows[9]["sharedDOM"], 0)
+
+    def test_finite_archived_food_cannot_sustain_an_isolated_decomposer(self):
+        states, rows = self.column(Routing(sinking=0), True)
+        self.assertEqual(0, states[1].density)
+        self.assertEqual(0, rows[9]["InflowPOM"])
+
+    def test_returned_iron_needs_oxidation_and_a_paid_meal(self):
+        self.budget["Awards"][0]["IronEnergy"] = 100
+        self.data["Accounting"]["Budgets"].append(
+            dict(self.budget, Compound="DOM", Awards=[dict(self.award, IronEnergy=0)]))
+        states, rows = self.column(Routing())
+        r = rows[5]
+        self.assertGreater(r["reduced"], 0)
+        self.assertAlmostEqual(r["oxidized"], r["reduced"] + r["buried"] + r["sunk"])
+        self.assertAlmostEqual(r["donorC"] * 4, r["reduced"])
+        self.assertLessEqual(r["donorC"], 0.125 * CARBON * r["captured"])
+        self.assertGreater(rows[9]["settled"], 0)
+        self.assertEqual(0, rows[9]["reduced"])
+        self.assertGreater(states[0].density, 0)
+
+    def test_iron_reduction_gates_and_caps(self):
+        self.assertEqual(0, reduction(1, 0, 0, 1))
+        self.assertEqual(0, reduction(0, 100, 0, 1))
+        self.assertEqual(0, reduction(1, 100, 0.02, 1))
+        self.assertEqual(0, reduction(1, 100, 0, 0))
+        self.assertAlmostEqual(0.1, reduction(1, 1000, 0, 1))
+        self.assertAlmostEqual(0.02, reduction(1, 1000, 0, 1, 0.02))
+        self.assertAlmostEqual(CARBON * 0.5, reduction(1, 1, 0, 0.5))
+
+    def test_stationary_phosphate_limit_honours_return_and_burial(self):
+        self.patch["Biome"] = "Seafloor"
+        values = []
+        for burial in (0.01, 0.5):
+            m = self.habitat(Trial(burial=burial))
+            result, _ = solve(m)
+            check_day(m, result)
+            self.assertAlmostEqual(result[0].density, perturb(m, result, 1)[0], places=6)
+            values.append(result[0].density)
+        self.assertGreater(values[0], values[1])
+
+    def test_unassessed_biomes_have_no_invented_equilibrium(self):
+        row = dict(generation=10, scenario="Local", biome="Cave", assessed=0, limiting="Pending",
+                   iron=1, sulfide=0, phosphate=0.1)
+        result, = summarize([row])
+        self.assertIsNone(result["equilibrium"])
+        self.assertEqual(1, result["pending"])
+        self.assertEqual(1, result["iron"])
+
     def community(self, plan, settings=Experiment()):
         return Community(self.patch, self.stock, self.carbon, plan, 100, True, settings)
 
@@ -554,6 +697,24 @@ class MineralTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mineral_metrics(self.data)
 
+    def test_live_support_and_ferric_balances_are_separate_from_the_census(self):
+        self.data.update(HabitatIterations=12, HabitatMs=3, Reservoir=dict(Changes=[]))
+        balances = self.data["Accounting"]["IronBalances"] = []
+        for patch in self.data["Patches"]:
+            patch.update(ReactiveFerric=0.95, Support=dict(Assessed=patch["ID"] == 0, Density=0.04,
+                         Iron=1, Sulfide=1, Dissolved=1, Particulate=1, Phosphate=1))
+            self.data["Reservoir"]["Changes"].append(dict(Patch=patch["ID"], Consumed=0,
+                                                          Activity=dict(Hydrolysed=0)))
+            balances.append(dict(Patch=patch["ID"], Opening=1, Imported=0, Exported=0, Buried=0.05,
+                                 Closing=0.95, Oxidised=0, Reduced=0))
+        metrics, rows = mineral_metrics(self.data)
+        self.assertEqual(1, metrics["assessedHabitats"])
+        self.assertEqual(0.04, rows[0]["supportedCellsPerMicrolitre"])
+        self.assertIsNone(rows[1]["supportedCellsPerMicrolitre"])
+        balances[0].update(Buried=0, Reduced=0.05)
+        with self.assertRaises(ValueError):
+            mineral_metrics(self.data)
+
     def test_nutrients_use_separate_scales_and_only_vents_supply_ammonia(self):
         for p, b in zip(self.data["Patches"], self.balances):
             p.update(DissolvedAmmonia=6, DissolvedPhosphate=0.02)
@@ -668,6 +829,24 @@ class ReservoirTests(unittest.TestCase):
         self.rows[1]["Closing"]["Particulate"] = 28
         with self.assertRaises(ValueError):
             self.audit()
+
+    def test_projection_matches_archived_organic_audit(self):
+        projected = reservoir_rows(self.sites, self.opening, self.releases, RESERVOIR_RATES, None)
+        for i, record in self.audit().items():
+            for key, amount in record.items():
+                self.assertEqual(amount, projected[i][key])
+
+    def test_projection_moves_one_layer_and_excludes_public_products_from_capture(self):
+        self.sites[1]["Adjacent"].append(2)
+        self.sites.append(dict(ID=2, Region=1, Top=2, Bottom=3, Adjacent=[1]))
+        self.opening[2] = (0, 0)
+        rows = reservoir_rows(self.sites, self.opening, {}, RESERVOIR_RATES, None, hydrolysis={0: 40})
+        self.assertEqual(26, rows[0]["capturedPOM"])
+        self.assertEqual(14, rows[0]["sharedDOM"])
+        self.assertAlmostEqual(14.4, rows[1]["InflowPOM"])
+        self.assertEqual(0, rows[2]["InflowPOM"])
+        with self.assertRaises(ValueError):
+            reservoir_rows(self.sites, self.opening, {}, RESERVOIR_RATES, None, hydrolysis={0: 41})
 
     def test_rejects_horizontal_particle_transport(self):
         self.sites[1]["Region"] = 2

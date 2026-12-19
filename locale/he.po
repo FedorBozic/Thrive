@@ -4756,6 +4756,10 @@ msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "סטטיסטיקת האורגניזם"
 
 #, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
+#, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "סטטיסטיקת האורגניזם"
 

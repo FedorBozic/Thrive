@@ -139,6 +139,28 @@ internal static class MarineChemistry
         return new Balance(patch, opening, exchange, precipitated, remaining - closing, closing, ammoniaInput);
     }
 
+    internal static void SetStock(Patch patch, Compound compound, double stock)
+    {
+        patch.Biome.ChangeableCompounds.TryGetValue(compound, out var cloud);
+        if (cloud.Amount <= 0)
+        {
+            if (stock <= 0)
+                return;
+
+            cloud.Amount = compound switch
+            {
+                Compound.Iron => 500000,
+                Compound.Hydrogensulfide => 62500,
+                Compound.Ammonia => Constants.AMMONIA_PRODUCTION_DEFAULT_CLOUD_AMOUNT,
+                Compound.Phosphates => 250000,
+                _ => throw new ArgumentOutOfRangeException(nameof(compound)),
+            };
+        }
+
+        cloud.Density = (float)(stock * CloudUnitsPerStock(compound) / cloud.Amount);
+        patch.Biome.ModifyLongTermCondition(compound, cloud);
+    }
+
     private static double CloudUnitsPerStock(Compound compound)
     {
         // The open-water template represents 30 µM NHx and 0.1 µM dissolved inorganic P.
@@ -173,28 +195,6 @@ internal static class MarineChemistry
     {
         return new Water(Stock(patch, Compound.Iron), Stock(patch, Compound.Hydrogensulfide),
             Stock(patch, Compound.Ammonia), Stock(patch, Compound.Phosphates));
-    }
-
-    private static void SetStock(Patch patch, Compound compound, double stock)
-    {
-        patch.Biome.ChangeableCompounds.TryGetValue(compound, out var cloud);
-        if (cloud.Amount <= 0)
-        {
-            if (stock <= 0)
-                return;
-
-            cloud.Amount = compound switch
-            {
-                Compound.Iron => 500000,
-                Compound.Hydrogensulfide => 62500,
-                Compound.Ammonia => Constants.AMMONIA_PRODUCTION_DEFAULT_CLOUD_AMOUNT,
-                Compound.Phosphates => 250000,
-                _ => throw new ArgumentOutOfRangeException(nameof(compound)),
-            };
-        }
-
-        cloud.Density = (float)(stock * CloudUnitsPerStock(compound) / cloud.Amount);
-        patch.Biome.ModifyLongTermCondition(compound, cloud);
     }
 
     internal readonly record struct Balance(int Patch, Water Opening, Water Exchange, double Precipitated,

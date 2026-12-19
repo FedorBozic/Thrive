@@ -434,6 +434,9 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
 
         var speciesList = new StringBuilder(100);
 
+        if (SelectedPatch.CurrentSnapshot.Support.Assessed)
+            speciesList.AppendLine(MicrobePopulation.DescribeSupport(SelectedPatch)).AppendLine();
+
         foreach (var species in SelectedPatch.SpeciesInPatch.Keys.OrderBy(s => s.FormattedName,
                      StringComparer.CurrentCulture))
         {

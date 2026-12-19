@@ -261,6 +261,7 @@ public static class MichePopulation
             PrepareDemography(populations, patch, workMemory);
             competition.Prepare(workMemory.LeafNodes, patch, cache, workMemory.Parents);
             workMemory.Withdrawals.Clear();
+            workMemory.Awards.Clear();
             for (int i = 0; i < competition.Supplies.Count; ++i)
             {
                 int leaf = competition.SourceIndices[i];
@@ -398,6 +399,7 @@ public static class MichePopulation
 
             allocated += energy;
             ironEnergy += claim.IronEnergy;
+            workMemory.Awards.Add(new HabitatBalance.Award(species, supply, energy, claim.IronEnergy));
             source?.Awards.Add((species, workMemory.Founders.Contains(species), energy, claim.Performance,
                 claim.Limit, claim.RunoffOnly, claim.IronEnergy));
             if (trackEnergy)
@@ -589,6 +591,7 @@ public static class MichePopulation
         WorkingMemory memory, SimulationCache cache)
     {
         var candidates = populations.GetPossibleSpeciesList();
+        memory.Survivors.Clear();
         foreach (var species in memory.Species)
         {
             if (species is not MicrobeSpecies and not MulticellularSpecies)
@@ -610,6 +613,17 @@ public static class MichePopulation
                 species is MicrobeSpecies cell ? cell.BiomassPerCell : species.GetPredationTargetSizeFactor(),
                 OrganicMatterFlux.Reference);
             populations.ResourceUse.RecordRelease(patch.ID, flux);
+            if (population > 0 && species is MicrobeSpecies)
+            {
+                double quota = 0.000015 * species.TotalReproductionCost[Compound.Phosphates] /
+                    (Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES + 1);
+                if (quota > 0)
+                {
+                    memory.Survivors[species] = new HabitatBalance.Cohort(population, flux.UnitMass, quota,
+                        energy, capacity);
+                }
+            }
+
             populations.Accounting?.Results.Add(new PopulationAccounting.Outcome(species, patch.ID,
                 founder ? candidates[index].ParentSpecies.ID : null, energy, individualCost,
                 founder ? 0 : populations.GetPopulationInPatch(species, patch), opening, eligible, capacity,
@@ -630,6 +644,8 @@ public static class MichePopulation
                 populations.AddPopulationResultForSpecies(species, patch, population);
             }
         }
+
+        populations.ResourceUse.Habitat.Record(patch.ID, memory.Awards, memory.Survivors);
     }
 
     /// <summary>
@@ -640,6 +656,8 @@ public static class MichePopulation
         public readonly HashSet<Species> Species = new();
         public readonly HashSet<Species> Occupants = new(ReferenceEqualityComparer.Instance);
         public readonly ResourceCompetition Competition = new();
+        public readonly List<HabitatBalance.Award> Awards = new();
+        public readonly Dictionary<Species, HabitatBalance.Cohort> Survivors = new(ReferenceEqualityComparer.Instance);
         public readonly List<(ResourceSupply Source, double Energy, double IronEnergy)> Withdrawals = new();
         public readonly Dictionary<Species, Species> Parents = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Species, int> FounderIndices = new(ReferenceEqualityComparer.Instance);

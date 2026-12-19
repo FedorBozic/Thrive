@@ -4490,6 +4490,10 @@ msgstr "  {0}: Fundet i {1} arter, gennemsnitligt {2} i hver"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Organel upgrades data:[/b]"
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Mikrobe bølgeeffekt ved bevægelse"
 

@@ -4586,6 +4586,10 @@ msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "  {0}: Encontrado em {1} espécies, com uma média de {2} cada"
 
 #, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
+#, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "  {0}: Encontrado em {1} espécies, com uma média de {2} cada"
 

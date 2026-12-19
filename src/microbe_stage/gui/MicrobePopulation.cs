@@ -27,4 +27,17 @@ internal static class MicrobePopulation
         return Localization.Translate("MICROBE_CELL_DENSITY_TOOLTIP").FormatSafe(count, dropVolume,
             (double)count * dropVolume);
     }
+
+    /// <summary>
+    ///   The last local assessment covers the whole community, including other species.
+    ///   Three significant digits keep dilute habitats distinct from zero.
+    /// </summary>
+    public static string DescribeSupport(Patch patch)
+    {
+        var support = patch.CurrentSnapshot.Support;
+        if (!support.Assessed)
+            return string.Empty;
+
+        return Localization.Translate("MICROBE_RENEWABLE_SUPPORT").FormatSafe(support.Density);
+    }
 }

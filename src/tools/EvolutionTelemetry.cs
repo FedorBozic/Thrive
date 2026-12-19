@@ -27,6 +27,8 @@ internal static class EvolutionTelemetry
             HeapBytes = run?.PeakMemoryUsage ?? 0,
             Player = world.PlayerSpecies.ID,
             ReservoirMs = results?.ResourceUse.ReservoirMilliseconds ?? 0,
+            HabitatMs = results?.ResourceUse.HabitatMilliseconds ?? 0,
+            HabitatIterations = results?.ResourceUse.HabitatIterations ?? 0,
             Reservoir = new
             {
                 Version = 4,
@@ -64,6 +66,7 @@ internal static class EvolutionTelemetry
                 RunoffFraction = Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER,
                 ResourceChanges = results.ResourceUse.Changes,
                 results.ResourceUse.MineralBalances,
+                results.ResourceUse.IronBalances,
                 results.Accounting.MutationProfiles,
                 results.Accounting.ColonyTrials,
                 results.Accounting.DispersalTrials,
@@ -133,6 +136,8 @@ internal static class EvolutionTelemetry
                 Iron = p.GetTotalChunkCompoundAmount(Compound.Iron),
                 DissolvedIron = MarineChemistry.Stock(p, Compound.Iron),
                 p.CurrentSnapshot.FerricPrecipitate,
+                p.CurrentSnapshot.ReactiveFerric,
+                p.CurrentSnapshot.Support,
                 DissolvedSulfide = MarineChemistry.Stock(p, Compound.Hydrogensulfide),
                 DissolvedAmmonia = MarineChemistry.Stock(p, Compound.Ammonia),
                 DissolvedPhosphate = MarineChemistry.Stock(p, Compound.Phosphates),

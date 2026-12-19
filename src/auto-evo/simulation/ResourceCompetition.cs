@@ -209,6 +209,10 @@ internal sealed class ResourceCompetition
                     AccessiblePrey(species, patch, cache), attack, LinearHandling) :
                 count * supply.Uptake(species, patch, cache, pool, out ironFraction);
 
+            // Apply the last committed assessment equally in trials, migration and resident competition.
+            if (species is MicrobeSpecies && (supply.Compound != Compound.Invalid || supply.Organic != null))
+                uptake *= patch.CurrentSnapshot.Support.Throughput(supply, ref ironFraction);
+
             // A time budget costs independent production even when the patch runs out of prey.
             // Endosymbiosis has its own host budget and is independent of foraging.
             if (supply.Prey is { } target)

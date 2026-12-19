@@ -4332,6 +4332,10 @@ msgstr "  {0}: აღმოჩენილია {1} სახეობაში
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]ორგანელების განახლების მონაცემები:[/b]"
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "მიკრობების მოძრაობის ტალღური ეფექტი"
 

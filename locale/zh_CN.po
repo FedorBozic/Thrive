@@ -4436,6 +4436,10 @@ msgstr "  {0}：{1}的物种具有该细胞器，平均数量为{2}"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]细胞器升级数据：[/b]"
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "微生物移动波纹效果"
 

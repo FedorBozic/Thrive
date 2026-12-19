@@ -4451,6 +4451,10 @@ msgstr "  {0}: Znaleziono w {1} gatunkach, średnio {2} na każdy"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Informacje o ulepszeniach organelli:[/b]"
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Efekt fal za mikrobami"
 

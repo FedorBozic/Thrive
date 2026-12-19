@@ -1038,6 +1038,226 @@ sorption, land exposure and actual ocean volume remain unconstrained.
   census. P deficits count worlds where annual burial exceeds weathering
   by more than 10⁻¹² pmol/µL. A shortfall does not imply immediate extinction.
 
+### In-game renewal measurements
+
+Ordinary Auto-Evo now evaluates the local equilibrium with organic recycling,
+reactive iron and diluted plumes. See [local renewal](auto_evo.md#local-renewal-and-sustainable-density)
+for the effect on the next competition. The standalone comparisons below
+still operate on archived histories and cannot change a world.
+
+- `Support.Density` is renewable support for the whole patch in cells/µL,
+  conditional on the accepted diets before migration. In `minerals.csv`,
+  `supportedCellsPerMicrolitre` is blank for unassessed patches. Zero means
+  the community has no sustainable yield from its current resources.
+- `HabitatMs` times the local calculation. `HabitatIterations` is zero before
+  assessment and negative if the solver retained the previous result.
+- `ReactiveFerric` and `Accounting.IronBalances` track live reactive Fe(III)
+  in pmol/µL. The report checks local closure and matching transfers, and
+  exports `reactiveFerric`, `reducedIron`, `ferricBurial` and `ferricSettling`.
+  The light-driven precipitate used for haze is a subset of new oxidation.
+
+### Local habitat equilibrium
+
+Run the volume-free diagnostic on the same archived combined panels with
+Python 3.10 or newer. Use a new directory for the results.
+
+```sh
+python -B tools/evolution_local.py reports/lab/e9n/combined --output reports/lab/e9p/local --jobs 8
+```
+
+Each patch represents local water. There is no water volume, map total,
+global mineral allowance or density target. The tool reads the same
+reference phosphorus stocks, archived residents and awards as the mineral
+calibration above. It uses the same biomass-specific mineral prices.
+The data remain outside gameplay, Auto-Evo and saves.
+
+#### Source concentrations and daily exchange
+
+Each solute balance has local input, exchange with adjacent water,
+first-order removal and net biological demand. A local source supplies
+its endmember concentration times its renewal fraction per day. Renewal
+also removes that fraction of the local concentration of the supplied
+solute. Concentrations below are µmol/L, numerically equal to pmol/µL.
+The source concentrations are independent of the saved starting stocks.
+
+| Source | Daily fraction | Fe(II) | Sulfide | Phosphate |
+|---|---:|---:|---:|---:|
+| Vent discharge | 0.01 | 400 | 21 | — |
+| Seafloor seepage | 0.00001 | 100 | — | 0.10 |
+| Cave seepage | 0.000005 | 100 | — | 0.10 |
+| Estuary runoff | 0.001 | 0.2 | — | 0.2 |
+| Tidepool runoff | 0.00025 | 0.2 | — | 0.2 |
+| Coastal runoff | 0.00005 | 0.2 | — | 0.2 |
+| Ice shelf and pelagic layers | 0 | — | — | — |
+
+All source habitats flush sulfide with their incoming water. Vents have
+no P source or corresponding P flush. Ambient oxygen above 0.01 suppresses
+Fe(II) input. Daily removal also includes a background fraction of 0.00001
+plus 0.01 times ambient oxygen for iron, 0.03 for sulfide and 0.000001
+for sorbed P. These coefficients are sensitivity assumptions.
+
+The Fe-rich sources use the existing [early-ocean scale](auto_evo.md#dissolved-iron-and-sulfide).
+The sulfide concentration draws on [modern diffuse vent water](https://academic.oup.com/femsec/article/74/1/55/2680502).
+[River particle buffering](https://aslopubs.onlinelibrary.wiley.com/doi/10.4319/lo.1988.33.4part2.0649)
+motivates the order of magnitude of dissolved P at continental inlets.
+[Benthic Fe release](https://www.sciencedirect.com/science/article/pii/S0304420312000424)
+supports treating sediment as a separate source. The local exchange
+rates and runoff iron concentration are illustrative. No conversion of
+an area-integrated flux to a water volume is assumed.
+
+Exchange adds a fraction of the signed neighbour-minus-local concentration
+difference, normalized by the larger degree of the two patches. The base
+daily fraction is 0.01 at vent or shoreline links and 0.001 elsewhere.
+For links touching open water, use 0.001 horizontally and 0.0001 vertically.
+Recorded upwelling multiplies vertical exchange by 0.35/0.08. Ice shelf
+counts as open water. The receiving patch feels the full gradient except
+when water comes from a different, localized habitat. Vent contributions
+use 0.001 of the gradient, cave, tidepool and estuary contributions use 0.1,
+and seafloor or coastal contributions to open water use 0.1. These factors
+apply in the receiving direction. Equal concentrations produce no transfer.
+The signed exchanges need only close locally. Summing concentrations over
+the map would have no physical interpretation.
+
+[Hydrothermal plume measurements and modelling](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2017GL074609)
+motivate substantial dilution. The coefficients for game patch boundaries
+are assumptions. Separate controls vary vent and seabed delivery by a
+factor of ten in both directions, or remove all attenuation. Others
+independently disable, quarter or quadruple each source family, vary
+ocean or vertical exchange fivefold, or vary burial between 0.2% and 12%.
+
+#### Solving and verifying equilibrium
+
+For each post-selection census, solve the stationary local balances with
+the recorded community held fixed. At equilibrium finite deposits and
+glucose cannot provide continuing energy. A daily mineral withdrawal is
+bounded by both the award's demand and 18% of the dissolved inventory.
+At a given realized fraction of the awards, each dissolved donor therefore
+has a piecewise linear steady balance. Organic food must be supplied by
+ongoing deaths and exudation, with the usual prey, processing and capture
+limits. Old detritus processing equals mortality P. Of this, 90% returns
+locally and 10% settles on the regional bed or locally when there is no
+bed. Settling uses the same directional dilution and defaults to 1% burial.
+The remaining sediment returns at 1% per day.
+
+Eliminate unassessed water nodes from the linear transport equations
+and retain their effects on neighbouring gradients. For each assessed
+community, solve the phosphate uptake and supply constraints together
+with the energy balance. Iterate to consistency and recover all water
+concentrations. Check every local balance and advance the original daily
+community model at the solution. A failed check or convergence stops
+the calculation. The final local scenario also starts 20% above and below
+each stationary population, holding the stationary resource pools fixed,
+and measures recovery after one year.
+
+The independent ten-year daily replay instead starts with archived
+inventories and empty labile sediment. It retains finite food and mineral
+use. Each day uses the opening concentrations for exchange. Ten model
+years do not represent evolutionary time. A calculated equilibrium
+describes replacement of the recorded community and cannot predict
+subsequent adaptation, dispersal or invasion.
+
+- `patches.csv` records the reference for intervals 1–10 and the controls
+  for interval 10. Density is cells/µL and biomass is reference-cell
+  equivalents per µL. `year1`, `year9` and `year10` are endpoints from
+  archived stocks. `recoveryLow` and `recoveryHigh` are the separate
+  one-year perturbation endpoints. Concentrations use pmol/µL and solute
+  flows use pmol/µL/day. At stationarity supply plus signed exchange
+  equals loss plus demand. Phosphate demand is net of recycling and
+  sediment return. `pUptake` is gross replacement. A negative net P demand
+  indicates a local return of P from settling elsewhere.
+- `biomes.csv` reports patch medians and sample counts. Concentrations
+  include empty water. Density and biomass use assessed patches only.
+  Empty and pending-only patches have blank population estimates. More
+  than one patch in a world may contribute to the same habitat.
+
+### Marine snow and biological iron recycling
+
+Use the same combined archive and a new directory for this offline diagnostic.
+
+```sh
+python -B tools/evolution_recycling.py reports/lab/e9n/combined --output reports/lab/e9q/budgets --jobs 8
+```
+
+The tool validates the archived organic releases, stocks and transfers
+over all ten intervals. It solves local equilibria at the final census
+with the same residents, awards, mineral prices, dilution and structural
+phosphorus budget as the local habitat calculation. The original censuses,
+Auto-Evo, gameplay and saves remain unchanged. No water volumes, planetary
+inventories or fitted density targets enter the calculation.
+
+#### Organic transport
+
+The existing daily community model supplies mortality, grazing residue,
+producer exudates, organic harvest and Fe(II) demand. The same reservoir
+routine that audits archived organic matter advances the two edible
+stocks. Only its closing stocks enter the next calculation. Consumers
+can take up to half the opening DOM and hydrolyse up to 40% of opening
+POM, subject to their own award limits. Of the hydrolysed material, 65%
+is captured and 35% becomes public DOM. The latter is available next day.
+
+For the daily comparison, retain the local 10% processing rate and the
+reservoir's ratio of particle dissolution to loss. Of unconsumed particles,
+7.5% dissolves and 2.5% is lost each day. Unconsumed DOM loses 10%.
+In the settling treatment, 30% of the remaining particles leave the
+source and split across adjacent deeper layers of the same region.
+Empty layers pass material on subsequent days. Particles remain available
+at the bed until eaten, dissolved or lost. New releases arrive last.
+This isolates vertical transport with ordinary DOM diffusion disabled.
+The existing structural P return and burial operate separately. Edible
+carbon transfers confer no additional P.
+
+The daily fractions are experimental. The game reservoir's selection
+interval is a different time unit. [Particle remineralisation measurements](https://bg.copernicus.org/articles/10/4073/2013/)
+illustrate why settling and decay should compete. A map edge has no
+specified transit time. Patch transfers conserve the bookkeeping units
+on each edge without estimating total ocean flux.
+
+#### Reactive iron
+
+Actual dissolved Fe(II) oxidation from iron metabolism and iron-dependent
+light awards supplies the reactive ferric pool after transport. No initial
+precipitate or iron sulfide is continuously reintroduced. Below or at
+0.01 ambient oxygen, estimate how much of the existing organic respiration
+could use ferric iron. Use half the 25% organic processing allowance as
+a proxy for oxidizable carbon. This assumption maps an energy cost to
+carbon and is uncertain. Only consumed DOM and privately captured POM
+qualify. No extra energy is awarded and no second meal is withdrawn.
+
+Use 12.4 fg C per reference biomass unit and up to four Fe(III) reduced
+per C oxidized, following the idealized [carbon and iron stoichiometry](https://pmc.ncbi.nlm.nih.gov/articles/PMC6881150/).
+Limit the return to 10% of opening reactive Fe(III) per day. Lose 5% of
+the remainder to burial or passivation, then settle ferric particles
+along the same paths as POM. Returned Fe(II) enters the local dissolved
+balance once. Its original geological supply remains fixed. The archive
+has no dedicated ferric reducer trait. These estimates measure potential
+recycling by existing consumers.
+
+#### Comparisons and output
+
+- `Local` reproduces the earlier equilibrium. `Retained` enables reservoir
+  dissolution and delayed release with vertical transfer and reduction off.
+- `Snow` enables settling, `Iron` enables local reduction and `Combined`
+  enables both. Compare each with `Retained` to isolate the effects.
+- `SlowSnow` and `FastSnow` settle 10% or 60% daily. `RetainFerric` allows
+  organic settling alone while keeping local reduction active.
+- `LowReduction` and `HighReduction` use 10% or 100% of the organic
+  processing allowance. `LowAccess` and `HighAccess` make 2% or 30% of
+  reactive ferric iron accessible per day.
+- `WithPlumes` additionally uses the archived organic plume paths with
+  the recorded lift fraction multiplied by the local vent delivery
+  factor of 0.001. `WeakPlumes` and `StrongPlumes` vary that factor tenfold
+  in each direction. These controls transport both DOM and POM.
+
+`patches.csv` records density in cells/µL, organic stocks in reference
+biomass units/µL and iron, donor C and phosphate in pmol/µL. Flows are
+per day. `settled` and `sunk` are incoming and outgoing ferric iron.
+`donorC` is the portion actually used for reduction. `biomes.csv`
+separates the number of receivers from the number with assessed diets.
+Population medians exclude empty and pending patches. The median paired
+`delta` need not equal the difference between medians. Every solution
+must pass daily population, solute, edible stock and ferric balances.
+Solver iterations are numerical steps and carry no geological duration.
+
 ### Organic stock accounting
 
 `Reservoir` versions 1 to 4 store the patch graph, depth intervals, rates and

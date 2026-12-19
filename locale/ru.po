@@ -4450,6 +4450,10 @@ msgstr "  {0}: Найдено {1} видов, среднее {2} которых"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Данные об улучшениях органелл:[/b]"
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Эффект ряби от Передвижения Микробов"
 

@@ -720,12 +720,22 @@ def primary_release(sample):
     return exudates
 
 
+def lower_neighbours(site, by_id):
+    """Only connected, strictly deeper layers in the same region receive sinking particles."""
+    return [j for j in site["Adjacent"] if by_id[j]["Region"] == site["Region"] and
+            0 <= site["Top"] < site["Bottom"] <= by_id[j]["Top"] < by_id[j]["Bottom"]]
+
+
 def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, hydrolysis=None, exudates=None,
-                   biomes=None, routes=None):
-    """Audit every source, destination, chemical transformation and final amount."""
+                   biomes=None, routes=None, *, plumes=None):
+    """Advance the organic reservoir. Audit against the recorded interval when supplied."""
     by_id = {s["ID"]: s for s in sites}
-    records = {r["Patch"]: r for r in changes}
-    if (len(by_id) != len(sites) or len(records) != len(changes) or by_id.keys() != records.keys()
+    audit = changes is not None
+    if audit:
+        records = {r["Patch"]: r for r in changes}
+    else:
+        records = {i: {"Plume": plumes[i]} if plumes else {} for i in by_id}
+    if (len(by_id) != len(sites) or (audit and len(records) != len(changes)) or by_id.keys() != records.keys()
             or by_id.keys() != opening.keys() or not releases.keys() <= by_id.keys()):
         raise ValueError("Missing or duplicated organic inventory records")
     withdrawals = withdrawals or {}
@@ -738,15 +748,17 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
     outflow = {i: [0.0, 0.0] for i in by_id}
     for i, (d, p) in opening.items():
         taken = withdrawals.get(i, 0)
-        check_stock([records[i].get("Consumed", 0)], [taken], f"patch {i} withdrawal")
+        if audit:
+            check_stock([records[i].get("Consumed", 0)], [taken], f"patch {i} withdrawal")
         if not 0 <= taken <= DOM_FRACTION * d:
             raise ValueError("Overdrawn DOM inventory")
         digested = hydrolysis.get(i, 0)
         if not 0 <= digested <= PARTICLE_FRACTION * p:
             raise ValueError("Overdrawn particle inventory")
-        activity = records[i].get("Activity", {})
-        check_stock([activity.get(k, 0) for k in ("Hydrolysed", "Shared", "Exuded")],
-                    [digested, digested * (1 - PRIVATE), exudates.get(i, 0)], f"patch {i} hydrolysis and exudate")
+        if audit:
+            activity = records[i].get("Activity", {})
+            check_stock([activity.get(k, 0) for k in ("Hydrolysed", "Shared", "Exuded")],
+                        [digested, digested * (1 - PRIVATE), exudates.get(i, 0)], f"patch {i} hydrolysis and exudate")
         p -= digested
         mobile[i] = ((d - taken) * (1 - rates["DissolvedLoss"]) + p * rates["Dissolution"],
                      p * (1 - rates["ParticleLoss"] - rates["Dissolution"]))
@@ -755,8 +767,7 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
         if (len(set(adjacent)) != len(adjacent) or i in adjacent or
                 any(j not in by_id or i not in by_id[j]["Adjacent"] for j in adjacent)):
             raise ValueError("Invalid patch connections in organic inventory")
-        below = [j for j in adjacent if by_id[j]["Region"] == s["Region"] and
-                 0 <= s["Top"] < s["Bottom"] <= by_id[j]["Top"] < by_id[j]["Bottom"]]
+        below = lower_neighbours(s, by_id)
         for j in adjacent:
             if j in below:
                 amount = rates["Sinking"] * mobile[i][1] / len(below)
@@ -776,7 +787,7 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
     # Plumes lift only excess remaining after ordinary exchange, before any imports or releases.
     lifts = {}
     for i, r in records.items():
-        if biomes is not None and ("Plume" not in r or "Lifted" not in r):
+        if biomes is not None and ("Plume" not in r or (audit and "Lifted" not in r)):
             raise ValueError("Missing vent plume accounting")
         if "Plume" not in r:
             continue
@@ -801,7 +812,8 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
                 outflow[i][k] += lift[k]
                 if routes is not None and lift[k]:
                     routes.append((i, target, k, lift[k]))
-        check_stock(stock_pair(r["Lifted"]), lift, f"patch {i} plume")
+        if audit:
+            check_stock(stock_pair(r["Lifted"]), lift, f"patch {i} plume")
         lifts[i] = lift
     result = {}
     for i, r in records.items():
@@ -814,23 +826,74 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
         mineralised = (d - withdrawals.get(i, 0)) * rates["DissolvedLoss"], p * rates["ParticleLoss"]
         closing = tuple(mobile[i][k] + inflow[i][k] - outflow[i][k] + release[k] for k in (0, 1))
         closing = closing[0] + shared + exuded, closing[1]
-        check_stock([r["Dissolution"]], [p * rates["Dissolution"]], f"patch {i} dissolution")
-        row = dict(patch=i, dissolution=r["Dissolution"], consumedDOM=r.get("Consumed", 0))
+        dissolution = p * rates["Dissolution"]
+        if audit:
+            check_stock([r["Dissolution"]], [dissolution], f"patch {i} dissolution")
+        row = dict(patch=i, dissolution=r["Dissolution"] if audit else dissolution,
+                   consumedDOM=r.get("Consumed", 0) if audit else withdrawals.get(i, 0))
         if i in lifts:
             row.update(liftedDOM=lifts[i][0], liftedPOM=lifts[i][1], plumeFraction=r["Plume"]["Fraction"],
                        plumeTarget=r["Plume"]["Target"] if r["Plume"]["Fraction"] else None)
-        if "Activity" in r:
+        if not audit or "Activity" in r:
             row.update(hydrolysed=digested, sharedDOM=shared, exuded=exuded, capturedPOM=digested * PRIVATE)
         for field, expected in (("Opening", opening[i]), ("Release", release), ("Mineralised", mineralised),
                                 ("Inflow", inflow[i]), ("Outflow", outflow[i]), ("Closing", closing)):
-            observed = stock_pair(r[field])
-            check_stock(observed, expected, f"patch {i} {field}")
+            observed = stock_pair(r[field]) if audit else expected
+            if audit:
+                check_stock(observed, expected, f"patch {i} {field}")
+            elif any(x < 0 or not math.isfinite(x) for x in expected):
+                raise ValueError(f"Invalid projected organic stock at patch {i} {field}")
             row[field + "DOM"], row[field + "POM"] = observed
         result[i] = row
     for phase in ("DOM", "POM"):
         check_stock([math.fsum(r["Inflow" + phase] for r in result.values())],
                     [math.fsum(r["Outflow" + phase] for r in result.values())], phase + " exchange")
     return result
+
+
+def renewal_metrics(sample, entries):
+    """Expose the engine assessment beside the census and audit committed ferric transfers."""
+    if "HabitatIterations" not in sample:
+        return {}
+
+    accounting = sample.get("Accounting") or {}
+    records = accounting.get("IronBalances") or []
+    by_id = {b["Patch"]: b for b in records}
+    if sample["Generation"] and (len(records) != len(entries) or len(by_id) != len(entries)):
+        raise ValueError("Missing or duplicate ferric balances")
+    organic = {b["Patch"]: b for b in sample["Reservoir"]["Changes"] or []}
+    consumed = {r["Patch"]: r["Consumed"] for r in accounting.get("ResourceChanges") or []
+                if r["Compound"] == "Iron" and r["Chunk"] is None}
+    for patch, row in zip(sample["Patches"], entries, strict=True):
+        i = patch["ID"]
+        support = patch["Support"]
+        stock = patch["ReactiveFerric"]
+        if (not math.isfinite(stock) or stock < 0 or not math.isfinite(support["Density"]) or
+                support["Density"] < 0 or any(not 0 <= support[k] <= 1 for k in
+                                              ("Iron", "Sulfide", "Dissolved", "Particulate", "Phosphate"))):
+            raise ValueError("Invalid renewable support")
+        row.update(supportedCellsPerMicrolitre=support["Density"] if support["Assessed"] else None,
+                   reactiveFerric=stock, reducedIron=0, ferricBurial=0, ferricSettling=0)
+        if not sample["Generation"]:
+            continue
+        b = by_id[i]
+        if any(v < 0 or not math.isfinite(v) for v in b.values()):
+            raise ValueError("Invalid ferric inventory")
+        food = organic[i]
+        captured = food["Consumed"] + food["Activity"]["Hydrolysed"] * PRIVATE
+        donor_limit = captured * DOM_PROCESSING * 0.5 * 12.4 / 12000 * 4
+        if (b["Reduced"] > min(0.1 * b["Opening"], donor_limit) + 1e-10 or
+                not math.isclose(b["Oxidised"], consumed.get(i, 0) * patch["MicromolarPerUnit"], abs_tol=1e-10) or
+                not math.isclose(b["Opening"] + b["Oxidised"] + b["Imported"],
+                                 stock + b["Reduced"] + b["Exported"] + b["Buried"], abs_tol=1e-10) or
+                stock != b["Closing"]):
+            raise ValueError(f"Unbalanced iron recycling in patch {i}")
+        row.update(reducedIron=b["Reduced"], ferricBurial=b["Buried"], ferricSettling=b["Imported"])
+    if not math.isclose(math.fsum(r["Imported"] for r in records), math.fsum(r["Exported"] for r in records),
+                        abs_tol=1e-10):
+        raise ValueError("Unbalanced ferric transport")
+    return dict(habitatIterations=sample["HabitatIterations"], habitatMs=sample["HabitatMs"],
+                assessedHabitats=sum(r["supportedCellsPerMicrolitre"] is not None for r in entries))
 
 
 def mineral_metrics(sample):
@@ -899,11 +962,13 @@ def mineral_metrics(sample):
         if not math.isclose(math.fsum(r[key] for r in entries), 0, abs_tol=1e-6):
             raise ValueError(f"Unbalanced water exchange for {key}")
     fields = ["dissolved" + name for name, _, _ in solutes] + ["FeS"]
-    return {k: statistics.fmean(r[k] for r in entries) for k in fields}, entries
+    metrics = {k: statistics.fmean(r[k] for r in entries) for k in fields}
+    metrics.update(renewal_metrics(sample, entries))
+    return metrics, entries
 
 
 # Modern bacterial proxies, in pmol per reference cell. See doc/evolution_lab.md.
-# The water ledger uses 1 µM = 1 pmol/µL. Neither scale is an Auto-Evo parameter.
+# The water ledger uses 1 µM = 1 pmol/µL. The game also uses the P quota for renewable support.
 NUTRIENT_QUOTAS = {"N": 0.00015, "P": 0.000015}
 
 
@@ -1041,7 +1106,7 @@ def reservoir_metrics(sample, previous, patches, routes=None):
         if ledger["Changes"] is not None or any(v != PRIMORDIAL for v in stocks.values()):
             raise ValueError("Incorrect primordial supply")
     else:
-        if previous is None or previous[0] != sites:
+        if previous is None or previous[0] != sites or ledger["Changes"] is None:
             raise ValueError("Missing or changed organic inventory map")
         releases = {i: (r["dissolved"], r["particulate"]) for i, r in patches.items()}
         if ledger["Version"] >= 2:

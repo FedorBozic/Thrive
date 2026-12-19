@@ -4452,6 +4452,10 @@ msgstr "  {0}: Знайдено в {1} видів, у середньому {2} �
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Дані про покращення органел:[/b]"
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Ефект хвиль від руху мікроорганізма"
 

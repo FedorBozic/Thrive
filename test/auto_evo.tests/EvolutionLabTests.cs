@@ -355,6 +355,8 @@ public class EvolutionLabTests
             var root = document.RootElement;
             AssertThat(root.GetProperty("RunSeed").GetInt64()).IsEqual(17);
             AssertThat(root.GetProperty("Patches").GetArrayLength()).IsEqual(world.Map.Patches.Count);
+            AssertThat(root.GetProperty("HabitatIterations").GetInt32()).IsGreater(0);
+            AssertThat(world.Map.CurrentPatch!.CurrentSnapshot.Support.Assessed).IsTrue();
 
             var reservoir = root.GetProperty("Reservoir");
             AssertThat(reservoir.GetProperty("Changes").GetArrayLength()).IsEqual(world.Map.Patches.Count);

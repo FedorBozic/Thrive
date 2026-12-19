@@ -4512,6 +4512,10 @@ msgstr "  {0}：存在於 {1} 個物種中，平均每個物種為 {2} 個"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]細胞器升級資料：[/b]"
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "微生物運動漣漪"
 

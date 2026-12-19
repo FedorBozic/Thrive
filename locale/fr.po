@@ -4612,6 +4612,10 @@ msgstr "  {0} : Trouvé dans {1} espèce, en moyenne {2} chacun"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Données sur les améliorations des organites :[/b]"
 
+#, fuzzy
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Vaguelettes par le mouvement des microbes"
 
