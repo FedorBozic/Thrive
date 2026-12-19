@@ -1228,12 +1228,10 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         ProceduralDataCache.Instance.OnEnterState(MainGameState.MicrobeStage);
 
-        // Add a cloud of glucose if difficulty settings call for it
-        if (GameWorld.WorldSettings.FreeGlucoseCloud)
-        {
-            Clouds.AddCloud(Compound.Glucose, 200000.0f,
-                Player.Get<WorldPosition>().Position + new Vector3(0.0f, 0.0f, -25.0f));
-        }
+        // The previous water can persist after the patch removes exhausted spawners.
+        float remaining = GlucoseReductionEffect.RemainingSupply(GameWorld, GameWorld.TotalPassedTime);
+        Clouds.ScaleCompound(Compound.Glucose, remaining);
+        AddStartingGlucose(remaining);
 
         // Ensure gamete merge status is not ongoing
         OnStopGameteMerge();
@@ -1742,6 +1740,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         UpdatePatchSettings(!TutorialState.Enabled);
 
         SpawnPlayer();
+        AddStartingGlucose(GameWorld.TotalPassedTime <= 0 ? 1 :
+            GlucoseReductionEffect.RemainingSupply(GameWorld, GameWorld.TotalPassedTime));
 
         // Can now register this callback with the game set
         TutorialState.GlucoseCollecting.OnOpened += SetupPlayerForGlucoseCollecting;
@@ -3042,6 +3042,20 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         {
             resolvedSpeciesRadii.Clear();
         }
+    }
+
+    private void AddStartingGlucose(float remaining)
+    {
+        if (remaining <= 0 || !GameWorld.WorldSettings.FreeGlucoseCloud || !HasAlivePlayer ||
+            GameWorld.Map.CurrentPatch is not { } patch ||
+            !patch.Biome.ChangeableCompounds.TryGetValue(Compound.Glucose, out var glucose) ||
+            glucose.Density <= 0 || glucose.Amount <= 0)
+        {
+            return;
+        }
+
+        Clouds.AddCloud(Compound.Glucose, 200000.0f * remaining,
+            Player.Get<WorldPosition>().Position + new Vector3(0.0f, 0.0f, -25.0f));
     }
 
     private void SetupPlayerForGlucoseCollecting()

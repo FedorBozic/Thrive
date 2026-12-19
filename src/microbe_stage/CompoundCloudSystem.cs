@@ -392,6 +392,15 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     }
 
     /// <summary>
+    ///   Scale just the requested solute when the stage retains the same water across an editor visit.
+    /// </summary>
+    public void ScaleCompound(Compound compound, float fraction)
+    {
+        foreach (var cloud in clouds)
+            cloud.ScaleCompound(compound, fraction);
+    }
+
+    /// <summary>
     ///   Clears the contents of all clouds
     /// </summary>
     public void EmptyAllClouds()

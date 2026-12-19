@@ -54,7 +54,11 @@ public partial class EvolutionLab : Node
             }
             else
             {
-                var settings = new WorldGenerationSettings { Seed = seed };
+                var settings = new WorldGenerationSettings
+                {
+                    Seed = seed,
+                    PreferSunlitWater = scenario is "SunlitOrigin" or "SunlitNoIron",
+                };
                 switch (scenario)
                 {
                     case "IronRich":
@@ -62,6 +66,12 @@ public partial class EvolutionLab : Node
                         break;
                     case "SulfurRich":
                         settings.HydrogenSulfideLevel = WorldGenerationSettings.CompoundLevel.VeryHigh;
+                        break;
+                    case "SunlitNoIron":
+                        settings.IronLevel = WorldGenerationSettings.CompoundLevel.None;
+                        goto case "SunlitOrigin";
+                    case "SunlitOrigin":
+                        settings.Origin = WorldGenerationSettings.LifeOrigin.Panspermia;
                         break;
                     case "PondOrigin":
                         settings.Origin = WorldGenerationSettings.LifeOrigin.Pond;
@@ -109,12 +119,13 @@ public partial class EvolutionLab : Node
 
             ++generation;
             var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, generation);
-            if (scenario is "GlucoseFade" or "FadeNoUptake" or "FadeNoHydrolysis" && generation >= 5)
+            bool fade = scenario is "GlucoseFade" or "FadeNoUptake" or "FadeNoHydrolysis";
+            if (fade && generation >= 5)
                 FadeGlucose(world, generation);
 
             var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake",
-                scenario is "NoHydrolysis" or "FadeNoHydrolysis", scenario == "NoThermosynthesis",
-                scenario == "NoPlume");
+                scenario is "NoHydrolysis" or "FadeNoHydrolysis",
+                scenario is "NoThermosynthesis" or "SunlitOrigin" or "SunlitNoIron", scenario == "NoPlume", fade);
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
 
             var pause = File.Exists(Path.Combine(directory, "..", "PAUSE"));
@@ -148,7 +159,7 @@ public partial class EvolutionLab : Node
 
     internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false,
         bool disableOrganicUptake = false, bool disableHydrolysis = false, bool disableThermosynthesis = false,
-        bool disablePlumes = false)
+        bool disablePlumes = false, bool useLegacyGlucoseDecay = false)
     {
         // Serial steps keep each worker independent of task scheduling. Match the explorer's application order.
         var global = new AutoEvoGlobalCache(world.WorldSettings)
@@ -175,6 +186,7 @@ public partial class EvolutionLab : Node
         results.RegisterNewSpeciesForSummary(world);
         results.StorePreviousPopulations(world.Map);
         results.ResourceUse.DisablePlumes = disablePlumes;
+        results.ResourceUse.UseLegacyGlucoseDecay = useLegacyGlucoseDecay;
         world.OnTimePassed(1, results);
         run.ApplyAllResults(true);
         ++world.PlayerSpecies.Generation;

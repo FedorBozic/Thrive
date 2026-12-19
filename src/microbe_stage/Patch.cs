@@ -540,7 +540,7 @@ public class Patch : IArchivable
         {
             var chunk = snapshot.Biome.Chunks[chunkKey];
 
-            if (chunk.Compounds == null)
+            if (chunk.EasterEgg || chunk.Compounds == null)
                 continue;
 
             if (chunk.Density > 0 && chunk.Compounds.TryGetValue(compound, out var chunkCompound))

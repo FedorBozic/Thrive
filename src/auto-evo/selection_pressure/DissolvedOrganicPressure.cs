@@ -78,8 +78,7 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
 
         // Use glycolytic throughput only as a processing limit. No ambient glucose is required
         // or withdrawn by this path. High expression saturates both transport and catabolism.
-        float catabolism = cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Glucose),
-            SimulationParameters.GetCompound(Compound.ATP), cell, patch.Biome);
+        float catabolism = cache.GetCatabolicCapacity(cell, patch.Biome);
         var stock = patch.CurrentSnapshot.OrganicMatter;
         double dissolved = Uptake(stock.Dissolved, shape.OrganicShare, exposed, 4 * catabolism);
         if (shape.HydrolaseShare <= 0)

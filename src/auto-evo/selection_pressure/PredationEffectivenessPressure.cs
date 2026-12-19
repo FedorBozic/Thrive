@@ -209,8 +209,7 @@ public class PredationEffectivenessPressure : SelectionPressure
             return 1;
         }
 
-        float conversion = cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Glucose),
-            SimulationParameters.GetCompound(Compound.ATP), hunter, patch.Biome);
+        float conversion = cache.GetCatabolicCapacity(hunter, patch.Biome);
         float maintenance = cache.GetEnergyBalanceForSpecies(hunter, patch.Biome).TotalConsumptionStationary;
         return conversion > maintenance ? 1 + effort * (1 - maintenance / conversion) : 1;
     }

@@ -856,6 +856,22 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         }
     }
 
+    /// <summary>
+    ///   Apply a geological change to one channel, including the previous state used by the fluid solver.
+    /// </summary>
+    public void ScaleCompound(Compound compound, float fraction)
+    {
+        int index = GetCompoundIndex(compound);
+        if (index < 0)
+            return;
+
+        for (int i = 0; i < Density.Length; ++i)
+        {
+            Density[i][index] *= fraction;
+            OldDensity[i][index] *= fraction;
+        }
+    }
+
     public void ClearContents()
     {
         Array.Clear(Density, 0, Density.Length);

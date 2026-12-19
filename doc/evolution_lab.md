@@ -8,7 +8,7 @@ or web server are needed. The PowerShell launcher builds the debug game and find
 ## First experiment
 
 ```powershell
-.\Simulate.ps1 -Worlds 2 -Workers 2 -Generations 12 -Seed 32 -Output reports/lab/pilot -Background
+.\Simulate.ps1 -Worlds 2 -Workers 2 -Generations 10 -Scenario NoThermosynthesis -Seed 32 -Output reports/lab/pilot -Background
 Get-Content reports/lab/pilot/batch.log -Wait
 ```
 
@@ -29,11 +29,25 @@ Three controls isolate [hydrothermal effects](auto_evo.md#hydrothermal-energy).
 transport. `PondOrigin` selects the normal pond start on the generated map.
 These switches leave the ordinary mutation menu in place.
 
+For short early-ocean comparisons use ten generations (500 Myr).
+Compare `NoThermosynthesis` with `SunlitOrigin` on the same seeds.
+Both remove the thermal energy branch without disabling plumes.
+The surface control starts the ancestor in the lowest-ID epipelagic
+patch, falling back to ice shelf water when necessary. `SunlitNoIron`
+also starts with the iron level set to None. Later events and mixing
+can reintroduce iron, so inspect the opening stock for each step. These scenarios preserve
+the ordinary organelle registry. In particular, enabling the iron
+phototrophy innovation for wild species requires a separate experimental
+registry. A sunlight award alone cannot identify the pathway.
+
 To separate organic uptake from the synthesis cost and glucose effects,
 run four cases at the same seeds. `Default` enables uptake. `NoUptake`
 removes both organic food niches while retaining stock dynamics, producer
 exudation and synthesis costs. `GlucoseFade` and `FadeNoUptake` repeat those cases
-with a cloud intervention before selection. Scale remaining glucose
+with the historical glucose retention rule and a cloud intervention
+before selection. The three fade scenarios deliberately bypass the
+[primordial sugar cutoff](auto_evo.md#primordial-sugars) in the main
+game. Scale remaining glucose
 density by 3/4 at generation 5, 2/3 at 6, 1/2 at 7 and zero from 8
 onward in every patch. Normal depletion continues. Check cloud awards
 at selection, as later world events can change the census stock.

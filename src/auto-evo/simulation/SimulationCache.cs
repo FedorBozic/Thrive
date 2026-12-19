@@ -502,6 +502,31 @@ public class SimulationCache
         return cached;
     }
 
+    /// <summary>
+    ///   Maximum ATP production when food supplies the carbon. Like live organic uptake, retain
+    ///   environmental limits (including oxygen), without requiring a free glucose cloud.
+    ///   This is a capacity, never an award of food or energy.
+    /// </summary>
+    public float GetCatabolicCapacity(Species species, BiomeConditions biome)
+    {
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var atp = SimulationParameters.GetCompound(Compound.ATP);
+        float modifier = GetEnvironmentalTolerances(species, biome).ProcessSpeedModifier;
+        float capacity = 0;
+        foreach (var process in GetActiveProcessList(species))
+        {
+            var data = process.Process;
+            if (!data.Inputs.ContainsKey(glucose) || !data.Outputs.TryGetValue(atp, out var output))
+                continue;
+
+            float rate = process.Rate * modifier * process.Protein.Factor(data, biome);
+            capacity += output * rate *
+                ProcessSystem.CalculateEnvironmentalSpeedFactor(data, biome, CompoundAmountType.Average);
+        }
+
+        return capacity;
+    }
+
     public float GetCompoundGeneratedFrom(CompoundDefinition fromCompound, CompoundDefinition toCompound,
         Species species, BiomeConditions biomeConditions)
     {

@@ -51,7 +51,7 @@ public interface IDifficulty : IRegistryAssignable, IArchivable
     public float PlayerAutoEvoStrength { get; }
 
     /// <summary>
-    ///   Whether the player starts with a free glucose cloud each time they exit the editor
+    ///   Whether to place a nearby starter cloud while the patch still has primordial glucose
     /// </summary>
     public bool FreeGlucoseCloud { get; }
 

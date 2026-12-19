@@ -983,8 +983,15 @@ public static class PatchMapGenerator
                 map.CurrentPatch = tidepool;
                 break;
             case WorldGenerationSettings.LifeOrigin.Panspermia:
-                map.CurrentPatch = randomPatch;
+            {
+                // A controlled surface start removes the journey from the vents without changing the map.
+                map.CurrentPatch = settings.PreferSunlitWater ?
+                    map.Patches.Values.Where(p => p.BiomeType is BiomeType.Epipelagic or BiomeType.IceShelf)
+                        .OrderByDescending(p => p.BiomeType == BiomeType.Epipelagic).ThenBy(p => p.ID).First() :
+                    randomPatch;
                 break;
+            }
+
             default:
                 GD.PrintErr($"Selected origin {settings.Origin} doesn't match a known origin type");
                 map.CurrentPatch = randomPatch;

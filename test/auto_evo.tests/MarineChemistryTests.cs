@@ -120,7 +120,104 @@ public class MarineChemistryTests
         double before = MarineChemistry.Stock(patch, Compound.Glucose);
         AssertThat(before).IsGreater(0.0);
         new GlucoseReductionEffect(world).OnTimePassed(1, 50000000);
-        AssertThat(MarineChemistry.Stock(patch, Compound.Glucose)).IsLess(before);
+        AssertThat(MarineChemistry.Stock(patch, Compound.Glucose)).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void PrimordialSugarHasOneShortGracePeriodOnlyOnEasierSettings()
+    {
+        double turn = Constants.EDITOR_TIME_JUMP_MILLION_YEARS * 1000000.0;
+        AssertThat(GlucoseReductionEffect.RetentionAfterJump(0.8f, turn)).IsEqual(0.0f);
+        AssertThat(GlucoseReductionEffect.RetentionAfterJump(0.5f, turn)).IsEqual(0.0f);
+        AssertThat(GlucoseReductionEffect.RetentionAfterJump(0.9f, turn)).IsBetween(0.49f, 0.51f);
+        AssertThat(GlucoseReductionEffect.RetentionAfterJump(0.95f, 2 * turn)).IsEqual(0.0f);
+        AssertThat(GlucoseReductionEffect.RetentionAfterJump(1, 2 * turn)).IsEqual(1.0f);
+    }
+
+    [TestCase]
+    public void GlucoseDisappearsAcrossTheMapAfterUptakeAndStaysAbsent()
+    {
+        var world = CreateWorld();
+        for (int i = 0; i < 3; ++i)
+        {
+            world.OnTimePassed(1, new RunResults());
+            foreach (var patch in world.Map.Patches.Values)
+                AssertThat(MarineChemistry.Stock(patch, Compound.Glucose)).IsEqual(0.0);
+        }
+    }
+
+    [TestCase]
+    public void ExhaustedCloudDoesNotSupplyGlucoseButOrganicFoodStillWorks()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var cell = (MicrobeSpecies)world.PlayerSpecies;
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var atp = SimulationParameters.GetCompound(Compound.ATP);
+        AssertThat(ProcessSystem.IsInputCompoundAvailableInBiome(Compound.Glucose, patch.Biome)).IsTrue();
+
+        new GlucoseReductionEffect(world).OnTimePassed(1, 50000000);
+        var cache = new SimulationCache(world.WorldSettings);
+        AssertThat(patch.GetTotalChunkCompoundAmount(Compound.Glucose)).IsEqual(0.0f);
+        AssertThat(ProcessSystem.IsInputCompoundAvailableInBiome(Compound.Glucose, patch.Biome)).IsFalse();
+        AssertThat(cache.GetCompoundGeneratedFrom(glucose, atp, cell, patch.Biome)).IsEqual(0.0f);
+        AssertThat(cache.GetCatabolicCapacity(cell, patch.Biome)).IsGreater(0.0f);
+
+        cell.Morphology = cell.Morphology with { OrganicShare = 5 };
+        cell.OnEdited();
+        patch.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(100, 0);
+        cache = new SimulationCache(world.WorldSettings);
+        AssertThat(new DissolvedOrganicPressure().Score(cell, patch, cache)).IsGreater(0.0f);
+        AssertThat(new MetabolicStabilityPressure(1).Score(cell, patch, cache)).IsGreater(0.0f);
+    }
+
+    [TestCase(101)]
+    [TestCase(108)]
+    public void SurfaceControlPlacesTheSameAncestorInOpenWater(int seed)
+    {
+        var settings = new WorldGenerationSettings
+        {
+            Seed = seed,
+            Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
+            PreferSunlitWater = true,
+        };
+        var world = GameProperties.StartNewMicrobeGame(settings).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        AssertThat(patch.BiomeType is BiomeType.Epipelagic or BiomeType.IceShelf).IsTrue();
+        AssertThat(patch.GetSpeciesSimulationPopulation(world.PlayerSpecies))
+            .IsEqual((long)Constants.INITIAL_SPECIES_POPULATION);
+    }
+
+    [TestCase]
+    public void LegacyFadeExperimentKeepsItsOwnSugarSchedule()
+    {
+        var world = CreateWorld();
+        var results = new RunResults();
+        results.ResourceUse.UseLegacyGlucoseDecay = true;
+        world.OnTimePassed(1, results);
+        AssertThat(MarineChemistry.Stock(world.Map.CurrentPatch!, Compound.Glucose)).IsGreater(0.0);
+    }
+
+    [TestCase]
+    public void RemovingAmbientSugarDoesNotEraseOtherCloudChannels()
+    {
+        var plane = new CompoundCloudPlane
+        {
+            Compounds = [Compound.Phosphates, Compound.Glucose, Compound.Ammonia, Compound.Iron],
+            Density = [new System.Numerics.Vector4(1, 2, 3, 4)],
+            OldDensity = [new System.Numerics.Vector4(5, 6, 7, 8)],
+        };
+
+        try
+        {
+            plane.ScaleCompound(Compound.Glucose, 0);
+            AssertThat(plane.Density[0]).IsEqual(new System.Numerics.Vector4(1, 0, 3, 4));
+            AssertThat(plane.OldDensity[0]).IsEqual(new System.Numerics.Vector4(5, 0, 7, 8));
+        }
+        finally
+        {
+            plane.Free();
+        }
     }
 
     [TestCase]

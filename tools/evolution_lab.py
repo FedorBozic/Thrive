@@ -18,7 +18,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch",
              "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis",
-             "NoPlume", "NoThermosynthesis", "PondOrigin", "Calibration")
+             "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "Calibration")
 
 
 def publish(path, content):

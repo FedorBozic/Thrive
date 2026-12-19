@@ -50,7 +50,7 @@ public class MetabolicStabilityPressure : SelectionPressure
             return 0.0f;
         }
 
-        if (species is MicrobeSpecies)
+        if (species is MicrobeSpecies microbe)
         {
             var energyBalance = cache.GetEnergyBalanceForSpecies(species, patch.Biome);
 
@@ -59,7 +59,29 @@ public class MetabolicStabilityPressure : SelectionPressure
                 return 1.0f;
             }
 
-            if (energyBalance.FinalBalanceStationary > 0)
+            // This threshold precedes food selection. Let consumers compete when feeding could
+            // cover maintenance. The food branches must still find and pay for actual substrate.
+            var stock = patch.CurrentSnapshot.OrganicMatter;
+            bool organics = microbe.IsBacteria && microbe.Morphology.OrganicShare > 0 &&
+                (stock.Dissolved > 0 || (stock.Particulate > 0 && microbe.Morphology.HydrolaseShare > 0));
+            bool prey = false;
+            if (species.Behaviour.Aggression > 0)
+            {
+                foreach (var resident in patch.SpeciesInPatch.Keys)
+                {
+                    if (resident.ID == species.ID)
+                        continue;
+
+                    prey = true;
+                    break;
+                }
+            }
+
+            float fed = organics || prey ? cache.GetCatabolicCapacity(species, patch.Biome) : 0;
+            if (fed > energyBalance.TotalConsumption)
+                return 1.0f;
+
+            if (energyBalance.FinalBalanceStationary > 0 || fed > energyBalance.TotalConsumptionStationary)
             {
                 // Only punish non-sessile species for not being able to move continuously
                 return 1.0f - species.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;

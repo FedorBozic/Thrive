@@ -299,10 +299,37 @@ to weapons. Existing shape restrictions and mutation point costs apply.
 A stock is the local amount times spawn density. Only the accepted population
 pass records withdrawals. Each source spends its maximum draw times the
 fraction of energy actually awarded. The world applies these requests once
-during time advancement, bounded by the stock then present. After consumption, each
-glucose cloud retains the difficulty's retention fraction. This also happens
-in unoccupied water. Glucose has no geological refill or minimum concentration.
-Light capture never depletes the next interval's sunlight.
+during time advancement, bounded by the stock then present. Light capture
+never depletes the next interval's sunlight.
+
+##### Primordial sugars
+
+Free glucose clouds represent a short-lived initial food source. Settle
+consumption against the initial stock before withdrawing the remainder.
+At the first editor time jump, normal and hard worlds lose all background
+glucose, including in unoccupied patches. Retention above 80% grants one
+extra interval with fraction (retention − 0.8) / 0.2 of the remainder.
+For example, easy retains half. At the second jump this supply ends.
+An explicit no-decay setting of 1 retains the previous unlimited behaviour.
+
+The same rule applies to both fluid buffers on return from the editor.
+A nearby starter cloud requires the difficulty option and positive patch
+stock. Glucose meteor events stop when the primordial supply ends.
+Cell stores, metabolic production, chunks and the DOM and POM reservoirs
+are independent. The cutoff uses elapsed world time, including in older saves.
+
+An exhausted cloud has zero density and zero size. Ignore Easter egg
+chunks in nutrient estimates. Genuine food such as marine snow can
+remain. Catabolic capacity for organic uptake and predation still depends
+on expressed enzymes and local conditions. Consumers may pass the
+metabolic stability test on that capacity when food is present. They
+must still compete for an actual allocation from the food budget.
+
+[Wolfenden and Yuan](https://doi.org/10.1021/ja802206s) estimate a glucose
+decomposition half-life of 96 years in water at 25 °C. Even without
+consumption, a single 50-million-year step far exceeds that timescale.
+Opening clouds and the optional grace interval are gameplay allowances.
+The model makes no estimate of primordial seawater glucose concentration.
 
 ##### Dissolved iron and sulfide
 

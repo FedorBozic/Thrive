@@ -888,6 +888,11 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         foreach (var chunk in biome.Chunks.Values)
         {
+            // The optional googly-eyed cell contains a trace of sugar in every biome.
+            // It cannot sustain metabolism when the primordial glucose clouds are gone.
+            if (chunk.EasterEgg)
+                continue;
+
             if (chunk.Density > 0 && chunk.Compounds?.TryGetValue(compound, out var chunkCompound) == true)
             {
                 if (chunkCompound.Amount > 0)

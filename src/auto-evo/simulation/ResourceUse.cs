@@ -28,6 +28,9 @@ internal sealed class ResourceUse
     // The laboratory can isolate the thermal budget with normal diffusion but no plume export.
     internal bool DisablePlumes { get; set; }
 
+    // The older glucose fade experiments have their own intervention before selection.
+    internal bool UseLegacyGlucoseDecay { get; set; }
+
     public void RecordRelease(int patch, OrganicMatterFlux flux)
     {
         releases[patch] = releases.GetValueOrDefault(patch) +
