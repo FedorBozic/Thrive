@@ -29,7 +29,18 @@ public partial class BarPanelBase : VBoxContainer
 
     protected bool showPanels = true;
 
+    private Vector2 viewOffset;
+
     private bool panelCompressed;
+
+    /// <summary>
+    ///   Optional typography for expanded readings in the microbe HUD.
+    /// </summary>
+    [Export]
+    public LabelSettings? ReadingSettings { get; set; }
+
+    [Export]
+    public ShaderMaterial? GlassMaterial { get; set; }
 
     [Export]
     public bool PanelCompressed
@@ -61,6 +72,8 @@ public partial class BarPanelBase : VBoxContainer
 
     public override void _Ready()
     {
+        SetProcess(GlassMaterial != null);
+
         // To allow setting panel state before adding to the scene tree
         UpdatePanelState();
 
@@ -68,6 +81,14 @@ public partial class BarPanelBase : VBoxContainer
         {
             HideImmediately();
         }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (GlassMaterial == null || !IsVisibleInTree())
+            return;
+
+        HudGlassReflection.Update(this, GlassMaterial, ref viewOffset);
     }
 
     /// <summary>
@@ -85,6 +106,9 @@ public partial class BarPanelBase : VBoxContainer
 
         primaryBarContainer.AddChild(bar);
         PrimaryBars.Add(bar);
+
+        if (ReadingSettings != null)
+            bar.ApplyReadingStyle(ReadingSettings);
     }
 
     public virtual void HideWithoutAnimation()

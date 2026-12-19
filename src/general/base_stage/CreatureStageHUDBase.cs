@@ -403,7 +403,7 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         UpdateHealth(convertedDelta);
 
         hoverInfoTimeElapsed += delta;
-        if (hoverInfoTimeElapsed > Constants.HOVER_PANEL_UPDATE_INTERVAL)
+        if (ShouldRefreshHoverInfo(hoverInfoTimeElapsed))
         {
             UpdateHoverInfo((float)hoverInfoTimeElapsed);
             hoverInfoTimeElapsed = 0;
@@ -1145,6 +1145,11 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     protected virtual IEnumerable<IProcessDisplayInfo>? GetPlayerProcessStatistics()
     {
         throw new GodotAbstractMethodNotOverriddenException();
+    }
+
+    protected virtual bool ShouldRefreshHoverInfo(double elapsed)
+    {
+        return elapsed >= Constants.HOVER_PANEL_UPDATE_INTERVAL;
     }
 
     /// <summary>

@@ -485,9 +485,9 @@ public partial class CompoundProgressBar : Control
     }
 
     /// <summary>
-    ///   Styles an environmental reading after the bar has entered the scene tree.
+    ///   Styles a HUD reading after the bar has entered the scene tree.
     /// </summary>
-    internal void ApplyEnvironmentStyle(LabelSettings valueSettings)
+    internal void ApplyReadingStyle(LabelSettings valueSettings)
     {
         // Inset the coloured fill while keeping the icon and text at the full row height.
         var fill = (StyleBoxFlat)progressBar.GetThemeStylebox("fill");

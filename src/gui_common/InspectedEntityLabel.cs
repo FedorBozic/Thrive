@@ -8,15 +8,21 @@
 public partial class InspectedEntityLabel : HBoxContainer
 {
 #pragma warning disable CA2213 // Disposable fields should be disposed
+    private readonly LabelSettings? readingSettings;
+
     private Label textLabel;
     private Label? descriptionLabel;
 
     private Texture2D? icon;
 #pragma warning restore CA2213 // Disposable fields should be disposed
 
-    public InspectedEntityLabel(string text, Texture2D? icon = null)
+    public InspectedEntityLabel(string text, Texture2D? icon = null, LabelSettings? readingSettings = null)
     {
         this.icon = icon;
+        this.readingSettings = readingSettings;
+
+        if (readingSettings != null)
+            AddThemeConstantOverride("separation", 10);
 
         textLabel = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         SetText(text);
@@ -52,7 +58,7 @@ public partial class InspectedEntityLabel : HBoxContainer
     public void SetDescriptionColor(Color color)
     {
         EnsureDescriptionLabelExist();
-        descriptionLabel!.Modulate = color;
+        descriptionLabel!.Modulate = readingSettings == null ? color : color.Lerp(Colors.White, 0.82f);
     }
 
     private void EnsureDescriptionLabelExist()
@@ -60,7 +66,7 @@ public partial class InspectedEntityLabel : HBoxContainer
         if (descriptionLabel != null)
             return;
 
-        descriptionLabel = new Label();
+        descriptionLabel = new Label { LabelSettings = readingSettings };
         AddChild(descriptionLabel);
     }
 }

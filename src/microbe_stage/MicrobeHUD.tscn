@@ -5,6 +5,7 @@
 [ext_resource type="LabelSettings" path="res://src/gui_common/fonts/Body-Bold-Smaller.tres" id="5_environment_title"]
 [ext_resource type="FontVariation" uid="uid://k7u2fkgwhsf0" path="res://assets/fonts/variants/RobotoMono-Regular.tres" id="5_environment_font"]
 [ext_resource type="Shader" path="res://shaders/EnvironmentGlass.gdshader" id="5_environment_glass"]
+[ext_resource type="LabelSettings" uid="uid://chasppwihgufu" path="res://src/gui_common/fonts/Body-Bold-Small.tres" id="5_category_title"]
 [ext_resource type="Texture2D" uid="uid://drrdhfwd5s8e2" path="res://assets/textures/gui/bevel/actions/EngulfEject.png" id="7"]
 [ext_resource type="Texture2D" uid="uid://d0iv1w2t5wwae" path="res://assets/textures/gui/bevel/parts/membraneAmoeba.png" id="9"]
 [ext_resource type="Texture2D" uid="uid://bvqcyxabp8g4g" path="res://assets/textures/gui/bevel/parts/ToxinVacuoleIcon.png" id="10"]
@@ -32,6 +33,7 @@
 [ext_resource type="PackedScene" uid="uid://b2uw1x2g8awbf" path="res://src/microbe_stage/gui/ExtinctionBox.tscn" id="54"]
 [ext_resource type="PackedScene" uid="uid://b1ucm37efll76" path="res://src/microbe_stage/MicrobeCheatMenu.tscn" id="55"]
 [ext_resource type="PackedScene" uid="uid://uw3crqw21uu" path="res://src/microbe_stage/gui/HUDMessages.tscn" id="56"]
+[ext_resource type="Script" path="res://src/microbe_stage/gui/CursorInspectionMark.cs" id="57_mark"]
 [ext_resource type="PackedScene" uid="uid://u7o6febei0qr" path="res://src/gui_common/MouseHoverPanel.tscn" id="57"]
 [ext_resource type="PackedScene" uid="uid://br2qdth74t78h" path="res://src/thriveopedia/fossilisation/FossilisationButton.tscn" id="58"]
 [ext_resource type="PackedScene" uid="uid://bdwkyuskd3u3r" path="res://src/microbe_stage/HUDBottomBar.tscn" id="59"]
@@ -253,6 +255,14 @@ bg_color = Color(0.025, 0.082, 0.115, 0.48)
 resource_local_to_scene = true
 shader = ExtResource("5_environment_glass")
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_compounds"]
+resource_local_to_scene = true
+shader = ExtResource("5_environment_glass")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cursor"]
+resource_local_to_scene = true
+shader = ExtResource("5_environment_glass")
+
 [sub_resource type="StyleBoxTexture" id="29"]
 texture = ExtResource("44")
 region_rect = Rect2(0, 0, 86, 52)
@@ -321,7 +331,7 @@ FossilisationButtonScene = ExtResource("58")
 MicrobePickupOrganelleSound = ExtResource("18")
 ExtinctionBoxScene = ExtResource("54")
 PatchExtinctionBoxScene = ExtResource("60")
-mouseHoverPanel = NodePath("TopRight/MouseHoverPanel")
+mouseHoverPanel = NodePath("InspectionMark/MouseHoverPanel")
 environmentPanel = NodePath("BottomLeft/LeftPanels/EnvironmentPanel")
 compoundsPanel = NodePath("BottomLeft/LeftPanels/CompoundPanels")
 editorButton = NodePath("BottomRight/EditorButton")
@@ -349,21 +359,23 @@ pausePrompt = NodePath("PausePrompt")
 pauseInfo = NodePath("PausePrompt/PauseInfo")
 hudMessages = NodePath("HUDMessages")
 
-[node name="TopRight" type="MarginContainer" parent="." unique_id=618573258]
-layout_mode = 0
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -260.0
-offset_bottom = -641.0
-grow_horizontal = 0
-mouse_filter = 2
-theme = ExtResource("5")
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 10
+[node name="InspectionMark" type="Node2D" parent="."]
+visible = false
+script = ExtResource("57_mark")
 
-[node name="MouseHoverPanel" parent="TopRight" unique_id=1923968137 instance=ExtResource("57")]
-layout_mode = 2
+[node name="MouseHoverPanel" parent="InspectionMark" unique_id=1923968137 instance=ExtResource("57")]
+custom_minimum_size = Vector2(185, 0)
+mouse_behavior_recursive = 1
+material = SubResource("ShaderMaterial_cursor")
+theme_override_styles/panel = SubResource("StyleBoxFlat_environment")
+HeadingSettings = ExtResource("5_category_title")
+ReadingSettings = SubResource("LabelSettings_environment_values")
+
+[node name="MousePos" parent="InspectionMark/MouseHoverPanel/MarginContainer/VBoxContainer" index="0"]
+visible = false
+
+[node name="TitleSeparator" parent="InspectionMark/MouseHoverPanel/MarginContainer/VBoxContainer" index="1"]
+visible = false
 
 [node name="BottomLeft" type="Control" parent="." unique_id=1106123112]
 anchors_preset = 0
@@ -391,10 +403,12 @@ alignment = 2
 
 [node name="EnvironmentPanel" parent="BottomLeft/LeftPanels" unique_id=100842504 instance=ExtResource("13_wltm2")]
 layout_mode = 2
+size_flags_horizontal = 1
 ReadingSettings = SubResource("LabelSettings_environment_values")
 GlassMaterial = SubResource("ShaderMaterial_environment")
 
 [node name="EnvironmentPanelPanel" parent="BottomLeft/LeftPanels/EnvironmentPanel" index="0"]
+size_flags_horizontal = 1
 material = SubResource("ShaderMaterial_environment")
 theme_override_styles/panel = SubResource("StyleBoxFlat_environment")
 
@@ -403,7 +417,20 @@ label_settings = ExtResource("5_environment_title")
 
 [node name="CompoundPanels" parent="BottomLeft/LeftPanels" unique_id=775237346 instance=ExtResource("14_hlko5")]
 layout_mode = 2
+size_flags_horizontal = 1
 ShowAgents = false
+ReadingSettings = SubResource("LabelSettings_environment_values")
+GlassMaterial = SubResource("ShaderMaterial_compounds")
+
+[node name="CompoundsPanel" parent="BottomLeft/LeftPanels/CompoundPanels" index="0"]
+material = SubResource("ShaderMaterial_compounds")
+theme_override_styles/panel = SubResource("StyleBoxFlat_environment")
+
+[node name="Header" parent="BottomLeft/LeftPanels/CompoundPanels/CompoundsPanel/VBoxContainer" index="0"]
+theme_override_constants/margin_left = 10
+
+[node name="Label" parent="BottomLeft/LeftPanels/CompoundPanels/CompoundsPanel/VBoxContainer/Header/HBoxContainer" index="1"]
+label_settings = ExtResource("5_environment_title")
 
 [node name="HUDBottomBar" parent="BottomLeft" unique_id=1653640078 instance=ExtResource("59")]
 layout_mode = 1
@@ -900,5 +927,7 @@ show_percentage = false
 [connection signal="Canceled" from="StagePrototypeConfirm" to="." method="OnBecomeMacroscopicCanceled"]
 [connection signal="Confirmed" from="StagePrototypeConfirm" to="." method="OnBecomeMacroscopicConfirmed"]
 
+[editable path="InspectionMark/MouseHoverPanel"]
 [editable path="BottomLeft/LeftPanels/EnvironmentPanel"]
+[editable path="BottomLeft/LeftPanels/CompoundPanels"]
 [editable path="PausePrompt"]

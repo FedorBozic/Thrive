@@ -31,6 +31,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     private const double SHOW_REVERT_POPUP_FOR = 80;
 
     private readonly Dictionary<CompoundDefinition, InspectedEntityLabel> hoveredCompoundControls = new();
+    private readonly Dictionary<Entity, InspectedEntityLabel> hoveredEntities = new();
+    private readonly List<Entity> expiredHoverRows = new();
 
     /// <summary>
     ///   Because of how <see cref="ChildObjectCache{TKey, TNode}"/> works, process stats instances need to remain
@@ -39,6 +41,9 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     private readonly Dictionary<BioProcess, SummedProcessStatistics> organismProcesses = new();
 
     private readonly List<BioProcess> tempProcesses = new();
+
+    private CursorInspectionMark inspectionMark = null!;
+    private Vector2 lastInspectionPoint;
 
     [Export]
     private ActionButton bindingModeHotkey = null!;
@@ -142,6 +147,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     {
         base._Ready();
 
+        inspectionMark = mouseHoverPanel.GetParent<CursorInspectionMark>();
+
         var barScene = GD.Load<PackedScene>("res://src/microbe_stage/gui/CompoundProgressBar.tscn");
 
         ingestedMatterBar = CompoundProgressBar.Create(barScene,
@@ -152,10 +159,10 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         compoundsPanel.AddPrimaryBar(ingestedMatterBar);
         ingestedMatterBar.Visible = false;
 
-        mouseHoverPanel.AddCategory(COMPOUNDS_CATEGORY, new LocalizedString("COMPOUNDS_COLON"));
         mouseHoverPanel.AddCategory(SPECIES_CATEGORY, new LocalizedString("SPECIES_COLON"));
         mouseHoverPanel.AddCategory(FLOATING_CHUNKS_CATEGORY, new LocalizedString("FLOATING_CHUNKS_COLON"));
         mouseHoverPanel.AddCategory(AGENTS_CATEGORY, new LocalizedString("AGENTS_COLON"));
+        mouseHoverPanel.AddCategory(COMPOUNDS_CATEGORY, new LocalizedString("COMPOUNDS_COLON"));
 
         foreach (var compound in SimulationParameters.Instance.GetCloudCompounds())
         {
@@ -189,6 +196,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         if (stage == null)
             return;
+
+        inspectionMark.Track(stage.Camera, mouseHoverPanel, stage.HasAlivePlayer, (float)delta);
 
         if (stage.HasPlayer)
         {
@@ -872,9 +881,18 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         bottomLeftBar.HeatViewAvailable = organelles.HeatCollection > 0;
     }
 
+    protected override bool ShouldRefreshHoverInfo(double elapsed)
+    {
+        return base.ShouldRefreshHoverInfo(elapsed) || (elapsed >= 1.0 / 30 &&
+            GetViewport().GetMousePosition().DistanceSquaredTo(lastInspectionPoint) > 9);
+    }
+
     protected override void UpdateHoverInfo(float delta)
     {
+        lastInspectionPoint = GetViewport().GetMousePosition();
         stage!.HoverInfo.Process(delta);
+
+        bool hasReadings = false;
 
         // Show hovered compound information in GUI
         foreach (var compound in hoveredCompoundControls)
@@ -882,23 +900,36 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             var compoundControl = compound.Value;
             stage.HoverInfo.HoveredCompounds.TryGetValue(compound.Key, out float amount);
 
-            // It is not useful to show trace amounts of a compound, so those are skipped
-            if (amount < Constants.COMPOUND_DENSITY_CATEGORY_VERY_LITTLE)
+            if (amount <= 0)
             {
                 compoundControl.Visible = false;
                 continue;
             }
 
             compoundControl.SetText(compound.Key.Name);
-            compoundControl.SetDescription(GetCompoundDensityCategory(amount) ?? Localization.Translate("N_A"));
+            compoundControl.SetDescription(GetCompoundDensityCategory(amount) ??
+                Localization.Translate("CATEGORY_VERY_LITTLE"));
             compoundControl.SetDescriptionColor(GetCompoundDensityCategoryColor(amount));
             compoundControl.Visible = true;
+            hasReadings = true;
         }
 
-        // Refresh list
-        mouseHoverPanel.ClearEntries(SPECIES_CATEGORY);
-        mouseHoverPanel.ClearEntries(FLOATING_CHUNKS_CATEGORY);
-        mouseHoverPanel.ClearEntries(AGENTS_CATEGORY);
+        foreach (var entry in hoveredEntities)
+        {
+            if (!entry.Key.IsAliveAndHas<ReadableName>() || !stage.HoverInfo.GetRaycastData(entry.Key, out _))
+            {
+                entry.Value.DetachAndQueueFree();
+                expiredHoverRows.Add(entry.Key);
+            }
+        }
+
+        foreach (var expired in expiredHoverRows)
+            hoveredEntities.Remove(expired);
+
+        expiredHoverRows.Clear();
+
+        var nearest = Entity.Null;
+        float nearestHit = float.PositiveInfinity;
 
         foreach (var entity in stage.HoverInfo.Entities)
         {
@@ -921,7 +952,24 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                 category = FLOATING_CHUNKS_CATEGORY;
             }
 
-            var item = mouseHoverPanel.AddItem(category, entity.Get<ReadableName>().Name.ToString());
+            hasReadings = true;
+            var name = entity.Get<ReadableName>().Name.ToString();
+            if (!hoveredEntities.TryGetValue(entity, out var item))
+            {
+                item = mouseHoverPanel.AddItem(category, name);
+                hoveredEntities.Add(entity, item);
+            }
+            else
+            {
+                item.SetText(name);
+            }
+
+            if (entity.Has<WorldPosition>() &&
+                stage.HoverInfo.GetRaycastData(entity, out var hit) && hit.HitFraction < nearestHit)
+            {
+                nearestHit = hit.HitFraction;
+                nearest = entity;
+            }
 
             if (entity.Has<PlayerMarker>())
             {
@@ -932,6 +980,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                 item.SetDescription($"{MathF.Round(health.CurrentHealth, 1)}/{MathF.Round(health.MaxHealth, 1)}");
             }
         }
+
+        inspectionMark.SetReadings(nearest, hasReadings);
     }
 
     private void ShootGamete(MicrobeStage currentStage)

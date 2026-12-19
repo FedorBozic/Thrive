@@ -46,6 +46,7 @@ public partial class MicrobeInspectInfo : PlayerInspectInfo
         if (camera.CursorVisualWorldPos != lastCursorWorldPos)
         {
             HoveredCompoundsValue.Clear();
+            compoundDelayTimer.Clear();
             lastCursorWorldPos = camera.CursorVisualWorldPos;
         }
 
@@ -70,8 +71,10 @@ public partial class MicrobeInspectInfo : PlayerInspectInfo
                 continue;
             }
 
-            // Ignore small changes to reduce flickering.
-            if (MathF.Abs(newAmount - oldAmount) >= Constants.COMPOUND_HOVER_INFO_THRESHOLD)
+            compoundDelayTimer.Remove(compound);
+
+            // Record every positive reading, even when a newly detected compound is present only in trace amounts.
+            if (newAmount > 0)
             {
                 HoveredCompoundsValue[compound] = newAmount;
             }
