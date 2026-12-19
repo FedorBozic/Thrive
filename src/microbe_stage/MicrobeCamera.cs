@@ -340,6 +340,15 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
         IsLoadedFromSave = true;
     }
 
+    internal void BindCloudLighting(CompoundCloudSystem clouds)
+    {
+        foreach (var child in clouds.GetChildren())
+        {
+            if (child is CompoundCloudPlane plane)
+                backgroundPlane.RegisterCloudMaterial((ShaderMaterial)plane.MaterialOverride);
+        }
+    }
+
     internal void SetPatchBackground(Patch patch, bool queue, Node? terrainRoot = null)
     {
         var background = SimulationParameters.Instance.GetBackground(patch.Background);

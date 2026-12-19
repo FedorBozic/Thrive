@@ -223,6 +223,24 @@ public partial class BackgroundPlane : Node3D
             material.SetShaderParameter(lightLevelParameter, lightLevel);
     }
 
+    // A new game can apply its first patch before the cloud planes exist. Start with the
+    // current debris lighting, then follow the same patch, ice and day/night updates.
+    internal void RegisterCloudMaterial(ShaderMaterial material)
+    {
+        var source = (ShaderMaterial)suspendedDebris.MaterialOverride;
+        foreach (var parameter in new[]
+        {
+            "noiseTex1", "noiseTex2", "layerAnimateSpeed", "lightLevel", "visualBiome", "waterColour",
+            "waterLightStrength", "turbidity", "causticStrength", "mineralHaze", "ironPrecipitate",
+            "plankton", "iceRays",
+        })
+        {
+            material.SetShaderParameter(parameter, source.GetShaderParameter(parameter));
+        }
+
+        waterMaterials.Add(material);
+    }
+
     /// <summary>
     ///   Load the selected background's textures on worker threads and apply them together when ready.
     /// </summary>

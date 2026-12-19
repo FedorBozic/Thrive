@@ -1690,6 +1690,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         // Init the simulation and finish setting up the systems (for example, cloud init happens here)
         WorldSimulation.InitForCurrentGame(CurrentGame!);
+        Camera.BindCloudLighting(Clouds);
         UpdateTerrainDensityModifier();
 
         tutorialGUI.EventReceiver = TutorialState;

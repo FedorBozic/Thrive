@@ -2,6 +2,9 @@ shader_type spatial;
 render_mode blend_mix;
 render_mode unshaded;
 
+#include "res://shaders/WaterLight.gdshaderinc"
+#include "res://shaders/IceLight.gdshaderinc"
+
 // B-Spline uses linear filtering and UVOffset wraps around the plane
 uniform sampler2D densities : filter_linear, repeat_enable;
 uniform sampler2D noise : repeat_enable;
@@ -13,24 +16,12 @@ uniform vec4 colour4 : source_color = vec4(0, 0, 0, 0);
 
 uniform vec2 UVOffset = vec2(0, 0);
 
-// This must evenly divide into 1 or tiling will break
+uniform int mucilageChannel = -1;
 uniform float NoiseScale = 14;
 
 uniform float BrightnessMultiplier = 1.0;
 uniform float CLOUD_SPEED = 0.013;
 uniform float turbulence : hint_range(0.0, 1.0) = 0.65f;
-
-// Setting this too low makes the clouds invisible
-const float CLOUD_DISSIPATION = 0.7;
-const float DENSITY_MULTIPLIER = 0.95;
-
-// Should be the same as its counterpart in CompoundCloudPlane.cs
-const float CLOUD_MAX_INTENSITY_SHOWN = 1000.f;
-
-float getIntensity(float value)
-{
-    return min(DENSITY_MULTIPLIER * atan(0.006f * CLOUD_MAX_INTENSITY_SHOWN * value), 1.0f) * BrightnessMultiplier;
-}
 
 // Cubic B-Spline is used for 4 bilinear tap lookups, which reduces the blocky edges of clouds
 // TODO: Consider LUT version from Fast Third-Order Texture Filtering, GPU Gems 2 ch. 20
@@ -63,78 +54,95 @@ vec4 sampleDensitiesBSpline(vec2 uv) {
                    g1.x * textureLod(densities, p1, 0.0));
 }
 
-// Cloud channel is not sampled if below cutoff
-// Visually tuned to 0.0035 is slightly too high, 0.002 is close to threshold, 0.001 gives extra headroom
-const float EMPTY_CUTOFF = 0.001;
+// Move the visible strands within the density envelope. World coordinates keep
+// the folds and the projected light continuous when the cloud grid wraps.
+varying vec2 waterPosition;
 
-// Warp only the visible strands, keeping the simulation's density peaks and empty water in place.
-// Integer frequencies keep the flow continuous when the cloud plane wraps.
-vec2 cloudFlow(vec2 noiseUV, float time) {
-    vec2 flow = vec2(textureLod(noise, noiseUV + vec2(time, 0.0), 0.0).r,
-        textureLod(noise, noiseUV + vec2(0.5, time), 0.0).r);
-    return (flow - 0.79f) * 2.0f;
+void vertex() {
+    waterPosition = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 }
 
-float cloudIntensity(float concentration, vec2 noiseUV, float detailStrength, float offset) {
-    float time = TIME * CLOUD_SPEED;
-    float broad = textureLod(noise, noiseUV + vec2(time, 0.0) + offset, 0.0).r;
-    float fine = textureLod(noise, noiseUV + vec2(0.5, time) + offset, 0.0).r;
-    float strands = 1.0f - smoothstep(0.0f, 0.18f, abs(broad + fine - 1.57f));
-    float fringe = 1.0f - smoothstep(0.015f, 0.20f, concentration);
-    float detail = (strands - 0.42f) * (0.28f + 1.08f * fringe);
-    float intensity = getIntensity(concentration) * broad * fine * CLOUD_DISSIPATION;
-    return intensity * (1.0f + detailStrength * detail);
+vec2 cloudFlow(vec2 p, float time) {
+    vec2 flow = vec2(textureLod(noise, p + vec2(time, 0.0), 0.0).r,
+        textureLod(noise, p + vec2(0.5, time), 0.0).r);
+    return (flow - 0.79) * 2.0;
+}
+
+// A sparse layer of suspended grains catches the light inside the folds.
+// Broaden the highlights as they approach a pixel and fade them at long range.
+float suspendedGrains(vec2 point, float pixel) {
+    vec2 cell = floor(point);
+    vec3 seed = fract(cell.xyx * vec3(0.1031, 0.1030, 0.0973));
+    seed += dot(seed, seed.yzx + 33.33);
+    vec3 grain = fract((seed.xxy + seed.yzz) * seed.zyx);
+    vec2 offset = fract(point) - (0.18 + 0.64 * grain.xy);
+    float radius = 0.034 + 0.082 * grain.z * grain.z;
+    float width = radius * radius + pixel * pixel;
+    return exp(-dot(offset, offset) * 2.3 / width) * radius * radius / width;
 }
 
 void fragment() {
-    vec2 scaledUV = UV + UVOffset;
-    vec2 noiseUV = scaledUV * NoiseScale;
-    // Estimate the noise footprint before branching on the density channels.
-    float detailStrength = turbulence * (1.0f - smoothstep(0.006f, 0.025f, length(fwidth(noiseUV))));
+    float pixel = length(fwidth(waterPosition));
+    vec4 density = sampleDensitiesBSpline(UV + UVOffset);
 
-    // Old, Cheap Sampling
-    //vec4 concentrations = texture(densities, scaledUV);
-
-    // New Cubic B-Spline Sampling
-    vec4 concentrations = sampleDensitiesBSpline(scaledUV);
-    if (all(lessThanEqual(concentrations, vec4(EMPTY_CUTOFF)))) {
+    // Fourth-root encoding keeps dilute trails visible. Fade the lowest texels to
+    // zero so interpolation across empty water doesn't expand their apparent reach.
+    float peak = max(max(density.r, density.g), max(density.b, density.a));
+    if (peak < 0.045) {
         discard;
     }
 
-    vec2 flow = cloudFlow(noiseUV, TIME * CLOUD_SPEED);
-    noiseUV += flow * (0.23f * detailStrength);
+    float time = TIME * CLOUD_SPEED;
 
-    // Calculates the intensities for each color channel containing the concentrations,
-    // skipping channels with no compounds at a pixel.
-    float cloud1 = 0.0;
-    float cloud2 = 0.0;
-    float cloud3 = 0.0;
-    float cloud4 = 0.0;
+    // NoiseScale measures repeats across the 600-unit plane.
+    vec2 p = waterPosition * (NoiseScale / 600.0);
+    vec2 drift = cloudFlow(p * 0.68, time);
+    vec2 fold = cloudFlow(p * 1.65 + drift * 0.16, time * 0.72);
 
-    if (concentrations.r > EMPTY_CUTOFF) {
-        cloud1 = cloudIntensity(concentrations.r, noiseUV, detailStrength, 0.0);
+    // The moving concentration front bends the veils without displacing the
+    // sample used for colour or coverage.
+    vec2 q = p + (0.21 * drift + 0.054 * fold + peak * vec2(0.063, -0.085)) * turbulence;
+    float detail = 1.0 - smoothstep(0.05, 0.22, pixel);
+    float veil = textureLod(noise, q + vec2(time, -0.31 * time), 0.0).r;
+    float curl = textureLod(noise, q * 2.4 + 0.52 + time * 0.38, 0.0).r;
+    float grain = textureLod(noise, q * 8.7 + time * 1.65, 0.0).r;
+    grain = mix(0.79, grain, detail);
+    float wisps = smoothstep(0.71, 0.985, 0.41 * veil + 0.33 * curl + 0.26 * grain);
+    float threads = exp(-26.0 * abs(veil + 0.62 * curl - 1.32));
+    threads += 0.68 * exp(-25.0 * abs(curl + 0.27 * grain - 0.97));
+
+    float grains = suspendedGrains(waterPosition * 2.3 + drift * 0.8 + time * vec2(6.1, -9.0), pixel * 1.15);
+    grains *= detail * (0.22 + wisps + 0.38 * threads);
+
+    // Give the stronger signal more weight without blowing out mixed colours.
+    vec4 weights = density * density;
+    float sum = dot(weights, vec4(1.0));
+    vec3 tint = (colour1.rgb * weights.r + colour2.rgb * weights.g +
+        colour3.rgb * weights.b + colour4.rgb * weights.a) / sum;
+    float gel = 0.0;
+    if (mucilageChannel >= 0) {
+        gel = weights[mucilageChannel] / sum;
     }
 
-    if (concentrations.g > EMPTY_CUTOFF) {
-        cloud2 = cloudIntensity(concentrations.g, noiseUV, detailStrength, 0.2);
+    // Preserve the compound colours against the water, with clear gaps between
+    // folds. Mucilage gathers into more pronounced translucent strands.
+    float concentration = smoothstep(0.045, 0.15, peak) * (1.0 - exp(-2.5 * sqrt(sum)));
+    float structure = 0.08 + 1.04 * wisps * wisps + threads * (0.73 + 1.22 * gel) * detail;
+    float opacity = concentration * (mix(0.55, structure, turbulence) + grains * 2.4 + gel * 0.48);
+    float brightness = sqrt(BrightnessMultiplier);
+
+    WaterLight water = sampleWaterLight(waterPosition, 0.19, TIME);
+    float lighting = 0.84 + 0.86 * water.shafts + 1.36 * water.caustics;
+    if (visualBiome == ICE_SHELF) {
+        IceLight ice = sampleIceLight(waterPosition, 15.0, vec2(0.0), 0.0, 1.0, TIME * layerAnimateSpeed);
+        lighting += 0.33 + 0.42 * ice.beam + 0.87 * ice.focus;
     }
 
-    if (concentrations.b > EMPTY_CUTOFF) {
-        cloud3 = cloudIntensity(concentrations.b, noiseUV, detailStrength, 0.4);
-    }
-
-    if (concentrations.a > EMPTY_CUTOFF) {
-        cloud4 = cloudIntensity(concentrations.a, noiseUV, detailStrength, 0.6);
-    }
-
-    // Sum everything and we also ensure that even the clouds with the lowest amount of compounds get some colour too
-    vec4 colour = colour1 * cloud1 +
-                  colour2 * cloud2 +
-                  colour3 * cloud3 +
-                  colour4 * cloud4;
-
-    // Ease the double falloff from modulating both colour and opacity in dilute water.
-    float total = min(cloud1 + cloud2 + cloud3 + cloud4, 1.0);
-    ALPHA = 0.5f * mix(total, sqrt(total), 0.55f * turbulence);
-    ALBEDO = colour.rgb;
+    // A trace of scattered light preserves dark mineral colours in deep water.
+    float edge = threads * detail * (0.18 + gel * 0.28);
+    vec3 scatter = mix(tint, vec3(0.54), min(0.74, 0.066 + edge + grains * 0.38));
+    scatter += 0.24 * tint * (1.0 - max(tint.r, max(tint.g, tint.b)));
+    scatter += grains * (0.42 + tint * 0.52);
+    ALBEDO = scatter * water.transmission * lighting * brightness;
+    ALPHA = min(0.60, 0.255 * opacity * brightness);
 }
