@@ -102,6 +102,13 @@ void fragment() {
         vec4 width = max(fwidth(density), vec4(0.0001));
         vec4 distanceToBand = min(abs(density - 0.14), abs(density - 0.32));
         distanceToBand = min(distanceToBand, abs(density - 0.55));
+        if (sulfideChannel >= 0) {
+            // Seep gradients are much shallower than the old five-point pickups. Keep the
+            // receptor threshold and resolve the dilute fringe and the feeding core on either side.
+            float s = density[sulfideChannel];
+            distanceToBand[sulfideChannel] = min(distanceToBand[sulfideChannel],
+                min(abs(s - 0.098), abs(s - 0.208)));
+        }
         contours = exp(-distanceToBand / width) * smoothstep(vec4(0.0001), vec4(0.002), width);
     }
 
@@ -158,6 +165,10 @@ void fragment() {
         float shoulder = smoothstep(0.012, 0.21, line);
         vec3 field = signal * (0.45 + 0.56 * peak + 0.32 * wisps) +
             vec3(0.018 + 0.10 * threads * detail + grains);
+        if (sulfideChannel >= 0) {
+            float core = smoothstep(0.14, 0.29, density[sulfideChannel]);
+            field += vec3(0.32, 0.24, 0.085) * core * (weights[sulfideChannel] / sum);
+        }
         ALBEDO = field * (1.0 - 0.84 * shoulder) + bands * (2.6 * line) + 0.17 * line;
         ALPHA = min(0.88, concentration * (0.54 + 0.24 * wisps + 0.16 * peak) + 0.48 * shoulder);
     } else {

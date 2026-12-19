@@ -340,9 +340,10 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
         IsLoadedFromSave = true;
     }
 
-    internal void BindWaterLighting(CompoundCloudSystem clouds, ShaderMaterial detritus)
+    internal void BindWaterLighting(CompoundCloudSystem clouds, ShaderMaterial detritus, ShaderMaterial seeps)
     {
         backgroundPlane.RegisterWaterMaterial(detritus, true);
+        backgroundPlane.RegisterWaterMaterial(seeps, true);
         foreach (var child in clouds.GetChildren())
         {
             if (child is CompoundCloudPlane plane)

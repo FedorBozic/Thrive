@@ -222,6 +222,10 @@ public class PatchManager
 
         foreach (var entry in biome.Compounds)
         {
+            // SulfideSources distributes this inventory through the live cloud grid.
+            if (entry.Key == Compound.Hydrogensulfide)
+                continue;
+
             // Density value in difficulty settings scales overall compound amount quadratically
             var density = entry.Value.Density * CurrentGame.GameWorld.WorldSettings.CompoundDensity *
                 Constants.CLOUD_SPAWN_DENSITY_SCALE_FACTOR;

@@ -1764,8 +1764,8 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
     internal const double ReferenceArea = 4.0 * Constants.MICROBE_CAMERA_MAX_HEIGHT *
         Constants.MICROBE_CAMERA_MAX_HEIGHT * 16 / 9;
 
-    internal const double SectorVolume = 0.01 * Constants.SPAWN_SECTOR_SIZE * Constants.SPAWN_SECTOR_SIZE /
-        ReferenceArea;
+    internal const double MicrolitresPerArea = 0.01 / ReferenceArea;
+    internal const double SectorVolume = MicrolitresPerArea * Constants.SPAWN_SECTOR_SIZE * Constants.SPAWN_SECTOR_SIZE;
 
     private readonly Random random = new();
 

@@ -35,6 +35,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
 #pragma warning disable CA2213
     private OrganicGraveyards graveyards = null!;
+    private SulfideSeeps seeps = null!;
 
     [Export]
     private Node3D heatViewOverlay = null!;
@@ -454,6 +455,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
             graveyards.Update(Camera.GlobalPosition, WorldSimulation.FluidCurrentsSystem,
                 WorldSimulation.MicrobeTerrainSystem.Walls, Clouds.ChemicalView, delta);
+            seeps.Update(Clouds.Sulfide, WorldSimulation.FluidCurrentsSystem, delta);
         }
 
         if (gameOver || playerExtinctInCurrentPatch)
@@ -1682,6 +1684,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         graveyards = new OrganicGraveyards { Name = "OrganicGraveyards" };
         world.AddChild(graveyards);
+        seeps = new SulfideSeeps { Name = "SulfideSeeps" };
+        world.AddChild(seeps);
         base.SetupStage();
 
         // Hook up the simulation to some of the other systems
@@ -1695,7 +1699,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         // Init the simulation and finish setting up the systems (for example, cloud init happens here)
         WorldSimulation.InitForCurrentGame(CurrentGame!);
-        Camera.BindWaterLighting(Clouds, graveyards.Material);
+        Camera.BindWaterLighting(Clouds, graveyards.Material, seeps.Material);
         UpdateTerrainDensityModifier();
 
         tutorialGUI.EventReceiver = TutorialState;
@@ -2012,6 +2016,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         UpdateBackground();
         graveyards.SetPatch(currentPatch);
         Clouds.Organics.SetPatch(currentPatch, GameWorld.PlayerSpecies.Generation);
+        Clouds.Sulfide.SetPatch(Clouds, currentPatch, GameWorld);
 
         UpdatePatchLightLevelSettings();
 

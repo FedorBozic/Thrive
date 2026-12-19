@@ -19,6 +19,7 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     // One shared, mobile fraction of opening Fe(II). The yield is a game energy conversion,
     // independent of the stage's instantaneous chemical rates.
     public const double MobileFraction = 0.18;
+    public const double MineralWithdrawal = 0.12;
     public const double LightEnergyPerIron = 1000;
 
     public bool FixesCarbon => Compound is Compound.Hydrogensulfide or Compound.Sunlight or Compound.Temperature;
@@ -100,7 +101,7 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
             double stock = (double)value.Density * value.Compounds![compound].Amount;
 
             // Gross energy already accounts for the exposed surface of a chunk.
-            return FromCompound(compound, chunk.ChunkType, gross * 0.55f, stock, stock * 0.12);
+            return FromCompound(compound, chunk.ChunkType, gross * 0.55f, stock, stock * MineralWithdrawal);
         }
 
         if (pressure is EnvironmentalCompoundPressure ambient)

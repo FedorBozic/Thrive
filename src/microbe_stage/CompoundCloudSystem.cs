@@ -12,7 +12,7 @@ using Systems;
 [RuntimeCost(17.5f)]
 public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveLoadedTracked, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     private int neededCloudsAtOnePosition;
 
@@ -47,6 +47,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.CompoundCloudSystem;
 
     internal DissolvedOrganics Organics { get; } = new();
+    internal SulfideSources Sulfide { get; } = new();
 
     public override void _Ready()
     {
@@ -459,6 +460,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         writer.Write(elapsed);
         writer.WriteObject(clouds);
         Organics.Write(writer);
+        Sulfide.Write(writer);
     }
 
     public void ReadPropertiesFromArchive(ISArchiveReader reader, ushort version)
@@ -474,6 +476,13 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         clouds = reader.ReadObject<List<CompoundCloudPlane>>();
         if (version >= 2)
             Organics.Read(reader);
+        if (version >= 3)
+            Sulfide.Read(reader);
+    }
+
+    internal bool ContainsPoint(Vector3 position)
+    {
+        return clouds.Count > 0 && clouds[0].ContainsPositionWithRadius(position, 0);
     }
 
     [SuppressMessage("ReSharper", "PossibleLossOfFraction",

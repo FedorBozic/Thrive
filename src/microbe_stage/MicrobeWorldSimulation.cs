@@ -460,6 +460,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     {
         MicrobeTerrainSystem.PrepareVentWalls(this, PlayerPosition);
         CloudSystem.Organics.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, delta);
+        CloudSystem.Sulfide.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, FluidCurrentsSystem, delta);
 
         int availableThreads = TaskExecutor.Instance.ParallelTasks;
 

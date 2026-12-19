@@ -10,6 +10,10 @@ public static class VentGeology
     public const int Spacing = 4;
     public const float SwimmingLevel = 211.5f;
 
+    // Inverse of nearestVent in VentFlow.gdshaderinc. Keep the row stagger, hash, pitch and rotation
+    // in sync so that even simulations without a renderer discharge at the visible chimneys.
+    internal const int ChimneySpacing = 95;
+
     // Match the original vent shader's seamless detail noise, independent of the renderer or its load order.
     private static readonly byte[] Noise = CreateNoise();
 
@@ -69,6 +73,25 @@ public static class VentGeology
         // Leave a small gap either side of the contour to avoid hairline slivers in clipped Jolt hulls.
         int value = (int)MathF.Round(127 + 127 * (rise * (1 - drop) - drop));
         return (byte)(value < SwimmingLevel ? Math.Min(value, 208) : Math.Max(value, 215));
+    }
+
+    internal static Vector2 ChimneyGrid(Vector3 position)
+    {
+        float x = position.X - 17;
+        float z = position.Z + 10;
+        return new Vector2(0.8f * x + 0.6f * z, -0.6f * x + 0.8f * z) / ChimneySpacing;
+    }
+
+    internal static Vector3 Chimney(Vector2I tile)
+    {
+        var seed = new Vector3(tile.X * 0.1031f, tile.Y * 0.11369f, (tile.X + tile.Y) * 0.13787f);
+        seed -= seed.Floor();
+        seed += Vector3.One * seed.Dot(new Vector3(seed.Y, seed.Z, seed.X) + Vector3.One * 19.19f);
+        var jitter = new Vector2((seed.X + seed.Y) * seed.Z, (seed.X + seed.Z) * seed.Y);
+        float shift = tile.Y * 0.413f;
+        var offset = (Vector2)tile + new Vector2(shift - MathF.Floor(shift), 0) + (jitter - jitter.Floor()) * 0.38f;
+        return new Vector3(17, 0, -10) + ChimneySpacing *
+            new Vector3(0.8f * offset.X - 0.6f * offset.Y, 0, 0.6f * offset.X + 0.8f * offset.Y);
     }
 
     /// <summary>
