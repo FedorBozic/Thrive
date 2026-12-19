@@ -12,7 +12,7 @@ from compare_evolution_lab import compare
 from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
-                           invasion_trials, organic_metrics, organic_trials, recovery_trials, resource_metrics,
+                           invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
                            specialist_trials, summarise, uptake_trials, withdrawal_trials)
 
 
@@ -25,6 +25,46 @@ def sample(generation, populations, glucose):
                for i, n in enumerate(glucose)]
     patches[0]["Population"] = {str(s["ID"]): s["Population"] for s in species}
     return dict(Species=species, Generation=generation, Patches=patches, Events=[], Seconds=0, HeapBytes=0)
+
+
+class MineralTests(unittest.TestCase):
+    def setUp(self):
+        self.data = sample(1, [12], [1, 0])
+        self.balances = []
+        self.data.update(Seed=101, Accounting=dict(MineralBalances=self.balances))
+        for i, patch in enumerate(self.data["Patches"]):
+            patch.update(Biome="Vents", MicromolarPerUnit=5, DissolvedIron=3, DissolvedSulfide=1, Upwelling=False)
+            patch["Compounds"].update(Iron=dict(Density=0.5, Amount=6), Hydrogensulfide=dict(Density=1, Amount=1))
+            self.balances.append(dict(Patch=i, Opening=dict(Iron=5-2*i, Sulfide=3),
+                                      Exchange=dict(Iron=2*i-1, Sulfide=0), Precipitated=1,
+                                      Lost=dict(Iron=0, Sulfide=1), Closing=dict(Iron=3, Sulfide=1)))
+
+    def test_cloud_concentrations_and_equimolar_sink(self):
+        means, rows = mineral_metrics(self.data)
+        self.assertEqual(dict(dissolvedIron=15, dissolvedSulfide=5, FeS=5), means)
+        self.assertEqual(-5, rows[0]["exchangeIron"])
+        self.assertEqual(0, rows[1]["cells"])
+        self.balances[1]["Precipitated"] = 0
+        with self.assertRaises(ValueError):
+            mineral_metrics(self.data)
+
+    def test_missing_duplicate_or_invented_material(self):
+        b = self.balances.pop()
+        with self.assertRaises(ValueError):
+            mineral_metrics(self.data)
+        self.balances.extend([b, b])
+        with self.assertRaises(ValueError):
+            mineral_metrics(self.data)
+        self.balances.pop()
+        b["Opening"]["Iron"] -= 1
+        b["Exchange"]["Iron"] += 1
+        with self.assertRaises(ValueError):
+            mineral_metrics(self.data)
+
+    def test_initial_and_legacy_samples(self):
+        self.data.update(Generation=0, Accounting=None)
+        self.assertEqual(0, mineral_metrics(self.data)[0]["FeS"])
+        self.assertEqual(({}, []), mineral_metrics(sample(1, [15], [0])))
 
 
 class ReservoirTests(unittest.TestCase):

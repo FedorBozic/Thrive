@@ -49,11 +49,8 @@ public class GlucoseReductionEffect : IWorldEffect
 
         var glucoseDefinition = SimulationParameters.GetCompound(Compound.Glucose);
 
-        var totalAmount = 0.0f;
-        var totalChunkAmount = 0.0f;
-
-        var initialTotalDensity = 0.0f;
-        var finalTotalDensity = 0.0f;
+        double initialTotalGlucose = 0;
+        double finalTotalGlucose = 0;
 
         foreach (var key in targetWorld.Map.Patches.Keys)
         {
@@ -65,30 +62,28 @@ public class GlucoseReductionEffect : IWorldEffect
                 continue;
             }
 
-            // Change stats are calculated either for all patches or only patches the player has discovered already
-            if (includeAllPatches || patch.Visibility == MapElementVisibility.Shown)
-            {
-                totalAmount += glucoseValue.Amount;
-                initialTotalDensity += glucoseValue.Density;
-                totalChunkAmount += patch.GetTotalChunkCompoundAmount(Compound.Glucose);
-            }
+            // Sum local stocks directly as cloud sizes vary between patches.
+            bool visible = includeAllPatches || patch.Visibility == MapElementVisibility.Shown;
+            float chunks = patch.GetTotalChunkCompoundAmount(Compound.Glucose);
+            double initialGlucose = glucoseValue.Density * glucoseValue.Amount + chunks;
+            if (visible)
+                initialTotalGlucose += initialGlucose;
 
-            // If there are microbes to be eating up the primordial soup, reduce the milk
-            // But only if there is any glucose
-            var initialGlucose = Math.Round(glucoseValue.Density * glucoseValue.Amount +
-                patch.GetTotalChunkCompoundAmount(Compound.Glucose), 3);
-            if (patch.SpeciesInPatch.Count > 0 && glucoseValue.Density > 0)
+            // Primordial food also breaks down in uncolonised water.
+            if (glucoseValue.Density > 0)
             {
-                // Full consumption still obeys the difficulty setting. A small or glucose-independent
-                // population leaves the rest in the patch. Preserve decay for standalone time steps.
-                glucoseValue.Density = targetWorld.ActiveResourceUse?.ApplyCloud(patch, Compound.Glucose,
-                    glucoseValue) ?? Math.Max(glucoseValue.Density * targetWorld.WorldSettings.GlucoseDecay,
-                    Constants.GLUCOSE_MIN);
+                // Settle actual uptake once, then decay the residue. No perpetual minimum or
+                // unclaimed cache in empty patches. The no-decay difficulty still retains everything.
+                if (targetWorld.ActiveResourceUse is { } use)
+                    glucoseValue.Density = use.ApplyCloud(patch, Compound.Glucose, glucoseValue);
+
+                glucoseValue.Density *= Math.Clamp(targetWorld.WorldSettings.GlucoseDecay, 0, 1);
+                if (targetWorld.WorldSettings.GlucoseDecay < 1 && glucoseValue.Density * glucoseValue.Amount < 0.0001f)
+                    glucoseValue.Density = 0;
 
                 patch.Biome.ModifyLongTermCondition(Compound.Glucose, glucoseValue);
 
-                var finalGlucose = Math.Round(glucoseValue.Density * glucoseValue.Amount +
-                    patch.GetTotalChunkCompoundAmount(Compound.Glucose), 3);
+                double finalGlucose = glucoseValue.Density * glucoseValue.Amount + chunks;
 
                 var localReduction = initialGlucose > 0 ?
                     Math.Round((initialGlucose - finalGlucose) / initialGlucose * 100, 1) : 0;
@@ -96,26 +91,19 @@ public class GlucoseReductionEffect : IWorldEffect
                 // Don't log an event if we didn't change the glucose amount
                 if (localReduction > 0)
                 {
-                    // TODO: improve how the glucose reduction is shown for the patch the player is in
-                    // as right now the reduction percentages aren't super drastic anymore (like under 1%) rather than
-                    // the 20% it used to say.
                     patch.LogEvent(new LocalizedString("COMPOUND_CONCENTRATIONS_DECREASED",
                             glucoseDefinition.Name, new LocalizedString("PERCENTAGE_VALUE", localReduction)), false,
                         false, "glucoseDown.png");
                 }
             }
 
-            if (includeAllPatches || patch.Visibility == MapElementVisibility.Shown)
-                finalTotalDensity += patch.Biome.ChangeableCompounds[Compound.Glucose].Density;
+            if (visible)
+                finalTotalGlucose += glucoseValue.Density * glucoseValue.Amount + chunks;
         }
 
-        var initialTotalGlucose = Math.Round(initialTotalDensity * totalAmount + totalChunkAmount, 3);
-
-        // Prevent a division by zero
-        if (initialTotalGlucose == 0)
+        if (initialTotalGlucose <= 0)
             return;
 
-        var finalTotalGlucose = Math.Round(finalTotalDensity * totalAmount + totalChunkAmount, 3);
         var globalReduction = Math.Round((initialTotalGlucose - finalTotalGlucose) / initialTotalGlucose * 100, 1);
 
         if (globalReduction >= 50)

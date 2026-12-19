@@ -11,15 +11,11 @@ public class RunoffEvent : IWorldEffect
 
     private static readonly Dictionary<Compound, string[]> SmallChunks = new()
     {
-        { Compound.Iron, ["ironSmallChunk"] },
-        { Compound.Hydrogensulfide, ["sulfurSmallChunk"] },
         { Compound.Phosphates, ["phosphateSmallChunk"] },
     };
 
     private static readonly Dictionary<Compound, string[]> BigChunks = new()
     {
-        { Compound.Iron, ["ironBigChunk"] },
-        { Compound.Hydrogensulfide, ["sulfurMediumChunk", "sulfurLargeChunk"] },
         { Compound.Phosphates, ["phosphateBigChunk"] },
     };
 
@@ -81,7 +77,9 @@ public class RunoffEvent : IWorldEffect
 
     public void OnTimePassed(double elapsed, double totalTimePassed)
     {
-        TriggerEvents(elapsed);
+        // The interval is usually one turn even on an old planet.
+        var generation = PatchEventUtils.GenerationAt(totalTimePassed);
+        TriggerEvents(generation);
         ChangePatchProperties();
     }
 
@@ -95,11 +93,11 @@ public class RunoffEvent : IWorldEffect
             targetWorld.WorldSettings.GeologicalActivity);
     }
 
-    private void TriggerEvents(double elapsed)
+    private void TriggerEvents(double generation)
     {
         foreach (var patch in targetWorld.Map.Patches.Values)
         {
-            if (!CanTriggerEvent(patch, elapsed))
+            if (!CanTriggerEvent(patch, generation))
                 continue;
 
             var duration = GetEventDuration();
@@ -115,10 +113,10 @@ public class RunoffEvent : IWorldEffect
         }
     }
 
-    private bool CanTriggerEvent(Patch patch, double elapsed)
+    private bool CanTriggerEvent(Patch patch, double generation)
     {
         return patch.IsContinentalPatch() && !eventDurationsInPatches.ContainsKey(patch.ID) &&
-            random.NextFloat() < GetChanceOfTriggering(elapsed) &&
+            random.NextFloat() < GetChanceOfTriggering(generation) &&
             !patch.ActivePatchEvents.ContainsKey(PatchEventTypes.CurrentDilution);
     }
 
@@ -144,12 +142,21 @@ public class RunoffEvent : IWorldEffect
 
             foreach (var compound in affectedCompounds)
             {
+                // Weathering is an external input, unlike upwelling. A river pulse brings
+                // mostly ferrous iron and little unbound sulfide into the receiving water.
+                if (compound is Compound.Iron or Compound.Hydrogensulfide)
+                {
+                    double load = compound == Compound.Iron ? 1 : 0.05;
+                    MarineChemistry.AddRunoff(targetWorld, patch, compound, load * random.Next(0.8f, 1.2f));
+                    continue;
+                }
+
                 var compoundDefinition = SimulationParameters.Instance.GetCompoundDefinition(compound);
                 if (patch.Biome.ChangeableCompounds.TryGetValue(compound, out var compoundLevel))
                 {
                     if (!compoundDefinition.IsEnvironmental)
                     {
-                        // ammonia, hydrogensulfide, phosphates
+                        // Ammonia and phosphates
                         compoundLevel.Amount = compoundLevel.Amount == 0 ? 90000 : compoundLevel.Amount;
                         compoundChanges[compound] = Constants.RUNOFF_COMPOUND_CHANGE * random.Next(0.8f, 1.2f)
                             * targetWorld.GetEventCompoundProductionCoefficient(compound);
@@ -162,13 +169,14 @@ public class RunoffEvent : IWorldEffect
                     }
                 }
 
-                // iron, hydrogensulfide, phosphates
+                // Phosphate particles
                 AddChunks(patch, compound);
             }
 
-            if (compoundChanges.Count > 0)
+            if (affectedCompounds.Count > 0)
             {
-                patch.Biome.ApplyLongTermCompoundChanges(patch.BiomeTemplate, compoundChanges, cloudSizes);
+                if (compoundChanges.Count > 0)
+                    patch.Biome.ApplyLongTermCompoundChanges(patch.BiomeTemplate, compoundChanges, cloudSizes);
 
                 var patchProperties = new PatchEventProperties
                 {

@@ -100,8 +100,10 @@ public class CurrentDilutionEvent : IWorldEffect
 
     public void OnTimePassed(double elapsed, double totalTimePassed)
     {
-        TriggerEventOnContinent(elapsed);
-        TriggerEventInOcean(elapsed);
+        // The interval is usually one turn even on an old planet.
+        var generation = PatchEventUtils.GenerationAt(totalTimePassed);
+        TriggerEventOnContinent(generation);
+        TriggerEventInOcean(generation);
         ChangePatchProperties();
     }
 
@@ -112,11 +114,11 @@ public class CurrentDilutionEvent : IWorldEffect
             Constants.CURRENT_DILUTION_FINAL_CHANCE, targetWorld.WorldSettings.GeologicalActivity);
     }
 
-    private void TriggerEventOnContinent(double elapsed)
+    private void TriggerEventOnContinent(double generation)
     {
         foreach (var patch in targetWorld.Map.Patches.Values)
         {
-            if (!CanTriggerEventOnContinent(patch, elapsed))
+            if (!CanTriggerEventOnContinent(patch, generation))
                 continue;
 
             var duration = GetEventDuration();
@@ -131,11 +133,11 @@ public class CurrentDilutionEvent : IWorldEffect
         }
     }
 
-    private void TriggerEventInOcean(double elapsed)
+    private void TriggerEventInOcean(double generation)
     {
         foreach (var region in targetWorld.Map.Regions.Values)
         {
-            if (!CanTriggerEventInOcean(region, elapsed))
+            if (!CanTriggerEventInOcean(region, generation))
                 continue;
 
             var duration = GetEventDuration();
@@ -152,14 +154,14 @@ public class CurrentDilutionEvent : IWorldEffect
         }
     }
 
-    private bool CanTriggerEventOnContinent(Patch patch, double elapsed)
+    private bool CanTriggerEventOnContinent(Patch patch, double generation)
     {
         return patch.IsContinentalPatch() && !eventDurationsInPatches.ContainsKey(patch.ID) &&
             !patch.ActivePatchEvents.ContainsKey(PatchEventTypes.Runoff) &&
-            random.NextFloat() < GetChanceOfTriggering(elapsed);
+            random.NextFloat() < GetChanceOfTriggering(generation);
     }
 
-    private bool CanTriggerEventInOcean(PatchRegion region, double elapsed)
+    private bool CanTriggerEventInOcean(PatchRegion region, double generation)
     {
         foreach (var patch in region.Patches)
         {
@@ -168,7 +170,7 @@ public class CurrentDilutionEvent : IWorldEffect
                 if (!patch.ActivePatchEvents.ContainsKey(PatchEventTypes.Upwelling) &&
                     !eventDurationsInPatches.ContainsKey(patch.ID))
                 {
-                    return random.NextFloat() < GetChanceOfTriggering(elapsed);
+                    return random.NextFloat() < GetChanceOfTriggering(generation);
                 }
 
                 return false;
@@ -205,9 +207,9 @@ public class CurrentDilutionEvent : IWorldEffect
                 {
                     if (!compoundDefinition.IsEnvironmental)
                     {
-                        // ammonia, hydrogensulfide, phosphates
-                        compoundLevel.Amount = compoundLevel.Amount == 0 ? 0 : compoundLevel.Amount;
-                        compoundChanges[compound] = Constants.CURRENT_DILUTION_COMPOUND_CHANGE;
+                        // A current flushes a fraction of the trace solutes present, independent of cloud size.
+                        compoundChanges[compound] = compound is Compound.Hydrogensulfide or Compound.Iron ?
+                            -0.15f * compoundLevel.Density : Constants.CURRENT_DILUTION_COMPOUND_CHANGE;
                         cloudSizes[compound] = compoundLevel.Amount;
                     }
                     else

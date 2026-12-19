@@ -3,9 +3,7 @@ using SharedBase.Archive;
 using Systems;
 
 /// <summary>
-///   Reduces hydrogen sulfide based on how many cells are eating it. This is needed to balance out
-///   <see cref="UnderwaterVentEruptionEvent"/> otherwise adding infinite hydrogen sulfide. This has a minimum floor
-///   to ensure that if eruptions don't happen enough that hydrogen sulfide eaters aren't completely nonviable.
+///   Settles biological uptake before events. MarineChemistry handles losses after transport.
 /// </summary>
 public class HydrogenSulfideConsumptionEffect : IWorldEffect
 {
@@ -62,50 +60,18 @@ public class HydrogenSulfideConsumptionEffect : IWorldEffect
                 continue;
             }
 
-            bool speciesEatIt;
             if (targetWorld.ActiveResourceUse is { } use)
             {
-                float initial = hydrogenSulfide.Density;
                 hydrogenSulfide.Density = use.ApplyCloud(patch, Compound.Hydrogensulfide, hydrogenSulfide);
-                speciesEatIt = hydrogenSulfide.Density < initial;
             }
             else
             {
                 // Standalone time steps have no accepted allocation to settle.
-                speciesEatIt = EstimateConsumption(patch, ref hydrogenSulfide);
+                EstimateConsumption(patch, ref hydrogenSulfide);
             }
 
             var minimum =
                 patch.BiomeTemplate.Conditions.GetCompound(Compound.Hydrogensulfide, CompoundAmountType.Biome);
-
-            if (minimum.Density <= MathUtils.EPSILON)
-            {
-                if (!speciesEatIt)
-                {
-                    // In patches where there is no hydrogen sulfide naturally (it must have diffused there from
-                    // elsewhere) have some natural decay to make sure the whole world isn't full of it
-                    hydrogenSulfide.Density -=
-                        hydrogenSulfide.Density * Constants.HYDROGEN_SULFIDE_NATURAL_DECAY_FACTOR;
-                }
-
-                // When oxygen is present, the natural decay is increased (and present even if species eat it)
-                // to make the world once oxygenated much less full of hydrogen sulfide
-                var oxygen = patch.Biome.GetCompound(Compound.Oxygen, CompoundAmountType.Biome);
-
-                var oxygenSteps = oxygen.Ambient / Constants.HYDROGEN_SULFIDE_NATURAL_DECAY_INCREASE_PER_OXYGEN;
-                if (oxygenSteps > 0)
-                {
-                    hydrogenSulfide.Density -= hydrogenSulfide.Density *
-                        Constants.HYDROGEN_SULFIDE_NATURAL_DECAY_FACTOR_OXYGEN * oxygenSteps;
-
-                    // Higher min cutoff when there is some oxygen present
-                    if (hydrogenSulfide.Density < Constants.HYDROGEN_SULFIDE_OXYGEN_TOTAL_CUTOFF)
-                        hydrogenSulfide.Density = 0;
-                }
-
-                if (hydrogenSulfide.Density < MathUtils.EPSILON * 100)
-                    hydrogenSulfide.Density = 0;
-            }
 
             // The gradual geological supply replaces the old instantaneous floor in Auto-Evo.
             if (targetWorld.ActiveResourceUse == null &&
@@ -118,10 +84,9 @@ public class HydrogenSulfideConsumptionEffect : IWorldEffect
         }
     }
 
-    private bool EstimateConsumption(Patch patch, ref BiomeCompoundProperties hydrogenSulfide)
+    private void EstimateConsumption(Patch patch, ref BiomeCompoundProperties hydrogenSulfide)
     {
         // Reduce the amount if there are species consuming it
-        bool speciesEatIt = false;
         foreach (var species in patch.SpeciesInPatch)
         {
             var balanceModifier = AmmoniaProductionEffect.GetSpeciesModifiersForEffect(species.Key,
@@ -151,7 +116,6 @@ public class HydrogenSulfideConsumptionEffect : IWorldEffect
                         hydrogenSulfide.Density -= (float)(input.Value *
                             Constants.HYDROGEN_SULFIDE_ENVIRONMENT_EATING_MULTIPLIER * effectiveSpeed *
                             species.Value);
-                        speciesEatIt = true;
                     }
                 }
 
@@ -159,8 +123,6 @@ public class HydrogenSulfideConsumptionEffect : IWorldEffect
                 // future, then some kind of max is probably needed to be configured
             }
         }
-
-        return speciesEatIt;
     }
 
     private bool IsProcessRelevant(BioProcess process)

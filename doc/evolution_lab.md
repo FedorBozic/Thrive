@@ -492,6 +492,21 @@ when estimating release in a crash.
 - Summed release measures throughput. Actual retained material is tracked
   independently in the patch inventory.
 
+### Dissolved mineral accounting
+
+Each world's `minerals.csv` records the biome and cells per microlitre, upwelling,
+opening concentrations, signed water exchange, FeS precipitation, other losses and
+closing concentrations for every patch. Generation zero is the initial inventory.
+The opening of this balance follows the preceding uptake, supply and event changes
+in that interval. A positive exchange is an import. FeS removes the same molar
+amount from both pools. The reporter checks each balance against the saved cloud
+and requires net exchange across the map to be zero.
+
+The dashboard shows all-patch means in µmol/L on the provisional
+[early ocean scale](auto_evo.md#dissolved-iron-and-sulfide). The historical Iron
+metric still measures chunks in game units. Older runs without dissolved mineral
+telemetry omit this panel.
+
 ### Organic stock accounting
 
 `Reservoir` versions 1 to 3 store the patch graph, depth intervals, rates and

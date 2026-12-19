@@ -498,8 +498,16 @@ public class Patch : IArchivable
             }
 
             case Compound.Radiation:
-            case Compound.Iron:
                 return GetTotalChunkCompoundAmountInSnapshot(snapshot, compound);
+            case Compound.Iron:
+            {
+                // Older patches may only have particulate iron.
+                var conditions = amountType == CompoundAmountType.Template ? BiomeTemplate.Conditions : snapshot.Biome;
+                var source = amountType == CompoundAmountType.Template ? CompoundAmountType.Biome : amountType;
+                conditions.TryGetCompound(compound, source, out var dissolved);
+                return dissolved.Density * dissolved.Amount + GetTotalChunkCompoundAmountInSnapshot(snapshot, compound);
+            }
+
             default:
             {
                 BiomeCompoundProperties amount;

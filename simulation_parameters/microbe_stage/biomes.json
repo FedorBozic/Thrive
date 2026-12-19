@@ -167,6 +167,11 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
           "Amount": 0,
           "Density": 0,
@@ -513,8 +518,13 @@
           "Density": 0.00008,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 1000000,
+          "Density": 0.00008,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
-          "Amount": 250000,
+          "Amount": 62500,
           "Density": 0.00008,
           "Ambient": 0
         },
@@ -1111,6 +1121,11 @@
           "Density": 0.00008,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00002,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
           "Amount": 0,
           "Density": 0,
@@ -1494,6 +1509,11 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
           "Amount": 0,
           "Density": 0,
@@ -1770,6 +1790,11 @@
         "phosphates": {
           "Amount": 250000,
           "Density": 0.00005,
+          "Ambient": 0
+        },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
           "Ambient": 0
         },
         "hydrogensulfide": {
@@ -2340,6 +2365,11 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
           "Amount": 0,
           "Density": 0,
@@ -2602,6 +2632,11 @@
         "phosphates": {
           "Amount": 250000,
           "Density": 0.00006,
+          "Ambient": 0
+        },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
           "Ambient": 0
         },
         "hydrogensulfide": {
@@ -3360,8 +3395,13 @@
           "Density": 0.00008,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00008,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
-          "Amount": 200000,
+          "Amount": 50000,
           "Density": 0.00004,
           "Ambient": 0
         },
@@ -3791,6 +3831,11 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
           "Amount": 0,
           "Density": 0,
@@ -4105,8 +4150,13 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00003,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
-          "Amount": 25000,
+          "Amount": 6250,
           "Density": 0.00003,
           "Ambient": 0
         },
@@ -4600,6 +4650,11 @@
         },
         "phosphates": {
           "Amount": 250000,
+          "Density": 0.00006,
+          "Ambient": 0
+        },
+        "iron": {
+          "Amount": 500000,
           "Density": 0.00006,
           "Ambient": 0
         },
@@ -5100,6 +5155,11 @@
         "phosphates": {
           "Amount": 225000,
           "Density": 0.00006,
+          "Ambient": 0
+        },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
           "Ambient": 0
         },
         "hydrogensulfide": {

@@ -23,6 +23,7 @@ public class AutoEvoGlobalCache
     public readonly ParticulateOrganicPressure ParticlePressure = new();
 
     public readonly CompoundConversionEfficiencyPressure IronConversionEfficiencyPressure;
+    public readonly CompoundCloudPressure IronCloudPressure;
     public readonly ChunkCompoundPressure SmallIronChunkPressure;
     public readonly ChunkCompoundPressure BigIronChunkPressure;
 
@@ -70,6 +71,8 @@ public class AutoEvoGlobalCache
 
         IronConversionEfficiencyPressure =
             new CompoundConversionEfficiencyPressure(Compound.Iron, Compound.ATP, true, 1.5f);
+        IronCloudPressure = new CompoundCloudPressure(Compound.Iron, Compound.ATP,
+            worldSettings.DayNightCycleEnabled, 1.0f);
         SmallIronChunkPressure = new ChunkCompoundPressure("ironSmallChunk", new LocalizedString("SMALL_IRON_CHUNK"),
             Compound.Iron, Compound.ATP, worldSettings.DayNightCycleEnabled, 2.0f);
         BigIronChunkPressure = new ChunkCompoundPressure("ironBigChunk", new LocalizedString("BIG_IRON_CHUNK"),

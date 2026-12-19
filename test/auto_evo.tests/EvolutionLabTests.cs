@@ -163,7 +163,7 @@ public class EvolutionLabTests
             t.Grazer == 0 && t.Opening == 100 && t.Glucose == 6);
         AssertThat(matched.TestOpening).IsEqual(4 * matched.Opening);
         var ore = trials.Single(t => t.Axis == "Breadth" && t.Opening == 1000 && t.Iron == 1 && t.Variant == "Iron");
-        AssertThat(ore.Test.Energy + ore.Control.Energy).IsLessEqual(600.01f);
+        AssertThat(ore.Test.Energy + ore.Control.Energy).IsGreater(0.0f).IsLessEqual(600.01f);
 
         var affinity = trials.Single(t => t.Axis == "Protein" && t.Variant == "Affinity" &&
             t.Glucose == 0.25f && t.Opening == 100);

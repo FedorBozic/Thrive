@@ -747,6 +747,55 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
     return result
 
 
+def mineral_metrics(sample):
+    """Audit the mixing and reaction step separately from withdrawals, events and solid deposits."""
+    patches = sample["Patches"]
+    balances = (sample.get("Accounting") or {}).get("MineralBalances")
+    if balances is None and not any("MicromolarPerUnit" in p for p in patches):
+        return {}, []
+
+    by_id = {b["Patch"]: b for b in balances or []}
+    if sample["Generation"] == 0:
+        if by_id:
+            raise ValueError("Unexpected mineral flux before the first interval")
+    elif len(by_id) != len(balances or []) or len(by_id) != len(patches) or by_id.keys() != {p["ID"] for p in patches}:
+        raise ValueError("Missing or duplicate mineral balance")
+
+    entries = []
+    for p in patches:
+        factor = p["MicromolarPerUnit"]
+        if not math.isfinite(factor) or factor <= 0 or factor != patches[0]["MicromolarPerUnit"]:
+            raise ValueError("Inconsistent dissolved mineral units")
+        b = by_id.get(p["ID"])
+        precipitated = b["Precipitated"] if b else 0
+        if not math.isfinite(precipitated) or precipitated < 0:
+            raise ValueError("Invalid iron sulfide precipitation")
+        row = dict(seed=sample["Seed"], generation=sample["Generation"], patch=p["ID"], biome=p["Biome"],
+                   cells=sum(p["Population"].values()), upwelling=p["Upwelling"], FeS=precipitated * factor)
+        for key, compound in (("Iron", "Iron"), ("Sulfide", "Hydrogensulfide")):
+            cloud = p["Compounds"].get(compound, {})
+            actual = p["Dissolved" + key]
+            opening = b["Opening"][key] if b else actual
+            exchange = b["Exchange"][key] if b else 0
+            lost = b["Lost"][key] if b else 0
+            closing = b["Closing"][key] if b else actual
+            if (any(v < 0 or not math.isfinite(v) for v in (opening, lost, closing, actual)) or
+                    not math.isclose(opening + exchange - precipitated - lost, closing, abs_tol=1e-7) or
+                    not math.isclose(actual, closing, rel_tol=1e-6, abs_tol=1e-7) or
+                    not math.isclose(actual, cloud.get("Density", 0) * cloud.get("Amount", 0), rel_tol=1e-6)):
+                raise ValueError(f"Invalid dissolved {key} balance in patch {p['ID']}")
+            row["opening" + key] = opening * factor
+            row["exchange" + key] = exchange * factor
+            row["lost" + key] = lost * factor
+            row["dissolved" + key] = actual * factor
+        entries.append(row)
+
+    for key in ("exchangeIron", "exchangeSulfide"):
+        if not math.isclose(math.fsum(r[key] for r in entries), 0, abs_tol=1e-6):
+            raise ValueError(f"Unbalanced water exchange for {key}")
+    return {k: statistics.fmean(r[k] for r in entries) for k in ("dissolvedIron", "dissolvedSulfide", "FeS")}, entries
+
+
 def reservoir_metrics(sample, previous, patches):
     ledger = sample.get("Reservoir")
     if ledger is None and previous is None:
@@ -1541,6 +1590,8 @@ def report(output, config):
         seed = config["seed"] + i
         rows, previous, lines, last_resources = [], set(), {}, {}
         previous_local = None
+        mineral_buffer = io.StringIO()
+        mineral_writer = None
         reservoir_buffer = io.StringIO()
         reservoir_writer = None
         previous_stock = None
@@ -1555,6 +1606,13 @@ def report(output, config):
                 raise ValueError(f"Unexpected seed or generation in {folder} at {generation}")
             patches = {}
             row, previous = summarise(sample, previous, lines, last_resources, previous_local, patches)
+            minerals, balances = mineral_metrics(sample)
+            row.update(minerals)
+            for entry in balances:
+                if mineral_writer is None:
+                    mineral_writer = csv.DictWriter(mineral_buffer, fieldnames=entry, lineterminator="\n")
+                    mineral_writer.writeheader()
+                mineral_writer.writerow(entry)
             inventory, previous_stock, entries = reservoir_metrics(sample, previous_stock, patches)
             row.update(inventory)
             for entry in entries:
@@ -1576,6 +1634,8 @@ def report(output, config):
             continue
         publish(folder / "generations.jsonl", "".join(json.dumps(r) + "\n" for r in rows))
         publish(folder / "lineages.json", json.dumps(list(lines.values())))
+        if mineral_writer is not None:
+            publish(folder / "minerals.csv", mineral_buffer.getvalue())
         if reservoir_writer is not None:
             publish(folder / "reservoirs.csv", reservoir_buffer.getvalue())
         if organic_writer is not None:
@@ -1600,7 +1660,8 @@ def report(output, config):
                     "biomass", "biomassPerCell", "groups", "colonyGroups",
                     "colonialCells", "colonialBiomass", "shannon", "dominance", "volume", "colonies", "designs",
                     "shapeTypes", "predation", "adapted",
-                    "singleSource", "multiSource", "Oxygen", "Glucose", "Iron"):
+                    "singleSource", "multiSource", "Oxygen", "Glucose", "Iron",
+                    "dissolvedIron", "dissolvedSulfide", "FeS"):
             if not all(key in w["final"] for w in worlds):
                 continue
             values = [w["final"][key] for w in worlds]

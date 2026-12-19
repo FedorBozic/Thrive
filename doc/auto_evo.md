@@ -187,7 +187,7 @@ scale. One step represents a long evolutionary interval.
 | Source | Fraction of gross energy offered | Maximum draw from opening stock |
 | --- | ---: | ---: |
 | Glucose cloud | 0.65 | 1 minus the difficulty's glucose retention |
-| Hydrogen sulfide cloud | 0.30 | 0.18 |
+| Hydrogen sulfide or ferrous iron cloud | 0.30 | 0.18 |
 | Iron and sulfur chunks | 0.55 | 0.12 |
 | Sunlight | 1.20 | Renewed each interval |
 | Heat and radiation | 1.00 | Renewed each interval |
@@ -281,16 +281,49 @@ to weapons. Existing shape restrictions and mutation point costs apply.
 A stock is the local amount times spawn density. Only the accepted population
 pass records withdrawals. Each source spends its maximum draw times the
 fraction of energy actually awarded. The world applies these requests once
-during time advancement, bounded by the stock then present. Cloud consumption
-replaces the previous independent glucose and sulfide reductions for that step.
-Sulfide clouds recover 8% of the deficit to the local geological target, and
-mineral chunks recover 2.5%. The targets use biome templates and the world's
-event production coefficients. A natural deposit can recover from zero density
-if the material is still defined with positive amount. Glucose has no baseline
-refill. Worlds with iron or sulfide set to None have no local replenishment
-of that material. Oxygenated patches suppress iron recovery.
-Diffusion, oxidation and environmental events still change availability
-independently. Light capture never depletes the next interval's sunlight.
+during time advancement, bounded by the stock then present. After consumption, each
+glucose cloud retains the difficulty's retention fraction. This also happens
+in unoccupied water. Glucose has no geological refill or minimum concentration.
+Light capture never depletes the next interval's sunlight.
+
+##### Dissolved iron and sulfide
+
+The experimental early ocean is ferruginous. Cloud stock represents dissolved
+ferrous iron or the total dissolved reduced sulfide pool, including HS⁻.
+For these two solutes only, one stock unit represents roughly 5 µmol/L. Iron
+and sulfur in chunks are separate deposits and never enter the dissolved ratio.
+The opening templates give typical open water 100 µmol/L Fe(II) and no local
+sulfide source. A vent patch represents mixed habitat water with 400 µmol/L
+Fe(II) and 25 µmol/L sulfide, subject to world settings and local variation.
+
+These values are scenario choices. [Johnson et al. (2024)](https://doi.org/10.1073/pnas.2318692121)
+modelled plausible Archean seawater with 40–3,000 µmol/L Fe(II) and an upper
+bound near 30 µmol/L total sulfide at pH 7. [Kump and Seyfried (2005)](https://www.sciencedirect.com/science/article/pii/S0012821X05002918)
+predict iron-rich hydrothermal discharge at low seawater sulfate. These constraints
+do not specify a unique ratio or the composition of every water parcel.
+
+1. Settle uptake against opening stocks. Iron respiration requires ambient
+   oxygen both for Auto-Evo and in the stage. Light-driven iron metabolism is
+   a separate pathway. Geological sources recover 8% of the dissolved deficit
+   and 2.5% of the chunk deficit relative to the scaled biome template. Dissolved
+   iron replenishes only in vents, caves and seafloor patches. Oxygen suppresses
+   iron recovery. Setting either mineral to None disables its local supply.
+2. Exchange dissolved stock once per undirected patch connection, using the
+   same snapshot for all neighbours. Transfer 8% of the concentration difference
+   divided by the larger number of neighbours. During upwelling use 35% along
+   vertical connections within a region. Upwelling spends the donor's stock.
+3. Remove equal amounts of Fe(II) and sulfide as FeS. Multiply the smaller pool
+   by Fe(II) / (Fe(II) + 4) in stock units and a contact fraction of 0.12 in
+   vents and caves or 0.9 elsewhere. Partial mixing allows fresh plumes to
+   coexist with the surrounding water.
+4. Oxidise residual solutes according to ambient oxygen and lose 30% of the
+   remaining sulfide outside vents and caves. Drop traces below 0.0001 stock
+   units. The lab records the opening, net exchange, precipitation, other losses
+   and closing stock of this mixing and reaction step in MineralBalances.
+
+These rates approximate changes over an evolutionary interval. Events such as
+runoff and meteor impacts can supply additional material. The balances for
+mixing and reactions start after any earlier uptake, recovery and event changes.
 
 Updated densities are part of existing biome saves. Mutation trials, migration
 estimates and editor predictions do not modify those densities.

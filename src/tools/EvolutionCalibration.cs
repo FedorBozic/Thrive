@@ -142,6 +142,11 @@ internal static class EvolutionCalibration
         }
 
         SetCloud(patch, Compound.Glucose, 0);
+
+        // Hold the electron acceptor constant in the mineral breadth comparison. The starting
+        // vent is anoxic, so ordinary iron oxidation would otherwise be unavailable in every trial.
+        const float oxygen = 0.21f;
+        patch.Biome.ModifyLongTermCondition(Compound.Oxygen, new BiomeCompoundProperties { Ambient = oxygen });
         foreach (int opening in new[] { 100, 1000 })
         {
             // The two systems have equal expression costs. Split a fixed investment between them
@@ -163,6 +168,12 @@ internal static class EvolutionCalibration
         {
             var test = CreateCell(1, design ?? new Design());
             var reference = CreateCell(2, new Design(Volume: referenceVolume, IronShare: iron >= 0 ? 0.5f : -1));
+            if (iron >= 0)
+            {
+                test.ModifiableTolerances.OxygenResistance = oxygen;
+                reference.ModifiableTolerances.OxygenResistance = oxygen;
+            }
+
             var predator = grazer > 0 ? CreateCell(3, new Design(Volume: grazer * 100)) : null;
             patch.SpeciesInPatch.Clear();
 

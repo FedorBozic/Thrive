@@ -18,6 +18,8 @@ internal sealed class ResourceUse
     private bool applied;
     private float sulfideSupply = 1;
 
+    public List<MarineChemistry.Balance>? MineralBalances { get; private set; }
+
     public List<Change>? Changes { get; private set; }
 
     public OrganicReservoir.Balance[]? OrganicBalances { get; private set; }
@@ -90,13 +92,25 @@ internal sealed class ResourceUse
         float ironSupply = world.WorldSettings.IronLevel == WorldGenerationSettings.CompoundLevel.None ?
             0 : world.GetEventCompoundProductionCoefficient(Compound.Iron);
         if (trackChanges)
+        {
             Changes = new List<Change>();
+            MineralBalances = new List<MarineChemistry.Balance>();
+        }
 
         foreach (var patch in world.Map.Patches.Values)
         {
+            var biome = patch.Biome;
+
+            // Other habitats inherit a finite pool and rely on mixing.
+            if (biome.ChangeableCompounds.TryGetValue(Compound.Iron, out var iron))
+            {
+                var target = MarineChemistry.IronSource(patch, ironSupply);
+                iron.Density = Update(patch, Compound.Iron, null, iron.Density, iron.Amount, target, 0.08);
+                biome.ModifyLongTermCondition(Compound.Iron, iron);
+            }
+
             // Deplete minerals before this interval's impacts and oxidation. Each size has its own
             // patch-local density. Radiation is a flux, so capture never destroys radioactive rocks.
-            var biome = patch.Biome;
             foreach (var name in biome.Chunks.Keys)
             {
                 var chunk = biome.Chunks[name];
@@ -136,7 +150,7 @@ internal sealed class ResourceUse
         if (compound == Compound.Hydrogensulfide && patch.BiomeTemplate.Conditions.TryGetCompound(compound,
                 CompoundAmountType.Biome, out var natural))
         {
-            target = natural.Density * sulfideSupply;
+            target = natural.Density * natural.Amount * sulfideSupply / Math.Max(1, value.Amount);
         }
 
         return Update(patch, compound, null, value.Density, value.Amount, target, 0.08);

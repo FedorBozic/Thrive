@@ -1134,7 +1134,7 @@ public static class PatchMapGenerator
             patch.Biome.ModifyLongTermCondition(compound, currentCompoundLevel);
         }
 
-        // Iron and radiation are present only in chunk form
+        // Use the same density variation for mineral deposits and their dissolved fraction
         patch.Biome.ModifyChunksDensitiesByCompound(compound, compoundDensityVariation);
     }
 

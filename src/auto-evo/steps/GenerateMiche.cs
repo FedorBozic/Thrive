@@ -104,7 +104,7 @@ public class GenerateMiche : IRunStep
     private void AddGlucoseBranch(Miche parentMiche, AutoEvoGlobalCache globalCache)
     {
         if (patch.Biome.TryGetCompound(Compound.Glucose, CompoundAmountType.Biome, out var glucoseAmount) &&
-            glucoseAmount.Amount > 0)
+            glucoseAmount.Amount > 0 && glucoseAmount.Density > 0)
         {
             var glucoseMiche = new Miche(globalCache.GlucoseConversionEfficiencyPressure);
             glucoseMiche.AddChild(new Miche(globalCache.GlucoseCloudPressure));
@@ -120,7 +120,15 @@ public class GenerateMiche : IRunStep
 
         var hasBigIronChunk = patch.Biome.Chunks.TryGetValue("ironBigChunk", out var bigChunk) && bigChunk.Density > 0;
 
-        if (hasSmallIronChunk || hasBigIronChunk)
+        // Both iron-to-ATP pathways need an oxidant. The light-dependent route has its own branch.
+        if (!patch.Biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome, out var oxygen) ||
+            oxygen.Ambient <= 0)
+        {
+            return;
+        }
+
+        bool dissolved = MarineChemistry.Stock(patch, Compound.Iron) > 0;
+        if (dissolved || hasSmallIronChunk || hasBigIronChunk)
         {
             var ironMiche = new Miche(globalCache.IronConversionEfficiencyPressure);
 
@@ -130,8 +138,8 @@ public class GenerateMiche : IRunStep
             if (hasBigIronChunk)
                 ironMiche.AddChild(new Miche(globalCache.BigIronChunkPressure));
 
-            // TODO: maybe allowing direct iron in a patch should also be considered (though not currently used by
-            // any biome in the game)?
+            if (dissolved)
+                ironMiche.AddChild(new Miche(globalCache.IronCloudPressure));
 
             parentMiche.AddChild(ironMiche);
         }
@@ -149,15 +157,14 @@ public class GenerateMiche : IRunStep
         var hasLargeSulfurChunk = patch.Biome.Chunks.TryGetValue("sulfurLargeChunk", out var largeSulfurChunk) &&
             largeSulfurChunk.Density > 0;
 
-        if ((patch.Biome.TryGetCompound(Compound.Hydrogensulfide, CompoundAmountType.Biome,
-                    out var hydrogenSulfideAmount) &&
-                hydrogenSulfideAmount.Amount > 0) || hasSmallSulfurChunk || hasMediumSulfurChunk || hasLargeSulfurChunk)
+        bool dissolved = MarineChemistry.Stock(patch, Compound.Hydrogensulfide) > 0;
+        if (dissolved || hasSmallSulfurChunk || hasMediumSulfurChunk || hasLargeSulfurChunk)
         {
             var hydrogenSulfideMiche = new Miche(globalCache.HydrogenSulfideConversionEfficiencyPressure);
             var generateATP = new Miche(globalCache.MinorGlucoseConversionEfficiencyPressure);
             var maintainGlucose = new Miche(globalCache.MaintainGlucose);
 
-            if (hydrogenSulfideAmount.Amount > 0)
+            if (dissolved)
                 maintainGlucose.AddChild(new Miche(globalCache.HydrogenSulfideCloudPressure));
 
             if (hasSmallSulfurChunk)

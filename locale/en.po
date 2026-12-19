@@ -2798,10 +2798,10 @@ msgid "FERROPLAST"
 msgstr "Ferroplast"
 
 msgid "FERROPLAST_DESCRIPTION"
-msgstr "A metallic powerhouse. The ferroplast is a double-membraned structure filled with proteins and enzymes. It is a prokaryote that has been assimilated for use by its eukaryotic host. It is able to change [thrive:compound type=\"iron\"][/thrive:compound] from one chemical state to another at a much higher efficiency than can be achieved with rusticyanin. This process, called [b]iron oxidation[/b], releases energy which the cell can then harvest."
+msgstr "A metallic powerhouse. The ferroplast is a double-membraned structure filled with proteins and enzymes. It is a prokaryote that has been assimilated for use by its eukaryotic host. It is able to change [thrive:compound type=\"iron\"][/thrive:compound] from one chemical state to another at a much higher efficiency than can be achieved with rusticyanin. This form of [b]iron oxidation[/b] needs oxygen to release energy for the cell."
 
 msgid "FERROPLAST_PROCESSES_DESCRIPTION"
-msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]."
+msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] and environmental [thrive:compound type=\"oxygen\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]."
 
 msgid "FILTER_ITEMS_BY_CATEGORY_COLON"
 msgstr "Filter items by category:"
@@ -6251,10 +6251,10 @@ msgid "RUSTICYANIN"
 msgstr "Rusticyanin"
 
 msgid "RUSTICYANIN_DESCRIPTION"
-msgstr "Rusticyanin is a protein able to change [thrive:compound type=\"iron\"][/thrive:compound] from one chemical state to another. This process, called [b]iron oxidation[/b], releases energy which the cell can then harvest."
+msgstr "Rusticyanin is a protein able to change [thrive:compound type=\"iron\"][/thrive:compound] from one chemical state to another. This form of [b]iron oxidation[/b] needs oxygen to release energy for the cell."
 
 msgid "RUSTICYANIN_PROCESSES_DESCRIPTION"
-msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]."
+msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] and environmental [thrive:compound type=\"oxygen\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]."
 
 msgid "SAFE_MODE_EXPLANATION"
 msgstr ""
@@ -9010,7 +9010,7 @@ msgstr "No effects."
 
 msgid "WIKI_FERROPLAST_INTRO"
 msgstr ""
-"Uses [thrive:compound type=\"iron\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound] by the process of [b]Iron Oxidation[/b].\n"
+"Uses [thrive:compound type=\"iron\"][/thrive:compound] and [thrive:compound type=\"oxygen\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound] by the process of [b]Iron Oxidation[/b].\n"
 "\n"
 "A [b]Ferroplast[/b] is a double-membraned structure containing a network of proteins and enzymes. It is a prokaryote that has been assimilated for use by its eukaryotic host. It works at a much higher efficiency than can be achieved with [b][color=#3796e1][url=thriveopedia:rusticyanin]Rusticyanin[/url][/color][/b]."
 
@@ -9019,9 +9019,9 @@ msgstr "No modifications."
 
 msgid "WIKI_FERROPLAST_PROCESSES"
 msgstr ""
-"[b]Iron Oxidation[/b]: [thrive:compound type=\"iron\"][/thrive:compound] → [thrive:compound type=\"atp\"][/thrive:compound]\n"
+"[b]Iron Oxidation[/b]: [thrive:compound type=\"iron\"][/thrive:compound] + [thrive:compound type=\"oxygen\"][/thrive:compound] → [thrive:compound type=\"atp\"][/thrive:compound]\n"
 "\n"
-"A method of generating energy without [thrive:compound type=\"glucose\"][/thrive:compound]. Consumes [thrive:compound type=\"iron\"][/thrive:compound]."
+"A method of generating energy without [thrive:compound type=\"glucose\"][/thrive:compound]. Requires [thrive:compound type=\"oxygen\"][/thrive:compound] in the environment."
 
 msgid "WIKI_FERROPLAST_REQUIREMENTS"
 msgstr ""
@@ -9036,7 +9036,7 @@ msgstr "[b]Ferroplasts[/b] have not been discovered in real-life organisms, but 
 
 msgid "WIKI_FERROPLAST_STRATEGY"
 msgstr ""
-"In environments with plentiful [thrive:compound type=\"iron\"][/thrive:compound], [b]Ferroplasts[/b] are excellent primary or secondary energy sources. In many patches, [thrive:compound type=\"iron\"][/thrive:compound] can be found much more consistently than [thrive:compound type=\"glucose\"][/thrive:compound] as large chunks of [thrive:compound type=\"iron\"][/thrive:compound] ore can remain near the cell indefinitely. Be aware though that concentrations of [thrive:compound type=\"iron\"][/thrive:compound] can decrease as the game progresses, so we recommend making use of additional energy sources before your cell starts to struggle.\n"
+"Look for water containing both [thrive:compound type=\"iron\"][/thrive:compound] and [thrive:compound type=\"oxygen\"][/thrive:compound]. Without oxygen this pathway stops. In strongly oxygenated water the available iron can quickly precipitate, so a second energy source helps.\n"
 "\n"
 "We also recommend replacing any pairs of [b][color=#3796e1][url=thriveopedia:rusticyanin]Rusticyanin[/url][/color][/b] with [b]Ferroplasts[/b] after evolving a [b][color=#3796e1][url=thriveopedia:nucleus]Nucleus[/url][/color][/b] for far greater efficiency."
 
@@ -10308,16 +10308,16 @@ msgid "WIKI_RUSTICYANIN_EFFECTS"
 msgstr "Evolving [b]Rusticyanin[/b] equips a cell with the enzyme of the same name. This allows a cell to digest chunks of [thrive:compound type=\"iron\"][/thrive:compound] in the environment."
 
 msgid "WIKI_RUSTICYANIN_INTRO"
-msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound] by the process of [b]Iron Oxidation[/b]."
+msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] and [thrive:compound type=\"oxygen\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound] by the process of [b]Iron Oxidation[/b]."
 
 msgid "WIKI_RUSTICYANIN_MODIFICATIONS"
 msgstr "No modifications."
 
 msgid "WIKI_RUSTICYANIN_PROCESSES"
 msgstr ""
-"[b]Iron Oxidation[/b]: [thrive:compound type=\"iron\"][/thrive:compound] → [thrive:compound type=\"atp\"][/thrive:compound]\n"
+"[b]Iron Oxidation[/b]: [thrive:compound type=\"iron\"][/thrive:compound] + [thrive:compound type=\"oxygen\"][/thrive:compound] → [thrive:compound type=\"atp\"][/thrive:compound]\n"
 "\n"
-"A method of generating energy without [thrive:compound type=\"glucose\"][/thrive:compound]. Consumes [thrive:compound type=\"iron\"][/thrive:compound]."
+"A method of generating energy without [thrive:compound type=\"glucose\"][/thrive:compound]. Requires [thrive:compound type=\"oxygen\"][/thrive:compound] in the environment."
 
 msgid "WIKI_RUSTICYANIN_REQUIREMENTS"
 msgstr "No requirements."
@@ -10330,7 +10330,7 @@ msgstr ""
 
 msgid "WIKI_RUSTICYANIN_STRATEGY"
 msgstr ""
-"[thrive:compound type=\"iron\"][/thrive:compound] is a valuable alternative resource to use instead of [thrive:compound type=\"glucose\"][/thrive:compound] since it doesn't decay in the environment until much later. [thrive:compound type=\"iron\"][/thrive:compound] is also directly transferred into ATP, so it can be a relatively cheap way to create an energetic organism early on in the Microbe Stage. However, because [thrive:compound type=\"iron\"][/thrive:compound] is burnt through rather quickly, players must be mindful to constantly be near larger cloud-emitting chunks, and must budget this resource very carefully if they choose to play as a more motile organism.\n"
+"Look for water containing both [thrive:compound type=\"iron\"][/thrive:compound] and [thrive:compound type=\"oxygen\"][/thrive:compound]. Without oxygen this pathway stops. In strongly oxygenated water the available iron can quickly precipitate, so a second energy source helps.\n"
 "\n"
 "Storage can be a very useful attribute for iron-oxidizing organisms to utilize, as it allows them to store more of the rapidly-depleting compound. Size is also useful, as large organisms are able to ingest smaller [thrive:compound type=\"iron\"][/thrive:compound] chunks floating around. This will give you more freedom in movement, as you'll be carrying a chunk of [thrive:compound type=\"iron\"][/thrive:compound] with you as you explore your environment. [b] Cytoplasm [/b] is a very beneficial part to consider for iron-oxidizing organisms, as it allows you to cheaply build up size and storage. [b] Vacuoles [/b] are also very useful once you become a eukaryote. \n"
 "\n"

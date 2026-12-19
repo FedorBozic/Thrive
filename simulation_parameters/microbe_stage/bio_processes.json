@@ -283,7 +283,8 @@
   "iron_chemolithoautotrophy": {
     "Name": "IRON_OXIDATION",
     "Inputs": {
-      "iron": 0.055
+      "iron": 0.055,
+      "oxygen": 0.21
     },
     "Outputs": {
       "atp": 5.5
@@ -311,7 +312,8 @@
   "ferrosynthesis": {
     "Name": "IRON_OXIDATION",
     "Inputs": {
-      "iron": 0.048
+      "iron": 0.048,
+      "oxygen": 0.21
     },
     "Outputs": {
       "atp": 14
