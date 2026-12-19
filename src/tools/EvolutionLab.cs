@@ -200,6 +200,7 @@ public partial class EvolutionLab : Node
         var results = run.Results!;
         run.CalculateAndApplyFinalExternalEffectSizes();
         results.RegisterNewSpeciesForSummary(world);
+        results.Accounting?.CaptureNutrients(world);
         results.StorePreviousPopulations(world.Map);
         results.ResourceUse.DisablePlumes = disablePlumes;
         results.ResourceUse.UseLegacyGlucoseDecay = useLegacyGlucoseDecay;

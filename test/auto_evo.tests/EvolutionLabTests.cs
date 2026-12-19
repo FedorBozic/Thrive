@@ -377,6 +377,24 @@ public class EvolutionLabTests
             AssertThat(matter.GetProperty("Version").GetInt32()).IsEqual(1);
             var cohorts = matter.GetProperty("Cohorts").EnumerateArray().ToArray();
             AssertThat(cohorts.Length).IsEqual(outcomes.Length);
+            var nutrients = accounting.GetProperty("Nutrients");
+            AssertThat(nutrients.GetProperty("Version").GetInt32()).IsEqual(1);
+            var costs = nutrients.GetProperty("Cohorts").EnumerateArray().ToArray();
+            AssertThat(costs.Length).IsEqual(cohorts.Length);
+            var reference = nutrients.GetProperty("ReferenceAmmonia").GetDouble() +
+                nutrients.GetProperty("ReferencePhosphate").GetDouble();
+            foreach (var (cost, cohort) in costs.Zip(cohorts))
+            {
+                foreach (var field in new[] { "ID", "Patch", "Founder" })
+                    AssertThat(cost.GetProperty(field).ToString()).IsEqual(cohort.GetProperty(field).ToString());
+
+                var mass = (cost.GetProperty("AmmoniaCost").GetDouble() +
+                    cost.GetProperty("PhosphateCost").GetDouble()) / reference;
+                AssertThat(System.Math.Abs(mass - cohort.GetProperty("Flux").GetProperty("UnitMass").GetDouble()))
+                    .IsLess(0.00001);
+                AssertThat(cost.GetProperty("FeasibleAmmoniaPerSecond").GetDouble() >= 0).IsTrue();
+            }
+
             foreach (var (cohort, outcome) in cohorts.Zip(outcomes))
             {
                 AssertThat(cohort.GetProperty("ID").GetUInt32()).IsEqual(outcome.GetProperty("ID").GetUInt32());

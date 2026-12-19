@@ -9,11 +9,15 @@ import tempfile
 import unittest
 
 from compare_evolution_lab import compare
+from evolution_calibration import MineralCost, Yields, inputs, scenarios, snapshot
+from evolution_phosphorus import PhosphorusLedger, Stock, move_cells, route_organics, settle, water_links
+from evolution_planet import Community, Experiment, Planet, mix, replacement_density
+from evolution_turnover import Rates, ecological_metrics, supported_cells, window
 from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
                            habitat_metrics, invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
-                           precursor_rows, specialist_trials, summarise, uptake_trials, withdrawal_trials)
+                           nutrient_metrics, precursor_rows, specialist_trials, summarise, uptake_trials, withdrawal_trials)
 
 
 def sample(generation, populations, glucose):
@@ -54,6 +58,479 @@ class PrecursorTests(unittest.TestCase):
         self.assertEqual(0, retried["closing"])
         trace.update(Contest="Blocked")
         self.assertIsNone(next(precursor_rows(census))["margin"])
+
+
+class NutrientTests(unittest.TestCase):
+    def setUp(self):
+        self.water = [dict(patch=i, generation=0, dissolvedAmmonia=i, dissolvedPhosphate=i or 0.000015)
+                      for i in (0, 1)]
+        self.pools = [dict(patch=i, biome="Vents", OpeningDOM=10, OpeningPOM=5, MineralisedDOM=1,
+                           MineralisedPOM=1, consumedDOM=2, capturedPOM=0.5, sharedDOM=1, ReleaseDOM=7)
+                      for i in (0, 1)]
+        key = dict(Patch=0, ID=1, Founder=False)
+        self.cost = dict(key, AmmoniaCost=17, PhosphateCost=17, FeasibleAmmoniaPerSecond=0)
+        flux = dict(UnitMass=1, Recruits=1, Replacements=1, ShortfallDeaths=0, BelowThreshold=0,
+                    GrazingResidue=0.3, Ingested=0.7, Leakage=0.2)
+        self.ledger = dict(Nutrients=dict(Version=1, ReferenceGrowthInterval=128, ReferenceAmmonia=17,
+                                         ReferencePhosphate=17, Cohorts=[self.cost]),
+                           Outcomes=[dict(key, Opening=11, Population=11)],
+                           OrganicMatter=dict(Cohorts=[dict(key, Flux=flux)]))
+        self.census = dict(Seed=101, Generation=1, Accounting=self.ledger)
+
+    def test_local_shortfall_despite_other_patches_and_recycling(self):
+        summary, (row, empty) = nutrient_metrics(self.census, self.water, self.pools)
+        self.assertEqual(1, summary["shortPatches"])
+        self.assertEqual(2, summary["unsupportedBirths"])
+        self.assertEqual(0, empty["demandN"])
+        self.assertIsNone(row["fractionN"])
+        self.assertAlmostEqual(0.0003, row["deficitN"])
+        self.assertAlmostEqual(0.000015, row["deficitP"])
+        self.assertAlmostEqual(0.000015, row["uptakeP"])
+        self.assertAlmostEqual(0.0003, row["mineralisedN"])
+        self.assertAlmostEqual(0.000375, row["foodN"])
+        self.assertAlmostEqual(0.000105, row["preyN"])
+        self.assertAlmostEqual(0.000195, row["debrisN"])
+
+    def test_fixation_is_private_and_capped_at_division_cost(self):
+        self.cost["FeasibleAmmoniaPerSecond"] = 1
+        for group in (self.ledger["Nutrients"]["Cohorts"], self.ledger["OrganicMatter"]["Cohorts"],
+                      self.ledger["Outcomes"]):
+            group.append(dict(group[0], Founder=True))
+        self.ledger["Nutrients"]["Cohorts"][1].update(FeasibleAmmoniaPerSecond=0, AmmoniaCost=25, PhosphateCost=9)
+        self.ledger["Outcomes"].reverse()
+        _, (row, _) = nutrient_metrics(self.census, self.water, self.pools)
+        self.assertAlmostEqual(0.0003, row["selfSuppliedN"])
+        self.assertGreater(row["fixationPotential"], row["selfSuppliedN"])
+        self.assertAlmostEqual(0.0003 * 25 / 17, row["deficitN"])
+        self.assertAlmostEqual(0.00003 * (1 + 9 / 17), row["demandP"])
+
+    def test_most_limiting_element_bounds_the_same_births(self):
+        self.water[0]["dissolvedAmmonia"] = 0.000225
+        summary, (row, _) = nutrient_metrics(self.census, self.water, self.pools)
+        self.assertAlmostEqual(1, row["supportedBirths"])
+        self.assertAlmostEqual(1, summary["unsupportedBirths"])
+
+    def test_cutoff_is_neither_recycling_nor_negative_growth(self):
+        self.ledger["Outcomes"][0].update(Opening=3, Population=0)
+        self.ledger["OrganicMatter"]["Cohorts"][0]["Flux"].update(BelowThreshold=3, Replacements=0)
+        _, (row, _) = nutrient_metrics(self.census, self.water, self.pools)
+        self.assertAlmostEqual(0.00045, row["cutoffN"])
+        self.assertAlmostEqual(0.000045, row["debrisN"])
+        self.assertAlmostEqual(0.00015, row["demandN"])
+
+    def test_legacy_and_invalid_inputs(self):
+        self.assertEqual(({}, []), nutrient_metrics({}, None, []))
+        for change in (dict(FeasibleAmmoniaPerSecond=math.nan), dict(AmmoniaCost=-1),
+                       dict(PhosphateCost=18), dict(Founder=True)):
+            self.ledger["Nutrients"]["Cohorts"] = [dict(self.cost, **change)]
+            with self.assertRaises(ValueError):
+                nutrient_metrics(self.census, self.water, self.pools)
+        self.ledger["Nutrients"]["Cohorts"] = [self.cost, self.cost]
+        with self.assertRaises(ValueError):
+            nutrient_metrics(self.census, self.water, self.pools)
+
+
+class PhosphorusTests(unittest.TestCase):
+    def setUp(self):
+        self.ledger = PhosphorusLedger(1)
+        self.sites = [dict(ID=0, Region=0, Top=0, Adjacent=[])]
+        self.accounting = dict(OrganicMatter=dict(Rates=ORGANIC_RATES), Adjustments=[], Transfers=[],
+                               Nutrients=dict(ReferencePhosphate=1, Cohorts=[]), Outcomes=[])
+        self.data = dict(Seed=17, Player=1, Accounting=self.accounting,
+                         Reservoir=dict(Sites=self.sites, Rates=RESERVOIR_RATES))
+        self.reservoir = dict(patch=0, OpeningDOM=0, OpeningPOM=0, consumedDOM=0, hydrolysed=0, sharedDOM=0)
+
+    def step(self, generation, start, births, deaths=0, water=10, event=0, loss=0, replacement=0, initial=None):
+        if generation == 1:
+            census = dict(Generation=0, Species=[dict(ID=1, PhosphateCost=1)],
+                          Patches=[dict(ID=0, Population={"1": start if initial is None else initial})])
+            self.ledger.advance(census, [], [], [], [])
+        self.data["Generation"] = generation
+        mineral = dict(patch=0, openingPhosphate=water + event, dissolvedPhosphate=water + event - loss,
+                       exchangePhosphate=0, lostPhosphate=loss, upwelling=False)
+        n = dict(patch=0, biome="Vents", openingP=water, livingP=start, demandP=births + replacement,
+                 selectedP=start + births - deaths, replacementP=replacement, debrisP=deaths + replacement,
+                 preyP=0, cutoffP=0)
+        self.accounting["Nutrients"]["Cohorts"] = [dict(Patch=0, ID=1, Founder=False, PhosphateCost=1)]
+        self.accounting["Outcomes"] = [dict(Patch=0, ID=1, Founder=False, Population=n["selectedP"])]
+        metrics, rows = self.ledger.advance(self.data, [n], [mineral], [self.reservoir], [])
+        self.assertTrue(all(abs(r["residual"]) < 1e-12 for r in rows))
+        return {r["scenario"]: r for r in rows}
+
+    def test_first_mutation_does_not_reprice_the_starting_stock(self):
+        row = self.step(1, 5, 2, initial=4)["Reference"]
+        self.assertEqual(4, row["living"])
+        self.assertEqual(6, row["live"])
+
+    def test_unused_water_persists_and_events_scale_after_uptake(self):
+        self.step(1, 1, 2)
+        r = self.step(2, 3, 1, event=-2, loss=2)["Reference"]
+        self.assertEqual(8, r["opening"])
+        self.assertAlmostEqual(1.4, r["flushed"])
+        self.assertAlmostEqual(1.4, r["sorbed"])
+        self.assertAlmostEqual(4.2, r["closing"])
+        self.assertAlmostEqual(5.2, self.step(3, 4, 0, water=6, event=1)["Reference"]["closing"])
+
+    def test_recovery_only_after_decomposition_and_never_on_same_step(self):
+        first = self.step(1, 1, 0, deaths=1, water=0)
+        self.assertEqual(0, first["Reference"]["recovered"])
+        self.reservoir.update(OpeningDOM=0.35, OpeningPOM=0.65)
+        second = self.step(2, 0, 1, water=0)
+        released = 0.35 * 0.20 + 0.65 * 0.05
+        self.assertAlmostEqual(released, second["Reference"]["closing"])
+        self.assertEqual(1, second["Reference"]["shortfall"])
+        self.assertEqual(0, second["Reference"]["live"])
+        self.assertEqual(0, second["NoRecycling"]["closing"])
+        self.assertAlmostEqual(released, second["NoRecycling"]["withheld"])
+        third = self.step(3, 1, 0, deaths=1, water=0)
+        self.assertAlmostEqual(released, third["Reference"]["opening"])
+        self.assertEqual(0, third["Reference"]["debris"])
+
+    def test_no_free_phosphorus_from_food_or_shared_hydrolysate(self):
+        self.step(1, 10, 0, deaths=10)
+        self.reservoir.update(OpeningDOM=3.5, OpeningPOM=6.5, consumedDOM=1, hydrolysed=2, sharedDOM=0.7)
+        row = self.step(2, 0, 0)["Reference"]
+        self.assertAlmostEqual(2.3, row["food"])
+        self.assertAlmostEqual(2.5 * 0.20 + 4.5 * 0.05, row["recovered"])
+        self.assertAlmostEqual(2.5 * 0.80 + 4.5 * 0.15 + 0.7, row["dom"])
+        self.reservoir.update(consumedDOM=0, hydrolysed=0, sharedDOM=0)
+        after = self.step(3, 0, 0)["Reference"]
+        self.assertAlmostEqual(2.3, after["recovered"] - after["mineralised"])
+
+    def test_turnover_and_access_are_independent(self):
+        rows = self.step(1, 10, 2, replacement=1)
+        self.assertEqual(3, rows["Reference"]["demand"])
+        self.assertEqual(5, rows["Turnover30"]["demand"])
+        self.assertEqual(12, rows["Turnover100"]["demand"])
+        self.assertEqual(2, rows["Access10"]["shortfall"])
+        self.assertEqual(9, rows["Access10"]["closing"])
+        self.assertAlmostEqual(11, rows["Access10"]["live"] + rows["Access10"]["debris"])
+
+    def test_player_loss_does_not_enter_recycling(self):
+        self.accounting["Adjustments"] = [dict(Patch=0, Selected=5, Adjusted=3)]
+        row = self.step(1, 5, 0)["Reference"]
+        self.assertEqual(2, row["removed"])
+        self.assertEqual(3, row["live"])
+        self.assertEqual(0, row["dom"] + row["pom"])
+
+    def test_moves_carry_the_selected_species_quota(self):
+        rows = {i: dict(selected=20 if i == 0 else 0, movement=0) for i in (0, 1)}
+        move_cells(rows, {(0, 1): (5, 0.75), (0, 2): (5, 0.25)}, [],
+                   [dict(From=0, To=1, ID=1, Moved=2)], 1)
+        self.assertEqual(14, rows[0]["live"])
+        self.assertEqual(6, rows[1]["live"])
+        self.assertEqual(-6, rows[0]["movement"])
+
+    def test_exchange_uses_remaining_water_and_donor_composition(self):
+        sites = {i: dict(Region=1, Top=i, Adjacent=[1 - i]) for i in (0, 1)}
+        minerals = {i: dict(openingPhosphate=10, exchangePhosphate=0, lostPhosphate=0, upwelling=i == 0,
+                            dissolvedPhosphate=10) for i in sites}
+        links = water_links(sites, minerals)
+        stocks = {0: Stock(2, 0, dom=2), 1: Stock(10, 0)}
+        rows = {i: dict(beforeMix=stocks[i].water, live=0, food=0, dom=0, pom=0, exchange=0, movement=0,
+                        recovered=0, load=0, flushed=0, organicExchange=0, removed=0, cutoff=0, withheld=0)
+                for i in sites}
+        paths = route_organics({0: dict(OpeningDOM=10, consumedDOM=0, OpeningPOM=0, hydrolysed=0)},
+                               [(0, 1, 0, 2)], RESERVOIR_RATES)
+        end = settle(rows, stocks, {0: (2, 0), 1: (0, 0)}, links, paths, minerals)
+        self.assertAlmostEqual(4.8, end[0].water)
+        self.assertAlmostEqual(7.2, end[1].water)
+        self.assertAlmostEqual(0.5, end[1].dom)
+        self.assertAlmostEqual(1.5, end[0].dom)
+        minerals[0]["exchangePhosphate"] = 1
+        with self.assertRaises(ValueError):
+            water_links(sites, minerals)
+
+    def test_legacy_data_and_missing_intervals(self):
+        self.assertEqual(({}, []), self.ledger.advance({}, [], [], [], []))
+        self.step(1, 1, 1)
+        with self.assertRaises(ValueError):
+            self.step(3, 2, 0)
+        with self.assertRaises(ValueError):
+            self.ledger.advance({}, [], [], [], [])
+
+
+class TurnoverTests(unittest.TestCase):
+    def test_no_same_day_reuse_of_deaths_or_imports(self):
+        r = window(0, 0.015, 0.01, 1000, 0.1, 1000, Rates(), days=1)
+        self.assertEqual(0, r["uptake"])
+        self.assertAlmostEqual(900, r["endCells"])
+        self.assertAlmostEqual(0.0009, r["recycled"])
+        self.assertAlmostEqual(0.0019, r["endWater"])
+        self.assertAlmostEqual(0.0105, r["endOrganic"])
+        self.assertIsNone(r["day30"])
+
+    def test_saturating_uptake_and_units(self):
+        r = window(0.04, 0.015, 0, 1000, 0, 2000, Rates(exchange=0), days=1)
+        self.assertAlmostEqual(0.003, r["uptake"])
+        self.assertAlmostEqual(1100, r["endCells"])
+        self.assertAlmostEqual(0.037, r["endWater"])
+
+    def test_turnover_energy_adjustment_does_not_double_charge(self):
+        cohorts = [(10, 10, 1, 2), (5, 10, 2, 1)]
+        self.assertEqual(15, supported_cells(cohorts, 0.1, Rates()))
+        self.assertEqual(12, supported_cells(cohorts, 0.1, Rates(turnover=0.2)))
+        self.assertEqual(7, supported_cells(cohorts, 0.1, Rates(energy=0.5)))
+
+    def test_open_equilibrium_and_long_run_agree(self):
+        for supply in (0.012, 0.05, 0.12):
+            r = window(0.07, 0.015, 0.02, 1000, supply, 4000, Rates(), days=10000)
+            self.assertAlmostEqual(r["endCells"], r["steadyCells"], places=5)
+            self.assertAlmostEqual(0, r["residual"])
+        r = window(0.07, 0.015, 0, 1000, 0.05, 4000, Rates())
+        self.assertAlmostEqual(0.04 / 3, r["criticalP"])
+        self.assertEqual("Supply", r["limiting"])
+        self.assertAlmostEqual((0.05 - 0.04 / 3) / 0.000015, r["steadyCells"])
+
+    def test_organic_delay_and_finite_inventory(self):
+        fast = Rates(exchange=0, export=0, processing=0.4)
+        for speed in (fast, fast._replace(processing=0.025)):
+            r = window(0.06, 0.015, 0.005, 1000, 0, 10000, speed, days=10000)
+            self.assertAlmostEqual(0.08, r["endWater"] + r["endLive"] + r["endOrganic"])
+            self.assertAlmostEqual(r["endCells"], r["steadyCells"], places=5)
+            self.assertEqual("Inventory", r["limiting"])
+        self.assertLess(r["steadyCells"], 1000)
+
+    def test_turnover_can_exceed_maximum_transport(self):
+        r = window(1, 0.015, 0, 1000, 1, 2000, Rates(uptake=0.000001))
+        self.assertIsNone(r["criticalP"])
+        self.assertEqual("Uptake", r["limiting"])
+        self.assertEqual(0, r["steadyCells"])
+
+    def test_zero_energy_prevents_production(self):
+        r = window(0.3, 0.015, 0, 1000, 0.1, 0, Rates())
+        self.assertEqual(0, r["uptake"])
+        self.assertAlmostEqual(0, r["endCells"])
+        self.assertEqual("Energy", r["limiting"])
+
+    def test_negative_stock_and_impossible_rates_fail(self):
+        for rates in (Rates(export=1.1), Rates(turnover=0), Rates(half=math.nan)):
+            with self.assertRaises(ValueError):
+                window(0.1, 1, 0, 1, 0.1, 1, rates)
+        with self.assertRaises(ValueError):
+            window(-1, 1, 0, 1, 0, 1, Rates())
+
+    def test_new_arrivals_are_pending_until_selection(self):
+        data = dict(Generation=1, Seed=101, Patches=[dict(ID=1, Population={"8": 100}), dict(ID=2, Population={})],
+                    Accounting=dict(OrganicMatter=dict(Rates=ORGANIC_RATES, Cohorts=[]), Outcomes=[]))
+        stock = dict(scenario="Reference", patch=1, biome="Vents", closing=0.1, live=0.0015, dom=0, pom=0, food=0)
+        costs = [stock, dict(stock, patch=2, live=0, closing=0.03)]
+        metrics, entries = ecological_metrics(data, costs, [(1, 2, 0.08)])
+        self.assertEqual(0, metrics["ecoPatches"])
+        self.assertEqual(1, metrics["ecoPending"])
+        self.assertEqual([], entries)
+        cohort = dict(Patch=1, ID=8, Founder=False)
+        data["Accounting"]["Outcomes"].append(dict(cohort, Population=100, Capacity=0, Energy=0, Cost=1))
+        data["Accounting"]["OrganicMatter"]["Cohorts"].append(dict(cohort, Flux=dict(UnitMass=1)))
+        metrics, entries = ecological_metrics(data, costs, [(1, 2, 0.08)])
+        self.assertEqual(0, metrics["ecoPending"])
+        self.assertEqual(1, metrics["ecoPatches"])
+        self.assertEqual(1, metrics["ecoBelow"])
+        self.assertEqual(0, metrics["ecoEnergyCells"])
+        self.assertAlmostEqual(0.03, entries[0]["neighbourP"])
+        self.assertEqual(({}, []), ecological_metrics({}, [], []))
+
+
+class PlanetTests(unittest.TestCase):
+    def setUp(self):
+        self.patch = dict(ID=5, Biome="Coastal", DissolvedIron=3, DissolvedSulfide=0, DissolvedPhosphate=0.02,
+                          MicromolarPerUnit=5, Population={"7": 100}, Biomass=100, Compounds={})
+        self.stock = dict(scenario="Reference", patch=5, closing=0.1, live=0.0015, dom=0, pom=0, food=0)
+        self.carbon = dict(Dissolved=10, Particulate=5)
+        self.award = dict(ID=7, Founder=False, Energy=100)
+        self.budget = dict(Compound="Sunlight", Chunk=None, Patch=5, Allocated=100, Awards=[self.award],
+                           IsPrey=False)
+        cohort = dict(self.award, Population=100, Capacity=100, Patch=5)
+        self.data = dict(Seed=1, Generation=1,
+                         Patches=[self.patch, dict(self.patch, ID=9, Population={}, Biomass=0, Biome="Seafloor")],
+                         Accounting=dict(Outcomes=[cohort], Budgets=[self.budget], ResourceChanges=[]),
+                         Reservoir=dict(Sites=[dict(ID=5, Region=0), dict(ID=9, Region=0)],
+                                        Stocks={"5": self.carbon, "9": self.carbon}))
+        self.stocks = [self.stock, dict(self.stock, patch=9, live=0, closing=0.01)]
+
+    def planet(self):
+        return Planet(self.data, {p["ID"]: p for p in self.data["Patches"]}, self.stocks, [(5, 9, 0.08)])
+
+    def community(self, plan, settings=Experiment()):
+        return Community(self.patch, self.stock, self.carbon, plan, 100, True, settings)
+
+    def test_edges_move_material_once_and_do_not_relay_in_one_day(self):
+        levels = [1.0, 0.0, 0.0]
+        for v in mix(levels, levels, levels, [(0, 1, 0.2), (1, 2, 0.2)]):
+            self.assertEqual([0.8, 0.2, 0.0], v)
+        self.assertEqual([1.0, 0.0, 0.0], levels)
+
+    def test_closed_budget_with_export_to_seabed_and_delayed_release(self):
+        coast, bed = self.planet().run("Test", Experiment(weathering=False), 1)
+        self.assertGreater(coast["sinking"], 0)
+        self.assertEqual(0, coast["deposited"])
+        self.assertAlmostEqual(coast["sinking"], bed["deposited"])
+        self.assertGreater(bed["released"], 0)
+        self.assertGreater(bed["buried"], 0)
+        self.assertAlmostEqual(bed["deposited"], bed["released"] + bed["buried"] + bed["sediment"])
+        self.assertAlmostEqual(coast["exchange"], -bed["exchange"])
+        self.assertAlmostEqual(0.1115, sum(r[k] for r in (coast, bed)
+                                         for k in ("water", "live", "sediment", "buried", "organic")))
+
+    def test_external_load_and_no_burial(self):
+        coast, bed = self.planet().run("Test", Experiment(burial=0), 1)
+        self.assertAlmostEqual(0.2 / 20000, coast["weathered"])
+        self.assertEqual(0, bed["weathered"])
+        self.assertEqual(0, bed["buried"])
+
+    def test_annual_weathering_is_a_map_average(self):
+        coast, bed = self.planet().run("Test", Experiment(annual_p=0.0002), 1)
+        self.assertAlmostEqual(0.0004, coast["weathered"])
+        self.assertEqual(0, bed["weathered"])
+        self.assertEqual(0, self.planet().run("Test", Experiment(annual_p=0), 1)[0]["weathered"])
+
+    def test_shared_iron_pool_and_light_split(self):
+        self.award["IronEnergy"] = 80
+        site = self.planet()
+        self.assertAlmostEqual(0.08, site.plans[5]["ironLight"][0])
+        self.assertEqual(20, site.plans[5]["light"][1])
+        plan = dict(iron=[1, 10, 10, 0], ironLight=[1, 1000, 10, 0], light=[0, 5, 5, 0])
+        a = self.community(plan)
+        support, fe, _, _, _ = a.feed(100, 1, 0)
+        self.assertAlmostEqual(0.18, fe)
+        self.assertAlmostEqual(6.8, support)
+        self.assertEqual(5, a.feed(100, 0, 0)[0])
+        b = self.community(plan, Experiment(mineral_days=30))
+        self.assertAlmostEqual(2 / 30, b.feed(100, 1, 0)[1])
+
+    def test_deposits_and_organics_cannot_be_reused(self):
+        c = self.community({("deposit", "ore"): [1, 10, 10, 1],
+                            "dom": [10, 7.2, 5, 0], "pom": [5, 2.34, 2, 0]})
+        for _ in range(200):
+            c.feed(100, 0, 0)
+        c.check()
+        self.assertAlmostEqual(1, c.flows["depositUsed"])
+        self.assertAlmostEqual(10, c.earned["deposit"])
+        self.assertAlmostEqual(15, c.flows["domTaken"] + c.flows["pomTaken"])
+        self.assertAlmostEqual(15 * 0.72, c.earned["dom"] + c.earned["pom"])
+
+    def test_catches_come_from_fresh_losses(self):
+        self.budget.update(IsPrey=True, Hunt=dict(Prey=7, PreyFounder=False, EnergyPerKill=1, Biomass=1))
+        c = self.community(self.planet().plans[5])
+        c.advance(0.1, 0, 0, False)
+        c.check()
+        self.assertAlmostEqual(10, c.flows["preyTaken"])
+        self.assertAlmostEqual(7, c.earned["prey"])
+        self.assertAlmostEqual(3, c.flows["debris"])
+        self.assertEqual(0, c.feed(0, 0, 0)[-1])
+
+    def test_capture_limited_by_both_prey_count_and_dead_mass(self):
+        for mass, count in ((0.5, 10), (2, 5)):
+            plan = {("prey", 8, False, mass): [20, 10, 10, 1]}
+            c = self.community(plan)
+            c.advance(0.1, 0, 0, False)
+            c.check()
+            self.assertEqual(count, c.flows["preyTaken"])
+            self.assertEqual(count * mass, c.flows["preyMass"])
+            self.assertAlmostEqual(10 - 0.70 * count * mass, c.flows["debris"])
+
+    def test_only_carbon_fixing_chunks_release_exudate(self):
+        for compound in ("Iron", "Hydrogensulfide"):
+            c = self.community({("deposit", "chunk", compound): [1, 10, 10, 10]})
+            c.advance(0.1, 0, 0, False)
+            c.check()
+            self.assertEqual(compound == "Hydrogensulfide", c.flows["exudate"] > 0)
+
+    def test_arrivals_are_held_and_replays_independent(self):
+        self.data["Accounting"]["Outcomes"].clear()
+        p = self.planet()
+        first = p.run("Test", Experiment(), 1)
+        self.assertEqual(first, p.run("Test", Experiment(), 1))
+        self.assertFalse(first[0]["assessed"])
+        self.assertEqual(self.stock["live"], first[0]["live"])
+        self.assertEqual(0, first[0]["uptake"])
+
+    def test_mineral_recovery_is_explicit_and_only_at_sources(self):
+        self.data["Patches"][1]["DissolvedIron"] = 1
+        initial = {p["ID"]: dict(p, DissolvedIron=8) for p in self.data["Patches"]}
+        planet = Planet(self.data, initial, self.stocks, [])
+        coast, bed = planet.run("Test", Experiment(), 1)
+        self.assertEqual(0, coast["ironInput"])
+        self.assertGreater(bed["ironInput"], 0)
+        self.assertAlmostEqual(bed["ironStock"], 1 + bed["ironInput"])
+        self.assertEqual(1, planet.run("Test", Experiment(recovery=0), 1)[1]["ironStock"])
+
+    def test_new_iron_is_shared_in_proportion_to_deficits(self):
+        self.patch["Biome"] = "Vents"
+        initial = {5: dict(self.patch, DissolvedIron=4), 9: dict(self.data["Patches"][1], DissolvedIron=6)}
+        planet = Planet(self.data, initial, self.stocks, [])
+        a, b = planet.run("Test", Experiment(annual_iron=0.01), 1)
+        self.assertAlmostEqual(0.02, 5 * (a["ironInput"] + b["ironInput"]))
+        self.assertAlmostEqual(3 * a["ironInput"], b["ironInput"])
+        self.assertEqual(0, planet.run("Test", Experiment(annual_iron=0), 1)[0]["ironInput"])
+        unrestricted = planet.run("Test", Experiment(), 1)
+        self.assertEqual(unrestricted, planet.run("Test", Experiment(annual_iron=1000), 1))
+
+    def test_replacement_excludes_finite_energy_and_counts_only_last_year(self):
+        before = dict(year=9, iron=0, ironLight=30, light=0, ambient=0, deposit=10, glucose=0,
+                      sulfide=0, sulfideInput=0, sulfideUsed=0, ironInput=1, ironUsed=1, weathered=1, buried=2)
+        last = dict(before, year=10, meanCells=120, ironLight=50, light=10, deposit=20,
+                    ironInput=2, ironUsed=3, weathered=3, buried=4)
+        # Half the iron award plus all sunlight covers 20 of 40 primary energy units.
+        self.assertEqual(60, replacement_density([before, last])["supported"])
+        last["weathered"] = 1.5
+        self.assertEqual(30, replacement_density([before, last])["supported"])
+        self.assertEqual(0, replacement_density([before, dict(before, year=10, meanCells=10)])["supported"])
+
+
+class MineralCalibrationTests(unittest.TestCase):
+    def setUp(self):
+        self.cohort = dict(Patch=3, ID=7, Founder=False)
+        other = dict(self.cohort, Founder=True)
+        self.sample = dict(Patches=[dict(ID=3, MicromolarPerUnit=5)], Accounting=dict(OrganicMatter=dict(
+            Cohorts=[dict(self.cohort, Flux=dict(UnitMass=1)), dict(other, Flux=dict(UnitMass=2))])))
+
+    def test_cell_day_units_and_yields(self):
+        yields = Yields(carbon_fg=12, carbon_per_sulfide=0.5, carbohydrate_g_per_mol_iron=1)
+        self.assertAlmostEqual(0.0002 / 0.9, yields.demand("sulfide"))
+        self.assertAlmostEqual(0.0004 / 0.9, yields.demand("ironLight"))
+        self.assertAlmostEqual(0.003, yields.demand("iron"))
+        self.assertAlmostEqual(0.0001, inputs(0.1332))
+
+    def test_cohort_mass_and_partial_day_before_pooling(self):
+        price = MineralCost(self.sample, Yields())
+        amount = price(self.cohort, "ironLight", False, 0.25, 1)
+        other = price(dict(self.cohort, Founder=True), "ironLight", False, 0.75, 2)
+        self.assertAlmostEqual(6 * amount, other)
+        cells, mass, previous, pmol = price.requests[3, "ironLight", False]
+        self.assertEqual((1, 1.75, 3), (cells, mass, previous))
+        self.assertAlmostEqual(5 * (amount + other), pmol)
+
+    def test_chunk_uncertainty_does_not_change_dissolved_cost(self):
+        price = MineralCost(self.sample, Yields(deposit_scale=100))
+        dissolved = price(self.cohort, "iron", False, 1, 1)
+        solid = price(self.cohort, "iron", True, 1, 1)
+        self.assertAlmostEqual(dissolved, 100 * solid)
+        self.assertAlmostEqual(dissolved * 5, Yields().demand("iron"))
+
+    def test_transport_controls_are_independent(self):
+        pools = [1, 0]
+        changed = [0.75, 0.25]
+        self.assertEqual((changed, pools, changed), mix(pools, pools, pools, [(0, 1, 0.25)], iron_mixing=0))
+        self.assertEqual((pools, changed, changed), mix(pools, pools, pools, [(0, 1, 0.25)], phosphate_mixing=0))
+
+    def test_phosphorus_grid_changes_one_input_at_a_time(self):
+        runs = list(scenarios())
+        self.assertEqual(len(runs), len(set(name for name, _, _ in runs)))
+        grid = {(s.annual_p, s.burial) for _, _, s in runs if s.annual_p is not None}
+        self.assertEqual({(inputs(p), b) for p in (0, 0.0015, 0.015, 0.3) for b in (0.002, 0.01, 0.12)}, grid)
+
+    def test_reject_heat_and_unmatched_histories(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            data = dict(Generation=1, TotalPassedTime=50000000, Seed=42,
+                        Accounting=dict(Budgets=[dict(Compound="Temperature")]))
+            with gzip.open(path / "000001.json.gz", "wt") as stream:
+                json.dump(data, stream)
+            with self.assertRaisesRegex(ValueError, "Heat"):
+                snapshot(path, 1, 42)
+            with self.assertRaisesRegex(ValueError, "census"):
+                snapshot(path, 1, 41)
 
 
 class MineralTests(unittest.TestCase):

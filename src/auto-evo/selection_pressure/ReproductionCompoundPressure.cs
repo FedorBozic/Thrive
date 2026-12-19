@@ -7,6 +7,9 @@ public class ReproductionCompoundPressure : SelectionPressure
 {
     public const ushort SERIALIZATION_VERSION = 1;
 
+    internal const float ReferenceGrowthInterval = (Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
+        Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES) / Constants.MICROBE_REPRODUCTION_FREE_COMPOUNDS;
+
     // Needed for translation extraction
     // ReSharper disable ArrangeObjectCreationWhenTypeEvident
     private static readonly LocalizedString NameString = new LocalizedString("MICHE_REPRODUCTION_COMPOUND_USAGE");
@@ -237,10 +240,8 @@ public class ReproductionCompoundPressure : SelectionPressure
         // amount this cell needs to divide. No compound is awarded by this estimate.
         if (compound == Compound.Ammonia && !LegacyAmmonia)
         {
-            const float interval = (Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
-                Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES) / Constants.MICROBE_REPRODUCTION_FREE_COMPOUNDS;
             finalScore += Math.Min(species.TotalReproductionCost[compound],
-                FeasibleAmmonia(species, patch, cache) * interval);
+                FeasibleAmmonia(species, patch, cache) * ReferenceGrowthInterval);
         }
         else
         {

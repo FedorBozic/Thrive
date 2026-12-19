@@ -44,6 +44,14 @@ internal static class EvolutionTelemetry
             },
             Accounting = results?.Accounting == null ? null : new
             {
+                Nutrients = new
+                {
+                    Version = 1,
+                    ReferenceAmmonia = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA + 1,
+                    ReferencePhosphate = Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES + 1,
+                    ReproductionCompoundPressure.ReferenceGrowthInterval,
+                    Cohorts = results.Accounting.Nutrients,
+                },
                 OrganicMatter = new
                 {
                     Version = 1,

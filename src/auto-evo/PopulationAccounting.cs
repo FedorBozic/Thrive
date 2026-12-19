@@ -17,6 +17,7 @@ internal sealed class PopulationAccounting
 
     public List<Source> Sources { get; } = new();
     public List<Outcome> Results { get; } = new();
+    public NutrientCohort[]? Nutrients { get; private set; }
 
     public List<object> DispersalTrials { get; } = new();
     public List<PhototrophyTrial> PhototrophyTrials { get; } = new();
@@ -105,6 +106,17 @@ internal sealed class PopulationAccounting
         successors[candidate] = parent;
     }
 
+    // IDs have settled, but the original phenotypes and opening water still exist. Keep the
+    // laboratory calculation independent of the caches used to select and score mutations.
+    public void CaptureNutrients(GameWorld world)
+    {
+        var cache = new SimulationCache(world.WorldSettings);
+        Nutrients = Results.Select(r => new NutrientCohort(successors.GetValueOrDefault(r.Species, r.Species).ID,
+            r.Patch, r.Parent.HasValue, r.Species.TotalReproductionCost[Compound.Ammonia],
+            r.Species.TotalReproductionCost[Compound.Phosphates],
+            ReproductionCompoundPressure.FeasibleAmmonia(r.Species, world.Map.Patches[r.Patch], cache))).ToArray();
+    }
+
     public void RecordFounder(Species species, long opening, float energy, float cost, long capacity, long closing)
     {
         foreach (var trial in PhototrophyTrials.Concat(PhotosystemTrials))
@@ -124,6 +136,9 @@ internal sealed class PopulationAccounting
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
         long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed,
         OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare);
+
+    internal readonly record struct NutrientCohort(uint ID, int Patch, bool Founder, float AmmoniaCost,
+        float PhosphateCost, float FeasibleAmmoniaPerSecond);
 
     internal readonly record struct PressureComparison(string Pressure, float Candidate, float Opponent,
         float? Margin);

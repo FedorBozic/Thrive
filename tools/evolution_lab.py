@@ -15,6 +15,15 @@ import subprocess
 import sys
 import time
 
+if __package__:
+    from .evolution_phosphorus import PhosphorusLedger, water_links
+    from .evolution_planet import planet_metrics
+    from .evolution_turnover import ecological_metrics
+else:
+    from evolution_phosphorus import PhosphorusLedger, water_links
+    from evolution_planet import planet_metrics
+    from evolution_turnover import ecological_metrics
+
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch",
              "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis",
@@ -711,7 +720,8 @@ def primary_release(sample):
     return exudates
 
 
-def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, hydrolysis=None, exudates=None, biomes=None):
+def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, hydrolysis=None, exudates=None,
+                   biomes=None, routes=None):
     """Audit every source, destination, chemical transformation and final amount."""
     by_id = {s["ID"]: s for s in sites}
     records = {r["Patch"]: r for r in changes}
@@ -752,6 +762,8 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
                 amount = rates["Sinking"] * mobile[i][1] / len(below)
                 outflow[i][1] += amount
                 inflow[j][1] += amount
+                if routes is not None and amount:
+                    routes.append((i, j, 1, amount))
             if j > i:
                 # One signed flux per undirected edge.
                 gradient = mobile[i][0] - mobile[j][0]
@@ -759,6 +771,8 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
                 source, target = (i, j) if amount > 0 else (j, i)
                 outflow[source][0] += abs(amount)
                 inflow[target][0] += abs(amount)
+                if routes is not None and amount:
+                    routes.append((source, target, 0, abs(amount)))
     # Plumes lift only excess remaining after ordinary exchange, before any imports or releases.
     lifts = {}
     for i, r in records.items():
@@ -785,6 +799,8 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
             for k in (0, 1):
                 inflow[target][k] += lift[k]
                 outflow[i][k] += lift[k]
+                if routes is not None and lift[k]:
+                    routes.append((i, target, k, lift[k]))
         check_stock(stock_pair(r["Lifted"]), lift, f"patch {i} plume")
         lifts[i] = lift
     result = {}
@@ -886,7 +902,120 @@ def mineral_metrics(sample):
     return {k: statistics.fmean(r[k] for r in entries) for k in fields}, entries
 
 
-def reservoir_metrics(sample, previous, patches):
+# Modern bacterial proxies, in pmol per reference cell. See doc/evolution_lab.md.
+# The water ledger uses 1 µM = 1 pmol/µL. Neither scale is an Auto-Evo parameter.
+NUTRIENT_QUOTAS = {"N": 0.00015, "P": 0.000015}
+
+
+def nutrient_metrics(sample, previous_water, reservoirs):
+    """Price gross cell production against local opening water without changing it."""
+    accounting = sample.get("Accounting") or {}
+    ledger = accounting.get("Nutrients")
+    if ledger is None:
+        return {}, []
+    if ledger["Version"] != 1 or not previous_water or ledger["Cohorts"] is None:
+        raise ValueError("Unsupported or incomplete nutrient ledger")
+    interval = ledger["ReferenceGrowthInterval"]
+    reference = {"N": ledger["ReferenceAmmonia"], "P": ledger["ReferencePhosphate"]}
+    if any(not math.isfinite(x) or x <= 0 for x in (interval, *reference.values())):
+        raise ValueError("Invalid reference growth data")
+
+    # Water at the last census precedes uptake, world events and mixing. The opening
+    # of the mineral reaction ledger is later, so using it here would count some changes twice.
+    water = {m["patch"]: m for m in previous_water}
+    rows = {}
+    for r in reservoirs:
+        patch = r["patch"]
+        if patch in rows or patch not in water or water[patch]["generation"] != sample["Generation"] - 1:
+            raise ValueError("Missing, duplicate or out-of-sequence nutrient inventory")
+        pool = water[patch]
+        row = dict(seed=sample["Seed"], generation=sample["Generation"], patch=patch, biome=r["biome"],
+                   openingN=pool["dissolvedAmmonia"], openingP=pool["dissolvedPhosphate"],
+                   recruits=0, replacements=0, fixationPotential=0, selfSuppliedN=0)
+        for element, quota in NUTRIENT_QUOTAS.items():
+            # Only old, unconsumed material mineralises. The shared portion of hydrolysis
+            # returns to DOM. Neither it nor fresh debris is available for a second use.
+            row["organic" + element] = quota * (r["OpeningDOM"] + r["OpeningPOM"])
+            row["mineralised" + element] = quota * (r["MineralisedDOM"] + r["MineralisedPOM"])
+            row["food" + element] = quota * (r["consumedDOM"] + r["capturedPOM"])
+            for name in ("living", "recruit", "replacement", "selected", "cutoff", "debris", "prey", "leakage"):
+                row[name + element] = 0
+        rows[patch] = row
+    if rows.keys() != water.keys() or len(previous_water) != len(water):
+        raise ValueError("Inconsistent nutrient patch set")
+
+    def indexed(records):
+        result = {(r["Patch"], r["ID"], r["Founder"]): r for r in records}
+        if len(result) != len(records):
+            raise ValueError("Duplicate nutrient cohort")
+        return result
+
+    costs = indexed(ledger["Cohorts"])
+    outcomes = indexed(accounting["Outcomes"])
+    material = indexed(accounting["OrganicMatter"]["Cohorts"])
+    if costs.keys() != outcomes.keys() or costs.keys() != material.keys():
+        raise ValueError("Inconsistent nutrient cohorts")
+    for key, cost in costs.items():
+        row, outcome, flux = rows[key[0]], outcomes[key], material[key]["Flux"]
+        rate = cost["FeasibleAmmoniaPerSecond"]
+        prices = {"N": cost["AmmoniaCost"], "P": cost["PhosphateCost"]}
+        mass = flux["UnitMass"]
+        if (not math.isfinite(rate) or rate < 0 or any(not math.isfinite(x) or x <= 0 for x in prices.values()) or
+                not math.isclose(mass, sum(prices.values()) / sum(reference.values()), rel_tol=1e-6)):
+            raise ValueError(f"Invalid nutrient costs for {key}")
+        recruits, turnover = flux["Recruits"], flux["Replacements"]
+        row["recruits"] += recruits
+        row["replacements"] += turnover
+        # One reference growth window per division. Never transfer a fixer's surplus
+        # to other cells or grant nitrogen just because a lineage carries nitrogenase.
+        output = rate * interval
+        divisions = recruits + turnover
+        conversion = NUTRIENT_QUOTAS["N"] / reference["N"]
+        row["fixationPotential"] += output * divisions * conversion
+        row["selfSuppliedN"] += min(output, prices["N"]) * divisions * conversion
+        for element, quota in NUTRIENT_QUOTAS.items():
+            cell = quota * prices[element] / reference[element]
+            row["living" + element] += cell * outcome["Opening"]
+            row["recruit" + element] += cell * recruits
+            row["replacement" + element] += cell * turnover
+            row["selected" + element] += cell * outcome["Population"]
+            row["cutoff" + element] += cell * flux["BelowThreshold"]
+            row["debris" + element] += cell * (flux["ShortfallDeaths"] + turnover + flux["GrazingResidue"] / mass)
+            row["prey" + element] += cell * flux["Ingested"] / mass
+            row["leakage" + element] += cell * flux["Leakage"] / mass
+
+    for row in rows.values():
+        births = row["recruits"] + row["replacements"]
+        supported = births
+        for element in NUTRIENT_QUOTAS:
+            demand = row["recruit" + element] + row["replacement" + element]
+            before = row["living" + element] + demand
+            after = sum(row[k + element] for k in ("selected", "cutoff", "debris", "prey"))
+            if not math.isclose(before, after, abs_tol=1e-12):
+                raise ValueError(f"Unbalanced structural {element} in patch {row['patch']}")
+            available = row["opening" + element]
+            need = max(0, demand - (row["selfSuppliedN"] if element == "N" else 0))
+            row["demand" + element] = demand
+            row["required" + element] = need
+            row["uptake" + element] = min(available, need)
+            row["deficit" + element] = max(0, need - available)
+            row["fraction" + element] = need / available if available else None
+            if need:
+                supported = min(supported, births * available / need)
+        row["supportedBirths"] = supported
+
+    entries = list(rows.values())
+    metrics = dict(producingPatches=sum(r["recruits"] + r["replacements"] > 0 for r in entries),
+                   shortPatches=sum(r["deficitN"] > 0 or r["deficitP"] > 0 for r in entries),
+                   unsupportedBirths=math.fsum(r["recruits"] + r["replacements"] - r["supportedBirths"]
+                                               for r in entries))
+    for field in ("openingN", "openingP", "demandN", "demandP", "selfSuppliedN", "uptakeN", "uptakeP",
+                  "mineralisedN", "mineralisedP", "deficitN", "deficitP"):
+        metrics[field] = statistics.fmean(r[field] for r in entries)
+    return metrics, entries
+
+
+def reservoir_metrics(sample, previous, patches, routes=None):
     ledger = sample.get("Reservoir")
     if ledger is None and previous is None:
         return {}, None, []
@@ -924,7 +1053,7 @@ def reservoir_metrics(sample, previous, patches):
             exudates = primary_release(sample)
         biomes = {i: p["Biome"] for i, p in by_id.items()} if ledger["Version"] >= 4 else None
         changes = reservoir_rows(sites, previous[1], releases, ledger["Rates"], ledger["Changes"], withdrawals,
-                                 hydrolysis, exudates, biomes)
+                                 hydrolysis, exudates, biomes, routes)
         for site in sites:
             i = site["ID"]
             row = changes[i]
@@ -1752,6 +1881,17 @@ def report(output, config):
         habitat_writer = None
         mineral_buffer = io.StringIO()
         mineral_writer = None
+        nutrient_buffer = io.StringIO()
+        nutrient_writer = None
+        phosphorus = PhosphorusLedger(NUTRIENT_QUOTAS["P"])
+        phosphorus_buffer = io.StringIO()
+        phosphorus_writer = None
+        turnover_buffer = io.StringIO()
+        turnover_writer = None
+        initial_water = {}
+        planet_buffer = io.StringIO()
+        planet_writer = None
+        previous_water = None
         reservoir_buffer = io.StringIO()
         reservoir_writer = None
         previous_stock = None
@@ -1766,6 +1906,8 @@ def report(output, config):
                 sample = json.load(stream)
             if sample["Seed"] != seed or sample["Generation"] != generation:
                 raise ValueError(f"Unexpected seed or generation in {folder} at {generation}")
+            if generation == 0:
+                initial_water = {p["ID"]: p for p in sample["Patches"]}
             for entry in precursor_rows(sample):
                 if precursor_writer is None:
                     precursor_writer = csv.DictWriter(precursor_buffer, fieldnames=entry, lineterminator="\n")
@@ -1787,8 +1929,42 @@ def report(output, config):
                     mineral_writer = csv.DictWriter(mineral_buffer, fieldnames=entry, lineterminator="\n")
                     mineral_writer.writeheader()
                 mineral_writer.writerow(entry)
-            inventory, previous_stock, entries = reservoir_metrics(sample, previous_stock, patches)
+            routes = []
+            inventory, previous_stock, entries = reservoir_metrics(sample, previous_stock, patches, routes)
             row.update(inventory)
+            nutrients, budgets = nutrient_metrics(sample, previous_water, entries)
+            previous_water = balances
+            row.update(nutrients)
+            persistent, stocks = phosphorus.advance(sample, budgets, balances, entries, routes)
+            row.update(persistent)
+            if stocks:
+                links = water_links({s["ID"]: s for s in sample["Reservoir"]["Sites"]},
+                                    {m["patch"]: m for m in balances})
+                ecology, windows = ecological_metrics(sample, stocks, links)
+                row.update(ecology)
+                planetary, histories = planet_metrics(sample, initial_water, stocks, links,
+                                                     generation == config["generations"])
+                row.update(planetary)
+                for entry in histories:
+                    if planet_writer is None:
+                        planet_writer = csv.DictWriter(planet_buffer, fieldnames=entry, lineterminator="\n")
+                        planet_writer.writeheader()
+                    planet_writer.writerow(entry)
+                for entry in windows:
+                    if turnover_writer is None:
+                        turnover_writer = csv.DictWriter(turnover_buffer, fieldnames=entry, lineterminator="\n")
+                        turnover_writer.writeheader()
+                    turnover_writer.writerow(entry)
+            for entry in stocks:
+                if phosphorus_writer is None:
+                    phosphorus_writer = csv.DictWriter(phosphorus_buffer, fieldnames=entry, lineterminator="\n")
+                    phosphorus_writer.writeheader()
+                phosphorus_writer.writerow(entry)
+            for entry in budgets:
+                if nutrient_writer is None:
+                    nutrient_writer = csv.DictWriter(nutrient_buffer, fieldnames=entry, lineterminator="\n")
+                    nutrient_writer.writeheader()
+                nutrient_writer.writerow(entry)
             for entry in entries:
                 if reservoir_writer is None:
                     reservoir_writer = csv.DictWriter(reservoir_buffer, fieldnames=entry, lineterminator="\n")
@@ -1812,6 +1988,14 @@ def report(output, config):
             publish(folder / "habitats.csv", habitat_buffer.getvalue())
         if mineral_writer is not None:
             publish(folder / "minerals.csv", mineral_buffer.getvalue())
+        if nutrient_writer is not None:
+            publish(folder / "nutrients.csv", nutrient_buffer.getvalue())
+        if phosphorus_writer is not None:
+            publish(folder / "phosphorus.csv", phosphorus_buffer.getvalue())
+        if turnover_writer is not None:
+            publish(folder / "turnover.csv", turnover_buffer.getvalue())
+        if planet_writer is not None:
+            publish(folder / "planet.csv", planet_buffer.getvalue())
         if reservoir_writer is not None:
             publish(folder / "reservoirs.csv", reservoir_buffer.getvalue())
         if organic_writer is not None:
@@ -1840,6 +2024,12 @@ def report(output, config):
                     "shapeTypes", "predation", "adapted",
                     "singleSource", "multiSource", "Oxygen", "Glucose", "Iron",
                     "dissolvedIron", "dissolvedSulfide", "dissolvedAmmonia", "dissolvedPhosphate", "FeS",
+                    "demandN", "demandP", "selfSuppliedN", "shortPatches", "unsupportedBirths",
+                    "pClosing", "pUptake", "pRecovered", "pShortReference", "pShortNoRecycling",
+                    "pShortAccess10", "pShortAccess5", "pShortTurnover30", "pShortTurnover100",
+                    "ecoPatches", "ecoBelow", "ecoEnergy", "ecoSteadyCells", "ecoEndCells", "ecoUptake", "ecoRecycled",
+                    "planetOpening", "planetEndCells", "planetMeanCells", "planetBuried", "planetWeathered",
+                    "planetSupported",
                     "columnDensity", "ventDensity", "heatEnergy",
                     "columnEnergy", "liftedDOM", "liftedPOM"):
             if not all(key in w["final"] for w in worlds):

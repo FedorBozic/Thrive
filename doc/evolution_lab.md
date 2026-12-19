@@ -660,6 +660,384 @@ The dashboard shows all-patch means in µmol/L on the provisional
 metric still measures chunks in game units. Older runs without dissolved mineral
 telemetry omit this panel.
 
+### Nitrogen and phosphorus demand
+
+The lab estimates the cost of building new cells in each patch. This diagnostic
+does not withdraw resources, cap population, change selection or enter saved
+worlds. Reports from earlier runs without `Accounting.Nutrients` omit it.
+
+The reference cell contains an assumed 0.00015 pmol of N and 0.000015 pmol
+of P. The first value corresponds to the 2.1 fg N per cell oceanic mean in
+[Fukuda et al. (1998)](https://doi.org/10.1128/AEM.64.9.3352-3358.1998).
+The second uses the pooled molar N:P ratio of 10 in
+[Fagerbakke et al. (1996)](https://hero.epa.gov/reference/2308348/).
+These modern analogues give a scale for sensitivity tests. Ancient cellular
+quotas and the accessible fraction of each pool remain uncertain.
+
+Each world's `nutrients.csv` has one row per patch per interval, including
+empty patches. N and P columns are pmol/µL. Counts are cells/µL. One interval
+is a demographic update, not an integration over 50 million years of cell cycles.
+
+- `openingN` and `openingP` are the preceding census's dissolved total ammonia
+  and inorganic phosphate. The later opening in `minerals.csv` already includes
+  effects such as the existing population-based ammonia adjustment. Subtracting
+  those changes here would risk charging consumption twice.
+- `living` and `selected` estimate structural stores before and after selection,
+  before dispersal. Intracellular reserves are unknown. Cohorts are matched by
+  patch, resolved species ID and founder status. Each quota scales separately
+  with the original cohort's reproduction cost relative to the starting cell.
+  Splitting a founder cohort does not create cells.
+- `demand` is the sum of `recruit` and `replacement`. Recruits are the births
+  before the viability cutoff. Replacement cells reflect the assumed turnover
+  of supported survivors. The reporter verifies that living stock plus demand
+  equals selected stock plus `debris`, ingested `prey` and unresolved `cutoff`
+  losses. `leakage` is shown separately from cell construction.
+- `fixationPotential` uses the energy-limited ammonia rate over one reference
+  growth interval per division. `selfSuppliedN` caps this at that cohort's own
+  division cost. `required` is the remainder to source from water. Phosphorus
+  has no equivalent fixation. Neither atmospheric nitrogen nor solid deposits
+  count toward the dissolved stock.
+- `uptake` is the smaller of required and opening quantities. `deficit` is
+  the uncovered amount. `fraction` is required divided by opening stock,
+  blank for zero stock. `supportedBirths` scales the observed mix of births
+  by the tighter element, up to the observed count. This assumes full access
+  to local dissolved nutrients. Each interval starts from observed water.
+  A series of surpluses does not establish a sustainable replenishment rate.
+- `organic` estimates the opening organic inventory using reference quotas
+  per unit biomass. `food` covers consumed DOM and privately captured POM.
+  `mineralised` estimates potential recycling from the remaining old material.
+  The organic pools do not track elemental composition. These estimates,
+  fresh debris, shared DOM and ingested prey give no credit toward demand.
+
+The dashboard and generation records average concentrations over all patches.
+`shortPatches` counts local shortfalls and `unsupportedBirths` sums the
+excess over local budgets. Unoccupied water cannot offset another patch's
+shortfall. The dashboard starts the flow plots at zero before the first update.
+
+### Persistent phosphorus accounting
+
+Each report with nutrient observations also reconstructs `phosphorus.csv`.
+This is a diagnostic replay of the observed population history. The game
+never reads this file. Resumed and report-only runs replay the complete
+series from the first census. Reports without nutrient data skip this step.
+
+Each row covers one patch, interval and scenario. Amounts are pmol P/µL.
+The six histories are independent and start with the observed dissolved
+phosphate and the structural P of the opening cells. The tracer assigns
+no phosphorus to primordial organic carbon, primary producer exudates
+or leakage because their elemental composition is unknown.
+
+| Scenario | Accessible share of local water | Replacement of supported survivors | Recovery |
+|---|---:|---:|---:|
+| Reference | 100% | 10% | 100% |
+| NoRecycling | 100% | 10% | 0% |
+| Access10 | 10% | 10% | 100% |
+| Access5 | 5% | 10% | 100% |
+| Turnover30 | 100% | 30% | 100% |
+| Turnover100 | 100% | 100% | 100% |
+
+1. Start from the previous diagnostic `closing` water. Pay for observed
+   recruitment and the scenario's replacements from `accessible` water.
+   Inaccessible phosphate remains in the pool. An unpaid `shortfall`
+   never creates atoms or suppresses actual births. Only the replacement
+   term scales with turnover. One complete replacement per interval is
+   a sensitivity test, not a geological rate estimate.
+2. Distribute the available cellular P (previous living stock plus uptake)
+   over selected cells, debris, ingested prey and numerical cutoff losses,
+   in proportion to the current structural costs. This simple mixing
+   assumption conserves P when mutation changes quotas and when the
+   observed births could not all be funded. The resulting `live` stock
+   can differ from the theoretical requirement. Transfer P with the
+   selected species during migration. Report removals by player adjustments
+   and the viability cutoff separately from physical mortality.
+3. Trace P in old dissolved and particulate organic pools using measured
+   consumption, hydrolysis, sinking, diffusion and plume transport. Shared
+   hydrolysate stays in DOM. New debris enters the two pools after transport.
+   Mineralisation releases a fraction of the unconsumed old material. Hold
+   private food and ingested prey in `food` for one more interval before
+   assuming complete release. This optimistic recovery assumption and
+   the zero-recovery comparison bound the recycling contribution. Neither
+   gives same-interval credit toward uptake.
+4. Apply the observed net pre-mixing change as a proportional loss or an
+   absolute addition. The snapshots cannot distinguish coincident opposing
+   events. Recompute simultaneous water exchange on the remaining gradients
+   with the recorded connections and upwelling. Apply the observed fraction
+   lost to sorption. Add `recovered` P at closing. The `observed` concentration
+   remains the game's independent census value.
+
+For each patch the reporter checks that the five opening stocks plus loads
+and net transfers equal the five closing stocks plus flushing, sorption,
+cutoff, player removals and withheld recovery. Water, organic and cellular
+transfers must each sum to zero across the map. The dashboard compares
+mean stocks across all patches and counts local shortfalls separately for
+each scenario. These estimates describe the cost of the same observed
+history under different assumptions. They cannot predict which organisms
+would have survived under a binding limit.
+
+### Ecological turnover and phosphate throughput
+
+`turnover.csv` contains a local experiment for each assessed, inhabited patch at
+each completed evolutionary interval. A census starts an independent
+365-day window with the reference phosphorus stocks above. It uses the
+observed cells per µL and divides living P by that density for the
+community's mean quota. Dissolved and particulate organics and retained
+food start in a single delayed recycling pool. Later censuses start from
+their own tracer records. Daily outcomes never enter the evolutionary
+history, and generation zero has no energy awards to replay.
+
+The diagnostic holds the community's composition, energy awards and
+surrounding water constant. The daily upper bound on cells is the sum
+of energy-supported capacities of selected cohorts still resident at
+census. Immigrants bring phosphorus, with no additional energy award.
+Patches with no remaining locally selected cohort count as `ecoPending`
+until the next assessment. These patches are excluded from the averages.
+Locally selected survivors with zero capacity still count.
+The model subtracts the original turnover provision before charging a
+different replacement fraction using 0.96 energy units per biomass.
+Leakage and maintenance stay in the price. Renewing the recorded awards
+every day is an optimistic assumption, especially for food and finite
+deposits. HalfEnergy tests this dependence. The windows are local
+experiments with external reservoirs and cannot be summed to infer a
+whole planet's supply.
+
+The reference transport ceiling is 6 amol P per cell per day, scaled by
+`water / (water + 0.040)` with concentrations in pmol/µL. In the modern
+North Pacific, [Björkman et al. (2012)](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2012.00189/full)
+report a community mean half-saturation concentration of 40 nM and
+ambient rates of 1.6–7.4 amol per cell per day in non-pigmented bacteria.
+The chosen ceiling is a sensitivity assumption. Those ambient rates are
+not measurements of maximum transport in an ancient ocean. The daily
+turnover, mixing, retention and processing fractions are also assumptions.
+
+| Scenario | Change from reference |
+|---|---|
+| Reference | 10% turnover, 10% organic processing, 10% of processed P exported, 1% water exchange per day |
+| SlowMixing / FastMixing | 0.2% / 5% water exchange |
+| SlowReturn / FastReturn | 2.5% / 40% organic processing |
+| NoReturn | Export all processed material |
+| ClosedCycle | No exchange and no export |
+| SlowUptake / FastUptake | 3 / 12 amol per cell per day |
+| LowTurnover / HighTurnover | Replace 5% / 20% of cells per day |
+| HalfEnergy | Half of each resident cohort's award |
+
+Each day, flush the prescribed share of local water. Build cells from
+the remaining phosphate up to the transport and energy ceilings. Today's
+deaths enter the organic pool after processing the older material.
+Recycled P and incoming water become available the following day. Incoming
+concentration is the weighted mean of neighbouring reference water,
+including unoccupied patches, using the relative exchange weights in
+the mineral ledger. Isolated patches receive no external water.
+
+The reporter checks the total P balance and records gross uptake, deaths,
+recycling, exports, flushing and imports in pmol/µL. It reports cell
+density after 30 and 365 days, and solves independently for the maximum
+stationary density under those assumptions. At stationarity each cell
+must replace its daily mortality times its quota. `criticalP` is the
+water concentration that just supports this flux, blank if even saturated
+uptake cannot cover it. Net imports must replace exported P. In a closed
+cycle the finite inventory must also cover both living P and detritus
+awaiting processing. A daily withdrawal cannot exceed unflushed water.
+The smallest of these bounds and the energy capacity sets `steadyCells`.
+This conditional estimate is distinct from an observed evolutionary plateau.
+
+### Connected patches and recurring supply
+
+`planet.csv` replays each assessed census with equal volumes of water per
+patch. Each replay starts from the reference phosphorus ledger, the recorded
+organic reservoirs and the closing mineral stocks. It runs for 365 model
+days, or ten model years at the requested final census. These days test a
+frozen ecology and have no conversion to evolutionary time. The reporter
+reads completed snapshots and never supplies inputs to Auto-Evo.
+
+The local cell quota, turnover, phosphate uptake and processing rates follow
+the turnover experiment above. The mix of local residents and their energy
+conversion rates stay fixed. A patch populated solely by arrivals after
+selection has no local award yet. Its living P is held in reserve, and its
+cells are excluded from replay density. All patches, including empty water,
+count toward the denominator. The resulting mean is a map statistic in
+cells/µL. It has no weighting for real ocean area or depth.
+
+#### Water, particles and sediment
+
+Each day, cells feed and replace losses. Water then exchanges dissolved P,
+iron and sulfide once across each neighbouring pair. The transfer equals
+the concentration difference times 0.01 divided by the larger of the two
+neighbour counts. Vertical upwelling links use 0.04375 in place of 0.01.
+All gradients use the same pre-exchange inventories. Iron and sulfide
+remain in game stock units. Phosphorus uses pmol/µL.
+
+Of yesterday's organic P, 10% is processed. Of that, 90% returns locally
+and 10% settles on the seafloor in the same region, divided equally among
+eligible patches. Without a regional seafloor it settles locally. One
+percent of the settling flux is buried permanently. Old labile sediment
+releases 1% per day. Newly released material becomes available tomorrow.
+The reporter checks water, living P, organic P, sediment and cumulative
+burial against the initial inventory plus weathering, net water exchange
+and net settling. World exchange and net settling must cancel.
+
+Annual weathering adds one twenty-thousandth of the initial map's dissolved
+P, shared equally between coastal, tidepool and estuary patches. With no
+such patches the input is zero. The modern marine P residence time of
+[11,000–27,000 years](https://www.nature.com/articles/s43017-024-00603-4)
+motivates the scale. Ancient weathering, burial and release rates remain
+uncertain. Sulfide sources recover 8% of the deficit to their initial
+concentration over 30 days. Iron follows the same rule at vents, seafloor
+and caves with ambient oxygen at or below 0.01. These are sensitivity
+assumptions. No further oxidation or precipitation is applied in this window.
+
+#### What pays for growth
+
+Each award retains the recipient's ratio of supported cells to energy.
+Sunlight and ambient energy can recur. Iron-dependent sunlight shares the
+same Fe(II) stock as direct iron metabolism. The daily ceiling is 18% of
+each dissolved mineral stock and 12% of each awarded chunk stock. Chunks
+and glucose have no replenishment. The reference charges one recorded
+mineral withdrawal per full day of awards. The game has no established
+conversion between a mineral withdrawal and cell-days of metabolism.
+
+Feeding draws at most half the DOM and 40% of the POM. Of the POM draw,
+35% becomes DOM after feeding. Captured food yields 0.72 energy per unit.
+All predators drawing on the same prey cohort share its day's mortality
+allowance. The recorded mass per prey converts catches (`preyTaken`) to
+biomass (`preyMass`). Total catches cannot exceed the biomass lost that
+day. Ingestion uses 70% of the catch. Remaining losses become debris.
+Old unconsumed food decays at 10% per day in assessed communities.
+Debris and exudate enter after feeding. Edible carbon and structural P
+have separate ledgers. Predator energy does not create extra structural P.
+
+| Scenario | Change from Coupled |
+|---|---|
+| FixedAwards | Supply the recorded energy ceiling externally to isolate the cost of renewing resources |
+| NoGeology | Disable weathering and mineral inputs |
+| FastGeology | Recover 8% of the mineral deficit per day |
+| SlowMixing | Use one fifth of the usual water transfer |
+| NoBurial | Keep all sediment available for release |
+| NoFood | Disable DOM, POM and prey consumption |
+| MonthlyDraw / AnnualDraw | Spread a mineral withdrawal over 30 / 365 days at unchanged daily energy demand |
+
+#### Reading the results
+
+The reference at each census records year one. The final census records
+years 1, 9 and 10 for every scenario. Flows and energy are cumulative from
+the start of that replay. Subtract year 9 from year 10 for the final year's
+flows. Stocks are closing values. `startingCells`, `meanCells` and
+`endCells` describe the selected year alone. `cells` is the original census.
+
+The final dashboard and `generations.jsonl` also estimate a density
+supported by recurring inputs. For each dissolved fuel, count at most
+the share of its use replaced by global inputs in year ten. Weight those
+shares by primary energy, counting light and ambient awards in full and
+finite deposits and glucose at zero. Secondary food earns no independent
+credit. Multiply year ten's mean density by the smaller of this fraction
+and weathering divided by burial, capped at one. Zero burial requires no
+replacement. The external-energy control has no renewable estimate.
+
+This calculation assumes constant yield and proportional losses at the
+observed mix. World totals can hide local shortages. Even a flat density
+can coincide with a declining mineral stock or net P burial. Interpret
+this as a sensitivity estimate, never as proof of long-term equilibrium.
+
+### Mineral calibration on archived worlds
+
+Run the following from the checkout with Python 3.10 or newer. The source
+is the E9N combined directory. Choose a new output directory for each run.
+
+```sh
+python -B tools/evolution_calibration.py reports/lab/e9n/combined --output reports/lab/e9o/final --jobs 8
+```
+
+The tool reads the two panels of four arms and twelve seeds each, checks
+the ten intervals of 50 Myr and excludes Heat budgets. It uses the saved
+reference phosphorus histories, resident cohorts, energy awards and
+neighbour graph. It requires the E9N coupled control to reproduce the
+archived patch budgets within numerical tolerance. It never starts Godot,
+resumes evolution or changes the archive. The existing reports retain their
+original mineral prices by default.
+
+#### Cost per cell-day
+
+A cell-day is one supported cell for one model day. For each award, multiply
+the recipient's capacity by the fraction of its awarded energy from that
+source. This gives cell-days claimed at full use. Multiply by its own
+structural biomass in reference cells before pooling claims. This preserves
+the recorded cost of larger cells, fractional iron dependence of sunlight,
+and sharing of dissolved iron across pathways.
+
+Use 12.4 fg C per reference cell from [Fukuda et al.](https://pubmed.ncbi.nlm.nih.gov/9726882/).
+The 6.1 and 18.7 fg alternatives span one reported standard deviation.
+At the existing daily replacement fraction of 0.10, a reference cell
+requires 12.4 × 0.10 / 12,000 pmol C per day. The two exuding routes divide
+this by 0.90 for Thrive's exudate allocation. Direct iron metabolism uses
+a carbon-equivalent yield without that adjustment.
+
+| Route | Conversion | Reference draw in fmol per cell-day |
+|---|---|---:|
+| Sulfide oxidation | Midpoint of [0.35–0.58 mol C per mol sulfide](https://www.nature.com/articles/s41467-018-04041-x) | 0.247 |
+| Photoferrotrophy | [4 mol Fe(II) per mol C](https://pmc.ncbi.nlm.nih.gov/articles/PMC4562300/) | 0.459 |
+| Direct iron oxidation | [0.70 g carbohydrate equivalent per mol Fe(II)](https://pmc.ncbi.nlm.nih.gov/articles/PMC124031/), using 30 g per mol C | 4.43 |
+
+Vary the two oxidation yields independently over their reported ranges
+(0.21–3.5 g per mol for iron). Doubling the iron cost of phototrophy is a
+sensitivity test. The 4:1 value is a stoichiometric reference. The other
+two analogues involve oxidants that may be scarce in early oceans. In
+particular the model does not independently establish an electron acceptor
+for sulfide oxidation. These are estimates of replacement production
+under the recorded awards. They omit an independent maintenance cost
+and cannot establish absolute growth rates in Archean seawater.
+
+Use the archived pmol/µL per dissolved stock unit to convert the demand
+back to game units. For solid deposits no such measurement exists. Test
+0.01, 1 and 100 times the dissolved conversion per solid stock unit.
+The deposit still runs down. Further controls slow or stop only Fe(II)
+or only dissolved phosphate exchange, or disable geological mineral
+inputs while retaining weathering P. Sulfide transport stays unchanged.
+
+The `IronBudget` controls cap new dissolved iron at the equal-volume
+equivalent of 45 Tmol/year. [Thompson et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6881150/)
+estimate this upper external flux at 2.5 Ga. Split the daily allowance in
+proportion to local deficits, never exceeding normal replenishment. Compare
+it alone, paired with slower dissolved iron or phosphate exchange, and
+paired with the low P input below. Initial inventories remain available.
+These controls omit microbial iron reduction. Applying an ocean-wide rate
+to equal-sized game patches is a stress test of the assumed volumes.
+
+#### External phosphorus and burial
+
+The reference retains the original weathering and burial assumptions
+for a paired comparison of mineral prices. For an independent comparison,
+cross four annual dissolved inorganic phosphorus inputs with three burial
+fractions. [Hao et al., Table 2](https://ntrs.nasa.gov/api/citations/20230002391/downloads/Hao_Manuscript_2020.pdf#page=34)
+give 0.015–0.30 Tmol per year for late Archean riverine dissolved inorganic
+P. A much earlier planet may have had little exposed land. Use zero and
+0.0015 Tmol per year as low-input sensitivity cases. The latter is one
+tenth of the late lower estimate. The inputs exclude recycled P.
+Divide each flux by a [modern ocean volume](https://www.whoi.edu/press-room/news-release/whoi-study-calculates-volume-and-depth-of-the-worlds-oceans/)
+of 1.332 × 10²¹ litres and convert mol/L to pmol/µL. Supply enters through
+the existing nearshore patches. The 0.2%, 1% and 12% treatments refer
+to the fraction of deposited P permanently buried. The outer values
+come from [modern anoxic Baltic sediments](https://bg.copernicus.org/articles/10/3901/2013/).
+These analogues bracket uncertainty. Early ferruginous sediment chemistry,
+sorption, land exposure and actual ocean volume remain unconstrained.
+
+#### Files
+
+- `history.csv` records the independent 365-day reference windows for all
+  censuses after generation zero. Pending-only patches count toward the
+  raw census but have no assessed cell-days.
+- `demand.csv` records full award claims for each mineral route by patch.
+  `cellDays` is unweighted, `massDays` is in reference-cell equivalents,
+  `pmol` is the estimated donor demand per µL, and `legacyDraw` and
+  `stockUnits` compare the two withdrawal rules in stock units.
+- `worlds.csv` records the 32 final scenarios for each world. Densities
+  are cells/µL. The `home` fields refer to the starting patch. The remaining
+  densities average equal patch samples. `year10` is the final day,
+  `yearMean` averages the final year and `supported` applies the recurring
+  supply estimate above. Stocks use pmol/µL. Flows use pmol/µL in year ten.
+  A positive net import indicates a gain through the water network.
+- `summary.csv` reports medians among worlds alive in the archived final
+  census. P deficits count worlds where annual burial exceeds weathering
+  by more than 10⁻¹² pmol/µL. A shortfall does not imply immediate extinction.
+
 ### Organic stock accounting
 
 `Reservoir` versions 1 to 4 store the patch graph, depth intervals, rates and

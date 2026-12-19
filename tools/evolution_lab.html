@@ -34,6 +34,40 @@ td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#f
 <p>Means across all patches. Sulfide includes dissolved reduced sulfur. Solid deposits are excluded.
 One µM equals one pmol/µL. The early-ocean concentration scale is provisional.</p>
 </section>
+<section id="nutrients" hidden>
+<div class="bar"><h2>Estimated cost of new cells</h2><a style="color:#76e6ca" id="nutrientCSV">Patch budgets (CSV)</a></div>
+<div id="nutrientTable"></div>
+<p id="nutrientNote"></p>
+<p>Means in pmol/µL across all patches, including empty water. Demand includes replacement cells.
+Each patch can use its opening water and each lineage can use its own estimated fixation.
+Recycling is shown separately. These estimates have no effect on survival.</p>
+</section>
+<section id="phosphorus" hidden>
+<div class="bar"><h2>Phosphorus carried between generations</h2><a style="color:#76e6ca" id="phosphorusCSV">Patch histories (CSV)</a></div>
+<div id="phosphorusTable"></div>
+<p>Mean pmol/µL across all patches. The reference estimate pays for new cells from local water.
+Recovered phosphorus becomes available at the next step. The game continues to use the observed water.</p>
+<div id="phosphorusStress"></div>
+<p>Counts show patches unable to pay for all births in this interval. Each column replays the same populations
+with one assumption changed. The reference replaces 10% of supported survivors.</p>
+</section>
+<section id="turnover" hidden>
+<div class="bar"><h2>Ecological turnover</h2><a style="color:#76e6ca" id="turnoverCSV">All scenarios (CSV)</a></div>
+<div id="turnoverTable"></div>
+<p id="turnoverNote"></p>
+<p>Means over assessed patches. Each census starts an independent 365-day calculation with fixed energy awards
+and neighbouring water. The steady density assumes those conditions persist. These estimates do not change gameplay.</p>
+</section>
+<section id="planet" hidden>
+<div class="bar"><h2>Connected patches</h2><a style="color:#76e6ca" id="planetCSV">Water and food budgets (CSV)</a></div>
+<div id="planetTable"></div>
+<p id="planetNote"></p>
+<div id="planetTrials"></div>
+<p id="planetMethod">The final census also gets ten years of daily replay. The last column scales year ten’s mean
+by the smaller share covered by renewed primary energy or by phosphorus inputs replacing burial.
+This estimates support at the observed mix and yield. It cannot establish equilibrium.
+MonthlyDraw and AnnualDraw spread one mineral withdrawal over 30 or 365 days.</p>
+</section>
 <section id="habitats" hidden>
 <div class="bar"><h2>Habitat density and energy</h2><a style="color:#76e6ca" id="habitatCSV">Patch budgets (CSV)</a></div>
 <div id="habitatTable"></div>
@@ -94,6 +128,36 @@ if(worlds.every(w=>w.rows.every(r=>'dissolvedIron' in r))){
 if(worlds.every(w=>w.rows.every(r=>'dissolvedPhosphate' in r))){
  Object.assign(names,{Ammonia:'Ammonia cloud units',Phosphates:'Phosphate cloud units',
   dissolvedAmmonia:'Total ammonia (pmol/µL)',dissolvedPhosphate:'Dissolved phosphate (pmol/µL)'});
+}
+if(worlds.every(w=>w.rows.length>1&&w.rows.slice(1).every(r=>'demandN' in r))){
+ const estimates={demandN:'New cell N demand (pmol/µL)',demandP:'New cell P demand (pmol/µL)',
+  selfSuppliedN:'Potential self-supply of N (pmol/µL)',shortPatches:'Patches short of N or P',
+  unsupportedBirths:'Births above local nutrient budgets'};
+ Object.assign(names,estimates);
+ for(const w of worlds)for(const key in estimates)w.rows[0][key]=0;
+}
+if(worlds.every(w=>w.rows.length>1&&w.rows.slice(1).every(r=>'pClosing' in r))){
+ const measures={pUptake:'Phosphate uptake (pmol/µL)',pRecovered:'Phosphate recovered (pmol/µL)',
+  pShortReference:'P shortfalls · reference',pShortNoRecycling:'P shortfalls · no recycling',
+  pShortAccess10:'P shortfalls · 10% access',pShortAccess5:'P shortfalls · 5% access',
+  pShortTurnover30:'P shortfalls · 30% turnover',pShortTurnover100:'P shortfalls · 100% turnover'};
+ Object.assign(names,{pClosing:'Carried phosphate (pmol/µL)'},measures);
+ for(const w of worlds){
+  w.rows[0].pClosing=w.rows[0].dissolvedPhosphate;
+  for(const key in measures)w.rows[0][key]=0;
+ }
+}
+if(worlds.every(w=>w.rows.length>1&&w.rows.slice(1).every(r=>'ecoPatches' in r))){
+ const flows={ecoUptake:'Annual P uptake (pmol/µL)',ecoRecycled:'Annual P recycled (pmol/µL)',
+  ecoExported:'Annual P exported (pmol/µL)',ecoBelow:'Patches above steady density'};
+ Object.assign(names,flows);
+ for(const w of worlds)for(const key in flows)w.rows[0][key]=0;
+}
+if(worlds.every(w=>w.rows.length>1&&w.rows.slice(1).every(r=>'planetOpening' in r))){
+ const flows={planetBuried:'Planet · P buried (pmol/µL/year)',planetWeathered:'Planet · P supplied (pmol/µL/year)',
+  planetRecycled:'Planet · P recycled locally (pmol/µL/year)'};
+ Object.assign(names,flows);
+ for(const w of worlds)for(const key in flows)w.rows[0][key]=0;
 }
 const hasMass=worlds.every(w=>w.rows.every(r=>'biomass' in r));
 if(worlds.every(w=>w.final.reservoirPatches)){
@@ -214,6 +278,48 @@ function inspect(){
    values.push(fmt(r.dissolvedAmmonia),fmt(r.dissolvedPhosphate));
   }
   table('mineralTable',headers,[values]);
+ }
+ el('nutrients').hidden=!('openingN' in r);
+ if(!el('nutrients').hidden){
+  el('nutrientCSV').href='world-'+String(w.world).padStart(4,'0')+'/nutrients.csv';
+  table('nutrientTable',['Element','Opening water','Demand','Own fixation','Uptake estimate','Shortfall','Mineralised'],
+   ['N','P'].map(k=>[k,fmt(r['opening'+k]),fmt(r['demand'+k]),k==='N'?fmt(r.selfSuppliedN):'—',
+    fmt(r['uptake'+k]),fmt(r['deficit'+k]),fmt(r['mineralised'+k])]));
+  el('nutrientNote').textContent=r.shortPatches+' of '+r.producingPatches+' patches producing new cells fell short. '+
+   fmt(r.unsupportedBirths)+' of '+fmt(r.grossBirths)+' births exceeded local budgets at the observed species mix.';
+ }
+ el('phosphorus').hidden=!('pLive' in r);
+ if(!el('phosphorus').hidden){
+  el('phosphorusCSV').href='world-'+String(w.world).padStart(4,'0')+'/phosphorus.csv';
+  table('phosphorusTable',['Observed water','Carried water','Live cells','Organic pools','Uptake','Recovered'],
+   [[r.dissolvedPhosphate,r.pClosing,r.pLive,r.pDom+r.pPom+r.pFood,r.pUptake,r.pRecovered].map(fmt)]);
+  table('phosphorusStress',['Reference','No recycling','10% access','5% access','30% turnover','100% turnover'],
+   [[r.pShortReference,r.pShortNoRecycling,r.pShortAccess10,r.pShortAccess5,r.pShortTurnover30,r.pShortTurnover100]]);
+ }
+ el('turnover').hidden=!r.ecoPatches&&!r.ecoPending;
+ el('turnoverTable').hidden=el('turnoverCSV').hidden=!r.ecoPatches;
+ if(r.ecoPending)el('turnoverNote').textContent=r.ecoPending+' newly inhabited patches await local assessment.';
+ if(!el('turnover').hidden){
+  el('turnoverCSV').href='world-'+String(w.world).padStart(4,'0')+'/turnover.csv';
+  table('turnoverTable',['Census','Energy ceiling','Day 365','Steady density','P uptake','P recycled'],
+   [[r.ecoOpeningCells,r.ecoEnergyCells,r.ecoEndCells,r.ecoSteadyCells,r.ecoUptake,r.ecoRecycled].map(fmt)]);
+  el('turnoverNote').textContent='Density in cells/µL and annual P flows in pmol/µL. '+r.ecoBelow+
+   ' of '+r.ecoPatches+' patches exceeded their estimated steady density. Energy set the ceiling in '+
+   r.ecoEnergy+' patches. '+r.ecoPending+' newly inhabited patches await local assessment.';
+ }
+ el('planet').hidden=!('planetOpening' in r);
+ if(!el('planet').hidden){
+  el('planetCSV').href='world-'+String(w.world).padStart(4,'0')+'/planet.csv';
+  table('planetTable',['Census','Year 1 mean','Day 365','P supplied','P buried','P in sediment'],
+   [[r.planetOpening,r.planetMeanCells,r.planetEndCells,r.planetWeathered,r.planetBuried,r.planetSediment].map(fmt)]);
+  el('planetNote').textContent='Cells/µL and pmol P/µL across equal patch samples, including empty water. '+
+   r.planetPending+' patches with new arrivals await assessment. Replay results have no effect on evolution.';
+  el('planetTrials').hidden=el('planetMethod').hidden=!r.planetScenarios;
+  if(r.planetScenarios){
+   table('planetTrials',['Scenario','Year 10 cells/µL','Primary energy renewed','Burial replaced','Supported cells/µL'],
+    Object.entries(r.planetScenarios).map(([name,v])=>[name,fmt(v.mean),fmt(100*v.energy)+'%',
+     fmt(100*v.phosphorus)+'%',fmt(v.supported)]));
+  }
  }
  el('habitats').hidden=!('heatEnergy' in r);
  if(!el('habitats').hidden){
