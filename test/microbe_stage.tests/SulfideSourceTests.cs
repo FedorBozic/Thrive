@@ -45,9 +45,9 @@ public class SulfideSourceTests
         MarineChemistry.SetStock(patch, Sulfide, 0.4);
         double stock = MarineChemistry.Stock(patch, Sulfide);
         water.Start(patch, game);
-        double expected = water.Sources.Nearby.Count * SulfideSources.Estimate(patch, 1, 1).Dissolved;
+        double expected = water.Total();
         AssertThat(expected).IsGreater(0.0);
-        AssertThat(Math.Abs(water.Total() - expected)).IsLess(0.1);
+        AssertThat(water.Sources.Nearby.Count).IsEqual(0);
 
         water.Clouds.EmptyAllClouds();
         water.Clouds.AddCloud(Compound.Glucose, 130, Vector3.Zero);
@@ -62,10 +62,55 @@ public class SulfideSourceTests
     }
 
     [TestCase]
-    public void MineralRunoffSurvivesReloadWithoutDuplicatingOpeningOrRefillingOnReturn()
+    public void NonVentMineralsNeverCreateSeepsAndCloudMassTracksDissolvedConcentration()
     {
         using var water = new Water();
-        var patch = Sample("seafloor", BiomeType.Seafloor);
+        var game = NewWorld();
+        var patches = new[]
+        {
+            Sample("seafloor", BiomeType.Seafloor),
+            Sample("underwater_cave", BiomeType.Cave),
+            Sample("estuary", BiomeType.Estuary),
+        };
+
+        foreach (var patch in patches)
+        {
+            // Keep the template's sulfur deposits, even when there is no dissolved sulfide.
+            MarineChemistry.SetStock(patch, Sulfide, 0);
+            ++game.PlayerSpecies.Generation;
+            water.Start(patch, game);
+            water.Tick(60);
+            AssertThat(water.Total()).IsEqual(0.0);
+            AssertThat(water.Sources.Nearby.Count).IsEqual(0);
+
+            MarineChemistry.SetStock(patch, Sulfide, 1);
+            ++game.PlayerSpecies.Generation;
+            water.Start(patch, game);
+            double initial = water.Total();
+            AssertThat(initial).IsGreater(0.0);
+            AssertThat(water.Sources.Nearby.Count).IsEqual(0);
+            water.Tick(60);
+            AssertThat(water.Total()).IsEqual(initial);
+
+            // Cross the old probability cap. A 40 µM patch holds 0.4 pmol per reference screen.
+            MarineChemistry.SetStock(patch, Sulfide, 8);
+            ++game.PlayerSpecies.Generation;
+            water.Start(patch, game);
+            var budget = SulfideSources.Estimate(patch, 1, 1);
+            double screen = MicrobeSpawner.ReferenceArea / (SulfideSources.Pitch * SulfideSources.Pitch);
+            AssertThat(Math.Abs(budget.Dissolved * screen / SulfideSources.UnitsPerPmol - 0.4)).IsLess(0.00001);
+            AssertThat(budget.Runoff).IsEqual(0.0f);
+            AssertThat(budget.Recharge).IsEqual(0.0f);
+            AssertThat(Math.Abs(water.Total() / initial - 8)).IsLess(0.00001);
+        }
+    }
+
+    [TestCase]
+    public void VentMineralRunoffSurvivesReloadWithoutDuplicatingOpeningOrRefillingOnReturn()
+    {
+        using var water = new Water();
+        var patch = Sample("aavolcanic_vent", BiomeType.Vents);
+        MarineChemistry.SetStock(patch, Sulfide, 0);
         var game = NewWorld();
         water.Start(patch, game);
         water.Tick(13.25f);

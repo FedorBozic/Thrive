@@ -40,12 +40,19 @@ internal sealed class SulfideSources
     public static Budget Estimate(Patch patch, float difficulty, float discharge)
     {
         double micromolar = MarineChemistry.Stock(patch, Sulfide) * MarineChemistry.MicromolarPerUnit;
-        patch.Biome.TryGetCompound(Sulfide, CompoundAmountType.Biome, out var cloud);
+        double opening = micromolar * Volume * UnitsPerPmol;
+        if (patch.BiomeType != BiomeType.Vents)
+        {
+            // Outside vents only the dissolved stock enters the live stage. Scale the dose linearly
+            // with concentration, retaining the two difficulty multipliers without a spawn roll.
+            return new Budget((float)(opening * difficulty * difficulty), 0, 0);
+        }
 
-        // Retain the old probability cap and the separate dose multiplier exactly once.
+        // At vents retain the old probability cap and the separate dose multiplier exactly once.
+        patch.Biome.TryGetCompound(Sulfide, CompoundAmountType.Biome, out var cloud);
         double chance = cloud.Density * Constants.CLOUD_SPAWN_DENSITY_SCALE_FACTOR;
         double factor = difficulty * (chance > 0 ? Math.Min(difficulty, 1 / chance) : 0);
-        double dissolved = micromolar * Volume * UnitsPerPmol * factor;
+        double dissolved = opening * factor;
 
         // A gameplay second represents one day of local vent supply. Cap delivery at a fraction
         // of the current inventory so that a depleted patch cannot feed a full-strength spring.
@@ -108,6 +115,9 @@ internal sealed class SulfideSources
             center = next;
             Stream(clouds, new Vector3(next.X, 0, next.Y) * 12, walls, currents);
         }
+
+        if (!vents)
+            return;
 
         elapsed += delta;
         if (elapsed < Interval)
@@ -237,13 +247,15 @@ internal sealed class SulfideSources
                 }
 
                 var site = new Site(tile, point, seep, direction, nearWall);
-                nearby.Add(site);
+                if (vents)
+                    nearby.Add(site);
+
                 if (!weathered.TryAdd(tile, 0))
                     continue;
 
-                // Open water can carry imported sulfide without gaining a permanent geological source.
+                // Away from vents, seed each water sample once and let the cloud solver carry it away.
                 if (supply.Dissolved > 0)
-                    Spread(clouds, currents, site, point, supply.Dissolved, vents || supply.Runoff > 0 ? 19 : 30);
+                    Spread(clouds, currents, site, point, supply.Dissolved, vents ? 19 : 30);
                 if (supply.Runoff > 0)
                     Spread(clouds, currents, site, seep, supply.Runoff * InitialRunoff, 7);
             }
