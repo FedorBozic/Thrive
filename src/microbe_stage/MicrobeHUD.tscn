@@ -2,6 +2,9 @@
 
 [ext_resource type="PackedScene" uid="uid://ddbq6kni0re0u" path="res://src/gui_common/RadialPopup.tscn" id="1"]
 [ext_resource type="Theme" uid="uid://b4cx0o110g4b6" path="res://src/gui_common/thrive_theme.tres" id="5"]
+[ext_resource type="LabelSettings" path="res://src/gui_common/fonts/Body-Bold-Smaller.tres" id="5_environment_title"]
+[ext_resource type="FontVariation" uid="uid://k7u2fkgwhsf0" path="res://assets/fonts/variants/RobotoMono-Regular.tres" id="5_environment_font"]
+[ext_resource type="Shader" path="res://shaders/EnvironmentGlass.gdshader" id="5_environment_glass"]
 [ext_resource type="Texture2D" uid="uid://drrdhfwd5s8e2" path="res://assets/textures/gui/bevel/actions/EngulfEject.png" id="7"]
 [ext_resource type="Texture2D" uid="uid://d0iv1w2t5wwae" path="res://assets/textures/gui/bevel/parts/membraneAmoeba.png" id="9"]
 [ext_resource type="Texture2D" uid="uid://bvqcyxabp8g4g" path="res://assets/textures/gui/bevel/parts/ToxinVacuoleIcon.png" id="10"]
@@ -230,6 +233,26 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.533333, 0.745098, 0.815686, 0.392157)
 
+[sub_resource type="LabelSettings" id="LabelSettings_environment_values"]
+font = ExtResource("5_environment_font")
+font_size = 13
+font_color = Color(0.89, 0.96, 0.98, 1)
+shadow_size = 1
+shadow_color = Color(0, 0.04, 0.06, 0.7)
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_environment"]
+skew = Vector2(0.012, -0.009)
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.025, 0.082, 0.115, 0.48)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_environment"]
+resource_local_to_scene = true
+shader = ExtResource("5_environment_glass")
+
 [sub_resource type="StyleBoxTexture" id="29"]
 texture = ExtResource("44")
 region_rect = Rect2(0, 0, 86, 52)
@@ -368,6 +391,15 @@ alignment = 2
 
 [node name="EnvironmentPanel" parent="BottomLeft/LeftPanels" unique_id=100842504 instance=ExtResource("13_wltm2")]
 layout_mode = 2
+ReadingSettings = SubResource("LabelSettings_environment_values")
+GlassMaterial = SubResource("ShaderMaterial_environment")
+
+[node name="EnvironmentPanelPanel" parent="BottomLeft/LeftPanels/EnvironmentPanel" index="0"]
+material = SubResource("ShaderMaterial_environment")
+theme_override_styles/panel = SubResource("StyleBoxFlat_environment")
+
+[node name="Label" parent="BottomLeft/LeftPanels/EnvironmentPanel/EnvironmentPanelPanel/VBoxContainer/Header/HBoxContainer" index="1"]
+label_settings = ExtResource("5_environment_title")
 
 [node name="CompoundPanels" parent="BottomLeft/LeftPanels" unique_id=775237346 instance=ExtResource("14_hlko5")]
 layout_mode = 2
@@ -868,4 +900,5 @@ show_percentage = false
 [connection signal="Canceled" from="StagePrototypeConfirm" to="." method="OnBecomeMacroscopicCanceled"]
 [connection signal="Confirmed" from="StagePrototypeConfirm" to="." method="OnBecomeMacroscopicConfirmed"]
 
+[editable path="BottomLeft/LeftPanels/EnvironmentPanel"]
 [editable path="PausePrompt"]

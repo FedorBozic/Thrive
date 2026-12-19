@@ -484,6 +484,21 @@ public partial class CompoundProgressBar : Control
         SetProcess(true);
     }
 
+    /// <summary>
+    ///   Styles an environmental reading after the bar has entered the scene tree.
+    /// </summary>
+    internal void ApplyEnvironmentStyle(LabelSettings valueSettings)
+    {
+        // Inset the coloured fill while keeping the icon and text at the full row height.
+        var fill = (StyleBoxFlat)progressBar.GetThemeStylebox("fill");
+        fill.ExpandMarginTop = -3;
+        fill.ExpandMarginBottom = -3;
+        progressBar.SelfModulate = new Color(1, 1, 1, 0.55f);
+        normalLabelSettings = valueSettings;
+        amountLabel.LabelSettings = compact ? compactLabelSettings : normalLabelSettings;
+        amountLabel.HorizontalAlignment = HorizontalAlignment.Right;
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)
