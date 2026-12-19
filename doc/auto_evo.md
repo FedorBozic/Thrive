@@ -190,7 +190,8 @@ scale. One step represents a long evolutionary interval.
 | Hydrogen sulfide or ferrous iron cloud | 0.30 | 0.18 |
 | Iron and sulfur chunks | 0.55 | 0.12 |
 | Sunlight | 1.20 | Renewed each interval |
-| Heat and radiation | 1.00 | Renewed each interval |
+| Thermal work | 1.00 | Limited by discharge and thermal contrast |
+| Radiation | 1.00 | Renewed each interval |
 | Dissolved organics | 0.72 per unit consumed | 0.50 |
 | Particulate organics | 0.468 per unit hydrolysed | 0.40 |
 | Prey | Up to 0.24 per unit of standing biomass | At most one quarter of opening cells |
@@ -217,6 +218,23 @@ Multiply the resulting supply fraction by the per-cell limit and opening abundan
 chunk sizes and dissolved forms therefore share one processing capacity.
 Light, heat and radiation use effective process rates directly. For pathways
 producing glucose, the ability to convert it to ATP also limits throughput.
+
+##### Hydrothermal energy
+
+Thermosynthesis remains a speculative, non-LAWK pathway. The existing cell
+process limits how much a cell can use. Auto-Evo additionally limits how
+much all residents together can extract from the thermal gradient.
+Above 60 °C take the positive difference D between the source and the
+coldest adjacent water with a known temperature. Without a cooler neighbour
+there is no work available. Let T be the source temperature in kelvin.
+
+The gross offer is 100 × min(100, D) × D / T, scaled by geological activity
+(0.8 dormant, 1 average, 1.2 active). The first factor models finite discharge.
+The second represents the ideal upper bound on conversion. Use this single
+offer for admission, competition and accounting, including the ordinary
+producer exudation cost. Flux renews each step and leaves water temperatures
+unchanged. Temperature cycling has been [proposed as a mechanism](https://pubmed.ncbi.nlm.nih.gov/3162066/).
+The work budget is an experimental balance choice.
 
 ##### Mineral access
 
@@ -418,7 +436,16 @@ still exchange and lose material. Perform these operations in order.
    equally. A destination must be in the same region and start at or below
    the source layer's bottom. Ignore unknown or zero-depth intervals.
    With no deeper neighbour the particles stay in place.
-4. Apply all incoming and outgoing transfers simultaneously. Deposit the
+4. A vent plume can carry both dissolved material and entrained particles
+   directly into the water layer immediately above its connected bed. Both
+   connections must lie in one region. For each pool, subtract the amount
+   already exported from mobile stock, then subtract the receiver's mobile
+   concentration. Lift 35% of any positive excess scaled by min(1, D / 100)
+   and geological activity. The plume moves material even in a world without
+   thermosynthesis. It adds no new migration edge. Observations of
+   [microbial production in hydrothermal plumes](https://www.nature.com/articles/s41467-021-26877-6)
+   motivate this route. Its transport rate is a modelling assumption.
+5. Apply all incoming and outgoing transfers simultaneously. Deposit the
    current local release, producer exudate and shared digestion products
    last. No transferred material moves twice during this step and a cell's
    death cannot support the same selection round.

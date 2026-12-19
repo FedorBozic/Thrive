@@ -14,6 +14,49 @@ using static GdUnit4.Assertions;
 public class MarineChemistryTests
 {
     [TestCase]
+    public void ThermalWorkNeedsAColdReservoirAndHasOneSharedBudget()
+    {
+        var world = CreateWorld();
+        var vent = world.Map.CurrentPatch!;
+        var cache = new AutoEvoGlobalCache(world.WorldSettings);
+        var pressure = cache.TemperatureCompoundPressure;
+        AssertThat(vent.BiomeType == BiomeType.Vents).IsTrue();
+        vent.Biome.ModifyLongTermCondition(Compound.Temperature, new BiomeCompoundProperties { Ambient = 98 });
+        foreach (var patch in vent.Adjacent)
+            patch.Biome.ModifyLongTermCondition(Compound.Temperature, new BiomeCompoundProperties { Ambient = 98 });
+
+        AssertThat(pressure.GetEnergy(vent)).IsEqual(0.0f);
+        foreach (var patch in vent.Adjacent)
+            patch.Biome.ModifyLongTermCondition(Compound.Temperature, new BiomeCompoundProperties { Ambient = 4 });
+
+        AssertThat(pressure.GetEnergy(vent)).IsBetween(2380.0f, 2382.0f);
+        world.WorldSettings.GeologicalActivity = WorldGenerationSettings.GeologicalActivityEnum.Dormant;
+        var dormant = new AutoEvoGlobalCache(world.WorldSettings);
+        AssertThat(dormant.TemperatureCompoundPressure.GetEnergy(vent)).IsLess(pressure.GetEnergy(vent));
+        world.WorldSettings.LAWK = true;
+        AssertThat(new AutoEvoGlobalCache(world.WorldSettings).HasTemperature).IsFalse();
+    }
+
+    [TestCase]
+    public void VentDischargeReachesOnlyTheConnectedOverlyingWater()
+    {
+        var world = CreateWorld();
+        var source = world.Map.CurrentPatch!;
+        source.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(1000, 500);
+        var run = EvolutionLab.Advance(world, 123);
+        var row = run.Results!.ResourceUse.OrganicBalances!.Single(b => b.Patch == source.ID);
+        AssertThat(row.Lifted.Dissolved).IsGreater(0.0);
+        var target = world.Map.Patches[row.Plume.Target];
+        AssertThat(target.IsOceanicPatch()).IsTrue();
+        AssertThat(target.Depth[1]).IsEqual(source.Depth[0]);
+        AssertThat(target.Region == source.Region).IsTrue();
+        AssertThat(source.Adjacent.Contains(target)).IsFalse();
+
+        run = EvolutionLab.Advance(world, 124, disablePlumes: true);
+        AssertThat(run.Results!.ResourceUse.OrganicBalances!.Any(b => b.Lifted != default)).IsFalse();
+    }
+
+    [TestCase]
     public void EventsUseTheAgeOfTheWorld()
     {
         var generation = PatchEventUtils.GenerationAt(750000000);

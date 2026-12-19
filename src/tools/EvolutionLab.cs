@@ -63,6 +63,11 @@ public partial class EvolutionLab : Node
                     case "SulfurRich":
                         settings.HydrogenSulfideLevel = WorldGenerationSettings.CompoundLevel.VeryHigh;
                         break;
+                    case "PondOrigin":
+                        settings.Origin = WorldGenerationSettings.LifeOrigin.Pond;
+                        break;
+                    case "NoThermosynthesis":
+                    case "NoPlume":
                     case "NoHydrolysis":
                     case "FadeNoHydrolysis":
                     case "NoUptake":
@@ -108,7 +113,8 @@ public partial class EvolutionLab : Node
                 FadeGlucose(world, generation);
 
             var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake",
-                scenario is "NoHydrolysis" or "FadeNoHydrolysis");
+                scenario is "NoHydrolysis" or "FadeNoHydrolysis", scenario == "NoThermosynthesis",
+                scenario == "NoPlume");
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
 
             var pause = File.Exists(Path.Combine(directory, "..", "PAUSE"));
@@ -141,13 +147,15 @@ public partial class EvolutionLab : Node
     }
 
     internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false,
-        bool disableOrganicUptake = false, bool disableHydrolysis = false)
+        bool disableOrganicUptake = false, bool disableHydrolysis = false, bool disableThermosynthesis = false,
+        bool disablePlumes = false)
     {
         // Serial steps keep each worker independent of task scheduling. Match the explorer's application order.
         var global = new AutoEvoGlobalCache(world.WorldSettings)
         {
             DisableOrganicUptake = disableOrganicUptake,
             DisableHydrolysis = disableHydrolysis,
+            DisableThermosynthesis = disableThermosynthesis,
         };
         var run = new AutoEvoRun(world, global, seed)
         {
@@ -166,6 +174,7 @@ public partial class EvolutionLab : Node
         run.CalculateAndApplyFinalExternalEffectSizes();
         results.RegisterNewSpeciesForSummary(world);
         results.StorePreviousPopulations(world.Map);
+        results.ResourceUse.DisablePlumes = disablePlumes;
         world.OnTimePassed(1, results);
         run.ApplyAllResults(true);
         ++world.PlayerSpecies.Generation;

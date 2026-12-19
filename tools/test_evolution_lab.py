@@ -12,7 +12,7 @@ from compare_evolution_lab import compare
 from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
-                           invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
+                           habitat_metrics, invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
                            specialist_trials, summarise, uptake_trials, withdrawal_trials)
 
 
@@ -65,6 +65,55 @@ class MineralTests(unittest.TestCase):
         self.data.update(Generation=0, Accounting=None)
         self.assertEqual(0, mineral_metrics(self.data)[0]["FeS"])
         self.assertEqual(({}, []), mineral_metrics(sample(1, [15], [0])))
+
+
+class HabitatTests(unittest.TestCase):
+    def test_column_weights_empty_layers_without_counting_overlapping_vent(self):
+        data = sample(1, [100], [0, 0, 0])
+        data.update(Seed=1, Reservoir=dict(Sites=[
+            dict(ID=0, Region=1, Top=0, Bottom=200),
+            dict(ID=1, Region=1, Top=200, Bottom=1000),
+            dict(ID=2, Region=1, Top=200, Bottom=1000)]))
+        for site, name in zip(data["Patches"], ("IceShelf", "Mesopelagic", "Vents")):
+            site["Biome"] = name
+        data["Patches"][2]["Population"] = {"1": 500}
+        data["Accounting"] = dict(Budgets=[dict(IsPrey=False, Compound="Temperature", Patch=2, Allocated=50),
+                                           dict(IsPrey=True, Compound="Invalid", Patch=0, Allocated=10)])
+        metrics, rows = habitat_metrics(data)
+        self.assertEqual(20, metrics["columnDensity"])
+        self.assertEqual(2, metrics["columnEnergy"])
+        self.assertEqual(500, metrics["ventDensity"])
+        self.assertEqual(50, metrics["heatEnergy"])
+        self.assertEqual(10, rows[0]["Prey"])
+        self.assertEqual(0, rows[2]["columnWeight"])
+        self.assertEqual(({}, []), habitat_metrics(sample(0, [1], [0])))
+
+    def test_plume_debits_source_and_requires_connected_bed(self):
+        sites = [dict(ID=0, Region=0, Top=0, Bottom=100, Adjacent=[1]),
+                 dict(ID=1, Region=0, Top=100, Bottom=110, Adjacent=[0, 2]),
+                 dict(ID=2, Region=0, Top=100, Bottom=110, Adjacent=[1])]
+        biomes = {0: "Epipelagic", 1: "Seafloor", 2: "Vents"}
+        opening = {0: (0, 0), 1: (0, 0), 2: (100, 0)}
+        rows = []
+        for i in range(3):
+            record = dict(Patch=i, Dissolution=0, Plume=dict(Target=0, Fraction=0.5 if i == 2 else 0))
+            for key, value in dict(Opening=opening[i][0], Release=0, Mineralised=[0, 0, 20][i],
+                                   Inflow=[35, 10, 0][i], Outflow=[0, 0, 45][i], Closing=[35, 10, 35][i],
+                                   Lifted=[0, 0, 35][i]).items():
+                record[key] = dict(Dissolved=value, Particulate=0)
+            rows.append(record)
+
+        def audit():
+            return reservoir_rows(sites, opening, {}, RESERVOIR_RATES, rows, biomes=biomes)
+
+        self.assertEqual(35, audit()[2]["liftedDOM"])
+        biomes[1] = "Cave"
+        with self.assertRaises(ValueError):
+            audit()
+        biomes[1] = "Seafloor"
+        rows[2]["Lifted"]["Dissolved"] += 1
+        with self.assertRaises(ValueError):
+            audit()
 
 
 class ReservoirTests(unittest.TestCase):

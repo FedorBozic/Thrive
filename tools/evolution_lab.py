@@ -17,7 +17,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch",
-             "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "Calibration")
+             "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis",
+             "NoPlume", "NoThermosynthesis", "PondOrigin", "Calibration")
 
 
 def publish(path, content):
@@ -586,6 +587,7 @@ def organic_trials(folder, recovery):
 
 # Reconstruct the stock independently of the engine, using only the previous census,
 # the map and the accepted local releases. A missing old ledger is not a zero stock.
+WATER_COLUMN = {"Epipelagic", "IceShelf", "Mesopelagic", "Bathypelagic", "Abyssopelagic"}
 RESERVOIR_RATES = dict(DissolvedLoss=0.20, ParticleLoss=0.05, Dissolution=0.15, Diffusion=0.25, Sinking=0.30)
 COLUMN_TREATMENTS = {
     "Reference": RESERVOIR_RATES,
@@ -672,7 +674,7 @@ def primary_release(sample):
     return exudates
 
 
-def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, hydrolysis=None, exudates=None):
+def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, hydrolysis=None, exudates=None, biomes=None):
     """Audit every source, destination, chemical transformation and final amount."""
     by_id = {s["ID"]: s for s in sites}
     records = {r["Patch"]: r for r in changes}
@@ -720,6 +722,34 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
                 source, target = (i, j) if amount > 0 else (j, i)
                 outflow[source][0] += abs(amount)
                 inflow[target][0] += abs(amount)
+    # Plumes lift only excess remaining after ordinary exchange, before any imports or releases.
+    lifts = {}
+    for i, r in records.items():
+        if biomes is not None and ("Plume" not in r or "Lifted" not in r):
+            raise ValueError("Missing vent plume accounting")
+        if "Plume" not in r:
+            continue
+        target = r["Plume"]["Target"]
+        fraction = r["Plume"]["Fraction"]
+        lift = (0, 0)
+        if not 0 <= fraction <= 1:
+            raise ValueError("Invalid plume fraction")
+        if fraction:
+            s, dest = by_id[i], by_id.get(target)
+            if (not dest or s["Region"] != dest["Region"] or
+                    not 0 <= dest["Top"] < dest["Bottom"] <= s["Top"] < s["Bottom"]):
+                raise ValueError("Invalid plume destination")
+            if biomes is not None and (biomes[i] != "Vents" or biomes[target] not in WATER_COLUMN or not any(
+                    biomes[j] == "Seafloor" and target in by_id[j]["Adjacent"] and
+                    by_id[j]["Region"] == s["Region"] and by_id[j]["Top"] == dest["Bottom"]
+                    for j in s["Adjacent"])):
+                raise ValueError("Disconnected hydrothermal plume")
+            lift = tuple(max(0, mobile[i][k] - outflow[i][k] - mobile[target][k]) * fraction for k in (0, 1))
+            for k in (0, 1):
+                inflow[target][k] += lift[k]
+                outflow[i][k] += lift[k]
+        check_stock(stock_pair(r["Lifted"]), lift, f"patch {i} plume")
+        lifts[i] = lift
     result = {}
     for i, r in records.items():
         d, p = opening[i]
@@ -733,6 +763,9 @@ def reservoir_rows(sites, opening, releases, rates, changes, withdrawals=None, h
         closing = closing[0] + shared + exuded, closing[1]
         check_stock([r["Dissolution"]], [p * rates["Dissolution"]], f"patch {i} dissolution")
         row = dict(patch=i, dissolution=r["Dissolution"], consumedDOM=r.get("Consumed", 0))
+        if i in lifts:
+            row.update(liftedDOM=lifts[i][0], liftedPOM=lifts[i][1], plumeFraction=r["Plume"]["Fraction"],
+                       plumeTarget=r["Plume"]["Target"] if r["Plume"]["Fraction"] else None)
         if "Activity" in r:
             row.update(hydrolysed=digested, sharedDOM=shared, exuded=exuded, capturedPOM=digested * PRIVATE)
         for field, expected in (("Opening", opening[i]), ("Release", release), ("Mineralised", mineralised),
@@ -800,11 +833,11 @@ def reservoir_metrics(sample, previous, patches):
     ledger = sample.get("Reservoir")
     if ledger is None and previous is None:
         return {}, None, []
-    if not ledger or ledger["Version"] not in (1, 2, 3) or ledger["Rates"] != RESERVOIR_RATES:
+    if not ledger or ledger["Version"] not in (1, 2, 3, 4) or ledger["Rates"] != RESERVOIR_RATES:
         raise ValueError("Missing or unsupported organic inventory")
     withdrawals, organic_energy, consumers = {}, 0, 0
     hydrolysis, particle_energy, decomposers, exudates = {}, 0, 0, {}
-    if ledger["Version"] == 3:
+    if ledger["Version"] >= 3:
         check_stock([ledger[k] for k in ("HydrolysableFraction", "PrivateFraction", "ParticleYield",
                                          "ExudationFraction")],
                     [PARTICLE_FRACTION, PRIVATE, PARTICLE_YIELD, EXUDATION], "particle and producer rates")
@@ -827,13 +860,14 @@ def reservoir_metrics(sample, previous, patches):
         releases = {i: (r["dissolved"], r["particulate"]) for i, r in patches.items()}
         if ledger["Version"] >= 2:
             withdrawals, organic_energy, consumers = organic_withdrawals(sample, previous[1])
-        if ledger["Version"] == 3:
+        if ledger["Version"] >= 3:
             if any("Activity" not in row for row in ledger["Changes"]):
                 raise ValueError("Missing particle balance")
             hydrolysis, particle_energy, decomposers = organic_withdrawals(sample, previous[1], True)
             exudates = primary_release(sample)
+        biomes = {i: p["Biome"] for i, p in by_id.items()} if ledger["Version"] >= 4 else None
         changes = reservoir_rows(sites, previous[1], releases, ledger["Rates"], ledger["Changes"], withdrawals,
-                                 hydrolysis, exudates)
+                                 hydrolysis, exudates, biomes)
         for site in sites:
             i = site["ID"]
             row = changes[i]
@@ -847,13 +881,18 @@ def reservoir_metrics(sample, previous, patches):
                    dissolvedFromParticles=math.fsum(r["dissolution"] for r in entries),
                    domExchange=math.fsum(r["InflowDOM"] for r in entries),
                    pomSinking=math.fsum(r["InflowPOM"] for r in entries), reservoirMs=sample["ReservoirMs"])
+    if ledger["Version"] >= 4:
+        metrics.update(liftedDOM=math.fsum(r["liftedDOM"] for r in entries),
+                       liftedPOM=math.fsum(r["liftedPOM"] for r in entries))
+        metrics["domExchange"] = max(0, metrics["domExchange"] - metrics["liftedDOM"])
+        metrics["pomSinking"] = max(0, metrics["pomSinking"] - metrics["liftedPOM"])
     if ledger["Version"] >= 2:
         importers = [s for s in sample["Species"] if s["IsBacteria"] and s["OrganicShare"] > 0]
         metrics.update(consumedDOM=math.fsum(withdrawals.values()), organicEnergy=organic_energy,
                        processingLoss=organic_energy * DOM_PROCESSING / (1 - DOM_PROCESSING),
                        organicConsumers=consumers, importers=len(importers),
                        importerPopulation=sum(s["Population"] for s in importers))
-    if ledger["Version"] == 3:
+    if ledger["Version"] >= 3:
         carriers = [s for s in sample["Species"] if s["IsBacteria"] and s["HydrolaseShare"] > 0]
         if any(not s["OrganicShare"] or s["HydrolaseShare"] > 10 for s in carriers):
             raise ValueError("Inconsistent decomposer allocation")
@@ -1580,6 +1619,44 @@ def calibration_report(output, config):
     print("\n".join(text))
 
 
+def habitat_metrics(sample):
+    """Compare equal samples with equal-area open-ocean columns, without resizing any simulated stocks."""
+    reservoir = sample.get("Reservoir")
+    if not reservoir:
+        return {}, []
+    sites = {s["ID"]: s for s in reservoir["Sites"]}
+    microbes = {s["ID"] for s in sample["Species"]}
+    sources = ("Temperature", "Sunlight", "Hydrogensulfide", "Iron", "Glucose", "Radiation", "DOM", "POM", "Prey")
+    awards = {i: dict.fromkeys(sources + ("Other",), 0.0) for i in sites}
+    for b in (sample.get("Accounting") or {}).get("Budgets", []):
+        key = "Prey" if b["IsPrey"] else b["Compound"]
+        awards[b["Patch"]][key if key in sources else "Other"] += b["Allocated"]
+
+    rows = []
+    for patch in sample["Patches"]:
+        i = patch["ID"]
+        site = sites[i]
+        cells = sum(n for k, n in patch["Population"].items() if int(k) in microbes)
+        # Vents and caves can overlap a water layer in depth. Only the open column has
+        # a defined thickness and a plausible common footprint per horizontal region.
+        thickness = 0
+        if patch["Biome"] in WATER_COLUMN and site["Top"] >= 0:
+            thickness = max(0, site["Bottom"] - site["Top"])
+        rows.append(dict(seed=sample["Seed"], generation=sample["Generation"], patch=i, region=site["Region"],
+                         biome=patch["Biome"], top=site["Top"], bottom=site["Bottom"], columnWeight=thickness,
+                         cellsPerMicrolitre=cells, awarded=math.fsum(awards[i].values()), **awards[i]))
+    metrics = {}
+    depth = sum(r["columnWeight"] for r in rows)
+    if depth:
+        metrics["columnDensity"] = sum(r["cellsPerMicrolitre"] * r["columnWeight"] for r in rows) / depth
+        metrics["columnEnergy"] = math.fsum(r["awarded"] * r["columnWeight"] for r in rows) / depth
+    vents = [r for r in rows if r["biome"] == "Vents"]
+    if vents:
+        metrics["ventDensity"] = statistics.fmean(r["cellsPerMicrolitre"] for r in vents)
+    metrics["heatEnergy"] = math.fsum(r["Temperature"] for r in rows)
+    return metrics, rows
+
+
 def report(output, config):
     if config["scenario"] == "Calibration":
         return calibration_report(output, config)
@@ -1590,6 +1667,8 @@ def report(output, config):
         seed = config["seed"] + i
         rows, previous, lines, last_resources = [], set(), {}, {}
         previous_local = None
+        habitat_buffer = io.StringIO()
+        habitat_writer = None
         mineral_buffer = io.StringIO()
         mineral_writer = None
         reservoir_buffer = io.StringIO()
@@ -1606,6 +1685,13 @@ def report(output, config):
                 raise ValueError(f"Unexpected seed or generation in {folder} at {generation}")
             patches = {}
             row, previous = summarise(sample, previous, lines, last_resources, previous_local, patches)
+            geography, habitats = habitat_metrics(sample)
+            row.update(geography)
+            for entry in habitats:
+                if habitat_writer is None:
+                    habitat_writer = csv.DictWriter(habitat_buffer, fieldnames=entry, lineterminator="\n")
+                    habitat_writer.writeheader()
+                habitat_writer.writerow(entry)
             minerals, balances = mineral_metrics(sample)
             row.update(minerals)
             for entry in balances:
@@ -1634,6 +1720,8 @@ def report(output, config):
             continue
         publish(folder / "generations.jsonl", "".join(json.dumps(r) + "\n" for r in rows))
         publish(folder / "lineages.json", json.dumps(list(lines.values())))
+        if habitat_writer is not None:
+            publish(folder / "habitats.csv", habitat_buffer.getvalue())
         if mineral_writer is not None:
             publish(folder / "minerals.csv", mineral_buffer.getvalue())
         if reservoir_writer is not None:
@@ -1661,7 +1749,8 @@ def report(output, config):
                     "colonialCells", "colonialBiomass", "shannon", "dominance", "volume", "colonies", "designs",
                     "shapeTypes", "predation", "adapted",
                     "singleSource", "multiSource", "Oxygen", "Glucose", "Iron",
-                    "dissolvedIron", "dissolvedSulfide", "FeS"):
+                    "dissolvedIron", "dissolvedSulfide", "FeS", "columnDensity", "ventDensity", "heatEnergy",
+                    "columnEnergy", "liftedDOM", "liftedPOM"):
             if not all(key in w["final"] for w in worlds):
                 continue
             values = [w["final"][key] for w in worlds]

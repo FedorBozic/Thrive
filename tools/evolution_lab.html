@@ -34,6 +34,12 @@ td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#f
 <p>Means across all patches. Sulfide includes dissolved reduced sulfur. Solid deposits are excluded.
 The early-ocean concentration scale is provisional.</p>
 </section>
+<section id="habitats" hidden>
+<div class="bar"><h2>Habitat density and energy</h2><a style="color:#76e6ca" id="habitatCSV">Patch budgets (CSV)</a></div>
+<div id="habitatTable"></div>
+<p>Open water includes ice shelf and pelagic layers, weighted by layer thickness assuming equal horizontal areas.
+Vents and the entire map use equal patch samples. Empty habitats count as zero.</p>
+</section>
 <section id="reservoir" hidden>
 <div class="bar"><h2 id="stockTitle">Organic stocks</h2><a style="color:#76e6ca" id="stockCSV">Stock balances (CSV)</a></div>
 <div id="stockTable"></div><p id="stockNote"></p>
@@ -64,6 +70,8 @@ const el=id=>document.getElementById(id), worlds=data.worlds, focusBox=el('focus
 const fmt=x=>x.toLocaleString('en',Number.isInteger(x)?{}:{maximumSignificantDigits:6});
 el('status').textContent=data.scenario+'   ·   '+data.complete+' / '+data.expected+' complete   ·   '+fmt(data.generations)+' generations';
 const names={richness:'Living species',population:'Sampled cells',
+columnDensity:'Open water (cells/µL)',ventDensity:'Vents (cells/µL)',columnEnergy:'Open-water energy per sample',
+heatEnergy:'Energy from heat',liftedDOM:'Dissolved organics lifted',liftedPOM:'Particle mass lifted',
 meanDensity:'Mean cells/µL',occupiedDensity:'Occupied cells/µL',peakDensity:'Peak cells/µL',occupiedPatches:'Occupied patches',
 biomass:'Structural biomass',biomassPerCell:'Biomass per cell',biomassDominance:'Largest biomass share',
 groups:'Adult group equivalents',colonyGroups:'Mature colony equivalents',colonialCells:'Cells in colonial species',
@@ -197,6 +205,13 @@ function inspect(){
   table('mineralTable',['Generation','Fe(II) (µM)','Sulfide (µM)','Sulfide / Fe(II)','FeS lost (µM)'],
    [[i,fmt(r.dissolvedIron),fmt(r.dissolvedSulfide),r.dissolvedIron?fmt(r.dissolvedSulfide/r.dissolvedIron):'—',
     i?fmt(r.FeS):'—']]);
+ }
+ el('habitats').hidden=!('heatEnergy' in r);
+ if(!el('habitats').hidden){
+  el('habitatCSV').href='world-'+String(w.world).padStart(4,'0')+'/habitats.csv';
+  const value=v=>v==null?'—':fmt(v);
+  table('habitatTable',['All cells/µL','Open water cells/µL','Vent cells/µL','Heat awarded','DOM lifted','POM lifted'],
+   [[r.meanDensity,r.columnDensity,r.ventDensity,r.heatEnergy,r.liftedDOM,r.liftedPOM].map(value)]);
  }
  el('reservoir').hidden=!r.reservoirPatches;
  if(r.reservoirPatches){

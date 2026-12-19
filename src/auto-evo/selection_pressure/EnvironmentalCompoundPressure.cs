@@ -99,6 +99,9 @@ public class EnvironmentalCompoundPressure : SelectionPressure
 
     public override float GetEnergy(Patch patch)
     {
+        if (compound.ID == Compound.Temperature)
+            return HydrothermalFlow.Potential(patch) * energyMultiplier;
+
         return patch.Biome.AverageCompounds[compound.ID].Ambient * energyMultiplier;
     }
 

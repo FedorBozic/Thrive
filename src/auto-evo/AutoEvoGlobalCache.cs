@@ -105,7 +105,7 @@ public class AutoEvoGlobalCache
         TemperatureConversionEfficiencyPressure =
             new CompoundConversionEfficiencyPressure(Compound.Temperature, Compound.Glucose, true, 1.5f);
         TemperatureCompoundPressure = new EnvironmentalCompoundPressure(Compound.Temperature, Compound.Glucose,
-            100, 2.0f);
+            100 * HydrothermalFlow.Activity(worldSettings.GeologicalActivity), 2.0f);
         HasTemperature = !worldSettings.LAWK;
 
         PredatorRoot = new PredatorRoot(2.0f);
@@ -116,4 +116,5 @@ public class AutoEvoGlobalCache
     // Laboratory control for separating the synthesis cost from access to recycled substrates.
     internal bool DisableOrganicUptake { get; init; }
     internal bool DisableHydrolysis { get; init; }
+    internal bool DisableThermosynthesis { get; init; }
 }

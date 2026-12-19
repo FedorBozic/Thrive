@@ -217,10 +217,9 @@ public class GenerateMiche : IRunStep
 
     private void AddTemperatureBranch(Miche parentMiche, AutoEvoGlobalCache globalCache)
     {
-        // TODO: the 60 here should be a constant or explained some other way what the threshold is
-        // As only non-LAWK organelles can use heat, we don't add the temperature miches when LAWK is on
-        if (patch.Biome.TryGetCompound(Compound.Temperature, CompoundAmountType.Biome, out var temperatureAmount) &&
-            temperatureAmount.Ambient > 60 && globalCache.HasTemperature)
+        // Thermosynthesis is a non-LAWK pathway. Uniformly hot water cannot power a thermal cycle.
+        if (globalCache.HasTemperature && !globalCache.DisableThermosynthesis &&
+            globalCache.TemperatureCompoundPressure.GetEnergy(patch) > 0)
         {
             var tempMiche = new Miche(globalCache.TemperatureConversionEfficiencyPressure);
             var tempSessilityMiche = new Miche(globalCache.TemperatureSessilityPressure);

@@ -25,6 +25,9 @@ internal sealed class ResourceUse
     public OrganicReservoir.Balance[]? OrganicBalances { get; private set; }
     public double ReservoirMilliseconds { get; private set; }
 
+    // The laboratory can isolate the thermal budget with normal diffusion but no plume export.
+    internal bool DisablePlumes { get; set; }
+
     public void RecordRelease(int patch, OrganicMatterFlux flux)
     {
         releases[patch] = releases.GetValueOrDefault(patch) +
@@ -77,7 +80,8 @@ internal sealed class ResourceUse
         var patches = world.Map.Patches;
         var balances = OrganicReservoir.Advance(OrganicReservoir.Describe(world.Map),
             patches.ToDictionary(p => p.Key, p => p.Value.CurrentSnapshot.OrganicMatter), releases,
-            OrganicReservoir.Reference, organicConsumption, processing);
+            OrganicReservoir.Reference, organicConsumption, processing,
+            DisablePlumes ? null : HydrothermalFlow.Plumes(world));
         foreach (var balance in balances)
             patches[balance.Patch].CurrentSnapshot.OrganicMatter = balance.Closing;
 

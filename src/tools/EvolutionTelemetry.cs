@@ -29,7 +29,7 @@ internal static class EvolutionTelemetry
             ReservoirMs = results?.ResourceUse.ReservoirMilliseconds ?? 0,
             Reservoir = new
             {
-                Version = 3,
+                Version = 4,
                 Rates = OrganicReservoir.Reference,
                 ResourceSupply.ExudationFraction,
                 ParticulateOrganicPressure.HydrolysableFraction,

@@ -17,7 +17,7 @@ public static class OrganicReservoir
     public static Balance[] Advance(Site[] sites, IReadOnlyDictionary<int, Stock> opening,
         IReadOnlyDictionary<int, Stock> releases, Rates rates,
         IReadOnlyDictionary<int, double>? consumption = null,
-        IReadOnlyDictionary<int, Processing>? processing = null)
+        IReadOnlyDictionary<int, Processing>? processing = null, IReadOnlyDictionary<int, Plume>? plumes = null)
     {
         if (!Fraction(rates.DissolvedLoss) || !Fraction(rates.ParticleLoss) || !Fraction(rates.Dissolution) ||
             !Fraction(rates.Diffusion) || !Fraction(rates.Sinking) || rates.ParticleLoss + rates.Dissolution > 1)
@@ -89,6 +89,27 @@ public static class OrganicReservoir
                 outgoing[i] += transfer;
                 incoming[j] += transfer;
             }
+
+            if (plumes == null || !plumes.TryGetValue(source.ID, out var plume))
+                continue;
+
+            if (!Fraction(plume.Fraction) || !indices.TryGetValue(plume.Target, out int receiver) ||
+                !Below(ordered[receiver], source))
+            {
+                throw new ArgumentException("Invalid hydrothermal plume", nameof(plumes));
+            }
+
+            // Exchange the excess in the source water. Only what survived ordinary export can
+            // enter the plume. Neither this interval's imports nor new production can be lifted.
+            var local = mobile[i];
+            var water = mobile[receiver];
+            var sent = outgoing[i];
+            var lifted = new Stock(
+                Math.Max(0, local.Dissolved - sent.Dissolved - water.Dissolved) * plume.Fraction,
+                Math.Max(0, local.Particulate - sent.Particulate - water.Particulate) * plume.Fraction);
+            outgoing[i] += lifted;
+            incoming[receiver] += lifted;
+            balances[i] = balances[i] with { Plume = plume, Lifted = lifted };
         }
 
         for (int i = 0; i < balances.Length; ++i)
@@ -143,6 +164,8 @@ public static class OrganicReservoir
     public readonly record struct Rates(double DissolvedLoss, double ParticleLoss, double Dissolution,
         double Diffusion, double Sinking);
 
+    public readonly record struct Plume(int Target, double Fraction);
+
     public readonly record struct Processing(double Exuded, double Hydrolysed)
     {
         public double Shared => Hydrolysed * (1 - ParticulateOrganicPressure.PrivateFraction);
@@ -150,5 +173,5 @@ public static class OrganicReservoir
 
     public readonly record struct Balance(int Patch, Stock Opening, Stock Release, Stock Mineralised,
         double Dissolution, Stock Inflow, Stock Outflow, Stock Closing, double Consumed = 0,
-        Processing Activity = default);
+        Processing Activity = default, Plume Plume = default, Stock Lifted = default);
 }

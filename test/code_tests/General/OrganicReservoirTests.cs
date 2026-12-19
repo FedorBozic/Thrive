@@ -10,6 +10,41 @@ using static AutoEvo.OrganicReservoir;
 public class OrganicReservoirTests
 {
     [Fact]
+    public void PlumeExportsOnlyResidualStockOnceAndKeepsParticlesSeparate()
+    {
+        Site[] sites = [new(1, 0, 0, 100, [2]), new(2, 0, 100, 110, [1, 3]), new(3, 0, 100, 110, [2])];
+        var stock = new Dictionary<int, Stock> { [1] = default, [2] = default, [3] = new(200, 100) };
+        var releases = new Dictionary<int, Stock> { [3] = new(40, 20) };
+        var consumption = new Dictionary<int, double> { [3] = 100 };
+        var plumes = new Dictionary<int, Plume> { [3] = new(1, 0.5) };
+        var result = Advance(sites, stock, releases, Reference, consumption, plumes: plumes);
+
+        // 80 residual DOM and 15 dissolved from particles. The bed first receives 95 / 8.
+        Assert.Equal(new Stock(11.875, 0), result[1].Closing);
+        Assert.Equal(new Stock(41.5625, 40), result[2].Lifted);
+        Assert.Equal(result[2].Lifted, result[0].Closing);
+        Assert.Equal(new Stock(81.5625, 60), result[2].Closing);
+        Assert.Equal(235, result.Sum(t => t.Closing.Dissolved + t.Closing.Particulate));
+        var reversed = Advance(sites.Reverse().ToArray(), stock, releases, Reference, consumption, plumes: plumes);
+        Assert.Equal(result, reversed);
+    }
+
+    [Fact]
+    public void PlumesCannotCrossRegionsExportAgainstGradientOrCreateMatter()
+    {
+        Site[] sites = [new(1, 0, 0, 10, []), new(2, 0, 10, 20, []), new(3, 1, 0, 10, [])];
+        var stock = sites.ToDictionary(s => s.ID, _ => new Stock(100, 50));
+        var plumes = new Dictionary<int, Plume> { [2] = new(1, 1) };
+        var result = Advance(sites, stock, new Dictionary<int, Stock>(), Reference, plumes: plumes);
+        Assert.Equal(default, result[1].Lifted);
+        foreach (var invalid in new Plume[] { new(3, 1), new(2, 1), new(1, 1.01), new(1, double.NaN) })
+        {
+            plumes[2] = invalid;
+            Assert.Throws<ArgumentException>(() => Advance(sites, stock, stock, Reference, plumes: plumes));
+        }
+    }
+
+    [Fact]
     public void HydrolysisConsumesParticlesBeforeDecayAndSharesProductsAfterExchange()
     {
         Site[] sites = [new(0, 0, 0, 10, [1]), new(1, 0, 10, 100, [0])];

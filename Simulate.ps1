@@ -3,7 +3,7 @@ param(
     [ValidateRange(1, 10000)][int]$Worlds = 1,
     [ValidateRange(1, 1000000)][int]$Generations = 50,
     [long]$Seed = 1,
-    [ValidateSet("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "Calibration")][string]$Scenario = "Default",
+    [ValidateSet("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "NoPlume", "NoThermosynthesis", "PondOrigin", "Calibration")][string]$Scenario = "Default",
     [ValidateRange(1, 64)][int]$Workers = 1,
     [ValidateRange(1, 1000000)][int]$Checkpoint = 10,
     [string]$Output = (Join-Path $PSScriptRoot ("reports/lab/" + (Get-Date -Format "yyyyMMdd-HHmmss"))),
@@ -14,7 +14,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Scenario = @("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "Calibration") | Where-Object { $_ -eq $Scenario }
+$Scenario = @("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "NoPlume", "NoThermosynthesis", "PondOrigin", "Calibration") | Where-Object { $_ -eq $Scenario }
 if ($Scenario -eq "Calibration" -and !$PSBoundParameters.ContainsKey("Generations")) { $Generations = 6 }
 $arguments = @("$PSScriptRoot/tools/evolution_lab.py", "--output", $Output, "--workers", $Workers)
 if ($ReportOnly) {

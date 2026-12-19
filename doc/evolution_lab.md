@@ -23,6 +23,12 @@ Worlds use consecutive signed 64-bit seeds. `Default` uses normal world settings
 `IronRich` and `SulfurRich` set the iron or hydrogen sulfide level to VeryHigh respectively.
 Use the same seeds in different folders to compare scenarios.
 
+Three controls isolate [hydrothermal effects](auto_evo.md#hydrothermal-energy).
+`NoPlume` retains ordinary exchange, sinking and the shared heat budget.
+`NoThermosynthesis` removes heat as an Auto-Evo food source but keeps plume
+transport. `PondOrigin` selects the normal pond start on the generated map.
+These switches leave the ordinary mutation menu in place.
+
 To separate organic uptake from the synthesis cost and glucose effects,
 run four cases at the same seeds. `Default` enables uptake. `NoUptake`
 removes both organic food niches while retaining stock dynamics, producer
@@ -492,6 +498,22 @@ when estimating release in a crash.
 - Summed release measures throughput. Actual retained material is tracked
   independently in the patch inventory.
 
+### Habitat comparisons
+
+For samples with a reservoir map, `habitats.csv` records each patch's region,
+depth bounds, post-selection cells per microlitre and preceding energy awards
+by source. Heat appears under Temperature. Empty patches remain in the sample.
+The dashboard retains the original equal-patch mean and reports a separate
+vent mean, plus `columnDensity` and `columnEnergy` for the open water column.
+
+For the column, multiply each sample by bottom depth minus top depth and divide
+the sum by total sampled thickness. Assume equal horizontal area for each
+column. Include pelagic layers and ice shelf water. Exclude invalid intervals,
+shelf sediments, continental patches, vents and caves. Their footprints cannot
+be inferred from map coordinates and their depth ranges can overlap.
+If the map has no valid layers the measure is unavailable. Reporting weights
+do not change the size of local inventories, costs or migration decisions.
+
 ### Dissolved mineral accounting
 
 Each world's `minerals.csv` records the biome and cells per microlitre, upwelling,
@@ -509,7 +531,7 @@ telemetry omit this panel.
 
 ### Organic stock accounting
 
-`Reservoir` versions 1 to 3 store the patch graph, depth intervals, rates and
+`Reservoir` versions 1 to 4 store the patch graph, depth intervals, rates and
 closing stocks. After generation zero each record includes one balance per patch,
 including patches with no cells. The reporter reconstructs both pools
 from the previous census, the local release and all connected neighbours.
@@ -527,6 +549,12 @@ patch cohorts at selection. `importers` and `importerPopulation` count
 carrier species and their cells at the later census.
 Only opening stock is present at selection. Do not use closing stock or
 release to estimate availability to that same cohort.
+
+Version 4 records `plumeTarget`, `plumeFraction`, `liftedDOM` and `liftedPOM`
+on the source row. Total inflow and outflow already include this transfer.
+The reporter verifies the route through the local bed, the residual stocks
+and the debit and credit. The diffusion and sinking totals exclude uplift.
+Older versions have no plume flux.
 
 Version 3 also audits `exuded` against net primary awards, checks each
 particle consumer's transporter and enzyme investment and splits
