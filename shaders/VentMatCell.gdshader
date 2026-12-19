@@ -13,6 +13,8 @@ global uniform float microbeFluorescence;
 #include "res://shaders/Cytoplasm.gdshaderinc"
 
 varying vec3 shell;
+varying float colony;
+varying float exposure;
 varying vec2 traits;
 varying float coverage;
 varying float distanceFade;
@@ -27,17 +29,36 @@ void vertex() {
     vec2 centre = transpose(MAT_ROTATION) * (delta - MAT_SIZE * round(delta / MAT_SIZE));
     float detail = ventMatDetail(centre);
     vec2 axis = MODELVIEW_MATRIX[0].xy * vec2(1.0, -1.0);
-    float radius = length(MODELVIEW_MATRIX[1].xyz);
+    float radius = MODELVIEW_MATRIX[1].z;
+    float elevation = max(0.0, MODELVIEW_MATRIX[3].z + bedDistance);
+    float towerHeight = length(MODELVIEW_MATRIX[2].xyz) - radius;
+    colony = towerHeight > 0.001 ? elevation / towerHeight : 0.0;
+    vec2 layer = transpose(MAT_ROTATION) * (MODELVIEW_MATRIX[1].xy * vec2(1.0, -1.0));
+    // Outer cells on the lit side of the column receive more light than the sheltered core.
+    exposure = clamp(0.62 + 0.36 * dot(layer, VENT_KEY.xz) / max(0.001, radius), 0.18, 1.0);
+    bool gel = INSTANCE_CUSTOM.w < -0.5;
     float aspect = length(axis) / radius;
     axis = transpose(MAT_ROTATION) * normalize(axis);
     vec2 side = vec2(-axis.y, axis.x);
 
     // Extend the poles of a low-resolution sphere, then bend and taper it
     // with the same coefficients as the cells painted onto the rock.
-    vec3 unit = vec3(VERTEX.y, -VERTEX.x, VERTEX.z);
+    vec3 unit = gel ? VERTEX : vec3(VERTEX.y, -VERTEX.x, VERTEX.z);
     float along = unit.x + (aspect - 1.0) * clamp(4.0 * unit.x, -1.0, 1.0);
     float pole = (along / aspect) * (along / aspect);
     float across = unit.z * (1.0 - INSTANCE_CUSTOM.y * pole) - INSTANCE_CUSTOM.x * (pole - 0.35);
+    // The same mesh also encloses the colony in two overlapping volumes of hydrated
+    // matrix. Broaden the upper shoulder and break up the outline around the cells.
+    float thickness = 0.74 * radius;
+    if (gel) {
+        float phase = INSTANCE_CUSTOM.z * 6.283185;
+        float bulge = 1.0 + INSTANCE_CUSTOM.y * unit.y + 0.14 * sin(3.8 * unit.x + phase)
+            * cos(3.7 * unit.z + 2.2 * unit.y);
+        along = unit.x * aspect * bulge;
+        across = unit.z * bulge;
+        thickness = INSTANCE_CUSTOM.x;
+    }
+
     // A cell sits on the shelf as a unit. Let the ends follow a gentle incline
     // without draping the membrane down every step in the rock beneath it.
     vec2 local = (axis * along + side * across) * radius;
@@ -45,25 +66,29 @@ void vertex() {
     vec2 uv = p / 256.0 + 0.5 / vec2(textureSize(bedMap, 0));
     vec2 ground = textureLod(bedMap, uv, 0.0).rg;
     float fault = faultHeight(p);
-    float anchor = bedLevel(ground.x - bedDistance, fault) + radius * 0.35;
+    float bottom = bedLevel(ground.x - bedDistance, fault);
+    // Compress the colony as a unit where the shelf approaches the swimming plane.
+    float clearance = 15.0 - bedDistance - bottom;
+    float scale = clamp((clearance - 1.3) / max(0.001, towerHeight), 0.0, 1.0);
+    float anchor = bottom + (towerHeight > 0.001 ? elevation * scale : radius * 0.35);
     float under = textureLod(bedMap, uv + local / 256.0, 0.0).r;
     float limit = 0.34 * length(local);
-    float tilt = clamp((under - ground.x) * 0.5, -limit, limit);
-    float height = anchor + tilt + radius * 0.74 * unit.y;
-    vec2 offset = centre + local;
+    float tilt = towerHeight > 0.001 ? 0.0 : clamp((under - ground.x) * 0.5, -limit, limit);
+    float height = anchor + tilt + thickness * unit.y * scale;
+    vec2 offset = centre + layer + local;
     vec3 point = vec3(offset.x, -offset.y, height);
     VERTEX = point;
     POSITION = projectBed(point, PROJECTION_MATRIX);
 
     // Retain depth testing and full parallax between cells. Use weak perspective
     // within each small shell to avoid radial stretching at the edge of the view.
-    POSITION.xy *= mix(height / anchor, 1.0, LOCAL_PERSPECTIVE);
+    POSITION.xy *= mix(height / anchor, 1.0, gel ? 1.0 : LOCAL_PERSPECTIVE);
     distanceFade = ventMatDistance(bedDistance + anchor, centre / -anchor);
-    if (detail <= 0.0)
+    if (detail <= 0.0 || scale <= 0.0)
         POSITION = vec4(0.0, 0.0, 0.0, 1.0);
 
     vec2 facing = axis * unit.x + side * unit.z;
-    NORMAL = vec3(facing.x, -facing.y, unit.y);
+    NORMAL = vec3(facing.x, -facing.y, gel ? unit.y * radius / thickness : unit.y);
     cellPosition = vec2(along, unit.z);
     shell = vec3(along / aspect, unit.z, unit.y);
     traits = INSTANCE_CUSTOM.zw;
@@ -82,7 +107,9 @@ void fragment() {
         discard;
 
     vec3 n = normalize(vec3(NORMAL.x, NORMAL.z, -NORMAL.y));
-    vec3 eye = normalize(vec3(-VERTEX.x * LOCAL_PERSPECTIVE, -VERTEX.z, VERTEX.y * LOCAL_PERSPECTIVE));
+    bool gel = traits.y < -0.5;
+    float perspective = gel ? 1.0 : LOCAL_PERSPECTIVE;
+    vec3 eye = normalize(vec3(-VERTEX.x * perspective, -VERTEX.z, VERTEX.y * perspective));
     float face = max(dot(n, VENT_KEY), 0.0);
     float grazing = 1.0 - clamp(dot(n, eye), 0.0, 1.0);
     float rim = smoothstep(0.43, 0.91, grazing);
@@ -95,7 +122,7 @@ void fragment() {
     // already filters out individual inclusions, so skip those samples entirely.
     vec2 inner = cellPosition + 0.09 * eye.xz * shell.z;
     float resolved = (1.0 - smoothstep(0.13, 0.42, pixel)) * (1.0 - 0.34 * distanceFade);
-    if (resolved > 0.0) {
+    if (!gel && resolved > 0.0) {
         vec2 q = inner + vec2(19.0, 37.0) * seed;
         vec3 content = packedInterior(q, pixel, length(shell.xy), pigment, 0.48);
         vec4 vesicle = inclusions(q * 1.04, pixel * 1.04, true);
@@ -121,6 +148,29 @@ void fragment() {
     vec3 membrane = mix(vec3(0.085, 0.31, 0.91), scatter, 0.18);
     colour += scatter * (border * (0.055 + 0.21 * face) + 0.23 * specular);
     colour += membrane * rim * (0.32 + 0.48 * face) * resolved;
+    float alpha = 0.34 + 0.12 * seed + 0.35 * border;
+    float sunlit = smoothstep(0.22, 0.8, colony);
+    colour *= 0.74 + (0.05 + 0.36 * exposure) * sunlit;
+    colour += pigment * sunlit * exposure * (0.015 + 0.047 * face);
+    alpha += 0.094 * sunlit;
+
+    if (gel) {
+        // A thin cool glint at grazing angles, with fine suspended material inside.
+        // Keep the centre clear so individual bacteria remain visible through the film.
+        vec2 uv = 0.049 * (p + shell.xy) + seed;
+        float cloud = texture(detailNoise, uv * 0.7).r;
+        float grain = texture(detailNoise, uv * 3.6).r;
+        float fleck = smoothstep(0.67, 0.94, grain * 0.72 + cloud * 0.4);
+        float fringe = smoothstep(0.45, 0.94, grazing + (grain - 0.5) * 0.26);
+        float threads = 1.0 - smoothstep(0.0, 0.08, abs(cloud + grain * 0.17 - 0.56));
+        vec3 matrix = mix(vec3(0.11, 0.58, 0.59), scatter, 0.18);
+        float veil = 0.5 * cloud + 0.45 * grain + 0.2 * threads;
+        colour = matrix * (0.02 + 0.23 * veil + 0.34 * fleck + 0.68 * fringe);
+        colour *= (0.32 + 1.02 * face) * (0.38 + 0.54 * sunlit);
+        colour += vec3(0.46, 0.85, 0.97) * (0.36 * specular * veil + 0.36 * fleck * fringe + 0.10 * threads);
+        alpha = 0.135 + 0.16 * veil + 0.39 * fringe + 0.12 * specular + 0.24 * fleck;
+        alpha *= 1.0 - smoothstep(0.81, 1.0, grazing) * 0.82;
+    }
     colour *= matTransmission(distanceFade);
     float path = clamp((15.0 - bedDistance - VERTEX.z) / 15.0, 0.12, 1.0);
     WaterLight water = sampleWaterLight(p, path, TIME);
@@ -135,5 +185,5 @@ void fragment() {
 
     vec2 flow = p * 0.0007 + drift * vec2(0.004, -0.003);
     ALBEDO = applyWaterHaze(colour, 0.0, flow, flow.yx, vec2(seed));
-    ALPHA = opacity * (0.34 + 0.12 * seed + 0.35 * border) * (1.0 - 0.14 * distanceFade);
+    ALPHA = opacity * min(alpha, 1.0) * (1.0 - 0.14 * distanceFade);
 }

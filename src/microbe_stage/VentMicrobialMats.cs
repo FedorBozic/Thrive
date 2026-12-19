@@ -52,12 +52,14 @@ internal sealed class VentMicrobialMats
     {
         // Deform a shared sphere into the species' curved capsule in the vertex shader.
         // The whole repeating mat is one draw, including the irregular edges of each lobe.
+        // Translucent instances within a MultiMesh are drawn in buffer order, from bed to crown.
+        cells.Sort(static (a, b) => a.SurfaceHeight.CompareTo(b.SurfaceHeight));
         var models = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
             UseColors = true,
             UseCustomData = true,
-            Mesh = new SphereMesh { Radius = 1, Height = 2, RadialSegments = 10, Rings = 5 },
+            Mesh = new SphereMesh { Radius = 1, Height = 2, RadialSegments = 14, Rings = 7 },
             InstanceCount = cells.Count,
         };
 
@@ -126,6 +128,7 @@ internal sealed class VentMicrobialMats
         // Keep placement independent of how many cells we draw for each species.
         var random = new XoShiRo128starstar(seed);
         var details = new XoShiRo128starstar(~seed);
+        var growth = models == null ? null : new XoShiRo128starstar(seed ^ 0x706F6C79);
         for (int z = 0; z < Grid; ++z)
         {
             for (int x = 0; x < Grid; ++x)
@@ -135,7 +138,7 @@ internal sealed class VentMicrobialMats
 
                 var center = new Vector2(x + random.NextSingle(), z + random.NextSingle()) * (Size / Grid);
                 if (Pick(random.NextDouble()) is { } species)
-                    DrawMat(pixels, details, center, species, models);
+                    DrawMat(pixels, details, center, species, models, growth);
             }
         }
 
@@ -145,7 +148,7 @@ internal sealed class VentMicrobialMats
     }
 
     private static void DrawMat(byte[] pixels, Random random, Vector2 center, MicrobeSpecies species,
-        List<Cell>? models)
+        List<Cell>? models, Random? growth)
     {
         var pigment = Photosynthesis.CellPigment(species.Organelles.Organelles);
         var tint = species.Colour.Lerp(new Color(pigment.X, pigment.Y, pigment.Z), pigment.W * 0.8f);
@@ -173,8 +176,12 @@ internal sealed class VentMicrobialMats
 
             var axis = heading.Rotated((random.NextSingle() - 0.5f) * 2.4f);
             float scale = i == 0 ? 1 : 0.62f + random.NextSingle() * 0.48f;
+            int first = models?.Count ?? 0;
             DrawLobe(pixels, random, centres[i], axis, radius * scale, aspect, shape, tint, species.IsBacteria,
                 models);
+
+            if (models != null && growth != null && (i == 0 || growth.NextSingle() < 0.46f))
+                BuildTower(models, models[first], growth);
         }
     }
 
@@ -231,6 +238,61 @@ internal sealed class VentMicrobialMats
         }
     }
 
+    private static void BuildTower(List<Cell> models, Cell founder, Random random)
+    {
+        // Use the cell at the centre of this lobe as the template for every layer, including its
+        // pigment, curvature and taper. Leave channels between towers and vary the width of the crown.
+        var axes = founder.Transform.Basis;
+        float radius = axes.Y.Length();
+        float aspect = axes.X.Length() / radius;
+        float width = radius * MathF.Sqrt(aspect);
+        float spread = width * (1.82f + random.NextSingle() * 1.12f);
+        float height = Math.Min(8.2f, radius * (2.8f + 10.8f * random.NextSingle()));
+        float phase = random.NextSingle() * MathF.Tau;
+        var lean = Vector2.FromAngle(phase) * (0.29f * height);
+        float cap = Math.Min(height * 0.44f, radius * 2.04f);
+        float stalk = height - cap;
+        float top = height + cap + radius;
+
+        // Overlapping volumes of extracellular polymeric substances (EPS) form the narrower
+        // stalk and the lobed cap. A negative fourth component selects the matrix shader.
+        AddLayer(Vector2.Zero, stalk * 0.49f, spread * 0.87f, 1.0f, phase,
+            new Color(stalk * 0.73f, 0.07f, random.NextSingle(), -1));
+        AddLayer(Vector2.Zero, height - cap * 0.38f, spread * 1.23f, 1.15f, phase,
+            new Color(cap * 1.65f, 0.29f, random.NextSingle(), -1));
+
+        // Stagger the cells around the column, then curl out over the cap. Scatter both the
+        // angle and height to break up regular rings without losing the spaces between cells.
+        int sides = (int)MathF.Ceiling(stalk / radius * 2.4f);
+        int crown = (int)MathF.Ceiling(2.4f * MathUtils.Square(spread / width));
+        float angle = phase;
+        for (int i = 0; i < sides + crown; ++i)
+        {
+            angle += 2.4f + (random.NextSingle() - 0.5f) * 0.45f;
+            float t = (i + random.NextSingle()) / sides;
+            float fraction = i < sides ? 0.48f : MathF.Sqrt((i - sides + 0.5f) / crown);
+            float elevation = i < sides ? stalk * t : height + cap * (0.65f - fraction * fraction);
+            float reach = spread * fraction * (0.80f + 0.32f * random.NextSingle());
+            var offset = Vector2.FromAngle(angle) * reach;
+            var traits = founder.Shape;
+            traits.B = random.NextSingle();
+            float size = radius * (0.75f + 0.25f * random.NextSingle());
+            AddLayer(offset, elevation, size, aspect, angle + 1.1f + random.NextSingle(), traits);
+        }
+
+        void AddLayer(Vector2 offset, float elevation, float size, float elongation, float rotation, Color shape)
+        {
+            // Keep a single bed anchor so the whole tower wraps and fades together. The shader
+            // reads the lateral offset from the up axis and the clearance needed from the third axis.
+            offset += lean * (elevation / height);
+            var axis = new Vector3(MathF.Cos(rotation), 0, MathF.Sin(rotation));
+            var basis = new Basis(axis * (size * elongation), new Vector3(offset.X, size, offset.Y),
+                axis.Cross(Vector3.Up) * (size + top));
+            var transform = new Transform3D(basis, founder.Transform.Origin + Vector3.Up * elevation);
+            models.Add(new Cell(transform, founder.Tint, shape));
+        }
+    }
+
     private static void DrawCell(byte[] pixels, Vector2 center, Vector2 axis, float radius, float aspect,
         MorphologySettings shape, Color tint, float variation)
     {
@@ -270,5 +332,9 @@ internal sealed class VentMicrobialMats
         }
     }
 
-    internal readonly record struct Cell(Transform3D Transform, Color Tint, Color Shape);
+    internal readonly record struct Cell(Transform3D Transform, Color Tint, Color Shape)
+    {
+        // Order the outside of the translucent matrix after the cells it encloses.
+        public float SurfaceHeight => Transform.Origin.Y + (Shape.A < 0 ? Shape.R : 0);
+    }
 }

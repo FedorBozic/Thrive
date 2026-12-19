@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Arch.Core.Extensions;
 using Components;
@@ -557,6 +559,12 @@ public class WaterOpticsTests
                 .IsEqual(rock.GetShaderParameter("faultOrigin").AsVector2());
             AssertThat(blur.GetShaderParameter("matView").AsVector3()).IsEqual(new Vector3(270, -280, 45));
 
+            var viewport = plane.GetNode<SubViewport>("BackgroundViewport");
+            settings.MicrobeBackgroundBlurStrength.Value = 0;
+            AssertThat(models.Position.Y).IsEqual(0.0f);
+            settings.MicrobeBackgroundBlurStrength.Value = 1;
+            AssertThat(models.Position.Y).IsEqual(viewport.GetCamera3D().Position.Z);
+
             plane.PlaneOffset = -83;
             plane._Process(0);
             AssertThat(models.Visible).IsFalse();
@@ -624,6 +632,42 @@ public class WaterOpticsTests
         using var second = new VentMicrobialMats(patch).Bake()!;
         AssertThat(first.GetData().AsSpan().SequenceEqual(second.GetData())).IsTrue();
         AssertThat(patch.GetSpeciesGameplayPopulation(round)).IsEqual(100L);
+    }
+
+    [TestCase]
+    public void VentTowersUseTheResidentMorphologyAndLeaveThePaintedMatUnchanged()
+    {
+        var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
+        var resident = SimulationCacheTestFixtures.CreateMicrobe(2, "Resident", "single", "cytoplasm");
+        resident.ModifiableBehaviour.Activity = 0;
+        resident.Morphology = new MorphologySettings(54, 18, -26);
+        resident.Colour = new Color(0.91f, 0.24f, 0.13f);
+        patch.AddSpecies(resident, 20);
+
+        var mats = new VentMicrobialMats(patch);
+        var models = new List<VentMicrobialMats.Cell>();
+        using var paint = mats.Bake()!;
+        using var raised = mats.Bake(models)!;
+        AssertThat(raised.GetData().AsSpan().SequenceEqual(paint.GetData())).IsTrue();
+
+        var first = models[0];
+        AssertThat(first.Transform.Origin.Y).IsEqual(0.0f);
+        AssertThat(first.Shape.R).IsEqual(resident.Morphology.Curvature * 0.0065f);
+        AssertThat(first.Shape.G).IsEqual(resident.Morphology.Taper * 0.006f);
+        AssertThat(first.Tint.R).IsGreater(first.Tint.G);
+        AssertThat(models.Exists(m => m.Shape.A < 0 && m.Transform.Origin.Y > 0)).IsTrue();
+        AssertThat(models.Exists(m => m.Shape.A > 0 && m.Transform.Origin.Y > 0)).IsTrue();
+        AssertThat(models.TrueForAll(m => m.Shape.A < 0 || (m.Shape.R == first.Shape.R &&
+            m.Shape.G == first.Shape.G && m.Tint.R > m.Tint.G))).IsTrue();
+
+        var repeat = new List<VentMicrobialMats.Cell>();
+        using var repeated = new VentMicrobialMats(patch).Bake(repeat);
+        AssertThat(repeat.SequenceEqual(models)).IsTrue();
+        resident.Obsolete = true;
+        models.Clear();
+        AssertThat(new VentMicrobialMats(patch).Bake(models)).IsNull();
+        AssertThat(models.Count).IsEqual(0);
+        AssertThat(patch.GetSpeciesGameplayPopulation(resident)).IsEqual(20L);
     }
 
     private static Patch CreatePatch(string name, BiomeType type, int id)

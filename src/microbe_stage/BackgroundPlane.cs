@@ -108,6 +108,10 @@ public partial class BackgroundPlane : Node3D
         }
     }
 
+    // The blur viewport has a separate camera set back from the origin. Use the same offset
+    // for the terrain and its attached colonies so both retain their height when switching views.
+    private float BackgroundCameraOffset => blurEnabledLastTime ? backgroundSubViewport.GetCamera3D().Position.Z : 0;
+
     public override void _Ready()
     {
         var material = backgroundPlane.MaterialOverride;
@@ -406,6 +410,7 @@ public partial class BackgroundPlane : Node3D
         var models = new MultiMeshInstance3D
         {
             Name = "VentMatCells",
+            Position = Vector3.Up * BackgroundCameraOffset,
             MaterialOverride = matMaterial,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
 
@@ -879,10 +884,9 @@ public partial class BackgroundPlane : Node3D
     private Vector3 TileOffset(Vector2 position, float size)
     {
         // The water plane follows the camera. Cancel that motion in its local XZ plane,
-        // wrapping only by whole tiles. The blur viewport has a separate camera set back
-        // from the origin. Compensate so enabling blur doesn't move the terrain.
-        float offset = blurEnabledLastTime ? backgroundSubViewport.GetCamera3D().Position.Z : 0;
-        return new Vector3(-MathF.IEEERemainder(position.X, size), offset, -MathF.IEEERemainder(position.Y, size));
+        // wrapping only by whole tiles.
+        return new Vector3(-MathF.IEEERemainder(position.X, size), BackgroundCameraOffset,
+            -MathF.IEEERemainder(position.Y, size));
     }
 
     private void UpdateVentHeights(Vector2I center, ShaderMaterial material)
@@ -970,6 +974,9 @@ public partial class BackgroundPlane : Node3D
             return;
 
         blurEnabledLastTime = enabled;
+
+        if (matModels != null)
+            matModels.Position = Vector3.Up * BackgroundCameraOffset;
 
         if (enabled)
         {
