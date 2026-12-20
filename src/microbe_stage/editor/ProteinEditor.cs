@@ -25,8 +25,8 @@ public partial class ProteinEditor : ScrollContainer
 
     public static string Output(OrganelleTemplate system, float level, IBiomeConditions biome)
     {
-        float output = BacterialExpression.Output(level) *
-            BiochemicalHistory.Activity(system.Upgrades?.Development ?? 0);
+        float output = SimulationParameters.Instance.ProcessModifiers.Capacity(level,
+            system.Upgrades?.Development ?? 0);
         var profile = system.Upgrades?.Protein ?? default;
         if (profile == default)
             return output.ToString("F2", CultureInfo.CurrentCulture);

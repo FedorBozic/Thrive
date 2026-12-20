@@ -63,7 +63,7 @@ public static class BacterialExpression
 
     public static float Output(float level)
     {
-        return 2 * level / (1 + level);
+        return level == 1 ? 1 : SimulationParameters.Instance.ProcessModifiers.ExpressionOutput(level);
     }
 
     public static float Output(IReadOnlyOrganelleUpgrades? upgrades)

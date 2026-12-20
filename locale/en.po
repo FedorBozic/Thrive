@@ -4623,6 +4623,138 @@ msgstr "Models"
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr "2D movement mode can be later changed in the options menu at any time"
 
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr "Ambient supply"
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr "The local availability of this input sets the reaction rate relative to its reference level."
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr "External substrate"
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr "The patch must supply this input unless the cell can make it for itself."
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr "Dissolved iron supply"
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr "Only dissolved ferrous iron supports the estimated carbon fixation of this pathway in the patch."
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr "Low-light capture"
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr "Light-harvesting proteins use dim light efficiently. The reaction stops in darkness."
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr "Free storage space"
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr "The cell needs room to store the products of this reaction."
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr "Oxygen and health"
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr "Oxygen levels above the cell’s resistance reduce maximum health."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr "Oxygen resistance upkeep"
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr "Investing in oxygen resistance increases the energy cost of osmoregulation."
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr "Oxygen tolerance"
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr "Oxygen levels above the cell’s resistance slow down reactions."
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr "Pigment efficiency"
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr "The colour of light reaching the cell affects how much energy its pigments can capture."
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr "Pressure and health"
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr "Pressures outside the cell’s tolerance range reduce maximum health. A narrow range matched to the local pressure increases maximum health."
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr "Pressure and osmoregulation"
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr "Pressures outside the cell’s tolerance range increase the energy needed to maintain water and ion balance."
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr "Pressure tolerance"
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr "Pressures outside the cell’s tolerance range slow down reactions."
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr "Light-assisted transport"
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr "Light-driven pumps help the cell take up dilute dissolved organic matter. They cannot supply carbon on their own."
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr "Internal production"
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr "The reaction depends on how quickly the cell can produce its own inputs."
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr "Stored substrate"
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr "The cell can only consume the amount of this input currently in storage."
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr "Temperature and health"
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr "Temperatures outside the cell’s tolerance range reduce maximum health."
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr "Temperature and osmoregulation"
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr "Temperatures outside the cell’s tolerance range increase the energy needed to maintain water and ion balance."
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr "Temperature tolerance"
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr "Temperatures outside the cell’s tolerance range slow down reactions. A narrow range matched to the local temperature boosts reaction speed."
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr "Thermosynthesis"
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr "Heat capture increases up to the optimum temperature and decreases above it."
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr "UV and health"
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr "UV levels above the cell’s resistance reduce maximum health."
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr "UV resistance upkeep"
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr "Investing in UV resistance increases the energy cost of osmoregulation."
+
+msgid "MODIFIER_UV_SPEED"
+msgstr "UV tolerance"
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr "UV levels above the cell’s resistance slow down reactions."
+
 msgid "MODIFY"
 msgstr "Modify"
 
@@ -5606,6 +5738,12 @@ msgstr "Changes:"
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "View the full details of this release on [color=#3796e1][url={0}]GitHub[/url][/color]"
 
+msgid "PATHWAY_DEVELOPMENT"
+msgstr "Pathway development"
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr "A newly evolved pathway runs at a fraction of its full rate. Further development raises its activity."
+
 msgid "PATREON_TOOLTIP"
 msgstr "Visit our Patreon page"
 
@@ -5915,6 +6053,24 @@ msgstr "Project Management Team"
 
 msgid "PROTEINS"
 msgstr "Proteins"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr "Catalytic efficiency"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr "More efficient proteins process more substrate per second. Each improvement gives a smaller gain."
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr "Temperature and pH specialisation"
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr "Specialised proteins work faster near their preferred temperature and pH, but slow down as conditions move away from that optimum."
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr "Substrate specialisation"
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr "High affinity helps proteins bind scarce substrates. Fast turnover is more useful when substrates are abundant."
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "Pull Requests / Programming"
@@ -7038,6 +7194,12 @@ msgstr "Switch to top camera view"
 
 msgid "SYSREQ"
 msgstr "SysRq"
+
+msgid "SYSTEM_EXPRESSION"
+msgstr "System expression"
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
+msgstr "Producing more copies of these proteins increases output. Each additional copy contributes less as the available substrate is shared."
 
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
 msgstr "Tab change blocked while an action is in progress"

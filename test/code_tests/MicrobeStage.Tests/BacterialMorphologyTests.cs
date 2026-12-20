@@ -1,28 +1,36 @@
 ﻿namespace ThriveTest.MicrobeStage;
 
+using System;
 using System.Collections.Generic;
+using System.IO;
 using Godot;
 using Xunit;
 
 public class BacterialMorphologyTests
 {
+    // These tests run without the Godot autoloads. Use the same balance data as the game.
+    private static readonly ProcessModifierRegistry Modifiers = ProcessModifierRegistry.Load(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "process_modifiers.json")));
+
     [Fact]
     public void ProteinQualityAndSpecializationHaveDifferentTradeOffs()
     {
         var baseline = default(ProteinAdaptation);
         var first = baseline with { Quality = 1 };
         var second = baseline with { Quality = 2 };
-        Assert.Equal(1, baseline.Performance(1, 20, 7));
-        Assert.True(second.Catalysis > first.Catalysis);
-        Assert.True(second.Catalysis - first.Catalysis < first.Catalysis - baseline.Catalysis);
+        Assert.Equal(1, Modifiers.Performance(baseline, 1, 20, 7));
+        float firstBonus = Modifiers.Catalysis(first.Quality);
+        float secondBonus = Modifiers.Catalysis(second.Quality);
+        Assert.True(secondBonus > firstBonus);
+        Assert.True(secondBonus - firstBonus < firstBonus - Modifiers.Catalysis(baseline.Quality));
         var affinity = baseline with { Bias = -4 };
         var speed = baseline with { Bias = 4 };
-        Assert.True(affinity.Performance(0.1f, 20, 7) > speed.Performance(0.1f, 20, 7));
-        Assert.True(affinity.Performance(10, 20, 7) < speed.Performance(10, 20, 7));
+        Assert.True(Modifiers.Performance(affinity, 0.1f, 20, 7) > Modifiers.Performance(speed, 0.1f, 20, 7));
+        Assert.True(Modifiers.Performance(affinity, 10, 20, 7) < Modifiers.Performance(speed, 10, 20, 7));
         var adapted = new ProteinAdaptation(0, 0, 4, 25, 8);
-        Assert.True(adapted.Performance(1, 25, 8) > 1);
-        Assert.True(adapted.Performance(1, 80, 8) < 1);
-        Assert.True(adapted.Performance(1, 25, 5) < 1);
+        Assert.True(Modifiers.Performance(adapted, 1, 25, 8) > 1);
+        Assert.True(Modifiers.Performance(adapted, 1, 80, 8) < 1);
+        Assert.True(Modifiers.Performance(adapted, 1, 25, 5) < 1);
     }
 
     [Fact]
@@ -69,10 +77,10 @@ public class BacterialMorphologyTests
     [Fact]
     public void ExpressionHasDiminishingReturnsAndLinearCost()
     {
-        Assert.Equal(1, BacterialExpression.Output(1));
-        Assert.True(BacterialExpression.Output(2) > 1);
-        Assert.True(BacterialExpression.Output(3) - BacterialExpression.Output(2) <
-            BacterialExpression.Output(2) - 1);
+        Assert.Equal(1, Modifiers.ExpressionOutput(1));
+        Assert.True(Modifiers.ExpressionOutput(2) > 1);
+        Assert.True(Modifiers.ExpressionOutput(3) - Modifiers.ExpressionOutput(2) <
+            Modifiers.ExpressionOutput(2) - 1);
         Assert.Equal(15, BacterialExpression.Cost(1, 2));
         Assert.Equal(1, BacterialExpression.Clamp(float.NaN));
         Assert.Equal(BacterialExpression.Maximum, BacterialExpression.Clamp(7));

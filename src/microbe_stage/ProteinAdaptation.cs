@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using SharedBase.Archive;
 
 /// <summary>
@@ -13,7 +14,7 @@ public readonly record struct ProteinAdaptation(int Quality, int Bias, int Local
     public const int MaxQuality = 8;
     public const int MaxFocus = 4;
 
-    public float Catalysis => 1 + 0.6f * Quality / (Quality + 4);
+    public float Catalysis => Quality == 0 ? 1 : SimulationParameters.Instance.ProcessModifiers.Catalysis(Quality);
 
     public static float PatchTemperature(IBiomeConditions biome)
     {
@@ -67,43 +68,14 @@ public readonly record struct ProteinAdaptation(int Quality, int Bias, int Local
 
     public float Performance(float supply, float temperature, float ph)
     {
-        // Saturating substrate response relative to a generalist. The affinity specialist
-        // reaches saturation earlier but its maximum turnover is lower.
-        float focus = Bias / (float)MaxFocus;
-        float turnover = 1 + 0.35f * focus;
-        float binding = 1 + 0.75f * focus;
-        float rate = turnover * (1 + supply) / (binding + supply);
-        float heat = (temperature - Temperature) / 20;
-        float acidity = (ph - Ph) / 1.2f;
-        float match = 1 / (1 + heat * heat + acidity * acidity);
-        return Catalysis * rate * (1 + Local / (float)MaxFocus * (0.65f * match - 0.4f));
+        return SimulationParameters.Instance.ProcessModifiers.Performance(this, supply, temperature, ph);
     }
 
-    public float Factor(BioProcess process, IBiomeConditions biome)
+    public float Factor(BioProcess process, IBiomeConditions biome, List<ProcessModifierEffect>? effects = null)
     {
-        if (Local == 0 && Bias == 0)
+        if (Local == 0 && Bias == 0 && effects == null)
             return Catalysis;
 
-        // Use the limiting external substrate. Cloud amount times density estimates patch
-        // supply. Actual consumption is still constrained by the compounds the cell holds.
-        float supply = float.MaxValue;
-        if (Bias != 0)
-        {
-            foreach (var (input, demand) in process.Inputs)
-            {
-                if (input.ID is Compound.ATP or Compound.Temperature ||
-                    !biome.TryGetCompound(input.ID, CompoundAmountType.Biome, out var available))
-                {
-                    continue;
-                }
-
-                float amount = input.IsEnvironmental ? available.Ambient / Math.Max(0.001f, demand) :
-                    available.Density * available.Amount / 5;
-                supply = Math.Min(supply, Math.Max(0, amount));
-            }
-        }
-
-        // At this crossover both strategies have the same rate.
-        return Performance(supply == float.MaxValue ? 8.0f / 7 : supply, PatchTemperature(biome), biome.Ph);
+        return SimulationParameters.Instance.ProcessModifiers.ProteinFactor(this, process, biome, effects);
     }
 }

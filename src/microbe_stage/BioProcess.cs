@@ -51,6 +51,14 @@ public class BioProcess : RegistryType
     [JsonIgnore]
     public override ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.BioProcess;
 
+    /// <summary>
+    ///   Optional responses specific to this reaction. Common ambient and pigment effects are implicit.
+    /// </summary>
+    [JsonProperty(Required = Required.DisallowNull)]
+    public IReadOnlyList<string> Modifiers { get; init; } = [];
+
+    internal ProcessModifierLinks ModifierLinks { get; private set; }
+
     public static object ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         return SimulationParameters.Instance.GetBioProcess(ReadInternalName(reader, version));
@@ -105,6 +113,8 @@ public class BioProcess : RegistryType
         {
             Outputs[simulationParameters.GetCompoundDefinition(entry.Key)] = entry.Value;
         }
+
+        ModifierLinks = simulationParameters.ProcessModifiers.ResolveLinks(this);
     }
 
     public override void ApplyTranslations()

@@ -362,78 +362,16 @@ public static class MicrobeEnvironmentalToleranceCalculations
 
     public static float CalculateSliderOsmoregulationModifier(float oxygenResistance, float uvResistance)
     {
-        float result = 0;
+        if (oxygenResistance <= 0 && uvResistance <= 0)
+            return 0;
 
-        if (oxygenResistance > 0)
-        {
-            result += Math.Min(Constants.TOLERANCE_OXYGEN_OSMOREGULATION_COST_MAX,
-                oxygenResistance * Constants.TOLERANCE_OXYGEN_OSMOREGULATION_MODIFIER);
-        }
-
-        if (uvResistance > 0)
-        {
-            result += Math.Min(Constants.TOLERANCE_UV_OSMOREGULATION_COST_MAX,
-                uvResistance * Constants.TOLERANCE_UV_OSMOREGULATION_MODIFIER);
-        }
-
-        return result;
+        return SimulationParameters.Instance.ProcessModifiers.Tolerances.ResistanceCost(oxygenResistance, uvResistance);
     }
 
-    public static ResolvedMicrobeTolerances ResolveToleranceValues(in ToleranceResult data)
+    public static ResolvedMicrobeTolerances ResolveToleranceValues(in ToleranceResult data,
+        List<ProcessModifierEffect>? effects = null)
     {
-        var result = default(ResolvedMicrobeTolerances);
-
-        result.ProcessSpeedModifier = 1;
-        result.HealthModifier = 1;
-        result.OsmoregulationModifier = 1;
-        result.SliderOsmoregulationAdditionalModifier =
-            CalculateSliderOsmoregulationModifier(data.OxygenResistance, data.UVResistance);
-
-        var temperatureScore = (float)data.TemperatureScore;
-        if (temperatureScore < 1)
-        {
-            result.ProcessSpeedModifier *=
-                Math.Max(Constants.TOLERANCE_TEMPERATURE_SPEED_MODIFIER_MIN, temperatureScore);
-
-            result.OsmoregulationModifier *= Math.Min(Constants.TOLERANCE_TEMPERATURE_OSMOREGULATION_MAX,
-                2 - temperatureScore);
-
-            result.HealthModifier *= Math.Max(Constants.TOLERANCE_TEMPERATURE_HEALTH_MIN, temperatureScore);
-        }
-        else if (data.TemperatureScore > 1)
-        {
-            result.ProcessSpeedModifier *=
-                Math.Max(Constants.TOLERANCE_TEMPERATURE_SPEED_BUFF_MAX, temperatureScore);
-        }
-
-        var pressureScore = (float)data.PressureScore;
-        if (pressureScore < 1)
-        {
-            result.ProcessSpeedModifier *=
-                Math.Max(Constants.TOLERANCE_PRESSURE_SPEED_MODIFIER_MIN, pressureScore);
-            result.OsmoregulationModifier *=
-                Math.Min(Constants.TOLERANCE_PRESSURE_OSMOREGULATION_MAX, 2 - pressureScore);
-            result.HealthModifier *= Math.Max(Constants.TOLERANCE_PRESSURE_HEALTH_MIN, pressureScore);
-        }
-        else if (data.PressureScore > 1)
-        {
-            result.HealthModifier *= Math.Max(Constants.TOLERANCE_PRESSURE_HEALTH_BUFF_MAX, pressureScore);
-        }
-
-        var oxygenScore = (float)data.OxygenScore;
-        if (oxygenScore < 1)
-        {
-            result.HealthModifier *= Math.Max(Constants.TOLERANCE_OXYGEN_HEALTH_MIN, oxygenScore);
-            result.ProcessSpeedModifier *=
-                Math.Max(Constants.TOLERANCE_OXYGEN_SPEED_MODIFIER_MAX, oxygenScore);
-        }
-
-        var uvScore = (float)data.UVScore;
-        if (uvScore < 1)
-        {
-            result.HealthModifier *= Math.Max(Constants.TOLERANCE_UV_HEALTH_MIN, uvScore);
-            result.ProcessSpeedModifier *= Math.Max(Constants.TOLERANCE_UV_SPEED_MODIFIER_MAX, uvScore);
-        }
+        var result = SimulationParameters.Instance.ProcessModifiers.Tolerances.Resolve(data, effects);
 
 #if DEBUG
         if (result.OsmoregulationModifier <= MathUtils.EPSILON)

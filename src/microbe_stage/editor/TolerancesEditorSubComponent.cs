@@ -968,10 +968,9 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
             percentageFormat.FormatSafe(Math.Round(oxygenResistanceWithOrganelles * 100, 1));
 
         oxygenResistanceOsmoregulationCostLabelContainer.Visible = CurrentTolerances.OxygenResistance > 0;
-        oxygenResistanceOsmoregulationCostLabel.Text =
-            percentageFormat.FormatSafe(Math.Round(Math.Min(
-                    Constants.TOLERANCE_OXYGEN_OSMOREGULATION_COST_MAX, CurrentTolerances.OxygenResistance) * 100 *
-                Constants.TOLERANCE_OXYGEN_OSMOREGULATION_MODIFIER), 1);
+        var oxygenCost = MicrobeEnvironmentalToleranceCalculations.CalculateSliderOsmoregulationModifier(
+            CurrentTolerances.OxygenResistance, 0);
+        oxygenResistanceOsmoregulationCostLabel.Text = percentageFormat.FormatSafe(Math.Round(oxygenCost * 100, 1));
 
         // Epsilon is subtracted here to avoid -0 triggering this
         if (oxygenResistanceWithOrganelles < requiredOxygenResistance - MathUtils.EPSILON)
@@ -1022,10 +1021,9 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
         uvResistanceTotalLabel.Text = percentageFormat.FormatSafe(Math.Round(uvResistanceWithOrganelles * 100, 1));
 
         uvResistanceOsmoregulationCostLabelContainer.Visible = CurrentTolerances.UVResistance > 0;
-        uvResistanceOsmoregulationCostLabel.Text =
-            percentageFormat.FormatSafe(Math.Round(
-                Math.Min(Constants.TOLERANCE_UV_OSMOREGULATION_COST_MAX, CurrentTolerances.UVResistance) * 100 *
-                Constants.TOLERANCE_UV_OSMOREGULATION_MODIFIER), 1);
+        var uvCost = MicrobeEnvironmentalToleranceCalculations.CalculateSliderOsmoregulationModifier(
+            0, CurrentTolerances.UVResistance);
+        uvResistanceOsmoregulationCostLabel.Text = percentageFormat.FormatSafe(Math.Round(uvCost * 100, 1));
 
         if (uvResistanceWithOrganelles < requiredUVResistance - MathUtils.EPSILON)
         {

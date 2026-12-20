@@ -1123,7 +1123,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         ref var cellProperties = ref player.Get<CellProperties>();
 
         heatAccumulationBar.UpdateHeat(Math.Max(cellProperties.Temperature, 0), ReadTemperature(null),
-            Constants.THERMOPLAST_MIN_ATP_TEMPERATURE, Constants.OPTIMAL_THERMOPLAST_TEMPERATURE,
+            Constants.THERMOPLAST_MIN_ATP_TEMPERATURE,
+            SimulationParameters.Instance.ProcessModifiers.Environment.OptimalTemperature,
             Constants.THERMOPLAST_MAX_ATP_TEMPERATURE, Constants.THERMOPLAST_GUI_MAX_TEMPERATURE);
 
         if (!float.IsNaN(previousTemperature))

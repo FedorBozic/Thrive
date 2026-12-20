@@ -62,13 +62,7 @@ public readonly record struct BiochemicalHistory(int Sunlit, bool Sulfide, bool 
 
     public static float Activity(int stage)
     {
-        return stage switch
-        {
-            1 => 0.2f,
-            2 => 0.45f,
-            3 => 0.75f,
-            _ => 1,
-        };
+        return SimulationParameters.Instance.ProcessModifiers.PathwayActivity(stage);
     }
 
     public static int NextStage(int inherited, int current, bool freebuild)

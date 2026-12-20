@@ -85,7 +85,7 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
         }
 
         var result = new List<TweakedProcess>(source.Count);
-        float output = BacterialExpression.Output(level) * BiochemicalHistory.Activity(Development);
+        float output = SimulationParameters.Instance.ProcessModifiers.Capacity(level, Development);
         foreach (var item in source)
         {
             var process = item;

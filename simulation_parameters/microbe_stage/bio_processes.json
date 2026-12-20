@@ -342,6 +342,9 @@
   "bacterial_rhodopsin": {
     "Name": "RHODOPSIN",
     "Pigment": "Purple",
+    "Modifiers": [
+      "pumpTransport"
+    ],
     "Inputs": {
       "sunlight": 1
     },
@@ -364,6 +367,10 @@
   "bacterial_photoferrotrophy": {
     "Name": "PHOTOFERROTROPHY",
     "Pigment": "Purple",
+    "Modifiers": [
+      "lightAntenna",
+      "ferrousIronSupply"
+    ],
     "Inputs": {
       "sunlight": 1,
       "carbondioxide": 0.081,
