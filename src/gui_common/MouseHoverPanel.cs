@@ -42,8 +42,14 @@ public partial class MouseHoverPanel : PanelContainer
         int categoryCount = categoryControls.Count;
         for (int i = 0; i < categoryCount; ++i)
         {
-            if (categoryControls[i] is not MouseHoverCategory category)
+            var item = categoryControls[i];
+            if (item is not MouseHoverCategory category)
+            {
+                if (item is Control { Visible: true })
+                    ++visibleEntriesCount;
+
                 continue;
+            }
 
             var entriesCount = category.VisibleEntriesCount;
             category.Visible = entriesCount > 0;
@@ -55,6 +61,12 @@ public partial class MouseHoverPanel : PanelContainer
         }
 
         nothingHereContainer.Visible = visibleEntriesCount <= 0;
+    }
+
+    public void AddReport(Control report)
+    {
+        categoriesContainer.AddChild(report);
+        categoryControls = categoriesContainer.GetChildren();
     }
 
     public void AddCategory(string internalName, LocalizedString displayName)

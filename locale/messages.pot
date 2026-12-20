@@ -1374,6 +1374,22 @@ msgstr ""
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr ""
 
+#: ../src/microbe_stage/gui/ChemicalSampleReport.cs:79
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ChemicalSampleReport.cs:80
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ChemicalSampleReport.cs:90
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ChemicalSampleReport.cs:91
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
+
 #: ../src/microbe_stage/HUDBottomBar.tscn:109
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr ""
@@ -1735,10 +1751,6 @@ msgstr ""
 
 #: ../src/microbe_stage/HUDBottomBar.tscn:96
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
-msgstr ""
-
-#: ../src/microbe_stage/MicrobeHUD.cs:155
-msgid "COMPOUNDS_COLON"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CompoundBalanceDisplay.cs:142
@@ -10124,6 +10136,38 @@ msgstr ""
 
 #: ../src/gui_common/CreditsScroll.cs:547
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:84
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:83
+msgid "SURVEY_CELLS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:79
+msgid "SURVEY_DENSITY"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:85
+msgid "SURVEY_ENERGY"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:193
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:194
+msgid "SURVEY_ENERGY_LAST"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:244
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:109
+msgid "SURVEY_RANGE"
 msgstr ""
 
 #: ../src/thriveopedia/pages/wiki/mechanics/ThriveopediaMechanicsRootPage.tscn:123

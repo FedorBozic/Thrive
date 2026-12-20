@@ -1029,6 +1029,18 @@ msgstr "Cheat menu"
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Macroscopic Requirements"
 
+msgid "CHEMICAL_ANALYSIS"
+msgstr "Chemical analysis"
+
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Local cloud density   {0} a.u."
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr "Your cell’s {0} storage is full."
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr "Your cell’s {0} storage is {1}% full."
+
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Show / hide cell processes"
 
@@ -1289,9 +1301,6 @@ msgstr "Balance at Max Speed"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Show / hide compounds"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Compounds:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(fills storage in {0} s)"
@@ -7317,6 +7326,30 @@ msgstr "Sunlight"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Supporters"
+
+msgid "SURVEY_BIOMASS"
+msgstr "Biomass share"
+
+msgid "SURVEY_CELLS"
+msgstr "Cell share"
+
+msgid "SURVEY_DENSITY"
+msgstr "Local density"
+
+msgid "SURVEY_ENERGY"
+msgstr "Energy mix"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr "Energy sources · Auto-Evo estimate"
+
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Energy sources · Last Auto-Evo"
+
+msgid "SURVEY_HUNTING"
+msgstr "Predation"
+
+msgid "SURVEY_RANGE"
+msgstr "Occupied patches · {0}"
 
 msgid "SURVIVAL_TITLE"
 msgstr "Survival"

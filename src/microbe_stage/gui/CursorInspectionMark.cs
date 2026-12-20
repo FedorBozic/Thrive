@@ -30,7 +30,7 @@ public partial class CursorInspectionMark : Node2D
         cell = nearest != Entity.Null && nearest.Has<CellProperties>();
     }
 
-    public void Track(Camera3D camera, MouseHoverPanel panel, bool active, float delta)
+    public void Track(Camera3D camera, MouseHoverPanel panel, Control healthBar, bool active, float delta)
     {
         if (!active || !hasReadings)
         {
@@ -49,7 +49,7 @@ public partial class CursorInspectionMark : Node2D
 
         var toLocal = GetParent<Control>().GetGlobalTransformWithCanvas().AffineInverse();
         var centre = pointer;
-        radius = 6;
+        radius = target == Entity.Null ? 13 + 5 * (1 - reveal) : 6;
         if (target != Entity.Null)
         {
             if (!target.IsAliveAndHas<WorldPosition>())
@@ -89,16 +89,29 @@ public partial class CursorInspectionMark : Node2D
         if (!panel.Size.IsEqualApprox(size))
             panel.Size = size;
 
-        float reach = radius + 13 + 3 * (1 - reveal);
+        float reach = radius + (target == Entity.Null || cell ? 42 : 13) + 3 * (1 - reveal);
         side = Position.X + reach + size.X + 4 <= space.End.X ? 1 : -1;
         float x = side > 0 ? reach : -reach - size.X;
         float anchorX = Position.X + side * reach;
-        float y = Math.Clamp(CockpitPanel.InverseY(new Vector2(anchorX, Position.Y - radius), space.Size) - 9,
-            space.Position.Y + 4,
+        float anchorHeight = target == Entity.Null || cell ? 18 : 9;
+        float lift = cell ? MathF.Min(radius, 22) : radius;
+        float top = CockpitPanel.InverseY(new Vector2(anchorX, Position.Y - lift), space.Size) - anchorHeight;
+        if (cell && side > 0 && healthBar.IsVisibleInTree())
+        {
+            var gauges = toLocal * CockpitPanel.GetHudRect(healthBar);
+            if (anchorX + size.X > gauges.Position.X)
+            {
+                top = MathF.Min(top, gauges.Position.Y - size.Y - 6);
+                anchorHeight = Math.Clamp(CockpitPanel.InverseY(new Vector2(anchorX, Position.Y - lift), space.Size)
+                    - MathF.Max(top, 4), 18, MathF.Max(18, size.Y - 12));
+            }
+        }
+
+        float y = Math.Clamp(top, space.Position.Y + 4,
             MathF.Max(space.Position.Y + 4, space.End.Y - size.Y - 4));
         panel.Position = new Vector2(Math.Clamp(Position.X + x, space.Position.X + 4,
             MathF.Max(space.Position.X + 4, space.End.X - size.X - 4)), y);
-        var anchor = panel.Position + new Vector2(side > 0 ? 0 : size.X, 9);
+        var anchor = panel.Position + new Vector2(side > 0 ? 0 : size.X, anchorHeight);
         leaderEnd = CockpitPanel.ProjectPoint(anchor, space.Size) - Position;
         Show();
         QueueRedraw();
@@ -113,9 +126,21 @@ public partial class CursorInspectionMark : Node2D
     private void DrawMark(Color colour, float width)
     {
         bool arcs = cell || target == Entity.Null;
-        if (arcs)
+        if (target == Entity.Null)
         {
-            float sweep = (cell ? 0.43f : 0.73f) * (0.6f + 0.4f * reveal);
+            DrawCircle(Vector2.Zero, 1.5f, colour, true, -1, true);
+            for (int i = 0; i < 12; ++i)
+            {
+                float angle = i * MathF.PI / 6;
+                var axis = Vector2.FromAngle(angle);
+                DrawLine(axis * (radius + 2), axis * (radius + (i % 3 == 0 ? 6 : 3)), colour, width, true);
+                if (i % 3 == 0)
+                    DrawArc(Vector2.Zero, radius, angle + 0.17f, angle + 1.4f, 12, colour, width, true);
+            }
+        }
+        else if (arcs)
+        {
+            float sweep = 0.43f * (0.6f + 0.4f * reveal);
             DrawArc(Vector2.Zero, radius, -sweep, sweep, 14, colour, width, true);
             DrawArc(Vector2.Zero, radius, MathF.PI - sweep, MathF.PI + sweep, 14, colour, width, true);
         }
@@ -125,7 +150,7 @@ public partial class CursorInspectionMark : Node2D
         }
 
         var start = arcs ? new Vector2(side * radius, 0) : Vector2.Zero;
-        var elbow = leaderEnd - new Vector2(side * 4, 0);
+        var elbow = leaderEnd - new Vector2(side * (target == Entity.Null || cell ? 20 : 4), 0);
         DrawLine(start, elbow, colour, width, true);
         DrawLine(elbow, leaderEnd, colour, width, true);
     }
