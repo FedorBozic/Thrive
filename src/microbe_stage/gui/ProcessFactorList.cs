@@ -44,6 +44,9 @@ public partial class ProcessFactorList : VBoxContainer
         {
             Add(source.Definition.Name, Number(source.BaseRate) + "  →  " + Rate(source.Rate), Colors.White,
                 Localization.Translate("PROCESS_SOURCE_HELP"));
+            if (source.Volume != 1)
+                AddMultiplier(Localization.Translate("CELL_SIZE"), source.Volume);
+
             ShowEffects(source.Effects, ProcessModifierTarget.SystemOutput);
         }
 

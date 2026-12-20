@@ -137,7 +137,7 @@ public static class MicrobeEnvironmentalToleranceCalculations
                 totalPressureToleranceChange += pressureToleranceChange;
             }
 
-            totalUvPenalty += Constants.TOLERANCE_UV_HEX_DEBUFF * organelleDefinition.HexCount;
+            totalUvPenalty += UltravioletExposure(organelles[i]);
         }
 
         // apply specialization bonus
@@ -189,7 +189,7 @@ public static class MicrobeEnvironmentalToleranceCalculations
                 totalPressureToleranceChange += pressureToleranceChange;
             }
 
-            totalUvPenalty += Constants.TOLERANCE_UV_HEX_DEBUFF * organelleDefinition.HexCount;
+            totalUvPenalty += UltravioletExposure(organelle);
         }
 
         // apply specialization bonus
@@ -226,8 +226,7 @@ public static class MicrobeEnvironmentalToleranceCalculations
             {
                 var cellSizeLabelValue = result.GetValueOrDefault(cellSizeLabel, 0);
 
-                result[cellSizeLabel] =
-                    cellSizeLabelValue - organelle.Definition.HexCount * Constants.TOLERANCE_UV_HEX_DEBUFF;
+                result[cellSizeLabel] = cellSizeLabelValue - UltravioletExposure(organelle);
             }
 
             var organelleDefinition = organelle.Definition;
@@ -262,7 +261,7 @@ public static class MicrobeEnvironmentalToleranceCalculations
             {
                 if (modifier == ToleranceModifier.UV)
                 {
-                    totalEffect -= organelleTemplate.Definition.HexCount * Constants.TOLERANCE_UV_HEX_DEBUFF;
+                    totalEffect -= UltravioletExposure(organelleTemplate);
                 }
 
                 var organelleDefinition = organelleTemplate.Definition;
@@ -400,6 +399,17 @@ public static class MicrobeEnvironmentalToleranceCalculations
 #endif
 
         return result;
+    }
+
+    private static float UltravioletExposure(IReadOnlyPositionedOrganelle system)
+    {
+        if (system.BacterialGeometry is { } geometry)
+        {
+            return system.Definition.InternalName == "cytoplasm" ?
+                geometry.Area * Constants.TOLERANCE_UV_HEX_DEBUFF : 0;
+        }
+
+        return system.Definition.HexCount * Constants.TOLERANCE_UV_HEX_DEBUFF;
     }
 
     private static void ApplyResultMinimums(ref ToleranceValues resolvedTolerances)

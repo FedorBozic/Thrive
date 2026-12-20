@@ -45,7 +45,8 @@ public class RepairAtpDeficit : IMutationStrategy<Species>
             if (!ownedOrganelleDefinitions.Contains(definition) || !CanPlaceInMicrobeStage(definition) ||
                 (lawk && !definition.LAWK) || definition.Unique || (parent.IsBacteria && definition.RequiresNucleus) ||
                 definition.IsIncompatibleWithMembrane(parent.MembraneType) ||
-                (!parent.IsBacteria && definition.MPCost > mp) || !definition.HasDefaultProcessOutput(atp))
+                (!parent.IsBacteria && definition.MPCost > mp) ||
+                !definition.HasDefaultProcessOutput(atp, parent.IsBacteria))
             {
                 continue;
             }

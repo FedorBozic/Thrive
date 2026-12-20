@@ -13,6 +13,9 @@ public partial class CellEditorComponent
     [ArchiveAllowedMethod]
     private void OnOrganelleAdded(OrganelleTemplate organelle)
     {
+        if (organelle.Definition.HasNucleusFeature)
+            UpdateBacterialGeometry();
+
         organelleDataDirty = true;
         cellPreview.MarkLayoutDirty();
     }
@@ -20,6 +23,9 @@ public partial class CellEditorComponent
     [ArchiveAllowedMethod]
     private void OnOrganelleRemoved(OrganelleTemplate organelle)
     {
+        if (organelle.Definition.HasNucleusFeature)
+            UpdateBacterialGeometry();
+
         organelleDataDirty = true;
         cellPreview.MarkLayoutDirty();
     }
@@ -212,6 +218,7 @@ public partial class CellEditorComponent
             new Hex(0, 0), 0), hexTemporaryMemory, hexTemporaryMemory2);
         Rigidity = 0;
         morphology = default;
+        UpdateBacterialGeometry();
         Colour = Colors.White;
 
         if (!IsMulticellularEditor)
@@ -230,6 +237,7 @@ public partial class CellEditorComponent
         Membrane = data.OldMembrane;
         Rigidity = data.OldMembraneRigidity;
         morphology = data.OldMorphology;
+        UpdateBacterialGeometry();
         Colour = data.OldMembraneColour;
 
         foreach (var organelle in data.OldEditedMicrobeOrganelles)

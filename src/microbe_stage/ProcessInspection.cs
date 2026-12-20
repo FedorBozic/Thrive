@@ -96,8 +96,9 @@ public sealed class ProcessInspection
 
                 var effects = new List<ProcessModifierEffect>(2);
                 registry.Capacity(organelle.Upgrades?.Expression ?? 1, organelle.Upgrades?.Development ?? 0, effects);
-                Sources.Add(new Source(organelle.Definition, ProcessSystem.GetUnexpressedProcesses(organelle)[j].Rate,
-                    contribution.Rate, effects));
+                float volume = contribution.Process.ScalesWithCytoplasm ? organelle.BacterialGeometry?.Volume ?? 1 : 1;
+                float capacity = ProcessSystem.GetUnexpressedProcesses(organelle)[j].Rate;
+                Sources.Add(new Source(organelle.Definition, capacity / volume, contribution.Rate, effects, volume));
             }
         }
     }
@@ -152,5 +153,5 @@ public sealed class ProcessInspection
     }
 
     public sealed record Source(OrganelleDefinition Definition, float BaseRate, float Rate,
-        List<ProcessModifierEffect> Effects);
+        List<ProcessModifierEffect> Effects, float Volume);
 }

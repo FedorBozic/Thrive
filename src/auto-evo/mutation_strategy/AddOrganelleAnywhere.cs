@@ -12,13 +12,18 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
 {
     private readonly Direction direction;
     private readonly OrganelleDefinition[] allOrganelles;
+    private readonly OrganelleDefinition[] bacterialSystems;
 
-    public AddOrganelleAnywhere(Func<OrganelleDefinition, bool> criteria, Direction direction = Direction.Neutral)
+    public AddOrganelleAnywhere(Func<OrganelleDefinition, bool> criteria, Direction direction = Direction.Neutral,
+        Func<BioProcess, bool>? reaction = null)
     {
         allOrganelles = SimulationParameters.Instance.GetAllOrganelles().Where(criteria).Where(CanPlaceInMicrobeStage)
             .ToArray();
 
         this.direction = direction;
+        bacterialSystems = reaction == null ? allOrganelles :
+            allOrganelles.Where(o => o.RunnableProcesses.Any(p => !p.Process.EukaryoticOnly && reaction(p.Process)))
+                .ToArray();
     }
 
     public bool Repeatable => true;
@@ -30,7 +35,7 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
     {
         return new AddOrganelleAnywhere(
             organelle => Enumerable.Any(organelle.RunnableProcesses, proc => proc.Process.Inputs.ContainsKey(compound)),
-            direction);
+            direction, p => p.Inputs.ContainsKey(compound));
     }
 
     public static AddOrganelleAnywhere ThatUseCompound(Compound compound, Direction direction
@@ -44,7 +49,8 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
     public static AddOrganelleAnywhere ThatCreateCompound(CompoundDefinition compound,
         Direction direction = Direction.Neutral)
     {
-        return new AddOrganelleAnywhere(organelle => organelle.HasDefaultProcessOutput(compound), direction);
+        return new AddOrganelleAnywhere(organelle => organelle.HasDefaultProcessOutput(compound), direction,
+            p => p.Outputs.ContainsKey(compound));
     }
 
     public static AddOrganelleAnywhere ThatCreateCompound(Compound compound,
@@ -61,7 +67,8 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
     {
         return new AddOrganelleAnywhere(organelle => Enumerable.Any(organelle.RunnableProcesses, proc =>
             proc.Process.Inputs.ContainsKey(fromCompound) &&
-            proc.Process.Outputs.ContainsKey(toCompound)), direction);
+            proc.Process.Outputs.ContainsKey(toCompound)), direction,
+            p => p.Inputs.ContainsKey(fromCompound) && p.Outputs.ContainsKey(toCompound));
     }
 
     // ReSharper restore InvokeAsExtensionMethod
@@ -188,9 +195,10 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
         if (mp <= 0 || (!baseMicrobeSpecies.IsBacteria && mp < Constants.ORGANELLE_CHEAPEST_COST))
             return null;
 
-        var candidateCount = Math.Min(allOrganelles.Length, Constants.AUTO_EVO_ORGANELLE_ADD_ATTEMPTS);
+        var pool = baseMicrobeSpecies.IsBacteria ? bacterialSystems : allOrganelles;
+        var candidateCount = Math.Min(pool.Length, Constants.AUTO_EVO_ORGANELLE_ADD_ATTEMPTS);
         Span<int> candidateIndices = stackalloc int[candidateCount];
-        SelectCandidateIndices(allOrganelles.Length, candidateIndices, random);
+        SelectCandidateIndices(pool.Length, candidateIndices, random);
 
         var mutated = new List<Mutant>();
 
@@ -202,7 +210,7 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
         // Iterate randomly selected organelles
         foreach (var i in candidateIndices)
         {
-            var organelle = allOrganelles[i];
+            var organelle = pool[i];
 
             // Important to not accidentally add non-LAWK organelles in a LAWK game
             if (!organelle.LAWK && lawk)

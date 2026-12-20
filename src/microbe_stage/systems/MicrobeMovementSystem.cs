@@ -244,7 +244,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
                 // This is calculated similarly to the regular movement cost for consistency
                 // TODO: is it fine for this to be so punishing? By taking the base movement cost here even though
                 // the cell is not moving (this could take just the portion of strain multiplier that is above 1)
-                var strainCost = Constants.BASE_MOVEMENT_ATP_COST * organelles.Maintenance * delta * strainMultiplier
+                var strainCost = Constants.BASE_MOVEMENT_ATP_COST * organelles.SwimmingCost() * delta * strainMultiplier
                     * energyCostMultiplier;
 
                 compounds.TakeCompound(Compound.ATP, strainCost);
@@ -290,7 +290,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
 
         // Length is multiplied here so that cells that set very slow movement speed don't need to pay the entire
         // movement cost
-        var cost = Constants.BASE_MOVEMENT_ATP_COST * organelles.Maintenance * length * delta * strainMultiplier *
+        var cost = Constants.BASE_MOVEMENT_ATP_COST * organelles.SwimmingCost() * length * delta * strainMultiplier *
             energyCostMultiplier;
 
         var got = compounds.TakeCompound(Compound.ATP, cost);

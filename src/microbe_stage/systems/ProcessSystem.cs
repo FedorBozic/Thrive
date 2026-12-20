@@ -5,6 +5,7 @@
 namespace Systems;
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -43,6 +44,11 @@ using World = Arch.Core.World;
 [RuntimeCost(26)]
 public partial class ProcessSystem : BaseSystem<World, float>
 {
+    // Registry lists are immutable after resolution. Cache only the variants which differ, keyed
+    // by the original recipe (including upgrade overrides) and the bounded volume slider.
+    private static readonly ConcurrentDictionary<(List<TweakedProcess> Source, float Volume), List<TweakedProcess>>
+        BacterialRecipes = new();
+
 #if CHECK_USED_STATISTICS
     private readonly List<ProcessStatistics> usedStatistics = new();
 #endif
@@ -200,7 +206,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// </summary>
     public static Dictionary<string, OrganelleEfficiency> ComputeOrganelleProcessEfficiencies(
         IEnumerable<OrganelleDefinition> organelles, BiomeConditions biome,
-        ResolvedMicrobeTolerances environmentTolerances, float specializationFactor, CompoundAmountType amountType)
+        ResolvedMicrobeTolerances environmentTolerances, float specializationFactor, CompoundAmountType amountType,
+        BacterialGeometry? geometry = null)
     {
         if (specializationFactor <= 0)
             throw new ArgumentException("Specialization factor must be positive", nameof(specializationFactor));
@@ -213,7 +220,9 @@ public partial class ProcessSystem : BaseSystem<World, float>
         {
             var info = new OrganelleEfficiency(organelle);
 
-            foreach (var process in organelle.RunnableProcesses)
+            var recipes = geometry == null ? organelle.RunnableProcesses :
+                GetBacterialProcesses(organelle.RunnableProcesses, geometry.Volume);
+            foreach (var process in recipes)
             {
                 info.Processes.Add(CalculateProcessMaximumSpeed(process, speedModifier, biome, amountType, false));
             }
@@ -1076,9 +1085,42 @@ public partial class ProcessSystem : BaseSystem<World, float>
     internal static List<TweakedProcess> GetUnexpressedProcesses(IReadOnlyPositionedOrganelle organelle)
     {
         var definition = organelle.Definition;
-        return organelle.Upgrades is { } upgrades ?
+        var source = organelle.Upgrades is { } upgrades ?
             definition.GetUpgradeProcesses(upgrades) ?? definition.RunnableProcesses :
             definition.RunnableProcesses;
+        return organelle.BacterialGeometry is { } geometry ? GetBacterialProcesses(source, geometry.Volume) : source;
+    }
+
+    internal static List<TweakedProcess> GetBacterialProcesses(List<TweakedProcess> source, float volume = 1)
+    {
+        bool filter = false;
+        bool scale = false;
+        foreach (var recipe in source)
+        {
+            filter |= recipe.Process.EukaryoticOnly;
+            scale |= recipe.Process.ScalesWithCytoplasm;
+        }
+
+        if (!filter && (!scale || volume == 1))
+            return source;
+
+        return BacterialRecipes.GetOrAdd((source, scale ? volume : 1), static key =>
+        {
+            var result = new List<TweakedProcess>(key.Source.Count);
+            foreach (var recipe in key.Source)
+            {
+                if (recipe.Process.EukaryoticOnly)
+                    continue;
+
+                var process = recipe;
+                if (recipe.Process.ScalesWithCytoplasm)
+                    process.Rate *= key.Volume;
+
+                result.Add(process);
+            }
+
+            return result;
+        });
     }
 
     private static void CalculateSimplePartOfEnergyBalance(IReadOnlyList<OrganelleTemplate> organelles,
@@ -1109,7 +1151,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
         }
 
         FinalizeSimplePartOfEnergyBalance(environmentTolerances, membrane, includeMovementCost, isPlayerSpecies,
-            worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption);
+            worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption,
+            organelleCount > 0 ? organelles[0].BacterialGeometry : null);
     }
 
     private static void CalculateSimplePartOfEnergyBalance(IReadOnlyCollection<IReadOnlyOrganelleTemplate> organelles,
@@ -1129,15 +1172,18 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         var speedModifier = environmentTolerances.ProcessSpeedModifier * specializationFactor;
 
+        BacterialGeometry? geometry = null;
         foreach (var organelle in organelles)
         {
+            geometry = organelle.BacterialGeometry;
             AddOrganelleATPBalance(biome, onlyMovementInDirection, includeMovementCost, amountType, supplyLimits,
                 cache, result, organelle, speedModifier, ref processATPProduction, ref processATPConsumption,
                 ref movementATPConsumption, ref maintenance);
         }
 
         FinalizeSimplePartOfEnergyBalance(environmentTolerances, membrane, includeMovementCost, isPlayerSpecies,
-            worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption);
+            worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption,
+            geometry);
     }
 
     private static void AddOrganelleATPBalance(IBiomeConditions biome, Vector3 onlyMovementInDirection,
@@ -1176,10 +1222,12 @@ public partial class ProcessSystem : BaseSystem<World, float>
     private static void FinalizeSimplePartOfEnergyBalance(ResolvedMicrobeTolerances environmentTolerances,
         MembraneType membrane, bool includeMovementCost, bool isPlayerSpecies, WorldGenerationSettings worldSettings,
         EnergyBalanceInfoSimple result, float maintenance, float movementATPConsumption, float processATPProduction,
-        float processATPConsumption)
+        float processATPConsumption, BacterialGeometry? geometry)
     {
-        maintenance = Math.Max(1, maintenance);
-        var baseMovement = Constants.BASE_MOVEMENT_ATP_COST * maintenance;
+        if (geometry == null)
+            maintenance = Math.Max(1, maintenance);
+
+        var baseMovement = Constants.BASE_MOVEMENT_ATP_COST * (geometry?.Swimming ?? maintenance);
         result.BaseMovement += baseMovement;
 
         if (includeMovementCost)

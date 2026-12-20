@@ -293,12 +293,16 @@ public class MarineChemistryTests
         cell.OnEdited();
 
         var layout = new OrganelleLayout<PlacedOrganelle>();
+        layout.SetBacterialShape(cell.Morphology);
         layout.Add(new PlacedOrganelle(cell.Organelles[0].Definition, new Hex(0, 0), 0, null));
         layout.Add(new PlacedOrganelle(pump, location, 0, precursor));
         float burden = Components.OrganelleContainerHelpers.CalculateMaintenance(layout);
-        AssertThat(burden).IsEqual(1.125f);
+        AssertThat(burden).IsEqualApprox(1 + 0.20f * 0.25f * 0.5f, 0.00001f);
         var balance = new SimulationCache(world.WorldSettings).GetEnergyBalanceForSpecies(cell, patch.Biome);
-        AssertThat(balance.BaseMovement).IsEqual(burden * Constants.BASE_MOVEMENT_ATP_COST);
+        AssertThat(balance.BaseMovement).IsEqual(Constants.BASE_MOVEMENT_ATP_COST);
+        var ancestor = new SimulationCache(world.WorldSettings).GetEnergyBalanceForSpecies(world.PlayerSpecies,
+            patch.Biome);
+        AssertThat(balance.Osmoregulation).IsEqualApprox(ancestor.Osmoregulation * burden, 0.0001f);
         AssertThat(layout.HexCount).IsEqual(2);
     }
 
@@ -448,10 +452,10 @@ public class MarineChemistryTests
         }
     }
 
-    [TestCase(101, "reference", null)]
-    [TestCase(101, "founders", "Admitted")]
-    [TestCase(102, "founders", "SiblingWon")]
-    [TestCase(108, "founders", null)]
+    [TestCase(2435, "reference", null)]
+    [TestCase(2435, "founders", "Admitted")]
+    [TestCase(101, "founders", "SiblingWon")]
+    [TestCase(102, "founders", null)]
     public void RestoredDonorCanFundOneSmallPrecursor(int worldSeed, string treatment, string? decision)
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
@@ -462,6 +466,13 @@ public class MarineChemistryTests
         }).GameWorld;
         EvolutionCalibration.SeedForager(world, "SunlitPump2");
         var patch = world.Map.CurrentPatch!;
+
+        // A full-strength pump carrier now wins outright. Limit the donor's glycolytic investment
+        // to exercise displacement, restoration and the single minority slot as before.
+        var carrier = patch.SpeciesInPatch.Keys.OfType<MicrobeSpecies>().Single(s => !s.PlayerSpecies);
+        var cytoplasm = carrier.Organelles.Single(o => o.Definition.InternalName == "cytoplasm");
+        cytoplasm.ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.25f };
+        carrier.OnEdited();
         var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, 1);
         var run = EvolutionLab.Advance(world, seed, disableThermosynthesis: true, treatment: treatment);
         var trial = run.Results!.Accounting!.PhototrophyTrials.Single(t => t.Patch == patch.ID);

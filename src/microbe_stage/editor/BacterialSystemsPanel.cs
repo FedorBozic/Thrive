@@ -314,7 +314,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             bool active = items.Count > 0;
             row.Plus.Visible = !active;
             row.Plus.Disabled = !available || selection!.Locked;
-            row.Minus.Visible = active;
+            row.Minus.Visible = active && definition.InternalName != "cytoplasm";
             row.Minus.Disabled = systems.Count <= 1;
             row.Count.Visible = active;
             bool precursor = active && items[0].Upgrades?.Development == 1;

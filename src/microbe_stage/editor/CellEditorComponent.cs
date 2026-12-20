@@ -375,7 +375,7 @@ public partial class CellEditorComponent :
 
     public bool HasNucleus => PlacedUniqueOrganelles.Any(d => ReferenceEquals(d, nucleus));
 
-    public override bool HasIslands =>
+    public override bool HasIslands => !EditingSystems &&
         editedMicrobeOrganelles.GetIslandHexes(islandResults, islandsWorkMemory1, islandsWorkMemory2,
             islandsWorkMemory3) > 0;
 
@@ -569,6 +569,7 @@ public partial class CellEditorComponent :
 
             editedMicrobeOrganelles = newLayout;
 
+            UpdateBacterialGeometry();
             if (Editor.EditedCellProperties != null)
             {
                 UpdateGUIAfterLoadingSpecies(Editor.EditedBaseSpecies);
@@ -935,6 +936,7 @@ public partial class CellEditorComponent :
         Membrane = properties!.MembraneType;
         Rigidity = properties.MembraneRigidity;
         morphology = (properties as MicrobeSpecies)?.Morphology ?? default;
+        editedMicrobeOrganelles.SetBacterialShape(properties.IsBacteria ? morphology : null);
         Colour = properties.Colour;
 
         if (!IsMulticellularEditor)
@@ -1019,6 +1021,7 @@ public partial class CellEditorComponent :
             editedProperties.ModifiableOrganelles.AddFast(organelleToAdd, hexTemporaryMemory, hexTemporaryMemory2);
         }
 
+        editedProperties.IsBacteria = !HasNucleus;
         if (shouldUpdatePosition)
         {
             editedProperties.RepositionToOrigin();
@@ -1032,9 +1035,6 @@ public partial class CellEditorComponent :
             editedProperties.CellTypeSpecializationBonus = MicrobeInternalCalculations.CalculateSpecializationBonus(
                 editedProperties.ModifiableOrganelles, definitionCountWorkMemory);
         }
-
-        // Update bacteria status
-        editedProperties.IsBacteria = !HasNucleus;
 
         if (IsMulticellularEditor || IsMacroscopicEditor)
         {
@@ -1340,7 +1340,8 @@ public partial class CellEditorComponent :
 
         var result =
             ProcessSystem.ComputeOrganelleProcessEfficiencies(organelles, Editor.CurrentPatch.Biome,
-                CalculateLatestTolerances(), specialization, CompoundAmountType.Current);
+                CalculateLatestTolerances(), specialization, CompoundAmountType.Current,
+                editedMicrobeOrganelles.BacterialGeometry);
 
         UpdateOrganelleEfficiencies(result);
     }
@@ -1354,6 +1355,7 @@ public partial class CellEditorComponent :
             throw new InvalidOperationException("can't reset cell when not freebuilding");
 
         var oldEditedMicrobeOrganelles = new OrganelleLayout<OrganelleTemplate>();
+        oldEditedMicrobeOrganelles.SetBacterialShape(editedMicrobeOrganelles.BacterialGeometry?.Shape);
         var oldMembrane = Membrane;
 
         foreach (var organelle in editedMicrobeOrganelles)
@@ -2046,9 +2048,16 @@ public partial class CellEditorComponent :
             ApplyMorphology(morphology);
     }
 
+    private void UpdateBacterialGeometry()
+    {
+        editedMicrobeOrganelles.SetBacterialShape(!IsMulticellularEditor && !IsMacroscopicEditor && !HasNucleus ?
+            morphology : null);
+    }
+
     private void ApplyMorphology(MorphologySettings value)
     {
         morphology = value;
+        UpdateBacterialGeometry();
         UpdateMorphologyControls(value);
         cellPreview.ApplyMorphology(value);
         RefreshSystems();
@@ -2947,6 +2956,9 @@ public partial class CellEditorComponent :
         if (ReferenceEquals(definition, nucleus))
         {
             var transition = new List<EditorAction> { action };
+            foreach (var (system, position) in BacterialSystemLayout.NucleusMoves(editedMicrobeOrganelles, addition))
+                transition.Add(CreateOrganelleMoveAction(system, position, system.Orientation));
+
             foreach (var system in editedMicrobeOrganelles)
             {
                 if (system.ModifiableUpgrades is not { } old || (old.Expression == 1 && old.Protein == default))
@@ -2976,7 +2988,7 @@ public partial class CellEditorComponent :
         if (!EditingSystems || CanCancelAction)
             return;
 
-        if (!BacterialSystemLayout.TryRemove(editedMicrobeOrganelles, target, out var relocate))
+        if (!BacterialSystemLayout.CanRemove(editedMicrobeOrganelles, target))
         {
             Editor.OnInvalidAction();
             return;
@@ -2987,11 +2999,7 @@ public partial class CellEditorComponent :
         if (removal == null)
             return;
 
-        var action = relocate == null ?
-            new CombinedEditorAction(removal) :
-            new CombinedEditorAction(removal,
-                CreateOrganelleMoveAction(relocate, target.Position, relocate.Orientation));
-        EnqueueAction(action);
+        EnqueueAction(new CombinedEditorAction(removal));
     }
 
     private void OnOrganelleToPlaceSelected(string organelle)

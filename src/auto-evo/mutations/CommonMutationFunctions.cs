@@ -162,8 +162,27 @@ public static class CommonMutationFunctions
         Direction direction, MicrobeSpecies newSpecies, List<Hex> workMemory1, List<Hex> workMemory2,
         HashSet<Hex> workMemory3, Random random)
     {
-        var position = GetOrganellePosition(strategy, organelle, newSpecies.Organelles, direction,
-            workMemory1, workMemory3, random);
+        OrganelleTemplate? position;
+        if (newSpecies.IsBacteria)
+        {
+            if (FindSystem(newSpecies, organelle) >= 0)
+                return false;
+
+            position = new OrganelleTemplate(organelle, default, 0);
+            if (!BacterialSystemLayout.FindSpace(newSpecies.Organelles, position))
+                return false;
+
+            if (ReferenceEquals(organelle, Nucleus))
+            {
+                foreach (var (system, target) in BacterialSystemLayout.NucleusMoves(newSpecies.Organelles, position))
+                    system.Position = target;
+            }
+        }
+        else
+        {
+            position = GetOrganellePosition(strategy, organelle, newSpecies.Organelles, direction,
+                workMemory1, workMemory3, random);
+        }
 
         // We return early as not being able to add an organelle is not a critical failure
         if (position == null)
@@ -177,7 +196,10 @@ public static class CommonMutationFunctions
             foreach (var system in newSpecies.Organelles)
             {
                 if (system.ModifiableUpgrades != null)
+                {
                     system.ModifiableUpgrades.Expression = 1;
+                    system.ModifiableUpgrades.Protein = default;
+                }
             }
 
             newSpecies.IsBacteria = false;

@@ -13,7 +13,7 @@ public class MicrobeEditorTests
         using var fixture = new MicrobeEditorTestFixture(false);
         var ancestor = fixture.Template("cytoplasm", 0);
         fixture.Seed(ancestor);
-        AssertThat(BacterialSystemLayout.TryRemove(fixture.Layout, ancestor, out _)).IsFalse();
+        AssertThat(BacterialSystemLayout.CanRemove(fixture.Layout, ancestor)).IsFalse();
         foreach (var name in new[] { "flagellum", "pilus", "chromatophore", "chromatophore", "nucleus" })
         {
             var addition = fixture.Template(name, 0);
@@ -35,20 +35,27 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
-    public void BacterialBridgeRemovalIsOneReversibleEdit()
+    public void RemovingInternalSystemPreservesAnchorUntilNucleusPlacement()
     {
         using var fixture = new MicrobeEditorTestFixture(false);
         var left = fixture.Template("cytoplasm", -1);
         var bridge = fixture.Template("rusticyanin", 0);
         var right = fixture.Template("pilus", 1, rotation: 3);
         fixture.Seed(left, bridge, right);
-        AssertThat(BacterialSystemLayout.TryRemove(fixture.Layout, bridge, out var relocate)).IsTrue();
-        AssertThat(ReferenceEquals(relocate, right)).IsTrue();
-        fixture.Perform(new CombinedEditorAction(fixture.Removal(0), fixture.Movement(1, 0, 3)));
-        fixture.AssertLayout(left, fixture.Template("pilus", 0, rotation: 3));
+        AssertThat(BacterialSystemLayout.CanRemove(fixture.Layout, left)).IsFalse();
+        AssertThat(BacterialSystemLayout.CanRemove(fixture.Layout, bridge)).IsTrue();
+        fixture.Perform(new CombinedEditorAction(fixture.Removal(0)));
+        fixture.AssertLayout(left, right);
         fixture.Undo();
         fixture.AssertLayout(left, bridge, fixture.Template("pilus", 1, rotation: 3));
         fixture.Redo();
+        AssertThat(fixture.Layout.GetIslandHexes([], [], [], new Queue<Hex>())).IsGreater(0);
+        var nucleus = fixture.Template("nucleus", 0);
+        AssertThat(BacterialSystemLayout.FindSpace(fixture.Layout, nucleus)).IsTrue();
+        foreach (var (system, position) in BacterialSystemLayout.NucleusMoves(fixture.Layout, nucleus))
+            system.Position = position;
+
+        fixture.Layout.Add(nucleus);
         AssertThat(fixture.Layout.GetIslandHexes([], [], [], new Queue<Hex>())).IsEqual(0);
     }
 

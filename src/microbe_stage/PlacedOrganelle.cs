@@ -27,7 +27,8 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
     private Vector3 cachedExternalPosition = Vector3.Zero;
     private float internalLayoutScale = 1;
 
-    public PlacedOrganelle(OrganelleDefinition definition, Hex position, int orientation, OrganelleUpgrades? upgrades)
+    public PlacedOrganelle(OrganelleDefinition definition, Hex position, int orientation, OrganelleUpgrades? upgrades,
+        BacterialGeometry? bacterialGeometry = null)
     {
         Definition = definition;
         Position = position;
@@ -35,6 +36,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
 
         // Upgrades must be applied before initializing the components
         ModifiableUpgrades = upgrades;
+        BacterialGeometry = bacterialGeometry;
 
         InitializeComponents();
 
@@ -56,6 +58,8 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
     }
 
     public OrganelleDefinition Definition { get; }
+
+    public BacterialGeometry? BacterialGeometry { get; set; }
 
     public Hex Position { get; set; }
 
@@ -445,6 +449,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
         return new PlacedOrganelle(Definition, Position, Orientation, compoundsLeft.CloneShallow(),
             ModifiableUpgrades?.Clone())
         {
+            BacterialGeometry = BacterialGeometry,
             WasSplit = WasSplit,
             IsDuplicate = IsDuplicate,
             SisterOrganelle = SisterOrganelle,

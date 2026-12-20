@@ -30,8 +30,8 @@ public static class BacterialExpression
 
     public static OrganelleTemplate? InheritedSystem(MicrobeSpecies parent, OrganelleTemplate system)
     {
-        // Old saves may contain multiple copies. Prefer the original position, with a fallback
-        // for systems relocated by automatic repacking or removed and acquired again.
+        // Only external attachments use a physical location. An internal system inherits its
+        // enzyme investment even after removal and reacquisition at a different inventory address.
         OrganelleTemplate? fallback = null;
         for (int i = 0; i < parent.Organelles.Count; ++i)
         {
@@ -39,7 +39,7 @@ public static class BacterialExpression
             if (original.Definition != system.Definition)
                 continue;
 
-            if (original.Position == system.Position)
+            if ((parent.IsBacteria && !system.Definition.PositionedExternally) || original.Position == system.Position)
                 return original;
 
             fallback ??= original;
@@ -76,22 +76,37 @@ public static class BacterialExpression
         return Math.Round(15.0 * Math.Abs(previous - next), 2);
     }
 
-    // A partially expressed system should not incur the movement and maintenance cost of a
-    // whole extra hex. Full complements retain their original costs. Extra copies compete
-    // for protein and membrane capacity. Keep the ancestral one-unit minimum on the total.
+    // In the ancestral bacterium, envelope maintenance accounts for 0.90 units and enzyme upkeep
+    // for 0.10. Additional proteins use the same linear investment as the existing capacity budget.
+    // These are balance weights. The live and predicted maintenance bills use the same modifier.
     public static float Maintenance(IReadOnlyPositionedOrganelle system)
     {
         var upgrades = system.Upgrades;
+        if (system.BacterialGeometry is { } geometry)
+        {
+            return BacterialMaintenance(system.Definition, geometry, upgrades);
+        }
+
         if (upgrades == null)
             return system.Definition.HexCount;
 
         return system.Definition.HexCount * Math.Min(1, upgrades.Expression * BiochemicalHistory.Investment(upgrades));
     }
 
+    public static float BacterialMaintenance(OrganelleDefinition definition, BacterialGeometry geometry,
+        IReadOnlyOrganelleUpgrades? upgrades)
+    {
+        float envelope = definition.InternalName == "cytoplasm" ? 0.90f * geometry.Area : 0;
+        float investment = (upgrades?.Expression ?? 1) * BiochemicalHistory.Investment(upgrades);
+        return envelope + BacterialPhysiology.Demand(definition, geometry.Volume).Enzymes * investment;
+    }
+
     // Half of the construction budget is fixed scaffolding, the rest scales with protein synthesis.
     public static float Construction(IReadOnlyPositionedOrganelle system)
     {
-        return 0.5f * (1 + (system.Upgrades?.Expression ?? 1)) * BiochemicalHistory.Investment(system.Upgrades);
+        float scale = system.Definition.InternalName == "cytoplasm" ? system.BacterialGeometry?.Volume ?? 1 : 1;
+        return scale * 0.5f * (1 + (system.Upgrades?.Expression ?? 1)) *
+            BiochemicalHistory.Investment(system.Upgrades);
     }
 
     public static void AddComposition(IReadOnlyPositionedOrganelle system, Dictionary<Compound, float> result)

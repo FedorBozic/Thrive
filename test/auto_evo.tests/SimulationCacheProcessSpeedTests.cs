@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using AutoEvo;
 using GdUnit4;
+using Systems;
 using static GdUnit4.Assertions;
 
 /// <summary>
@@ -10,6 +13,110 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class SimulationCacheProcessSpeedTests
 {
+    [TestCase(-50)]
+    [TestCase(0)]
+    [TestCase(100)]
+    public void BacterialVolumeScalesOnePathwayAcrossEditorInspectorAndAutoEvo(int volumeChange)
+    {
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1081, "Volume", "single", "cytoplasm");
+        var ancestor = species.Clone(true);
+        species.Morphology = new MorphologySettings(0, 0, 0, volumeChange);
+        species.OnEdited();
+        float volume = species.Morphology.RelativeVolume;
+        AssertThat(species.Physiology.ProteinLoad).IsEqualApprox(0.10f, 0.00001f);
+        AssertThat(species.NominalStorageCapacity).IsEqual(ancestor.NominalStorageCapacity * volume);
+        VerifyThroughput(species, CytoplasmRate() * volume);
+        VerifyThroughput(ancestor, CytoplasmRate());
+
+        var biome = SimulationCacheTestFixtures.CreateBiome();
+        var cache = SimulationCacheTestFixtures.CreateCache();
+        var balance = new EnergyBalanceInfoFull();
+        var neutral = new ResolvedMicrobeTolerances { ProcessSpeedModifier = 1, OsmoregulationModifier = 1 };
+        ProcessSystem.ComputeEnergyBalanceFull(species.Organelles, biome, neutral, 1, species.MembraneType,
+            Godot.Vector3.Zero, true, false, cache.WorldSettings, CompoundAmountType.Biome, null, null, balance);
+        AssertThat(balance.TotalProduction).IsEqualApprox(2.4f * volume, 0.00001f);
+        AssertThat(balance.BaseMovement).IsEqualApprox(MathF.Pow(volume, 2.0f / 3), 0.00001f);
+        if (volumeChange == 0)
+        {
+            AssertThat(balance.FinalBalance).IsEqualApprox(0.4f, 0.00001f);
+            AssertThat(balance.FinalBalanceStationary).IsEqualApprox(1.4f, 0.00001f);
+        }
+
+        var inspection = ProcessInspection.InPatch(species, biome, cache).Single();
+        AssertThat(inspection.Sources.Single().Rate).IsEqual(CytoplasmRate() * volume);
+        var limits = new EditorSupplyLimits();
+        limits.Current.Reset(CompoundAmountType.Current, 1);
+        var details = new List<ProcessInspection>();
+        new CellEditorStatisticsCalculator().CalculateProcessStatistics(species.Organelles,
+            cache.GetActiveProcessList(species), neutral, balance, biome, 1,
+            new CellEditorStatisticsCalculator.CellSupplyLimits(limits, 0), details);
+        AssertThat(details.Single().Process.Rate).IsEqual(inspection.Process.Rate);
+
+        biome.ModifyLongTermCondition(Compound.Glucose, default);
+        var starved = SimulationCacheTestFixtures.CreateCache().GetEnergyBalanceForSpecies(species, biome);
+        AssertThat(starved.TotalProduction).IsEqual(0.0f);
+        AssertThat(starved.FinalBalanceStationary).IsLess(0.0f);
+    }
+
+    [TestCase("nitrogenase")]
+    [TestCase("chemoSynthesizingProteins")]
+    [TestCase("oxytoxyProteins")]
+    [TestCase("chromatophore")]
+    [TestCase("thermosynthase")]
+    public void SpecialistsNeverAddGlycolysisIncludingOverrides(string name)
+    {
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1082, "Specialist", "single", "cytoplasm", name);
+        var specialist = species.Organelles[1];
+        var original = specialist.Definition.RunnableProcesses;
+        AssertThat(original.Any(p => p.Process.InternalName == "glycolysis")).IsTrue();
+        CheckPathways();
+        foreach (var (key, upgrade) in specialist.Definition.AvailableUpgrades)
+        {
+            if (upgrade.OverrideProcesses == null)
+                continue;
+
+            specialist.ModifiableUpgrades = new OrganelleUpgrades { ModifiableUnlockedFeatures = [key] };
+            CheckPathways();
+        }
+
+        // A nucleus restores physical recipes, even on the very same templates.
+        species.Organelles.Add(SimulationCacheTestFixtures.CreateOrganelle("nucleus", new Hex(10, 0)));
+        species.OnEdited();
+        AssertThat(species.IsBacteria).IsFalse();
+        AssertThat(ProcessSystem.GetOrganelleProcesses(specialist).Count).IsEqual(original.Count);
+        AssertThat(ProcessSystem.GetOrganelleProcesses(species.Organelles[0]).Single().Rate).IsEqual(CytoplasmRate());
+
+        void CheckPathways()
+        {
+            var active = SimulationCacheTestFixtures.CreateCache().GetActiveProcessList(species);
+            AssertThat(active.Any(p => p.Process.InternalName == "glycolysis")).IsFalse();
+            AssertThat(active.Single(p => p.Process.InternalName == "glycolysis_cytoplasm").Rate)
+                .IsEqual(CytoplasmRate());
+            AssertThat(ProcessSystem.GetOrganelleProcesses(specialist).Count).IsEqual(original.Count - 1);
+        }
+    }
+
+    [TestCase]
+    public void CytoplasmInvestmentIsIndependentOfStorageAndSystemAddresses()
+    {
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1083, "Test", "single", "cytoplasm", "cytoplasm");
+        AssertThat(species.Organelles.Count).IsEqual(1);
+        species.Morphology = new MorphologySettings(0, 0, 0, 100);
+        float storage = species.NominalStorageCapacity;
+        species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 };
+        species.OnEdited();
+        AssertThat(species.Physiology.ProteinLoad).IsEqualApprox(0.20f, 0.00001f);
+        AssertThat(species.NominalStorageCapacity).IsEqual(storage);
+        VerifyThroughput(species, CytoplasmRate() * 2 * 4 / 3);
+        var rod = species.Clone(true);
+        rod.Morphology = rod.Morphology with { Elongation = 100 };
+        rod.Organelles[0].Position = new Hex(18, -7);
+        rod.OnEdited();
+        VerifyThroughput(rod, CytoplasmRate() * 2 * 4 / 3);
+        AssertThat(rod.Physiology.MembraneLoad).IsLess(species.Physiology.MembraneLoad);
+        AssertThat(rod.BiomassPerCell).IsGreater(species.BiomassPerCell);
+    }
+
     [TestCase]
     public void ClonedUpgradesRecomputeExpressionIndependently()
     {
@@ -40,6 +147,7 @@ public class SimulationCacheProcessSpeedTests
         };
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("cytoplasm"), new Hex(0, 0), 0));
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("cytoplasm"), new Hex(1, 0), 0));
+        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("nucleus"), new Hex(4, 0), 0));
         species.OnEdited();
         AssertThat(species.CellTypeSpecializationBonus).IsGreater(1.0f);
 
@@ -72,7 +180,7 @@ public class SimulationCacheProcessSpeedTests
     public void MaintainCompoundPressure_UniformMicrobeSpecializationCancelsInRatio()
     {
         var species = SimulationCacheTestFixtures.CreateMicrobe(1003, "Maintenance", "single",
-            "cytoplasm", "chloroplast");
+            "cytoplasm", "chloroplast", "nucleus");
         AssertThat(species.CellTypeSpecializationBonus).IsGreater(1.0f);
         var patch = CreateMaintenancePatch();
         var expected = PhotosynthesisGlucoseProduction(patch.Biome) / CytoplasmGlucoseConsumption();

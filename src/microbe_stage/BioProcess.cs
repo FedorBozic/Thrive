@@ -28,6 +28,10 @@ public class BioProcess : RegistryType
     /// </summary>
     public bool IsMetabolismProcess;
 
+    // Placed organelles can contribute their own glycolysis. Bacterial systems share one cytoplasm.
+    public bool EukaryoticOnly;
+    public bool ScalesWithCytoplasm;
+
     public Photosynthesis.Pigment Pigment;
 
     /// <summary>

@@ -924,11 +924,11 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     /// <summary>
     ///   Checks whether any default process lists the given compound as an output.
     /// </summary>
-    internal bool HasDefaultProcessOutput(CompoundDefinition compound)
+    internal bool HasDefaultProcessOutput(CompoundDefinition compound, bool bacterial = false)
     {
         foreach (var process in RunnableProcesses)
         {
-            if (process.Process.Outputs.ContainsKey(compound))
+            if ((!bacterial || !process.Process.EukaryoticOnly) && process.Process.Outputs.ContainsKey(compound))
                 return true;
         }
 

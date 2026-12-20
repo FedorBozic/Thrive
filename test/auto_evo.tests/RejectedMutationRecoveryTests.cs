@@ -27,11 +27,7 @@ public class RejectedMutationRecoveryTests
         prior.OnEdited();
         fixture.Patch.AddSpecies(prior, 100);
         var rejected = Candidate(fixture.Parent, 0.1f);
-        for (int i = 1; i <= 20; ++i)
-        {
-            rejected.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"),
-                new Hex(i * 4, 0), 0));
-        }
+        rejected.Morphology = new MorphologySettings(0, 0, 0, 700);
 
         var pressure = new TestPressure(s => ReferenceEquals(s, rejected) ? 3 : 1);
         pressure.Mutations.Add(new FixedCandidates(fixture.Parent, rejected));
@@ -132,11 +128,7 @@ public class RejectedMutationRecoveryTests
         var fixture = CreateFixture();
         var hidden = Candidate(fixture.Parent, 0.1f);
         var rejected = Candidate(fixture.Parent, 0.2f);
-        for (int i = 1; i <= 20; ++i)
-        {
-            rejected.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"),
-                new Hex(i * 4, 0), 0));
-        }
+        rejected.Morphology = new MorphologySettings(0, 0, 0, 700);
 
         var accepted = Candidate(fixture.Parent, 0.3f);
         var rootPressure = new TestPressure(_ => 1);

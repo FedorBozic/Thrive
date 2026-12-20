@@ -43,11 +43,9 @@ input and output quantities under different reaction IDs. The products alone mis
 
 ### Highest priorities
 
-1. **Glucose and ATP.** Five bacterial systems bundle the very same `glycolysis` reaction at rate 1.
-   Nitrogenase, chemosynthesizing proteins, toxisomes, thylakoids and thermosynthase all carry it, including
-   the toxin and pigment overrides. [System upgrades](../src/microbe_stage/OrganelleUpgrades.cs) scale all
-   reactions on that system. A lineage can gain glucose processing even where its main function cannot run.
-   Compare equal-cost designs with that extra ATP capacity controlled, then check actual food awards.
+1. **Glucose and ATP.** Five system definitions and six pigment or toxin overrides contain `glycolysis`.
+   G1 retains this reaction for nucleated cells. Bacteria pay for one volume-dependent cytoplasmic pathway.
+   See [bacterial glycolysis](#bacterial-glycolysis-proposal) for the historical rationale, costs and tests.
 2. **Sulfur.** Both dark routes use sulfide and CO₂ without an explicit electron acceptor. Sulfur phototrophy
    also requires light. The dark route's assumed energy source needs review in anoxic water, particularly
    given its vent contribution in E9D. The [sulfur literature](https://pmc.ncbi.nlm.nih.gov/articles/PMC11123123/)
@@ -55,8 +53,8 @@ input and output quantities under different reaction IDs. The products alone mis
    Establish wild access and test shared donor accounting before interpreting absence as poor fitness.
 3. **Iron.** Keep the two energy pathways distinct. Review the shared mineral abilities and inherited access
    separately. Compare iron-poor and iron-rich water, darkness and light, and low and high oxygen.
-4. **Nitrogen.** Revisit nitrogenase after the E9J scoring change. Separately track the value of fixation,
-   its incidental glycolysis and the fitness of the eukaryotic version. A
+4. **Nitrogen.** Revisit nitrogenase after E9J and G1. Separately track the value of fixation
+   and the fitness of the eukaryotic version with its different energy budget. A
    [documented nitroplast](https://pubmed.ncbi.nlm.nih.gov/38603509/) supports an organellar counterpart.
    Its costs and habitat limits still need a Thrive-specific review.
 5. **Very low expression.** Test whether a trace of a system retains a full tolerance or mineral-handling benefit.
@@ -99,6 +97,82 @@ to investigate a distinct role. The last two consume oxygen and release CO₂. M
 have the same nominal ATP per glucose but very different maximum rates. Compare carbon-limited and rate-limited
 conditions separately. These ratios exclude modifiers, maintenance, storage and synthesis costs.
 
+### Bacterial glycolysis proposal
+
+**G1 implemented.** The table below preserves the original comparison. The bundled reaction still
+exists in the registry for nucleated cells, where organelles occupy physical space.
+
+#### Why the extra glycolysis exists
+
+Commit `798e031dede6eee52947043410ae2c84ca2e2a50` (14 October 2018) records that some single-hex
+bacteria died immediately. It added glycolysis to several bacterial proteins in
+`scripts/microbe_stage/organelle_table.as`. A protein could occupy the cell's only hex.
+Thermosynthase gained the same reaction later in `b773aaacaa`. The five systems are listed
+[above](#highest-priorities). Six toxin and pigment overrides also carry the reaction.
+
+Before G1, [bacterial geometry](../src/microbe_stage/MorphologySettings.cs) already had independent volume.
+Hidden placement still required connected hexes. Movement and osmoregulation each charged one ATP/s
+per full unit of expressed machinery under neutral conditions.
+
+| Ancestral volume, in darkness | Maximum glycolytic ATP/s | Base movement + osmoregulation ATP/s | Margin |
+| --- | ---: | ---: | ---: |
+| Cytoplasm alone before and after G1 | 2.4 | 2.0 | +0.4 |
+| Cytoplasm and thylakoids before G1 | 4.4 | 4.0 | +0.4 |
+| Same cell after deleting only the extra glycolysis | 2.4 | 4.0 | −1.6 |
+| Cytoplasm and thylakoids with G1 | 2.4 | 2.25 | +0.15 |
+
+These are calculations from [the recipes](../simulation_parameters/microbe_stage/bio_processes.json)
+and [base costs](../simulation_parameters/Constants.cs), with full expression, plentiful glucose,
+neutral modifiers, a single membrane and base movement enabled. They exclude other work and ATP regulation.
+The numerical cancellation illustrates the coupling. It does not establish the original tuning rationale.
+
+#### Implemented model
+
+1. **One cytoplasm per bacterium.** The systems editor and Auto-Evo can alter its enzyme concentration
+   and protein profile. Removing the cytoplasm is disabled. [Recipes](../simulation_parameters/microbe_stage/bio_processes.json)
+   mark bundled `glycolysis` as eukaryotic only, including after pigment and toxin overrides.
+   Respiration and fermentation remain distinct.
+2. **Capacity and synthesis.** Relative volume `V` approximates active cytoplasm. At expression `e`,
+   `glycolysis_cytoplasm` runs at `V × systemExpression(e)` before environmental and protein effects.
+   Its enzyme demand is `0.10 × V × e`. The existing crowding, transport and self-supply limits still apply.
+   ATP per glucose stays constant. Cytoplasm supplies storage proportional to V, independent of e.
+   Cytoplasmic construction costs scale as `V × (1 + e) / 2`. Division pays for daughter machinery
+   without activating another copy in the mother.
+3. **Maintenance and movement.** Relative envelope area A sets UV exposure and the envelope share
+   of stationary maintenance. The existing maintenance bill uses `0.90 × A + expressed enzyme demand`
+   in ancestral units before membrane and environmental modifiers. Base swimming cost follows projected
+   area relative to the ancestor. Both area approximations and the 90/10 split are gameplay hypotheses.
+   See [physiology](../src/microbe_stage/BacterialPhysiology.cs) and [costs](../src/microbe_stage/BacterialExpression.cs).
+4. **System identity.** [Bacterial systems](../src/microbe_stage/editor/BacterialSystemLayout.cs)
+   use the shared organelle records for upgrades, history, rendering and saves. Internal addresses can
+   have gaps and give no specialisation bonus. External structures retain attachment points. On acquiring
+   a nucleus, the editor and Auto-Evo connect the physical layout and normalise expression and protein
+   adaptations. The editor includes this in the reversible nucleus action.
+5. **Defer new cytoplasmic upgrades.** A future comparison could trade ATP yield against protein cost.
+   [Glycolytic pathway economics](https://pmc.ncbi.nlm.nih.gov/articles/PMC3683749/) supports that trade-off.
+   [Bacterial resource allocation](https://pmc.ncbi.nlm.nih.gov/articles/PMC9016100/) motivates coupling
+   investment to growth. Linear volume scaling is an initial gameplay hypothesis.
+
+#### G1 checks and ongoing balance questions
+
+- At fixed volume and glycolytic investment, adding thylakoids in darkness or switching a toxin payload
+  must add no glycolysis. Crowding can reduce the rate. Preserve the same-system expression limits.
+- Compare small, ancestral and large cells in scarce and abundant food. At equal volume, change shape
+  to isolate surface access. Check stationary survival, swimming margin, division and glucose depletion.
+- Use the same capacity in live cells, the editor, the inspector and Auto-Evo. Check self-supply,
+  [organic uptake](auto_evo.md#bacterial-uptake-of-dissolved-organics), predation and the existing
+  [phototrophy precursor proposal](../src/auto-evo/steps/ModifyExistingSpecies.cs) that raises cytoplasm
+  expression. Avoid granting ATP twice for the same carbon.
+- **Matched G1 trial.** At 500 Myr the median of density-weighted mean bacterial volumes fell from
+  1.000 to 0.913 in vent starts. Relative volume stayed at 1 in occupied sunlit starts. All 24 vent
+  starts survived. The unchanged player lineage had disappeared from every starting patch by 400 Myr.
+  Every sampled G1 bacterium had one cytoplasmic pathway with the expected volume and expression scaling.
+- **Investigate sunlit establishment before tuning.** Six G1 worlds went extinct without a sunlight
+  award. Four of those tested and inserted a first-stage iron phototroph without establishing a resident.
+  In the 18 survivors, 13 had only stage-one iron phototrophy at 500 Myr. This stage already works at
+  reduced capacity. Compare the first two development steps at fixed volume, including competition
+  with the parent, uptake of organics and the cost of extra glycolytic enzymes.
+
 ### Intentional pairs and variants
 
 All eight rows agree in both `EndosymbiosisUnlocks` and `EquivalentInSpecializationTo`.
@@ -138,24 +212,24 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `rusticyanin` | Rusticyanin | Focused | Trial | E5.1, E9I, E9O, Marine | Oxygen-dependent iron → ATP. Separate the value of iron respiration from precursor eligibility and mineral access. |
 | `photoferrotrophy` | Photoferrotrophy | Focused | Trial | E9F–J, E9O, Marine | Light + Fe + CO₂ → glucose. Test dissolved Fe versus chunks and compare carriers with and without retained rusticyanin. |
 | `ferroplast` | Ferroplast | Context | Shared | E9O, Iron | Same aerobic route. Compare with retained rusticyanin at equal investment, including storage and chunk access. |
-| `chemoSynthesizingProteins` | Chemosynthesizing Proteins | Focused | Trial | E5.1, E6C, E9O | Dark sulfide fixation plus glycolysis. Separate the benefits of sulfide protection, bundled ATP and the assumed oxidant. |
+| `chemoSynthesizingProteins` | Chemosynthesizing Proteins | Focused | Trial | E5.1, E6C, E9O | Dark sulfide fixation. G1 removed bacterial bundled ATP. Separate the benefits of sulfide protection and the assumed oxidant. |
 | `sulfidePhototrophy` | Sulfur phototrophy | Open | Blocked | Access, Live | Light + sulfide + CO₂ → glucose. Confirm wild access and whether one finite donor pool constrains both light and dark claims. |
 | `chemoplast` | Chemoplast | Context | Shared | E9O, Sulfur | Shares dark fixation and sulfide protection. Compare its yield to the bacterial route after pricing glucose conversion to ATP. |
 | `rhodopsin` | Rhodopsin pump | Focused | Trial | E9G–I, Marine | Light → ATP and improved organic uptake. Separate the two benefits under poor and rich food supplies. |
-| `chromatophore` | Thylakoids | Focused | Trial | E9G–J, Pigment | Oxygenic photosynthesis plus glycolysis. Distinguish first acquisition, persistence, pigment choice and actual light share. |
+| `chromatophore` | Thylakoids | Focused | Trial | E9G–J, Pigment | Oxygenic photosynthesis. Distinguish first acquisition, persistence, pigment choice and actual light share. |
 | `chloroplast` | Chloroplast | Context | Check | Pigment, Supply | Oxygenic photosynthesis. Test replacement of thylakoids per unit space, including mixed pigments and nights. |
-| `nitrogenase` | Nitrogenase | Context | Trial | E9J, N, Marine | N₂ + ATP → ammonia plus bundled glycolysis. Recheck selection across ammonia and oxygen gradients after the scoring change. |
+| `nitrogenase` | Nitrogenase | Context | Trial | E9J, N, Marine | N₂ + ATP → ammonia. Recheck selection across ammonia and oxygen gradients after the scoring change. |
 | `nitrogenfixingplastid` | Nitroplast | Open | Shared | N, Nitrogen | Same reaction class as nitrogenase. Compare host ATP costs and fixation under oxygen exposure after endosymbiosis. |
-| `cytoplasm` | Cytoplasm | Open | Trial | E5.1, E6C, E7 | Baseline glucose → ATP and storage. Test whether bundled glycolysis displaces the baseline after free glucose disappears. |
+| `cytoplasm` | Cytoplasm | Open | Trial | E5.1, E6C, E7, G1 | Volume-dependent glucose → ATP and storage. Compare enzyme investment, cell volume and persistence after glucose withdrawal. |
 | `hydrogenase` | Hydrogenase | Open | Open | ATP | Glucose → ATP. Test for a viable niche against ordinary glycolysis at fixed sugar and protein budgets. |
 | `hydrogenosome` | Hydrogenosome | Open | Open | ATP | Same displayed fermentation as hydrogenase. Compare with both glycolysis and mitochondria across oxygen regimes. |
 | `metabolosome` | Metabolosomes | Open | Open | ATP | Aerobic glucose → ATP. Check whether oxygen availability, protein cost and throughput allow coexistence with fermentation. |
 | `mitochondrion` | Mitochondrion | Open | Open | ATP | Aerobic glucose → ATP. Test the transition from metabolosomes with equal maintenance budgets and variable oxygen. |
-| `thermosynthase` | Thermosynthase | Context | Shared | E9D, Heat | Speculative heat → glucose plus glycolysis. Check stored heat, temperature tolerance and the heat budget separately. |
+| `thermosynthase` | Thermosynthase | Context | Shared | E9D, Heat | Speculative heat → glucose. Check stored heat, temperature tolerance and the heat budget separately. |
 | `thermoplast` | Thermoplast | Context | Shared | E9D, Heat | Speculative heat → glucose. Compare with thermosynthase only in a separate Heat-enabled panel. |
 | `melanosome` | Melanosome | Open | Open | Radiation | Radiation → ATP plus shielding and UV tolerance. Isolate protection from the assumed energy return. |
 | `bioluminescentVacuole` | Bioluminescent Vacuole | Open | Open | Traits | Consumes ATP and oxygen to make luciferase. Test whether a large oxygen bonus alone drives retention. |
-| `oxytoxyProteins` | Toxisome | Open | Shared | Toxin, ATP | Bacterial toxin production plus glycolysis. Compare all five payloads at equal expression and measure the glycolysis subsidy. |
+| `oxytoxyProteins` | Toxisome | Open | Shared | Toxin, ATP | Bacterial toxin production. Compare all five payloads at equal expression after G1. |
 | `oxytoxy` | Toxin Vacuole | Open | Check | Toxin | Toxin production and storage. Test whether different effects justify the identical oxygenated recipes. |
 | `pilus` | Perforator Pilus | Open | Check | Toxin | Contact attack or injectisome. Compare contact delivery with free projectiles, controlling for toxin production. |
 | `slimeJet` | Slime Jet | Open | Check | Toxin | Mucilage for escape or mucocyst defence. Compare both modes against ordinary swimming at matched carbon cost. |
@@ -259,9 +333,9 @@ of the main reaction does not automatically justify the organelle's bonus or pen
 | `oxytoxy` | `Oxygen` | +0.02 | Open | Open | Compare with the toxisome on an identical toxin mode. |
 | `chloroplast` | `Oxygen` | +0.035 | Open | Open | Check combined resistance with mitochondria and thylakoids. |
 | `bioluminescentVacuole` | `Oxygen` | +0.15 | Open | Open | Compare with the smaller mitochondrial bonus while controlling oxygen use. |
-| `chromatophore` | `UV` | +0.05 | Open | Open | Separate direct protection from pigment choice and the UV cost per hex. |
+| `chromatophore` | `UV` | +0.05 | Open | Open | Separate direct protection from pigment choice and the UV cost of envelope area. |
 | `chloroplast` | `UV` | +0.25 | Open | Open | Compare with thylakoids at equal useful light capture. |
-| `cytoplasm` | `UV` | +0.025 | Open | Open | Measure baseline UV protection after the cost per hex. |
+| `cytoplasm` | `UV` | +0.025 | Open | Open | Measure basal UV protection across envelope areas. |
 | `slimeJet` | `UV` | +0.06 | Open | Open | Check whether UV alone selects for jets without predation. |
 | `melanosome` | `UV` | +0.35 | Open | Open | Separate UV tolerance, radiation shielding and energy gain. |
 | `axon` | `UV` | -0.1 | Open | Open | Compare body plans with equal coordination in low and high UV. |
@@ -297,12 +371,13 @@ Results from different eras are not directly comparable. The [lab guide](evoluti
 | E9I | `e9i/findings.md` separated the protein from inherited eligibility. In 24 iron-only surface starts per arm, a stage-two pump alone led to 4 establishments, adding weak rusticyanin without history to 23 and history alone with the pump to 24. This tests access, not the necessity of the physical protein after acquisition. |
 | E9J | `e9j/findings.md` compared [ammonia scoring](auto_evo.md#nitrogen-fixation-in-reproduction-scoring) and founder retries. Nitrogenase was present in 393/400 surviving reference worlds versus 17/490 with both changes. Ordinary mixed surface starts retained iron phototrophy in 20/24 worlds with both changes. Conditions reuse seeds. The counts are historical and the nitrogenase decline remains unresolved. |
 | E9O | `e9o/findings.md` repriced donor demand using [published conversion estimates](evolution_lab.md#cost-per-cell-day) on 96 archived histories. The exercise examined mineral demand, with no new mutation search or carrier-specific comparison of bacterial and eukaryotic forms. |
+| G1 | `g1/results.md` compares `c53dceda9` with G1 on seeds 101–112 and 2401–2412, ten 50 Myr steps per start. Both builds disabled Heat awards and placement of both thermal systems, retaining plumes. Starting-patch median cells/µL including extinctions went from 561 to 684 at vents and 0.897 to 0.416 in sunlit starts (21 epipelagic, 3 ice shelf). Stage-two or better iron phototrophy fell from 21 to 5 sunlit starts out of 24. The comparison covers the whole change to bacterial costs and capacity. |
 | N | [Abiotic nitrogen](auto_evo.md#dissolved-nitrogen-and-phosphorus) and [nutrient accounting](evolution_lab.md#nitrogen-and-phosphorus-demand) constrain the context. The ATP cost and oxygen sensitivity of each fixer still need separate review. |
 | Organic | [Dissolved uptake](auto_evo.md#bacterial-uptake-of-dissolved-organics) and [particle digestion](auto_evo.md#extracellular-digestion-of-particles) have distinct E8C and E8D controls. Those predate the pump bonus and cannot validate its size. |
 
 ### Code and test references
 
-The test names describe coverage in the checkout. No fresh laboratory run or test pass is claimed by this inventory.
+The test names describe coverage in the checkout. The G1 results above refer to a separate matched run.
 
 - **Access** — [BiochemicalHistory](../src/microbe_stage/BiochemicalHistory.cs) grants an inherited family
   from rusticyanin or chemosynthesizing proteins. [Normal placement](../src/auto-evo/mutations/CommonMutationFunctions.cs)

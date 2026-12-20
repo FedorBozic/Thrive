@@ -80,12 +80,12 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
     }
 
     public static (float RemainingAllowedCompoundUse, float RemainingFreeCompounds)
-        CalculateFreeCompoundsAndLimits(WorldGenerationSettings worldSettings, int hexCount, bool isMulticellular,
+        CalculateFreeCompoundsAndLimits(WorldGenerationSettings worldSettings, float bodySize, bool isMulticellular,
             int cellCount, float delta)
     {
         // TODO: make the current patch affect this?
         float remainingFreeCompounds = Constants.MICROBE_REPRODUCTION_FREE_COMPOUNDS *
-            (hexCount * Constants.MICROBE_REPRODUCTION_FREE_RATE_FROM_HEX + 1.0f) * delta;
+            (bodySize * Constants.MICROBE_REPRODUCTION_FREE_RATE_FROM_HEX + 1.0f) * delta;
 
         if (isMulticellular)
         {
@@ -376,7 +376,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
         }
         else if (isInColony)
         {
-            var (_, freeCompounds) = CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.HexCount,
+            var (_, freeCompounds) = CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.BodySize(),
                 false, 1, reproductionDelta);
 
             var species = entity.Get<MicrobeSpeciesMember>().Species;
@@ -420,7 +420,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             return;
 
         var (remainingAllowedCompoundUse, remainingFreeCompounds) =
-            CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.HexCount, false, 1,
+            CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.BodySize(), false, 1,
                 reproductionDelta * growthFactor);
 
         var compounds = storage.Compounds;
@@ -470,9 +470,9 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
 
                 if (organelle.GrowthValue >= 1.0f)
                 {
-                    // An attached daughter receives the duplicate directly. Expanding the leader's
-                    // collision hull first would push its neighbours apart.
-                    if (colonial)
+                    // A bacterial daughter receives its machinery directly. Installing another system
+                    // in the mother would double flux and distort the colony's collision geometry.
+                    if (colonial || organelle.BacterialGeometry != null)
                     {
                         organelle.WasSplit = true;
                     }

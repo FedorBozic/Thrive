@@ -41,7 +41,7 @@ public class MicrobeSpeciesTests
         testSpecies1.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("nitrogenase"),
             new Hex(0, 1), 0));
         testSpecies1.Organelles.Add(
-            new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"), new Hex(2, 1), 3)
+            new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("flagellum"), new Hex(2, 1), 3)
             {
                 ModifiableUpgrades = new OrganelleUpgrades
                 {
@@ -82,8 +82,8 @@ public class MicrobeSpeciesTests
 
         // Double radius gives eight times the volume and four times the area.
         AssertThat(cell.BaseReproductionCost[Compound.Ammonia]).IsEqualApprox(112.0f, 0.001f);
-        AssertThat(cell.TotalReproductionCost[Compound.Phosphates]).IsEqualApprox(113.0f, 0.001f);
-        AssertThat(cell.BiomassPerCell).IsEqualApprox(113.0f / 17, 0.0001f);
+        AssertThat(cell.TotalReproductionCost[Compound.Phosphates]).IsEqualApprox(120.0f, 0.001f);
+        AssertThat(cell.BiomassPerCell).IsEqualApprox(120.0f / 17, 0.0001f);
 
         cell.Morphology = new MorphologySettings(0, 0, 0, -65);
         cell.OnEdited();
@@ -103,7 +103,7 @@ public class MicrobeSpeciesTests
         mutant.OnEdited();
         cell.ApplyMutation(mutant);
         AssertThat(cell.BaseReproductionCost[Compound.Ammonia]).IsGreater(16.0f);
-        AssertBits(cell.TotalReproductionCost[Compound.Ammonia], cell.BaseReproductionCost[Compound.Ammonia] + 2);
+        AssertBits(cell.TotalReproductionCost[Compound.Ammonia], cell.BaseReproductionCost[Compound.Ammonia] + 4);
         AssertBits(cell.BiomassPerCell, mutant.BiomassPerCell);
     }
 
@@ -251,8 +251,8 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void DeserializedHashIsConsistent()
     {
-        const ulong desiredHash = 1311834546291663092;
-        const ulong wantedHexesHash = 5062790629652194942;
+        const ulong desiredHash = 5200147138365025639;
+        const ulong wantedHexesHash = 2043672795574332397;
 
         AssertThat(desiredHash).IsNotEqual(wantedHexesHash);
 
@@ -286,7 +286,7 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void SpecificSpeciesHashIsConsistent()
     {
-        const ulong desiredHash1 = 1311834546291663092;
+        const ulong desiredHash1 = 5200147138365025639;
         const ulong desiredHash2 = 3786447046140225937;
 
         var memoryStream = new MemoryStream();

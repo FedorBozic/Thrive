@@ -161,7 +161,7 @@ public class ChunkCompoundPressureTests
     public void IntermediateAtpSupportRequiresFoodAndSaturatesWhenConsumptionIsMet()
     {
         var species = CreateMicrobe("cytoplasm", "chemoSynthesizingProteins");
-        AssertProcessLayout(species, "glycolysis_cytoplasm", "glycolysis", "bacterial_ChemoSynthesis");
+        AssertProcessLayout(species, "glycolysis_cytoplasm", "bacterial_ChemoSynthesis");
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var atp = SimulationParameters.GetCompound(Compound.ATP);
         var hydrogenSulfide = SimulationParameters.GetCompound(Compound.Hydrogensulfide);

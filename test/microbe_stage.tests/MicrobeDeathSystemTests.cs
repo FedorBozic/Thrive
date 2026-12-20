@@ -388,8 +388,9 @@ public class MicrobeDeathSystemTests
         }
     }
 
-    [TestCase]
-    public void CorpseChunksContainExpectedAmountOfCompounds()
+    [TestCase(true)]
+    [TestCase(false)]
+    public void CorpseChunksContainExpectedAmountOfCompounds(bool bacterial)
     {
         using var world = new TestWorldSimulation();
         var spawnEnvironment = new DummyMicrobeSpawnEnvironment();
@@ -416,8 +417,11 @@ public class MicrobeDeathSystemTests
         foreach (var compound in simulationParameters.GetCloudCompounds())
             storage.Compounds.Compounds[compound.ID] = storedAmountPerCompound;
 
-        // Hack the hex count to make sure we get a lot of chunks.
+        // A large apparent layout should only produce extra chunks for a nucleated cell.
         ref var organelles = ref microbe.Get<OrganelleContainer>();
+        if (!bacterial)
+            organelles.Organelles!.SetBacterialShape(null);
+
         organelles.HexCount = 30;
 
         var spawnSystem = new DummySpawnSystem();
@@ -427,7 +431,7 @@ public class MicrobeDeathSystemTests
 
         var recorder = world.StartRecordingEntityCommands();
         MicrobeDeathSystem.SpawnCorpseChunks(ref organelles, storage.Compounds, spawnSystem, world, recorder,
-            Vector3.Zero, new Random(1), null, true);
+            Vector3.Zero, new Random(1), null, bacterial);
         world.FinishRecordingEntityCommands(recorder);
         world.ProcessAll(0.1f);
 
@@ -440,7 +444,7 @@ public class MicrobeDeathSystemTests
             throw new InvalidOperationException("No chunks spawned / found");
 
         // Calculate how much stuff will be released.
-        var expectedChunkCount = MicrobeDeathSystem.CalculateCorpseChunkCount(organelles.HexCount);
+        var expectedChunkCount = MicrobeDeathSystem.CalculateCorpseChunkCount(bacterial ? 1 : organelles.HexCount);
         var expectedAmounts = new Dictionary<Compound, float>();
         foreach (var compound in simulationParameters.GetCloudCompounds())
         {

@@ -66,15 +66,15 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
     public delegate Vector3 CustomizeSpawnedChunk(ref Vector3 position);
 
     /// <summary>
-    ///   Calculates how many corpse chunks a cell with the specified number of hexes drops.
+    ///   Uses relative bacterial volume or the size of a nucleated cell's physical layout.
     /// </summary>
-    public static int CalculateCorpseChunkCount(int hexCount)
+    public static int CalculateCorpseChunkCount(float bodySize)
     {
         var chunksToSpawn = Math.Max(Constants.CORPSE_CHUNK_MINIMUM,
-            hexCount / Constants.CORPSE_CHUNK_DIVISOR);
+            (int)(bodySize / Constants.CORPSE_CHUNK_DIVISOR));
 
         // Make the second chunk spawn early to show that deaths result in multiple chunks
-        if (hexCount >= 5 && chunksToSpawn < 2)
+        if (bodySize >= 5 && chunksToSpawn < 2)
             chunksToSpawn = 2;
 
         return Math.Min(chunksToSpawn, Constants.CORPSE_CHUNK_AMOUNT_CAP);
@@ -88,7 +88,7 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
         if (organelleContainer.Organelles == null)
             throw new InvalidOperationException("Organelles can't be null when determining chunks to drop");
 
-        float baseAmount = organelleContainer.HexCount * Constants.CORPSE_CHUNK_AMOUNT_MULTIPLIER;
+        float baseAmount = organelleContainer.BodySize() * Constants.CORPSE_CHUNK_AMOUNT_MULTIPLIER;
         if (baseAmount <= 0)
         {
             // Would cause a division by zero. Or if negative, negative compound amounts, which would be even more
@@ -121,7 +121,7 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
             return;
         }
 
-        int chunksToSpawn = CalculateCorpseChunkCount(organelleContainer.HexCount);
+        int chunksToSpawn = CalculateCorpseChunkCount(organelleContainer.BodySize());
         int reserved = 0;
         if (membrane?.MembraneData != null && ruptureLocation > 0 && customizeCallback == null)
         {
@@ -361,7 +361,7 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
                 frame.Basis.GetRotationQuaternion() * MathUtils.CreateRotationForOrganelle(organelle.Orientation);
 
             int portions = Math.Max(release.Models.Count,
-                CalculateCorpseChunkCount(entity.Get<OrganelleContainer>().HexCount));
+                CalculateCorpseChunkCount(entity.Get<OrganelleContainer>().BodySize()));
             var chunk = CreateCorpseChunk(Constants.DEFAULT_HEX_SIZE * 0.86f * scale, release.Compounds, portions);
             chunk.Radius = 0.63f * scale * MathF.Sqrt(organelle.Definition.HexCount);
             chunk.Size = scale * organelle.Definition.HexCount;

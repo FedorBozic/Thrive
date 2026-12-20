@@ -209,10 +209,12 @@ public class MichePopulationTests
         AssertThat(more).IsGreater(uptake).IsLess(2 * uptake);
         AssertThat(2 * glucose.Uptake(cell, patch, cache, 2400)).IsEqual(more);
 
-        // Limit transport in this small cell. For equal cell counts, a compact colony exposes
+        // Supply enough enzyme capacity to make transport limiting. For equal cell counts, a compact colony exposes
         // less surface than a chain, and a chain less than independent cells.
-        cell.Morphology = new MorphologySettings(0, 0, 0, -65, TransportChange: -15);
+        cell.Morphology = new MorphologySettings(0, 0, 0, 300, TransportChange: -15);
+        cell.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 3 };
         cell.OnAttemptedInAutoEvo(true, false);
+        cache.Clear();
         double solitary = glucose.Uptake(cell, patch, cache, 1200);
         cell.ColonySize = 5;
         double chain = glucose.Uptake(cell, patch, cache, 1200);

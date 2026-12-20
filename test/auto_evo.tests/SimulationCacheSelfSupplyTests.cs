@@ -77,7 +77,7 @@ public class SimulationCacheSelfSupplyTests
     public void MaintainCompoundPressure_ComparesSelfMadeGlucoseToFullDemand()
     {
         // One chloroplast can't make enough glucose for many cytoplasm hexes
-        var organelles = new List<string> { "chloroplast" };
+        var organelles = new List<string> { "chloroplast", "nucleus" };
         for (int i = 0; i < 20; ++i)
             organelles.Add("cytoplasm");
 

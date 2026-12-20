@@ -14,7 +14,7 @@ using Systems;
 /// </summary>
 public struct OrganelleContainer : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     /// <summary>
     ///   Instances of all the organelles in this entity. This is saved but components are not saved. This means
@@ -119,7 +119,7 @@ public struct OrganelleContainer : IArchivableComponent
 
     public int HexCount;
 
-    // Derived after loading and on layout changes. Physical geometry continues to use HexCount.
+    // Derived after loading and on layout changes.
     public float Maintenance;
 
     /// <summary>
@@ -229,6 +229,9 @@ public struct OrganelleContainer : IArchivableComponent
             foreach (var model in Release.Models)
                 writer.WriteObject(model);
         }
+
+        writer.Write(Organelles?.BacterialGeometry != null);
+        Organelles?.BacterialGeometry?.Shape.Write(writer);
     }
 }
 
@@ -243,7 +246,17 @@ public static class OrganelleContainerHelpers
         for (int i = 0; i < organelles.Count; ++i)
             maintenance += BacterialExpression.Maintenance(organelles[i]);
 
-        return Math.Max(1, maintenance);
+        return organelles.BacterialGeometry == null ? Math.Max(1, maintenance) : maintenance;
+    }
+
+    public static float BodySize(this in OrganelleContainer container)
+    {
+        return container.Organelles?.BacterialGeometry?.Volume ?? container.HexCount;
+    }
+
+    public static float SwimmingCost(this in OrganelleContainer container)
+    {
+        return container.Organelles?.BacterialGeometry?.Swimming ?? container.Maintenance;
     }
 
     public static OrganelleContainer ReadFromArchive(ISArchiveReader reader, ushort version)
@@ -283,9 +296,6 @@ public static class OrganelleContainerHelpers
             HasBindingAgent = reader.ReadBool(),
         };
 
-        if (result.Organelles != null)
-            result.Maintenance = CalculateMaintenance(result.Organelles);
-
         if (version >= 3 && reader.ReadBool())
         {
             var release = new OrganelleRelease
@@ -303,6 +313,12 @@ public static class OrganelleContainerHelpers
 
             result.Release = release;
         }
+
+        if (version >= 4 && reader.ReadBool())
+            result.Organelles!.SetBacterialShape(MorphologySettings.Read(reader, true, true, true, true));
+
+        if (result.Organelles != null)
+            result.Maintenance = CalculateMaintenance(result.Organelles);
 
         return result;
     }
@@ -421,12 +437,15 @@ public static class OrganelleContainerHelpers
         container.Organelles?.Clear();
 
         container.Organelles ??= new OrganelleLayout<PlacedOrganelle>();
+        container.Organelles.SetBacterialShape(cellDefinition is MicrobeSpecies { IsBacteria: true } microbe ?
+            microbe.Morphology : null);
 
         foreach (var organelleTemplate in cellDefinition.ModifiableOrganelles)
         {
             container.Organelles.AddFast(new PlacedOrganelle(organelleTemplate.Definition,
                 organelleTemplate.Position,
-                organelleTemplate.Orientation, organelleTemplate.ModifiableUpgrades)
+                organelleTemplate.Orientation, organelleTemplate.ModifiableUpgrades,
+                container.Organelles.BacterialGeometry)
             {
                 // This status is reset after exiting the editor, but for completeness copy it
                 IsEndosymbiont = organelleTemplate.IsEndosymbiont,
@@ -791,8 +810,7 @@ public static class OrganelleContainerHelpers
             container.IronBreakdownEfficiency += organelleDefinition.IronBreakdownEfficiency;
 
             container.OrganellesCapacity +=
-                MicrobeInternalCalculations.GetNominalCapacityForOrganelle(organelleDefinition,
-                    organelle.Upgrades, totalSpecializationBonus);
+                MicrobeInternalCalculations.GetNominalCapacityForOrganelle(organelle, totalSpecializationBonus);
 
             var enzymes = organelle.GetEnzymes();
 

@@ -764,6 +764,11 @@ internal static class EvolutionCalibration
                     var producer = CreateCell(3, new Design(IronShare: 0));
                     if (treatment == "Exudate")
                     {
+                        // The positive control represents an established sulfide producer. Match its
+                        // tolerances to the site so environmental stress cannot disable the carbon source.
+                        producer.ModifiableTolerances.CopyFrom(patch.GenerateTolerancesForMicrobe(producer.Organelles,
+                            producer.CellTypeSpecializationBonus));
+                        producer.OnEdited();
                         patch.AddSpecies(producer, 300);
                         SetCloud(patch, Compound.Hydrogensulfide, 5);
                     }

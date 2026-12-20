@@ -20,18 +20,7 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 
         for (int i = 0; i < systems.Count; ++i)
         {
-            var definition = systems[i].Definition;
-            (float Interior, float Surface, float Enzymes) demand = definition.InternalName switch
-            {
-                "cytoplasm" => (0.20f, 0.04f, 0.10f),
-                "chromatophore" or "rusticyanin" or "chemoSynthesizingProteins" or "thermosynthase" =>
-                    (0.16f, 0.35f, 0.25f),
-                _ when definition.PositionedExternally => (0.08f, 0.30f, 0.05f),
-                _ => (0.30f, 0.06f, 0.25f),
-            };
-
-            if (definition.Innovation != PhototrophicPathway.None)
-                demand = (0.12f, 0.28f, 0.20f);
+            var demand = Demand(systems[i].Definition, shape.RelativeVolume);
 
             float expression = ReferenceEquals(systems[i], preview) ? previewLevel :
                 systems[i].Upgrades?.Expression ?? 1;
@@ -59,4 +48,42 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         return new BacterialPhysiology(interiorLoad, surfaceLoad, proteinLoad, storage,
             efficiency * MathF.Sqrt(metabolism), coverage * MathF.Sqrt(transport));
     }
+
+    internal static (float Interior, float Surface, float Enzymes) Demand(OrganelleDefinition definition, float volume)
+    {
+        if (definition.Innovation != PhototrophicPathway.None)
+            return (0.12f, 0.28f, 0.20f);
+
+        return definition.InternalName switch
+        {
+            "cytoplasm" => (0.20f * volume, 0.04f, 0.10f * volume),
+            "chromatophore" or "rusticyanin" or "chemoSynthesizingProteins" or "thermosynthase" =>
+                (0.16f, 0.35f, 0.25f),
+            _ when definition.PositionedExternally => (0.08f, 0.30f, 0.05f),
+            _ => (0.30f, 0.06f, 0.25f),
+        };
+    }
+}
+
+/// <summary>
+///   Immutable dimensions shared by a bacterium's systems. A null geometry means physical, placed
+///   organelles. Derive these values once per shape change, including in editor and mutation previews.
+/// </summary>
+public sealed class BacterialGeometry
+{
+    public BacterialGeometry(MorphologySettings shape)
+    {
+        Shape = shape;
+        Volume = shape.RelativeVolume;
+        Area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+
+        // Projected area approximates the work of propelling the body. The movement system still
+        // accounts for actual thrust, direction, sprinting and individual propulsive structures.
+        Swimming = shape.ProjectedArea / default(MorphologySettings).ProjectedArea;
+    }
+
+    public MorphologySettings Shape { get; }
+    public float Volume { get; }
+    public float Area { get; }
+    public float Swimming { get; }
 }

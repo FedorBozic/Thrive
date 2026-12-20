@@ -5,12 +5,16 @@ public interface IPositionedOrganelle : IPositionedHex, IReadOnlyPositionedOrgan
 {
     public OrganelleUpgrades? ModifiableUpgrades { get; }
 
+    public new BacterialGeometry? BacterialGeometry { get; set; }
+
     public new bool IsEndosymbiont { get; set; }
 }
 
 public interface IReadOnlyPositionedOrganelle : IReadOnlyPositionedHex
 {
     public OrganelleDefinition Definition { get; }
+
+    public BacterialGeometry? BacterialGeometry { get; }
 
     /// <summary>
     ///   The upgrades that this organelle has which affect how the components function

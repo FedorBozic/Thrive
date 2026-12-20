@@ -9,10 +9,12 @@ public class RemoveOrganelle : IMutationStrategy<Species>
 {
     private static readonly OrganelleDefinition Nucleus = SimulationParameters.Instance.GetOrganelleType("nucleus");
     private readonly Func<OrganelleDefinition, bool> criteria;
+    private readonly Func<BioProcess, bool>? reaction;
 
-    public RemoveOrganelle(Func<OrganelleDefinition, bool> criteria)
+    public RemoveOrganelle(Func<OrganelleDefinition, bool> criteria, Func<BioProcess, bool>? reaction = null)
     {
         this.criteria = criteria;
+        this.reaction = reaction;
     }
 
     public bool Repeatable => true;
@@ -22,7 +24,8 @@ public class RemoveOrganelle : IMutationStrategy<Species>
     public static RemoveOrganelle ThatUseCompound(CompoundDefinition compound)
     {
         return new RemoveOrganelle(organelle =>
-            Enumerable.Any(organelle.RunnableProcesses, proc => proc.Process.Inputs.ContainsKey(compound)));
+            Enumerable.Any(organelle.RunnableProcesses, proc => proc.Process.Inputs.ContainsKey(compound)),
+            p => p.Inputs.ContainsKey(compound));
     }
 
     public static RemoveOrganelle ThatUseCompound(Compound compound)
@@ -34,7 +37,8 @@ public class RemoveOrganelle : IMutationStrategy<Species>
 
     public static RemoveOrganelle ThatCreateCompound(CompoundDefinition compound)
     {
-        return new RemoveOrganelle(organelle => organelle.HasDefaultProcessOutput(compound));
+        return new RemoveOrganelle(organelle => organelle.HasDefaultProcessOutput(compound),
+            p => p.Outputs.ContainsKey(compound));
     }
 
     public static RemoveOrganelle ThatCreateCompound(Compound compound)
@@ -154,8 +158,11 @@ public class RemoveOrganelle : IMutationStrategy<Species>
                 mutated.Add(variant);
             }
 
-            if (baseOrganelles.Count <= 1 || mp < Constants.ORGANELLE_REMOVE_COST)
+            if (baseOrganelles.Count <= 1 || mp < Constants.ORGANELLE_REMOVE_COST ||
+                (baseSpecies.IsBacteria && !BacterialSystemLayout.CanRemove(baseSpecies.Organelles, organelle)))
+            {
                 continue;
+            }
 
             // Don't clone organelles as we want to do those ourselves
             var newSpecies = baseSpecies.Clone(false);
@@ -167,7 +174,8 @@ public class RemoveOrganelle : IMutationStrategy<Species>
 
             CloneLayout(baseOrganelles, newSpecies.Organelles, organelle, occupied);
 
-            AttachIslandHexes(newSpecies.Organelles, workMemory);
+            if (!baseSpecies.IsBacteria)
+                AttachIslandHexes(newSpecies.Organelles, workMemory);
 
             mutated ??= new List<Mutant>();
             mutated.Add(new Mutant(newSpecies, mp - Constants.ORGANELLE_REMOVE_COST));
@@ -274,6 +282,12 @@ public class RemoveOrganelle : IMutationStrategy<Species>
         {
             if (!criteria(organelles[i].Definition))
                 continue;
+
+            if (reaction != null && organelles[i].BacterialGeometry != null &&
+                !Systems.ProcessSystem.GetOrganelleProcesses(organelles[i]).Any(p => reaction(p.Process)))
+            {
+                continue;
+            }
 
             // The player cannot remove the nucleus, so Auto-Evo should not be able to either
             if (ReferenceEquals(organelles[i].Definition, Nucleus))

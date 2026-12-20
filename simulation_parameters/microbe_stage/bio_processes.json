@@ -12,6 +12,7 @@
     "IsMetabolismProcess": true
   },
   "glycolysis": {
+    "EukaryoticOnly": true,
     "Name": "GLYCOLYSIS",
     "Inputs": {
       "glucose": 0.006
@@ -22,6 +23,7 @@
     "IsMetabolismProcess": true
   },
   "glycolysis_cytoplasm": {
+    "ScalesWithCytoplasm": true,
     "Name": "CYTOPLASM_GLYCOLYSIS",
     "Inputs": {
       "glucose": 0.007

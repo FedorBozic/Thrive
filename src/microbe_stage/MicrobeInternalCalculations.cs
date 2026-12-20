@@ -161,8 +161,7 @@ public static class MicrobeInternalCalculations
         for (int i = 0; i < organelles.Count; ++i)
         {
             var organelle = organelles[i];
-            capacity += GetNominalCapacityForOrganelle(organelle.Definition, organelle.Upgrades,
-                totalSpecializationBonus, breakdown);
+            capacity += GetNominalCapacityForOrganelle(organelle, totalSpecializationBonus, breakdown);
         }
 
         return capacity;
@@ -231,9 +230,11 @@ public static class MicrobeInternalCalculations
         }
     }
 
-    public static float GetNominalCapacityForOrganelle(OrganelleDefinition definition,
-        IReadOnlyOrganelleUpgrades? upgrades, float totalSpecializationBonus, StorageValueBreakdown? breakdown = null)
+    public static float GetNominalCapacityForOrganelle(IReadOnlyPositionedOrganelle organelle,
+        float totalSpecializationBonus, StorageValueBreakdown? breakdown = null)
     {
+        var definition = organelle.Definition;
+        var upgrades = organelle.Upgrades;
         if (upgrades?.CustomUpgradeData is StorageComponentUpgrades storage &&
             storage.SpecializedFor != Compound.Invalid)
         {
@@ -243,8 +244,10 @@ public static class MicrobeInternalCalculations
         if (definition.Components.Storage == null)
             return 0;
 
+        // Altering the concentration of glycolytic enzymes doesn't create or remove storage space.
         float total = definition.Components.Storage!.Capacity * totalSpecializationBonus *
-            BacterialExpression.Output(upgrades);
+            (organelle.BacterialGeometry is { } geometry && definition.InternalName == "cytoplasm" ?
+                geometry.Volume : BacterialExpression.Output(upgrades));
 
         if (breakdown != null)
         {
@@ -863,7 +866,7 @@ public static class MicrobeInternalCalculations
 
         foreach (var organelle in organelles)
         {
-            foreach (var process in organelle.Definition.RunnableProcesses)
+            foreach (var process in ProcessSystem.GetOrganelleProcesses(organelle))
             {
                 bool usesInput = false;
 
@@ -1081,6 +1084,9 @@ public static class MicrobeInternalCalculations
     public static float CalculateSpecializationBonus(IReadOnlyList<IReadOnlyOrganelleTemplate> organelles,
         Dictionary<OrganelleDefinition, int> tempWorkMemory)
     {
+        if (organelles.Count > 0 && organelles[0].BacterialGeometry != null)
+            return 1;
+
         int totalHexCount = CalculateMostCommonSpecializationOrganelle(organelles, tempWorkMemory);
         if (totalHexCount < 2)
             return 1;

@@ -19,10 +19,10 @@ public class MicrobeGrowthCompoundsMatchCalculation
     {
         using var world = new TestWorldSimulation();
         var species = SimulationCacheTestFixtures.CreateMicrobe(1, "Packed", "single", "cytoplasm");
-        for (int i = 1; i <= 3; ++i)
+        foreach (var name in new[] { "rusticyanin", "nitrogenase", "chromatophore" })
         {
-            species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"),
-                new Hex(i, 0), 0));
+            species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType(name),
+                new Hex(species.Organelles.Count, 0), 0));
         }
 
         var system = species.Organelles[0];
@@ -30,7 +30,6 @@ public class MicrobeGrowthCompoundsMatchCalculation
         system.ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 };
         Assertions.AssertThat(ProcessSystem.GetOrganelleProcesses(system)[0].Rate)
             .IsEqualApprox(baseline * 4 / 3, 0.0001f);
-        Assertions.AssertThat(ProcessSystem.GetOrganelleProcesses(species.Organelles[1])[0].Rate).IsEqual(baseline);
         species.Morphology = new MorphologySettings(0, 0, 0, -50, 5, 10);
         species.OnEdited();
         var budget = species.Physiology;
@@ -39,6 +38,11 @@ public class MicrobeGrowthCompoundsMatchCalculation
             GameteType.All);
         world.ProcessAll(0.1f);
         var cell = new FirstEntityGrabber(new QueryDescription().WithAll<PlayerMarker>(), world.EntitySystem).Found;
+        var processes = cell.Get<BioProcesses>().ActiveProcesses!;
+        var glucose = processes.FindAll(p => p.Process.InternalName.StartsWith("glycolysis", StringComparison.Ordinal));
+        Assertions.AssertThat(glucose.Count).IsEqual(1);
+        Assertions.AssertThat(glucose[0].Rate).IsEqualApprox(baseline * 0.5f * 4 / 3, 0.0001f);
+        Assertions.AssertThat(glucose[0].Rate).IsEqual(ProcessSystem.GetOrganelleProcesses(system)[0].Rate);
         Assertions.AssertThat(cell.Get<CompoundStorage>().Compounds.NominalCapacity)
             .IsEqualApprox(species.NominalStorageCapacity, 0.0001f);
         Assertions.AssertThat(cell.Get<MicrobeEnvironmentalEffects>().ProcessSpeedModifier)

@@ -254,7 +254,9 @@ public partial class CellEditorComponent
             if (organelle.Unimplemented || organelle.EditorButtonGroup == OrganelleDefinition.OrganelleGroup.Hidden)
                 continue;
 
-            float osmoregulationCost = organelle.HexCount * osmoregulationCostPerHex;
+            float burden = editedMicrobeOrganelles.BacterialGeometry is { } geometry && !organelle.HasNucleusFeature ?
+                BacterialExpression.BacterialMaintenance(organelle, geometry, null) : organelle.HexCount;
+            float osmoregulationCost = burden * osmoregulationCostPerHex;
 
             var tooltip = GetSelectionTooltip(organelle.InternalName, "organelleSelection");
 
@@ -502,6 +504,12 @@ public partial class CellEditorComponent
         else
         {
             organismStatisticsPanel.HideSizePenalty();
+        }
+
+        if (editedMicrobeOrganelles.BacterialGeometry != null)
+        {
+            organismStatisticsPanel.UpdateSpecialization(1, 0, Localization.Translate("NONE"));
+            return;
         }
 
         var specializationBonus =
