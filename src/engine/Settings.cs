@@ -13,6 +13,8 @@ using Environment = System.Environment;
 /// </summary>
 public class Settings
 {
+    public const string DEFAULT_INTERFACE_ACCENT = "72cdff";
+
     private static readonly List<string>
         AvailableLocales = TranslationServer.GetLoadedLocales().ToList();
 
@@ -183,6 +185,12 @@ public class Settings
     /// </summary>
     [JsonProperty]
     public SettingValue<int> ColourblindSetting { get; private set; } = new(0);
+
+    /// <summary>
+    ///   RGB hex colour for interface headings, instrument symbols and rules.
+    /// </summary>
+    [JsonProperty]
+    public SettingValue<string> InterfaceAccent { get; private set; } = new(DEFAULT_INTERFACE_ACCENT);
 
     /// <summary>
     ///   The amount of Chromatic Aberration to apply to the screen

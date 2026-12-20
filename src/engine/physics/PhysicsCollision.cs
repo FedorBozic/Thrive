@@ -58,4 +58,11 @@ public readonly struct PhysicsCollision
     public readonly byte JustStarted;
 
     // ReSharper restore UnassignedReadonlyField
+
+    internal PhysicsCollision(in PhysicsCollision source, uint firstSubShape, uint? secondSubShape = null)
+    {
+        this = source;
+        FirstSubShapeData = firstSubShape;
+        SecondSubShapeData = secondSubShape ?? source.SecondSubShapeData;
+    }
 }

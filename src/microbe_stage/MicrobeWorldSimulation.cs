@@ -13,7 +13,7 @@ using World = Arch.Core.World;
 /// </summary>
 public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     // Base systems
     private AnimationControlSystem animationControlSystem = null!;
@@ -181,6 +181,46 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         if (version < 3)
             ApplySizePenaltyToOldMulticellularCells(instance);
 
+        if (version < 4)
+        {
+            // Old saves stored hex-derived engulf sizes separately from the cell's morphology.
+            instance.Entities.Query(new QueryDescription().WithAll<CellProperties, OrganelleContainer,
+                Engulfer, Engulfable>(), (Entity entity, ref CellProperties cell) =>
+            {
+                if (cell.IsBacteria)
+                {
+                    entity.Get<OrganelleContainer>().UpdateEngulfingSizeData(ref entity.Get<Engulfer>(),
+                        ref entity.Get<Engulfable>(), true, cell.Morphology);
+                }
+            });
+        }
+
+        if (version < 5)
+        {
+            // Earlier saves have already applied specialization, but no crowding penalties.
+            instance.Entities.Query(new QueryDescription().WithAll<MicrobeSpeciesMember, MicrobeEnvironmentalEffects,
+                BioProcesses, CompoundAbsorber>(), (Entity entity, ref MicrobeSpeciesMember member) =>
+            {
+                if (!member.Species.IsBacteria)
+                    return;
+
+                var layout = entity.Has<OrganelleContainer>() ? entity.Get<OrganelleContainer>().Organelles : null;
+                var budget = layout == null ?
+                    member.Species.Physiology :
+                    BacterialPhysiology.Calculate(layout.Organelles, member.Species.Morphology);
+                ref var effects = ref entity.Get<MicrobeEnvironmentalEffects>();
+                effects.ProcessSpeedModifier *= budget.MetabolismFactor;
+                entity.Get<BioProcesses>().OverallSpeedModifier = effects.ProcessSpeedModifier;
+                entity.Get<CompoundAbsorber>().AbsorptionRate *= budget.UptakeFactor;
+                if (layout != null && entity.Has<CompoundStorage>())
+                {
+                    entity.Get<OrganelleContainer>().UpdateCompoundBagStorageFromOrganelles(
+                        ref entity.Get<CompoundStorage>(), member.Species.CellTypeSpecializationBonus,
+                        budget.StorageFactor);
+                }
+            });
+        }
+
         return instance;
     }
 
@@ -305,7 +345,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         // Systems stored in properties
         CameraFollowSystem = new CameraFollowSystem(EntitySystem);
 
-        ProcessSystem = new ProcessSystem(EntitySystem);
+        ProcessSystem = new ProcessSystem(EntitySystem, cloudSystem);
 
         TimedLifeSystem = new TimedLifeSystem(this, EntitySystem);
 
@@ -418,6 +458,10 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 
     protected override void OnProcessFixedLogic(float delta)
     {
+        MicrobeTerrainSystem.PrepareVentWalls(this, PlayerPosition);
+        CloudSystem.Organics.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, delta);
+        CloudSystem.Sulfide.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, FluidCurrentsSystem, delta);
+
         int availableThreads = TaskExecutor.Instance.ParallelTasks;
 
         var settings = Settings.Instance;

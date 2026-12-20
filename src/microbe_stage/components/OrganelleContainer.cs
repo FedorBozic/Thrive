@@ -14,7 +14,7 @@ using Systems;
 /// </summary>
 public struct OrganelleContainer : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     /// <summary>
     ///   Instances of all the organelles in this entity. This is saved but components are not saved. This means
@@ -119,6 +119,9 @@ public struct OrganelleContainer : IArchivableComponent
 
     public int HexCount;
 
+    // Derived after loading and on layout changes.
+    public float Maintenance;
+
     /// <summary>
     ///   Count of how many oxygen-using parts this cell has. Used, for example, to adjust different toxin damage in
     ///   relation to oxygen users.
@@ -166,6 +169,11 @@ public struct OrganelleContainer : IArchivableComponent
     /// </summary>
     public Dictionary<PlacedOrganelle, Node3D>? CreatedOrganelleVisuals;
 
+    /// <summary>
+    ///   Reserved portions of the corpse that become separate entities as they exit the tear.
+    /// </summary>
+    internal OrganelleRelease? Release;
+
     // TODO: maybe put the process list refresh variable here and a some new system to regenerate the process list?
     // instead of just doing it when changing the organelles?
 
@@ -209,6 +217,21 @@ public struct OrganelleContainer : IArchivableComponent
         writer.Write(RotationSpeed);
         writer.Write(HasSignalingAgent);
         writer.Write(HasBindingAgent);
+        writer.Write(Release != null);
+        if (Release != null)
+        {
+            writer.Write(Release.Site);
+            writer.Write(Release.Normal);
+            writer.Write(Release.Progress);
+            writer.Write(Release.Spawned);
+            writer.WriteObject(Release.Compounds);
+            writer.Write(Release.Models.Count);
+            foreach (var model in Release.Models)
+                writer.WriteObject(model);
+        }
+
+        writer.Write(Organelles?.BacterialGeometry != null);
+        Organelles?.BacterialGeometry?.Shape.Write(writer);
     }
 }
 
@@ -216,6 +239,25 @@ public static class OrganelleContainerHelpers
 {
     private static readonly Lazy<Enzyme> Lipase = new(() =>
         SimulationParameters.Instance.GetEnzyme(Constants.LIPASE_ENZYME));
+
+    public static float CalculateMaintenance(OrganelleLayout<PlacedOrganelle> organelles)
+    {
+        float maintenance = 0;
+        for (int i = 0; i < organelles.Count; ++i)
+            maintenance += BacterialExpression.Maintenance(organelles[i]);
+
+        return organelles.BacterialGeometry == null ? Math.Max(1, maintenance) : maintenance;
+    }
+
+    public static float BodySize(this in OrganelleContainer container)
+    {
+        return container.Organelles?.BacterialGeometry?.Volume ?? container.HexCount;
+    }
+
+    public static float SwimmingCost(this in OrganelleContainer container)
+    {
+        return container.Organelles?.BacterialGeometry?.Swimming ?? container.Maintenance;
+    }
 
     public static OrganelleContainer ReadFromArchive(ISArchiveReader reader, ushort version)
     {
@@ -233,7 +275,7 @@ public static class OrganelleContainerHelpers
             hasAxon = reader.ReadBool();
         }
 
-        return new OrganelleContainer
+        var result = new OrganelleContainer
         {
             HasAxon = hasAxon,
             Organelles = reader.ReadObjectOrNull<OrganelleLayout<PlacedOrganelle>>(),
@@ -253,6 +295,32 @@ public static class OrganelleContainerHelpers
             HasSignalingAgent = reader.ReadBool(),
             HasBindingAgent = reader.ReadBool(),
         };
+
+        if (version >= 3 && reader.ReadBool())
+        {
+            var release = new OrganelleRelease
+            {
+                Site = reader.ReadVector2(),
+                Normal = reader.ReadVector2(),
+                Progress = reader.ReadFloat(),
+                Spawned = reader.ReadInt32(),
+                Compounds = reader.ReadObject<Dictionary<Compound, float>>(),
+            };
+
+            int count = reader.ReadInt32();
+            for (int i = 0; i < count; ++i)
+                release.Models.Add(reader.ReadObject<PlacedOrganelle>());
+
+            result.Release = release;
+        }
+
+        if (version >= 4 && reader.ReadBool())
+            result.Organelles!.SetBacterialShape(MorphologySettings.Read(reader, true, true, true, true));
+
+        if (result.Organelles != null)
+            result.Maintenance = CalculateMaintenance(result.Organelles);
+
+        return result;
     }
 
     /// <summary>
@@ -369,12 +437,15 @@ public static class OrganelleContainerHelpers
         container.Organelles?.Clear();
 
         container.Organelles ??= new OrganelleLayout<PlacedOrganelle>();
+        container.Organelles.SetBacterialShape(cellDefinition is MicrobeSpecies { IsBacteria: true } microbe ?
+            microbe.Morphology : null);
 
         foreach (var organelleTemplate in cellDefinition.ModifiableOrganelles)
         {
             container.Organelles.AddFast(new PlacedOrganelle(organelleTemplate.Definition,
                 organelleTemplate.Position,
-                organelleTemplate.Orientation, organelleTemplate.ModifiableUpgrades)
+                organelleTemplate.Orientation, organelleTemplate.ModifiableUpgrades,
+                container.Organelles.BacterialGeometry)
             {
                 // This status is reset after exiting the editor, but for completeness copy it
                 IsEndosymbiont = organelleTemplate.IsEndosymbiont,
@@ -408,7 +479,7 @@ public static class OrganelleContainerHelpers
         container.CreateOrganelleLayout(cellDefinition, specializationFactor.TotalSpecializationBonus, workMemory1,
             workMemory2);
         container.UpdateEngulfingSizeData(ref entity.Get<Engulfer>(), ref entity.Get<Engulfable>(),
-            cellDefinition.IsBacteria);
+            cellDefinition.IsBacteria, (cellDefinition as MicrobeSpecies)?.Morphology ?? default);
 
         // Remove endosymbiont info as organelles were cleared
         if (entity.Has<TemporaryEndosymbiontInfo>())
@@ -430,7 +501,9 @@ public static class OrganelleContainerHelpers
         reproduction.SetupRequiredBaseReproductionCompounds(baseReproductionCostFrom);
 
         // Unbind if a colony's master cell removed its binding agent.
-        if (!container.HasBindingAgent && entity.Has<MicrobeColony>())
+        // Wild bacteria instead use inherited adhesion, which persists through each division.
+        if (!container.HasBindingAgent && entity.Has<MicrobeColony>() &&
+            cellDefinition is not MicrobeSpecies { IsBacteria: true, ColonySize: > 1, PlayerSpecies: false })
         {
             var recorder = worldSimulation.StartRecordingEntityCommands();
             if (!MicrobeColonyHelpers.UnbindAll(entity, recorder, true, true))
@@ -455,7 +528,8 @@ public static class OrganelleContainerHelpers
         }
 
         container.UpdateCompoundBagStorageFromOrganelles(ref storageToUpdate,
-            specializationFactor.TotalSpecializationBonus);
+            specializationFactor.TotalSpecializationBonus,
+            (cellDefinition as MicrobeSpecies)?.Physiology.StorageFactor ?? 1);
 
         container.RecalculateOrganelleBioProcesses(ref bioProcessesToUpdate);
 
@@ -474,7 +548,9 @@ public static class OrganelleContainerHelpers
     /// <summary>
     ///   Marks that the organelles have changed. Has to be called for things to be refreshed.
     /// </summary>
-    public static void OnOrganellesChanged(this ref OrganelleContainer container, ref CompoundStorage storage,
+    /// <returns>The budget including any newly duplicated systems</returns>
+    public static BacterialPhysiology OnOrganellesChanged(this ref OrganelleContainer container,
+        ref CompoundStorage storage,
         ref BioProcesses bioProcesses, ref Engulfer engulfer, ref Engulfable engulfable,
         ref CellProperties cellProperties, ref SpecializationFactor specializationFactor)
     {
@@ -485,10 +561,15 @@ public static class OrganelleContainerHelpers
         var totalSpecializationBonus = specializationFactor.TotalSpecializationBonus;
 
         container.CalculateOrganelleLayoutStatistics(totalSpecializationBonus);
-        container.UpdateEngulfingSizeData(ref engulfer, ref engulfable, cellProperties.IsBacteria);
-        container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus);
+        container.UpdateEngulfingSizeData(ref engulfer, ref engulfable, cellProperties.IsBacteria,
+            cellProperties.Morphology);
+        var budget = cellProperties.IsBacteria ?
+            BacterialPhysiology.Calculate(container.Organelles!.Organelles, cellProperties.Morphology) :
+            BacterialPhysiology.Unrestricted;
+        container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus, budget.StorageFactor);
 
         container.RecalculateOrganelleBioProcesses(ref bioProcesses);
+        return budget;
     }
 
     public static void RecalculateOrganelleBioProcesses(this ref OrganelleContainer container,
@@ -643,6 +724,7 @@ public static class OrganelleContainerHelpers
         }
 
         container.HexCount = container.Organelles.HexCount;
+        container.Maintenance = CalculateMaintenance(container.Organelles);
 
         var organelles = container.Organelles;
         int count = organelles.Count;
@@ -728,8 +810,7 @@ public static class OrganelleContainerHelpers
             container.IronBreakdownEfficiency += organelleDefinition.IronBreakdownEfficiency;
 
             container.OrganellesCapacity +=
-                MicrobeInternalCalculations.GetNominalCapacityForOrganelle(organelleDefinition,
-                    organelle.Upgrades, totalSpecializationBonus);
+                MicrobeInternalCalculations.GetNominalCapacityForOrganelle(organelle, totalSpecializationBonus);
 
             var enzymes = organelle.GetEnzymes();
 
@@ -758,20 +839,15 @@ public static class OrganelleContainerHelpers
     }
 
     public static void UpdateEngulfingSizeData(this ref OrganelleContainer container,
-        ref Engulfer engulfer, ref Engulfable engulfable, bool isBacteria)
+        ref Engulfer engulfer, ref Engulfable engulfable, bool isBacteria, MorphologySettings morphology)
     {
-        float multiplier = 1;
-
-        // Eukaryotic size increase to buff engulfing to match the visual size
-        if (!isBacteria)
-        {
-            multiplier = Constants.EUKARYOTIC_ENGULF_SIZE_MULTIPLIER;
-        }
-
-        engulfer.EngulfingSize = container.HexCount * multiplier;
-        engulfer.EngulfStorageSize = container.HexCount * multiplier;
-
-        engulfable.BaseEngulfSize = container.HexCount * multiplier;
+        // A bacterial cell retains its inherited size as it duplicates its metabolic machinery.
+        float size = isBacteria ?
+            morphology.RelativeVolume :
+            container.HexCount * Constants.EUKARYOTIC_ENGULF_SIZE_MULTIPLIER;
+        engulfer.EngulfingSize = size;
+        engulfer.EngulfStorageSize = size;
+        engulfable.BaseEngulfSize = size;
     }
 
     /// <summary>
@@ -780,18 +856,19 @@ public static class OrganelleContainerHelpers
     /// <param name="container">Organelle data</param>
     /// <param name="compoundStorage">Target compound storage to update</param>
     /// <param name="totalSpecializationBonus">Bonus modifier from cell specialization, plus adjacency effects</param>
+    /// <param name="storageFactor">Usable fraction of storage after cytoplasmic crowding</param>
     public static void UpdateCompoundBagStorageFromOrganelles(this ref OrganelleContainer container,
-        ref CompoundStorage compoundStorage, float totalSpecializationBonus)
+        ref CompoundStorage compoundStorage, float totalSpecializationBonus, float storageFactor = 1)
     {
         if (container.Organelles == null)
             throw new InvalidOperationException("Organelle list needs to be initialized first");
 
         var compounds = compoundStorage.Compounds;
 
-        compounds.NominalCapacity = container.OrganellesCapacity;
+        compounds.NominalCapacity = container.OrganellesCapacity * storageFactor;
 
         MicrobeInternalCalculations.UpdateSpecificCapacities(compounds, container.Organelles.Organelles,
-            totalSpecializationBonus);
+            totalSpecializationBonus * storageFactor);
     }
 
     /// <summary>
@@ -940,7 +1017,7 @@ public static class OrganelleContainerHelpers
             if (organelle.IsDuplicate)
                 continue;
 
-            result.Merge(organelle.Definition.InitialComposition);
+            BacterialExpression.AddComposition(organelle, result);
         }
     }
 
@@ -970,7 +1047,7 @@ public static class OrganelleContainerHelpers
             {
                 // Organelles are reset on split, so we use the full
                 // cost as the gathered amount
-                result.Merge(organelle.Definition.InitialComposition);
+                BacterialExpression.AddComposition(organelle, result);
                 continue;
             }
 
@@ -1012,4 +1089,46 @@ public static class OrganelleContainerHelpers
         // First actomyosin counts fully, and the other ones are then just a little effective
         return CellBodyPlanInternalCalculations.CalculateEffectiveActomyosinCount(actomyosin.Count);
     }
+}
+
+internal static class OrganelleReleaseHelpers
+{
+    public const float Transit = 0.18f;
+
+    public static float Start(int index, int count)
+    {
+        return 0.19f + index * Math.Min(0.065f, 0.24f / Math.Max(1, count - 1));
+    }
+
+    public static float Phase(int index)
+    {
+        return index * 2.39996f + 0.42f;
+    }
+
+    public static Vector2 Launch(Vector2 normal, Vector2 velocity, float phase)
+    {
+        float width = Math.Clamp(normal.Length(), 0.45f, 3);
+        var direction = normal.Normalized().Rotated(0.35f * MathF.Sin(phase));
+        return direction * (width * (4.9f + 0.9f * MathF.Cos(phase))) + velocity.LimitLength(6) * 0.45f;
+    }
+
+    public static Vector3 SpinAxis(float phase)
+    {
+        return new Vector3(MathF.Cos(phase), 0.55f * MathF.Sin(phase * 2), MathF.Sin(phase)).Normalized();
+    }
+
+    public static float Angle(float phase, float age)
+    {
+        return (3.8f + MathF.Cos(phase)) * (1 - MathF.Exp(-1.9f * age)) + 0.48f * age;
+    }
+}
+
+internal sealed class OrganelleRelease
+{
+    public readonly List<PlacedOrganelle> Models = new();
+    public required Dictionary<Compound, float> Compounds;
+    public Vector2 Site;
+    public Vector2 Normal;
+    public float Progress;
+    public int Spawned;
 }

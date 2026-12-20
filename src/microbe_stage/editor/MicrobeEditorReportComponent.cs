@@ -449,6 +449,8 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
         compoundsChart.ClearDataSets();
         speciesPopulationChart.ClearDataSets();
 
+        bool microbesOnly = true;
+
         // Initialize datasets
         var temperatureData = new LineChartData
         {
@@ -477,6 +479,7 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
 
             foreach (var entry in snapshot.SpeciesInPatch)
             {
+                microbesOnly &= entry.Key is MicrobeSpecies;
                 var dataset = new LineChartData { Colour = entry.Key.GUIColour };
                 speciesPopulationChart.AddDataSet(entry.Key.FormattedName, dataset);
             }
@@ -506,7 +509,8 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
                     continue;
 
                 var dataPoint = DataPoint.GetDataPoint(snapshot.TimePeriod,
-                    Math.Round(patch.GetCompoundAmountInSnapshotForDisplay(snapshot, compound.ID), 3));
+                    Math.Round(patch.GetCompoundAmountInSnapshotForDisplay(snapshot, compound.ID),
+                        compound.ID == Compound.Hydrogen ? 6 : 3));
                 dataPoint.MarkerColour = dataset.Colour;
 
                 dataset.AddPoint(dataPoint);
@@ -614,7 +618,10 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
         temperatureChart.Plot(Localization.Translate("YEARS"), "°C", 5, null, null, null, 5);
         atmosphericGassesChart.Plot(Localization.Translate("YEARS"), "%", 5,
             Localization.Translate("ATMOSPHERIC_GASSES"), null, null, 5);
-        speciesPopulationChart.Plot(Localization.Translate("YEARS"), string.Empty, 5,
+        string unit = microbesOnly ? Localization.Translate("MICROBE_DENSITY_UNIT") :
+            Localization.Translate("ORGANISM_DENSITY_UNIT");
+        speciesPopulationChart.TooltipYAxisFormat = "{0:G4} " + unit;
+        speciesPopulationChart.Plot(Localization.Translate("YEARS"), unit, 5,
             Localization.Translate("SPECIES_LIST"), speciesPopDatasetsLegend,
             Editor.CurrentGame.GameWorld.PlayerSpecies.FormattedName, 5);
         compoundsChart.Plot(Localization.Translate("YEARS"), string.Empty, 5, Localization.Translate("COMPOUNDS"),

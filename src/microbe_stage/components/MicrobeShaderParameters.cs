@@ -11,7 +11,7 @@ using SharedBase.Archive;
 /// </summary>
 public struct MicrobeShaderParameters : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     /// <summary>
     ///   Dissolve effect value, range [0, 1]. 0 is default not dissolved state
@@ -35,6 +35,12 @@ public struct MicrobeShaderParameters : IArchivableComponent
     /// </summary>
     public bool ParametersApplied;
 
+    /// <summary>
+    ///   Fraction of membrane perimeter at which to rupture on death. Zero keeps the generic dissolve
+    ///   used by chunks and digestion. Save the site so a reloaded tear stays in the same place.
+    /// </summary>
+    public float RuptureLocation;
+
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ThriveArchiveObjectType ArchiveObjectType => ThriveArchiveObjectType.ComponentMicrobeShaderParameters;
 
@@ -43,6 +49,7 @@ public struct MicrobeShaderParameters : IArchivableComponent
         writer.Write(DissolveValue);
         writer.Write(DissolveAnimationSpeed);
         writer.Write(PlayAnimations);
+        writer.Write(RuptureLocation);
     }
 }
 
@@ -58,6 +65,7 @@ public static class MicrobeShaderParametersHelpers
             DissolveValue = reader.ReadFloat(),
             DissolveAnimationSpeed = reader.ReadFloat(),
             PlayAnimations = reader.ReadBool(),
+            RuptureLocation = version > 1 ? reader.ReadFloat() : 0,
         };
     }
 
@@ -80,6 +88,7 @@ public static class MicrobeShaderParametersHelpers
         {
             ref var shaderParameters = ref entity.Get<MicrobeShaderParameters>();
 
+            shaderParameters.RuptureLocation = 0;
             shaderParameters.DissolveAnimationSpeed = speed;
             shaderParameters.PlayAnimations = true;
         }

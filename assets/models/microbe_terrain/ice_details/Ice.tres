@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c0crvmxvvixi4"]
+
+[ext_resource type="Shader" uid="uid://devmqajal4s4q" path="res://shaders/ShelfIce.gdshader" id="1_ice"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_frost"]
+seed = 1349
+frequency = 0.039
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_frost"]
+seamless = true
+noise = SubResource("FastNoiseLite_frost")
+
+[resource]
+shader = ExtResource("1_ice")
+shader_parameter/frostNoise = SubResource("NoiseTexture2D_frost")

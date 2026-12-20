@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kristijan Miracevski <mircevskihristijan30@gmail.com>\n"
 "Language-Team: Macedonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/mk/>\n"
@@ -48,6 +48,18 @@ msgstr "Абисопелагичен"
 
 msgid "ACCEPT"
 msgstr "Прифати"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Аеробна фиксација на азот"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Аеробна фиксација на азот"
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "3Д Едитор"
 
 msgid "ACHIEVEMENTS"
 msgstr "достигнувања"
@@ -509,8 +521,89 @@ msgstr "Backspace"
 msgid "BACK_TO_SETTINGS"
 msgstr ""
 
+msgid "BACTERIAL_AFFINITY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_ALLOCATION"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_BALANCED"
+msgstr ""
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_EVOLVE"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
+msgstr ""
+
+msgid "BACTERIAL_PATCH"
+msgstr ""
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr ""
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Бактериска термосинтеза"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr ""
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "Пресметај како да е ден"
@@ -626,6 +719,54 @@ msgstr "Притиснете [thrive:input]g_toggle_binding[/thrive:input] за 
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Сврзиги кординатите"
+
+msgid "BIOCHEMISTRY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr ""
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr ""
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr ""
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Биолуминисцентна вакуола"
@@ -846,7 +987,27 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
 
 #, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
 msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
 
 #, fuzzy
@@ -855,6 +1016,10 @@ msgstr "Префрлете се на фазата на будење. Доста�
 
 #, fuzzy
 msgid "CELL_STAT_STORAGE_TOOLTIP"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
 msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
 
 msgid "CELL_TYPE_NAME"
@@ -900,6 +1065,32 @@ msgstr ""
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "3Д Едитор"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr ""
+"[b]Генерации:[/b]\n"
+"  {0}\n"
+"[b]Вкупен вид:[/b]\n"
+"  Просечно {1}; Стандардна девијација {2}\n"
+"[b]Сè уште живи видови:[/b]\n"
+"  Просечно {3}; Стандардна девијација {4}\n"
+"[b]Број на видови по лепенка:[/b]\n"
+"  Просечно {5}; Стандардна девијација {6}\n"
+"[b]Вкупна популација по лепенка:[/b]\n"
+"  Просечно {7}; Стандардна девијација {8}\n"
+"[b]Просечна хексадетична големина на видови на микроби:[/b]\n"
+"  Просечно {9}; Стандардна девијација {10}\n"
+"[b]Генерички податоци за органели:[/b]"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr ""
@@ -1156,9 +1347,6 @@ msgid "COMPOUNDS_AT_MAX_SPEED"
 msgstr ""
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
-msgstr ""
-
-msgid "COMPOUNDS_COLON"
 msgstr ""
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
@@ -1825,9 +2013,6 @@ msgstr ""
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr ""
 
-msgid "DEVOURED"
-msgstr ""
-
 msgid "DEV_BUILD_PATRONS"
 msgstr ""
 
@@ -1959,6 +2144,12 @@ msgid "DISPLAY_SELECTION"
 msgstr ""
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
 
 msgid "DOES_NOT_USE_FEATURE"
@@ -2544,6 +2735,68 @@ msgstr ""
 msgid "FLOATING_HAZARD"
 msgstr ""
 
+msgid "FLOW_ABSORPTION"
+msgstr ""
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+msgid "FLOW_BINDING"
+msgstr ""
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Уполови популација"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+msgid "FLOW_PANEL_TITLE"
+msgstr ""
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -2855,6 +3108,10 @@ msgstr ""
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Агенти:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -3886,6 +4143,23 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr ""
+"[b]Генерации:[/b]\n"
+"  {0}\n"
+"[b]Вкупен вид:[/b]\n"
+"  Просечно {1}; Стандардна девијација {2}\n"
+"[b]Сè уште живи видови:[/b]\n"
+"  Просечно {3}; Стандардна девијација {4}\n"
+"[b]Број на видови по лепенка:[/b]\n"
+"  Просечно {5}; Стандардна девијација {6}\n"
+"[b]Вкупна популација по лепенка:[/b]\n"
+"  Просечно {7}; Стандардна девијација {8}\n"
+"[b]Просечна хексадетична големина на видови на микроби:[/b]\n"
+"  Просечно {9}; Стандардна девијација {10}\n"
+"[b]Генерички податоци за органели:[/b]"
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4051,7 +4325,45 @@ msgstr ""
 "[b]Генерички податоци за органели:[/b]"
 
 #, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr ""
+"[b]Генерации:[/b]\n"
+"  {0}\n"
+"[b]Вкупен вид:[/b]\n"
+"  Просечно {1}; Стандардна девијација {2}\n"
+"[b]Сè уште живи видови:[/b]\n"
+"  Просечно {3}; Стандардна девијација {4}\n"
+"[b]Број на видови по лепенка:[/b]\n"
+"  Просечно {5}; Стандардна девијација {6}\n"
+"[b]Вкупна популација по лепенка:[/b]\n"
+"  Просечно {7}; Стандардна девијација {8}\n"
+"[b]Просечна хексадетична големина на видови на микроби:[/b]\n"
+"  Просечно {9}; Стандардна девијација {10}\n"
+"[b]Генерички податоци за органели:[/b]"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"
+msgstr ""
+"[b]Генерации:[/b]\n"
+"  {0}\n"
+"[b]Вкупен вид:[/b]\n"
+"  Просечно {1}; Стандардна девијација {2}\n"
+"[b]Сè уште живи видови:[/b]\n"
+"  Просечно {3}; Стандардна девијација {4}\n"
+"[b]Број на видови по лепенка:[/b]\n"
+"  Просечно {5}; Стандардна девијација {6}\n"
+"[b]Вкупна популација по лепенка:[/b]\n"
+"  Просечно {7}; Стандардна девијација {8}\n"
+"[b]Просечна хексадетична големина на видови на микроби:[/b]\n"
+"  Просечно {9}; Стандардна девијација {10}\n"
+"[b]Генерички податоци за органели:[/b]"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
 msgstr ""
 "[b]Генерации:[/b]\n"
 "  {0}\n"
@@ -4161,6 +4473,23 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr ""
+"[b]Генерации:[/b]\n"
+"  {0}\n"
+"[b]Вкупен вид:[/b]\n"
+"  Просечно {1}; Стандардна девијација {2}\n"
+"[b]Сè уште живи видови:[/b]\n"
+"  Просечно {3}; Стандардна девијација {4}\n"
+"[b]Број на видови по лепенка:[/b]\n"
+"  Просечно {5}; Стандардна девијација {6}\n"
+"[b]Вкупна популација по лепенка:[/b]\n"
+"  Просечно {7}; Стандардна девијација {8}\n"
+"[b]Просечна хексадетична големина на видови на микроби:[/b]\n"
+"  Просечно {9}; Стандардна девијација {10}\n"
+"[b]Генерички податоци за органели:[/b]"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 "[b]Генерации:[/b]\n"
@@ -4179,6 +4508,23 @@ msgstr ""
 
 #, fuzzy
 msgid "MICROBE_MEMBRANE_STATISTICS"
+msgstr ""
+"[b]Генерации:[/b]\n"
+"  {0}\n"
+"[b]Вкупен вид:[/b]\n"
+"  Просечно {1}; Стандардна девијација {2}\n"
+"[b]Сè уште живи видови:[/b]\n"
+"  Просечно {3}; Стандардна девијација {4}\n"
+"[b]Број на видови по лепенка:[/b]\n"
+"  Просечно {5}; Стандардна девијација {6}\n"
+"[b]Вкупна популација по лепенка:[/b]\n"
+"  Просечно {7}; Стандардна девијација {8}\n"
+"[b]Просечна хексадетична големина на видови на микроби:[/b]\n"
+"  Просечно {9}; Стандардна девијација {10}\n"
+"[b]Генерички податоци за органели:[/b]"
+
+#, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
 msgstr ""
 "[b]Генерации:[/b]\n"
 "  {0}\n"
@@ -4214,6 +4560,9 @@ msgstr ""
 "  Просечно {9}; Стандардна девијација {10}\n"
 "[b]Генерички податоци за органели:[/b]"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
@@ -4230,6 +4579,14 @@ msgstr ""
 "[b]Просечна хексадетична големина на видови на микроби:[/b]\n"
 "  Просечно {9}; Стандардна девијација {10}\n"
 "[b]Генерички податоци за органели:[/b]"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr ""
+"Агресивните микроби ќе го бркаат пленот на поголеми растојанија\n"
+"и имаат поголема веројатност да се борат со предатори кога ќе бидат нападнати.\n"
+"Мирните микроби нема да ги ангажираат другите на поголеми растојанија\n"
+"и имаат помала веројатност да користат токсини против предатори."
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4373,6 +4730,152 @@ msgid "MODELS"
 msgstr ""
 
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Аеробна фиксација на азот"
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Овозможува врзување со други клетки. Ова е првиот чекор кон повеќеклеточност. Кога вашата клетка е дел од колонија, соединенијата се споделуваат меѓу клетките. Не можете да влезете во уредувачот додека сте дел од колонија, па затоа треба да се одврзете откако ќе соберете доволно соединенија за да ја поделите вашата клетка."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFY"
@@ -4549,6 +5052,9 @@ msgstr ""
 msgid "MOD_VERSION_TOOLTIP"
 msgstr ""
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr ""
+
 msgid "MONITOR_AUTO"
 msgstr ""
 
@@ -4559,6 +5065,15 @@ msgid "MORE_INFO"
 msgstr ""
 
 msgid "MORE_INFO_PROMPT"
+msgstr ""
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
@@ -5147,6 +5662,33 @@ msgstr ""
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
+msgid "ORGANIC_TRANSPORTERS"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr ""
+"[b]Генерации:[/b]\n"
+"  {0}\n"
+"[b]Вкупен вид:[/b]\n"
+"  Просечно {1}; Стандардна девијација {2}\n"
+"[b]Сè уште живи видови:[/b]\n"
+"  Просечно {3}; Стандардна девијација {4}\n"
+"[b]Број на видови по лепенка:[/b]\n"
+"  Просечно {5}; Стандардна девијација {6}\n"
+"[b]Вкупна популација по лепенка:[/b]\n"
+"  Просечно {7}; Стандардна девијација {8}\n"
+"[b]Просечна хексадетична големина на видови на микроби:[/b]\n"
+"  Просечно {9}; Стандардна девијација {10}\n"
+"[b]Генерички податоци за органели:[/b]"
+
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
@@ -5251,6 +5793,20 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Аеробна фиксација на азот"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 
@@ -5294,6 +5850,12 @@ msgid "PATCH_NOTE_CHANGES_HEADING"
 msgstr ""
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
 msgstr ""
 
 msgid "PATREON_TOOLTIP"
@@ -5366,6 +5928,12 @@ msgstr ""
 msgid "PHOSPHATES_LEVELS"
 msgstr ""
 
+msgid "PHOTOFERROTROPHY"
+msgstr ""
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "PHOTOSYNTHESIS"
 msgstr ""
 
@@ -5374,6 +5942,27 @@ msgstr ""
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr ""
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "Овозможува врзување со други клетки. Ова е првиот чекор кон повеќеклеточност. Кога вашата клетка е дел од колонија, соединенијата се споделуваат меѓу клетките. Не можете да влезете во уредувачот додека сте дел од колонија, па затоа треба да се одврзете откако ќе соберете доволно соединенија за да ја поделите вашата клетка."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "Вакуола што содржи места на реакција каде што луциферазата се консумира за ослободување на видлива светлина. Се претпоставува дека биолуминисценцијата првично еволуирала како механизам за заштита од [thrive:compound type=\"oxygen\"][/thrive:compound]. Кога се случил Големиот настан на оксигенација, микробите навикнати на анаеробни услови се соочиле со многу нови проблеми поради многу високата реактивност на кислородот што предизвикала многу штета. Овие вакуоли може да се додадат за да се зголеми отпорноста на кислород и да се добијат убави светла. Во иднина биолуминисценцијата може да биде средство за комуникација."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "Овозможува врзување со други клетки. Ова е првиот чекор кон повеќеклеточност. Кога вашата клетка е дел од колонија, соединенијата се споделуваат меѓу клетките. Не можете да влезете во уредувачот додека сте дел од колонија, па затоа треба да се одврзете откако ќе соберете доволно соединенија за да ја поделите вашата клетка."
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"
@@ -5565,10 +6154,80 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr ""
+"Агресивните микроби ќе го бркаат пленот на поголеми растојанија\n"
+"и имаат поголема веројатност да се борат со предатори кога ќе бидат нападнати.\n"
+"Мирните микроби нема да ги ангажираат другите на поголеми растојанија\n"
+"и имаат помала веројатност да користат токсини против предатори."
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr ""
 
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 msgid "PROCESS_INACTIVE"
+msgstr ""
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+msgid "PROCESS_LIVE"
+msgstr ""
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -5593,7 +6252,37 @@ msgstr ""
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr ""
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr ""
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
+msgstr ""
+
+msgid "PROCESS_WAITING"
 msgstr ""
 
 msgid "PROGRAMMING_TEAM"
@@ -5603,6 +6292,24 @@ msgid "PROJECT_MANAGEMENT_TEAM"
 msgstr ""
 
 msgid "PROTEINS"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
@@ -5874,6 +6581,12 @@ msgid "REVERT_TO_EDITOR_PROMPT"
 msgstr ""
 
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
+msgstr ""
+
+msgid "RHODOPSIN"
+msgstr ""
+
+msgid "RHODOPSIN_DESCRIPTION"
 msgstr ""
 
 msgid "RIGHT_ARROW"
@@ -6670,10 +7383,22 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Дајсонов рој"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Дајсонов рој"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "Дајсонов рој"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "Дајсонов рој"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -6684,6 +7409,10 @@ msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Дајсонов рој"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -6700,6 +7429,14 @@ msgstr ""
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
 
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Дајсонов рој"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Дајсонов рој"
+
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
 
@@ -6715,10 +7452,40 @@ msgstr ""
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr ""
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr ""
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "SUNLIGHT"
 msgstr ""
 
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+msgid "SURVEY_CELLS"
+msgstr ""
+
+msgid "SURVEY_DENSITY"
+msgstr ""
+
+msgid "SURVEY_ENERGY"
+msgstr ""
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+msgid "SURVEY_ENERGY_LAST"
+msgstr ""
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
 msgstr ""
 
 msgid "SURVIVAL_TITLE"
@@ -6737,6 +7504,12 @@ msgid "SWITCH_TO_TOP_CAMERA"
 msgstr ""
 
 msgid "SYSREQ"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
@@ -7032,6 +7805,10 @@ msgstr ""
 
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr ""
+
+#, fuzzy
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
 
 #, fuzzy
 msgid "TOGGLE_DEBUG_CONSOLE"
@@ -9593,125 +10370,12 @@ msgid "ZOOM_OUT"
 msgstr ""
 
 #, fuzzy
-#~ msgid "WIKI_HEADING_EXTERNAL_PARTS"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_STRUCTURAL_AND_PROTEIN_PARTS"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TUTORIAL"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_EXTERNAL_PARTS"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_INTRO"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr ""
-#~ "[b]Генерации:[/b]\n"
-#~ "  {0}\n"
-#~ "[b]Вкупен вид:[/b]\n"
-#~ "  Просечно {1}; Стандардна девијација {2}\n"
-#~ "[b]Сè уште живи видови:[/b]\n"
-#~ "  Просечно {3}; Стандардна девијација {4}\n"
-#~ "[b]Број на видови по лепенка:[/b]\n"
-#~ "  Просечно {5}; Стандардна девијација {6}\n"
-#~ "[b]Вкупна популација по лепенка:[/b]\n"
-#~ "  Просечно {7}; Стандардна девијација {8}\n"
-#~ "[b]Просечна хексадетична големина на видови на микроби:[/b]\n"
-#~ "  Просечно {9}; Стандардна девијација {10}\n"
-#~ "[b]Генерички податоци за органели:[/b]"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PROGRESSION_TUTORIAL"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_PARTS"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_CONTROLS"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_DISTRIBUTION"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_EASTER_EGGS"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_MODE"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ONLINE_RESOURCES"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TEAM_ORGANISATION"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_DISTRIBUTION"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_EASTER_EGGS"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_INTRO"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_TEAM_ORGANISATION"
-#~ msgstr "Аеробна фиксација на азот"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_CONTROLS"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_INTRO"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_MODE"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_ONLINE_RESOURCES"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_OVERVIEW"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_MISCELLANEOUS"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_STAGE_UI"
-#~ msgstr "3Д Едитор"
-
-#, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"
 #~ msgstr "3Д Моциа"
+
+#, fuzzy
+#~ msgid "WIKI_HEADING_THE_DAY/NIGHT_CYCLE"
+#~ msgstr "3Д Едитор"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"
@@ -9749,4 +10413,8 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "WIKI_RADIOSYNTHESIS"
+#~ msgstr "3Д Едитор"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
 #~ msgstr "3Д Едитор"

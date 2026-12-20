@@ -7,7 +7,7 @@ using Xoshiro.PRNG64;
 
 public static class ThirdPartyTypeHelpers
 {
-    private const int XOSHIRO_SERIALIZATION_VERSION = 1;
+    private const int XOSHIRO_SERIALIZATION_VERSION = 2;
 
     private static XoshiroStarSerializer? serializer1;
 
@@ -35,6 +35,8 @@ public static class ThirdPartyTypeHelpers
         private readonly FieldInfo field2;
         private readonly FieldInfo field3;
         private readonly FieldInfo field4;
+        private readonly FieldInfo hasNextChunk;
+        private readonly FieldInfo nextChunk;
 
         public XoshiroStarSerializer()
         {
@@ -49,6 +51,14 @@ public static class ThirdPartyTypeHelpers
                 throw new Exception("Xoshiro private fields have changed");
             field4 = type.GetField("s3", BindingFlags.NonPublic | BindingFlags.Instance) ??
                 throw new Exception("Xoshiro private fields have changed");
+
+            // A 32-bit draw can leave the other half of a word waiting in the base class.
+            // Restoring only s0 through s3 skips that draw and shifts all later world events.
+            var baseType = typeof(XoShiRo256starstar).BaseType!;
+            hasNextChunk = baseType.GetField("hasNextChunk", BindingFlags.NonPublic | BindingFlags.Instance) ??
+                throw new Exception("Xoshiro private fields have changed");
+            nextChunk = baseType.GetField("nextChunk", BindingFlags.NonPublic | BindingFlags.Instance) ??
+                throw new Exception("Xoshiro private fields have changed");
         }
 
         public void Write(ISArchiveWriter writer, XoShiRo256starstar instance)
@@ -60,6 +70,9 @@ public static class ThirdPartyTypeHelpers
             writer.Write((ulong)(field2.GetValue(instance) ?? throw new Exception("Xoshiro field read failed")));
             writer.Write((ulong)(field3.GetValue(instance) ?? throw new Exception("Xoshiro field read failed")));
             writer.Write((ulong)(field4.GetValue(instance) ?? throw new Exception("Xoshiro field read failed")));
+            writer.Write((int)instance.FoldMethod);
+            writer.Write((bool)hasNextChunk.GetValue(instance)!);
+            writer.Write((uint)nextChunk.GetValue(instance)!);
         }
 
         public XoShiRo256starstar Read(ISArchiveReader reader, ushort version)
@@ -67,12 +80,21 @@ public static class ThirdPartyTypeHelpers
             if (version is > XOSHIRO_SERIALIZATION_VERSION or <= 0)
                 throw new InvalidArchiveVersionException(version, XOSHIRO_SERIALIZATION_VERSION);
 
-            return new XoShiRo256starstar([
+            var result = new XoShiRo256starstar([
                 reader.ReadUInt64(),
                 reader.ReadUInt64(),
                 reader.ReadUInt64(),
                 reader.ReadUInt64(),
             ]);
+
+            if (version >= 2)
+            {
+                result.FoldMethod = (Xoshiro.Base.Fold64To32Method)reader.ReadInt32();
+                hasNextChunk.SetValue(result, reader.ReadBool());
+                nextChunk.SetValue(result, reader.ReadUInt32());
+            }
+
+            return result;
         }
     }
 }

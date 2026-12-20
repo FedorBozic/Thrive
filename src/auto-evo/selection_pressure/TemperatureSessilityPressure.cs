@@ -60,7 +60,7 @@ public class TemperatureSessilityPressure : SelectionPressure
         float temperature = temperatureAmount.Ambient;
 
         // If the temperature is not high enough, no bonus
-        if (temperature <= 60.0f)
+        if (temperature <= HydrothermalFlow.MinimumTemperature)
             return 0.0f;
 
         // Calculate score based on activity (higher activity = higher score for mobile behavior)

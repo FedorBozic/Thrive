@@ -56,9 +56,7 @@ public class SimulationConfiguration
     public bool CollectEnergyInformation { get; set; }
 
     /// <summary>
-    ///   Specifies for a set of patches that species should be ensured it is always in them. If the population is
-    ///   lower than <see cref="Constants.AUTO_EVO_PREDICTION_MOVE_EMPTY_EXTRA_POPULATION"/> ensures it is at least
-    ///   that.
+    ///   Preview founding empty destinations from a fraction of the current patch density.
     /// </summary>
     public Dictionary<Patch, Species>? EnsurePatchesHaveSpecies { get; set; }
 

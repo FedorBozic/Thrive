@@ -224,6 +224,7 @@ public static class PatchMapGenerator
         }
 
         ApplyPatchEnvironmentVariation(map, settings, random);
+        AutoEvo.HydrogenCycle.Initialize(map, tidepool, settings);
 
         return map;
     }
@@ -983,8 +984,15 @@ public static class PatchMapGenerator
                 map.CurrentPatch = tidepool;
                 break;
             case WorldGenerationSettings.LifeOrigin.Panspermia:
-                map.CurrentPatch = randomPatch;
+            {
+                // A controlled surface start removes the journey from the vents without changing the map.
+                map.CurrentPatch = settings.PreferSunlitWater ?
+                    map.Patches.Values.Where(p => p.BiomeType is BiomeType.Epipelagic or BiomeType.IceShelf)
+                        .OrderByDescending(p => p.BiomeType == BiomeType.Epipelagic).ThenBy(p => p.ID).First() :
+                    randomPatch;
                 break;
+            }
+
             default:
                 GD.PrintErr($"Selected origin {settings.Origin} doesn't match a known origin type");
                 map.CurrentPatch = randomPatch;
@@ -1134,7 +1142,7 @@ public static class PatchMapGenerator
             patch.Biome.ModifyLongTermCondition(compound, currentCompoundLevel);
         }
 
-        // Iron and radiation are present only in chunk form
+        // Use the same density variation for mineral deposits and their dissolved fraction
         patch.Biome.ModifyChunksDensitiesByCompound(compound, compoundDensityVariation);
     }
 

@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
@@ -6,6 +7,58 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeEditorTests
 {
+    [TestCase]
+    public void BacterialSystemsCanGainANucleusWithoutReplacingExistingSystems()
+    {
+        using var fixture = new MicrobeEditorTestFixture(false);
+        var ancestor = fixture.Template("cytoplasm", 0);
+        fixture.Seed(ancestor);
+        AssertThat(BacterialSystemLayout.CanRemove(fixture.Layout, ancestor)).IsFalse();
+        foreach (var name in new[] { "flagellum", "pilus", "chromatophore", "chromatophore", "nucleus" })
+        {
+            var addition = fixture.Template(name, 0);
+            int previous = fixture.Layout.Count;
+            AssertThat(BacterialSystemLayout.FindSpace(fixture.Layout, addition)).IsTrue();
+            AssertThat(fixture.Layout.Count).IsEqual(previous);
+            fixture.Perform(fixture.PlayerPlacement(name, addition.Position.Q, addition.Position.R));
+            AssertThat(fixture.Layout.Count).IsEqual(previous + 1);
+            AssertThat(fixture.Layout.GetIslandHexes([], [], [], new Queue<Hex>())).IsEqual(0);
+        }
+
+        AssertThat(fixture.At(0).Definition.InternalName).IsEqual("cytoplasm");
+        AssertThat(fixture.At(0, 1).Definition.InternalName).IsEqual("flagellum");
+        AssertThat(fixture.At(0, -1).Definition.InternalName).IsEqual("pilus");
+        fixture.Undo();
+        AssertThat(fixture.Layout.Any(o => o.Definition.InternalName == "nucleus")).IsFalse();
+        fixture.Redo();
+        AssertThat(fixture.Layout.Count).IsEqual(6);
+    }
+
+    [TestCase]
+    public void RemovingInternalSystemPreservesAnchorUntilNucleusPlacement()
+    {
+        using var fixture = new MicrobeEditorTestFixture(false);
+        var left = fixture.Template("cytoplasm", -1);
+        var bridge = fixture.Template("rusticyanin", 0);
+        var right = fixture.Template("pilus", 1, rotation: 3);
+        fixture.Seed(left, bridge, right);
+        AssertThat(BacterialSystemLayout.CanRemove(fixture.Layout, left)).IsFalse();
+        AssertThat(BacterialSystemLayout.CanRemove(fixture.Layout, bridge)).IsTrue();
+        fixture.Perform(new CombinedEditorAction(fixture.Removal(0)));
+        fixture.AssertLayout(left, right);
+        fixture.Undo();
+        fixture.AssertLayout(left, bridge, fixture.Template("pilus", 1, rotation: 3));
+        fixture.Redo();
+        AssertThat(fixture.Layout.GetIslandHexes([], [], [], new Queue<Hex>())).IsGreater(0);
+        var nucleus = fixture.Template("nucleus", 0);
+        AssertThat(BacterialSystemLayout.FindSpace(fixture.Layout, nucleus)).IsTrue();
+        foreach (var (system, position) in BacterialSystemLayout.NucleusMoves(fixture.Layout, nucleus))
+            system.Position = position;
+
+        fixture.Layout.Add(nucleus);
+        AssertThat(fixture.Layout.GetIslandHexes([], [], [], new Queue<Hex>())).IsEqual(0);
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public void PlacementRemovalAndRepeatedHistoryTraversalPreserveEveryIntermediateLayout(

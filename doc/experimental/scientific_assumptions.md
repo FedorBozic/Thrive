@@ -1,0 +1,40 @@
+# Scientific assumptions and calibration boundaries
+
+These are implemented model choices and derived quantities. They are not measurements of Archean water.
+The experimental branch aims to make hypotheses testable while preserving playable time and space scales.
+
+| Assumption | Interpretation and limitation |
+| --- | --- |
+| Reference bacterium | The one-micrometre diameter sphere has a volume of π/6 fL. At 70% water this is about 0.367 fL. Shape, area and relative volume then vary by phenotype. |
+| Cellular concentration | One amol per fL gives one mM. Apply this conversion to the dissolved pool only. ATP has a reference limit of 0.75 amol. |
+| Stored carbon | Glucose equivalents represent several kinds of fixed or stored carbon. A polymer reserve contributes to capacity without all of it being freely dissolved. |
+| Growth material | Ammonia and phosphates include assimilated nitrogen and phosphorus. Their compound definitions specify the elemental basis. |
+| Surface processing | Iron and sulfide use effective substrate buffers. Their capacity models access and processing. It is unsafe to infer a cytosolic free-metal concentration from it. |
+| Energy and light | ATP is a recycled energy carrier. A light pump can supply ATP without fixing carbon. Carbon-fixing light pathways, electron donors and their constraints must be accounted for independently. |
+| Time | The standard lab interval is 50 Myr. Gameplay seconds and a representative day of renewal are model clocks. Extrapolating a measured per-second reaction rate over a whole evolutionary interval would be invalid. |
+| Geography | A patch is a representative habitat. Global density uses equal samples. A finite concentration transfer can lose material from the receiving sample through dilution. |
+| Starting conditions | A hydrogen-fed vent or a geologically active tide pool can sustain an early food web. The starting pathway, spring strength, loss and renewal rates are experimental. |
+
+## What the sulfide audit found
+
+For the Integration 1 coefficients, one standard µL-equivalent inventory containing **1 pmol** of dissolved
+sulfide maps to about 1.778 million cloud units. In the idealised limit of complete withdrawal and ample
+empty storage, these units yield about 22.22 bag units, or **49,155 amol of processed sulfur equivalents**.
+That is about **4.92%** of the original million amol. This is an algebraic comparison of the conversion
+constants. It is not a measured cellular capture efficiency. A real cell has limited storage and the grid
+also has cutoffs, advection and diffusion.
+
+The calculation uses `SulfideSources.UnitsPerPmol × Constants.ABSORPTION_RATIO ×
+hydrogensulfide.Physical.AttomolesPerUnit`. The first factor preserves historical cloud encounter strength.
+The last comes from the U-series substrate calibration. Neither the gross withdrawal nor the difference is
+a second debit against the patch. Integration 1 keeps those scales to preserve the existing balance.
+A future change should test whether the discrepancy should represent accessibility, explicit loss or a
+different grid conversion. Equating the two scales by multiplying all uptake by about twenty would
+substantially change gameplay and would require controlled tests.
+
+## Where the evidence lives
+
+Use the [cell chemistry reference](../evolution_lab.md#cell-chemistry-and-physical-units),
+[organelles and modifier review](../organelle_review.md), [simulation description](../auto_evo.md)
+and [experiment index](experiments/experiment_index.md). Record biological sources and uncertainty
+when investigating a pathway. Simulation success by itself cannot establish scientific accuracy.

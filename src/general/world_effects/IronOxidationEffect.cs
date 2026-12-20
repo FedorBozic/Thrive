@@ -43,7 +43,7 @@ public class IronOxidationEffect : IWorldEffect
     {
         var chunkTypes = new List<string>();
 
-        // Iron is only in chunks so we don't need to handle clouds
+        // MarineChemistry handles dissolved iron during water exchange
         foreach (var key in targetWorld.Map.Patches.Keys)
         {
             var patch = targetWorld.Map.Patches[key];

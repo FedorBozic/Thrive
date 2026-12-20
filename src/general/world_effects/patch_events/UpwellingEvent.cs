@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using SharedBase.Archive;
 using Xoshiro.PRNG64;
 
@@ -10,15 +11,11 @@ public class UpwellingEvent : IWorldEffect
 
     private static readonly Dictionary<Compound, string[]> SmallChunks = new()
     {
-        { Compound.Iron, ["ironSmallChunk"] },
-        { Compound.Hydrogensulfide, ["sulfurSmallChunk"] },
         { Compound.Phosphates, ["phosphateSmallChunk"] },
     };
 
     private static readonly Dictionary<Compound, string[]> BigChunks = new()
     {
-        { Compound.Iron, ["ironBigChunk"] },
-        { Compound.Hydrogensulfide, ["sulfurMediumChunk", "sulfurLargeChunk"] },
         { Compound.Phosphates, ["phosphateBigChunk"] },
     };
 
@@ -100,7 +97,9 @@ public class UpwellingEvent : IWorldEffect
 
     public void OnTimePassed(double elapsed, double totalTimePassed)
     {
-        TriggerEvents(elapsed);
+        // The interval is usually one turn even on an old planet.
+        var generation = PatchEventUtils.GenerationAt(totalTimePassed);
+        TriggerEvents(generation);
         ChangePatchProperties();
     }
 
@@ -111,11 +110,11 @@ public class UpwellingEvent : IWorldEffect
             targetWorld.WorldSettings.GeologicalActivity);
     }
 
-    private void TriggerEvents(double elapsed)
+    private void TriggerEvents(double generation)
     {
         foreach (var region in targetWorld.Map.Regions.Values)
         {
-            if (!CanTriggerEvent(region, elapsed))
+            if (!CanTriggerEvent(region, generation))
                 continue;
 
             var duration = GetEventDuration();
@@ -142,9 +141,9 @@ public class UpwellingEvent : IWorldEffect
         return random.Next(Constants.UPWELLING_MIN_DURATION, Constants.UPWELLING_MAX_DURATION + 1);
     }
 
-    private bool CanTriggerEvent(PatchRegion region, double elapsed)
+    private bool CanTriggerEvent(PatchRegion region, double generation)
     {
-        var canTrigger = random.NextFloat() < GetChanceOfTriggering(elapsed);
+        var canTrigger = random.NextFloat() < GetChanceOfTriggering(generation);
 
         if (!canTrigger)
             return false;
@@ -168,7 +167,8 @@ public class UpwellingEvent : IWorldEffect
 
     private void ChangePatchProperties()
     {
-        foreach (int patchId in eventDurationsInPatches.Keys)
+        // Expired events leave holes that disappear on reload. Keep random draws tied to the same patches.
+        foreach (int patchId in eventDurationsInPatches.Keys.Order())
         {
             var patch = targetWorld.Map.Patches[patchId];
             eventDurationsInPatches[patchId] -= 1;
@@ -187,17 +187,17 @@ public class UpwellingEvent : IWorldEffect
 
             foreach (var compound in affectedCompounds)
             {
-                var compoundDefinition = SimulationParameters.Instance.GetCompoundDefinition(compound);
-                if (patch.Biome.ChangeableCompounds.TryGetValue(compound, out var compoundLevel))
+                // The water exchange pass debits these minerals from deeper patches.
+                if (compound is Compound.Hydrogensulfide or Compound.Iron)
+                    continue;
+
+                if (patch.Biome.ChangeableCompounds.ContainsKey(compound))
                 {
-                    if (!compoundDefinition.IsEnvironmental)
+                    if (compound is Compound.Ammonia or Compound.Phosphates)
                     {
-                        // ammonia, hydrogensulfide, phosphates
-                        compoundLevel.Amount = compoundLevel.Amount == 0 ? 90000 : compoundLevel.Amount;
-                        compoundChanges[compound] =
-                            Constants.UPWELLING_DILUTION_COMPOUND_CHANGE * random.Next(0.8f, 1.2f)
-                            * targetWorld.GetEventCompoundProductionCoefficient(compound);
-                        cloudSizes[compound] = compoundLevel.Amount;
+                        // MarineChemistry exchanges these solutes too. Keep the existing random
+                        // stream for phosphate particles and future events on the same seed.
+                        _ = random.Next(0.8f, 1.2f);
                     }
                     else
                     {
@@ -206,21 +206,17 @@ public class UpwellingEvent : IWorldEffect
                     }
                 }
 
-                // iron, hydrogensulfide, phosphates
+                // Phosphate particles
                 AddChunks(patch, compound);
             }
 
             if (compoundChanges.Count > 0)
-            {
                 patch.Biome.ApplyLongTermCompoundChanges(patch.BiomeTemplate, compoundChanges, cloudSizes);
 
-                var patchProperties = new PatchEventProperties
-                {
-                    CustomTooltip = tooltip,
-                };
-
-                patch.CurrentSnapshot.ActivePatchEvents[PatchEventTypes.Upwelling] = patchProperties;
-            }
+            patch.CurrentSnapshot.ActivePatchEvents[PatchEventTypes.Upwelling] = new PatchEventProperties
+            {
+                CustomTooltip = tooltip,
+            };
 
             compoundChanges.Clear();
             cloudSizes.Clear();

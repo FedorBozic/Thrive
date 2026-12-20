@@ -50,6 +50,18 @@ public class PhysicsShape : IDisposable
         return new PhysicsShape(NativeMethods.CreateSphereShape(radius, density));
     }
 
+    /// <summary>
+    ///   The caller must supply a non-degenerate three-dimensional point cloud.
+    /// </summary>
+    public static PhysicsShape CreateConvexHull(ReadOnlySpan<JVecF3> points, float density, float margin)
+    {
+        if (points.Length < 4)
+            throw new ArgumentException("A convex hull needs at least four points", nameof(points));
+
+        return new PhysicsShape(NativeMethods.CreateConvexShape(MemoryMarshal.GetReference(points),
+            (uint)points.Length, density, 1, margin));
+    }
+
     public static PhysicsShape CreateCylinder(float halfHeight, float radius, float density = 1000)
     {
         return new PhysicsShape(NativeMethods.CreateCylinderShape(halfHeight, radius, density));

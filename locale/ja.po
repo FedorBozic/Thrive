@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: mousleep <willowisp0919@gmail.com>\n"
 "Language-Team: Japanese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ja/>\n"
@@ -48,6 +48,18 @@ msgstr "深海"
 
 msgid "ACCEPT"
 msgstr "適用"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "化学合成"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "キチナーゼは、細胞がキチン膜を分解できるようにします。追加するごとに効果が高まります。"
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "大型の細胞の旋回速度を上げます。"
 
 msgid "ACHIEVEMENTS"
 msgstr "実績"
@@ -506,8 +518,101 @@ msgstr "バックスペース"
 msgid "BACK_TO_SETTINGS"
 msgstr "設定へ戻る"
 
+msgid "BACTERIAL_AFFINITY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_ALLOCATION"
+msgstr ""
+"細胞の貯蔵容量。容量が大きいほど、一度により多くの化合物を保持できます。\n"
+"高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
+"なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
+"この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_BALANCED"
+msgstr ""
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_EVOLVE"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
+msgstr ""
+
+msgid "BACTERIAL_PATCH"
+msgstr ""
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"細胞の貯蔵容量。容量が大きいほど、一度により多くの化合物を保持できます。\n"
+"高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
+"なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
+"この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"細胞の貯蔵容量。容量が大きいほど、一度により多くの化合物を保持できます。\n"
+"高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
+"なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
+"この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr ""
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "細菌性熱合成"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr ""
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "昼間として計算する"
@@ -623,6 +728,54 @@ msgstr "[thrive:input]g_toggle_binding[/thrive:input] を押して結合モー�
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "軸をまとめて結合"
+
+msgid "BIOCHEMISTRY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr ""
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr ""
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr ""
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "生物発光液胞"
@@ -848,10 +1001,43 @@ msgstr ""
 "細胞の回転速度。大きな細胞ほど回転は遅くなりますが、線毛を追加することで補えます。\n"
 "細胞小器官の配置も回転に影響し、中心から遠いほど回転速度は低下します。"
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "セルラーゼは細胞がセルロース膜を分解できるようにします。追加するたびその効果は高まります。"
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"細胞の貯蔵容量。容量が大きいほど、一度により多くの化合物を保持できます。\n"
+"高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
+"なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
+"この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr ""
+"細胞の移動速度。ただし、これを計算するアルゴリズムの制限により、この値はあくまで概算です。\n"
+"例えば、鞭毛の長さを変更した場合、速度の値は完全に正確ではなく、ステージで実際に起こることと一致しないことがあります。\n"
+"これは既知の問題ですが、他の多くの問題や新機能より優先度が低いため、まだ修正されていません。"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"細胞の回転速度。大きな細胞ほど回転は遅くなりますが、線毛を追加することで補えます。\n"
+"細胞小器官の配置も回転に影響し、中心から遠いほど回転速度は低下します。"
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "細胞の回転速度。大きな細胞ほど回転は遅くなりますが、線毛を追加することで補えます。\n"
 "細胞小器官の配置も回転に影響し、中心から遠いほど回転速度は低下します。"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"細胞の貯蔵容量。容量が大きいほど、一度により多くの化合物を保持できます。\n"
+"高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
+"なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
+"この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -865,6 +1051,10 @@ msgstr ""
 "高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
 "なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
 "この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "細胞たち"
 
 msgid "CELL_TYPE_NAME"
 msgstr "細胞タイプ名"
@@ -915,6 +1105,19 @@ msgstr "チートメニュー"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "微生物エディター"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "膜の種類を変更する"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "細胞プロセスを表示／非表示"
@@ -1180,9 +1383,6 @@ msgstr "最大速度時のバランス"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "化合物の表示/非表示"
-
-msgid "COMPOUNDS_COLON"
-msgstr "化合物:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "（{0}秒で貯蔵を満たす）"
@@ -1859,9 +2059,6 @@ msgstr ""
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr ""
 
-msgid "DEVOURED"
-msgstr ""
-
 msgid "DEV_BUILD_PATRONS"
 msgstr ""
 
@@ -1992,6 +2189,12 @@ msgid "DISPLAY_SELECTION"
 msgstr ""
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
 
 msgid "DOES_NOT_USE_FEATURE"
@@ -2557,6 +2760,67 @@ msgstr "浮遊している塊："
 msgid "FLOATING_HAZARD"
 msgstr ""
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "オプションを閉じる？"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+msgid "FLOW_BINDING"
+msgstr ""
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+msgid "FLOW_DIGESTION"
+msgstr ""
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr ""
+
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+msgid "FLOW_PANEL_TITLE"
+msgstr ""
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -2869,6 +3133,10 @@ msgstr ""
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "作用物質:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -3858,6 +4126,10 @@ msgstr ""
 msgid "MAY"
 msgstr "5月"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "膜の種類を変更する"
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4006,8 +4278,22 @@ msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr ""
 
 #, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "微生物エディター"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"細胞の回転速度。大きな細胞ほど回転は遅くなりますが、線毛を追加することで補えます。\n"
+"細胞小器官の配置も回転に影響し、中心から遠いほど回転速度は低下します。"
+
+#, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "現在の行動をキャンセル"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "微生物エディター"
 
 msgid "MICROBE_EDITOR"
 msgstr "微生物エディター"
@@ -4088,10 +4374,17 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "微生物エディター"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
 msgid "MICROBE_MEMBRANE_STATISTICS"
+msgstr ""
+
+msgid "MICROBE_MIGRATION_DENSITY"
 msgstr ""
 
 msgid "MICROBE_ORGANELLE_STATISTICS"
@@ -4100,8 +4393,19 @@ msgstr ""
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr ""
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr ""
+"攻撃的な微生物はより遠くまで獲物を追い、\n"
+"捕食者に対して反撃する可能性が高い。\n"
+"平和的な微生物は他の生物を深追いせず、\n"
+"捕食者に対して毒素を使いにくい。"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4248,6 +4552,153 @@ msgid "MODELS"
 msgstr ""
 
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "硫化水素"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "ルシフェラーゼが消費されて可視光を放出する反応部位を含む液胞です。生物発光はもともと [thrive:compound type=\"oxygen\"][/thrive:compound] に対する防御機構として進化したと考えられています。大酸化イベント（Great Oxygenation Event）が起きたとき、嫌気性条件に慣れた微生物は、酸素の非常に高い反応性による多くのダメージで新たな問題に直面しました。これらの液胞を追加すると酸素耐性が高まり、きれいな光も楽しめます。将来的には、生物発光がコミュニケーション手段として使われる可能性もあります。"
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "他の細胞と結合できるようになります。これは多細胞化への第一歩です。細胞がコロニーの一部になると、化合物は細胞間で共有されます。コロニーに属している間はエディターに入ることができないため、細胞を分裂させるのに十分な化合物を集めたら、結合を解除する必要があります。"
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFY"
@@ -4424,6 +4875,9 @@ msgstr ""
 msgid "MOD_VERSION_TOOLTIP"
 msgstr ""
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr ""
+
 msgid "MONITOR_AUTO"
 msgstr ""
 
@@ -4434,6 +4888,15 @@ msgid "MORE_INFO"
 msgstr ""
 
 msgid "MORE_INFO_PROMPT"
+msgstr ""
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
@@ -5012,6 +5475,20 @@ msgstr ""
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
+msgid "ORGANIC_TRANSPORTERS"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "広大な世界にするとシミュレーション速度が低下する可能性があります。動作の遅いコンピューターでは非推奨です。"
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "微生物エディター"
+
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr "広大な世界にするとシミュレーション速度が低下する可能性があります。動作の遅いコンピューターでは非推奨です。"
@@ -5115,6 +5592,19 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
+msgid "PARTICLE_HYDROLASES"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "広大な世界にするとシミュレーション速度が低下する可能性があります。動作の遅いコンピューターでは非推奨です。"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 
@@ -5158,6 +5648,12 @@ msgid "PATCH_NOTE_CHANGES_HEADING"
 msgstr ""
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
 msgstr ""
 
 msgid "PATREON_TOOLTIP"
@@ -5231,6 +5727,12 @@ msgstr ""
 msgid "PHOSPHATES_LEVELS"
 msgstr "リン酸塩"
 
+msgid "PHOTOFERROTROPHY"
+msgstr ""
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "PHOTOSYNTHESIS"
 msgstr ""
 
@@ -5239,6 +5741,27 @@ msgstr ""
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr ""
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "他の細胞と結合できるようになります。これは多細胞化への第一歩です。細胞がコロニーの一部になると、化合物は細胞間で共有されます。コロニーに属している間はエディターに入ることができないため、細胞を分裂させるのに十分な化合物を集めたら、結合を解除する必要があります。"
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "ルシフェラーゼが消費されて可視光を放出する反応部位を含む液胞です。生物発光はもともと [thrive:compound type=\"oxygen\"][/thrive:compound] に対する防御機構として進化したと考えられています。大酸化イベント（Great Oxygenation Event）が起きたとき、嫌気性条件に慣れた微生物は、酸素の非常に高い反応性による多くのダメージで新たな問題に直面しました。これらの液胞を追加すると酸素耐性が高まり、きれいな光も楽しめます。将来的には、生物発光がコミュニケーション手段として使われる可能性もあります。"
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "他の細胞と結合できるようになります。これは多細胞化への第一歩です。細胞がコロニーの一部になると、化合物は細胞間で共有されます。コロニーに属している間はエディターに入ることができないため、細胞を分裂させるのに十分な化合物を集めたら、結合を解除する必要があります。"
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"
@@ -5415,10 +5938,78 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr ""
+"攻撃的な微生物はより遠くまで獲物を追い、\n"
+"捕食者に対して反撃する可能性が高い。\n"
+"平和的な微生物は他の生物を深追いせず、\n"
+"捕食者に対して毒素を使いにくい。"
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr ""
 
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 msgid "PROCESS_INACTIVE"
+msgstr ""
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+msgid "PROCESS_LIVE"
+msgstr ""
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr ""
+
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr ""
+
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -5443,7 +6034,37 @@ msgstr ""
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr ""
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr ""
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
+msgstr ""
+
+msgid "PROCESS_WAITING"
 msgstr ""
 
 msgid "PROGRAMMING_TEAM"
@@ -5453,6 +6074,24 @@ msgid "PROJECT_MANAGEMENT_TEAM"
 msgstr ""
 
 msgid "PROTEINS"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
@@ -5715,6 +6354,12 @@ msgid "REVERT_TO_EDITOR_PROMPT"
 msgstr ""
 
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
+msgstr ""
+
+msgid "RHODOPSIN"
+msgstr ""
+
+msgid "RHODOPSIN_DESCRIPTION"
 msgstr ""
 
 msgid "RIGHT_ARROW"
@@ -6489,10 +7134,20 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "終了"
+
+msgid "STRUCTURE_ADD_NEW"
+msgstr ""
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr ""
+
+msgid "STRUCTURE_FLUIDITY"
 msgstr ""
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -6502,6 +7157,9 @@ msgid "STRUCTURE_HUNTER_GATHERER_LODGE"
 msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
+msgstr ""
+
+msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
@@ -6519,6 +7177,12 @@ msgstr ""
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
 
+msgid "STRUCTURE_UNUSED"
+msgstr ""
+
+msgid "STRUCTURE_VOLUME"
+msgstr ""
+
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
 
@@ -6534,10 +7198,40 @@ msgstr ""
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr ""
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr ""
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "SUNLIGHT"
 msgstr ""
 
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+msgid "SURVEY_CELLS"
+msgstr ""
+
+msgid "SURVEY_DENSITY"
+msgstr ""
+
+msgid "SURVEY_ENERGY"
+msgstr ""
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+msgid "SURVEY_ENERGY_LAST"
+msgstr ""
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
 msgstr ""
 
 msgid "SURVIVAL_TITLE"
@@ -6556,6 +7250,12 @@ msgid "SWITCH_TO_TOP_CAMERA"
 msgstr ""
 
 msgid "SYSREQ"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
@@ -6847,6 +7547,9 @@ msgid "TOGGLE_BINDING"
 msgstr ""
 
 msgid "TOGGLE_BINDING_TOOLTIP"
+msgstr ""
+
+msgid "TOGGLE_CHEMICAL_VIEW"
 msgstr ""
 
 msgid "TOGGLE_DEBUG_CONSOLE"
@@ -9196,29 +9899,8 @@ msgstr "ズームイン"
 msgid "ZOOM_OUT"
 msgstr "ズームアウト"
 
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_INTRO"
-#~ msgstr "キチナーゼは、細胞がキチン膜を分解できるようにします。追加するごとに効果が高まります。"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_PARTS"
-#~ msgstr "微生物"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_CONTROLS"
-#~ msgstr "キチナーゼは、細胞がキチン膜を分解できるようにします。追加するごとに効果が高まります。"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_MODE"
-#~ msgstr "アンチエイリアス方式:"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_INTRO"
-#~ msgstr "キチナーゼは、細胞がキチン膜を分解できるようにします。追加するごとに効果が高まります。"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_INTRO"
-#~ msgstr "キチナーゼは、細胞がキチン膜を分解できるようにします。追加するごとに効果が高まります。"
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "化合物:"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"

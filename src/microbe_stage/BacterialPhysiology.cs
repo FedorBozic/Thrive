@@ -1,0 +1,111 @@
+﻿using System;
+using System.Collections.Generic;
+
+/// <summary>
+///   Expression costs are balance units per system, independent of placement. A reference sphere supplies
+///   one unit of each space. Overbooking a compartment dilutes effective expression proportionally, so
+///   existing designs remain viable and increasing expression eventually stops increasing throughput.
+/// </summary>
+public readonly record struct BacterialPhysiology(float CytoplasmLoad, float MembraneLoad, float ProteinLoad,
+    float StorageFactor, float MetabolismFactor, float UptakeFactor)
+{
+    public static readonly BacterialPhysiology Unrestricted = new(0, 0, 0, 1, 1, 1);
+
+    public static BacterialPhysiology Calculate(IReadOnlyList<IReadOnlyPositionedOrganelle> systems,
+        MorphologySettings shape, OrganelleTemplate? preview = null, float previewLevel = 1)
+    {
+        float volume = shape.RelativeVolume;
+        float cytoplasm = 0;
+        float membrane = 0;
+        float proteins = 0;
+
+        for (int i = 0; i < systems.Count; ++i)
+        {
+            var demand = SystemDemand(systems[i], volume, preview, previewLevel);
+            cytoplasm += demand.Interior;
+            membrane += demand.Surface;
+            proteins += demand.Enzymes;
+        }
+
+        // Transporters also occupy membrane. Enzyme supply scales with expressed protein mass.
+        float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        float metabolism = shape.MetabolismShare / 55.0f;
+        float transport = shape.TransportShare / 20.0f;
+        float interiorLoad = cytoplasm / volume;
+
+        // Broad organic import also requires membrane binding sites and processing proteins.
+        var sites = TransportSites(shape);
+        float surfaceLoad = (membrane + (sites.Nutrients + sites.Organics) * volume) / area;
+        float proteinLoad = proteins / (volume * metabolism);
+        float storage = 1 / Math.Max(1, interiorLoad);
+        float coverage = 1 / Math.Max(1, surfaceLoad);
+        float efficiency = Math.Min(Math.Min(storage, coverage), 1 / Math.Max(1, proteinLoad));
+
+        return new BacterialPhysiology(interiorLoad, surfaceLoad, proteinLoad, storage,
+            efficiency * MathF.Sqrt(metabolism), coverage * MathF.Sqrt(transport));
+    }
+
+    internal static (float Nutrients, float Organics) TransportSites(MorphologySettings shape)
+    {
+        float transport = shape.TransportShare / 20.0f;
+        float organic = shape.OrganicShare / 10.0f;
+        return (0.1f * transport, 0.22f * organic);
+    }
+
+    internal static (float Interior, float Surface, float Enzymes) SystemDemand(
+        IReadOnlyPositionedOrganelle system, float volume, OrganelleTemplate? preview, float previewLevel)
+    {
+        var demand = Demand(system.Definition, volume);
+        float expression = ReferenceEquals(system, preview) ? previewLevel : system.Upgrades?.Expression ?? 1;
+        expression *= BiochemicalHistory.Investment(system.Upgrades);
+        return (demand.Interior * expression, demand.Surface * expression, demand.Enzymes * expression);
+    }
+
+    internal static (float Interior, float Surface, float Enzymes) Demand(OrganelleDefinition definition, float volume)
+    {
+        if (definition.Innovation != PhototrophicPathway.None)
+            return (0.12f, 0.28f, 0.20f);
+
+        return definition.InternalName switch
+        {
+            "cytoplasm" => (0.20f * volume, 0.04f, 0.10f * volume),
+            "chromatophore" or "rusticyanin" or "chemoSynthesizingProteins" or "thermosynthase" =>
+                (0.16f, 0.35f, 0.25f),
+            _ when definition.PositionedExternally => (0.08f, 0.30f, 0.05f),
+            _ => (0.30f, 0.06f, 0.25f),
+        };
+    }
+}
+
+/// <summary>
+///   Immutable dimensions shared by a bacterium's systems. A null geometry means physical, placed
+///   organelles. Derive these values once per shape change, including in editor and mutation previews.
+/// </summary>
+public sealed class BacterialGeometry
+{
+    // Calibrate the ancestral sphere once. Stage coordinates and relative gameplay dimensions stay independent.
+    public const double AncestralDiameterMicrometers = 1;
+    public const double WaterFraction = 0.70;
+    public const double AncestralVolumeFemtoliters = Math.PI / 6 * AncestralDiameterMicrometers *
+        AncestralDiameterMicrometers * AncestralDiameterMicrometers;
+
+    public BacterialGeometry(MorphologySettings shape)
+    {
+        Shape = shape;
+        Volume = shape.RelativeVolume;
+        Area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+
+        // Projected area approximates the work of propelling the body. The movement system still
+        // accounts for actual thrust, direction, sprinting and individual propulsive structures.
+        Swimming = shape.ProjectedArea / default(MorphologySettings).ProjectedArea;
+    }
+
+    public MorphologySettings Shape { get; }
+    public float Volume { get; }
+    public float Area { get; }
+    public float Swimming { get; }
+    public double VolumeFemtoliters => Volume * AncestralVolumeFemtoliters;
+    public double SurfaceAreaSquareMicrometers => Area * (Math.PI * AncestralDiameterMicrometers *
+        AncestralDiameterMicrometers);
+    public double WaterFemtoliters => WaterFraction * VolumeFemtoliters;
+}

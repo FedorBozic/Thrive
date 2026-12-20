@@ -328,12 +328,13 @@ public static class SpawnHelpers
 
     public static Entity SpawnChunkWithoutFinalizing(IWorldSimulation worldSimulation,
         CommandBuffer commandRecorder, ChunkConfiguration chunkType, Vector3 location, Random random,
-        bool microbeDrop, Vector3 initialVelocity)
+        bool microbeDrop, Vector3 initialVelocity, (Quaternion Rotation, Vector3 Spin)? organelleMotion = null)
     {
         // Resolve the final chunk settings as the chunk configuration is a group of potential things
         var selectedMesh = chunkType.Meshes.Random(random);
 
-        // Chunk is spawned with random rotation (on the 2D plane if it's an Easter egg)
+        // Ejected organelles keep their orientation. Other chunks spawn with random rotation
+        // (on the 2D plane if it's an Easter egg).
         var rotationAxis = chunkType.EasterEgg ? new Vector3(0, 1, 0) : new Vector3(0, 1, 1);
 
         // Determine which signature to use
@@ -343,7 +344,7 @@ public static class SpawnHelpers
         bool hasRadiation = hasCompounds && chunkType.Compounds?.Any(x => x.Key == Compound.Radiation) == true;
         bool vents = hasCompounds && chunkType.VentAmount > 0;
         bool timedLife = chunkType.DespawnMode == ChunkConfiguration.ChunkDespawnMode.Timed;
-        bool simpleShape = selectedMesh.ConvexShapePath == null;
+        bool simpleShape = selectedMesh.ConvexShapePath == null && !organelleMotion.HasValue;
         bool engulfable = chunkType.Size > 0;
         bool usesDamageTouch = chunkType.Damages > 0 || chunkType.DeleteOnTouch;
 
@@ -378,6 +379,7 @@ public static class SpawnHelpers
         var entity = worldSimulation.CreateEntityDeferred(commandRecorder, GetChunkSignature(flags));
 
         commandRecorder.Set(entity, new WorldPosition(location,
+            organelleMotion?.Rotation ??
             new Quaternion(rotationAxis.Normalized(), 2 * MathF.PI * (float)random.NextDouble())));
 
         // TODO: redo chunk visuals with the loadable visual definitions
@@ -535,14 +537,25 @@ public static class SpawnHelpers
         {
             // Particles lock rotation to make sure they don't rotate on hit
             AxisLock = selectedMesh.IsParticles ? Physics.AxisLockType.YAxisWithRotation : Physics.AxisLockType.YAxis,
-            LinearDamping = Constants.CHUNK_PHYSICS_DAMPING,
+            LinearDamping = organelleMotion.HasValue ? 0.65f : Constants.CHUNK_PHYSICS_DAMPING,
+            AngularDamping = organelleMotion.HasValue ? 0.75f : null,
             Velocity = initialVelocity,
+            AngularVelocity = organelleMotion?.Spin ?? Vector3.Zero,
+            TrackVelocity = organelleMotion.HasValue,
         });
 
         if (simpleShape)
         {
             commandRecorder.Set(entity, new SimpleShapeCreator(SimpleShapeType.Sphere, chunkType.Radius,
                 chunkType.PhysicsDensity));
+        }
+        else if (organelleMotion.HasValue && selectedMesh.ConvexShapePath == null)
+        {
+            commandRecorder.Set(entity, new CollisionShapeLoader(selectedMesh.ScenePath, chunkType.PhysicsDensity)
+            {
+                OrganelleScale = chunkType.ChunkScale,
+                FallbackRadius = chunkType.Radius,
+            });
         }
         else
         {
@@ -737,6 +750,7 @@ public static class SpawnHelpers
 
         MulticellularSpecies? multicellularSpecies = species as MulticellularSpecies;
 
+        var physiology = BacterialPhysiology.Unrestricted;
         var environmentalEffects = new MicrobeEnvironmentalEffects
         {
             HealthMultiplier = 1,
@@ -960,8 +974,9 @@ public static class SpawnHelpers
                 TotalSpecializationBonus = totalSpecializationBonus,
             });
 
+            physiology = microbeSpecies.Physiology;
             environmentalEffects.ApplyEffects(spawnEnvironment.GetSpeciesTolerances(microbeSpecies),
-                totalSpecializationBonus, ref bioProcesses);
+                totalSpecializationBonus * physiology.MetabolismFactor, ref bioProcesses);
 
             if (multicellularData.MulticellularCellType != null)
                 GD.PrintErr("Multicellular cell type may not be set when spawning a MicrobeSpecies instance");
@@ -997,7 +1012,8 @@ public static class SpawnHelpers
 
             // Run the storage update logic for the first time (to ensure consistency with later updates)
             // This has to be called as CreateOrganelleLayout doesn't do this automatically
-            container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus);
+            container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus,
+                physiology.StorageFactor);
 
             var engulfable = new Engulfable(PhagocytosisPhase.None, Entity.Null)
             {
@@ -1006,7 +1022,8 @@ public static class SpawnHelpers
 
             var engulfer = default(Engulfer);
 
-            container.UpdateEngulfingSizeData(ref engulfer, ref engulfable, usedCellDefinition.IsBacteria);
+            container.UpdateEngulfingSizeData(ref engulfer, ref engulfable, usedCellDefinition.IsBacteria,
+                (usedCellDefinition as MicrobeSpecies)?.Morphology ?? default);
 
             recorder.Set(entity, engulfable);
             recorder.Set(entity, engulfer);
@@ -1067,7 +1084,8 @@ public static class SpawnHelpers
             // Microbes only want to grab stuff they want
             OnlyAbsorbUseful = true,
 
-            AbsorptionRate = usedCellDefinition.MembraneType.ResourceAbsorptionFactor,
+            AbsorptionRate = usedCellDefinition.MembraneType.ResourceAbsorptionFactor *
+                physiology.UptakeFactor,
 
             // AI requires this, player doesn't (or at least I can't remember right now that it would -hhyyrylainen),
             // but it isn't too big a problem to also specify this for the player
@@ -1739,6 +1757,16 @@ public static class SpawnHelpers
 /// </summary>
 public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvironmentSource) : Spawner
 {
+    internal const float MinimumClearance = 8;
+
+    // A 16:9 field at the microbe camera's outer limit (90 degrees vertically) represents 0.01 microlitres.
+    // Current zoom, window shape and graphics settings must never influence how much water is sampled.
+    internal const double ReferenceArea = 4.0 * Constants.MICROBE_CAMERA_MAX_HEIGHT *
+        Constants.MICROBE_CAMERA_MAX_HEIGHT * 16 / 9;
+
+    internal const double MicrolitresPerArea = 0.01 / ReferenceArea;
+    internal const double SectorVolume = MicrolitresPerArea * Constants.SPAWN_SECTOR_SIZE * Constants.SPAWN_SECTOR_SIZE;
+
     private readonly Random random = new();
 
     public override bool SpawnsEntities => true;
@@ -1751,10 +1779,78 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
     ///   Gets the radius of the species to spawn. This overestimates things when the colony is spawned partially grown
     ///   in multicellular, but that is safer than underestimating and spawning stuff inside terrain.
     /// </summary>
-    public override float TerrainCollisionRadius => spawnEnvironmentSource.GetSpeciesTerrainCollisionRadius(species);
+    public override float TerrainCollisionRadius
+    {
+        get
+        {
+            if (species is not MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, ColonySize: > 1 } microbe)
+                return spawnEnvironmentSource.GetSpeciesTerrainCollisionRadius(species);
+
+            // Reject obstructed spawn locations up front so they never turn a colonial species solitary.
+            var membrane = MembraneComputationHelpers.GetOrComputeMembraneShape(microbe.Organelles.Organelles,
+                microbe.MembraneType, true, microbe.Morphology);
+            float extent = 0;
+            for (int i = 1; i < microbe.ColonySize; ++i)
+            {
+                extent = Math.Max(extent, BacterialMorphology.ColonyOffset(membrane, i, microbe.ColonySize,
+                    microbe.CompactColony).Length());
+            }
+
+            return extent + membrane.Radius * Constants.BACTERIA_CELL_SCALE;
+        }
+    }
 
     public override SpawnQueue Spawn(IWorldSimulation worldSimulation, Vector3 location, ISpawnSystem spawnSystem)
     {
+        return Spawn(worldSimulation, location, spawnSystem, 1, random, out _);
+    }
+
+    public override string ToString()
+    {
+        return $"MicrobeSpawner for {Species.FormattedIdentifier}";
+    }
+
+    /// <summary>
+    ///   Convert the gameplay-adjusted sample to adult groups per sector, preserving fractional abundance.
+    /// </summary>
+    internal static float ExpectedGroups(Patch patch, MicrobeSpecies species)
+    {
+        // Include player deaths before the next Auto-Evo run applies the population change.
+        double population = patch.GetSpeciesGameplayPopulation(species);
+        if (population <= 0)
+            return 0;
+
+        return (float)(species.GetGroupEquivalents(population) * SectorVolume);
+    }
+
+    /// <summary>
+    ///   Count Poisson arrivals up to the available capacity. Splitting a population among species leaves
+    ///   the expected total unchanged and even a single abundant species can have several groups per sector.
+    /// </summary>
+    internal static int SampleGroups(double mean, Random random, int capacity)
+    {
+        int groups = 0;
+        while (groups < capacity && mean > 0)
+        {
+            mean += Math.Log(1 - random.NextDouble());
+            if (mean <= 0)
+                break;
+
+            ++groups;
+        }
+
+        return groups;
+    }
+
+    /// <summary>
+    ///   A connected colony costs one sampled group. A loose swarm can only cluster individuals already
+    ///   drawn from the same water, so a dilute solitary species can still appear as just one bacterium.
+    /// </summary>
+    internal SpawnQueue Spawn(IWorldSimulation worldSimulation, Vector3 location, ISpawnSystem spawnSystem,
+        int availableGroups, Random placementRandom, out int groupsUsed)
+    {
+        groupsUsed = 1;
+
         // This should no longer happen, but let's keep this print here to keep track of the situation
         if (Species.Obsolete)
             GD.PrintErr("Obsolete species microbe has spawned");
@@ -1785,6 +1881,11 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
             && multicellularSpecies?.ReproductionMethod is MulticellularReproductionMethod.SexualAnisogamy
                 or MulticellularReproductionMethod.SexualIsogamy;
 
+        // Only the patch spawner creates whole groups. Daughters and members cannot spawn recursively.
+        int colonySize = microbeSpecies is { IsBacteria: true, PlayerSpecies: false, ColonySize: > 1 } ?
+            microbeSpecies.ColonySize :
+            0;
+
         SingleItemSpawnQueue.Factory spawnMethod = (out entity) =>
         {
             CommandBuffer recorder;
@@ -1802,6 +1903,14 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
                 // The true here is that this is AI-controlled
                 (recorder, weight) = SpawnHelpers.SpawnMicrobeWithoutFinalizing(worldSimulation, spawnEnvironmentSource,
                     Species, location, true, (null, 0), sex, out entity, MulticellularSpawnState.ChanceForFullColony);
+
+                if (colonySize > 0)
+                {
+                    recorder.Add(entity, new DelayedMicrobeColony(colonySize - 1, false));
+                    recorder.Set(entity, new WorldPosition(location, new Quaternion(Vector3.Up,
+                        random.NextSingle() * MathF.Tau)));
+                    weight += MicrobeColonyHelpers.CalculateColonyAdditionalEntityWeight(weight, colonySize - 1);
+                }
             }
 
             ModLoader.ModInterface.TriggerOnMicrobeSpawned(entity, recorder);
@@ -1820,12 +1929,13 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
             };
         }
 
-        var firstSpawn = new SingleItemSpawnQueue(spawnMethod, location, SpawnQueue.IsTooCloseToPlayer, this,
-            postSpawnConfiguartion);
+        SingleItemSpawnQueue.CheckTooCloseToPlayer cancel = microbeSpecies == null ?
+            SpawnQueue.IsTooCloseToPlayer : CancelMicrobeSpawn;
+        var firstSpawn = new SingleItemSpawnQueue(spawnMethod, location, cancel, this, postSpawnConfiguartion);
 
-        if (!bacteria)
+        if (!bacteria || colonySize > 0 || availableGroups <= 1)
         {
-            // Simple case of just spawning a single microbe
+            // Only the leader is queued here for a connected colony.
             return firstSpawn;
         }
 
@@ -1835,11 +1945,26 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
         // More complex, first need to do normal spawn and then continue onto bacteria swarm ones, so we use a
         // combined queue specifically written for this use case
 
-        var stateData = SpawnHelpers.CalculateBacteriaSwarmPositions(location, microbeSpecies, random);
+        var stateData = SpawnHelpers.CalculateBacteriaSwarmPositions(location, microbeSpecies, placementRandom);
 
         // No swarm wants to spawn
         if (stateData == null)
             return firstSpawn;
+
+        if (stateData.Count >= availableGroups)
+            stateData.RemoveRange(availableGroups - 1, stateData.Count - availableGroups + 1);
+
+        // Each neighbour must also fit in the water. Return obstructed members to the sector's budget.
+        for (int i = stateData.Count - 1; i >= 0; --i)
+        {
+            if (!spawnSystem.IsSpawnAreaClear(stateData[i], TerrainCollisionRadius))
+                stateData.RemoveAt(i);
+        }
+
+        if (stateData.Count == 0)
+            return firstSpawn;
+
+        groupsUsed += stateData.Count;
 
         var swarmQueue = new CallbackSpawnQueue<List<Vector3>>((positions, out entity) =>
         {
@@ -1849,14 +1974,19 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
             positions.RemoveAt(0);
 
             return (recorder, weight, positions.Count < 1);
-        }, stateData, SpawnQueue.PruneSpawnListPositions, this);
+        }, stateData, (positions, player) => SpawnQueue.PruneSpawnListPositions(positions, player, cancel), this);
 
         return new CombinedSpawnQueue(firstSpawn, swarmQueue);
     }
 
-    public override string ToString()
+    private bool CancelMicrobeSpawn(Vector3 location, Vector3 player)
     {
-        return $"MicrobeSpawner for {Species.FormattedIdentifier}";
+        // The initial sample includes the centre of the field. Leave room around the player, and reject
+        // stale requests when the player has moved away before the queue was processed.
+        float clearance = TerrainCollisionRadius + MinimumClearance;
+        float distance = player.DistanceSquaredTo(location);
+        return DestroyQueued || Species.Obsolete || distance < clearance * clearance ||
+            distance > Constants.MICROBE_DESPAWN_RADIUS_SQUARED;
     }
 }
 

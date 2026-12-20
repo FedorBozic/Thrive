@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://kmff7dyc74v6"]
+
+[ext_resource type="Shader" uid="uid://bxk7j34yl8toa" path="res://shaders/VentDeposit.gdshader" id="1_surface"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_grain"]
+seed = 217
+frequency = 0.048
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_grain"]
+seamless = true
+noise = SubResource("FastNoiseLite_grain")
+
+[resource]
+shader = ExtResource("1_surface")
+shader_parameter/grainTexture = SubResource("NoiseTexture2D_grain")

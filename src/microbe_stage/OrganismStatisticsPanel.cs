@@ -459,7 +459,7 @@ public partial class OrganismStatisticsPanel : PanelContainer
         }
     }
 
-    public void UpdateSize(int size)
+    public void UpdateSize(float size)
     {
         sizeLabel.Value = size;
     }
@@ -494,6 +494,34 @@ public partial class OrganismStatisticsPanel : PanelContainer
 
         var tooltip = ToolTipManager.Instance.GetToolTip("storageDetails", "editor");
         var description = new StringBuilder();
+        if (storage.BacterialGeometry is { } geometry && !IsMulticellularEditor)
+        {
+            description.Append(Localization.Translate("BACTERIAL_STORAGE_TOOLTIP"));
+            description.Append('\n');
+            var atp = SimulationParameters.GetCompound(Compound.ATP);
+            description.Append(atp.Name).Append("  ").Append(Math.Round(storage.NominalStorage.Total, 3));
+            description.Append("  (").Append(Math.Round(
+                atp.Physical.DissolvedMillimolar(storage.NominalStorage.Total, geometry), 2)).Append(" mM)");
+
+            foreach (var (id, offset) in storage.SpecificStorage)
+            {
+                var compound = SimulationParameters.GetCompound(id);
+                var profile = compound.BacterialStorage!;
+                description.Append('\n').Append(compound.Name).Append("  ");
+                description.Append(Math.Round(storage.NominalStorage.Total + offset.Total, 3));
+                if (profile.ReserveAttomoles <= 0)
+                    continue;
+
+                double dissolved = profile.DissolvedCapacityAttomoles(geometry, storage.StorageFactor);
+                double reserve = profile.ReserveAttomoles * geometry.Volume * storage.StorageFactor;
+                description.Append("  ").Append(Localization.Translate("BACTERIAL_STORAGE_POOLS")
+                    .FormatSafe(Math.Round(dissolved, 3), Math.Round(reserve, 3)));
+            }
+
+            tooltip?.Description = description.ToString();
+            return;
+        }
+
         description.Append(Localization.Translate("CELL_STAT_STORAGE_TOOLTIP"));
 
         var totalText = Localization.Translate("STANDARD_COLON_VALUE");
@@ -572,6 +600,11 @@ public partial class OrganismStatisticsPanel : PanelContainer
     {
         ammoniaCostLabel.Value = ammoniaCost;
         phosphatesCostLabel.Value = phosphatesCost;
+    }
+
+    public void EnableProcessInspection(Action<int> inspect)
+    {
+        processList.InspectProcess = (_, index) => inspect(index);
     }
 
     public void UpdateProcessList(List<ProcessSpeedInformation> processInfo)

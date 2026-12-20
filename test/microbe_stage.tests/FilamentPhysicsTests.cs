@@ -1,0 +1,331 @@
+﻿using System;
+using System.Buffers;
+using System.Collections.Generic;
+using Arch.Core;
+using Components;
+using GdUnit4;
+using Godot;
+using static GdUnit4.Assertions;
+
+[TestSuite]
+[RequireGodotRuntime]
+public class FilamentPhysicsTests
+{
+    [TestCase]
+    public void PiliOnOppositeLinksFollowTheBendAndKeepTheirContactIndices()
+    {
+        using var entities = ThriveWorld.Create();
+        using var world = PhysicalWorld.Create();
+        var owner = entities.Create();
+        var other = entities.Create();
+        var data = CreateOutline();
+        using var disc = PhysicsShape.CreateCylinder(0.5f, 0.65f);
+        using var pilus = PhysicsShape.CreateCylinder(1.15f, 0.25f);
+        using var obstacle = PhysicsShape.CreateCylinder(0.5f, 0.45f);
+        var body = world.CreateMovingBodyWithAxisLock(disc, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
+        body.SetEntityReference(owner);
+        var anchor = new Vector3(1.3f, 0, 5.2f);
+        var orientation = new Quaternion(Vector3.Back, MathF.PI / 2);
+        var center = (anchor + Vector3.Right) * Constants.BACTERIA_CELL_SCALE;
+        var chain = world.Articulate(body, owner, data, 10000 + 2 * pilus.GetMass(), 1,
+        [
+            new FilamentPhysics.Pilus(pilus, -anchor, -center, orientation),
+            new FilamentPhysics.Pilus(pilus, anchor, center, orientation),
+        ]);
+        var contacts = new CollisionManagement { RecordingBody = body };
+        contacts.ActiveCollisions = world.BodyStartCollisionRecording(body, 8, out contacts.ActiveCollisionCountPtr);
+        var rock = world.CreateStaticBody(obstacle, new Vector3(2.95f, 0, 2.6f), Quaternion.Identity);
+        rock.SetEntityReference(other);
+        var extra = new MicrobePhysicsExtraData { MicrobeShapesCount = 1, PilusCount = 2, PilusInjectisomeCount = 1 };
+        bool hit = false;
+        float bend = 0;
+        try
+        {
+            world.ApplyBodyMicrobeControl(body, Vector3.Right * 650, Quaternion.Identity, 0.3f);
+            for (int step = 0; step < 45; ++step)
+            {
+                world.ProcessPhysics(1.0f / 60);
+                int count = contacts.GetActiveCollisions(out var collisions);
+                for (int i = 0; i < count; ++i)
+                {
+                    ref var contact = ref collisions![i];
+                    AssertThat(contact.SecondEntity == other).IsTrue();
+                    if (!extra.IsSubShapePilus(contact.FirstSubShapeData))
+                        continue;
+
+                    AssertThat(extra.IsSubShapeInjectisomeIfIsPilus(contact.FirstSubShapeData)).IsTrue();
+                    hit = true;
+                }
+
+                var pose = chain.DeformPilus(new Transform3D(Basis.Identity, anchor));
+                var root = world.ReadBodyPosition(body);
+                float offset = anchor.Dot(data.Hydrodynamics!.Axis) * chain.LinkScale;
+                int middle = chain.Bodies.Length / 2;
+                int index = Math.Clamp(middle + (int)MathF.Round(offset), 0, chain.Bodies.Length - 1);
+                var link = world.ReadBodyPosition(chain.Bodies[index]);
+                var local = center - data.Hydrodynamics!.Axis * ((index - middle) *
+                    Constants.BACTERIA_CELL_SCALE / chain.LinkScale);
+                var visual = root.Position + root.Rotation * ((pose * Vector3.Right) * Constants.BACTERIA_CELL_SCALE);
+                AssertThat(visual.DistanceTo(link.Position + link.Rotation * local)).IsLess(0.002f);
+                bend = Math.Max(bend, pose.Origin.DistanceTo(anchor));
+            }
+
+            AssertThat(hit).IsTrue();
+            AssertThat(bend).IsGreater(0.1f);
+            world.ChangeBodyShape(body, disc);
+            AssertThat(chain.Removed).IsTrue();
+        }
+        finally
+        {
+            world.DestroyBody(rock);
+            world.DestroyBody(body);
+        }
+    }
+
+    [TestCase]
+    public void BroadsideContactBendsLinksAndReleasesAfterObstacleRemoval()
+    {
+        using var entities = ThriveWorld.Create();
+        using var world = PhysicalWorld.Create();
+        var owner = entities.Create();
+        var other = entities.Create();
+        var data = CreateOutline();
+        using var initial = PhysicsShape.CreateCylinder(0.5f, 1);
+        using var obstacle = PhysicsShape.CreateCylinder(1, 0.85f);
+        var body = world.CreateMovingBodyWithAxisLock(initial, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
+        body.SetEntityReference(owner);
+        world.SetDamping(body, Constants.MICROBE_PHYSICS_DAMPING);
+        var chain = world.Articulate(body, owner, data, 10000, 1);
+        var contacts = new CollisionManagement { RecordingBody = body };
+        contacts.ActiveCollisions = world.BodyStartCollisionRecording(body, 8, out contacts.ActiveCollisionCountPtr);
+        var rock = world.CreateStaticBody(obstacle, new Vector3(2.4f, 0, 1.65f), Quaternion.Identity);
+        rock.SetEntityReference(other);
+        bool tipContact = false;
+        float maxBend = 0;
+        float maxStretch = 0;
+
+        try
+        {
+            world.ApplyBodyMicrobeControl(body, Vector3.Right * 650, Quaternion.Identity, 0.3f);
+            for (int step = 0; step < 90; ++step)
+            {
+                world.ProcessPhysics(1.0f / 60);
+                int count = contacts.GetActiveCollisions(out var collisions);
+                for (int i = 0; i < count; ++i)
+                {
+                    AssertThat(collisions![i].SecondEntity == other).IsTrue();
+                    if (chain.ExtraContacts > 0)
+                        tipContact = true;
+                }
+
+                for (int i = 1; i < chain.Bodies.Length; ++i)
+                {
+                    var a = world.ReadBodyPosition(chain.Bodies[i - 1]).Position;
+                    var b = world.ReadBodyPosition(chain.Bodies[i]).Position;
+                    float ratio = a.DistanceTo(b) * chain.LinkScale / Constants.BACTERIA_CELL_SCALE;
+                    maxStretch = Math.Max(maxStretch, Math.Abs(ratio - 1));
+                    maxBend = Math.Max(maxBend, Math.Abs(chain.Offsets[i].X));
+                }
+            }
+
+            world.DestroyBody(rock);
+            world.DisableMicrobeBodyControl(body);
+            world.SetOnlyBodyVelocity(body, Vector3.Zero);
+            for (int step = 0; step < 180; ++step)
+                world.ProcessPhysics(1.0f / 60);
+
+            GD.Print($"Filament peak offset {maxBend}, joint error {maxStretch}, tip contact {tipContact}, " +
+                $"settled offset {chain.Offsets[0].X}");
+            AssertThat(tipContact).IsTrue();
+            AssertThat(maxBend).IsGreater(0.3f);
+            AssertThat(maxStretch).IsLess(0.15f);
+            AssertThat(Math.Abs(chain.Offsets[0].X)).IsLess(0.2f);
+
+            world.DetachBody(body);
+            AssertThat(chain.Bodies[0].IsDetached).IsTrue();
+            world.AddBody(body);
+            world.SetBodyPosition(body, Vector3.Right * 20);
+            AssertThat(world.ReadBodyPosition(chain.Bodies[0]).Position.X).IsEqual(20.0f);
+            world.ChangeBodyShape(body, initial);
+            AssertThat(chain.Bodies[0].IsDisposed).IsTrue();
+
+            world.DetachBody(body);
+            var rebuilt = world.Articulate(body, owner, data, 10000, 1);
+            AssertThat(rebuilt.Bodies[0].IsDetached).IsTrue();
+            world.AddBody(body);
+            AssertThat(rebuilt.Bodies[0].IsDetached).IsFalse();
+        }
+        finally
+        {
+            if (!rock.IsDisposed)
+                world.DestroyBody(rock);
+
+            world.DestroyBody(body);
+        }
+    }
+
+    [TestCase]
+    public void ShearMovesThePolesInOppositeDirectionsAndTransfersMomentum()
+    {
+        using var entities = ThriveWorld.Create();
+        using var world = PhysicalWorld.Create();
+        var owner = entities.Create();
+        using var disc = PhysicsShape.CreateCylinder(0.5f, 0.65f);
+        var body = world.CreateMovingBodyWithAxisLock(disc, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
+        body.SetEntityReference(owner);
+        var chain = world.Articulate(body, owner, CreateOutline(), 10000, 1);
+        var neighbour = world.CreateMovingBodyWithAxisLock(disc, new Vector3(1.85f, 0, 2.5f),
+            Quaternion.Identity, Vector3.Up, true);
+        neighbour.SetEntityReference(entities.Create());
+        try
+        {
+            for (int i = 0; i < 60; ++i)
+            {
+                chain.ApplyCurrents(static p => new Vector2(p.Y * 0.45f, 0), 1200);
+                world.ProcessPhysicsOnBackgroundThread(1.0f / 60);
+                world.WaitUntilPhysicsRunEnds();
+            }
+
+            var a = world.ReadBodyPosition(chain.Bodies[0]).Position;
+            var b = world.ReadBodyPosition(chain.Bodies[^1]).Position;
+            AssertThat(a.X * b.X).IsLess(0.0f);
+            AssertThat(world.ReadBodyPosition(neighbour).Position.X).IsGreater(1.9f);
+        }
+        finally
+        {
+            world.DestroyBody(neighbour);
+            world.DestroyBody(body);
+        }
+    }
+
+    [TestCase]
+    public void CompactRosetteDoesNotBecomeAChain()
+    {
+        using var entities = ThriveWorld.Create();
+        using var disc = PhysicsShape.CreateCylinder(0.5f, 0.65f);
+        var members = new Entity[7];
+        var parts = new List<(PhysicsShape, Vector3, Quaternion)>();
+        for (int i = 0; i < members.Length; ++i)
+        {
+            members[i] = entities.Create();
+            var offset = i == 0 ? Vector3.Zero : new Quaternion(Vector3.Up, i * MathF.Tau / 6) * Vector3.Right;
+            parts.Add((disc, offset, Quaternion.Identity));
+        }
+
+        AssertThat(new FilamentPhysics.ColonyLayout(members, Vector3.Back).Prepare(parts)).IsFalse();
+    }
+
+    [TestCase(5)]
+    [TestCase(8)]
+    public void ColonyJointsTrackSwimmingShearAndIndividualContacts(int count)
+    {
+        using var entities = ThriveWorld.Create();
+        using var world = PhysicalWorld.Create();
+        var members = new Entity[count];
+        using var disc = PhysicsShape.CreateCylinder(0.5f, 0.65f);
+        var parts = new List<(PhysicsShape, Vector3, Quaternion)>();
+        for (int i = 0; i < count; ++i)
+        {
+            members[i] = entities.Create();
+            int pair = (i + 1) / 2;
+            float offset = pair * (i % 2 == 0 ? -1.25f : 1.25f);
+            parts.Add((disc, Vector3.Back * offset, Quaternion.Identity));
+        }
+
+        var layout = new FilamentPhysics.ColonyLayout(members, Vector3.Back);
+        AssertThat(layout.Prepare(parts)).IsTrue();
+        using var initial = PhysicsShape.CreateCombinedShapeStatic(parts);
+        var root = world.CreateMovingBodyWithAxisLock(initial, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
+        root.SetEntityReference(members[0]);
+        world.SetDamping(root, Constants.MICROBE_PHYSICS_DAMPING);
+        var chain = world.ArticulateColony(root, members[0], layout);
+        var contacts = new CollisionManagement { RecordingBody = root };
+        contacts.ActiveCollisions = world.BodyStartCollisionRecording(root, 12, out contacts.ActiveCollisionCountPtr);
+        var neighbour = world.CreateMovingBodyWithAxisLock(disc, new Vector3(25, 0, 0), Quaternion.Identity,
+            Vector3.Up, true);
+        var other = entities.Create();
+        neighbour.SetEntityReference(other);
+        var reverse = new CollisionManagement { RecordingBody = neighbour };
+        reverse.ActiveCollisions = world.BodyStartCollisionRecording(neighbour, 12,
+            out reverse.ActiveCollisionCountPtr);
+
+        try
+        {
+            const float delta = 1.0f / 60;
+            float bend = 0;
+            float error = 0;
+            world.ApplyBodyMicrobeControl(root, Vector3.Forward * 650, Quaternion.Identity, 0.3f);
+            for (int i = 0; i < 60; ++i)
+            {
+                world.ProcessPhysics(delta);
+                bend = Math.Max(bend, Math.Abs(layout.Poses[^1].Origin.X - layout.Poses[layout.RootIndex].Origin.X));
+            }
+
+            GD.Print($"Colony swim deflection {bend}");
+            AssertThat(bend).IsGreater(0.025f);
+            world.DisableMicrobeBodyControl(root);
+            world.SetBodyPositionAndRotation(root, Vector3.Zero, Quaternion.Identity);
+            world.SetOnlyBodyVelocity(root, Vector3.Zero);
+            for (int i = 0; i < 45; ++i)
+            {
+                chain.ApplyCurrents(static p => new Vector2(p.Y * 0.45f, 0), 1200);
+                world.ProcessPhysicsOnBackgroundThread(delta);
+                world.WaitUntilPhysicsRunEnds();
+            }
+
+            AssertThat(layout.Poses[0].Origin.X * layout.Poses[^1].Origin.X).IsLess(0.0f);
+            world.SetBodyPositionAndRotation(root, Vector3.Zero, Quaternion.Identity);
+            world.SetOnlyBodyVelocity(root, Vector3.Zero);
+            world.SetBodyPosition(neighbour, layout.Rest(count - 1) + Vector3.Right * 1.8f);
+            world.SetOnlyBodyVelocity(neighbour, Vector3.Left * 5);
+            bool hit = false;
+            bool reverseHit = false;
+            int tip = count - 1 - count % 2;
+            for (int step = 0; step < 60; ++step)
+            {
+                world.ProcessPhysics(delta);
+                int forwardCount = contacts.GetActiveCollisions(out var forward);
+                for (int j = 0; j < forwardCount; ++j)
+                {
+                    AssertThat(forward![j].SecondEntity).IsEqual(other);
+                    hit |= forward[j].FirstSubShapeData == tip;
+                }
+
+                int reverseCount = reverse.GetActiveCollisions(out var back);
+                for (int j = 0; j < reverseCount; ++j)
+                {
+                    reverseHit |= back![j].SecondEntity == members[0] &&
+                        back[j].SecondSubShapeData == tip;
+                }
+
+                for (int i = 1; i < count; ++i)
+                {
+                    var a = layout.Poses[i - 1].Origin;
+                    var b = layout.Poses[i].Origin;
+                    error = Math.Max(error, Math.Abs(a.DistanceTo(b) - 1.25f));
+                    AssertThat(world.ReadBodyPosition(chain.Bodies[i]).Position.IsEqualApprox(b)).IsTrue();
+                }
+            }
+
+            GD.Print($"Colony joint error {error}, contact {hit}, incoming {reverseHit}");
+            AssertThat(hit && reverseHit).IsTrue();
+            AssertThat(error).IsLess(0.1f);
+            world.ChangeBodyShape(root, disc);
+            AssertThat(chain.Bodies[0].IsDisposed).IsTrue();
+        }
+        finally
+        {
+            world.DestroyBody(neighbour);
+            world.DestroyBody(root);
+        }
+    }
+
+    private static MembranePointData CreateOutline()
+    {
+        var positions = ArrayPool<Vector2>.Shared.Rent(1);
+
+        var generator = MembraneShapeGenerator.GetThreadSpecificGenerator();
+        return generator.GenerateMicrobeShape(positions, 0, SimulationParameters.Instance.GetMembrane("single"),
+            isBacteria: true, morphology: new MorphologySettings(80, 0, 0, 270));
+    }
+}

@@ -89,6 +89,10 @@ public class SingleProcessStatistics : IProcessDisplayInfo
     private readonly float keepSnapshotTime;
     private readonly Deque<SingleProcessStatisticsSnapshot> snapshots = new();
 
+    private ProteinConditions proteinConditions;
+    private Vector3 lightSpectrum;
+    private bool hasInspectionInputs;
+
     private List<Compound>? limitingCompounds;
 
     private Dictionary<Compound, float> environmentalInputs = new();
@@ -108,6 +112,17 @@ public class SingleProcessStatistics : IProcessDisplayInfo
     public TweakedProcess Process { get; private set; }
 
     public bool Used { get; internal set; }
+
+    /// <summary>
+    ///   Optional caller-owned buffer for the latest simulation step. Set, read and detach under the lock
+    ///   on this statistics instance. The normal statistics path does not allocate an effect list.
+    /// </summary>
+    public List<ProcessModifierEffect>? ModifierEffects { get; set; }
+
+    /// <summary>
+    ///   Speed corresponding to ModifierEffects. CurrentSpeed averages several snapshots.
+    /// </summary>
+    public float LatestStepSpeed => LatestSnapshot?.CurrentSpeed ?? 0;
 
     public string Name => Process.Process.Name;
 
@@ -160,11 +175,20 @@ public class SingleProcessStatistics : IProcessDisplayInfo
 
     public IReadOnlyList<Compound>? LimitingCompounds => limitingCompounds;
 
+    // Captured with ModifierEffects under the same lock, including steps stopped by an empty input.
+    internal float InspectedCellSpeed { get; set; }
+    internal ProcessModifierEffect InspectedBottleneck { get; set; }
+    internal float InspectedATPControl { get; set; }
+
     private SingleProcessStatisticsSnapshot? LatestSnapshot =>
         snapshots.Count > 0 ? snapshots[snapshots.Count - 1] : null;
 
     public void BeginFrame(float delta)
     {
+        ModifierEffects?.Clear();
+        hasInspectionInputs = false;
+        InspectedBottleneck = default;
+
         // Prepare the next snapshot object to fill
         SingleProcessStatisticsSnapshot? existing = null;
 
@@ -293,6 +317,38 @@ public class SingleProcessStatistics : IProcessDisplayInfo
     public override string ToString()
     {
         return $"Single process speed {CurrentSpeed} for {Process}";
+    }
+
+    internal void SetInspectionInputs(ProteinConditions conditions, Vector3 spectrum, float cellSpeed)
+    {
+        proteinConditions = conditions;
+        lightSpectrum = spectrum;
+        InspectedCellSpeed = cellSpeed;
+        InspectedATPControl = 1;
+        hasInspectionInputs = true;
+    }
+
+    /// <summary>
+    ///   Seed a newly attached capture from the last step, even while paused. Re-evaluate only the
+    ///   registry's display effects. The inventory result was measured before compounds were transferred.
+    /// </summary>
+    internal void DescribeLastStep(List<ProcessModifierEffect> effects)
+    {
+        if (!hasInspectionInputs)
+            return;
+
+        var modifiers = SimulationParameters.Instance.ProcessModifiers;
+        var reaction = Process.Process;
+        modifiers.ProteinFactor(Process.Protein, proteinConditions, effects);
+        modifiers.Environment.Pigments.Efficiency(reaction.Pigment, lightSpectrum, effects);
+        foreach (var (compound, amount) in reaction.Inputs)
+        {
+            if (environmentalInputs.TryGetValue(compound.ID, out float ambient))
+                modifiers.Environment.InputRate(reaction, compound.ID, amount, ambient, effects);
+        }
+
+        if (InspectedBottleneck.Definition != null)
+            effects.Add(InspectedBottleneck);
     }
 
     private float CalculateAverageSpeed()

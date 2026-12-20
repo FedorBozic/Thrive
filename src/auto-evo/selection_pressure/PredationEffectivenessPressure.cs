@@ -1,5 +1,7 @@
 ﻿namespace AutoEvo;
 
+using System;
+using System.Collections.Generic;
 using SharedBase.Archive;
 
 public class PredationEffectivenessPressure : SelectionPressure
@@ -105,39 +107,23 @@ public class PredationEffectivenessPressure : SelectionPressure
 
     public override float Score(Species species, Patch patch, SimulationCache cache)
     {
-        // No Cannibalism
-        // Compared by ID here to make sure temporary species variants are not allowed to predate themselves
-        if (species.ID == Prey.ID)
-        {
-            return 0.0f;
-        }
-
-        var predatorScore = cache.GetPredationScore(species, Prey, patch.Biome);
-        var reversePredatorScore = cache.GetPredationScore(Prey, species, patch.Biome);
-
-        // Explicitly prohibit circular predation relationships
-        if (reversePredatorScore > predatorScore)
-        {
-            return 0.0f;
-        }
-
-        return predatorScore;
+        return ScoreAgainst(species, Prey, patch, cache);
     }
 
     public override float GetEnergy(Patch patch, SimulationCache cache)
     {
         var prey = cache.ResolveSpecies(Prey);
-        long population = cache.GetSpeciesPopulation(patch, prey);
+        double population = cache.GetSpeciesPopulation(patch, prey);
         if (population <= 0)
             return 0;
 
-        return population * prey.GetPredationTargetSizeFactor() * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
+        return PreyEnergy(prey, population);
     }
 
     public override float GetEnergy(Patch patch)
     {
         // Generated prediction pressures hold the replacement, while the patch retains the original identity.
-        patch.SpeciesInPatch.TryGetValue(Prey, out long population);
+        patch.SpeciesInPatch.TryGetValue(Prey, out double population);
         if (population == 0)
         {
             // This is needed when replacement species feature is used to resolve the population.
@@ -154,7 +140,7 @@ public class PredationEffectivenessPressure : SelectionPressure
         if (population <= 0)
             return 0;
 
-        return population * Prey.GetPredationTargetSizeFactor() * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
+        return PreyEnergy(Prey, population);
     }
 
     public override LocalizedString GetDescription()
@@ -165,5 +151,84 @@ public class PredationEffectivenessPressure : SelectionPressure
     public override string ToString()
     {
         return $"{Name} ({Prey.FormattedName})";
+    }
+
+    internal static float ScoreAgainst(Species species, Species prey, Patch patch, SimulationCache cache,
+        Dictionary<Species, double>? opening = null)
+    {
+        // No Cannibalism
+        // Compared by ID here to make sure temporary species variants are not allowed to predate themselves
+        if (species.ID == prey.ID)
+        {
+            return 0.0f;
+        }
+
+        // During feeding these can be split founders or migrants with no standing patch entry yet.
+        double preyDensity = opening?.GetValueOrDefault(prey) ?? cache.GetSpeciesPopulation(patch, prey);
+        double hunterDensity = opening?.GetValueOrDefault(species) ?? cache.GetSpeciesPopulation(patch, species);
+        var predatorScore = cache.GetPredationScore(species, prey, patch.Biome, preyDensity: preyDensity);
+        var reversePredatorScore = cache.GetPredationScore(prey, species, patch.Biome, preyDensity: hunterDensity);
+
+        // Explicitly prohibit circular predation relationships
+        if (reversePredatorScore > predatorScore)
+        {
+            return 0.0f;
+        }
+
+        return predatorScore;
+    }
+
+    /// <summary>
+    ///   Above ancestral aggression, bacteria devote more time to active hunting. This is
+    ///   inherited through the same behaviour that guides pursuit during the stage.
+    /// </summary>
+    internal static double HuntingEffort(Species species)
+    {
+        if (species is not MicrobeSpecies { IsBacteria: true })
+            return 0;
+
+        return Math.Clamp((species.Behaviour.Aggression - Constants.DEFAULT_BEHAVIOUR_VALUE) /
+            (Constants.MAX_SPECIES_AGGRESSION - Constants.DEFAULT_BEHAVIOUR_VALUE), 0, 1);
+    }
+
+    internal static bool CanDigest(MicrobeSpecies hunter, MicrobeSpecies prey)
+    {
+        return hunter.CanEngulf &&
+            SimulationCache.GetEnzymesScore(hunter, prey.MembraneType.DissolverEnzyme,
+                hunter.CellTypeSpecializationBonus) > 0;
+    }
+
+    /// <summary>
+    ///   Pursuit helps process intact, digestible prey. Attacks on individual colony
+    ///   members with weapons retain their normal handling rate. Only glucose conversion
+    ///   above stationary maintenance can support extra digestion.
+    /// </summary>
+    internal static double HandlingFactor(Species species, Species prey, Patch patch, SimulationCache cache)
+    {
+        var effort = HuntingEffort(species);
+        if (effort <= 0 || species is not MicrobeSpecies hunter || prey is not MicrobeSpecies target ||
+            cache.GetBaseHexSizeForSpecies(hunter) <
+            cache.GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ ||
+            !CanDigest(hunter, target))
+        {
+            return 1;
+        }
+
+        float conversion = cache.GetCatabolicCapacity(hunter, patch.Biome);
+        float maintenance = cache.GetEnergyBalanceForSpecies(hunter, patch.Biome).TotalConsumptionStationary;
+        return conversion > maintenance ? 1 + effort * (1 - maintenance / conversion) : 1;
+    }
+
+    internal static float Biomass(Species prey)
+    {
+        // The population already counts every member. Colony size affects capture in SimulationCache.
+        return prey is MicrobeSpecies { IsBacteria: true } cell ?
+            cell.BiomassPerCell :
+            prey.GetPredationTargetSizeFactor();
+    }
+
+    private static float PreyEnergy(Species prey, double population)
+    {
+        return (float)population * Biomass(prey) * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
     }
 }

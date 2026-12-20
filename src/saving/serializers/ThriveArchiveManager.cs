@@ -509,6 +509,10 @@ public class ThriveArchiveManager : DefaultArchiveManager, ISaveContext
             typeof(ChunkCompoundPressure), ChunkCompoundPressure.ReadFromArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.CompoundCloudPressure,
             typeof(CompoundCloudPressure), CompoundCloudPressure.ReadFromArchive);
+        RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.DissolvedOrganicPressure,
+            typeof(DissolvedOrganicPressure), DissolvedOrganicPressure.ReadFromArchive);
+        RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.ParticulateOrganicPressure,
+            typeof(ParticulateOrganicPressure), ParticulateOrganicPressure.ReadFromArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.CompoundConversionEfficiencyPressure,
             typeof(CompoundConversionEfficiencyPressure), CompoundConversionEfficiencyPressure.ReadFromArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.EndosymbiosisPressure,
@@ -567,6 +571,11 @@ public class ThriveArchiveManager : DefaultArchiveManager, ISaveContext
             typeof(ColourActionData), ColourActionData.WriteToArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.ColourActionData,
             typeof(ColourActionData), ColourActionData.ReadFromArchive);
+
+        RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.MorphologyActionData,
+            typeof(MorphologyActionData), MorphologyActionData.WriteToArchive);
+        RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.MorphologyActionData,
+            typeof(MorphologyActionData), MorphologyActionData.ReadFromArchive);
 
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.MembraneActionData,
             typeof(MembraneActionData), MembraneActionData.WriteToArchive);

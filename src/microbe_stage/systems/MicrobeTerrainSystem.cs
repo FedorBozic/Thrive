@@ -34,6 +34,11 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
 
     private readonly List<SpawnedTerrainCluster> blankClusterList = new();
 
+    private readonly QueryDescription freeCells = new QueryDescription()
+        .WithAll<WorldPosition, CellProperties, Physics>().WithNone<AttachedToEntity>();
+
+    private bool enteringVents;
+
     private Vector3 playerPosition;
 
     private Vector3 nextPlayerPosition;
@@ -74,6 +79,10 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
         this.worldSimulation = worldSimulation;
         terrainGridData = existingGrid;
     }
+
+    public VentWalls Walls { get; } = new();
+
+    public bool InVents { get; private set; }
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.MicrobeTerrainSystem;
@@ -130,8 +139,23 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
 
     public void SetPatch(Patch currentPatch)
     {
+        bool vents = currentPatch.BiomeType == BiomeType.Vents;
+        enteringVents |= vents && !InVents;
+        InVents = vents;
         baseSeed = long.RotateLeft(currentPatch.DynamicDataSeed, 5);
         terrainConfiguration = currentPatch.BiomeTemplate.Terrain;
+    }
+
+    // Called on the simulation thread after the physics wait, before any concurrent ECS access.
+    public void PrepareVentWalls(WorldSimulationWithPhysics simulation, Vector3 location)
+    {
+        Walls.Update(simulation, location, InVents);
+        if (!InVents)
+            return;
+
+        var query = new CheckPlacement(this, simulation, enteringVents);
+        World.InlineQuery<CheckPlacement, WorldPosition, CellProperties, Physics>(freeCells, ref query);
+        enteringVents = false;
     }
 
     public void SetDensityModifier(float newDensityModifier)
@@ -144,7 +168,7 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
     /// </summary>
     /// <param name="position">The position to check </param>
     /// <param name="checkRadius">
-    ///   Can be increased to make separation with terrain a bigger requirement. Note that this has to be squared!
+    ///   Can be increased to make separation with terrain a bigger requirement. Use a linear distance.
     /// </param>
     /// <returns>
     ///   False if the position is likely not blocked, true if there's a known terrain area that overlaps the radius
@@ -154,6 +178,9 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
     public bool IsPositionBlocked(Vector3 position, float checkRadius = 5)
     {
         position.Y = 0;
+        if (InVents && Walls.Overlaps(position, checkRadius))
+            return true;
+
         var cell = PositionToTerrainCell(position);
 
         if (!terrainGridData.TryGetValue(cell, out var clusters))
@@ -578,7 +605,7 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
                 break;
             }
 
-            if (overlaps)
+            if (overlaps || (InVents && Walls.Overlaps(position, cluster.OverallRadius)))
                 continue;
 
             // No problems can spawn the cluster
@@ -734,6 +761,46 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
             writer.Write(MaxRadius);
             writer.WriteObject(Parts);
             writer.Write(OverlapRadius);
+        }
+    }
+
+    private struct CheckPlacement : IForEach<WorldPosition, CellProperties, Physics>
+    {
+        private readonly MicrobeTerrainSystem terrain;
+        private readonly WorldSimulationWithPhysics simulation;
+        private readonly bool checkExisting;
+
+        public CheckPlacement(MicrobeTerrainSystem terrain, WorldSimulationWithPhysics simulation, bool checkExisting)
+        {
+            this.terrain = terrain;
+            this.simulation = simulation;
+            this.checkExisting = checkExisting;
+        }
+
+        public void Update(ref WorldPosition position, ref CellProperties cell, ref Physics physics)
+        {
+            // A previous save, a patch transfer or a daughter offset can put a cell inside solid rock.
+            // Once in the water, only Jolt controls movement and contact with the wall.
+            if ((!checkExisting && physics.Body != null) || physics.BodyDisabled ||
+                !VentGeology.IsSolid(position.Position))
+            {
+                return;
+            }
+
+            float radius = Math.Max(1, cell.Radius);
+            for (float distance = radius + 1; distance <= 600 + radius; distance += Math.Max(4, radius))
+            {
+                for (int i = 0; i < 16; ++i)
+                {
+                    var direction = Vector2.FromAngle(i * MathF.Tau / 16);
+                    var target = position.Position + new Vector3(direction.X, 0, direction.Y) * distance;
+                    if (terrain.IsPositionBlocked(target, radius))
+                        continue;
+
+                    physics.TeleportTo(ref position, target, simulation);
+                    return;
+                }
+            }
         }
     }
 

@@ -8,7 +8,7 @@ using SharedBase.Archive;
 /// </summary>
 public abstract class SpeciesRecord
 {
-    protected SpeciesRecord(long population, uint? mutatedPropertiesID, uint? splitFromID)
+    protected SpeciesRecord(double population, uint? mutatedPropertiesID, uint? splitFromID)
     {
         Population = population;
         MutatedPropertiesID = mutatedPropertiesID;
@@ -19,7 +19,7 @@ public abstract class SpeciesRecord
     ///   Species population for this generation.
     /// </summary>
     [JsonProperty]
-    public long Population { get; private set; }
+    public double Population { get; private set; }
 
     /// <summary>
     ///   ID of the species this species mutated from. If null, this species did not mutate this generation.

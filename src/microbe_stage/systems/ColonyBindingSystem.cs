@@ -98,7 +98,7 @@ public partial class ColonyBindingSystem : BaseSystem<World, float>
 
         var compounds = entity.Get<CompoundStorage>().Compounds;
 
-        if (compounds.TakeCompound(Compound.ATP, cost) < cost - 0.001f)
+        if (compounds.TakeCompound(Compound.ATP, cost, "FLOW_BINDING", true) < cost - 0.001f)
         {
             control.SetStateColonyAware(entity, MicrobeState.Normal);
 

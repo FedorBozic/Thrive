@@ -34,6 +34,9 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
     private float tempPatchManagerBrightness;
 
 #pragma warning disable CA2213
+    private OrganicGraveyards graveyards = null!;
+    private SulfideSeeps seeps = null!;
+
     [Export]
     private Node3D heatViewOverlay = null!;
 
@@ -449,6 +452,10 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         {
             // If game logic didn't run, the debug labels don't need to update
             DebugOverlays.Instance.UpdateActiveEntities(WorldSimulation);
+
+            graveyards.Update(Camera.GlobalPosition, WorldSimulation.FluidCurrentsSystem,
+                WorldSimulation.MicrobeTerrainSystem.Walls, Clouds.ChemicalView, delta);
+            seeps.Update(Clouds.Sulfide, WorldSimulation.FluidCurrentsSystem, delta);
         }
 
         if (gameOver || playerExtinctInCurrentPatch)
@@ -887,7 +894,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             {
                 var membraneData =
                     MembraneComputationHelpers.GetOrComputeMembraneShape(microbeSpecies.Organelles.Organelles,
-                        microbeSpecies.MembraneType);
+                        microbeSpecies.MembraneType, microbeSpecies.IsBacteria, microbeSpecies.Morphology);
 
                 radius = membraneData.Radius;
 
@@ -1223,12 +1230,10 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         ProceduralDataCache.Instance.OnEnterState(MainGameState.MicrobeStage);
 
-        // Add a cloud of glucose if difficulty settings call for it
-        if (GameWorld.WorldSettings.FreeGlucoseCloud)
-        {
-            Clouds.AddCloud(Compound.Glucose, 200000.0f,
-                Player.Get<WorldPosition>().Position + new Vector3(0.0f, 0.0f, -25.0f));
-        }
+        // The previous water can persist after the patch removes exhausted spawners.
+        float remaining = GlucoseReductionEffect.RemainingSupply(GameWorld, GameWorld.TotalPassedTime);
+        Clouds.ScaleCompound(Compound.Glucose, remaining);
+        AddStartingGlucose(remaining);
 
         // Ensure gamete merge status is not ongoing
         OnStopGameteMerge();
@@ -1259,7 +1264,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         // TODO: remove this entirely once macroscopic stage is no longer a prototype
         if (!CurrentGame!.FreeBuild && GameWorld.PlayerSpecies.Generation >= 25 &&
-            GameWorld.PlayerSpecies.Population >= 300 &&
+            GameWorld.Map.CurrentPatch!.GetSpeciesGameplayPopulation(GameWorld.PlayerSpecies) >= 300 &&
             GameWorld.PlayerSpecies is MulticellularSpecies multicellular && !wonOnce)
         {
             // To make it less likely for the "you have won" and the multicellular tutorial popups to appear at the
@@ -1366,7 +1371,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             var resolvedTolerances = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(
                 MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(species.Species, CurrentBiome));
 
-            environmentalEffects.ApplyEffects(resolvedTolerances, species.Species.CellTypeSpecializationBonus,
+            environmentalEffects.ApplyEffects(resolvedTolerances,
+                species.Species.CellTypeSpecializationBonus * species.Species.Physiology.MetabolismFactor,
                 ref bioProcesses);
 
             cellProperties.ReApplyCellTypeProperties(ref environmentalEffects, Player,
@@ -1676,6 +1682,10 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             tempPatchManagerCurrentPatch = null;
         }
 
+        graveyards = new OrganicGraveyards { Name = "OrganicGraveyards" };
+        world.AddChild(graveyards);
+        seeps = new SulfideSeeps { Name = "SulfideSeeps" };
+        world.AddChild(seeps);
         base.SetupStage();
 
         // Hook up the simulation to some of the other systems
@@ -1689,6 +1699,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         // Init the simulation and finish setting up the systems (for example, cloud init happens here)
         WorldSimulation.InitForCurrentGame(CurrentGame!);
+        Camera.BindWaterLighting(Clouds, graveyards.Material, seeps.Material);
         UpdateTerrainDensityModifier();
 
         tutorialGUI.EventReceiver = TutorialState;
@@ -1708,7 +1719,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             // If we are starting with tutorials on, disable extra panels that don't matter right now
             if (TutorialState.Enabled)
             {
-                HUD.HideEnvironmentAndCompoundPanels(false);
+                HUD.HideEnvironmentForTutorial();
                 waitingForWelcomeTutorialToEnd = true;
             }
         }
@@ -1733,6 +1744,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         UpdatePatchSettings(!TutorialState.Enabled);
 
         SpawnPlayer();
+        AddStartingGlucose(GameWorld.TotalPassedTime <= 0 ? 1 :
+            GlucoseReductionEffect.RemainingSupply(GameWorld, GameWorld.TotalPassedTime));
 
         // Can now register this callback with the game set
         TutorialState.GlucoseCollecting.OnOpened += SetupPlayerForGlucoseCollecting;
@@ -2001,6 +2014,9 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         HUD.UpdateEnvironmentalBars(currentPatch.Biome);
 
         UpdateBackground();
+        graveyards.SetPatch(currentPatch);
+        Clouds.Organics.SetPatch(currentPatch, GameWorld.PlayerSpecies.Generation);
+        Clouds.Sulfide.SetPatch(Clouds, currentPatch, GameWorld);
 
         UpdatePatchLightLevelSettings();
 
@@ -2242,7 +2258,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
     private void UpdateBackground()
     {
-        Camera.SetBackground(SimulationParameters.Instance.GetBackground(GameWorld.Map.CurrentPatch!.Background));
+        Camera.SetPatchBackground(GameWorld.Map.CurrentPatch!, false, rootOfDynamicallySpawned);
     }
 
     private void UpdatePatchLightLevelSettings()
@@ -3031,6 +3047,20 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         {
             resolvedSpeciesRadii.Clear();
         }
+    }
+
+    private void AddStartingGlucose(float remaining)
+    {
+        if (remaining <= 0 || !GameWorld.WorldSettings.FreeGlucoseCloud || !HasAlivePlayer ||
+            GameWorld.Map.CurrentPatch is not { } patch ||
+            !patch.Biome.ChangeableCompounds.TryGetValue(Compound.Glucose, out var glucose) ||
+            glucose.Density <= 0 || glucose.Amount <= 0)
+        {
+            return;
+        }
+
+        Clouds.AddCloud(Compound.Glucose, 200000.0f * remaining,
+            Player.Get<WorldPosition>().Position + new Vector3(0.0f, 0.0f, -25.0f));
     }
 
     private void SetupPlayerForGlucoseCollecting()

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-11-13 17:46+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Serbian (Cyrillic script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Cyrl/>\n"
@@ -60,6 +60,18 @@ msgstr "Абисопелагик"
 
 msgid "ACCEPT"
 msgstr ""
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Хемосинтеза"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Опис:"
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Лепљива унутрашњост ћелије. Цитоплазма је основна смеша јона, протеина и других супстанци растворених у води која испуњава унутрашњост ћелије. Једна од функција коју обавља је ферментација, претварање глукозе у ATP енергију. Да би ћелије којима недостају органели имали напреднији метаболизам, на то се ослањају у енергији. Такође се користи за складиштење молекула у ћелији и за повећање величине ћелије."
 
 #, fuzzy
 msgid "ACHIEVEMENTS"
@@ -521,9 +533,90 @@ msgstr "Назад"
 msgid "BACK_TO_SETTINGS"
 msgstr ""
 
+msgid "BACTERIAL_AFFINITY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_ALLOCATION"
+msgstr "Наставити"
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_BALANCED"
+msgstr ""
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_EVOLVE"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
+msgstr ""
+
+msgid "BACTERIAL_PATCH"
+msgstr ""
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr "Наставити"
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr "Наставити"
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr ""
+
 #, fuzzy
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Хемосинтеза"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr ""
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr ""
@@ -654,6 +747,54 @@ msgid "BINDING_AGENT_PROCESSES_DESCRIPTION"
 msgstr "Нитрогеназа је протеин у стању да користи гасовити азот и ћелијску енергију у облику ATP за производњу амонијака, кључног хранљивог састојка за раст ћелија. Ово је процес који се назива анаеробна фиксација азота. Пошто је нитрогеназа суспендована директно у цитоплазми, околна течност врши ферментацију."
 
 msgid "BIND_AXES_SENSITIVITY"
+msgstr ""
+
+msgid "BIOCHEMISTRY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr ""
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr ""
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr ""
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_WAIT"
 msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
@@ -890,7 +1031,27 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr "Наставити"
 
 #, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Вакуола је унутрашња мембранска органела која се користи за складиштење у ћелији. Састоје се од неколико везикула, мањих опнастих структура које се широко користе у ћелијама за складиштење, а које су се стопиле. Испуњен је водом која се користи да садржи молекуле, ензиме, чврсте материје и друге супстанце. Њихов облик је течан и може се разликовати између ћелија."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr "Наставити"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Изаберите зону да бисте овде приказали детаље"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr "Наставити"
+
+#, fuzzy
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr "Наставити"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
 msgstr "Наставити"
 
 #, fuzzy
@@ -900,6 +1061,10 @@ msgstr "Наставити"
 #, fuzzy
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr "Наставити"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Целулоза"
 
 msgid "CELL_TYPE_NAME"
 msgstr ""
@@ -949,6 +1114,19 @@ msgstr "Мени варања"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Моћ ћелије. Митохондрион (множина: митохондрије) је двострука мембранска структура испуњена протеинима и ензимима. То је прокариот који је асимилирао за употребу од свог еукариотског домаћина. У стању је да претвори глукозу у ATP са много већом ефикасношћу него што се то може учинити у цитоплазми у процесу који се назива аеробно дисање. Међутим, потребан му је кисеоник да би функционисао, а нижи нивои кисеоника у околини успориће брзину његове производње ATP."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Врсте Мембрана"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 #, fuzzy
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
@@ -1244,9 +1422,6 @@ msgstr "Облак једињења"
 #, fuzzy
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Додајте ново везивање тастера"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Једињења:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr ""
@@ -1991,9 +2166,6 @@ msgstr ""
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Додајте ново везивање тастера"
 
-msgid "DEVOURED"
-msgstr ""
-
 msgid "DEV_BUILD_PATRONS"
 msgstr ""
 
@@ -2151,6 +2323,12 @@ msgid "DISPLAY_SELECTION"
 msgstr "Лепљива унутрашњост ћелије. Цитоплазма је основна смеша јона, протеина и других супстанци растворених у води која испуњава унутрашњост ћелије. Једна од функција коју обавља је ферментација, претварање глукозе у ATP енергију. Да би ћелије којима недостају органели имали напреднији метаболизам, на то се ослањају у енергији. Такође се користи за складиштење молекула у ћелији и за повећање величине ћелије."
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
 
 msgid "DOES_NOT_USE_FEATURE"
@@ -2904,6 +3082,71 @@ msgstr "популација:"
 msgid "FLOATING_HAZARD"
 msgstr "Плутајућа опасност"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Затворити опције?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Укључи повезивање"
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Резолуција:"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Вратите се у Мени"
+
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "ВИ СТЕ ПРОСПЕРИРАЛИ!"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -3245,6 +3488,10 @@ msgstr "ПОТВРДИ"
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Боја"
 
 #, fuzzy
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
@@ -4380,6 +4627,10 @@ msgid "MAY"
 msgstr ""
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Врсте Мембрана"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Брисање овог чувања не може се опозвати. Да ли сте сигурни да желите трајно да га избришете?"
 
@@ -4564,8 +4815,27 @@ msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Статистика Организма"
 
 #, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "Учитавање Уређивача Микроба"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr "Наставити"
+
+#, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Откажи претходну акцију"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr ""
+"На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
+"\n"
+"Живот.\n"
+"\n"
+"Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
+"\n"
+"Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
 
 #, fuzzy
 msgid "MICROBE_EDITOR"
@@ -4671,12 +4941,20 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Притисните дугме поништи у уређивачу да бисте исправили грешку"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Учитавање Уређивача Микроба"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Статистика Организма"
 
 #, fuzzy
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Мутације Поени"
 
 #, fuzzy
 msgid "MICROBE_ORGANELLE_STATISTICS"
@@ -4686,9 +4964,16 @@ msgstr "Статистика Организма"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "Статистика Организма"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "Број популације од {0} променио се за {1} због: {2}"
 
 #, fuzzy
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
@@ -4942,6 +5227,154 @@ msgstr ""
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr ""
 
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Водоник Сулфид"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Нитрогеназа је протеин у стању да користи гасовити азот и ћелијску енергију у облику ATP за производњу амонијака, кључног хранљивог састојка за раст ћелија. Ово је процес који се назива анаеробна фиксација азота. Пошто је нитрогеназа суспендована директно у цитоплазми, околна течност врши ферментацију."
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Синтеза ОксиТокси"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Метаболосоми су грозди протеина умотани у протеинске љуске. Они су у стању да претворе глукозу у ATP много већом брзином него што се то може учинити у цитоплазми са процесу који се назива аеробно дисање. Међутим, потребан му је кисеоник да би функционисао, а нижи нивои кисеоника у околини успориће брзину његове производње ATP. Пошто су метаболосоми суспендовани директно у цитоплазми, околна течност врши одређену ферментацију."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr ""
+
 msgid "MODIFY"
 msgstr ""
 
@@ -5130,6 +5563,9 @@ msgstr "Верзија:"
 msgid "MOD_VERSION_TOOLTIP"
 msgstr ""
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr ""
+
 msgid "MONITOR_AUTO"
 msgstr ""
 
@@ -5140,6 +5576,15 @@ msgid "MORE_INFO"
 msgstr ""
 
 msgid "MORE_INFO_PROMPT"
+msgstr ""
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
@@ -5808,6 +6253,29 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "Избодите друге ћелије са ово."
 
 #, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Додајте ново везивање тастера"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr ""
+"На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
+"\n"
+"Живот.\n"
+"\n"
+"Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
+"\n"
+"Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
+
+#, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr "Наставити"
 
@@ -5927,6 +6395,21 @@ msgstr "Окрените камеру удесно"
 msgid "PAN_CAMERA_UP"
 msgstr "Окрените камеру према горе"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Нитрогеназа"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Вратите се у Мени"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "/секунду"
+
 msgid "PAST_DEVELOPERS"
 msgstr ""
 
@@ -5981,6 +6464,12 @@ msgstr ""
 #, fuzzy
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Баш као и 99% свих врста које су икада постојале, и ваша врста је изумрла. Други ће наставити да попуњавају вашу нишу и просперирати, али то нећете бити ви. Бићете заборављени, неуспели експеримент у еволуцији."
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr ""
 
 #, fuzzy
 msgid "PATREON_TOOLTIP"
@@ -6062,6 +6551,12 @@ msgstr "Фосфат"
 msgid "PHOSPHATES_LEVELS"
 msgstr "Фосфат"
 
+msgid "PHOTOFERROTROPHY"
+msgstr ""
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "PHOTOSYNTHESIS"
 msgstr "Фотосинтеза"
 
@@ -6070,6 +6565,27 @@ msgstr "Физички Услови"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "Физички Отпор"
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "Лепљива унутрашњост ћелије. Цитоплазма је основна смеша јона, протеина и других супстанци растворених у води која испуњава унутрашњост ћелије. Једна од функција коју обавља је ферментација, претварање глукозе у ATP енергију. Да би ћелије којима недостају органели имали напреднији метаболизам, на то се ослањају у енергији. Такође се користи за складиштење молекула у ћелији и за повећање величине ћелије."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "Лепљива унутрашњост ћелије. Цитоплазма је основна смеша јона, протеина и других супстанци растворених у води која испуњава унутрашњост ћелије. Једна од функција коју обавља је ферментација, претварање глукозе у ATP енергију. Да би ћелије којима недостају органели имали напреднији метаболизам, на то се ослањају у енергији. Такође се користи за складиштење молекула у ћелији и за повећање величине ћелије."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "Лепљива унутрашњост ћелије. Цитоплазма је основна смеша јона, протеина и других супстанци растворених у води која испуњава унутрашњост ћелије. Једна од функција коју обавља је ферментација, претварање глукозе у ATP енергију. Да би ћелије којима недостају органели имали напреднији метаболизам, на то се ослањају у енергији. Такође се користи за складиштење молекула у ћелији и за повећање величине ћелије."
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"
@@ -6267,10 +6783,76 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Обрада учитаних објеката"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Број популације од {0} променио се за {1} због: {2}"
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr ""
 
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 msgid "PROCESS_INACTIVE"
+msgstr ""
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+msgid "PROCESS_LIVE"
+msgstr ""
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Вратите се у Мени"
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "Вратите се у Мени"
+
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -6287,7 +6869,37 @@ msgstr ""
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr ""
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr ""
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
+msgstr ""
+
+msgid "PROCESS_WAITING"
 msgstr ""
 
 msgid "PROGRAMMING_TEAM"
@@ -6298,6 +6910,24 @@ msgstr ""
 
 msgid "PROTEINS"
 msgstr "Протеини"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr ""
@@ -6606,6 +7236,12 @@ msgstr "Избришете старе Сачуваје?"
 #, fuzzy
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr "Додајте ново везивање тастера"
+
+msgid "RHODOPSIN"
+msgstr ""
+
+msgid "RHODOPSIN_DESCRIPTION"
+msgstr ""
 
 #, fuzzy
 msgid "RIGHT_ARROW"
@@ -7512,11 +8148,23 @@ msgstr "Структурни"
 msgid "STRUCTURE"
 msgstr "Структура"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Структура"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Структура"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "Структура"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "Структура"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7527,6 +8175,10 @@ msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Структура"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -7542,6 +8194,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Структура"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Структура"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -7559,10 +8219,44 @@ msgstr ""
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr "Додајте ново везивање тастера"
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr ""
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "SUNLIGHT"
 msgstr "Сунчева Светлост"
 
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Поставите органелу"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Погледајте Изворни Код"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Погледајте Изворни Код"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
 msgstr ""
 
 msgid "SURVIVAL_TITLE"
@@ -7582,6 +8276,12 @@ msgid "SWITCH_TO_TOP_CAMERA"
 msgstr ""
 
 msgid "SYSREQ"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
@@ -7922,6 +8622,10 @@ msgstr "Укључи повезивање"
 #, fuzzy
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr "Укључи повезивање"
+
+#, fuzzy
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr "Укључите гутање"
 
 #, fuzzy
 msgid "TOGGLE_DEBUG_CONSOLE"
@@ -11213,182 +11917,11 @@ msgid "ZOOM_OUT"
 msgstr "Одзумирати"
 
 #, fuzzy
-#~ msgid "WIKI_HEADING_EXTERNAL_PARTS"
-#~ msgstr "Нитрогеназа је протеин у стању да користи гасовити азот и ћелијску енергију у облику ATP за производњу амонијака, кључног хранљивог састојка за раст ћелија. Ово је процес који се назива анаеробна фиксација азота. Пошто је нитрогеназа суспендована директно у цитоплазми, околна течност врши ферментацију."
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_STRUCTURAL_AND_PROTEIN_PARTS"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TUTORIAL"
-#~ msgstr ""
-#~ "Постоји сукоб са {0}.\n"
-#~ "Да ли желите да уклоните унос из {1}?"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_EXTERNAL_PARTS"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_INTRO"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "Статистика Организма"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PROGRESSION_TUTORIAL"
-#~ msgstr "Учитавање Уређивача Микроба"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_PARTS"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_CONTROLS"
-#~ msgstr "Хеморецептор"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_DISTRIBUTION"
-#~ msgstr "Нитрогеназа је протеин у стању да користи гасовити азот и ћелијску енергију у облику ATP за производњу амонијака, кључног хранљивог састојка за раст ћелија. Ово је процес који се назива анаеробна фиксација азота. Пошто је нитрогеназа суспендована директно у цитоплазми, околна течност врши ферментацију."
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_EASTER_EGGS"
-#~ msgstr "Нитрогеназа је протеин у стању да користи гасовити азот и ћелијску енергију у облику ATP за производњу амонијака, кључног хранљивог састојка за раст ћелија. Ово је процес који се назива анаеробна фиксација азота. Пошто је нитрогеназа суспендована директно у цитоплазми, околна течност врши ферментацију."
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_MODE"
-#~ msgstr ""
-#~ "Постоји сукоб са {0}.\n"
-#~ "Да ли желите да уклоните унос из {1}?"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ONLINE_RESOURCES"
-#~ msgstr "Нитрогеназа је протеин у стању да користи гасовити азот и ћелијску енергију у облику ATP за производњу амонијака, кључног хранљивог састојка за раст ћелија. Ово је процес који се назива анаеробна фиксација азота. Пошто је нитрогеназа суспендована директно у цитоплазми, околна течност врши ферментацију."
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TEAM_ORGANISATION"
-#~ msgstr "Нитрогеназа је протеин у стању да користи гасовити азот и ћелијску енергију у облику ATP за производњу амонијака, кључног хранљивог састојка за раст ћелија. Ово је процес који се назива анаеробна фиксација азота. Пошто је нитрогеназа суспендована директно у цитоплазми, околна течност врши ферментацију."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_DISTRIBUTION"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_EASTER_EGGS"
-#~ msgstr "Учитавање Уређивача Микроба"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_INTRO"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_TEAM_ORGANISATION"
-#~ msgstr "Нитрогеназа"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_CONTROLS"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_INTRO"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_MODE"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_ONLINE_RESOURCES"
-#~ msgstr ""
-#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
-#~ "\n"
-#~ "Живот.\n"
-#~ "\n"
-#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
-#~ "\n"
-#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_OVERVIEW"
-#~ msgstr "Учитавање Уређивача Микроба"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_MISCELLANEOUS"
-#~ msgstr "Нитрогеназа"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_STAGE_UI"
-#~ msgstr "Нитрогеназа"
-
-#, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"
 #~ msgstr "Метаболосоми су грозди протеина умотани у протеинске љуске. Они су у стању да претворе глукозу у ATP много већом брзином него што се то може учинити у цитоплазми са процесу који се назива аеробно дисање. Међутим, потребан му је кисеоник да би функционисао, а нижи нивои кисеоника у околини успориће брзину његове производње ATP. Пошто су метаболосоми суспендовани директно у цитоплазми, околна течност врши одређену ферментацију."
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Једињења:"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"
@@ -12122,3 +12655,14 @@ msgstr "Одзумирати"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Стопа скалира се"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr ""
+#~ "На далекој ванземаљској планети, еони вулканске активности и удара метеора довели су до развоја новог феномена у свемиру.\n"
+#~ "\n"
+#~ "Живот.\n"
+#~ "\n"
+#~ "Једноставни микроби бораве у дубоким пределима океана. Ви сте последњи универзални заједнички предак (LUCA) на овој планети.\n"
+#~ "\n"
+#~ "Да бисте преживели у овом непријатељском свету, мораћете да сакупите сва једињења која можете пронаћи и да еволуирате сваку генерацију да би се такмичили против других врста микроба."

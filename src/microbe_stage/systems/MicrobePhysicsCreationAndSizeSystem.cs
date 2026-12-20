@@ -133,7 +133,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                 return;
             }
 
-            UpdateNonPhysicsSizeData(entity, membrane.EncompassingCircleRadius, ref cellProperties);
+            UpdateNonPhysicsSizeData(entity, membrane.MembraneData, ref cellProperties);
 
             if (organelles.Organelles == null)
             {
@@ -171,7 +171,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
 
                     // Update colony member compound absorbing sizes in case they aren't up to date to make
                     // microbe colony compound absorbing work properly
-                    UpdateNonPhysicsSizeData(member, memberProperties.CreatedMembrane!.EncompassingCircleRadius,
+                    UpdateNonPhysicsSizeData(member, memberProperties.CreatedMembrane!.MembraneData,
                         ref memberProperties);
 
                     colonyMembranes.Add((memberProperties.CreatedMembrane!, memberProperties.IsBacteria));
@@ -187,6 +187,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
             extraData.MicrobeShapesCount = 0;
             extraData.TotalShapeCount = 0;
             extraData.PilusCount = 0;
+            extraData.PilusInjectisomeCount = 0;
 
             // TODO: background thread shape creation to not take up main thread time (or maybe at least the
             // density calculation?)
@@ -194,6 +195,17 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
             var oldShape = shapeHolder.Shape;
 
             ref var specializationFactor = ref entity.Get<SpecializationFactor>();
+
+            // Preserve compound ordering even when the physics world splits the shape into flexible links.
+            shapeHolder.ColonyLinks = null;
+            shapeHolder.FilamentMembrane = colonyMembranes == null && cellProperties.IsBacteria &&
+                membrane.MembraneData.Hydrodynamics is { BendLimit: >= 0.15f } ?
+                    membrane :
+                    null;
+
+            shapeHolder.FilamentPili = shapeHolder.FilamentMembrane != null && requiresCompoundShape ?
+                new List<FilamentPhysics.Pilus>() :
+                null;
 
             if (!requiresCompoundShape)
             {
@@ -209,15 +221,23 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                 if (colonyMembranes != null)
                 {
                     var memberOrganelles = temporaryColonyMemberOrganelles.Value!;
+                    if (cellProperties.IsBacteria && entity.Has<MicrobeSpeciesMember>())
+                    {
+                        var members = entity.Get<MicrobeColony>().ColonyMembers;
+                        var axis = membrane.MembraneData.Hydrodynamics?.Axis ?? Vector3.Right;
+                        shapeHolder.ColonyLinks = new FilamentPhysics.ColonyLayout(members,
+                            new Vector3(-axis.Z, 0, axis.X));
+                    }
+
                     shapeHolder.Shape = CreateCompoundMicrobeShape(ref extraData, ref organelles,
                         ref cellProperties, ref specializationFactor, entity, combinedData, memberOrganelles,
-                        rawData, count, colonyMembranes);
+                        rawData, count, colonyMembranes, colonyLinks: shapeHolder.ColonyLinks);
                 }
                 else
                 {
                     shapeHolder.Shape = CreateCompoundMicrobeShape(ref extraData, ref organelles,
                         ref cellProperties, ref specializationFactor, entity, combinedData, null, rawData,
-                        count, colonyMembranes);
+                        count, colonyMembranes, shapeHolder.FilamentPili);
                 }
 
                 if (colonyMembranes != null)
@@ -225,7 +245,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                     // Update full colony rotation properties. Note that this is here for historical reasons as
                     // this used to use the shape of the entire colony here, which is only available easily here.
                     ref var colony = ref entity.Get<MicrobeColony>();
-                    colony.CalculateRotationSpeed();
+                    colony.CalculateRotationSpeed(cellProperties.IsBacteria, cellProperties.Morphology);
                 }
             }
 
@@ -252,7 +272,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         ref OrganelleContainer organelles, ref CellProperties cellProperties,
         ref SpecializationFactor specializationFactor, Vector2[] membraneVertices, int vertexCount)
     {
-        UpdateRotationRate(ref organelles, specializationFactor.TotalSpecializationBonus);
+        UpdateRotationRate(ref organelles, specializationFactor.TotalSpecializationBonus, ref cellProperties);
 
         var shape = PhysicsShape.GetOrCreateMicrobeShape(membraneVertices, vertexCount,
             MicrobeInternalCalculations.CalculateAverageDensity(organelles.Organelles!),
@@ -289,9 +309,10 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
             Quaternion Rotation)> combinedData,
         List<(Entity Entity, OrganelleLayout<PlacedOrganelle> Organelles, Vector3 ExtraOffset,
             Quaternion ExtraRotation)>? memberOrganelles, Vector2[] membraneVertices, int vertexCount,
-        List<(Membrane Membrane, bool Bacteria)>? colonyMembranes)
+        List<(Membrane Membrane, bool Bacteria)>? colonyMembranes,
+        List<FilamentPhysics.Pilus>? filamentPili = null, FilamentPhysics.ColonyLayout? colonyLinks = null)
     {
-        UpdateRotationRate(ref organelles, specializationFactor.TotalSpecializationBonus);
+        UpdateRotationRate(ref organelles, specializationFactor.TotalSpecializationBonus, ref cellProperties);
 
 #if DEBUG
         if (combinedData.Count > 0)
@@ -395,8 +416,9 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                     continue;
                 }
 
+                colonyLinks?.AddPilus(entity);
                 combinedData.Add(CreatePilusShape(ref extraData, ref cellProperties, organelle, Vector3.Zero,
-                    Quaternion.Identity));
+                    Quaternion.Identity, filamentPili));
             }
         }
 
@@ -418,6 +440,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                             continue;
                         }
 
+                        colonyLinks?.AddPilus(memberEntity);
                         combinedData.Add(CreatePilusShape(ref extraData, ref memberCellProperties, organelle,
                             entry.ExtraOffset, entry.ExtraRotation));
                     }
@@ -431,8 +454,9 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
             {
                 if (organelle.Definition.HasPilusComponent && organelle.Upgrades.HasInjectisomeUpgrade())
                 {
+                    colonyLinks?.AddPilus(entity);
                     combinedData.Add(CreatePilusShape(ref extraData, ref cellProperties, organelle, Vector3.Zero,
-                        Quaternion.Identity));
+                        Quaternion.Identity, filamentPili));
                     ++extraData.PilusInjectisomeCount;
                 }
             }
@@ -449,6 +473,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                     {
                         if (organelle.Definition.HasPilusComponent && organelle.Upgrades.HasInjectisomeUpgrade())
                         {
+                            colonyLinks?.AddPilus(memberEntity);
                             combinedData.Add(CreatePilusShape(ref extraData, ref memberCellProperties, organelle,
                                 entry.ExtraOffset, entry.ExtraRotation));
                             ++extraData.PilusInjectisomeCount;
@@ -468,6 +493,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         // This uses a static combined shape as the shapes are fully re-created each time
         // TODO: investigate if modifiable combined shape would be a better fit for the game
         var combinedShape = PhysicsShape.CreateCombinedShapeStatic(combinedData);
+        colonyLinks?.Prepare(combinedData);
 
         combinedData.Clear();
 
@@ -480,7 +506,8 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
 
     private (PhysicsShape Shape, Vector3 Position, Quaternion Rotation) CreatePilusShape(
         ref MicrobePhysicsExtraData extraData, ref CellProperties cellProperties,
-        PlacedOrganelle placedOrganelle, Vector3 extraOffset, Quaternion extraRotation)
+        PlacedOrganelle placedOrganelle, Vector3 extraOffset, Quaternion extraRotation,
+        List<FilamentPhysics.Pilus>? filamentPili = null)
     {
         var externalPosition = cellProperties.CalculateExternalOrganellePosition(placedOrganelle.Position,
             placedOrganelle.Orientation, out var rotation);
@@ -490,6 +517,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         var (position, orientation) =
             placedOrganelle.CalculatePhysicsExternalTransform(externalPosition, rotation, physicsScale);
 
+        filamentPili?.Add(new FilamentPhysics.Pilus(prokaryoticPilus.Value, externalPosition, position, orientation));
         ++extraData.PilusCount;
         ++extraData.TotalShapeCount;
 
@@ -502,7 +530,8 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
     ///   Note that the PhysicsShape is not currently used in rotation calculations, and this code is here due to
     ///   an earlier version requiring it.
     /// </summary>
-    private void UpdateRotationRate(ref OrganelleContainer organelleContainer, float totalSpecializationBonus)
+    private void UpdateRotationRate(ref OrganelleContainer organelleContainer, float totalSpecializationBonus,
+        ref CellProperties cellProperties)
     {
         if (organelleContainer.Organelles == null)
         {
@@ -512,7 +541,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
 
         organelleContainer.RotationSpeed =
             MicrobeInternalCalculations.CalculateRotationSpeed(organelleContainer.Organelles.Organelles,
-                totalSpecializationBonus);
+                totalSpecializationBonus, isBacteria: cellProperties.IsBacteria, morphology: cellProperties.Morphology);
     }
 
     private PhysicsShape CreatePilusShape(float size)
@@ -523,21 +552,31 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         return PhysicsShape.CreateCylinder(size * 0.5f, radius, pilusDensity);
     }
 
-    private void UpdateNonPhysicsSizeData(in Entity entity, float membraneRadius, ref CellProperties cellProperties)
+    private void UpdateNonPhysicsSizeData(in Entity entity, MembranePointData data, ref CellProperties cellProperties)
     {
-        cellProperties.UnadjustedRadius = membraneRadius;
+        cellProperties.UnadjustedRadius = data.Radius;
+        float radius = cellProperties.Radius;
+        if (data.IsBacteria)
+        {
+            // The directional footprint already accounts for elongation.
+            radius = data.Morphology.Radius * Constants.BACTERIA_CELL_SCALE;
+        }
 
         if (entity.Has<CompoundAbsorber>())
         {
             // Max here buffs compound absorbing for the smallest cells
-            entity.Get<CompoundAbsorber>().AbsorbRadius =
-                Math.Max(cellProperties.Radius, Constants.MICROBE_MIN_ABSORB_RADIUS);
+            ref var absorber = ref entity.Get<CompoundAbsorber>();
+            absorber.AbsorbRadius = data.IsBacteria ?
+                Constants.MICROBE_MIN_ABSORB_RADIUS * data.Morphology.Scale :
+                Math.Max(radius, Constants.MICROBE_MIN_ABSORB_RADIUS);
+            absorber.Hydrodynamics = data.Hydrodynamics;
         }
 
         if (entity.Has<CurrentAffected>())
         {
-            entity.Get<CurrentAffected>().EffectStrength = cellProperties.Radius
-                * Constants.CURRENT_FORCE_CELL_MULTIPLIER;
+            ref var affected = ref entity.Get<CurrentAffected>();
+            affected.EffectStrength = radius * Constants.CURRENT_FORCE_CELL_MULTIPLIER;
+            affected.Hydrodynamics = data.Hydrodynamics;
         }
     }
 }

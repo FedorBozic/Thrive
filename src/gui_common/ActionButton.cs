@@ -1,4 +1,5 @@
-﻿using Godot;
+﻿using System;
+using Godot;
 using Newtonsoft.Json;
 
 /// <summary>
@@ -7,9 +8,18 @@ using Newtonsoft.Json;
 public partial class ActionButton : Button
 {
 #pragma warning disable CA2213
-    private Panel highlight = null!;
+    private Panel? highlight;
+    [Export]
     private TextureRect? iconRect;
+
+    [Export]
     private KeyPrompt? keyPrompt;
+
+    [Export]
+    private ColorRect? hoverOverlay;
+
+    private MarginContainer? badgeSlot;
+    private Tween? hoverTween;
 
     private Texture2D? actionIcon;
 #pragma warning restore CA2213
@@ -18,12 +28,26 @@ public partial class ActionButton : Button
 
     private string actionName = string.Empty;
 
+    [Export]
+    public Color IdleIconColour { get; set; } = new(0.70f, 0.70f, 0.70f, 0.59f);
+
     public bool Highlighted
     {
         get => highlighted;
         set
         {
+            if (highlighted == value)
+                return;
+
             highlighted = value;
+            if (hoverOverlay != null)
+            {
+                hoverTween?.Kill();
+                hoverTween = CreateTween();
+                hoverTween.TweenProperty(hoverOverlay, "modulate:a", value ? 1.0f : 0.0f, 0.15)
+                    .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+            }
+
             UpdateIcon();
         }
     }
@@ -66,8 +90,14 @@ public partial class ActionButton : Button
     public override void _Ready()
     {
         highlight = GetNode<Panel>("Highlight");
-        iconRect = GetNode<TextureRect>("MarginContainer/VBoxContainer/Icon");
-        keyPrompt = GetNode<KeyPrompt>("MarginContainer/VBoxContainer/KeyPrompt");
+        if (hoverOverlay != null && keyPrompt != null && GetParent() is MarginContainer slot)
+        {
+            badgeSlot = slot;
+            badgeSlot.Visible = Visible;
+            VisibilityChanged += UpdateSlotVisibility;
+            keyPrompt.MinimumSizeChanged += FitBadge;
+            FitBadge();
+        }
 
         UpdateIcon();
         UpdateKeyPrompt();
@@ -77,6 +107,21 @@ public partial class ActionButton : Button
     {
         UpdateIcon();
         UpdateKeyPrompt();
+    }
+
+    private void FitBadge()
+    {
+        var width = MathF.Max(18, keyPrompt!.GetCombinedMinimumSize().X);
+        keyPrompt.OffsetRight = keyPrompt.OffsetLeft + width;
+
+        // Only the transparent space after the button grows for longer bindings.
+        var overhang = (int)MathF.Ceiling(keyPrompt.OffsetRight);
+        badgeSlot!.AddThemeConstantOverride("margin_right", Math.Max(13, overhang));
+    }
+
+    private void UpdateSlotVisibility()
+    {
+        badgeSlot!.Visible = Visible;
     }
 
     private void OnMouseEntered()
@@ -91,13 +136,13 @@ public partial class ActionButton : Button
 
     private void UpdateIcon()
     {
-        if (iconRect == null)
+        if (iconRect == null || highlight == null)
             return;
 
         iconRect.Texture = ActionIcon;
-        iconRect.Modulate = highlighted || ButtonPressed ?
+        iconRect.Modulate = (highlighted && hoverOverlay == null) || ButtonPressed ?
             new Color(1.0f, 1.0f, 1.0f, 0.78f) :
-            new Color(0.70f, 0.70f, 0.70f, 0.59f);
+            IdleIconColour;
         highlight.Visible = ButtonPressed;
     }
 

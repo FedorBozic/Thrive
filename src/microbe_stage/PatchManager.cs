@@ -172,6 +172,16 @@ public class PatchManager
         return compoundCloudBrightness;
     }
 
+    // The meteor event reuses the same mineral models under different biome keys. Suppress their
+    // stage spawners only. Patch inventories and Auto-Evo still use the geological resource data.
+    internal static bool IsFloatingMineral(string name)
+    {
+        return name is "SMALL_IRON_CHUNK" or "BIG_IRON_CHUNK" or "SMALL_SULFUR_CHUNK" or
+            "MEDIUM_SULFUR_CHUNK" or "LARGE_SULFUR_CHUNK" or "SMALL_PHOSPHATE_CHUNK" or
+            "BIG_PHOSPHATE_CHUNK" or "RADIOACTIVE_CHUNK" or "SMALL_IRON_CHUNK_BANANA" or
+            "BIG_IRON_CHUNK_BANANA" or "SMALL_PHOSPHATE_CHUNK_BANANA" or "BIG_PHOSPHATE_CHUNK_BANANA";
+    }
+
     private void HandleChunkSpawns(BiomeConditions biome)
     {
         if (CurrentGame == null)
@@ -185,6 +195,9 @@ public class PatchManager
 
         foreach (var entry in biome.Chunks)
         {
+            if (IsFloatingMineral(entry.Value.Name))
+                continue;
+
             // Don't spawn Easter eggs if the player has chosen not to
             if (entry.Value.EasterEgg && !CurrentGame.GameWorld.WorldSettings.EasterEggs)
                 continue;
@@ -209,6 +222,10 @@ public class PatchManager
 
         foreach (var entry in biome.Compounds)
         {
+            // SulfideSources distributes this inventory through the live cloud grid.
+            if (entry.Key == Compound.Hydrogensulfide)
+                continue;
+
             // Density value in difficulty settings scales overall compound amount quadratically
             var density = entry.Value.Density * CurrentGame.GameWorld.WorldSettings.CompoundDensity *
                 Constants.CLOUD_SPAWN_DENSITY_SCALE_FACTOR;
@@ -231,18 +248,12 @@ public class PatchManager
 
         GD.Print("Number of species in this patch = ", patch.SpeciesInPatch.Count);
 
+        spawnSystem.PlayerRadius =
+            spawnEnvironment.GetSpeciesTerrainCollisionRadius(CurrentGame.GameWorld.PlayerSpecies);
+
         foreach (var entry in patch.SpeciesInPatch.OrderByDescending(s => s.Value))
         {
             var species = entry.Key;
-
-            // To allow player deaths to immediately impact populations, get the gameplay-adjusted population here
-            var population = patch.GetSpeciesGameplayPopulation(species);
-
-            if (population <= 0)
-            {
-                GD.Print(entry.Key.FormattedName, " population <= 0. Skipping Cell Spawn in patch.");
-                continue;
-            }
 
             if (species.Obsolete)
             {
@@ -250,30 +261,20 @@ public class PatchManager
                 continue;
             }
 
-            var density = MathF.Max(MathF.Log(population / Constants.MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER) *
-                Constants.MICROBE_SPAWN_DENSITY_SCALE_FACTOR, 0.0f);
-
-            if (entry.Key.PlayerSpecies)
+            float density;
+            if (species is MicrobeSpecies cell)
             {
-                // Adjust player species spawn rate as there have been too many complaints about the player just seeing
-                // their own species
-
-                // Except if the player is maybe looking for binding opportunities, then reduce the spawns much less
-                bool hasBinding = false;
-
-                if (entry.Key is MicrobeSpecies microbeSpecies)
-                {
-                    hasBinding = microbeSpecies.Organelles.Any(o => o.Definition.HasBindingFeature);
-                }
-
-                if (hasBinding)
-                {
-                    density *= Constants.PLAYER_SPECIES_SPAWN_MULTIPLIER_BINDING_AGENTS;
-                }
-                else
-                {
+                // Include conspecifics at their actual density. The controlled cell is spawned separately.
+                density = MicrobeSpawner.ExpectedGroups(patch, cell);
+            }
+            else
+            {
+                // Multicellular spawns still use a probability per attempt with fractional population density.
+                double ratio = patch.GetSpeciesGameplayPopulation(species) /
+                    Constants.MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER;
+                density = (float)(Math.Log(1 + ratio) * Constants.MICROBE_SPAWN_DENSITY_SCALE_FACTOR);
+                if (species.PlayerSpecies)
                     density *= Constants.PLAYER_SPECIES_SPAWN_MULTIPLIER;
-                }
             }
 
             var name = species.ID.ToString(CultureInfo.InvariantCulture);

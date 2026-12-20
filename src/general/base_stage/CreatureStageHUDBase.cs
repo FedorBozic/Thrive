@@ -92,13 +92,13 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     protected TextureProgressBar healthBar = null!;
 
     [Export]
-    protected Label atpLabel = null!;
+    protected Label? atpLabel;
 
     [Export]
-    protected Label hpLabel = null!;
+    protected Label? hpLabel;
 
     [Export]
-    protected Label populationLabel = null!;
+    protected Label? populationLabel;
 
     [Export]
     protected PatchNameOverlay patchName = null!;
@@ -185,6 +185,10 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     private float damageEffectCurrentValue;
 
     private bool strainIsRed;
+    private double displayedPopulation = -1;
+    private double displayedSupport = -1;
+    private CultureInfo? populationCulture;
+    private bool showingMicrobeDensity;
 
     /// <summary>
     ///   Gets and sets the text that appears at the upper HUD.
@@ -399,7 +403,7 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         UpdateHealth(convertedDelta);
 
         hoverInfoTimeElapsed += delta;
-        if (hoverInfoTimeElapsed > Constants.HOVER_PANEL_UPDATE_INTERVAL)
+        if (ShouldRefreshHoverInfo(hoverInfoTimeElapsed))
         {
             UpdateHoverInfo((float)hoverInfoTimeElapsed);
             hoverInfoTimeElapsed = 0;
@@ -699,7 +703,7 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     }
 
     /// <summary>
-    ///   Hides both the compounds panel and the environment panel for tutorial purposes
+    ///   Hides both left-hand panels when a stage needs an unobstructed tutorial view.
     /// </summary>
     public void HideEnvironmentAndCompoundPanels(bool playAnimation)
     {
@@ -707,14 +711,23 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         {
             compoundsPanel.ShowPanel = false;
             environmentPanel.ShowPanel = false;
+            bottomLeftBar.EnvironmentPressed = false;
         }
         else
         {
             compoundsPanel.HideWithoutAnimation();
-            environmentPanel.HideWithoutAnimation();
+            HideEnvironmentForTutorial();
         }
 
         bottomLeftBar.CompoundsPressed = false;
+    }
+
+    /// <summary>
+    ///   Keeps the environment hidden until introduced by the tutorial.
+    /// </summary>
+    public void HideEnvironmentForTutorial()
+    {
+        environmentPanel.HideWithoutAnimation();
         bottomLeftBar.EnvironmentPressed = false;
     }
 
@@ -803,12 +816,16 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         healthBar.MaxValue = maxHP;
         GUICommon.SmoothlyUpdateBar(healthBar, hp, delta);
 
-        // TODO: might need to consider some effects of the rounding if max health is for example 58.8 there could be
-        // situations where there's slight confusion possibility as the displayed value is higher than it really is
-        // Max HP is rounded now as well so that it matches what the HP can end up displaying as
-        var hpText = StringUtils.FormatNumber(MathF.Round(hp)) + " / " + StringUtils.FormatNumber(MathF.Round(maxHP));
-        hpLabel.Text = hpText;
-        hpLabel.TooltipText = hpText;
+        if (hpLabel != null)
+        {
+            // TODO: consider rounding when max health is fractional. A rounded value can look higher
+            // than the actual health.
+            // Max HP is rounded now as well so that it matches what the HP can end up displaying as
+            var hpText = StringUtils.FormatNumber(MathF.Round(hp)) + " / " +
+                StringUtils.FormatNumber(MathF.Round(maxHP));
+            hpLabel.Text = hpText;
+            hpLabel.TooltipText = hpText;
+        }
 
         if (Settings.Instance.ScreenDamageEffect.Value)
         {
@@ -934,18 +951,39 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
 
     protected void UpdatePopulation()
     {
+        if (populationLabel == null)
+            return;
+
         var playerSpecies = stage!.GameWorld.PlayerSpecies;
         double population = stage.GameWorld.Map.CurrentPatch!.GetSpeciesGameplayPopulation(playerSpecies);
 
-        // Don't show 0 for population before the player is extinct so that players don't report that as a bug
-        if (population <= 0 && stage.HasPlayer)
-            population = 1;
+        if (playerSpecies is MicrobeSpecies)
+        {
+            var patch = stage.GameWorld.Map.CurrentPatch!;
+            var support = patch.CurrentSnapshot.Support;
+            double density = support.Assessed ? support.Density : -1;
+            double standing = population;
+            if (showingMicrobeDensity && displayedPopulation == standing && displayedSupport == density &&
+                ReferenceEquals(populationCulture, CultureInfo.CurrentCulture))
+            {
+                return;
+            }
 
-        population = Species.ScalePopulationByType(playerSpecies, population);
+            showingMicrobeDensity = true;
+            displayedPopulation = standing;
+            displayedSupport = density;
+            populationCulture = CultureInfo.CurrentCulture;
+            populationLabel.Text = MicrobePopulation.Density(standing).ToString();
+            populationLabel.TooltipText = MicrobePopulation.Explain(standing);
+            if (support.Assessed)
+                populationLabel.TooltipText += "\n\n" + MicrobePopulation.DescribeSupport(patch);
 
-        // TODO: skip updating the label if value has not changed to save on memory allocations
-        populationLabel.Text = population.FormatNumber();
-        populationLabel.TooltipText = population.ToString("N0", CultureInfo.CurrentCulture);
+            return;
+        }
+
+        showingMicrobeDensity = false;
+        populationLabel.Text = MicrobePopulation.Organisms(population).ToString();
+        populationLabel.TooltipText = populationLabel.Text;
     }
 
     /// <summary>
@@ -1089,6 +1127,9 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         GUICommon.SmoothlyUpdateBar(atpBar, atpAmount * 10.0f, delta);
 
         // TODO: skip updating the label if value has not changed to save on memory allocations
+        if (atpLabel == null)
+            return;
+
         var atpText = StringUtils.SlashSeparatedNumbersFormat(atpAmount, maxATP);
         atpLabel.Text = atpText;
         atpLabel.TooltipText = atpText;
@@ -1118,6 +1159,11 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     protected virtual IEnumerable<IProcessDisplayInfo>? GetPlayerProcessStatistics()
     {
         throw new GodotAbstractMethodNotOverriddenException();
+    }
+
+    protected virtual bool ShouldRefreshHoverInfo(double elapsed)
+    {
+        return elapsed >= Constants.HOVER_PANEL_UPDATE_INTERVAL;
     }
 
     /// <summary>

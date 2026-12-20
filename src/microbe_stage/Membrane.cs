@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using Components;
 using Godot;
 using Systems;
 
@@ -24,6 +26,11 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName wigglynessParameterName = new("wigglyNess");
     private readonly StringName movementWigglynessParameterName = new("movementWigglyNess");
     private readonly StringName fadeParameterName = new("fade");
+    private readonly StringName filamentLinksParameter = new("filamentLinks");
+    private readonly StringName filamentBendParameter = new("filamentBend");
+    private readonly StringName nucleoidParameter = new("nucleoidFrame");
+    private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
+    private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
     [Export]
     private MeshInstance3D engulfAnimationMeshInstance = null!;
@@ -48,6 +55,10 @@ public partial class Membrane : MeshInstance3D
 
     private string? currentlyLoadedAlbedoTexture;
 
+    private float ruptureLocation;
+    private Vector2 ruptureSite;
+    private Vector2 ruptureNormal;
+    private CytoplasmSpill? spill;
     private float healthFraction = 1.0f;
     private float wigglyNess = 1.0f;
     private float sizeWigglyNessDampeningFactor = 0.22f;
@@ -56,6 +67,17 @@ public partial class Membrane : MeshInstance3D
     private double engulfFade;
 
     private bool mucocystEffectEnabled;
+
+    private Vector3 previousOrigin;
+    private Vector2 previousHeading;
+    private Vector3 recentVelocity;
+    private Vector3 fluidVelocity;
+    private Vector3 fluidLag;
+    private FilamentMotion? filament;
+    private List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus)>? filamentAttachments;
+    private List<(ShaderMaterial Material, Vector2 Center, Vector2 Axis)>? fluidInteriors;
+
+    public FilamentPhysics? Articulation { get; set; }
 
     public FluidCurrentsSystem? FluidCurrentsSystem
     {
@@ -105,6 +127,13 @@ public partial class Membrane : MeshInstance3D
             bool reapply = membraneData != null!;
 
             membraneData = value;
+            if (ruptureLocation > 0)
+            {
+                float location = ruptureLocation;
+                ruptureLocation = 0;
+                PrepareRupture(location);
+            }
+
             IsChangingShape = false;
 
             // This needs to be marked dirty purely to support swapping membrane types, other shader parameters would
@@ -204,6 +233,7 @@ public partial class Membrane : MeshInstance3D
     {
         base._EnterTree();
 
+        previousHeading = Vector2.Zero;
         var settings = Settings.Instance;
         settings.MicrobeRippleEffect.OnChanged += OnRippleEffectValueChanges;
         OnRippleEffectValueChanges(settings.MicrobeRippleEffect);
@@ -218,6 +248,21 @@ public partial class Membrane : MeshInstance3D
 
     public override void _Process(double delta)
     {
+        UpdateCytoplasmMotion((float)delta);
+        if (Articulation is { Removed: false } chain)
+        {
+            SetLinks(chain.Offsets);
+            if (filamentAttachments != null)
+            {
+                foreach (var (wrapper, rest, pilus) in filamentAttachments)
+                    wrapper.Transform = pilus ? chain.DeformPilus(rest) : chain.Deform(rest);
+            }
+        }
+        else if (Articulation != null)
+        {
+            ClearLinks();
+        }
+
         if (!Dirty)
             return;
 
@@ -330,17 +375,299 @@ public partial class Membrane : MeshInstance3D
         mucocystAnimationMeshInstance.Visible = visible;
     }
 
+    /// <summary>
+    ///   Choose a continuous point on the undeformed perimeter, so the tear follows the cell even when
+    ///   its physics links move. Twice the area divided by perimeter provides a local scale for long rods.
+    /// </summary>
+    public void PrepareRupture(float location)
+    {
+        if (location.Equals(ruptureLocation))
+            return;
+
+        ruptureLocation = location;
+        if (location <= 0 || membraneData.VertexCount < 3)
+        {
+            spill?.RestoreOrganelles();
+            spill?.QueueFree();
+            spill = null;
+            ruptureNormal = Vector2.Zero;
+            MembraneShaderMaterial!.SetShaderParameter("ruptureSite", Vector4.Zero);
+            return;
+        }
+
+        (ruptureSite, ruptureNormal) = CalculateRupture(membraneData, location);
+        MembraneShaderMaterial!.SetShaderParameter("ruptureSite",
+            new Vector4(ruptureSite.X, ruptureSite.Y, ruptureNormal.X, ruptureNormal.Y));
+        MembraneShaderMaterial.SetShaderParameter("ruptureCenter", membraneData.AverageVertex);
+    }
+
+    public void SetCytoplasmLoad(float load)
+    {
+        // Leave a background of unresolved macromolecules even in a sparsely equipped bacterium.
+        float packing = 0.68f + 0.32f * MathUtils.SmoothStep(Math.Min(load, 1));
+        MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, packing);
+    }
+
+    public void ClearOrganelleMotion()
+    {
+        fluidInteriors?.Clear();
+        filamentAttachments?.Clear();
+    }
+
+    public void RegisterFilamentAttachment(Node3D wrapper, Transform3D rest, bool pilus)
+    {
+        if (filament == null)
+            return;
+
+        filamentAttachments ??= new List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus)>();
+        filamentAttachments.Add((wrapper, rest, pilus));
+        wrapper.Transform = filament.Deform(rest);
+    }
+
+    public void RegisterFluidInterior(ShaderMaterial material, Transform3D transform)
+    {
+        var center = new Vector2(transform.Origin.X, transform.Origin.Z);
+        var axis = new Vector2(transform.Basis.X.X, transform.Basis.X.Z).Normalized();
+        fluidInteriors ??= new List<(ShaderMaterial Material, Vector2 Center, Vector2 Axis)>();
+        fluidInteriors.Add((material, center, axis));
+    }
+
+    internal static (Vector2 Site, Vector2 Normal) CalculateRupture(MembranePointData data, float location)
+    {
+        var points = data.Vertices2D.AsSpan(0, data.VertexCount);
+        if (points.Length < 3)
+            return default;
+
+        float perimeter = 0;
+        float twiceArea = 0;
+        var previous = points[^1];
+        foreach (var point in points)
+        {
+            perimeter += previous.DistanceTo(point);
+            twiceArea += previous.Cross(point);
+            previous = point;
+        }
+
+        float remaining = perimeter * location;
+        float width = Math.Clamp(Math.Abs(twiceArea) / Math.Max(perimeter, 0.001f), 0.6f, 4);
+        for (int i = 0; i < points.Length; ++i)
+        {
+            var a = points[i];
+            var b = points[(i + 1) % points.Length];
+            float length = a.DistanceTo(b);
+            if (length > 0 && (remaining <= length || i == points.Length - 1))
+            {
+                var site = a.Lerp(b, remaining / length);
+                var normal = (b - a).Orthogonal().Normalized() * (twiceArea < 0 ? -width : width);
+                return (site, normal);
+            }
+
+            remaining -= length;
+        }
+
+        return default;
+    }
+
+    internal void UpdateCytoplasmSpill(float progress, Dictionary<PlacedOrganelle, Node3D>? visuals,
+        StringName dissolve, OrganelleRelease? release)
+    {
+        if (progress >= 1)
+        {
+            spill?.RestoreOrganelles();
+            spill?.QueueFree();
+            spill = null;
+            return;
+        }
+
+        if (progress < CytoplasmSpill.Start || ruptureNormal == Vector2.Zero || !IsInsideTree())
+            return;
+
+        if (spill == null)
+        {
+            if (progress > CytoplasmSpill.End || !IsVisibleInTree())
+                return;
+
+            spill = new CytoplasmSpill();
+            AddChild(spill);
+            spill.GlobalTransform = Transform3D.Identity;
+        }
+
+        var local = GetRuptureFrame(progress, ruptureSite, ruptureNormal);
+        var source = GlobalTransform * local;
+        var normal = source.Basis * new Vector3(ruptureNormal.X, 0, ruptureNormal.Y);
+        spill.Advance(progress, source.Origin, new Vector2(normal.X, normal.Z),
+            new Vector2(recentVelocity.X, recentVelocity.Y), fluidCurrentsSystem, visuals, dissolve, release);
+    }
+
+    internal Transform3D GetRuptureFrame(float progress, Vector2 site, Vector2 normal)
+    {
+        // Follow the mouth just inside the lips. Keep the pressure and collapse curves in sync with
+        // Membrane.gdshader. Emitted material remains in world space even as the filament bends away.
+        float pressure = 1 - MathUtils.SmoothStep((progress - 0.093f) / 0.067f);
+        float opening = MathUtils.SmoothStep((progress - 0.085f) / 0.095f);
+        float collapse = MathUtils.SmoothStep((progress - 0.115f) / 0.525f);
+        var mouth = site + normal * (0.34f * pressure - 0.09f * opening - 0.08f - 0.13f * collapse)
+            - (site - membraneData.AverageVertex) * (0.11f * collapse);
+        var rest = new Transform3D(Basis.Identity, new Vector3(mouth.X, 0, mouth.Y));
+        return Articulation is { Removed: false } chain ? chain.Deform(rest) : filament?.Deform(rest) ?? rest;
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
+            spill?.Dispose();
             healthParameterName.Dispose();
             wigglynessParameterName.Dispose();
             movementWigglynessParameterName.Dispose();
             fadeParameterName.Dispose();
+            filamentLinksParameter.Dispose();
+            filamentBendParameter.Dispose();
+            nucleoidParameter.Dispose();
+            compactCytoplasmParameter.Dispose();
+            cytoplasmMotionParameter.Dispose();
         }
 
         base.Dispose(disposing);
+    }
+
+    private void UpdateCytoplasmMotion(float delta)
+    {
+        if (delta <= 0)
+            return;
+
+        var transform = GlobalTransform;
+        var heading = new Vector2(transform.Basis.X.X, transform.Basis.X.Z);
+        var travel = transform.Origin - previousOrigin;
+        float turn = previousHeading == heading ? 0.0f : previousHeading.AngleTo(heading);
+        bool reset = previousHeading == Vector2.Zero || delta > 0.2f || travel.LengthSquared() > 16.0f ||
+            MathF.Abs(turn) > MathF.PI * 0.5f;
+        previousOrigin = transform.Origin;
+        previousHeading = heading;
+
+        // Never carry an impulse across scene changes, teleports or a collapsed engulfment scale.
+        float scale = heading.Length();
+        if (reset || scale < 0.001f)
+        {
+            ResetCytoplasmMotion();
+            if (filament != null)
+            {
+                filament.Reset();
+                ApplyBend(filament);
+            }
+
+            return;
+        }
+
+        if (filament != null && Articulation == null)
+            UpdateFilament(filament, delta, heading / scale, scale);
+
+        if (travel == Vector3.Zero && turn == 0 && recentVelocity == Vector3.Zero &&
+            fluidVelocity == Vector3.Zero && fluidLag == Vector3.Zero)
+        {
+            return;
+        }
+
+        // XY stores world XZ velocity, Z stores signed angular velocity. Two response
+        // times isolate changes in speed without differentiating noisy physics samples.
+        var velocity = new Vector3(travel.X, travel.Z, turn) / delta;
+        recentVelocity = recentVelocity.Lerp(velocity, 1.0f - MathF.Exp(-16.0f * delta));
+        fluidVelocity = fluidVelocity.Lerp(velocity, 1.0f - MathF.Exp(-4.2f * delta));
+        fluidLag = fluidLag.Lerp(recentVelocity - fluidVelocity, 1.0f - MathF.Exp(-12.0f * delta));
+        if (recentVelocity.LengthSquared() + fluidVelocity.LengthSquared() + fluidLag.LengthSquared() < 0.000001f)
+        {
+            ResetCytoplasmMotion();
+            return;
+        }
+
+        // Project only the final lag into the current cell frame. A turn mustn't rotate
+        // momentum already stored in the fluid. Bound the maximum slip at the membrane.
+        var lag = new Vector2(fluidLag.X, fluidLag.Y);
+        var local = new Vector2(heading.Dot(lag), heading.Cross(lag)) / heading.LengthSquared();
+        var slip = (local * 0.12f).LimitLength(0.42f);
+        float angleLimit = 0.52f / Math.Max(EncompassingCircleRadius, 2.0f);
+        float twist = Math.Clamp(fluidLag.Z * 0.14f, -angleLimit, angleLimit);
+        ApplyFluidMotion(slip, twist);
+    }
+
+    private void UpdateFilament(FilamentMotion motion, float delta, Vector2 heading, float scale)
+    {
+        var frame = membraneData.Hydrodynamics!.FilamentFrame;
+        var axis = heading * frame.X + new Vector2(-heading.Y, heading.X) * frame.Y;
+        var speed = new Vector2(recentVelocity.X, recentVelocity.Y);
+        float crossFlow = 0;
+        float shear = 0;
+
+        // Sample both ends, even on a stationary cell. Opposing flows bend the tips in opposite directions.
+        if (fluidCurrentsSystem != null && fluidCurrentsSystem.GetSpeed() > 0)
+        {
+            var center = new Vector2(previousOrigin.X, previousOrigin.Z) + axis * (frame.Z * scale);
+            var reach = axis * (scale / frame.W);
+            var front = fluidCurrentsSystem.VelocityAt(center + reach);
+            var back = fluidCurrentsSystem.VelocityAt(center - reach);
+            crossFlow = axis.Cross(front + back) * 0.5f;
+            shear = axis.Cross(front - back) * 0.5f;
+        }
+
+        var previous = motion.Bend;
+        motion.Advance(delta, axis.Dot(speed), axis.Cross(speed), recentVelocity.Z, crossFlow, shear,
+            MathF.Sqrt(wigglyNess));
+        if (motion.Bend != previous)
+            ApplyBend(motion);
+    }
+
+    private void ClearLinks()
+    {
+        Articulation = null;
+        SetLinks(new Vector4[FilamentPhysics.MaxLinks]);
+    }
+
+    private void SetLinks(Vector4[] offsets)
+    {
+        using var links = Variant.From(offsets);
+        MembraneShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
+        EngulfShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
+        MucocystShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
+    }
+
+    private void ApplyBend(FilamentMotion motion)
+    {
+        SetFilamentParameter(filamentBendParameter, motion.Bend);
+        if (filamentAttachments == null)
+            return;
+
+        foreach (var (wrapper, rest, _) in filamentAttachments)
+            wrapper.Transform = motion.Deform(rest);
+    }
+
+    private void SetFilamentParameter(StringName parameter, Vector4 value)
+    {
+        MembraneShaderMaterial!.SetShaderParameter(parameter, value);
+        EngulfShaderMaterial!.SetShaderParameter(parameter, value);
+        MucocystShaderMaterial!.SetShaderParameter(parameter, value);
+    }
+
+    private void ResetCytoplasmMotion()
+    {
+        recentVelocity = Vector3.Zero;
+        fluidVelocity = Vector3.Zero;
+        fluidLag = Vector3.Zero;
+        ApplyFluidMotion(Vector2.Zero, 0);
+    }
+
+    private void ApplyFluidMotion(Vector2 slip, float twist)
+    {
+        MembraneShaderMaterial!.SetShaderParameter(cytoplasmMotionParameter, new Vector3(slip.X, slip.Y, twist));
+        if (fluidInteriors == null)
+            return;
+
+        // Include tangential motion at the organelle centre before projecting onto its rotated local axes.
+        foreach (var (material, center, axis) in fluidInteriors)
+        {
+            var lag = slip + new Vector2(-center.Y, center.X) * twist;
+            var motion = new Vector3(axis.Dot(lag), axis.Cross(lag), twist);
+            material.SetShaderParameter(cytoplasmMotionParameter, motion);
+        }
     }
 
     /// <summary>
@@ -349,14 +676,53 @@ public partial class Membrane : MeshInstance3D
     /// </summary>
     private void SetMesh()
     {
+        if (Articulation != null)
+            ClearLinks();
+
         Mesh = membraneData.GeneratedMesh;
         MaterialOverride = MembraneShaderMaterial;
+
+        // Fade out the packed interior as the cell grows and individual organelles take over.
+        float radius = membraneData.Radius;
+        float packing = membraneData.IsBacteria ?
+            1 - MathUtils.SmoothStep((radius - 3.4f) / 3.0f) :
+            0.45f * (1 - MathUtils.SmoothStep((radius - 2.0f) / 2.0f));
+        MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, packing);
+
+        // The DNA follows the long axis in the unbent membrane. A zero axis disables it for eukaryotes.
+        var nucleoid = Vector4.Zero;
+        if (membraneData.IsBacteria)
+        {
+            var centre = membraneData.AverageVertex;
+            var axis = membraneData.Hydrodynamics?.Axis ?? Vector3.Right;
+            float length = Math.Clamp(radius * 0.57f, 0.7f, 3.6f);
+            nucleoid = new Vector4(centre.X, centre.Y, axis.X * length, axis.Z * length);
+        }
+
+        MembraneShaderMaterial.SetShaderParameter(nucleoidParameter, nucleoid);
 
         engulfAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         engulfAnimationMeshInstance.MaterialOverride = EngulfShaderMaterial;
 
         mucocystAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         mucocystAnimationMeshInstance.MaterialOverride = MucocystShaderMaterial;
+
+        if (filament != null)
+        {
+            filament.Reset();
+            ApplyBend(filament);
+            filamentAttachments?.Clear();
+            filament = null;
+            SetFilamentParameter("filamentFrame", Vector4.Zero);
+            ExtraCullMargin = 0;
+        }
+
+        if (membraneData.Hydrodynamics is { BendLimit: > 0 } shape)
+        {
+            filament = new FilamentMotion(shape, GetInstanceId() % 1024 * (MathF.Tau / 1024));
+            SetFilamentParameter("filamentFrame", shape.FilamentFrame);
+            ExtraCullMargin = 1 / shape.FilamentFrame.W;
+        }
     }
 
     private void OnRippleEffectValueChanges(bool enabled)

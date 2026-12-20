@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://doid5jp7sllq7" path="res://src/microbe_stage/BackgroundPlane.cs" id="2_eprmh"]
 [ext_resource type="Shader" uid="uid://63redfd7kq0t" path="res://shaders/GaussianBlur.gdshader" id="3_s3lms"]
 [ext_resource type="Shader" uid="uid://deqxr7ilk6cpt" path="res://shaders/MicrobeBackground.gdshader" id="4_5y6kw"]
+[ext_resource type="Shader" uid="uid://mydskpqw06w" path="res://shaders/SuspendedDebris.gdshader" id="5_debris"]
 [ext_resource type="Texture2D" uid="uid://c3i2n4piw6ln0" path="res://assets/textures/background/Thrive_vent0.png" id="5_waqnb"]
 [ext_resource type="Texture2D" uid="uid://d3msr0kfa34w2" path="res://assets/textures/background/Thrive_vent1.png" id="6_qx2cp"]
 [ext_resource type="Texture2D" uid="uid://bddntbgykd7uq" path="res://assets/textures/background/Thrive_vent2.png" id="7_g3bc7"]
@@ -24,6 +25,17 @@ frequency = 0.0017
 noise = SubResource("FastNoiseLite_ve355")
 seamless = true
 
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_detail"]
+seed = 53
+frequency = 0.026
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_detail"]
+width = 1024
+height = 1024
+noise = SubResource("FastNoiseLite_detail")
+seamless = true
+
 [sub_resource type="ShaderMaterial" id="2"]
 resource_local_to_scene = true
 render_priority = -100
@@ -36,6 +48,7 @@ shader_parameter/layer2 = ExtResource("7_g3bc7")
 shader_parameter/layer3 = ExtResource("8_yxu5g")
 shader_parameter/noiseTex1 = SubResource("NoiseTexture2D_f6pop")
 shader_parameter/noiseTex2 = SubResource("NoiseTexture2D_tsmw6")
+shader_parameter/detailNoise = SubResource("NoiseTexture2D_detail")
 shader_parameter/distortionFactor = 0.0
 shader_parameter/distortionSpeed = 0.0025
 shader_parameter/layerAnimateSpeed = 0.4
@@ -65,13 +78,76 @@ shader_parameter/textureAlbedo = SubResource("ViewportTexture_vbioy")
 shader_parameter/blurStep = Vector2(1, 0)
 shader_parameter/blurAmount = 1.0
 
-[node name="BackgroundPlane" type="Node3D" unique_id=682653162 node_paths=PackedStringArray("backgroundPlane", "blurResultPlane", "blurColorRect", "backgroundSubViewport", "partialBlurSubViewport")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_debris"]
+resource_local_to_scene = true
+render_priority = -90
+shader = ExtResource("5_debris")
+shader_parameter/noiseTex1 = SubResource("NoiseTexture2D_f6pop")
+shader_parameter/noiseTex2 = SubResource("NoiseTexture2D_tsmw6")
+shader_parameter/layerAnimateSpeed = 0.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_foreground"]
+resource_local_to_scene = true
+render_priority = 20
+shader = ExtResource("5_debris")
+shader_parameter/foreground = true
+shader_parameter/noiseTex1 = SubResource("NoiseTexture2D_f6pop")
+shader_parameter/noiseTex2 = SubResource("NoiseTexture2D_tsmw6")
+shader_parameter/layerAnimateSpeed = 0.4
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_foreground"]
+emission_shape = 3
+emission_box_extents = Vector3(60, 40, 1)
+direction = Vector3(1, 0, 0)
+spread = 75.0
+initial_velocity_min = 0.15
+initial_velocity_max = 0.7
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_debris"]
+emission_shape = 3
+emission_box_extents = Vector3(112, 74, 1)
+direction = Vector3(1, 0, 0)
+spread = 75.0
+initial_velocity_min = 0.25
+initial_velocity_max = 1.1
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_debris"]
+
+[node name="BackgroundPlane" type="Node3D" unique_id=682653162 node_paths=PackedStringArray("backgroundPlane", "blurResultPlane", "blurColorRect", "suspendedDebris", "foregroundDebris", "backgroundSubViewport", "partialBlurSubViewport")]
 script = ExtResource("2_eprmh")
 backgroundPlane = NodePath("BackgroundPlane")
 blurResultPlane = NodePath("BlurResultPlane")
 blurColorRect = NodePath("PartialBlurViewport/ColorRect")
+suspendedDebris = NodePath("SuspendedDebris")
+foregroundDebris = NodePath("ForegroundDebris")
 backgroundSubViewport = NodePath("BackgroundViewport")
 partialBlurSubViewport = NodePath("PartialBlurViewport")
+
+[node name="SuspendedDebris" type="GPUParticles3D" parent="."]
+process_mode = 1
+material_override = SubResource("ShaderMaterial_debris")
+cast_shadow = 0
+amount = 1664
+lifetime = 12.0
+preprocess = 12.0
+fixed_fps = 20
+visibility_aabb = AABB(-128, -90, -150, 256, 180, 151)
+process_material = SubResource("ParticleProcessMaterial_debris")
+draw_pass_1 = SubResource("QuadMesh_debris")
+
+[node name="ForegroundDebris" type="GPUParticles3D" parent="."]
+process_mode = 1
+material_override = SubResource("ShaderMaterial_foreground")
+cast_shadow = 0
+amount = 80
+lifetime = 12.0
+preprocess = 12.0
+fixed_fps = 20
+visibility_aabb = AABB(-80, -60, -150, 160, 120, 151)
+process_material = SubResource("ParticleProcessMaterial_foreground")
+draw_pass_1 = SubResource("QuadMesh_debris")
 
 [node name="BackgroundPlane" type="MeshInstance3D" parent="." unique_id=1138134470]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -15)

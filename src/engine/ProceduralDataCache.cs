@@ -211,14 +211,14 @@ public partial class ProceduralDataCache : Node
         return hash;
     }
 
-    public PhysicsShape? ReadLoadedShape(string filePath, float density)
+    public PhysicsShape? ReadLoadedShape(string filePath, float density, float scale = 0)
     {
-        return loadedShapes.Read(new LoadedShapeKey(filePath, density), currentTime);
+        return loadedShapes.Read(new LoadedShapeKey(filePath, density, scale), currentTime);
     }
 
-    public void WriteLoadedShape(string filePath, float density, PhysicsShape shape)
+    public void WriteLoadedShape(string filePath, float density, PhysicsShape shape, float scale = 0)
     {
-        loadedShapes.Write(new LoadedShapeKey(filePath, density), shape, currentTime);
+        loadedShapes.Write(new LoadedShapeKey(filePath, density, scale), shape, currentTime);
     }
 
     public PhysicsShape? ReadSimpleShape(SimpleShapeType type, float size, float density)
@@ -365,7 +365,7 @@ public partial class ProceduralDataCache : Node
     // We use these just as keys for equality comparison, so it looks like the values are not used, but they are used
     // in the dictionary implementations
     // ReSharper disable NotAccessedPositionalProperty.Local
-    private readonly record struct LoadedShapeKey(string Path, float Density);
+    private readonly record struct LoadedShapeKey(string Path, float Density, float Scale);
 
     private readonly record struct SimpleShapeKey(SimpleShapeType Type, float Size, float Density);
 

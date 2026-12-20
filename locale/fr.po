@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: syl <syl@gresille.org>\n"
 "Language-Team: French <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fr/>\n"
@@ -48,6 +48,18 @@ msgstr "Abyssopélagique"
 
 msgid "ACCEPT"
 msgstr "Accepter"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Chimiosynthèse"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Les actomyosines sont de simple structures musculaire que les colonies cellulaires peuvent utiliser pour bouger ou tourner dans une direction plus efficacement. Elles ne sont pas disponibles pour les membranes de type mur car elles dépendent de la contraction de la colonie pour fonctionner. Et donc en conséquence, elles sont le plus efficace quand il y en a une seulement par cellule et sur plusieurs cellules d'une colonie donnée."
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Transforme le [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"atp\"][/thrive:compound]."
 
 msgid "ACHIEVEMENTS"
 msgstr "Succès"
@@ -499,8 +511,101 @@ msgstr "Retour arrière"
 msgid "BACK_TO_SETTINGS"
 msgstr "Revenir aux paramètres"
 
+msgid "BACTERIAL_AFFINITY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_ALLOCATION"
+msgstr ""
+"Capacité de stockage de la cellule. Une capacité de stockage plus élevée permet de stocker davantage de composés à la fois.\n"
+"Les cellules avec de grandes réserves peuvent utiliser une stratégie où elles ne peuvent ne pas se déplacer indéfiniment, mais doivent remplir leurs réserves d'ATP avant de pouvoir se déplacer.\n"
+"Notez qu'une faible capacité de stockage peut entrainer des pénuries d'ATP même si la balance ATP est positive. Ces problèmes peuvent être aggravés par des pics de latence\n"
+"ou par des performances globalement basses du jeu. L'augmentation de la capacité de stockage supplémentaire permet de remédier à ces problèmes."
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_BALANCED"
+msgstr ""
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_EVOLVE"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
+msgstr ""
+
+msgid "BACTERIAL_PATCH"
+msgstr ""
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"Capacité de stockage de la cellule. Une capacité de stockage plus élevée permet de stocker davantage de composés à la fois.\n"
+"Les cellules avec de grandes réserves peuvent utiliser une stratégie où elles ne peuvent ne pas se déplacer indéfiniment, mais doivent remplir leurs réserves d'ATP avant de pouvoir se déplacer.\n"
+"Notez qu'une faible capacité de stockage peut entrainer des pénuries d'ATP même si la balance ATP est positive. Ces problèmes peuvent être aggravés par des pics de latence\n"
+"ou par des performances globalement basses du jeu. L'augmentation de la capacité de stockage supplémentaire permet de remédier à ces problèmes."
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"Capacité de stockage de la cellule. Une capacité de stockage plus élevée permet de stocker davantage de composés à la fois.\n"
+"Les cellules avec de grandes réserves peuvent utiliser une stratégie où elles ne peuvent ne pas se déplacer indéfiniment, mais doivent remplir leurs réserves d'ATP avant de pouvoir se déplacer.\n"
+"Notez qu'une faible capacité de stockage peut entrainer des pénuries d'ATP même si la balance ATP est positive. Ces problèmes peuvent être aggravés par des pics de latence\n"
+"ou par des performances globalement basses du jeu. L'augmentation de la capacité de stockage supplémentaire permet de remédier à ces problèmes."
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr ""
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Thermosynthèse bactérienne"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr ""
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "Calculer comme si c'était le jour"
@@ -614,6 +719,54 @@ msgstr "Appuyez sur [thrive:input]g_toggle_binding[/thrive:input] pour basculer 
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Lier les axes ensemble"
+
+msgid "BIOCHEMISTRY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr ""
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr ""
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr ""
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Vacuole bioluminescente"
@@ -845,10 +998,40 @@ msgstr ""
 "Vitesse de rotation de la cellule. Les cellules plus grosse tournent plus lentement mais des cils peuvent être ajoutés pour compenser.\n"
 "Le placement des organites impacte la rotation, les organites les plus loin du centre réduisant moins la vitesse de rotation."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "La cellulase décompose la membrane de cellulose des cellules. Chaque ajout augment l'efficacité."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"Capacité de stockage de la cellule. Une capacité de stockage plus élevée permet de stocker davantage de composés à la fois.\n"
+"Les cellules avec de grandes réserves peuvent utiliser une stratégie où elles ne peuvent ne pas se déplacer indéfiniment, mais doivent remplir leurs réserves d'ATP avant de pouvoir se déplacer.\n"
+"Notez qu'une faible capacité de stockage peut entrainer des pénuries d'ATP même si la balance ATP est positive. Ces problèmes peuvent être aggravés par des pics de latence\n"
+"ou par des performances globalement basses du jeu. L'augmentation de la capacité de stockage supplémentaire permet de remédier à ces problèmes."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Choisir un secteur pour voir ses détails ici"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"Vitesse de rotation de la cellule. Les cellules plus grosse tournent plus lentement mais des cils peuvent être ajoutés pour compenser.\n"
+"Le placement des organites impacte la rotation, les organites les plus loin du centre réduisant moins la vitesse de rotation."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Vitesse de rotation de la cellule. Les cellules plus grosse tournent plus lentement mais des cils peuvent être ajoutés pour compenser.\n"
 "Le placement des organites impacte la rotation, les organites les plus loin du centre réduisant moins la vitesse de rotation."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"Capacité de stockage de la cellule. Une capacité de stockage plus élevée permet de stocker davantage de composés à la fois.\n"
+"Les cellules avec de grandes réserves peuvent utiliser une stratégie où elles ne peuvent ne pas se déplacer indéfiniment, mais doivent remplir leurs réserves d'ATP avant de pouvoir se déplacer.\n"
+"Notez qu'une faible capacité de stockage peut entrainer des pénuries d'ATP même si la balance ATP est positive. Ces problèmes peuvent être aggravés par des pics de latence\n"
+"ou par des performances globalement basses du jeu. L'augmentation de la capacité de stockage supplémentaire permet de remédier à ces problèmes."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -862,6 +1045,10 @@ msgstr ""
 "Les cellules avec de grandes réserves peuvent utiliser une stratégie où elles ne peuvent ne pas se déplacer indéfiniment, mais doivent remplir leurs réserves d'ATP avant de pouvoir se déplacer.\n"
 "Notez qu'une faible capacité de stockage peut entrainer des pénuries d'ATP même si la balance ATP est positive. Ces problèmes peuvent être aggravés par des pics de latence\n"
 "ou par des performances globalement basses du jeu. L'augmentation de la capacité de stockage supplémentaire permet de remédier à ces problèmes."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Cellules"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Nom du type de cellule"
@@ -908,6 +1095,19 @@ msgstr "Menu de triche"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Seulement disponible à partir de la phase multicellulaire."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Types de membrane"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Afficher / cacher les processus cellulaires"
@@ -1175,9 +1375,6 @@ msgstr "Balance à la Vitesse Maximum"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Afficher / cacher les composés"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Composés :"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(stockage rempli en {0} s)"
@@ -1906,9 +2103,6 @@ msgstr "Wiki de développement"
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Visitez notre wiki de développement"
 
-msgid "DEVOURED"
-msgstr "Dévoré(e)"
-
 msgid "DEV_BUILD_PATRONS"
 msgstr "Supporteurs DevBuilds"
 
@@ -2077,6 +2271,12 @@ msgstr "Moniteur :"
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Source environnementale de {0} nutritive uniformément répartie"
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
 
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Non"
@@ -2802,6 +3002,76 @@ msgstr "Fragments flottants :"
 msgid "FLOATING_HAZARD"
 msgstr "Danger flottant"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Fermer les paramètres ?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Activer le mode liaison"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Contributeurs extérieurs"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Aucune"
+
+#, fuzzy
+msgid "FLOW_ENGULFMENT"
+msgstr "Invulnérabilité à l'absorption"
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Fossiliser cette espèce"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Minuscule"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Retour au menu principal"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Ne plus me prévenir"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Processus cellulaires"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Fluide"
 
@@ -3138,6 +3408,10 @@ msgstr "Ordre de croissance"
 
 msgid "GUI"
 msgstr "Interface utilisateur"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Couleur de la ligne :"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -4196,6 +4470,10 @@ msgstr "Il n'est pas permis d'afficher plus de {0} datasets !"
 msgid "MAY"
 msgstr "Mai"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Types de membrane"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Méchaniques"
 
@@ -4379,8 +4657,22 @@ msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Suivi du curseur par la caméra"
 
 #, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "Éditeur de microbe"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"Vitesse de rotation de la cellule. Les cellules plus grosse tournent plus lentement mais des cils peuvent être ajoutés pour compenser.\n"
+"Le placement des organites impacte la rotation, les organites les plus loin du centre réduisant moins la vitesse de rotation."
+
+#, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Particules de microbes actuelles :"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "Nombre de microbes :"
 
 msgid "MICROBE_EDITOR"
 msgstr "Éditeur de microbe"
@@ -4462,11 +4754,19 @@ msgstr "Placez les flagelles ou les jets de mucus symétriquement à l'arrière 
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "L'emplacement des organites est important. La forme de votre cellule a un impact sur vos vitesses de déplacement et de rotation."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Éditeur de microbe"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0} : Trouvée dans {1} des espèces"
 
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]Données sur les membranes :[/b]"
+
+#, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Détruire"
 
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0} : Trouvé dans {1} espèce, en moyenne {2} chacun"
@@ -4474,8 +4774,15 @@ msgstr "  {0} : Trouvé dans {1} espèce, en moyenne {2} chacun"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Données sur les améliorations des organites :[/b]"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Vaguelettes par le mouvement des microbes"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "Explication du volet processus de l'organisme"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4696,6 +5003,154 @@ msgstr "Modèles"
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr "Le mode de mouvement 2D peut être changé plus tard depuis le menu des options"
 
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Sulfure d'hydrogène"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Fermente du [thrive:compound type=\\\"glucose\\\"][/thrive:compound] pour produire de l'énergie et des sous-produits comme l'hydrogène. Plus efficace a des niveaux d'[thrive:compound type=\\\"oxygène\\\"][/thrive:compound] bas que les métabolosomes. De nombreux organismes d'environnements anoxiques l'utilisent comme source principale d'énergie."
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Synthèse d'OxyToxy"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Le cyanure cible les processus de métabolisation de l'oxygène et est très efficace contre les cellules dont le métabolisme est basé sur l'oxygène."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr ""
+
 msgid "MODIFY"
 msgstr "Modifier"
 
@@ -4878,6 +5333,9 @@ msgstr "Version du mod :"
 msgid "MOD_VERSION_TOOLTIP"
 msgstr ""
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr ""
+
 msgid "MONITOR_AUTO"
 msgstr "Automatique"
 
@@ -4889,6 +5347,16 @@ msgstr "Plus d'informations"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Appuyez sur [thrive:input]help[/thrive:input] pour voir plus d'informations dans Thriveopédia."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "machine à vapeur"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Activer la vue panoramique lorsque le curseur est sur le bord de l'écran"
@@ -5548,6 +6016,24 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(certains organites auront des conditions de déverrouillage requises pour les placer)"
 
 #, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Statistiques de l'organisme"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr ""
+"Cette section montre la balance totale (production - consommation) pour chaque composé.\n"
+"Par exemple, pour former une cellule végétale, le bilan du glucose doit être très positif."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Statistiques de l'organisme"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Nombre de microbes :"
+
+#, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr "La valeur utilisée pour générer le monde doit être un entier positif"
 
@@ -5663,6 +6149,21 @@ msgstr "Panoramique droit"
 msgid "PAN_CAMERA_UP"
 msgstr "Panoramique vers le haut"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Hydrogénase"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Retour au menu principal"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Mrd"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Anciens développeurs"
 
@@ -5710,6 +6211,12 @@ msgstr "Modifications :"
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Voir tous les détails de cette mise à jour sur [color=#3796e1][url={0}]GitHub[/url][/color]"
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr ""
 
 msgid "PATREON_TOOLTIP"
 msgstr "Visitez notre page Patreon"
@@ -5794,6 +6301,12 @@ msgstr "Cout de phosphate :"
 msgid "PHOSPHATES_LEVELS"
 msgstr "Phosphate"
 
+msgid "PHOTOFERROTROPHY"
+msgstr ""
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "PHOTOSYNTHESIS"
 msgstr "Photosynthèse"
 
@@ -5802,6 +6315,27 @@ msgstr "Conditions physiques"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "Résistance physique"
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "De nombreux organismes produisent des substances polysaccharidiques gluantes, et le mucilage est l'un de ces polysaccharides. Si de nombreuses espèces utilisent la bave pour se déplacer, certains types de bactéries éjectent ces substances à haute pression dans leur sillage. Ces jets de bave agissent comme des moteurs de fusée, poussant les cellules en avant à une vitesse incroyable. La bave est également utilisée pour faire obstacle aux prédateurs, en les piégeant dans une substance que seuls les organismes dotés de jets peuvent diriger."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "De nombreux organismes produisent des substances polysaccharidiques gluantes, et le mucilage est l'un de ces polysaccharides. Si de nombreuses espèces utilisent la bave pour se déplacer, certains types de bactéries éjectent ces substances à haute pression dans leur sillage. Ces jets de bave agissent comme des moteurs de fusée, poussant les cellules en avant à une vitesse incroyable. La bave est également utilisée pour faire obstacle aux prédateurs, en les piégeant dans une substance que seuls les organismes dotés de jets peuvent diriger."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "De nombreux organismes produisent des substances polysaccharidiques gluantes, et le mucilage est l'un de ces polysaccharides. Si de nombreuses espèces utilisent la bave pour se déplacer, certains types de bactéries éjectent ces substances à haute pression dans leur sillage. Ces jets de bave agissent comme des moteurs de fusée, poussant les cellules en avant à une vitesse incroyable. La bave est également utilisée pour faire obstacle aux prédateurs, en les piégeant dans une substance que seuls les organismes dotés de jets peuvent diriger."
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"
@@ -5998,12 +6532,79 @@ msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Compréhension des objets chargés"
 
 #, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Processus cellulaires"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Processus cellulaires"
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
+#, fuzzy
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "@"
+
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_INACTIVE"
 msgstr "Processus cellulaires"
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+msgid "PROCESS_LIVE"
+msgstr ""
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Retour au menu principal"
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "Retour au menu principal"
+
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_PANEL_EXPLANATION"
@@ -6020,9 +6621,40 @@ msgstr "Processus cellulaires"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Processus cellulaires"
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "Processus cellulaires"
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 #, fuzzy
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Processus cellulaires"
+
+msgid "PROCESS_WAITING"
+msgstr ""
 
 msgid "PROGRAMMING_TEAM"
 msgstr "Équipe de programmation"
@@ -6032,6 +6664,24 @@ msgstr "Équipe de gestion du projet"
 
 msgid "PROTEINS"
 msgstr "Protéines"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "Pull Requests / Programmation"
@@ -6320,6 +6970,12 @@ msgstr "Revenir à l'éditeur ?"
 
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr "Visitez les sites officiels de Revolutionary Games"
+
+msgid "RHODOPSIN"
+msgstr ""
+
+msgid "RHODOPSIN_DESCRIPTION"
+msgstr ""
 
 msgid "RIGHT_ARROW"
 msgstr "→"
@@ -7146,11 +7802,23 @@ msgstr "Structure"
 msgid "STRUCTURE"
 msgstr "Structure"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Portail d'évolution"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Structure"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "Portail d'évolution"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "Essaim de Dyson"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "Structure"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "Les matériaux requis pour la construction ont été livrés"
@@ -7160,6 +7828,10 @@ msgstr "Cabane de chasseur-cueilleur"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "En construction : {0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Portail d'évolution"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "Matériaux requis pour finir la construction : {0}"
@@ -7177,6 +7849,14 @@ msgstr "Centre de société"
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "Usine à vapeur"
 
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Structure"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Structure"
+
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "Réussir l'endosymbiose"
 
@@ -7193,11 +7873,45 @@ msgstr "Le résultat a indiqué une réussite mais aucun ID n'a été renvoyé"
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr "Périr instantanément"
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr ""
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "SUNLIGHT"
 msgstr "Lumière du soleil"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Supporters"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Cellules multiples"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Statistiques de l'organisme"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Énergie"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Énergie"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "Survie"
@@ -7217,6 +7931,12 @@ msgstr "Passer en camera plongée"
 
 msgid "SYSREQ"
 msgstr "ConRq"
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
+msgstr ""
 
 #, fuzzy
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
@@ -7559,6 +8279,12 @@ msgstr "Activer le mode liaison"
 #, fuzzy
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr "Activez le mode liaison. Entrez en contact avec d'autres cellules pour créer une colonie."
+
+#, fuzzy
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr ""
+"Activez le mode engloutissement pour engloutir divers fragments,\n"
+"ou bien de petits organismes au prix d'une plus grande consommation d'ATP pendant ce temps"
 
 #, fuzzy
 msgid "TOGGLE_DEBUG_CONSOLE"
@@ -11264,199 +11990,25 @@ msgstr "Zoomer"
 msgid "ZOOM_OUT"
 msgstr "Dézoomer"
 
-#, fuzzy
-#~ msgid "WIKI_HEADING_EXTERNAL_PARTS"
-#~ msgstr "Astuces générales"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "Modifications"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_STRUCTURAL_AND_PROTEIN_PARTS"
-#~ msgstr "Phase microbienne"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TUTORIAL"
-#~ msgstr "Améliorations"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_EXTERNAL_PARTS"
+#~ msgid "WIKI_ENVIRONMENTAL_CONDITIONS_THE_DAY/NIGHT_CYCLE"
 #~ msgstr ""
-#~ "La phase Microbe se déroule dans un environnement 3D vu sous un angle 2D, comme à travers un microscope. Ici, le joueur doit diriger sa cellule vers des nuages composés de couleurs vives afin de la maintenir en vie et de la faire grandir jusqu'à ce qu'elle puisse se reproduire. Au début du jeu, il n'y a pas de prédateurs, les seuls dangers étant la famine et quelques toxines occasionnelles. Cependant, à mesure que le joueur se reproduit, de nouvelles espèces concurrentes se ramifient à partir de l'espèce du joueur et deviennent progressivement un obstacle de plus en plus dangereux à surmonter pour le joueur. Alors qu'au début, le joueur n'est qu'une minuscule cellule capable de consommer uniquement du [thrive:compound type=\"glucose\"] [/thrive:compound] [thrive:compound type=\"ammonia\"][/thrive:compound] et du [thrive:compound type=\"phosphates\"][/thrive:compound], il pourra adapter sa cellule comme il le souhaite après chaque reproduction, ce qui lui conférera de nouvelles capacités et options au fil du temps. Cela a toutefois un cout, car plus la cellule du joueur devient grande et complexe, plus elle aura besoin de nourriture pour se maintenir. Le joueur doit veiller à ce que sa cellule soit toujours viable, sinon il mourra rapidement de faim. De plus, les espèces issues de la vôtre hériteront de vos adaptations, le joueur doit donc faire attention à la rapidité avec laquelle il développe des éléments tels que des armes.\n"
+#~ "Le [b]cycle jour/nuit[/b] est un paramètre qui peut être activé dans le menu de nouvelle partie. Lorsqu’il est activé, les zones contenant [thrive:compound type=\"sunlight\"][/thrive:compound] alternent entre [b]0[/b] et [b]100[/b] [b]%[/b] lux sur une durée déterminée (modifiable dans les paramètres).\n"
 #~ "\n"
-#~ "[b][u]Contrôles[/u][/b]\n"
-#~ "\n"
-#~ "La phase Microbe se joue au clavier et à la souris. La cellule est toujours orientée vers le curseur de la souris, tandis que les touches WASD permettent de la déplacer dans une direction relative à la position du curseur. Par exemple, appuyer sur la touche W fera avancer la cellule vers le curseur de la souris. Appuyer sur la touche S fera reculer la cellule loin du curseur de la souris. Ces commandes permettent au joueur de déplacer stratégiquement sa cellule pour esquiver les projectiles toxiques ou se positionner de manière à capturer autant de cellules proies que possible. La souris est également utilisée pour interagir avec les différents éléments de l'interface utilisateur à l'écran.\n"
-#~ "\n"
-#~ "Appuyez sur la touche G pour activer le mode Engloutissement . Dans ce mode, la cellule commencera à clignoter avec une superposition bleue et endommagera toutes les cellules plus petites qui entreront en contact. Toutes les cellules ont cette capacité, quelles que soient leurs adaptations. Il est donc judicieux d'éviter de s'approcher des cellules plus grandes si le joueur ne dispose d'aucune défense..\n"
-#~ "\n"
-#~ "Appuyez sur la touche E pour expulser un projectile toxique de votre cellule, si celle-ci possède des composants générateurs de toxines.\n"
-#~ "\n"
-#~ "À l'aide de la molette de la souris, le joueur peut régler son champ de vision. Cela est très utile pour explorer l'environnement qui l'entoure ou pour examiner de près sa cellule.\n"
-#~ "\n"
-#~ "Appuyer sur X activera le déplacement automatique, ce qui fera avancer le joueur automatiquement. Cela évite au joueur d'avoir à maintenir enfoncées les touches de déplacement lorsqu'il n'a pas besoin d'un contrôle précis. Le joueur peut toujours diriger le personnage à l'aide de la souris dans cet état et peut annuler le déplacement automatique à tout moment en appuyant sur n'importe quelle touche de déplacement.\n"
-#~ "\n"
-#~ "[b][u]Environnement[/u][/b]\n"
-#~ "\n"
-#~ "Ici se trouve les paramètres uniques liés au climat de la zone actuelle et qui agissent comme un effet passif sur les cellules.\n"
-#~ "\n"
-#~ "[indent]—   [b]Température :[/b] Mesure de la chaleur dans l'environnement actuel. La température n'a actuellement aucun effet direct sur les cellules, mais elle est nécessaire pour produire de l'énergie à l'aide de thermoplastiques.[/indent]\n"
-#~ "\n"
-#~ "[indent]—   [b]Pression :[/b] La force de compression dans l'environnement en fonction de la profondeur. La pression n'a actuellement aucun effet dans le jeu.[/indent]\n"
-#~ "\n"
-#~ "[indent]—   [b]Lux :[/b] La quantité de lumière atteignant l'environnement. Le lux est essentiel au bon fonctionnement de la photosynthèse, c'est pourquoi les organismes photosynthétiques doivent s'assurer que l'environnement dans lequel ils vivent dispose d'une lumière suffisante pour subvenir à leurs besoins. Un lux de 50 % ou plus constitue un habitat parfaitement adapté aux organismes photosynthétiques.[/indent]\n"
-#~ "\n"
-#~ "Ici se trouve les gaz présents dans une zone et qui n'ont pas d'existence physique dans le monde du jeu. Ces éléments ont un effet passif sur divers processus de la cellule et peuvent être nécessaires au fonctionnement de certaines protéines et organites.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"oxygen\"][/thrive:compound] [b]Oxygène :[/b] Un gaz important pour la respiration aérobie, l'[b]Oxygène[/b] est utilisé dans les éléments tels que les [b][color=#3796e1][url=thriveopedia:metabolosome]Métabolosomes[/url][/color][/b] pour remplir leurs fonctions.Plus il y a d'[b]Oxygène[/b]  dans la zone, meilleure sera leur performance. Actuellement, l'[b]Oxygène[/b]  n'a aucun autre effet sur les cellules. La concentration débute à 0% partout, augmente avec la fréquence de la photosynthèse et diminue avec la fréquence de la respiration, la fixation aérobie du [thrive:compound type=\"nitrogen\"][/thrive:compound] et la synthèse de certaines toxines.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"nitrogen\"][/thrive:compound] [b]Azote :[/b] Un gaz utilisé par les cellules pour la fixation de l'[b]Azote[/b] dans la synthèse de l'[thrive:compound type=\"ammonia\"][/thrive:compound]. L'[b]Azote[/b] n'a aucun autre effet pour le moment. La concentration diminue en fonction de la fréquence de fixation de l'[b]Azote[/b].\n"
-#~ "\n"
-#~ "[thrive:compound type=\"carbondioxide\"][/thrive:compound] [b]Dioxyde de Carbone :[/b] Un gaz important pour la chimiosynthèse et la photosynthèse. Le [b]Dioxyde de Carbone[/b] est actuellement présent à une concentration comprise entre 8 % et 30 % dans différentes zones. La concentration diminue avec la fréquence de la photosynthèse et de la chimiosynthèse du [thrive:compound type=\"iron\"][/thrive:compound] ou de l'[thrive:compound type=\"hydrogensulfide\"][/thrive:compound], et augmente avec la fréquence de la respiration.\n"
-#~ "\n"
-#~ "Plusieurs composés sont présents dans le stade Microbe. Vous trouverez ci-dessous une liste de tous les composés et de leurs utilisations.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"glucose\"][/thrive:compound] [b]Glucose :[/b] Stockage de l'[thrive:compound type=\"atp\"][/thrive:compound]principal pour les cellules, et source initiale de nourriture pour le joueur. Le [b]Glucose[/b] est consommé par plusieurs organites et protéines pour produire de l'[thrive:compound type=\"atp\"][/thrive:compound], les plus notables étant le [b][color=#3796e1][url=thriveopedia:metabolosome]Métabolosomes[/url][/color][/b] et la [b][color=#3796e1][url=thriveopedia:mitochondrion]Mitochondrie[/url][/color][/b] car elles sont spécifiquement utilisé pour le [b]Glucose[/b]. Lorsque le joueur meurt, il réapparaît avec une réserve de [b]Glucose[/b] dans sa cellule, ce qui lui permet de reprendre facilement le jeu sans craindre de mourir de faim. Le joueur doit faire attention s'il compte sur le [b]Glucose[/b] facilement disponible dans l'environnement, car à chaque génération, les quantités globales de [b]Glucose[/b] diminuent. Les nuages de [b]Glucose[/b] sont de couleur blanche.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"ammonia\"][/thrive:compound] [b]Ammoniac :[/b] Composés essentiels à la reproduction. L'[b]Ammoniac[/b] est utilisé pour développer et reproduire les protéines et les organites au sein de la cellule et peut être trouvé facilement dans l'environnement. Les éléments tels que le [b][color=#3796e1][url=thriveopedia:nitrogenase]Nitrogénase[/url][/color][/b] et le[b][color=#3796e1][url=thriveopedia:nitrogenfixingplastid]Nitroplast[/url][/color][/b] peuvent produire de l'[b]Ammoniac[/b] depuis de l'[thrive:compound type=\"atp\"][/thrive:compound] et du [thrive:compound type=\"nitrogen\"][/thrive:compound], évitant ainsi au joueur d'avoir à le rechercher activement dans l'environnement pour se reproduire. Les nuages d'[b]Ammoniac[/b] sont de couleur orange.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"phosphates\"][/thrive:compound] [b]Phosphate :[/b] Identique dans sa fonction à l'[thrive:compound type=\"ammonia\"][/thrive:compound], le [b]Phosphate[/b] est indispensable à la reproduction. Contrairement à l'[thrive:compound type=\"ammonia\"][/thrive:compound], il n’existe aucun moyen de synthétiser le [b]Phosphate[/b] : il ne peut donc être obtenu que dans l’environnement ou par la prédation. Les nuages de [b]Phosphates[/b] sont de couleur violette. Les cristaux de [b]Phosphates[/b] sont bleus ou bleu-vert.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] [b]Sulfure d’Hydrogène :[/b] Source alternative de [thrive:compound type=\"glucose\"][/thrive:compound] pour les cellules, présent en grande quantité dans un nombre limité de zones spécifiques. Si un joueur souhaite utiliser le [b]Sulfure d’Hydrogène[/b] comme source d’énergie, il doit s’assurer que la zone qu’il occupe contient ce composé. Le [b]Sulfure d’Hydrogène[/b] n’est utilisable que si le joueur possède des [b][color=#3796e1][url=thriveopedia:chemoSynthesizingProteins]Protéines Chimiosynthétiques[/url][/color][/b] ; dans le cas contraire, la cellule ne peut pas absorber le composé, et toute quantité déjà stockée sera rapidement expulsée.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"iron\"][/thrive:compound] [b]Fer :[/b] Autre source alternative d'[thrive:compound type=\"atp\"][/thrive:compound], le [b]Fer[/b] est une ressource relativement rare, présente dans presque toutes les zones du monde, mais pas dans toutes. Contrairement aux autres composés, le [b]Fer[/b] peut être trouvé non seulement sous forme de nuages, mais aussi sous forme de fragments de tailles variables qui suivent les nuages de [b]Fer[/b] lors de leur déplacement. Le [b]Fer[/b] ne peut être utilisé par une cellule que si celle-ci possède de la [b][color=#3796e1][url=thriveopedia:rusticyanin]Rusticyanine[/url][/color][/b]. Les nuages de [b]Fer[/b] apparaissent de couleur brune. Les fragments eux-mêmes peuvent être engloutis et constituent une source significative de [b]Fer[/b]."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_INTRO"
-#~ msgstr ""
-#~ "Étage précedent: Pas d'étages plus tôts\n"
-#~ "\n"
-#~ "Étage suivant: [color=#3796e1][url=thriveopedia:multicellular_stage]Multicellular Stage[/url][/color]\n"
-#~ "\n"
-#~ "L'Étage Microbe est le premier étage du jeu. L'étage commence avec la première espéce existante dans le monde, fraîche des origines primordiaux de la vie explorant les sources hydrothermales pangoniennes riches en nutriments. C'est ici oú le joueur assume le role d'une trés petite goutte prokaryotique de cytoplasme, un des rares individus de son espèce. Á ce point, le joueur doit compter sur trouver de l'éparce [thrive:compound type=\"glucose\"][/thrive:compound] pour survivre parce qu'il ne possède pas encore des moyens de processer des autres nutriments et chercher le [thrive:compound type=\"phosphates\"][/thrive:compound] et l'[thrive:compound type=\"ammonia\"][/thrive:compound] pour grandir en préparation pour la reproduction. Une fois que le joueur a attenu une taille suffisante il sera capable de se reproduire, qui amènera le joueur à l'éditeur de la microbe si il choisit de le faire.\n"
-#~ "Au fil du jeu, le joueur adaptera progressivement sa cellule pour mieux survivre dans un monde qui devient de plus en plus hostile à chaque génération, et devra rivaliser avec de nouvelles espèces issues de la sienne."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "[b]Données sur les améliorations des organites :[/b]"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PROGRESSION_TUTORIAL"
-#~ msgstr "{0} sur {1} microbes tués"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_PARTS"
-#~ msgstr "Phase microbienne"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_CONTROLS"
-#~ msgstr "Stratégie"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_DISTRIBUTION"
-#~ msgstr "Modifications"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_EASTER_EGGS"
-#~ msgstr "Fonctionnalités"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_MODE"
-#~ msgstr "Améliorations"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ONLINE_RESOURCES"
-#~ msgstr "Fonctionnalités"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TEAM_ORGANISATION"
-#~ msgstr "Modifications"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_DISTRIBUTION"
-#~ msgstr "Phase microbienne"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_EASTER_EGGS"
-#~ msgstr ""
-#~ "Sur une planète distante et étrangère, des éternités d'activité volcanique et d'impacts de météores ont abouti au développement d'un nouveau phénomène dans l'univers.\n"
-#~ "\n"
-#~ "La vie.\n"
-#~ "\n"
-#~ "Simple microbe résidant dans les régions abyssales de l'océan, vous êtes le dernier ancêtre commun de tous les êtres vivants (LUCA) de cette planète.\n"
-#~ "\n"
-#~ "Pour survivre dans ce monde hostile, vous aurez besoin de collecter tous les composés que vous pourrez trouver et d'évoluer au cours de vos générations, dans une féroce compétition avec les autres espèces de microbes, qui peupleront bientôt ces océans..."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_INTRO"
-#~ msgstr ""
-#~ "Étage précedent: Pas d'étages plus tôts\n"
-#~ "\n"
-#~ "Étage suivant: [color=#3796e1][url=thriveopedia:multicellular_stage]Multicellular Stage[/url][/color]\n"
-#~ "\n"
-#~ "L'Étage Microbe est le premier étage du jeu. L'étage commence avec la première espéce existante dans le monde, fraîche des origines primordiaux de la vie explorant les sources hydrothermales pangoniennes riches en nutriments. C'est ici oú le joueur assume le role d'une trés petite goutte prokaryotique de cytoplasme, un des rares individus de son espèce. Á ce point, le joueur doit compter sur trouver de l'éparce [thrive:compound type=\"glucose\"][/thrive:compound] pour survivre parce qu'il ne possède pas encore des moyens de processer des autres nutriments et chercher le [thrive:compound type=\"phosphates\"][/thrive:compound] et l'[thrive:compound type=\"ammonia\"][/thrive:compound] pour grandir en préparation pour la reproduction. Une fois que le joueur a attenu une taille suffisante il sera capable de se reproduire, qui amènera le joueur à l'éditeur de la microbe si il choisit de le faire.\n"
-#~ "Au fil du jeu, le joueur adaptera progressivement sa cellule pour mieux survivre dans un monde qui devient de plus en plus hostile à chaque génération, et devra rivaliser avec de nouvelles espèces issues de la sienne."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_TEAM_ORGANISATION"
-#~ msgstr "Nitrogénase"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_CONTROLS"
-#~ msgstr ""
-#~ "Étage précedent: Pas d'étages plus tôts\n"
-#~ "\n"
-#~ "Étage suivant: [color=#3796e1][url=thriveopedia:multicellular_stage]Multicellular Stage[/url][/color]\n"
-#~ "\n"
-#~ "L'Étage Microbe est le premier étage du jeu. L'étage commence avec la première espéce existante dans le monde, fraîche des origines primordiaux de la vie explorant les sources hydrothermales pangoniennes riches en nutriments. C'est ici oú le joueur assume le role d'une trés petite goutte prokaryotique de cytoplasme, un des rares individus de son espèce. Á ce point, le joueur doit compter sur trouver de l'éparce [thrive:compound type=\"glucose\"][/thrive:compound] pour survivre parce qu'il ne possède pas encore des moyens de processer des autres nutriments et chercher le [thrive:compound type=\"phosphates\"][/thrive:compound] et l'[thrive:compound type=\"ammonia\"][/thrive:compound] pour grandir en préparation pour la reproduction. Une fois que le joueur a attenu une taille suffisante il sera capable de se reproduire, qui amènera le joueur à l'éditeur de la microbe si il choisit de le faire.\n"
-#~ "Au fil du jeu, le joueur adaptera progressivement sa cellule pour mieux survivre dans un monde qui devient de plus en plus hostile à chaque génération, et devra rivaliser avec de nouvelles espèces issues de la sienne."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_INTRO"
-#~ msgstr ""
-#~ "Étage précedent: Pas d'étages plus tôts\n"
-#~ "\n"
-#~ "Étage suivant: [color=#3796e1][url=thriveopedia:multicellular_stage]Multicellular Stage[/url][/color]\n"
-#~ "\n"
-#~ "L'Étage Microbe est le premier étage du jeu. L'étage commence avec la première espéce existante dans le monde, fraîche des origines primordiaux de la vie explorant les sources hydrothermales pangoniennes riches en nutriments. C'est ici oú le joueur assume le role d'une trés petite goutte prokaryotique de cytoplasme, un des rares individus de son espèce. Á ce point, le joueur doit compter sur trouver de l'éparce [thrive:compound type=\"glucose\"][/thrive:compound] pour survivre parce qu'il ne possède pas encore des moyens de processer des autres nutriments et chercher le [thrive:compound type=\"phosphates\"][/thrive:compound] et l'[thrive:compound type=\"ammonia\"][/thrive:compound] pour grandir en préparation pour la reproduction. Une fois que le joueur a attenu une taille suffisante il sera capable de se reproduire, qui amènera le joueur à l'éditeur de la microbe si il choisit de le faire.\n"
-#~ "Au fil du jeu, le joueur adaptera progressivement sa cellule pour mieux survivre dans un monde qui devient de plus en plus hostile à chaque génération, et devra rivaliser avec de nouvelles espèces issues de la sienne."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_MODE"
-#~ msgstr ""
-#~ "Étage précedent: Pas d'étages plus tôts\n"
-#~ "\n"
-#~ "Étage suivant: [color=#3796e1][url=thriveopedia:multicellular_stage]Multicellular Stage[/url][/color]\n"
-#~ "\n"
-#~ "L'Étage Microbe est le premier étage du jeu. L'étage commence avec la première espéce existante dans le monde, fraîche des origines primordiaux de la vie explorant les sources hydrothermales pangoniennes riches en nutriments. C'est ici oú le joueur assume le role d'une trés petite goutte prokaryotique de cytoplasme, un des rares individus de son espèce. Á ce point, le joueur doit compter sur trouver de l'éparce [thrive:compound type=\"glucose\"][/thrive:compound] pour survivre parce qu'il ne possède pas encore des moyens de processer des autres nutriments et chercher le [thrive:compound type=\"phosphates\"][/thrive:compound] et l'[thrive:compound type=\"ammonia\"][/thrive:compound] pour grandir en préparation pour la reproduction. Une fois que le joueur a attenu une taille suffisante il sera capable de se reproduire, qui amènera le joueur à l'éditeur de la microbe si il choisit de le faire.\n"
-#~ "Au fil du jeu, le joueur adaptera progressivement sa cellule pour mieux survivre dans un monde qui devient de plus en plus hostile à chaque génération, et devra rivaliser avec de nouvelles espèces issues de la sienne."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_ONLINE_RESOURCES"
-#~ msgstr ""
-#~ "Étage précedent: Pas d'étages plus tôts\n"
-#~ "\n"
-#~ "Étage suivant: [color=#3796e1][url=thriveopedia:multicellular_stage]Multicellular Stage[/url][/color]\n"
-#~ "\n"
-#~ "L'Étage Microbe est le premier étage du jeu. L'étage commence avec la première espéce existante dans le monde, fraîche des origines primordiaux de la vie explorant les sources hydrothermales pangoniennes riches en nutriments. C'est ici oú le joueur assume le role d'une trés petite goutte prokaryotique de cytoplasme, un des rares individus de son espèce. Á ce point, le joueur doit compter sur trouver de l'éparce [thrive:compound type=\"glucose\"][/thrive:compound] pour survivre parce qu'il ne possède pas encore des moyens de processer des autres nutriments et chercher le [thrive:compound type=\"phosphates\"][/thrive:compound] et l'[thrive:compound type=\"ammonia\"][/thrive:compound] pour grandir en préparation pour la reproduction. Une fois que le joueur a attenu une taille suffisante il sera capable de se reproduire, qui amènera le joueur à l'éditeur de la microbe si il choisit de le faire.\n"
-#~ "Au fil du jeu, le joueur adaptera progressivement sa cellule pour mieux survivre dans un monde qui devient de plus en plus hostile à chaque génération, et devra rivaliser avec de nouvelles espèces issues de la sienne."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_OVERVIEW"
-#~ msgstr "Phase consciente"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_MISCELLANEOUS"
-#~ msgstr "Phase microbienne"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_STAGE_UI"
-#~ msgstr "Phase microbienne"
+#~ "Cela rend la [b]photosynthèse[/b] beaucoup plus instable et difficile pour la survie. Les autotrophes utilisant [thrive:compound type=\"sunlight\"][/thrive:compound] doivent évoluer en développant un [b]système de stockage[/b] (par exemple en utilisant des [color=#3796e1][url=thriveopedia:vacuole]Vacuoles[/url][/color]) pour survivre à la nuit."
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"
 #~ msgstr "Les [b]mélanosomes[/b] sont des [color=#3796e1][url=thriveopedia:OrganellesRoot]organites[/url][/color] qui réalisent la [b]radiosynthèse[/b], qui extrait l'énergie des radiations en les absorbant grâce à la mélanine."
+
+#, fuzzy
+#~ msgid "WIKI_HEADING_THE_DAY/NIGHT_CYCLE"
+#~ msgstr "Stratégie"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Composés :"
+
+#~ msgid "DEVOURED"
+#~ msgstr "Dévoré(e)"
 
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "Inadapté aux conditions environnementales actuelles. Cout de l'osmorégulation {0}%, vitesse des processus biologiques {1}%, santé {2}%"
@@ -12038,9 +12590,6 @@ msgstr "Dézoomer"
 #~ msgid "CONFIRM_NORMAL"
 #~ msgstr "Accepter"
 
-#~ msgid "DO_NOT_SHOW_AGAIN"
-#~ msgstr "Ne plus me prévenir"
-
 #~ msgid "STUFF_AT"
 #~ msgstr "Choses à {0:F1}, {1:F1} :"
 
@@ -12053,10 +12602,6 @@ msgstr "Dézoomer"
 #, fuzzy
 #~ msgid "STATISTICS_BUTTON_TOOLTIP"
 #~ msgstr "Suicide"
-
-#, fuzzy
-#~ msgid "INVULNERABLE_TO_ENGULFMENT"
-#~ msgstr "Invulnérabilité à l'absorption"
 
 #, fuzzy
 #~ msgid "AUTO_GPU_NAME"
@@ -12351,3 +12896,7 @@ msgstr "Dézoomer"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Taux changent"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Phase microbienne"

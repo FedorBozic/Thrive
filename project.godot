@@ -718,6 +718,11 @@ g_zoom_in={
 "script": null
 )]
 }
+g_toggle_chemical_view={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":81,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
 g_toggle_engulf={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
@@ -2162,3 +2167,10 @@ textures/default_filters/anisotropic_filtering_level=3
 anti_aliasing/quality/msaa_3d=1
 environment/defaults/default_environment="res://default_env.tres"
 quality/driver/fallback_to_gles2=true
+
+[shader_globals]
+
+microbeFluorescence={
+"type": "float",
+"value": 0.0
+}

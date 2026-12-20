@@ -202,6 +202,19 @@ public class AutoEvoRun
         }
     }
 
+    internal bool ExhaustivePreySearch { get; init; }
+
+    internal PopulationAccounting? Accounting
+    {
+        get => results.Accounting;
+        init => results.Accounting = value;
+    }
+
+    internal bool DisablePlumes
+    {
+        init => results.ResourceUse.DisablePlumes = value;
+    }
+
     protected RunParameters Parameters { get; }
 
     public static AutoEvoGlobalCache GetGlobalCache(AutoEvoRun? autoEvoRun, WorldGenerationSettings worldSettings)
@@ -336,10 +349,13 @@ public class AutoEvoRun
     public void CalculateAndApplyFinalExternalEffectSizes()
     {
         if (ExternalEffects.Count < 1)
+        {
+            results.LimitMigrations();
             return;
+        }
 
         // For subsequent effects to work, we need to track the changes we do
-        var adjustedPopulations = new Dictionary<(Species, Patch), long>();
+        var adjustedPopulations = new Dictionary<(Species, Patch), double>();
 
         foreach (var effect in ExternalEffects)
         {
@@ -357,25 +373,14 @@ public class AutoEvoRun
                 results.GetPopulationInPatchIfExists(effect.Species, effect.Patch, out population);
             }
 
-            var newPopulation = (long)(population * effect.Coefficient) + effect.Constant;
-
-            var change = newPopulation - population;
-
-            // This *probably* can't overflow, but just in case check for that case
-            if (change > int.MaxValue)
-            {
-                GD.PrintErr("Converting external effect caused a data overflow! We need to change " +
-                    "external effects to use longs.");
-                change = int.MaxValue;
-            }
-
+            double newPopulation = Math.Max(0, population * effect.Coefficient + effect.Constant);
             effect.Coefficient = 1;
-            effect.Constant = (int)change;
-
+            effect.Constant = newPopulation - population;
             adjustedPopulations[key] = newPopulation;
         }
 
         ApplyExternalEffects();
+        results.LimitMigrations();
     }
 
     /// <summary>
@@ -390,7 +395,7 @@ public class AutoEvoRun
     ///   If true, then the external effect gets a record that this was an immediate effect.
     ///   This is handled elsewhere, so this is purely a marker for later inspecting the data.
     /// </param>
-    public void AddExternalPopulationEffect(Species species, int constant, float coefficient, string eventType,
+    public void AddExternalPopulationEffect(Species species, double constant, float coefficient, string eventType,
         Patch patch, bool markImmediate)
     {
         if (string.IsNullOrEmpty(eventType))
@@ -414,7 +419,7 @@ public class AutoEvoRun
     /// <returns>The summary of external effects.</returns>
     public LocalizedStringBuilder MakeSummaryOfExternalEffects()
     {
-        var combinedExternalEffects = new Dictionary<(Species Species, string Event, Patch Patch), long>();
+        var combinedExternalEffects = new Dictionary<(Species Species, string Event, Patch Patch), double>();
 
         foreach (var entry in ExternalEffects)
         {
@@ -433,7 +438,9 @@ public class AutoEvoRun
         foreach (var entry in combinedExternalEffects)
         {
             builder.Append(new LocalizedString("AUTO-EVO_POPULATION_CHANGED_2",
-                entry.Key.Species.FormattedNameBbCode, entry.Value, entry.Key.Patch.Name, entry.Key.Event));
+                entry.Key.Species.FormattedNameBbCode, entry.Key.Species is MicrobeSpecies ?
+                    MicrobePopulation.Density(entry.Value) : MicrobePopulation.Organisms(entry.Value),
+                entry.Key.Patch.Name, entry.Key.Event));
 
             builder.Append('\n');
         }
@@ -474,7 +481,11 @@ public class AutoEvoRun
         foreach (var entry in map.Patches)
         {
             steps.Enqueue(new ModifyExistingSpecies(entry.Value, new SimulationCache(worldSettings), worldSettings,
-                WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoModifySpecies, entry.Value.ID)));
+                WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoModifySpecies, entry.Value.ID))
+            {
+                ExhaustivePreySearch = ExhaustivePreySearch,
+                ReconsiderFounders = !GlobalCache.DisableFounderReconsideration,
+            });
         }
 
         foreach (var species in allSpecies)
@@ -483,22 +494,30 @@ public class AutoEvoRun
                 continue;
 
             steps.Enqueue(new MigrateSpecies(species, map, worldSettings, new SimulationCache(worldSettings),
-                WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoMigrateSpecies, species.ID)));
+                WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoMigrateSpecies, species.ID))
+            {
+                FractionalMigration = GlobalCache.FractionalMigration,
+            });
         }
 
         // End concurrent steps.
 
-        // The new populations don't depend on the mutations but will take into account changes in the miche tree.
-        // This is so that when the player edits their species, the other species they are competing
-        // against are the same (so we can show some performance predictions in the editor and suggested changes)
+        // Residents and successful candidates compete in the same allocation. Editor predictions have
+        // no mutation search and continue to use their explicit replacement species.
         steps.Enqueue(new CalculatePopulation(autoEvoConfiguration, worldSettings, map, null, true));
 
+        if (GlobalCache.EcologicalSettling)
+        {
+            steps.Enqueue(new LambdaStep(result =>
+                result.ResourceUse.Habitat.Refine(Parameters.World, result, result.ResourceUse.DisablePlumes)));
+        }
+
+        steps.Enqueue(new LambdaStep(result => result.ResourceUse.ResolveDensities(Parameters.World, result)));
         steps.Enqueue(new RegisterNewSpecies(Parameters.World, allSpecies));
 
         AddPlayerSpeciesPopulationChangeClampStep(steps, map, worldSettings, Parameters.World.PlayerSpecies);
 
-        // TODO: should this also adjust / remove migrations that are no longer possible due to updated population
-        // numbers?
+        // The population cap is applied after external effects, before results are summarised.
         steps.Enqueue(new RemoveInvalidMigrations(allSpecies));
     }
 
@@ -529,8 +548,7 @@ public class AutoEvoRun
 
             foreach (var entry in map.Patches)
             {
-                // Going extinct in a patch is not adjusted because the minimum viable population clamping is
-                // performed already, so we don't want to undo that
+                // Keep local extinctions final.
                 if (!result.GetPopulationInPatchIfExists(playerSpecies, entry.Value, out var resultPopulation) ||
                     resultPopulation <= 0)
                 {
@@ -541,11 +559,24 @@ public class AutoEvoRun
                 var previousPopulation =
                     entry.Value.GetSpeciesSimulationPopulation(previousPopulationFrom ?? playerSpecies);
 
-                var change = resultPopulation - previousPopulation;
+                double strength = worldSettings.PlayerAutoEvoStrength;
+                double change = resultPopulation - previousPopulation;
+                var protection = result.ResourceUse.ProtectPlayer(entry.Value.ID, -change, strength);
+                double adjusted = change < 0 ? resultPopulation + protection.Saved :
+                    previousPopulation + change * strength;
 
-                change = (long)Math.Round(change * worldSettings.PlayerAutoEvoStrength);
-
-                result.AddPopulationResultForSpecies(playerSpecies, entry.Value, previousPopulation + change);
+                result.Accounting?.Adjustments.Add(new
+                {
+                    Patch = entry.Value.ID,
+                    Previous = previousPopulation,
+                    Selected = resultPopulation,
+                    Adjusted = adjusted,
+                    Strength = strength,
+                    ProtectedDeaths = protection.Saved,
+                    WithheldDissolved = protection.Dissolved,
+                    WithheldParticulate = protection.Particulate,
+                });
+                result.AddPopulationResultForSpecies(playerSpecies, entry.Value, adjusted);
             }
         }));
     }

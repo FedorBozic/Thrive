@@ -11,6 +11,59 @@ using static GdUnit4.Assertions;
 public class ProcessSystemTests
 {
     [TestCase]
+    public void BiochemicalOpportunitiesCombinePastHabitatsAndInheritedFamilies()
+    {
+        var parameters = SimulationParameters.Instance;
+        var species = new MicrobeSpecies(1, "Test", "Phototroph") { IsBacteria = true };
+        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rusticyanin"), new Hex(0, 0), 0));
+        var vent = new BiomeConditions(new Dictionary<Compound, BiomeCompoundProperties>
+        {
+            [Compound.Iron] = new() { Amount = 1, Density = 1 },
+        }, null, null, null, null) { Chunks = new Dictionary<string, ChunkConfiguration>() };
+        var history = default(BiochemicalHistory).Observe(species, vent);
+        AssertThat(history.CanDevelop(PhototrophicPathway.Pump)).IsFalse();
+        AssertThat(history.Iron).IsTrue();
+        var pool = new BiomeConditions(new Dictionary<Compound, BiomeCompoundProperties>
+        {
+            [Compound.Sunlight] = new() { Ambient = 0.8f },
+        }, null, null, null, null) { Chunks = new Dictionary<string, ChunkConfiguration>() };
+        species.Organelles.Clear();
+        var pump = new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(0, 0), 0)
+        {
+            ModifiableUpgrades = new OrganelleUpgrades { Development = 1 },
+        };
+        species.Organelles.Add(pump);
+        history = history.Observe(species, pool);
+        AssertThat(history.CanDevelop(PhototrophicPathway.Pump)).IsTrue();
+        AssertThat(history.Observe(species, pool).CanDevelop(PhototrophicPathway.Iron)).IsFalse();
+        var precursorRate = ProcessSystem.GetOrganelleProcesses(pump)[0].Rate;
+        pump.ModifiableUpgrades.Development = 2;
+        AssertThat(ProcessSystem.GetOrganelleProcesses(pump)[0].Rate > precursorRate).IsTrue();
+        history = history.Observe(species, pool);
+        AssertThat(history.CanDevelop(PhototrophicPathway.Iron)).IsTrue();
+        AssertThat(history.CanDevelop(PhototrophicPathway.Sulfur)).IsFalse();
+        AssertThat(BiochemicalHistory.Suitable(pool, PhototrophicPathway.Iron)).IsFalse();
+    }
+
+    [TestCase]
+    public void ActiveProcessesKeepDistinctEnzymeVariants()
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
+        var first = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        var second = new OrganelleTemplate(definition, new Hex(1, 0), 0);
+        var profile = new ProteinAdaptation(2, 1, 0, 0, 0);
+        second.ModifiableUpgrades = new OrganelleUpgrades { Protein = profile };
+        List<TweakedProcess>? active = null;
+        ProcessSystem.ComputeActiveProcessList([first, second], ref active);
+        AssertThat(active).HasSize(2);
+        AssertThat(active[1].Protein == profile).IsTrue();
+        second.ModifiableUpgrades.Protein = default;
+        ProcessSystem.ComputeActiveProcessList([first, second], ref active);
+        AssertThat(active).HasSize(1);
+        AssertThat(active[0].Protein == default).IsTrue();
+    }
+
+    [TestCase]
     public void ActiveProcessList_RebuildsRatesAndOrderWhilePreservingSpeedControls()
     {
         var parameters = SimulationParameters.Instance;

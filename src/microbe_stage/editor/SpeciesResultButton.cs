@@ -6,14 +6,6 @@ using Godot;
 /// </summary>
 public partial class SpeciesResultButton : Button
 {
-    /// <summary>
-    ///   Adds a suffix to the population number so that they are not shown in a confusing way to the player.
-    ///   This is done so that the base numbers are nice and small to understand, but for realism and to avoid
-    ///   players complaining, we add a suffix to pretend that the real value is much, much higher.
-    /// </summary>
-    [Export]
-    public string AmountSuffix = Constants.MICROBE_POPULATION_SUFFIX;
-
 #pragma warning disable CA2213
     [Export]
     private Label nameLabel = null!;
@@ -85,29 +77,39 @@ public partial class SpeciesResultButton : Button
         }
     }
 
-    public void DisplayPopulation(long newPopulation, long oldPopulation, bool showNewInPatchIndicator)
+    public void DisplayPopulation(double newPopulation, double oldPopulation, bool showNewInPatchIndicator,
+        bool global = false)
     {
-        partialExtinctionIndicator.Visible = newPopulation < 1;
+        partialExtinctionIndicator.Visible = newPopulation <= 0;
+        double difference = newPopulation - oldPopulation;
 
-        resultPatchPopulation.Text = $"{newPopulation} {AmountSuffix}";
+        if (shownForSpecies is MicrobeSpecies)
+        {
+            resultPatchPopulation.Text = (global ? MicrobePopulation.Mean(newPopulation) :
+                MicrobePopulation.Density(newPopulation)).ToString();
+        }
+        else
+        {
+            resultPatchPopulation.Text = MicrobePopulation.Organisms(newPopulation, global).ToString();
+        }
 
-        var difference = newPopulation - oldPopulation;
+        string change = MicrobePopulation.FormatDensity(difference);
 
         if (difference < 0)
         {
-            resultPatchPopulationDifference.Text = difference.ToString();
+            resultPatchPopulationDifference.Text = change;
             resultPatchPopulationDifference.LabelSettings = negativePopulationChangeSettings;
         }
         else
         {
-            resultPatchPopulationDifference.Text = $"+{difference}";
+            resultPatchPopulationDifference.Text = $"+{change}";
             resultPatchPopulationDifference.LabelSettings = positivePopulationChangeSettings;
         }
 
         if (showNewInPatchIndicator)
         {
             // New when gets population in this patch that previously didn't have population
-            newIndicator.Visible = oldPopulation < 1;
+            newIndicator.Visible = oldPopulation <= 0;
         }
     }
 

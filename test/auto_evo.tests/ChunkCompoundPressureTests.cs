@@ -161,7 +161,7 @@ public class ChunkCompoundPressureTests
     public void IntermediateAtpSupportRequiresFoodAndSaturatesWhenConsumptionIsMet()
     {
         var species = CreateMicrobe("cytoplasm", "chemoSynthesizingProteins");
-        AssertProcessLayout(species, "glycolysis_cytoplasm", "glycolysis", "bacterial_ChemoSynthesis");
+        AssertProcessLayout(species, "glycolysis_cytoplasm", "bacterial_ChemoSynthesis");
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var atp = SimulationParameters.GetCompound(Compound.ATP);
         var hydrogenSulfide = SimulationParameters.GetCompound(Compound.Hydrogensulfide);
@@ -367,6 +367,9 @@ public class ChunkCompoundPressureTests
 
         var microbe = CreateMicrobe("cytoplasm");
         microbe.Organelles.Add(organelle);
+
+        // Only nucleated cells gain general storage by placing more compartments.
+        microbe.Organelles.Add(SimulationCacheTestFixtures.CreateOrganelle("nucleus", new Hex(12, 0)));
         microbe.OnEdited();
         AssertThat(microbe.CanEngulf).IsTrue();
         return microbe;

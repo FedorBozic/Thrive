@@ -1,6 +1,7 @@
 ﻿namespace Components;
 
 using System.Collections.Generic;
+using Godot;
 using SharedBase.Archive;
 
 /// <summary>
@@ -20,6 +21,13 @@ public struct CompoundAbsorber : IArchivableComponent
     ///   How big the radius for absorption is
     /// </summary>
     public float AbsorbRadius;
+
+    // Rebuilt with the membrane after loading.
+    public BacterialHydrodynamics? Hydrodynamics;
+
+    // Captured during absorption, consumed by ProcessSystem in the same tick. Attached cells
+    // can have their world position updated concurrently with metabolism.
+    public Vector3? OrganicSamplePosition;
 
     /// <summary>
     ///   How fast this can absorb things. If 0 then the absorption speed is not limited. (this is unimplemented)

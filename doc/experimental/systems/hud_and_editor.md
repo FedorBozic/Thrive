@@ -1,0 +1,29 @@
+# Interface and editor
+
+The live HUD uses curved instrument surfaces, a status cluster, cursor inspection, chemical and
+species reports, compound flows, process factors and a detailed inspector. The editor has a systems
+accordion, membrane controls, protein allocation, a biochemistry tree and the nucleated structure palette.
+
+## Reliable readings
+
+- [CompoundFlowView](../../../src/microbe_stage/gui/CompoundFlowView.cs) draws reserves and
+  sources in bag units. Hover for calibrated amounts and net rates where available. A recent
+  average is different from the paused reaction sample. Unused production capacity is separate.
+- [ProcessFactorList](../../../src/microbe_stage/gui/ProcessFactorList.cs) uses signed molecular
+  rates for calibrated recipes, including theoretical gas exchanges. Light and ambient conditions
+  can limit a process without being a stored molecular reserve.
+- [SpeciesSampleReport](../../../src/microbe_stage/gui/SpeciesSampleReport.cs) and
+  [CellStatDistribution](../../../src/microbe_stage/editor/CellStatDistribution.cs) use local
+  densities. Curves compare HP or estimated speed. Percentiles are weighted by residents.
+  Compare the candidate marker with the local and equal-sample global distributions.
+- [BacterialSystemsPanel](../../../src/microbe_stage/editor/BacterialSystemsPanel.cs) shares
+  size-dependent demand with the simulation. Hover rows and ring segments in both directions.
+  The cytoplasm anchor stays in place. Verify MP costs, limits and undo after changing volume.
+
+## Integration follow-up
+
+Keep the [editor visibility checklist](../../microbe_editor_visibility.md) current. Exercise dark
+and bright water, low contrast, long translations, large UI scale, keyboard and controller focus.
+Check tutorial targets inside closed pages, late unlocks, repeated copies and endosymbiosis.
+Test pause, fossil buttons, reopening inspectors and closing the editor. For every new number,
+name the unit, time window and data source in the [shared guide](../integration_contracts.md).

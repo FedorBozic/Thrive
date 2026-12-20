@@ -17,6 +17,8 @@ public partial class ChemicalEquation : CheckButton
     [Export]
     private Label? title;
 
+    private Button? inspectionButton;
+
     [Export]
     private TextureRect spinner = null!;
 
@@ -59,6 +61,7 @@ public partial class ChemicalEquation : CheckButton
     private bool showSpinner;
     private bool showToggle;
     private bool showSpeedBar;
+    private float speedTarget;
 
     // TODO: if some people prefer this on, add a GUI option to default this value as on
     private bool showFullSecondText;
@@ -222,6 +225,13 @@ public partial class ChemicalEquation : CheckButton
 
         if (AutoRefreshProcess)
             UpdateEquation();
+
+        if (showSpeedBar && EquationFromProcess is SummedProcessStatistics && processSpeedBar.Value != speedTarget)
+        {
+            double difference = speedTarget - processSpeedBar.Value;
+            processSpeedBar.Value = PauseManager.Instance.Paused || Math.Abs(difference) < 0.0001 ?
+                speedTarget : speedTarget - difference * Math.Exp(-10 * delta);
+        }
     }
 
     public override Vector2 _GetMinimumSize()
@@ -232,6 +242,24 @@ public partial class ChemicalEquation : CheckButton
     public override void _Pressed()
     {
         ProcessEnabled = !ProcessEnabled;
+    }
+
+    /// <summary>
+    ///   An independent button so inspecting a reaction never flips its enabled state.
+    /// </summary>
+    public void AddInspectionButton(Action inspect)
+    {
+        inspectionButton = new Button
+        {
+            Name = "InspectProcess",
+            Text = Localization.Translate("PROCESS_FACTORS"),
+            TooltipText = Localization.Translate("PROCESS_FACTORS_HELP"),
+            SizeFlagsHorizontal = SizeFlags.Expand | SizeFlags.ShrinkEnd,
+            MouseFilter = MouseFilterEnum.Stop,
+        };
+        inspectionButton.AddThemeFontSizeOverride("font_size", 14);
+        inspectionButton.Connect(BaseButton.SignalName.Pressed, Callable.From(inspect));
+        title!.GetParent().AddChild(inspectionButton);
     }
 
     protected override void Dispose(bool disposing)
@@ -246,6 +274,12 @@ public partial class ChemicalEquation : CheckButton
 
     private void OnTranslationsChanged()
     {
+        if (inspectionButton != null)
+        {
+            inspectionButton.Text = Localization.Translate("PROCESS_FACTORS");
+            inspectionButton.TooltipText = Localization.Translate("PROCESS_FACTORS_HELP");
+        }
+
         UpdateHeader();
 
         UpdateSecondLabel();
@@ -321,7 +355,9 @@ public partial class ChemicalEquation : CheckButton
     private void UpdateSpeedBar()
     {
         processSpeedBar.Visible = showSpeedBar;
-        processSpeedBar.Value = EquationFromProcess?.CurrentSpeed ?? 0.0f;
+        speedTarget = EquationFromProcess?.CurrentSpeed ?? 0.0f;
+        if (EquationFromProcess is not SummedProcessStatistics || !IsVisibleInTree())
+            processSpeedBar.Value = speedTarget;
     }
 
     private void UpdateHeader()

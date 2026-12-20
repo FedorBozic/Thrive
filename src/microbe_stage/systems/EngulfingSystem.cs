@@ -270,20 +270,36 @@ public partial class EngulfingSystem : BaseSystem<World, float>
 
         if (engulfCheckResult == EngulfCheckResult.Ok)
         {
-            // TODO: add some way for this to detect delay-added components so that this can't conflict with the
-            // binding system
-            lock (AttachedToEntityHelpers.EntityAttachRelationshipModifyLock)
+            // A capture uses a single command buffer even when it involves several prey cells.
+            var recorder = worldSimulation.StartRecordingEntityCommands();
+            try
             {
-                ref var engulfableComponent = ref engulfable.Get<Engulfable>();
-
-                if (engulfableComponent.PhagocytosisStep != PhagocytosisPhase.None)
+                // TODO: add some way for this to detect delay-added components so that this can't conflict with the
+                // binding system
+                lock (AttachedToEntityHelpers.EntityAttachRelationshipModifyLock)
                 {
-                    throw new InvalidOperationException(
-                        "Detected something that is currently engulfed as being engulfable");
-                }
+                    var group = EngulferHelpers.BacterialPrey(engulfable);
+                    if (group != null)
+                    {
+                        return IngestBacterialColony(ref engulfer, ref cellProperties, ref speciesMember, entity,
+                            engulfable, group, recorder);
+                    }
 
-                return IngestEngulfable(ref engulfer, ref cellProperties, entity, ref engulfableComponent,
-                    engulfable);
+                    ref var engulfableComponent = ref engulfable.Get<Engulfable>();
+
+                    if (engulfableComponent.PhagocytosisStep != PhagocytosisPhase.None)
+                    {
+                        throw new InvalidOperationException(
+                            "Detected something that is currently engulfed as being engulfable");
+                    }
+
+                    return IngestEngulfable(ref engulfer, ref cellProperties, entity, ref engulfableComponent,
+                        engulfable, recorder);
+                }
+            }
+            finally
+            {
+                worldSimulation.FinishRecordingEntityCommands(recorder);
             }
         }
 
@@ -1127,7 +1143,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
                 engulfed = entity.Get<Engulfable>().PhagocytosisStep != PhagocytosisPhase.None;
             }
 
-            var outOfATP = compounds.TakeCompound(Compound.ATP, cost) < cost - 0.001f;
+            var outOfATP = compounds.TakeCompound(Compound.ATP, cost, "FLOW_ENGULFMENT", true) < cost - 0.001f;
 
             if (engulfed || outOfATP)
             {
@@ -1359,6 +1375,44 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         }
     }
 
+    // Called under the attachment lock. Validate the entire capture before changing any
+    // attachment or reserving storage. Each cell retains its own digestion and animation.
+    private bool IngestBacterialColony(ref Engulfer engulfer, ref CellProperties properties,
+        ref SpeciesMember species, in Entity predator, in Entity target, Entity[] group, CommandBuffer commands)
+    {
+        if (properties.CreatedMembrane == null || group.Length < 2 ||
+            properties.CanEngulfObject(ref species, ref engulfer, target) != EngulfCheckResult.Ok)
+        {
+            return false;
+        }
+
+        var leader = group[0];
+        foreach (var cell in group)
+        {
+            if (!cell.Has<SpatialInstance>() || !CalculateEngulfableRadius(cell, out _) ||
+                (cell != leader && (!cell.Has<AttachedToEntity>() ||
+                    cell.Get<AttachedToEntity>().AttachedTo != leader)))
+            {
+                return false;
+            }
+        }
+
+        // Disband once, retaining all attachments so they can be retargeted in place.
+        leader.Get<MicrobeColony>().RemoveFromColonyAndDisbandIfEmpty(leader, leader, commands,
+            engulfEntireColony: true);
+
+        foreach (var cell in group)
+        {
+            if (!IngestEngulfable(ref engulfer, ref properties, predator, ref cell.Get<Engulfable>(), cell,
+                    commands, true))
+            {
+                throw new InvalidOperationException("Validated bacterial prey changed during ingestion");
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>
     ///   Attempts to engulf the given target into the cytoplasm. Does not check whether the target
     ///   can be engulfed or not (as that check should be done already).
@@ -1375,7 +1429,8 @@ public partial class EngulfingSystem : BaseSystem<World, float>
     ///   </para>
     /// </remarks>
     private bool IngestEngulfable(ref Engulfer engulfer, ref CellProperties engulferCellProperties,
-        in Entity engulferEntity, ref Engulfable engulfable, in Entity targetEntity, float animationSpeed = 2.0f)
+        in Entity engulferEntity, ref Engulfable engulfable, in Entity targetEntity, CommandBuffer recorder,
+        bool colonyDisbanded = false, float animationSpeed = 2.0f)
     {
         // Can't ingest before our membrane and the target membrane are ready (if the target is a microbe)
         if (engulferCellProperties.CreatedMembrane == null)
@@ -1406,14 +1461,10 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         if (engulferCellProperties.IsBacteria)
             radius *= Constants.BACTERIA_CELL_SCALE;
 
-        CommandBuffer? recorder = null;
-
         // Steal this cell from a colony if it is in a colony currently
         // Preserve the attached component so it can be retargeted below.
-        if (targetEntity.Has<MicrobeColonyMember>() || targetEntity.Has<MicrobeColony>())
+        if (!colonyDisbanded && (targetEntity.Has<MicrobeColonyMember>() || targetEntity.Has<MicrobeColony>()))
         {
-            recorder ??= worldSimulation.StartRecordingEntityCommands();
-
             // TODO: make sure that engulfing cells out of a colony don't cause issues
             // When testing I saw some bugs with cells just becoming ghosts when engulfing was attempted to be
             // started but that may have been caused by my testing method of overriding the required size ratio (
@@ -1469,8 +1520,6 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         }
         else
         {
-            recorder ??= worldSimulation.StartRecordingEntityCommands();
-
             var attached = new AttachedToEntity(engulferEntity, relativePosition,
                 targetEntityPosition.Rotation.Inverse());
 
@@ -1479,9 +1528,6 @@ public partial class EngulfingSystem : BaseSystem<World, float>
 
             recorder.Add(targetEntity, attached);
         }
-
-        if (recorder != null)
-            worldSimulation.FinishRecordingEntityCommands(recorder);
 
         // Disable physics for the engulfed entity
         ref var physics = ref targetEntity.Get<Physics>();

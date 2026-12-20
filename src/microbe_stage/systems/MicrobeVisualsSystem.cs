@@ -28,10 +28,19 @@ using World = Arch.Core.World;
 [RunsOnMainThread]
 public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 {
+    private const int FlowMapSize = 64;
+
     private readonly Lazy<PackedScene> membraneScene =
         new(() => GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn"));
 
     private readonly StringName tintParameterName = new("tint");
+    private readonly StringName cellPigmentParameter = new("cellPigment");
+    private readonly StringName restingTintParameter = new("restingTint");
+    private readonly StringName flowMapParameter = new("organelleMap");
+    private readonly StringName flowScaleParameter = new("organelleMapScale");
+    private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
+
+    private readonly byte[] flowMap = new byte[FlowMapSize * FlowMapSize];
 
     private readonly FluidCurrentsSystem? fluidCurrentsSystem;
 
@@ -360,14 +369,15 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         }
 
         // Material is initialized in _Ready, so this is after AddChild of membrane
-        tempMaterialsList.Add(cellProperties.CreatedMembrane!.MembraneShaderMaterial ??
-            throw new Exception("Membrane didn't set material to edit"));
+        var membraneMaterial = cellProperties.CreatedMembrane!.MembraneShaderMaterial ??
+            throw new Exception("Membrane didn't set material to edit");
+        tempMaterialsList.Add(membraneMaterial);
 
-        // TODO: should this hide organelles when the microbe is dead? (hiding / deleting organelle instances is
-        // also talked about in the microbe death system)
+        // Keep the original models available during death so the rupture can release them into the water.
 
         // The calling method ensures graphical instance is not null
-        CreateOrganelleVisuals(spatialInstance.GraphicalInstance!, ref organelleContainer, ref cellProperties);
+        CreateOrganelleVisuals(spatialInstance.GraphicalInstance!, ref organelleContainer, ref cellProperties,
+            membraneMaterial);
 
         materialStorage.Materials = tempMaterialsList.ToArray();
         tempMaterialsList.Clear();
@@ -387,10 +397,10 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         // TODO: should we consider the situation where a membrane was requested on the previous update but is not
         // ready yet? This causes extra memory usage here in those cases.
         var hexes = MembraneComputationHelpers.PrepareHexPositionsForMembraneCalculations(
-            organelleContainer.Organelles!.Organelles, out var hexCount);
+            organelleContainer.Organelles!.Organelles, out var hexCount, cellProperties.IsBacteria);
 
-        var membraneGenereationParameters =
-            new MembraneGenerationParameters(hexes, hexCount, cellProperties.MembraneType);
+        var membraneGenereationParameters = new MembraneGenerationParameters(hexes, hexCount,
+            cellProperties.MembraneType, cellProperties.IsBacteria, cellProperties.Morphology);
 
         var hash = membraneGenereationParameters.ComputeMembraneDataHash();
 
@@ -429,7 +439,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             }
         }
 
-        membranesToGenerate.Enqueue(new MembraneGenerationParameters(hexes, hexCount, cellProperties.MembraneType));
+        membranesToGenerate.Enqueue(membraneGenereationParameters);
 
         // Immediately start some jobs to give background threads something to do while the main thread is busy
         // potentially setting up other visuals
@@ -558,13 +568,51 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     ///   </para>
     /// </remarks>
     private void CreateOrganelleVisuals(Node3D parentNode, ref OrganelleContainer organelleContainer,
-        ref CellProperties cellProperties)
+        ref CellProperties cellProperties, ShaderMaterial membraneMaterial)
     {
         organelleContainer.CreatedOrganelleVisuals ??= new Dictionary<PlacedOrganelle, Node3D>();
+
+        // Use cell-local XZ, before the parent applies bacterial or colony scale.
+        var membrane = cellProperties.CreatedMembrane!;
+        float scale = 0.5f / Math.Max(membrane.EncompassingCircleRadius, 1.0f);
+        bool hasObstacles = false;
+        membrane.ClearOrganelleMotion();
+
+        // Refresh even when the last photosynthetic organelle was removed in the editor.
+        var pigment = Photosynthesis.CellPigment(organelleContainer.Organelles!.Organelles);
+        membraneMaterial.SetShaderParameter(cellPigmentParameter, pigment);
+        if (pigment.W > 0)
+        {
+            membraneMaterial.SetShaderParameter(restingTintParameter,
+                Membrane.MembraneTintFromSpeciesColour(cellProperties.Colour));
+        }
 
         var organelleColour = PlacedOrganelle.CalculateHSVForOrganelle(cellProperties.Colour)
             * Constants.ORGANELLE_TINT_STRENGTH
             + Colors.White * (1.0f - Constants.ORGANELLE_TINT_STRENGTH);
+
+        // Fit legacy internal models inside the new envelope. External appendages still anchor
+        // directly on the membrane. The layout affects the contents only, never the hull.
+        float layoutScale = 1;
+        if (cellProperties.IsBacteria)
+        {
+            var physiology = BacterialPhysiology.Calculate(organelleContainer.Organelles.Organelles,
+                cellProperties.Morphology);
+            membrane.SetCytoplasmLoad(physiology.CytoplasmLoad);
+
+            float extent = 0;
+            foreach (var organelle in organelleContainer.Organelles!)
+            {
+                if (organelle.Definition.PositionedExternally)
+                    continue;
+
+                foreach (var offset in organelle.Definition.GetRotatedHexes(organelle.Orientation))
+                    extent = Math.Max(extent, Hex.AxialToCartesian(organelle.Position + offset).Length());
+            }
+
+            layoutScale = Math.Min(1, cellProperties.Morphology.HalfWidth /
+                (extent + Constants.MEMBRANE_ROOM_FOR_ORGANELLES));
+        }
 
         foreach (var placedOrganelle in organelleContainer.Organelles!)
         {
@@ -579,7 +627,20 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             if (!placedOrganelle.Definition.PositionedExternally)
             {
                 // Get the transform with right scale (growth) and position
-                transform = placedOrganelle.CalculateVisualsTransform();
+                transform = placedOrganelle.CalculateVisualsTransform(layoutScale);
+
+                if (!hasObstacles)
+                {
+                    Array.Clear(flowMap);
+                    hasObstacles = true;
+                }
+
+                var offsets = placedOrganelle.Definition.GetRotatedHexes(placedOrganelle.Orientation);
+                for (int i = 0; i < offsets.Count; ++i)
+                {
+                    var center = Hex.AxialToCartesian(placedOrganelle.Position + offsets[i]);
+                    MarkFlowObstacle(center * layoutScale, scale * FlowMapSize);
+                }
             }
             else
             {
@@ -590,11 +651,11 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                 transform = placedOrganelle.CalculateVisualsTransformExternal(externalPosition, rotation);
             }
 
-            if (organelleContainer.CreatedOrganelleVisuals.TryGetValue(placedOrganelle, out var existingWrapper))
+            if (organelleContainer.CreatedOrganelleVisuals.TryGetValue(placedOrganelle, out var wrapper))
             {
                 // Existing visuals still need their wrapper transform refreshed when the membrane or physics shape
                 // changes.
-                existingWrapper.Transform = transform;
+                wrapper.Transform = transform;
             }
             else
             {
@@ -604,7 +665,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
                 // For organelle visuals to work, they need to be wrapped in an extra layer of Spatial to not
                 // mess with the normal scale that is used by many organelle scenes
-                var extraLayer = new Node3D
+                wrapper = new Node3D
                 {
                     Transform = transform,
                 };
@@ -612,17 +673,22 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                 var visualsInstance = graphicsInfo.LoadedScene.Instantiate<Node3D>();
                 placedOrganelle.ReportCreatedGraphics(visualsInstance, graphicsInfo);
 
-                extraLayer.AddChild(visualsInstance);
-                parentNode.AddChild(extraLayer);
+                wrapper.AddChild(visualsInstance);
+                parentNode.AddChild(wrapper);
 
-                organelleContainer.CreatedOrganelleVisuals.Add(placedOrganelle, extraLayer);
+                organelleContainer.CreatedOrganelleVisuals.Add(placedOrganelle, wrapper);
             }
+
+            membrane.RegisterFilamentAttachment(wrapper, transform, placedOrganelle.Definition.HasPilusComponent);
 
             // Visuals already exist
             var graphics = placedOrganelle.OrganelleGraphics;
 
             if (graphics == null)
                 throw new Exception("Organelle graphics should not get reset to null");
+
+            if (graphics is OrganelleMeshWithChildren { HasFluidInterior: true, MaterialOverride: ShaderMaterial mat })
+                membrane.RegisterFluidInterior(mat, transform * graphics.Transform);
 
             // Materials need to be always fully fetched again to make sure we don't forget any active ones
             int start = tempMaterialsList.Count;
@@ -632,6 +698,12 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             {
                 GD.PrintErr("Failed to fetch organelle materials for created: ",
                     placedOrganelle.Definition.InternalName);
+            }
+
+            if (tempMaterialsList.Count > start)
+            {
+                Photosynthesis.ApplyPigment(tempMaterialsList[start], placedOrganelle.Definition,
+                    placedOrganelle.Upgrades);
             }
 
             // Apply tint (again) to make sure it is up-to-date
@@ -659,6 +731,45 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
         inUseOrganelles.Clear();
         tempVisualsToDelete.Clear();
+        ApplyCytoplasmFlow(membraneMaterial, hasObstacles ? scale : 0.0f);
+    }
+
+    private void ApplyCytoplasmFlow(ShaderMaterial material, float scale)
+    {
+        material.SetShaderParameter(flowPhaseParameter, material.GetInstanceId() % 1024 * 2.399963f % MathF.Tau);
+        material.SetShaderParameter(flowScaleParameter, scale);
+        if (scale == 0)
+        {
+            material.SetShaderParameter(flowMapParameter, default);
+            return;
+        }
+
+        using var image = Image.CreateFromData(FlowMapSize, FlowMapSize, false, Image.Format.R8, flowMap);
+        using var texture = ImageTexture.CreateFromImage(image);
+        material.SetShaderParameter(flowMapParameter, texture);
+    }
+
+    private void MarkFlowObstacle(Vector3 center, float pixelsPerUnit)
+    {
+        // Blend overlapping hexes into a single, soft obstacle with no seams between them.
+        const float halfSize = (FlowMapSize - 1) * 0.5f;
+        float x = center.X * pixelsPerUnit + halfSize;
+        float y = center.Z * pixelsPerUnit + halfSize;
+        float reach = 1.72f * Constants.DEFAULT_HEX_SIZE * pixelsPerUnit;
+        float inverseSquared = 1.0f / (reach * reach);
+        int endX = Math.Min(FlowMapSize - 1, (int)(x + reach));
+        int endY = Math.Min(FlowMapSize - 1, (int)(y + reach));
+
+        for (int j = Math.Max(0, (int)(y - reach)); j <= endY; ++j)
+        {
+            for (int i = Math.Max(0, (int)(x - reach)); i <= endX; ++i)
+            {
+                float distanceSquared = (i - x) * (i - x) + (j - y) * (j - y);
+                float weight = Math.Max(0.0f, 1.0f - distanceSquared * inverseSquared);
+                int index = j * FlowMapSize + i;
+                flowMap[index] += (byte)((255 - flowMap[index]) * weight * weight);
+            }
+        }
     }
 
     /// <summary>
@@ -718,6 +829,11 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         if (disposing)
         {
             tintParameterName.Dispose();
+            cellPigmentParameter.Dispose();
+            restingTintParameter.Dispose();
+            flowMapParameter.Dispose();
+            flowScaleParameter.Dispose();
+            flowPhaseParameter.Dispose();
         }
 
         var maxWait = TimeSpan.FromSeconds(10);

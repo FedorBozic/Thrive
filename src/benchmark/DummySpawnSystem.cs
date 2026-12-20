@@ -51,6 +51,11 @@ public class DummySpawnSystem : ISpawnSystem
         addTrackedCallback?.Invoke(entity);
     }
 
+    public bool IsSpawnAreaClear(Vector3 position, float radius)
+    {
+        return true;
+    }
+
     public bool IsUnderEntityLimitForReproducing()
     {
         return AllowReproduction;

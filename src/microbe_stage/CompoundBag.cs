@@ -60,6 +60,8 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
     /// </summary>
     public Dictionary<Compound, float> Compounds { get; private set; }
 
+    public CompoundFlowAccount? FlowAccount { get; set; }
+
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.CompoundBag;
     public bool CanBeReferencedInArchive => false;
@@ -177,15 +179,19 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
         return Math.Max(GetCapacityForCompound(compound) - GetCompoundAmount(compound), 0);
     }
 
-    public float TakeCompound(Compound compound, float amount)
+    public float TakeCompound(Compound compound, float amount) => TakeCompound(compound, amount, "FLOW_OTHER_USE");
+
+    public float TakeCompound(Compound compound, float amount, string source, bool trackShortfall = false)
     {
-        if (amount <= 0.0f || !Compounds.TryGetValue(compound, out var existingAmount))
-            return 0.0f;
+        var requested = amount;
+        var taken = TakeFromStorage(compound, amount);
+        if (taken > 0 || trackShortfall)
+        {
+            FlowAccount?.Record(compound, source, false, taken, trackShortfall ? requested - taken : 0,
+                CompoundFlowAccount.Limit.Input, compound);
+        }
 
-        amount = Math.Min(existingAmount, amount);
-
-        Compounds[compound] = existingAmount - amount;
-        return amount;
+        return taken;
     }
 
     public float AddCompound(Compound compound, float amount)
@@ -205,6 +211,11 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
     /// <returns>Returns the amount that was added, which can be less than the given amount.</returns>
     public float AddCompound(Compound compound, float amount, bool ignoreUsefulness)
     {
+        return AddCompound(compound, amount, ignoreUsefulness, "FLOW_OTHER_GAIN");
+    }
+
+    public float AddCompound(Compound compound, float amount, bool ignoreUsefulness, string source)
+    {
         if (amount <= 0.0f)
             return amount;
 
@@ -216,11 +227,20 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
 
         float existingAmount = GetCompoundAmount(compound);
 
-        float newAmount = Math.Min(existingAmount + amount, GetCapacityForCompound(compound, ignoreUsefulness));
+        // A change in capacity can leave excess pending venting. An attempted deposit must never destroy it.
+        float capacity = GetCapacityForCompound(compound, ignoreUsefulness);
+        if (existingAmount >= capacity)
+            return 0;
+
+        float newAmount = Math.Min(existingAmount + amount, capacity);
 
         Compounds[compound] = newAmount;
 
-        return newAmount - existingAmount;
+        float added = newAmount - existingAmount;
+        if (added > 0)
+            FlowAccount?.Record(compound, source, true, added);
+
+        return added;
     }
 
     [MustDisposeResource]
@@ -379,9 +399,7 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
         if (amount <= 0)
             return;
 
-        Compounds.TryGetValue(compound, out var existingAmount);
-
-        Compounds[compound] = Math.Min(existingAmount + amount, GetCapacityForCompound(compound, true));
+        AddCompound(compound, amount, true);
     }
 
     /// <summary>
@@ -397,8 +415,8 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
 
         Compounds.TryGetValue(compound, out var existingAmount);
 
-        Compounds[compound] = Math.Min(Math.Max(existingAmount, wantedMinimumAmount),
-            GetCapacityForCompound(compound, true));
+        Compounds[compound] = Math.Max(existingAmount,
+            Math.Min(wantedMinimumAmount, GetCapacityForCompound(compound, true)));
     }
 
     public void ClampNegativeCompoundAmounts()
@@ -449,5 +467,25 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
+    }
+
+    /// <summary>
+    ///   Overrides the default limit, including for substrates whose buffer is smaller than nominal capacity.
+    /// </summary>
+    internal void SetCompoundCapacity(Compound compound, float capacity)
+    {
+        compoundCapacities ??= new Dictionary<Compound, float>();
+        compoundCapacities[compound] = capacity;
+    }
+
+    private float TakeFromStorage(Compound compound, float amount)
+    {
+        if (amount <= 0.0f || !Compounds.TryGetValue(compound, out var existingAmount))
+            return 0.0f;
+
+        amount = Math.Min(existingAmount, amount);
+
+        Compounds[compound] = existingAmount - amount;
+        return amount;
     }
 }

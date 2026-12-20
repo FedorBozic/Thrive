@@ -1,0 +1,838 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Thrive process modifiers",
+  "description": "The loader also checks coefficient ordering, finite single-precision values and duplicate keys.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "systemExpression",
+    "pathwayDevelopment",
+    "proteinCatalysis",
+    "substrateSpecialisation",
+    "environmentalSpecialisation",
+    "temperatureSpeed",
+    "temperatureHealth",
+    "temperatureOsmoregulation",
+    "pressureSpeed",
+    "pressureHealth",
+    "pressureOsmoregulation",
+    "oxygenSpeed",
+    "oxygenHealth",
+    "oxygenResistanceCost",
+    "uvSpeed",
+    "uvHealth",
+    "uvResistanceCost",
+    "pigmentEfficiency",
+    "ambientSupply",
+    "thermalResponse",
+    "lightAntenna",
+    "ferrousIronSupply",
+    "pumpTransport",
+    "biomeSupply",
+    "selfSupply",
+    "storedInput",
+    "outputSpace"
+  ],
+  "properties": {
+    "systemExpression": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "Expression"
+        },
+        "Target": {
+          "const": "SystemOutput"
+        },
+        "Function": {
+          "const": "NormalizedSaturation"
+        },
+        "Parameters": {
+          "required": [
+            "HalfSaturation"
+          ],
+          "maxProperties": 1
+        },
+        "Operation": {
+          "const": "Multiply"
+        }
+      }
+    },
+    "pathwayDevelopment": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "Development"
+        },
+        "Target": {
+          "const": "SystemOutput"
+        },
+        "Function": {
+          "const": "StageCurve"
+        },
+        "Parameters": {
+          "required": [
+            "First",
+            "Second",
+            "Third"
+          ],
+          "maxProperties": 3,
+          "additionalProperties": {
+            "maximum": 1
+          }
+        },
+        "Operation": {
+          "const": "Multiply"
+        }
+      }
+    },
+    "proteinCatalysis": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "ProteinQuality"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Function": {
+          "const": "SaturatingBonus"
+        },
+        "Parameters": {
+          "required": [
+            "MaximumBonus",
+            "HalfSaturation"
+          ],
+          "maxProperties": 2
+        },
+        "Operation": {
+          "const": "Multiply"
+        }
+      }
+    },
+    "substrateSpecialisation": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "ProteinBias"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Function": {
+          "const": "SubstrateTradeoff"
+        },
+        "Parameters": {
+          "required": [
+            "Turnover",
+            "Binding",
+            "CloudScale",
+            "MinimumDemand"
+          ],
+          "maxProperties": 4,
+          "properties": {
+            "Binding": {
+              "exclusiveMaximum": 1
+            },
+            "Turnover": {
+              "exclusiveMaximum": 1
+            }
+          }
+        },
+        "Operation": {
+          "const": "Multiply"
+        }
+      }
+    },
+    "environmentalSpecialisation": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "ProteinLocal"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Function": {
+          "const": "EnvironmentalOptimum"
+        },
+        "Parameters": {
+          "required": [
+            "TemperatureWidth",
+            "PhWidth",
+            "MatchBonus",
+            "SpecialistCost"
+          ],
+          "maxProperties": 4,
+          "properties": {
+            "SpecialistCost": {
+              "exclusiveMaximum": 1
+            }
+          }
+        },
+        "Operation": {
+          "const": "Multiply"
+        }
+      }
+    },
+    "temperatureSpeed": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "TemperatureScore"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ScoreWithBonus"
+        },
+        "Parameters": {
+          "maxProperties": 2,
+          "required": [
+            "Minimum",
+            "BonusFloor"
+          ],
+          "properties": {
+            "Minimum": {
+              "maximum": 1
+            },
+            "BonusFloor": {
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "temperatureHealth": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "TemperatureScore"
+        },
+        "Target": {
+          "const": "Health"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ScoreFloor"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "Minimum"
+          ],
+          "properties": {
+            "Minimum": {
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "temperatureOsmoregulation": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "TemperatureScore"
+        },
+        "Target": {
+          "const": "Osmoregulation"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "InverseScore"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "Maximum"
+          ],
+          "properties": {
+            "Maximum": {
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "pressureSpeed": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "PressureScore"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ScoreFloor"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "Minimum"
+          ],
+          "properties": {
+            "Minimum": {
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "pressureHealth": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "PressureScore"
+        },
+        "Target": {
+          "const": "Health"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ScoreWithBonus"
+        },
+        "Parameters": {
+          "maxProperties": 2,
+          "required": [
+            "Minimum",
+            "BonusFloor"
+          ],
+          "properties": {
+            "Minimum": {
+              "maximum": 1
+            },
+            "BonusFloor": {
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "pressureOsmoregulation": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "PressureScore"
+        },
+        "Target": {
+          "const": "Osmoregulation"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "InverseScore"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "Maximum"
+          ],
+          "properties": {
+            "Maximum": {
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "oxygenSpeed": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "OxygenScore"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ScoreFloor"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "Minimum"
+          ],
+          "properties": {
+            "Minimum": {
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "oxygenHealth": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "OxygenScore"
+        },
+        "Target": {
+          "const": "Health"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ScoreFloor"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "Minimum"
+          ],
+          "properties": {
+            "Minimum": {
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "oxygenResistanceCost": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "OxygenResistance"
+        },
+        "Target": {
+          "const": "ResistanceUpkeep"
+        },
+        "Operation": {
+          "const": "Add"
+        },
+        "Function": {
+          "const": "CappedCost"
+        },
+        "Parameters": {
+          "maxProperties": 2,
+          "required": [
+            "Cost",
+            "Maximum"
+          ]
+        }
+      }
+    },
+    "uvSpeed": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "UVScore"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ScoreFloor"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "Minimum"
+          ],
+          "properties": {
+            "Minimum": {
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "uvHealth": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "UVScore"
+        },
+        "Target": {
+          "const": "Health"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ScoreFloor"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "Minimum"
+          ],
+          "properties": {
+            "Minimum": {
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "uvResistanceCost": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "UVResistance"
+        },
+        "Target": {
+          "const": "ResistanceUpkeep"
+        },
+        "Operation": {
+          "const": "Add"
+        },
+        "Function": {
+          "const": "CappedCost"
+        },
+        "Parameters": {
+          "maxProperties": 2,
+          "required": [
+            "Cost",
+            "Maximum"
+          ]
+        }
+      }
+    },
+    "pigmentEfficiency": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "Pigment"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "SpectralYield"
+        },
+        "Parameters": {
+          "maxProperties": 23,
+          "required": [
+            "SolarRed",
+            "SolarGreen",
+            "SolarBlue",
+            "GreenAbsorptionRed",
+            "GreenAbsorptionGreen",
+            "GreenAbsorptionBlue",
+            "RedAbsorptionRed",
+            "RedAbsorptionGreen",
+            "RedAbsorptionBlue",
+            "PurpleAbsorptionRed",
+            "PurpleAbsorptionGreen",
+            "PurpleAbsorptionBlue",
+            "DeepRed",
+            "DeepGreen",
+            "DeepBlue",
+            "MineralRed",
+            "MineralGreen",
+            "MineralBlue",
+            "DaylightStart",
+            "DaylightWidth",
+            "IronStart",
+            "IronWidth",
+            "OxygenWidth"
+          ],
+          "patternProperties": {
+            "(Red|Green|Blue)$": {
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "ambientSupply": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "Ambient"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "InputRatio"
+        },
+        "Parameters": {
+          "maxProperties": 0
+        }
+      }
+    },
+    "thermalResponse": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "Heat"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ThermalOptimum"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "Optimum"
+          ]
+        }
+      }
+    },
+    "lightAntenna": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "Sunlight"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "NormalizedSaturation"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "HalfSaturation"
+          ]
+        }
+      }
+    },
+    "ferrousIronSupply": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "DissolvedIron"
+        },
+        "Target": {
+          "const": "PatchProduction"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "SaturatingFraction"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "HalfSaturation"
+          ]
+        }
+      }
+    },
+    "pumpTransport": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "PumpActivity"
+        },
+        "Target": {
+          "const": "OrganicUptake"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "SaturatingBonus"
+        },
+        "Parameters": {
+          "maxProperties": 2,
+          "required": [
+            "MaximumBonus",
+            "HalfSaturation"
+          ]
+        }
+      }
+    },
+    "biomeSupply": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "BiomeInput"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "Availability"
+        },
+        "Parameters": {
+          "maxProperties": 0
+        }
+      }
+    },
+    "selfSupply": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "SelfSupply"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "Availability"
+        },
+        "Parameters": {
+          "maxProperties": 0
+        }
+      }
+    },
+    "storedInput": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "Inventory"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "Availability"
+        },
+        "Parameters": {
+          "maxProperties": 0
+        }
+      }
+    },
+    "outputSpace": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "FreeSpace"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "Availability"
+        },
+        "Parameters": {
+          "maxProperties": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "translationKey": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z_0-9]*$"
+    },
+    "modifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Name",
+        "Description",
+        "Category",
+        "Target",
+        "Operation",
+        "Function",
+        "Source",
+        "Parameters",
+        "Display"
+      ],
+      "properties": {
+        "Name": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "Description": {
+          "$ref": "#/$defs/translationKey"
+        },
+        "Category": {
+          "enum": [
+            "Capacity",
+            "Efficiency",
+            "EnvironmentalResponse",
+            "EnvironmentalStress",
+            "Maintenance",
+            "Substrate",
+            "Storage"
+          ]
+        },
+        "Target": {
+          "type": "string"
+        },
+        "Operation": {
+          "enum": [
+            "Multiply",
+            "Add"
+          ]
+        },
+        "Function": {
+          "type": "string"
+        },
+        "Source": {
+          "type": "string"
+        },
+        "Parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "Display": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Format",
+            "ShowWhenNeutral"
+          ],
+          "properties": {
+            "Format": {
+              "enum": [
+                "Percentage",
+                "Multiplier"
+              ]
+            },
+            "ShowWhenNeutral": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -232,16 +232,13 @@ public class InitialCompoundsFinalizationTests
         float capacityPerCell = cytoplasm.Components.Storage!.Capacity * cytoplasmsPerCell;
         if (!multicellular && !specializedStorage)
         {
-            // One hex gets no specialization. Two identical one-hex organelles have full concentration and
-            // one unit of size-dependent strength, using the cell-type specialization constants.
-            AssertThat(cytoplasm.HexCount).IsEqual(1);
-            AssertThat(cytoplasm.HasNucleusFeature).IsFalse();
+            // The bacterial variant doubles its cytoplasmic volume, with no placement bonus.
             AssertThat(cytoplasmsPerCell is 1 or 2).IsTrue();
             AssertThat(cytoplasmsPerCell <= Constants.FULL_INITIAL_GLUCOSE_SMALL_SIZE_LIMIT).IsTrue();
-            float specialization = cytoplasmsPerCell == 1 ?
-                1 :
-                1 + Constants.CELL_SPECIALIZATION_STRENGTH_MULTIPLIER / Constants.CELL_SPECIALIZATION_STRENGTH_FULL_AT;
-            return capacityPerCell * specialization;
+            var profile = glucose.BacterialStorage!;
+            double free = profile.DissolvedMillimolar * BacterialGeometry.AncestralVolumeFemtoliters *
+                BacterialGeometry.WaterFraction;
+            return (float)glucose.Physical.FromAttomoles(free + profile.ReserveAttomoles) * cytoplasmsPerCell;
         }
 
         if (specializedStorage)
@@ -322,7 +319,11 @@ public class InitialCompoundsFinalizationTests
                 multicellular.Clone(true, false) :
                 (Species)baseSpecies.Clone();
             var cytoplasm = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
-            if (candidate is MicrobeSpecies microbe)
+            if (candidate is MicrobeSpecies { IsBacteria: true } bacterium)
+            {
+                bacterium.Morphology = new MorphologySettings(0, 0, 0, 100);
+            }
+            else if (candidate is MicrobeSpecies microbe)
             {
                 AssertThat(AddOrganelleWithStrategy(OrganelleAddStrategy.Spiral, cytoplasm, Direction.Neutral,
                     microbe, [], [], [], random)).IsTrue();

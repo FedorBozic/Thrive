@@ -96,6 +96,11 @@ public partial class PathBasedSceneLoader : BaseSystem<World, float>
             {
                 // Many scenes require a parent node where scale can be used
                 var parent = new Node3D();
+
+                // Free-floating organelles rotate about the collision body instead of their placement hex.
+                if (instancedScene is OrganelleMeshWithChildren organelle)
+                    organelle.PrepareAsChunk();
+
                 parent.AddChild(instancedScene);
 
                 spatial.GraphicalInstance = parent;

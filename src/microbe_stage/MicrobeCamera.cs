@@ -340,9 +340,30 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
         IsLoadedFromSave = true;
     }
 
-    internal void QueueBackground(Background background)
+    internal void BindWaterLighting(CompoundCloudSystem clouds, ShaderMaterial detritus, ShaderMaterial seeps)
     {
-        backgroundPlane.QueueBackground(background);
+        backgroundPlane.RegisterWaterMaterial(detritus, true);
+        backgroundPlane.RegisterWaterMaterial(seeps, true);
+        foreach (var child in clouds.GetChildren())
+        {
+            if (child is CompoundCloudPlane plane)
+                backgroundPlane.RegisterWaterMaterial((ShaderMaterial)plane.MaterialOverride);
+        }
+    }
+
+    internal void SetPatchBackground(Patch patch, bool queue, Node? terrainRoot = null)
+    {
+        var background = SimulationParameters.Instance.GetBackground(patch.Background);
+        backgroundPlane.SetTerrainRoot(terrainRoot);
+        var haze = Background.CalculateWaterHaze(patch);
+        if (queue)
+        {
+            backgroundPlane.QueueBackground(background, haze, patch);
+        }
+        else
+        {
+            backgroundPlane.SetBackground(background, haze.Minerals, haze.Rust, haze.Bloom, patch);
+        }
     }
 
     private void UpdateCursorWorldPos()

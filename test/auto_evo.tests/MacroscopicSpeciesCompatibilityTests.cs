@@ -146,7 +146,7 @@ public class MacroscopicSpeciesCompatibilityTests
         var microbePlayer = CreateMicrobeSpecies(1, "player");
         var world = new GameWorld(CreateWorldSettings(), microbePlayer);
         var multicellularPlayer = world.ChangeSpeciesToMulticellular(microbePlayer, true);
-        var populationsBeforeConversion = new Dictionary<Patch, long>();
+        var populationsBeforeConversion = new Dictionary<Patch, double>();
 
         foreach (var patch in world.Map.Patches.Values)
         {

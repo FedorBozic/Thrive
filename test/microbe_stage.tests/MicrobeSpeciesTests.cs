@@ -41,7 +41,7 @@ public class MicrobeSpeciesTests
         testSpecies1.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("nitrogenase"),
             new Hex(0, 1), 0));
         testSpecies1.Organelles.Add(
-            new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"), new Hex(2, 1), 3)
+            new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("flagellum"), new Hex(2, 1), 3)
             {
                 ModifiableUpgrades = new OrganelleUpgrades
                 {
@@ -63,6 +63,95 @@ public class MicrobeSpeciesTests
         testSpecies2.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"),
             new Hex(0, 0), 0));
         testSpecies2.OnEdited();
+    }
+
+    [TestCase]
+    public void CellConstructionScalesWithVolumeAndSurface()
+    {
+        var cell = CreateMicrobe(71, "Biomass", "single", "cytoplasm");
+        AssertBits(cell.BiomassPerCell, 1);
+        AssertBits(cell.BaseReproductionCost[Compound.Ammonia], 16);
+        AssertBits(cell.TotalReproductionCost[Compound.Phosphates], 17);
+
+        cell.Morphology = new MorphologySettings(100, 0, 0);
+        cell.OnEdited();
+        AssertThat(cell.BiomassPerCell).IsGreater(1.0f);
+
+        cell.Morphology = new MorphologySettings(0, 0, 0, 700);
+        cell.OnEdited();
+
+        // Double radius gives eight times the volume and four times the area.
+        AssertThat(cell.BaseReproductionCost[Compound.Ammonia]).IsEqualApprox(112.0f, 0.001f);
+        AssertThat(cell.TotalReproductionCost[Compound.Phosphates]).IsEqualApprox(120.0f, 0.001f);
+        AssertThat(cell.BiomassPerCell).IsEqualApprox(120.0f / 17, 0.0001f);
+
+        cell.Morphology = new MorphologySettings(0, 0, 0, -65);
+        cell.OnEdited();
+        AssertThat(cell.BiomassPerCell).IsLess(1.0f);
+        AssertThat(cell.BiomassPerCell).IsGreater(0.35f);
+    }
+
+    [TestCase]
+    public void ApplyingMutationRefreshesStructuralAndMachineryCosts()
+    {
+        var cell = CreateMicrobe(72, "Ancestor", "single", "cytoplasm");
+        var mutant = cell.Clone(true);
+        AssertBits(cell.BiomassPerCell, 1);
+        AssertBits(cell.BaseReproductionCost[Compound.Ammonia], 16);
+        mutant.Morphology = new MorphologySettings(50, 0, 0, 100);
+        mutant.Organelles.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 3 };
+        mutant.OnEdited();
+        cell.ApplyMutation(mutant);
+        AssertThat(cell.BaseReproductionCost[Compound.Ammonia]).IsGreater(16.0f);
+        AssertBits(cell.TotalReproductionCost[Compound.Ammonia], cell.BaseReproductionCost[Compound.Ammonia] + 4);
+        AssertBits(cell.BiomassPerCell, mutant.BiomassPerCell);
+    }
+
+    [TestCase]
+    public void EukaryoticConstructionIgnoresBacterialMorphology()
+    {
+        var cell = CreateMicrobe(73, "Nucleated", "single", "cytoplasm", "nucleus");
+        cell.Morphology = new MorphologySettings(90, 0, 0, 700);
+        cell.OnEdited();
+        AssertThat(cell.IsBacteria).IsFalse();
+        AssertBits(cell.BaseReproductionCost[Compound.Phosphates], 16);
+        AssertBits(cell.GetPredationTargetSizeFactor(), 2);
+        AssertThat(cell.GetGroupEquivalents(100)).IsEqual(100.0);
+    }
+
+    [TestCase]
+    public void MembraneCrowdingRespondsToShapeAtFixedVolume()
+    {
+        var cell = testSpecies2.Clone(true);
+        for (int i = 1; i <= 3; ++i)
+            cell.Organelles.Add(CreateOrganelle("rusticyanin", new Hex(i, 0)));
+
+        var sphere = cell.Physiology;
+        cell.Morphology = new MorphologySettings(100, 0, 0);
+        var rod = cell.Physiology;
+        AssertThat(sphere.MembraneLoad).IsGreater(1.0f);
+        AssertThat(rod.MembraneLoad).IsLess(1.0f);
+        AssertThat(rod.CytoplasmLoad).IsEqual(sphere.CytoplasmLoad);
+        AssertThat(rod.MetabolismFactor).IsGreater(sphere.MetabolismFactor);
+        AssertThat(rod.UptakeFactor).IsGreater(sphere.UptakeFactor);
+        cell.IsBacteria = false;
+        AssertThat(cell.Physiology == BacterialPhysiology.Unrestricted).IsTrue();
+    }
+
+    [TestCase]
+    public void ProteinAllocationChangesAutoEvoThroughput()
+    {
+        var cell = testSpecies2.Clone(true);
+        cell.Morphology = new MorphologySettings(0, 0, 0, 0, 10, 10);
+        var cache = CreateCache();
+        var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
+        var normal = cache.GetEnvironmentalTolerances(testSpecies2, biome);
+        var altered = cache.GetEnvironmentalTolerances(cell, biome);
+        AssertThat(cell.Morphology.GrowthFactor).IsGreater(1.0f);
+        AssertThat(cell.Physiology.UptakeFactor).IsGreater(1.0f);
+        AssertThat(cell.Physiology.MetabolismFactor).IsLess(1.0f);
+        AssertThat(altered.ProcessSpeedModifier).IsEqualApprox(
+            normal.ProcessSpeedModifier * cell.Physiology.MetabolismFactor, 0.0001f);
     }
 
     /// <summary>
@@ -91,11 +180,11 @@ public class MicrobeSpeciesTests
     }
 
     /// <summary>
-    ///   Checks that moving a cytoplasm out through a sloping membrane edge slows the cell.
+    ///   Moving cytoplasm must not change bacterial speed. Enlarging the envelope should slow the cell.
     ///   The two layouts have the same organelles and the same extents along all three hex axes.
     /// </summary>
     [TestCase]
-    public void AutoEvoSpeedAccountsForObliqueCellEdges()
+    public void BacterialSpeedDependsOnInheritedSizeInsteadOfHexPlacement()
     {
         var compact = CreateMicrobe(38, "Compact", "single", "cytoplasm");
         var wider = CreateMicrobe(39, "Wider", "single", "cytoplasm");
@@ -112,8 +201,32 @@ public class MicrobeSpeciesTests
         wider.OnEdited();
 
         var cache = CreateCache();
+        AssertThat(wider.BaseSpeed).IsEqual(compact.BaseSpeed);
+        AssertThat(cache.GetSpeedForSpecies(wider)).IsEqual(cache.GetSpeedForSpecies(compact));
+
+        wider.Morphology = new MorphologySettings(0, 0, 0, 200);
+        wider.OnEdited();
+        cache = CreateCache();
         AssertThat(wider.BaseSpeed).IsLess(compact.BaseSpeed);
         AssertThat(cache.GetSpeedForSpecies(wider)).IsLess(cache.GetSpeedForSpecies(compact));
+    }
+
+    [TestCase]
+    public void BacteriaShareTheSameHullAcrossDifferentLayouts()
+    {
+        var first = testSpecies2.Clone(true);
+        var other = testSpecies1.Clone(true);
+        other.MembraneType = first.MembraneType;
+        first.Morphology = other.Morphology = new MorphologySettings(45, 10, -60, 75);
+        var hull = MembraneComputationHelpers.GetOrComputeMembraneShape(first.Organelles.Organelles,
+            first.MembraneType, true, first.Morphology);
+        var otherHull = MembraneComputationHelpers.GetOrComputeMembraneShape(other.Organelles.Organelles,
+            other.MembraneType, true, other.Morphology);
+        AssertThat(ReferenceEquals(hull, otherHull)).IsTrue();
+        AssertThat(first.BaseHexSize).IsEqual(other.BaseHexSize);
+        var larger = MembraneComputationHelpers.GetOrComputeMembraneShape(first.Organelles.Organelles,
+            first.MembraneType, true, first.Morphology with { VolumeChange = 300 });
+        AssertThat(larger.Radius).IsGreater(hull.Radius);
     }
 
     [TestCase]
@@ -138,8 +251,8 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void DeserializedHashIsConsistent()
     {
-        const ulong desiredHash = 1311834546291663092;
-        const ulong wantedHexesHash = 5062790629652194942;
+        const ulong desiredHash = 5200147138365025639;
+        const ulong wantedHexesHash = 2043672795574332397;
 
         AssertThat(desiredHash).IsNotEqual(wantedHexesHash);
 
@@ -173,7 +286,7 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void SpecificSpeciesHashIsConsistent()
     {
-        const ulong desiredHash1 = 1311834546291663092;
+        const ulong desiredHash1 = 5200147138365025639;
         const ulong desiredHash2 = 3786447046140225937;
 
         var memoryStream = new MemoryStream();
@@ -208,6 +321,7 @@ public class MicrobeSpeciesTests
     public void VacuoleSpecializationUpdatesCompoundCapacities()
     {
         var species = CreateMicrobe(37, "StorageSpecialization", "single", "cytoplasm");
+        species.IsBacteria = false;
         var cytoplasm = species.Organelles.Organelles[0];
         species.CellTypeSpecializationBonus = 1;
 
@@ -265,6 +379,7 @@ public class MicrobeSpeciesTests
     public void NominalCapacityImmediatelyObservesDirectChanges()
     {
         var species = CreateMicrobe(33, "ChangingStorage", "single", "cytoplasm", "vacuole");
+        species.IsBacteria = false;
         var vacuole = species.Organelles.Organelles[1];
         var original = species.NominalStorageCapacity;
         Specialize(vacuole, Compound.Glucose);
@@ -302,7 +417,7 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void SpecializedStorageAndInitialCompoundsSurviveSerialization()
     {
-        var species = CreateMicrobe(36, "SavedStorage", "single", "cytoplasm", "vacuole", "vacuole");
+        var species = CreateMicrobe(36, "SavedStorage", "single", "cytoplasm", "vacuole", "vacuole", "nucleus");
         Specialize(species.Organelles.Organelles[1], Compound.Glucose);
         Specialize(species.Organelles.Organelles[2], Compound.Ammonia);
         species.OnEdited();

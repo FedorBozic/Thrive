@@ -13,6 +13,8 @@ public class MicrobeEditsFacade : SpeciesEditsFacade, IReadOnlyMicrobeSpecies,
 
     private readonly CellTypeEditsFacade organelleEditsFacade;
 
+    private MorphologySettings? morphology;
+
     public MicrobeEditsFacade(IReadOnlyMicrobeSpecies microbeSpecies, OrganelleDefinition? nucleusDefinition = null) :
         base(microbeSpecies)
     {
@@ -44,6 +46,15 @@ public class MicrobeEditsFacade : SpeciesEditsFacade, IReadOnlyMicrobeSpecies,
         {
             ResolveDataIfDirty();
             return organelleEditsFacade.MembraneRigidity;
+        }
+    }
+
+    public MorphologySettings Morphology
+    {
+        get
+        {
+            ResolveDataIfDirty();
+            return morphology ?? microbeSpecies.Morphology;
         }
     }
 
@@ -138,6 +149,7 @@ public class MicrobeEditsFacade : SpeciesEditsFacade, IReadOnlyMicrobeSpecies,
         result.MembraneType = MembraneType;
         result.MembraneRigidity = MembraneRigidity;
         result.Colour = SpeciesColour;
+        result.Morphology = morphology ?? result.Morphology;
 
         CopyBaseEdits(result);
 
@@ -147,13 +159,22 @@ public class MicrobeEditsFacade : SpeciesEditsFacade, IReadOnlyMicrobeSpecies,
     internal override void OnStartApplyChanges()
     {
         base.OnStartApplyChanges();
+        morphology = null;
         organelleEditsFacade.OnStartApplyChanges();
     }
 
     internal override bool ApplyAction(EditorCombinableActionData actionData)
     {
+        if (actionData is MorphologyActionData shape)
+        {
+            morphology = shape.Next;
+            return true;
+        }
+
         if (actionData is NewMicrobeActionData)
         {
+            morphology = default(MorphologySettings);
+
             // We separately apply just the colour change portion, the internal facade does everything else
             SetNewColour(Colors.White);
         }

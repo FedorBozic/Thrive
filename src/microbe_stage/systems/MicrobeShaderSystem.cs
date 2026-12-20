@@ -14,11 +14,12 @@ using World = Arch.Core.World;
 /// </summary>
 /// <remarks>
 ///   <para>
-///     This is marked as just reading the entity materials as this just does a single shader parameter write to it
+///     Only the Godot visuals are modified. The material and organelle collections are read-only here.
 ///   </para>
 /// </remarks>
 [ReadsComponent(typeof(EntityMaterial))]
 [ReadsComponent(typeof(CellProperties))]
+[ReadsComponent(typeof(OrganelleContainer))]
 [RuntimeCost(8)]
 [RunsOnFrame]
 [RunsOnMainThread]
@@ -46,6 +47,7 @@ public partial class MicrobeShaderSystem : BaseSystem<World, float>
         if (shaderParameters.ParametersApplied && !shaderParameters.PlayAnimations)
             return;
 
+        var membrane = entity.Has<CellProperties>() ? entity.Get<CellProperties>().CreatedMembrane : null;
         if (shaderParameters.PlayAnimations)
         {
             if (shaderParameters.DissolveAnimationSpeed != 0)
@@ -59,15 +61,10 @@ public partial class MicrobeShaderSystem : BaseSystem<World, float>
                 {
                     shaderParameters.DissolveValue += shaderParameters.DissolveAnimationSpeed * delta;
 
-                    if (entity.Has<CellProperties>())
-                    {
-                        ref var cellProperties = ref entity.Get<CellProperties>();
+                    // Makes the engulfing animation fade out during dissolve
+                    membrane?.HandleEngulfAnimation(false, delta);
 
-                        // Makes the engulfing animation fade out during dissolve
-                        cellProperties.CreatedMembrane?.HandleEngulfAnimation(false, delta);
-                    }
-
-                    if (shaderParameters.DissolveValue > 1)
+                    if (shaderParameters.DissolveValue >= 1)
                     {
                         // Animation finished
                         shaderParameters.DissolveValue = 1;
@@ -90,13 +87,36 @@ public partial class MicrobeShaderSystem : BaseSystem<World, float>
         if (entityMaterial.Materials == null)
             return;
 
+        float progress = shaderParameters.DissolveValue;
+        membrane?.PrepareRupture(shaderParameters.RuptureLocation);
+
+        // Empty the interior after the tear opens, leaving the shell visible on its own.
+        float interior = shaderParameters.RuptureLocation > 0 ?
+            MathUtils.SmoothStep((progress - 0.09f) / 0.36f) :
+            progress;
         foreach (var material in entityMaterial.Materials)
         {
-            material.SetShaderParameter(dissolveValueName, shaderParameters.DissolveValue);
+            material.SetShaderParameter(dissolveValueName,
+                ReferenceEquals(material, membrane?.MembraneShaderMaterial) ? progress : interior);
 
             // Dissolve texture must be set in the material set on the object; otherwise the dissolve animation
             // won't play correctly. It used to be the case that the old C# code set the noise texture here, but
             // now it is much simpler to just require it to be set in the scenes.
+        }
+
+        // The detached models outlive the interior and use their own dissolve clocks.
+        if (shaderParameters.RuptureLocation > 0 && membrane != null)
+        {
+            if (entity.Has<OrganelleContainer>())
+            {
+                ref var container = ref entity.Get<OrganelleContainer>();
+                membrane.UpdateCytoplasmSpill(progress, container.CreatedOrganelleVisuals, dissolveValueName,
+                    container.Release);
+            }
+            else
+            {
+                membrane.UpdateCytoplasmSpill(progress, null, dissolveValueName, null);
+            }
         }
 
         shaderParameters.ParametersApplied = true;

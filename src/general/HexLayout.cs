@@ -70,7 +70,7 @@ public abstract class HexLayout<T> : ICollection<T>, IReadOnlyList<T>, IReadOnly
         }
 
         ExistingHexes.Add(hex);
-        onAdded?.Invoke(hex);
+        OnItemAdded(hex);
     }
 
     /// <summary>
@@ -83,7 +83,7 @@ public abstract class HexLayout<T> : ICollection<T>, IReadOnlyList<T>, IReadOnly
             return false;
 
         ExistingHexes.Add(hex);
-        onAdded?.Invoke(hex);
+        OnItemAdded(hex);
         return true;
     }
 
@@ -99,7 +99,7 @@ public abstract class HexLayout<T> : ICollection<T>, IReadOnlyList<T>, IReadOnly
         }
 
         ExistingHexes.Add(hex);
-        onAdded?.Invoke(hex);
+        OnItemAdded(hex);
     }
 
     /// <summary>
@@ -487,6 +487,11 @@ public abstract class HexLayout<T> : ICollection<T>, IReadOnlyList<T>, IReadOnly
     /// <param name="hex">The hex to expand</param>
     /// <param name="result">Where to put all finished positions</param>
     public abstract void GetHexComponentPositions(T hex, List<Hex> result);
+
+    protected virtual void OnItemAdded(T hex)
+    {
+        onAdded?.Invoke(hex);
+    }
 
     /// <summary>
     ///   Adds the neighbors of the element in checked to checked, as well as their neighbors, and so on

@@ -32,6 +32,18 @@ public class CompoundConversionEfficiencyPressure : SelectionPressure
         FromCompound = SimulationParameters.GetCompound(compound);
         ToCompound = SimulationParameters.GetCompound(outCompound);
         this.usedForSurvival = usedForSurvival;
+
+        if (compound == Compound.Sunlight && outCompound == Compound.Glucose)
+        {
+            Mutations.Add(new UpgradeOrganelle(HasPigments, "pigmentRed", true));
+            Mutations.Add(new UpgradeOrganelle(HasPigments, "pigmentPurple", true));
+            Mutations.Add(new UpgradeOrganelle(HasPigments, Constants.ORGANELLE_UPGRADE_SPECIAL_NONE, true));
+        }
+
+        static bool HasPigments(OrganelleDefinition definition)
+        {
+            return definition.AvailableUpgrades.ContainsKey("pigmentRed");
+        }
     }
 
     public override LocalizedString Name => NameString;
@@ -67,7 +79,7 @@ public class CompoundConversionEfficiencyPressure : SelectionPressure
         if (species is not MicrobeSpecies and not MulticellularSpecies)
             throw new ArgumentException("Wrong type of Species passed to Microbe/Multicellular Species miche tree");
 
-        return cache.GetCompoundConversionScoreForSpecies(FromCompound, ToCompound, species);
+        return cache.GetCompoundConversionScoreForSpecies(FromCompound, ToCompound, species, patch.Biome);
     }
 
     public override float GetEnergy(Patch patch)

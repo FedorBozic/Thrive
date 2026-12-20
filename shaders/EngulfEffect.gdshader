@@ -15,7 +15,10 @@ uniform float fade : hint_range(0, 1) = 0.0f;
 
 uniform vec3 tint : source_color = vec3(0, 0.55, 0.80);
 
+#include "res://shaders/Filament.gdshaderinc"
+
 void vertex(){
+    bendFilament(VERTEX);
     vec3 worldVertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     float size = length(VERTEX);
 

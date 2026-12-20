@@ -1,0 +1,492 @@
+﻿{
+  "systemExpression": {
+    "Name": "SYSTEM_EXPRESSION",
+    "Description": "SYSTEM_EXPRESSION_DESCRIPTION",
+    "Category": "Capacity",
+    "Target": "SystemOutput",
+    "Operation": "Multiply",
+    "Function": "NormalizedSaturation",
+    "Source": "Expression",
+    "Parameters": {
+      "HalfSaturation": 1
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "pathwayDevelopment": {
+    "Name": "PATHWAY_DEVELOPMENT",
+    "Description": "PATHWAY_DEVELOPMENT_DESCRIPTION",
+    "Category": "Capacity",
+    "Target": "SystemOutput",
+    "Operation": "Multiply",
+    "Function": "StageCurve",
+    "Source": "Development",
+    "Parameters": {
+      "First": 0.2,
+      "Second": 0.45,
+      "Third": 0.75
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "proteinCatalysis": {
+    "Name": "PROTEIN_CATALYTIC_EFFICIENCY",
+    "Description": "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION",
+    "Category": "Efficiency",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "SaturatingBonus",
+    "Source": "ProteinQuality",
+    "Parameters": {
+      "MaximumBonus": 0.6,
+      "HalfSaturation": 4
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "substrateSpecialisation": {
+    "Name": "PROTEIN_SUBSTRATE_SPECIALISATION",
+    "Description": "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION",
+    "Category": "Efficiency",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "SubstrateTradeoff",
+    "Source": "ProteinBias",
+    "Parameters": {
+      "Turnover": 0.35,
+      "Binding": 0.75,
+      "CloudScale": 5,
+      "MinimumDemand": 0.001
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "environmentalSpecialisation": {
+    "Name": "PROTEIN_ENVIRONMENTAL_SPECIALISATION",
+    "Description": "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION",
+    "Category": "EnvironmentalResponse",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "EnvironmentalOptimum",
+    "Source": "ProteinLocal",
+    "Parameters": {
+      "TemperatureWidth": 20,
+      "PhWidth": 1.2,
+      "MatchBonus": 0.65,
+      "SpecialistCost": 0.4
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "temperatureSpeed": {
+    "Name": "MODIFIER_TEMPERATURE_SPEED",
+    "Description": "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "ScoreWithBonus",
+    "Source": "TemperatureScore",
+    "Parameters": {
+      "Minimum": 0.8,
+      "BonusFloor": 1.1
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "temperatureHealth": {
+    "Name": "MODIFIER_TEMPERATURE_HEALTH",
+    "Description": "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "Health",
+    "Operation": "Multiply",
+    "Function": "ScoreFloor",
+    "Source": "TemperatureScore",
+    "Parameters": {
+      "Minimum": 0.8
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "temperatureOsmoregulation": {
+    "Name": "MODIFIER_TEMPERATURE_OSMOREGULATION",
+    "Description": "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION",
+    "Category": "Maintenance",
+    "Target": "Osmoregulation",
+    "Operation": "Multiply",
+    "Function": "InverseScore",
+    "Source": "TemperatureScore",
+    "Parameters": {
+      "Maximum": 1.2
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "pressureSpeed": {
+    "Name": "MODIFIER_PRESSURE_SPEED",
+    "Description": "MODIFIER_PRESSURE_SPEED_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "ScoreFloor",
+    "Source": "PressureScore",
+    "Parameters": {
+      "Minimum": 0.8
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "pressureHealth": {
+    "Name": "MODIFIER_PRESSURE_HEALTH",
+    "Description": "MODIFIER_PRESSURE_HEALTH_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "Health",
+    "Operation": "Multiply",
+    "Function": "ScoreWithBonus",
+    "Source": "PressureScore",
+    "Parameters": {
+      "Minimum": 0.5,
+      "BonusFloor": 1.2
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "pressureOsmoregulation": {
+    "Name": "MODIFIER_PRESSURE_OSMOREGULATION",
+    "Description": "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION",
+    "Category": "Maintenance",
+    "Target": "Osmoregulation",
+    "Operation": "Multiply",
+    "Function": "InverseScore",
+    "Source": "PressureScore",
+    "Parameters": {
+      "Maximum": 1.1
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "oxygenSpeed": {
+    "Name": "MODIFIER_OXYGEN_SPEED",
+    "Description": "MODIFIER_OXYGEN_SPEED_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "ScoreFloor",
+    "Source": "OxygenScore",
+    "Parameters": {
+      "Minimum": 0.8
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "oxygenHealth": {
+    "Name": "MODIFIER_OXYGEN_HEALTH",
+    "Description": "MODIFIER_OXYGEN_HEALTH_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "Health",
+    "Operation": "Multiply",
+    "Function": "ScoreFloor",
+    "Source": "OxygenScore",
+    "Parameters": {
+      "Minimum": 0.5
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "oxygenResistanceCost": {
+    "Name": "MODIFIER_OXYGEN_RESISTANCE_COST",
+    "Description": "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION",
+    "Category": "Maintenance",
+    "Target": "ResistanceUpkeep",
+    "Operation": "Add",
+    "Function": "CappedCost",
+    "Source": "OxygenResistance",
+    "Parameters": {
+      "Cost": 1,
+      "Maximum": 0.3
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "uvSpeed": {
+    "Name": "MODIFIER_UV_SPEED",
+    "Description": "MODIFIER_UV_SPEED_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "ScoreFloor",
+    "Source": "UVScore",
+    "Parameters": {
+      "Minimum": 0.8
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "uvHealth": {
+    "Name": "MODIFIER_UV_HEALTH",
+    "Description": "MODIFIER_UV_HEALTH_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "Health",
+    "Operation": "Multiply",
+    "Function": "ScoreFloor",
+    "Source": "UVScore",
+    "Parameters": {
+      "Minimum": 0.5
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "uvResistanceCost": {
+    "Name": "MODIFIER_UV_RESISTANCE_COST",
+    "Description": "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION",
+    "Category": "Maintenance",
+    "Target": "ResistanceUpkeep",
+    "Operation": "Add",
+    "Function": "CappedCost",
+    "Source": "UVResistance",
+    "Parameters": {
+      "Cost": 1,
+      "Maximum": 0.3
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "pigmentEfficiency": {
+    "Name": "MODIFIER_PIGMENT_EFFICIENCY",
+    "Description": "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION",
+    "Category": "Efficiency",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "SpectralYield",
+    "Source": "Pigment",
+    "Parameters": {
+      "SolarRed": 0.36,
+      "SolarGreen": 0.35,
+      "SolarBlue": 0.29,
+      "GreenAbsorptionRed": 0.95,
+      "GreenAbsorptionGreen": 0.25,
+      "GreenAbsorptionBlue": 0.91,
+      "RedAbsorptionRed": 0.07,
+      "RedAbsorptionGreen": 0.78,
+      "RedAbsorptionBlue": 0.96,
+      "PurpleAbsorptionRed": 0.42,
+      "PurpleAbsorptionGreen": 0.99,
+      "PurpleAbsorptionBlue": 0.31,
+      "DeepRed": 0.06,
+      "DeepGreen": 0.48,
+      "DeepBlue": 1,
+      "MineralRed": 0.28,
+      "MineralGreen": 1,
+      "MineralBlue": 0.22,
+      "DaylightStart": 0.2,
+      "DaylightWidth": 0.8,
+      "IronStart": 0.0001,
+      "IronWidth": 0.00004,
+      "OxygenWidth": 0.1
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "ambientSupply": {
+    "Name": "MODIFIER_AMBIENT_SUPPLY",
+    "Description": "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION",
+    "Category": "Substrate",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "InputRatio",
+    "Source": "Ambient",
+    "Parameters": {},
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "thermalResponse": {
+    "Name": "MODIFIER_THERMAL_RESPONSE",
+    "Description": "MODIFIER_THERMAL_RESPONSE_DESCRIPTION",
+    "Category": "EnvironmentalResponse",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "ThermalOptimum",
+    "Source": "Heat",
+    "Parameters": {
+      "Optimum": 100
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "lightAntenna": {
+    "Name": "MODIFIER_LIGHT_ANTENNA",
+    "Description": "MODIFIER_LIGHT_ANTENNA_DESCRIPTION",
+    "Category": "Substrate",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "NormalizedSaturation",
+    "Source": "Sunlight",
+    "Parameters": {
+      "HalfSaturation": 0.12
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "hydrogenSupply": {
+    "Name": "MODIFIER_HYDROGEN_SUPPLY",
+    "Description": "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION",
+    "Category": "Substrate",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "SaturatingFraction",
+    "Source": "DissolvedHydrogen",
+    "Parameters": {
+      "HalfSaturation": 0.025
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "oxygenInhibition": {
+    "Name": "MODIFIER_OXYGEN_INHIBITION",
+    "Description": "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "Inhibition",
+    "Source": "OxygenInhibition",
+    "Parameters": {
+      "HalfSaturation": 0.005
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "ferrousIronSupply": {
+    "Name": "MODIFIER_FERROUS_IRON_SUPPLY",
+    "Description": "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION",
+    "Category": "Substrate",
+    "Target": "PatchProduction",
+    "Operation": "Multiply",
+    "Function": "SaturatingFraction",
+    "Source": "DissolvedIron",
+    "Parameters": {
+      "HalfSaturation": 2
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "pumpTransport": {
+    "Name": "MODIFIER_PUMP_TRANSPORT",
+    "Description": "MODIFIER_PUMP_TRANSPORT_DESCRIPTION",
+    "Category": "Efficiency",
+    "Target": "OrganicUptake",
+    "Operation": "Multiply",
+    "Function": "SaturatingBonus",
+    "Source": "PumpActivity",
+    "Parameters": {
+      "MaximumBonus": 1,
+      "HalfSaturation": 0.25
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "biomeSupply": {
+    "Name": "MODIFIER_BIOME_SUPPLY",
+    "Description": "MODIFIER_BIOME_SUPPLY_DESCRIPTION",
+    "Category": "Substrate",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "Availability",
+    "Source": "BiomeInput",
+    "Parameters": {},
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "selfSupply": {
+    "Name": "MODIFIER_SELF_SUPPLY",
+    "Description": "MODIFIER_SELF_SUPPLY_DESCRIPTION",
+    "Category": "Substrate",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "Availability",
+    "Source": "SelfSupply",
+    "Parameters": {},
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "storedInput": {
+    "Name": "MODIFIER_STORED_INPUT",
+    "Description": "MODIFIER_STORED_INPUT_DESCRIPTION",
+    "Category": "Substrate",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "Availability",
+    "Source": "Inventory",
+    "Parameters": {},
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "outputSpace": {
+    "Name": "MODIFIER_OUTPUT_SPACE",
+    "Description": "MODIFIER_OUTPUT_SPACE_DESCRIPTION",
+    "Category": "Storage",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "Availability",
+    "Source": "FreeSpace",
+    "Parameters": {},
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  }
+}

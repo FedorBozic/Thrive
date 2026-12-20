@@ -226,7 +226,7 @@ public class Miche : IArchivable
         var myScore = Pressure.Score(species, patch, cache);
 
         // Prune branch if species fails any pressures
-        if (myScore <= 0)
+        if (!SelectionPressure.HasAccess(myScore))
             return false;
 
         if (IsLeafNode() && Occupant == null)

@@ -25,6 +25,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Thrive.csproj" />
+    <None Include="..\..\simulation_parameters\microbe_stage\process_modifiers.json"
+          Link="process_modifiers.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

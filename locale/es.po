@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Pedri17 <pedrojalda@gmail.com>\n"
 "Language-Team: Spanish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es/>\n"
@@ -48,6 +48,18 @@ msgstr "Abisopelágico"
 
 msgid "ACCEPT"
 msgstr "Aceptar"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Quimiosíntesis"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Las actomiosinas son estructuras musculares simples que las colonias celulares pueden emplear para desplazarse de forma más eficaz en una dirección o para rotar. No están disponibles para membranas de tipo pared, ya que dependen de la flexión de la colonia para funcionar. Como resultado de ello, son más efectivas cuando hay una sola por célula, pero muchas células de la colonia tienen este orgánulo."
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Aumenta la velocidad de movimiento base y la tasa de rotación de la colonia celular."
 
 msgid "ACHIEVEMENTS"
 msgstr "Logros"
@@ -493,8 +505,101 @@ msgstr "Retroceso"
 msgid "BACK_TO_SETTINGS"
 msgstr "Volver a las opciones"
 
+msgid "BACTERIAL_AFFINITY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_ALLOCATION"
+msgstr ""
+"La capacidad de almacenamiento de la célula. Un mayor almacenamiento permite guardar más compuestos a la vez.\n"
+"Las células con mucho almacenamiento pueden usar una estrategia en la que no pueden moverse indefinidamente, sino que necesitan recargar sus reservas de ATP durante un tiempo para luego moverse.\n"
+"Ten en cuenta que una cantidad baja de almacenamiento puede causar escasez de ATP incluso si el balance de ATP es positivo. Estos problemas pueden empeorar debido a picos de latencia\n"
+"o al bajo rendimiento general del juego. Añadir más almacenamiento ayuda con estos problemas."
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_BALANCED"
+msgstr ""
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_EVOLVE"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
+msgstr ""
+
+msgid "BACTERIAL_PATCH"
+msgstr ""
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"La capacidad de almacenamiento de la célula. Un mayor almacenamiento permite guardar más compuestos a la vez.\n"
+"Las células con mucho almacenamiento pueden usar una estrategia en la que no pueden moverse indefinidamente, sino que necesitan recargar sus reservas de ATP durante un tiempo para luego moverse.\n"
+"Ten en cuenta que una cantidad baja de almacenamiento puede causar escasez de ATP incluso si el balance de ATP es positivo. Estos problemas pueden empeorar debido a picos de latencia\n"
+"o al bajo rendimiento general del juego. Añadir más almacenamiento ayuda con estos problemas."
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"La capacidad de almacenamiento de la célula. Un mayor almacenamiento permite guardar más compuestos a la vez.\n"
+"Las células con mucho almacenamiento pueden usar una estrategia en la que no pueden moverse indefinidamente, sino que necesitan recargar sus reservas de ATP durante un tiempo para luego moverse.\n"
+"Ten en cuenta que una cantidad baja de almacenamiento puede causar escasez de ATP incluso si el balance de ATP es positivo. Estos problemas pueden empeorar debido a picos de latencia\n"
+"o al bajo rendimiento general del juego. Añadir más almacenamiento ayuda con estos problemas."
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr ""
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Termosíntesis Bacteriana"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr ""
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "Calcular como si fuera de día"
@@ -606,6 +711,54 @@ msgstr "Presiona la tecla [thrive:input]g_toggle_binding[/thrive:input] para ent
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Unir axis"
+
+msgid "BIOCHEMISTRY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr ""
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr ""
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr ""
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Vacuola Bioluminiscente"
@@ -833,10 +986,40 @@ msgstr ""
 "El bono actual se otorga porque hay {1} hexágonos de {2}.\n"
 "El bono aumenta a medida que se colocan más orgánulos del tipo más común y se eliminan orgánulos de otros tipos."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Celulasa permite que las células destruyan las membranas de celulosa. Agregar mas mejora su efectividad."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"La capacidad de almacenamiento de la célula. Un mayor almacenamiento permite guardar más compuestos a la vez.\n"
+"Las células con mucho almacenamiento pueden usar una estrategia en la que no pueden moverse indefinidamente, sino que necesitan recargar sus reservas de ATP durante un tiempo para luego moverse.\n"
+"Ten en cuenta que una cantidad baja de almacenamiento puede causar escasez de ATP incluso si el balance de ATP es positivo. Estos problemas pueden empeorar debido a picos de latencia\n"
+"o al bajo rendimiento general del juego. Añadir más almacenamiento ayuda con estos problemas."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Selecciona un bioma para mostrar los detalles aquí"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"Velocidad de rotación de la célula. Las células más grandes rotan más despacio, pero pueden añadirse cilios para compensar.\n"
+"La ubicación de los orgánulos afecta a la rotación: los orgánulos más alejados del centro reducen más la rotación."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Velocidad de rotación de la célula. Las células más grandes rotan más despacio, pero pueden añadirse cilios para compensar.\n"
 "La ubicación de los orgánulos afecta a la rotación: los orgánulos más alejados del centro reducen más la rotación."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"La capacidad de almacenamiento de la célula. Un mayor almacenamiento permite guardar más compuestos a la vez.\n"
+"Las células con mucho almacenamiento pueden usar una estrategia en la que no pueden moverse indefinidamente, sino que necesitan recargar sus reservas de ATP durante un tiempo para luego moverse.\n"
+"Ten en cuenta que una cantidad baja de almacenamiento puede causar escasez de ATP incluso si el balance de ATP es positivo. Estos problemas pueden empeorar debido a picos de latencia\n"
+"o al bajo rendimiento general del juego. Añadir más almacenamiento ayuda con estos problemas."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -850,6 +1033,10 @@ msgstr ""
 "Las células con mucho almacenamiento pueden usar una estrategia en la que no pueden moverse indefinidamente, sino que necesitan recargar sus reservas de ATP durante un tiempo para luego moverse.\n"
 "Ten en cuenta que una cantidad baja de almacenamiento puede causar escasez de ATP incluso si el balance de ATP es positivo. Estos problemas pueden empeorar debido a picos de latencia\n"
 "o al bajo rendimiento general del juego. Añadir más almacenamiento ayuda con estos problemas."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Tamaño de célula"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Nombre del tipo de célula"
@@ -904,6 +1091,19 @@ msgstr "Menu de trucos"
 
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Requisitos macroscópicos"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Cambiar tipo de Membrana"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Mostrar / Ocultar procesos celulares"
@@ -1165,9 +1365,6 @@ msgstr "Balance a Máxima Velocidad"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Mostrar / Ocultar compuestos"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Compuestos:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(llena el almacén en {0} s)"
@@ -1884,9 +2081,6 @@ msgstr "Wiki de Desarrollo"
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Visita nuestra wiki de desarrollo"
 
-msgid "DEVOURED"
-msgstr "Devorado"
-
 msgid "DEV_BUILD_PATRONS"
 msgstr "Colaboradores de desarrollo"
 
@@ -2037,6 +2231,12 @@ msgstr "Monitor:"
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Fuente de alimento ambiental distribuida uniformemente de {0}"
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
 
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "No"
@@ -2726,6 +2926,75 @@ msgstr "Trozos flotantes:"
 msgid "FLOATING_HAZARD"
 msgstr "Peligro Flotante"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "¿Cerrar Ajustes?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Alternar unión"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Colaboradores externos"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Resolución:"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Fosilizar especie"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Minusculo"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Volver al menú principal"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "No mostrar nuevamente"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Procesos celulares"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Fluida"
 
@@ -3025,6 +3294,10 @@ msgstr "Orden de crecimiento"
 
 msgid "GUI"
 msgstr "GUI"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Color de la línea:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -4019,6 +4292,10 @@ msgstr "¡No se pueden mostrar más de {0} datasets!"
 msgid "MAY"
 msgstr "Mayo"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Cambiar tipo de Membrana"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mecánicas"
 
@@ -4187,8 +4464,23 @@ msgstr "Rendimiento de microorganismos"
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Inclinación de la cámara en la Etapa Microbiana"
 
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "Editor de microbio"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"Cuando una célula es una cavidad, permite que otras células pasen a través de ella y proporciona bonificaciones por adyacencia.\n"
+"Sin embargo, una célula de cavidad necesita suficiente soporte en la mayoría de sus lados para estar correctamente unida.\n"
+"Además, la primera célula no puede ser una célula de cavidad."
+
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Partículas actuales en la Etapa Microbiana:"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "Microbio"
 
 msgid "MICROBE_EDITOR"
 msgstr "Editor de Microorganismo"
@@ -4268,11 +4560,19 @@ msgstr "Coloca los flagelos o los propulsores de viscosidad de forma simétrica 
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "La posición de los componentes es importante. La forma de tu célula influye en su velocidad de desplazamiento y de giro."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Editor de microbio"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Presente {1} especies"
 
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]Información de las membranas:[/b]"
+
+#, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Destruir"
 
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0}: Presente en {1} especies, con una media de {2} por especie"
@@ -4280,8 +4580,15 @@ msgstr "  {0}: Presente en {1} especies, con una media de {2} por especie"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Información de mejoras de orgánulos:[/b]"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Efecto de ondulación del movimiento de microorganismos"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "Procesos celulares"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4477,6 +4784,154 @@ msgstr "Modelos"
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr "El método de movimiento 2D se puede cambiar en cualquier momento desde el menú de opciones"
 
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Ácido Sulfhídrico"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Fermenta [thrive:compound type=\\\"glucose\\\"][/thrive:compound] para ganar energía y produce derivados como Hidrógeno. Más efectivo con bajos niveles de [thrive:compound type=\\\"oxygen\\\"][/thrive:compound] que las metabolosomas. Muchos organismos en ambientes anóxicos las utilizan como fuente primaria de energía."
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Síntesis de OxiToxi"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Los metabolosomas son aglomeraciones de proteínas envueltas en cápsides. Pueden convertir la [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"atp\"][/thrive:compound] de forma mucho más eficiente que el citoplasma en un proceso llamado [b]respiración aeróbica[/b]. Sin embargo, requiere [thrive:compound type=\"oxygen\"][/thrive:compound] para funcionar, y niveles bajos de [thrive:compound type=\"oxygen\"][/thrive:compound] en el ambiente causarán la ralentización de su producción de [thrive:compound type=\"atp\"][/thrive:compound]. Como los metabolosomas están directamente suspendidos en el citoplasma, este fluido realiza la [b]glucólisis[/b]."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr ""
+
 msgid "MODIFY"
 msgstr "Modificar"
 
@@ -4662,6 +5117,9 @@ msgstr "Versión:"
 msgid "MOD_VERSION_TOOLTIP"
 msgstr "Número de versión de tu mod"
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr ""
+
 msgid "MONITOR_AUTO"
 msgstr "Auto"
 
@@ -4673,6 +5131,16 @@ msgstr "Mostrar más información"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Pulsa [thrive:input]help[/thrive:input] para consultar más información en la Thriveopedia."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "Construyendo centro de sociedad"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Rotar la vista estratégica cuando el cursor esté en el limite de la pantalla"
@@ -5279,6 +5747,24 @@ msgstr "Desbloqueo de orgánulos activado"
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(algunos orgánulos tendrán condiciones de desbloqueo que deberás cumplir para poder colocarlos)"
 
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Estadísticas del Organismo"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr ""
+"Esta sección muestra el balance total (producción - consumo) por cada compuesto.\n"
+"Por ejemplo, para hacer una célula vegetal el balance de glucosa tiene que ser positivo."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Estadísticas del Organismo"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Microbio"
+
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr ""
 "A los organismos grandes les resulta más difícil funcionar de manera eficiente, lo que actúa como una bonificación de especialización negativa para todas las células.\n"
@@ -5387,6 +5873,21 @@ msgstr "Mover cámara a la derecha"
 msgid "PAN_CAMERA_UP"
 msgstr "Mover cámara hacia arriba"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Nitrogenasa"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Volver al menú principal"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} mM"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Desarrolladores anteriores"
 
@@ -5433,6 +5934,12 @@ msgstr "Cambios:"
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Consulta todos los detalles de esta actualización en [color=#3796e1][url={0}]GitHub[/url][/color]"
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr ""
 
 msgid "PATREON_TOOLTIP"
 msgstr "Visita nuestro Patreon"
@@ -5503,6 +6010,12 @@ msgstr "Coste de fosfatos:"
 msgid "PHOSPHATES_LEVELS"
 msgstr "Nivel de fosfatos"
 
+msgid "PHOTOFERROTROPHY"
+msgstr ""
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "PHOTOSYNTHESIS"
 msgstr "Fotosíntesis"
 
@@ -5511,6 +6024,27 @@ msgstr "Condiciones Físicas"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "Resistencia Física"
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "Muchos organismos producen sustacias polisacáridas similares a un slime, y el mucílago es una de ellas. Mientras muchas especies utilizan slime para moverse, ciertos tipos de bacterias liberan estas sustacias a altas velocidades al moverse. Estas \"turbinas de slime\" actúan como motores de cohete, empujando a las células a mucha velocidad. El slime también es utilizado para inmovilizar depredadores, ya que estos son atrapados en una sustacia que solo puede ser navegada por organismos con \"turbinas de slime\"."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "Muchos organismos producen sustacias polisacáridas similares a un slime, y el mucílago es una de ellas. Mientras muchas especies utilizan slime para moverse, ciertos tipos de bacterias liberan estas sustacias a altas velocidades al moverse. Estas \"turbinas de slime\" actúan como motores de cohete, empujando a las células a mucha velocidad. El slime también es utilizado para inmovilizar depredadores, ya que estos son atrapados en una sustacia que solo puede ser navegada por organismos con \"turbinas de slime\"."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "Muchos organismos producen sustacias polisacáridas similares a un slime, y el mucílago es una de ellas. Mientras muchas especies utilizan slime para moverse, ciertos tipos de bacterias liberan estas sustacias a altas velocidades al moverse. Estas \"turbinas de slime\" actúan como motores de cohete, empujando a las células a mucha velocidad. El slime también es utilizado para inmovilizar depredadores, ya que estos son atrapados en una sustacia que solo puede ser navegada por organismos con \"turbinas de slime\"."
 
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "Fija esta página para conservarla y evitar que se elimine al cambiar a otra página"
@@ -5690,11 +6224,78 @@ msgstr "Velocidad de los bioprocesos"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Procesando objetos cargados"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Procesos celulares"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Procesos celulares"
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "En"
 
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 msgid "PROCESS_INACTIVE"
 msgstr "INACTIVO"
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+msgid "PROCESS_LIVE"
+msgstr ""
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Volver al menú principal"
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "Volver al menú principal"
+
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
+msgstr ""
 
 msgid "PROCESS_PANEL_EXPLANATION"
 msgstr "Este panel muestra el estado de los procesos que tienen lugar en tu organismo. Los procesos productivos ajustan dinámicamente su actividad en función del consumo, por lo que a veces pueden funcionar a una fracción de su velocidad máxima. Por este motivo, los datos que se muestran aquí pueden no coincidir con las barras de equilibrio de ATP del editor, que presuponen que los procesos funcionan a su velocidad máxima."
@@ -5708,8 +6309,39 @@ msgstr "Procesos del organismo"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Procesos celulares"
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "Procesos celulares"
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Velocidad de los bioprocesos"
+
+msgid "PROCESS_WAITING"
+msgstr ""
 
 msgid "PROGRAMMING_TEAM"
 msgstr "Equipo de programación"
@@ -5719,6 +6351,24 @@ msgstr "Equipo de gestión de proyectos"
 
 msgid "PROTEINS"
 msgstr "Proteínas"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "Pull Requests / programación"
@@ -5980,6 +6630,12 @@ msgstr "¿Volver al editor?"
 
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr "Visita los sitios web oficiales de Revolutionary Games"
+
+msgid "RHODOPSIN"
+msgstr ""
+
+msgid "RHODOPSIN_DESCRIPTION"
+msgstr ""
 
 msgid "RIGHT_ARROW"
 msgstr "→"
@@ -6762,11 +7418,23 @@ msgstr "Estructural"
 msgid "STRUCTURE"
 msgstr "Estructura"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Centro de sociedad"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Estructura"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "Portal de ascensión"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "Enjambre de Dyson"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "Estructura"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "Se han depositado los materiales necesarios para la construcción"
@@ -6776,6 +7444,10 @@ msgstr "Choza de Cazadores-Recolectores"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "Construyendo: {0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Centro de sociedad"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "Materiales necesarios para poder terminar la construcción: {0}"
@@ -6792,6 +7464,14 @@ msgstr "Centro Social"
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "Fábrica de vapor"
 
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Estructura"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Estructura"
+
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "Logra realizar una Endosimbiosis"
 
@@ -6807,11 +7487,45 @@ msgstr "El resultado indicó éxito pero no se devolvió ninguna ID"
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr "Suicidarse"
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr ""
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "SUNLIGHT"
 msgstr "Luz Solar"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Colaboradores"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Multiples Células"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Estadísticas del Organismo"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Ver código fuente"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Ver código fuente"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "Supervivencia"
@@ -6830,6 +7544,12 @@ msgstr "Cambia a camera desde arriba"
 
 msgid "SYSREQ"
 msgstr "SysRq"
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
+msgstr ""
 
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
 msgstr "No se puede cambiar de pestaña mientras haya una acción en curso"
@@ -7146,6 +7866,10 @@ msgstr "Alternar unión"
 
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr "Activa o desactiva el modo de unión. Toca otras células para formar una colonia."
+
+#, fuzzy
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr "Alternar engullir"
 
 msgid "TOGGLE_DEBUG_CONSOLE"
 msgstr "Mostrar u ocultar la consola de depuración"
@@ -10279,168 +11003,18 @@ msgid "ZOOM_OUT"
 msgstr "Alejar el zoom"
 
 #, fuzzy
-#~ msgid "WIKI_HEADING_EXTERNAL_PARTS"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "Mutaciones y Puntos de Mutación"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_STRUCTURAL_AND_PROTEIN_PARTS"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TUTORIAL"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_EXTERNAL_PARTS"
-#~ msgstr ""
-#~ "En un planeta distante, eones de actividad volcánica e impactos meteóricos han llevado al desarrollo de un nuevo fenómeno en el universo.\n"
-#~ "\n"
-#~ "La vida.\n"
-#~ "\n"
-#~ "Simples microbios residen en las regiones más profundas del océano. Eres el último ancestro universal común (LUCA) en este planeta.\n"
-#~ "\n"
-#~ "Para sobrevivir en este mundo hostil, necesitarás conseguir compuestos y evolucionar durante generaciones para competir contra los otros microbios."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_INTRO"
-#~ msgstr ""
-#~ "En un planeta distante, eones de actividad volcánica e impactos meteóricos han llevado al desarrollo de un nuevo fenómeno en el universo.\n"
-#~ "\n"
-#~ "La vida.\n"
-#~ "\n"
-#~ "Simples microbios residen en las regiones más profundas del océano. Eres el último ancestro universal común (LUCA) en este planeta.\n"
-#~ "\n"
-#~ "Para sobrevivir en este mundo hostil, necesitarás conseguir compuestos y evolucionar durante generaciones para competir contra los otros microbios."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "  Estadísticas del Organismo"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PROGRESSION_TUTORIAL"
-#~ msgstr "Editor de microbio"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_PARTS"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_CONTROLS"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_DISTRIBUTION"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_EASTER_EGGS"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_MODE"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ONLINE_RESOURCES"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TEAM_ORGANISATION"
-#~ msgstr "Estadio del despertar"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_DISTRIBUTION"
-#~ msgstr ""
-#~ "En un planeta distante, eones de actividad volcánica e impactos meteóricos han llevado al desarrollo de un nuevo fenómeno en el universo.\n"
-#~ "\n"
-#~ "La vida.\n"
-#~ "\n"
-#~ "Simples microbios residen en las regiones más profundas del océano. Eres el último ancestro universal común (LUCA) en este planeta.\n"
-#~ "\n"
-#~ "Para sobrevivir en este mundo hostil, necesitarás conseguir compuestos y evolucionar durante generaciones para competir contra los otros microbios."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_EASTER_EGGS"
-#~ msgstr "Editor de microbio"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_INTRO"
-#~ msgstr ""
-#~ "En un planeta distante, eones de actividad volcánica e impactos meteóricos han llevado al desarrollo de un nuevo fenómeno en el universo.\n"
-#~ "\n"
-#~ "La vida.\n"
-#~ "\n"
-#~ "Simples microbios residen en las regiones más profundas del océano. Eres el último ancestro universal común (LUCA) en este planeta.\n"
-#~ "\n"
-#~ "Para sobrevivir en este mundo hostil, necesitarás conseguir compuestos y evolucionar durante generaciones para competir contra los otros microbios."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_TEAM_ORGANISATION"
-#~ msgstr "Nitrogenasa"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_CONTROLS"
-#~ msgstr ""
-#~ "En un planeta distante, eones de actividad volcánica e impactos meteóricos han llevado al desarrollo de un nuevo fenómeno en el universo.\n"
-#~ "\n"
-#~ "La vida.\n"
-#~ "\n"
-#~ "Simples microbios residen en las regiones más profundas del océano. Eres el último ancestro universal común (LUCA) en este planeta.\n"
-#~ "\n"
-#~ "Para sobrevivir en este mundo hostil, necesitarás conseguir compuestos y evolucionar durante generaciones para competir contra los otros microbios."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_INTRO"
-#~ msgstr ""
-#~ "En un planeta distante, eones de actividad volcánica e impactos meteóricos han llevado al desarrollo de un nuevo fenómeno en el universo.\n"
-#~ "\n"
-#~ "La vida.\n"
-#~ "\n"
-#~ "Simples microbios residen en las regiones más profundas del océano. Eres el último ancestro universal común (LUCA) en este planeta.\n"
-#~ "\n"
-#~ "Para sobrevivir en este mundo hostil, necesitarás conseguir compuestos y evolucionar durante generaciones para competir contra los otros microbios."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_MODE"
-#~ msgstr ""
-#~ "En un planeta distante, eones de actividad volcánica e impactos meteóricos han llevado al desarrollo de un nuevo fenómeno en el universo.\n"
-#~ "\n"
-#~ "La vida.\n"
-#~ "\n"
-#~ "Simples microbios residen en las regiones más profundas del océano. Eres el último ancestro universal común (LUCA) en este planeta.\n"
-#~ "\n"
-#~ "Para sobrevivir en este mundo hostil, necesitarás conseguir compuestos y evolucionar durante generaciones para competir contra los otros microbios."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_ONLINE_RESOURCES"
-#~ msgstr ""
-#~ "En un planeta distante, eones de actividad volcánica e impactos meteóricos han llevado al desarrollo de un nuevo fenómeno en el universo.\n"
-#~ "\n"
-#~ "La vida.\n"
-#~ "\n"
-#~ "Simples microbios residen en las regiones más profundas del océano. Eres el último ancestro universal común (LUCA) en este planeta.\n"
-#~ "\n"
-#~ "Para sobrevivir en este mundo hostil, necesitarás conseguir compuestos y evolucionar durante generaciones para competir contra los otros microbios."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_OVERVIEW"
-#~ msgstr "Editor de microbio"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_MISCELLANEOUS"
-#~ msgstr "Nitrogenasa"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_STAGE_UI"
-#~ msgstr "Nitrogenasa"
-
-#, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"
 #~ msgstr "El lisosoma es un orgánulo integrado a la membrana que contiene enzimas hidrolícas que pueden quebrar las cadenas de ciertas biomoléculas. El Lisosoma permite que la célula obtenga mas compuestos a través de endocitosis, con agua como el único residuo en un proceso llamado [b]autofagia[/b]."
+
+#, fuzzy
+#~ msgid "WIKI_HEADING_THE_DAY/NIGHT_CYCLE"
+#~ msgstr "Estadio del despertar"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Compuestos:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "Devorado"
 
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "No adaptado a las condiciones ambientales actuales. Coste de Osmoregulación {0} %, velocidad de bioprocesamiento {1}%, salud {2} %"
@@ -10991,9 +11565,6 @@ msgstr "Alejar el zoom"
 #~ msgid "CONFIRM_NORMAL"
 #~ msgstr "Confirmar"
 
-#~ msgid "DO_NOT_SHOW_AGAIN"
-#~ msgstr "No mostrar nuevamente"
-
 #~ msgid "STUFF_AT"
 #~ msgstr "Objetos en {0:F1}, {1:F1}:"
 
@@ -11283,3 +11854,7 @@ msgstr "Alejar el zoom"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". La eficiencia escala"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Etapa de microbio"

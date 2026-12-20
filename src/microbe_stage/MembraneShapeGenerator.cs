@@ -101,7 +101,7 @@ public class MembraneShapeGenerator
         bool isMulticellular = false)
     {
         return GenerateMicrobeShape(parameters.HexPositions, parameters.HexPositionCount,
-            parameters.Type, isMulticellular);
+            parameters.Type, isMulticellular, parameters.IsBacteria, parameters.Morphology);
     }
 
     /// <summary>
@@ -112,8 +112,15 @@ public class MembraneShapeGenerator
     ///   checked for existing data before computing new data)
     /// </returns>
     public MembranePointData GenerateMicrobeShape(Vector2[] hexPositions, int hexCount, MembraneType membraneType,
-        bool isMulticellular = false)
+        bool isMulticellular = false, bool isBacteria = false, MorphologySettings morphology = default)
     {
+        if (isBacteria && !isMulticellular)
+        {
+            BacterialMorphology.Generate(vertices2D, morphology);
+            return new MembranePointData(hexPositions, hexCount, membraneType, vertices2D, isBacteria: true,
+                morphology: morphology);
+        }
+
         // The length in pixels (probably not accurate?) of a side of the square that bounds the membrane.
         // Half the side length of the original square that is compressed to make the membrane.
         int cellDimensions = 10;

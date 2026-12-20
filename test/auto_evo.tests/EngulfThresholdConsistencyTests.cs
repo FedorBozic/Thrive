@@ -53,6 +53,80 @@ public class EngulfThresholdConsistencyTests
     }
 
     [TestCase]
+    public void BacterialDimensionsCanMutateWithoutAddingOrganelles()
+    {
+        var original = CreateMicrobe(1, "Ancestor", 1);
+        var cache = CreateCache();
+        var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
+        var mutation = new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions();
+        var random = new Random(1);
+        AssertThat(mutation.MutationsOf(original, 0, true, random, biome, cache)).IsNull();
+        var variants = mutation.MutationsOf(original, 20, true, random, biome, cache)!;
+        AssertThat(variants.Exists(v => ((MicrobeSpecies)v.Species).BaseHexSize > original.BaseHexSize)).IsTrue();
+        AssertThat(variants.Exists(v => ((MicrobeSpecies)v.Species).BaseHexSize < original.BaseHexSize)).IsTrue();
+        AssertThat(variants.Exists(v => !((MicrobeSpecies)v.Species).Morphology.IsRound)).IsTrue();
+        foreach (var variant in variants)
+        {
+            var species = (MicrobeSpecies)variant.Species;
+            AssertThat(species.Organelles.Count).IsEqual(1);
+            AssertThat(variant.MP).IsEqual(20 - original.Morphology.MutationCostTo(species.Morphology));
+        }
+
+        AssertThat(original.Morphology == default).IsTrue();
+    }
+
+    [TestCase]
+    public void AdhesionCostsMoreThanResizingAndOnlyPaysAgainstSuitableGrazers()
+    {
+        var prey = CreateMicrobe(1, "Solitary", 1);
+        var grazer = CreateMicrobe(2, "Grazer", 3);
+        var giant = CreateMicrobe(3, "Giant", 5);
+        var settings = new WorldGenerationSettings
+        {
+            Seed = 1,
+            WorldSize = WorldGenerationSettings.WorldSizeEnum.Small,
+        };
+        var patch = new GameWorld(settings, CreateMicrobe(100, "Player", 1)).Map.CurrentPatch!;
+        patch.SpeciesInPatch.Clear();
+        patch.AddSpecies(prey, 1000);
+        var cache = CreateCache();
+        var pressure = new GeneralAvoidPredationSelectionPressure(1);
+        var strategy = new GeneralAvoidPredationSelectionPressure.ChangeColonySize();
+        var random = new Random(1);
+        AssertThat(strategy.MutationsOf(prey, 64, true, random, patch.Biome, cache)).IsNull();
+        var first = strategy.MutationsOf(prey, 65, true, random, patch.Biome, cache)![0];
+        var chain = (MicrobeSpecies)first.Species;
+        chain.OnAttemptedInAutoEvo(true, false);
+        AssertThat(first.MP).IsEqual(0.0);
+        AssertThat(prey.ColonySize).IsEqual(1);
+        AssertThat(chain.ColonySize).IsEqual(3);
+        var resized = strategy.MutationsOf(chain, 5, true, random, patch.Biome, cache)!;
+        AssertThat(resized.Exists(m => ((MicrobeSpecies)m.Species).ColonySize == 4 && m.MP == 0)).IsTrue();
+        AssertThat(resized.Exists(m => ((MicrobeSpecies)m.Species).ColonySize == 1)).IsTrue();
+        AssertThat(cache.GetSpeedForSpecies(chain)).IsLess(cache.GetSpeedForSpecies(prey));
+        AssertThat(cache.GetEnergyBalanceForSpecies(chain, patch.Biome).Osmoregulation)
+            .IsGreater(cache.GetEnergyBalanceForSpecies(prey, patch.Biome).Osmoregulation);
+        AssertThat(pressure.Score(chain, patch, cache)).IsLess(pressure.Score(prey, patch, cache));
+
+        patch.AddSpecies(grazer, 1000);
+        AssertThat(cache.GetPredationScore(grazer, prey, patch.Biome)).IsGreater(0.0f);
+        AssertThat(cache.GetPredationScore(grazer, chain, patch.Biome)).IsEqual(0.0f);
+        AssertThat(pressure.Score(chain, patch, cache)).IsGreater(pressure.Score(prey, patch, cache));
+        var longChain = chain.Clone(true);
+        longChain.ColonySize = FilamentPhysics.MaxLinks;
+        longChain.OnAttemptedInAutoEvo(true, false);
+        AssertThat(pressure.Score(longChain, patch, cache)).IsLess(pressure.Score(chain, patch, cache));
+        AssertThat(cache.GetPredationScore(giant, chain, patch.Biome)).IsGreater(0.0f);
+        AssertThat(cache.ColonyPreventsFeeding(giant, chain)).IsFalse();
+        AssertThat(cache.ColonyPreventsFeeding(grazer, chain)).IsTrue();
+
+        var armoured = chain.Clone(true);
+        armoured.MembraneType = SimulationParameters.Instance.GetMembrane("cellulose");
+        armoured.OnAttemptedInAutoEvo(true, false);
+        AssertThat(cache.ColonyPreventsFeeding(grazer, armoured)).IsFalse();
+    }
+
+    [TestCase]
     public void GetPredationScore_MulticellularAtExactThresholdCanPredate()
     {
         using var world = ThriveWorld.Create();
@@ -229,20 +303,18 @@ public class EngulfThresholdConsistencyTests
         return (species, patch, cache);
     }
 
-    private static MicrobeSpecies CreateMicrobe(uint id, string epithet, int cytoplasmCount)
+    private static MicrobeSpecies CreateMicrobe(uint id, string epithet, int volume)
     {
         var simulationParameters = SimulationParameters.Instance;
         var species = new MicrobeSpecies(id, "Threshold", epithet)
         {
             IsBacteria = true,
+            Morphology = new MorphologySettings(0, 0, 0, (volume - 1) * 100),
             MembraneType = simulationParameters.GetMembrane("single"),
         };
 
-        for (var i = 0; i < cytoplasmCount; ++i)
-        {
-            species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"),
-                new Hex(i * 4, 0), 0));
-        }
+        species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"),
+            new Hex(0, 0), 0));
 
         species.OnEdited();
         return species;

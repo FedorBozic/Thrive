@@ -61,6 +61,10 @@
         "Name": "SECRETE_SLIME"
       },
       {
+        "InputName": "g_toggle_chemical_view",
+        "Name": "TOGGLE_CHEMICAL_VIEW"
+      },
+      {
         "InputName": "g_toggle_engulf",
         "Name": "TOGGLE_ENGULF"
       },

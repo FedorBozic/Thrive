@@ -17,6 +17,10 @@ When asked to create GitHub content, read [AI contribution rules](CONTRIBUTING.m
 Keep edits focused. Follow nearby code and project conventions for assets and generated files.
 Avoid unrelated formatting or refactoring, especially in generated files, imported Godot resources, and vendored dependencies.
 
+- **Experimental microbe-stage development** — Start with the
+  [experimental project guide](doc/experimental/README.md) and the relevant system page.
+  For cross-system work, read [shared quantities](doc/experimental/integration_contracts.md).
+  Update the relevant record when a phase changes behaviour, assumptions or established findings.
 - [Repository edits](doc/style_guide.md#git) — Never edit on `master`.
 - [Source code](CONTRIBUTING.md#pull-requests) — Before editing, read relevant comments.
   Preserve them and update any made inaccurate by the change.

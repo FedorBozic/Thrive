@@ -8,6 +8,79 @@ using static SimulationCacheTestFixtures;
 [RequireGodotRuntime]
 public class SimulationCachePredationScoreTests
 {
+    [TestCase]
+    public void ColonySizeBlocksEngulfmentButLeavesArmedAttackScoresIntact()
+    {
+        var prey = CreatePrey(61, false);
+        prey.ColonySize = 5;
+        prey.OnAttemptedInAutoEvo(true, false);
+
+        var armed = CreateSlimeJetPredator(62);
+        armed.MembraneType = SimulationParameters.Instance.GetMembrane("single");
+        armed.OnAttemptedInAutoEvo(true, false);
+        var grazer = CreateMicrobe(63, "Grazer", "single", "cytoplasm");
+        var cache = CreateCache();
+        var biome = CreateBiome();
+
+        AssertThat(armed.CanEngulf).IsTrue();
+        AssertThat(armed.BaseHexSize).IsLess(prey.BaseHexSize * prey.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ);
+        AssertThat(cache.GetPredationScore(grazer, prey, biome)).IsEqual(0.0f);
+        var score = cache.GetPredationScore(armed, prey, biome, cachePair: false);
+        AssertThat(score).IsGreater(0.0f);
+        AssertBits(cache.GetPredationScore(armed, prey, biome), score);
+        cache.Clear();
+        AssertBits(cache.GetPredationScore(armed, prey, biome), score);
+    }
+
+    [TestCase]
+    public void StorageAndRotationTrackMutationAttemptsAndCacheClears()
+    {
+        var original = CreateMicrobe(64, "SharedID", "single", "cytoplasm");
+        var variant = original.Clone(true);
+        variant.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 };
+        variant.Morphology = new MorphologySettings(40, 0, 0, 100);
+        variant.OnAttemptedInAutoEvo(true, false);
+
+        var cache = CreateCache();
+        AssertThat(variant.ID).IsEqual(original.ID);
+        AssertDifferentBits(variant.NominalStorageCapacity, original.NominalStorageCapacity);
+        AssertBits(cache.GetNominalStorageCapacity(original), original.NominalStorageCapacity);
+        AssertBits(cache.GetNominalStorageCapacity(variant), variant.NominalStorageCapacity);
+        AssertBits(cache.GetRotationSpeedForSpecies(variant), CreateCache().GetRotationSpeedForSpecies(variant));
+
+        variant.Organelles[0].ModifiableUpgrades!.Expression = 3;
+        variant.OnAttemptedInAutoEvo(true, false);
+        AssertBits(cache.GetNominalStorageCapacity(variant), variant.NominalStorageCapacity);
+
+        variant.Organelles[0].ModifiableUpgrades!.Expression = 1;
+        variant.Morphology = default;
+        cache.Clear();
+        AssertBits(cache.GetNominalStorageCapacity(variant), original.NominalStorageCapacity);
+        AssertBits(cache.GetRotationSpeedForSpecies(variant), cache.GetRotationSpeedForSpecies(original));
+    }
+
+    [TestCase(-65)]
+    [TestCase(-50)]
+    public void SmallPreyCannotGiveNegativeProjectileHitChance(int volumeChange)
+    {
+        // Seed 102 reached a half-volume bacterium and a high-toxicity predator in a vent.
+        var predator = CreateMicrobe(80, "ToxinHunter", "cellulose", "cytoplasm");
+        predator.Organelles.Add(CreateToxin(new Hex(1, 0), ToxinType.Cytotoxin, 1));
+        predator.ModifiableBehaviour.Aggression = Constants.MAX_SPECIES_AGGRESSION;
+        predator.ModifiableBehaviour.Activity = Constants.MAX_SPECIES_ACTIVITY;
+        predator.OnEdited();
+        var prey = CreateMicrobe(81, "SmallPrey", "single", "cytoplasm");
+        prey.Morphology = new MorphologySettings(0, 0, 0, volumeChange);
+        prey.OnEdited();
+        var larger = CreateMicrobe(82, "LargePrey", "single", "cytoplasm");
+        larger.Morphology = new MorphologySettings(0, 0, 0, 100);
+        larger.OnEdited();
+        var cache = CreateCache();
+        var biome = CreateBiome();
+        AssertThat(cache.GetPredationScore(predator, prey, biome)).IsEqual(0.0f);
+        AssertThat(cache.GetPredationScore(predator, larger, biome)).IsGreater(0.0f);
+    }
+
     [TestCase("cellulose", Constants.CELLULASE_ENZYME, false)]
     [TestCase("chitin", Constants.CHITINASE_ENZYME, false)]
     [TestCase("cellulose", Constants.CELLULASE_ENZYME, true)]
@@ -191,7 +264,7 @@ public class SimulationCachePredationScoreTests
     {
         var predator = CreateMicrobe(id, "MembranePredator", "single",
             "cytoplasm", "cytoplasm", "cytoplasm", "cytoplasm");
-        predator.IsBacteria = false;
+        predator.Morphology = new MorphologySettings(0, 0, 0, 300);
         foreach (var organelle in predator.Organelles)
             organelle.Position = new Hex(organelle.Position.Q / 4, organelle.Position.R / 4);
 
@@ -258,6 +331,7 @@ public class SimulationCachePredationScoreTests
     {
         var simulationParameters = SimulationParameters.Instance;
         var species = CreateMicrobe(id, "ChannelInhibitorPredator", "single", "cytoplasm");
+        species.Morphology = new MorphologySettings(0, 0, 0, 200);
         species.Organelles.Add(CreateOrganelle("pilus", new Hex(1, 0)));
         species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("oxytoxy"),
             new Hex(0, 1), 0)

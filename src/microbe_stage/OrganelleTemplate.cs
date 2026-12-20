@@ -34,6 +34,8 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
     /// </summary>
     public OrganelleDefinition Definition { get; protected set; }
 
+    public BacterialGeometry? BacterialGeometry { get; set; }
+
     public Hex Position { get; set; }
 
     public Vector3 OrganelleModelPosition => Hex.AxialToCartesian(Position) + Definition.ModelOffset;
@@ -205,6 +207,7 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
         return new OrganelleTemplate(Definition, Position, Orientation)
         {
             ModifiableUpgrades = deepClone ? ModifiableUpgrades?.Clone() : ModifiableUpgrades,
+            BacterialGeometry = BacterialGeometry,
             IsEndosymbiont = IsEndosymbiont,
         };
     }

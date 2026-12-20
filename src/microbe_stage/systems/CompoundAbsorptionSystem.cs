@@ -17,6 +17,8 @@ using Components;
 ///   </para>
 /// </remarks>
 [ReadsComponent(typeof(WorldPosition))]
+[ReadsComponent(typeof(MicrobeSpeciesMember))]
+[ReadsComponent(typeof(Engulfable))]
 [RunsOnMainThread]
 [RuntimeCost(38)]
 public partial class CompoundAbsorptionSystem : BaseSystem<World, float>
@@ -33,6 +35,7 @@ public partial class CompoundAbsorptionSystem : BaseSystem<World, float>
     private void Update([Data] in float delta, ref CompoundAbsorber absorber, ref CompoundStorage storage,
         ref WorldPosition position, in Entity entity)
     {
+        absorber.OrganicSamplePosition = null;
         if (absorber.AbsorbRadius <= 0 || absorber.AbsorbSpeed < 0)
             return;
 
@@ -58,7 +61,15 @@ public partial class CompoundAbsorptionSystem : BaseSystem<World, float>
         }
 
         compoundCloudSystem.AbsorbCompounds(position.Position, absorber.AbsorbRadius, storage.Compounds,
-            absorber.TotalAbsorbedCompounds, delta, absorber.AbsorptionRate);
+            absorber.TotalAbsorbedCompounds, delta, absorber.AbsorptionRate, absorber.Hydrodynamics,
+            position.Rotation);
+
+        if (entity.Has<MicrobeSpeciesMember>() &&
+            entity.Get<MicrobeSpeciesMember>().Species is { IsBacteria: true, Morphology.OrganicShare: > 0 } &&
+            (!entity.Has<Engulfable>() || entity.Get<Engulfable>().PhagocytosisStep == PhagocytosisPhase.None))
+        {
+            absorber.OrganicSamplePosition = position.Position;
+        }
 
         // Player infinite compounds cheat, doesn't *really* belong here, but this is probably the best place to put
         // this instead of creating a dedicated cheat handling system

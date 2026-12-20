@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -48,6 +48,18 @@ msgstr "морська безодня"
 
 msgid "ACCEPT"
 msgstr "Прийняти"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Хемосинтез"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Актоміозини — це прості м’язові структури, які клітинні колонії можуть використовувати для ефективнішого переміщення в певному напрямку або обертання. Вони недоступні для мембран стінкового типу, оскільки для роботи покладаються на згинання колонії. Тому вони найефективніші, коли в кожній клітині є лише одна така органела, але ця органела присутня в багатьох клітинах колонії."
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Збільшує базову швидкість руху та швидкість обертання клітинної колонії."
 
 msgid "ACHIEVEMENTS"
 msgstr "Досягнення"
@@ -495,8 +507,98 @@ msgstr "Backspace"
 msgid "BACK_TO_SETTINGS"
 msgstr "До налаштувань"
 
+msgid "BACTERIAL_AFFINITY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_ALLOCATION"
+msgstr ""
+"Зберігальна здатність клітини. Більша здатність дозволяє зберігати більше сполук одночасно.\n"
+"Клітини з високою зберігальною здатністю можуть обрати стратегію, коли вони не можуть постійно рухати, але мають відновлювати власне АТФ перш ніж рухатись знову.\n"
+"Зверніть увагу, що низька зберігальна здатність може призвести до нестачі АТФ навіть якщо його баланс позитивний. Ці проблеми можуть погіршитися у разі гальмування або низької продуктивності гри. Додання більшої здатності допомагає з цими проблемами."
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_BALANCED"
+msgstr ""
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_EVOLVE"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
+msgstr ""
+
+msgid "BACTERIAL_PATCH"
+msgstr ""
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"Зберігальна здатність клітини. Більша здатність дозволяє зберігати більше сполук одночасно.\n"
+"Клітини з високою зберігальною здатністю можуть обрати стратегію, коли вони не можуть постійно рухати, але мають відновлювати власне АТФ перш ніж рухатись знову.\n"
+"Зверніть увагу, що низька зберігальна здатність може призвести до нестачі АТФ навіть якщо його баланс позитивний. Ці проблеми можуть погіршитися у разі гальмування або низької продуктивності гри. Додання більшої здатності допомагає з цими проблемами."
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"Зберігальна здатність клітини. Більша здатність дозволяє зберігати більше сполук одночасно.\n"
+"Клітини з високою зберігальною здатністю можуть обрати стратегію, коли вони не можуть постійно рухати, але мають відновлювати власне АТФ перш ніж рухатись знову.\n"
+"Зверніть увагу, що низька зберігальна здатність може призвести до нестачі АТФ навіть якщо його баланс позитивний. Ці проблеми можуть погіршитися у разі гальмування або низької продуктивності гри. Додання більшої здатності допомагає з цими проблемами."
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr ""
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Бактеріальний термосинтез"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr ""
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "Обчисляти, наче зараз день"
@@ -608,6 +710,54 @@ msgstr "Натисніть [thrive:input]g_toggle_binding[/thrive:input] для 
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Об'єднати осі разом"
+
+msgid "BIOCHEMISTRY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr ""
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr ""
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr ""
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Біолюмінесцентна вакуоля"
@@ -834,10 +984,38 @@ msgstr ""
 "Поточний бонус надається, оскільки є {1} шестикутників типу {2}.\n"
 "Бонус збільшується в міру того, як розміщується більше органел найпоширенішого типу та видаляються органели інших типів."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Целюлаза надає змогу клітині ламати целюлозні мембрани. Кожне додавання підвищить ефективність."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"Зберігальна здатність клітини. Більша здатність дозволяє зберігати більше сполук одночасно.\n"
+"Клітини з високою зберігальною здатністю можуть обрати стратегію, коли вони не можуть постійно рухати, але мають відновлювати власне АТФ перш ніж рухатись знову.\n"
+"Зверніть увагу, що низька зберігальна здатність може призвести до нестачі АТФ навіть якщо його баланс позитивний. Ці проблеми можуть погіршитися у разі гальмування або низької продуктивності гри. Додання більшої здатності допомагає з цими проблемами."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Виберіть ділянку для перегляду деталей"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"Швидкість обертання клітини. Більші клітини обертаються повільніше, але війки здатні це компенсувати.\n"
+"Вплив на обертання залежить від розташування органел: ті, що далі від центру, сповільнюють обертання більше."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Швидкість обертання клітини. Більші клітини обертаються повільніше, але війки здатні це компенсувати.\n"
 "Вплив на обертання залежить від розташування органел: ті, що далі від центру, сповільнюють обертання більше."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"Зберігальна здатність клітини. Більша здатність дозволяє зберігати більше сполук одночасно.\n"
+"Клітини з високою зберігальною здатністю можуть обрати стратегію, коли вони не можуть постійно рухати, але мають відновлювати власне АТФ перш ніж рухатись знову.\n"
+"Зверніть увагу, що низька зберігальна здатність може призвести до нестачі АТФ навіть якщо його баланс позитивний. Ці проблеми можуть погіршитися у разі гальмування або низької продуктивності гри. Додання більшої здатності допомагає з цими проблемами."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -850,6 +1028,10 @@ msgstr ""
 "Зберігальна здатність клітини. Більша здатність дозволяє зберігати більше сполук одночасно.\n"
 "Клітини з високою зберігальною здатністю можуть обрати стратегію, коли вони не можуть постійно рухати, але мають відновлювати власне АТФ перш ніж рухатись знову.\n"
 "Зверніть увагу, що низька зберігальна здатність може призвести до нестачі АТФ навіть якщо його баланс позитивний. Ці проблеми можуть погіршитися у разі гальмування або низької продуктивності гри. Додання більшої здатності допомагає з цими проблемами."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Розмір клітини"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Назва типу клітини"
@@ -904,6 +1086,19 @@ msgstr "Меню читів"
 
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Вимоги Стадії Макроскопічності"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Змінити тип мембрани"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Показати /приховати клітинні процеси"
@@ -1165,9 +1360,6 @@ msgstr "Баланс при максимальній швидкості"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Показати/ приховати сполуки"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Сполуки:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(заповняє сховище за {0} сек.)"
@@ -1880,9 +2072,6 @@ msgstr "Розробницьке wiki"
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Відвідайте наше розробницьке wiki"
 
-msgid "DEVOURED"
-msgstr "З'їдений"
-
 msgid "DEV_BUILD_PATRONS"
 msgstr "Підтримка у розробці"
 
@@ -2043,6 +2232,12 @@ msgstr "Монітор:"
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Рівномірно поширені у середовищі джерела їжі {0}"
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
 
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Ні"
@@ -2739,6 +2934,76 @@ msgstr "Плавучі чанки:"
 msgid "FLOATING_HAZARD"
 msgstr "Плавуча загроза"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Закрити налаштування?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Перемкнути з'єднування"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Сторонні учасники"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Немає"
+
+#, fuzzy
+msgid "FLOW_ENGULFMENT"
+msgstr "Невразливий до поглинання"
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Скам'янити цей вид"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Крихітний"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Опір тискові"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Більше не нагадувати про це"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Процеси організму"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Рухливість"
 
@@ -3038,6 +3303,10 @@ msgstr "Порядок зростання"
 
 msgid "GUI"
 msgstr "GUI"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Колір лінії:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -4052,6 +4321,10 @@ msgstr "Не дозволено показувати більше ніж {0} д�
 msgid "MAY"
 msgstr "Травень"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Змінити тип мембрани"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Механіки"
 
@@ -4220,8 +4493,23 @@ msgstr "Мікробний бенчмарк"
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Нахил камери мікроорганізмів"
 
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "Мікробний редактор"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"Коли клітина є порожнинною, вона дозволяє іншим клітинам проходити скрізь себе, та надає бонуси за суміжність.\n"
+"Однак, порожнинна клітина потребує достатньо підтримки з більшості суміжних сторін для надійного закріплення.\n"
+"Перша клітина не може бути порожнинною."
+
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Частинки течії для мікроорганізмів:"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "Кількість бактерій:"
 
 msgid "MICROBE_EDITOR"
 msgstr "Мікробний редактор"
@@ -4301,11 +4589,19 @@ msgstr "Розміщуйте джгутики або слизові сопла �
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Місце розташування частин має значення. Форма вашої клітини впливає на швидкість її руху та повороту."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Мікробний редактор"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Виявлено у {1} видів"
 
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]Дані про мембрани:[/b]"
+
+#, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Знищити"
 
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0}: Знайдено в {1} видів, у середньому {2} кожен"
@@ -4313,8 +4609,15 @@ msgstr "  {0}: Знайдено в {1} видів, у середньому {2} �
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Дані про покращення органел:[/b]"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Ефект хвиль від руху мікроорганізма"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "Пояснення панелі «Життєвий цикл організму»"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4515,6 +4818,154 @@ msgstr "Моделі"
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr "Режим руху у 2D можна буде будь-коли змінити пізніше в меню налаштувань"
 
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Сірководень"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Ферментує [thrive:compound type=\\\"glucose\\\"][/thrive:compound] для здобування енергії та виробляє побічні продукти, такі як водень. Є ефективнішою за метаболосоми при низьких рівнях [thrive:compound type=\\\"oxygen\\\"][/thrive:compound]. Багато організмів у безкисневих оточеннях використовують її як основне джерело енергії."
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Синтез інгібітора кисню"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Ціанід атакує процеси кисневого метаболізму, та є дуже ефективним проти метаболізму, що покладається на кисень."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr ""
+
 msgid "MODIFY"
 msgstr "Змінити"
 
@@ -4692,6 +5143,9 @@ msgstr "Версія моду:"
 msgid "MOD_VERSION_TOOLTIP"
 msgstr ""
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr ""
+
 msgid "MONITOR_AUTO"
 msgstr "Автоматично"
 
@@ -4703,6 +5157,16 @@ msgstr "Показати більше інформації"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Натисніть [thrive:input]help[/thrive:input], щоб переглянути більше інформації у Thriveopedia."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "Сила пару"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Панорамувати стратегічний огляд, коли курсор біля межи екрана"
@@ -5313,6 +5777,22 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(деякі органели матимуть умови відкриття, необхідні для їх розміщення)"
 
 #, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Статистика Організму"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Скільки ушкодження киснем ваш вид здатен нівелювати до появлення негативних ефектів. Якщо на поточній ділянці надто велика кількість кисню у порівнянні з вашим опором, ви отримаєте негативні ефекти."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Статистика Організму"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Кількість бактерій:"
+
+#, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr "Значення, яке використовує для генерації світу, що мусить бути додатним, цілим числом"
 
@@ -5417,6 +5897,21 @@ msgstr "Повернути панораму вправо"
 msgid "PAN_CAMERA_UP"
 msgstr "Повернути панораму вгору"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Нітрогеназа"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Показати останні з усіх новин про зміни Thrive зараз"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} квдрлн."
+
 msgid "PAST_DEVELOPERS"
 msgstr "Колишні розробники"
 
@@ -5463,6 +5958,12 @@ msgstr "Зміни:"
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Оглянути повний лист змін цього релізу на [color=#3796e1][url={0}]GitHub[/url][/color]"
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr ""
 
 msgid "PATREON_TOOLTIP"
 msgstr "Відвідайте"
@@ -5534,6 +6035,12 @@ msgstr "Вартість фосфату:"
 msgid "PHOSPHATES_LEVELS"
 msgstr "Рівень фосфату"
 
+msgid "PHOTOFERROTROPHY"
+msgstr ""
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "PHOTOSYNTHESIS"
 msgstr "Фотосинтез"
 
@@ -5542,6 +6049,27 @@ msgstr "Фізичні умови"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "Фізичний опір"
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "Багато організмів продукують полісахариди, слизоподібну субстанцію, та слиз є одним з таких. Хоч багато видів використовують слиз для руху, деякі типи бактерій викидають ці речовини під високим тиском. Ці поросоми, наче ракетні двигуни, пхають клітину вперед з неймовірною швидкістю. Слиз також використовується для протидії хижакам, затримуючи їх у речовині, доступній для навігації лише організмам, що володіють поросомами."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "Багато організмів продукують полісахариди, слизоподібну субстанцію, та слиз є одним з таких. Хоч багато видів використовують слиз для руху, деякі типи бактерій викидають ці речовини під високим тиском. Ці поросоми, наче ракетні двигуни, пхають клітину вперед з неймовірною швидкістю. Слиз також використовується для протидії хижакам, затримуючи їх у речовині, доступній для навігації лише організмам, що володіють поросомами."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "Багато організмів продукують полісахариди, слизоподібну субстанцію, та слиз є одним з таких. Хоч багато видів використовують слиз для руху, деякі типи бактерій викидають ці речовини під високим тиском. Ці поросоми, наче ракетні двигуни, пхають клітину вперед з неймовірною швидкістю. Слиз також використовується для протидії хижакам, затримуючи їх у речовині, доступній для навігації лише організмам, що володіють поросомами."
 
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "Прикріпіть цю сторінку, щоб вона не зникла з поля зору після відкриття іншої сторінки"
@@ -5725,11 +6253,78 @@ msgstr "Швидкість біопроцесів"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Обробка об'єктів завантаження"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Процеси організму"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Процеси організму"
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "При"
 
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 msgid "PROCESS_INACTIVE"
 msgstr "НЕАКТИВНО"
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+msgid "PROCESS_LIVE"
+msgstr ""
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Опір тискові"
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "Тиск, якому надає перевагу ваш вид. Налаштовується як фіксована відстань між мінімальним та максимальним значенням. Якщо тиск в оточенні є поза межами відстані, ваш вид зазнає негативних ефектів. Змініть розмір відстані, вимкнувши прапорець під позвунками."
+
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_PANEL_EXPLANATION"
@@ -5744,8 +6339,39 @@ msgstr "Процеси організму"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Клітинні процеси"
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "Клітинні процеси"
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Швидкість біопроцесів"
+
+msgid "PROCESS_WAITING"
+msgstr ""
 
 msgid "PROGRAMMING_TEAM"
 msgstr "Команда програмістів"
@@ -5755,6 +6381,24 @@ msgstr "Команда з проджект менеджменту"
 
 msgid "PROTEINS"
 msgstr "Білки"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "Pull Requests / Програмування"
@@ -6019,6 +6663,12 @@ msgstr "Натисніть [thrive:input]help[/thrive:input], щоб перег�
 
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr "Відвідайте офіційний сайт Revolutionary Games"
+
+msgid "RHODOPSIN"
+msgstr ""
+
+msgid "RHODOPSIN_DESCRIPTION"
+msgstr ""
 
 msgid "RIGHT_ARROW"
 msgstr "→"
@@ -6846,11 +7496,23 @@ msgstr "Структурний"
 msgid "STRUCTURE"
 msgstr "Структури"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Ворота Піднесення"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Структури"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "Ворота Піднесення"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "Рій Дайсона"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "Структури"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "Потрібні для конструювання матеріали були видані"
@@ -6860,6 +7522,10 @@ msgstr "Хата мисливця-збирача"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "Конструювання: {0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Ворота Піднесення"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "Матеріали, необхідні для завершення конструювання: {0}"
@@ -6876,6 +7542,14 @@ msgstr "Центр суспільства"
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "Фабрика на паровій тязі"
 
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Структури"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Структури"
+
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "Успішно здійсніть ендосимбіоз"
 
@@ -6891,11 +7565,45 @@ msgstr "Результат показав успіх, але ID не повер�
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr "Суїцид"
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr ""
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "SUNLIGHT"
 msgstr "Сонячне світло"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Ті, що підтримали"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Група клітин"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Статистика Організму"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Енергія"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Енергія"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "Виживання"
@@ -6915,6 +7623,12 @@ msgstr "Перемкнути на вигляд верхньої камери"
 
 msgid "SYSREQ"
 msgstr "Кл.SysRq"
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
+msgstr ""
 
 #, fuzzy
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
@@ -7247,6 +7961,10 @@ msgstr "Перемкнути з'єднування"
 
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr "Перемкнути зв'язувальний режим. Торкніится інших клітин для створення колонії."
+
+#, fuzzy
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr "Перемкнутися між звичайним і температурним видом"
 
 #, fuzzy
 msgid "TOGGLE_DEBUG_CONSOLE"
@@ -10766,169 +11484,25 @@ msgstr "Приблизитись"
 msgid "ZOOM_OUT"
 msgstr "Віддалитись"
 
-#, fuzzy
-#~ msgid "WIKI_HEADING_EXTERNAL_PARTS"
-#~ msgstr "Ефекти"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "Мутації та очки мутації"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_STRUCTURAL_AND_PROTEIN_PARTS"
-#~ msgstr "Загальний редактор та стратегічні стадії"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TUTORIAL"
-#~ msgstr "Загальний редактор та стратегічні стадії"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_EXTERNAL_PARTS"
+#~ msgid "WIKI_ENVIRONMENTAL_CONDITIONS_THE_DAY/NIGHT_CYCLE"
 #~ msgstr ""
-#~ "На далекій чужій планеті еони вулканічної активності та метеоритних дощів призвели до нового феномену у Всесвіті.\n"
+#~ "[b]Цикл дня/ночі[/b] — це налаштування, яке можна ввімкнути в меню нової гри. Коли цикл дня/ночі ввімкнено, ділянки з [thrive:compound type=\"sunlight\"][/thrive:compound] циклічно змінюють рівень освітленості від [b]0[/b] до [b]100[/b] [b]%[/b] люкс протягом заданого проміжку часу (який також можна змінити в налаштуваннях).\n"
 #~ "\n"
-#~ "Життя.\n"
-#~ "\n"
-#~ "Примітивні мікроби живуть в глибоких областях океану. Ви останній спільний універсальний предок(ОСУП) на цій планеті.\n"
-#~ "\n"
-#~ "Щоб вижити в цьому суворуму світі, ви маєте збирати сполуки, які лише знайдете, та еволюціонувати протягом поколінь, аби конкурувати з іншими видами мікробів."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_INTRO"
-#~ msgstr ""
-#~ "На далекій чужій планеті еони вулканічної активності та метеоритних дощів призвели до нового феномену у Всесвіті.\n"
-#~ "\n"
-#~ "Життя.\n"
-#~ "\n"
-#~ "Примітивні мікроби живуть в глибоких областях океану. Ви останній спільний універсальний предок(ОСУП) на цій планеті.\n"
-#~ "\n"
-#~ "Щоб вижити в цьому суворуму світі, ви маєте збирати сполуки, які лише знайдете, та еволюціонувати протягом поколінь, аби конкурувати з іншими видами мікробів."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "[b]Дані про покращення органел:[/b]"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PROGRESSION_TUTORIAL"
-#~ msgstr "Вбито {0} / {1} мікробів"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_PARTS"
-#~ msgstr "Загальний редактор та стратегічні стадії"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_CONTROLS"
-#~ msgstr "Загальний редактор та стратегічні стадії"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_DISTRIBUTION"
-#~ msgstr "Загальний редактор та стратегічні стадії"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_EASTER_EGGS"
-#~ msgstr "Загальний редактор та стратегічні стадії"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_MODE"
-#~ msgstr "Загальний редактор та стратегічні стадії"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ONLINE_RESOURCES"
-#~ msgstr "Загальний редактор та стратегічні стадії"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TEAM_ORGANISATION"
-#~ msgstr "Загальний редактор та стратегічні стадії"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_DISTRIBUTION"
-#~ msgstr ""
-#~ "На далекій чужій планеті еони вулканічної активності та метеоритних дощів призвели до нового феномену у Всесвіті.\n"
-#~ "\n"
-#~ "Життя.\n"
-#~ "\n"
-#~ "Примітивні мікроби живуть в глибоких областях океану. Ви останній спільний універсальний предок(ОСУП) на цій планеті.\n"
-#~ "\n"
-#~ "Щоб вижити в цьому суворуму світі, ви маєте збирати сполуки, які лише знайдете, та еволюціонувати протягом поколінь, аби конкурувати з іншими видами мікробів."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_EASTER_EGGS"
-#~ msgstr "Мікробний редактор"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_INTRO"
-#~ msgstr ""
-#~ "На далекій чужій планеті еони вулканічної активності та метеоритних дощів призвели до нового феномену у Всесвіті.\n"
-#~ "\n"
-#~ "Життя.\n"
-#~ "\n"
-#~ "Примітивні мікроби живуть в глибоких областях океану. Ви останній спільний універсальний предок(ОСУП) на цій планеті.\n"
-#~ "\n"
-#~ "Щоб вижити в цьому суворуму світі, ви маєте збирати сполуки, які лише знайдете, та еволюціонувати протягом поколінь, аби конкурувати з іншими видами мікробів."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_TEAM_ORGANISATION"
-#~ msgstr "Нітрогеназа"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_CONTROLS"
-#~ msgstr ""
-#~ "На далекій чужій планеті еони вулканічної активності та метеоритних дощів призвели до нового феномену у Всесвіті.\n"
-#~ "\n"
-#~ "Життя.\n"
-#~ "\n"
-#~ "Примітивні мікроби живуть в глибоких областях океану. Ви останній спільний універсальний предок(ОСУП) на цій планеті.\n"
-#~ "\n"
-#~ "Щоб вижити в цьому суворуму світі, ви маєте збирати сполуки, які лише знайдете, та еволюціонувати протягом поколінь, аби конкурувати з іншими видами мікробів."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_INTRO"
-#~ msgstr ""
-#~ "На далекій чужій планеті еони вулканічної активності та метеоритних дощів призвели до нового феномену у Всесвіті.\n"
-#~ "\n"
-#~ "Життя.\n"
-#~ "\n"
-#~ "Примітивні мікроби живуть в глибоких областях океану. Ви останній спільний універсальний предок(ОСУП) на цій планеті.\n"
-#~ "\n"
-#~ "Щоб вижити в цьому суворуму світі, ви маєте збирати сполуки, які лише знайдете, та еволюціонувати протягом поколінь, аби конкурувати з іншими видами мікробів."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_MODE"
-#~ msgstr ""
-#~ "На далекій чужій планеті еони вулканічної активності та метеоритних дощів призвели до нового феномену у Всесвіті.\n"
-#~ "\n"
-#~ "Життя.\n"
-#~ "\n"
-#~ "Примітивні мікроби живуть в глибоких областях океану. Ви останній спільний універсальний предок(ОСУП) на цій планеті.\n"
-#~ "\n"
-#~ "Щоб вижити в цьому суворуму світі, ви маєте збирати сполуки, які лише знайдете, та еволюціонувати протягом поколінь, аби конкурувати з іншими видами мікробів."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_ONLINE_RESOURCES"
-#~ msgstr ""
-#~ "На далекій чужій планеті еони вулканічної активності та метеоритних дощів призвели до нового феномену у Всесвіті.\n"
-#~ "\n"
-#~ "Життя.\n"
-#~ "\n"
-#~ "Примітивні мікроби живуть в глибоких областях океану. Ви останній спільний універсальний предок(ОСУП) на цій планеті.\n"
-#~ "\n"
-#~ "Щоб вижити в цьому суворуму світі, ви маєте збирати сполуки, які лише знайдете, та еволюціонувати протягом поколінь, аби конкурувати з іншими видами мікробів."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_OVERVIEW"
-#~ msgstr "Мікробний редактор"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_MISCELLANEOUS"
-#~ msgstr "Нітрогеназа"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_STAGE_UI"
-#~ msgstr "Нітрогеназа"
+#~ "Це робить [b]фотосинтез[/b] значно менш надійним джерелом енергії та ускладнює виживання. Автотрофам, які використовують [thrive:compound type=\"sunlight\"][/thrive:compound], потрібно розвинути [b]запаси[/b] (наприклад, за допомогою [color=#3796e1][url=thriveopedia:vacuole]вакуолей[/url][/color]), щоб пережити ніч."
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"
 #~ msgstr "[b]Меланосоми[/b] є [color=#3796e1][url=thriveopedia:OrganellesRoot]органелами[/url][/color], що здійснюють [b]Радіосинтез[/b], який збирає енергію з радіації через накопичення її в меланіні."
+
+#, fuzzy
+#~ msgid "WIKI_HEADING_THE_DAY/NIGHT_CYCLE"
+#~ msgstr "Загальний редактор та стратегічні стадії"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Сполуки:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "З'їдений"
 
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "Ви не адаптовані до поточних умов оточення. Вартість осморегуляції {0}%, швидкість біопроцесів {1}%, здоров'я {2}%"
@@ -11491,9 +12065,6 @@ msgstr "Віддалитись"
 #~ msgid "CONFIRM_NORMAL"
 #~ msgstr "Підтвердити"
 
-#~ msgid "DO_NOT_SHOW_AGAIN"
-#~ msgstr "Більше не нагадувати про це"
-
 #~ msgid "STUFF_AT"
 #~ msgstr "Нахилити на {0:F1}, {1:F1}:"
 
@@ -11508,9 +12079,6 @@ msgstr "Віддалитись"
 
 #~ msgid "HOLD_FOR_CURSOR"
 #~ msgstr "Утримуйте TODO: введення для курсору"
-
-#~ msgid "INVULNERABLE_TO_ENGULFMENT"
-#~ msgstr "Невразливий до поглинання"
 
 #, fuzzy
 #~ msgid "AUTO_GPU_NAME"
@@ -11606,3 +12174,7 @@ msgstr "Віддалитись"
 #~ "Ви також можете змінювати й інші властивості свого виду, в інших панелях клітинного редактору.\n"
 #~ "\n"
 #~ "Щоб продовжити, виберіть органелу з панелі зліва (цитоплазма– чудовий початок. Потім ЛКМ клацніть по гексу(шестикутнику) показаному на екрані та додайте органелу до вашого виду."
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Мікробна стадія"

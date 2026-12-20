@@ -15,23 +15,81 @@ uniform sampler2D normal2Texture;
 uniform sampler2D dissolveTexture : source_color;
 uniform float dissolveValue : hint_range(0, 1) = 0.0f;
 
+// Local perimeter point and outward normal scaled to the cell's effective radius.
+uniform vec4 ruptureSite = vec4(0.0);
+uniform vec2 ruptureCenter = vec2(0.0);
+
 uniform float healthFraction : hint_range(0, 1) = 0.5f;
 uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
+// RGB is reflected light in linear space, W is photosynthetic area / total cell area.
+uniform vec4 cellPigment = vec4(0.0);
+uniform vec4 restingTint : source_color = vec4(1.0);
+
+uniform bool opticalSurface = true;
+uniform float cytoplasmStrength : hint_range(0.0, 1.0) = 0.7f;
+global uniform float microbeFluorescence;
+
+#include "res://shaders/Cytoplasm.gdshaderinc"
+
+#include "res://shaders/Filament.gdshaderinc"
+
+// Rest coordinates keep the lips and the opening together on moving, articulated cells.
+vec2 woundCoordinates(vec2 p, float width) {
+    vec2 normal = ruptureSite.zw / width;
+    vec2 relative = (p - ruptureSite.xy) / width;
+    return vec2(dot(relative, vec2(-normal.y, normal.x)), -dot(relative, normal));
+}
+
+float pressurePulse(float t) {
+    return smoothstep(0.0, 0.084, t) * (1.0 - smoothstep(0.093, 0.16, t));
+}
+
 void vertex(){
+    vec2 restPosition = VERTEX.xz;
+    float t = dissolveValue;
+    float width = length(ruptureSite.zw);
+    if (width > 0.0 && t > 0.0) {
+        vec2 wound = woundCoordinates(restPosition, width);
+        vec2 outward = ruptureSite.zw / width;
+        vec2 tangent = vec2(-outward.y, outward.x);
+        float local = exp(-dot(wound, wound) * 5.8);
+        float bulge = pressurePulse(t) * local;
+        float opening = smoothstep(0.085, 0.18, t);
+        float collapse = smoothstep(0.115, 0.64, t);
+        vec2 p = (restPosition - ruptureCenter) / width;
+        float fold = sin(8.0 * p.x + 2.0 * p.y + 1.2 * collapse + 1.3 * sin(4.0 * p.y));
+        float crease = sin(14.0 * dot(p, tangent) + 3.0 * fold);
+
+        // Inflate one patch, then pull its two edges apart as the cell loses pressure.
+        VERTEX.xz += width * (outward * (0.34 * bulge - 0.09 * opening * local)
+            + tangent * (0.11 * opening * local * smoothstep(0.0, 0.32, abs(wound.x)) * sign(wound.x)));
+        VERTEX.y *= 1.0 + 0.48 * bulge;
+        VERTEX.xz -= collapse * width * (0.11 * p + 0.13 * tangent * dot(p, tangent)
+            + 0.13 * outward + normalize(p + vec2(0.0001)) * (0.039 * fold + 0.018 * crease));
+        VERTEX.y *= 1.0 - collapse * (0.79 + 0.085 * fold + 0.05 * crease);
+        NORMAL.xz += outward * bulge * 0.44 + collapse * (0.17 * tangent * crease + 0.21 * outward * fold);
+    }
+    float slope = bendFilament(VERTEX);
+    vec2 axis = filamentFrame.xy;
+    vec2 side = vec2(-axis.y, axis.x);
+    NORMAL.xz -= axis * (slope * dot(NORMAL.xz, side));
+    TANGENT.xz += side * (slope * dot(TANGENT.xz, axis));
     vec3 worldVertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     float size = length(VERTEX);
     float modelHeight = abs(VERTEX.y);
     float scaledModelHeight = modelHeight * length(MODEL_MATRIX[1].xyz);
 
     // Copy non-distorted vertex for normal map
-    UV2 = VERTEX.xz * -0.07f;
+    UV2 = restPosition * -0.07f;
 
     // Any changes to this must be matched in EngulfEffect.gdshader
     VERTEX.x += sin(worldVertex.z * movementWigglyNess + TIME / 4.0f) / 10.f
         * wigglyNess * size;
     VERTEX.z += sin(worldVertex.x * movementWigglyNess - TIME / 4.0f) / 10.f
         * wigglyNess * size;
+
+    cellPosition = filamentFrame.w > 0.0 ? restPosition : VERTEX.xz;
 
     float verticalAngle = NODE_POSITION_WORLD.z * movementWigglyNess * 0.25f
         + wigglyNess * worldVertex.z * 1.5f + TIME / 4.0f;
@@ -62,8 +120,21 @@ float fresnel(float power, vec3 normal, vec3 view)
     return clamp(pow(((1.0f - clamp(dot(normal, view), 0.1f, 1.0f)) * 0.85f + 0.15f) * 3.85f, power), 0.1f, 1.0f);
 }
 
+// One soft granule per randomly populated tile. Leave enough space around each centre
+// for the whole granule so we never need to sample neighbouring tiles.
+float granules(vec2 position, float footprint)
+{
+    vec3 random = tileRandom(position);
+    vec2 offset = fract(position) - mix(vec2(0.18f), vec2(0.82f), random.xy);
+    float size = mix(0.05f, 0.14f, random.z);
+    float distanceToCentre = length(offset);
+    float blur = min(0.04f, 0.015f + 0.2f * footprint);
+    float body = 1.0f - smoothstep(size - blur, size + blur, distanceToCentre);
+    float glint = 1.0f - smoothstep(0.0f, size + blur, length(offset + size * vec2(0.3f, -0.3f)));
+    return (body * 0.32f + glint) * smoothstep(0.35f, 0.77f, random.z);
+}
+
 void fragment(){
-    vec4 albedo = texture(albedoTexture, UV);
     const float blendAmount = 0.4f;
 
     vec4 normalmap1 = texture(normalTexture, UV);
@@ -78,9 +149,31 @@ void fragment(){
     NORMAL_MAP = normalMix;
     NORMAL_MAP_DEPTH = 0.5f;
 
-    vec4 damaged = texture(damagedTexture, UV);
+    // FinishMesh maps the equator to a circle of radius 0.49, even on elongated cells.
+    // Bend the pigment pattern inside the membrane without sampling through transparent organelles.
+    float radius = length(UV - vec2(0.5f)) / 0.49f;
+    vec2 pigmentUV = UV;
+    if (opticalSurface) {
+        pigmentUV += scaledNormal2.xy * 0.012f * (1.0f - radius);
+    }
+
+    vec4 albedo = texture(albedoTexture, pigmentUV);
+    vec4 damaged = texture(damagedTexture, pigmentUV);
+    vec3 bodyTint = tint.rgb;
+    float bloom = 0.0;
+    if (cellPigment.w > 0.0) {
+        // Keep damage and signalling flashes visible as the animated tint leaves its resting value.
+        float flash = smoothstep(0.01, 0.45, distance(tint.rgb, restingTint.rgb));
+        bloom = (0.38 + 0.62 * sqrt(cellPigment.w)) * (1.0 - flash);
+        vec3 reflected = cellPigment.rgb;
+        reflected /= max(max(reflected.r, reflected.g), reflected.b);
+        // Emphasise the dominant bands after mixing, as on the photosynthetic organelles.
+        reflected = mix(reflected, reflected * reflected, 0.58);
+        bodyTint = mix(bodyTint, reflected, (0.72 + 0.25 * bloom) * (1.0 - flash));
+    }
+
     vec4 final = ((albedo * healthFraction) +
-        (damaged * (1.0f - healthFraction))) * tint;
+        (damaged * (1.0f - healthFraction))) * vec4(bodyTint, tint.a);
 
     vec4 dissolveTex = texture(dissolveTexture, UV);
 
@@ -103,8 +196,140 @@ void fragment(){
     adjustedNormals = normalize(mix(NORMAL, adjustedNormals, clamp(0.3f * wigglyNess, 0.0f, 0.2f)));
 
     ALBEDO = final.rgb;
-    ALPHA = fresnel((2.0f + clamp(1.5f * wigglyNess, 0.0f, 1.0f)), adjustedNormals, adjustedView) * round(cutoff);
     METALLIC = 0.0f;
-    ROUGHNESS = 0.5f;
-    SPECULAR = 1.0f;
+    if (opticalSurface) {
+        // Grazing rays travel through more material. Keep fine ripples out of the silhouette.
+        float grazing = 1.0f - clamp(dot(adjustedNormals, adjustedView), 0.0f, 1.0f);
+        float thickness = smoothstep(0.06f, 0.84f, 0.45f * radius + 0.55f * grazing);
+        float rim = smoothstep(0.52f, 0.96f, radius);
+        vec2 detail = texture(normal2Texture, UV2 * 5.0f).xy * 2.0f - 1.0f;
+        float grain = clamp(dot(detail + scaledNormal2.xy, vec2(0.65f, 0.35f)), -1.0f, 1.0f);
+
+        // A narrow reflective lip and a softer inner band give the boundary depth at close range.
+        float innerBand = 4.0f * thickness * (1.0f - thickness);
+        vec3 scatter = sqrt(max(final.rgb, vec3(0.0f)));
+        ALBEDO *= 1.0f - 0.24f * thickness + 0.35f * grain;
+        ALBEDO = mix(ALBEDO, scatter, 0.65f * rim);
+        EMISSION = scatter * (0.045f * innerBand + 0.22f * rim * rim) * (1.0f + grain * 0.8f);
+        ALPHA = mix(0.24f, 0.88f, thickness) + 0.11f * rim + 0.14f * innerBand;
+        NORMAL_MAP.xy += 0.19f * detail;
+        NORMAL_MAP_DEPTH = 0.46f - 0.12f * rim;
+        ROUGHNESS = 0.41f - 0.12f * rim + 0.10f * grain + 0.13f * (1.0f - healthFraction);
+        SPECULAR = 0.65f;
+
+        // A cobalt band through the cell cortex narrows to cyan at the optical edge.
+        // Break up the outline with the membrane's existing surface detail.
+        float response = microbeFluorescence * (1.0f + 0.52f * grain);
+        float edge = smoothstep(0.82f, 1.0f, radius) * (0.24f + 0.76f * grazing);
+        EMISSION += response * (vec3(0.004f, 0.105f, 0.48f) * (rim + 0.24f * innerBand)
+            + vec3(0.035f, 0.86f, 1.12f) * edge);
+
+        // Use deformed positions to keep currents aligned with the organelles as
+        // the membrane flexes. Fade small structures before they become subpixel.
+        float pixel = length(fwidth(cellPosition));
+        float visibility = cytoplasmStrength * (1.0 - smoothstep(0.11, 0.29, pixel))
+            * (1.0 - smoothstep(0.52, 0.81, radius)) * (1.0 - smoothstep(0.28, 0.82, grazing));
+        float packing = max(compactCytoplasm, 0.88 * bloom) * min(1.0, 1.5 * cytoplasmStrength)
+            * (0.56 + 0.44 * healthFraction)
+            * (1.0 - smoothstep(0.20, 0.42, pixel));
+        if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0) {
+            float remaining = 1.0 - smoothstep(0.10, 0.43, dissolveValue);
+            visibility *= remaining;
+            packing *= remaining;
+        }
+        EMISSION += packing * scatter * smoothstep(0.63, 0.83, radius) * (0.48 + 0.16 * grain);
+        packing *= (1.0 - smoothstep(0.47, 0.67, radius - 0.065 * bloom)) * (1.0 - smoothstep(0.38, 0.86, grazing));
+        if (visibility > 0.0 || packing > 0.0) {
+            float time = TIME + cytoplasmPhase;
+            float freeSpace;
+            vec2 inertia;
+            vec2 flow = currentOffset(cellPosition, time, freeSpace, inertia);
+            inertia *= 1.0 - 0.58 * smoothstep(0.36, 0.82, radius);
+            vec2 local = cellPosition + cytoplasmPhase * vec2(2.71, -1.49);
+            // Leave a narrow clear zone between the packed material and the reflective edge.
+            if (packing > 0.0) {
+                float amount = packing * mix(0.22 + 0.18 * bloom, 1.0, freeSpace);
+                vec2 body = local + 0.36 * flow + 0.44 * inertia;
+                vec3 content = packedInterior(body, pixel, radius, bodyTint, bloom);
+                ALBEDO = mix(ALBEDO, content, amount);
+                EMISSION += amount * (0.16 * content + 0.009 * scatter);
+                ALPHA += (1.0 - ALPHA) * amount * 0.86;
+            }
+
+            if (visibility > 0.0) {
+                if (dot(nucleoidFrame.zw, nucleoidFrame.zw) > 0.0) {
+                    vec3 dna = nucleoid(cellPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
+                    float strength = visibility * (0.61 + 0.39 * freeSpace);
+                    vec3 thread = mix(vec3(0.57, 0.85, 1.0), sqrt(bodyTint), 0.33);
+                    ALBEDO *= 1.0 - strength * (0.64 * dna.y + 0.36 * dna.z);
+                    EMISSION += strength * thread * (0.62 * dna.x + 0.045 * dna.z);
+                    ALPHA += (1.0 - ALPHA) * strength * min(1.0, dna.x + 0.3 * dna.z);
+                }
+
+                vec2 current = (local + flow + 0.74 * inertia) * 5.18;
+                float footprint = pixel * 5.18;
+                float nearLayer = granules(current + TIME * vec2(0.22f, -0.14f), footprint);
+                vec2 farPosition = current.yx * 1.63f + vec2(8.7f, 5.3f) - TIME * 0.17f;
+                float farLayer = granules(farPosition, footprint * 1.63f) * (1.0f - smoothstep(0.10f, 0.32f, footprint));
+                float density = textureLod(dissolveTexture, current * 0.045f + TIME * 0.004f, 0.0f).r;
+                float depth = visibility * (1.0 - smoothstep(0.16, 0.54, footprint)) * (0.42 + 0.58 * freeSpace);
+                float particles = (nearLayer + 0.48f * farLayer) * smoothstep(0.16f, 0.65f, density);
+                EMISSION += scatter * depth * (0.43f * particles + 0.08f * density);
+                EMISSION += vec3(0.04f, 0.55f, 1.0f) * microbeFluorescence * depth *
+                    (1.3f * particles + 0.15f * density);
+                ALPHA += (1.0f - ALPHA) * depth * (0.18f * particles + 0.12f * density);
+
+                vec4 vesicle = inclusions(local + flow + inertia + time * vec2(-0.14, 0.071), pixel, true);
+                vec4 slow = inclusions((local.yx + flow.yx * 0.42 + inertia.yx * 0.56) * 1.18 +
+                    time * vec2(0.027, 0.035), pixel * 1.18, false);
+                float cover = visibility * freeSpace;
+                float weight = cover * max(vesicle.a, slow.a);
+                vec3 light = vesicle.rgb * vesicle.a + slow.rgb * slow.a * (1.0 - vesicle.a);
+                ALBEDO *= 1.0 - 0.69 * weight;
+                ALPHA += (1.0 - ALPHA) * weight;
+                EMISSION += cover * light;
+            }
+        }
+    } else {
+        ALPHA = fresnel(2.0f + clamp(1.5f * wigglyNess, 0.0f, 1.0f), adjustedNormals, adjustedView);
+        ROUGHNESS = 0.5f;
+        SPECULAR = 1.0f;
+    }
+    float width = length(ruptureSite.zw);
+    if (width > 0.0) {
+        float t = dissolveValue;
+        vec2 wound = woundCoordinates(UV2 / -0.07, width);
+        float bulge = pressurePulse(t) * exp(-dot(wound, wound) * 5.8);
+        float opening = smoothstep(0.085, 0.18, t);
+        float collapse = smoothstep(0.115, 0.64, t);
+
+        // A widening, crooked split starts at the edge. The lips remain opaque longer than the film.
+        float seam = wound.x + 0.079 * sin(8.0 * wound.y) + 0.014 * sin(24.0 * wound.y);
+        float depth = max(wound.y, 0.0);
+        float torn = abs(seam) + 0.24 * depth + 0.14 * depth * depth + 0.032 * (dissolveTex.r - 0.5);
+        float gap = torn - 0.205 * opening;
+        float aa = clamp(fwidth(gap), 0.006, 0.07);
+        float lip = opening * (1.0 - smoothstep(0.006, 0.029 + aa, abs(gap)));
+        float curl = opening * exp(-140.0 * gap * gap);
+        float glint = 0.62 + 0.38 * sin(13.0 * wound.y + 4.0 * seam + 2.5 * normalmap2.x);
+        float rim = smoothstep(0.68, 0.99, radius);
+        vec2 p = (UV2 / -0.07 - ruptureCenter) / width;
+        float fold = 8.0 * p.x + 2.0 * p.y + 1.2 * collapse + 1.3 * sin(4.0 * p.y);
+        float ridge = smoothstep(0.86, 1.0, sin(fold + 0.45 * normalmap2.x));
+        float crease = smoothstep(0.92, 1.0, sin(fold - 0.65 + 0.36 * normalmap2.x));
+        float film = 0.5 + 0.5 * sin(4.0 * p.y + 1.7 * sin(3.0 * p.x));
+        vec3 pearl = mix(vec3(0.55, 0.80, 0.87), sqrt(max(tint.rgb, vec3(0.0))), 0.36);
+
+        ALBEDO = mix(ALBEDO, pearl * (0.28 + 0.38 * rim + 0.16 * ridge * film), collapse);
+        ALBEDO *= 1.0 - 0.46 * (curl - lip) - 0.12 * crease * collapse;
+        EMISSION *= 1.0 - 0.88 * collapse;
+        EMISSION += pearl * (0.27 * bulge + 0.41 * lip * glint + collapse * (0.17 * rim + 0.045 * ridge * film));
+        ROUGHNESS = mix(ROUGHNESS, 0.22, max(bulge, lip));
+        ALPHA = mix(ALPHA, 0.09 + 0.49 * rim + 0.085 * ridge * film + 0.048 * crease, collapse);
+        ALPHA = mix(ALPHA, 0.90, max(mix(curl, lip, 0.76), bulge));
+        ALPHA *= mix(1.0, smoothstep(-aa, aa, gap), smoothstep(0.085, 0.102, t));
+        ALPHA *= 1.0 - smoothstep(0.71, 1.0, t);
+    } else {
+        ALPHA *= round(cutoff);
+    }
 }

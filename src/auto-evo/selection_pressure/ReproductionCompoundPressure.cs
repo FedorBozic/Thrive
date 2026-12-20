@@ -7,6 +7,9 @@ public class ReproductionCompoundPressure : SelectionPressure
 {
     public const ushort SERIALIZATION_VERSION = 1;
 
+    internal const float ReferenceGrowthInterval = (Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
+        Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES) / Constants.MICROBE_REPRODUCTION_FREE_COMPOUNDS;
+
     // Needed for translation extraction
     // ReSharper disable ArrangeObjectCreationWhenTypeEvident
     private static readonly LocalizedString NameString = new LocalizedString("MICHE_REPRODUCTION_COMPOUND_USAGE");
@@ -46,6 +49,9 @@ public class ReproductionCompoundPressure : SelectionPressure
     public override ArchiveObjectType ArchiveObjectType =>
         (ArchiveObjectType)ThriveArchiveObjectType.ReproductionCompoundPressure;
 
+    // Only set on an isolated laboratory pressure. Saved and ordinary game pressures use current rules.
+    internal bool LegacyAmmonia { get; init; }
+
     public static ReproductionCompoundPressure ReadFromArchive(ISArchiveReader reader, ushort version,
         int referenceId)
     {
@@ -68,7 +74,7 @@ public class ReproductionCompoundPressure : SelectionPressure
 
     public override float Score(Species species, Patch patch, SimulationCache cache)
     {
-        float nominalStorageCapacity;
+        float storageCapacity;
 
         var microbeBaseHexSize = 0.0f;
         var microbeCanEngulf = false;
@@ -77,13 +83,13 @@ public class ReproductionCompoundPressure : SelectionPressure
 
         if (species is MicrobeSpecies microbeSpecies)
         {
-            nominalStorageCapacity = microbeSpecies.NominalStorageCapacity;
+            storageCapacity = cache.GetStorageCapacity(microbeSpecies, compound);
             microbeBaseHexSize = cache.GetBaseHexSizeForSpecies(microbeSpecies);
             microbeCanEngulf = microbeSpecies.CanEngulf;
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {
-            nominalStorageCapacity = multicellularSpecies.GetStorageCapacities(cache.WorldSettings).Nominal;
+            storageCapacity = multicellularSpecies.GetStorageCapacities(cache.WorldSettings).Nominal;
         }
         else
         {
@@ -97,14 +103,14 @@ public class ReproductionCompoundPressure : SelectionPressure
 
         if (patch.Biome.AverageCompounds.TryGetValue(compound, out var compoundData))
         {
-            compoundAmount += compoundData.Density * compoundData.Amount;
+            compoundAmount += (float)MarineChemistry.DissolvedStock(compound, compoundData);
         }
 
         var speed = cache.GetSpeedForSpecies(species);
         var score = MathF.Pow(speed, 0.6f);
 
         // Diminishing returns on storage
-        var capacitiesScore = (MathF.Pow(nominalStorageCapacity + 1, 0.8f) - 1) * 1.25f;
+        var capacitiesScore = (MathF.Pow(storageCapacity + 1, 0.8f) - 1) * 1.25f;
         score += capacitiesScore;
 
         // Bonus from chemoreceptor
@@ -121,8 +127,9 @@ public class ReproductionCompoundPressure : SelectionPressure
         chemoreceptorScore *= aggressionPenaltyMultiplier * fearPenaltyMultiplier;
 
         // modify score by how much compound is available for collection
-        score *= compoundAmount;
-        chemoreceptorScore *= compoundAmount;
+        float uptake = species is MicrobeSpecies cellSpecies ? cellSpecies.Physiology.UptakeFactor : 1;
+        score *= compoundAmount * uptake;
+        chemoreceptorScore *= compoundAmount * uptake;
 
         // Precompute some scores to only resolve once.
         var speedScore = MathF.Pow(speed, 0.4f);
@@ -188,8 +195,8 @@ public class ReproductionCompoundPressure : SelectionPressure
                     chunkChemoreceptorScore *= Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER;
 
                     // cloud compound collection is reduced if you are chasing prey instead
-                    chunkScore *= aggressionPenaltyMultiplier;
-                    chunkChemoreceptorScore *= aggressionPenaltyMultiplier;
+                    chunkScore *= aggressionPenaltyMultiplier * uptake;
+                    chunkChemoreceptorScore *= aggressionPenaltyMultiplier * uptake;
                 }
                 else
                 {
@@ -228,19 +235,32 @@ public class ReproductionCompoundPressure : SelectionPressure
         finalScore += score * (1 - activityScore * focusScore) *
             Constants.AUTO_EVO_PASSIVE_COMPOUND_COLLECTION_FRACTION;
 
-        // Score from organelles that produce this compound
-        foreach (var process in cache.GetActiveProcessList(species))
+        float required = cache.GetTotalReproductionCost(species)[compound];
+
+        // A carbon source and nitrogenase can share the same ATP budget. Count the
+        // ammonia that could be made during one reference growth interval, up to the
+        // amount this cell needs to divide. No compound is awarded by this estimate.
+        if (compound == Compound.Ammonia && !LegacyAmmonia)
         {
-            if (process.Process.Outputs.TryGetValue(compoundDefinition, out var producedCompoundAmount))
+            finalScore += Math.Min(required,
+                FeasibleAmmonia(species, patch, cache) * ReferenceGrowthInterval);
+        }
+        else
+        {
+            // Score from organelles that produce this compound
+            foreach (var process in cache.GetActiveProcessList(species))
             {
-                finalScore += producedCompoundAmount * Constants.AUTO_EVO_REPRODUCTION_COMPOUND_PRODUCTION_SCORE;
+                if (process.Process.Outputs.TryGetValue(compoundDefinition, out var producedCompoundAmount))
+                    finalScore += producedCompoundAmount * Constants.AUTO_EVO_REPRODUCTION_COMPOUND_PRODUCTION_SCORE;
             }
         }
 
         // Take into account how much compound the species needs to collect
-        finalScore /= cache.GetTotalReproductionCost(species)[compound] * mildingModifier;
+        finalScore /= required * mildingModifier;
 
-        return finalScore;
+        return species is MicrobeSpecies { IsBacteria: true } bacterium ?
+            finalScore * bacterium.Morphology.GrowthFactor :
+            finalScore;
     }
 
     public override float GetEnergy(Patch patch)
@@ -262,5 +282,56 @@ public class ReproductionCompoundPressure : SelectionPressure
     public override string ToString()
     {
         return $"{Name} ({compoundDefinition.Name})";
+    }
+
+    internal static float FeasibleAmmonia(Species species, Patch patch, SimulationCache cache)
+    {
+        var ammonia = SimulationParameters.GetCompound(Compound.Ammonia);
+        float output = 0;
+        float demand = 0;
+        foreach (var process in cache.GetActiveProcessList(species))
+        {
+            if (!process.Process.Outputs.TryGetValue(ammonia, out var produced))
+                continue;
+
+            var biome = patch.Biome;
+            var speed = cache.GetProcessMaximumSpeed(process,
+                cache.GetEnvironmentalTolerances(species, biome).ProcessSpeedModifier, biome,
+                cache.GetSelfSupplyLimits(species, biome));
+            output += speed.CurrentSpeed * produced;
+            demand += speed.ATPConsumption;
+        }
+
+        if (output <= 0 || demand <= 0)
+            return output;
+
+        var balance = cache.GetEnergyBalanceForSpecies(species, patch.Biome);
+        float production = balance.TotalProduction;
+        if (species is MicrobeSpecies { IsBacteria: true, Morphology.OrganicShare: > 0 })
+        {
+            // Organic uptake and environmental glucose use the same catabolic machinery.
+            // The import scores are already limited by stock, processing and transport.
+            float organic = DissolvedOrganicPressure.ImportScore(species, patch, cache, false) +
+                DissolvedOrganicPressure.ImportScore(species, patch, cache, true);
+            production = Math.Max(production, organic / DissolvedOrganicPressure.EnergyPerCatabolicCapacity);
+        }
+
+        // The stationary balance already includes the ATP cost of all fixation reactions.
+        // Reserve other costs once, then scale the reactions together by the remaining ATP.
+        float consumption = balance.TotalConsumptionStationary + balance.TotalMovement *
+            (species.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY);
+        return SupportedOutput(output, demand, production, consumption);
+    }
+
+    internal static float SupportedOutput(float output, float demand, float production, float consumption)
+    {
+        if (!float.IsFinite(output) || !float.IsFinite(demand) || !float.IsFinite(production) ||
+            !float.IsFinite(consumption) || output <= 0 || demand <= 0)
+        {
+            return 0;
+        }
+
+        float available = production - Math.Max(0, consumption - demand);
+        return output * Math.Clamp(available / demand, 0, 1);
     }
 }

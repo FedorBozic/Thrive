@@ -123,6 +123,9 @@ public partial class OptionsMenu : ControlWithInput
     private OptionButton colourblindSetting = null!;
 
     [Export]
+    private ColorPickerButton interfaceAccentPicker = null!;
+
+    [Export]
     private OptionButton shadowResolutionSetting = null!;
 
     [Export]
@@ -704,6 +707,8 @@ public partial class OptionsMenu : ControlWithInput
         maxFramesPerSecond.Selected = MaxFPSValueToIndex(settings.MaxFramesPerSecond);
         upscalingSharpening.Value = settings.UpscalingSharpening;
         colourblindSetting.Selected = settings.ColourblindSetting;
+        interfaceAccentPicker.Color = Color.FromString(settings.InterfaceAccent,
+            new Color(Settings.DEFAULT_INTERFACE_ACCENT));
         chromaticAberrationSlider.Value = settings.ChromaticAmount;
         chromaticAberrationSlider.Editable = settings.ChromaticEnabled || !DisableInactiveSliders;
         controllerPromptType.Selected = ControllerPromptTypeToIndex(settings.ControllerPromptType);
@@ -2228,6 +2233,15 @@ public partial class OptionsMenu : ControlWithInput
         Settings.Instance.ColourblindSetting.Value = index;
         Settings.Instance.ApplyGraphicsSettings();
 
+        UpdateResetSaveButtonState();
+    }
+
+    private void OnInterfaceAccentChanged(Color colour)
+    {
+        if (isProgrammaticControlUpdateInProgress)
+            return;
+
+        Settings.Instance.InterfaceAccent.Value = colour.ToHtml(false);
         UpdateResetSaveButtonState();
     }
 

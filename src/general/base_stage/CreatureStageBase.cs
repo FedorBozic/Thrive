@@ -391,7 +391,7 @@ public partial class CreatureStageBase<TPlayer, TSimulation> : StageBase, ICreat
     {
         var playerSpecies = GameWorld.PlayerSpecies;
         GameWorld.AlterSpeciesPopulationInCurrentPatch(playerSpecies,
-            Constants.PLAYER_REPRODUCTION_POPULATION_GAIN_CONSTANT,
+            Constants.PLAYER_REPRODUCTION_DENSITY_FRACTION,
             Localization.Translate("PLAYER_REPRODUCED"),
             false, Constants.PLAYER_REPRODUCTION_POPULATION_GAIN_COEFFICIENT);
     }
@@ -452,9 +452,9 @@ public partial class CreatureStageBase<TPlayer, TSimulation> : StageBase, ICreat
     {
         GD.Print("The player has died");
 
-        // Decrease the population by the constant for the player dying
+        // Charge a fraction of the opening density for the player dying
         GameWorld.AlterSpeciesPopulationInCurrentPatch(GameWorld.PlayerSpecies,
-            Constants.PLAYER_DEATH_POPULATION_LOSS_CONSTANT,
+            Constants.PLAYER_DEATH_DENSITY_FRACTION,
             Localization.Translate("PLAYER_DIED"),
             true, Constants.PLAYER_DEATH_POPULATION_LOSS_COEFFICIENT
             / GameWorld.WorldSettings.PlayerDeathPopulationPenalty);
@@ -530,11 +530,11 @@ public partial class CreatureStageBase<TPlayer, TSimulation> : StageBase, ICreat
     {
         playerExtinctInCurrentPatch = false;
 
-        // Decrease the population by the constant for the player dying out in a patch
+        // Charge a fraction of the opening density for the player dying out in a patch
         // If the player does not have sufficient population in the new patch then the population drops to 0 and
         // they have to select a new patch if they die again.
         GameWorld.AlterSpeciesPopulationInCurrentPatch(GameWorld.PlayerSpecies,
-            Constants.PLAYER_PATCH_EXTINCTION_POPULATION_LOSS_CONSTANT,
+            Constants.PLAYER_PATCH_EXTINCTION_DENSITY_FRACTION,
             Localization.Translate("EXTINCT_IN_PATCH"),
             true, Constants.PLAYER_PATCH_EXTINCTION_POPULATION_LOSS_COEFFICIENT
             / GameWorld.WorldSettings.PlayerDeathPopulationPenalty);

@@ -67,16 +67,25 @@ public class MeteorImpactEvent : IWorldEffect
     public void OnTimePassed(double elapsed, double totalTimePassed)
     {
         FinishEvent();
-        TryToTriggerEvent();
+        TryToTriggerEvent(totalTimePassed);
     }
 
-    private void TryToTriggerEvent()
+    private void TryToTriggerEvent(double totalTimePassed)
     {
         if (!AreConditionsMet())
             return;
 
         ChooseAffectedPatches();
         ChooseMeteorType();
+
+        // Impacts run after uptake in Auto-Evo. Do not recreate the primordial glucose niche
+        // or announce a glucose delivery once the world can no longer retain free sugars.
+        if (selectedMeteor?.VisualEffect == PatchEventTypes.MeteorGlucoseImpact &&
+            GlucoseReductionEffect.RemainingSupply(targetWorld, totalTimePassed) <= 0)
+        {
+            affectedPatchesIds.Clear();
+            return;
+        }
 
         foreach (var patch in targetWorld.Map.Patches.Values)
         {

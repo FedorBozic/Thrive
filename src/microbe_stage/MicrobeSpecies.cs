@@ -10,10 +10,17 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 10;
+
+    // One biomass unit is the construction budget of an ancestral sphere with one cytoplasm.
+    private const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
+        Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES + 2;
 
     private readonly Dictionary<BiomeConditions, Dictionary<Compound, (float TimeToFill, float Storage)>>
         cachedFillTimes = new();
+
+    private MorphologySettings morphology;
+    private bool isBacteria;
 
     public MicrobeSpecies(uint id, string genus, string epithet) : base(id, genus, epithet)
     {
@@ -36,16 +43,32 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         foreach (var organelle in withCellDefinition.ModifiableOrganelles)
         {
-            Organelles.AddFast(organelle, workMemory1, workMemory2);
+            Organelles.AddFast(organelle.Clone(), workMemory1, workMemory2);
         }
 
         MembraneType = withCellDefinition.MembraneType;
         MembraneRigidity = withCellDefinition.MembraneRigidity;
+        Morphology = (withCellDefinition as MicrobeSpecies)?.Morphology ?? default;
+        if (withCellDefinition is MicrobeSpecies microbe)
+        {
+            History = microbe.History;
+            ColonySize = microbe.ColonySize;
+            CompactColony = microbe.CompactColony;
+        }
+
         SpeciesColour = withCellDefinition.Colour;
         IsBacteria = withCellDefinition.IsBacteria;
     }
 
-    public bool IsBacteria { get; set; }
+    public bool IsBacteria
+    {
+        get => isBacteria;
+        set
+        {
+            isBacteria = value;
+            Organelles.SetBacterialShape(value ? morphology : null);
+        }
+    }
 
     /// <summary>
     ///   Needs to be set before using this class
@@ -53,6 +76,47 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     public MembraneType MembraneType { get; set; } = null!;
 
     public float MembraneRigidity { get; set; }
+
+    public MorphologySettings Morphology
+    {
+        get => morphology;
+        set
+        {
+            morphology = value;
+            if (isBacteria)
+                Organelles.SetBacterialShape(value);
+        }
+    }
+
+    public BiochemicalHistory History { get; set; }
+
+    public BacterialPhysiology Physiology => IsBacteria ?
+        BacterialPhysiology.Calculate(Organelles.Organelles, Morphology) :
+        BacterialPhysiology.Unrestricted;
+
+    /// <summary>
+    ///   Cached construction cost including expressed machinery. Single cells add their organelles
+    ///   directly and never require the temporary composition dictionary used by multicellular species.
+    /// </summary>
+    public IReadOnlyDictionary<Compound, float> TotalReproductionCost
+    {
+        get
+        {
+            Dictionary<Compound, float>? workMemory = null;
+            return GetTotalReproductionCost(ref workMemory);
+        }
+    }
+
+    /// <summary>
+    ///   Relative structural biomass of a newborn cell. Includes its expressed machinery once.
+    ///   Stored compounds and partly grown daughters are transient and excluded.
+    /// </summary>
+    public float BiomassPerCell => (TotalReproductionCost.GetValueOrDefault(Compound.Ammonia) +
+        TotalReproductionCost.GetValueOrDefault(Compound.Phosphates)) / ReferenceCellCost;
+
+    // Target adult size. Actual protection and running costs depend on the surviving members.
+    public int ColonySize { get; set; } = 1;
+    public bool CompactColony { get; set; }
 
     // TODO: switch this primary to be the readonly organelles interface
     /// <summary>
@@ -91,6 +155,9 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     {
         get
         {
+            if (IsBacteria)
+                return Morphology.RelativeVolume / Constants.EUKARYOTIC_ENGULF_SIZE_MULTIPLIER;
+
             var raw = 0.0f;
 
             // Need to do the calculation this way to avoid extra memory allocations
@@ -101,28 +168,25 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 raw += organelles[i].Definition.HexCount;
             }
 
-            if (IsBacteria)
-                return raw * Constants.BACTERIA_CELL_SCALE;
-
             return raw;
         }
     }
 
     /// <summary>
-    ///   Current nominal storage capacity for Auto-Evo scoring that only needs nominal capacity.
+    ///   Standard capacity. For bacteria this is the ATP buffer.
     /// </summary>
     /// <remarks>
     ///   <para>
-    ///     Do not use this property for gameplay storage limits: it excludes compound-specific
-    ///     capacity provided by vacuole upgrades. Use <see cref="StorageCapacities"/> and include
-    ///     the relevant compound-specific capacity instead.
+    ///     Use <see cref="StorageCapacities"/> for gameplay limits. Add the compound offset to the nominal
+    ///     capacity. Vacuoles can increase it and some bacterial pools are smaller than the standard.
     ///   </para>
     ///   <para>
     ///     Calculated from the current organelles and specialization bonus on every access.
     ///   </para>
     /// </remarks>
     public float NominalStorageCapacity =>
-        MicrobeInternalCalculations.GetTotalNominalCapacity(Organelles, CellTypeSpecializationBonus);
+        MicrobeInternalCalculations.GetTotalNominalCapacity(Organelles,
+            CellTypeSpecializationBonus * Physiology.StorageFactor);
 
     // TODO: precalculate this as it'll help auto-evo quite a bit
     /// <summary>
@@ -133,7 +197,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         get
         {
             var specific = MicrobeInternalCalculations.GetTotalSpecificCapacity(Organelles,
-                CellTypeSpecializationBonus, out var nominal);
+                CellTypeSpecializationBonus * Physiology.StorageFactor, out var nominal);
             return (nominal, specific);
         }
     }
@@ -180,7 +244,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public static MicrobeSpecies ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         var instance = new MicrobeSpecies(reader.ReadUInt32(),
@@ -194,7 +258,20 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         instance.IsBacteria = reader.ReadBool();
         instance.MembraneType = reader.ReadObject<MembraneType>();
         instance.MembraneRigidity = reader.ReadFloat();
+        if (version >= 3)
+        {
+            instance.Morphology = MorphologySettings.Read(reader, version >= 5, version >= 6, version >= 8,
+                version >= 9);
+        }
+
+        if (version >= 4)
+        {
+            instance.ColonySize = reader.ReadInt32();
+            instance.CompactColony = reader.ReadBool();
+        }
+
         instance.Organelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
+        instance.Organelles.SetBacterialShape(instance.IsBacteria ? instance.Morphology : null);
         instance.BaseRotationSpeed = reader.ReadFloat();
 
         if (version > 1)
@@ -208,6 +285,9 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             instance.CellTypeSpecializationBonus = 1;
         }
 
+        if (version >= 7)
+            instance.History = BiochemicalHistory.Read(reader);
+
         return instance;
     }
 
@@ -218,17 +298,22 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         writer.Write(IsBacteria);
         writer.WriteObject(MembraneType);
         writer.Write(MembraneRigidity);
+        Morphology.Write(writer);
+        writer.Write(ColonySize);
+        writer.Write(CompactColony);
 
         writer.WriteObject(Organelles);
         writer.Write(BaseRotationSpeed);
         writer.Write(CellTypeSpecializationBonus);
+        History.Write(writer);
     }
 
     public void UpdateIsBacteria()
     {
-        IsBacteria = true;
         var organelles = Organelles.Organelles;
         var count = organelles.Count;
+        int cytoplasm = -1;
+        bool repeated = false;
 
         for (int i = 0; i < count; ++i)
         {
@@ -236,7 +321,38 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             if (organelle.Definition.HasNucleusFeature)
             {
                 IsBacteria = false;
-                break;
+                return;
+            }
+
+            if (organelle.Definition.InternalName == "cytoplasm")
+            {
+                if (cytoplasm < 0)
+                {
+                    cytoplasm = i;
+                }
+                else
+                {
+                    repeated = true;
+                }
+            }
+        }
+
+        IsBacteria = true;
+
+        // Imported and manually assembled designs can bypass the systems editor. Keep the first
+        // inherited enzyme profile and ensure exactly one cytoplasm before calculating any costs.
+        if (cytoplasm < 0 && count > 0)
+        {
+            var system = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"), default, 0);
+            if (BacterialSystemLayout.FindSpace(Organelles, system))
+                Organelles.Add(system);
+        }
+        else if (repeated)
+        {
+            for (int i = count - 1; i > cytoplasm; --i)
+            {
+                if (organelles[i].Definition.InternalName == "cytoplasm")
+                    Organelles.Remove(organelles[i]);
             }
         }
     }
@@ -258,26 +374,12 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public override void OnAttemptedInAutoEvo(bool refreshCache, bool updateInitialCompounds = true)
     {
-        base.OnAttemptedInAutoEvo(refreshCache, updateInitialCompounds);
-
-        CellTypeSpecializationBonus = MicrobeInternalCalculations.CalculateSpecializationBonus(Organelles,
-            new Dictionary<OrganelleDefinition, int>());
-        if (updateInitialCompounds)
-        {
-            UpdateInitialCompounds();
-
-            if (InitialCompounds.Count < 1)
-                throw new InvalidOperationException("Initial compounds initialization failed in microbe species");
-        }
-
-        UpdateIsBacteria();
-
-        cachedFillTimes.Clear();
+        OnAttemptedInAutoEvo(refreshCache, updateInitialCompounds, new Dictionary<OrganelleDefinition, int>());
     }
 
     public override bool RepositionToOrigin()
     {
-        var changes = Organelles.RepositionToOrigin();
+        var changes = !IsBacteria && Organelles.RepositionToOrigin();
         CalculateRotationSpeed();
         return changes;
     }
@@ -304,7 +406,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             SliderOsmoregulationAdditionalModifier =
                 MicrobeEnvironmentalToleranceCalculations.CalculateSliderOsmoregulationModifier(
                     Tolerances.OxygenResistance, Tolerances.UVResistance),
-            ProcessSpeedModifier = 1,
+            ProcessSpeedModifier = Physiology.MetabolismFactor,
         };
 
         // False is passed here until we can make the initial compounds patch specific
@@ -312,7 +414,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         ProcessSystem.ComputeCompoundBalance(Organelles, biomeConditions, environmentalTolerances, 1,
             CompoundAmountType.Biome, false, null, compoundBalances);
 
-        bool giveBonusGlucose = Organelles.Count <= Constants.FULL_INITIAL_GLUCOSE_SMALL_SIZE_LIMIT && IsBacteria;
+        bool giveBonusGlucose = IsBacteria &&
+            Morphology.RelativeVolume <= Constants.FULL_INITIAL_GLUCOSE_SMALL_SIZE_LIMIT;
 
         var cachedCapacities = StorageCapacities;
 
@@ -374,6 +477,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         // TODO: can we do caching somehow here?
         var resolvedTolerances = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(
             MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(this, microbeSpawnEnvironment.CurrentBiome));
+        resolvedTolerances.ProcessSpeedModifier *= Physiology.MetabolismFactor;
 
         // This lock is here to allow multiple microbe spawns to happen in parallel. Lock is not used on clear as no
         // spawns should be allowed to happen while species are being modified
@@ -384,7 +488,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 // TODO: should moving be false in some cases?
                 compoundTimes = MicrobeInternalCalculations.CalculateDayVaryingCompoundsFillTimes(Organelles,
                     MembraneType, true, PlayerSpecies, CellTypeSpecializationBonus, biome, resolvedTolerances,
-                    spawnEnvironment.WorldSettings);
+                    spawnEnvironment.WorldSettings, Physiology.StorageFactor);
                 cachedFillTimes[biome] = compoundTimes;
             }
         }
@@ -410,6 +514,14 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         }
 
         IsBacteria = casted.IsBacteria;
+        Morphology = casted.Morphology;
+        History = casted.History;
+
+        // The replacement retains the parent's identity but was selected at the
+        // candidate's environmental tolerances, just like a separately registered child.
+        ModifiableTolerances.CopyFrom(casted.Tolerances);
+        ColonySize = casted.ColonySize;
+        CompactColony = casted.CompactColony;
         MembraneType = casted.MembraneType;
         MembraneRigidity = casted.MembraneRigidity;
         CellTypeSpecializationBonus = casted.CellTypeSpecializationBonus;
@@ -417,9 +529,18 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         cachedFillTimes.Clear();
     }
 
+    /// <summary>
+    ///   Estimate independent groups at adult size. Keep fractions so splitting a population between
+    ///   patches conserves its abundance. Live colonies can be smaller while growing or regenerating.
+    /// </summary>
+    public double GetGroupEquivalents(double cells)
+    {
+        return IsBacteria && !PlayerSpecies && ColonySize > 1 ? cells / ColonySize : cells;
+    }
+
     public override float GetPredationTargetSizeFactor()
     {
-        return Organelles.Count;
+        return IsBacteria ? Morphology.RelativeVolume : Organelles.Count;
     }
 
     /// <summary>
@@ -513,7 +634,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         for (int i = 0; i < organelleCount; ++i)
         {
-            result.Merge(Organelles.Organelles[i].Definition.InitialComposition);
+            BacterialExpression.AddComposition(Organelles.Organelles[i], result);
         }
     }
 
@@ -529,6 +650,10 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         ClonePropertiesTo(result);
 
         result.IsBacteria = IsBacteria;
+        result.Morphology = Morphology;
+        result.History = History;
+        result.ColonySize = ColonySize;
+        result.CompactColony = CompactColony;
         result.MembraneType = MembraneType;
         result.MembraneRigidity = MembraneRigidity;
         result.CellTypeSpecializationBonus = CellTypeSpecializationBonus;
@@ -551,6 +676,13 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         hash ^= PersistentStringHash.GetHash(MembraneType.InternalName) * 5743;
         hash ^= (ulong)MembraneRigidity.GetHashCode() * 5749;
         hash ^= (IsBacteria ? 1UL : 0UL) * 5779UL;
+        if (IsBacteria)
+        {
+            hash ^= (ulong)Morphology.GetHashCode() * 5801UL;
+            if (ColonySize > 1)
+                hash ^= (ulong)ColonySize * 5821UL + (CompactColony ? 5827UL : 0UL);
+        }
+
         hash ^= (ulong)count * 131;
 
         var list = Organelles.Organelles;
@@ -584,9 +716,50 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 Math.Round((Tolerances.UVResistance + Constants.TOLERANCE_UV_DEFAULT_VALUE) * 100, 2));
     }
 
+    internal void OnAttemptedInAutoEvo(bool refreshCache, bool updateInitialCompounds,
+        Dictionary<OrganelleDefinition, int> specializationMemory)
+    {
+        UpdateIsBacteria();
+        base.OnAttemptedInAutoEvo(refreshCache, updateInitialCompounds);
+
+        CellTypeSpecializationBonus = MicrobeInternalCalculations.CalculateSpecializationBonus(Organelles,
+            specializationMemory);
+        if (updateInitialCompounds)
+        {
+            UpdateInitialCompounds();
+
+            if (InitialCompounds.Count < 1)
+                throw new InvalidOperationException("Initial compounds initialization failed in microbe species");
+        }
+
+        if (!IsBacteria || PlayerSpecies)
+            ColonySize = 1;
+
+        if (ColonySize <= 1 || !Morphology.IsRound)
+            CompactColony = false;
+
+        cachedFillTimes.Clear();
+    }
+
+    protected override void CalculateBaseReproductionCost(Dictionary<Compound, float> result)
+    {
+        base.CalculateBaseReproductionCost(result);
+        if (!IsBacteria)
+            return;
+
+        // Split the ancestral budget between bulk cytoplasm and envelope. These are balance weights.
+        // The usual organelle growth step pays separately for expressed machinery.
+        const float envelopeShare = 0.25f;
+        float area = Morphology.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        float factor = (1 - envelopeShare) * Morphology.RelativeVolume + envelopeShare * area;
+
+        foreach (var compound in result.Keys)
+            result[compound] *= factor;
+    }
+
     private void CalculateRotationSpeed()
     {
         BaseRotationSpeed = MicrobeInternalCalculations.CalculateRotationSpeed(Organelles.Organelles,
-            CellTypeSpecializationBonus);
+            CellTypeSpecializationBonus, isBacteria: IsBacteria, morphology: Morphology);
     }
 }

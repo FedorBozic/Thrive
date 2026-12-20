@@ -52,6 +52,72 @@ public class ThriveArchiveTests
     }
 
     [Fact]
+    public void PreSizeMorphologyReadsThreeFieldsOnly()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(stream, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.Write(40);
+        writer.Write(15);
+        writer.Write(-35);
+        writer.Write(731);
+        manager.OnFinishWrite(writer);
+
+        stream.Position = 0;
+        using var reader = new SArchiveMemoryReader(stream, manager);
+        manager.OnStartNewRead(reader);
+        Assert.Equal(new MorphologySettings(40, 15, -35), MorphologySettings.Read(reader, false));
+        Assert.Equal(731, reader.ReadInt32());
+        manager.OnFinishRead(reader);
+    }
+
+    [Fact]
+    public void PreAllocationMorphologyKeepsVolumeAndDefaultsProteinShares()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(stream, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.Write(40);
+        writer.Write(15);
+        writer.Write(-35);
+        writer.Write(120);
+        writer.Write(731);
+        manager.OnFinishWrite(writer);
+
+        stream.Position = 0;
+        using var reader = new SArchiveMemoryReader(stream, manager);
+        manager.OnStartNewRead(reader);
+        var shape = MorphologySettings.Read(reader, true);
+        Assert.Equal(new MorphologySettings(40, 15, -35, 120), shape);
+        Assert.Equal(25, shape.GrowthShare);
+        Assert.Equal(20, shape.TransportShare);
+        Assert.Equal(55, shape.MetabolismShare);
+        Assert.Equal(731, reader.ReadInt32());
+        manager.OnFinishRead(reader);
+    }
+
+    [Fact]
+    public void MorphologyActionPreservesBothShapes()
+    {
+        var original = new MorphologyActionData(new MorphologySettings(-15, 20, -45, -20),
+            new MorphologySettings(95, 0, 60, 120, -5, 15));
+        using var stream = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(stream, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(original);
+        manager.OnFinishWrite(writer);
+
+        stream.Position = 0;
+        using var reader = new SArchiveMemoryReader(stream, manager);
+        manager.OnStartNewRead(reader);
+        var loaded = reader.ReadObjectOrNull<MorphologyActionData>();
+        manager.OnFinishRead(reader);
+        Assert.NotNull(loaded);
+        Assert.Equal(original.Previous, loaded.Previous);
+        Assert.Equal(original.Next, loaded.Next);
+    }
+
+    [Fact]
     public void ThriveArchive_TestChunkSceneConfiguration()
     {
         var memoryStream = new MemoryStream();

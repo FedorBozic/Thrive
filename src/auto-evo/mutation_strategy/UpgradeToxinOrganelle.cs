@@ -82,6 +82,7 @@ public class UpgradeToxinOrganelle : ModifyOrganelleBase
             toxinData = new ToxinUpgrades(toxinType, 0.0f);
             upgradedOrganelle.ModifiableUpgrades = new OrganelleUpgrades
             {
+                Expression = originalOrganelle.Upgrades?.Expression ?? 1,
                 CustomUpgradeData = toxinData,
             };
         }

@@ -70,6 +70,21 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public bool AutoEvoCanPlace = true;
 
     /// <summary>
+    ///   Permit the separate inherited pathway search without enabling unrestricted placement.
+    /// </summary>
+    public bool AutoEvoCanDevelop;
+
+    /// <summary>
+    ///   Require prior adaptation to light use before Auto-Evo can add this bacterial system.
+    /// </summary>
+    public bool RequiresPhototrophicAdaptation;
+
+    /// <summary>
+    ///   Biochemical innovations are acquired through lineage history.
+    /// </summary>
+    public PhototrophicPathway Innovation;
+
+    /// <summary>
     ///   If set to true, this part is unimplemented and isn't loadable (and not all properties are required)
     /// </summary>
     public bool Unimplemented;
@@ -909,11 +924,11 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     /// <summary>
     ///   Checks whether any default process lists the given compound as an output.
     /// </summary>
-    internal bool HasDefaultProcessOutput(CompoundDefinition compound)
+    internal bool HasDefaultProcessOutput(CompoundDefinition compound, bool bacterial = false)
     {
         foreach (var process in RunnableProcesses)
         {
-            if (process.Process.Outputs.ContainsKey(compound))
+            if ((!bacterial || !process.Process.EukaryoticOnly) && process.Process.Outputs.ContainsKey(compound))
                 return true;
         }
 

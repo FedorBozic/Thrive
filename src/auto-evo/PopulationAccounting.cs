@@ -1,0 +1,276 @@
+﻿namespace AutoEvo;
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+/// <summary>
+///   Optional, transient laboratory observations. References resolve to final IDs after species registration.
+/// </summary>
+internal sealed class PopulationAccounting
+{
+    private readonly Dictionary<Species, Species> successors = new(ReferenceEqualityComparer.Instance);
+
+    public List<ColonySearch> ColonyTrials { get; } = new();
+
+    public List<MutationProfile> MutationProfiles { get; } = new();
+
+    public List<Source> Sources { get; } = new();
+    public List<Outcome> Results { get; } = new();
+    public NutrientCohort[]? Nutrients { get; private set; }
+
+    public List<object> DispersalTrials { get; } = new();
+    public List<PhototrophyTrial> PhototrophyTrials { get; } = new();
+    public List<PhototrophyTrial> PhotosystemTrials { get; } = new();
+    public List<object> Transfers { get; } = new();
+    public List<object> Rejections { get; } = new();
+    public List<object> FounderRechecks { get; } = new();
+    public List<object> Adjustments { get; } = new();
+    public List<object> DensityTransfers { get; } = new();
+
+    public IEnumerable<object> Outcomes => Results.Select(r => new
+    {
+        successors.GetValueOrDefault(r.Species, r.Species).ID,
+        r.Patch,
+        Founder = r.Parent.HasValue,
+        r.Parent,
+        r.Previous,
+        r.Opening,
+        r.FoundingDensity,
+        r.FeedingDensity,
+        r.Eligible,
+        r.HoldsNiche,
+        r.Capacity,
+        r.Killed,
+        Births = Math.Max(0, r.Population - r.Opening + r.Killed),
+        Deaths = Math.Max(r.Killed, r.Opening - r.Population),
+        r.Energy,
+        r.Cost,
+        r.OrganicShare,
+        r.HydrolaseShare,
+        r.Population,
+        SettledDensity = r.SettledDensity ?? r.Population,
+    });
+
+    // Capture cell mass at selection, before a successor can replace its parent in place.
+    // Resolve IDs here, after registration, just as for the matching demographic outcomes.
+    public IEnumerable<object> OrganicMatter => Results.Select(r => new
+    {
+        successors.GetValueOrDefault(r.Species, r.Species).ID,
+        r.Patch,
+        Founder = r.Parent.HasValue,
+        r.Flux,
+    });
+
+    public IEnumerable<object> Budgets => Sources.Select(s => new
+    {
+        s.Patch,
+        s.Leaf,
+        s.Pressure,
+        s.Available,
+        s.Accessible,
+        s.Processable,
+        Compound = s.Supply.Organic switch
+        {
+            ParticulateOrganicPressure => "POM",
+            DissolvedOrganicPressure => "DOM",
+            _ => s.Supply.Compound.ToString(),
+        },
+        Exuded = s.Supply.ExudedBiomass(s.Allocated),
+        s.Supply.IsPrey,
+        Hunt = s.Supply.Prey is { } prey ? new
+        {
+            Prey = successors.GetValueOrDefault(prey, prey).ID,
+            s.PreyFounder,
+            s.Supply.Exposed,
+            Biomass = s.Supply.PreyBiomass,
+            s.Supply.EnergyPerKill,
+            s.Demand,
+            s.Killed,
+        }
+        : null,
+        s.Supply.Chunk,
+        s.Supply.Stock,
+        s.Supply.MaxWithdrawal,
+        s.Allocated,
+        Unused = Math.Max(0, s.Available - s.Allocated),
+        Awards = s.Awards.Select(a => new
+        {
+            successors.GetValueOrDefault(a.Recipient, a.Recipient).ID,
+            a.Founder,
+            a.Energy,
+            a.Performance,
+            a.Limit,
+            a.RunoffOnly,
+            a.IronEnergy,
+        }),
+    });
+
+    public void Rebind(Species candidate, Species parent)
+    {
+        successors[candidate] = parent;
+    }
+
+    // IDs have settled, but the original phenotypes and opening water still exist. Keep the
+    // laboratory calculation independent of the caches used to select and score mutations.
+    public void CaptureNutrients(GameWorld world)
+    {
+        var cache = new SimulationCache(world.WorldSettings);
+        Nutrients = Results.Select(r => new NutrientCohort(successors.GetValueOrDefault(r.Species, r.Species).ID,
+            r.Patch, r.Parent.HasValue, cache.GetTotalReproductionCost(r.Species)[Compound.Ammonia],
+            cache.GetTotalReproductionCost(r.Species)[Compound.Phosphates],
+            ReproductionCompoundPressure.FeasibleAmmonia(r.Species, world.Map.Patches[r.Patch], cache))).ToArray();
+    }
+
+    public void RecordFounder(Species species, double opening, float energy, float cost, double capacity,
+        double closing)
+    {
+        foreach (var trial in PhototrophyTrials.Concat(PhotosystemTrials))
+        {
+            if (ReferenceEquals(trial.Candidate, species))
+            {
+                trial.Opening = opening;
+                trial.Energy = energy;
+                trial.Cost = cost;
+                trial.Capacity = capacity;
+                trial.Closing = closing;
+                return;
+            }
+        }
+    }
+
+    internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
+        double Previous, double Opening, bool Eligible, double Capacity, double Population, bool HoldsNiche,
+        double Killed, OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare, double? FoundingDensity = null,
+        double? FeedingDensity = null, double? SettledDensity = null);
+
+    internal readonly record struct NutrientCohort(uint ID, int Patch, bool Founder, float AmmoniaCost,
+        float PhosphateCost, float FeasibleAmmoniaPerSecond);
+
+    internal readonly record struct PressureComparison(string Pressure, float Candidate, float Opponent,
+        float? Margin);
+
+    // Candidate IDs can change during registration. Match by reference until the
+    // population pass has recorded a definitive rejection or successful recruitment.
+    internal sealed class PhototrophyTrial(int patch, MicrobeSpecies parent, MicrobeSpecies? candidate,
+        bool won, double? estimate, int development, int pump, string target)
+    {
+        public int Patch => patch;
+        public uint Parent { get; } = parent.ID;
+        public BiochemicalHistory History { get; } = parent.History;
+        public bool Won { get; set; } = won;
+        public double? Estimate { get; set; } = estimate;
+        public int Development => development;
+        public int Pump => pump;
+        public string Target { get; set; } = target;
+        public string Route { get; init; } = "Precursor";
+        public bool First { get; init; }
+        public double Spent { get; init; }
+        public double TrialSize { get; set; }
+        public double? Supported { get; set; }
+        public bool Tested { get; set; }
+        public bool Inserted { get; set; }
+        public bool Minority { get; set; }
+        public string? MinorityDecision { get; set; }
+        public string? RetryDecision { get; set; }
+        public string? FinalDecision { get; set; }
+        public PrecursorTrial? Precursor { get; set; }
+        public double? Opening { get; set; }
+        public float Energy { get; set; }
+        public float Cost { get; set; }
+        public double Capacity { get; set; }
+        public double Closing { get; set; }
+        internal MicrobeSpecies? Candidate => candidate;
+    }
+
+    // The minority challenge uses the opening residents, even when admission rules prevent
+    // a split. Its energy and capacity must stay separate from the final, settled awards.
+    internal sealed class PrecursorTrial
+    {
+        public double ParentPopulation { get; init; }
+        public int ParentPump { get; init; }
+        public bool ParentRedox { get; init; }
+        public bool CandidateRedox { get; init; }
+        public float UnitCost { get; set; }
+        public float Energy { get; set; }
+        public float Dissolved { get; set; }
+        public float Particulate { get; set; }
+        public string? Contest { get; set; }
+        public string? Competitor { get; set; }
+        public List<PressureComparison>? Pressures { get; set; }
+    }
+
+    /// <summary>
+    ///   The first two counts concern individual size mutations. The last two concern complete
+    ///   designs reaching the patch competition, potentially after additional mutations.
+    /// </summary>
+    internal sealed class ColonySearch(int patch, int size, bool compact)
+    {
+        public int Patch => patch;
+        public int Size => size;
+        public bool Compact => compact;
+        public int Proposed { get; set; }
+        public int Passed { get; set; }
+        public int Tested { get; set; }
+        public int Won { get; set; }
+    }
+
+    internal sealed class MutationProfile(int patch, int residents)
+    {
+        public int Patch => patch;
+        public int Residents => residents;
+        public long Candidates { get; set; }
+        public long Sorted { get; set; }
+        public int SkippedSelf { get; set; }
+        public int PreyConsidered { get; set; }
+        public int PreyDeferred { get; set; }
+        public int HuntersTested { get; set; }
+        public int DefencesTested { get; set; }
+        public double SearchMs { get; set; }
+        public double PruningMs { get; set; }
+        public double SortingMs { get; set; }
+        public long ReusedDecisions { get; set; }
+        public long StrengthEvaluations { get; set; }
+    }
+
+    internal sealed class Source(int patch, int leaf, string pressure, ResourceSupply supply)
+    {
+        public readonly List<(Species Recipient, bool Founder, float Energy, double Performance, double Limit,
+            bool RunoffOnly, double IronEnergy)> Awards = new();
+
+        public bool PreyFounder { get; set; }
+        public double Killed { get; set; }
+        public double Demand { get; set; }
+        public int Patch => patch;
+        public int Leaf => leaf;
+        public string Pressure => pressure;
+        public ResourceSupply Supply => supply;
+        public double Available => supply.Available;
+        public double Allocated => Awards.Sum(a => (double)a.Energy);
+        public double Accessible { get; private set; }
+        public double Processable { get; private set; }
+
+        // Record eligibility before rounding catches and dropping zero awards. Access describes
+        // the source, whereas processing also includes the current cohorts' uptake limits.
+        public void RecordAccess(List<ResourceCompetition.Claim> claims)
+        {
+            double direct = 0;
+            double runoff = 0;
+            foreach (var claim in claims)
+            {
+                if (claim.RunoffOnly)
+                {
+                    runoff += claim.Limit;
+                }
+                else
+                {
+                    direct += claim.Limit;
+                }
+            }
+
+            double leak = Available * Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER;
+            Accessible = direct > 0 ? Available : runoff > 0 ? leak : 0;
+            Processable = Math.Min(Accessible, direct + Math.Min(leak, runoff));
+        }
+    }
+}

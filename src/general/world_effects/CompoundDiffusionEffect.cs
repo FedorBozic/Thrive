@@ -52,6 +52,7 @@ public class CompoundDiffusionEffect : IWorldEffect
     public void OnTimePassed(double elapsed, double totalTimePassed)
     {
         HandlePatchCompoundDiffusion();
+        MarineChemistry.Advance(targetWorld);
     }
 
     private void HandlePatchCompoundDiffusion()
@@ -69,6 +70,13 @@ public class CompoundDiffusionEffect : IWorldEffect
         {
             foreach (var compound in patch.Value.Biome.Compounds)
             {
+                // Reactive solutes exchange stock, as their cloud sizes can differ across patches.
+                if (compound.Key is Compound.Iron or Compound.Hydrogensulfide or Compound.Ammonia
+                    or Compound.Phosphates)
+                {
+                    continue;
+                }
+
                 // Skip processing compounds there isn't any of
                 if (compound.Value is { Ambient: <= 0, Density: <= 0 })
                     continue;

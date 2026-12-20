@@ -12,7 +12,7 @@ using Systems;
 /// </summary>
 public class MulticellularSpecies : Species, IReadOnlyMulticellularSpecies, ISimulationPhotographable
 {
-    public const ushort SERIALIZATION_VERSION = 10;
+    public const ushort SERIALIZATION_VERSION = 11;
 
     private readonly Dictionary<BiomeConditions, Dictionary<Compound, (float TimeToFill, float Storage)>>
         cachedFillTimes = new();
@@ -179,7 +179,7 @@ public class MulticellularSpecies : Species, IReadOnlyMulticellularSpecies, ISim
 
     public static MulticellularSpecies ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         var instance = new MulticellularSpecies(reader.ReadUInt32(),

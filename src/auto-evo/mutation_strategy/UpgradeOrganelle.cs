@@ -67,14 +67,17 @@ public class UpgradeOrganelle : ModifyOrganelleBase
 
         upgradedOrganelle = originalOrganelle.Clone(false);
 
-        upgradedOrganelle.ModifiableUpgrades = new OrganelleUpgrades();
+        upgradedOrganelle.ModifiableUpgrades = new OrganelleUpgrades
+        {
+            Expression = originalOrganelle.Upgrades?.Expression ?? 1,
+        };
 
         if (customUpgrade != null)
         {
             upgradedOrganelle.ModifiableUpgrades.CustomUpgradeData = customUpgrade;
         }
 
-        if (upgradeName != null)
+        if (upgradeName != null && upgradeName != Constants.ORGANELLE_UPGRADE_SPECIAL_NONE)
         {
             upgradedOrganelle.ModifiableUpgrades.ModifiableUnlockedFeatures.Add(upgradeName);
         }
@@ -91,6 +94,8 @@ public class UpgradeOrganelle : ModifyOrganelleBase
         else
         {
             if (upgradeName == null ||
+                (upgradeName == Constants.ORGANELLE_UPGRADE_SPECIAL_NONE &&
+                    organelle.Upgrades?.UnlockedFeatures.Count is null or 0) ||
                 !organelle.Definition.AvailableUpgrades.TryGetValue(upgradeName, out var upgrade) ||
                 organelle.Upgrades?.UnlockedFeatures.Contains(upgradeName) == true)
             {

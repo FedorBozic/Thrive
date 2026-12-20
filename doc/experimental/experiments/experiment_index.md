@@ -1,0 +1,30 @@
+# Experiment index
+
+Use [the laboratory guide](../../evolution_lab.md) for running and analysing worlds. Large histories,
+build logs, archives and dashboards live locally under `reports/lab/` and are ignored by Git.
+A missing local history is not a zero observation. Check its manifest, build fingerprint, parameters,
+seed, completion time and generation count before using a directory as a baseline.
+
+| Phase | Question or decision | Status at Integration 1 |
+| --- | --- | --- |
+| E1–E4 | Can we reproduce and inspect food awards, competition, transfers and population accounting? | Laboratory and diagnostic infrastructure in use |
+| E5–E7 | How do density, biomass, predation, group size and costs affect survival? | Live changes plus historical controls. Absolute totals from older builds are obsolete. |
+| E8 | Can organic recycling replace continuing free sugar? | DOM and particles are established mechanics. Preserve source identity. |
+| E9A–J | How do glucose withdrawal, biome chemistry and light pathways separate early ecosystems? | Live changes. The interrupted long extension is unsuitable as a baseline. |
+| E9K–Q | How could stocks, persistence, turnover and throughput constrain sustainable density? | Began as diagnostic work. Selected renewal and fractional population changes were subsequently integrated. |
+| G1, P1–4 and H1–2 | Which founder, dispersal, settling or donor constraints block recovery? | Cytoplasmic glycolysis, migration, establishment, settling and hydrogen underpin U-series worlds. |
+| U1–3 | How do calibrated amounts, storage and yields change outcomes? | U3 at `406d39323` is the biological reference. See `u3/run/manifest.json`. |
+| U3.1 | What causes failed sunlit transitions, extreme blooms, fermenter dominance and slower search? | Diagnostic controls. See `u31/results.md`, `u31/comparison.html` and [findings](established_findings.md). |
+| I1 | Did integration change biological histories? | 24 matched histories and 264 snapshots. See `integration1/matched/analysis.json` and [verification](../verification.md). |
+
+## Rules for comparisons
+
+Use 10 × 50 Myr without Heat, unless the current question requires a different design. Retain
+generation zero. Record origin, seed, hydrogen supply, phototrophy switch, treatment and population
+dynamics independently. `NoThermosynthesis` denotes the vent origin in the I1 comparison.
+The no-phototrophy control still has sunlight as an environmental condition.
+
+Report matched differences, subgroup medians, failed runs and regression cases. Separate current density
+from support and player from wild populations. Check active nutrient constraints, allocation provenance,
+convergence, elapsed time and peak resource use. A mechanism can change carrier share while leaving
+density nearly unchanged. [Outstanding hypotheses](outstanding_hypotheses.md) describe the next controls.

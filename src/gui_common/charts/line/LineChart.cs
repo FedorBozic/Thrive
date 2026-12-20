@@ -929,7 +929,11 @@ public partial class LineChart : VBoxContainer
                 VerticalAlignment = VerticalAlignment.Center,
             };
 
-            label.Text = Math.Round(i * (MaxValues.Y - MinValues.Y) / (YAxisTicks - 1) + MinValues.Y, 1).FormatNumber();
+            double interval = (MaxValues.Y - MinValues.Y) / (YAxisTicks - 1);
+            double value = i * interval + MinValues.Y;
+
+            // A dilute population can put every tick below the usual tenth of a unit.
+            label.Text = interval is > 0 and < 0.1 ? value.ToString("G4") : Math.Round(value, 1).FormatNumber();
 
             verticalLabelsContainer.AddChild(label);
         }

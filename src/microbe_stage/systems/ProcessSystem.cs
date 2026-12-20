@@ -5,6 +5,7 @@
 namespace Systems;
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -34,18 +35,31 @@ using World = Arch.Core.World;
 [RunsBefore(typeof(OsmoregulationAndHealingSystem))]
 [RunsBefore(typeof(MicrobeMovementSystem))]
 [ReadsComponent(typeof(MicrobeEnvironmentalEffects))]
+[ReadsComponent(typeof(MicrobeSpeciesMember))]
+[ReadsComponent(typeof(MicrobeColony))]
+[ReadsComponent(typeof(MicrobeColonyMember))]
+[ReadsComponent(typeof(Health))]
+[WritesToComponent(typeof(CompoundAbsorber))]
 [RunsOnMainThread]
 [RuntimeCost(26)]
 public partial class ProcessSystem : BaseSystem<World, float>
 {
+    // Registry lists are immutable after resolution. Cache only the variants which differ, keyed
+    // by the original recipe (including upgrade overrides) and the bounded volume slider.
+    private static readonly ConcurrentDictionary<(List<TweakedProcess> Source, float Volume), List<TweakedProcess>>
+        BacterialRecipes = new();
+
 #if CHECK_USED_STATISTICS
     private readonly List<ProcessStatistics> usedStatistics = new();
 #endif
 
+    private readonly DissolvedOrganics? organics;
     private BiomeConditions? biome;
+    private Vector3 spectrum;
 
-    public ProcessSystem(World world) : base(world)
+    public ProcessSystem(World world, CompoundCloudSystem? clouds = null) : base(world)
     {
+        organics = clouds?.Organics;
     }
 
     /// <summary>
@@ -95,14 +109,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// <returns>The processes, the returned list must not be modified</returns>
     public static List<TweakedProcess> GetOrganelleProcesses(IReadOnlyPositionedOrganelle organelle)
     {
-        if (organelle.Upgrades != null)
-        {
-            var upgraded = organelle.Definition.GetUpgradeProcesses(organelle.Upgrades);
-            if (upgraded != null)
-                return upgraded;
-        }
-
-        return organelle.Definition.RunnableProcesses;
+        var source = GetUnexpressedProcesses(organelle);
+        return organelle.Upgrades is OrganelleUpgrades expressed ? expressed.GetExpressedProcesses(source) : source;
     }
 
     /// <summary>
@@ -134,7 +142,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             int resultCount = result.Count;
             for (int j = 0; j < resultCount; ++j)
             {
-                if (result[j].Process == processKey)
+                if (result[j].Process == processKey && result[j].Protein == process.Protein)
                 {
                     var replacedEntry = result[j];
 
@@ -159,6 +167,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
                         // Add without copying the base rate as that is outdated data we don't want to add to
                         result[j] = new TweakedProcess(processKey, process.Rate)
                         {
+                            Protein = process.Protein,
                             SpeedMultiplier = replacedEntry.SpeedMultiplier,
                             Marked = true,
                         };
@@ -168,6 +177,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
                         // Add to the existing rate. As TweakedProcess is a struct, this doesn't allocate memory
                         result[j] = new TweakedProcess(processKey, process.Rate + replacedEntry.Rate)
                         {
+                            Protein = process.Protein,
                             SpeedMultiplier = replacedEntry.SpeedMultiplier,
                             Marked = true,
                         };
@@ -184,6 +194,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             // If not found, then create a new result
             result.Add(new TweakedProcess(processKey, process.Rate)
             {
+                Protein = process.Protein,
                 Marked = true,
             });
         }
@@ -195,7 +206,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// </summary>
     public static Dictionary<string, OrganelleEfficiency> ComputeOrganelleProcessEfficiencies(
         IEnumerable<OrganelleDefinition> organelles, BiomeConditions biome,
-        ResolvedMicrobeTolerances environmentTolerances, float specializationFactor, CompoundAmountType amountType)
+        ResolvedMicrobeTolerances environmentTolerances, float specializationFactor, CompoundAmountType amountType,
+        BacterialGeometry? geometry = null)
     {
         if (specializationFactor <= 0)
             throw new ArgumentException("Specialization factor must be positive", nameof(specializationFactor));
@@ -208,7 +220,9 @@ public partial class ProcessSystem : BaseSystem<World, float>
         {
             var info = new OrganelleEfficiency(organelle);
 
-            foreach (var process in organelle.RunnableProcesses)
+            var recipes = geometry == null ? organelle.RunnableProcesses :
+                GetBacterialProcesses(organelle.RunnableProcesses, geometry.Volume);
+            foreach (var process in recipes)
             {
                 info.Processes.Add(CalculateProcessMaximumSpeed(process, speedModifier, biome, amountType, false));
             }
@@ -614,7 +628,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             if (balance.Balance <= 0)
                 continue;
 
-            var capacity = specificCapacities.GetValueOrDefault(entry.Key, nominalCapacity);
+            var capacity = nominalCapacity + specificCapacities.GetValueOrDefault(entry.Key);
 
             balance.FillTime = capacity / balance.Balance;
         }
@@ -699,6 +713,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// <summary>
     ///   Calculates the maximum speed a process can run at in a biome based on the environmental compounds.
     ///   Can be switched between the average, maximum, etc. conditions that occur in the span of an in-game day.
+    ///   An optional effect list receives the protein and substrate factors, excluding the already expressed
+    ///   rate and any modifiers supplied by the caller.
     /// </summary>
     /// <remarks>
     ///   <para>
@@ -709,12 +725,14 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// </remarks>
     public static ProcessSpeedInformation CalculateProcessMaximumSpeed(TweakedProcess process,
         float speedModifier, IBiomeConditions biome, CompoundAmountType pointInTimeType,
-        bool requireInputCompoundsInBiome)
+        bool requireInputCompoundsInBiome, List<ProcessModifierEffect>? effects = null)
     {
         var result = new ProcessSpeedInformation(process.Process);
 
-        float speedFactor = 1.0f;
-        float efficiency = 1.0f;
+        var environment = SimulationParameters.Instance.ProcessModifiers.Environment;
+        float speedFactor = environment.Pigments.Efficiency(process.Process.Pigment, biome, effects);
+        speedFactor *= environment.InhibitionFactor(process.Process, biome, pointInTimeType, effects);
+        float efficiency = speedFactor;
 
         if (requireInputCompoundsInBiome)
         {
@@ -727,7 +745,10 @@ public partial class ProcessSystem : BaseSystem<World, float>
                 if (inputCompound == Compound.ATP)
                     continue;
 
-                if (!IsInputCompoundAvailableInBiome(inputCompound, biome))
+                bool available = IsInputCompoundAvailableInBiome(inputCompound, biome);
+                effects?.Add(new ProcessModifierEffect(environment.BiomeSupply, available ? 1 : 0,
+                    available ? 1 : 0, inputCompound));
+                if (!available)
                     speedFactor = 0;
             }
         }
@@ -749,7 +770,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
                 result.WritableLimitingCompounds.Add(input.Key.ID);
             }
 
-            var availableRate = CalculateEnvironmentalInputRate(inputCompound, input.Value, availableInEnvironment);
+            var availableRate = environment.InputRate(process.Process, inputCompound, input.Value,
+                availableInEnvironment, effects);
 
             result.AvailableAmounts[inputCompound] = availableInEnvironment;
 
@@ -768,7 +790,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         result.Efficiency = efficiency;
 
         // Apply capacity and speed together so equal products give identical process information.
-        speedFactor *= process.Rate * speedModifier;
+        speedFactor *= process.Rate * speedModifier * process.Protein.Factor(process.Process, biome, effects);
 
         // Note that we don't consider storage constraints here, so we don't use spaceConstraintModifier calculations
 
@@ -839,7 +861,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// </remarks>
     public static ProcessSpeedInformation CalculateProcessMaximumSpeed(TweakedProcess process,
         float speedModifier, IBiomeConditions biome, CompoundAmountType pointInTimeType,
-        SelfSupplyLimits? supplyLimits)
+        SelfSupplyLimits? supplyLimits, List<ProcessModifierEffect>? effects = null)
     {
 #if DEBUG
         if (supplyLimits != null && supplyLimits.AmountType != pointInTimeType)
@@ -851,11 +873,13 @@ public partial class ProcessSystem : BaseSystem<World, float>
 #endif
 
         if (supplyLimits == null || !supplyLimits.TryGetProcessLimit(process.Process, out var limit))
-            return CalculateProcessMaximumSpeed(process, speedModifier, biome, pointInTimeType, true);
+            return CalculateProcessMaximumSpeed(process, speedModifier, biome, pointInTimeType, true, effects);
 
         // Process speed is linear in relation to the speed modifier, so the limit can be applied through it
+        effects?.Add(new ProcessModifierEffect(SimulationParameters.Instance.ProcessModifiers.Environment.SelfSupply,
+            limit.Limit, limit.Limit, limit.LimitingCompound));
         var result = CalculateProcessMaximumSpeed(process, speedModifier * limit.Limit, biome, pointInTimeType,
-            false);
+            false, effects);
 
         // Mark the compound that the organism doesn't produce enough of as the limiting one to show it in the GUI
         if (limit.Limit < 1 && limit.LimitingCompound != Compound.Invalid &&
@@ -880,6 +904,11 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         foreach (var chunk in biome.Chunks.Values)
         {
+            // The optional googly-eyed cell contains a trace of sugar in every biome.
+            // It cannot sustain metabolism when the primordial glucose clouds are gone.
+            if (chunk.EasterEgg)
+                continue;
+
             if (chunk.Density > 0 && chunk.Compounds?.TryGetValue(compound, out var chunkCompound) == true)
             {
                 if (chunkCompound.Amount > 0)
@@ -892,27 +921,14 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
     /// <summary>
     ///   Calculates how much the environmental inputs of a process affect its speed. This is the same factor that
-    ///   <see cref="CalculateProcessMaximumSpeed(TweakedProcess,float,IBiomeConditions,CompoundAmountType,bool)"/>
-    ///   applies but without calculating any other process information.
+    ///   CalculateProcessMaximumSpeed applies but without calculating any other process information.
     /// </summary>
     /// <returns>Multiplier to apply to the process rate</returns>
     public static float CalculateEnvironmentalSpeedFactor(BioProcess process, IBiomeConditions biome,
-        CompoundAmountType pointInTimeType)
+        CompoundAmountType pointInTimeType, List<ProcessModifierEffect>? effects = null)
     {
-        float speedFactor = 1.0f;
-
-        foreach (var input in process.Inputs)
-        {
-            if (!input.Key.IsEnvironmental)
-                continue;
-
-            var inputCompound = input.Key.ID;
-
-            speedFactor *= CalculateEnvironmentalInputRate(inputCompound, input.Value,
-                GetAmbientInBiome(inputCompound, biome, pointInTimeType));
-        }
-
-        return speedFactor;
+        return SimulationParameters.Instance.ProcessModifiers.Environment.SpeedFactor(process, biome,
+            pointInTimeType, effects);
     }
 
     /// <summary>
@@ -1020,9 +1036,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// </summary>
     public static float CalculateTemperatureEffect(float temperature)
     {
-        // Assume thermosynthetic processes are most efficient at 100°C and drop off linearly to zero
-        var optimal = Constants.OPTIMAL_THERMOPLAST_TEMPERATURE;
-        return Math.Clamp(temperature / optimal, 0, 2 - temperature / optimal);
+        return SimulationParameters.Instance.ProcessModifiers.Environment.TemperatureEffect(temperature);
     }
 
     /// <summary>
@@ -1031,6 +1045,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
     public void SetBiome(BiomeConditions newBiome)
     {
         biome = newBiome;
+        spectrum = Photosynthesis.Spectrum(newBiome);
     }
 
     /// <summary>
@@ -1065,6 +1080,50 @@ public partial class ProcessSystem : BaseSystem<World, float>
 #endif
     }
 
+    /// <summary>
+    ///   Base rates for the selected reaction variants, before expression and development. Shared, read-only.
+    /// </summary>
+    internal static List<TweakedProcess> GetUnexpressedProcesses(IReadOnlyPositionedOrganelle organelle)
+    {
+        var definition = organelle.Definition;
+        var source = organelle.Upgrades is { } upgrades ?
+            definition.GetUpgradeProcesses(upgrades) ?? definition.RunnableProcesses :
+            definition.RunnableProcesses;
+        return organelle.BacterialGeometry is { } geometry ? GetBacterialProcesses(source, geometry.Volume) : source;
+    }
+
+    internal static List<TweakedProcess> GetBacterialProcesses(List<TweakedProcess> source, float volume = 1)
+    {
+        bool filter = false;
+        bool scale = false;
+        foreach (var recipe in source)
+        {
+            filter |= recipe.Process.EukaryoticOnly;
+            scale |= recipe.Process.ScalesWithCytoplasm;
+        }
+
+        if (!filter && (!scale || volume == 1))
+            return source;
+
+        return BacterialRecipes.GetOrAdd((source, scale ? volume : 1), static key =>
+        {
+            var result = new List<TweakedProcess>(key.Source.Count);
+            foreach (var recipe in key.Source)
+            {
+                if (recipe.Process.EukaryoticOnly)
+                    continue;
+
+                var process = recipe;
+                if (recipe.Process.ScalesWithCytoplasm)
+                    process.Rate *= key.Volume;
+
+                result.Add(process);
+            }
+
+            return result;
+        });
+    }
+
     private static void CalculateSimplePartOfEnergyBalance(IReadOnlyList<OrganelleTemplate> organelles,
         IBiomeConditions biome, in ResolvedMicrobeTolerances environmentTolerances, float specializationFactor,
         MembraneType membrane, Vector3 onlyMovementInDirection, bool includeMovementCost, bool isPlayerSpecies,
@@ -1078,7 +1137,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         var processATPConsumption = 0.0f;
         var movementATPConsumption = 0.0f;
 
-        int hexCount = 0;
+        float maintenance = 0;
 
         var speedModifier = environmentTolerances.ProcessSpeedModifier * specializationFactor;
 
@@ -1089,11 +1148,12 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             AddOrganelleATPBalance(biome, onlyMovementInDirection, includeMovementCost, amountType, supplyLimits,
                 cache, result, organelle, speedModifier, ref processATPProduction, ref processATPConsumption,
-                ref movementATPConsumption, ref hexCount);
+                ref movementATPConsumption, ref maintenance);
         }
 
         FinalizeSimplePartOfEnergyBalance(environmentTolerances, membrane, includeMovementCost, isPlayerSpecies,
-            worldSettings, result, hexCount, movementATPConsumption, processATPProduction, processATPConsumption);
+            worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption,
+            organelleCount > 0 ? organelles[0].BacterialGeometry : null);
     }
 
     private static void CalculateSimplePartOfEnergyBalance(IReadOnlyCollection<IReadOnlyOrganelleTemplate> organelles,
@@ -1109,26 +1169,29 @@ public partial class ProcessSystem : BaseSystem<World, float>
         var processATPConsumption = 0.0f;
         var movementATPConsumption = 0.0f;
 
-        int hexCount = 0;
+        float maintenance = 0;
 
         var speedModifier = environmentTolerances.ProcessSpeedModifier * specializationFactor;
 
+        BacterialGeometry? geometry = null;
         foreach (var organelle in organelles)
         {
+            geometry = organelle.BacterialGeometry;
             AddOrganelleATPBalance(biome, onlyMovementInDirection, includeMovementCost, amountType, supplyLimits,
                 cache, result, organelle, speedModifier, ref processATPProduction, ref processATPConsumption,
-                ref movementATPConsumption, ref hexCount);
+                ref movementATPConsumption, ref maintenance);
         }
 
         FinalizeSimplePartOfEnergyBalance(environmentTolerances, membrane, includeMovementCost, isPlayerSpecies,
-            worldSettings, result, hexCount, movementATPConsumption, processATPProduction, processATPConsumption);
+            worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption,
+            geometry);
     }
 
     private static void AddOrganelleATPBalance(IBiomeConditions biome, Vector3 onlyMovementInDirection,
         bool includeMovementCost, CompoundAmountType amountType, SelfSupplyLimits? supplyLimits,
         SimulationCache? cache, EnergyBalanceInfoSimple result,
         IReadOnlyOrganelleTemplate organelle, float speedModifier, ref float processATPProduction,
-        ref float processATPConsumption, ref float movementATPConsumption, ref int hexCount)
+        ref float processATPConsumption, ref float movementATPConsumption, ref float maintenance)
     {
         var (production, consumption) = CalculateOrganelleProcessATPBalance(organelle, biome, amountType,
             speedModifier, supplyLimits, cache);
@@ -1154,16 +1217,18 @@ public partial class ProcessSystem : BaseSystem<World, float>
             result.Cilia += amount;
         }
 
-        // Store hex count
-        hexCount += organelle.Definition.HexCount;
+        maintenance += BacterialExpression.Maintenance(organelle);
     }
 
     private static void FinalizeSimplePartOfEnergyBalance(ResolvedMicrobeTolerances environmentTolerances,
         MembraneType membrane, bool includeMovementCost, bool isPlayerSpecies, WorldGenerationSettings worldSettings,
-        EnergyBalanceInfoSimple result, int hexCount, float movementATPConsumption, float processATPProduction,
-        float processATPConsumption)
+        EnergyBalanceInfoSimple result, float maintenance, float movementATPConsumption, float processATPProduction,
+        float processATPConsumption, BacterialGeometry? geometry)
     {
-        var baseMovement = Constants.BASE_MOVEMENT_ATP_COST * hexCount;
+        if (geometry == null)
+            maintenance = Math.Max(1, maintenance);
+
+        var baseMovement = Constants.BASE_MOVEMENT_ATP_COST * (geometry?.Swimming ?? maintenance);
         result.BaseMovement += baseMovement;
 
         if (includeMovementCost)
@@ -1177,7 +1242,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         }
 
         // Calculate the osmoregulation
-        var osmoregulation = Constants.ATP_COST_FOR_OSMOREGULATION * hexCount *
+        var osmoregulation = Constants.ATP_COST_FOR_OSMOREGULATION * maintenance *
             membrane.OsmoregulationFactor;
 
 #if DEBUG
@@ -1270,6 +1335,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         if (!organelle.Definition.HasMovementComponent)
             return true;
 
+        flagellumCost *= organelle.Upgrades?.Expression ?? 1;
         var organelleDirection = MicrobeInternalCalculations.GetOrganelleDirection(organelle);
         if (organelleDirection.Dot(onlyMovementInDirection) > 0)
         {
@@ -1277,14 +1343,6 @@ public partial class ProcessSystem : BaseSystem<World, float>
         }
 
         return false;
-    }
-
-    private static float CalculateEnvironmentalInputRate(Compound inputCompound, float inputAmount,
-        float availableInEnvironment)
-    {
-        return inputCompound == Compound.Temperature ?
-            CalculateTemperatureEffect(availableInEnvironment) :
-            availableInEnvironment / inputAmount;
     }
 
     private static float GetAmbientInBiome(Compound compound, IBiomeConditions biome, CompoundAmountType amountType)
@@ -1300,6 +1358,16 @@ public partial class ProcessSystem : BaseSystem<World, float>
     private void Update([Data] in float delta, in Entity entity, ref CompoundStorage storage,
         ref BioProcesses processes)
     {
+        if (entity.Has<PlayerMarker>())
+        {
+            var bag = storage.Compounds;
+            (bag.FlowAccount ??= new CompoundFlowAccount()).BeginTick(bag, delta);
+        }
+        else
+        {
+            storage.Compounds.FlowAccount = null;
+        }
+
         float overallSpeedModifier = 1.0f;
 
         // TODO: remove this if check if it is decided this system is only to be used for the microbe stage
@@ -1334,7 +1402,82 @@ public partial class ProcessSystem : BaseSystem<World, float>
         }
 #endif
 
+        if (organics != null && entity.Has<CompoundAbsorber>() &&
+            entity.Get<CompoundAbsorber>().OrganicSamplePosition is { } sample &&
+            entity.Get<Health>() is { Dead: false, CurrentHealth: > 0 })
+        {
+            ProcessOrganics(in entity, sample, ref processes, storage.Compounds, overallSpeedModifier, delta);
+        }
+
         ProcessNode(ref processes, ref storage, overallSpeedModifier, delta);
+    }
+
+    private void ProcessOrganics(in Entity entity, Vector3 position, ref BioProcesses processes, CompoundBag bag,
+        float speed, float delta)
+    {
+        var species = entity.Get<MicrobeSpeciesMember>().Species;
+        var shape = species.Morphology;
+
+        // Maintaining expressed import proteins costs energy even between plumes.
+        bag.TakeCompound(Compound.ATP, 0.01f * shape.OrganicShare * shape.RelativeVolume * delta);
+        float free = bag.GetFreeSpaceForCompound(Compound.ATP);
+        if (free <= 0 || processes.ActiveProcesses == null || processes.ATPProductionSpeedModifier < 0)
+            return;
+
+        // The same catabolic capacity bound as Auto-Evo, using live enzyme expression, environment
+        // and process toggles. Imported carbon supplies its own substrate, never depleting glucose.
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var atp = SimulationParameters.GetCompound(Compound.ATP);
+        float catabolism = 0;
+        float pumping = 0;
+        foreach (var process in processes.ActiveProcesses)
+        {
+            var data = process.Process;
+            if (data.ModifierLinks.PumpTransport && process.SpeedMultiplier > 0)
+            {
+                pumping += process.Rate * process.SpeedMultiplier * process.Protein.Factor(data, biome!) *
+                    CalculateEnvironmentalSpeedFactor(data, biome!, CompoundAmountType.Current);
+            }
+
+            if (process.SpeedMultiplier <= 0 || process.Rate <= 0 || !data.Inputs.ContainsKey(glucose) ||
+                !data.Outputs.TryGetValue(atp, out float output))
+            {
+                continue;
+            }
+
+            float rate = process.Rate * process.SpeedMultiplier * process.Protein.Factor(data, biome!);
+            catabolism += output * rate * CalculateEnvironmentalSpeedFactor(data, biome!, CompoundAmountType.Current);
+        }
+
+        ref var absorber = ref entity.Get<CompoundAbsorber>();
+        int size = 1;
+        if (entity.Has<MicrobeColony>())
+        {
+            size = entity.Get<MicrobeColony>().ColonyMembers.Length;
+        }
+        else if (entity.Has<MicrobeColonyMember>() &&
+            entity.Get<MicrobeColonyMember>().GetColonyFromMember(out var leader))
+        {
+            size = leader.Get<MicrobeColony>().ColonyMembers.Length;
+        }
+
+        // The absorber already includes membrane permeability and crowding. Remove the general
+        // transport allocation multiplier, since organic import has its own protein budget.
+        double exposure = shape.SurfaceArea / default(MorphologySettings).SurfaceArea *
+            absorber.AbsorptionRate / MathF.Sqrt(shape.TransportShare / 20.0f) *
+            (1 - (1 - 1.0 / size) * (species.CompactColony ? 0.22 : 0.10));
+        float modifier = processes.ATPProductionSpeedModifier;
+        float produced = organics!.Consume(position, shape.OrganicShare, exposure, 4 * catabolism * speed,
+            free, delta * (modifier > 0 ? modifier : 1), Photosynthesis.PumpTransport(pumping * speed));
+        if (produced <= 0)
+            return;
+
+        bag.AddCompound(Compound.ATP, produced, false, "DISSOLVED_ORGANIC_MATTER");
+        if (absorber.TotalAbsorbedCompounds is { } totals)
+        {
+            const Compound dom = Compound.DissolvedOrganicMatter;
+            totals[dom] = totals.GetValueOrDefault(dom) + produced / (float)DissolvedOrganicPressure.NetYield;
+        }
     }
 
     private void ProcessNode(ref BioProcesses processor, ref CompoundStorage storage, float overallSpeedModifier,
@@ -1415,15 +1558,33 @@ public partial class ProcessSystem : BaseSystem<World, float>
         // Bool for can your cell do the process
         bool canDoProcess = true;
 
-        float effectiveRate = process.Rate * overallSpeedModifier;
+        var effects = currentProcessStatistics?.ModifierEffects;
+        var modifiers = SimulationParameters.Instance.ProcessModifiers;
+        var environment = modifiers.Environment;
+        float proteinFactor;
+        if (currentProcessStatistics != null)
+        {
+            var conditions = modifiers.SampleProteinConditions(process.Protein, processData, biome!);
+            currentProcessStatistics.SetInspectionInputs(conditions, spectrum, overallSpeedModifier);
+            proteinFactor = modifiers.ProteinFactor(process.Protein, conditions, effects);
+        }
+        else
+        {
+            proteinFactor = process.Protein.Factor(processData, biome!);
+        }
 
-        float environmentModifier = 1.0f;
+        float effectiveRate = process.Rate * overallSpeedModifier * proteinFactor;
+
+        float environmentModifier = environment.Pigments.Efficiency(processData.Pigment, spectrum, effects);
+        environmentModifier *= environment.InhibitionFactor(processData, biome!, CompoundAmountType.Current, effects);
 
         // This modifies the process overall speed to allow really fast processes to run, for example if there are
         // a ton of one organelle it might consume 100 glucose per go, which might be unlikely for the cell to have
         // so if there is *some* but not enough space for results (and also inputs) this can run the process as
         // fraction of the speed to allow the cell to still function well
         float spaceConstraintModifier = 1.0f;
+        Compound limitingStore = Compound.Invalid;
+        var limit = CompoundFlowAccount.Limit.None;
 
         // First check the environmental compounds so that we can build the right environment modifier for accurate
         // check of normal compound input amounts
@@ -1445,9 +1606,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             currentProcessStatistics?.AddEnvironmentInput(inputCompound, ambient);
 
             // do environmental modifier here, and save it for later
-            environmentModifier *= inputCompound == Compound.Temperature ?
-                CalculateTemperatureEffect(ambient) :
-                ambient / entry.Value;
+            environmentModifier *= environment.InputRate(processData, inputCompound, entry.Value, ambient, effects);
 
             if (environmentModifier <= MathUtils.EPSILON)
                 currentProcessStatistics?.AddLimitingFactor(inputCompound);
@@ -1466,6 +1625,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         }
 
         // Compute spaceConstraintModifier before updating the final use and input amounts
+        var bottleneck = default(ProcessModifierEffect);
         foreach (var entry in processData.Inputs)
         {
             if (entry.Key.IsEnvironmental)
@@ -1475,12 +1635,15 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             var inputRemoved = entry.Value * effectiveRate * environmentModifier * process.SpeedMultiplier;
 
-            inputRemoved = inputRemoved * delta * spaceConstraintModifier;
+            float demand = inputRemoved * delta;
+            inputRemoved = demand * spaceConstraintModifier;
 
             // If not enough we can't run the process unless we can lower spaceConstraintModifier enough
             var availableAmount = bag.GetCompoundAmount(inputCompound);
             if (availableAmount < inputRemoved)
             {
+                limitingStore = inputCompound;
+                limit = CompoundFlowAccount.Limit.Input;
                 bool canRun = false;
 
                 if (availableAmount > MathUtils.EPSILON)
@@ -1497,6 +1660,12 @@ public partial class ProcessSystem : BaseSystem<World, float>
                         // available and what we will take with the modifiers. See the comment in outputs for
                         // more details
                     }
+                }
+
+                if (currentProcessStatistics != null && (bottleneck.Definition == null || bottleneck.Multiplier > 0))
+                {
+                    bottleneck = new ProcessModifierEffect(environment.StoredInput, availableAmount,
+                        canRun ? spaceConstraintModifier : 0, inputCompound, demand);
                 }
 
                 if (!canRun)
@@ -1518,7 +1687,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             var outputAdded = entry.Value * effectiveRate * environmentModifier * process.SpeedMultiplier;
 
-            outputAdded = outputAdded * delta * spaceConstraintModifier;
+            float production = outputAdded * delta;
+            outputAdded = production * spaceConstraintModifier;
 
             // if environmental right now, this isn't released anywhere
             if (entry.Key.IsEnvironmental)
@@ -1528,6 +1698,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
             var remainingSpace = bag.GetCapacityForCompound(outputCompound) - bag.GetCompoundAmount(outputCompound);
             if (outputAdded > remainingSpace)
             {
+                limitingStore = outputCompound;
+                limit = CompoundFlowAccount.Limit.Space;
                 bool canRun = false;
 
                 if (remainingSpace > MathUtils.EPSILON)
@@ -1544,6 +1716,12 @@ public partial class ProcessSystem : BaseSystem<World, float>
                     // errors, but we ignore that here
                 }
 
+                if (currentProcessStatistics != null && (bottleneck.Definition == null || bottleneck.Multiplier > 0))
+                {
+                    bottleneck = new ProcessModifierEffect(environment.OutputSpace, remainingSpace,
+                        canRun ? spaceConstraintModifier : 0, outputCompound, production);
+                }
+
                 if (!canRun)
                 {
                     canDoProcess = false;
@@ -1553,6 +1731,35 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             if (outputCompound == Compound.ATP)
                 isATPProducer = true;
+        }
+
+        // Headroom at the current expression and ambient conditions, before storage constraints.
+        if (bag.FlowAccount is { } account && (limitingStore != Compound.Invalid || !canDoProcess ||
+                (isATPProducer && processorInfo.ATPProductionSpeedModifier < 0)))
+        {
+            float regulation = isATPProducer && processorInfo.ATPProductionSpeedModifier != 0 ?
+                Math.Max(0, processorInfo.ATPProductionSpeedModifier) : 1;
+            float extra = limitingStore == Compound.Invalid ? 0 :
+                effectiveRate * environmentModifier * Math.Max(0, process.SpeedMultiplier) * regulation * delta *
+                (canDoProcess ? 1 - spaceConstraintModifier : 1);
+            foreach (var (input, ratio) in processData.Inputs)
+            {
+                if (!input.IsEnvironmental)
+                    account.Record(input.ID, processData.InternalName, false, 0, ratio * extra, limit, limitingStore);
+            }
+
+            foreach (var (output, ratio) in processData.Outputs)
+            {
+                if (!output.IsEnvironmental)
+                    account.Record(output.ID, processData.InternalName, true, 0, ratio * extra, limit, limitingStore);
+            }
+        }
+
+        // Inventory and free space constrain the same fraction. Only the tightest bound applies.
+        if (bottleneck.Definition != null)
+        {
+            currentProcessStatistics!.InspectedBottleneck = bottleneck;
+            effects?.Add(bottleneck);
         }
 
         // Only carry out this process if you have all the required ingredients and enough space for the outputs
@@ -1567,7 +1774,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
         // Apply ATP production speed cap if in effect
         if (isATPProducer && processorInfo.ATPProductionSpeedModifier != 0)
         {
-            // TODO: should external modifier effects be shown in the process info somehow?
+            if (currentProcessStatistics != null)
+                currentProcessStatistics.InspectedATPControl = Math.Max(0, processorInfo.ATPProductionSpeedModifier);
 
             if (processorInfo.ATPProductionSpeedModifier < 0)
             {
@@ -1597,7 +1805,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             // This should always succeed (due to the earlier check), so it is always assumed here that this
             // succeeded. Caveat: see: BioProcesses.ATPProductionSpeedModifier
-            bag.TakeCompound(inputCompound, inputRemoved);
+            bag.TakeCompound(inputCompound, inputRemoved, processData.InternalName);
         }
 
         // Add outputs
@@ -1610,7 +1818,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             var outputGenerated = entry.Value * totalModifier;
 
-            bag.AddCompound(outputCompound, outputGenerated);
+            bag.AddCompound(outputCompound, outputGenerated, false, processData.InternalName);
         }
     }
 }

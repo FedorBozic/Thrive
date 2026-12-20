@@ -13,8 +13,8 @@ using Godot;
 using World = Arch.Core.World;
 
 /// <summary>
-///   Handles reproduction progress in microbes that are not in a cell colony.
-///   <see cref="AttachedToEntity"/> is used to skip reproduction for engulfed cells or cells in colonies.
+///   Handles solitary reproduction and one division cycle per wild bacterial colony.
+///   <see cref="AttachedToEntity"/> excludes engulfed cells and non-leader members.
 /// </summary>
 /// <remarks>
 ///   <para>
@@ -36,11 +36,16 @@ using World = Arch.Core.World;
 [WritesToComponent(typeof(ColourAnimation))]
 [ReadsComponent(typeof(MicrobeStatus))]
 [ReadsComponent(typeof(MicrobeEventCallbacks))]
-[ReadsComponent(typeof(MicrobeColony))]
+[WritesToComponent(typeof(MicrobeColony))]
+[WritesToComponent(typeof(Physics))]
+[WritesToComponent(typeof(MicrobeAI))]
+[ReadsComponent(typeof(AttachedToEntity))]
+[ReadsComponent(typeof(DelayedMicrobeColony))]
 [ReadsComponent(typeof(WorldPosition))]
 [ReadsComponent(typeof(SoundEffectPlayer))]
-[ReadsComponent(typeof(MicrobeControl))]
-[ReadsComponent(typeof(MicrobeEnvironmentalEffects))]
+[WritesToComponent(typeof(MicrobeControl))]
+[WritesToComponent(typeof(MicrobeEnvironmentalEffects))]
+[WritesToComponent(typeof(CompoundAbsorber))]
 [ReadsComponent(typeof(MicrobeSex))]
 [RunsAfter(typeof(OsmoregulationAndHealingSystem))]
 [RunsAfter(typeof(ProcessSystem))]
@@ -75,12 +80,12 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
     }
 
     public static (float RemainingAllowedCompoundUse, float RemainingFreeCompounds)
-        CalculateFreeCompoundsAndLimits(WorldGenerationSettings worldSettings, int hexCount, bool isMulticellular,
+        CalculateFreeCompoundsAndLimits(WorldGenerationSettings worldSettings, float bodySize, bool isMulticellular,
             int cellCount, float delta)
     {
         // TODO: make the current patch affect this?
         float remainingFreeCompounds = Constants.MICROBE_REPRODUCTION_FREE_COMPOUNDS *
-            (hexCount * Constants.MICROBE_REPRODUCTION_FREE_RATE_FROM_HEX + 1.0f) * delta;
+            (bodySize * Constants.MICROBE_REPRODUCTION_FREE_RATE_FROM_HEX + 1.0f) * delta;
 
         if (isMulticellular)
         {
@@ -268,7 +273,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             // We can take some
             var amountToTake = MathF.Min(allowedUseAmount, amountAvailable);
 
-            usedAmount += compounds.TakeCompound(compound, amountToTake);
+            usedAmount += compounds.TakeCompound(compound, amountToTake, "REPRODUCTION");
         }
 
         if (usedAmount < MathUtils.EPSILON)
@@ -327,11 +332,51 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
 
         status.ConsumeReproductionCompoundsReverse = !status.ConsumeReproductionCompoundsReverse;
 
+        // Let patch spawns and newly attached daughters finish their two-step setup first.
+        if (entity.Has<DelayedMicrobeColony>() || entity.Get<Engulfable>().PhagocytosisStep != PhagocytosisPhase.None)
+            return;
+
+        var definition = entity.Get<MicrobeSpeciesMember>().Species;
+        bool colonial = definition is { IsBacteria: true, PlayerSpecies: false, ColonySize: > 1 };
         bool isInColony = entity.Has<MicrobeColony>();
 
-        if (isInColony)
+        if (isInColony && colonial)
         {
-            var (_, freeCompounds) = CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.HexCount,
+            ref var colony = ref entity.Get<MicrobeColony>();
+            if (colony.ColonyMembers.Length < 2)
+                return;
+
+            foreach (var member in colony.ColonyMembers)
+            {
+                if (!member.IsAliveAndHas<Health>() || member.Get<Health>().Dead ||
+                    member.Get<Engulfable>().PhagocytosisStep != PhagocytosisPhase.None)
+                {
+                    return;
+                }
+            }
+
+            if (colony.ColonyMembers.Length >= definition.ColonySize)
+            {
+                // Keep a mature defensive phase. Fission partitions existing cells, so it neither
+                // spends a second division's worth of nutrients nor needs a spare entity slot.
+                colony.MatureTime += reproductionDelta;
+                if (colony.MatureTime >= 12.0f)
+                {
+                    var commands = worldSimulation.StartRecordingEntityCommands();
+                    lock (AttachedToEntityHelpers.EntityAttachRelationshipModifyLock)
+                    {
+                        colony.SplitBacterialColony(definition, commands);
+                    }
+
+                    worldSimulation.FinishRecordingEntityCommands(commands);
+                }
+
+                return;
+            }
+        }
+        else if (isInColony)
+        {
+            var (_, freeCompounds) = CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.BodySize(),
                 false, 1, reproductionDelta);
 
             var species = entity.Get<MicrobeSpeciesMember>().Species;
@@ -355,13 +400,13 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
         }
 
         HandleNormalMicrobeReproduction(entity, ref organelles, ref compoundStorage, ref reproductionStatus,
-            status.ConsumeReproductionCompoundsReverse);
+            status.ConsumeReproductionCompoundsReverse, colonial,
+            definition.IsBacteria ? definition.Morphology.GrowthFactor : 1);
     }
 
     /// <summary>
     ///   Handles feeding the organelles in a microbe in order for them to split. After all are split, the microbe
-    ///   is ready to reproduce. This is allowed to be called only for non-multicellular growth only (and not in
-    ///   a cell colony)
+    ///   is ready to reproduce. Multicellular species have their own growth system.
     /// </summary>
     /// <remarks>
     ///   <para>
@@ -370,15 +415,16 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
     ///   </para>
     /// </remarks>
     private void HandleNormalMicrobeReproduction(in Entity entity, ref OrganelleContainer organelles,
-        ref CompoundStorage storage, ref ReproductionStatus baseReproduction, bool consumeInReverseOrder)
+        ref CompoundStorage storage, ref ReproductionStatus baseReproduction, bool consumeInReverseOrder,
+        bool colonial, float growthFactor)
     {
         // Skip not initialized microbes yet
         if (organelles.Organelles == null)
             return;
 
         var (remainingAllowedCompoundUse, remainingFreeCompounds) =
-            CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.HexCount, false, 1,
-                reproductionDelta);
+            CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.BodySize(), false, 1,
+                reproductionDelta * growthFactor);
 
         var compounds = storage.Compounds;
 
@@ -427,8 +473,16 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
 
                 if (organelle.GrowthValue >= 1.0f)
                 {
-                    // Queue this organelle for splitting after the loop.
-                    organellesToAdd.Add(organelle);
+                    // A bacterial daughter receives its machinery directly. Installing another system
+                    // in the mother would double flux and distort the colony's collision geometry.
+                    if (colonial || organelle.BacterialGeometry != null)
+                    {
+                        organelle.WasSplit = true;
+                    }
+                    else
+                    {
+                        organellesToAdd.Add(organelle);
+                    }
                 }
                 else
                 {
@@ -520,9 +574,24 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
 
             // These are fetched here as most of the time only one organelle will divide per step, so it doesn't
             // help to complicate things by trying to fetch these before the loop
-            organelles.OnOrganellesChanged(ref storage, ref entity.Get<BioProcesses>(),
-                ref entity.Get<Engulfer>(), ref entity.Get<Engulfable>(),
-                ref entity.Get<CellProperties>(), ref entity.Get<SpecializationFactor>());
+            ref var cell = ref entity.Get<CellProperties>();
+            ref var specialization = ref entity.Get<SpecializationFactor>();
+            ref var processes = ref entity.Get<BioProcesses>();
+            var budget = organelles.OnOrganellesChanged(ref storage, ref processes,
+                ref entity.Get<Engulfer>(), ref entity.Get<Engulfable>(), ref cell, ref specialization);
+
+            if (cell.IsBacteria)
+            {
+                // Recompute from baseline so that successive splits never compound the penalty.
+                var species = entity.Get<MicrobeSpeciesMember>().Species;
+                entity.Get<MicrobeEnvironmentalEffects>().ApplyEffects(spawnEnvironment.GetSpeciesTolerances(species),
+                    specialization.TotalSpecializationBonus * budget.MetabolismFactor, ref processes);
+                if (entity.Has<CompoundAbsorber>())
+                {
+                    entity.Get<CompoundAbsorber>().AbsorptionRate =
+                        cell.MembraneType.ResourceAbsorptionFactor * budget.UptakeFactor;
+                }
+            }
 
             if (entity.Has<MicrobeEventCallbacks>())
             {
@@ -590,7 +659,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             if (!species.PlayerSpecies)
             {
                 gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                    Constants.CREATURE_REPRODUCE_POPULATION_GAIN, Localization.Translate("REPRODUCED"));
+                    Constants.CREATURE_REPRODUCE_DENSITY_FRACTION, Localization.Translate("REPRODUCED"));
             }
             else if (!entity.Has<PlayerMarker>())
             {
@@ -599,8 +668,8 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
                 if (difficulty is { PlayerSpeciesAIPopulationStrength: > 0 })
                 {
                     gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                        (int)Math.Ceiling(Constants.CREATURE_REPRODUCE_POPULATION_GAIN *
-                            difficulty.PlayerSpeciesAIPopulationStrength), Localization.Translate("REPRODUCED"));
+                        Constants.CREATURE_REPRODUCE_DENSITY_FRACTION *
+                            difficulty.PlayerSpeciesAIPopulationStrength, Localization.Translate("REPRODUCED"));
                 }
             }
 
@@ -609,14 +678,19 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             var workData1 = hexWorkData.Value!;
             var workData2 = hexWorkData2.Value!;
 
-            MicrobeEnvironmentalEffects environmentalEffects = entity.Get<MicrobeEnvironmentalEffects>();
+            ref var environmentalEffects = ref entity.Get<MicrobeEnvironmentalEffects>();
+            if (species.IsBacteria || cellProperties.IsBacteria)
+            {
+                environmentalEffects.ApplyEffects(spawnEnvironment.GetSpeciesTolerances(species),
+                    species.CellTypeSpecializationBonus * species.Physiology.MetabolismFactor,
+                    ref entity.Get<BioProcesses>());
+            }
 
             // Auto-evo mutates species objects in place, so existing entities may still have cached properties from
             // the old definition. Reapply the full definition before spawning the daughter cell.
             cellProperties.ReApplyCellTypeProperties(ref environmentalEffects, entity, species, species,
                 species.CellTypeSpecializationBonus, worldSimulation, workData1, workData2);
 
-            // This is purely inside this lock to suppress a warning on worldSimulation
             cellProperties.Divide(ref organelles, entity, species, worldSimulation, spawnEnvironment,
                 spawnSystem, null);
         }

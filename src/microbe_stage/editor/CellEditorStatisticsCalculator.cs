@@ -47,17 +47,18 @@ public class CellEditorStatisticsCalculator
     /// <param name="editor">
     ///   Used to calculate compounds shared within the organism when editing a cell type of a multicellular species
     /// </param>
+    /// <param name="storageFactor">Usable fraction of storage after cytoplasmic crowding</param>
     /// <returns>The limits for the cell</returns>
     public CellSupplyLimits CalculateSupplyLimits(in CellProperties cell, MembraneType membrane,
         IBiomeConditions biome, in ResolvedMicrobeTolerances tolerances, bool moving,
-        WorldGenerationSettings worldSettings, ICellEditorData editor)
+        WorldGenerationSettings worldSettings, ICellEditorData editor, float storageFactor = 1)
     {
         if (!editor.TryCalculateOrganismSupplyLimits(cell.Organelles, tolerances, moving, biome, supplyLimits,
                 out var group))
         {
             group = 0;
             MicrobeInternalCalculations.CalculateCellSupplyLimits(cell.Organelles, membrane, cell.Specialization,
-                tolerances, moving, true, biome, worldSettings, supplyLimits);
+                tolerances, moving, true, biome, worldSettings, supplyLimits, storageFactor);
         }
 
         return new CellSupplyLimits(supplyLimits, group);
@@ -75,7 +76,8 @@ public class CellEditorStatisticsCalculator
     public Dictionary<Compound, CompoundBalance> CalculateCompoundBalance(in CellProperties cell,
         BalanceDisplayType calculationType, CompoundAmountType amountType, IBiomeConditions biome,
         EnergyBalanceInfoFull energyBalance, ref Dictionary<Compound, float>? specificStorages,
-        ref float nominalStorage, in ResolvedMicrobeTolerances tolerances, in CellSupplyLimits cellSupplyLimits)
+        ref float nominalStorage, in ResolvedMicrobeTolerances tolerances, in CellSupplyLimits cellSupplyLimits,
+        float storageFactor = 1)
     {
         var limits = cellSupplyLimits.ForAmountType(amountType);
 
@@ -96,7 +98,7 @@ public class CellEditorStatisticsCalculator
         }
 
         specificStorages ??= MicrobeInternalCalculations.GetTotalSpecificCapacity(cell.Organelles,
-            cell.Specialization, out nominalStorage);
+            cell.Specialization * storageFactor, out nominalStorage);
 
         return ProcessSystem.ComputeCompoundFillTimes(compoundBalanceData, nominalStorage, specificStorages);
     }
@@ -118,8 +120,10 @@ public class CellEditorStatisticsCalculator
 
     public List<ProcessSpeedInformation> CalculateProcessStatistics(IReadOnlyList<OrganelleTemplate> organelles,
         List<TweakedProcess> processes, in ResolvedMicrobeTolerances tolerances, EnergyBalanceInfoFull energyBalance,
-        IBiomeConditions biome, float sizePenalty, in CellSupplyLimits cellSupplyLimits)
+        IBiomeConditions biome, float sizePenalty, in CellSupplyLimits cellSupplyLimits,
+        List<ProcessInspection>? inspections = null)
     {
+        inspections?.Clear();
         var limits = cellSupplyLimits.ForAmountType(CompoundAmountType.Current);
 
         // Empty list to later fill
@@ -137,8 +141,9 @@ public class CellEditorStatisticsCalculator
         {
             // This requires the inputs to be in the biome (or made by the organism itself) to give a realistic
             // prediction of how fast the processes *might* run once swimming around in the stage.
+            var inspection = inspections != null ? new ProcessInspection(process, speedModifier) : null;
             var singleProcess = ProcessSystem.CalculateProcessMaximumSpeed(process, speedModifier,
-                biome, CompoundAmountType.Current, limits);
+                biome, CompoundAmountType.Current, limits, inspection?.Effects);
 
             // If produces more ATP than consumes, lower down production for inputs and for outputs,
             // otherwise use maximum production values (this matches the equilibrium display mode and what happens
@@ -146,6 +151,15 @@ public class CellEditorStatisticsCalculator
             if (consumptionProductionRatio < 1.0f)
             {
                 singleProcess.ScaleSpeed(consumptionProductionRatio, processSpeedWorkMemory);
+                if (inspection != null)
+                    inspection.Regulation = consumptionProductionRatio;
+            }
+
+            // Snapshot the display values here. The solver reuses the limits on its next refresh.
+            if (inspection != null)
+            {
+                inspection.Speed = singleProcess.CurrentSpeed;
+                inspections!.Add(inspection);
             }
 
             processStatistics.Add(singleProcess);

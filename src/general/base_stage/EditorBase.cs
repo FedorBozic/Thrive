@@ -903,7 +903,6 @@ public partial class EditorBase<TAction, TStage> : NodeWithInput, IEditor, ILoad
 
         GD.Print("Elapsing time on editor entry");
         ElapseEditorEntryTime();
-        UpdatePatchDetails();
 
         // Get a summary before applying results in order to get comparisons to the previous populations
         var run = CurrentGame.GameWorld.GetAutoEvoRun();
@@ -943,6 +942,8 @@ public partial class EditorBase<TAction, TStage> : NodeWithInput, IEditor, ILoad
 
         ApplyAutoEvoResults();
 
+        // Backgrounds depend on both patch events and the newly calculated species populations.
+        UpdatePatchDetails();
         FadeIn();
 
         foreach (var editorComponent in GetAllEditorComponents())
@@ -952,7 +953,7 @@ public partial class EditorBase<TAction, TStage> : NodeWithInput, IEditor, ILoad
 
         // Sanity-check the species status for easier problem reporting during development
         if (CurrentGame.GameWorld.PlayerSpecies.IsExtinct ||
-            CurrentGame.GameWorld.Map.GetSpeciesGlobalSimulationPopulation(CurrentGame.GameWorld.PlayerSpecies) < 1)
+            CurrentGame.GameWorld.Map.GetSpeciesGlobalSimulationPopulation(CurrentGame.GameWorld.PlayerSpecies) <= 0)
         {
             GD.PrintErr("Player species is extinct when starting the editor. This should not happen!");
             GD.PrintErr("Something has incorrectly killed off the player species" +
@@ -1032,8 +1033,8 @@ public partial class EditorBase<TAction, TStage> : NodeWithInput, IEditor, ILoad
     }
 
     /// <summary>
-    ///   This method should be called after <see cref="ElapseEditorEntryTime"/> so that any changes to the patches
-    ///   caused by patch events will be updated (such as the background)
+    ///   Call after <see cref="ElapseEditorEntryTime"/> and applying Auto-Evo results so the background
+    ///   reflects both patch events and the updated populations.
     /// </summary>
     protected virtual void UpdatePatchDetails()
     {

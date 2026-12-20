@@ -60,6 +60,14 @@ public class PatchMap : IArchivable
 
     private List<(int Id1, int Id2)> RegionAdjacencies { get; set; } = new();
 
+    /// <summary>
+    ///   Each habitat has equal weight, including those without the species. No ocean volume is inferred.
+    /// </summary>
+    public static double MeanDensity(double sum, int patches)
+    {
+        return sum / Math.Max(1, patches);
+    }
+
     public static PatchMap ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         if (version is > SERIALIZATION_VERSION or <= 0)
@@ -261,11 +269,11 @@ public class PatchMap : IArchivable
     }
 
     /// <summary>
-    ///   Updates the global population numbers in Species
+    ///   Updates the global mean densities in Species
     /// </summary>
     public void UpdateGlobalPopulations()
     {
-        var seenPopulations = new Dictionary<Species, long>();
+        var seenPopulations = new Dictionary<Species, double>();
 
         foreach (var entry in Patches)
         {
@@ -284,24 +292,24 @@ public class PatchMap : IArchivable
         // Apply the populations after calculating them
         foreach (var entry in seenPopulations)
         {
-            entry.Key.SetPopulationFromPatches(entry.Value);
+            entry.Key.SetPopulationFromPatches(MeanDensity(entry.Value, Patches.Count));
         }
     }
 
     /// <summary>
     ///   Gets the species population in all patches.
     /// </summary>
-    public long GetSpeciesGlobalSimulationPopulation(Species species)
+    public double GetSpeciesGlobalSimulationPopulation(Species species)
     {
-        return Patches.Values.Sum(p => p.GetSpeciesSimulationPopulation(species));
+        return MeanDensity(Patches.Values.Sum(p => p.GetSpeciesSimulationPopulation(species)), Patches.Count);
     }
 
     /// <summary>
     ///   Gets the species gameplay population (<see cref="Patch.GetSpeciesGameplayPopulation"/>) in all patches.
     /// </summary>
-    public long GetSpeciesGlobalGameplayPopulation(Species species)
+    public double GetSpeciesGlobalGameplayPopulation(Species species)
     {
-        return Patches.Values.Sum(p => p.GetSpeciesGameplayPopulation(species));
+        return MeanDensity(Patches.Values.Sum(p => p.GetSpeciesGameplayPopulation(species)), Patches.Count);
     }
 
     /// <summary>
@@ -331,6 +339,18 @@ public class PatchMap : IArchivable
                 {
                     result.Add(speciesEntry.Key);
                 }
+            }
+
+            // Dictionary inserts reuse holes left by local extinctions. A checkpoint only
+            // serialises living entries, so compact here too to keep the same future iteration
+            // order for mutation, predation and migration after a reload.
+            if (toRemove.Count > 0)
+            {
+                var residents = patch.Value.SpeciesInPatch;
+                var survivors = residents.ToArray();
+                residents.Clear();
+                foreach (var survivor in survivors)
+                    residents.Add(survivor.Key, survivor.Value);
             }
         }
 
@@ -410,7 +430,7 @@ public class PatchMap : IArchivable
     public Patch? FindBestPatchForSpecies(Species species)
     {
         Patch? best = null;
-        long bestValue = 0;
+        double bestValue = 0;
 
         foreach (var patch in Patches.Values)
         {
@@ -532,6 +552,36 @@ public class PatchMap : IArchivable
         {
             patch.Value.ApplyVisibility(MapElementVisibility.Shown);
         }
+    }
+
+    /// <summary>
+    ///   Move a share of a surviving population when the player would otherwise enter empty water.
+    /// </summary>
+    internal void SettlePlayerPatch(Patch destination, Species species)
+    {
+        if (destination.GetSpeciesDensity(species) > 0)
+            return;
+
+        var source = FindDispersalSource(destination, p => p.GetSpeciesDensity(species));
+        if (source == null)
+            return;
+
+        double departure = source.GetSpeciesDensity(species) * AutoEvo.SpeciesMigration.DispersalFraction;
+        source.MovePopulationTo(destination, species, departure);
+    }
+
+    /// <summary>
+    ///   Source for settling an empty player destination, shared by prediction and the actual move.
+    ///   If the home population is lost, prefer a surviving neighbour of the destination.
+    /// </summary>
+    internal Patch? FindDispersalSource(Patch destination, Func<Patch, double> density)
+    {
+        if (CurrentPatch != null && density(CurrentPatch) > 0)
+            return CurrentPatch;
+
+        return Patches.Values.Where(p => p != destination && density(p) > 0)
+            .OrderByDescending(p => destination.Adjacent.Contains(p)).ThenByDescending(density)
+            .ThenBy(p => p.ID).FirstOrDefault();
     }
 
     private void RecreateAdjacencies()

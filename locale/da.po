@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -48,6 +48,18 @@ msgstr "Abyssopelagisk"
 
 msgid "ACCEPT"
 msgstr "Accepter"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Kemosyntese"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Aktomyosin er en simpel muskelstruktur som cellekolonier kan gøre brug af til at rotere eller trækkes sig selv i en retning mere effektivt. De er ikke tilgængelige for væg-type membraner, da de er afhængige af at kunne bøje kolonien for at fungere. Som resultat af det er de mere effektive hvis der kun er en per celle, men mange celler der har organellen."
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Øger cellekoloniens bevægelses- og rotationshastighed."
 
 msgid "ACHIEVEMENTS"
 msgstr "Præstationer"
@@ -494,8 +506,101 @@ msgstr "Backspace"
 msgid "BACK_TO_SETTINGS"
 msgstr "Tilbage til indstillinger"
 
+msgid "BACTERIAL_AFFINITY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_ALLOCATION"
+msgstr ""
+"Cellens lagerkapacitet. Større lager tillader at lagre flere stoffer samtidigt.\n"
+"Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
+"Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
+"eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_BALANCED"
+msgstr ""
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_EVOLVE"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
+msgstr ""
+
+msgid "BACTERIAL_PATCH"
+msgstr ""
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"Cellens lagerkapacitet. Større lager tillader at lagre flere stoffer samtidigt.\n"
+"Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
+"Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
+"eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"Cellens lagerkapacitet. Større lager tillader at lagre flere stoffer samtidigt.\n"
+"Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
+"Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
+"eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr ""
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Bakteriel termo-syntese"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr ""
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "Kalkuler som var det dag"
@@ -609,6 +714,54 @@ msgstr "Tryk på [thrive:input]g_toggle_binding[/thrive:input] for at slå bindi
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Bind akser sammen"
+
+msgid "BIOCHEMISTRY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr ""
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr ""
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr ""
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Bioluminescerende vakuole"
@@ -839,10 +992,40 @@ msgstr ""
 "Den nuværende bonus gives da der er {1} {2} hexes.\n"
 "Bonussen øges i takt med at flere organeller er den mest almindelige type placeres, og organeller af andre typer fjernes."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Cellulase tillader cellen at nedbryde cellulose membraner. Yderligere tilføjelser øger effekten."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"Cellens lagerkapacitet. Større lager tillader at lagre flere stoffer samtidigt.\n"
+"Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
+"Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
+"eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Vælg en patch for at vise detaljerne her"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"Cellens rotationshastighed. Større celler roterer langsommere, men kan kompenseres for ved at tilføje cilier.\n"
+"Placering af organeller påvirker rotationen, hvor organeller længere væk fra midten har en kraftigere rotationensreduktion."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Cellens rotationshastighed. Større celler roterer langsommere, men kan kompenseres for ved at tilføje cilier.\n"
 "Placering af organeller påvirker rotationen, hvor organeller længere væk fra midten har en kraftigere rotationensreduktion."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"Cellens lagerkapacitet. Større lager tillader at lagre flere stoffer samtidigt.\n"
+"Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
+"Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
+"eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -856,6 +1039,10 @@ msgstr ""
 "Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
 "Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
 "eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Celler"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Celletype navn"
@@ -912,6 +1099,19 @@ msgstr "Snyd menu"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Kun tilgængeligt fra Flercellestadiet og fremefter."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Skift membran type"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Vis / gem celle processer"
@@ -1175,9 +1375,6 @@ msgstr "Balance ved max hastighed"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Vis / gem stoffer"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Stoffer:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(fylder lager om {0} s)"
@@ -1902,9 +2099,6 @@ msgstr "Development Wiki"
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Besøg vore development wiki"
 
-msgid "DEVOURED"
-msgstr "Fortæret"
-
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuilds Supportere"
 
@@ -2065,6 +2259,12 @@ msgstr "Skærm:"
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Spred {0} miljømæssige madkilder ligeligt"
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
 
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Nej"
@@ -2762,6 +2962,75 @@ msgstr "Flydende klumper:"
 msgid "FLOATING_HAZARD"
 msgstr "Flydende fare"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Luk indstillinger?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Slå bindingtilstand til/fra"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Udefrakommende Bidragsydere"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Intet"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Fossiliser denne art"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Mini"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Din arts fortrukne tryk. Konfigureret som minimum og maksimum værdier med hver deres slider. Når forholdene er uden for det spænd vil det have en negativ effekt på din art. Ændre spændet ved at fjerne markeringen i afkrydsningsfeltet under slideren."
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Fossiliser denne art"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Organismeprocesser"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Smidig"
 
@@ -3066,6 +3335,10 @@ msgstr "Gro-rækkefølgen"
 
 msgid "GUI"
 msgstr "GUI"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Linjefarve:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -4089,6 +4362,10 @@ msgstr "Ikke tilladt at vise mere end {0} dataset!"
 msgid "MAY"
 msgstr "Maj"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Skift membran type"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mekanismer"
 
@@ -4257,8 +4534,24 @@ msgstr "Mikrobe benchmark"
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Mikrobe kamera tilt"
 
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "Mikrobe editor"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"Specialisering af en celle til at bruge færre organeltyper giver en effektivitets bonus til alle organeller i cellen.\n"
+"Den nuværende bonus er {0}% (den maksimale bonus styrke stiger med cellestørrelsen op til {3} hexes)\n"
+"Den nuværende bonus gives da der er {1} {2} hexes.\n"
+"Bonussen øges i takt med at flere organeller er den mest almindelige type placeres, og organeller af andre typer fjernes."
+
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Nuværende mikrobe partikler:"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "Mikrobe antal:"
 
 msgid "MICROBE_EDITOR"
 msgstr "Mikrobe editor"
@@ -4338,11 +4631,19 @@ msgstr "Placer flageller eller slimjets symmetrisk, bagerst i din celle. Ellers 
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Det betyder noget hvor du placerer dine dele. Formen på din celle påvirker hastigheden du drejer og bevæger dig på."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mikrobe editor"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Fundet i {1} arter"
 
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]Membraner Data:[/b]"
+
+#, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Ødelæg"
 
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0}: Fundet i {1} arter, gennemsnitligt {2} i hver"
@@ -4350,8 +4651,15 @@ msgstr "  {0}: Fundet i {1} arter, gennemsnitligt {2} i hver"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Organel upgrades data:[/b]"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Mikrobe bølgeeffekt ved bevægelse"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "Organisme processpanel forklaring"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4553,6 +4861,154 @@ msgstr "Modeller"
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr "2D bevægelsestilstand kan ændres i indstillingsmenuen på et hvilket som helst tidspunkt"
 
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Svovlbrinte"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Fermenterer [thrive:compound type=\\\"glucose\\\"][/thrive:compound] for at skaffe energi samt lave biprodukter såsom hydrogen. Mere effektiv ved lave niveauer af [thrive:compound type=\\\"oxygen\\\"][/thrive:compound] end metabolosomer. Mange organismer i iltfattige miljøer bruge dette som deres primære energikilde."
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Ilthæmmer-syntese"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Cyanid angriber iltbaserede stofskifteprocesser og er meget effektivt mod celler med iltbaseret metabolisme."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr ""
+
 msgid "MODIFY"
 msgstr "Modificer"
 
@@ -4730,6 +5186,9 @@ msgstr "Mod version:"
 msgid "MOD_VERSION_TOOLTIP"
 msgstr ""
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr ""
+
 msgid "MONITOR_AUTO"
 msgstr "Auto"
 
@@ -4741,6 +5200,16 @@ msgstr "Vis mere info"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Tryk på [thrive:input]help[/thrive:input] for at se mere info i Thriveopedia'en."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "Dampkræft"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Panorer det strategiske overblik, når markøren er ved skærmkanten"
@@ -5377,6 +5846,22 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(nogle organeller har oplåsnings krav som skal mødes før de kan placeres)"
 
 #, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organismestatistik"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Hvor meget ilt-baseret skade din art kan afbøde før effekten bliver skadefuld. Hvis du er i en patch med for meget ilt i forhold til din resistens, vil det have negative konsekvenser."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Organismestatistik"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Mikrobe antal:"
+
+#, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr "Værdien brugt til at generere verdenen, som skal være et positivt heltal"
 
@@ -5483,6 +5968,20 @@ msgstr "Panorer til højre"
 msgid "PAN_CAMERA_UP"
 msgstr "Panorer opad"
 
+msgid "PARTICLE_HYDROLASES"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Vis den seneste eller alle Thrive patch notes nu"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} Bia."
+
 msgid "PAST_DEVELOPERS"
 msgstr "Tidligere udviklere"
 
@@ -5530,6 +6029,12 @@ msgstr "Ændringer:"
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Se udgivelsens fulde detailer på [color=#3796e1][url={0}]GitHub[/url][/color]"
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr ""
 
 msgid "PATREON_TOOLTIP"
 msgstr "Besøg vores Patreon side"
@@ -5602,6 +6107,12 @@ msgstr "Fosfatomkostning:"
 msgid "PHOSPHATES_LEVELS"
 msgstr "Fosfatniveau"
 
+msgid "PHOTOFERROTROPHY"
+msgstr ""
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "PHOTOSYNTHESIS"
 msgstr "Fosfatsyntese"
 
@@ -5610,6 +6121,27 @@ msgstr "Fysiske tilstande"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "Fysisk resistens"
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "Mange organismer producerer polysakkaride slim-agtige substanser, og planteslim er en type polysakkaride. Selvom mange arter bruger slim til bevægelse, udskiller visse typer bakterier disse stoffer under højt tryk bag sig. Disse slim jets fungerer so raketmotorer der skubber cellen fremad med en utrolig fart. Sli bruges også til at hæmme rovdyr ved at fange dem i en substans som kun jet brugere kan navigere."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "Mange organismer producerer polysakkaride slim-agtige substanser, og planteslim er en type polysakkaride. Selvom mange arter bruger slim til bevægelse, udskiller visse typer bakterier disse stoffer under højt tryk bag sig. Disse slim jets fungerer so raketmotorer der skubber cellen fremad med en utrolig fart. Sli bruges også til at hæmme rovdyr ved at fange dem i en substans som kun jet brugere kan navigere."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "Mange organismer producerer polysakkaride slim-agtige substanser, og planteslim er en type polysakkaride. Selvom mange arter bruger slim til bevægelse, udskiller visse typer bakterier disse stoffer under højt tryk bag sig. Disse slim jets fungerer so raketmotorer der skubber cellen fremad med en utrolig fart. Sli bruges også til at hæmme rovdyr ved at fange dem i en substans som kun jet brugere kan navigere."
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"
@@ -5798,12 +6330,79 @@ msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Behandler indlæste objekter"
 
 #, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Organismeprocesser"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Organismeprocesser"
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
+#, fuzzy
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "@"
+
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_INACTIVE"
 msgstr "Organismeprocesser"
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+msgid "PROCESS_LIVE"
+msgstr ""
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Din arts fortrukne tryk. Konfigureret som minimum og maksimum værdier med hver deres slider. Når forholdene er uden for det spænd vil det have en negativ effekt på din art. Ændre spændet ved at fjerne markeringen i afkrydsningsfeltet under slideren."
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "Din arts fortrukne tryk. Konfigureret som minimum og maksimum værdier med hver deres slider. Når forholdene er uden for det spænd vil det have en negativ effekt på din art. Ændre spændet ved at fjerne markeringen i afkrydsningsfeltet under slideren."
+
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_PANEL_EXPLANATION"
@@ -5818,8 +6417,39 @@ msgstr "Organismeprocesser"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Celleprocesser"
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "Celleprocesser"
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Bioprocess hastighed"
+
+msgid "PROCESS_WAITING"
+msgstr ""
 
 msgid "PROGRAMMING_TEAM"
 msgstr "Programmerings Team"
@@ -5829,6 +6459,24 @@ msgstr "Projekt Management Team"
 
 msgid "PROTEINS"
 msgstr "Proteiner"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "Pull Requests / Programmering"
@@ -6099,6 +6747,12 @@ msgstr "Vend tilbage til editoren?"
 
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr "Besøg Revolutionary Games officielle sider"
+
+msgid "RHODOPSIN"
+msgstr ""
+
+msgid "RHODOPSIN_DESCRIPTION"
+msgstr ""
 
 msgid "RIGHT_ARROW"
 msgstr "→"
@@ -6913,11 +7567,23 @@ msgstr "Strukturel"
 msgid "STRUCTURE"
 msgstr "Struktur"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Opstigningsport"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Struktur"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "Opstigningsport"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "Dysonsværm"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "Struktur"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "Materialer nødvendige til konstruktionen er blevet anbragt"
@@ -6927,6 +7593,10 @@ msgstr "Jæger-samler hytte"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "Bygger: {0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Opstigningsport"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "Nødvendige materialer før konstruktionen kan færdiggøres: {0}"
@@ -6943,6 +7613,14 @@ msgstr "Samfundscenter"
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "Dampdrevet fabrik"
 
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Struktur"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Struktur"
+
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "Udfør endosymbiose succesfuldt"
 
@@ -6958,11 +7636,45 @@ msgstr "Resultatet indikerede succes, men intet ID blev returneret"
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr "Gå bort med det samme"
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr ""
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "SUNLIGHT"
 msgstr "Sollys"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Supportere"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Adskillelige celler"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Organismestatistik"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Energi"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Energi"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "Overlevelse"
@@ -6981,6 +7693,12 @@ msgstr "Skift til top kamera visning"
 
 msgid "SYSREQ"
 msgstr "SysRq"
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
+msgstr ""
 
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
 msgstr "Faneskift blokeret mens en handling udføres"
@@ -7302,6 +8020,10 @@ msgstr "Slå bindingtilstand til/fra"
 
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr "Slå bindingtilstand til/fra. Rør ved andre celler for at danne en koloni."
+
+#, fuzzy
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr "Skift mellem normal og termisk visning"
 
 msgid "TOGGLE_DEBUG_CONSOLE"
 msgstr "Slå debug konsol til/fra"
@@ -10043,122 +10765,17 @@ msgid "ZOOM_OUT"
 msgstr "Zoom ud"
 
 #, fuzzy
-#~ msgid "WIKI_HEADING_EXTERNAL_PARTS"
-#~ msgstr "Generelle råd"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "Mutationer og Mutationspoint"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_STRUCTURAL_AND_PROTEIN_PARTS"
-#~ msgstr "Mikrobedele"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TUTORIAL"
-#~ msgstr "UI"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_EXTERNAL_PARTS"
-#~ msgstr "Mikrobestadie"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_INTRO"
-#~ msgstr "Mikrobedele"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "[b]Organel upgrades data:[/b]"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PROGRESSION_TUTORIAL"
-#~ msgstr "Dræb {0} / {1} mikrober"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_PARTS"
-#~ msgstr "Mikrobedele"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_CONTROLS"
-#~ msgstr "Koncept art"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_DISTRIBUTION"
-#~ msgstr "Overgange"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_EASTER_EGGS"
-#~ msgstr "Features"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_MODE"
-#~ msgstr "SDD"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ONLINE_RESOURCES"
-#~ msgstr "Features"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TEAM_ORGANISATION"
-#~ msgstr "Overgange"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_DISTRIBUTION"
-#~ msgstr "Mikrobestadie"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_EASTER_EGGS"
-#~ msgstr "Der er nogle tabeller og andre ting samlet i Mikrobestadiets appendikser"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_INTRO"
-#~ msgstr "[b] Melanosomer[/b] er [color=#3796e1][url=thriveopedia:OrganellesRoot]organeller[/url][/color] der udfører [b]Radiosyntese[/b], der indfanger energi fra stråling ved at absorbere det med brug a melanin."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_TEAM_ORGANISATION"
-#~ msgstr ""
-#~ "Stadiet starter når en flercellet cellekoloni vokser sig stor nok til at den overgår til at være en samling af væv. På nuværende tidspunkt er det planlagt det sker omkring en størrelse på 20 celler.\n"
-#~ "\n"
-#~ "Den slutter når spillerens art udvikler nervesystem (som er kompleks nok)."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_CONTROLS"
-#~ msgstr "Mikrobestadie"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_INTRO"
-#~ msgstr "Mikrobestadie"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_MODE"
-#~ msgstr "Mikrobestadie"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_ONLINE_RESOURCES"
-#~ msgstr "Der er nogle tabeller og andre ting samlet i Mikrobestadiets appendikser"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_OVERVIEW"
-#~ msgstr ""
-#~ "Det tidlige Rumstadie begynder ved spillerens arts første rumflyvninger. Denne del fokuserer på at udvikle rumfart og udforskning af spillerens eget solsystem. De første satellitopsendelser og de første forsøg på at nå hjemplanetens måner markerer gameplayet for det tidlige Rumstadie. Ellers vil gameplayet ligne Industrielstadiet meget på dette tidspunkt, men spilleren kan zoome hele vejen ud for at se deres solsystem samt kommandere deres rumskibe oven i at de stadig styrer udviklingen af deres planet.\n"
-#~ "\n"
-#~ "Et andet hovedpunkt for det tidlige Rumstadie er foreningen af spillerens verden, for hvis den ikke forenes kan andre nationer på spillerens planet fortsat blande sig og angribe spilleren. Det vil være meget sværere (og vi vil måske ønske at gøre det umuligt) at opretholde et rumimperium, når din hjemmeverden konstant risikerer at synke ned i planetomspændende kaos.\n"
-#~ "\n"
-#~ "Senere i Rumstadiet vil spilleren udvikle kapaciteten til at udforske andre solsystemer. det er her Thrive bliver til et scifi (videnskabelig spekulation) spil med opfindelsen af overlyshastighed (FTL) rejsemetoden. Et muligt valg her er at give muligheden for at deaktivere scifi aspekterne i spillet, hvor udforskningen af nogle få nærliggende solsystemer vil udgøre enden på spillet. Hvis scifi er slået til vil spilleren være i stand til at kolonisere mange solsystemer og etablere et interstellært rumimperium, og dermed nå den sidste del af rumstadiet. Her vil spilleren interagere med andre rumimperier, udvikler meget avanceret teknologi og rumflåder. Planetstyring vil blive forenklet så spilleren ikke skal bebyrdes med at mikrostyre snesvis af planeter. Stadiet kulminerer med at spilleren bygger mange mega-projekter, såsom Dyson-kugler, med den endelige værende Opstigningsporten, som vil tage tonsvis af energi og tid for at bruge. Da opstigningsprocessen giver ubegrænset magt til det imperium der først opnår det, skal spilleren holde alle de andre imperier væk men de bygger deres opstigningsport.\n"
-#~ "\n"
-#~ "Da Thrive er et videnskabligt baseret spil vil de scifi troper der inkluderes i spillet udvælges med henblik på brugbarhed og en vis grad af realisme (ved at basere dem på spekulerede plausible teknologier). Spillet sigter efter kun at vælge scifi teknologier der er nødvendige for at få rumstadiet til at fungere. FTL vil være essentiel, men eksotiske våben, energikilder, eller materialer der menes at være på nuværende tidspunkt umulige kan ekskluderes uden at umuliggøre resten af spillet planer omkring rumimperier. Dette vil reducere mængden af sci-fi-håndviften der behøves at blive tilføjet til spillet."
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_MISCELLANEOUS"
-#~ msgstr "Mikrobestadie"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_STAGE_UI"
-#~ msgstr "Mikrobestadie"
-
-#, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"
 #~ msgstr "[b] Melanosomer[/b] er [color=#3796e1][url=thriveopedia:OrganellesRoot]organeller[/url][/color] der udfører [b]Radiosyntese[/b], der indfanger energi fra stråling ved at absorbere det med brug a melanin."
+
+#~ msgid "WIKI_HEADING_THE_DAY/NIGHT_CYCLE"
+#~ msgstr "Dag/nat cyklussen"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Stoffer:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "Fortæret"
 
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "Ikke tilpasset det nuværende miljø. Osmoreguleringsomkostning {0}%, bioproceshastighed {1}%, helbred {2}%"
@@ -10237,3 +10854,7 @@ msgstr "Zoom ud"
 #, fuzzy
 #~ msgid "GLOBAL_GLACIATION_EVENT_LOG"
 #~ msgstr "Halver Bestand"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Mikrobestadiet"

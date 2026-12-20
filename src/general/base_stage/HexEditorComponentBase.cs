@@ -429,7 +429,7 @@ public partial class HexEditorComponentBase<TEditor, TCombinedAction, TAction, T
     /// </summary>
     public void UpdateBackgroundImage(Patch patch)
     {
-        camera!.QueueBackground(SimulationParameters.Instance.GetBackground(patch.Background));
+        camera!.SetPatchBackground(patch, true);
     }
 
     [RunOnKeyDown("e_primary")]

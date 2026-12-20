@@ -21,6 +21,11 @@ public interface ISpawnSystem
     public void ReportPlayerPosition(Vector3 position);
 
     /// <summary>
+    ///   Checks terrain clearance for a larger group after the initial spawn location has been selected.
+    /// </summary>
+    public bool IsSpawnAreaClear(Vector3 position, float radius);
+
+    /// <summary>
     ///   Processes spawning and despawning things
     /// </summary>
     public void Update(in float delta);

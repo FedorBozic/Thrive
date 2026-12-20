@@ -126,7 +126,7 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
         ref OrganelleContainer organelles, ref MicrobeEnvironmentalEffects environmentalEffects, CompoundBag compounds,
         bool playerSpecies, float delta)
     {
-        var osmoregulationCost = organelles.HexCount * cellProperties.MembraneType.OsmoregulationFactor *
+        var osmoregulationCost = organelles.Maintenance * cellProperties.MembraneType.OsmoregulationFactor *
             Constants.ATP_COST_FOR_OSMOREGULATION * delta;
 
         int colonySize = 0;
@@ -142,8 +142,12 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
             }
         }
 
-        // 5% osmoregulation bonus per colony member
-        if (colonySize != 0)
+        // Bacterial adhesion costs ATP instead of receiving the usual colony discount.
+        if (cellProperties.IsBacteria && colonySize > 1)
+        {
+            osmoregulationCost *= BacterialMorphology.MaintenanceFactor(colonySize);
+        }
+        else if (colonySize > 1)
         {
             osmoregulationCost *= 20.0f / (20.0f + colonySize);
         }
@@ -168,7 +172,7 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
         if (playerSpecies)
             osmoregulationCost *= gameWorld!.WorldSettings.EnergyCostMultiplier;
 
-        compounds.TakeCompound(Compound.ATP, osmoregulationCost);
+        compounds.TakeCompound(Compound.ATP, osmoregulationCost, "OSMOREGULATION", true);
     }
 
     /// <summary>

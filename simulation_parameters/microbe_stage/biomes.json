@@ -42,6 +42,7 @@
     "CompoundCloudBrightness": 1.3,
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 8.1,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -166,6 +167,11 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
           "Amount": 0,
           "Density": 0,
@@ -221,9 +227,9 @@
       }
     },
     "EnvironmentColour": {
-      "r": 0.358,
-      "g": 0.023,
-      "b": 0.035,
+      "r": 0.029,
+      "g": 0.11,
+      "b": 0.23,
       "a": 1
     },
     "WaterCurrents": {
@@ -232,9 +238,9 @@
       "InverseScale": 0.7,
       "ParticleCount": 900,
       "Colour": {
-        "r": 1.0,
-        "g": 0.49,
-        "b": 0.09,
+        "r": 0.29,
+        "g": 0.62,
+        "b": 0.86,
         "a": 1
       }
     },
@@ -244,6 +250,7 @@
     "GasVolume": 1,
     "TemperatureVarianceScale": 70,
     "Conditions": {
+      "Ph": 5.5,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -511,8 +518,13 @@
           "Density": 0.00008,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 1000000,
+          "Density": 0.00008,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
-          "Amount": 250000,
+          "Amount": 62500,
           "Density": 0.00008,
           "Ambient": 0
         },
@@ -922,6 +934,7 @@
     "GasVolume": 1,
     "TemperatureVarianceScale": 20,
     "Conditions": {
+      "Ph": 8.4,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -1106,6 +1119,11 @@
         "phosphates": {
           "Amount": 250000,
           "Density": 0.00008,
+          "Ambient": 0
+        },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00002,
           "Ambient": 0
         },
         "hydrogensulfide": {
@@ -1337,6 +1355,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.7,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -1490,6 +1509,11 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
           "Amount": 0,
           "Density": 0,
@@ -1564,6 +1588,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.6,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -1765,6 +1790,11 @@
         "phosphates": {
           "Amount": 250000,
           "Density": 0.00005,
+          "Ambient": 0
+        },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
           "Ambient": 0
         },
         "hydrogensulfide": {
@@ -2098,6 +2128,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.9,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -2334,6 +2365,11 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
           "Amount": 0,
           "Density": 0,
@@ -2411,6 +2447,7 @@
     "GasVolume": 1,
     "TemperatureVarianceScale": 15,
     "Conditions": {
+      "Ph": 8.0,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -2595,6 +2632,11 @@
         "phosphates": {
           "Amount": 250000,
           "Density": 0.00006,
+          "Ambient": 0
+        },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
           "Ambient": 0
         },
         "hydrogensulfide": {
@@ -3073,6 +3115,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.2,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -3352,8 +3395,13 @@
           "Density": 0.00008,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00008,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
-          "Amount": 200000,
+          "Amount": 50000,
           "Density": 0.00004,
           "Ambient": 0
         },
@@ -3530,6 +3578,7 @@
     "CompoundCloudBrightness": 1.1,
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 8.1,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -3782,6 +3831,11 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
           "Amount": 0,
           "Density": 0,
@@ -3859,6 +3913,7 @@
     "GasVolume": 1,
     "TemperatureVarianceScale": 18,
     "Conditions": {
+      "Ph": 7.5,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -4095,8 +4150,13 @@
           "Density": 0.00006,
           "Ambient": 0
         },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00003,
+          "Ambient": 0
+        },
         "hydrogensulfide": {
-          "Amount": 25000,
+          "Amount": 6250,
           "Density": 0.00003,
           "Ambient": 0
         },
@@ -4300,6 +4360,7 @@
     },
     "GasVolume": 1,
     "Conditions": {
+      "Ph": 7.8,
       "Chunks": {
         "floatingToxin": {
           "Name": "FLOATING_HAZARD",
@@ -4589,6 +4650,11 @@
         },
         "phosphates": {
           "Amount": 250000,
+          "Density": 0.00006,
+          "Ambient": 0
+        },
+        "iron": {
+          "Amount": 500000,
           "Density": 0.00006,
           "Ambient": 0
         },
@@ -5089,6 +5155,11 @@
         "phosphates": {
           "Amount": 225000,
           "Density": 0.00006,
+          "Ambient": 0
+        },
+        "iron": {
+          "Amount": 500000,
+          "Density": 0.00004,
           "Ambient": 0
         },
         "hydrogensulfide": {

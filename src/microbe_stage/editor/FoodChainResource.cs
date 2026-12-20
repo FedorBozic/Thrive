@@ -37,4 +37,21 @@ public partial class FoodChainResource : PanelContainer
             TooltipText = definition.GetUntranslatedName();
         }
     }
+
+    public void ShowOrganicMatter(bool particles)
+    {
+        TooltipText = particles ? Localization.Translate("PARTICULATE_ORGANIC_MATTER") :
+            Localization.Translate("DISSOLVED_ORGANIC_MATTER");
+        texture.Visible = false;
+        var label = new Label
+        {
+            Text = particles ? Localization.Translate("PARTICULATE_ORGANIC_MATTER_ABBREVIATION") :
+                Localization.Translate("DISSOLVED_ORGANIC_MATTER_ABBREVIATION"),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        label.AddThemeFontSizeOverride("font_size", 12);
+        AddChild(label);
+    }
 }

@@ -9,7 +9,7 @@ using Xoshiro.PRNG32;
 /// </summary>
 /// <remarks>
 ///   <para>
-///     This doesn't change the miche trees as this only uses the readonly miche trees (with dry run insertions).
+///     This doesn't change the miche trees as this only scores the readonly miche trees.
 ///     That's why this can run concurrently with <see cref="ModifyExistingSpecies"/>. This also means that
 ///     migrations are determined based on the miche trees before mutations were added to them.
 ///   </para>
@@ -21,7 +21,7 @@ public class MigrateSpecies : IRunStep
     private readonly WorldGenerationSettings worldSettings;
     private readonly SimulationCache cache;
     private readonly Random random;
-    private readonly Miche.InsertWorkingMemory insertWorkingMemory = new();
+    private readonly ResourceCompetition competition = new();
 
     public MigrateSpecies(Species species, PatchMap map, WorldGenerationSettings worldSettings, SimulationCache cache,
         long seed)
@@ -37,6 +37,8 @@ public class MigrateSpecies : IRunStep
     public int TotalSteps => 1;
 
     public bool CanRunConcurrently => true;
+
+    internal bool FractionalMigration { get; init; } = true;
 
     public bool RunStep(RunResults results)
     {
@@ -78,8 +80,10 @@ public class MigrateSpecies : IRunStep
 
             var population = patch.GetSpeciesSimulationPopulation(species);
 
-            if (population < Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION)
+            if (population <= PopulationDynamics.Resolution)
+            {
                 continue;
+            }
 
             // First try all empty neighbor patches in random order
             shuffledNeighbours.Clear();
@@ -120,7 +124,7 @@ public class MigrateSpecies : IRunStep
     }
 
     private bool GenerateMigrations(RunResults results, List<Patch> shuffledNeighbours, HashSet<Patch> usedTargets,
-        Patch patch, long population, ref int attemptsLeft)
+        Patch patch, double population, ref int attemptsLeft)
     {
         foreach (var target in shuffledNeighbours)
         {
@@ -134,14 +138,60 @@ public class MigrateSpecies : IRunStep
             // generation was just processing the patch and ended up modifying it
             var targetMiche = results.GetReadOnlyMicheForPatch(target);
 
-            // Calculate random amount of population to send
-            var moveAmount = (long)random.Next(population * Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION,
-                population * Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
-
-            if (moveAmount > 0 &&
-                targetMiche.InsertSpecies(species, target, null, cache, true, insertWorkingMemory))
+            bool strict = worldSettings.AutoEvoConfiguration.StrictNicheCompetition;
+            double delivery = species is MicrobeSpecies ? HabitatWater.Delivery(patch.BiomeType, target.BiomeType) : 1;
+            double departure = 0;
+            double moveAmount;
+            double supported;
+            double accepted;
+            if (FractionalMigration && species is MicrobeSpecies)
             {
-                results.AddMigrationResultForSpecies(species, new SpeciesMigration(patch, target, moveAmount));
+                departure = population * SpeciesMigration.DispersalFraction;
+                double arrival = departure * delivery;
+                supported = competition.ArrivalSupport(species, arrival, target, targetMiche, cache, strict);
+                moveAmount = departure;
+                accepted = arrival > PopulationDynamics.Resolution && supported >= arrival ? departure : 0;
+            }
+            else
+            {
+                // Variable dispersal control. Test the delivered concentration, then charge the source.
+                moveAmount = population * random.Next(Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION,
+                    Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
+                accepted = competition.SizeMigration(species, moveAmount * delivery, target, targetMiche, cache,
+                    strict, out supported) / delivery;
+            }
+
+            if (results.Accounting is { } accounting)
+            {
+                lock (accounting.DispersalTrials)
+                {
+                    accounting.DispersalTrials.Add(new
+                    {
+                        species.ID,
+                        From = patch.ID,
+                        To = target.ID,
+                        Count = moveAmount,
+                        Supported = supported,
+                        Accepted = accepted,
+                        ArrivalDensity = moveAmount * delivery,
+                        SupportedDensity = supported,
+                        Tolerance = species is MicrobeSpecies cell ?
+                            MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(cell, target.Biome) :
+                            (double?)null,
+                        Metabolic = targetMiche.Children.Count > 0 &&
+                            targetMiche.Children[0].Pressure is MetabolicStabilityPressure stability ?
+                            cache.GetPressureScore(stability, target, species) : (float?)null,
+                        Viable = accepted > 0,
+                    });
+                }
+            }
+
+            if (accepted > 0)
+            {
+                results.AddMigrationResultForSpecies(species, new SpeciesMigration(patch, target, accepted)
+                {
+                    DepartureLimit = departure,
+                });
                 usedTargets.Add(target);
 
                 // Only one migration per patch

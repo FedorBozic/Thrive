@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -48,6 +48,15 @@ msgstr "Abyssopelagic"
 
 msgid "ACCEPT"
 msgstr "Accept"
+
+msgid "ACETOGENESIS"
+msgstr "Acetogenesis"
+
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "These enzymes use dissolved molecular hydrogen (H₂) to fix carbon dioxide without sunlight. They form the Wood–Ljungdahl pathway. Oxygen inhibits this pathway, and producing the enzymes costs protein even when hydrogen runs out."
+
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Uses hydrogen and carbon dioxide to make organic carbon, stored as glucose for glycolysis. Some fixed carbon returns to the water as dissolved organic matter."
 
 msgid "ACHIEVEMENTS"
 msgstr "Achievements"
@@ -180,7 +189,7 @@ msgstr ""
 "  Average {5}; Standard deviation {6}\n"
 "[b]Per-patch Species Count:[/b]\n"
 "  Average {7}; Standard deviation {8}\n"
-"[b]Per-patch Total Population:[/b]\n"
+"[b]Mean density across all patches (cells/µL):[/b]\n"
 "  Average {9}; Standard deviation {10}\n"
 "[b]Microbe Species Average Hex Size:[/b]\n"
 "  Average {11}; Standard deviation {12}\n"
@@ -370,17 +379,17 @@ msgid "AUTO"
 msgstr "Auto"
 
 msgid "AUTO-EVO_EXPLANATION_EXPLANATION"
-msgstr "This panel shows the numbers that the auto-evo prediction works from. The total energy a species is able to capture, and the cost per individual of the species, determines the final population. Auto-evo uses a simplified model of reality to calculate how well species are performing based on the energy they are able to gather. For each food source, it is shown how much energy the species gains from it. Additionally the total energy that is available from that source is shown. The fraction the species gains out of the total energy is based on how large the fitness is compared to the total fitness. Fitness is a metric of how well the species can utilize that food source."
+msgstr "Species share each food source they can use. A species' competitive weight combines its local density with how well it gathers and converts that food and survives in the patch. Its share of the total weight determines its share of the energy. A rare specialist can grow by using a resource that others struggle to exploit. Total energy divided by the cost per individual gives the population the patch can support. Growth and decline take time. Migration and your own performance can also change the final population."
 
 msgid "AUTO-EVO_POPULATION_CHANGED_2"
-msgstr "{0} population changed by {1} in {2} because of: {3}"
+msgstr "{0} density changed by {1} in {2} because of: {3}"
 
 msgid "AUTO-EVO_PREDICTION"
 msgstr "Auto-Evo Prediction"
 
 msgid "AUTO-EVO_PREDICTION_BOX_DESCRIPTION"
 msgstr ""
-"This panel shows the expected total energy gathered and population numbers (in parentheses) from auto-evo for the edited species.\n"
+"Auto-Evo predicts total energy gathered and mean density (in parentheses) across all patches, including empty ones.\n"
 "Auto-evo runs the population simulation that is the other part (besides your own performance) that affects your population."
 
 msgid "AUTO-EVO_RESULTS_TITLE"
@@ -488,8 +497,91 @@ msgstr "Backspace"
 msgid "BACK_TO_SETTINGS"
 msgstr "Back to Settings"
 
+msgid "BACTERIAL_AFFINITY"
+msgstr "High affinity  {0}/4"
+
+msgid "BACTERIAL_ALLOCATION"
+msgstr "Protein allocation"
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr "These shares add up to 100%. Growth proteins help the cell divide sooner. Transporters collect compounds from the water. Both leave fewer proteins for metabolism. Multipliers show rates relative to a standard cell."
+
+msgid "BACTERIAL_BALANCED"
+msgstr "Balanced"
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr "Minus favours scarce nutrients. Plus favours fast turnover in rich patches."
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr "Catalysis  {0}/8   ×{1}"
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr "More output per protein. Each step gives a smaller gain."
+
+msgid "BACTERIAL_EVOLVE"
+msgstr "Evolve proteins"
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr "Protein limit this generation  ×{0}"
+
+msgid "BACTERIAL_GROWTH"
+msgstr "Cell growth"
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr "Protein use  ×{0}"
+
+msgid "BACTERIAL_LOCAL"
+msgstr "Local adaptation  {0}/4"
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr "Specialists work faster near their optimum and slower in other conditions."
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr "Maximum protein use  ×{0}"
+
+msgid "BACTERIAL_METABOLISM"
+msgstr "Metabolism"
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr "Morphology"
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr "Optimum   {0} °C    pH {1}"
+
+msgid "BACTERIAL_OUTPUT"
+msgstr "Output  ×{0}"
+
+msgid "BACTERIAL_PATCH"
+msgstr "Here   {0} °C    pH {1}"
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr "One step per trait each generation. Catalysis costs 18 MP, nutrient preference 10 MP and local adaptation 12 MP."
+
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr "({0} amol dissolved + {1} amol in reserve)"
+
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"Storage limits per cell. The main value is ATP capacity.\n"
+"Larger cells hold more. Crowded cytoplasm leaves less room for reserves.\n"
+"Glucose includes stored carbohydrate. Ammonia and phosphate include assimilated nitrogen and polyphosphate.\n"
+"Iron and hydrogen sulfide use short-lived buffers at the surface.\n"
+"Each limit applies when the cell can use or absorb the compound."
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr "Slide right to build more machinery. At ×1, a system uses the standard amount of protein. Doubling it gives only a third more output. Exceeding capacity slows the cell."
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr "Systems"
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Bacterial Thermosynthesis"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr "Fast turnover  {0}/4"
+
+msgid "BACTERIAL_UPTAKE"
+msgstr "Nutrient uptake"
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "Calculate as if it was day"
@@ -601,6 +693,54 @@ msgstr "Press [thrive:input]g_toggle_binding[/thrive:input] to toggle binding mo
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Bind axes together"
+
+msgid "BIOCHEMISTRY"
+msgstr "Biochemistry"
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr "Develop precursor"
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr "Duplicate and specialize"
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr "Inherited families   {0}"
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr "One stage per generation. Duplication unlocks independent expression and protein evolution in Machinery."
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr "iron exposure"
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr "Sunlit generations   {0} / 2"
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr "Light harvesting"
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr "Mature pathway"
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr "Requires {0}"
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr "thylakoids or a duplicated light pump"
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr "Refine pathway"
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr "sulfide exposure"
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr "another sunlit generation"
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr "This patch lacks a required resource."
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr "Continue next generation"
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Bioluminescent Vacuole"
@@ -828,10 +968,28 @@ msgstr ""
 "The current bonus is granted as there are {1} {2} hexes.\n"
 "The bonus increases as more organelles of the most common type are placed, and organelles of other types are removed."
 
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr ""
+"Gold marks your edit. Higher curves mean more cells.\n"
+"The world sample uses equal volumes from each patch.\n"
+"HP reflects each habitat. Speed is an estimate."
+
+msgid "CELL_STAT_LOWER_HP"
+msgstr "{0} have less HP here"
+
+msgid "CELL_STAT_PATCH"
+msgstr "Patch"
+
+msgid "CELL_STAT_RANK"
+msgstr "{0}    {1} below    {2} tied    {3} above"
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Rotation rate of the cell. Bigger cells rotate slower, but cilia can be added to compensate.\n"
 "Organelle placement affects rotation with organelles farther away from the center reducing rotation more."
+
+msgid "CELL_STAT_SLOWER"
+msgstr "{0} are slower here"
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -845,6 +1003,9 @@ msgstr ""
 "High-storage cells can use a strategy where they cannot move indefinitely but need to recharge their ATP stores for a while to then move.\n"
 "Note that a low amount of storage can cause ATP shortages even if the ATP balance is positive. These problems can become worse due to lag spikes\n"
 "or general low performance of the game. Adding more storage helps with these issues."
+
+msgid "CELL_STAT_TIED"
+msgstr "All tied here"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Cell Type Name"
@@ -899,6 +1060,18 @@ msgstr "Cheat menu"
 
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Macroscopic Requirements"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr "Chemical analysis"
+
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Local cloud density   {0} a.u."
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr "Your cell’s {0} storage is full."
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr "Your cell’s {0} storage is {1}% full."
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Show / hide cell processes"
@@ -1160,9 +1333,6 @@ msgstr "Balance at Max Speed"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Show / hide compounds"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Compounds:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(fills storage in {0} s)"
@@ -1700,9 +1870,9 @@ msgstr ""
 "  {4}\n"
 "[b]Species Count per Patch:[/b]\n"
 "  Average {5}; Standard deviation {6}\n"
-"[b]Total Population:[/b]\n"
+"[b]Mean density across all patches (cells/µL):[/b]\n"
 "  {7}\n"
-"[b]Most Populous Species:[/b]\n"
+"[b]Species with the highest mean density:[/b]\n"
 "  {8}\n"
 "[b]Basic Microbe Species Data:[/b]\n"
 "  Average hex size: {9}\n"
@@ -1879,9 +2049,6 @@ msgstr "Development Wiki"
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Visit our developer wiki"
 
-msgid "DEVOURED"
-msgstr "Devoured"
-
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuilds Supporters"
 
@@ -1900,7 +2067,7 @@ msgstr ""
 "Player death population penalty: {4}\n"
 "Environmental glucose retention: {5}\n"
 "Osmoregulation cost multiplier: {6}\n"
-"Free glucose cloud when leaving editor: {7}\n"
+"Nearby starter glucose cloud: {7}\n"
 "Limit growth compound usage: {8}"
 
 msgid "DIFFICULTY_PRESET"
@@ -2032,6 +2199,12 @@ msgstr "Monitor:"
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Uniformly spread environmental food source of {0}"
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr "Dissolved organic matter"
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr "DOM"
 
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "No"
@@ -2394,7 +2567,7 @@ msgid "ENERGY_SOURCES"
 msgstr "Energy Sources:"
 
 msgid "ENERGY_SUMMARY_LINE"
-msgstr "Total energy gathered is {0} with individual cost of {1} resulting in unadjusted population of {2}"
+msgstr "With {0} total energy and a cost of {1} per individual, available energy can support {2}."
 
 msgid "ENGULF_CELL_OR_CHUNK"
 msgstr "Engulf another cell or a chunk"
@@ -2421,7 +2594,7 @@ msgid "ENVIRONMENTAL_GLUCOSE_RETENTION"
 msgstr "Environmental glucose retention"
 
 msgid "ENVIRONMENTAL_GLUCOSE_RETENTION_EXPLANATION"
-msgstr "(proportion of glucose retained in the environment each generation)"
+msgstr "(above 80%, some free glucose lasts one extra generation)"
 
 msgid "ENVIRONMENT_BUTTON_MICROBE_TOOLTIP"
 msgstr "Show / hide environment"
@@ -2663,10 +2836,10 @@ msgid "FERROPLAST"
 msgstr "Ferroplast"
 
 msgid "FERROPLAST_DESCRIPTION"
-msgstr "A metallic powerhouse. The ferroplast is a double-membraned structure filled with proteins and enzymes. It is a prokaryote that has been assimilated for use by its eukaryotic host. It is able to change [thrive:compound type=\"iron\"][/thrive:compound] from one chemical state to another at a much higher efficiency than can be achieved with rusticyanin. This process, called [b]iron oxidation[/b], releases energy which the cell can then harvest."
+msgstr "A metallic powerhouse. The ferroplast is a double-membraned structure filled with proteins and enzymes. It is a prokaryote that has been assimilated for use by its eukaryotic host. It is able to change [thrive:compound type=\"iron\"][/thrive:compound] from one chemical state to another at a much higher efficiency than can be achieved with rusticyanin. This form of [b]iron oxidation[/b] needs oxygen to release energy for the cell."
 
 msgid "FERROPLAST_PROCESSES_DESCRIPTION"
-msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]."
+msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] and environmental [thrive:compound type=\"oxygen\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]."
 
 msgid "FILTER_ITEMS_BY_CATEGORY_COLON"
 msgstr "Filter items by category:"
@@ -2719,6 +2892,66 @@ msgstr "Floating Chunks:"
 msgid "FLOATING_HAZARD"
 msgstr "Floating Hazard"
 
+msgid "FLOW_ABSORPTION"
+msgstr "Absorption"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr "Other transfers"
+
+msgid "FLOW_BINDING"
+msgstr "Binding"
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Showing contributor 1 of {0}."
+
+msgid "FLOW_DIGESTION"
+msgstr "Digestion"
+
+msgid "FLOW_ENGULFMENT"
+msgstr "Engulfment"
+
+msgid "FLOW_EXTRA_HINT"
+msgstr "Orange: {0} {1}/s of unused capacity. {2}"
+
+msgid "FLOW_GAIN_HINT"
+msgstr "{0} supplied {1} {2}/s to your cell."
+
+msgid "FLOW_INSPECT_HINT"
+msgstr "Select to inspect this reaction."
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Limited by available {0}."
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr "Limited by free storage for {0}."
+
+msgid "FLOW_MIXED"
+msgstr "Several constraints applied during this sample."
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr "Equivalent to {0} of {1} amol. Net change of {2} amol/s."
+
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Equivalent to {0} amol/s."
+
+msgid "FLOW_OTHER_GAIN"
+msgstr "Other intake"
+
+msgid "FLOW_OTHER_USE"
+msgstr "Other use"
+
+msgid "FLOW_PANEL_TITLE"
+msgstr "Compounds & Processes"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr "Movement input was below full strength."
+
+msgid "FLOW_RESERVE_HINT"
+msgstr "{0} stored in your cell: {1} / {2}. Recent net change: {3}/s. Select to show or hide its sources and uses."
+
+msgid "FLOW_USE_HINT"
+msgstr "{0} spent {1} {2}/s from your cell."
+
 msgid "FLUID"
 msgstr "Fluid"
 
@@ -2759,7 +2992,7 @@ msgid "FOOD_CHAIN"
 msgstr "Food Chain"
 
 msgid "FOOD_SOURCE_ENERGY_INFO"
-msgstr "{0} energy: {1} (fitness: {2}) total available energy: {3} (total fitness: {4})"
+msgstr "{0} provides {1} of {3} available energy (competitive weight {2} of {4})"
 
 msgid "FORGET_MOD_DETAILS"
 msgstr "Remove Local Data"
@@ -2822,10 +3055,10 @@ msgid "FREEBUILDING"
 msgstr "Freebuilding"
 
 msgid "FREE_GLUCOSE_CLOUD"
-msgstr "Free glucose cloud when leaving editor"
+msgstr "Nearby starter glucose cloud"
 
 msgid "FREE_GLUCOSE_CLOUD_EXPLANATION"
-msgstr "(start with a free glucose cloud nearby each generation)"
+msgstr "(place a cloud nearby while the patch has primordial glucose)"
 
 msgid "FULLSCREEN"
 msgstr "Fullscreen"
@@ -2877,7 +3110,7 @@ msgstr "Game Systems"
 
 msgid "GATHERED_ENERGY_TOOLTIP"
 msgstr ""
-"Shows total predicted energy gathered by your species in all patches and the resulting population (in parentheses).\n"
+"Shows predicted total energy and mean density (in parentheses) across all patches, including empty ones.\n"
 "Previous energy: {0}"
 
 msgid "GENERAL"
@@ -3018,6 +3251,9 @@ msgstr "Growth Order"
 
 msgid "GUI"
 msgstr "GUI"
+
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Interface accent colour"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -4013,6 +4249,9 @@ msgstr "Not allowed to show more than {0} datasets!"
 msgid "MAY"
 msgstr "May"
 
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Mean {0} organisms/µL"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mechanics"
 
@@ -4181,8 +4420,21 @@ msgstr "Microbe Benchmark"
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Microbe camera tilt"
 
+msgid "MICROBE_CELL_DENSITY"
+msgstr "{0} cells/µL"
+
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"Estimated local density of your species\n"
+"{0} cells per microlitre, or about {2} in a {1} µL drop.\n"
+"Each member of a colony counts as one cell.\n"
+"Density changes as local food supplies and migration change."
+
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Microbe current particles:"
+
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "cells/µL"
 
 msgid "MICROBE_EDITOR"
 msgstr "Microbe Editor"
@@ -4262,11 +4514,17 @@ msgstr "Place flagella or slime jets symmetrically at the back of your cell. Oth
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "It matters where you place parts. The shape of your cell impacts your movement and turning speed."
 
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mean {0} cells/µL"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Found in {1} species"
 
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]Membranes Data:[/b]"
+
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Migration will lower density in {0} by {2} cells/µL and raise it in {1} by the same amount."
 
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0}: Found in {1} species, averaging {2} each"
@@ -4274,8 +4532,14 @@ msgstr "  {0}: Found in {1} species, averaging {2} each"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Organelle Upgrades Data:[/b]"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr "Renewable resources can sustain about {0:G3} cells/µL across all local species at their current diets."
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Microbe movement ripple effect"
+
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "The world mean includes empty patches. In occupied patches, this species averages {0} cells/µL. Each colony member counts as one cell."
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4340,7 +4604,7 @@ msgstr ""
 "\n"
 "Life.\n"
 "\n"
-"You are the Last Universal Common Ancestor (LUCA) on this planet. This simple bubble can replicate itself from molecules in the water. In time, it may develop into a complex species that dominates the stars.\n"
+"You are the Last Universal Common Ancestor (LUCA) on this planet. Your cell uses dissolved hydrogen and carbon dioxide to make food through acetogenesis. In time, it may develop into a complex species that dominates the stars.\n"
 "\n"
 "But first, you will need to survive in this hostile world by collecting compounds to grow, spread out, and evolve while competing against other microbes."
 
@@ -4360,7 +4624,7 @@ msgstr ""
 "\n"
 "Life.\n"
 "\n"
-"You are the Last Universal Common Ancestor (LUCA) on this planet. This simple bubble can replicate itself from molecules in the water. In time, it may develop into a complex species that dominates the stars.\n"
+"You are the Last Universal Common Ancestor (LUCA) on this planet. Your cell uses dissolved hydrogen and carbon dioxide to make food through acetogenesis. In time, it may develop into a complex species that dominates the stars.\n"
 "\n"
 "But first, you will need to survive in this hostile world by collecting compounds to grow, spread out, and evolve while competing against other microbes."
 
@@ -4395,7 +4659,7 @@ msgid "MIGRATION_STATUS_DESTINATION_NOT_SELECTED"
 msgstr "Going to migrate population from {0} to ..."
 
 msgid "MIGRATION_STATUS_TEXT"
-msgstr "Going to migrate {2} units of population from {0} to {1}"
+msgstr "Migration will lower density in {0} by {2} organisms/µL and raise it in {1} by the same amount."
 
 msgid "MIGRATION_STEP_DESTINATION_EXPLANATION"
 msgstr "Select a destination patch for the migration that is connected to the source patch"
@@ -4404,7 +4668,7 @@ msgid "MIGRATION_STEP_ONLY_ONE_ALLOWED"
 msgstr "Only one migration can be performed per editor session. You can view the queued migration below and keep it or cancel it to create a different migration"
 
 msgid "MIGRATION_STEP_POPULATION_EXPLANATION"
-msgstr "Select how much population to migrate from the source patch to the destination"
+msgstr "Select the percentage of the source density to transfer to the destination"
 
 msgid "MIGRATION_STEP_SOURCE_EXPLANATION"
 msgstr "Select a patch that has your species in it currently to act as the source for the migration"
@@ -4471,6 +4735,150 @@ msgstr "Models"
 
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr "2D movement mode can be later changed in the options menu at any time"
+
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr "Ambient supply"
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr "The local availability of this input sets the reaction rate relative to its reference level."
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr "External substrate"
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr "The patch must supply this input unless the cell can make it for itself."
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr "Dissolved iron supply"
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr "Only dissolved ferrous iron supports the estimated carbon fixation of this pathway in the patch."
+
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Dissolved hydrogen"
+
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Hydrogen gives up electrons for carbon fixation. More dissolved hydrogen speeds up this reaction until its enzymes approach saturation."
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr "Low-light capture"
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr "Light-harvesting proteins use dim light efficiently. The reaction stops in darkness."
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr "Free storage space"
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr "The cell needs room to store the products of this reaction."
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr "Oxygen and health"
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr "Oxygen levels above the cell’s resistance reduce maximum health."
+
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Oxygen inhibition"
+
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Oxygen inhibits the enzymes used in anaerobic carbon fixation, even in cells that tolerate oxygen."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr "Oxygen resistance upkeep"
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr "Investing in oxygen resistance increases the energy cost of osmoregulation."
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr "Oxygen tolerance"
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr "Oxygen levels above the cell’s resistance slow down reactions."
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr "Pigment efficiency"
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr "The colour of light reaching the cell affects how much energy its pigments can capture."
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr "Pressure and health"
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr "Pressures outside the cell’s tolerance range reduce maximum health. A narrow range matched to the local pressure increases maximum health."
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr "Pressure and osmoregulation"
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr "Pressures outside the cell’s tolerance range increase the energy needed to maintain water and ion balance."
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr "Pressure tolerance"
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr "Pressures outside the cell’s tolerance range slow down reactions."
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr "Light-assisted transport"
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr "Light-driven pumps help the cell take up dilute dissolved organic matter. They cannot supply carbon on their own."
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr "Internal production"
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr "The reaction depends on how quickly the cell can produce its own inputs."
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr "Stored substrate"
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr "The cell can only consume the amount of this input currently in storage."
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr "Temperature and health"
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr "Temperatures outside the cell’s tolerance range reduce maximum health."
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr "Temperature and osmoregulation"
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr "Temperatures outside the cell’s tolerance range increase the energy needed to maintain water and ion balance."
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr "Temperature tolerance"
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr "Temperatures outside the cell’s tolerance range slow down reactions. A narrow range matched to the local temperature boosts reaction speed."
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr "Thermosynthesis"
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr "Heat capture increases up to the optimum temperature and decreases above it."
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr "UV and health"
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr "UV levels above the cell’s resistance reduce maximum health."
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr "UV resistance upkeep"
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr "Investing in UV resistance increases the energy cost of osmoregulation."
+
+msgid "MODIFIER_UV_SPEED"
+msgstr "UV tolerance"
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr "UV levels above the cell’s resistance slow down reactions."
 
 msgid "MODIFY"
 msgstr "Modify"
@@ -4656,6 +5064,9 @@ msgstr "Mod Version:"
 msgid "MOD_VERSION_TOOLTIP"
 msgstr "Version number for your mod"
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr "Molecular hydrogen"
+
 msgid "MONITOR_AUTO"
 msgstr "Auto"
 
@@ -4667,6 +5078,15 @@ msgstr "Show More Info"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Press [thrive:input]help[/thrive:input] to view more info in the Thriveopedia."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr "Curvature"
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr "Elongation"
+
+msgid "MORPHOLOGY_TAPER"
+msgstr "Taper"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Pan strategic view when cursor is at screen edge"
@@ -5273,6 +5693,18 @@ msgstr "Organelle unlocks enabled"
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(some organelles will have unlock conditions needed to place them)"
 
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Organic uptake"
+
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Import dissolved organic matter (DOM) to produce ATP without consuming glucose. Follow the green plumes in chemical view. Uptake needs active glucose-processing enzymes, uses membrane space and leaves less protein for metabolism. Transporters cost ATP even in poor water. They cannot digest particles."
+
+msgid "ORGANISM_DENSITY"
+msgstr "{0} organisms/µL"
+
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "organisms/µL"
+
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr ""
 "Large organisms are harder to keep running efficiently, which works like a negative specialization bonus for all cells.\n"
@@ -5381,6 +5813,18 @@ msgstr "Pan to the right"
 msgid "PAN_CAMERA_UP"
 msgstr "Pan upwards"
 
+msgid "PARTICLE_HYDROLASES"
+msgstr "Extracellular enzymes"
+
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Requires Organic uptake. Secrete enzymes to break down detritus and marine snow between editor visits. You retain some of the dissolved products and share the rest. Making enzymes costs energy and metabolic protein even when particles are scarce."
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr "Particulate organic matter and marine snow"
+
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "POM"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Past Developers"
 
@@ -5427,6 +5871,12 @@ msgstr "Changes:"
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "View the full details of this release on [color=#3796e1][url={0}]GitHub[/url][/color]"
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr "Pathway development"
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr "A newly evolved pathway runs at a fraction of its full rate. Further development raises its activity."
 
 msgid "PATREON_TOOLTIP"
 msgstr "Visit our Patreon page"
@@ -5497,6 +5947,12 @@ msgstr "Phosphates Cost:"
 msgid "PHOSPHATES_LEVELS"
 msgstr "Phosphates level"
 
+msgid "PHOTOFERROTROPHY"
+msgstr "Photoferrotrophy"
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr "Light, iron and CO₂ produce glucose without releasing oxygen."
+
 msgid "PHOTOSYNTHESIS"
 msgstr "Photosynthesis"
 
@@ -5505,6 +5961,24 @@ msgstr "Physical Conditions"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "Physical Resistance"
+
+msgid "PIGMENT_GREEN"
+msgstr "Green pigment"
+
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "Reflects green and absorbs red and blue. Gives the highest yield in broad sunlight near the surface."
+
+msgid "PIGMENT_PURPLE"
+msgstr "Purple pigment"
+
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "Reflects red and blue and absorbs green. Excels in iron-rich, low-oxygen shallows where green light dominates."
+
+msgid "PIGMENT_RED"
+msgstr "Red pigment"
+
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "Reflects red and absorbs blue and green. Excels in blue-rich light under ice and in deeper sunlit water. Darkness still stops photosynthesis."
 
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "Pin this page to keep it around instead of it becoming deleted when moving to another page"
@@ -5616,10 +6090,10 @@ msgid "POPULATION_CAPITAL"
 msgstr "POPULATION:"
 
 msgid "POPULATION_COLON"
-msgstr "population:"
+msgstr "density:"
 
 msgid "POPULATION_IN_PATCHES"
-msgstr "population in patches:"
+msgstr "density in patches:"
 
 msgid "POPULATION_IN_PATCH_SHORT"
 msgstr "{0} ({1})"
@@ -5684,11 +6158,74 @@ msgstr "Bioprocesses Speed"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Processing loaded objects"
 
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Ambient condition"
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "{0} (theoretical)"
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr "ATP production limit"
+
+msgid "PROCESS_CAPACITY"
+msgstr "Expressed capacity"
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr "Allocation and specialisation"
+
+msgid "PROCESS_CELL_SPEED"
+msgstr "Whole-cell speed"
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr "The combined effect of environmental tolerances, cell specialisation and metabolic allocation."
+
+msgid "PROCESS_DEMAND"
+msgstr "ATP demand"
+
+msgid "PROCESS_EDITOR"
+msgstr "Editor estimate  ·  {0}"
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr "Uses your current light and resource settings. Stored compounds and free space can further limit a living cell."
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "At"
 
+msgid "PROCESS_FACTORS"
+msgstr "Factors"
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr "See what speeds up or slows down this reaction."
+
 msgid "PROCESS_INACTIVE"
 msgstr "INACTIVE"
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr "Available {0}  ·  Reference {1}"
+
+msgid "PROCESS_INSPECT"
+msgstr "Inspect metabolism"
+
+msgid "PROCESS_LIVE"
+msgstr "Live cell  ·  {0}"
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr "Latest step for this contributor. The process panel averages all contributors over time."
+
+msgid "PROCESS_MANUAL"
+msgstr "Process control"
+
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Molecular rates"
+
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "Estimated attomoles per second at this speed. Minus means consumed and plus means produced. Gas exchange is an estimate. Carbon in other products stays outside the compound inventory."
+
+msgid "PROCESS_NO_CHANGE"
+msgstr "No additional change to reaction speed."
+
+msgid "PROCESS_OUTPUTS"
+msgstr "Outputs"
 
 msgid "PROCESS_PANEL_EXPLANATION"
 msgstr "This panel displays the status of the processes that run in your organism. Productive processes scale dynamically based on consumption, which is why they might sometimes run at a fraction of their full speed. Because of this, the data shown here might be inconsistent with the editor's ATP balance bars, which assume that processes run at maximum speed."
@@ -5702,8 +6239,38 @@ msgstr "Organism Processes"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Cell Processes"
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr "Patch effects"
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr "Average light and patch resources. Iron supply and organic uptake affect the patch estimate separately."
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr "Patch potential  ·  {0}"
+
+msgid "PROCESS_PRODUCTS"
+msgstr "Reaction rate"
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr "Reaction factors"
+
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "Carbon in other products"
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr "Show unchanged factors"
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr "The first rate is this system’s base capacity. The second includes expression and pathway development."
+
+msgid "PROCESS_SPECIALISATION"
+msgstr "Cell specialisation"
+
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Bioprocess Speed"
+
+msgid "PROCESS_WAITING"
+msgstr "Resume the simulation to sample the current limits."
 
 msgid "PROGRAMMING_TEAM"
 msgstr "Programming Team"
@@ -5713,6 +6280,24 @@ msgstr "Project Management Team"
 
 msgid "PROTEINS"
 msgstr "Proteins"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr "Catalytic efficiency"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr "More efficient proteins process more substrate per second. Each improvement gives a smaller gain."
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr "Temperature and pH specialisation"
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr "Specialised proteins work faster near their preferred temperature and pH, but slow down as conditions move away from that optimum."
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr "Substrate specialisation"
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr "High affinity helps proteins bind scarce substrates. Fast turnover is more useful when substrates are abundant."
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "Pull Requests / Programming"
@@ -5975,6 +6560,12 @@ msgstr "Revert To The Editor?"
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr "Visit official Revolutionary Games sites"
 
+msgid "RHODOPSIN"
+msgstr "Rhodopsin pump"
+
+msgid "RHODOPSIN_DESCRIPTION"
+msgstr "Light drives ATP production. No carbon is fixed."
+
 msgid "RIGHT_ARROW"
 msgstr "→"
 
@@ -6019,7 +6610,7 @@ msgid "RUN_ONE_STEP"
 msgstr "Run One Step"
 
 msgid "RUN_RESULT_BY_SENDING_POPULATION"
-msgstr "{0} by sending: {1} population from patch: {2}"
+msgstr "{0} by sending {1} from {2}"
 
 msgid "RUN_RESULT_GENE_CODE"
 msgstr "gene code:"
@@ -6046,10 +6637,10 @@ msgid "RUSTICYANIN"
 msgstr "Rusticyanin"
 
 msgid "RUSTICYANIN_DESCRIPTION"
-msgstr "Rusticyanin is a protein able to change [thrive:compound type=\"iron\"][/thrive:compound] from one chemical state to another. This process, called [b]iron oxidation[/b], releases energy which the cell can then harvest."
+msgstr "Rusticyanin is a protein able to change [thrive:compound type=\"iron\"][/thrive:compound] from one chemical state to another. This form of [b]iron oxidation[/b] needs oxygen to release energy for the cell."
 
 msgid "RUSTICYANIN_PROCESSES_DESCRIPTION"
-msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]."
+msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] and environmental [thrive:compound type=\"oxygen\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]."
 
 msgid "SAFE_MODE_EXPLANATION"
 msgstr ""
@@ -6597,7 +7188,7 @@ msgid "SPECIES_NAME_TOO_LONG_POPUP"
 msgstr "Species name is too long!"
 
 msgid "SPECIES_POPULATION"
-msgstr "Species Population"
+msgstr "Species density"
 
 msgid "SPECIES_PRESENT"
 msgstr "Species Present"
@@ -6606,7 +7197,7 @@ msgid "SPECIES_TO_FIND"
 msgstr "Species to Find:"
 
 msgid "SPECIES_WITH_POPULATION"
-msgstr "{0} with population: {1}"
+msgstr "{0} at {1}"
 
 msgid "SPEED_COLON"
 msgstr "Speed:"
@@ -6756,11 +7347,20 @@ msgstr "Structural"
 msgid "STRUCTURE"
 msgstr "Structure"
 
+msgid "STRUCTURE_ACTIONS"
+msgstr "Actions at ({0}, {1})"
+
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Add New"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "Ascension Gate"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "Dyson Swarm"
+
+msgid "STRUCTURE_FLUIDITY"
+msgstr "Fluidity"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "Materials needed for construction have been deposited"
@@ -6770,6 +7370,9 @@ msgstr "Hunter-Gatherer Lodge"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "Constructing: {0}"
+
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Value on entering the editor: {0}"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "Needed materials before construction can be finished: {0}"
@@ -6786,6 +7389,12 @@ msgstr "Society Center"
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "Steam Powered Factory"
 
+msgid "STRUCTURE_UNUSED"
+msgstr "Unused"
+
+msgid "STRUCTURE_VOLUME"
+msgstr "Cell volume"
+
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "Successfully perform endosymbiosis"
 
@@ -6801,11 +7410,41 @@ msgstr "Result indicated success but no ID was returned"
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr "Perish instantly"
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr "Sulfur phototrophy"
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr "Light, sulfide and CO₂ produce glucose without releasing oxygen."
+
 msgid "SUNLIGHT"
 msgstr "Sunlight"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Supporters"
+
+msgid "SURVEY_BIOMASS"
+msgstr "Biomass share"
+
+msgid "SURVEY_CELLS"
+msgstr "Cell share"
+
+msgid "SURVEY_DENSITY"
+msgstr "Local density"
+
+msgid "SURVEY_ENERGY"
+msgstr "Energy mix"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr "Energy sources · Auto-Evo estimate"
+
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Energy sources · Last Auto-Evo"
+
+msgid "SURVEY_HUNTING"
+msgstr "Predation"
+
+msgid "SURVEY_RANGE"
+msgstr "Occupied patches · {0}"
 
 msgid "SURVIVAL_TITLE"
 msgstr "Survival"
@@ -6824,6 +7463,12 @@ msgstr "Switch to top camera view"
 
 msgid "SYSREQ"
 msgstr "SysRq"
+
+msgid "SYSTEM_EXPRESSION"
+msgstr "System expression"
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
+msgstr "Producing more copies of these proteins increases output. Each additional copy contributes less as the available substrate is shared."
 
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
 msgstr "Tab change blocked while an action is in progress"
@@ -7041,7 +7686,7 @@ msgstr "This page lists the species that exist in this world."
 
 msgid "THRIVEOPEDIA_SPECIES_PAGE_INTRO_TEXT"
 msgstr ""
-"{0} is a species that exists in this world. It has a current population of {1} and is present in {2} area(s). It is in the {3}.\n"
+"{0} is a species that exists in this world. Its density is {1} across the world. It occupies {2} area(s). It is in the {3}.\n"
 "\n"
 "Note that this page will disappear if navigated away from, unless the page is pinned. Pin this page if this is an interesting species you want to refer back to."
 
@@ -7122,10 +7767,10 @@ msgid "TIMELINE_SPECIES_MIGRATED_TO"
 msgstr "Part of [b][u]{0}[/u][/b] population has migrated to {1}"
 
 msgid "TIMELINE_SPECIES_POPULATION_DECREASE"
-msgstr "[b][u]{0}[/u][/b] population has decreased to {1}"
+msgstr "[b][u]{0}[/u][/b] density has decreased to {1}"
 
 msgid "TIMELINE_SPECIES_POPULATION_INCREASE"
-msgstr "[b][u]{0}[/u][/b] population has increased to {1}"
+msgstr "[b][u]{0}[/u][/b] density has increased to {1}"
 
 msgid "TIME_INDICATOR_TOOLTIP"
 msgstr "Time Passed: {0:#,#} years"
@@ -7141,6 +7786,9 @@ msgstr "Toggle binding mode"
 
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr "Toggle binding mode. Touch other cells to create a colony."
+
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr "Toggle chemical perception"
 
 msgid "TOGGLE_DEBUG_CONSOLE"
 msgstr "Toggle debug console"
@@ -7345,7 +7993,7 @@ msgstr ""
 
 msgid "TUTORIAL_MICROBE_EDITOR_AUTO-EVO_PREDICTION"
 msgstr ""
-"This panel shows a prediction of your future total energy gathered (and population in parentheses). These numbers are from the simulation of [b]auto-evo[/b].\n"
+"This panel shows a prediction of your future total energy gathered (and mean density across all patches in parentheses). These numbers are from the simulation of [b]auto-evo[/b].\n"
 "\n"
 "They don't take into account your individual performance. So in your current patch the final numbers will be different than they would be from auto-evo alone. Your species' population decreases every time your cell dies, and it increases every time you enter the editor.\n"
 "\n"
@@ -7357,11 +8005,11 @@ msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
 msgstr ""
 "This is the [b]microbe editor[/b], where you can evolve your species by spending [b]mutation points[/b] (MP) [thrive:icon]MP[/thrive:icon]. Each generation you will always have [b]100 MP[/b] [thrive:icon]MP[/thrive:icon] to spend, so don't bother saving up!\n"
 "\n"
-"The hex in the center of the screen is your species. It is a simple microbe, for now.\n"
+"The cell in the center is your species. In [b]Systems[/b], watch how much cytoplasm, membrane and protein capacity it uses.\n"
 "\n"
-"To continue, select a part from the left panel. Then left-click next to the hex to place it. You can rotate parts with [thrive:input]e_rotate_left[/thrive:input] and [thrive:input]e_rotate_right[/thrive:input].\n"
+"To continue, press [b]+[/b] beside a new system. Use its slider to set how much protein the cell invests. The limit rises more slowly each generation as investment grows. Press [b]-[/b] to remove it. After evolving a nucleus, you can place parts on the grid.\n"
 "\n"
-"A safe first evolution is to add 1 to 2 pieces of cytoplasm or [b]hydrogenase[/b] to your species."
+"Try adding [b]hydrogenase[/b] and watch how it changes your ATP balance."
 
 msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
@@ -7397,7 +8045,7 @@ msgstr ""
 "\n"
 "Just remember: [u]if you don't make enough [thrive:compound type=\"atp\"][/thrive:compound] you won't survive[/u].\n"
 "\n"
-"A lifestyle of finding [thrive:compound type=\"glucose\"][/thrive:compound] and turning it into [thrive:compound type=\"atp\"][/thrive:compound] will work for now, but naturally occurring glucose will decline every generation.\n"
+"On Normal and Hard, the initial [thrive:compound type=\"glucose\"][/thrive:compound] clouds disappear on your first trip to the editor. Your cell can still make glucose by acetogenesis where dissolved hydrogen is plentiful. Check your energy balance before moving into hydrogen-poor water.\n"
 "\n"
 "As a finishing touch, you can rename your species by clicking on the name on the bottom left and editing the text."
 
@@ -7405,7 +8053,7 @@ msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
 "[b]Flagella[/b] push your microbe in the direction opposite to where they are placed.\n"
 "\n"
-"Placing a flagellum on the opposite side to the forward arrow will push your microbe forwards. [b]Slime Jets[/b] are placed the same way.\n"
+"Bacteria automatically add flagella and [b]slime jets[/b] at the rear. In the grid editor, place them opposite the forward arrow.\n"
 "\n"
 "Flagella are very [thrive:compound type=\"atp\"][/thrive:compound]-intensive organelles, and as such are not very good for small cells.\n"
 "\n"
@@ -7425,7 +8073,7 @@ msgid "TUTORIAL_MICROBE_EDITOR_MIGRATION"
 msgstr ""
 "In addition to being able to move around on the map, you can also control migration of your species' population without moving yourself.\n"
 "\n"
-"This allows you to spread your species faster to new patches. When spread more widely, you'll have more total population and can move more easily yourself.\n"
+"Migration lowers density in the source patch and raises it in the destination. Settling more patches gives you more places to move.\n"
 "\n"
 "Though be careful to not send your population to patches your species is not tolerant to.\n"
 "\n"
@@ -7435,7 +8083,7 @@ msgid "TUTORIAL_MICROBE_EDITOR_MODIFY_ORGANELLE"
 msgstr ""
 "You can [b]modify[/b] this organelle. This will unlock [b]new functions[/b] or [b]upgrades[/b] for the organelle.\n"
 "\n"
-"To do so, right-click the organelle to bring up the [b]organelle popup menu[/b], and press the \"Modify\" button.\n"
+"In [b]Systems[/b], choose the copy to change and press [b]Modify[/b]. In the grid editor, right-click the organelle and choose [b]Modify[/b].\n"
 "\n"
 "By looking for other organelles that can be upgraded, you can find new ways to play the game.\n"
 "\n"
@@ -7481,7 +8129,7 @@ msgid "TUTORIAL_MICROBE_EDITOR_REMOVE_ORGANELLE_TEXT"
 msgstr ""
 "Removing organelles also costs [b]MP[/b] [thrive:icon]MP[/thrive:icon] as it is a mutation to your species, [u]unless they were placed in the current editor session[/u]. \n"
 "\n"
-"You can right click organelles to bring up the [b]organelle menu[/b] and select the delete option to remove them. \n"
+"Press [b]-[/b] beside a system to remove it. In the grid editor, right-click an organelle and choose Delete.\n"
 "\n"
 "If you make a mistake, you can undo any change you make in the editor.\n"
 "\n"
@@ -8430,14 +9078,14 @@ msgstr "Increases [thrive:compound type=\"sunlight\"]UV[/thrive:compound] [b]Res
 
 msgid "WIKI_CHLOROPLAST_INTRO"
 msgstr ""
-"Filled with a green pigment called chlorophyll, it uses the energy gathered from [thrive:compound type=\"sunlight\"][/thrive:compound] to produce [thrive:compound type=\"glucose\"][/thrive:compound] from water and gaseous [thrive:compound type=\"carbondioxide\"][/thrive:compound]. This process is called [b]Photosynthesis[/b].\n"
+"The chloroplast uses the energy gathered from [thrive:compound type=\"sunlight\"][/thrive:compound] to produce [thrive:compound type=\"glucose\"][/thrive:compound] from water and gaseous [thrive:compound type=\"carbondioxide\"][/thrive:compound]. This process is called [b]Photosynthesis[/b]. \n"
 "\n"
 "As [b]Photosynthesis[/b] requires [thrive:compound type=\"sunlight\"][/thrive:compound] to work, it is only effective in surface patches.\n"
 "\n"
 "This organelle is the eukaryotic counterpart to [b][color=#3796e1][url=thriveopedia:chromatophore]Thylakoids[/url][/color][/b]."
 
 msgid "WIKI_CHLOROPLAST_MODIFICATIONS"
-msgstr "No modifications."
+msgstr "Use Modify in the cell editor to choose a pigment for each organelle. Green works best in broad sunlight, red in blue-rich water and purple in green-rich, iron-laden shallows. Pigments affect glucose and oxygen production."
 
 msgid "WIKI_CHLOROPLAST_PROCESSES"
 msgstr ""
@@ -8758,7 +9406,7 @@ msgstr ""
 
 msgid "WIKI_CYTOPLASM_STRATEGY"
 msgstr ""
-"If you can keep collecting [thrive:compound type=\"glucose\"][/thrive:compound] from clouds in the environment, each hex of [b]Cytoplasm[/b] produces net positive energy (in the form of [thrive:compound type=\"atp\"][/thrive:compound]). This organelle is therefore a reliable choice for easy energy generation in most environments. Indeed, the starting cell (LUCA) is a single hex of [b]Cytoplasm[/b].\n"
+"Your [b]Cytoplasm[/b] breaks down [thrive:compound type=\"glucose\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]. The starting cell (LUCA) can make its own glucose by acetogenesis using dissolved hydrogen and carbon dioxide. As the initial glucose clouds disappear, the local supply of hydrogen becomes important.\n"
 "\n"
 "There are however more powerful methods of [thrive:compound type=\"atp\"][/thrive:compound] generation available. As the game progresses, we recommend investing in more specialised organelles depending on environmental conditions, especially since [thrive:compound type=\"glucose\"][/thrive:compound] concentrations decrease with time. For example, [b][color=#3796e1][url=thriveopedia:metabolosome]Metabolosomes[/url][/color][/b] are effective if the current patch has plenty of [thrive:compound type=\"oxygen\"][/thrive:compound], and [b][color=#3796e1][url=thriveopedia:thermosynthase]Thermosynthase[/url][/color][/b] is powerful in patches with high [thrive:compound type=\"temperature\"][/thrive:compound].\n"
 "\n"
@@ -8822,7 +9470,7 @@ msgstr "No effects."
 
 msgid "WIKI_FERROPLAST_INTRO"
 msgstr ""
-"Uses [thrive:compound type=\"iron\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound] by the process of [b]Iron Oxidation[/b].\n"
+"Uses [thrive:compound type=\"iron\"][/thrive:compound] and [thrive:compound type=\"oxygen\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound] by the process of [b]Iron Oxidation[/b].\n"
 "\n"
 "A [b]Ferroplast[/b] is a double-membraned structure containing a network of proteins and enzymes. It is a prokaryote that has been assimilated for use by its eukaryotic host. It works at a much higher efficiency than can be achieved with [b][color=#3796e1][url=thriveopedia:rusticyanin]Rusticyanin[/url][/color][/b]."
 
@@ -8831,9 +9479,9 @@ msgstr "No modifications."
 
 msgid "WIKI_FERROPLAST_PROCESSES"
 msgstr ""
-"[b]Iron Oxidation[/b]: [thrive:compound type=\"iron\"][/thrive:compound] → [thrive:compound type=\"atp\"][/thrive:compound]\n"
+"[b]Iron Oxidation[/b]: [thrive:compound type=\"iron\"][/thrive:compound] + [thrive:compound type=\"oxygen\"][/thrive:compound] → [thrive:compound type=\"atp\"][/thrive:compound]\n"
 "\n"
-"A method of generating energy without [thrive:compound type=\"glucose\"][/thrive:compound]. Consumes [thrive:compound type=\"iron\"][/thrive:compound]."
+"A method of generating energy without [thrive:compound type=\"glucose\"][/thrive:compound]. Requires [thrive:compound type=\"oxygen\"][/thrive:compound] in the environment."
 
 msgid "WIKI_FERROPLAST_REQUIREMENTS"
 msgstr ""
@@ -8848,7 +9496,7 @@ msgstr "[b]Ferroplasts[/b] have not been discovered in real-life organisms, but 
 
 msgid "WIKI_FERROPLAST_STRATEGY"
 msgstr ""
-"In environments with plentiful [thrive:compound type=\"iron\"][/thrive:compound], [b]Ferroplasts[/b] are excellent primary or secondary energy sources. In many patches, [thrive:compound type=\"iron\"][/thrive:compound] can be found much more consistently than [thrive:compound type=\"glucose\"][/thrive:compound] as large chunks of [thrive:compound type=\"iron\"][/thrive:compound] ore can remain near the cell indefinitely. Be aware though that concentrations of [thrive:compound type=\"iron\"][/thrive:compound] can decrease as the game progresses, so we recommend making use of additional energy sources before your cell starts to struggle.\n"
+"Look for water containing both [thrive:compound type=\"iron\"][/thrive:compound] and [thrive:compound type=\"oxygen\"][/thrive:compound]. Without oxygen this pathway stops. In strongly oxygenated water the available iron can quickly precipitate, so a second energy source helps.\n"
 "\n"
 "We also recommend replacing any pairs of [b][color=#3796e1][url=thriveopedia:rusticyanin]Rusticyanin[/url][/color][/b] with [b]Ferroplasts[/b] after evolving a [b][color=#3796e1][url=thriveopedia:nucleus]Nucleus[/url][/color][/b] for far greater efficiency."
 
@@ -9206,7 +9854,7 @@ msgstr ""
 "\n"
 "The [color=#3796e1][url=thriveopedia:bindingAgent]Binding Agent[/url][/color] allows your cell and others of its species to build a cell [b]colony[/b] where the cells share the compounds they absorb and produce with each other. While in a colony, you can't enter the editor. To do this, you must leave the colony by pressing the [b]Unbind all[/b] key. Large cell colonies are the way towards [b]Multicellularity[/b], and the end of the Single-Cell Stage.\n"
 "\n"
-"If you survive for twenty-five generations with 300 population and have placed 10 cells in multicellular, you are considered to have \"won\" the current game. You can still continue playing as you wish."
+"If you survive for twenty-five generations with at least 300 organisms/µL in your current patch and have placed 10 cells in multicellular, you are considered to have \"won\" the current game. You can still continue playing as you wish."
 
 msgid "WIKI_HYDROGENASE_EFFECTS"
 msgstr "Decreases [thrive:compound type=\"oxygen\"]Oxygen Resistance[/thrive:compound] by 4%."
@@ -9279,7 +9927,7 @@ msgstr "Hydrogenosomes are believed to have evolved from mitochondria, adapting 
 
 msgid "WIKI_HYDROGENOSOME_STRATEGY"
 msgstr ""
-"In environments with plentiful [thrive:compound type=\"glucose\"][/thrive:compound], [b]Hydrogenosomes[/b] provide a steady stream of energy. Be aware though that [thrive:compound type=\"glucose\"][/thrive:compound] concentrations decrease as the game progresses, so we recommend adding additional energy sources if possible.\n"
+"In environments with plentiful [thrive:compound type=\"glucose\"][/thrive:compound], [b]Hydrogenosomes[/b] provide a steady stream of energy. Be aware though that [thrive:compound type=\"glucose\"][/thrive:compound] clouds vanish early, so your cell needs a sustainable supply of fuel.\n"
 "\n"
 "We also recommend replacing [b][color=#3796e1][url=thriveopedia:hydrogenase]Hydrogenases[/url][/color][/b] with [b]Hydrogenosomes[/b] after evolving a [b][color=#3796e1][url=thriveopedia:nucleus]Nucleus[/url][/color][/b] for far greater efficiency."
 
@@ -9470,9 +10118,9 @@ msgstr ""
 
 msgid "WIKI_METABOLOSOMES_STRATEGY"
 msgstr ""
-"In many ways, [b]Metabolosomes[/b] are an extension of [b][color=#3796e1][url=thriveopedia:cytoplasm]Cytoplasm[/url][/color][/b]. A playstyle that works for the starting cell (LUCA) is likely to work for a cell built from [b]Metabolosomes[/b] – simply gather [thrive:compound type=\"glucose\"][/thrive:compound] from the environment. The difference is increased efficiency that can support more organelles with wider functions, such as [b][color=#3796e1][url=thriveopedia:pilus]Perforator Pili[/url][/color][/b] or [b][color=#3796e1][url=thriveopedia:flagellum]Flagella[/url][/color][/b].\n"
+"In many ways, [b]Metabolosomes[/b] are an extension of [b][color=#3796e1][url=thriveopedia:cytoplasm]Cytoplasm[/url][/color][/b]. To fuel them in oxygenated water, make or gather [thrive:compound type=\"glucose\"][/thrive:compound] for respiration. The increased efficiency can support more organelles with wider functions, such as [b][color=#3796e1][url=thriveopedia:pilus]Perforator Pili[/url][/color][/b] or [b][color=#3796e1][url=thriveopedia:flagellum]Flagella[/url][/color][/b].\n"
 "\n"
-"However, natural [thrive:compound type=\"glucose\"][/thrive:compound] concentrations in the environment decrease over the course of the game, so it may be advisable to switch to new food sources later on.\n"
+"However, natural [thrive:compound type=\"glucose\"][/thrive:compound] clouds disappear after the opening generation on Normal and Hard. Choose a sustainable food source on your first editor visit.\n"
 "\n"
 "Once a cell evolves a [b][color=#3796e1][url=thriveopedia:nucleus]Nucleus[/url][/color][/b], it's advisable to replace [b]Metabolosomes[/b] with their eukaryotic equivalent, [b][color=#3796e1][url=thriveopedia:mitochondrion]Mitochondria[/url][/color][/b], since these are much more efficient."
 
@@ -9795,12 +10443,11 @@ msgstr ""
 "\n"
 "[b][u]Controls[/u][/b]\n"
 "\n"
-"[b]Movement[/b]\n"
+"[b][u]Movement[/u][/b]\n"
 "\n"
-"The Microbe Stage is played using the keyboard and mouse. The cell always faces the mouse cursor's position, while the WASD keys will propel the cell in a direction relative to the cursor's position. For example, pressing the W key will make the cell travel forward towards the mouse cursor. Whereas pressing the S key will make the cell travel backwards away from the mouse cursor. These controls allow the player to strategically move their cell to dodge toxin projectiles or position themselves to catch as many prey cells as they can.\n"
-"The mouse is also used to interact with the various UI elements on the screen.\n"
+"The Microbe Stage is played using the keyboard and mouse. The cell always faces the mouse cursor's position, while the WASD keys will propel the cell in a direction relative to the cursor's position. For example, pressing the W key will make the cell travel forward towards the mouse cursor. Whereas pressing the S key will make the cell travel backwards away from the mouse cursor. These controls allow the player to strategically move their cell to dodge toxin projectiles or position themselves to catch as many prey cells as they can.The mouse is also used to interact with the various UI elements on the screen.\n"
 "\n"
-"[b]Misc.[/b]\n"
+"[b][u]Misc.[/u][/b]\n"
 "\n"
 "Pressing the [b]G[/b] key will enable [b]Engulfment Mode[/b]. In this mode, the cell will begin flashing with a blue rings radiating inwards from around them. Any cells or chunks half their size or smaller that come into contact with the Engulfing cell will be immediately engulfed and then slowly digested. All cells with the [b]Normal[/b] or [b]Double[/b] [b]Membrane Types[/b] have this ability, so it would be wise to avoid approaching larger cells if the player does not have any defenses. Cells with the [b]Cellulose[/b] or [b]Chitin[/b] [b]Membrane Type[/b] are immune to being digested and will be automatically expelled, unless the engulfing cell has a [b][color=#3796e1][url=thriveopedia:lysosome]Lysosome[/url][/color][/b] (requires [b][color=#3796e1][url=thriveopedia:nucleus]Nucleus[/url][/color][/b]) with a [b]Cellulase[/b] or [b]Chitinase[/b] upgrade, respectively.\n"
 "\n"
@@ -9812,7 +10459,7 @@ msgstr ""
 "\n"
 "[b][u]Environment[/u][/b]\n"
 "\n"
-"[b]Physical Conditions[/b]\n"
+"[b][u]Physical Conditions[/u][/b]\n"
 "\n"
 "These are unique parameters that relate to the climate of the current patch and act as a passive effect on the cells.\n"
 "\n"
@@ -9822,29 +10469,29 @@ msgstr ""
 "\n"
 "[ul][b]Lux:[/b] The amount of light reaching the environment. Lux is vital for photosynthesis to function, so photosynthesizers should make sure that the environment they inhabit has enough light to support them. 50% lux and above makes for a perfectly suitable home for photosynthesizers.[/ul]\n"
 "\n"
-"[b]Atmospheric Gasses[/b]\n"
+"[b][u]Atmospheric Gasses[/u][/b]\n"
 "\n"
 "These are gasses that are present within a patch and do not have a physical presence in the game world. These elements act as a passive effect on various processes of the cell and can be required for certain proteins and organelles to function.\n"
 "\n"
-"[thrive:compound type=\"oxygen\"][/thrive:compound]: An important gas for aerobic respiration, [b]Oxygen[/b] is used by parts such as [b][color=#3796e1][url=thriveopedia:metabolosome]Metabolosomes[/url][/color][/b] to perform their purposes. The more [b]Oxygen[/b]  that is present in a patch, the better these parts will perform. Currently, [b]Oxygen[/b]  has no other effect on cells. The concentration starts at 0% in all patches, increases by frequency of photosynthesis, and decreases by frequency of respiration, aerobic [thrive:compound type=\"nitrogen\"][/thrive:compound] fixation and some toxin synthesis.\n"
+"[thrive:compound type=\"oxygen\"][/thrive:compound] [b]Oxygen:[/b] An important gas for aerobic respiration, [b]Oxygen[/b] is used by parts such as [b][color=#3796e1][url=thriveopedia:metabolosome]Metabolosomes[/url][/color][/b] to perform their purposes. The more [b]Oxygen[/b]  that is present in a patch, the better these parts will perform. Currently, [b]Oxygen[/b]  has no other effect on cells. The concentration starts at 0% in all patches, increases by frequency of photosynthesis, and decreases by frequency of respiration, aerobic [thrive:compound type=\"nitrogen\"][/thrive:compound] fixation and some toxin synthesis.\n"
 "\n"
-"[thrive:compound type=\"nitrogen\"][/thrive:compound]: A gas used by cells for [b]Nitrogen[/b] fixation in the synthesis of [thrive:compound type=\"ammonia\"][/thrive:compound]. [b]Nitrogen[/b] currently has no other effect on cells. Concentration decreases by frequency of [b]Nitrogen[/b] fixation.\n"
+"[thrive:compound type=\"nitrogen\"][/thrive:compound] [b]Nitrogen:[/b] A gas used by cells for [b]Nitrogen[/b] fixation in the synthesis of [thrive:compound type=\"ammonia\"][/thrive:compound]. [b]Nitrogen[/b] currently has no other effect on cells. Concentration decreases by frequency of [b]Nitrogen[/b] fixation.\n"
 "\n"
-"[thrive:compound type=\"carbondioxide\"][/thrive:compound]: An important gas for chemosynthesis and photosynthesis. [b]Carbon Dioxide[/b] currently starts at a concentration from 8% to 30% in different patches. The concentration decreases by frequency of photosynthesis and [thrive:compound type=\"iron\"][/thrive:compound] or [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] chemosyntheis, and increases by frequency of respiration.\n"
+"[thrive:compound type=\"carbondioxide\"][/thrive:compound] [b]Carbon Dioxide:[/b] An important gas for chemosynthesis and photosynthesis. [b]Carbon Dioxide[/b] currently starts at a concentration from 8% to 30% in different patches. The concentration decreases by frequency of photosynthesis and [thrive:compound type=\"iron\"][/thrive:compound] or [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] chemosyntheis, and increases by frequency of respiration.\n"
 "\n"
-"[b]Compounds[/b]\n"
+"[b][u]Compounds[/u][/b]\n"
 "\n"
 "There are several compounds present in the Microbe Stage. Below is a list of all compounds and their uses.\n"
 "\n"
-"[thrive:compound type=\"glucose\"][/thrive:compound]: Primary [thrive:compound type=\"atp\"][/thrive:compound] storage for cells, and initial source of food for the player. [thrive:compound type=\"glucose\"][/thrive:compound] is consumed by several organelles and proteins to produce [thrive:compound type=\"atp\"]ATP[/thrive:compound], the most notable being the [b][color=#3796e1][url=thriveopedia:metabolosome]Metabolosomes[/url][/color][/b] and [b][color=#3796e1][url=thriveopedia:mitochondrion]Mitochondrion[/url][/color][/b] as they are specifically used for [thrive:compound type=\"glucose\"][/thrive:compound]. When the player dies they will respawn with a reserve of [thrive:compound type=\"glucose\"][/thrive:compound] within their cell, allowing them to readily resume gameplay without fear of starvation. The player must take care should they rely on the readily available [thrive:compound type=\"glucose\"][/thrive:compound] found in the environment, as every generation the global [thrive:compound type=\"glucose\"][/thrive:compound] amounts decrease. [thrive:compound type=\"glucose\"][/thrive:compound] clouds are white in color.\n"
+"[thrive:compound type=\"glucose\"][/thrive:compound] [b]Glucose:[/b] Primary [thrive:compound type=\"atp\"][/thrive:compound] storage for cells, and initial source of food for the player. [b]Glucose[/b] is consumed by several organelles and proteins to produce [thrive:compound type=\"atp\"][/thrive:compound], the most notable being the [b][color=#3796e1][url=thriveopedia:metabolosome]Metabolosomes[/url][/color][/b] and [b][color=#3796e1][url=thriveopedia:mitochondrion]Mitochondrion[/url][/color][/b] as they are specifically used for [b]Glucose[/b]. When the player dies they will respawn with a reserve of [b]Glucose[/b] within their cell, allowing them to readily resume gameplay without fear of starvation. On Normal and Hard the initial [b]Glucose[/b] clouds disappear at the first editor visit. Easy and Very Easy provide one more generation with a reduced supply. Cells can still produce and store their own [b]Glucose[/b]. [b]Glucose[/b] clouds are white in color.\n"
 "\n"
-"[thrive:compound type=\"ammonia\"][/thrive:compound]: Vital compounds required for reproduction. [thrive:compound type=\"ammonia\"][/thrive:compound] is used to grow and copy the proteins and organelles within the cell and can be found readily throughout the environment. Parts such as the [b][color=#3796e1][url=thriveopedia:nitrogenase]Nitrogenase[/url][/color][/b] and [b][color=#3796e1][url=thriveopedia:nitrogenfixingplastid]Nitroplast[/url][/color][/b] can produce [thrive:compound type=\"ammonia\"][/thrive:compound] from [thrive:compound type=\"atp\"][/thrive:compound] and [thrive:compound type=\"nitrogen\"][/thrive:compound], saving the player from having to actively seek it out in the environment to reproduce. [thrive:compound type=\"ammonia\"][/thrive:compound] clouds are orange in color.\n"
+"[thrive:compound type=\"ammonia\"][/thrive:compound] [b]Ammonia:[/b] Vital compounds required for reproduction. [b]Ammonia[/b] is used to grow and copy the proteins and organelles within the cell and can be found readily throughout the environment. Parts such as the [b][color=#3796e1][url=thriveopedia:nitrogenase]Nitrogenase[/url][/color][/b] and [b][color=#3796e1][url=thriveopedia:nitrogenfixingplastid]Nitroplast[/url][/color][/b] can produce [b]Ammonia[/b] from [thrive:compound type=\"atp\"][/thrive:compound] and [thrive:compound type=\"nitrogen\"][/thrive:compound], saving the player from having to actively seek it out in the environment to reproduce. [b]Ammonia[/b] clouds are orange in color.\n"
 "\n"
-"[thrive:compound type=\"phosphates\"][/thrive:compound]: Identical in purpose to [thrive:compound type=\"ammonia\"][/thrive:compound], [thrive:compound type=\"phosphates\"]Phosphate[/thrive:compound] is a requirement for reproduction. Unlike [thrive:compound type=\"ammonia\"][/thrive:compound], however, there are no methods of synthesizing [thrive:compound type=\"phosphates\"][/thrive:compound] so it can only be found in the environment or from predation. [thrive:compound type=\"phosphates\"]Phosphate[/thrive:compound] clouds are purple in color. [b]Phosphates[/b] crystals are blue or blue-green.\n"
+"[thrive:compound type=\"phosphates\"][/thrive:compound] [b]Phosphate:[/b] Identical in purpose to [thrive:compound type=\"ammonia\"][/thrive:compound], [b]Phosphate[/b] is a requirement for reproduction. Unlike [thrive:compound type=\"ammonia\"][/thrive:compound], however, there are no methods of synthesizing [b]Phosphate[/b] so it can only be found in the environment or from predation. [b]Phosphates[/b] clouds are purple in color. [b]Phosphates[/b] crystals are blue or blue-green.\n"
 "\n"
-"[thrive:compound type=\"hydrogensulfide\"][/thrive:compound]: An alternative source of [thrive:compound type=\"glucose\"][/thrive:compound] for cells, that can be found in high quantities in a select few patches. Should a player intend to use [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] for energy, they must take care to ensure that the patch they inhabit contains the compound. [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] is only usable if the player possesses [b][color=#3796e1][url=thriveopedia:chemoSynthesizingProteins]Chemosynthesizing Proteins[/url][/color][/b], otherwise the player cannot take in the compound, and any already stored within the cell will be quickly expelled.\n"
+"[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] [b]Hydrogen Sulfide:[/b] An alternative source of [thrive:compound type=\"glucose\"][/thrive:compound] for cells, that can be found in high quantities in a select few patches. Should a player intend to use [b]Hydrogen Sulfide[/b] for energy, they must take care to ensure that the patch they inhabit contains the compound. [b]Hydrogen Sulfide[/b] is only usable if the player possesses [b][color=#3796e1][url=thriveopedia:chemoSynthesizingProteins]Chemosynthesizing Proteins[/url][/color][/b], otherwise the player cannot take in the compound, and any already stored within the cell will be quickly expelled.\n"
 "\n"
-"[thrive:compound type=\"iron\"][/thrive:compound]: Another alternative source of [thrive:compound type=\"atp\"][/thrive:compound], [b]Iron[/b] is a relatively uncommon resource found in almost, but not all, patches in the world. Unlike any other compound, [thrive:compound type=\"iron\"][/thrive:compound] can not only be found in clouds but also as variably sized chunks that trail [b]Iron[/b] clouds as they drift. [thrive:compound type=\"iron\"][/thrive:compound] can only be used by a cell if it possesses [b][color=#3796e1][url=thriveopedia:rusticyanin]Rusticyanin[/url][/color][/b]. [thrive:compound type=\"iron\"][/thrive:compound] clouds appear brown in color. The chunks themselves can be engulfed for a significant source of [thrive:compound type=\"iron\"][/thrive:compound]."
+"[thrive:compound type=\"iron\"][/thrive:compound] [b]Iron:[/b] Another alternative source of [thrive:compound type=\"atp\"][/thrive:compound], [b]Iron[/b] is a relatively uncommon resource found in almost, but not all, patches in the world. Unlike any other compound, [b]Iron[/b] can not only be found in clouds but also as variably sized chunks that trail [b]Iron[/b] clouds as they drift. [b]Iron[/b] can only be used by a cell if it possesses [b][color=#3796e1][url=thriveopedia:rusticyanin]Rusticyanin[/url][/color][/b]. [b]Iron[/b] clouds appear brown in color. The chunks themselves can be engulfed for a significant source of [b]Iron[/b]."
 
 msgid "WIKI_MICROBE_STAGE_GDD"
 msgstr "There is a separate game design document for the microbe stage that goes into more details: [color=#3796e1][url=https://wiki.revolutionarygamesstudio.com/wiki/Microbe_Stage_GDD]Microbe Stage GDD[/url][/color]"
@@ -9888,7 +10535,7 @@ msgstr ""
 
 msgid "WIKI_MITOCHONDRION_STRATEGY"
 msgstr ""
-"In environments with plentiful [thrive:compound type=\"glucose\"][/thrive:compound], [b]Mitochondria[/b] are indeed the powerhouses of the cell. Be aware though that [thrive:compound type=\"glucose\"][/thrive:compound] concentrations decrease as the game progresses, so we recommend switching to alternative energy sources if possible.\n"
+"In environments with plentiful [thrive:compound type=\"glucose\"][/thrive:compound], [b]Mitochondria[/b] are indeed the powerhouses of the cell. Be aware though that [thrive:compound type=\"glucose\"][/thrive:compound] clouds vanish early, so your cell needs a sustainable supply of fuel.\n"
 "\n"
 "We also recommend replacing [b][color=#3796e1][url=thriveopedia:metabolosome]Metabolosomes[/url][/color][/b] with [b]Mitochondria[/b] after evolving a [b][color=#3796e1][url=thriveopedia:nucleus]Nucleus[/url][/color][/b] for far greater efficiency."
 
@@ -10396,16 +11043,16 @@ msgid "WIKI_RUSTICYANIN_EFFECTS"
 msgstr "Evolving [b]Rusticyanin[/b] equips a cell with the enzyme of the same name. This allows a cell to digest chunks of [thrive:compound type=\"iron\"][/thrive:compound] in the environment."
 
 msgid "WIKI_RUSTICYANIN_INTRO"
-msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound] by the process of [b]Iron Oxidation[/b]."
+msgstr "Uses [thrive:compound type=\"iron\"][/thrive:compound] and [thrive:compound type=\"oxygen\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound] by the process of [b]Iron Oxidation[/b]."
 
 msgid "WIKI_RUSTICYANIN_MODIFICATIONS"
 msgstr "No modifications."
 
 msgid "WIKI_RUSTICYANIN_PROCESSES"
 msgstr ""
-"[b]Iron Oxidation[/b]: [thrive:compound type=\"iron\"][/thrive:compound] → [thrive:compound type=\"atp\"][/thrive:compound]\n"
+"[b]Iron Oxidation[/b]: [thrive:compound type=\"iron\"][/thrive:compound] + [thrive:compound type=\"oxygen\"][/thrive:compound] → [thrive:compound type=\"atp\"][/thrive:compound]\n"
 "\n"
-"A method of generating energy without [thrive:compound type=\"glucose\"][/thrive:compound]. Consumes [thrive:compound type=\"iron\"][/thrive:compound]."
+"A method of generating energy without [thrive:compound type=\"glucose\"][/thrive:compound]. Requires [thrive:compound type=\"oxygen\"][/thrive:compound] in the environment."
 
 msgid "WIKI_RUSTICYANIN_REQUIREMENTS"
 msgstr "No requirements."
@@ -10418,9 +11065,9 @@ msgstr ""
 
 msgid "WIKI_RUSTICYANIN_STRATEGY"
 msgstr ""
-"[thrive:compound type=\"iron\"][/thrive:compound] is a valuable alternative resource to use instead of [thrive:compound type=\"glucose\"][/thrive:compound] since it doesn't decay in the environment until much later. [thrive:compound type=\"iron\"][/thrive:compound] is also directly transferred into ATP, so it can be a relatively cheap way to create an energetic organism early on in the Microbe Stage. However, because [thrive:compound type=\"iron\"][/thrive:compound] is burnt through rather quickly, players must be mindful to constantly be near larger cloud-emitting chunks, and must budget this resource very carefully if they choose to play as a more motile organism.\n"
+"Look for water containing both [thrive:compound type=\"iron\"][/thrive:compound] and [thrive:compound type=\"oxygen\"][/thrive:compound]. Without oxygen this pathway stops. In strongly oxygenated water the available iron can quickly precipitate, so a second energy source helps.\n"
 "\n"
-"Storage can be a very useful attribute for iron-oxidizing organisms to utilize, as it allows them to store more of the rapidly-depleting compound. Size is also useful, as large organisms are able to ingest smaller [thrive:compound type=\"iron\"][/thrive:compound] chunks floating around. This will give you more freedom in movement, as you'll be carrying a chunk of [thrive:compound type=\"iron\"][/thrive:compound] with you as you explore your environment. [b]Cytoplasm[/b] is a very beneficial part to consider for iron-oxidizing organisms, as it allows you to cheaply build up size and storage. [b]Vacuoles[/b]  are also very useful once you become a eukaryote.\n"
+"Storage can be a very useful attribute for iron-oxidizing organisms to utilize, as it allows them to store more of the rapidly-depleting compound. Size is also useful, as large organisms are able to ingest smaller [thrive:compound type=\"iron\"][/thrive:compound] chunks floating around. This will give you more freedom in movement, as you'll be carrying a chunk of [thrive:compound type=\"iron\"][/thrive:compound] with you as you explore your environment. [b] Cytoplasm [/b] is a very beneficial part to consider for iron-oxidizing organisms, as it allows you to cheaply build up size and storage. [b] Vacuoles [/b] are also very useful once you become a eukaryote. \n"
 "\n"
 "[thrive:compound type=\"iron\"][/thrive:compound] depletes more quickly as your organism places more demanding parts. It will also start to disappear with the rise of [b]Oxygen[/b]. As such, players who utilize [thrive:compound type=\"iron\"][/thrive:compound] must be vigilant as oxygen begins to dominate their atmosphere, and should consider aerobic respiration if they wish to create highly-efficient eukaryotes."
 
@@ -10728,12 +11375,12 @@ msgstr "Increases [thrive:compound type=\"sunlight\"]UV Tolerance[/thrive:compou
 
 msgid "WIKI_THYLAKOIDS_INTRO"
 msgstr ""
-"[b]Thylakoids[/b] are [color=#3796e1][url=thriveopedia:OrganellesRoot]organelles[/url][/color] containing proteins and green pigments which use energy from [thrive:compound type=\"sunlight\"][/thrive:compound] to produce [thrive:compound type=\"glucose\"][/thrive:compound] from water and gaseous [thrive:compound type=\"carbondioxide\"][/thrive:compound] in a process called [b]Chromatophore Photosynthesis[/b]. Since the rate of [thrive:compound type=\"glucose\"][/thrive:compound] production scales with intensity of [thrive:compound type=\"sunlight\"][/thrive:compound], [b]Thylakoids[/b] are only effective in patches near the surface.\n"
+"[b]Thylakoids[/b] are [color=#3796e1][url=thriveopedia:OrganellesRoot]organelles[/url][/color] containing proteins and pigments which use energy from [thrive:compound type=\"sunlight\"][/thrive:compound] to produce [thrive:compound type=\"glucose\"][/thrive:compound] from water and gaseous [thrive:compound type=\"carbondioxide\"][/thrive:compound] in a process called [b]Chromatophore Photosynthesis[/b]. Since the rate of [thrive:compound type=\"glucose\"][/thrive:compound] production scales with intensity of [thrive:compound type=\"sunlight\"][/thrive:compound], [b]Thylakoids[/b] are only effective in patches near the surface.\n"
 "\n"
 "Prokaryotic form of the [b][color=#3796e1][url=thriveopedia:chloroplast]Chloroplast[/url][/color][/b], which performs the full-strength version of [b]Photosynthesis[/b]."
 
 msgid "WIKI_THYLAKOIDS_MODIFICATIONS"
-msgstr "No modifications"
+msgstr "Use Modify in the cell editor to choose a pigment for each organelle. Green works best in broad sunlight, red in blue-rich water and purple in green-rich, iron-laden shallows. Pigments affect glucose and oxygen production."
 
 msgid "WIKI_THYLAKOIDS_PROCESSES"
 msgstr ""
@@ -11011,6 +11658,30 @@ msgstr "Zoom in"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom out"
+
+#~ msgid "WIKI_ENVIRONMENTAL_CONDITIONS_THE_DAY/NIGHT_CYCLE"
+#~ msgstr ""
+#~ "The [b]day/night cycle[/b] is a setting which can be enabled in the new game menu. When the day/night cycle is enabled, patches with [thrive:compound type=\"sunlight\"][/thrive:compound] cycle between [b]0[/b] and [b]100[/b] [b]%[/b] lux in a set amount of time (which can also be changed in the settings).\n"
+#~ "\n"
+#~ "This causes [b]Photosynthesis[/b] to become much more unreliable and harder to survive with. Autotrophs using [thrive:compound type=\"sunlight\"][/thrive:compound] need to evolve [b]storage[/b] (for example by using [color=#3796e1][url=thriveopedia:vacuole]Vacuoles[/url][/color]) to survive the night."
+
+#~ msgid "WIKI_FILEMELANOSOMEICONJPG"
+#~ msgstr "File:MelanosomeIcon.jpg"
+
+#~ msgid "WIKI_HEADING_THE_DAY/NIGHT_CYCLE"
+#~ msgstr "The day/night cycle"
+
+#~ msgid "BACTERIAL_MACHINERY"
+#~ msgstr "Machinery"
+
+#~ msgid "BACTERIAL_SYSTEMS"
+#~ msgstr "Bacterial systems"
+
+#~ msgid "BACTERIAL_SYSTEM_PROTEINS"
+#~ msgstr "Enzyme load"
+
+#~ msgid "DEVOURED"
+#~ msgstr "Devoured"
 
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "Not adapted to current environmental conditions. Osmoregulation cost {0}%, bioprocess speed {1}%, health {2}%"
@@ -11468,7 +12139,7 @@ msgstr "Zoom out"
 #~ msgstr "Loading..."
 
 #~ msgid "RUN_RESULT_POP_IN_PATCHES"
-#~ msgstr "population in patches:"
+#~ msgstr "density in patches:"
 
 #~ msgid "SAVING"
 #~ msgstr "Saving..."

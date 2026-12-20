@@ -50,7 +50,7 @@ public partial class ControlHighlight : Control
             var screenHeight = screenSize.Y;
             var screenWidth = screenSize.X;
 
-            var nonCoveredArea = TargetControl!.GetGlobalRect();
+            var nonCoveredArea = CockpitPanel.GetHudRect(TargetControl!);
 
             leftPlane.GlobalPosition = new Vector2(0, 0);
             leftPlane.Size = new Vector2(MathF.Ceiling(nonCoveredArea.Position.X), screenHeight);

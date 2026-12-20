@@ -176,6 +176,11 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         return instance;
     }
 
+    public static float AbsorptionFraction(float delta)
+    {
+        return 1.0f - (float)Math.Pow(0.5f, delta / Constants.CLOUD_ABSORPTION_HALF_LIFE);
+    }
+
     public void WriteToArchive(ISArchiveWriter writer)
     {
         writer.WriteObject(Compounds);
@@ -321,6 +326,9 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         var material = (ShaderMaterial)MaterialOverride;
 
         material.SetShaderParameter("colour1", cloud1Definition.Colour);
+        material.SetShaderParameter("mucilageChannel", Array.IndexOf(Compounds, Compound.Mucilage));
+        material.SetShaderParameter("sulfideChannel", Array.IndexOf(Compounds, Compound.Hydrogensulfide));
+        material.SetShaderParameter("organicChannel", Array.IndexOf(Compounds, Compound.DissolvedOrganicMatter));
 
         var blank = new Color(0, 0, 0, 0);
 
@@ -776,10 +784,14 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     public void AbsorbCompounds(int localX, int localY, CompoundBag storage,
         Dictionary<Compound, float>? totals, float delta, float rate)
     {
+        AbsorbFraction(localX, localY, storage, totals, AbsorptionFraction(delta), rate);
+    }
+
+    public void AbsorbFraction(int localX, int localY, CompoundBag storage,
+        Dictionary<Compound, float>? totals, float fractionToTake, float rate)
+    {
         if (rate < 0)
             throw new ArgumentException("Rate can't be negative");
-
-        var fractionToTake = 1.0f - (float)Math.Pow(0.5f, delta / Constants.CLOUD_ABSORPTION_HALF_LIFE);
 
         for (int i = 0; i < Constants.CLOUDS_IN_ONE; ++i)
         {
@@ -818,7 +830,8 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
                     multiplier = freeSpace / generousAmount;
                 }
 
-                if (!TakeCompoundInterlocked(i, localX, localY, fractionToTake * multiplier, cloudAmount,
+                float fraction = Math.Min(1, fractionToTake * multiplier);
+                if (!TakeCompoundInterlocked(i, localX, localY, fraction, cloudAmount,
                         out float taken))
                 {
                     // Value was updated since we read it, we need to retry
@@ -829,7 +842,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
 
                 // This should never fail to add the full amount of compound as we checked the free space above and
                 // scaled the take amount accordingly
-                storage.AddCompound(compound, taken);
+                storage.AddCompound(compound, taken, false, "FLOW_ABSORPTION");
 
                 if (totals != null)
                 {
@@ -843,10 +856,32 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         }
     }
 
+    /// <summary>
+    ///   Apply a geological change to one channel, including the previous state used by the fluid solver.
+    /// </summary>
+    public void ScaleCompound(Compound compound, float fraction)
+    {
+        int index = GetCompoundIndex(compound);
+        if (index < 0)
+            return;
+
+        for (int i = 0; i < Density.Length; ++i)
+        {
+            Density[i][index] *= fraction;
+            OldDensity[i][index] *= fraction;
+        }
+    }
+
     public void ClearContents()
     {
         Array.Clear(Density, 0, Density.Length);
         Array.Clear(OldDensity, 0, OldDensity.Length);
+    }
+
+    public void SetChemicalView(bool enabled)
+    {
+        var material = (ShaderMaterial)MaterialOverride;
+        material.SetShaderParameter("chemicalView", enabled);
     }
 
     public void SetBrightness(float brightness)
@@ -903,6 +938,15 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         weightLeft = 1.0f - weightRight;
         weightBottom = dy - floorY;
         weightTop = 1.0f - weightBottom;
+    }
+
+    // Compress only the display copy. Two square roots retain detail from dilute trails to
+    // fresh deposits in one byte per channel. The simulation continues to use raw densities.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector4 EncodeCloudDensity(Vector4 density, float scale)
+    {
+        var positive = Vector4.Max(density, Vector4.Zero);
+        return Vector4.Min(Vector4.SquareRoot(Vector4.SquareRoot(positive)) * scale, new Vector4(255));
     }
 
     private Vector4 CalculateCloudToAdd(Compound compound, float density)
@@ -1165,12 +1209,8 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         Span<byte> bufferSpan = tempBuffer.AsSpan(rowStart * planeSize * 4, rowCount * planeSize * 4);
 
         float resolution = CloudResolution;
-        float intensityScale = 255.0f / Constants.CLOUD_MAX_INTENSITY_SHOWN;
+        float intensityScale = 255.0f / MathF.Sqrt(MathF.Sqrt(Constants.CLOUD_MAX_INTENSITY_SHOWN));
         int chunkWidth = planeSize / Constants.CLOUD_PLANE_SQUARES_PER_SIDE;
-
-        var vScale = Vector128.Create(intensityScale);
-        var vZero = Vector128<float>.Zero;
-        var v255 = Vector128.Create(255.0f);
 
         int sourceIdx = 0;
         int bufferIdx = 0;
@@ -1216,9 +1256,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
                     {
                         Vector4 currentDensity = source[sourceIdx++];
 
-                        var vPixel = currentDensity.AsVector128();
-                        vPixel = Vector128.Multiply(vPixel, vScale);
-                        vPixel = Vector128.Min(Vector128.Max(vPixel, vZero), v255);
+                        var vPixel = EncodeCloudDensity(currentDensity, intensityScale).AsVector128();
                         var vInt = Vector128.ConvertToInt32(vPixel);
 
                         // These check are JIT compile-time constants, so they are pruned during execution.
@@ -1260,10 +1298,11 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
                 {
                     Vector4 currentDensity = source[sourceIdx++];
 
-                    bufferSpan[bufferIdx] = (byte)Math.Clamp(currentDensity.X * intensityScale, 0, 255);
-                    bufferSpan[bufferIdx + 1] = (byte)Math.Clamp(currentDensity.Y * intensityScale, 0, 255);
-                    bufferSpan[bufferIdx + 2] = (byte)Math.Clamp(currentDensity.Z * intensityScale, 0, 255);
-                    bufferSpan[bufferIdx + 3] = (byte)Math.Clamp(currentDensity.W * intensityScale, 0, 255);
+                    var pixel = EncodeCloudDensity(currentDensity, intensityScale);
+                    bufferSpan[bufferIdx] = (byte)pixel.X;
+                    bufferSpan[bufferIdx + 1] = (byte)pixel.Y;
+                    bufferSpan[bufferIdx + 2] = (byte)pixel.Z;
+                    bufferSpan[bufferIdx + 3] = (byte)pixel.W;
                     bufferIdx += 4;
 
                     if (currentDensity.X + currentDensity.Y + currentDensity.Z + currentDensity.W < 1.0f)

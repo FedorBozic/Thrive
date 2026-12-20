@@ -32,6 +32,7 @@ using World = Arch.Core.World;
 [ReadsComponent(typeof(StrainAffected))]
 [ReadsComponent(typeof(Engulfable))]
 [ReadsComponent(typeof(MicrobeColony))]
+[ReadsComponent(typeof(MicrobeColonyMember))]
 [ReadsComponent(typeof(WorldPosition))]
 [ReadsComponent(typeof(TimedLife))]
 [ReadsComponent(typeof(MicrobeSex))]
@@ -675,8 +676,9 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
 
         bool isSessile = speciesActivity < Constants.SESSILE_ACTIVITY_THRESHOLD;
 
-        // If I'm very far from the player, and I have not been near the player yet, get on stage
-        if (!ai.HasBeenNearPlayer)
+        // Only multicellular spawns still enter from the edge. Directing every sampled microbe towards
+        // the player would concentrate the entire surrounding water sample in the middle of the screen.
+        if (!ai.HasBeenNearPlayer && ourSpecies.Species is MulticellularSpecies)
         {
             if (potentiallyKnownPlayerPosition != null)
             {
@@ -1163,7 +1165,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
                 }
 
                 if (CanTryToEatMicrobe(ref ourSpecies, ref engulfer, ref organelles, ourCompounds,
-                        ref otherMicrobeInfo.Entity.Get<Engulfable>(),
+                        otherMicrobeInfo.Entity,
                         ref otherMicrobeInfo.Entity.Get<SpeciesMember>(), speciesOpportunism, speciesFocus, random))
                 {
                     if (chosenPrey == null)
@@ -1488,6 +1490,12 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
 
         ComputeCompoundsSearchWeights(ref ai, compounds);
 
+        // Imported DOM is processed immediately, so it never appears in the storage keys.
+        // Follow the change in actual uptake, including the first step out of a plume.
+        const Compound dom = Compound.DissolvedOrganicMatter;
+        if (absorber.TotalAbsorbedCompounds!.ContainsKey(dom) || ai.PreviouslyAbsorbedCompounds!.ContainsKey(dom))
+            ai.CompoundsSearchWeights![dom] = 1;
+
         float gradientValue = 0.0f;
         foreach (var compoundWeight in ai.CompoundsSearchWeights!)
         {
@@ -1679,10 +1687,13 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
 
     private bool CanTryToEatMicrobe(ref SpeciesMember ourSpecies, ref Engulfer engulfer,
         ref OrganelleContainer organelles, CompoundBag ourCompounds,
-        ref Engulfable targetMicrobe, ref SpeciesMember targetSpecies, float speciesOpportunism, float speciesFocus,
+        in Entity target, ref SpeciesMember targetSpecies, float speciesOpportunism, float speciesFocus,
         Random random)
     {
-        var sizeRatio = engulfer.EngulfingSize / targetMicrobe.EffectiveEngulfSize();
+        ref var targetMicrobe = ref target.Get<Engulfable>();
+        var canSwallow = EngulferHelpers.BacterialPrey(target) == null ?
+            engulfer.EngulfingSize >= targetMicrobe.EffectiveEngulfSize() * Constants.ENGULF_SIZE_RATIO_REQ :
+            engulfer.CanEngulfObject(ourSpecies.ID, target) == EngulfCheckResult.Ok;
 
         // Sometimes the AI will randomly decide to try in vain to eat something
         var choosingToEngulf = organelles.CanDigestObject(ref targetMicrobe) == DigestCheckResult.Ok ||
@@ -1695,7 +1706,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         return choosingToEngulf &&
             targetSpecies.ID != ourSpecies.ID && (
                 choosingToAttackWithToxin
-                || sizeRatio >= Constants.ENGULF_SIZE_RATIO_REQ);
+                || canSwallow);
     }
 
     private bool CanShootToxin(CompoundBag compounds, float speciesFocus)

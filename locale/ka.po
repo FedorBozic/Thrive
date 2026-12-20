@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -48,6 +48,18 @@ msgstr "აბისოპელაგიური"
 
 msgid "ACCEPT"
 msgstr "თანხმობა"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "ქემოსინთეზი"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "შეცვლილი მეტაბოლოსომა პასუხისმგებელია ტოქსიკური ნივთიერება [thrive:compound type=\\\"oxytoxy\\\"][/thrive:compound]-ის პრიმიტიული ფორმის წარმოებაში .შეიძლება, სხვა ეფექტების მქონე ტოქსინზე გადაირთოს, რასაც, შეიძლება [thrive:compound type=\"oxygen\"][/thrive:compound] დასჭირდეს გამოსაყოფად."
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "ზრდის უჯრედების კოლონიის გადაადგილების სიჩქარესა და ბრუნვის სიხშირეს."
 
 msgid "ACHIEVEMENTS"
 msgstr "მიღწევები"
@@ -496,8 +508,101 @@ msgstr "Backspace"
 msgid "BACK_TO_SETTINGS"
 msgstr "მორგებაზე დაბრუნება"
 
+msgid "BACTERIAL_AFFINITY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_ALLOCATION"
+msgstr ""
+"უჯრედის შენახვის ტევადობა. უფრო მაღალი ტევადობა, ერთდროულად, მეტი ნაერთის შენახვის საშუალებას იძლევა.\n"
+"მაღალი ტევადობის მქონე უჯრედებს შეუძლიათ, გამოიყენონ სტრატეგია, რომლის მიხედვითაც ისინი უსასრულოდ ვერ მოძრაობენ და საჭიროა გარკვეული დროით ATP-ის მარაგების „დატენვა“, რათა შემდეგ კვლავ შეძლონ მოძრაობა.\n"
+"გაითვალისწინეთ, რომ დაბალი შენახვის მოცულობამ შეიძლება გამოიწვიოს ATP-ის დეფიციტი მაშინაც კი, თუ ATP-ის ბალანსი დადებითია.\n"
+"ეს პრობლემები, შეიძლება, გაუარესდეს თამაშის ლაგის პიკების, ან ზოგადი დაბალი წარმადობის გამო. მეტი შენახვის დამატება ამ პრობლემების მოგვარებაში ეხმარება."
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_BALANCED"
+msgstr ""
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_EVOLVE"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
+msgstr ""
+
+msgid "BACTERIAL_PATCH"
+msgstr ""
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"უჯრედის შენახვის ტევადობა. უფრო მაღალი ტევადობა, ერთდროულად, მეტი ნაერთის შენახვის საშუალებას იძლევა.\n"
+"მაღალი ტევადობის მქონე უჯრედებს შეუძლიათ, გამოიყენონ სტრატეგია, რომლის მიხედვითაც ისინი უსასრულოდ ვერ მოძრაობენ და საჭიროა გარკვეული დროით ATP-ის მარაგების „დატენვა“, რათა შემდეგ კვლავ შეძლონ მოძრაობა.\n"
+"გაითვალისწინეთ, რომ დაბალი შენახვის მოცულობამ შეიძლება გამოიწვიოს ATP-ის დეფიციტი მაშინაც კი, თუ ATP-ის ბალანსი დადებითია.\n"
+"ეს პრობლემები, შეიძლება, გაუარესდეს თამაშის ლაგის პიკების, ან ზოგადი დაბალი წარმადობის გამო. მეტი შენახვის დამატება ამ პრობლემების მოგვარებაში ეხმარება."
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"უჯრედის შენახვის ტევადობა. უფრო მაღალი ტევადობა, ერთდროულად, მეტი ნაერთის შენახვის საშუალებას იძლევა.\n"
+"მაღალი ტევადობის მქონე უჯრედებს შეუძლიათ, გამოიყენონ სტრატეგია, რომლის მიხედვითაც ისინი უსასრულოდ ვერ მოძრაობენ და საჭიროა გარკვეული დროით ATP-ის მარაგების „დატენვა“, რათა შემდეგ კვლავ შეძლონ მოძრაობა.\n"
+"გაითვალისწინეთ, რომ დაბალი შენახვის მოცულობამ შეიძლება გამოიწვიოს ATP-ის დეფიციტი მაშინაც კი, თუ ATP-ის ბალანსი დადებითია.\n"
+"ეს პრობლემები, შეიძლება, გაუარესდეს თამაშის ლაგის პიკების, ან ზოგადი დაბალი წარმადობის გამო. მეტი შენახვის დამატება ამ პრობლემების მოგვარებაში ეხმარება."
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr ""
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "ბაქტერიული თერმოსინთეზი"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr ""
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "გამოთვლა, თითქოს დღეა"
@@ -611,6 +716,54 @@ msgstr "დააჭირეთ [thrive:input]g_toggle_binding[/thrive:input]-�
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "ღერძების ერთმანეთზე გადაბმა"
+
+msgid "BIOCHEMISTRY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr ""
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr ""
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr ""
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "ბიოლუმინესცენტური ვაკუოლა"
@@ -843,10 +996,40 @@ msgstr ""
 "ბონუსი იზრდება ყველაზე გავრცელებული ტიპის მეტი ორგანელის განთავსებისას.\n"
 "თუ სრული სიძლიერის ზომაა, ბონუსის გასაზრდელად სხვა ორგანელები უნდა შეიცვალოს საერთო ტიპით."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "ცელულაზა უჯრედს ცელულოზისგან შემდგარი მემბრანების დაშლის საშუალებას აძლევს. თითოეული დამატება ეფექტურობას ზრდის."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"უჯრედის შენახვის ტევადობა. უფრო მაღალი ტევადობა, ერთდროულად, მეტი ნაერთის შენახვის საშუალებას იძლევა.\n"
+"მაღალი ტევადობის მქონე უჯრედებს შეუძლიათ, გამოიყენონ სტრატეგია, რომლის მიხედვითაც ისინი უსასრულოდ ვერ მოძრაობენ და საჭიროა გარკვეული დროით ATP-ის მარაგების „დატენვა“, რათა შემდეგ კვლავ შეძლონ მოძრაობა.\n"
+"გაითვალისწინეთ, რომ დაბალი შენახვის მოცულობამ შეიძლება გამოიწვიოს ATP-ის დეფიციტი მაშინაც კი, თუ ATP-ის ბალანსი დადებითია.\n"
+"ეს პრობლემები, შეიძლება, გაუარესდეს თამაშის ლაგის პიკების, ან ზოგადი დაბალი წარმადობის გამო. მეტი შენახვის დამატება ამ პრობლემების მოგვარებაში ეხმარება."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "აირჩიეთ პაჩი, რომ დეტალები აქ გაჩვენოთ"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"უჯრედის ბრუნვის სიჩქარე. უფრო დიდი უჯრედები უფრო ნელა ბრუნავენ, მაგრამ ამის კომპენსაციისთვის შეიძლება დაემატოს ცილიები.\n"
+"ორგანელების განლაგება გავლენას ახდენს ბრუნვაზე — ცენტრიდან უფრო შორს მდებარე ორგანელები უფრო მეტად ამცირებენ ბრუნვის სიჩქარეს."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "უჯრედის ბრუნვის სიჩქარე. უფრო დიდი უჯრედები უფრო ნელა ბრუნავენ, მაგრამ ამის კომპენსაციისთვის შეიძლება დაემატოს ცილიები.\n"
 "ორგანელების განლაგება გავლენას ახდენს ბრუნვაზე — ცენტრიდან უფრო შორს მდებარე ორგანელები უფრო მეტად ამცირებენ ბრუნვის სიჩქარეს."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"უჯრედის შენახვის ტევადობა. უფრო მაღალი ტევადობა, ერთდროულად, მეტი ნაერთის შენახვის საშუალებას იძლევა.\n"
+"მაღალი ტევადობის მქონე უჯრედებს შეუძლიათ, გამოიყენონ სტრატეგია, რომლის მიხედვითაც ისინი უსასრულოდ ვერ მოძრაობენ და საჭიროა გარკვეული დროით ATP-ის მარაგების „დატენვა“, რათა შემდეგ კვლავ შეძლონ მოძრაობა.\n"
+"გაითვალისწინეთ, რომ დაბალი შენახვის მოცულობამ შეიძლება გამოიწვიოს ATP-ის დეფიციტი მაშინაც კი, თუ ATP-ის ბალანსი დადებითია.\n"
+"ეს პრობლემები, შეიძლება, გაუარესდეს თამაშის ლაგის პიკების, ან ზოგადი დაბალი წარმადობის გამო. მეტი შენახვის დამატება ამ პრობლემების მოგვარებაში ეხმარება."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -860,6 +1043,10 @@ msgstr ""
 "მაღალი ტევადობის მქონე უჯრედებს შეუძლიათ, გამოიყენონ სტრატეგია, რომლის მიხედვითაც ისინი უსასრულოდ ვერ მოძრაობენ და საჭიროა გარკვეული დროით ATP-ის მარაგების „დატენვა“, რათა შემდეგ კვლავ შეძლონ მოძრაობა.\n"
 "გაითვალისწინეთ, რომ დაბალი შენახვის მოცულობამ შეიძლება გამოიწვიოს ATP-ის დეფიციტი მაშინაც კი, თუ ATP-ის ბალანსი დადებითია.\n"
 "ეს პრობლემები, შეიძლება, გაუარესდეს თამაშის ლაგის პიკების, ან ზოგადი დაბალი წარმადობის გამო. მეტი შენახვის დამატება ამ პრობლემების მოგვარებაში ეხმარება."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "უჯრედები"
 
 msgid "CELL_TYPE_NAME"
 msgstr "უჯრედის ტიპის სახელი"
@@ -905,6 +1092,19 @@ msgstr "ჩიტების მენიუ"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "მხოლოდ, ხელმისაწვდომია [color=#3796e1][url=thriveopedia:macroscopic_stage]მაკროსკოპული ფაზის[/url][/color] შემდეგ."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "მემბრანის ტიპის შეცვლა"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "უჯრედის პროცესების ჩვენება/დამალვა"
@@ -1164,9 +1364,6 @@ msgstr "ბალანსი მაქსიმალურ სიჩქარ�
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "ნაერთების ჩვენება / დამალვა"
-
-msgid "COMPOUNDS_COLON"
-msgstr "ნაერთები:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(ავსებს საცავს {0} წამში)"
@@ -1838,9 +2035,6 @@ msgstr "პროგრამისტების ვიკი"
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "ეწვიეთ ჩვენს პროგრამისტების ვიკის"
 
-msgid "DEVOURED"
-msgstr "შთანთქმულია"
-
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuilds მხარდამჭერები"
 
@@ -1981,6 +2175,12 @@ msgstr "ეკრანი:"
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "{0}-ის საჭმლის წყაროს ერთგვაროვანი განაწილება გარემოში"
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
 
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "არა"
@@ -2652,6 +2852,75 @@ msgstr "მცურავი ნაგლეჯები:"
 msgid "FLOATING_HAZARD"
 msgstr "მცურავი საშიშროება"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "დავხურო პარამეტრები?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "მიბმის რეჟიმის გადართვა"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "გარე მოხალისეები"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "არცერთი"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "ამ სახეობების გაქვავება"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "პაწაწინა"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "წნევის გამძლეობა"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "ამ სახეობების გაქვავება"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "ორგანიზმის პროცესები"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "სითხე"
 
@@ -2948,6 +3217,10 @@ msgstr "ზრდის მიმდევრობა"
 
 msgid "GUI"
 msgstr "გრაფიკული ინტერფეისი"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "ხაზის ფერი:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -3945,6 +4218,10 @@ msgstr "დაუშვებელია {0}-ზე მეტი მონა�
 msgid "MAY"
 msgstr "მაისი"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "მემბრანის ტიპის შეცვლა"
+
 msgid "MECHANICS_BUTTON"
 msgstr "მექანიკა"
 
@@ -4098,8 +4375,25 @@ msgstr "მიკრობების წარმადობის შემ�
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "მიკრობის კამერის დახრა"
 
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "მიკრობის რედაქტორი"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"უჯრედის სპეციალიზაცია, მხოლოდ, ერთი ტიპის ორგანელზე ბიოპროცესის სიჩქარის ბონუსებს იძლევა.\n"
+"მიმდინარე ბონუსია {0}% (ბონუსი ჩნდება მხოლოდ {3} ორგანელების განთავსების შემდეგ და იზრდება სიძლიერით {4}-მდე).\n"
+"მიმდინარე ბონუსი ენიჭება, რადგან არსებობს {1} {2} ორგანელები.\n"
+"ბონუსი იზრდება ყველაზე გავრცელებული ტიპის მეტი ორგანელის განთავსებისას.\n"
+"თუ სრული სიძლიერის ზომაა, ბონუსის გასაზრდელად სხვა ორგანელები უნდა შეიცვალოს საერთო ტიპით."
+
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "მიკრობის მიმდინარე ნაწილაკები:"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "მიკრობების რაოდენობა:"
 
 msgid "MICROBE_EDITOR"
 msgstr "მიკრობის რედაქტორი"
@@ -4179,11 +4473,19 @@ msgstr "მოათავსეთ შოლტის ან ლორწოს
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "იმას, სად მოათავსებთ ნაწილებს, აქვს მნიშვნელობა. თქვენი უჯრედის ფორმა განსაზღვრავს მის გავლენას თქვენი გადაადგილების და მობრუნების სიჩქარეზე."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "მიკრობის რედაქტორი"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: აღმოჩენილია {1} სახეობაში"
 
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]მემბრანის მონაცემები:[/b]"
+
+#, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "განადგურება"
 
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0}: აღმოჩენილია {1} სახეობაში, საშუალოდ {2} თითო"
@@ -4191,8 +4493,15 @@ msgstr "  {0}: აღმოჩენილია {1} სახეობაში
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]ორგანელების განახლების მონაცემები:[/b]"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "მიკრობების მოძრაობის ტალღური ეფექტი"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "ორგანიზმის პროცესის პანელის ახსნა"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4361,6 +4670,154 @@ msgstr "მოდელები"
 
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr "2D გადაადგილების რეჟიმის შეცვლა ნებისმიერ დროს შეგიძლიათ მორგების მენიუდან"
+
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "გოგირდწყალბადი"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "ახდენს [thrive:compound type=\"glucose\"][/thrive:compound]-ის ფერმენტაციას ენერგიის მისაღებად და გამოყოფს თანაპროდუქტებს, მაგალითად, წყალბადს. [thrive:compound type=\"oxygen\"][/thrive:compound]-ის დაბალი დონის პირობებში უფრო ეფექტურია, ვიდრე მეტაბოლოსომები. ბევრი ორგანიზმი უჟანგბადო გარემოში ამას ენერგიის ძირითად წყაროდ იყენებს."
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "ჟანგბადის ინჰიბიტორის სინთეზი"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "ციანიდი უმიზნებს ჟანგბადის მეტაბოლიზმის პროცესებს და ძალიან ეფექტურია ჟანგბადზე დამოკიდებული მეტაბოლიზმის უჯრედების წინააღმდეგ."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr ""
 
 msgid "MODIFY"
 msgstr "შეცვლა"
@@ -4536,6 +4993,9 @@ msgstr "მოდის ვერსია:"
 msgid "MOD_VERSION_TOOLTIP"
 msgstr ""
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr ""
+
 msgid "MONITOR_AUTO"
 msgstr "ავტომატური"
 
@@ -4547,6 +5007,16 @@ msgstr "მეტი ინფორმაციის ჩვენება"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "დააწექით [thrive:input]დახმარებას[/thrive:input] მეტი ინფორმაციის Thriveopedia-ზე სანახავად."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "ორთქლის ტექნოლოგიები"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "სტრატეგიული ხედის პანორამირება, როცა კურსორი ეკრანი წიბოსთანაა"
@@ -5136,6 +5606,22 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(ზოგიერთი ორგანელა განბლოკავს პირობებს, რომელიც მათ დასასმელადაა საჭირო)"
 
 #, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "ორგანიზმის სტატისტიკები"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "რამდენი ჟანგბადისგან მიღებული ზიანის ატანა შეუძლია თქვენს სახეობას დამაზიანებელი ეფექტების გამოჩნებამდე. თუ იმყოფებით ბიომში, რომელიც თქვენს გამძლეობასთან შედარებით მეტიმეტად ბევრ ჟანგბადს შეიცავს, თქვენ უარყოფით ეფექტებს მიიღებთ."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "ორგანიზმის სტატისტიკები"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "მიკრობების რაოდენობა:"
+
+#, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr "სამყაროს გენერაციისთვის გამოყენებული მნიშვნელობა, რომელიც დადებითი მთელი რიცხვი უნდა იყოს"
 
@@ -5241,6 +5727,21 @@ msgstr "მარჯვნივ მიწევა"
 msgid "PAN_CAMERA_UP"
 msgstr "აბრუნება"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "ჰიდროგენაზა"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Thrive-ის უახლესი ან ყველა პაჩის შენიშვნების ჩვენება"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} კვადრილიონი"
+
 msgid "PAST_DEVELOPERS"
 msgstr "ყოფილი პროგრამისტები"
 
@@ -5287,6 +5788,12 @@ msgstr "ცვლილებები:"
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "იხილეთ ამ რელიზის სრული დეტალები [color=#3796e1][url={0}]GitHub[/url][/color]-ზე"
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr ""
 
 msgid "PATREON_TOOLTIP"
 msgstr "ეწვიეთ ჩვენს Patreon-ის გვერდს"
@@ -5359,6 +5866,12 @@ msgstr "ფოსფატის ფასი:"
 msgid "PHOSPHATES_LEVELS"
 msgstr "ფოსფატების დონე"
 
+msgid "PHOTOFERROTROPHY"
+msgstr ""
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "PHOTOSYNTHESIS"
 msgstr "ფოტოსინთეზი"
 
@@ -5367,6 +5880,27 @@ msgstr "ფიზიკური პირობები"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "ფიზიკური წინააღმდეგობა"
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "საშუალებას გაძლევთ, სხვა უჯრედებს მიემაგროთ. ეს პირველი ნაბიჯია მრავალუჯრედიანობისკენ. როცა თქვენი უჯრედი კოლონიის ნაწილია, უჯრედები ნაერთებს იზიარებენ. თქვენ ვერ შეხვალთ რედაქტორში, როცა კოლონიის ნაწილი ბრძანდებით, ასე რომ, როგოც კი თქვენი უჯრედის გაყოფისთვის საკმარის ნაერთებს დააგროვებთ, სჯობს, მოსცილდეთ კოლონიას."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "გადაჰყავს [thrive:compound type=\"glucose\"][/thrive:compound] [thrive:compound type=\"mucilage\"][/thrive:compound]-ში. დააწექით ღილაკს [thrive:input]g_secrete_slime[/thrive:input] რომ გამოუშვათ დაგროებული [thrive:compound type=\"mucilage\"][/thrive:compound], რითიც ამ უჯრედის სიჩქარეს ზრდის და ანელებს მტაცებლებს."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "მოდის აღწერა:"
 
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "აამაგრეთ ეს გვერდი, რომ ყოველთვის ხედავდეთ მას იმის მაგიერ, რომ ის წაიშალოს სხვა გვერდზე გადასვლისას"
@@ -5549,11 +6083,77 @@ msgstr "ბიოპროცესის სიჩქარე"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "ჩატვირთული ობიექტების დამუშავება"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "ორგანიზმის პროცესები"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "ორგანიზმის პროცესები"
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "დრო"
 
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 msgid "PROCESS_INACTIVE"
 msgstr "არააქტიური"
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+msgid "PROCESS_LIVE"
+msgstr ""
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "წნევის გამძლეობა"
+
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr ""
+
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_PANEL_EXPLANATION"
@@ -5568,8 +6168,39 @@ msgstr "ორგანიზმის პროცესები"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "უჯრედის პროცესები"
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "უჯრედის პროცესები"
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "ბიოპროცესის სიჩქარე"
+
+msgid "PROCESS_WAITING"
+msgstr ""
 
 msgid "PROGRAMMING_TEAM"
 msgstr "პროგრამირების გუნდი"
@@ -5579,6 +6210,24 @@ msgstr "პროექტის მართვის გუნდი"
 
 msgid "PROTEINS"
 msgstr "ცილები"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "Pull Requests / პროგრამირება"
@@ -5836,6 +6485,12 @@ msgstr "დავბრუნდე რედაქტორში?"
 
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr "ეწვიეთ Revolutionary Games-ის ოფიციალურ საიტებს"
+
+msgid "RHODOPSIN"
+msgstr ""
+
+msgid "RHODOPSIN_DESCRIPTION"
+msgstr ""
 
 msgid "RIGHT_ARROW"
 msgstr "→"
@@ -6611,11 +7266,23 @@ msgstr "სტრუქტურული"
 msgid "STRUCTURE"
 msgstr "სტრუქტურა"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "ასვლის ჭიშკარი"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "სტრუქტურა"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "ასვლის ჭიშკარი"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "დაისონის გროვა"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "სტრუქტურა"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "მშენებლობისთვის საჭირო მასალები ჩალაგებულია"
@@ -6625,6 +7292,10 @@ msgstr "მონადირე-შემგროვებლის გამ�
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "მშენებლობა: {0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "ასვლის ჭიშკარი"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "საჭირო მასალები, სანამ აგება შეიძლება დასრულდეს: {0}"
@@ -6641,6 +7312,14 @@ msgstr "საზოგადოების ცენტრი"
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "ორთქლზე მომუშავე ქარხანა"
 
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "სტრუქტურა"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "სტრუქტურა"
+
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "წარმატებთ ჩაატარეთ ენდოსმიბიოზი"
 
@@ -6656,11 +7335,45 @@ msgstr "შედეგი მიუთითებს წარმატებ�
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr "თვითმკვლელობა"
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr ""
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "SUNLIGHT"
 msgstr "მზის სინათლე"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "მხარდამმჭერები"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "ერთზე მეტი უჯრედი"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "ორგანიზმის სტატისტიკები"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "ენერგია"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "ენერგია"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "გადარჩენა"
@@ -6679,6 +7392,12 @@ msgstr "გადართვამ ზედა კამერის ხედ
 
 msgid "SYSREQ"
 msgstr "SysRq"
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
+msgstr ""
 
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
 msgstr "ქმედების მიმდინარეობისას ჩანართის შეცვლა დაბლოკილია"
@@ -6982,6 +7701,10 @@ msgstr "მიბმის რეჟიმის გადართვა"
 
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr "მიმაგრების რეჟიმის გადართვა. შეეხეთ სხვა უჯრედებს კოლონიის შესაქმნელად."
+
+#, fuzzy
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr "გადართვა ნორმალურსა და თერმულ ხედს შორის"
 
 msgid "TOGGLE_DEBUG_CONSOLE"
 msgstr "გამართვის კონსოლის გადართვა"
@@ -9469,112 +10192,17 @@ msgid "ZOOM_OUT"
 msgstr "დაპატარავება"
 
 #, fuzzy
-#~ msgid "WIKI_HEADING_EXTERNAL_PARTS"
-#~ msgstr "ზოგადი მინიშნებები"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "მუტაციები და მუტაციის წერტილები"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_STRUCTURAL_AND_PROTEIN_PARTS"
-#~ msgstr "მიკრობის ნაწილები"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TUTORIAL"
-#~ msgstr "ინტერფეისი"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_EXTERNAL_PARTS"
-#~ msgstr "მიკრობის ფაზა"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_INTRO"
-#~ msgstr "მიკრობის ნაწილები"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "[b]ორგანელების განახლების მონაცემები:[/b]"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PROGRESSION_TUTORIAL"
-#~ msgstr "{0} / {1} მიკრობის მოკვლა"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_PARTS"
-#~ msgstr "მიკრობის ნაწილები"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_CONTROLS"
-#~ msgstr "ცნების ნახატი"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_DISTRIBUTION"
-#~ msgstr "გადასვლები"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_EASTER_EGGS"
-#~ msgstr "თვისებები"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_MODE"
-#~ msgstr "GDD"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ONLINE_RESOURCES"
-#~ msgstr "თვისებები"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TEAM_ORGANISATION"
-#~ msgstr "გადასვლები"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_DISTRIBUTION"
-#~ msgstr "მიკრობის ფაზა"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_EASTER_EGGS"
-#~ msgstr "არსებობს ზოგიერთი ცხრილი და სხვა ნივთები, რომლებიც მიკრობული ფაზის მინაწერშია მოგროვებული"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_INTRO"
-#~ msgstr "[b]მელანოზომები[/b] [color=#3796e1][url=thriveopedia:OrganellesRoot]ორგანელებია[/url][/color], რომლებიც [b]რადიოსინთეზით არიან დაკავებულები[/b], ანუ, ენერგიას რადიაციისგან იღებს, მათი მელანინით ჩაჭერის საშუალებით."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_TEAM_ORGANISATION"
-#~ msgstr "მიკრობის ფაზა"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_CONTROLS"
-#~ msgstr "მიკრობის ფაზა"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_INTRO"
-#~ msgstr "მიკრობის ფაზა"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_MODE"
-#~ msgstr "არსებობს ცალკე თამაშის დიზაინის დოკუმენტი მიკრობული ფაზისთვის, რომელიც მეტ დეტალს შეიცავს: მიკრობული ფაზის GDD"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_ONLINE_RESOURCES"
-#~ msgstr "არსებობს ზოგიერთი ცხრილი და სხვა ნივთები, რომლებიც მიკრობული ფაზის მინაწერშია მოგროვებული"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_OVERVIEW"
-#~ msgstr "მიკრობის ფაზა"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_MISCELLANEOUS"
-#~ msgstr "მიკრობის ფაზა"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_STAGE_UI"
-#~ msgstr "მიკრობის ფაზა"
-
-#, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"
 #~ msgstr "[b]მელანოზომები[/b] [color=#3796e1][url=thriveopedia:OrganellesRoot]ორგანელებია[/url][/color], რომლებიც [b]რადიოსინთეზით არიან დაკავებულები[/b], ანუ, ენერგიას რადიაციისგან იღებს, მათი მელანინით ჩაჭერის საშუალებით."
+
+#~ msgid "WIKI_HEADING_THE_DAY/NIGHT_CYCLE"
+#~ msgstr "დღეღამის ციკლი"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "ნაერთები:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "შთანთქმულია"
 
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "ამჟამინდელ გარემოსთან შეგუებული არაა. ოსმორეგულაცია: {0}%, დამუშავების სიჩქარე {1}%, ჯანმრთელობა {2}%"
@@ -9875,3 +10503,7 @@ msgstr "დაპატარავება"
 #, fuzzy
 #~ msgid "WIKI_THERMOSYNTHESIS"
 #~ msgstr "თერმოსინთეზი"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "მიკრობის ფაზა"

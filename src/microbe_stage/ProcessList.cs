@@ -8,6 +8,7 @@ using Godot;
 public partial class ProcessList : VBoxContainer
 {
 #pragma warning disable CA2213
+    [Export]
     private PackedScene chemicalEquationScene = null!;
 #pragma warning restore CA2213
 
@@ -21,8 +22,10 @@ public partial class ProcessList : VBoxContainer
 
     public IEnumerable<IProcessDisplayInfo>? ProcessesToShow
     {
-        set => processesToShow = value?.Select(d => new StrictProcessDisplayInfoEquality(d)).ToList();
+        set => processesToShow = value?.Select((d, i) => new StrictProcessDisplayInfoEquality(d, i)).ToList();
     }
+
+    public System.Action<IProcessDisplayInfo, int>? InspectProcess { get; set; }
 
     [Export]
     public bool ShowSpinners { get; set; } = true;
@@ -69,7 +72,7 @@ public partial class ProcessList : VBoxContainer
 
     public override void _Ready()
     {
-        chemicalEquationScene = GD.Load<PackedScene>("res://src/gui_common/ChemicalEquation.tscn");
+        chemicalEquationScene ??= GD.Load<PackedScene>("res://src/gui_common/ChemicalEquation.tscn");
 
         // To ensure chemical equations are up to date we use this strict comparison helper here as now normal
         // process equality doesn't take speed into account to make some other parts of the code work much better
@@ -128,6 +131,9 @@ public partial class ProcessList : VBoxContainer
 
         if (ProcessesTitleColour != null)
             equation.DefaultTitleFont = ProcessesTitleColour;
+
+        if (InspectProcess != null)
+            equation.AddInspectionButton(() => InspectProcess?.Invoke(process.DisplayInfo, process.Index));
 
         // This creates processes already, so this needs to be done last
         equation.EquationFromProcess = process.DisplayInfo;

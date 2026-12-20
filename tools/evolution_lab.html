@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thrive · Evolution laboratory</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1350px;padding:4vw;background:#081921;color:#e5f3f1;
+font:15px system-ui;font-variant-numeric:tabular-nums}header,.bar,nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}h1{font-size:32px;letter-spacing:-1px;margin:6px 0}
+small,label,th,p{color:#9fbcc3}small{letter-spacing:2px;font-weight:700}h2{font-size:18px}
+select,button{font:inherit;background:#132e38;color:#d5f2ef;border:1px solid #375562;border-radius:6px;padding:8px}
+button{cursor:pointer}button[aria-pressed=true]{background:#76e6ca;color:#08242c}article,section{border:1px solid #26434e;
+background:#102731;border-radius:12px;padding:20px;margin:16px 0}section{overflow:auto}section h2{margin-top:0}
+nav{margin:26px 0 4px}strong{font-size:27px;display:block;margin-top:6px}#stats{display:grid;
+grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}article{margin:10px 0 0}svg{display:block;width:100%;
+min-width:570px;max-height:410px}text{fill:#a9c2c7;font-size:13px}input{width:100%;accent-color:#76e6ca}
+table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid #27444e}
+td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#ffc683}#detail{color:#76e6ca}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}meter{width:100%;accent-color:#76e6ca}
+#cellUnits select{max-width:100%}#cellUnits h3{font-size:16px;color:#76e6ca;margin:20px 0 12px}
+#unitFiles a{color:#76e6ca}#unitFiles{justify-content:flex-start}
+#modifierSection{grid-column:1/-1}
+@media(max-width:960px){.columns{display:block}}
+</style>
+<header><div><small>THRIVE &nbsp; / &nbsp; AUTO-EVO</small><h1>Evolution laboratory</h1></div><div id="status"></div></header>
+<nav><label>Focus world &nbsp;<select id="focus"></select></label><label>Measure &nbsp;<select id="measure"></select></label>
+<label><input type="checkbox" id="compare" style="width:auto" checked> Compare worlds</label></nav>
+<main hidden>
+<div id="stats"></div>
+<section><div class="bar"><h2 id="title"></h2><b id="detail"></b></div>
+<svg viewBox="0 0 1060 310" role="img" aria-label="Selected measure by generation"></svg>
+<input type="range" id="cursor" min="0" aria-label="Inspect generation"><div class="bar"><p id="hint"></p>
+<span id="point"></span></div></section>
+<section id="minerals" hidden>
+<div class="bar"><h2>Dissolved minerals and nutrients</h2><a style="color:#76e6ca" id="mineralCSV">Patch balances (CSV)</a></div>
+<div id="mineralTable"></div>
+<p>Means across all patches. Sulfide includes dissolved reduced sulfur. Solid deposits are excluded.
+One µM equals one pmol/µL. The early-ocean concentration scale is provisional.</p>
+</section>
+<section id="nutrients" hidden>
+<div class="bar"><h2>Estimated cost of new cells</h2><a style="color:#76e6ca" id="nutrientCSV">Patch budgets (CSV)</a></div>
+<div id="nutrientTable"></div>
+<p id="nutrientNote"></p>
+<p>Means in pmol/µL across all patches, including empty water. Demand includes replacement cells.
+Each patch can use its opening water and each lineage can use its own estimated fixation.
+Recycling is shown separately. These estimates have no effect on survival.</p>
+</section>
+<section id="phosphorus" hidden>
+<div class="bar"><h2>Phosphorus carried between generations</h2><a style="color:#76e6ca" id="phosphorusCSV">Patch histories (CSV)</a></div>
+<div id="phosphorusTable"></div>
+<p>Mean pmol/µL across all patches. The reference estimate pays for new cells from local water.
+Recovered phosphorus becomes available at the next step. The game continues to use the observed water.</p>
+<div id="phosphorusStress"></div>
+<p>Counts show patches unable to pay for all births in this interval. Each column replays the same populations
+with one assumption changed. The reference replaces 10% of supported survivors.</p>
+</section>
+<section id="turnover" hidden>
+<div class="bar"><h2>Ecological turnover</h2><a style="color:#76e6ca" id="turnoverCSV">All scenarios (CSV)</a></div>
+<div id="turnoverTable"></div>
+<p id="turnoverNote"></p>
+<p>Means over assessed patches. Each census starts an independent 365-day calculation with fixed energy awards
+and neighbouring water. The steady density assumes those conditions persist. These estimates do not change gameplay.</p>
+</section>
+<section id="planet" hidden>
+<div class="bar"><h2>Connected patches</h2><a style="color:#76e6ca" id="planetCSV">Water and food budgets (CSV)</a></div>
+<div id="planetTable"></div>
+<p id="planetNote"></p>
+<div id="planetTrials"></div>
+<p id="planetMethod">The final census also gets ten years of daily replay. The last column scales year ten’s mean
+by the smaller share covered by renewed primary energy or by phosphorus inputs replacing burial.
+This estimates support at the observed mix and yield. It cannot establish equilibrium.
+MonthlyDraw and AnnualDraw spread one mineral withdrawal over 30 or 365 days.</p>
+</section>
+<section id="habitats" hidden>
+<div class="bar"><h2>Habitat density and energy</h2><a style="color:#76e6ca" id="habitatCSV">Patch budgets (CSV)</a></div>
+<div id="habitatTable"></div>
+<p>Open water includes ice shelf and pelagic layers, weighted by layer thickness assuming equal horizontal areas.
+Vents and the entire map use equal patch samples. Empty habitats count as zero.</p>
+</section>
+<section id="reservoir" hidden>
+<div class="bar"><h2 id="stockTitle">Organic stocks</h2><a style="color:#76e6ca" id="stockCSV">Stock balances (CSV)</a></div>
+<div id="stockTable"></div><p id="stockNote"></p>
+<p>Each sample represents one microlitre. The starting supply is 25 units of dissolved material per patch.
+Releases enter after selection. Only material already present at the start of a round is available that round.</p>
+</section>
+<section id="organic" hidden>
+<div class="bar"><h2 id="organicTitle">Organic matter</h2><a style="color:#76e6ca" id="organicCSV">Patch data (CSV)</a></div>
+<div id="matterTable"></div><p id="organicNote"></p>
+<p>One unit is the structural biomass of the ancestral cell. Values pool one microlitre per patch for one step.
+Turnover and leakage are assumptions. This material is recorded before migration and remains unavailable as food.</p>
+</section>
+<section><h2>World comparison · latest checkpoints</h2><div id="worlds"></div>
+<p id="starter"></p><p id="flags"></p></section>
+<section id="cellUnits" hidden>
+<div class="bar"><h2>Cell chemistry · latest checkpoint</h2><b id="cellGeneration"></b></div>
+<div id="cellDetails">
+<label>Bacterial resident <select id="bacterium"></select></label>
+<p id="dimensions"></p>
+<div id="storageDetails" hidden>
+<h3>Storage limits per cell</h3>
+<div id="storagePools"></div>
+<p id="surfaceBuffers"></p>
+<p>Each row splits a full store into dissolved material and reserves. The census records limits. Actual contents vary during play.</p>
+</div>
+<div id="cellBudget"></div>
+<p>Water volume assumes complete uptake. Doubling demand is the amount one local population would use to double once,
+before losses or recycling. These estimates have no effect on selection.</p>
+</div>
+<p id="noBacteria" hidden>No bacterial residents at this checkpoint.</p>
+<h3>Reference reactions</h3>
+<label>Process <select id="referenceReaction"></select></label>
+<div id="referenceTerms"></div>
+<p>Reference rates use a reaction speed of one per gameplay second. Conditions control speed.
+Molar ratios give the amounts consumed and produced in one reaction. Gas exchange is estimated separately
+from ambient conditions. Residual carbon is bound in other products. A dash marks an unavailable conversion.</p>
+<div class="bar" id="unitFiles"></div>
+</section>
+<div class="columns">
+<section><h2 id="paths"></h2><div id="distribution"></div></section>
+<section><h2>Largest surviving lineages · latest</h2><div id="leaders"></div></section>
+<section id="modifierSection" hidden>
+<div class="bar"><h2>Reaction potential · latest checkpoint</h2><b id="modifierGeneration"></b></div>
+<div class="bar">
+<label>Resident <select id="resident"></select></label>
+<label>Reaction <select id="reaction"></select></label>
+<label><input id="unchanged" type="checkbox" style="width:auto"> Show unchanged factors</label>
+</div>
+<p id="production"></p><div id="physicalRates"></div><div id="effects"></div>
+<p>Rates use average light after selection. Each source contributes to expressed capacity.
+Health, upkeep, patch production and organic uptake have separate targets.
+Hover a factor for its definition. The complete generation history is in each world’s modifiers.csv.</p>
+</section>
+</div>
+<p>The world mean gives every patch equal weight, including empty patches. Occupied density excludes them. The player record can persist at zero density. Pathways count species carrying a positive-rate process.
+Source counts use awarded energy and group all prey together. Patch averages indicate availability.
+Biomass uses the starting bacterium as one unit. Groups estimate independent cells and mature colonies.
+See the lab guide for units and diagnostic thresholds.</p>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), worlds=data.worlds, focusBox=el('focus'), metric=el('measure'), slider=el('cursor');
+const fmt=x=>x.toLocaleString('en',Number.isInteger(x)?{}:{maximumSignificantDigits:6});
+el('status').textContent=data.scenario+'   ·   '+data.complete+' / '+data.expected+' complete   ·   '+fmt(data.generations)+' generations';
+const densities=worlds.every(w=>w.final.densityVersion===2);
+const names={richness:'Living species',population:'Sampled cells',
+columnDensity:'Open water (cells/µL)',ventDensity:'Vents (cells/µL)',columnEnergy:'Open-water energy per sample',
+heatEnergy:'Energy from heat',liftedDOM:'Dissolved organics lifted',liftedPOM:'Particle mass lifted',
+meanDensity:'Mean cells/µL',occupiedDensity:'Occupied cells/µL',peakDensity:'Peak cells/µL',occupiedPatches:'Occupied patches',
+biomass:'Structural biomass',biomassPerCell:'Biomass per cell',biomassDominance:'Largest biomass share',
+groups:'Adult group equivalents',colonyGroups:'Mature colony equivalents',colonialCells:'Cells in colonial species',
+colonialBiomass:'Biomass in colonial species',biomassErrors:'Biomass or group discrepancies',
+playerPopulation:'Player population across patches',dominance:'Largest population share',shannon:'Shannon diversity',
+simpson:'Gini–Simpson diversity',appearances:'New IDs',losses:'Disappearing IDs',splits:'Recorded splits',mutations:'Recorded mutations',
+designs:'Distinct system combinations',shapeTypes:'Bacterial shapes',meanColonySize:'Mean bacterial target size',
+medianPopulation:'Median population',bacteria:'Bacterial species',volume:'Mean bacterial volume',elongation:'Mean absolute elongation',colonies:'Colony species',
+adapted:'Adapted species',expression:'Mean system expression',occupied:'Occupied niches',niches:'Leaf niches',
+predation:'Occupied predation niches',singleSource:'Single energy source',multiSource:'Multiple energy sources',
+energy:'Recorded species energy',overdrawn:'Overdrawn sources',energyErrors:'Energy discrepancies',
+populationErrors:'Population discrepancies',acceptedFounders:'Established founders',rejectedFounders:'Failed founders',
+limitedMoves:'Capped transfers',preventedOverdraft:'Population withheld',migrated:'Moved population',
+unusedEnergy:'Unallocated energy',discardedEnergy:'Energy awarded to zero outcomes',Oxygen:'Oxygen',Carbondioxide:'Carbon dioxide',Glucose:'Glucose',Iron:'Iron in chunks',
+Hydrogensulfide:'Hydrogen sulfide',Ammonia:'Ammonia',Phosphates:'Phosphates',seconds:'Auto-Evo seconds',heapMiB:'Managed heap (MiB)'};
+if(worlds.every(w=>w.rows.every(r=>'dissolvedIron' in r))){
+ Object.assign(names,{dissolvedIron:'Dissolved Fe(II) (µM)',dissolvedSulfide:'Dissolved sulfide (µM)',
+  FeS:'FeS precipitated (µM per interval)'});
+}
+if(worlds.every(w=>w.rows.every(r=>'dissolvedPhosphate' in r))){
+ Object.assign(names,{Ammonia:'Ammonia cloud units',Phosphates:'Phosphate cloud units',
+  dissolvedAmmonia:'Total ammonia (pmol/µL)',dissolvedPhosphate:'Dissolved phosphate (pmol/µL)'});
+}
+if(worlds.every(w=>w.rows.length>1&&w.rows.slice(1).every(r=>'demandN' in r))){
+ const estimates={demandN:'New cell N demand (pmol/µL)',demandP:'New cell P demand (pmol/µL)',
+  selfSuppliedN:'Potential self-supply of N (pmol/µL)',shortPatches:'Patches short of N or P',
+  unsupportedBirths:'Births above local nutrient budgets'};
+ Object.assign(names,estimates);
+ for(const w of worlds)for(const key in estimates)w.rows[0][key]=0;
+}
+if(worlds.every(w=>w.rows.length>1&&w.rows.slice(1).every(r=>'pClosing' in r))){
+ const measures={pUptake:'Phosphate uptake (pmol/µL)',pRecovered:'Phosphate recovered (pmol/µL)',
+  pShortReference:'P shortfalls · reference',pShortNoRecycling:'P shortfalls · no recycling',
+  pShortAccess10:'P shortfalls · 10% access',pShortAccess5:'P shortfalls · 5% access',
+  pShortTurnover30:'P shortfalls · 30% turnover',pShortTurnover100:'P shortfalls · 100% turnover'};
+ Object.assign(names,{pClosing:'Carried phosphate (pmol/µL)'},measures);
+ for(const w of worlds){
+  w.rows[0].pClosing=w.rows[0].dissolvedPhosphate;
+  for(const key in measures)w.rows[0][key]=0;
+ }
+}
+if(worlds.every(w=>w.rows.length>1&&w.rows.slice(1).every(r=>'ecoPatches' in r))){
+ const flows={ecoUptake:'Annual P uptake (pmol/µL)',ecoRecycled:'Annual P recycled (pmol/µL)',
+  ecoExported:'Annual P exported (pmol/µL)',ecoBelow:'Patches above steady density'};
+ Object.assign(names,flows);
+ for(const w of worlds)for(const key in flows)w.rows[0][key]=0;
+}
+if(worlds.every(w=>w.rows.length>1&&w.rows.slice(1).every(r=>'planetOpening' in r))){
+ const flows={planetBuried:'Planet · P buried (pmol/µL/year)',planetWeathered:'Planet · P supplied (pmol/µL/year)',
+  planetRecycled:'Planet · P recycled locally (pmol/µL/year)'};
+ Object.assign(names,flows);
+ for(const w of worlds)for(const key in flows)w.rows[0][key]=0;
+}
+const hasMass=worlds.every(w=>w.rows.every(r=>'biomass' in r));
+if(worlds.every(w=>w.final.reservoirPatches)){
+ Object.assign(names,{domStock:'Dissolved inventory',pomStock:'Particulate inventory',
+  mineralised:'Mineralised material',dissolvedFromParticles:'Dissolved from particles',
+  domExchange:'Dissolved material exchanged',pomSinking:'Material sinking',reservoirMs:'Stock update (ms)'});
+}
+if(worlds.every(w=>'organicEnergy' in w.final)){
+ Object.assign(names,{consumedDOM:'Dissolved material consumed',organicEnergy:'Net energy from dissolved organics',
+  processingLoss:'Organic processing cost',organicConsumers:'Cohorts receiving organic energy',
+  importers:'Species with organic transporters',importerPopulation:'Cells with organic transporters'});
+}
+if(worlds.every(w=>'hydrolysed' in w.final)){
+ Object.assign(names,{exuded:'Exudate from primary production',hydrolysed:'Particle mass digested by enzymes',
+  capturedPOM:'Digestion products captured',sharedDOM:'Digestion products shared',particleEnergy:'Net particle energy',
+  particleConsumers:'Cohorts earning particle energy',particleProcessing:'Particle processing cost',
+  decomposers:'Species secreting enzymes',decomposerPopulation:'Cells secreting enzymes'});
+}
+if(worlds.every(w=>w.accounting.organicSteps>0)){
+ Object.assign(names,{organicRelease:'Organic matter released',dissolved:'Dissolved organic matter released',
+  particulate:'Particulate organic matter released',leakage:'Estimated live release',shortfallMass:'Shortfall mortality (biomass)',
+  turnoverMass:'Replacement turnover (biomass)',grazingResidue:'Uneaten prey (biomass)',ingestedMass:'Material taken by predators',
+  thresholdMass:'Unresolved loss at viability cutoff',production:'Gross synthesis required',grossBirths:'Gross recruitment (cells)',
+  grossDeaths:'Gross mortality (cells)',organicErrors:'Material balance discrepancies'});
+}
+if(worlds.every(w=>w.accounting.demographicSteps>0)){
+ Object.assign(names,{births:'Net recruitment',deaths:'Net deaths',capacity:'Supported population',
+  aboveCapacity:'Survivors above capacity',vacantCapacity:'Vacant capacity',founderCells:'Cells transferred to founders',
+  limitedFounders:'Splits lacking enough cells',ineligibleEnergy:'Energy awarded without a niche',
+  demographicErrors:'Demographic discrepancies'});
+}
+if(worlds.every(w=>w.accounting.accessSteps>0)){
+ Object.assign(names,{offered:'Energy offered',accessible:'Energy accessible to any local consumer',
+  processable:'Energy within local uptake and handling limits',awarded:'Energy actually awarded',
+  mineralOffer:'Energy offered by chunks',mineralAccess:'Accessible chunk energy',
+  mineralProcessed:'Awarded chunk energy',accessErrors:'Food access discrepancies',
+  pursuitCells:'Bacteria with at least half hunting effort',searchMs:'Mutation search (ms across patches)',
+  pruningMs:'Pruning time (ms across patches)',sortingMs:'Ranking time (ms across patches)',
+  prunedCandidates:'Pruning requests including repeats',sortedVariants:'Candidates sent to ranking',
+  peakResidents:'Most resident species in one patch',preyConsidered:'Prey mutation searches attempted',
+  preyDeferred:'Prey mutation searches deferred',
+  skippedSelf:'Self-predation searches skipped',testedHunters:'Targeted hunter trials',
+  testedDefences:'Targeted defence trials'});
+}
+if(worlds.every(w=>w.accounting.reuseSteps>0)){
+ Object.assign(names,{reusedDecisions:'Repeated pruning decisions reused',
+  strengthEvaluations:'Ranking scores computed'});
+}
+if(worlds.every(w=>'playerOpening' in w.final)){
+ const metrics={playerOpening:'Player opening cells',playerCapacity:'Player food-supported cells',
+  playerSelected:'Player cells after selection',playerBirths:'Player recruitment',
+  playerDeaths:'Player deaths including predation',
+  playerKilled:'Player cells eaten',playerWithoutCatch:'Player cells without this step’s catch (same food)'};
+ Object.assign(names,metrics);
+ for(const w of worlds)for(const key in metrics)w.rows[0][key]=0;
+}
+if(worlds.every(w=>w.accounting.predationSteps>0)){
+ Object.assign(names,{hunters:'Hunter cohorts',majorityHunters:'Cohorts getting at least half their energy from prey',
+  viableHunters:'Hunting supports at least five cells',supportedHunters:'Hunting supports starting density',
+  preyKilled:'Cells eaten',huntedCohorts:'Cohorts losing prey',sharedCatches:'Catches shared by predators',
+  biomassEaten:'Structural biomass eaten',preyEnergy:'Energy from prey',exposedPrey:'Maximum exposed prey',
+  founderKills:'Founder cells eaten',predationErrors:'Predation discrepancies',births:'Recruitment',deaths:'Deaths including predation'});
+}
+if(worlds.every(w=>w.accounting.resourceSteps>0)){
+ Object.assign(names,{stockChanges:'Chemical stock changes',uptakeLimited:'Sources limited by uptake',
+  glucoseConsumed:'Glucose consumed',sulfideConsumed:'Hydrogen sulfide consumed',ironConsumed:'Iron consumed',
+  sulfideRenewed:'Hydrogen sulfide replenished',ironRenewed:'Iron replenished',resourceErrors:'Stock discrepancies'});
+}
+if(worlds.every(w=>w.accounting.competitionSteps>0)){
+ Object.assign(names,{runoffLimited:'Mineral sources at runoff limit',ironRunoff:'Energy from iron runoff',
+  ironEnergy:'All energy from iron',usedSources:'Sources with consumers',sharedSources:'Sources shared by several cohorts',
+  contestedEnergy:'Energy from shared sources',nonOccupantEnergy:'Energy won without holding a niche',
+  nonOccupantCapacity:'Capacity without a winning niche',competitionErrors:'Resource share discrepancies',
+  ineligibleEnergy:'Energy awarded without resource access'});
+}
+if(worlds.every(w=>'longerTested' in w.final)){
+ for(const [key,label] of Object.entries({chain3:'Three-cell chains',longer:'Longer chains',rosette:'Rosettes'})){
+  for(const [k,d] of Object.entries({Proposed:'proposed',Passed:'passing first screen',Tested:'tested',Won:'winning a niche'})){
+   names[key+k]=label+' '+d;
+   worlds.forEach(w=>w.rows[0][key+k]=0);
+  }
+ }
+}
+if(densities){
+ delete names.population;
+ Object.assign(names,{playerPopulation:'Player mean cells/µL',dominance:'Largest share of mean density',
+  groups:'Mean groups/µL',colonyGroups:'Mean colonies/µL',colonialCells:'Colonial cells/µL',
+  biomass:'Mean biomass/µL',colonialBiomass:'Colonial biomass/µL',medianPopulation:'Median species density (cells/µL)',
+  viableHunters:'Hunters gaining energy from prey',importerPopulation:'Organic importers (cells/µL)',
+  decomposerPopulation:'Enzyme producers (cells/µL)',migrated:'Departures (cells/µL)',preventedOverdraft:'Withheld (cells/µL)'});
+ for(const k of ['births','deaths','capacity','aboveCapacity','vacantCapacity','founderCells','preyKilled','founderKills',
+  'exposedPrey','nonOccupantCapacity','playerOpening','playerCapacity','playerSelected','playerBirths','playerDeaths',
+  'playerKilled','playerWithoutCatch','pursuitCells'])if(names[k])names[k]+=' (mean/µL)';
+}
+for(const [key,label] of Object.entries(names)){
+ if(worlds.every(w=>w.rows.every(r=>key in r)))metric.add(new Option(label,key));
+}
+worlds.forEach((w,i)=>focusBox.add(new Option('Seed '+w.seed,i)));
+function table(id,head,rows){
+ const t=document.createElement('table');
+ for(const row of [head,...rows]){
+  const tr=t.insertRow();
+  for(const value of row){const cell=document.createElement(row===head?'th':'td');
+   if(value instanceof Node)cell.append(value);else cell.textContent=value;
+   tr.append(cell)}
+ }
+ el(id).replaceChildren(t);
+}
+function showTerms(id,units,name,speed){
+ const reaction=units.Reactions[name], model=reaction.Stoichiometry, rows=[];
+ for(const side of ['Inputs','Outputs']){
+  for(const t of reaction[side]){
+   const d=units.Compounds[t.Compound], rate=t.AttomolesPerSecond;
+   const kind=d.IsEnvironmental?(side==='Inputs'?'Condition':'Ambient output'):side;
+   const unit={GasFraction:' fraction',Micromolar:' µM',LightIntensity:' relative'}[d.Quantity]??'';
+   if(!model||rate==null)rows.push([kind,t.Compound,d.Basis,fmt(t.Coefficient)+unit,'—',rate==null?'—':fmt(speed*rate)]);
+  }
+  if(!model)continue;
+  for(const [key,ratio] of Object.entries(model[side])){
+   const d=units.Compounds[key], term=reaction[side].find(t=>t.Compound===key);
+   const coefficient=d.IsEnvironmental?'—':fmt(term.Coefficient);
+   rows.push([side,key,d.Basis,coefficient,fmt(ratio),fmt(speed*model.TurnoverAttomolesPerSecond*ratio)]);
+  }
+ }
+ if(model?.ResidualCarbon)rows.push(['Residual','Other products','C','—',fmt(model.ResidualCarbon),
+  fmt(speed*model.TurnoverAttomolesPerSecond*model.ResidualCarbon)]);
+ table(id,['Role','Compound','Basis','Game coefficient','Molar ratio','Potential (amol/s)'],rows);
+}
+function showUnits(w){
+ el('cellUnits').hidden=!w.units;
+ if(!w.units)return;
+ el('cellGeneration').textContent='Generation '+w.final.generation;
+ const files=el('unitFiles');
+ files.replaceChildren();
+ for(const [file,title] of [['cell_units','Cell history'],['compound_units','Compound scales'],
+  ['reaction_units','Reference reactions'],['stoichiometry','Molecular balances'],['reaction_rates','Resident rates']]){
+  if(file==='stoichiometry'&&!Object.values(w.units.Reactions).some(r=>r.Stoichiometry))continue;
+  if(file==='reaction_rates'&&!w.modifiers)continue;
+  const link=document.createElement('a');
+  link.href='world-'+String(w.world).padStart(4,'0')+'/'+file+'.csv';
+  link.textContent=title+' (CSV)';
+  files.append(link);
+ }
+ const cell=el('bacterium'), reaction=el('referenceReaction');
+ cell.replaceChildren();
+ w.residents.forEach((c,i)=>cell.add(new Option(c.biome+' #'+c.patch+' · '+c.name+' #'+c.species,i)));
+ el('cellDetails').hidden=!w.residents.length;
+ el('noBacteria').hidden=!!w.residents.length;
+ cell.onchange=()=>{
+  const c=w.residents[cell.value];
+  el('dimensions').textContent=fmt(c.cellsPerMicroliter)+' cells/µL   ·   '+fmt(c.volume_fL)+' fL per cell   ·   '+
+   fmt(c.surfaceArea_um2)+' µm² surface   ·   '+fmt(c.water_fL)+' fL water   ·   ATP capacity '+
+   fmt(c.atpCapacity_amol)+' amol ('+fmt(c.atpCapacity_mM)+' mM)   ·   Total glucose equivalents '+
+   fmt(c.glucoseCapacity_amol)+' amol';
+  el('storageDetails').hidden=c.storageFactor==null;
+  if(c.storageFactor!=null){
+   table('storagePools',['Material','Dissolved (amol)','Reserve form','Stored (amol)','Total (amol)'],
+    [['glucose','Glucose equivalents','Carbohydrate'],['N','Nitrogen','Assimilated nitrogen'],
+     ['P','Phosphorus','Polyphosphate']].map(([key,label,form])=>{
+     const free=c[key+'FreeCapacity_amol'], reserve=c[key+'ReserveCapacity_amol'];
+     return [label,fmt(free),form,fmt(reserve),fmt(free+reserve)];
+    }));
+   el('surfaceBuffers').textContent='Surface buffers in processing units   ·   Iron '+
+    fmt(c.ironSurfaceBuffer_units)+'   ·   Hydrogen sulfide '+fmt(c.hydrogensulfideSurfaceBuffer_units);
+  }
+  table('cellBudget',['Nutrient','Growth (amol/cell)','Water stock (µM)','Water (pL/cell)','Doubling demand (µM)'],
+   ['N','P'].map(n=>[n==='N'?'Nitrogen':'Phosphorus',fmt(c[n+'AmolPerCell']),fmt(c[n+'Dissolved_uM']),
+    c[n+'Water_pL']==null?'No supply':fmt(c[n+'Water_pL']),fmt(c[n+'Doubling_uM'])]));
+ };
+ if(w.residents.length)cell.onchange();
+ reaction.replaceChildren();
+ Object.keys(w.units.Reactions).sort().forEach(name=>reaction.add(new Option(name,name)));
+ reaction.onchange=()=>showTerms('referenceTerms',w.units,reaction.value,1);
+ reaction.onchange();
+}
+function showModifiers(sample,units){
+ el('modifierSection').hidden=!sample?.Residents.length;
+ if(!sample?.Residents.length)return;
+ el('modifierGeneration').textContent='Generation '+sample.Generation;
+ const resident=el('resident'), reaction=el('reaction');
+ resident.replaceChildren();
+ sample.Residents.forEach((c,i)=>resident.add(new Option(c.Biome+' #'+c.Patch+' · '+c.FormattedName+' #'+c.Species,i)));
+ function details(){
+  const c=sample.Residents[resident.value], p=c.Reactions[reaction.value];
+  const products=Object.entries(p.Products).filter(([id])=>!units?.Compounds[id]?.IsEnvironmental)
+   .map(([id,rate])=>fmt(rate)+' '+id+' units/s');
+  el('production').textContent='Capacity '+fmt(p.Rate)+'/s   ·   Cell speed ×'+fmt(c.CellSpeed)+
+   '   ·   Reaction rate '+fmt(p.Speed)+'/s   ·   '+products.join(', ');
+  el('physicalRates').hidden=!units;
+  if(units)showTerms('physicalRates',units,p.InternalName,p.Speed);
+  const rows=[];
+  function add(group,items){
+   for(const e of items){
+    if(!e.Visible&&!el('unchanged').checked)continue;
+    const d=sample.Definitions[e.ID], name=document.createElement('span');
+    name.textContent=d.Name;name.title=e.ID+' — '+d.Description;
+    const value=(d.Operation==='Add'?'+':'×')+fmt(e.Value);
+    rows.push([name,group,d.Target,e.Compound??'—',fmt(e.Input),e.Requirement?fmt(e.Requirement):'—',value]);
+   }
+  }
+  p.Sources.forEach((s,i)=>add(s.Name+' #'+(i+1)+' · '+fmt(s.BaseRate)+' → '+fmt(s.Rate),s.Effects));
+  add('Cell',c.CellEffects);
+  add(p.Name,p.Effects);
+  if(rows.length)table('effects',['Factor','Source','Target','Compound','Input','Reference','Effect'],rows);
+  else el('effects').textContent='All factors are neutral.';
+ }
+ function reactions(){
+  reaction.replaceChildren();
+  sample.Residents[resident.value].Reactions.forEach((p,i)=>reaction.add(new Option((i+1)+' · '+p.Name,i)));
+  details();
+ }
+ resident.onchange=reactions;
+ reaction.onchange=el('unchanged').onchange=details;
+ reactions();
+}
+function inspect(){
+ const w=worlds[focusBox.value], i=+slider.value, r=w.rows[i], k=metric.value;
+ el('detail').textContent='Generation '+i+'   ·   '+fmt(r[k]);
+ el('point').textContent='Generation '+i+' of '+w.final.generation;
+ const abundance=densities?'meanDensity':'population';
+ const stats=hasMass?['richness',abundance,'occupiedDensity','biomass','groups','colonies','colonyGroups']:
+  ['richness',abundance,'shannon','colonies','occupied','splits'];
+ el('stats').replaceChildren(...stats.map(key=>{
+  const box=document.createElement('article'), label=document.createElement('label'), n=document.createElement('strong');
+  label.textContent=densities?names[key]:({groups:'Groups (est.)',colonyGroups:'Colonies (est.)'})[key]??names[key];
+  box.title=names[key];n.textContent=fmt(r[key]);box.append(label,n);return box;
+ }));
+ const mark=el('mark');mark.setAttribute('x1',mark.dataset.step*i+90);mark.setAttribute('x2',mark.dataset.step*i+90);
+ el('minerals').hidden=!('dissolvedIron' in r);
+ if(!el('minerals').hidden){
+  el('mineralCSV').href='world-'+String(w.world).padStart(4,'0')+'/minerals.csv';
+  const headers=['Generation','Fe(II) (µM)','Sulfide (µM)','Sulfide / Fe(II)','FeS lost (µM)'];
+  const values=[i,fmt(r.dissolvedIron),fmt(r.dissolvedSulfide),r.dissolvedIron?fmt(r.dissolvedSulfide/r.dissolvedIron):'—',
+   i?fmt(r.FeS):'—'];
+  if('dissolvedPhosphate' in r){
+   headers.push('NH₃ + NH₄⁺ (µM)','Phosphate (µM)');
+   values.push(fmt(r.dissolvedAmmonia),fmt(r.dissolvedPhosphate));
+  }
+  table('mineralTable',headers,[values]);
+ }
+ el('nutrients').hidden=!('openingN' in r);
+ if(!el('nutrients').hidden){
+  el('nutrientCSV').href='world-'+String(w.world).padStart(4,'0')+'/nutrients.csv';
+  table('nutrientTable',['Element','Opening water','Demand','Own fixation','Uptake estimate','Shortfall','Mineralised'],
+   ['N','P'].map(k=>[k,fmt(r['opening'+k]),fmt(r['demand'+k]),k==='N'?fmt(r.selfSuppliedN):'—',
+    fmt(r['uptake'+k]),fmt(r['deficit'+k]),fmt(r['mineralised'+k])]));
+  el('nutrientNote').textContent=r.shortPatches+' of '+r.producingPatches+' patches producing new cells fell short. '+
+   fmt(r.unsupportedBirths)+' of '+fmt(r.grossBirths)+' births exceeded local budgets at the observed species mix.';
+ }
+ el('phosphorus').hidden=!('pLive' in r);
+ if(!el('phosphorus').hidden){
+  el('phosphorusCSV').href='world-'+String(w.world).padStart(4,'0')+'/phosphorus.csv';
+  table('phosphorusTable',['Observed water','Carried water','Live cells','Organic pools','Uptake','Recovered'],
+   [[r.dissolvedPhosphate,r.pClosing,r.pLive,r.pDom+r.pPom+r.pFood,r.pUptake,r.pRecovered].map(fmt)]);
+  table('phosphorusStress',['Reference','No recycling','10% access','5% access','30% turnover','100% turnover'],
+   [[r.pShortReference,r.pShortNoRecycling,r.pShortAccess10,r.pShortAccess5,r.pShortTurnover30,r.pShortTurnover100]]);
+ }
+ el('turnover').hidden=!r.ecoPatches&&!r.ecoPending;
+ el('turnoverTable').hidden=el('turnoverCSV').hidden=!r.ecoPatches;
+ if(r.ecoPending)el('turnoverNote').textContent=r.ecoPending+' newly inhabited patches await local assessment.';
+ if(!el('turnover').hidden){
+  el('turnoverCSV').href='world-'+String(w.world).padStart(4,'0')+'/turnover.csv';
+  table('turnoverTable',['Census','Energy ceiling','Day 365','Steady density','P uptake','P recycled'],
+   [[r.ecoOpeningCells,r.ecoEnergyCells,r.ecoEndCells,r.ecoSteadyCells,r.ecoUptake,r.ecoRecycled].map(fmt)]);
+  el('turnoverNote').textContent='Density in cells/µL and annual P flows in pmol/µL. '+r.ecoBelow+
+   ' of '+r.ecoPatches+' patches exceeded their estimated steady density. Energy set the ceiling in '+
+   r.ecoEnergy+' patches. '+r.ecoPending+' newly inhabited patches await local assessment.';
+ }
+ el('planet').hidden=!('planetOpening' in r);
+ if(!el('planet').hidden){
+  el('planetCSV').href='world-'+String(w.world).padStart(4,'0')+'/planet.csv';
+  table('planetTable',['Census','Year 1 mean','Day 365','P supplied','P buried','P in sediment'],
+   [[r.planetOpening,r.planetMeanCells,r.planetEndCells,r.planetWeathered,r.planetBuried,r.planetSediment].map(fmt)]);
+  el('planetNote').textContent='Cells/µL and pmol P/µL across equal patch samples, including empty water. '+
+   r.planetPending+' patches with new arrivals await assessment. Replay results have no effect on evolution.';
+  el('planetTrials').hidden=el('planetMethod').hidden=!r.planetScenarios;
+  if(r.planetScenarios){
+   table('planetTrials',['Scenario','Year 10 cells/µL','Primary energy renewed','Burial replaced','Supported cells/µL'],
+    Object.entries(r.planetScenarios).map(([name,v])=>[name,fmt(v.mean),fmt(100*v.energy)+'%',
+     fmt(100*v.phosphorus)+'%',fmt(v.supported)]));
+  }
+ }
+ el('habitats').hidden=!('heatEnergy' in r);
+ if(!el('habitats').hidden){
+  el('habitatCSV').href='world-'+String(w.world).padStart(4,'0')+'/habitats.csv';
+  const value=v=>v==null?'—':fmt(v);
+  table('habitatTable',['All cells/µL','Open water cells/µL','Vent cells/µL','Heat awarded','DOM lifted','POM lifted'],
+   [[r.meanDensity,r.columnDensity,r.ventDensity,r.heatEnergy,r.liftedDOM,r.liftedPOM].map(value)]);
+ }
+ el('reservoir').hidden=!r.reservoirPatches;
+ if(r.reservoirPatches){
+  el('stockTitle').textContent='Closing stock / generation '+i+' / seed '+w.seed;
+  el('stockCSV').href='world-'+String(w.world).padStart(4,'0')+'/reservoirs.csv';
+  el('stockCSV').hidden=w.rows.length<2;
+  table('stockTable',['Sample','Dissolved','Particulate','Total'],[
+   ['All patches',fmt(r.domStock),fmt(r.pomStock),fmt(r.domStock+r.pomStock)],
+   ['Mean per patch',...[r.domStock,r.pomStock,r.domStock+r.pomStock].map(v=>fmt(v/r.reservoirPatches))]]);
+  el('stockNote').textContent=fmt(r.mineralised)+' mineralised, '+fmt(r.dissolvedFromParticles)+
+   ' converted from particles, '+fmt(r.domExchange)+' exchanged by diffusion and '+fmt(r.pomSinking)+
+   ' transported to deeper water across '+r.reservoirPatches+' patches.';
+  if('organicEnergy' in r)el('stockNote').textContent+=' '+fmt(r.organicConsumers)+' cohorts consumed '+
+   fmt(r.consumedDOM)+' dissolved units, earning '+fmt(r.organicEnergy)+' energy after processing cost '+
+   fmt(r.processingLoss)+'. At census, '+fmt(r.importers)+' species carry transporters ('+
+   fmt(r.importerPopulation)+(densities?' cells/µL on average).':' cells across all patches).');
+  if('hydrolysed' in r)el('stockNote').textContent+=' Enzymes broke down '+fmt(r.hydrolysed)+
+   ' particle units. '+fmt(r.particleConsumers)+' cohorts captured '+fmt(r.capturedPOM)+' for '+
+   fmt(r.particleEnergy)+' energy. The next round receives '+fmt(r.sharedDOM)+' shared units plus '+
+   fmt(r.exuded)+' from primary producers. '+fmt(r.decomposers)+' species carry enzymes at census.';
+ }
+ el('organic').hidden=!r.organicSteps;
+ if(r.organicSteps){
+  el('organicTitle').textContent='Estimated release · generation '+i+' · seed '+w.seed;
+  el('organicCSV').href='world-'+String(w.world).padStart(4,'0')+'/organic.csv';
+  table('matterTable',['Source','Shortfall','Turnover','Grazing residue','Live release','Total'],[
+   ['Biomass',r.shortfallMass,r.turnoverMass,r.grazingResidue,r.leakage,r.organicRelease].map((v,j)=>j?fmt(v):v)]);
+  el('organicNote').textContent=fmt(r.dissolved)+' dissolved and '+fmt(r.particulate)+' particulate. '+
+   fmt(r.ingestedMass)+' taken by predators and '+fmt(r.thresholdMass)+' lost at the census cutoff are excluded.';
+ }
+ el('paths').textContent='Pathways · generation '+i;
+ table('distribution',['Process','Species','Prevalence'],Object.entries(r.pathways).sort((a,b)=>b[1]-a[1]).map(([name,n])=>{
+  const bar=document.createElement('meter');bar.max=r.richness;bar.value=n;return [name,n,bar];
+ }));
+}
+function draw(reset=false){
+ const w=worlds[focusBox.value], k=metric.value, group=el('compare').checked?worlds:[w];
+ slider.max=w.final.generation;if(reset)slider.value=slider.max;
+ if(reset){
+  showUnits(w);
+  showModifiers(w.modifiers,w.units);
+ }
+ el('title').textContent=names[k];
+ const maxX=Math.max(1,...group.map(s=>s.final.generation)),step=945/maxX;
+ let maxY=0;for(const s of group)for(const r of s.rows)maxY=Math.max(maxY,r[k]);
+ if(!maxY)maxY=1;
+ const svg=document.querySelector('svg');svg.replaceChildren();
+ function add(tag,attrs,label=''){
+  const node=document.createElementNS(svg.namespaceURI,tag);
+  for(const [name,value] of Object.entries(attrs))node.setAttribute(name,value);
+  node.textContent=label;svg.append(node);return node;
+ }
+ for(let i=0;i<=4;i++){
+  const y=270-62*i;add('line',{x1:90,x2:1035,y1:y,y2:y,stroke:'#294853'});
+  add('text',{x:78,y:y+5,'text-anchor':'end'},fmt(maxY*i/4));
+ }
+ for(let i=0;i<=Math.min(8,maxX);i++){
+  const x=Math.round(i*maxX/Math.min(8,maxX));add('text',{x:90+x*step,y:298,'text-anchor':'middle'},x);
+ }
+ for(const s of [...group.filter(s=>s!==w),w]){
+  const line=add('polyline',{points:s.rows.map((r,i)=>(90+i*step)+','+(270-248*r[k]/maxY)).join(' '),
+   fill:'none',stroke:s===w?'#76e6ca':'#6386a6','stroke-width':s===w?3:1.5});
+  const title=document.createElementNS(svg.namespaceURI,'title');title.textContent='Seed '+s.seed;line.append(title);
+ }
+ add('line',{id:'mark',y1:15,y2:270,stroke:'#ffcb84','stroke-dasharray':'4 4'}).dataset.step=step;
+ el('hint').textContent='Mint · seed '+w.seed+(group.length>1?'      /      Blue · other worlds':'');
+ el('starter').textContent='playerPopulation' in w.final?
+  'Seed '+w.seed+' · '+(w.playerFirstZero==null?'Player present at every census.':
+  'First zero player census at generation '+w.playerFirstZero+'.')+
+  ' The unedited starter can lose ground as its competitors evolve.':'';
+ el('flags').textContent=w.flags.join('   ·   ') || 'No diagnostic thresholds crossed in the selected world.';
+ const extra=hasMass?['Biomass','Groups']:[];
+ table('leaders',['Species','ID','Parent','First',densities?'Mean cells/µL':'Cells',...extra],w.leaders.map(l=>[
+  l.name,l.id,l.parent??'—',l.first,fmt(l.lastPopulation),...(hasMass?[fmt(l.lastBiomass),fmt(l.lastGroups)]:[])]));
+ table('worlds',['Seed','Generation',names[k],'Peak species','New IDs','Lost IDs','Crashes','Recoveries','Flags'],
+ worlds.map((s,i)=>{const b=document.createElement('button');b.textContent=s.seed;b.setAttribute('aria-pressed',s===w);
+ b.onclick=()=>{focusBox.value=i;draw(true)};return [b,s.final.generation,fmt(s.final[k]),s.peakRichness,s.appearances,s.losses,s.crashes,s.recoveries,s.flags.length]}));
+ inspect();
+}
+slider.oninput=inspect;focusBox.onchange=()=>draw(true);metric.onchange=el('compare').onchange=()=>draw();
+if(worlds.length){document.querySelector('main').hidden=false;draw(true)}
+else el('status').textContent='No checkpoints yet. Regenerate this report when a worker has saved progress.';
+</script>
+</html>

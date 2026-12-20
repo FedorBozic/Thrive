@@ -290,7 +290,36 @@
     "EquivalentInSpecializationTo": "oxytoxy"
   },
   "chromatophore": {
+    "RequiresPhototrophicAdaptation": true,
     "MPCost": 50,
+    "AvailableUpgrades": {
+      "none": {
+        "Name": "PIGMENT_GREEN",
+        "Description": "PIGMENT_GREEN_DESCRIPTION",
+        "MPCost": 10,
+        "IsDefault": true
+      },
+      "pigmentRed": {
+        "Name": "PIGMENT_RED",
+        "Description": "PIGMENT_RED_DESCRIPTION",
+        "MPCost": 10,
+        "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
+        "OverrideProcesses": {
+          "glycolysis": 1,
+          "chromatophore_photosynthesisRed": 1
+        }
+      },
+      "pigmentPurple": {
+        "Name": "PIGMENT_PURPLE",
+        "Description": "PIGMENT_PURPLE_DESCRIPTION",
+        "MPCost": 10,
+        "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
+        "OverrideProcesses": {
+          "glycolysis": 1,
+          "chromatophore_photosynthesisPurple": 1
+        }
+      }
+    },
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -382,6 +411,39 @@
     "EditorButtonOrder": 1,
     "EndosymbiosisUnlocks": "mitochondrion",
     "EquivalentInSpecializationTo": "mitochondrion"
+  },
+  "acetogenesis": {
+    "MPCost": 50,
+    "InitialComposition": {
+      "ammonia": 2,
+      "phosphates": 1
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {
+      "acetogenesis": 1
+    },
+    "Components": {
+      "Storage": {
+        "Capacity": 0.25
+      }
+    },
+    "Density": 1100,
+    "Graphics": {
+      "ScenePath": "res://assets/models/organelles/Hydrogenase.tscn"
+    },
+    "Name": "ACETOGENESIS",
+    "Description": "ACETOGENESIS_DESCRIPTION",
+    "ProcessesDescription": "ACETOGENESIS_PROCESSES_DESCRIPTION",
+    "ProductionColour": "#73cbbf",
+    "ConsumptionColour": "#d0a276",
+    "IconPath": "res://assets/textures/gui/bevel/Hydrogen.png",
+    "EditorButtonGroup": "Protein",
+    "EditorButtonOrder": 7
   },
   "hydrogenase": {
     "MPCost": 45,
@@ -891,6 +953,32 @@
   },
   "chloroplast": {
     "MPCost": 50,
+    "AvailableUpgrades": {
+      "none": {
+        "Name": "PIGMENT_GREEN",
+        "Description": "PIGMENT_GREEN_DESCRIPTION",
+        "MPCost": 10,
+        "IsDefault": true
+      },
+      "pigmentRed": {
+        "Name": "PIGMENT_RED",
+        "Description": "PIGMENT_RED_DESCRIPTION",
+        "MPCost": 10,
+        "IconPath": "res://assets/textures/gui/bevel/parts/ChloroplastIcon.png",
+        "OverrideProcesses": {
+          "photosynthesisRed": 1
+        }
+      },
+      "pigmentPurple": {
+        "Name": "PIGMENT_PURPLE",
+        "Description": "PIGMENT_PURPLE_DESCRIPTION",
+        "MPCost": 10,
+        "IconPath": "res://assets/textures/gui/bevel/parts/ChloroplastIcon.png",
+        "OverrideProcesses": {
+          "photosynthesisPurple": 1
+        }
+      }
+    },
     "InitialComposition": {
       "ammonia": 2,
       "phosphates": 2
@@ -1673,5 +1761,103 @@
       "calciumCarbonate",
       "silica"
     ]
+  },
+  "rhodopsin": {
+    "MPCost": 20,
+    "AutoEvoCanPlace": false,
+    "Innovation": "Pump",
+    "EditorButtonOrder": 1,
+    "InitialComposition": {
+      "ammonia": 0.8,
+      "phosphates": 0.6
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {
+      "bacterial_rhodopsin": 1
+    },
+    "Components": {},
+    "Density": 1200,
+    "Graphics": {
+      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    },
+    "Name": "RHODOPSIN",
+    "Description": "RHODOPSIN_DESCRIPTION",
+    "ProcessesDescription": "RHODOPSIN_DESCRIPTION",
+    "ProductionColour": "#bc8bd9",
+    "ConsumptionColour": "#e5b06a",
+    "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
+    "EditorButtonGroup": "Hidden"
+  },
+  "sulfidePhototrophy": {
+    "MPCost": 30,
+    "AutoEvoCanPlace": false,
+    "Innovation": "Sulfur",
+    "EditorButtonOrder": 2,
+    "InitialComposition": {
+      "ammonia": 0.8,
+      "phosphates": 0.6
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {
+      "bacterial_sulfidePhototrophy": 1
+    },
+    "Components": {},
+    "Density": 1200,
+    "Graphics": {
+      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    },
+    "Name": "SULFIDE_PHOTOTROPHY",
+    "Description": "SULFIDE_PHOTOTROPHY_DESCRIPTION",
+    "ProcessesDescription": "SULFIDE_PHOTOTROPHY_DESCRIPTION",
+    "ProductionColour": "#bf6446",
+    "ConsumptionColour": "#e5b06a",
+    "IconPath": "res://assets/textures/gui/bevel/parts/ChemoproteinsIcon.png",
+    "EditorButtonGroup": "Hidden"
+  },
+  "photoferrotrophy": {
+    "MPCost": 30,
+    "AutoEvoCanPlace": false,
+    "AutoEvoCanDevelop": true,
+    "Innovation": "Iron",
+    "EditorButtonOrder": 3,
+    "InitialComposition": {
+      "ammonia": 0.8,
+      "phosphates": 0.6
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {
+      "bacterial_photoferrotrophy": 1
+    },
+    "Components": {},
+    "Density": 1200,
+    "Enzymes": {
+      "rusticyanin": 1
+    },
+    "IronBreakdownEfficiency": 1,
+    "Graphics": {
+      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    },
+    "Name": "PHOTOFERROTROPHY",
+    "Description": "PHOTOFERROTROPHY_DESCRIPTION",
+    "ProcessesDescription": "PHOTOFERROTROPHY_DESCRIPTION",
+    "ProductionColour": "#8d699e",
+    "ConsumptionColour": "#e5b06a",
+    "IconPath": "res://assets/textures/gui/bevel/parts/RusticyaninIcon.png",
+    "EditorButtonGroup": "Hidden"
   }
 }

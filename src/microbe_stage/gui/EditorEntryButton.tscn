@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://jjb8ei8wuuk"]
 
+[ext_resource type="Material" path="res://src/gui_common/InterfaceAccentIcon.tres" id="accent_icon"]
 [ext_resource type="Texture2D" uid="uid://blcmdxxsk4nyv" path="res://assets/textures/gui/bevel/DNAButtonLargeNormal.svg" id="1_78qx4"]
 [ext_resource type="Texture2D" uid="uid://dyc7ht0h5qfca" path="res://assets/textures/gui/bevel/DNAButtonLargePressed.svg" id="2_ktti2"]
 [ext_resource type="Texture2D" uid="uid://ctcx4y3a2a0gv" path="res://assets/textures/gui/bevel/DNAButtonLargeHover.svg" id="3_pslvo"]
@@ -51,6 +52,7 @@ _data = {
 }
 
 [node name="EditorButton" type="TextureButton" unique_id=1557187670 node_paths=PackedStringArray("readyPrompt", "highlight", "buttonAnimationPlayer", "ammoniaIcon", "ammoniaReproductionBar", "phosphateIcon", "phosphateReproductionBar", "reproductionBar", "editorButtonFlash")]
+material = ExtResource("accent_icon")
 custom_minimum_size = Vector2(160, 160)
 anchors_preset = 3
 anchor_left = 1.0

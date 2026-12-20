@@ -61,8 +61,28 @@ public class GenerateMiche : IRunStep
         phosphateMiche.AddChild(ammoniaMiche);
 
         AddGlucoseBranch(ammoniaMiche, globalCache);
+        if (!globalCache.DisableOrganicUptake && patch.CurrentSnapshot.OrganicMatter.Dissolved > 0)
+            ammoniaMiche.AddChild(new Miche(globalCache.OrganicPressure));
+
+        if (!globalCache.DisableOrganicUptake && !globalCache.DisableHydrolysis &&
+            patch.CurrentSnapshot.OrganicMatter.Particulate > 0)
+        {
+            ammoniaMiche.AddChild(new Miche(globalCache.ParticlePressure));
+        }
+
         AddIronBranch(ammoniaMiche, globalCache);
         AddHydrogenSulfideBranch(ammoniaMiche, globalCache);
+        if (HydrogenCycle.Stock(patch) > 0)
+        {
+            var fixation = new Miche(globalCache.HydrogenConversionPressure);
+            var generateATP = new Miche(globalCache.MinorGlucoseConversionEfficiencyPressure);
+            var storage = new Miche(globalCache.MaintainGlucose);
+            storage.AddChild(new Miche(globalCache.HydrogenPressure));
+            generateATP.AddChild(storage);
+            fixation.AddChild(generateATP);
+            ammoniaMiche.AddChild(fixation);
+        }
+
         AddRadiationBranch(ammoniaMiche, globalCache);
         AddSunlightBranch(ammoniaMiche, globalCache);
         AddTemperatureBranch(ammoniaMiche, globalCache);
@@ -95,7 +115,7 @@ public class GenerateMiche : IRunStep
     private void AddGlucoseBranch(Miche parentMiche, AutoEvoGlobalCache globalCache)
     {
         if (patch.Biome.TryGetCompound(Compound.Glucose, CompoundAmountType.Biome, out var glucoseAmount) &&
-            glucoseAmount.Amount > 0)
+            glucoseAmount.Amount > 0 && glucoseAmount.Density > 0)
         {
             var glucoseMiche = new Miche(globalCache.GlucoseConversionEfficiencyPressure);
             glucoseMiche.AddChild(new Miche(globalCache.GlucoseCloudPressure));
@@ -111,7 +131,15 @@ public class GenerateMiche : IRunStep
 
         var hasBigIronChunk = patch.Biome.Chunks.TryGetValue("ironBigChunk", out var bigChunk) && bigChunk.Density > 0;
 
-        if (hasSmallIronChunk || hasBigIronChunk)
+        // Both iron-to-ATP pathways need an oxidant. The light-dependent route has its own branch.
+        if (!patch.Biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome, out var oxygen) ||
+            oxygen.Ambient <= 0)
+        {
+            return;
+        }
+
+        bool dissolved = MarineChemistry.Stock(patch, Compound.Iron) > 0;
+        if (dissolved || hasSmallIronChunk || hasBigIronChunk)
         {
             var ironMiche = new Miche(globalCache.IronConversionEfficiencyPressure);
 
@@ -121,8 +149,8 @@ public class GenerateMiche : IRunStep
             if (hasBigIronChunk)
                 ironMiche.AddChild(new Miche(globalCache.BigIronChunkPressure));
 
-            // TODO: maybe allowing direct iron in a patch should also be considered (though not currently used by
-            // any biome in the game)?
+            if (dissolved)
+                ironMiche.AddChild(new Miche(globalCache.IronCloudPressure));
 
             parentMiche.AddChild(ironMiche);
         }
@@ -140,15 +168,14 @@ public class GenerateMiche : IRunStep
         var hasLargeSulfurChunk = patch.Biome.Chunks.TryGetValue("sulfurLargeChunk", out var largeSulfurChunk) &&
             largeSulfurChunk.Density > 0;
 
-        if ((patch.Biome.TryGetCompound(Compound.Hydrogensulfide, CompoundAmountType.Biome,
-                    out var hydrogenSulfideAmount) &&
-                hydrogenSulfideAmount.Amount > 0) || hasSmallSulfurChunk || hasMediumSulfurChunk || hasLargeSulfurChunk)
+        bool dissolved = MarineChemistry.Stock(patch, Compound.Hydrogensulfide) > 0;
+        if (dissolved || hasSmallSulfurChunk || hasMediumSulfurChunk || hasLargeSulfurChunk)
         {
             var hydrogenSulfideMiche = new Miche(globalCache.HydrogenSulfideConversionEfficiencyPressure);
             var generateATP = new Miche(globalCache.MinorGlucoseConversionEfficiencyPressure);
             var maintainGlucose = new Miche(globalCache.MaintainGlucose);
 
-            if (hydrogenSulfideAmount.Amount > 0)
+            if (dissolved)
                 maintainGlucose.AddChild(new Miche(globalCache.HydrogenSulfideCloudPressure));
 
             if (hasSmallSulfurChunk)
@@ -183,9 +210,9 @@ public class GenerateMiche : IRunStep
 
     private void AddSunlightBranch(Miche parentMiche, AutoEvoGlobalCache globalCache)
     {
-        // TODO: should there be a dynamic energy level requirement rather than an absolute value?
+        // Include the dim photic zone. Actual production still depends on local irradiance.
         if (patch.Biome.TryGetCompound(Compound.Sunlight, CompoundAmountType.Biome, out var sunlightAmount) &&
-            sunlightAmount.Ambient >= 0.25f)
+            sunlightAmount.Ambient >= BiochemicalHistory.MinimumLight)
         {
             var sunlightMiche = new Miche(globalCache.SunlightConversionEfficiencyPressure);
             var generateATP = new Miche(globalCache.MinorGlucoseConversionEfficiencyPressure);
@@ -201,10 +228,9 @@ public class GenerateMiche : IRunStep
 
     private void AddTemperatureBranch(Miche parentMiche, AutoEvoGlobalCache globalCache)
     {
-        // TODO: the 60 here should be a constant or explained some other way what the threshold is
-        // As only non-LAWK organelles can use heat, we don't add the temperature miches when LAWK is on
-        if (patch.Biome.TryGetCompound(Compound.Temperature, CompoundAmountType.Biome, out var temperatureAmount) &&
-            temperatureAmount.Ambient > 60 && globalCache.HasTemperature)
+        // Thermosynthesis is a non-LAWK pathway. Uniformly hot water cannot power a thermal cycle.
+        if (globalCache.HasTemperature && !globalCache.DisableThermosynthesis &&
+            globalCache.TemperatureCompoundPressure.GetEnergy(patch) > 0)
         {
             var tempMiche = new Miche(globalCache.TemperatureConversionEfficiencyPressure);
             var tempSessilityMiche = new Miche(globalCache.TemperatureSessilityPressure);

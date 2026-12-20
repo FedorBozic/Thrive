@@ -7,7 +7,7 @@ using Systems;
 using static CommonMutationFunctions;
 
 /// <summary>
-///   Tries to restore an ATP surplus by adding copies of each ATP-producing organelle the parent owns.
+///   Tries to restore an ATP surplus by increasing expression or adding copies of each ATP producer the parent owns.
 /// </summary>
 public class RepairAtpDeficit : IMutationStrategy<Species>
 {
@@ -44,8 +44,9 @@ public class RepairAtpDeficit : IMutationStrategy<Species>
         {
             if (!ownedOrganelleDefinitions.Contains(definition) || !CanPlaceInMicrobeStage(definition) ||
                 (lawk && !definition.LAWK) || definition.Unique || (parent.IsBacteria && definition.RequiresNucleus) ||
-                definition.IsIncompatibleWithMembrane(parent.MembraneType) || definition.MPCost > mp ||
-                !definition.HasDefaultProcessOutput(atp))
+                definition.IsIncompatibleWithMembrane(parent.MembraneType) ||
+                (!parent.IsBacteria && definition.MPCost > mp) ||
+                !definition.HasDefaultProcessOutput(atp, parent.IsBacteria))
             {
                 continue;
             }
@@ -70,6 +71,16 @@ public class RepairAtpDeficit : IMutationStrategy<Species>
         float parentBalance, bool moving, BiomeConditions biome, SimulationCache cache, Random random,
         RepairWorkMemory workMemory, out Mutant mutant)
     {
+        if (parent.IsBacteria)
+        {
+            int index = FindSystem(parent, definition);
+            if (!TryAdjustExpression(parent, index, 0.5f, remainingMp, out mutant))
+                return false;
+
+            return CalculateBalance((MicrobeSpecies)mutant.Species, moving, workMemory.ParentMovementDirection,
+                biome, cache, workMemory) > parentBalance;
+        }
+
         var candidate = parent.Clone(true);
         var organelles = candidate.Organelles;
         var movementDirection = workMemory.ParentMovementDirection;
@@ -132,6 +143,7 @@ public class RepairAtpDeficit : IMutationStrategy<Species>
             candidate.Organelles, specialization, biome);
         var resolved = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(tolerances);
 
+        resolved.ProcessSpeedModifier *= candidate.Physiology.MetabolismFactor;
         var energy = workMemory.Energy;
         energy.Clear();
 

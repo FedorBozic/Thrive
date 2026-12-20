@@ -12,7 +12,7 @@ using Systems;
 [RuntimeCost(17.5f)]
 public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveLoadedTracked, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     private int neededCloudsAtOnePosition;
 
@@ -38,10 +38,16 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     /// </summary>
     public int Resolution => clouds[0].CloudResolution;
 
+    // Local display preference for this stage, independent of saved cloud contents.
+    public bool ChemicalView { get; private set; }
+
     public bool IsLoadedFromSave { get; set; }
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.CompoundCloudSystem;
+
+    internal DissolvedOrganics Organics { get; } = new();
+    internal SulfideSources Sulfide { get; } = new();
 
     public override void _Ready()
     {
@@ -84,10 +90,27 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         // CompoundCloudPlanes have a negative render priority, so they are drawn beneath organelles
         int renderPriority = -1;
 
-        // TODO: if the compound types have changed since we saved, that needs to be handled
         if (IsLoadedFromSave)
         {
             bool loadSucceeded = true;
+
+            // Legacy saves have two unused channels on the last plane. Keep every occupied
+            // channel in place as the density vectors in the archive depend on this order.
+            if (!clouds.Exists(c => c.Compounds != null && c.HandlesCompound(Compound.DissolvedOrganicMatter)))
+            {
+                foreach (var plane in clouds)
+                {
+                    if (plane.Compounds == null)
+                        continue;
+
+                    int slot = Array.IndexOf(plane.Compounds, Compound.Invalid);
+                    if (slot < 0)
+                        continue;
+
+                    plane.Compounds[slot] = Compound.DissolvedOrganicMatter;
+                    break;
+                }
+            }
 
             foreach (var cloud in clouds)
             {
@@ -122,7 +145,10 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
             }
 
             if (loadSucceeded)
+            {
+                Organics.Bind(clouds);
                 return;
+            }
 
             // If the load didn't succeed, we fall back to the normal initialisation logic
         }
@@ -149,6 +175,8 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
             --renderPriority;
             clouds[i].Position = new Vector3(0, 0, 0);
         }
+
+        Organics.Bind(clouds);
     }
 
     public override void _Process(double delta)
@@ -249,7 +277,8 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     ///   Absorbs compounds from clouds into a bag
     /// </summary>
     public void AbsorbCompounds(Vector3 position, float radius, CompoundBag storage,
-        Dictionary<Compound, float>? totals, float delta, float rate)
+        Dictionary<Compound, float>? totals, float delta, float rate, BacterialHydrodynamics? response = null,
+        Quaternion rotation = default)
     {
         // It might be fine to remove this check but this was in the old code
         if (radius < 1.0f)
@@ -265,47 +294,37 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
 
         float localGrabRadiusSquared = localGrabRadius * localGrabRadius;
 
+        // Apply spatial weights to the fraction, as exponential decay is nonlinear in time.
+        float fraction = CompoundCloudPlane.AbsorptionFraction(delta);
+        var footprint = response?.GetFootprint(localGrabRadius, rotation);
+        int extent = footprint?.Extent ?? (int)localGrabRadius;
+        float reach = footprint.HasValue ? extent * resolution : radius;
+
         // Find clouds that are in range for absorbing
         foreach (var cloud in clouds)
         {
             // Skip clouds that are out of range
-            if (!cloud.ContainsPositionWithRadius(position, radius))
+            if (!cloud.ContainsPositionWithRadius(position, reach))
                 continue;
 
             cloud.ConvertToCloudLocal(position, out var cloudRelativeX, out var cloudRelativeY);
 
-            // Calculate all circle positions and grab from all the valid
-            // positions
-
-            // For simplicity all points within a bounding box around the
-            // relative origin point is calculated and that is restricted by
-            // checking if the point is within the circle before grabbing
-            int xEnd = (int)MathF.Round(cloudRelativeX + localGrabRadius);
-            int yEnd = (int)MathF.Round(cloudRelativeY + localGrabRadius);
+            int xEnd = cloudRelativeX + extent;
+            int yEnd = cloudRelativeY + extent;
 
             // No lock needed here now as AbsorbCompounds now uses atomic reads and updates
-            for (int x = (int)MathF.Round(cloudRelativeX - localGrabRadius); x <= xEnd; x += 1)
+            for (int x = cloudRelativeX - extent; x <= xEnd; ++x)
             {
-                for (int y = (int)MathF.Round(cloudRelativeY - localGrabRadius); y <= yEnd; y += 1)
+                for (int y = cloudRelativeY - extent; y <= yEnd; ++y)
                 {
-                    // Negative coordinates are always outside the cloud area
-                    if (x < 0 || y < 0)
+                    if (x < 0 || y < 0 || x >= cloud.PlaneSize || y >= cloud.PlaneSize)
                         continue;
 
-                    // Circle check
-                    if (MathF.Pow(x - cloudRelativeX, 2) + MathF.Pow(y - cloudRelativeY, 2) >
-                        localGrabRadiusSquared)
-                    {
-                        // Not in it
-                        continue;
-                    }
-
-                    // Then just need to check that it is within the cloud simulation array
-                    if (x < cloud.PlaneSize && y < cloud.PlaneSize)
-                    {
-                        // Absorb all compounds in the cloud
-                        cloud.AbsorbCompounds(x, y, storage, totals, delta, rate);
-                    }
+                    int dx = x - cloudRelativeX;
+                    int dy = y - cloudRelativeY;
+                    float weight = footprint?.Weight(dx, dy) ?? (dx * dx + dy * dy <= localGrabRadiusSquared ? 1 : 0);
+                    if (weight > 0)
+                        cloud.AbsorbFraction(x, y, storage, totals, fraction * weight, rate);
                 }
             }
         }
@@ -374,10 +393,20 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     }
 
     /// <summary>
+    ///   Scale just the requested solute when the stage retains the same water across an editor visit.
+    /// </summary>
+    public void ScaleCompound(Compound compound, float fraction)
+    {
+        foreach (var cloud in clouds)
+            cloud.ScaleCompound(compound, fraction);
+    }
+
+    /// <summary>
     ///   Clears the contents of all clouds
     /// </summary>
     public void EmptyAllClouds()
     {
+        Organics.CancelPulses();
         foreach (var cloud in clouds)
             cloud.ClearContents();
     }
@@ -401,6 +430,16 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         }
     }
 
+    public void ToggleChemicalView()
+    {
+        ChemicalView = !ChemicalView;
+
+        foreach (var cloud in clouds)
+        {
+            cloud.SetChemicalView(ChemicalView);
+        }
+    }
+
     public void SetBrightnessModifier(float brightness)
     {
         if (Math.Abs(brightness - currentBrightness) < 0.001f)
@@ -420,6 +459,8 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         writer.Write(cloudGridCenter);
         writer.Write(elapsed);
         writer.WriteObject(clouds);
+        Organics.Write(writer);
+        Sulfide.Write(writer);
     }
 
     public void ReadPropertiesFromArchive(ISArchiveReader reader, ushort version)
@@ -433,6 +474,15 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         cloudGridCenter = reader.ReadVector3();
         elapsed = reader.ReadDouble();
         clouds = reader.ReadObject<List<CompoundCloudPlane>>();
+        if (version >= 2)
+            Organics.Read(reader);
+        if (version >= 3)
+            Sulfide.Read(reader);
+    }
+
+    internal bool ContainsPoint(Vector3 position)
+    {
+        return clouds.Count > 0 && clouds[0].ContainsPositionWithRadius(position, 0);
     }
 
     [SuppressMessage("ReSharper", "PossibleLossOfFraction",

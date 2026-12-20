@@ -47,6 +47,7 @@ public partial class PostShutdownActions : Node
         // This is done this late to ensure that game scenes exiting the tree won't put things in the cache after
         // it is cleared
         ToolTipHelper.ReleaseToolTipsCache();
+        DataPoint.ReleaseDataPointCache();
 
         if (ToolTipHelper.CountRegisteredToolTips() > 0)
         {

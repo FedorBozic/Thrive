@@ -89,7 +89,7 @@ public class EnvironmentalCompoundPressure : SelectionPressure
         if (createdCompound.ID == Compound.Glucose)
         {
             amountCreated *=
-                cache.GetCompoundConversionScoreForSpecies(createdCompound, atp, species);
+                cache.GetCompoundConversionScoreForSpecies(createdCompound, atp, species, patch.Biome);
         }
 
         // Penalize Species that cannot rely exclusively on this compound
@@ -99,6 +99,12 @@ public class EnvironmentalCompoundPressure : SelectionPressure
 
     public override float GetEnergy(Patch patch)
     {
+        if (compound.ID == Compound.Hydrogen)
+            return (float)(HydrogenCycle.Stock(patch) * ResourceSupply.MobileFraction * energyMultiplier);
+
+        if (compound.ID == Compound.Temperature)
+            return HydrothermalFlow.Potential(patch) * energyMultiplier;
+
         return patch.Biome.AverageCompounds[compound.ID].Ambient * energyMultiplier;
     }
 

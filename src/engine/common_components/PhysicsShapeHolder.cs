@@ -1,5 +1,6 @@
 ﻿namespace Components;
 
+using System.Collections.Generic;
 using SharedBase.Archive;
 
 /// <summary>
@@ -11,6 +12,9 @@ public struct PhysicsShapeHolder : IArchivableComponent
 
     public PhysicsShape? Shape;
 
+    // Rebuilt with the collision shape. The cached shape remains the source of total mass.
+    public Membrane? FilamentMembrane;
+
     /// <summary>
     ///   When true, the body is created as a static body that cannot move
     /// </summary>
@@ -21,6 +25,10 @@ public struct PhysicsShapeHolder : IArchivableComponent
     ///   Will be automatically reset to false afterwards.
     /// </summary>
     public bool UpdateBodyShapeIfCreated;
+
+    internal List<FilamentPhysics.Pilus>? FilamentPili;
+
+    internal FilamentPhysics.ColonyLayout? ColonyLinks;
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ThriveArchiveObjectType ArchiveObjectType => ThriveArchiveObjectType.ComponentPhysicsShapeHolder;

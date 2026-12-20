@@ -401,6 +401,12 @@ public partial class MicrobeEditor : EditorBase<EditorAction, MicrobeStage>, IEd
         base.OnEditorExitTransitionFinished();
     }
 
+    protected override void OnAppliedEdits()
+    {
+        base.OnAppliedEdits();
+        ReturnToStage!.GetNode<MicrobeHUD>("MicrobeHUD").Survey.Capture(CurrentGame.GameWorld, PreviousAutoEvoResults);
+    }
+
     protected override void OnEditorReady()
     {
         // The base method stores the data, so we just need to update the GUI here (in case of failure)
@@ -588,6 +594,11 @@ public partial class MicrobeEditor : EditorBase<EditorAction, MicrobeStage>, IEd
         var species = (MicrobeSpecies?)CurrentGame.GameWorld.PlayerSpecies;
         editedSpecies = species ?? throw new NullReferenceException("didn't find edited species");
 
+        // Fresh editor entry happens once per generation, before migration or editing.
+        // Loading an editor save and looking around the map must not grant extra exposure.
+        if (editedSpecies.IsBacteria && !CurrentGame.FreeBuild && CurrentGame.GameWorld.Map.CurrentPatch is { } patch)
+            editedSpecies.History = editedSpecies.History.Observe(editedSpecies, patch.Biome);
+
         base.SetupEditedSpecies();
     }
 
@@ -676,6 +687,7 @@ public partial class MicrobeEditor : EditorBase<EditorAction, MicrobeStage>, IEd
 
         var tolerances = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(
             MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(editedSpecies, CurrentPatch.Biome));
+        tolerances.ProcessSpeedModifier *= editedSpecies.Physiology.MetabolismFactor;
 
         var specialization =
             MicrobeInternalCalculations.CalculateSpecializationBonus(editedSpecies.ModifiableOrganelles.Organelles,

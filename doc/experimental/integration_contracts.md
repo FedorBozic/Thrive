@@ -1,0 +1,46 @@
+# Shared quantities and integration checks
+
+Read this before changing a conversion, rate, census or gameplay display.
+The quickest way to find a double conversion is to follow one cell and one compound through these boundaries.
+
+| Quantity | Authoritative value | Consumers and checks |
+| --- | --- | --- |
+| Confirmed local density | `Patch.GetSpeciesSimulationPopulation` or snapshot | Auto-Evo and census comparisons. Microbes count cells/µL, multicellular lineages count organisms/µL. |
+| Immediate local density | `Patch.GetSpeciesGameplayPopulation` | Stage spawning, population HUD, species inspection and editor comparison curves. The returned double already includes gameplay changes. |
+| Global density | Mean over all patches including empty patches | Global summaries. Equal samples avoid an unknown planetary volume. A pooled trait distribution weights residents by their densities. |
+| Group encounters | `MicrobeSpecies.GetGroupEquivalents` × sampled µL | Divide by adult colony size once when a spawn creates a connected wild bacterial group. Colony members still count individually in the census. |
+| Biomass | Density × the appropriate per-individual mass proxy | A second way to compare communities. A large species contributes more mass per cell. |
+| Community support | `Patch.CurrentSnapshot.Support` | Renewable capacity of the assessed habitat. Compare with standing density and check convergence separately. |
+| Reaction speed | `ProcessSystem`, effective per gameplay second | The rate already includes expression. Keep the system, cell, environmental and inventory factors separate. |
+| Molecular exchange | Recipe ratio × turnover in amol/s × effective speed | The inspector and lab use `ReactionStoichiometry`. Use the recipe even when gas pressure is a separate speed constraint. |
+| Stored amount | `CompoundBag` and the compound's specific limit | Convert an amount once with `CompoundCalibration`. Use `BacterialStorageProfile` for the pool, reserve or surface buffer. |
+| Measured transfer | Accepted amount in `CompoundFlowAccount` over the sampled duration | Net change comes from successive inventories. Losses, unmet requests and production headroom have separate meanings. |
+| Environment | Marine stock, dissolved hydrogen, gas fraction, heat, light or a cloud channel | Respect the quantity type. Only calibrated molecular equivalents have an amol conversion. |
+
+## A reference water sample
+
+One fully zoomed-out 16∶9 microbe field represents 0.01 µL. The reference is fixed in world space.
+At 500 cells/µL a clear field has an expectation of five neighbours in addition to the controlled cell.
+If those residents form five-member chains, the expectation is one group. One cell/µL gives only
+0.01 expected neighbours. Scarcity is a real gameplay problem even when the arithmetic is correct.
+Never add free residents to satisfy an encounter target without a separate design decision.
+
+One µM in one µL is one pmol. A 40 µM non-vent sulfide inventory therefore represents 0.4 pmol per
+reference field at standard difficulty. `SulfideSources.Estimate` maps it into cloud grid units.
+`CompoundCloudPlane.AbsorbCompounds` converts a withdrawal to bag units. The grid and cell scales
+currently have **different calibrations**. See [the quantitative audit](scientific_assumptions.md).
+The live sample and the patch renewal ledger also advance on different clocks.
+
+## What to check together
+
+- Resize a bacterium, change expression, undo, and compare component demand, ring contributions,
+  transport sites and maximum storage. Keep the cytoplasm anchor.
+- Check a fractional resident, a colony, temporary gameplay losses, an empty sector and a save/reload.
+- Compare the same reaction in the expanded flow view and inspector while running and paused.
+  A recent mean can differ from the last step. Both should have a clear time basis.
+- Check ammonia and phosphorus reserves separately from dissolved material. Never infer a
+  free concentration by dividing a growth quota or a processed substrate by cell water.
+- Match the phenotype that actually received an energy allocation. A species ID can persist across
+  mutation. The post-selection census can already describe a different design.
+- For an intended presentation-only change, compare the histories in [verification](verification.md).
+  Compare numerical values before judging differences from screenshots.

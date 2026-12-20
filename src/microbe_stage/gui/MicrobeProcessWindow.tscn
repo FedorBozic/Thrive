@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/microbe_stage/ProcessPanel.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://src/microbe_stage/gui/MicrobeProcessEquation.tscn" id="equation"]
+[ext_resource type="Font" path="res://assets/fonts/variants/Jura-SemiBold.tres" id="heading"]
+[ext_resource type="Texture2D" path="res://assets/textures/gui/bevel/closeCrossWhite.svg" id="cross"]
+[ext_resource type="Texture2D" path="res://assets/textures/gui/microbe_toolbar.svg" id="icons"]
+[ext_resource type="ShaderMaterial" path="res://src/gui_common/InterfaceAccentIcon.tres" id="accent"]
+[ext_resource type="Shader" path="res://shaders/EnvironmentGlass.gdshader" id="glass"]
+
+[sub_resource type="StyleBoxFlat" id="body"]
+bg_color = Color(0.018, 0.052, 0.073, 0.89)
+shadow_color = Color(0, 0.015, 0.025, 0.2)
+shadow_size = 3
+
+[sub_resource type="StyleBoxFlat" id="title"]
+bg_color = Color(0.048, 0.11, 0.145, 0.72)
+
+[sub_resource type="StyleBoxFlat" id="over"]
+bg_color = Color(0.13, 0.24, 0.30, 0.78)
+
+[sub_resource type="StyleBoxFlat" id="sheet"]
+bg_color = Color(0.035, 0.09, 0.12, 0.32)
+
+[sub_resource type="Theme" id="window_theme"]
+Dialogs/constants/custom_margin = 9
+Window/colors/custom_close_color = Color(0.78, 0.89, 0.94, 1)
+Window/colors/custom_title_color = Color(0.86, 0.94, 0.98, 1)
+Window/constants/custom_close_h_ofs = 22
+Window/constants/custom_close_v_ofs = 22
+Window/constants/custom_scaleBorder_size = 5
+Window/constants/custom_title_height = 30
+Window/constants/custom_titlebar_height = 32
+Window/fonts/title_font = ExtResource("heading")
+Window/font_sizes/title_font_size = 18
+Window/icons/custom_close = ExtResource("cross")
+Window/styles/custom_close_highlight = SubResource("over")
+Window/styles/custom_panel = SubResource("body")
+Window/styles/custom_titlebar = SubResource("title")
+
+[sub_resource type="ShaderMaterial" id="reflection"]
+resource_local_to_scene = true
+shader = ExtResource("glass")
+
+[sub_resource type="AtlasTexture" id="help_icon"]
+atlas = ExtResource("icons")
+region = Rect2(288, 0, 32, 32)
+
+[node name="MicrobeProcessWindow" node_paths=PackedStringArray("fitOnFirstOpen") instance=ExtResource("base")]
+theme = SubResource("window_theme")
+glassMaterial = SubResource("reflection")
+custom_minimum_size = Vector2(360, 145)
+fitOnFirstOpen = NodePath("MarginContainer/VBoxContainer/MarginContainer/Panel/ScrollContainer")
+
+[node name="Panel" parent="MarginContainer/VBoxContainer/MarginContainer" index="0"]
+material = SubResource("reflection")
+theme_override_styles/panel = SubResource("sheet")
+
+[node name="ProcessList" parent="MarginContainer/VBoxContainer/MarginContainer/Panel/ScrollContainer/MarginContainer" index="0"]
+chemicalEquationScene = ExtResource("equation")
+theme_override_constants/separation = 4
+
+[node name="TitleRule" type="ColorRect" parent="MarginContainer/VBoxContainer/MarginContainer/Panel"]
+anchor_right = 1.0
+offset_bottom = 1.0
+self_modulate = Color(1, 1, 1, 0.6)
+material = ExtResource("accent")
+mouse_filter = 2
+
+[node name="TextureButton" parent="MarginContainer/VBoxContainer/HelpButtonContainer" index="0"]
+visible = false
+
+[node name="Help" type="Button" parent="MarginContainer/VBoxContainer/HelpButtonContainer"]
+custom_minimum_size = Vector2(64, 26)
+theme_override_fonts/font = ExtResource("heading")
+theme_override_font_sizes/font_size = 14
+theme_override_constants/icon_max_width = 20
+theme_override_styles/normal = SubResource("sheet")
+theme_override_styles/hover = SubResource("over")
+theme_override_styles/pressed = SubResource("over")
+material = ExtResource("accent")
+text = "HELP"
+icon = SubResource("help_icon")
+process_mode = 3
+
+[node name="ExplanationPanel" parent="." index="1"]
+theme = SubResource("window_theme")
+
+[connection signal="pressed" from="MarginContainer/VBoxContainer/HelpButtonContainer/Help" to="." method="OnHelpButtonPressed"]

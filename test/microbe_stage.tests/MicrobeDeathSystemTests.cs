@@ -1,10 +1,14 @@
 ﻿using System;
+using System.Buffers;
 using System.Collections.Generic;
+using System.IO;
 using Arch.Core;
 using Arch.Core.Extensions;
 using Components;
 using GdUnit4;
 using Godot;
+using Saving.Serializers;
+using SharedBase.Archive;
 using Systems;
 using Test.Utils;
 using static GdUnit4.Assertions;
@@ -54,6 +58,7 @@ public class MicrobeDeathSystemTests
         AssertThat(gamete.Get<Health>().Dead).IsTrue();
         AssertThat(gamete.Get<Health>().DeathProcessed).IsTrue();
         AssertThat(gamete.Get<MicrobeShaderParameters>().PlayAnimations).IsTrue();
+        AssertThat(gamete.Get<MicrobeShaderParameters>().RuptureLocation).IsGreater(0.0f);
         AssertThat(gamete.Has<TimedLife>()).IsTrue();
 
         var animationTime = 1.1f / Constants.MEMBRANE_DISSOLVE_SPEED;
@@ -70,6 +75,139 @@ public class MicrobeDeathSystemTests
     }
 
     [TestCase]
+    public void ReleasedCytoplasmLosesMomentumAndFollowsWater()
+    {
+        var parcel = new CytoplasmSpill.Parcel { Impulse = Vector2.Right * 6, Current = Vector2.Up };
+        var singleStep = parcel;
+        singleStep.Move(1);
+        for (int i = 0; i < 60; ++i)
+            parcel.Move(1.0f / 60);
+
+        AssertThat(parcel.Position.DistanceTo(singleStep.Position)).IsLess(0.0001f);
+        AssertThat(parcel.Position.X).IsGreater(1.0f);
+        AssertThat(Math.Abs(parcel.Position.Y + 1)).IsLess(0.0001f);
+        AssertThat(parcel.Impulse.Length()).IsLess(0.5f);
+
+        parcel.Current = Vector2.Down * 2;
+        parcel.Move(1);
+        AssertThat(Math.Abs(parcel.Position.Y - 1)).IsLess(0.0001f);
+    }
+
+    [TestCase]
+    public void RuptureDetachesAndDissolvesTheOriginalMitochondrion()
+    {
+        using var world = ThriveWorld.Create();
+        using var system = new MicrobeShaderSystem(world);
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn");
+        var cell = new Node3D();
+        try
+        {
+            var membrane = scene.Instantiate<Membrane>();
+            var hexes = ArrayPool<Vector2>.Shared.Rent(1);
+            hexes[0] = Vector2.Zero;
+            membrane.MembraneData = MembraneShapeGenerator.GetThreadSpecificGenerator().GenerateMicrobeShape(hexes, 1,
+                SimulationParameters.Instance.GetMembrane("single"), isBacteria: false);
+            cell.AddChild(membrane);
+
+            var definition = SimulationParameters.Instance.GetOrganelleType("mitochondrion");
+            var organelle = new PlacedOrganelle(definition, new Hex(0, 0), 0, null);
+            AssertThat(definition.TryGetGraphicsScene(null, out var info)).IsTrue();
+            var model = info.LoadedScene.Instantiate<MeshInstance3D>();
+            var rest = model.Transform;
+            organelle.ReportCreatedGraphics(model, info);
+            var wrapper = new Node3D { Transform = organelle.CalculateVisualsTransform() };
+            wrapper.AddChild(model);
+            cell.AddChild(wrapper);
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(cell);
+
+            var material = (ShaderMaterial)model.MaterialOverride;
+            var entity = world.Create(new CellProperties { CreatedMembrane = membrane },
+                new OrganelleContainer
+                {
+                    CreatedOrganelleVisuals = new Dictionary<PlacedOrganelle, Node3D> { { organelle, wrapper } },
+                },
+                new EntityMaterial { Materials = [membrane.MembraneShaderMaterial!, material] },
+                new MicrobeShaderParameters
+                {
+                    PlayAnimations = true,
+                    DissolveAnimationSpeed = Constants.MEMBRANE_DISSOLVE_SPEED,
+                    RuptureLocation = 0.25f,
+                });
+
+            system.Update(0.1f / Constants.MEMBRANE_DISSOLVE_SPEED);
+            AssertThat(model.TopLevel).IsFalse();
+            system.Update(0.11f / Constants.MEMBRANE_DISSOLVE_SPEED);
+            AssertThat(model.TopLevel).IsTrue();
+            var released = model.GlobalTransform;
+            cell.Position += Vector3.Right * 50;
+            system.Update(0.07f / Constants.MEMBRANE_DISSOLVE_SPEED);
+            AssertThat(model.GlobalPosition.DistanceTo(released.Origin)).IsLess(10.0f);
+            AssertThat(model.GlobalBasis.Y.Normalized().Dot(released.Basis.Y.Normalized())).IsLess(0.99f);
+            AssertThat(material.GetShaderParameter("dissolveValue").AsSingle()).IsEqual(0.0f);
+
+            system.Update(0.22f / Constants.MEMBRANE_DISSOLVE_SPEED);
+            float decay = material.GetShaderParameter("dissolveValue").AsSingle();
+            AssertThat(decay).IsGreater(0.0f);
+            AssertThat(decay).IsLess(1.0f);
+
+            entity.Get<MicrobeShaderParameters>() = default;
+            system.Update(0.01f);
+            AssertThat(model.TopLevel).IsFalse();
+            AssertThat(model.Transform.IsEqualApprox(rest)).IsTrue();
+        }
+        finally
+        {
+            cell.Free();
+        }
+    }
+
+    [TestCase]
+    public void RuptureLeavesTheShellVisibleAfterTheInteriorClears()
+    {
+        using var world = ThriveWorld.Create();
+        using var system = new MicrobeShaderSystem(world);
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn");
+        var membrane = scene.Instantiate<Membrane>();
+        try
+        {
+            var hexes = ArrayPool<Vector2>.Shared.Rent(1);
+            hexes[0] = Vector2.Zero;
+            membrane.MembraneData = MembraneShapeGenerator.GetThreadSpecificGenerator().GenerateMicrobeShape(hexes, 1,
+                SimulationParameters.Instance.GetMembrane("single"), isBacteria: true);
+
+            var shell = membrane.MembraneShaderMaterial!;
+            using var interior = new ShaderMaterial();
+            interior.Shader = shell.Shader;
+            var entity = world.Create(new CellProperties { CreatedMembrane = membrane },
+                new EntityMaterial { Materials = [shell, interior] },
+                new MicrobeShaderParameters
+                {
+                    PlayAnimations = true,
+                    DissolveAnimationSpeed = Constants.MEMBRANE_DISSOLVE_SPEED,
+                    RuptureLocation = 0.25f,
+                });
+
+            system.Update(0.08f / Constants.MEMBRANE_DISSOLVE_SPEED);
+            var site = shell.GetShaderParameter("ruptureSite").AsVector4();
+            AssertThat(site.X * site.Z + site.Y * site.W).IsGreater(0.0f);
+            AssertThat(interior.GetShaderParameter("dissolveValue").AsSingle()).IsEqual(0.0f);
+
+            system.Update(0.52f / Constants.MEMBRANE_DISSOLVE_SPEED);
+            AssertThat(shell.GetShaderParameter("ruptureSite").AsVector4() == site).IsTrue();
+            AssertThat(interior.GetShaderParameter("dissolveValue").AsSingle()).IsEqual(1.0f);
+            AssertThat(shell.GetShaderParameter("dissolveValue").AsSingle()).IsLess(1.0f);
+
+            entity.Get<MicrobeShaderParameters>() = default;
+            system.Update(0.01f);
+            AssertThat(shell.GetShaderParameter("ruptureSite").AsVector4() == Vector4.Zero).IsTrue();
+        }
+        finally
+        {
+            membrane.Free();
+        }
+    }
+
+    [TestCase]
     public void CorpseChunkCountScalesWithCellSize()
     {
         AssertThat(MicrobeDeathSystem.CalculateCorpseChunkCount(1))
@@ -83,7 +221,176 @@ public class MicrobeDeathSystemTests
     }
 
     [TestCase]
-    public void CorpseChunksContainExpectedAmountOfCompounds()
+    public void SpilledOrganelleHullsAreCachedAtTheCorrectScale()
+    {
+        foreach (var definition in SimulationParameters.Instance.GetAllOrganelles())
+        {
+            if (definition.PositionedExternally || !definition.TryGetGraphicsScene(null, out var scene))
+                continue;
+
+            string path = scene.LoadedScene.ResourcePath;
+            const float scale = Constants.DEFAULT_HEX_SIZE * 0.86f;
+            var large = OrganelleCollision.GetOrCreate(path, scale, 1200, 1);
+            var small = OrganelleCollision.GetOrCreate(path, scale * Constants.BACTERIA_CELL_SCALE, 1200, 1);
+            AssertThat(ReferenceEquals(large, OrganelleCollision.GetOrCreate(path, scale, 1200, 1))).IsTrue();
+            AssertThat(large.GetMass()).IsGreater(0.0f);
+            AssertThat(small.GetMass() / large.GetMass()).IsEqualApprox(0.125f, 0.01f);
+        }
+    }
+
+    [TestCase]
+    public void MitochondrionEndContactDependsOnOrientationAndImpartsSpin()
+    {
+        using var entities = ThriveWorld.Create();
+        using var world = PhysicalWorld.Create();
+        var shape = OrganelleCollision.GetOrCreate("res://assets/models/organelles/Mitochondrion.tscn",
+            Constants.DEFAULT_HEX_SIZE * 0.86f, 1200, 1);
+        using var obstacle = PhysicsShape.CreateSphere(0.18f);
+        var target = world.CreateStaticBody(obstacle, Vector3.Back * 0.88f, Quaternion.Identity);
+        target.SetEntityReference(entities.Create());
+        var body = world.CreateMovingBodyWithAxisLock(shape, Vector3.Left * 1.5f, Quaternion.Identity,
+            Vector3.Up, false);
+        body.SetEntityReference(entities.Create());
+        try
+        {
+            world.SetOnlyBodyVelocity(body, Vector3.Right * 3);
+            for (int i = 0; i < 36; ++i)
+                world.ProcessPhysics(1.0f / 60);
+
+            AssertThat(world.ReadBodyVelocity(body).AngularVelocity.Length()).IsGreater(0.2f);
+
+            world.DestroyBody(body);
+            body = world.CreateMovingBodyWithAxisLock(shape, Vector3.Left * 1.5f,
+                new Quaternion(Vector3.Up, MathF.PI / 2), Vector3.Up, false);
+            body.SetEntityReference(entities.Create());
+            world.SetOnlyBodyVelocity(body, Vector3.Right * 3);
+            for (int i = 0; i < 36; ++i)
+                world.ProcessPhysics(1.0f / 60);
+
+            AssertThat(world.ReadBodyVelocity(body).AngularVelocity.Length()).IsLess(0.01f);
+            AssertThat(world.ReadBodyPosition(body).Position.X).IsGreater(0.1f);
+        }
+        finally
+        {
+            world.DestroyBody(body);
+            world.DestroyBody(target);
+        }
+    }
+
+    [TestCase]
+    public void RuptureReleasesEdibleBodiesOnceAcrossSaveAndLoad()
+    {
+        using var world = new TestWorldSimulation();
+        using var death = new MicrobeDeathSystem(world, new DummySpawnSystem(), world.EntitySystem);
+        var game = new GameWorld(new WorldGenerationSettings());
+        death.SetWorld(game);
+        var parameters = SimulationParameters.Instance;
+        var species = new MicrobeSpecies(2, "Test", "scavenging")
+        {
+            IsBacteria = false,
+            MembraneType = parameters.GetMembrane("single"),
+            Colour = Colors.White,
+        };
+        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("mitochondrion"),
+            new Hex(0, 0), 0));
+        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("vacuole"), new Hex(1, 0), 0));
+        species.OnEdited();
+        SpawnHelpers.SpawnMicrobe(world, new DummyMicrobeSpawnEnvironment(), species, Vector3.Zero, false,
+            GameteType.All);
+        world.ProcessAll(0.1f);
+        var cell = new FirstEntityGrabber(new QueryDescription().WithAll<MicrobeSpeciesMember>(),
+            world.EntitySystem).Found;
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn");
+        var membrane = scene.Instantiate<Membrane>();
+        try
+        {
+            var hexes = ArrayPool<Vector2>.Shared.Rent(1);
+            hexes[0] = Vector2.Zero;
+            membrane.MembraneData = MembraneShapeGenerator.GetThreadSpecificGenerator().GenerateMicrobeShape(hexes, 1,
+                species.MembraneType, isBacteria: false);
+            cell.Get<CellProperties>().CreatedMembrane = membrane;
+            cell.Get<CompoundStorage>().Compounds.Compounds[Compound.Glucose] = 30;
+            cell.Get<Health>().CurrentHealth = 0;
+            death.BeforeUpdate(0.1f);
+            death.Update(0.1f);
+            world.ProcessAll(0.1f);
+
+            var chunks = new List<Entity>();
+            var query = new QueryDescription().WithAll<CompoundVenter, CompoundStorage>();
+            world.EntitySystem.Query(query, chunks.Add);
+            AssertThat(chunks.Count).IsEqual(0);
+            death.Update(0.9f);
+            world.ProcessAll(0.9f);
+            world.EntitySystem.Query(query, chunks.Add);
+            AssertThat(chunks.Count).IsEqual(1);
+
+            var manager = new ThriveArchiveManager();
+            using var data = new MemoryStream();
+            using var writer = new SArchiveMemoryWriter(data, manager, false);
+            manager.OnStartNewWrite(writer);
+            cell.Get<OrganelleContainer>().WriteToArchive(writer);
+            manager.OnFinishWrite(writer);
+            data.Position = 0;
+            using var reader = new SArchiveMemoryReader(data, manager);
+            manager.OnStartNewRead(reader);
+            var loaded = OrganelleContainerHelpers.ReadFromArchive(reader, OrganelleContainer.SERIALIZATION_VERSION);
+            manager.OnFinishRead(reader);
+            AssertThat(loaded.Release!.Spawned).IsEqual(1);
+            var pending = loaded.Release.Models[1];
+            var layout = loaded.Organelles!.Organelles;
+            AssertThat(ReferenceEquals(layout[0], pending) || ReferenceEquals(layout[1], pending)).IsTrue();
+            cell.Get<OrganelleContainer>() = loaded;
+            death.Update(0.6f);
+            world.ProcessAll(0.6f);
+            death.Update(1);
+            world.ProcessAll(1);
+            chunks.Clear();
+            world.EntitySystem.Query(query, chunks.Add);
+            AssertThat(chunks.Count).IsEqual(2);
+            AssertThat(chunks[0].Get<PathLoadedSceneVisuals>().ScenePath ==
+                chunks[1].Get<PathLoadedSceneVisuals>().ScenePath).IsFalse();
+
+            var scavenger = new Engulfer { EngulfingSize = 10, EngulfStorageSize = 10 };
+            var small = new Engulfer { EngulfingSize = 0.25f, EngulfStorageSize = 10 };
+            float glucose = 0;
+            foreach (var chunk in chunks)
+            {
+                AssertThat(scavenger.CanEngulfObject(1, chunk) == EngulfCheckResult.Ok).IsTrue();
+                AssertThat(small.CanEngulfObject(1, chunk) == EngulfCheckResult.TargetTooBig).IsTrue();
+                AssertThat(chunk.Get<Physics>().AngularVelocity.Length()).IsGreater(0.0f);
+                AssertThat(chunk.Get<WorldPosition>().Position.Y).IsEqual(0.0f);
+                AssertThat(chunk.Get<Physics>().Velocity.Y).IsEqual(0.0f);
+                AssertThat(chunk.Get<CompoundVenter>().DestroyOnEmpty).IsTrue();
+                glucose += chunk.Get<CompoundStorage>().Compounds.GetCompoundAmount(Compound.Glucose);
+            }
+
+            AssertThat(glucose).IsEqualApprox(loaded.Release.Compounds[Compound.Glucose], 0.0001f);
+            var eater = world.EntitySystem.Create(new CellProperties
+                {
+                    MembraneType = species.MembraneType,
+                    CreatedMembrane = membrane,
+                    ShapeCreated = true,
+                },
+                scavenger, new SpeciesMember(species), new WorldPosition(Vector3.Zero),
+                default(RenderPriorityOverride), default(MicrobeEventCallbacks));
+            CheckOrganellePhysics(world, game, chunks[0], eater);
+
+            using var engulfing = new EngulfingSystem(world, new DummySpawnSystem(), world.EntitySystem);
+            AssertThat(engulfing.CheckStartEngulfingOnCandidate(ref eater.Get<CellProperties>(),
+                ref eater.Get<Engulfer>(), ref eater.Get<SpeciesMember>(), eater, chunks[0])).IsTrue();
+            world.ProcessAll(0.1f);
+            AssertThat(chunks[0].Get<AttachedToEntity>().AttachedTo).IsEqual(eater);
+            AssertThat(chunks[0].Get<Engulfable>().PhagocytosisStep).IsEqual(PhagocytosisPhase.Ingestion);
+        }
+        finally
+        {
+            membrane.Free();
+        }
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void CorpseChunksContainExpectedAmountOfCompounds(bool bacterial)
     {
         using var world = new TestWorldSimulation();
         var spawnEnvironment = new DummyMicrobeSpawnEnvironment();
@@ -110,8 +417,11 @@ public class MicrobeDeathSystemTests
         foreach (var compound in simulationParameters.GetCloudCompounds())
             storage.Compounds.Compounds[compound.ID] = storedAmountPerCompound;
 
-        // Hack the hex count to make sure we get a lot of chunks.
+        // A large apparent layout should only produce extra chunks for a nucleated cell.
         ref var organelles = ref microbe.Get<OrganelleContainer>();
+        if (!bacterial)
+            organelles.Organelles!.SetBacterialShape(null);
+
         organelles.HexCount = 30;
 
         var spawnSystem = new DummySpawnSystem();
@@ -121,7 +431,7 @@ public class MicrobeDeathSystemTests
 
         var recorder = world.StartRecordingEntityCommands();
         MicrobeDeathSystem.SpawnCorpseChunks(ref organelles, storage.Compounds, spawnSystem, world, recorder,
-            Vector3.Zero, new Random(1), null, true);
+            Vector3.Zero, new Random(1), null, bacterial);
         world.FinishRecordingEntityCommands(recorder);
         world.ProcessAll(0.1f);
 
@@ -134,7 +444,7 @@ public class MicrobeDeathSystemTests
             throw new InvalidOperationException("No chunks spawned / found");
 
         // Calculate how much stuff will be released.
-        var expectedChunkCount = MicrobeDeathSystem.CalculateCorpseChunkCount(organelles.HexCount);
+        var expectedChunkCount = MicrobeDeathSystem.CalculateCorpseChunkCount(bacterial ? 1 : organelles.HexCount);
         var expectedAmounts = new Dictionary<Compound, float>();
         foreach (var compound in simulationParameters.GetCloudCompounds())
         {
@@ -280,6 +590,45 @@ public class MicrobeDeathSystemTests
             var chunkPhysics = chunk.Get<Physics>();
             AssertThat(chunkPosition.Y).IsEqualApprox(0.0f, 0.0001f);
             AssertThat(chunkPhysics.Velocity.Y).IsEqualApprox(0.0f, 0.0001f);
+        }
+    }
+
+    private static void CheckOrganellePhysics(TestWorldSimulation world, GameWorld game, Entity chunk, Entity cell)
+    {
+        using var shapes = new CollisionShapeLoaderSystem(world.EntitySystem);
+        shapes.Update(0.1f);
+        using var water = new FluidCurrentsSystem(world.EntitySystem, 0);
+        water.SetWorld(game);
+        using var physics = PhysicalWorld.Create();
+        using var controls = new PhysicsBodyControlSystem(physics, world.EntitySystem);
+        ref var state = ref chunk.Get<Physics>();
+        var position = chunk.Get<WorldPosition>();
+        var body = physics.CreateMovingBodyWithAxisLock(chunk.Get<PhysicsShapeHolder>().Shape!, position.Position,
+            position.Rotation, Vector3.Up, false);
+        body.SetEntityReference(chunk);
+        state.Body = body;
+        using var disc = PhysicsShape.CreateCylinder(0.5f, 0.85f);
+        var start = position.Position + state.Velocity.Normalized() * 2.25f;
+        var neighbour = physics.CreateMovingBodyWithAxisLock(disc, start, Quaternion.Identity, Vector3.Up, true);
+        neighbour.SetEntityReference(cell);
+        try
+        {
+            water.BeforeUpdate(0.1f);
+            water.Update(0.1f);
+            var impulse = chunk.Get<ManualPhysicsControl>().ImpulseToGive;
+            AssertThat(impulse.Length()).IsGreater(0.0f);
+            controls.Update(0.1f);
+            AssertThat(physics.ReadBodyVelocity(body).Velocity.DistanceTo(state.Velocity)).IsGreater(0.0001f);
+            for (int i = 0; i < 60; ++i)
+                physics.ProcessPhysics(1.0f / 60);
+
+            AssertThat(physics.ReadBodyPosition(neighbour).Position.DistanceTo(start)).IsGreater(0.01f);
+        }
+        finally
+        {
+            state.Body = null;
+            physics.DestroyBody(neighbour);
+            physics.DestroyBody(body);
         }
     }
 }

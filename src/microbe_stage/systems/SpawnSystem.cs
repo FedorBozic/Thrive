@@ -23,14 +23,25 @@ using Xoshiro.PRNG64;
 [RunsAfter(typeof(CountLimitedDespawnSystem))]
 public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
+
+    // Half the diagonal bounds every placement in a sector. Load the whole sector inside the simulation
+    // radius and remember it until the whole sector has left, including when its sample was empty.
+    private const float SectorReach = Constants.SPAWN_SECTOR_SIZE * 0.707107f;
+    private const float LoadDistance = Constants.MICROBE_SPAWN_RADIUS + Constants.DESPAWN_RADIUS_OFFSET - SectorReach;
+    private const float ForgetDistance = LoadDistance + 2 * SectorReach;
 
     private readonly QueryDescription spawnedQuery = new QueryDescription().WithAll<Spawned>();
+
+    private readonly List<MicrobeSpawner> residents = new();
+    private readonly List<(float DistanceSquared, Vector3 Centre)> newWater = new();
 
     /// <summary>
     ///   Used to check if a spawn position is likely bad and should be retried
     /// </summary>
     private readonly IsSpawnPositionBad badSpawnPositionCheck;
+
+    private HashSet<Vector2I> sampledWater = new();
 
     /// <summary>
     ///   Sets how often the spawn system runs and checks things
@@ -70,8 +81,7 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
     private float estimateEntityCount;
 
     /// <summary>
-    ///   Estimate count of existing spawn entities within the current spawn radius of the player;
-    ///   Used to prevent a "spawn belt" of densely spawned entities when the player doesn't move.
+    ///   Sectors already visited by the environmental spawners. Microbes have their own bounded record.
     /// </summary>
     private HashSet<Vector2I> coordinatesSpawned = new();
 
@@ -81,13 +91,14 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
 
     private int maxDifferentPositionsCheck = 10;
 
-    public SpawnSystem(IWorldSimulation worldSimulation, World world, IsSpawnPositionBad badSpawnPositionCheck) :
+    public SpawnSystem(IWorldSimulation worldSimulation, World world, IsSpawnPositionBad badSpawnPositionCheck,
+        XoShiRo256starstar? placementRandom = null) :
         base(world)
     {
         this.worldSimulation = worldSimulation;
         this.badSpawnPositionCheck = badSpawnPositionCheck;
 
-        random = new XoShiRo256starstar();
+        random = placementRandom ?? new XoShiRo256starstar();
 
         spawnTypes = new ShuffleBag<Spawner>(random);
     }
@@ -99,6 +110,8 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.SpawnSystem;
     public bool CanBeReferencedInArchive => true;
+
+    internal float PlayerRadius { get; set; }
 
     public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)
     {
@@ -121,6 +134,8 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
         instance.despawnElapsed = reader.ReadFloat();
         instance.random = reader.ReadObject<XoShiRo256starstar>();
         instance.coordinatesSpawned = reader.ReadObject<HashSet<Vector2I>>();
+        if (version >= 2)
+            instance.sampledWater = reader.ReadObject<HashSet<Vector2I>>();
 
         return instance;
     }
@@ -135,6 +150,7 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
         writer.Write(despawnElapsed);
         writer.WriteAnyRegisteredValueAsObject(random);
         writer.WriteObject(coordinatesSpawned);
+        writer.WriteObject(sampledWater);
     }
 
     public override void Update(in float delta)
@@ -163,6 +179,7 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
             estimateEntityCount = CallDespawnQuery();
 
             spawnTypes.RemoveAll(s => s.DestroyQueued);
+            residents.RemoveAll(s => s.DestroyQueued);
 
             SpawnAllTypes(ref spawnsLeftThisFrame);
         }
@@ -175,9 +192,8 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
     }
 
     /// <summary>
-    ///   Adds a new spawner. Sets up the spawn radius, this radius squared,
-    ///   and frequency fields based on the parameters of this
-    ///   function.
+    ///   Registers a spawner with its despawn range. Microbial densities are expected adult groups per
+    ///   sector. Multicellular, compound and chunk spawners retain per-attempt probabilities.
     /// </summary>
     public void AddSpawnType(Spawner spawner, float spawnDensity, int spawnRadius)
     {
@@ -185,7 +201,14 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
 
         spawner.Density = spawnDensity;
 
-        spawnTypes.Add(spawner);
+        if (spawner is MicrobeSpawner { Species: MicrobeSpecies } resident)
+        {
+            residents.Add(resident);
+        }
+        else
+        {
+            spawnTypes.Add(spawner);
+        }
     }
 
     /// <summary>
@@ -193,6 +216,9 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
     /// </summary>
     public void RemoveSpawnType(Spawner spawner)
     {
+        if (spawner is MicrobeSpawner resident && residents.Remove(resident))
+            return;
+
         spawnTypes.Remove(spawner);
     }
 
@@ -237,11 +263,12 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
     }
 
     /// <summary>
-    ///   Forgets all record of where clouds have spawned, so clouds can spawn anywhere.
+    ///   Forgets sampled water and cloud locations on a new patch or respawn.
     /// </summary>
     public void ClearSpawnCoordinates()
     {
         coordinatesSpawned.Clear();
+        sampledWater.Clear();
     }
 
     public void ReportPlayerPosition(Vector3 position)
@@ -268,6 +295,13 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
         // Update entity count estimate to keep this about up to date, this will be corrected within a few seconds
         // with the next spawn cycle to be exactly correct
         estimateEntityCount += entityWeight;
+    }
+
+    public bool IsSpawnAreaClear(Vector3 position, float radius)
+    {
+        float clearance = radius + Math.Max(MicrobeSpawner.MinimumClearance, PlayerRadius + 2);
+        return position.DistanceSquaredTo(playerPosition) >= clearance * clearance &&
+            !badSpawnPositionCheck(position, radius);
     }
 
     public bool IsUnderEntityLimitForReproducing()
@@ -483,13 +517,14 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
             }
         }
 
-        // Only spawn microbes around the player if below the threshold.
-        // This is to prioritize spawning in sectors.
+        SampleWater(playerCoordinatePoint.Item1, playerCoordinatePoint.Item2, ref spawnsLeftThisFrame);
+
+        // Only multicellular species still get additional attempts around a stationary player.
         float entitiesThreshold = Settings.Instance.MaxSpawnedEntities.Value *
             Constants.ENTITY_SPAWNING_AROUND_PLAYER_THRESHOLD;
         if (estimateEntityCount < entitiesThreshold)
         {
-            SpawnMicrobesAroundPlayer(playerPosition, ref spawnsLeftThisFrame);
+            SpawnMulticellularAroundPlayer(playerPosition, ref spawnsLeftThisFrame);
         }
     }
 
@@ -543,7 +578,82 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
             debugOverlay.ReportSpawns(spawns);
     }
 
-    private void SpawnMicrobesAroundPlayer(Vector3 playerLocation, ref float spawnsLeftThisFrame)
+    /// <summary>
+    ///   Sample the initial field and newly reached water once. During play movement, division and death
+    ///   change the local census naturally. Waiting or turning back at a sector edge gives no extra rolls.
+    /// </summary>
+    private void SampleWater(int centreX, int centreZ, ref float spawnsLeftThisFrame)
+    {
+        if (residents.Count == 0)
+            return;
+
+        const int reach = (int)(LoadDistance / Constants.SPAWN_SECTOR_SIZE + 0.5f);
+        sampledWater.RemoveWhere(OutsideSimulation);
+        newWater.Clear();
+
+        for (int z = centreZ - reach; z <= centreZ + reach; ++z)
+        {
+            for (int x = centreX - reach; x <= centreX + reach; ++x)
+            {
+                var centre = new Vector3(x * Constants.SPAWN_SECTOR_SIZE, 0, z * Constants.SPAWN_SECTOR_SIZE);
+                float distance = centre.DistanceSquaredTo(playerPosition);
+                if (distance <= LoadDistance * LoadDistance && sampledWater.Add(new Vector2I(x, z)))
+                    newWater.Add((distance, centre));
+            }
+        }
+
+        // Prefill from the centre outwards. Keep the queue bounded even for extreme custom densities.
+        newWater.Sort(static (a, b) => a.DistanceSquared.CompareTo(b.DistanceSquared));
+        int capacity = Settings.Instance.MaxSpawnedEntities.Value - (int)MathF.Ceiling(estimateEntityCount) -
+            queuedSpawns.Count;
+        float spawned = 0;
+        foreach (var (_, centre) in newWater)
+        {
+            int start = random.Next(residents.Count);
+            for (int i = 0; i < residents.Count && capacity > 0; ++i)
+            {
+                var resident = residents[(start + i) % residents.Count];
+                int groups = MicrobeSpawner.SampleGroups(resident.Density, random, capacity);
+                capacity -= groups;
+
+                while (groups > 0)
+                {
+                    if (!TryPlaceGroup(resident, centre, out var position))
+                        break;
+
+                    var queue = resident.Spawn(worldSimulation, position, this, groups, random, out int used);
+                    groups -= used;
+                    spawned += ProcessSpawnQueue(queue, ref spawnsLeftThisFrame);
+                }
+            }
+        }
+
+        if (spawned > 0 && DebugOverlays.Instance.PerformanceMetricsVisible)
+            DebugOverlays.Instance.ReportSpawns(spawned);
+    }
+
+    private bool OutsideSimulation(Vector2I sector)
+    {
+        var centre = new Vector3(sector.X * Constants.SPAWN_SECTOR_SIZE, 0, sector.Y * Constants.SPAWN_SECTOR_SIZE);
+        return centre.DistanceSquaredTo(playerPosition) > ForgetDistance * ForgetDistance;
+    }
+
+    private bool TryPlaceGroup(MicrobeSpawner resident, Vector3 centre, out Vector3 position)
+    {
+        float radius = resident.TerrainCollisionRadius;
+        for (int i = 0; i < maxDifferentPositionsCheck; ++i)
+        {
+            position = centre + new Vector3(random.NextSingle() - 0.5f, 0, random.NextSingle() - 0.5f) *
+                Constants.SPAWN_SECTOR_SIZE;
+            if (IsSpawnAreaClear(position, radius))
+                return true;
+        }
+
+        position = default;
+        return false;
+    }
+
+    private void SpawnMulticellularAroundPlayer(Vector3 playerLocation, ref float spawnsLeftThisFrame)
     {
         var angle = random.NextSingle() * 2 * MathF.PI;
 
@@ -598,6 +708,12 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
         if (spawnQueue == null)
             return spawns;
 
+        return ProcessSpawnQueue(spawnQueue, ref spawnsLeftThisFrame);
+    }
+
+    private float ProcessSpawnQueue(SpawnQueue spawnQueue, ref float spawnsLeftThisFrame)
+    {
+        float spawns = 0;
         bool finished = false;
 
         while (spawnsLeftThisFrame > 0)
@@ -614,7 +730,7 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
 
             spawnQueue.RunConfigurationAfterSpawn(recorder, current, playerPosition);
 
-            AddSpawnedComponent(current, recorder, weight, spawnType);
+            AddSpawnedComponent(current, recorder, weight, spawnQueue.RelatedSpawnType);
             SpawnHelpers.FinalizeEntitySpawn(recorder, worldSimulation);
 
             spawns += weight;

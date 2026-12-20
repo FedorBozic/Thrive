@@ -15,7 +15,7 @@ using Systems;
 /// </summary>
 public struct CellProperties : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 6;
 
     /// <summary>
     ///   Base colour of the cell. This is used when initializing organelles as it would otherwise be difficult to
@@ -29,6 +29,7 @@ public struct CellProperties : IArchivableComponent
 
     public MembraneType MembraneType;
     public float MembraneRigidity;
+    public MorphologySettings Morphology;
 
     /// <summary>
     ///   The temperature the cell is currently at. Used, for example, by <see cref="MicrobeHeatAccumulationSystem"/>
@@ -67,6 +68,7 @@ public struct CellProperties : IArchivableComponent
         MembraneRigidity = initialDefinition.MembraneRigidity;
         CreatedMembrane = null;
         IsBacteria = initialDefinition.IsBacteria;
+        Morphology = (initialDefinition as MicrobeSpecies)?.Morphology ?? default;
 
         // These are initialized later
         UnadjustedRadius = 0;
@@ -90,6 +92,7 @@ public struct CellProperties : IArchivableComponent
         writer.Write(Temperature);
         writer.Write(IsBacteria);
         writer.Write(HeatInitialized);
+        Morphology.Write(writer);
     }
 }
 
@@ -128,6 +131,8 @@ public static class CellPropertiesHelpers
             Temperature = reader.ReadFloat(),
             IsBacteria = reader.ReadBool(),
             HeatInitialized = reader.ReadBool(),
+            Morphology = version >= 2 ?
+                MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6) : default,
         };
     }
 
@@ -252,10 +257,38 @@ public static class CellPropertiesHelpers
             spawnPosition, true, (null, 0), recorder, out var copyEntity, out var copyEntityCompounds,
             multicellularSpawnState, sex, false);
 
-        recorder.Add(copyEntity, new CellDivisionCollisionDisabler
+        if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, ColonySize: > 1 } bacteria &&
+            !entity.Has<PlayerMarker>())
         {
-            IgnoredCollisionWith = entity,
-        });
+            var members = entity.Has<MicrobeColony>() ? entity.Get<MicrobeColony>().ColonyMembers : null;
+            if (members == null)
+                recorder.Add(entity, new MicrobeColony(true, entity, entity.Get<MicrobeControl>().State));
+
+            var (offset, neighbour) = MicrobeColonyHelpers.BacterialGrowthOffset(bacteria, members);
+            var start = offset.Lerp(neighbour, 0.32f);
+            spawnPosition += position.Rotation * start;
+            recorder.Set(copyEntity, PhysicsHelpers.CreatePhysicsForMicrobe(true));
+            recorder.Add(copyEntity, new AttachedToEntity(entity, offset, Quaternion.Identity));
+            recorder.Add(copyEntity, new DelayedMicrobeColony(entity, members?.Length ?? 1));
+            var scale = Vector3.One * Constants.BACTERIA_CELL_SCALE;
+            var initialScale = scale * 0.55f;
+            recorder.Set(copyEntity, new SpatialInstance { VisualScale = initialScale, ApplyVisualScale = true });
+            recorder.Add(copyEntity, new SpatialAnimation
+            {
+                InitialPosition = start,
+                FinalPosition = offset,
+                InitialScale = initialScale,
+                FinalScale = scale,
+                AnimationTime = 0.7f,
+            });
+        }
+        else
+        {
+            recorder.Add(copyEntity, new CellDivisionCollisionDisabler
+            {
+                IgnoredCollisionWith = entity,
+            });
+        }
 
         // Since the daughter spawns right next to the cell, it should face the same way to avoid colliding.
         // This probably wastes a bit of memory but should be fine to overwrite the WorldPosition component like
@@ -541,6 +574,13 @@ public static class CellPropertiesHelpers
         // Copy new cell type properties
         cellProperties.MembraneType = newDefinition.MembraneType;
         cellProperties.IsBacteria = newDefinition.IsBacteria;
+        cellProperties.Morphology = (newDefinition as MicrobeSpecies)?.Morphology ?? default;
+        if (newDefinition is MicrobeSpecies microbe && entity.Has<CompoundAbsorber>())
+        {
+            entity.Get<CompoundAbsorber>().AbsorptionRate = newDefinition.MembraneType.ResourceAbsorptionFactor *
+                microbe.Physiology.UptakeFactor;
+        }
+
         cellProperties.Colour = newDefinition.Colour;
         cellProperties.MembraneRigidity = newDefinition.MembraneRigidity;
 
@@ -601,6 +641,12 @@ public static class CellPropertiesHelpers
 
     public static float CalculateSurfaceAreaToVolume(this ref CellProperties cellProperties, int hexCount)
     {
+        if (cellProperties.IsBacteria)
+        {
+            var shape = cellProperties.Morphology;
+            return shape.SurfaceArea / shape.Volume;
+        }
+
         return cellProperties.UnadjustedRadius / hexCount;
     }
 

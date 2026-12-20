@@ -58,6 +58,7 @@ public class EditorAutoEvoRun : AutoEvoRun
         }
 
         steps.Enqueue(populationCalculation);
+        steps.Enqueue(new LambdaStep(result => result.ResourceUse.ResolveDensities(Parameters.World, result)));
 
         if (ApplyPlayerPopulationChangeClamp)
         {

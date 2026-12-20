@@ -53,6 +53,12 @@ public partial class PlayerMicrobeInput : NodeWithInput
         KeyPromptHelper.InputTypeChanged -= OnSwitchedInputTypes;
     }
 
+    [RunOnKeyDown("g_toggle_chemical_view")]
+    public void ToggleChemicalView()
+    {
+        stage.Clouds.ToggleChemicalView();
+    }
+
     [RunOnKeyDown("g_hold_forward")]
     public void ToggleAutoMove()
     {

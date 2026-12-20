@@ -75,8 +75,8 @@ public class PhotosynthesisProductionEffect : IWorldEffect
             if (patch.SpeciesInPatch.Count < 1)
                 continue;
 
-            float oxygenBalance = 0;
-            float co2Balance = 0;
+            double oxygenBalance = 0;
+            double co2Balance = 0;
 
             foreach (var species in patch.SpeciesInPatch)
             {
@@ -134,10 +134,10 @@ public class PhotosynthesisProductionEffect : IWorldEffect
             changesToApply.Clear();
 
             if (oxygenBalance != 0)
-                changesToApply[Compound.Oxygen] = oxygenBalance;
+                changesToApply[Compound.Oxygen] = (float)oxygenBalance;
 
             if (co2Balance != 0)
-                changesToApply[Compound.Carbondioxide] = co2Balance;
+                changesToApply[Compound.Carbondioxide] = (float)co2Balance;
 
             if (changesToApply.Count > 0)
                 patch.Biome.ApplyLongTermCompoundChanges(patch.BiomeTemplate, changesToApply, cloudSizes);

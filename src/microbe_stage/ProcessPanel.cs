@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Godot;
 
 /// <summary>
@@ -21,14 +22,26 @@ public partial class ProcessPanel : CustomWindow
 
     [Export]
     private Label multicellularExplanationLabel = null!;
+
+    [Export]
+    private ShaderMaterial? glassMaterial;
+
+    [Export]
+    private ScrollContainer? fitOnFirstOpen;
 #pragma warning restore CA2213
 
+    private (Vector2 Direction, Vector4 Pane) viewOffset;
     private bool isMicrobe;
 
     [Signal]
     public delegate void ToggleProcessPressedEventHandler(ChemicalEquation equation, bool enabled);
 
     public IEnumerable<IProcessDisplayInfo>? ShownData { get; set; }
+
+    public System.Action<IProcessDisplayInfo, int>? InspectProcess
+    {
+        set => processList.InspectProcess = value;
+    }
 
     public bool IsMicrobe
     {
@@ -67,7 +80,19 @@ public partial class ProcessPanel : CustomWindow
         if (!IsVisibleInTree())
             return;
 
+        if (glassMaterial != null)
+            HudGlassReflection.Update(this, glassMaterial, ref viewOffset);
+
         processList.ProcessesToShow = ShownData;
+
+        // Wait for live equations to lay out before fitting. Later changes respect the player's window size.
+        if (fitOnFirstOpen != null && processList.GetChildCount() > 0 && processList.GetCombinedMinimumSize().Y > 0)
+        {
+            var content = processList.GetParent<Control>().GetCombinedMinimumSize().Y;
+            var height = Size.Y - fitOnFirstOpen.Size.Y + content;
+            Size = new Vector2(Size.X, MathF.Min(Size.Y, height));
+            fitOnFirstOpen = null;
+        }
     }
 
     public void OnHelpButtonPressed()

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using AutoEvo;
 using Godot;
 using Nito.Collections;
 using SharedBase.Archive;
@@ -10,7 +11,7 @@ using SharedBase.Archive;
 /// </summary>
 public class Patch : IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     // Needed for translation extraction
     // ReSharper disable ArrangeObjectCreationWhenTypeEvident
@@ -28,7 +29,7 @@ public class Patch : IArchivable
     ///   The gameplay adjusted populations (only if set for a species, otherwise missing).
     ///   <see cref="GetSpeciesGameplayPopulation"/>
     /// </summary>
-    private readonly Dictionary<Species, long> gameplayPopulations = new();
+    private readonly Dictionary<Species, double> gameplayPopulations = new();
 
     private Deque<PatchSnapshot> history = [];
 
@@ -58,7 +59,7 @@ public class Patch : IArchivable
     }
 
     private Patch(LocalizedString name, int id, Biome biomeTemplate, PatchSnapshot currentSnapshot,
-        Dictionary<Species, long> gameplayPopulations)
+        Dictionary<Species, double> gameplayPopulations)
     {
         Name = name;
         ID = id;
@@ -117,7 +118,7 @@ public class Patch : IArchivable
     /// <summary>
     ///   List of all species and their populations in this patch
     /// </summary>
-    public Dictionary<Species, long> SpeciesInPatch => currentSnapshot.SpeciesInPatch;
+    public Dictionary<Species, double> SpeciesInPatch => currentSnapshot.SpeciesInPatch;
 
     public BiomeConditions Biome => currentSnapshot.Biome;
 
@@ -195,7 +196,7 @@ public class Patch : IArchivable
 
     public static Patch ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         // Read all required fields from archive before Patch initialization
@@ -203,7 +204,7 @@ public class Patch : IArchivable
         var id = reader.ReadInt32();
         var biomeTemplate = reader.ReadObject<Biome>();
         var currentSnapshot = reader.ReadObject<PatchSnapshot>();
-        var gameplayPopulations = reader.ReadObject<Dictionary<Species, long>>();
+        var gameplayPopulations = reader.ReadObject<Dictionary<Species, double>>();
 
         if (version <= 1)
         {
@@ -345,8 +346,11 @@ public class Patch : IArchivable
     ///   Adds a new species to this patch. May only be called after auto-evo has ran.
     /// </summary>
     /// <returns>True when added. False if the species was already in this patch</returns>
-    public bool AddSpecies(Species species, long population)
+    public bool AddSpecies(Species species, double population)
     {
+        if (!double.IsFinite(population) || population < 0)
+            throw new ArgumentOutOfRangeException(nameof(population));
+
         if (currentSnapshot.SpeciesInPatch.ContainsKey(species))
             return false;
 
@@ -380,13 +384,46 @@ public class Patch : IArchivable
     ///   Updates a species population in this patch. Should only be called by auto-evo applying the results.
     /// </summary>
     /// <returns>True on success</returns>
-    public bool UpdateSpeciesSimulationPopulation(Species species, long newPopulation)
+    public bool UpdateSpeciesSimulationPopulation(Species species, double newPopulation)
     {
+        if (!double.IsFinite(newPopulation) || newPopulation < 0)
+            throw new ArgumentOutOfRangeException(nameof(newPopulation));
+
         if (!currentSnapshot.SpeciesInPatch.ContainsKey(species))
             return false;
 
         currentSnapshot.SpeciesInPatch[species] = newPopulation;
         return true;
+    }
+
+    /// <summary>
+    ///   Standing abundance in cells per microlitre for microbes.
+    /// </summary>
+    public double GetSpeciesDensity(Species species)
+    {
+        return GetSpeciesSimulationPopulation(species);
+    }
+
+    /// <summary>
+    ///   Transfer a concentration between habitats. Natural transport may dilute the arrival.
+    /// </summary>
+    public void MovePopulationTo(Patch destination, Species species, double requested, double delivery = 1)
+    {
+        if (!double.IsFinite(requested) || requested < 0)
+            throw new ArgumentOutOfRangeException(nameof(requested));
+
+        if (!double.IsFinite(delivery) || delivery is < 0 or > 1)
+            throw new ArgumentOutOfRangeException(nameof(delivery));
+
+        double source = GetSpeciesSimulationPopulation(species);
+        double moved = Math.Min(source, requested);
+        if (moved <= 0 || destination == this)
+            return;
+
+        double total = destination.GetSpeciesDensity(species) + moved * delivery;
+        UpdateSpeciesSimulationPopulation(species, source - moved);
+        if (!destination.UpdateSpeciesSimulationPopulation(species, total))
+            destination.AddSpecies(species, total);
     }
 
     /// <summary>
@@ -403,7 +440,7 @@ public class Patch : IArchivable
     /// </remarks>
     /// <param name="species">The species to get the population for</param>
     /// <returns>The population amount</returns>
-    public long GetSpeciesSimulationPopulation(Species species)
+    public double GetSpeciesSimulationPopulation(Species species)
     {
         if (!currentSnapshot.SpeciesInPatch.TryGetValue(species, out var population))
             return 0;
@@ -422,7 +459,7 @@ public class Patch : IArchivable
     /// </remarks>
     /// <param name="species">The species to get the population for</param>
     /// <returns>The gameplay population, or if not set the simulation population</returns>
-    public long GetSpeciesGameplayPopulation(Species species)
+    public double GetSpeciesGameplayPopulation(Species species)
     {
         if (gameplayPopulations.TryGetValue(species, out var population))
             return population;
@@ -442,8 +479,11 @@ public class Patch : IArchivable
     ///   </para>
     /// </remarks>
     /// <returns>True on success</returns>
-    public bool UpdateSpeciesGameplayPopulation(Species species, long newPopulation)
+    public bool UpdateSpeciesGameplayPopulation(Species species, double newPopulation)
     {
+        if (!double.IsFinite(newPopulation) || newPopulation < 0)
+            throw new ArgumentOutOfRangeException(nameof(newPopulation));
+
         if (!currentSnapshot.SpeciesInPatch.ContainsKey(species))
             return false;
 
@@ -496,9 +536,24 @@ public class Patch : IArchivable
                 return GetAmbientCompoundInSnapshot(snapshot, compound, CompoundAmountType.Biome) * 100;
             }
 
+            case Compound.Hydrogen:
+            {
+                // Dissolved concentration in µM. Local geology supplies it after template generation.
+                var source = amountType == CompoundAmountType.Template ? CompoundAmountType.Biome : amountType;
+                return snapshot.Biome.TryGetCompound(compound, source, out var hydrogen) ? hydrogen.Ambient : 0;
+            }
+
             case Compound.Radiation:
-            case Compound.Iron:
                 return GetTotalChunkCompoundAmountInSnapshot(snapshot, compound);
+            case Compound.Iron:
+            {
+                // Older patches may only have particulate iron.
+                var conditions = amountType == CompoundAmountType.Template ? BiomeTemplate.Conditions : snapshot.Biome;
+                var source = amountType == CompoundAmountType.Template ? CompoundAmountType.Biome : amountType;
+                conditions.TryGetCompound(compound, source, out var dissolved);
+                return dissolved.Density * dissolved.Amount + GetTotalChunkCompoundAmountInSnapshot(snapshot, compound);
+            }
+
             default:
             {
                 BiomeCompoundProperties amount;
@@ -531,7 +586,7 @@ public class Patch : IArchivable
         {
             var chunk = snapshot.Biome.Chunks[chunkKey];
 
-            if (chunk.Compounds == null)
+            if (chunk.EasterEgg || chunk.Compounds == null)
                 continue;
 
             if (chunk.Density > 0 && chunk.Compounds.TryGetValue(compound, out var chunkCompound))
@@ -811,11 +866,16 @@ public class Patch : IArchivable
 /// </summary>
 public class PatchSnapshot : ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 8;
+
+    // Iron stock units deposited by photoferrotrophs in this interval.
+    public double FerricPrecipitate;
+
+    public OrganicReservoir.Stock OrganicMatter = OrganicReservoir.Primordial;
 
     public double TimePeriod;
 
-    public Dictionary<Species, long> SpeciesInPatch = new();
+    public Dictionary<Species, double> SpeciesInPatch = new();
     public Dictionary<Species, SpeciesInfo> RecordedSpeciesInfo = new();
 
     public BiomeConditions Biome;
@@ -824,6 +884,11 @@ public class PatchSnapshot : ICloneable, IArchivable
     public List<GameEventDescription> EventsLog = [];
 
     public Dictionary<PatchEventTypes, PatchEventProperties> ActivePatchEvents = new();
+
+    // Reactive Fe(III) in pmol/µL, separate from this interval's photo-oxidation event.
+    internal double ReactiveFerric;
+    internal double HydrogenInput;
+    internal HabitatSupport Support;
 
     public PatchSnapshot(BiomeConditions biome, string? background)
     {
@@ -845,19 +910,31 @@ public class PatchSnapshot : ICloneable, IArchivable
 
     public static PatchSnapshot ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
-        return new PatchSnapshot(reader.ReadObject<BiomeConditions>(), reader.ReadString())
+        var snapshot = new PatchSnapshot(reader.ReadObject<BiomeConditions>(), reader.ReadString())
         {
             TimePeriod = reader.ReadDouble(),
-            SpeciesInPatch = reader.ReadObject<Dictionary<Species, long>>(),
+            SpeciesInPatch = reader.ReadObject<Dictionary<Species, double>>(),
             RecordedSpeciesInfo = reader.ReadObject<Dictionary<Species, SpeciesInfo>>(),
             EventsLog = reader.ReadObject<List<GameEventDescription>>(),
             ActivePatchEvents = version <= 1 ?
                 new Dictionary<PatchEventTypes, PatchEventProperties>() :
                 reader.ReadObject<Dictionary<PatchEventTypes, PatchEventProperties>>(),
+
+            // An existing ecosystem must not receive a new primordial supply on load.
+            OrganicMatter = version < 3 ? default :
+                new OrganicReservoir.Stock(reader.ReadDouble(), reader.ReadDouble()),
+            FerricPrecipitate = version < 4 ? 0 : reader.ReadDouble(),
+            ReactiveFerric = version < 5 ? 0 : reader.ReadDouble(),
+            Support = version < 5 ? default :
+                new HabitatSupport(reader.ReadBool(), reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble(),
+                    reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble()),
+            HydrogenInput = reader.ReadDouble(),
         };
+
+        return snapshot;
     }
 
     public void WriteToArchive(ISArchiveWriter writer)
@@ -869,6 +946,19 @@ public class PatchSnapshot : ICloneable, IArchivable
         writer.WriteObject(RecordedSpeciesInfo);
         writer.WriteObject(EventsLog);
         writer.WriteObject(ActivePatchEvents);
+        writer.Write(OrganicMatter.Dissolved);
+        writer.Write(OrganicMatter.Particulate);
+        writer.Write(FerricPrecipitate);
+        writer.Write(ReactiveFerric);
+        writer.Write(Support.Assessed);
+        writer.Write(Support.Density);
+        writer.Write(Support.Iron);
+        writer.Write(Support.Sulfide);
+        writer.Write(Support.Dissolved);
+        writer.Write(Support.Particulate);
+        writer.Write(Support.Phosphate);
+        writer.Write(Support.Hydrogen);
+        writer.Write(HydrogenInput);
     }
 
     public void ReplaceSpecies(Species old, Species newSpecies)
@@ -894,7 +984,12 @@ public class PatchSnapshot : ICloneable, IArchivable
         var result = new PatchSnapshot((BiomeConditions)Biome.Clone(), Background)
         {
             TimePeriod = TimePeriod,
-            SpeciesInPatch = new Dictionary<Species, long>(SpeciesInPatch),
+            OrganicMatter = OrganicMatter,
+            FerricPrecipitate = FerricPrecipitate,
+            ReactiveFerric = ReactiveFerric,
+            HydrogenInput = HydrogenInput,
+            Support = Support,
+            SpeciesInPatch = new Dictionary<Species, double>(SpeciesInPatch),
             RecordedSpeciesInfo = new Dictionary<Species, SpeciesInfo>(RecordedSpeciesInfo),
 
             // It seems like a collection expression here allocates more temporary memory, so it is not used.

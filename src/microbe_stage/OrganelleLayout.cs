@@ -27,6 +27,8 @@ public class OrganelleLayout<T> : HexLayout<T>, IArchivable, IReadOnlyOrganelleL
 
     public IReadOnlyList<T> Organelles => ExistingHexes;
 
+    public BacterialGeometry? BacterialGeometry { get; private set; }
+
     public int HexCount => ExistingHexes.Sum(h => h.Definition.HexCount);
 
     /// <summary>
@@ -57,6 +59,16 @@ public class OrganelleLayout<T> : HexLayout<T>, IArchivable, IReadOnlyOrganelleL
             throw new NotSupportedException();
 
         writer.WriteObject((IArchivable)obj);
+    }
+
+    public void SetBacterialShape(MorphologySettings? shape)
+    {
+        if (BacterialGeometry?.Shape == shape)
+            return;
+
+        BacterialGeometry = shape.HasValue ? new BacterialGeometry(shape.Value) : null;
+        foreach (var system in ExistingHexes)
+            system.BacterialGeometry = BacterialGeometry;
     }
 
     public void WriteToArchive(ISArchiveWriter writer)
@@ -240,7 +252,7 @@ public class OrganelleLayout<T> : HexLayout<T>, IArchivable, IReadOnlyOrganelleL
     /// <returns>Cloned instance with deep copied organelle instances</returns>
     public OrganelleLayout<T> Clone()
     {
-        var result = new OrganelleLayout<T>();
+        var result = new OrganelleLayout<T> { BacterialGeometry = BacterialGeometry };
 
         foreach (var existingHex in ExistingHexes)
         {
@@ -257,7 +269,14 @@ public class OrganelleLayout<T> : HexLayout<T>, IArchivable, IReadOnlyOrganelleL
     /// </summary>
     internal void AddAutoEvoAttemptOrganelle(T organelle)
     {
+        organelle.BacterialGeometry = BacterialGeometry;
         ExistingHexes.Add(organelle);
+    }
+
+    protected override void OnItemAdded(T hex)
+    {
+        hex.BacterialGeometry = BacterialGeometry;
+        base.OnItemAdded(hex);
     }
 
     /// <summary>

@@ -14,7 +14,7 @@
     ],
     "Compounds": {
       "Carbondioxide": 0.15,
-      "Iron": 0.0001
+      "Iron": 0.000005
     },
     "Probability": 0.3,
     "VisualEffect": "MeteorIronImpact"
@@ -39,7 +39,7 @@
     ],
     "Compounds": {
       "Carbondioxide": 0.15,
-      "Hydrogensulfide": 0.002
+      "Hydrogensulfide": 0.000008
     },
     "Probability": 0.1,
     "VisualEffect": "MeteorSulfurImpact"
@@ -58,7 +58,7 @@
     "Chunks": [],
     "Compounds": {
       "Carbondioxide": 0.15,
-      "Glucose": 0.0002
+      "Glucose": 0.000004
     },
     "Probability": 0.15,
     "VisualEffect": "MeteorGlucoseImpact"

@@ -33,9 +33,12 @@ public partial class KeyPrompt : CenterContainer
 #pragma warning disable CA2213
     protected TextureRect? primaryIcon;
     protected TextureRect secondaryIcon = null!;
-#pragma warning restore CA2213
 
     private const float SmallPrimaryIconScale = 0.45f;
+
+    [Export]
+    private Label? badgeLabel;
+#pragma warning restore CA2213
 
     private string actionName = string.Empty;
     private StringName? resolvedActionName;
@@ -119,13 +122,14 @@ public partial class KeyPrompt : CenterContainer
             return;
         }
 
+        var indicator = badgeLabel is { Visible: true } ? (Control)badgeLabel : primaryIcon!;
         if (resolvedActionName == null || !Input.IsActionPressed(resolvedActionName))
         {
-            primaryIcon!.SelfModulate = UnpressedColour;
+            indicator.SelfModulate = UnpressedColour;
         }
         else
         {
-            primaryIcon!.SelfModulate = PressedColour;
+            indicator.SelfModulate = PressedColour;
         }
     }
 
@@ -144,7 +148,7 @@ public partial class KeyPrompt : CenterContainer
         if (primaryIcon == null)
             return;
 
-        var size = Size;
+        var size = badgeLabel != null ? new Vector2(16, 16) : Size;
         primaryIcon.CustomMinimumSize = useSmallPrimaryIcon ? size * SmallPrimaryIconScale : size;
         secondaryIcon.CustomMinimumSize = size;
     }
@@ -171,6 +175,18 @@ public partial class KeyPrompt : CenterContainer
             return;
 
         ApplySize();
+
+        if (badgeLabel != null)
+        {
+            badgeLabel.Text = GetBadgeText();
+            badgeLabel.Visible = badgeLabel.Text.Length > 0;
+            primaryIcon.Visible = !badgeLabel.Visible;
+            if (badgeLabel.Visible)
+            {
+                secondaryIcon.Visible = false;
+                return;
+            }
+        }
 
         if (string.IsNullOrEmpty(ActionName))
         {
@@ -199,6 +215,23 @@ public partial class KeyPrompt : CenterContainer
                 secondaryIcon.Visible = false;
             }
         }
+    }
+
+    private string GetBadgeText()
+    {
+        if (resolvedActionName == null || KeyPromptHelper.InputMethod != ActiveInputMethod.Keyboard)
+            return string.Empty;
+
+        foreach (var binding in InputMap.ActionGetEvents(resolvedActionName))
+        {
+            if (binding is InputEventMouseButton)
+                break;
+
+            if (binding is InputEventKey key)
+                return new SpecifiedInputKey(key).ToString();
+        }
+
+        return string.Empty;
     }
 
     private void OnIconsChanged(object? sender, EventArgs args)

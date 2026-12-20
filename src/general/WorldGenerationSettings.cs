@@ -336,6 +336,9 @@ public class WorldGenerationSettings : IArchivable
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.WorldGenerationSettings;
     public bool CanBeReferencedInArchive => true;
 
+    // Lab-only input to initial placement. Saves already store the resulting map and starting population.
+    internal bool PreferSunlitWater { get; init; }
+
     public static WorldGenerationSettings ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         if (version is > SERIALIZATION_VERSION or <= 0)

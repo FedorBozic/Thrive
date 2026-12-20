@@ -154,14 +154,14 @@ public static class MicrobeInternalCalculations
         return new Vector3((int)weightedSum.X, weightedSum.Y, (int)weightedSum.Z);
     }
 
-    public static float GetTotalNominalCapacity(IEnumerable<OrganelleTemplate> organelles,
+    public static float GetTotalNominalCapacity(IReadOnlyList<OrganelleTemplate> organelles,
         float totalSpecializationBonus, StorageValueBreakdown? breakdown = null)
     {
         float capacity = 0;
-        foreach (var organelle in organelles)
+        for (int i = 0; i < organelles.Count; ++i)
         {
-            capacity += GetNominalCapacityForOrganelle(organelle.Definition, organelle.Upgrades,
-                totalSpecializationBonus, breakdown);
+            var organelle = organelles[i];
+            capacity += GetNominalCapacityForOrganelle(organelle, totalSpecializationBonus, breakdown);
         }
 
         return capacity;
@@ -186,6 +186,30 @@ public static class MicrobeInternalCalculations
         var count = organelles.Count;
 
         // Update the variant of this logic in UpdateSpecificCapacities if changes are made
+        if (count > 0 && organelles[0].BacterialGeometry is { } geometry)
+        {
+            if (breakdown != null)
+            {
+                breakdown.BacterialGeometry = geometry;
+                breakdown.StorageFactor = totalSpecializationBonus;
+            }
+
+            // Template capacities are offsets from the nominal ATP pool. They may be negative.
+            float standard = SimulationParameters.GetCompound(Compound.ATP).BacterialStorage!.Capacity(geometry, 1);
+            foreach (var definition in SimulationParameters.Instance.GetAllCompounds().Values)
+            {
+                if (definition.BacterialStorage is not { } profile || definition.ID == Compound.ATP)
+                    continue;
+
+                float offset = profile.Capacity(geometry, totalSpecializationBonus) -
+                    standard * totalSpecializationBonus;
+                capacities[definition.ID] = capacities.GetValueOrDefault(definition.ID) + offset;
+                breakdown?.AddOffset(definition.ID, profile.Capacity(geometry, 1) - standard, offset);
+            }
+
+            return;
+        }
+
         for (int i = 0; i < count; ++i)
         {
             var organelle = organelles[i];
@@ -217,6 +241,20 @@ public static class MicrobeInternalCalculations
         compoundBag.ClearSpecificCapacities();
 
         int count = organelles.Count;
+        if (count > 0 && organelles[0].BacterialGeometry is { } geometry)
+        {
+            foreach (var definition in SimulationParameters.Instance.GetAllCompounds().Values)
+            {
+                if (definition.BacterialStorage is { } profile)
+                {
+                    compoundBag.SetCompoundCapacity(definition.ID,
+                        profile.Capacity(geometry, totalSpecializationBonus));
+                }
+            }
+
+            return;
+        }
+
         for (int i = 0; i < count; ++i)
         {
             var organelle = organelles[i];
@@ -230,25 +268,40 @@ public static class MicrobeInternalCalculations
         }
     }
 
-    public static float GetNominalCapacityForOrganelle(OrganelleDefinition definition,
-        IReadOnlyOrganelleUpgrades? upgrades, float totalSpecializationBonus, StorageValueBreakdown? breakdown = null)
+    public static float GetNominalCapacityForOrganelle(IReadOnlyPositionedOrganelle organelle,
+        float totalSpecializationBonus, StorageValueBreakdown? breakdown = null)
     {
-        if (upgrades?.CustomUpgradeData is StorageComponentUpgrades storage &&
-            storage.SpecializedFor != Compound.Invalid)
+        var definition = organelle.Definition;
+        float baseCapacity;
+        if (organelle.BacterialGeometry is { } geometry)
         {
-            return 0;
+            // One cytoplasm per cell. Expressing a pathway or copying it during division adds no volume.
+            if (definition.InternalName != "cytoplasm" || organelle is PlacedOrganelle { IsDuplicate: true })
+                return 0;
+
+            baseCapacity = SimulationParameters.GetCompound(Compound.ATP).BacterialStorage!.Capacity(geometry, 1);
+        }
+        else
+        {
+            if (definition.Components.Storage == null ||
+                (organelle.Upgrades?.CustomUpgradeData is StorageComponentUpgrades storage &&
+                    storage.SpecializedFor != Compound.Invalid))
+            {
+                return 0;
+            }
+
+            baseCapacity = definition.Components.Storage.Capacity;
         }
 
-        if (definition.Components.Storage == null)
-            return 0;
-
-        float total = definition.Components.Storage!.Capacity * totalSpecializationBonus;
+        float total = baseCapacity * totalSpecializationBonus;
+        if (organelle.BacterialGeometry == null)
+            total *= BacterialExpression.Output(organelle.Upgrades);
 
         if (breakdown != null)
         {
             breakdown.NominalStorage.Total += total;
-            breakdown.NominalStorage.Base += definition.Components.Storage!.Capacity;
-            breakdown.NominalStorage.Specialization += total - definition.Components.Storage!.Capacity;
+            breakdown.NominalStorage.Base += baseCapacity;
+            breakdown.NominalStorage.Specialization += total - baseCapacity;
         }
 
         return total;
@@ -265,7 +318,7 @@ public static class MicrobeInternalCalculations
             storage.SpecializedFor != Compound.Invalid)
         {
             var specialization = storage.SpecializedFor;
-            var capacity = definition.Components.Storage!.Capacity;
+            var capacity = definition.Components.Storage!.Capacity * BacterialExpression.Output(upgrades);
             var extraCapacity = capacity * Constants.VACUOLE_SPECIALIZED_MULTIPLIER;
 
             breakdown?.Add(specialization, extraCapacity, totalSpecializationBonus);
@@ -296,19 +349,25 @@ public static class MicrobeInternalCalculations
     /// </param>
     /// <param name="useEstimate">
     ///   Getting the exact mass requires a membrane outline and a collision shape. Building these for every
-    ///   Auto-Evo candidate takes too long. Set this to true to estimate mass from the organelle layout and densities.
+    ///   Auto-Evo candidate takes too long. Set this to true to estimate mass from projected area and density.
     /// </param>
+    /// <param name="morphology">Inherited bacterial dimensions used for estimated and exact mass</param>
     /// <returns>
     ///   A single speed value taking into account both thrust and drag.
     /// </returns>
     public static float CalculateSpeed(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
-        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, bool useEstimate = false)
+        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, bool useEstimate = false,
+        MorphologySettings morphology = default)
     {
         var force = CalculateMovementForce(organelles, membraneType, membraneRigidity, isBacteria,
-            totalSpecializationBonus, out int hexCount);
-        var mass = useEstimate ?
-            EstimateShapeMass(organelles, hexCount, isBacteria) :
-            CalculateShapeMass(organelles, membraneType, isBacteria);
+            totalSpecializationBonus, out int hexCount, out var direction);
+        if (useEstimate)
+            return force / EstimateShapeMass(organelles, hexCount, isBacteria, morphology);
+
+        var mass = CalculateShapeMass(organelles, membraneType, isBacteria, morphology, out var response);
+        if (response != null)
+            force *= response.Swim(direction, response.Axis).Length();
+
         return force / mass;
     }
 
@@ -322,26 +381,23 @@ public static class MicrobeInternalCalculations
     public static float CalculateSpeed(MicrobeSpecies species, bool useEstimate = false)
     {
         return CalculateSpeed(species.Organelles.Organelles, species.MembraneType, species.MembraneRigidity,
-            species.IsBacteria, species.CellTypeSpecializationBonus, useEstimate);
+            species.IsBacteria, species.CellTypeSpecializationBonus, useEstimate, species.Morphology);
     }
 
     public static float CalculateShapeMass(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
-        bool isBacteria)
+        bool isBacteria, MorphologySettings morphology = default)
     {
-        var averageDensity = CalculateAverageDensity(organelles);
-
-        var membraneShape = MembraneComputationHelpers.GetOrComputeMembraneShape(organelles, membraneType);
-
-        var shape = PhysicsShape.GetOrCreateMicrobeShape(membraneShape.Vertices2D, membraneShape.VertexCount,
-            averageDensity, isBacteria);
-
-        return shape.GetMass();
+        return CalculateShapeMass(organelles, membraneType, isBacteria, morphology, out _);
     }
 
     public static float CalculateBaseMovement(MembraneType membraneType, float membraneRigidity, int hexCount,
         bool isBacteria)
     {
         var movement = Constants.BASE_MOVEMENT_FORCE;
+
+        // Bacterial metabolic slots do not provide extra passive thrust.
+        if (isBacteria)
+            hexCount = 1;
 
         // Extra movement from organelles
         movement += Math.Clamp(hexCount - Constants.BASE_MOVEMENT_EXTRA_HEX_START, 0,
@@ -381,20 +437,23 @@ public static class MicrobeInternalCalculations
     ///   but potentially also cell adjacency and axon bonuses.
     /// </param>
     /// <param name="baseRotationMultiplier">Bonus to base rotation (not organelles) right now just actomyosin</param>
+    /// <param name="isBacteria">Use the physical cell size for bacterial inertia</param>
+    /// <param name="morphology">Inherited bacterial dimensions</param>
     /// <returns>
     ///   The rotation speed value for putting in <see cref="Components.OrganelleContainer.RotationSpeed"/>
     /// </returns>
     public static float CalculateRotationSpeed(IReadOnlyList<IPositionedOrganelle> organelles,
-        float totalOrganelleBonus, float baseRotationMultiplier = 1.0f)
+        float totalOrganelleBonus, float baseRotationMultiplier = 1.0f, bool isBacteria = false,
+        MorphologySettings morphology = default)
     {
         // TODO: it would be very nice to be able to switch this back to a more physically accurate calculation using
         // the real physics shape here
         // shape.TestYRotationInertiaFactor()
 
-        float inertia = 1;
+        float inertia = isBacteria ? morphology.Scale * morphology.Scale : 1;
         float ciliaFactor = 0;
 
-        int count = organelles.Count;
+        int count = isBacteria ? 0 : organelles.Count;
 
         // Simple moment of inertia calculation. Note that it is mass multiplied by square of the distance, so we can
         // use the cheaper distance calculations
@@ -513,8 +572,10 @@ public static class MicrobeInternalCalculations
 
         foreach (var organelle in organelles)
         {
-            ammoniaCostTotal += organelle.Definition.InitialComposition.GetValueOrDefault(Compound.Ammonia, 0);
-            phosphatesCostTotal += organelle.Definition.InitialComposition.GetValueOrDefault(Compound.Phosphates, 0);
+            var composition = organelle.Definition.InitialComposition;
+            float factor = BacterialExpression.Construction(organelle);
+            ammoniaCostTotal += composition.GetValueOrDefault(Compound.Ammonia, 0) * factor;
+            phosphatesCostTotal += composition.GetValueOrDefault(Compound.Phosphates, 0) * factor;
         }
 
         return ((int)ammoniaCostTotal, (int)phosphatesCostTotal);
@@ -572,7 +633,8 @@ public static class MicrobeInternalCalculations
     public static Dictionary<Compound, (float TimeToFill, float Storage)> CalculateDayVaryingCompoundsFillTimes(
         IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType, bool moving, bool playerSpecies,
         float totalSpecializationBonus, BiomeConditions biomeConditions,
-        ResolvedMicrobeTolerances environmentalTolerances, WorldGenerationSettings worldSettings)
+        ResolvedMicrobeTolerances environmentalTolerances, WorldGenerationSettings worldSettings,
+        float storageFactor = 1)
     {
         var energyBalance = new EnergyBalanceInfoSimple();
 
@@ -596,7 +658,7 @@ public static class MicrobeInternalCalculations
             totalSpecializationBonus, CompoundAmountType.Minimum, nightDrainSupply, energyBalance, minimums);
 
         var cachedCapacities =
-            GetTotalSpecificCapacity(organelles, totalSpecializationBonus, out var cachedCapacity);
+            GetTotalSpecificCapacity(organelles, totalSpecializationBonus * storageFactor, out var cachedCapacity);
 
         var result = new Dictionary<Compound, (float TimeToFill, float Storage)>();
 
@@ -613,7 +675,7 @@ public static class MicrobeInternalCalculations
                     continue;
                 }
 
-                var capacity = cachedCapacities.GetValueOrDefault(normalBalance.Key, cachedCapacity);
+                var capacity = cachedCapacity + cachedCapacities.GetValueOrDefault(normalBalance.Key);
 
                 var time = capacity / normalBalance.Value.Balance;
 
@@ -706,7 +768,7 @@ public static class MicrobeInternalCalculations
         IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType, bool moving, bool playerSpecies,
         float totalSpecializationBonus, BiomeConditions biomeConditions,
         ResolvedMicrobeTolerances environmentalTolerances, WorldGenerationSettings worldSettings,
-        ref Dictionary<Compound, CompoundBalance>? dayCompoundBalances)
+        ref Dictionary<Compound, CompoundBalance>? dayCompoundBalances, float storageFactor = 1)
     {
         var (daySupply, nightDrainSupply) = CalculateDayAndNightDrainSupplyLimits(organelles,
             environmentalTolerances.ProcessSpeedModifier * totalSpecializationBonus, biomeConditions);
@@ -741,7 +803,7 @@ public static class MicrobeInternalCalculations
             minimums);
 
         var cachedCapacities =
-            GetTotalSpecificCapacity(organelles, totalSpecializationBonus, out var cachedCapacity);
+            GetTotalSpecificCapacity(organelles, totalSpecializationBonus * storageFactor, out var cachedCapacity);
 
         var nightSeconds = worldSettings.DayLength * (1 - worldSettings.DaytimeFraction);
 
@@ -771,7 +833,7 @@ public static class MicrobeInternalCalculations
             // TODO: more accurate math
             var overestimatedDrain = drainRate * nightSeconds;
 
-            var capacity = cachedCapacities.GetValueOrDefault(normalBalance.Key, cachedCapacity);
+            var capacity = cachedCapacity + cachedCapacities.GetValueOrDefault(normalBalance.Key);
 
             if (overestimatedDrain > capacity)
             {
@@ -814,9 +876,11 @@ public static class MicrobeInternalCalculations
     /// <param name="biome">The environment</param>
     /// <param name="worldSettings">World settings</param>
     /// <param name="target">Where to put the results</param>
+    /// <param name="storageFactor">Usable fraction of storage after cytoplasmic crowding</param>
     public static void CalculateCellSupplyLimits(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membrane,
         float totalSpecialization, in ResolvedMicrobeTolerances tolerances, bool moving, bool playerSpecies,
-        IBiomeConditions biome, WorldGenerationSettings worldSettings, EditorSupplyLimits target)
+        IBiomeConditions biome, WorldGenerationSettings worldSettings, EditorSupplyLimits target,
+        float storageFactor = 1)
     {
         var solver = target.BeginCalculation(biome);
         solver.AddOrganelles(organelles, tolerances.ProcessSpeedModifier * totalSpecialization, 0);
@@ -826,7 +890,8 @@ public static class MicrobeInternalCalculations
         AddDayEquilibriumBalance(organelles, membrane, totalSpecialization, tolerances, moving, playerSpecies,
             biome, worldSettings, target.Day.GetGroupLimits(0), dayBalances);
 
-        var capacities = GetTotalSpecificCapacity(organelles, totalSpecialization, out var nominalCapacity);
+        var capacities = GetTotalSpecificCapacity(organelles, totalSpecialization * storageFactor,
+            out var nominalCapacity);
 
         target.SolveCurrent(dayBalances, capacities, nominalCapacity, worldSettings);
     }
@@ -862,7 +927,7 @@ public static class MicrobeInternalCalculations
 
         foreach (var organelle in organelles)
         {
-            foreach (var process in organelle.Definition.RunnableProcesses)
+            foreach (var process in ProcessSystem.GetOrganelleProcesses(organelle))
             {
                 bool usesInput = false;
 
@@ -1080,6 +1145,9 @@ public static class MicrobeInternalCalculations
     public static float CalculateSpecializationBonus(IReadOnlyList<IReadOnlyOrganelleTemplate> organelles,
         Dictionary<OrganelleDefinition, int> tempWorkMemory)
     {
+        if (organelles.Count > 0 && organelles[0].BacterialGeometry != null)
+            return 1;
+
         int totalHexCount = CalculateMostCommonSpecializationOrganelle(organelles, tempWorkMemory);
         if (totalHexCount < 2)
             return 1;
@@ -1122,16 +1190,23 @@ public static class MicrobeInternalCalculations
     }
 
     /// <summary>
-    ///   Estimates the mass enclosed by the membrane. The same organelles can form a compact cell or a long, thin
-    ///   one. To account for their layout, trace the convex hull around the occupied hex centres, like stretching
+    ///   Estimates mass from the projected capsule for bacteria. For eukaryotes the same organelles can form a thin
+    ///   or compact cell. Trace the convex hull around the occupied hex centres, like stretching
     ///   a rubber band around them. Expand it by the membrane margin to include the space beyond the outermost
     ///   centres. With a collision shape one unit thick, its area times the volume-weighted average density gives
     ///   the estimated mass.
     /// </summary>
-    internal static float EstimateShapeMass(IReadOnlyList<OrganelleTemplate> organelles, int hexCount, bool isBacteria)
+    internal static float EstimateShapeMass(IReadOnlyList<OrganelleTemplate> organelles, int hexCount, bool isBacteria,
+        MorphologySettings morphology = default)
     {
         if (hexCount == 0)
             return 0;
+
+        if (isBacteria)
+        {
+            return morphology.ProjectedArea * Constants.BACTERIA_CELL_SCALE * Constants.BACTERIA_CELL_SCALE *
+                CalculateAverageDensity(organelles);
+        }
 
         float area;
         float averageDensity;
@@ -1153,15 +1228,12 @@ public static class MicrobeInternalCalculations
             area = CalculateMembraneAreaBySorting(organelles, hexCount, out averageDensity);
         }
 
-        // The collision shape has unit thickness. Only the horizontal dimensions scale for a bacterium.
-        if (isBacteria)
-            area *= Constants.BACTERIA_CELL_SCALE * Constants.BACTERIA_CELL_SCALE;
-
         return area * averageDensity;
     }
 
     private static float CalculateMovementForce(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
-        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, out int totalHexes)
+        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, out int totalHexes,
+        out Vector3 maximumMovementDirection)
     {
         float organelleThrust = 0;
 
@@ -1206,6 +1278,7 @@ public static class MicrobeInternalCalculations
                 * configuration.LengthFraction :
                 0;
 
+            thrust *= BacterialExpression.Output(organelle.Upgrades);
             if (!isBacteria)
                 thrust *= Constants.EUKARYOTIC_MOVEMENT_FORCE_MULTIPLIER;
 
@@ -1215,7 +1288,7 @@ public static class MicrobeInternalCalculations
             leftThrust += MovementForce(thrust, leftProjection);
         }
 
-        var maximumMovementDirection = MaximumSpeedDirection(organelles);
+        maximumMovementDirection = MaximumSpeedDirection(organelles);
 
         // Maximum-force direction is not normalized so we need to normalize it here
         maximumMovementDirection = maximumMovementDirection.Normalized();
@@ -1237,6 +1310,19 @@ public static class MicrobeInternalCalculations
         organelleThrust *= totalSpecializationBonus;
 
         return baseMovementForce + organelleThrust;
+    }
+
+    private static float CalculateShapeMass(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
+        bool isBacteria, MorphologySettings morphology, out BacterialHydrodynamics? response)
+    {
+        var averageDensity = CalculateAverageDensity(organelles);
+        var membraneShape = MembraneComputationHelpers.GetOrComputeMembraneShape(organelles, membraneType,
+            isBacteria, morphology);
+        response = membraneShape.Hydrodynamics;
+        var shape = PhysicsShape.GetOrCreateMicrobeShape(membraneShape.Vertices2D, membraneShape.VertexCount,
+            averageDensity, isBacteria);
+
+        return shape.GetMass();
     }
 
     /// <summary>

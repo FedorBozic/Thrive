@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://citguf8hv4g32"]
+
+[ext_resource type="Shader" uid="uid://b6fwn7myt3jqs" path="res://shaders/OrganelleContact.gdshader" id="1_contact"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_contact"]
+resource_local_to_scene = true
+render_priority = -1
+shader = ExtResource("1_contact")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_contact"]
+
+[node name="OrganelleContact" type="MeshInstance3D"]
+cast_shadow = 0
+extra_cull_margin = 3.0
+material_override = SubResource("ShaderMaterial_contact")
+mesh = SubResource("PlaneMesh_contact")

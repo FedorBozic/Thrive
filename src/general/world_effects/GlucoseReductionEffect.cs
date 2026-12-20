@@ -2,8 +2,7 @@
 using SharedBase.Archive;
 
 /// <summary>
-///   An effect reducing the glucose amount (for the microbe stage to make the early game easier,
-///   and the late game harder)
+///   Settles cellular uptake and retires the finite supply of free sugars from the origin of life.
 /// </summary>
 public class GlucoseReductionEffect : IWorldEffect
 {
@@ -46,14 +45,12 @@ public class GlucoseReductionEffect : IWorldEffect
     public void OnTimePassed(double elapsed, double totalTimePassed)
     {
         bool includeAllPatches = IncludeAllPatchesInGlucoseReductionDisplay;
+        float retention = RemainingSupply(targetWorld, totalTimePassed);
 
         var glucoseDefinition = SimulationParameters.GetCompound(Compound.Glucose);
 
-        var totalAmount = 0.0f;
-        var totalChunkAmount = 0.0f;
-
-        var initialTotalDensity = 0.0f;
-        var finalTotalDensity = 0.0f;
+        double initialTotalGlucose = 0;
+        double finalTotalGlucose = 0;
 
         foreach (var key in targetWorld.Map.Patches.Keys)
         {
@@ -62,56 +59,55 @@ public class GlucoseReductionEffect : IWorldEffect
             if (!patch.Biome.ChangeableCompounds.TryGetValue(Compound.Glucose,
                     out BiomeCompoundProperties glucoseValue))
             {
-                return;
+                continue;
             }
 
-            // Change stats are calculated either for all patches or only patches the player has discovered already
-            if (includeAllPatches || patch.Visibility == MapElementVisibility.Shown)
-            {
-                totalAmount += glucoseValue.Amount;
-                initialTotalDensity += glucoseValue.Density;
-                totalChunkAmount += patch.GetTotalChunkCompoundAmount(Compound.Glucose);
-            }
+            // Sum local stocks directly as cloud sizes vary between patches.
+            bool visible = includeAllPatches || patch.Visibility == MapElementVisibility.Shown;
+            float chunks = patch.GetTotalChunkCompoundAmount(Compound.Glucose);
+            double initialGlucose = glucoseValue.Density * glucoseValue.Amount + chunks;
+            if (visible)
+                initialTotalGlucose += initialGlucose;
 
-            // If there are microbes to be eating up the primordial soup, reduce the milk
-            // But only if there is any glucose
-            var initialGlucose = Math.Round(glucoseValue.Density * glucoseValue.Amount +
-                patch.GetTotalChunkCompoundAmount(Compound.Glucose), 3);
-            if (patch.SpeciesInPatch.Count > 0 && initialGlucose > 0)
+            // Primordial food also breaks down in uncolonised water.
+            if (glucoseValue.Density > 0 || (retention <= 0 && glucoseValue.Amount > 0))
             {
-                glucoseValue.Density = Math.Max(glucoseValue.Density * targetWorld.WorldSettings.GlucoseDecay,
-                    Constants.GLUCOSE_MIN);
+                // Settle actual uptake once, then decay the residue. No perpetual minimum or
+                // unclaimed cache in empty patches. The no-decay difficulty still retains everything.
+                if (targetWorld.ActiveResourceUse is { } use)
+                    glucoseValue.Density = use.ApplyCloud(patch, Compound.Glucose, glucoseValue);
+
+                glucoseValue.Density *= retention;
+                if (retention < 1 && glucoseValue.Density * glucoseValue.Amount < 0.0001f)
+                    glucoseValue.Density = 0;
+
+                // A non-zero cloud size would still count as a source in the metabolic supply solver.
+                if (retention <= 0)
+                    glucoseValue.Amount = 0;
 
                 patch.Biome.ModifyLongTermCondition(Compound.Glucose, glucoseValue);
 
-                var finalGlucose = Math.Round(glucoseValue.Density * glucoseValue.Amount +
-                    patch.GetTotalChunkCompoundAmount(Compound.Glucose), 3);
+                double finalGlucose = glucoseValue.Density * glucoseValue.Amount + chunks;
 
-                var localReduction = Math.Round((initialGlucose - finalGlucose) / initialGlucose * 100, 1);
+                var localReduction = initialGlucose > 0 ?
+                    Math.Round((initialGlucose - finalGlucose) / initialGlucose * 100, 1) : 0;
 
                 // Don't log an event if we didn't change the glucose amount
                 if (localReduction > 0)
                 {
-                    // TODO: improve how the glucose reduction is shown for the patch the player is in
-                    // as right now the reduction percentages aren't super drastic anymore (like under 1%) rather than
-                    // the 20% it used to say.
                     patch.LogEvent(new LocalizedString("COMPOUND_CONCENTRATIONS_DECREASED",
                             glucoseDefinition.Name, new LocalizedString("PERCENTAGE_VALUE", localReduction)), false,
                         false, "glucoseDown.png");
                 }
             }
 
-            if (includeAllPatches || patch.Visibility == MapElementVisibility.Shown)
-                finalTotalDensity += patch.Biome.ChangeableCompounds[Compound.Glucose].Density;
+            if (visible)
+                finalTotalGlucose += glucoseValue.Density * glucoseValue.Amount + chunks;
         }
 
-        var initialTotalGlucose = Math.Round(initialTotalDensity * totalAmount + totalChunkAmount, 3);
-
-        // Prevent a division by zero
-        if (initialTotalGlucose == 0)
+        if (initialTotalGlucose <= 0)
             return;
 
-        var finalTotalGlucose = Math.Round(finalTotalDensity * totalAmount + totalChunkAmount, 3);
         var globalReduction = Math.Round((initialTotalGlucose - finalTotalGlucose) / initialTotalGlucose * 100, 1);
 
         if (globalReduction >= 50)
@@ -125,5 +121,29 @@ public class GlucoseReductionEffect : IWorldEffect
                     glucoseDefinition.Name, new LocalizedString("PERCENTAGE_VALUE", globalReduction)), false,
                 true, "glucoseDown.png");
         }
+    }
+
+    /// <summary>
+    ///   Fraction of the remaining primordial cloud supply available after a geological time jump.
+    ///   Ordinary worlds exhaust it on the first jump. Higher retention buys a single grace interval.
+    /// </summary>
+    internal static float RetentionAfterJump(float retention, double totalTimePassed)
+    {
+        double generation = PatchEventUtils.GenerationAt(totalTimePassed);
+        if (generation < 1 || retention >= 1)
+            return Math.Clamp(retention, 0, 1);
+
+        // Retention above the normal preset represents continued local supply on easier difficulties.
+        const float normalRetention = 0.8f;
+        return generation >= 2 ? 0 : Math.Max(0, (retention - normalRetention) / (1 - normalRetention));
+    }
+
+    internal static float RemainingSupply(GameWorld world, double totalTimePassed)
+    {
+        float retention = world.WorldSettings.GlucoseDecay;
+        if (world.ActiveResourceUse?.UseLegacyGlucoseDecay == true)
+            return Math.Clamp(retention, 0, 1);
+
+        return RetentionAfterJump(retention, totalTimePassed);
     }
 }

@@ -112,13 +112,25 @@ public sealed class CellEditorPreview : IDisposable
 
         copyEditedProperties(previewMicrobeSpecies);
 
-        // Intentionally force it to not be bacteria to show it at full size
-        previewMicrobeSpecies.IsBacteria = false;
+        // Keep the bacterial shape generator, but show it at the full editor hex scale.
+        cellPreviewVisualsRoot!.Scale = previewMicrobeSpecies.IsBacteria ?
+            Vector3.One / Constants.BACTERIA_CELL_SCALE :
+            Vector3.One;
 
         // This is now just for applying changes in the species to the preview cell
         previewSimulation!.ApplyNewVisualisationMicrobeSpecies(previewMicrobe, previewMicrobeSpecies);
 
         organellePositionsAreDirty = false;
+    }
+
+    public void ApplyMorphology(MorphologySettings morphology)
+    {
+        if (previewMicrobeSpecies == null || !previewMicrobeSpecies.IsBacteria)
+            return;
+
+        previewMicrobeSpecies.Morphology = morphology;
+        if (previewMicrobe.IsAliveAndNotNull())
+            previewSimulation!.ApplyMicrobeMorphology(previewMicrobe, morphology);
     }
 
     public void ApplyRigidity(float value)

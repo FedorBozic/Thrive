@@ -148,9 +148,31 @@ public static class EngulferHelpers
             // Needs to be big enough to engulf
             var targetSize = engulfable.AdjustedEngulfSize;
 
+            var group = BacterialPrey(target);
+            if (group != null)
+            {
+                targetSize = 0;
+                foreach (var cell in group)
+                {
+                    if (!cell.IsAliveAndHas<Engulfable>() || cell.Get<Engulfable>().PhagocytosisStep !=
+                        PhagocytosisPhase.None || (cell.Has<Health>() && cell.Get<Health>().Dead))
+                    {
+                        return EngulfCheckResult.NotInEngulfMode;
+                    }
+
+                    if (cell.Has<Health>() && cell.Get<Health>().Invulnerable)
+                        return EngulfCheckResult.TargetInvulnerable;
+
+                    if (engulfer.ExpelledObjects?.ContainsKey(cell) == true)
+                        return EngulfCheckResult.RecentlyExpelled;
+
+                    targetSize += cell.Get<Engulfable>().AdjustedEngulfSize;
+                }
+            }
+
             // Objects attached to something are harder to swallow
             var adjustedTargetSize = targetSize;
-            if (target.Has<AttachedToEntity>())
+            if (group == null && target.Has<AttachedToEntity>())
                 adjustedTargetSize *= Constants.ENGULF_SIZE_ATTACHED_MULTIPLIER;
 
             if (engulfer.EngulfingSize < adjustedTargetSize * Constants.ENGULF_SIZE_RATIO_REQ)
@@ -304,6 +326,22 @@ public static class EngulferHelpers
                 }
             }
         }
+    }
+
+    // Resolve from either end of a collision. Detached survivors immediately lose the size refuge.
+    internal static Entity[]? BacterialPrey(in Entity target)
+    {
+        var leader = target;
+        if (target.Has<MicrobeColonyMember>())
+            leader = target.Get<MicrobeColonyMember>().ColonyLeader;
+
+        if (!leader.IsAliveAndHas<MicrobeColony>() || !leader.Has<CellProperties>() ||
+            !leader.Get<CellProperties>().IsBacteria)
+        {
+            return null;
+        }
+
+        return leader.Get<MicrobeColony>().ColonyMembers;
     }
 
     /// <summary>

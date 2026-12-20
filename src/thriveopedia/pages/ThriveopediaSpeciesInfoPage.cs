@@ -30,6 +30,8 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
     [Export]
     private Label internalName = null!;
 
+    private Button inspect = null!;
+
 #pragma warning restore CA2213
 
     private bool changingAutomatically;
@@ -68,6 +70,13 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
     public override void _Ready()
     {
         base._Ready();
+        inspect = new Button
+        {
+            Name = "InspectMetabolism",
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+        };
+        inspect.Connect(BaseButton.SignalName.Pressed, new Callable(this, nameof(OnInspectPressed)));
+        mainText.AddSibling(inspect);
         RebuildInfo();
         RefreshPinStatus();
     }
@@ -102,9 +111,22 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
         changingAutomatically = false;
     }
 
+    private void OnInspectPressed()
+    {
+        if (SpeciesToShow is MicrobeSpecies microbe && CurrentGame != null)
+            ProcessInspector.ShowSpecies(this, microbe, CurrentGame.GameWorld);
+    }
+
     private void RebuildInfo()
     {
+        if (inspect != null)
+        {
+            inspect.Text = Localization.Translate("PROCESS_INSPECT");
+            inspect.Visible = SpeciesToShow is MicrobeSpecies && CurrentGame?.GameWorld.Map.CurrentPatch != null;
+        }
+
         var areas = -1;
+        double density = 0;
 
         if (CurrentGame != null)
         {
@@ -112,9 +134,11 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
 
             foreach (var (_, patch) in CurrentGame.GameWorld.Map.Patches)
             {
-                if (patch.FindSpeciesByID(SpeciesToShow.ID) != null)
+                if (patch.FindSpeciesByID(SpeciesToShow.ID) is { } resident &&
+                    patch.GetSpeciesSimulationPopulation(resident) > 0)
                 {
                     ++areas;
+                    density += patch.GetSpeciesDensity(resident);
                 }
             }
         }
@@ -123,10 +147,16 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
 
         var stageText = Localization.Translate(stage.GetAttribute<DescriptionAttribute>().Description);
 
-        var population = Species.ScalePopulationByType(SpeciesToShow, SpeciesToShow.Population);
+        var population = MicrobePopulation.Global(SpeciesToShow, SpeciesToShow.Population);
 
         mainText.ExtendedBbcode = Localization.Translate("THRIVEOPEDIA_SPECIES_PAGE_INTRO_TEXT")
-            .FormatSafe(SpeciesToShow.FormattedNameBbCode, population.FormatNumber(), areas, stageText);
+            .FormatSafe(SpeciesToShow.FormattedNameBbCode, population, areas, stageText);
+
+        if (SpeciesToShow is MicrobeSpecies && areas > 0)
+        {
+            mainText.ExtendedBbcode += "\n\n" + Localization.Translate("MICROBE_SAMPLE_EXPLANATION")
+                .FormatSafe(MicrobePopulation.FormatDensity(density / areas));
+        }
 
         UpdateInfoBox();
     }

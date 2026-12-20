@@ -25,8 +25,10 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
 
     private Quaternion cachedExternalOrientation = Quaternion.Identity;
     private Vector3 cachedExternalPosition = Vector3.Zero;
+    private float internalLayoutScale = 1;
 
-    public PlacedOrganelle(OrganelleDefinition definition, Hex position, int orientation, OrganelleUpgrades? upgrades)
+    public PlacedOrganelle(OrganelleDefinition definition, Hex position, int orientation, OrganelleUpgrades? upgrades,
+        BacterialGeometry? bacterialGeometry = null)
     {
         Definition = definition;
         Position = position;
@@ -34,6 +36,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
 
         // Upgrades must be applied before initializing the components
         ModifiableUpgrades = upgrades;
+        BacterialGeometry = bacterialGeometry;
 
         InitializeComponents();
 
@@ -55,6 +58,8 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
     }
 
     public OrganelleDefinition Definition { get; }
+
+    public BacterialGeometry? BacterialGeometry { get; set; }
 
     public Hex Position { get; set; }
 
@@ -290,6 +295,9 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
         OrganelleGraphics = visualsInstance;
         LoadedGraphicsSceneInfo = visualSceneData;
 
+        if (visualsInstance is OrganelleMeshWithChildren multipart)
+            multipart.ApplyVisualVariation(Position);
+
         // Store animation player for later use
         if (visualSceneData.AnimationPlayerPath != null)
         {
@@ -323,7 +331,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
         {
             var amountLeft = entry.Value;
 
-            var amountTotal = Definition.InitialComposition[entry.Key];
+            var amountTotal = Definition.InitialComposition[entry.Key] * BacterialExpression.Construction(this);
 
             var absorbed = amountTotal - amountLeft;
 
@@ -352,7 +360,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
 
         foreach (var entry in Definition.InitialComposition)
         {
-            compoundsLeft.Add(entry.Key, entry.Value);
+            compoundsLeft.Add(entry.Key, entry.Value * BacterialExpression.Construction(this));
         }
 
         if (IsDuplicate)
@@ -366,12 +374,19 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
         }
     }
 
+    public Transform3D CalculateVisualsTransform(float layoutScale)
+    {
+        // Retain the fit when reproduction refreshes the growth animation.
+        internalLayoutScale = layoutScale;
+        return CalculateVisualsTransform();
+    }
+
     public Transform3D CalculateVisualsTransform()
     {
         var scale = CalculateTransformScale();
 
         return new Transform3D(new Basis(MathUtils.CreateRotationForOrganelle(1 * Orientation)).Scaled(scale),
-            Hex.AxialToCartesian(Position) + Definition.ModelOffset);
+            Hex.AxialToCartesian(Position) + Definition.ModelOffset).Scaled(Vector3.One * internalLayoutScale);
 
         // TODO: check is this still needed
         // For some reason MathUtils.CreateRotationForOrganelle(Orientation) in the above transform doesn't work
@@ -434,6 +449,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
         return new PlacedOrganelle(Definition, Position, Orientation, compoundsLeft.CloneShallow(),
             ModifiableUpgrades?.Clone())
         {
+            BacterialGeometry = BacterialGeometry,
             WasSplit = WasSplit,
             IsDuplicate = IsDuplicate,
             SisterOrganelle = SisterOrganelle,
@@ -533,6 +549,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
     {
         growthValueDirty = false;
 
-        growthValue = 1.0f - CalculateCompoundsLeft() / Definition.OrganelleCost;
+        growthValue = 1.0f - CalculateCompoundsLeft() /
+            (Definition.OrganelleCost * BacterialExpression.Construction(this));
     }
 }

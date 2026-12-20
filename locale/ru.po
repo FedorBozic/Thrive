@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:41+0200\n"
+"POT-Creation-Date: 2026-12-21 00:18+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -48,6 +48,18 @@ msgstr "Абиссопелагический"
 
 msgid "ACCEPT"
 msgstr "Принять"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Хемосинтез"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Актомиозины — это простые мышечные структуры, которые клеточные колонии могут использовать для более эффективного перемещения в определённом направлении или вращения. Они не встречаются в мембранах клеточных стенок, так как для их функционирования требуется деформация колонии. Поэтому они наиболее эффективны, когда в каждой клетке есть только один такой орган, но в колонии их много."
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Увеличивает базовую скорость передвижения и скорость вращения колонии клеток."
 
 msgid "ACHIEVEMENTS"
 msgstr "Достижения"
@@ -493,8 +505,101 @@ msgstr "Backspace"
 msgid "BACK_TO_SETTINGS"
 msgstr "Назад к Настройкам"
 
+msgid "BACTERIAL_AFFINITY"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_ALLOCATION"
+msgstr ""
+"Емкость хранения клетки. Большая ёмкость позволяет хранить больше соединений одновременно.\n"
+"Клетки с высокой ёмкостью могут использовать стратегию, при которой они не могут двигаться бесконечно, а должны какое-то время подзаряжать свои запасы АТФ, чтобы потом снова двигаться.\n"
+"Обратите внимание, что низкий объём хранилища может привести к нехватке АТФ, даже если баланс АТФ положительный. Эти проблемы могут усугубляться из-за пиков задержки \n"
+"или общего низкого производительности игры. Увеличение объёма хранилища помогает справиться с этими проблемами."
+
+msgid "BACTERIAL_ALLOCATION_HELP"
+msgstr ""
+
+msgid "BACTERIAL_BALANCED"
+msgstr ""
+
+msgid "BACTERIAL_BIAS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS"
+msgstr ""
+
+msgid "BACTERIAL_CATALYSIS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_EVOLVE"
+msgstr ""
+
+msgid "BACTERIAL_GENERATION_LIMIT"
+msgstr ""
+
+msgid "BACTERIAL_GROWTH"
+msgstr ""
+
+msgid "BACTERIAL_INVESTMENT"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL"
+msgstr ""
+
+msgid "BACTERIAL_LOCAL_HELP"
+msgstr ""
+
+msgid "BACTERIAL_MAXIMUM"
+msgstr ""
+
+msgid "BACTERIAL_METABOLISM"
+msgstr ""
+
+msgid "BACTERIAL_MORPHOLOGY"
+msgstr ""
+
+msgid "BACTERIAL_OPTIMUM"
+msgstr ""
+
+msgid "BACTERIAL_OUTPUT"
+msgstr ""
+
+msgid "BACTERIAL_PATCH"
+msgstr ""
+
+msgid "BACTERIAL_PROTEIN_LIMIT"
+msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"Емкость хранения клетки. Большая ёмкость позволяет хранить больше соединений одновременно.\n"
+"Клетки с высокой ёмкостью могут использовать стратегию, при которой они не могут двигаться бесконечно, а должны какое-то время подзаряжать свои запасы АТФ, чтобы потом снова двигаться.\n"
+"Обратите внимание, что низкий объём хранилища может привести к нехватке АТФ, даже если баланс АТФ положительный. Эти проблемы могут усугубляться из-за пиков задержки \n"
+"или общего низкого производительности игры. Увеличение объёма хранилища помогает справиться с этими проблемами."
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"Емкость хранения клетки. Большая ёмкость позволяет хранить больше соединений одновременно.\n"
+"Клетки с высокой ёмкостью могут использовать стратегию, при которой они не могут двигаться бесконечно, а должны какое-то время подзаряжать свои запасы АТФ, чтобы потом снова двигаться.\n"
+"Обратите внимание, что низкий объём хранилища может привести к нехватке АТФ, даже если баланс АТФ положительный. Эти проблемы могут усугубляться из-за пиков задержки \n"
+"или общего низкого производительности игры. Увеличение объёма хранилища помогает справиться с этими проблемами."
+
+msgid "BACTERIAL_SYSTEMS_HELP"
+msgstr ""
+
+msgid "BACTERIAL_SYSTEMS_TAB"
+msgstr ""
+
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Бактериальный Термосинтез"
+
+msgid "BACTERIAL_TURNOVER"
+msgstr ""
+
+msgid "BACTERIAL_UPTAKE"
+msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "Считать, словно сейчас день"
@@ -606,6 +711,54 @@ msgstr "Нажмите [thrive:input]g_toggle_binding[/thrive:input] чтобы 
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Общее значение для осей"
+
+msgid "BIOCHEMISTRY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DIVERSIFY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_DUPLICATE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_FAMILIES"
+msgstr ""
+
+msgid "BIOCHEMISTRY_HELP"
+msgstr ""
+
+msgid "BIOCHEMISTRY_IRON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT"
+msgstr ""
+
+msgid "BIOCHEMISTRY_LIGHT_FAMILY"
+msgstr ""
+
+msgid "BIOCHEMISTRY_MATURE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_NEEDS"
+msgstr ""
+
+msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_REFINE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_SUN_REQUIRED"
+msgstr ""
+
+msgid "BIOCHEMISTRY_UNSUITABLE"
+msgstr ""
+
+msgid "BIOCHEMISTRY_WAIT"
+msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Биолюминесцентная вакуоль"
@@ -836,10 +989,40 @@ msgstr ""
 "Текущий бонус предоставляется в связи с {1} {2} ячейками.\n"
 "Бонус увеличивается по мере размещения большего количества органелл наиболее распространенного типа, и удаления органелл других типов."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Целлюлаза позволяет клетке разрушать целлюлозную мембрану. С количеством повышается эффективность."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"Емкость хранения клетки. Большая ёмкость позволяет хранить больше соединений одновременно.\n"
+"Клетки с высокой ёмкостью могут использовать стратегию, при которой они не могут двигаться бесконечно, а должны какое-то время подзаряжать свои запасы АТФ, чтобы потом снова двигаться.\n"
+"Обратите внимание, что низкий объём хранилища может привести к нехватке АТФ, даже если баланс АТФ положительный. Эти проблемы могут усугубляться из-за пиков задержки \n"
+"или общего низкого производительности игры. Увеличение объёма хранилища помогает справиться с этими проблемами."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Выберите биом для просмотра деталей"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"Скорость вращения клетки. Крупные клетки вращаются медленнее, но можно добавить реснички, чтобы компенсировать это.\n"
+"Размещение органелл влияет на вращение: органеллы, расположенные дальше от центра, сильнее замедляют вращение."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Скорость вращения клетки. Крупные клетки вращаются медленнее, но можно добавить реснички, чтобы компенсировать это.\n"
 "Размещение органелл влияет на вращение: органеллы, расположенные дальше от центра, сильнее замедляют вращение."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"Емкость хранения клетки. Большая ёмкость позволяет хранить больше соединений одновременно.\n"
+"Клетки с высокой ёмкостью могут использовать стратегию, при которой они не могут двигаться бесконечно, а должны какое-то время подзаряжать свои запасы АТФ, чтобы потом снова двигаться.\n"
+"Обратите внимание, что низкий объём хранилища может привести к нехватке АТФ, даже если баланс АТФ положительный. Эти проблемы могут усугубляться из-за пиков задержки \n"
+"или общего низкого производительности игры. Увеличение объёма хранилища помогает справиться с этими проблемами."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -853,6 +1036,10 @@ msgstr ""
 "Клетки с высокой ёмкостью могут использовать стратегию, при которой они не могут двигаться бесконечно, а должны какое-то время подзаряжать свои запасы АТФ, чтобы потом снова двигаться.\n"
 "Обратите внимание, что низкий объём хранилища может привести к нехватке АТФ, даже если баланс АТФ положительный. Эти проблемы могут усугубляться из-за пиков задержки \n"
 "или общего низкого производительности игры. Увеличение объёма хранилища помогает справиться с этими проблемами."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Клетки"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Название вида клеток"
@@ -907,6 +1094,19 @@ msgstr "Чит-меню"
 
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Макроскопические Требования"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Сменить тип Мембраны"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Показать/скрыть процессы клетки"
@@ -1171,9 +1371,6 @@ msgstr "Баланс при Максимальной Скорости"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Показать/скрыть соединения"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Соединения:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(заполняет хранилище за {0} сек.)"
@@ -1892,9 +2089,6 @@ msgstr "Wiki Разработчиков"
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Зайти на WIKI разработчиков"
 
-msgid "DEVOURED"
-msgstr "Поглощён"
-
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuild-Спонсоры"
 
@@ -2055,6 +2249,12 @@ msgstr "Монитор:"
 
 msgid "DISSOLVED_COMPOUND_FOOD_SOURCE"
 msgstr "Равномерно распределенный экологический источник {0}"
+
+msgid "DISSOLVED_ORGANIC_MATTER"
+msgstr ""
+
+msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
+msgstr ""
 
 msgid "DOES_NOT_USE_FEATURE"
 msgstr "Нет"
@@ -2748,6 +2948,76 @@ msgstr "Окружающие фрагменты:"
 msgid "FLOATING_HAZARD"
 msgstr "Плавающая опасность"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Закрыть настройки?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Переключить режим связывания"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Сторонние Участники"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Ничего"
+
+#, fuzzy
+msgid "FLOW_ENGULFMENT"
+msgstr "Неуязвимо к поглощению"
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Ископаемые этого вида"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Крохотное"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Терпимость к Давлению"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Больше не предупреждайте об этом"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Процессы Организма"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Жидкость"
 
@@ -3047,6 +3317,10 @@ msgstr "Порядок Роста"
 
 msgid "GUI"
 msgstr "Графический интерфейс"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Цвет Линии:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -4049,6 +4323,10 @@ msgstr "Не разрешается показывать более {0} набо
 msgid "MAY"
 msgstr "Май"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Сменить тип Мембраны"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Механики"
 
@@ -4217,8 +4495,24 @@ msgstr "Тест производительности на Микробах"
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr "Наклон Камеры Микробной Стадии"
 
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY"
+msgstr "Одноклеточный редактор"
+
+#, fuzzy
+msgid "MICROBE_CELL_DENSITY_TOOLTIP"
+msgstr ""
+"Специализация клетки на меньшем количестве различных типов органелл дает бонус к эффективности всех органелл в этой клетке.\n"
+"Текущий бонус составляет {0}% (максимально возможное бонусное ускорение увеличевается вместе с размером клетки, до {3} ячеек)\n"
+"Текущий бонус предоставляется в связи с {1} {2} ячейками.\n"
+"Бонус увеличивается по мере размещения большего количества органелл наиболее распространенного типа, и удаления органелл других типов."
+
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Текущие части микроба:"
+
+#, fuzzy
+msgid "MICROBE_DENSITY_UNIT"
+msgstr "Количество микробов:"
 
 msgid "MICROBE_EDITOR"
 msgstr "Одноклеточный редактор"
@@ -4298,11 +4592,19 @@ msgstr "Ставьте Жгутики или Слизь симметрично, 
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Размещайте части Клетки с умом. Форма вашей клетки влияет на Передвижение и Скорость Поворота."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Одноклеточный редактор"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Найдено у {1} вид{1: |а|ов}"
 
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]Данные о мембранах:[/b]"
+
+#, fuzzy
+msgid "MICROBE_MIGRATION_DENSITY"
+msgstr "Уничтожить"
 
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0}: Найдено {1} видов, среднее {2} которых"
@@ -4310,8 +4612,15 @@ msgstr "  {0}: Найдено {1} видов, среднее {2} которых"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Данные об улучшениях органелл:[/b]"
 
+msgid "MICROBE_RENEWABLE_SUPPORT"
+msgstr ""
+
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Эффект ряби от Передвижения Микробов"
+
+#, fuzzy
+msgid "MICROBE_SAMPLE_EXPLANATION"
+msgstr "Объяснение панели «Жизненный цикл организма»"
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4512,6 +4821,154 @@ msgstr "Модели"
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr "2D режим перемещения может быть позже изменен в настройках в меню в любое время"
 
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Сероводород"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Ферментируйте [thrive:compound type=\\\"glucose\\\"][/thrive:compound] для получения энергии и производства побочных продуктов, таких как водород. Более эффективен при низком содержании [thrive:compound type=\\\"oxygen\\\"][/thrive:compound] , в отличии от метаболосом.Большое количество организмов, живущих в гипоксических средах используют гидрогеносомы в качестве основного источника энергии."
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Синтез Ингибитора Кислорода"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Цианид \"держит под прицелом\" процессы метаболизма с участием кислорода. При попадании данного токсина на кислороднодышащих микробов им становится вовсе не счастливо."
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr ""
+
 msgid "MODIFY"
 msgstr "Модифицировать"
 
@@ -4689,6 +5146,9 @@ msgstr "Версия мода:"
 msgid "MOD_VERSION_TOOLTIP"
 msgstr ""
 
+msgid "MOLECULAR_HYDROGEN"
+msgstr ""
+
 msgid "MONITOR_AUTO"
 msgstr "Авто"
 
@@ -4700,6 +5160,16 @@ msgstr "Показать больше информации"
 
 msgid "MORE_INFO_PROMPT"
 msgstr "Нажмите [thrive:input]помощи[/thrive:input] для просмотра больешго количества информации в Трайвопедии."
+
+msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_ELONGATION"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_TAPER"
+msgstr "Энергия на основе пара"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Вращать стратегический вид когда курсор на границе экрана"
@@ -5309,6 +5779,22 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(Некоторые органеллы будут обладать определёнными требованиями для возможности ставить их)"
 
 #, fuzzy
+msgid "ORGANIC_TRANSPORTERS"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Сколько повреждений, связанных с кислородом, ваша клетка может сократить до возникновения вредных эффектов. Если вы в биоме с кислородом, превышающем ваше сопротивление, вы получите негативные эффекты."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Количество микробов:"
+
+#, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr "Это значение используется для генерации мира, оно должно быть положительным целым числом"
 
@@ -5413,6 +5899,21 @@ msgstr "Переместить вправо"
 msgid "PAN_CAMERA_UP"
 msgstr "Переместить вверх"
 
+#, fuzzy
+msgid "PARTICLE_HYDROLASES"
+msgstr "Гидрогеназа"
+
+#, fuzzy
+msgid "PARTICLE_HYDROLASES_TOOLTIP"
+msgstr "Просмотреть последние или все заметки обновлений Thrive"
+
+msgid "PARTICULATE_ORGANIC_MATTER"
+msgstr ""
+
+#, fuzzy
+msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
+msgstr "{0} КВАДРЛН"
+
 msgid "PAST_DEVELOPERS"
 msgstr "Бывшие Разработчики"
 
@@ -5459,6 +5960,12 @@ msgstr "Изменения:"
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Просмотреть полный список изменений этого обновления на [color=#3796e1][url={0}]Github[/url][/color]"
+
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr ""
 
 msgid "PATREON_TOOLTIP"
 msgstr "Зайти на нашу страницу на Patreon"
@@ -5530,6 +6037,12 @@ msgstr "Фосфаты Стоимость:"
 msgid "PHOSPHATES_LEVELS"
 msgstr "Уровень Фосфатов"
 
+msgid "PHOTOFERROTROPHY"
+msgstr ""
+
+msgid "PHOTOFERROTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "PHOTOSYNTHESIS"
 msgstr "Фотосинтез"
 
@@ -5538,6 +6051,27 @@ msgstr "Физические Условия"
 
 msgid "PHYSICAL_RESISTANCE"
 msgstr "Физическое Сопротивление"
+
+msgid "PIGMENT_GREEN"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_GREEN_DESCRIPTION"
+msgstr "Многие организмы производят склизкую субстанцию из полисахаридов, слизь — один из таких полисахаридов. Многие виды используют слизь для перемещения, некоторые бактерии выстреливают эти вещества под большим давлением. Эти потоки слизи действуют как реактивные двигатели, толкая клетку вперёд на невероятной скорости. Слизь также используется для защиты от хищников, обволакивая их в субстанции, в которой могут передвигаться только организмы с реактивным передвижением."
+
+msgid "PIGMENT_PURPLE"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_PURPLE_DESCRIPTION"
+msgstr "Многие организмы производят склизкую субстанцию из полисахаридов, слизь — один из таких полисахаридов. Многие виды используют слизь для перемещения, некоторые бактерии выстреливают эти вещества под большим давлением. Эти потоки слизи действуют как реактивные двигатели, толкая клетку вперёд на невероятной скорости. Слизь также используется для защиты от хищников, обволакивая их в субстанции, в которой могут передвигаться только организмы с реактивным передвижением."
+
+msgid "PIGMENT_RED"
+msgstr ""
+
+#, fuzzy
+msgid "PIGMENT_RED_DESCRIPTION"
+msgstr "Многие организмы производят склизкую субстанцию из полисахаридов, слизь — один из таких полисахаридов. Многие виды используют слизь для перемещения, некоторые бактерии выстреливают эти вещества под большим давлением. Эти потоки слизи действуют как реактивные двигатели, толкая клетку вперёд на невероятной скорости. Слизь также используется для защиты от хищников, обволакивая их в субстанции, в которой могут передвигаться только организмы с реактивным передвижением."
 
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "Закрепите эту страницу, чтобы она не удалялась при переходе на другую страницу"
@@ -5719,11 +6253,78 @@ msgstr "Скорость Биопроцессов"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Обработка загруженных объектов"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Процессы Организма"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Процессы Организма"
+
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "При"
 
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 msgid "PROCESS_INACTIVE"
 msgstr "НЕАКТИВЕН"
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+msgid "PROCESS_LIVE"
+msgstr ""
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Терпимость к Давлению"
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "Давление, предпочитаемое вашему виду. Устанавливается отдельными ползунками минимального и максимального значения. Когда условиях выходят за пределы диапазона, на вид накладываются негативные эффекты. Поменяйте размер диапазона, сняв переключатель под ползунками."
+
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_PANEL_EXPLANATION"
@@ -5738,8 +6339,39 @@ msgstr "Процессы Организма"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Клеточные Процессы"
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "Клеточные Процессы"
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Скорость Биопроцессов"
+
+msgid "PROCESS_WAITING"
+msgstr ""
 
 msgid "PROGRAMMING_TEAM"
 msgstr "Команда Программистов"
@@ -5749,6 +6381,24 @@ msgstr "Команда Управления Проектом"
 
 msgid "PROTEINS"
 msgstr "Белки"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "Pull Requests / Программирование"
@@ -6015,6 +6665,12 @@ msgstr "Вернуться К Редактору?"
 
 msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr "Посетить официальный сайт Revolutionary Games"
+
+msgid "RHODOPSIN"
+msgstr ""
+
+msgid "RHODOPSIN_DESCRIPTION"
+msgstr ""
 
 msgid "RIGHT_ARROW"
 msgstr "→"
@@ -6824,11 +7480,23 @@ msgstr "Структурный"
 msgid "STRUCTURE"
 msgstr "Структура"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Врата вознесения"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Структура"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "Врата вознесения"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "Рой Дайсена"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "Структура"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "Материалы, что нужны для строительства были заложены"
@@ -6838,6 +7506,10 @@ msgstr "Логово Охотников-собирателей"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "Строится: {0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Врата вознесения"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "Необходимые материалы, без которых строительство не завершится: {0}"
@@ -6854,6 +7526,14 @@ msgstr "Центр Общества"
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "Фабрика на основе пара"
 
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Структура"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Структура"
+
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "Успешно осуществите эндосимбиоз"
 
@@ -6869,11 +7549,45 @@ msgstr "Результат был успешен, но идентификато�
 msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr "Самоубийство"
 
+msgid "SULFIDE_PHOTOTROPHY"
+msgstr ""
+
+msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
+msgstr ""
+
 msgid "SUNLIGHT"
 msgstr "Солнечный свет"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Поддержка"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Несколько клеток"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Энергия"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Энергия"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "Выживание"
@@ -6892,6 +7606,12 @@ msgstr "Переключить на вид спереди"
 
 msgid "SYSREQ"
 msgstr "Sys Rq"
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
+msgstr ""
 
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
 msgstr "Изменение вкладки заблокировано, поскольку действие еще совершается"
@@ -7207,6 +7927,10 @@ msgstr "Переключить режим связывания"
 
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr "Переключить режим связывания. Прикоснитесь к другим представителям своего вида для формирования колонии."
+
+#, fuzzy
+msgid "TOGGLE_CHEMICAL_VIEW"
+msgstr "Переключите между нормальным и тепловым видом"
 
 msgid "TOGGLE_DEBUG_CONSOLE"
 msgstr "Переключить консоль отладки"
@@ -10949,318 +11673,24 @@ msgstr "Увеличить масштаб"
 msgid "ZOOM_OUT"
 msgstr "Уменьшить масштаб"
 
-#, fuzzy
-#~ msgid "WIKI_HEADING_EXTERNAL_PARTS"
-#~ msgstr "Общие Советы"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "Мутации и Очки Мутации"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_STRUCTURAL_AND_PROTEIN_PARTS"
-#~ msgstr "Части Микробов"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TUTORIAL"
-#~ msgstr "UI"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_EXTERNAL_PARTS"
+#~ msgid "WIKI_ENVIRONMENTAL_CONDITIONS_THE_DAY/NIGHT_CYCLE"
 #~ msgstr ""
-#~ "Действие Микробного Этапа происходит в трёхмерной среде, которую мы видим в двухмерном пространстве, как будто через микроскоп. Здесь игрок должен направлять свою клетку в ярко окрашенные составные облака, чтобы поддерживать и увеличивать её, пока она не сможет размножаться. В начале игры хищников не будет, единственными опасностями будут голод и случайные выбросы токсинов. Однако по мере того, как игрок будет размножаться, от его вида будут отделяться новые конкурирующие виды, которые будут становиться всё более опасным препятствием для игрока. Поначалу игрок представляет собой крошечную клетку, способную только поглощать [thrive:compound type=\"glucose\"][/thrive:compound] [thrive:compound type=\"ammonia\"][/thrive:compound] и [thrive:compound type=\"phosphates\"][/thrive:compound], после каждого размножения игрок сможет адаптировать свою клетку по своему усмотрению, получая новые способности и возможности с течением времени. Однако за это приходится платить: чем больше и сложнее становится клетка игрока, тем больше пищи ей требуется для поддержания жизнедеятельности. Игрок должен следить за тем, чтобы его клетка всегда была жизнеспособной, иначе она быстро погибнет от голода. Кроме того, виды, которые появляются в результате ваших действий, будут наследовать ваши адаптации, поэтому игроку следует внимательно следить за тем, как быстро они создают такие вещи, как оружие.\n"
+#~ "Цикл [b]день/ночь[/b] это настройка которая может быть включена в новом игровом меню. Когда цикл день/ночь включен, включается [thrive:compound type=\"sunlight\"][/thrive:compound] цикл между [b]0[/b] и [b]100[/b] [b]%[/b] света за определенное количество времени (что также можно изменить в настройках).\n"
 #~ "\n"
-#~ "[b][u]Управление[/u][/b]\n"
-#~ "\n"
-#~ "[b][u]Движение[/u][/b]\n"
-#~ "\n"
-#~ "Микробный Этап играется с использованием клавиатуры и мыши. Клетка всегда обращена в сторону курсора мыши, а клавиши WASD перемещают клетку в направлении, относительно которого расположен курсор. Например, при нажатии клавиши W клетка перемещается вперёд по направлению к курсору мыши. А при нажатии клавиши S клетка перемещается назад, в сторону от курсора мыши.\n"
-#~ "Эти элементы управления позволяют игроку стратегически перемещать свою клетку, чтобы уклоняться от токсичных снарядов или занимать такое положение, чтобы поймать как можно больше клеток-жертв. Мышь также используется для взаимодействия с различными элементами пользовательского интерфейса на экране.\n"
-#~ "\n"
-#~ "[b][u]Разное.[/u][/b]\n"
-#~ "\n"
-#~ "Нажатие клавиши G активирует режим поглощения. В этом режиме клетка начинает мигать синим цветом и повреждает все клетки, которые меньше её по размеру и с которыми она соприкасается. Все клетки обладают этой способностью, независимо от их адаптации, поэтому было бы разумно не приближаться к более крупным клеткам, если у игрока нет защиты.\n"
-#~ "\n"
-#~ "Если в вашей клетке есть части, вырабатывающие токсин, то при нажатии клавиши E из вашей клетки будет выпущен токсичный снаряд.\n"
-#~ "\n"
-#~ "С помощью колёсика мыши игрок может регулировать поле зрения. Это очень удобно для навигации по окружающей среде или для того, чтобы рассмотреть свою клетку вблизи.\n"
-#~ "\n"
-#~ "Нажатие клавиши X активирует автоматическое перемещение, в результате чего игрок начинает автоматически двигаться вперед. Это позволяет игроку не удерживать постоянно клавиши перемещения, если ему не нужно точное управление. В этом режиме игрок может управлять движением с помощью мыши и в любой момент отключить автоматическое перемещение, нажав любую клавишу перемещения.\n"
-#~ "\n"
-#~ "[b][u]Окружающая среда[/u][/b]\n"
-#~ "\n"
-#~ "[b][u]Физические Условия[/u][/b]\n"
-#~ "\n"
-#~ "Это уникальные параметры, которые связаны с климатом в текущем регионе и оказывают пассивное воздействие на клетки.\n"
-#~ "\n"
-#~ "[ul][b]Температура:[/b] Мера тепла в текущей среде. В настоящее время температура не оказывает прямого влияния на клетки, но необходима для выработки энергии с помощью термопластов.[/ul]\n"
-#~ "\n"
-#~ "[ul][b]Давление:[/b] Сила давления окружающей среды, обусловленная глубиной. В настоящее время давление в игре не учитывается.[/ul]\n"
-#~ "\n"
-#~ "[ul][b]Освещенность:[/b] Количество света, попадающего в окружающую среду. Люкс необходим для фотосинтеза, поэтому фотосинтезирующие организмы должны быть уверены, что в среде, в которой они обитают, достаточно света. 50 % люкс и выше — идеальные условия для фотосинтезирующих организмов.[/ul]\n"
-#~ "\n"
-#~ "[b][u]Атмосферные Газы[/u][/b]\n"
-#~ "\n"
-#~ "Газы присутствуют в биоме и не имеют физического воплощения в игровом мире. Эти элементы оказывают пассивное воздействие на различные процессы в клетке и могут быть необходимы для функционирования определённых белков и органелл.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"oxygen\"][/thrive:compound] [b]Кислород:[/b] Важный газ для аэробного дыхания, [b]Кислород[/b] используется в таких частях, как [b][color=#3796e1][url=thriveopedia:metabolosome]Метаболосомы[/url][/color][/b] для достижения своих целей. Чем больше [b]Кислорода[/b]  представлено в биоме, тем лучше будут работать эти части. Сейчас, [b]Кислород[/b]  не оказывает другого воздействия на клетки. Концентрация начинается с 0 % во всех участках, увеличивается по мере фотосинтеза и уменьшается по мере дыхания. аэробной [thrive:compound type=\"nitrogen\"][/thrive:compound] фиксации и синтеза некоторых токсинов.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"nitrogen\"][/thrive:compound] [b]Азот:[/b] Газ, используемый клетками для [b]Азотной[/b] фиксации в синтезе [thrive:compound type=\"ammonia\"][/thrive:compound]. [b]Азот[/b] в настоящее время не оказывает никакого другого воздействия на клетки. Концентрация снижается в зависимости от частоты [b]Азотной[/b] фиксации.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"carbondioxide\"][/thrive:compound] [b]Углекислый Газ:[/b] Важный газ для хемосинтеза и фотосинтеза. [b]Углекислый Газ[/b] в настоящее время концентрация варьируется от 8 % до 30 % в разных биомах. Концентрация снижается в зависимости от частоты фотосинтеза и [thrive:compound type=\"iron\"][/thrive:compound] или [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] хемосинтеза, и увеличивается в зависимости от частоты дыхания.\n"
-#~ "\n"
-#~ "[b][u]Соединения[/u][/b]\n"
-#~ "\n"
-#~ "На стадии микроба присутствует несколько соединений. Ниже приведён список всех соединений и их применение.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"glucose\"][/thrive:compound] [b]Глюкоза:[/b] Основное хранилище [thrive:compound type=\"atp\"][/thrive:compound] для клеток, и первоначальный источник пищи для игрока. [b]Глюкоза[/b] потребляется несколькими органеллами и белками для производства [thrive:compound type=\"atp\"][/thrive:compound], наиболее заметным из них является [b][color=#3796e1][url=thriveopedia:metabolosome]Метаболосомы[/url][/color][/b] и [b][color=#3796e1][url=thriveopedia:mitochondrion]Митохондрии[/url][/color][/b], поскольку они используются именно для [b]Глюкозы[/b]. Когда игрок погибает, он возрождается с запасом [b]Глюкозы[/b] в своей клетке, что позволяет им с лёгкостью возобновлять игру, не опасаясь голодной смерти. Игрок должен быть осторожен, стоит ли полагаться на [b]Глюкозу[/b], найденную в окружающей среде, поскольку каждое поколение становится уменьшает количество [b]Глюкозы[/b]. Облака [b]Глюкозы[/b] белого цвета.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"ammonia\"][/thrive:compound] [b]Аммиак:[/b] Жизненно важные соединения, необходимые для размножения. [b]Аммиак[/b] используется для роста и копирования белков и органелл внутри клетки и широко распространён в окружающей среде. Такие части, как [b][color=#3796e1][url=thriveopedia:nitrogenase]Нитрогеназа[/url][/color][/b] и [b][color=#3796e1][url=thriveopedia:nitrogenfixingplastid]Нитропласт[/url][/color][/b] может производить [b]Аммиак[/b] из[thrive:compound type=\"atp\"][/thrive:compound] и [thrive:compound type=\"nitrogen\"][/thrive:compound], что избавляет игрока от необходимости активно искать его в окружающей среде для воспроизведения. Облака [b]Аммиака[/b] оранжевого цвета.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"phosphates\"][/thrive:compound] [b]Фосфат:[/b] Идентичен по назначению с [thrive:compound type=\"ammonia\"][/thrive:compound], [b]Фосфат[/b] является необходимым условием для размножения. В отличие от [thrive:compound type=\"ammonia\"][/thrive:compound], методов синтеза [b]Фосфата[/b] не существует, поэтому его можно найти только в окружающей среде или охотясь. Облака [b]Фосфата[/b] фиолетового цвета. Кристаллы [b]Фосфата[/b] синие или сине-зеленые.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] [b]Сероводород:[/b] Альтернативный источник [thrive:compound type=\"glucose\"][/thrive:compound] для клеток, который в больших количествах можно найти лишь в нескольких местах. Должен ли игрок использовать [b]Сероводород[/b] для энергии, он должен следить за тем, чтобы в биоме, где он обитает, было это вещество. [b]Сероводород[/b] можно использовать только в том случае, если у игрока есть [b][color=#3796e1][url=thriveopedia:chemoSynthesizingProteins]Белки хемосинтеза[/url][/color][/b], в противном случае игрок не сможет принять соединение, а все, что уже находится в клетке, будет быстро удалено.\n"
-#~ "\n"
-#~ "[thrive:compound type=\"iron\"][/thrive:compound] [b]Железо:[/b] Еще один альтернативный источник [thrive:compound type=\"atp\"][/thrive:compound], [b]Железо[/b] Это относительно редкий ресурс, который встречается почти во всех регионах мира, но не везде. В отличие от любого другого соединения, [b]Железо[/b] может встречаться не только в облаках, но и в виде кусков разного размера, которые тянутся за облаком [b]Железа[/b], когда они дрейфуют. [b]Железо[/b] может использоваться клеткой только в том случае, если она [b][color=#3796e1][url=thriveopedia:rusticyanin]Рустицианин[/url][/color][/b]. Облака [b]Железа[/b] коричневого цвета. Сами куски могут стать источником значительного количества [b]Железа[/b]."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_INTRO"
-#~ msgstr ""
-#~ "Предыдущий этап: Нет предыдущих этапов.\n"
-#~ "\n"
-#~ "Следующий этап: [color=#3796e1][url=thriveopedia:multicellular_stage]Многоклеточная Стадия[/url][/color]\n"
-#~ "\n"
-#~ "Стадия «Микроб» — это первая стадия игры. Она начинается с того, что в мире появляется первый вид, возникший из первобытных источников жизни и исследующий богатые питательными веществами Пангонийские жерла. Именно здесь игрок берёт на себя роль крошечного прокариотического сгустка цитоплазмы, одного из немногих представителей своего вида. На этом этапе игрок должен полностью полагаться на поиск незакреплённой [thrive:compound type=\"glucose\"][/thrive:compound], чтобы выжить, им нужно научиться перерабатывать другие питательные вещества и искать [thrive:compound type=\"phosphates\"][/thrive:compound] и[thrive:compound type=\"ammonia\"][/thrive:compound], чтобы вырасти и подготовиться к размножению. Как только игрок достигнет достаточного размера, он сможет размножаться, что приведёт его в редактор микробов, если он решит это сделать. По мере прохождения игры игрок будет постепенно адаптировать свою клетку, чтобы лучше выживать в мире, который с каждым поколением становится всё суровее, и конкурировать с новыми видами, возникшими из его собственного."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PARTS_ORGANELLES_AND_EUKARYOTIC_STRUCTURES"
-#~ msgstr "[b]Данные об улучшениях органелл:[/b]"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_PROGRESSION_TUTORIAL"
-#~ msgstr "Одноклеточный редактор"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_PARTS"
-#~ msgstr "Части Микробов"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_CONTROLS"
-#~ msgstr "Концепт-арт"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_DISTRIBUTION"
-#~ msgstr "Переходы"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_EASTER_EGGS"
-#~ msgstr "Особенности"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_MODE"
-#~ msgstr "Геймдизайн-документ"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_ONLINE_RESOURCES"
-#~ msgstr "Особенности"
-
-#, fuzzy
-#~ msgid "WIKI_HEADING_TEAM_ORGANISATION"
-#~ msgstr "Переходы"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_DISTRIBUTION"
-#~ msgstr "Стадия Микроба"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_EASTER_EGGS"
-#~ msgstr ""
-#~ "Редактор — это стратегическая составляющая микробной стадии, к которой игрок обращается всякий раз, когда воспроизводится. Именно в этом редакторе игрок может развивать свой вид, добавляя в клетку части из списка доступных белков или органелл. В каждом поколении игроку даётся 100 очков мутации, которые используются в качестве валюты для покупки этих деталей. В настоящее время редактор разделён на три разных окна: страница с отчётом, карта биомов и, наконец, сам редактор.\n"
-#~ "\n"
-#~ "[b][u]Отчет[/u][/b]\n"
-#~ "\n"
-#~ "Меню отчётов — это первая страница, которую игрок увидит при входе в редактор. На этой странице описаны все изменения окружающей среды, произошедшие до входа в редактор, например изменения в популяции видов, концентрации соединений и т. д. Информация, представленная в отчёте, может быть полезной, но не является обязательной для успешной игры, поэтому игрокам не нужно тратить время на анализ её содержания.\n"
-#~ "\n"
-#~ "[b][u]Карта Биомов/u][/b]\n"
-#~ "\n"
-#~ "Вторая страница, которую посетит игрок, — это карта участков. В этом меню отображается карта мира, на которой участки представляют собой биомы, которые может посетить игрок, а линии обозначают проходимые пути. Игрок может выбрать каждый видимый участок, чтобы просмотреть статистику окружающей среды этого биома, например концентрацию соединений, наличие видов и так далее. Если выбранный участок соединён с участком, на котором находится игрок, путём, то после выхода из редактора игрок сможет выбрать этот участок для игры.Игрокам, которые собираются перейти в новую среду, следует проявить осторожность и изучить патч перед переходом, чтобы убедиться, что они готовы к тому, что их ждёт.\n"
-#~ "\n"
-#~ "[b][u]Биомы[/u][/b]\n"
-#~ "\n"
-#~ "Ниже приведён полный список различных разновидностей биомов, доступных в игре.\n"
-#~ "\n"
-#~ "[ul]Абиссопелагический\n"
-#~ "Глубоководный\n"
-#~ "Мезопелагический\n"
-#~ "Эпипелагический\n"
-#~ "Морское Дно\n"
-#~ "Приливной Бассейн\n"
-#~ "Эстуарий\n"
-#~ "Кратеры\n"
-#~ "Побережье\n"
-#~ "Шельфовый Ледник\n"
-#~ "Пещеры[/ul]\n"
-#~ "\n"
-#~ "[b][u]Биомы[/u][/b]\n"
-#~ "\n"
-#~ "[i]Основная статья: <a href=\"/wiki/Microbe_Biomes\" title=\"Microbe Biomes\">Микробные Биомы</a>[/i]\n"
-#~ "\n"
-#~ "Каждый участок представляет собой определённый биом. Биом определяет физические свойства этого участка, такие как температура, давление и уровень освещённости. \n"
-#~ "\n"
-#~ "[b][u]Клеточный редактор[/u][/b]\n"
-#~ "\n"
-#~ "На странице редактора игрок может настраивать свою ячейку по частям. Большую часть редактора занимает шестиугольное поле, на котором размещаются части клетки, а в центре находится текущая клетка игрока. Слева от этого большого пространства находится список частей, из которого игрок может выбрать части для своей клеткиили изменить их свойства, например цвет или тип мембраны. В правом верхнем углу отображается статистика организма, описывающая возможности клетки, а также включающая шкалу баланса [thrive:compound type=\"atp\"][/thrive:compound], который сообщает игроку о сумме [thrive:compound type=\"atp\"][/thrive:compound] сколько они производят и сколько потребляют. Игрок всегда должен следить за тем, чтобы красная полоса была короче зелёной, иначе его ждёт безвременная кончина от его же рук. В правом нижнем углу игроки найдут экран с прогнозом автоэволюции, на котором будет указано, насколько хорошо их вид будет справляться с изменениями, внесёнными в соответствии с алгоритмом автоэволюции. Наконец, в левом верхнем углу редактора находятся вкладки для перехода между предыдущими страницами, а также шкала ОМ, отображающая текущий запас ОМ игрока.\n"
-#~ "\n"
-#~ "Игрок может разместить новые части или гексы рядом с любым ранее существовавшим занятым гексом или поверх гекса цитоплазмы, чтобы заменить его новой частью. Если игрок пожелает, он может удалить части своей клетки, щелкнув правой кнопкой мыши на размещенных частях, заплатив 10 ОМ за удаление. В качестве альтернативы игрок может использовать кнопки со стрелками, расположенные в нижней части экрана редактора, чтобы отменить или повторить предыдущие действия, однако эта функция будет работать только с изменениями, внесенными в текущем разделе редактора. Кнопка в середине кнопок со стрелками - это клавиша симметрии, нажатие на которую изменяет текущий режим симметрии игрока. Все части могут быть удалены, за исключением трех исключений: ядра, связующих веществ и последнего гексаячейки. Однако эти детали все еще можно перемещать, так что не переживайте, если вам не нравится их текущее положение!\n"
-#~ "\n"
-#~ "Редактор ячеек содержит три вкладки, каждая из которых выполняет свою функцию.\n"
-#~ "\n"
-#~ "[b][u]Структура[/u][/b]\n"
-#~ "\n"
-#~ "На вкладке «Структура» представлены все части, которые может выбрать игрок: белки, органеллы и внеклеточные структуры, такие как пили. Чтобы выбрать нужную часть тела, игрок должен нажать на её значок, а затем нажать в том месте шестиугольного поля, куда он хочет её поместить, чтобы добавить эту часть тела в свой организм. Вкладка «Структура» разделена на три категории; [b]прокариотические структуры[/b], [b]внешние органеллы[/b], и [b]внутренние органеллы [/b]. В частности, игрок не может использовать внутренние органеллы, пока не разовьёт ядро. Игрок также может свободно изменять, удалять или перемещать размещённые части, находясь на вкладке «Структура».\n"
-#~ "\n"
-#~ "[b][u]Мембрана[/u][/b]\n"
-#~ "\n"
-#~ "На вкладке «Мембрана» представлены варианты настройки клеточной мембраны. Здесь игроку предлагается список кнопок, обозначающих различные типы мембран и клеточных стенок, каждый из которых обладает уникальными характеристиками и способностями. Чтобы выбрать тип мембраны, игроку нужно лишь убедиться, что у него достаточно ОМ, и нажать на нужный тип. Игроку также доступен ползунок, с помощью которого можно регулировать текучесть и жёсткость за 2 единицы ОМ на каждое изменение. Чем выше текучесть клетки, тем она быстрее и хрупче, а жёсткие клетки прочны, но медленны. В нижней части вкладки «Мембрана» находится цветовой круг, с помощью которого игрок может выбрать цвет своей клетки. Эта функция носит исключительно косметический характер, и её изменение не требует затрат ОМ.\n"
-#~ "\n"
-#~ "[b][u]Поведение[/u][/b]\n"
-#~ "\n"
-#~ "На вкладке «Поведение» игроку представлен список поведенческих шкал и ползунков для их настройки. Настройка этих ползунков позволяет игроку контролировать реакцию ИИ своего вида на окружающий мир, но в настоящее время это не влияет на самого игрока. Каждый ползунок представляет собой две крайности шкалы личности, положение которых определяет, насколько вид склонен к тому или иному поведению. \n"
-#~ "\n"
-#~ "Текущие личностные шкалы таковы;\n"
-#~ "\n"
-#~ "[ul]Мирный/Агрессивный: Определяет степень враждебности или безразличия одного вида к другим видам.\n"
-#~ "Осторожный/Предприимчивый: Определяет насколько охотно вид подвергает себя опасности ради потенциальной выгоды.\n"
-#~ "Храбрый/Боязливый: Определяет насколько охотно представители вида спасаются бегством от предполагаемых угроз и насколько опасными должны быть эти угрозы.\n"
-#~ "Сидячий/Активный: Определяет насколько охотно тот или иной вид перемещается, если вообще перемещается, без стимула.\n"
-#~ "Отзывчивый/Сфокусированный: Определяет как быстро вид отказывается от достижения цели, если вообще отказывается.[/ul]"
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_INTRO"
-#~ msgstr ""
-#~ "Предыдущий этап: Нет предыдущих этапов.\n"
-#~ "\n"
-#~ "Следующий этап: [color=#3796e1][url=thriveopedia:multicellular_stage]Многоклеточная Стадия[/url][/color]\n"
-#~ "\n"
-#~ "Стадия «Микроб» — это первая стадия игры. Она начинается с того, что в мире появляется первый вид, возникший из первобытных источников жизни и исследующий богатые питательными веществами Пангонийские жерла. Именно здесь игрок берёт на себя роль крошечного прокариотического сгустка цитоплазмы, одного из немногих представителей своего вида. На этом этапе игрок должен полностью полагаться на поиск незакреплённой [thrive:compound type=\"glucose\"][/thrive:compound], чтобы выжить, им нужно научиться перерабатывать другие питательные вещества и искать [thrive:compound type=\"phosphates\"][/thrive:compound] и[thrive:compound type=\"ammonia\"][/thrive:compound], чтобы вырасти и подготовиться к размножению. Как только игрок достигнет достаточного размера, он сможет размножаться, что приведёт его в редактор микробов, если он решит это сделать. По мере прохождения игры игрок будет постепенно адаптировать свою клетку, чтобы лучше выживать в мире, который с каждым поколением становится всё суровее, и конкурировать с новыми видами, возникшими из его собственного."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_MISCELLANEOUS_TEAM_ORGANISATION"
-#~ msgstr ""
-#~ "Этот этап начинается, когда колония многоклеточных клеток становится достаточно большой, чтобы превратиться в совокупность тканей. В настоящее время предполагается, что это происходит при достижении размера в 20 клеток.\n"
-#~ "\n"
-#~ "Игра заканчивается, когда у вида игрока появляется нервная система (достаточно сложная)."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_CONTROLS"
-#~ msgstr ""
-#~ "Предыдущий этап: Нет предыдущих этапов.\n"
-#~ "\n"
-#~ "Следующий этап: [color=#3796e1][url=thriveopedia:multicellular_stage]Многоклеточная Стадия[/url][/color]\n"
-#~ "\n"
-#~ "Стадия «Микроб» — это первая стадия игры. Она начинается с того, что в мире появляется первый вид, возникший из первобытных источников жизни и исследующий богатые питательными веществами Пангонийские жерла. Именно здесь игрок берёт на себя роль крошечного прокариотического сгустка цитоплазмы, одного из немногих представителей своего вида. На этом этапе игрок должен полностью полагаться на поиск незакреплённой [thrive:compound type=\"glucose\"][/thrive:compound], чтобы выжить, им нужно научиться перерабатывать другие питательные вещества и искать [thrive:compound type=\"phosphates\"][/thrive:compound] и[thrive:compound type=\"ammonia\"][/thrive:compound], чтобы вырасти и подготовиться к размножению. Как только игрок достигнет достаточного размера, он сможет размножаться, что приведёт его в редактор микробов, если он решит это сделать. По мере прохождения игры игрок будет постепенно адаптировать свою клетку, чтобы лучше выживать в мире, который с каждым поколением становится всё суровее, и конкурировать с новыми видами, возникшими из его собственного."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_INTRO"
-#~ msgstr ""
-#~ "Предыдущий этап: Нет предыдущих этапов.\n"
-#~ "\n"
-#~ "Следующий этап: [color=#3796e1][url=thriveopedia:multicellular_stage]Многоклеточная Стадия[/url][/color]\n"
-#~ "\n"
-#~ "Стадия «Микроб» — это первая стадия игры. Она начинается с того, что в мире появляется первый вид, возникший из первобытных источников жизни и исследующий богатые питательными веществами Пангонийские жерла. Именно здесь игрок берёт на себя роль крошечного прокариотического сгустка цитоплазмы, одного из немногих представителей своего вида. На этом этапе игрок должен полностью полагаться на поиск незакреплённой [thrive:compound type=\"glucose\"][/thrive:compound], чтобы выжить, им нужно научиться перерабатывать другие питательные вещества и искать [thrive:compound type=\"phosphates\"][/thrive:compound] и[thrive:compound type=\"ammonia\"][/thrive:compound], чтобы вырасти и подготовиться к размножению. Как только игрок достигнет достаточного размера, он сможет размножаться, что приведёт его в редактор микробов, если он решит это сделать. По мере прохождения игры игрок будет постепенно адаптировать свою клетку, чтобы лучше выживать в мире, который с каждым поколением становится всё суровее, и конкурировать с новыми видами, возникшими из его собственного."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_MODE"
-#~ msgstr ""
-#~ "Предыдущий этап: Нет предыдущих этапов.\n"
-#~ "\n"
-#~ "Следующий этап: [color=#3796e1][url=thriveopedia:multicellular_stage]Многоклеточная Стадия[/url][/color]\n"
-#~ "\n"
-#~ "Стадия «Микроб» — это первая стадия игры. Она начинается с того, что в мире появляется первый вид, возникший из первобытных источников жизни и исследующий богатые питательными веществами Пангонийские жерла. Именно здесь игрок берёт на себя роль крошечного прокариотического сгустка цитоплазмы, одного из немногих представителей своего вида. На этом этапе игрок должен полностью полагаться на поиск незакреплённой [thrive:compound type=\"glucose\"][/thrive:compound], чтобы выжить, им нужно научиться перерабатывать другие питательные вещества и искать [thrive:compound type=\"phosphates\"][/thrive:compound] и[thrive:compound type=\"ammonia\"][/thrive:compound], чтобы вырасти и подготовиться к размножению. Как только игрок достигнет достаточного размера, он сможет размножаться, что приведёт его в редактор микробов, если он решит это сделать. По мере прохождения игры игрок будет постепенно адаптировать свою клетку, чтобы лучше выживать в мире, который с каждым поколением становится всё суровее, и конкурировать с новыми видами, возникшими из его собственного."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_ONLINE_RESOURCES"
-#~ msgstr ""
-#~ "Предыдущий этап: Нет предыдущих этапов.\n"
-#~ "\n"
-#~ "Следующий этап: [color=#3796e1][url=thriveopedia:multicellular_stage]Многоклеточная Стадия[/url][/color]\n"
-#~ "\n"
-#~ "Стадия «Микроб» — это первая стадия игры. Она начинается с того, что в мире появляется первый вид, возникший из первобытных источников жизни и исследующий богатые питательными веществами Пангонийские жерла. Именно здесь игрок берёт на себя роль крошечного прокариотического сгустка цитоплазмы, одного из немногих представителей своего вида. На этом этапе игрок должен полностью полагаться на поиск незакреплённой [thrive:compound type=\"glucose\"][/thrive:compound], чтобы выжить, им нужно научиться перерабатывать другие питательные вещества и искать [thrive:compound type=\"phosphates\"][/thrive:compound] и[thrive:compound type=\"ammonia\"][/thrive:compound], чтобы вырасти и подготовиться к размножению. Как только игрок достигнет достаточного размера, он сможет размножаться, что приведёт его в редактор микробов, если он решит это сделать. По мере прохождения игры игрок будет постепенно адаптировать свою клетку, чтобы лучше выживать в мире, который с каждым поколением становится всё суровее, и конкурировать с новыми видами, возникшими из его собственного."
-
-#, fuzzy
-#~ msgid "WIKI_MICROBE_STAGE_UI_OVERVIEW"
-#~ msgstr ""
-#~ "Редактор — это стратегическая составляющая микробной стадии, к которой игрок обращается всякий раз, когда воспроизводится. Именно в этом редакторе игрок может развивать свой вид, добавляя в клетку части из списка доступных белков или органелл. В каждом поколении игроку даётся 100 очков мутации, которые используются в качестве валюты для покупки этих деталей. В настоящее время редактор разделён на три разных окна: страница с отчётом, карта биомов и, наконец, сам редактор.\n"
-#~ "\n"
-#~ "[b][u]Отчет[/u][/b]\n"
-#~ "\n"
-#~ "Меню отчётов — это первая страница, которую игрок увидит при входе в редактор. На этой странице описаны все изменения окружающей среды, произошедшие до входа в редактор, например изменения в популяции видов, концентрации соединений и т. д. Информация, представленная в отчёте, может быть полезной, но не является обязательной для успешной игры, поэтому игрокам не нужно тратить время на анализ её содержания.\n"
-#~ "\n"
-#~ "[b][u]Карта Биомов/u][/b]\n"
-#~ "\n"
-#~ "Вторая страница, которую посетит игрок, — это карта участков. В этом меню отображается карта мира, на которой участки представляют собой биомы, которые может посетить игрок, а линии обозначают проходимые пути. Игрок может выбрать каждый видимый участок, чтобы просмотреть статистику окружающей среды этого биома, например концентрацию соединений, наличие видов и так далее. Если выбранный участок соединён с участком, на котором находится игрок, путём, то после выхода из редактора игрок сможет выбрать этот участок для игры.Игрокам, которые собираются перейти в новую среду, следует проявить осторожность и изучить патч перед переходом, чтобы убедиться, что они готовы к тому, что их ждёт.\n"
-#~ "\n"
-#~ "[b][u]Биомы[/u][/b]\n"
-#~ "\n"
-#~ "Ниже приведён полный список различных разновидностей биомов, доступных в игре.\n"
-#~ "\n"
-#~ "[ul]Абиссопелагический\n"
-#~ "Глубоководный\n"
-#~ "Мезопелагический\n"
-#~ "Эпипелагический\n"
-#~ "Морское Дно\n"
-#~ "Приливной Бассейн\n"
-#~ "Эстуарий\n"
-#~ "Кратеры\n"
-#~ "Побережье\n"
-#~ "Шельфовый Ледник\n"
-#~ "Пещеры[/ul]\n"
-#~ "\n"
-#~ "[b][u]Биомы[/u][/b]\n"
-#~ "\n"
-#~ "[i]Основная статья: <a href=\"/wiki/Microbe_Biomes\" title=\"Microbe Biomes\">Микробные Биомы</a>[/i]\n"
-#~ "\n"
-#~ "Каждый участок представляет собой определённый биом. Биом определяет физические свойства этого участка, такие как температура, давление и уровень освещённости. \n"
-#~ "\n"
-#~ "[b][u]Клеточный редактор[/u][/b]\n"
-#~ "\n"
-#~ "На странице редактора игрок может настраивать свою ячейку по частям. Большую часть редактора занимает шестиугольное поле, на котором размещаются части клетки, а в центре находится текущая клетка игрока. Слева от этого большого пространства находится список частей, из которого игрок может выбрать части для своей клеткиили изменить их свойства, например цвет или тип мембраны. В правом верхнем углу отображается статистика организма, описывающая возможности клетки, а также включающая шкалу баланса [thrive:compound type=\"atp\"][/thrive:compound], который сообщает игроку о сумме [thrive:compound type=\"atp\"][/thrive:compound] сколько они производят и сколько потребляют. Игрок всегда должен следить за тем, чтобы красная полоса была короче зелёной, иначе его ждёт безвременная кончина от его же рук. В правом нижнем углу игроки найдут экран с прогнозом автоэволюции, на котором будет указано, насколько хорошо их вид будет справляться с изменениями, внесёнными в соответствии с алгоритмом автоэволюции. Наконец, в левом верхнем углу редактора находятся вкладки для перехода между предыдущими страницами, а также шкала ОМ, отображающая текущий запас ОМ игрока.\n"
-#~ "\n"
-#~ "Игрок может разместить новые части или гексы рядом с любым ранее существовавшим занятым гексом или поверх гекса цитоплазмы, чтобы заменить его новой частью. Если игрок пожелает, он может удалить части своей клетки, щелкнув правой кнопкой мыши на размещенных частях, заплатив 10 ОМ за удаление. В качестве альтернативы игрок может использовать кнопки со стрелками, расположенные в нижней части экрана редактора, чтобы отменить или повторить предыдущие действия, однако эта функция будет работать только с изменениями, внесенными в текущем разделе редактора. Кнопка в середине кнопок со стрелками - это клавиша симметрии, нажатие на которую изменяет текущий режим симметрии игрока. Все части могут быть удалены, за исключением трех исключений: ядра, связующих веществ и последнего гексаячейки. Однако эти детали все еще можно перемещать, так что не переживайте, если вам не нравится их текущее положение!\n"
-#~ "\n"
-#~ "Редактор ячеек содержит три вкладки, каждая из которых выполняет свою функцию.\n"
-#~ "\n"
-#~ "[b][u]Структура[/u][/b]\n"
-#~ "\n"
-#~ "На вкладке «Структура» представлены все части, которые может выбрать игрок: белки, органеллы и внеклеточные структуры, такие как пили. Чтобы выбрать нужную часть тела, игрок должен нажать на её значок, а затем нажать в том месте шестиугольного поля, куда он хочет её поместить, чтобы добавить эту часть тела в свой организм. Вкладка «Структура» разделена на три категории; [b]прокариотические структуры[/b], [b]внешние органеллы[/b], и [b]внутренние органеллы [/b]. В частности, игрок не может использовать внутренние органеллы, пока не разовьёт ядро. Игрок также может свободно изменять, удалять или перемещать размещённые части, находясь на вкладке «Структура».\n"
-#~ "\n"
-#~ "[b][u]Мембрана[/u][/b]\n"
-#~ "\n"
-#~ "На вкладке «Мембрана» представлены варианты настройки клеточной мембраны. Здесь игроку предлагается список кнопок, обозначающих различные типы мембран и клеточных стенок, каждый из которых обладает уникальными характеристиками и способностями. Чтобы выбрать тип мембраны, игроку нужно лишь убедиться, что у него достаточно ОМ, и нажать на нужный тип. Игроку также доступен ползунок, с помощью которого можно регулировать текучесть и жёсткость за 2 единицы ОМ на каждое изменение. Чем выше текучесть клетки, тем она быстрее и хрупче, а жёсткие клетки прочны, но медленны. В нижней части вкладки «Мембрана» находится цветовой круг, с помощью которого игрок может выбрать цвет своей клетки. Эта функция носит исключительно косметический характер, и её изменение не требует затрат ОМ.\n"
-#~ "\n"
-#~ "[b][u]Поведение[/u][/b]\n"
-#~ "\n"
-#~ "На вкладке «Поведение» игроку представлен список поведенческих шкал и ползунков для их настройки. Настройка этих ползунков позволяет игроку контролировать реакцию ИИ своего вида на окружающий мир, но в настоящее время это не влияет на самого игрока. Каждый ползунок представляет собой две крайности шкалы личности, положение которых определяет, насколько вид склонен к тому или иному поведению. \n"
-#~ "\n"
-#~ "Текущие личностные шкалы таковы;\n"
-#~ "\n"
-#~ "[ul]Мирный/Агрессивный: Определяет степень враждебности или безразличия одного вида к другим видам.\n"
-#~ "Осторожный/Предприимчивый: Определяет насколько охотно вид подвергает себя опасности ради потенциальной выгоды.\n"
-#~ "Храбрый/Боязливый: Определяет насколько охотно представители вида спасаются бегством от предполагаемых угроз и насколько опасными должны быть эти угрозы.\n"
-#~ "Сидячий/Активный: Определяет насколько охотно тот или иной вид перемещается, если вообще перемещается, без стимула.\n"
-#~ "Отзывчивый/Сфокусированный: Определяет как быстро вид отказывается от достижения цели, если вообще отказывается.[/ul]"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_MISCELLANEOUS"
-#~ msgstr "Микробная Стадия"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_MICROBE_STAGE_UI"
-#~ msgstr "Микробная Стадия"
+#~ "В следствии этого [b]Photosynthesis[/b] выживание с фотосинтезом не дает прочной опоры. Автотрофы, использующие [thrive:compound type=\"sunlight\"][/thrive:compound] нужно будет прокачивать [b]storage[/b] (например, используя [color=#3796e1][url=thriveopedia:vacuole]Vacuoles[/url][/color]) чтобы пережить ночь."
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"
 #~ msgstr "[b]Melanosomes[/b] — [color=#3796e1][url=thriveopedia:OrganellesRoot]органеллы[/url][/color], которые выполняют [b]Радиосинтез[/b], который улавливает энергию излучения, поглощая её с помощью меланина."
+
+#~ msgid "WIKI_HEADING_THE_DAY/NIGHT_CYCLE"
+#~ msgstr "Цикл дня/ночи"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Соединения:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "Поглощён"
 
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "Не адаптирован к нынешним условиям среды. Осморегуляция: стоимость {0}%, скорость биопроцессов {1}%, здоровье {2}%"
@@ -11655,6 +12085,10 @@ msgstr "Уменьшить масштаб"
 #~ msgstr "Липаза"
 
 #, fuzzy
+#~ msgid "WIKI_MICROBE_EDITOR"
+#~ msgstr "Одноклеточный редактор"
+
+#, fuzzy
 #~ msgid "WIKI_MUCILAGE_SYNTHESIS"
 #~ msgstr "Синтез слизи"
 
@@ -11828,9 +12262,6 @@ msgstr "Уменьшить масштаб"
 #~ msgid "CONFIRM_NORMAL"
 #~ msgstr "Подтвердить"
 
-#~ msgid "DO_NOT_SHOW_AGAIN"
-#~ msgstr "Больше не предупреждайте об этом"
-
 #~ msgid "DISMISS_PERMANENTLY"
 #~ msgstr "Не показывайте это снова"
 
@@ -11850,9 +12281,6 @@ msgstr "Уменьшить масштаб"
 
 #~ msgid "STATISTICS_BUTTON_TOOLTIP"
 #~ msgstr "Полная статистика о текущей игре"
-
-#~ msgid "INVULNERABLE_TO_ENGULFMENT"
-#~ msgstr "Неуязвимо к поглощению"
 
 #, fuzzy
 #~ msgid "AUTO_GPU_NAME"
@@ -12141,3 +12569,7 @@ msgstr "Уменьшить масштаб"
 #, fuzzy
 #~ msgid "EVENT_TOOLTIP_ERUPTION"
 #~ msgstr "{0}: +{1} АТФ"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Одноклеточная стадия"

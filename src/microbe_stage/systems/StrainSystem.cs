@@ -27,7 +27,7 @@ public partial class StrainSystem : BaseSystem<World, float>
         if (strain.IsUnderStrain)
         {
             var strainIncrease = Constants.SPRINTING_STRAIN_INCREASE_PER_SECOND * delta;
-            strainIncrease += organelles.HexCount * Constants.SPRINTING_STRAIN_INCREASE_PER_HEX;
+            strainIncrease += organelles.BodySize() * Constants.SPRINTING_STRAIN_INCREASE_PER_HEX;
 
             strain.CurrentStrain += strainIncrease;
 

@@ -1,5 +1,13 @@
 ﻿{
   "atp": {
+    "BacterialStorage": {
+      "DissolvedMillimolar": 2.04627783975294
+    },
+    "Physical": {
+      "Quantity": "Dissolved",
+      "Basis": "ATP",
+      "AttomolesPerUnit": 1
+    },
     "Name": "ATP",
     "Volume": 1,
     "IsCloud": false,
@@ -15,6 +23,15 @@
     "IconPath": "res://assets/textures/gui/bevel/ATP.svg"
   },
   "ammonia": {
+    "BacterialStorage": {
+      "DissolvedMillimolar": 0.5,
+      "ReserveAttomoles": 35
+    },
+    "Physical": {
+      "Quantity": "GrowthQuota",
+      "Basis": "N",
+      "AttomolesPerUnit": 114.65749438142637
+    },
     "Name": "AMMONIA",
     "Volume": 1,
     "IsCloud": true,
@@ -35,6 +52,15 @@
     "IconPath": "res://assets/textures/gui/bevel/Ammonia.svg"
   },
   "phosphates": {
+    "BacterialStorage": {
+      "DissolvedMillimolar": 2,
+      "ReserveAttomoles": 1.5
+    },
+    "Physical": {
+      "Quantity": "GrowthQuota",
+      "Basis": "P",
+      "AttomolesPerUnit": 4.557619090378436
+    },
     "Name": "PHOSPHATE",
     "Volume": 1,
     "IsCloud": true,
@@ -55,6 +81,14 @@
     "IconPath": "res://assets/textures/gui/bevel/Phosphates.svg"
   },
   "hydrogensulfide": {
+    "BacterialStorage": {
+      "SurfaceBuffer": 0.125
+    },
+    "Physical": {
+      "Quantity": "Substrate",
+      "Basis": "reduced S",
+      "AttomolesPerUnit": 2211.9815668202764
+    },
     "Name": "HYDROGEN_SULFIDE",
     "Volume": 1,
     "IsCloud": true,
@@ -76,6 +110,15 @@
     "IconPath": "res://assets/textures/gui/bevel/HydrogenSulfide.svg"
   },
   "glucose": {
+    "BacterialStorage": {
+      "DissolvedMillimolar": 1,
+      "ReserveAttomoles": 128.20490942850975
+    },
+    "Physical": {
+      "Quantity": "Reserve",
+      "Basis": "glucose equivalents",
+      "AttomolesPerUnit": 171.42857142857142
+    },
     "Name": "GLUCOSE",
     "Volume": 1,
     "IsCloud": true,
@@ -96,6 +139,13 @@
     "IconPath": "res://assets/textures/gui/bevel/Glucose.svg"
   },
   "oxytoxy": {
+    "BacterialStorage": {
+      "ProductCapacity": 1
+    },
+    "Physical": {
+      "Quantity": "Charge",
+      "Basis": "toxin dose"
+    },
     "Name": "TOXIN_COMPOUND",
     "Volume": 1,
     "IsCloud": false,
@@ -116,6 +166,14 @@
     "IconPath": "res://assets/textures/gui/bevel/Oxytoxy.svg"
   },
   "mucilage": {
+    "BacterialStorage": {
+      "ProductCapacity": 0.5
+    },
+    "Physical": {
+      "Quantity": "Polymer",
+      "Basis": "hexose residues",
+      "AttomolesPerUnit": 1.7142857142857142
+    },
     "Name": "MUCILAGE",
     "Volume": 1,
     "IsCloud": true,
@@ -138,6 +196,14 @@
     "IconPath": "res://assets/textures/gui/bevel/Mucilage.svg"
   },
   "iron": {
+    "BacterialStorage": {
+      "SurfaceBuffer": 0.1
+    },
+    "Physical": {
+      "Quantity": "Substrate",
+      "Basis": "Fe(II)",
+      "AttomolesPerUnit": 2586.1224489795914
+    },
     "Name": "IRON",
     "Volume": 1,
     "IsCloud": true,
@@ -158,6 +224,10 @@
     "IconPath": "res://assets/textures/gui/bevel/Iron.svg"
   },
   "oxygen": {
+    "Physical": {
+      "Quantity": "GasFraction",
+      "Basis": "O2"
+    },
     "Name": "OXYGEN",
     "Volume": 1,
     "IsCloud": false,
@@ -174,6 +244,10 @@
     "IconPath": "res://assets/textures/gui/bevel/Oxygen.svg"
   },
   "carbondioxide": {
+    "Physical": {
+      "Quantity": "GasFraction",
+      "Basis": "CO2"
+    },
     "Name": "CARBON_DIOXIDE",
     "Volume": 1,
     "IsCloud": false,
@@ -190,6 +264,10 @@
     "IconPath": "res://assets/textures/gui/bevel/CarbonDioxide.svg"
   },
   "nitrogen": {
+    "Physical": {
+      "Quantity": "GasFraction",
+      "Basis": "N2"
+    },
     "Name": "NITROGEN",
     "Volume": 1,
     "IsCloud": false,
@@ -206,6 +284,10 @@
     "IconPath": "res://assets/textures/gui/bevel/Nitrogen.svg"
   },
   "sunlight": {
+    "Physical": {
+      "Quantity": "LightIntensity",
+      "Basis": "relative light"
+    },
     "Name": "SUNLIGHT",
     "Volume": 1,
     "IsCloud": false,
@@ -225,6 +307,10 @@
     "IconPath": "res://assets/textures/gui/bevel/Sunlight.svg"
   },
   "temperature": {
+    "Physical": {
+      "Quantity": "HeatCredit",
+      "Basis": "collected heat"
+    },
     "Name": "TEMPERATURE",
     "Volume": 1,
     "IsCloud": false,
@@ -240,6 +326,10 @@
     "Unit": "\u00B0C"
   },
   "radiation": {
+    "Physical": {
+      "Quantity": "RadiationExposure",
+      "Basis": "exposure"
+    },
     "Name": "RADIATION",
     "Volume": 1,
     "IsCloud": false,
@@ -255,6 +345,13 @@
     "IconPath": "res://assets/textures/gui/bevel/Radiation.svg"
   },
   "luciferase": {
+    "BacterialStorage": {
+      "ProductCapacity": 0.5
+    },
+    "Physical": {
+      "Quantity": "Charge",
+      "Basis": "light charge"
+    },
     "Name": "LUCIFERASE",
     "Volume": 1,
     "IsCloud": false,
@@ -268,5 +365,42 @@
       "b": 1
     },
     "IconPath": "res://assets/textures/gui/bevel/Luciferase.svg"
+  },
+  "hydrogen": {
+    "Physical": {
+      "Quantity": "Micromolar",
+      "Basis": "H2"
+    },
+    "Name": "MOLECULAR_HYDROGEN",
+    "Volume": 1,
+    "IsCloud": false,
+    "IsEnvironmental": true,
+    "CanBeDistributed": false,
+    "CanBeInitialCompound": false,
+    "Colour": {
+      "r": 0.64,
+      "g": 0.88,
+      "b": 0.94
+    },
+    "IconPath": "res://assets/textures/gui/bevel/Hydrogen.png",
+    "Unit": "\u00B5M"
+  },
+  "dissolvedOrganicMatter": {
+    "Physical": {
+      "Quantity": "OrganicCarbon",
+      "Basis": "C",
+      "AttomolesPerUnit": 1033.3333333333333
+    },
+    "Name": "DISSOLVED_ORGANIC_MATTER",
+    "Volume": 1,
+    "IsCloud": true,
+    "IsAbsorbable": false,
+    "CanBeInitialCompound": false,
+    "Colour": {
+      "r": 0.52,
+      "g": 0.96,
+      "b": 0.39
+    },
+    "IconPath": "res://assets/textures/gui/bevel/AminoAcids.png"
   }
 }

@@ -19,8 +19,11 @@ public class AutoEvoGlobalCache
 
     public readonly CompoundConversionEfficiencyPressure GlucoseConversionEfficiencyPressure;
     public readonly CompoundCloudPressure GlucoseCloudPressure;
+    public readonly DissolvedOrganicPressure OrganicPressure = new();
+    public readonly ParticulateOrganicPressure ParticlePressure = new();
 
     public readonly CompoundConversionEfficiencyPressure IronConversionEfficiencyPressure;
+    public readonly CompoundCloudPressure IronCloudPressure;
     public readonly ChunkCompoundPressure SmallIronChunkPressure;
     public readonly ChunkCompoundPressure BigIronChunkPressure;
 
@@ -29,6 +32,9 @@ public class AutoEvoGlobalCache
     public readonly ChunkCompoundPressure SmallSulfurChunkPressure;
     public readonly ChunkCompoundPressure MediumSulfurChunkPressure;
     public readonly ChunkCompoundPressure LargeSulfurChunkPressure;
+
+    public readonly CompoundConversionEfficiencyPressure HydrogenConversionPressure;
+    public readonly EnvironmentalCompoundPressure HydrogenPressure;
 
     public readonly CompoundConversionEfficiencyPressure SunlightConversionEfficiencyPressure;
     public readonly EnvironmentalCompoundPressure SunlightCompoundPressure;
@@ -45,7 +51,11 @@ public class AutoEvoGlobalCache
 
     public readonly TemperatureSessilityPressure TemperatureSessilityPressure;
 
-    public AutoEvoGlobalCache(WorldGenerationSettings worldSettings)
+    public AutoEvoGlobalCache(WorldGenerationSettings worldSettings) : this(worldSettings, false)
+    {
+    }
+
+    internal AutoEvoGlobalCache(WorldGenerationSettings worldSettings, bool legacyAmmonia)
     {
         RootPressure = new RootPressure();
         MetabolicStabilityPressure = new MetabolicStabilityPressure(10.0f);
@@ -55,7 +65,10 @@ public class AutoEvoGlobalCache
 
         PhosphatePressure = new ReproductionCompoundPressure(
             Compound.Phosphates, worldSettings.DayNightCycleEnabled, 0.03f);
-        AmmoniaPressure = new ReproductionCompoundPressure(Compound.Ammonia, worldSettings.DayNightCycleEnabled, 0.03f);
+        AmmoniaPressure = new ReproductionCompoundPressure(Compound.Ammonia, worldSettings.DayNightCycleEnabled, 0.03f)
+        {
+            LegacyAmmonia = legacyAmmonia,
+        };
 
         MinorGlucoseConversionEfficiencyPressure =
             new CompoundConversionEfficiencyPressure(Compound.Glucose, Compound.ATP, true, 0.45f);
@@ -68,6 +81,8 @@ public class AutoEvoGlobalCache
 
         IronConversionEfficiencyPressure =
             new CompoundConversionEfficiencyPressure(Compound.Iron, Compound.ATP, true, 1.5f);
+        IronCloudPressure = new CompoundCloudPressure(Compound.Iron, Compound.ATP,
+            worldSettings.DayNightCycleEnabled, 1.0f);
         SmallIronChunkPressure = new ChunkCompoundPressure("ironSmallChunk", new LocalizedString("SMALL_IRON_CHUNK"),
             Compound.Iron, Compound.ATP, worldSettings.DayNightCycleEnabled, 2.0f);
         BigIronChunkPressure = new ChunkCompoundPressure("ironBigChunk", new LocalizedString("BIG_IRON_CHUNK"),
@@ -87,6 +102,11 @@ public class AutoEvoGlobalCache
             new LocalizedString("LARGE_SULFUR_CHUNK"), Compound.Hydrogensulfide, Compound.Glucose,
             worldSettings.DayNightCycleEnabled, 2.0f);
 
+        HydrogenConversionPressure =
+            new CompoundConversionEfficiencyPressure(Compound.Hydrogen, Compound.Glucose, true, 1.5f);
+        HydrogenPressure = new EnvironmentalCompoundPressure(Compound.Hydrogen, Compound.Glucose,
+            HydrogenCycle.EnergyPerUnit, 2.0f);
+
         SunlightConversionEfficiencyPressure =
             new CompoundConversionEfficiencyPressure(Compound.Sunlight, Compound.Glucose, true, 1.5f);
         SunlightCompoundPressure = new EnvironmentalCompoundPressure(Compound.Sunlight, Compound.Glucose, 20000, 2.0f);
@@ -100,11 +120,19 @@ public class AutoEvoGlobalCache
         TemperatureConversionEfficiencyPressure =
             new CompoundConversionEfficiencyPressure(Compound.Temperature, Compound.Glucose, true, 1.5f);
         TemperatureCompoundPressure = new EnvironmentalCompoundPressure(Compound.Temperature, Compound.Glucose,
-            100, 2.0f);
+            100 * HydrothermalFlow.Activity(worldSettings.GeologicalActivity), 2.0f);
         HasTemperature = !worldSettings.LAWK;
 
         PredatorRoot = new PredatorRoot(2.0f);
 
         TemperatureSessilityPressure = new TemperatureSessilityPressure(1.0f);
     }
+
+    // Laboratory control for separating the synthesis cost from access to recycled substrates.
+    internal bool DisableOrganicUptake { get; init; }
+    internal bool DisableHydrolysis { get; init; }
+    internal bool DisableThermosynthesis { get; init; }
+    internal bool DisableFounderReconsideration { get; init; }
+    internal bool FractionalMigration { get; init; } = true;
+    internal bool EcologicalSettling { get; init; } = true;
 }

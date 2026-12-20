@@ -33,6 +33,9 @@ public class AmmoniaProductionEffectTests
             ammoniaData.Amount <= 0 &&
             p.Biome.ChangeableCompounds.TryGetValue(Compound.Nitrogen, out var nitrogen) && nitrogen.Ambient > 0);
 
+        // The cloud test needs a net producer after the cell's growth requirement is deducted.
+        patch.Biome.ModifyLongTermCondition(Compound.Nitrogen, new BiomeCompoundProperties { Ambient = 1 });
+
         var species = CreateNitrogenFixerWithAmmoniaChemoreceptor();
 
         patch.SpeciesInPatch.Clear();
@@ -62,7 +65,11 @@ public class AmmoniaProductionEffectTests
             MembraneType = parameters.GetMembrane("single"),
         };
 
-        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("nitrogenase"), new Hex(0, 0), 0));
+        var fixer = parameters.GetOrganelleType("nitrogenase");
+        species.Organelles.Add(new OrganelleTemplate(fixer, new Hex(0, 0), 0)
+        {
+            ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 },
+        });
 
         var chemoreceptor = new OrganelleTemplate(parameters.GetOrganelleType("chemoreceptor"), new Hex(2, 0), 0)
         {

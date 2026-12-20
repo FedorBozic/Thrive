@@ -98,7 +98,7 @@ public static class Constants
     public const float MIN_DISTANCE_FROM_PLAYER_FOR_SPAWN = SPAWN_SECTOR_SIZE - 10;
 
     /// <summary>
-    ///   Used to reduce how commonly the player species spawns to make it more likely for the player to encounter
+    ///   Used to reduce how commonly the multicellular player species spawns so the player can encounter
     ///   other species.
     /// </summary>
     public const float PLAYER_SPECIES_SPAWN_MULTIPLIER = 0.5f;
@@ -117,12 +117,7 @@ public static class Constants
     public const float BACTERIA_CELL_SCALE = 0.5f;
 
     /// <summary>
-    ///   Smaller spawn penalty to make binding agents easier to use with better player species spawn rates.
-    /// </summary>
-    public const float PLAYER_SPECIES_SPAWN_MULTIPLIER_BINDING_AGENTS = 0.7f;
-
-    /// <summary>
-    ///   Cells farther than this are forced to move towards the player to get on screen to give better activity
+    ///   Multicellular organisms farther than this move towards the player to get on screen to give better activity
     ///   from our limited entity count. Lower values let farther away cells to just chill without having to move.
     /// </summary>
     public const float ON_STAGE_THRESHOLD_AROUND_PLAYER = 0.71f;
@@ -152,7 +147,7 @@ public static class Constants
     public const float ENTITY_SPAWNING_AROUND_PLAYER_THRESHOLD = 0.8f;
 
     /// <summary>
-    ///   Scale factor for how dense microbes spawn (also affected by their populations).
+    ///   Scale factor for the spawn probability of multicellular species.
     /// </summary>
     /// <remarks>
     ///   <para>
@@ -164,7 +159,7 @@ public static class Constants
     public const float MICROBE_SPAWN_DENSITY_SCALE_FACTOR = 0.022f;
 
     /// <summary>
-    ///   Along with <see cref="MICROBE_SPAWN_DENSITY_SCALE_FACTOR"/> affects spawn density of microbes.
+    ///   Along with <see cref="MICROBE_SPAWN_DENSITY_SCALE_FACTOR"/> scales multicellular spawns.
     ///   The lower this multiplier is set, the more even species with different populations are spawned.
     /// </summary>
     public const float MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER = 1 / 25.0f;
@@ -188,8 +183,8 @@ public static class Constants
 
     public const float CLOUD_DIFFUSION_RATE = 0.007f;
 
-    // Should be the same as its counterpart in shaders/CompoundCloudPlane.shader
-    public const float CLOUD_MAX_INTENSITY_SHOWN = 1000;
+    // Display range for the fourth-root density texture, including fresh environmental deposits.
+    public const float CLOUD_MAX_INTENSITY_SHOWN = 250000;
 
     public const float CLOUD_CHEAT_DENSITY = 16000.0f;
 
@@ -487,7 +482,8 @@ public static class Constants
 
     public const float ENTITY_BIOLUMINESCENCE_LIGHT_RANGE = 20;
 
-    public const int INITIAL_SPECIES_POPULATION = 100;
+    // Initial local density in cells per microlitre, including in Freebuild worlds.
+    public const double INITIAL_SPECIES_POPULATION = 100;
 
     public const int INITIAL_FREEBUILD_POPULATION_VARIANCE_MIN = 0;
     public const int INITIAL_FREEBUILD_POPULATION_VARIANCE_MAX = 400;
@@ -1217,7 +1213,6 @@ public static class Constants
 
     public const float THERMOPLAST_MIN_ATP_TEMPERATURE = 20.0f;
     public const float THERMOPLAST_MAX_ATP_TEMPERATURE = 120.0f;
-    public const float OPTIMAL_THERMOPLAST_TEMPERATURE = 100.0f;
     public const float THERMOPLAST_GUI_MAX_TEMPERATURE = 140.0f;
 
     public const float TEMPERATURE_CHANGE_TO_TEMPERATURE_MULTIPLIER = 40.0f;
@@ -1298,35 +1293,24 @@ public static class Constants
 
     public const float HUD_BAR_FLASH_DURATION = 0.67f;
 
-    // Darwinian Evo Values
-    public const int CREATURE_DEATH_POPULATION_LOSS = -30;
-    public const int CREATURE_REPRODUCE_POPULATION_GAIN = 50;
-    public const int CREATURE_REPRODUCE_SEXUAL_POPULATION_GAIN = CREATURE_REPRODUCE_POPULATION_GAIN * 3;
-
-    /// <summary>
-    ///   Gametes are shot a lot, so their population gain is limited
-    /// </summary>
-    public const int CREATURE_PRODUCE_GAMETE_POPULATION_GAIN = 5;
-
-    // TODO: https://github.com/Revolutionary-Games/Thrive/issues/4694
-    public const int CREATURE_KILL_POPULATION_GAIN = 50;
-    public const int CREATURE_SCAVENGE_POPULATION_GAIN = 10;
-    public const int CREATURE_ESCAPE_POPULATION_GAIN = 50;
+    // Live events affect a share of the opening local density. The same event in a dilute habitat
+    // must neither add a dense bloom nor wipe out the entire species in a single encounter.
+    public const double CREATURE_DEATH_DENSITY_FRACTION = -0.30;
+    public const double CREATURE_REPRODUCE_DENSITY_FRACTION = 0.50;
+    public const double CREATURE_REPRODUCE_SEXUAL_DENSITY_FRACTION = CREATURE_REPRODUCE_DENSITY_FRACTION * 3;
+    public const double CREATURE_PRODUCE_GAMETE_DENSITY_FRACTION = 0.05;
 
     /// <summary>
     ///   How often a microbe can get the engulf escape population bonus
     /// </summary>
     public const float CREATURE_ESCAPE_INTERVAL = 5;
 
-    public const int PLAYER_DEATH_POPULATION_LOSS_CONSTANT = -20;
+    public const double PLAYER_DEATH_DENSITY_FRACTION = -0.20;
     public const float PLAYER_DEATH_POPULATION_LOSS_COEFFICIENT = 1 / 1.5f;
-    public const int PLAYER_REPRODUCTION_POPULATION_GAIN_CONSTANT = 50;
+    public const double PLAYER_REPRODUCTION_DENSITY_FRACTION = 0.50;
     public const float PLAYER_REPRODUCTION_POPULATION_GAIN_COEFFICIENT = 1.2f;
-    public const int PLAYER_PATCH_EXTINCTION_POPULATION_LOSS_CONSTANT = -35;
+    public const double PLAYER_PATCH_EXTINCTION_DENSITY_FRACTION = -0.35;
     public const float PLAYER_PATCH_EXTINCTION_POPULATION_LOSS_COEFFICIENT = 1 / 1.2f;
-
-    public const double MICROBE_POPULATION_MULTIPLIER = 1000000000000;
-    public const string MICROBE_POPULATION_SUFFIX = "T";
 
     public const int BASE_MUTATION_POINTS = 100;
 
@@ -1570,14 +1554,8 @@ public static class Constants
     public const int MUTATION_WORD_EDIT = 10;
     public const int DIFFERENCES_FOR_GENUS_SPLIT = 1;
 
-    /// <summary>
-    ///   Populations of species that are under this will be killed off by auto-evo (perhaps should depend on size?)
-    /// </summary>
-    public const int AUTO_EVO_MINIMUM_VIABLE_POPULATION = 5;
-
     // Auto evo population algorithm tweak variables
     // TODO: move all of these into auto-evo_parameters.json
-    public const int AUTO_EVO_MINIMUM_MOVE_POPULATION = 50;
     public const float AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION = 0.1f;
     public const float AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION = 0.4f;
 
@@ -1599,7 +1577,10 @@ public static class Constants
     public const float AUTO_EVO_CHEMORECEPTOR_VARIABLE_CLOUD_SCORE = 8;
     public const float AUTO_EVO_CHEMORECEPTOR_VARIABLE_CHUNK_SCORE = 0.00007f;
     public const float AUTO_EVO_CHUNK_LEAK_MULTIPLIER = 0.2f;
-    public const float AUTO_EVO_PREDATION_ENERGY_MULTIPLIER = 0.1f;
+    public const int AUTO_EVO_PREY_EXPOSURE_DIVISOR = 4;
+    public const double AUTO_EVO_ENERGY_PER_PREY_BIOMASS = 0.96;
+    public const float AUTO_EVO_PREDATION_ENERGY_MULTIPLIER =
+        (float)(AUTO_EVO_ENERGY_PER_PREY_BIOMASS / AUTO_EVO_PREY_EXPOSURE_DIVISOR);
     public const float AUTO_EVO_COMPOUND_ENERGY_AMOUNT = 2400;
     public const float AUTO_EVO_CHUNK_ENERGY_AMOUNT = 90000000;
     public const float AUTO_EVO_CHUNK_AMOUNT_NERF = 0.01f;
@@ -1637,8 +1618,6 @@ public static class Constants
     public const int AUTO_EVO_CUTOFF_CELL_COUNT = 25;
 
     public const int AI_FOLLOW_PLAYER_MIGRATION_TO_EMPTY_PATCH_THRESHOLD = 2;
-
-    public const int AI_FOLLOW_FREE_POPULATION_GIVEN = 100;
 
     /// <summary>
     ///   Default cell's score, value is compared to <see cref="AutoEvoLysosomeEnzymesScores"/>
@@ -1678,13 +1657,6 @@ public static class Constants
 
     public const float AUTO_EVO_PREDICTION_UPDATE_INTERVAL = 0.95f;
 
-    /// <summary>
-    ///   When doing an auto-evo prediction, this much free population is placed into the moved-to patch if the player
-    ///   is not in the patch yet.
-    ///   Helps to give some indication on how well adapted the player species is to the target patch.
-    /// </summary>
-    public const int AUTO_EVO_PREDICTION_MOVE_EMPTY_EXTRA_POPULATION = 50;
-
     public const bool AUTO_EVO_TRACK_STEP_TIME = false;
 
     public const float AUTO_EVO_SINGLE_STEP_WARNING_TIME = 0.4f;
@@ -1699,13 +1671,13 @@ public static class Constants
     public const float COMPOUND_DIFFUSE_BASE_MOVE_AMOUNT = 1;
     public const float COMPOUND_DIFFUSE_BASE_DISTANCE = 1;
 
-    // Configuration for how much marine snow there is based on existing species
+    // Marine snow display density by local and upstream abundance per microlitre.
     public const float MINIMUM_MARINE_SNOW_DENSITY = 0.00008f;
-    public const long MINIMUM_MARINE_SNOW_POPULATION = 200;
+    public const double MINIMUM_MARINE_SNOW_POPULATION = 200;
     public const float NORMAL_HIGH_MARINE_SNOW_DENSITY = 0.0001f;
-    public const long NORMAL_HIGH_MARINE_SNOW_POPULATION = 10000;
+    public const double NORMAL_HIGH_MARINE_SNOW_POPULATION = 10000;
     public const float MAXIMUM_MARINE_SNOW_DENSITY = 0.0004f;
-    public const long MAXIMUM_MARINE_SNOW_POPULATION = 20000;
+    public const double MAXIMUM_MARINE_SNOW_POPULATION = 20000;
 
     /// <summary>
     ///   Reduces marine snow the farther it needs to fall down
@@ -1760,7 +1732,7 @@ public static class Constants
 
     // Patch event variables
     public const float VENT_ERUPTION_CHANCE = 0.15f;
-    public const float VENT_ERUPTION_HYDROGEN_SULFIDE_INCREASE = 0.0005f;
+    public const float VENT_ERUPTION_HYDROGEN_SULFIDE_INCREASE = 0.00004f;
     public const float VENT_ERUPTION_CARBON_DIOXIDE_INCREASE = 0.3f;
 
     public const float GLOBAL_GLACIATION_OXYGEN_THRESHOLD = 0.055f;
@@ -1780,7 +1752,6 @@ public static class Constants
     public const float RUNOFF_FINAL_CHANCE = 0.1f;
     public const int RUNOFF_CHANCE_DIMINISH_DURATION = 15;
     public const float RUNOFF_CHANCE_OF_AFFECTING_ANOTHER_COMPOUND = 0.8f;
-    public const float RUNOFF_COMPOUND_CHANGE = 0.00002f;
     public const float RUNOFF_MIN_CHUNK_DENSITY_MULTIPLIER = 20.0f;
     public const float RUNOFF_MAX_CHUNK_DENSITY_MULTIPLIER = 40.0f;
 
@@ -1790,7 +1761,6 @@ public static class Constants
     public const float UPWELLING_FINAL_CHANCE = 0.1f;
     public const int UPWELLING_CHANCE_DIMINISH_DURATION = 15;
     public const float UPWELLING_CHANCE_OF_AFFECTING_ANOTHER_COMPOUND = 0.8f;
-    public const float UPWELLING_DILUTION_COMPOUND_CHANGE = 0.00002f;
 
     public const int CURRENT_DILUTION_MIN_DURATION = 2;
     public const int CURRENT_DILUTION_MAX_DURATION = 4;
@@ -1798,7 +1768,6 @@ public static class Constants
     public const float CURRENT_DILUTION_FINAL_CHANCE = 0.11f;
     public const int CURRENT_DILUTION_CHANCE_DIMINISH_DURATION = 18;
     public const float CURRENT_DILUTION_CHANCE_OF_AFFECTING_ANOTHER_COMPOUND = 0.8f;
-    public const float CURRENT_DILUTION_COMPOUND_CHANGE = -0.000025f;
     public const float CURRENT_DILUTION_MIN_CHUNK_DENSITY_MULTIPLIER = 20.0f;
     public const float CURRENT_DILUTION_MAX_CHUNK_DENSITY_MULTIPLIER = 40.0f;
 
@@ -2367,27 +2336,6 @@ public static class Constants
 
     public const double TOLERANCE_CHANGE_MP_PER_PRESSURE_TOLERANCE = 0.00001;
 
-    // Environmental tolerance debuff / buff tweak variables
-    public const float TOLERANCE_TEMPERATURE_SPEED_MODIFIER_MIN = 0.8f;
-    public const float TOLERANCE_TEMPERATURE_OSMOREGULATION_MAX = 1.2f;
-    public const float TOLERANCE_TEMPERATURE_HEALTH_MIN = 0.8f;
-    public const float TOLERANCE_TEMPERATURE_SPEED_BUFF_MAX = 1.1f;
-
-    public const float TOLERANCE_PRESSURE_SPEED_MODIFIER_MIN = 0.8f;
-    public const float TOLERANCE_PRESSURE_OSMOREGULATION_MAX = 1.1f;
-    public const float TOLERANCE_PRESSURE_HEALTH_MIN = 0.5f;
-    public const float TOLERANCE_PRESSURE_HEALTH_BUFF_MAX = 1.2f;
-
-    public const float TOLERANCE_OXYGEN_HEALTH_MIN = 0.5f;
-    public const float TOLERANCE_OXYGEN_SPEED_MODIFIER_MAX = 0.8f;
-    public const float TOLERANCE_OXYGEN_OSMOREGULATION_MODIFIER = 1.0f;
-    public const float TOLERANCE_OXYGEN_OSMOREGULATION_COST_MAX = 0.3f;
-
-    public const float TOLERANCE_UV_HEALTH_MIN = 0.5f;
-    public const float TOLERANCE_UV_SPEED_MODIFIER_MAX = 0.8f;
-    public const float TOLERANCE_UV_OSMOREGULATION_MODIFIER = 1.0f;
-    public const float TOLERANCE_UV_OSMOREGULATION_COST_MAX = 0.3f;
-
     /// <summary>
     ///   This is an additional modifier on top of the averaging effect applied to make the values less extreme.
     /// </summary>
@@ -2600,12 +2548,6 @@ public static class Constants
 #pragma warning disable CA1823 // unused fields
 
     // ReSharper disable UnreachableCode HeuristicUnreachableCode
-    private const uint MinimumMovePopIsHigherThanMinimumViable =
-        AUTO_EVO_MINIMUM_MOVE_POPULATION * AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION >=
-        AUTO_EVO_MINIMUM_VIABLE_POPULATION ?
-            0 :
-            -42;
-
     private const uint MinimumRunnableProcessFractionIsAboveEpsilon =
         (MINIMUM_RUNNABLE_PROCESS_FRACTION > MathUtils.EPSILON) ? 0 : -42;
 

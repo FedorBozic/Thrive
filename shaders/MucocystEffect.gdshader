@@ -9,7 +9,10 @@ uniform float movementWigglyNess = 1.f;
 uniform float fade = 0.25f;
 uniform vec3 tint : source_color = vec3(0.40, 0.80, 0.60);
 
+#include "res://shaders/Filament.gdshaderinc"
+
 void vertex(){
+    bendFilament(VERTEX);
     vec3 worldVertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     float size = length(VERTEX);
 

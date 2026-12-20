@@ -10,6 +10,8 @@ using World = Arch.Core.World;
 /// <summary>
 ///   Performs simple spatial animations, such as moving or rescaling objects
 /// </summary>
+[ReadsComponent(typeof(Engulfable))]
+[ReadsComponent(typeof(MicrobeSpeciesMember))]
 [WritesToComponent(typeof(SpatialAnimation))]
 [WritesToComponent(typeof(SpatialInstance))]
 [WritesToComponent(typeof(AttachedToEntity))]
@@ -28,6 +30,15 @@ public partial class SpatialAnimationSystem : BaseSystem<World, float>
     private void Update([Data] in float delta, ref SpatialAnimation spatialAnimation,
         ref SpatialInstance spatialInstance, in Entity entity)
     {
+        // A newborn can be swallowed during growth. The endosome now controls its pose and scale.
+        if (entity.Has<Engulfable>() && entity.Get<Engulfable>().PhagocytosisStep != PhagocytosisPhase.None)
+        {
+            var cancel = worldSimulation.StartRecordingEntityCommands();
+            cancel.Remove<SpatialAnimation>(entity);
+            worldSimulation.FinishRecordingEntityCommands(cancel);
+            return;
+        }
+
         spatialAnimation.TimeSpent += delta;
 
         float progress = MathF.Min(spatialAnimation.TimeSpent / spatialAnimation.AnimationTime, 1.0f);
@@ -38,7 +49,8 @@ public partial class SpatialAnimationSystem : BaseSystem<World, float>
             + spatialAnimation.FinalScale * progress;
         spatialInstance.ApplyVisualScale = true;
 
-        if (entity.Has<AttachedToEntity>())
+        // AttachedEntityPositionSystem applies bacterial growth on top of the flexible joint pose.
+        if (entity.Has<AttachedToEntity>() && !entity.Has<MicrobeSpeciesMember>())
         {
             entity.Get<AttachedToEntity>().RelativePosition = spatialAnimation.InitialPosition * (1.0f - progress)
                 + spatialAnimation.FinalPosition * progress;

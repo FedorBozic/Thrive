@@ -7,9 +7,17 @@ using SharedBase.Archive;
 /// </summary>
 public struct CollisionShapeLoader : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     public string CollisionResourcePath;
+
+    /// <summary>
+    ///   Positive when the resource is an organelle scene. Store its original scale independently of
+    ///   the visual scale, which can change during ingestion.
+    /// </summary>
+    public float OrganelleScale;
+
+    public float FallbackRadius;
 
     /// <summary>
     ///   Density of the shape. Only applies if <see cref="ApplyDensity"/> is true.
@@ -52,6 +60,8 @@ public struct CollisionShapeLoader : IArchivableComponent
         writer.Write(Density);
         writer.Write(ApplyDensity);
         writer.Write(SkipForceRecreateBodyIfCreated);
+        writer.Write(OrganelleScale);
+        writer.Write(FallbackRadius);
     }
 }
 
@@ -68,6 +78,8 @@ public static class CollisionShapeLoaderHelpers
             Density = reader.ReadFloat(),
             ApplyDensity = reader.ReadBool(),
             SkipForceRecreateBodyIfCreated = reader.ReadBool(),
+            OrganelleScale = version >= 2 ? reader.ReadFloat() : 0,
+            FallbackRadius = version >= 2 ? reader.ReadFloat() : 0,
         };
     }
 }

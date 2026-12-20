@@ -133,6 +133,11 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
         OnNameTextChanged(name);
     }
 
+    public void SetSymmetryVisible(bool visible)
+    {
+        symmetryButton.Visible = visible && ShowSymmetryButton;
+    }
+
     public void ResetSymmetry()
     {
         SetSymmetry(HexEditorSymmetry.None);

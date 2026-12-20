@@ -105,14 +105,15 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
     public BehaviourDictionary ModifiableBehaviour { get; set; } = new();
 
     /// <summary>
-    ///   This is the global population (the sum of population in all patches)
+    ///   Mean density across all patches, including empty habitats.
+    ///   Microbes use cells per microlitre, including each member of a bacterial colony.
     /// </summary>
     /// <remarks>
     ///   <para>
     ///     Changing this has no effect as this is set after auto-evo from the per-patch populations.
     ///   </para>
     /// </remarks>
-    public long Population { get; set; } = 1;
+    public double Population { get; set; }
 
     /// <summary>
     ///   The evolutionary generation of this species. Auto-evo advances it from the parent's generation when a mutation
@@ -172,19 +173,6 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
     public abstract ArchiveObjectType ArchiveObjectType { get; }
 
     public bool CanBeReferencedInArchive => true;
-
-    public static double ScalePopulationByType(Species speciesType, double rawPopulation)
-    {
-        // To not confuse the player that might see a 1 as the population but still seeing plenty of their species,
-        // scale up the displayed numbers.
-        if (speciesType is MicrobeSpecies or MulticellularSpecies)
-        {
-            // Scale is trillions to make it somewhat realistic for the entire oceans of microbes
-            rawPopulation *= Constants.MICROBE_POPULATION_MULTIPLIER;
-        }
-
-        return rawPopulation;
-    }
 
     public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)
     {
@@ -257,7 +245,7 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
     /// <returns>True when repositioning happened, false if this was already positioned correctly</returns>
     public abstract bool RepositionToOrigin();
 
-    public void SetPopulationFromPatches(long population)
+    public void SetPopulationFromPatches(double population)
     {
         if (population < 0)
         {
@@ -285,12 +273,12 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
     ///     otherwise this effect disappears when auto-evo finishes.
     ///   </para>
     /// </remarks>
-    public void ApplyImmediatePopulationChange(long constant, float coefficient, Patch patch)
+    public void ApplyImmediatePopulationChange(double constant, float coefficient, Patch patch)
     {
         ThrowPopulationChangeErrorIfNotPlayer();
 
         var oldPopulation = patch.GetSpeciesGameplayPopulation(this);
-        var population = (long)(oldPopulation * coefficient);
+        var population = oldPopulation * coefficient;
         population += constant;
 
         if (population < 0)
@@ -323,6 +311,7 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
         SpeciesColour = mutation.SpeciesColour;
 
         cachedBaseReproductionCost = null;
+        cachedTotalReproductionCost = null;
 
         // These don't mutate for a species
         // genus;
@@ -483,7 +472,7 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
         return Localization.Translate("SPECIES_DETAIL_TEXT").FormatSafe(FormattedNameBbCode,
             ID,
             Generation,
-            Population,
+            MicrobePopulation.Global(this, Population),
             SpeciesColour.ToHtml(),
             string.Join("\n  ",
                 Behaviour.Select(b => BehaviourDictionary.GetBehaviourLocalizedString(b.Key) + ": " + b.Value)));
@@ -568,7 +557,7 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
         SpeciesColour = reader.ReadColor();
         Obsolete = reader.ReadBool();
         ModifiableBehaviour = reader.ReadObject<BehaviourDictionary>();
-        Population = reader.ReadInt64();
+        Population = reader.ReadDouble();
         Generation = reader.ReadInt32();
         PlayerSpecies = reader.ReadBool();
         reader.ReadObjectProperties(Endosymbiosis);

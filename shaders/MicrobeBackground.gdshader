@@ -1,8 +1,9 @@
 shader_type spatial;
 render_mode unshaded;
 
-// this is 1 by default to keep the dark BGs looking nice
-uniform float lightLevel = 1.0f;
+#include "res://shaders/WaterLight.gdshaderinc"
+
+#include "res://shaders/BiomeScenery.gdshaderinc"
 
 uniform vec2 repeats = vec2(1.0f, 1.0f);
 uniform sampler2D layer0 : source_color;
@@ -10,9 +11,7 @@ uniform sampler2D layer1 : source_color;
 uniform sampler2D layer2 : source_color;
 uniform sampler2D layer3 : source_color;
 
-// The noise textures, distortion amount, and distortion speed for the distortion shader
-uniform sampler2D noiseTex1;
-uniform sampler2D noiseTex2;
+// Distortion uses the same noise textures as the water lighting.
 uniform float distortionFactor : hint_range(0.0, 1.0, 0.1);
 uniform float distortionSpeed : hint_range(0.0, 0.01, 0.0001) = 0.001f;
 
@@ -20,7 +19,7 @@ uniform float distortionSpeed : hint_range(0.0, 0.01, 0.0001) = 0.001f;
 // movement is applied to the other layers
 // #define DISTORT_ALL_LAYERS
 
-uniform float layerAnimateSpeed : hint_range(0.0, 2.0, 0.1) = 1.0f;
+#include "res://shaders/HydrothermalVents.gdshaderinc"
 
 uniform vec2 worldPos;
 
@@ -29,29 +28,19 @@ const vec2 speed1 = vec2(2550.0f);
 const vec2 speed2 = vec2(1800.0f);
 const vec2 speed3 = vec2(1050.0f);
 
+varying vec2 waterPosition;
+varying vec2 viewSlope;
 varying vec2 UV3;
 varying vec2 UV4;
 
-vec3 LightInfluence(float amount)
-{
-    if (amount > 0.5f)
-    {
-        // Day
-        return mix(vec3(0.75f, 0.5f, 0.5f), vec3(1.0f, 1.0f, 1.0f), 2.0f * amount - 1.0f);
-    }
-    else if (amount > 0.25f)
-    {
-        // Dawn and Dusk
-        return mix(vec3(0.25f, 0.25f, 0.25f), vec3(0.75f, 0.5f, 0.5f), 4.0f * amount - 1.0f);
-    }
-    else
-    {
-        // Night
-        return mix(vec3(0.052f, 0.05f, 0.17f), vec3(0.25f, 0.25f, 0.25f), 4.0f * amount);
-    }
-}
+#include "res://shaders/WaterHaze.gdshaderinc"
 
 void vertex(){
+    // The blur viewport has its own camera. Use the plane's local horizontal
+    // coordinates and the main camera's position in both rendering paths.
+    waterPosition = worldPos + VERTEX.xz;
+    // Ray displacement per unit of height above the background, including the blur camera.
+    viewSlope = -VERTEX.xz / max(1.0f, -MODELVIEW_MATRIX[3].z);
     vec2 offset = (repeats - 1.0f) / 2.0f;
 
     UV = (UV + worldPos / (speed0 * repeats)) * repeats - offset;
@@ -91,12 +80,29 @@ void fragment(){
     vec4 colour2 = texture(layer2, distortedUV2);
     vec4 colour3 = texture(layer3, distortedUV3);
 
-    vec3 mixture0 = mix(colour1.rgb, colour2.rgb * colour2.a, 1.0f);
-    vec3 mixture1 = mix(colour2.rgb, colour3.rgb * colour3.a, 1.0f);
-    vec3 mixture2 = mix(mixture0.rgb, mixture1.rgb, 0.5f);
-    vec3 composition = mix(colour0.rgb, mixture2.rgb, 0.5f);
+    // The distant backdrop loses contrast first. Keep the nearer parallax layers
+    // distinct, including the faint first layer between the backdrop and the motes.
+    WaterLight water = sampleWaterLight(waterPosition, 1.0f, TIME);
+    vec3 distant = colour0.rgb * 0.5f + colour1.rgb * colour1.a * 0.18f;
+    vec3 nearby = (colour2.rgb * colour2.a + colour3.rgb * colour3.a) * 0.25f;
+    vec3 composition = distant * water.transmission + nearby * sqrt(water.transmission);
 
-    ALBEDO.rgb = composition.rgb * LightInfluence(lightLevel);
+    // Tie diffuse backscatter to the available light so black areas stay black.
+    // Keep it separate from cells and compound clouds so they retain their pigments.
+    float brightness = dot(distant + nearby, vec3(0.21f, 0.72f, 0.07f));
+    float ambient = sqrt(brightness);
+    float scatter = 1.0f - dot(water.transmission, vec3(0.21f, 0.72f, 0.07f));
+    composition += waterColour * ambient * scatter * (0.11f + 0.23f * waterLightStrength);
 
+    float falloff = 1.0f - 0.76f * SCREEN_UV.y;
+    vec3 sunlight = mix(waterColour, vec3(1.0f), 0.32f);
+    composition += sunlight * ambient * (0.46f * water.shafts * falloff + 0.37f * water.caustics);
+
+    if (visualBiome == VENTS)
+        composition = ventField(composition, waterPosition, viewSlope, water, TIME * layerAnimateSpeed);
+    else
+        composition = biomeScenery(composition, waterPosition, viewSlope, SCREEN_UV.y, water, TIME);
+
+    ALBEDO.rgb = applyWaterHaze(composition, max(colour2.a, colour3.a), distortedUV1, distortedUV2, noise1);
     ALPHA = 1.0f;
 }

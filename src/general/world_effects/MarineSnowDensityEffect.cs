@@ -61,9 +61,7 @@ public class MarineSnowDensityEffect : IWorldEffect
 
     private void AdjustMarineSnowDensity(Patch patch, ChunkConfiguration snowConfig, ChunkConfiguration templateConfig)
     {
-        long totalPopulation = 0;
-
-        totalPopulation = GetPopulationFromPatch(patch, totalPopulation);
+        double totalPopulation = GetPopulationFromPatch(patch);
 
         // To avoid extra list allocations, first inspect if something needs to change
         bool requiresMeshChanges = false;
@@ -122,7 +120,11 @@ public class MarineSnowDensityEffect : IWorldEffect
         availableOrganelles.Clear();
 
         // Finally, adjust the density and reassign the struct to apply the changes
-        snowConfig.Density = CalculateDensity(totalPopulation);
+        // Keep the existing source populations and mesh restrictions. The standing inventory
+        // includes sinking imports and any losses to hydrolysis. Never budget the visual chunks
+        // as a second Auto-Evo food source.
+        double particles = patch.CurrentSnapshot.OrganicMatter.Particulate;
+        snowConfig.Density = CalculateDensity(totalPopulation) * (float)(0.5 + 0.5 * particles / (particles + 100));
 
         // This is left here commented out for further tweaking of the algorithm for calculating marine snow amounts
         // GD.Print("Marine snow density for patch ", patch.Name, ": ", snowConfig.Density, " from population: ",
@@ -130,10 +132,14 @@ public class MarineSnowDensityEffect : IWorldEffect
         patch.Biome.Chunks[MarineSnowConfiguration] = snowConfig;
     }
 
-    private long GetPopulationFromPatch(Patch patch, long totalPopulation)
+    private double GetPopulationFromPatch(Patch patch)
     {
+        double totalPopulation = 0;
         foreach (var tuple in patch.SpeciesInPatch)
         {
+            if (tuple.Value <= 0)
+                continue;
+
             // For now, only microbe species affect what organelles are available
             if (tuple.Key is MicrobeSpecies microbeSpecies)
             {
@@ -156,15 +162,15 @@ public class MarineSnowDensityEffect : IWorldEffect
                     adjacentPatch.Depth[1] > patch.Depth[1]) || (adjacentPatch.Depth[0] <= patch.Depth[0] &&
                     patch.Depth[1] - adjacentPatch.Depth[1] > MarineSnowPatchBottomExtraForFalling))
             {
-                totalPopulation += (long)(GetPopulationFromPatch(adjacentPatch, totalPopulation) *
-                    Constants.MARINE_SNOW_LOSS_MULTIPLIER_PER_PATCH);
+                totalPopulation += GetPopulationFromPatch(adjacentPatch) *
+                    Constants.MARINE_SNOW_LOSS_MULTIPLIER_PER_PATCH;
             }
         }
 
         return totalPopulation;
     }
 
-    private float CalculateDensity(long population)
+    private float CalculateDensity(double population)
     {
         if (population < Constants.MINIMUM_MARINE_SNOW_POPULATION)
             return 0;
@@ -177,16 +183,16 @@ public class MarineSnowDensityEffect : IWorldEffect
 
         if (population >= Constants.NORMAL_HIGH_MARINE_SNOW_POPULATION)
         {
-            return (Constants.MAXIMUM_MARINE_SNOW_DENSITY - Constants.NORMAL_HIGH_MARINE_SNOW_DENSITY) *
+            return (float)((Constants.MAXIMUM_MARINE_SNOW_DENSITY - Constants.NORMAL_HIGH_MARINE_SNOW_DENSITY) *
                 (population - Constants.NORMAL_HIGH_MARINE_SNOW_POPULATION) /
                 (Constants.MAXIMUM_MARINE_SNOW_POPULATION - Constants.NORMAL_HIGH_MARINE_SNOW_POPULATION) +
-                Constants.NORMAL_HIGH_MARINE_SNOW_DENSITY;
+                Constants.NORMAL_HIGH_MARINE_SNOW_DENSITY);
         }
 
-        return (Constants.NORMAL_HIGH_MARINE_SNOW_DENSITY - Constants.MINIMUM_MARINE_SNOW_DENSITY) * (population -
-                Constants.MINIMUM_MARINE_SNOW_POPULATION) / (Constants.NORMAL_HIGH_MARINE_SNOW_POPULATION -
+        return (float)((Constants.NORMAL_HIGH_MARINE_SNOW_DENSITY - Constants.MINIMUM_MARINE_SNOW_DENSITY) *
+            (population - Constants.MINIMUM_MARINE_SNOW_POPULATION) / (Constants.NORMAL_HIGH_MARINE_SNOW_POPULATION -
                 Constants.MINIMUM_MARINE_SNOW_POPULATION) +
-            Constants.MINIMUM_MARINE_SNOW_DENSITY;
+            Constants.MINIMUM_MARINE_SNOW_DENSITY);
     }
 
     private bool IsMeshAllowed(ChunkConfiguration.ChunkScene chunk, HashSet<OrganelleDefinition> allowedOrganelles)

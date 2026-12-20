@@ -107,6 +107,17 @@ public class CompoundDefinition : IRegistryType, IEquatable<CompoundDefinition>
 
     public string InternalName { get; set; } = null!;
 
+    /// <summary>
+    ///   Unit conversions for bacterial storage and reporting. Custom compounds may omit uncalibrated scales.
+    /// </summary>
+    [JsonProperty(Required = Required.DisallowNull)]
+    public CompoundCalibration Physical { get; init; } = new();
+
+    /// <summary>
+    ///   Physical pool sizes for a bacterium. Absent for conditions and non-material simulation counters.
+    /// </summary>
+    public BacterialStorageProfile? BacterialStorage { get; init; }
+
     public void Check(string name)
     {
         if (string.IsNullOrEmpty(Name))
@@ -129,6 +140,18 @@ public class CompoundDefinition : IRegistryType, IEquatable<CompoundDefinition>
 
         if (IsGas && IsCloud)
             throw new InvalidRegistryDataException(name, GetType().Name, "Gas compound cannot be a cloud type as well");
+
+        if (ID <= Compound.LastInbuiltCompound || Physical.Quantity != CompoundQuantity.Uncalibrated)
+            Physical.Check(name, IsEnvironmental);
+
+        if (ID <= Compound.LastInbuiltCompound && BacterialStorage == null &&
+            Physical.Quantity is CompoundQuantity.Dissolved or CompoundQuantity.Reserve or CompoundQuantity.GrowthQuota
+                or CompoundQuantity.Substrate or CompoundQuantity.Charge or CompoundQuantity.Polymer)
+        {
+            throw new InvalidRegistryDataException(name, GetType().Name, "Missing bacterial storage profile");
+        }
+
+        BacterialStorage?.Check(name, Physical);
 
         // Guards against uninitialized alpha
         if (Colour.A == 0.0f)

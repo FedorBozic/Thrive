@@ -70,7 +70,8 @@ public class AvoidPredationSelectionPressure : SelectionPressure
 
     public override float Score(Species species, Patch patch, SimulationCache cache)
     {
-        var predationScore = cache.GetPredationScore(Predator, species, patch.Biome);
+        var predationScore = cache.GetPredationScore(Predator, species, patch.Biome,
+            preyDensity: cache.GetSpeciesPopulation(patch, species));
 
         if (predationScore <= 1)
         {

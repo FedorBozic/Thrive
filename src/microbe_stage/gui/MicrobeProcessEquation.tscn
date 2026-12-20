@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/gui_common/ChemicalEquation.tscn" id="base"]
+[ext_resource type="LabelSettings" path="res://src/gui_common/fonts/Title-SemiBold-AlmostSmaller.tres" id="heading"]
+[ext_resource type="ShaderMaterial" path="res://src/gui_common/InterfaceAccentIcon.tres" id="accent"]
+
+[sub_resource type="StyleBoxFlat" id="off"]
+bg_color = Color(0.025, 0.055, 0.07, 0.66)
+
+[sub_resource type="StyleBoxFlat" id="on"]
+bg_color = Color(0.065, 0.14, 0.18, 0.60)
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.105, 0.20, 0.25, 0.78)
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.025, 0.065, 0.08, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.24, 0.41, 0.51, 0.85)
+
+[node name="MicrobeProcessEquation" instance=ExtResource("base")]
+theme_override_styles/normal = SubResource("off")
+theme_override_styles/pressed = SubResource("on")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/hover_pressed = SubResource("hover")
+DefaultTitleFont = ExtResource("heading")
+
+[node name="MarginContainer" parent="." index="0"]
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_bottom = 7
+
+[node name="HBoxContainer" parent="MarginContainer/VBoxContainer" index="0"]
+theme_override_constants/separation = 8
+
+[node name="SpinnerNode" parent="MarginContainer/VBoxContainer/HBoxContainer" index="0"]
+custom_minimum_size = Vector2(20, 20)
+size_flags_vertical = 4
+
+[node name="Spinner" parent="MarginContainer/VBoxContainer/HBoxContainer/SpinnerNode" index="0"]
+custom_minimum_size = Vector2(20, 20)
+offset_right = 20.0
+offset_bottom = 20.0
+
+[node name="Label" parent="MarginContainer/VBoxContainer/HBoxContainer" index="1"]
+horizontal_alignment = 0
+
+[node name="ProgressBar" parent="MarginContainer/VBoxContainer/MarginContainer/HBoxContainer2" index="0"]
+custom_minimum_size = Vector2(100, 16)
+material = ExtResource("accent")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("fill")
+
+[node name="Panel" parent="MarginContainer/VBoxContainer/MarginContainer/HBoxContainer2/ProgressBar" index="0"]
+theme_override_styles/panel = SubResource("track")
+
+[node name="Label" parent="MarginContainer/VBoxContainer/MarginContainer/HBoxContainer2/ProgressBar/Panel" index="0"]
+theme_override_font_sizes/font_size = 12
+
+[node name="Switch" type="ColorRect" parent="MarginContainer/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(24, 10)
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.20, 0.27, 0.29, 1)
+
+[node name="Off" type="ColorRect" parent="MarginContainer/VBoxContainer/HBoxContainer/Switch"]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 9.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.64, 0.69, 0.71, 1)
+
+[node name="On" type="ColorRect" parent="MarginContainer/VBoxContainer/HBoxContainer/Switch"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+material = ExtResource("accent")
+color = Color(0.38, 0.38, 0.38, 1)
+
+[node name="Knob" type="ColorRect" parent="MarginContainer/VBoxContainer/HBoxContainer/Switch/On"]
+offset_left = 15.0
+offset_top = 2.0
+offset_right = 22.0
+offset_bottom = 8.0
+mouse_filter = 2
+material = ExtResource("accent")
+
+[connection signal="toggled" from="." to="MarginContainer/VBoxContainer/HBoxContainer/Switch/On" method="set_visible"]

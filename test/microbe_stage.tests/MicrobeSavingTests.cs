@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using AutoEvo;
+using Components;
 using GdUnit4;
 using Godot;
 using Saving.Serializers;
@@ -12,6 +13,113 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeSavingTests
 {
+    [TestCase]
+    public void OrganelleCollisionRetainsItsScaleAndLegacyShapesUseTheirResource()
+    {
+        var loader = new CollisionShapeLoader("res://assets/models/organelles/Chloroplast.tscn", 1200)
+        {
+            OrganelleScale = 0.645f,
+            FallbackRadius = 1.26f,
+            ShapeLoaded = true,
+        };
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.Write("res://example.tres");
+        writer.Write(1000.0f);
+        ((ISArchiveWriter)writer).Write(true);
+        ((ISArchiveWriter)writer).Write(false);
+        loader.WriteToArchive(writer);
+        manager.OnFinishWrite(writer);
+
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        var legacy = CollisionShapeLoaderHelpers.ReadFromArchive(reader, 1);
+        var loaded = CollisionShapeLoaderHelpers.ReadFromArchive(reader, loader.CurrentArchiveVersion);
+        manager.OnFinishRead(reader);
+        AssertThat(legacy.OrganelleScale).IsEqual(0.0f);
+        AssertThat(legacy.CollisionResourcePath).IsEqual("res://example.tres");
+        AssertThat(loaded.ShapeLoaded).IsFalse();
+        AssertThat(loaded.OrganelleScale).IsEqual(loader.OrganelleScale);
+        AssertThat(loaded.FallbackRadius).IsEqual(loader.FallbackRadius);
+        AssertThat(loaded.CollisionResourcePath).IsEqual(loader.CollisionResourcePath);
+    }
+
+    [TestCase]
+    public void RuptureResumesAtTheSavedSiteAndOlderDissolvesStayIntact()
+    {
+        var parameters = new MicrobeShaderParameters
+        {
+            DissolveValue = 0.37f,
+            DissolveAnimationSpeed = Constants.MEMBRANE_DISSOLVE_SPEED,
+            PlayAnimations = true,
+            RuptureLocation = 0.71f,
+        };
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.Write(parameters.DissolveValue);
+        writer.Write(parameters.DissolveAnimationSpeed);
+        ((ISArchiveWriter)writer).Write(parameters.PlayAnimations);
+        parameters.WriteToArchive(writer);
+        manager.OnFinishWrite(writer);
+
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        var legacy = MicrobeShaderParametersHelpers.ReadFromArchive(reader, 1);
+        var loaded = MicrobeShaderParametersHelpers.ReadFromArchive(reader, parameters.CurrentArchiveVersion);
+        manager.OnFinishRead(reader);
+        AssertThat(legacy.RuptureLocation).IsEqual(0.0f);
+        AssertThat(loaded.RuptureLocation).IsEqual(parameters.RuptureLocation);
+        AssertThat(loaded.DissolveValue).IsEqual(parameters.DissolveValue);
+        AssertThat(loaded.PlayAnimations).IsTrue();
+    }
+
+    [TestCase]
+    public void BacterialShapeSurvivesCloningAndSaving()
+    {
+        var parameters = SimulationParameters.Instance;
+        var species = CreateSpecies(1, "Rod", parameters.GetMembrane("single"),
+            parameters.GetOrganelleType("cytoplasm"), parameters.GetOrganelleType("chemoreceptor"));
+        species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10);
+        var profile = new ProteinAdaptation(4, -2, 3, 28, 6.5f);
+        species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 1.73f, Protein = profile };
+        species.History = new BiochemicalHistory(2, true, false, ProteinFamilies.SulfurOxidation);
+        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0)
+        {
+            ModifiableUpgrades = new OrganelleUpgrades { Development = 3 },
+        });
+        species.ColonySize = 9;
+        var clone = species.Clone(true);
+        var properties = new CellProperties(clone);
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(clone);
+        properties.WriteToArchive(writer);
+        manager.OnFinishWrite(writer);
+
+        using var reader = new SArchiveMemoryReader(data, manager);
+        data.Position = 0;
+        manager.OnStartNewRead(reader);
+        var loaded = reader.ReadObjectOrNull<MicrobeSpecies>();
+        var cell = CellPropertiesHelpers.ReadFromArchive(reader, properties.CurrentArchiveVersion);
+        manager.OnFinishRead(reader);
+
+        AssertThat(loaded!.Morphology == species.Morphology).IsTrue();
+        AssertThat(cell.Morphology == species.Morphology).IsTrue();
+        AssertThat(loaded.ColonySize).IsEqual(9);
+        AssertThat(loaded.History == species.History).IsTrue();
+        AssertThat(loaded.Organelles[2].Upgrades!.Development).IsEqual(3);
+        AssertThat(loaded.Organelles[0].Upgrades!.Expression).IsEqual(1.73f);
+        AssertThat(loaded.Organelles[0].Upgrades!.Protein == profile).IsTrue();
+    }
+
     [TestCase]
     public void TestSavingMicrobeChemoreceptorSpeciesReferenceCycle()
     {

@@ -399,7 +399,7 @@ public partial class MulticellularGrowthSystem : BaseSystem<World, float>
         if (!species.PlayerSpecies)
         {
             gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                Constants.CREATURE_REPRODUCE_POPULATION_GAIN, Localization.Translate("REPRODUCED"));
+                Constants.CREATURE_REPRODUCE_DENSITY_FRACTION, Localization.Translate("REPRODUCED"));
         }
 
         ref var cellProperties = ref entity.Get<CellProperties>();
@@ -437,7 +437,7 @@ public partial class MulticellularGrowthSystem : BaseSystem<World, float>
         {
             // Gametes are much faster to produce than normal reproduction, so the bonus is small
             gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                Constants.CREATURE_PRODUCE_GAMETE_POPULATION_GAIN, Localization.Translate("GAMETE_PRODUCED"));
+                Constants.CREATURE_PRODUCE_GAMETE_DENSITY_FRACTION, Localization.Translate("GAMETE_PRODUCED"));
         }
 
         try

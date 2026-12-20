@@ -51,6 +51,7 @@ public partial class PhysicsCollisionManagementSystem : BaseSystem<World, float>
 
         if (collisionManagement.ActiveCollisions != null)
         {
+            collisionManagement.RecordingBody = null;
             collisionManagement.ActiveCollisions = null;
             collisionManagement.ActiveCollisionCountPtr = nint.Zero;
 
@@ -161,6 +162,8 @@ public partial class PhysicsCollisionManagementSystem : BaseSystem<World, float>
             if (collisionManagement.ActiveCollisions == null || collisionManagement.ActiveCollisions.Length !=
                 collisionManagement.RecordActiveCollisions)
             {
+                collisionManagement.RecordingBody = physicsBody;
+
                 // Start recording collisions
                 collisionManagement.ActiveCollisions = physicalWorld.BodyStartCollisionRecording(physicsBody,
                     collisionManagement.RecordActiveCollisions, out collisionManagement.ActiveCollisionCountPtr);
@@ -169,6 +172,7 @@ public partial class PhysicsCollisionManagementSystem : BaseSystem<World, float>
         else if (collisionManagement.ActiveCollisions != null)
         {
             // Stop recording collisions
+            collisionManagement.RecordingBody = null;
             collisionManagement.ActiveCollisions = null;
             collisionManagement.ActiveCollisionCountPtr = nint.Zero;
 

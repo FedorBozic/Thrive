@@ -13,9 +13,6 @@ public class PredatorRoot : SelectionPressure
 
     // ReSharper restore ArrangeObjectCreationWhenTypeEvident
 
-    private readonly CompoundDefinition atp = SimulationParameters.GetCompound(Compound.ATP);
-    private readonly CompoundDefinition glucose = SimulationParameters.GetCompound(Compound.Glucose);
-
     public PredatorRoot(float weight) : base(weight, [
         RemoveOrganelle.ThatCreateCompound(Compound.Glucose),
         RemoveOrganelle.ThatCreateCompound(Compound.ATP),
@@ -58,8 +55,8 @@ public class PredatorRoot : SelectionPressure
             return 0;
         }
 
-        // Ensure that a predator can actually survive off of only glucose
-        var atpFromGlucose = cache.GetCompoundGeneratedFrom(glucose, atp, species, patch.Biome);
+        // Prey supplies the carbon even in water without free glucose.
+        var atpFromGlucose = cache.GetCatabolicCapacity(species, patch.Biome);
         var energyBalance = cache.GetEnergyBalanceForSpecies(species, patch.Biome);
 
         if (atpFromGlucose >= energyBalance.TotalConsumption)

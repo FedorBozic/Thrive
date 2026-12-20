@@ -117,6 +117,33 @@ public static class CommonMutationFunctions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int FindSystem(MicrobeSpecies species, OrganelleDefinition definition)
+    {
+        for (int i = 0; i < species.Organelles.Count; ++i)
+        {
+            if (species.Organelles[i].Definition == definition)
+                return i;
+        }
+
+        return -1;
+    }
+
+    public static bool TryAdjustExpression(MicrobeSpecies parent, int index, float delta, double mp, out Mutant mutant)
+    {
+        mutant = default;
+        float previous = parent.Organelles[index].Upgrades?.Expression ?? 1;
+        float level = Math.Min(BacterialExpression.Clamp(previous + delta), BacterialExpression.NextMaximum(previous));
+        double cost = BacterialExpression.Cost(previous, level);
+        if (cost <= 0 || cost > mp)
+            return false;
+
+        var candidate = parent.Clone(true);
+        var upgrades = candidate.Organelles[index].ModifiableUpgrades ??= new OrganelleUpgrades();
+        upgrades.Expression = level;
+        mutant = new Mutant(candidate, mp - cost);
+        return true;
+    }
+
     public static bool AddOrganelle(OrganelleDefinition organelle, Direction direction, MicrobeSpecies newSpecies,
         List<Hex> workMemory1, List<Hex> workMemory2, HashSet<Hex> workMemory3, Random random)
     {
@@ -135,8 +162,27 @@ public static class CommonMutationFunctions
         Direction direction, MicrobeSpecies newSpecies, List<Hex> workMemory1, List<Hex> workMemory2,
         HashSet<Hex> workMemory3, Random random)
     {
-        var position = GetOrganellePosition(strategy, organelle, newSpecies.Organelles, direction,
-            workMemory1, workMemory3, random);
+        OrganelleTemplate? position;
+        if (newSpecies.IsBacteria)
+        {
+            if (FindSystem(newSpecies, organelle) >= 0)
+                return false;
+
+            position = new OrganelleTemplate(organelle, default, 0);
+            if (!BacterialSystemLayout.FindSpace(newSpecies.Organelles, position))
+                return false;
+
+            if (ReferenceEquals(organelle, Nucleus))
+            {
+                foreach (var (system, target) in BacterialSystemLayout.NucleusMoves(newSpecies.Organelles, position))
+                    system.Position = target;
+            }
+        }
+        else
+        {
+            position = GetOrganellePosition(strategy, organelle, newSpecies.Organelles, direction,
+                workMemory1, workMemory3, random);
+        }
 
         // We return early as not being able to add an organelle is not a critical failure
         if (position == null)
@@ -147,6 +193,15 @@ public static class CommonMutationFunctions
         // If the new species is eukaryotic, mark this as such.
         if (ReferenceEquals(organelle, Nucleus))
         {
+            foreach (var system in newSpecies.Organelles)
+            {
+                if (system.ModifiableUpgrades != null)
+                {
+                    system.ModifiableUpgrades.Expression = 1;
+                    system.ModifiableUpgrades.Protein = default;
+                }
+            }
+
             newSpecies.IsBacteria = false;
         }
 

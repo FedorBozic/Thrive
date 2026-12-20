@@ -304,6 +304,15 @@ public partial class DataPoint : Control, ICloneable, IEquatable<DataPoint>
         return $"Value: {X}, {Y} Coord: {Coordinate}";
     }
 
+    /// <summary>
+    ///   Detached history markers outlive the editor and have no parent to free them at shutdown.
+    /// </summary>
+    internal static void ReleaseDataPointCache()
+    {
+        while (DataPointCache.TryPop(out var point))
+            point.Free();
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)

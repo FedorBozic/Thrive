@@ -33,6 +33,22 @@ public partial class CellEditorComponent
     /// </remarks>
     public override void _Input(InputEvent @event)
     {
+        if (readoutStyle != null && IsVisibleInTree())
+        {
+            switch (@event)
+            {
+                case InputEventMouse mouse:
+                    readoutStyle.AlignControls(mouse.Position);
+                    break;
+                case InputEventScreenTouch touch:
+                    readoutStyle.AlignControls(touch.Position);
+                    break;
+                case InputEventScreenDrag drag:
+                    readoutStyle.AlignControls(drag.Position);
+                    break;
+            }
+        }
+
         if (@event is InputEventMouseButton { Pressed: true })
         {
             EmitSignal(SignalName.Clicked);
@@ -59,11 +75,17 @@ public partial class CellEditorComponent
     public void UnlockAllOrganelles()
     {
         foreach (var entry in allPartSelectionElements)
+        {
+            entry.Value.Undiscovered = false;
             entry.Value.Show();
+        }
+
+        systemsPanel?.UpdateUnlocks(Editor.UnlocksDataSource, Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
 
         UpdateOrganelleLAWKSettings();
 
         RemoveUndiscoveredOrganelleButtons();
+        RefreshSystems();
     }
 
     protected override void RegisterTooltips()
@@ -93,6 +115,7 @@ public partial class CellEditorComponent
 
         UpdateOsmoregulationTooltips();
         UpdateMPCost();
+        RefreshSystems();
 
         UpdateSpecializationDisplay();
 
@@ -210,6 +233,9 @@ public partial class CellEditorComponent
                 continue;
             }
 
+            if (EditingSystems && HasOrganelle(entry.Key))
+                continue;
+
             // Should be fine to show this organelle in a suggestion
             result.Add(entry.Key);
         }
@@ -244,7 +270,9 @@ public partial class CellEditorComponent
             if (organelle.Unimplemented || organelle.EditorButtonGroup == OrganelleDefinition.OrganelleGroup.Hidden)
                 continue;
 
-            float osmoregulationCost = organelle.HexCount * osmoregulationCostPerHex;
+            float burden = editedMicrobeOrganelles.BacterialGeometry is { } geometry && !organelle.HasNucleusFeature ?
+                BacterialExpression.BacterialMaintenance(organelle, geometry, null) : organelle.HexCount;
+            float osmoregulationCost = burden * osmoregulationCostPerHex;
 
             var tooltip = GetSelectionTooltip(organelle.InternalName, "organelleSelection");
 
@@ -343,6 +371,7 @@ public partial class CellEditorComponent
         }
 
         CreateUndiscoveredOrganellesButtons(true, autoUnlockOrganelles);
+        RefreshSystems();
     }
 
     private void UpdateOrganelleLAWKSettings()
@@ -450,6 +479,8 @@ public partial class CellEditorComponent
             button.RegisterToolTipForControl(tooltip, true);
         }
 
+        systemsPanel?.UpdateUnlocks(worldAndPlayerData, Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
+
         // Apply LAWK settings so that no-unexpected organelles are shown
         UpdateOrganelleLAWKSettings();
     }
@@ -470,6 +501,7 @@ public partial class CellEditorComponent
         UpdateMicrobePartSelections();
         CreateUndiscoveredOrganellesButtons(true, false);
         UpdateOrganelleButtons(activeActionName);
+        RefreshSystems();
     }
 
     private void UpdateSpecializationDisplay()
@@ -488,6 +520,12 @@ public partial class CellEditorComponent
         else
         {
             organismStatisticsPanel.HideSizePenalty();
+        }
+
+        if (editedMicrobeOrganelles.BacterialGeometry != null)
+        {
+            organismStatisticsPanel.UpdateSpecialization(1, 0, Localization.Translate("NONE"));
+            return;
         }
 
         var specializationBonus =
@@ -732,6 +770,8 @@ public partial class CellEditorComponent
 
         // There's now a pending action
         OnActionStatusChanged();
+        if (EditingSystems)
+            PlaceBacterialEndosymbiont();
     }
 
     private void ConfirmFinishEditingWithNegativeATPPressed()
@@ -769,6 +809,9 @@ public partial class CellEditorComponent
 
         // Update GUI buttons now that we have correct organelles
         UpdatePartsAvailability(PlacedUniqueOrganelles.ToList());
+
+        if (systemsPanel != null)
+            ApplySelectionMenuTab();
 
         // Reset to cytoplasm if nothing is selected
         OnOrganelleToPlaceSelected(ActiveActionName ?? "cytoplasm");

@@ -1,13 +1,14 @@
 ﻿namespace AutoEvo;
 
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 ///   Step that selects the best mutation for each species and registers all new species in results
 /// </summary>
 /// <remarks>
 ///   <para>
-///     This uses the miche tree occupants to find out which species went extinct, so this must run after all
+///     This uses the miche tree occupants to find out which species lost all niches, so this must run after all
 ///     <see cref="ModifyExistingSpecies"/> steps have finished. This changes the modifiable miche trees by putting
 ///     back the parent species in place of the mutations that are applied to them. So later steps won't see those
 ///     mutated species as occupants. This must only be ran once per run, as running this again on the same results
@@ -36,30 +37,34 @@ public class RegisterNewSpecies : IRunStep
             results.GetModifiableMicheForPatch(patch.Value).GetOccupants(currentSpecies);
         }
 
-        var extinctSpecies = new HashSet<Species>();
+        var displacedSpecies = new HashSet<Species>();
         var handledSpecies = new HashSet<Species>();
 
         foreach (var species in oldSpecies)
         {
             if (!currentSpecies.Contains(species))
-                extinctSpecies.Add(species);
+                displacedSpecies.Add(species);
         }
 
-        var modifiedSpecies = results.GetPossibleSpeciesList();
+        // Concurrent patch workers can finish in either order. Keep the seeded order within
+        // each patch, including ties between equally successful children of one parent.
+        var modifiedSpecies = results.GetPossibleSpeciesList().OrderBy(s => s.InitialPopulationInPatches.Key.ID)
+            .ToList();
         Dictionary<Species, Species>? selectedParentMutations = null;
 
-        // Look through the extinct species and find their best modified variant to make it into that species' mutation
-        foreach (var extinct in extinctSpecies)
+        // A displaced lineage can still share resources elsewhere. As before, the best
+        // same-stage successor carries the parent's identity and phenotype change across all patches.
+        foreach (var displaced in displacedSpecies.OrderBy(s => s.ID))
         {
-            if (extinct.PlayerSpecies)
+            if (displaced.PlayerSpecies)
                 continue;
 
             RunResults.PossibleSpecies? bestSpecies = null;
-            var bestPopulation = 0L;
+            double bestPopulation = 0;
 
             foreach (var species in modifiedSpecies)
             {
-                if (species.ParentSpecies == extinct)
+                if (species.ParentSpecies == displaced)
                 {
                     var speciesPopulation = species.InitialPopulationInPatches.Value;
                     if (speciesPopulation > bestPopulation)
@@ -73,26 +78,25 @@ public class RegisterNewSpecies : IRunStep
             if (bestSpecies != null)
             {
                 // If the mutant species is in the same Stage as the parent, it can be applied as a mutation
-                if (bestSpecies.Value.Species.GetType() == extinct.GetType())
+                if (bestSpecies.Value.Species.GetType() == displaced.GetType())
                 {
-                    results.AddMutationResultForSpecies(extinct, bestSpecies.Value.Species,
+                    results.AddMutationResultForSpecies(displaced, bestSpecies.Value.Species,
                         bestSpecies.Value.InitialPopulationInPatches);
 
                     handledSpecies.Add(bestSpecies.Value.Species);
                     selectedParentMutations ??= new Dictionary<Species, Species>(ReferenceEqualityComparer.Instance);
-                    selectedParentMutations.Add(bestSpecies.Value.Species, extinct);
+                    selectedParentMutations.Add(bestSpecies.Value.Species, displaced);
 
                     continue;
                 }
 
                 // If the mutant transitions to a new Stage, it cannot be applied to the parent species as a mutation.
-                // If it is the best mutant, it will still inherit the parent's population, but the parent species
-                // will simply go extinct.
+                // It inherits the founding patch. Other patches keep their own parent populations.
                 if (handledSpecies.Add(bestSpecies.Value.Species))
                 {
                     results.AddNewSpecies(bestSpecies.Value.Species,
                         bestSpecies.Value.InitialPopulationInPatches, bestSpecies.Value.AddType,
-                        extinct, true);
+                        displaced, true);
                 }
             }
         }

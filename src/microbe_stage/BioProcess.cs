@@ -28,6 +28,12 @@ public class BioProcess : RegistryType
     /// </summary>
     public bool IsMetabolismProcess;
 
+    // Placed organelles can contribute their own glycolysis. Bacterial systems share one cytoplasm.
+    public bool EukaryoticOnly;
+    public bool ScalesWithCytoplasm;
+
+    public Photosynthesis.Pigment Pigment;
+
     /// <summary>
     ///   ID of the process for more efficient matching. Note that this is not persistent! But calculated at game
     ///   startup each time. So do not save this in any permanent data.
@@ -49,6 +55,20 @@ public class BioProcess : RegistryType
     [JsonIgnore]
     public override ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.BioProcess;
 
+    /// <summary>
+    ///   Optional responses specific to this reaction. Common ambient and pigment effects are implicit.
+    /// </summary>
+    [JsonProperty(Required = Required.DisallowNull)]
+    public IReadOnlyList<string> Modifiers { get; init; } = [];
+
+    /// <summary>
+    ///   If present, supplies the stored material rates. Raw entries retain environmental controls
+    ///   and non-molecular gameplay units. Both paths populate the same resolved inputs and outputs.
+    /// </summary>
+    public ReactionStoichiometry? Stoichiometry { get; init; }
+
+    internal ProcessModifierLinks ModifierLinks { get; private set; }
+
     public static object ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         return SimulationParameters.Instance.GetBioProcess(ReadInternalName(reader, version));
@@ -62,7 +82,9 @@ public class BioProcess : RegistryType
                 "Empty inputs or outputs");
         }
 
-        if (inputsRaw.Count == 0 && outputsRaw.Count == 0)
+        Stoichiometry?.Check(name);
+
+        if (inputsRaw.Count == 0 && outputsRaw.Count == 0 && Stoichiometry == null)
         {
             throw new InvalidRegistryDataException(name, GetType().Name,
                 "Process has no inputs AND no outputs");
@@ -70,7 +92,7 @@ public class BioProcess : RegistryType
 
         foreach (var input in inputsRaw)
         {
-            if (input.Value <= 0)
+            if (!float.IsFinite(input.Value) || input.Value <= 0)
             {
                 throw new InvalidRegistryDataException(name, GetType().Name,
                     "Non-positive amount of input compound " + input.Key + " found");
@@ -79,7 +101,7 @@ public class BioProcess : RegistryType
 
         foreach (var output in outputsRaw)
         {
-            if (output.Value <= 0)
+            if (!float.IsFinite(output.Value) || output.Value <= 0)
             {
                 throw new InvalidRegistryDataException(name, GetType().Name,
                     "Non-positive amount of output compound " + output.Key + " found");
@@ -103,6 +125,10 @@ public class BioProcess : RegistryType
         {
             Outputs[simulationParameters.GetCompoundDefinition(entry.Key)] = entry.Value;
         }
+
+        Stoichiometry?.Resolve(this, simulationParameters);
+
+        ModifierLinks = simulationParameters.ProcessModifiers.ResolveLinks(this);
     }
 
     public override void ApplyTranslations()

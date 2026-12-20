@@ -106,6 +106,11 @@ public static class PatchEventUtils
         return builder.ToString();
     }
 
+    public static double GenerationAt(double totalTimePassed)
+    {
+        return totalTimePassed / (Constants.EDITOR_TIME_JUMP_MILLION_YEARS * 1000000.0);
+    }
+
     public static float GetChanceOfTriggering(double currentGeneration, float diminishDuration, float initialChance,
         float finalChance, WorldGenerationSettings.GeologicalActivityEnum geologicalActivity)
     {
