@@ -28,3 +28,8 @@ public readonly record struct ProcessModifierEffect(ProcessModifierDefinition De
 ///   Resolved once for each process. The default reaction only uses common modifiers.
 /// </summary>
 internal readonly record struct ProcessModifierLinks(bool LightAntenna, bool DissolvedIron, bool PumpTransport);
+
+/// <summary>
+///   External conditions sampled by one protein profile during a simulation step.
+/// </summary>
+internal readonly record struct ProteinConditions(float Supply, float Temperature, float Ph);

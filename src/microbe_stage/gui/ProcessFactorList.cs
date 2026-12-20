@@ -17,6 +17,64 @@ public partial class ProcessFactorList : VBoxContainer
     private int used;
     private bool includeNeutral;
 
+    /// <summary>
+    ///   The strongest speed penalty and benefit in one live contributor's latest step.
+    ///   Source capacity, health, and maintenance belong to separate sections in the full inspector.
+    /// </summary>
+    public static string Summarize(ProcessInspection data)
+    {
+        if (data.WaitingForSample)
+            return Localization.Translate("PROCESS_WAITING");
+
+        float lowest = 0;
+        float highest = 0;
+        string penalty = string.Empty;
+        string benefit = string.Empty;
+        Collect(data.CellEffects);
+        Collect(data.Effects);
+        ConsiderControl("PROCESS_MANUAL", Math.Clamp(data.Process.SpeedMultiplier, 0, 1));
+        ConsiderControl("PROCESS_ATP_CONTROL", data.Regulation);
+        if (data.Tolerances.ProcessSpeedModifier > 0)
+            ConsiderControl("PROCESS_CELL_ADJUSTMENT", data.CellSpeed / data.Tolerances.ProcessSpeedModifier);
+
+        if (penalty.Length == 0 && benefit.Length == 0)
+            return Localization.Translate("PROCESS_NO_CHANGE");
+
+        return penalty.Length > 0 && benefit.Length > 0 ? penalty + "\n" + benefit : penalty + benefit;
+
+        void Collect(List<ProcessModifierEffect> effects)
+        {
+            foreach (var effect in effects)
+            {
+                if (effect.Definition.Target != ProcessModifierTarget.ProcessSpeed || !effect.Visible)
+                    continue;
+
+                var (name, result, change) = FormatEffect(effect);
+                Consider(name, result, change);
+            }
+        }
+
+        void ConsiderControl(string key, float multiplier)
+        {
+            if (multiplier != 1)
+                Consider(Localization.Translate(key), Multiplier(multiplier), multiplier - 1);
+        }
+
+        void Consider(string name, string result, float change)
+        {
+            if (change < lowest)
+            {
+                lowest = change;
+                penalty = Localization.Translate("FLOW_LIMITING_FACTOR").FormatSafe(name, result);
+            }
+            else if (change > highest)
+            {
+                highest = change;
+                benefit = Localization.Translate("FLOW_BOOSTING_FACTOR").FormatSafe(name, result);
+            }
+        }
+    }
+
     public override void _Ready()
     {
         base._Ready();
@@ -75,6 +133,22 @@ public partial class ProcessFactorList : VBoxContainer
         ShowSeparateTargets(data);
         for (int i = used; i < rows.Count; ++i)
             rows[i].Panel.Visible = false;
+    }
+
+    private static (string Name, string Result, float Change) FormatEffect(ProcessModifierEffect effect)
+    {
+        var definition = effect.Definition;
+        string label = definition.Name;
+        if (effect.Compound != Compound.Invalid)
+            label += "  ·  " + SimulationParameters.GetCompound(effect.Compound).Name;
+
+        bool additive = definition.Operation == ProcessModifierOperation.Add;
+        float change = additive ? effect.Addend : effect.Multiplier - 1;
+        float percentage = change * 100;
+        string result = definition.Display.Format == ProcessModifierFormat.Multiplier && !additive ?
+            Multiplier(effect.Multiplier) :
+            percentage.ToString("+0.##;-0.##;0", CultureInfo.CurrentCulture) + "%";
+        return (label, result, change);
     }
 
     private static string Number(float value)
@@ -164,16 +238,7 @@ public partial class ProcessFactorList : VBoxContainer
             if (target == ProcessModifierTarget.ProcessSpeed && (effect.Multiplier <= 0) != stopped)
                 continue;
 
-            string label = definition.Name;
-            if (effect.Compound != Compound.Invalid)
-                label += "  ·  " + SimulationParameters.GetCompound(effect.Compound).Name;
-
-            bool additive = definition.Operation == ProcessModifierOperation.Add;
-            float change = additive ? effect.Addend : effect.Multiplier - 1;
-            float percentage = change * 100;
-            string result = definition.Display.Format == ProcessModifierFormat.Multiplier && !additive ?
-                Multiplier(effect.Multiplier) :
-                percentage.ToString("+0.##;-0.##;0", CultureInfo.CurrentCulture) + "%";
+            var (label, result, change) = FormatEffect(effect);
             if (target is ProcessModifierTarget.Osmoregulation or ProcessModifierTarget.ResistanceUpkeep)
                 change = -change;
 

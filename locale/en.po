@@ -2899,6 +2899,18 @@ msgstr "Other intake"
 msgid "FLOW_OTHER_USE"
 msgstr "Other use"
 
+msgid "FLOW_BOOSTING_FACTOR"
+msgstr "Boost: {0}  {1}"
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Showing contributor 1 of {0}."
+
+msgid "FLOW_INSPECT_HINT"
+msgstr "Select to inspect this reaction."
+
+msgid "FLOW_LIMITING_FACTOR"
+msgstr "Limit: {0}  {1}"
+
 msgid "FLOW_PANEL_TITLE"
 msgstr "Compounds & Processes"
 

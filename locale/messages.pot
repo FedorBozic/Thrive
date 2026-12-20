@@ -3691,6 +3691,18 @@ msgstr ""
 msgid "FLOW_OTHER_USE"
 msgstr ""
 
+msgid "FLOW_BOOSTING_FACTOR"
+msgstr ""
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMITING_FACTOR"
+msgstr ""
+
 msgid "FLOW_PANEL_TITLE"
 msgstr ""
 

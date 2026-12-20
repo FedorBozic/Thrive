@@ -160,6 +160,13 @@ public sealed class ProcessModifierRegistry
     internal float ProteinFactor(in ProteinAdaptation protein, BioProcess process, IBiomeConditions biome,
         List<ProcessModifierEffect>? effects = null)
     {
+        var conditions = SampleProteinConditions(protein, process, biome);
+        return ProteinFactor(protein, conditions, effects);
+    }
+
+    internal float ProteinFactor(in ProteinAdaptation protein, in ProteinConditions conditions,
+        List<ProcessModifierEffect>? effects)
+    {
         if (protein.Local == 0 && protein.Bias == 0)
         {
             float quality = Catalysis(protein.Quality);
@@ -168,6 +175,15 @@ public sealed class ProcessModifierRegistry
             effects?.Add(new ProcessModifierEffect(environment.Definition, 0, 1));
             return quality;
         }
+
+        return Performance(protein, conditions.Supply, conditions.Temperature, conditions.Ph, effects);
+    }
+
+    internal ProteinConditions SampleProteinConditions(in ProteinAdaptation protein, BioProcess process,
+        IBiomeConditions biome)
+    {
+        if (protein.Local == 0 && protein.Bias == 0)
+            return default;
 
         // Use the limiting external substrate. Cloud amount times density estimates patch
         // supply. Actual consumption is still constrained by the compounds the cell holds.
@@ -189,8 +205,8 @@ public sealed class ProcessModifierRegistry
             }
         }
 
-        return Performance(protein, supply == float.MaxValue ? substrate.Crossover : supply,
-            ProteinAdaptation.PatchTemperature(biome), biome.Ph, effects);
+        return new ProteinConditions(supply == float.MaxValue ? substrate.Crossover : supply,
+            ProteinAdaptation.PatchTemperature(biome), biome.Ph);
     }
 
     internal ProcessModifierLinks ResolveLinks(BioProcess process)

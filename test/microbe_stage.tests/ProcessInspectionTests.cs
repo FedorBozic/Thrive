@@ -98,6 +98,50 @@ public class ProcessInspectionTests
     }
 
     [TestCase]
+    public void FirstInspectionBetweenTicksUsesTheLastMeasuredBottleneck()
+    {
+        var registry = SimulationParameters.Instance.ProcessModifiers;
+        var process = SimulationParameters.Instance.GetBioProcess("glycolysis");
+        var stats = new ProcessStatistics().GetAndMarkUsed(new TweakedProcess(process));
+        stats.BeginFrame(0.1f);
+        stats.SetInspectionInputs(default, Godot.Vector3.One, 0.8f);
+        var limit = new ProcessModifierEffect(registry.Definitions["outputSpace"], 0, 0, Compound.ATP, 2);
+        stats.InspectedBottleneck = limit;
+        stats.CurrentSpeed = 0;
+        AssertThat(stats.ModifierEffects == null).IsTrue();
+
+        // Hover, then open the inspector without any intervening simulation step.
+        foreach (var reader in new[] { new ProcessInspection(stats), new ProcessInspection(stats) })
+        {
+            AssertThat(reader.ReadLive()).IsTrue();
+            AssertThat(reader.WaitingForSample).IsFalse();
+            AssertThat(reader.Effects.Contains(limit)).IsTrue();
+            AssertThat(reader.CellSpeed).IsEqual(0.8f);
+            AssertThat(reader.Speed).IsEqual(0.0f);
+            reader.StopReading();
+            AssertThat(stats.ModifierEffects == null).IsTrue();
+        }
+    }
+
+    [TestCase]
+    public void CompoundHoverPrioritisesAStoppedReactionAndSeparatesCellHealth()
+    {
+        var parameters = SimulationParameters.Instance;
+        var definitions = parameters.ProcessModifiers.Definitions;
+        var data = new ProcessInspection(new TweakedProcess(parameters.GetBioProcess("glycolysis")), 1);
+        data.CellEffects.Add(new ProcessModifierEffect(definitions["temperatureHealth"], 0, 0));
+        data.Effects.Add(new ProcessModifierEffect(definitions["outputSpace"], 1, 0.5f, Compound.ATP));
+        data.Effects.Add(new ProcessModifierEffect(definitions["proteinCatalysis"], 2, 1.2f));
+        data.Effects.Add(new ProcessModifierEffect(definitions["storedInput"], 0, 0, Compound.Glucose));
+
+        string summary = ProcessFactorList.Summarize(data);
+        AssertThat(summary.Contains(definitions["storedInput"].Name, System.StringComparison.Ordinal)).IsTrue();
+        AssertThat(summary.Contains(definitions["proteinCatalysis"].Name, System.StringComparison.Ordinal)).IsTrue();
+        AssertThat(summary.Contains(definitions["outputSpace"].Name, System.StringComparison.Ordinal)).IsFalse();
+        AssertThat(summary.Contains(definitions["temperatureHealth"].Name, System.StringComparison.Ordinal)).IsFalse();
+    }
+
+    [TestCase]
     public void ListKeepsTheBlockingFactorNearTheProductsAndHidesNeutralRowsOnRefresh()
     {
         var registry = SimulationParameters.Instance.ProcessModifiers.Definitions;

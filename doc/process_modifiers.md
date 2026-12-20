@@ -11,7 +11,8 @@ Open **Cell Processes** and select **Factors** on a reaction. The panel averages
 all contributors over time. The inspector shows the most recent simulation step
 for one contributor, including its own stores, free space and ATP controls. When
 several cells or protein profiles contribute, use the reaction selector to switch
-between them. Resume a paused game if the first detailed sample is still pending.
+between them. While paused, newly inspected reactions use the last completed simulation
+step. A cell that has yet to run its first step has no sample.
 
 In the cell editor, open **Factors** in the process list or choose **Evolve**
 on a bacterial system and then **Inspect metabolism**. These estimates follow

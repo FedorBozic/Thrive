@@ -23,16 +23,29 @@ public partial class CompoundFlowView : Control
     private readonly List<Row> rows = new();
     private readonly HashSet<Compound> expanded = new() { Compound.ATP };
 
+    private BioProcess? hoveredReaction;
+    private List<ProcessInspection>? contributors;
+    private int sampleRevision = -1;
+    private string summary = string.Empty;
     private CompoundBag? bag;
     private CompoundDefinition[] compounds = Array.Empty<CompoundDefinition>();
     private int revision = -1;
     private int selected = -1;
     private bool hovering;
+    private bool paused;
 
 #pragma warning disable CA2213 // Shared scene resources and controls
     private Font font = null!;
     private Label? hint;
 #pragma warning restore CA2213
+
+    public Func<BioProcess, List<ProcessInspection>>? FindContributors { private get; set; }
+    public Action<List<ProcessInspection>>? Inspect { private get; set; }
+
+    public override void _ExitTree()
+    {
+        ReleaseInspection();
+    }
 
     public override void _Ready()
     {
@@ -56,9 +69,20 @@ public partial class CompoundFlowView : Control
 
     public void Refresh(CompoundBag? storage)
     {
+        if (paused != GetTree().Paused)
+        {
+            paused = GetTree().Paused;
+            sampleRevision = -1;
+            if (hovering || HasFocus())
+                ShowHint();
+        }
+
         var current = storage?.FlowAccount?.Revision ?? -1;
         if (bag == storage && revision == current)
             return;
+
+        if (bag != storage)
+            ClearHover();
 
         bag = storage;
         revision = current;
@@ -88,16 +112,16 @@ public partial class CompoundFlowView : Control
             hovering = true;
             if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
             {
-                ToggleSelected();
+                ActivateSelected();
                 AcceptEvent();
+                return;
             }
 
             ShowHint();
         }
         else if (input.IsActionPressed("ui_accept"))
         {
-            ToggleSelected();
-            ShowHint();
+            ActivateSelected();
             AcceptEvent();
         }
         else if (input.IsActionPressed("ui_down") || input.IsActionPressed("ui_up"))
@@ -120,10 +144,23 @@ public partial class CompoundFlowView : Control
         return amount.ToString(amount is > 0 and < 0.1f ? "0.###" : "0.##", CultureInfo.CurrentCulture);
     }
 
-    private void ToggleSelected()
+    private void ActivateSelected()
     {
-        if (selected < 0 || selected >= rows.Count || !rows[selected].Header)
+        if (selected < 0 || selected >= rows.Count)
             return;
+
+        if (!rows[selected].Header)
+        {
+            ShowHint();
+            if (contributors is { Count: > 0 } observations)
+            {
+                ClearHover();
+                selected = -1;
+                Inspect?.Invoke(observations);
+            }
+
+            return;
+        }
 
         var compound = rows[selected].Compound;
         if (!expanded.Remove(compound))
@@ -165,8 +202,11 @@ public partial class CompoundFlowView : Control
                 float attributed = 0;
                 foreach (var (key, flow) in account.Rates)
                 {
-                    if (key.Compound != id || flow.Actual + flow.Extra < 0.00001f)
+                    if (key.Compound != id || (flow.Actual + flow.Extra < 0.00001f &&
+                            SimulationParameters.Instance.FindBioProcess(key.Source) == null))
+                    {
                         continue;
+                    }
 
                     scale = Math.Max(scale, flow.Actual + flow.Extra);
                     attributed += key.Gain ? flow.Actual : -flow.Actual;
@@ -244,8 +284,8 @@ public partial class CompoundFlowView : Control
         float centre = (left + right) * 0.5f;
         float half = (right - left) * 0.5f;
         float y = row.Y + 9;
-        DrawString(font, new Vector2(8, y + 4), Localization.Translate(row.Source), HorizontalAlignment.Left,
-            left - 11, 12, TextColour);
+        DrawString(font, new Vector2(8, y + 4), row.Reaction?.Name ?? Localization.Translate(row.Source),
+            HorizontalAlignment.Left, left - 11, 12, TextColour);
         string rate = (row.Gain ? "+" : "−") + Number(row.Actual);
         DrawString(font, new Vector2(right + 3, y + 4), rate, HorizontalAlignment.Right, 41, 12,
             row.Gain ? Gain : Loss);
@@ -265,12 +305,21 @@ public partial class CompoundFlowView : Control
     {
         if (hint == null || selected < 0 || selected >= rows.Count || !IsVisibleInTree())
         {
-            hint?.Hide();
+            ClearHover();
             return;
         }
 
         var row = rows[selected];
         string compound = SimulationParameters.GetCompound(row.Compound).Name;
+        var reaction = row.Reaction;
+        if (hoveredReaction != reaction)
+        {
+            ReleaseInspection();
+            hoveredReaction = reaction;
+            if (reaction != null)
+                contributors = FindContributors?.Invoke(reaction);
+        }
+
         string message;
         if (row.Header)
         {
@@ -279,7 +328,7 @@ public partial class CompoundFlowView : Control
         }
         else
         {
-            string source = Localization.Translate(row.Source);
+            string source = row.Reaction?.Name ?? Localization.Translate(row.Source);
             message = (row.Gain ? Localization.Translate("FLOW_GAIN_HINT") : Localization.Translate("FLOW_USE_HINT"))
                 .FormatSafe(source, Number(row.Actual), compound);
             if (row.Extra > 0)
@@ -301,6 +350,31 @@ public partial class CompoundFlowView : Control
             }
         }
 
+        if (contributors is { Count: > 0 })
+        {
+            if (sampleRevision != revision)
+            {
+                sampleRevision = revision;
+                var data = contributors[0];
+                if (data.ReadLive())
+                {
+                    summary = ProcessFactorList.Summarize(data);
+                }
+                else
+                {
+                    // A contributor can be replaced while its reaction is still under the pointer.
+                    data.StopReading();
+                    hoveredReaction = null;
+                    summary = Localization.Translate("PROCESS_WAITING");
+                }
+
+                if (contributors.Count > 1)
+                    summary += "\n" + Localization.Translate("FLOW_CONTRIBUTOR_HINT").FormatSafe(contributors.Count);
+            }
+
+            message += "\n" + summary + "\n" + Localization.Translate("FLOW_INSPECT_HINT");
+        }
+
         hint.Text = message;
         hint.Show();
         hint.Size = new Vector2(255, 0);
@@ -313,10 +387,24 @@ public partial class CompoundFlowView : Control
 
     private void ClearHover()
     {
+        ReleaseInspection();
         hovering = false;
         hint?.Hide();
     }
 
+    private void ReleaseInspection()
+    {
+        if (contributors is { Count: > 0 })
+            contributors[0].StopReading();
+
+        contributors = null;
+        hoveredReaction = null;
+        sampleRevision = -1;
+    }
+
     private readonly record struct Row(Compound Compound, string Source, bool Header, bool Gain, float Y, float Height,
-        float Actual, float Extra, float Net, float Scale, CompoundFlowAccount.Flow Flow);
+        float Actual, float Extra, float Net, float Scale, CompoundFlowAccount.Flow Flow)
+    {
+        public BioProcess? Reaction => Header ? null : SimulationParameters.Instance.FindBioProcess(Source);
+    }
 }

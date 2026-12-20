@@ -1510,15 +1510,21 @@ public partial class ProcessSystem : BaseSystem<World, float>
         bool canDoProcess = true;
 
         var effects = currentProcessStatistics?.ModifierEffects;
-        if (effects != null)
+        var modifiers = SimulationParameters.Instance.ProcessModifiers;
+        var environment = modifiers.Environment;
+        float proteinFactor;
+        if (currentProcessStatistics != null)
         {
-            currentProcessStatistics!.InspectedCellSpeed = overallSpeedModifier;
-            currentProcessStatistics.InspectedATPControl = 1;
+            var conditions = modifiers.SampleProteinConditions(process.Protein, processData, biome!);
+            currentProcessStatistics.SetInspectionInputs(conditions, spectrum, overallSpeedModifier);
+            proteinFactor = modifiers.ProteinFactor(process.Protein, conditions, effects);
+        }
+        else
+        {
+            proteinFactor = process.Protein.Factor(processData, biome!);
         }
 
-        var environment = SimulationParameters.Instance.ProcessModifiers.Environment;
-        float effectiveRate = process.Rate * overallSpeedModifier *
-            process.Protein.Factor(processData, biome!, effects);
+        float effectiveRate = process.Rate * overallSpeedModifier * proteinFactor;
 
         float environmentModifier = environment.Pigments.Efficiency(processData.Pigment, spectrum, effects);
 
@@ -1606,7 +1612,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
                     }
                 }
 
-                if (effects != null && (bottleneck.Definition == null || bottleneck.Multiplier > 0))
+                if (currentProcessStatistics != null && (bottleneck.Definition == null || bottleneck.Multiplier > 0))
                 {
                     bottleneck = new ProcessModifierEffect(environment.StoredInput, availableAmount,
                         canRun ? spaceConstraintModifier : 0, inputCompound, demand);
@@ -1660,7 +1666,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
                     // errors, but we ignore that here
                 }
 
-                if (effects != null && (bottleneck.Definition == null || bottleneck.Multiplier > 0))
+                if (currentProcessStatistics != null && (bottleneck.Definition == null || bottleneck.Multiplier > 0))
                 {
                     bottleneck = new ProcessModifierEffect(environment.OutputSpace, remainingSpace,
                         canRun ? spaceConstraintModifier : 0, outputCompound, production);
@@ -1678,28 +1684,33 @@ public partial class ProcessSystem : BaseSystem<World, float>
         }
 
         // Headroom at the current expression and ambient conditions, before storage constraints.
-        if (bag.FlowAccount is { } account && limitingStore != Compound.Invalid && process.SpeedMultiplier > 0)
+        if (bag.FlowAccount is { } account && (limitingStore != Compound.Invalid || !canDoProcess ||
+                (isATPProducer && processorInfo.ATPProductionSpeedModifier < 0)))
         {
             float regulation = isATPProducer && processorInfo.ATPProductionSpeedModifier != 0 ?
                 Math.Max(0, processorInfo.ATPProductionSpeedModifier) : 1;
-            float extra = effectiveRate * environmentModifier * process.SpeedMultiplier * regulation * delta *
+            float extra = limitingStore == Compound.Invalid ? 0 :
+                effectiveRate * environmentModifier * Math.Max(0, process.SpeedMultiplier) * regulation * delta *
                 (canDoProcess ? 1 - spaceConstraintModifier : 1);
             foreach (var (input, ratio) in processData.Inputs)
             {
                 if (!input.IsEnvironmental)
-                    account.Record(input.ID, processData.Name, false, 0, ratio * extra, limit, limitingStore);
+                    account.Record(input.ID, processData.InternalName, false, 0, ratio * extra, limit, limitingStore);
             }
 
             foreach (var (output, ratio) in processData.Outputs)
             {
                 if (!output.IsEnvironmental)
-                    account.Record(output.ID, processData.Name, true, 0, ratio * extra, limit, limitingStore);
+                    account.Record(output.ID, processData.InternalName, true, 0, ratio * extra, limit, limitingStore);
             }
         }
 
         // Inventory and free space constrain the same fraction. Only the tightest bound applies.
         if (bottleneck.Definition != null)
-            effects!.Add(bottleneck);
+        {
+            currentProcessStatistics!.InspectedBottleneck = bottleneck;
+            effects?.Add(bottleneck);
+        }
 
         // Only carry out this process if you have all the required ingredients and enough space for the outputs
         if (!canDoProcess)
@@ -1713,8 +1724,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
         // Apply ATP production speed cap if in effect
         if (isATPProducer && processorInfo.ATPProductionSpeedModifier != 0)
         {
-            if (effects != null)
-                currentProcessStatistics!.InspectedATPControl = Math.Max(0, processorInfo.ATPProductionSpeedModifier);
+            if (currentProcessStatistics != null)
+                currentProcessStatistics.InspectedATPControl = Math.Max(0, processorInfo.ATPProductionSpeedModifier);
 
             if (processorInfo.ATPProductionSpeedModifier < 0)
             {
@@ -1744,7 +1755,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             // This should always succeed (due to the earlier check), so it is always assumed here that this
             // succeeded. Caveat: see: BioProcesses.ATPProductionSpeedModifier
-            bag.TakeCompound(inputCompound, inputRemoved, processData.Name);
+            bag.TakeCompound(inputCompound, inputRemoved, processData.InternalName);
         }
 
         // Add outputs
@@ -1757,7 +1768,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             var outputGenerated = entry.Value * totalModifier;
 
-            bag.AddCompound(outputCompound, outputGenerated, false, processData.Name);
+            bag.AddCompound(outputCompound, outputGenerated, false, processData.InternalName);
         }
     }
 }

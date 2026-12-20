@@ -168,6 +168,13 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         flowScroll = contents.GetNode<ScrollContainer>("Body/FlowScroll");
         compoundFlow = flowScroll.GetNode<CompoundFlowView>("CompoundFlow");
         compoundFlow.SetHint(GetNode<Label>("FlowHint"));
+        compoundFlow.FindContributors = reaction => FindContributors(reaction, false);
+        compoundFlow.Inspect = observations =>
+        {
+            var player = stage!.Player;
+            ProcessInspector.ShowLive(this, observations, stage.GameWorld.Map.CurrentPatch!.VisibleName,
+                () => stage.HasAlivePlayer && stage.Player == player);
+        };
         bottomLeftBar.ProcessPanelButtonControl = contents.GetNode<Control>("Header/HBoxContainer/FlowDetails");
         ingestedMatterBar.Visible = false;
 
@@ -211,7 +218,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         originalCompoundGrid.Visible = compoundsPanel.PanelCompressed;
         flowScroll.Visible = !compoundsPanel.PanelCompressed;
-        compoundFlow.Refresh(stage.HasAlivePlayer ? stage.Player.Get<CompoundStorage>().Compounds : null);
+        compoundFlow.Refresh(IsVisibleInTree() && stage.HasAlivePlayer ? stage.Player.Get<CompoundStorage>().Compounds :
+            null);
 
         inspectionMark.Track(stage.Camera, mouseHoverPanel, stage.HasAlivePlayer, (float)delta);
 
@@ -1394,6 +1402,20 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         if (stage?.HasAlivePlayer != true || display is not SummedProcessStatistics summed)
             return;
 
+        var reactions = FindContributors(summed.Process.Process, true);
+        var player = stage.Player;
+        if (reactions.Count > 0)
+        {
+            ProcessInspector.ShowLive(processPanel, reactions, stage.GameWorld.Map.CurrentPatch!.VisibleName,
+                () => stage.HasAlivePlayer && stage.Player == player && processPanel.Visible);
+        }
+    }
+
+    private List<ProcessInspection> FindContributors(BioProcess reaction, bool includeColony)
+    {
+        if (stage?.HasAlivePlayer != true)
+            return new List<ProcessInspection>();
+
         var player = stage.Player;
         var biome = stage.CurrentBiome;
         var species = player.Get<SpeciesMember>().Species;
@@ -1403,7 +1425,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         var reactions = new List<ProcessInspection>();
 
         // Storage, regulation and protein profiles can differ between contributors to the HUD total.
-        if (player.TryGet<MicrobeColony>(out var colony))
+        if (includeColony && player.TryGet<MicrobeColony>(out var colony))
         {
             foreach (var member in colony.ColonyMembers)
                 AddReactions(member);
@@ -1413,11 +1435,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             AddReactions(player);
         }
 
-        if (reactions.Count > 0)
-        {
-            ProcessInspector.ShowLive(processPanel, reactions, stage.GameWorld.Map.CurrentPatch!.VisibleName,
-                () => stage.HasAlivePlayer && stage.Player == player && processPanel.Visible);
-        }
+        return reactions;
 
         void AddReactions(Entity member)
         {
@@ -1432,7 +1450,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             {
                 foreach (var (active, stats) in processes)
                 {
-                    if (active.Process != summed.Process.Process)
+                    if (active.Process != reaction)
                         continue;
 
                     var inspection = new ProcessInspection(stats);
