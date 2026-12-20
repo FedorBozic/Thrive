@@ -555,7 +555,7 @@ msgid "BACTERIAL_SYSTEMS"
 msgstr "Bacterial systems"
 
 msgid "BACTERIAL_SYSTEMS_HELP"
-msgstr "Slide right to build more machinery. At ×1, a system uses the standard amount of protein. Doubling it gives only a third more output. Overloaded bars slow the cell."
+msgstr "Slide right to build more machinery. At ×1, a system uses the standard amount of protein. Doubling it gives only a third more output. Exceeding capacity slows the cell."
 
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr "Systems"
@@ -7269,6 +7269,24 @@ msgstr "Structural"
 
 msgid "STRUCTURE"
 msgstr "Structure"
+
+msgid "STRUCTURE_ACTIONS"
+msgstr "Actions at ({0}, {1})"
+
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Add New"
+
+msgid "STRUCTURE_FLUIDITY"
+msgstr "Fluidity"
+
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Value on entering the editor: {0}"
+
+msgid "STRUCTURE_UNUSED"
+msgstr "Unused"
+
+msgid "STRUCTURE_VOLUME"
+msgstr "Cell volume"
 
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "Ascension Gate"

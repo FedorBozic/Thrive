@@ -48,6 +48,8 @@ public partial class CellEditorComponent :
 
     private readonly List<EditorUserOverride> ignoredEditorWarnings = new();
 
+    private EditorReadoutStyle? readoutStyle;
+
 #pragma warning disable CA2213
 
     // Selection menu tab selector buttons
@@ -91,6 +93,7 @@ public partial class CellEditorComponent :
     private ToleranceWarningsPanel toleranceWarningsPanel = null!;
 
     private BacterialSystemsPanel? systemsPanel;
+    private bool showingSystems;
 
     [Export]
     private VBoxContainer partsSelectionContainer = null!;
@@ -545,8 +548,16 @@ public partial class CellEditorComponent :
             structureTab.AddChild(systemsPanel);
             systemsPanel.Initialize(placeablePartSelectionElements, AddSystem, RemoveSystem, ModifyOrganelle,
                 SetSystemExpression, SystemExpressionLimit, ChangeProtein, InspectSystem, DevelopPathway,
-                morphologyPanel, OnEndosymbiosisButtonPressed, undiscoveredOrganellesScene,
-                undiscoveredOrganellesTooltipScene);
+                morphologyPanel, () => ShowPartsPalette(true), OnEndosymbiosisButtonPressed,
+                undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
+            systemsPanel.Membrane.Initialize(rigiditySlider, membraneTypeSelection, morphologyPanel);
+            appearanceTabButton.Hide();
+            var back = new Button { Name = "BackToStructure", Text = "BACK" };
+            var parts = partsSelectionContainer.GetParent<Control>();
+            parts.AddChild(back);
+            parts.MoveChild(back, 0);
+            back.Pressed += () => ShowPartsPalette(false);
+            readoutStyle = new EditorReadoutStyle(this, organismStatisticsPanel, autoEvoPredictionPanel);
         }
 
         // Visual simulation is needed very early when loading a save
@@ -650,6 +661,7 @@ public partial class CellEditorComponent :
         if (!Visible)
             return;
 
+        readoutStyle?.Update(this, delta);
         var debugOverlay = DebugOverlays.Instance;
 
         if (debugOverlay.PerformanceMetricsVisible)
@@ -779,7 +791,7 @@ public partial class CellEditorComponent :
                     behaviourTabButton.Visible = true;
                 }
 
-                appearanceTabButton.Visible = true;
+                appearanceTabButton.Visible = systemsPanel == null;
             }
         }
     }
@@ -1193,7 +1205,7 @@ public partial class CellEditorComponent :
 
     public void ShowBasicEditingTabs()
     {
-        appearanceTabButton.Visible = true;
+        appearanceTabButton.Visible = systemsPanel == null;
 
         if (!IsMulticellularEditor)
             behaviourTabButton.Visible = true;
@@ -1862,6 +1874,7 @@ public partial class CellEditorComponent :
         if (disposing)
         {
             cellPreview.Dispose();
+            readoutStyle?.Dispose();
         }
 
         base.Dispose(disposing);
@@ -2103,6 +2116,7 @@ public partial class CellEditorComponent :
     private void UpdateRigiditySlider(int value)
     {
         rigiditySlider.Value = value;
+        systemsPanel?.Membrane.SetRigidity(rigiditySlider.Value);
         SetRigiditySliderTooltip(value);
     }
 
@@ -2387,6 +2401,8 @@ public partial class CellEditorComponent :
             energyBalanceInfo);
 
         organismStatisticsPanel.UpdateEnergyBalance(energyBalanceInfo);
+        systemsPanel?.Membrane.UpdateReadings(membrane, energyBalanceInfo.Osmoregulation,
+            CalculateHitpoints());
 
         if (Visible)
         {
@@ -2702,7 +2718,10 @@ public partial class CellEditorComponent :
 
         organismStatisticsPanel.UpdateSpeed(CalculateSpeed());
         organismStatisticsPanel.UpdateRotationSpeed(CalculateRotationSpeed());
-        organismStatisticsPanel.UpdateHitpoints(CalculateHitpoints());
+        float hitpoints = CalculateHitpoints();
+        organismStatisticsPanel.UpdateHitpoints(hitpoints);
+        if (energyBalanceInfo != null)
+            systemsPanel?.Membrane.UpdateReadings(Membrane, energyBalanceInfo.Osmoregulation, hitpoints);
 
         // Osmoregulation efficiency may play a role in the suggestion, so queue a new one
         suggestionDirty = true;
@@ -2817,6 +2836,26 @@ public partial class CellEditorComponent :
                 (MicrobeSpecies)Editor.EditedBaseSpecies, Editor.CurrentPatch.Biome, Editor.FreeBuilding,
                 CostMultiplier);
         }
+        else if (systemsPanel != null && HasNucleus && MovingPlacedHex == null)
+        {
+            systemsPanel.ShowOrganelles(editedMicrobeOrganelles.Organelles, item =>
+            {
+                if (!CanCancelAction && editedMicrobeOrganelles.Contains(item))
+                    ShowOrganelleMenu(new[] { item });
+            });
+        }
+    }
+
+    private void ShowPartsPalette(bool open)
+    {
+        if (systemsPanel == null)
+            return;
+
+        systemsPanel.Visible = !open;
+        var palette = structureTab.GetNode<ScrollContainer>("ScrollContainer");
+        palette.Visible = open;
+        if (open)
+            palette.ScrollVertical = 0;
     }
 
     private float SystemExpressionLimit(OrganelleTemplate system)
@@ -2996,6 +3035,9 @@ public partial class CellEditorComponent :
 
     private void OnOrganelleToPlaceSelected(string organelle)
     {
+        if (systemsPanel is { HexMode: true } && !EditingSystems)
+            ShowPartsPalette(false);
+
         if (EditingSystems || ActiveActionName == organelle)
             return;
 
@@ -3031,7 +3073,7 @@ public partial class CellEditorComponent :
 
     private void OnOrganellesChanged()
     {
-        if (systemsPanel != null && systemsPanel.Visible != EditingSystems)
+        if (systemsPanel != null && showingSystems != EditingSystems)
             ApplySelectionMenuTab();
 
         UpdateAlreadyPlacedVisuals();
@@ -3552,10 +3594,15 @@ public partial class CellEditorComponent :
         toleranceTab.Hide();
 
         bool systems = EditingSystems;
+        showingSystems = systems;
         if (systemsPanel != null)
         {
-            systemsPanel.Visible = systems;
-            structureTab.GetNode<ScrollContainer>("ScrollContainer").Visible = !systems;
+            // A saved editor may still have the former membrane tab selected.
+            if (selectedSelectionMenuTab == SelectionMenuTab.Membrane)
+                selectedSelectionMenuTab = SelectionMenuTab.Structure;
+
+            morphologyPanel.Visible = !HasNucleus;
+            ShowPartsPalette(false);
             if (!systems)
                 structureTabButton.Text = "STRUCTURE";
             componentBottomLeftButtons.SetSymmetryVisible(!systems);
@@ -3564,12 +3611,13 @@ public partial class CellEditorComponent :
             if (systems)
             {
                 DeselectOrganelleToPlace();
-                RefreshSystems();
             }
             else if (ActiveActionName == null)
             {
                 OnOrganelleToPlaceSelected("cytoplasm");
             }
+
+            RefreshSystems();
         }
 
         ShowGrowthOrder = !systems && selectedSelectionMenuTab is SelectionMenuTab.GrowthOrder;

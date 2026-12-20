@@ -734,6 +734,7 @@ msgid "BACTERIAL_TURNOVER"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1049
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:622
 msgid "BACTERIAL_UPTAKE"
 msgstr ""
 
@@ -2471,6 +2472,7 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:1027
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:983
+#: ../src/microbe_stage/editor/CapacityRings.cs:68
 msgid "CYTOPLASM"
 msgstr ""
 
@@ -5900,6 +5902,7 @@ msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:694
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:996
+#: ../src/microbe_stage/editor/CapacityRings.cs:69
 msgid "MEMBRANE"
 msgstr ""
 
@@ -7745,6 +7748,7 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1076
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:624
 msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
 
@@ -8588,6 +8592,7 @@ msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:794
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1009
+#: ../src/microbe_stage/editor/CapacityRings.cs:70
 msgid "PROTEINS"
 msgstr ""
 
@@ -10051,6 +10056,31 @@ msgstr ""
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:676
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:569
 msgid "STRUCTURE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:458
+msgid "STRUCTURE_ACTIONS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:284
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:348
+msgid "STRUCTURE_ADD_NEW"
+msgstr ""
+
+#: ../src/microbe_stage/editor/MembraneCard.cs:137
+msgid "STRUCTURE_FLUIDITY"
+msgstr ""
+
+#: ../src/microbe_stage/editor/MembraneCard.cs:215
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CapacityRings.cs:118
+msgid "STRUCTURE_UNUSED"
+msgstr ""
+
+#: ../src/microbe_stage/editor/MembraneCard.cs:146
+msgid "STRUCTURE_VOLUME"
 msgstr ""
 
 #: ../simulation_parameters/space_stage/space_structures.json:26

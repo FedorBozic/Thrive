@@ -11,6 +11,9 @@ uniform float logical_height = 1.0;
 uniform bool lighting = false;
 uniform vec3 pointer = vec3(0.0);
 uniform vec4 accent : source_color = vec4(0.447, 0.804, 1.0, 1.0);
+// Optional scroll mask in unprojected texture coordinates. Defaults leave the gameplay HUD untouched.
+uniform vec4 stack_bounds = vec4(0.0);
+uniform vec2 stack_fade = vec2(0.0);
 varying vec4 tint;
 varying vec2 projected;
 
@@ -73,6 +76,16 @@ void fragment() {
         float transmission = glass * 0.84;
         sample_color.rgb += background * transmission * (0.98 - 0.48 * glare);
         sample_color.a += transmission;
+    }
+
+    if (source.x >= stack_bounds.x && source.x < stack_bounds.z
+            && source.y >= stack_bounds.y && source.y < stack_bounds.w) {
+        if (stack_fade.x > 0.0) {
+            coverage *= smoothstep(0.0, stack_fade.x, source.y - stack_bounds.y);
+        }
+        if (stack_fade.y > 0.0) {
+            coverage *= smoothstep(0.0, stack_fade.y, stack_bounds.w - source.y);
+        }
     }
 
     COLOR = sample_color * vec4(tint.rgb * tint.a, tint.a) * coverage;
