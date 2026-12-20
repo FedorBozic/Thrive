@@ -1757,6 +1757,16 @@ public static class SpawnHelpers
 /// </summary>
 public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvironmentSource) : Spawner
 {
+    internal const float MinimumClearance = 8;
+
+    // A 16:9 field at the microbe camera's outer limit (90 degrees vertically) represents 0.01 microlitres.
+    // Current zoom, window shape and graphics settings must never influence how much water is sampled.
+    internal const double ReferenceArea = 4.0 * Constants.MICROBE_CAMERA_MAX_HEIGHT *
+        Constants.MICROBE_CAMERA_MAX_HEIGHT * 16 / 9;
+
+    internal const double MicrolitresPerArea = 0.01 / ReferenceArea;
+    internal const double SectorVolume = MicrolitresPerArea * Constants.SPAWN_SECTOR_SIZE * Constants.SPAWN_SECTOR_SIZE;
+
     private readonly Random random = new();
 
     public override bool SpawnsEntities => true;
@@ -1792,6 +1802,55 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
 
     public override SpawnQueue Spawn(IWorldSimulation worldSimulation, Vector3 location, ISpawnSystem spawnSystem)
     {
+        return Spawn(worldSimulation, location, spawnSystem, 1, random, out _);
+    }
+
+    public override string ToString()
+    {
+        return $"MicrobeSpawner for {Species.FormattedIdentifier}";
+    }
+
+    /// <summary>
+    ///   Convert the gameplay-adjusted sample to adult groups per sector, preserving fractional abundance.
+    /// </summary>
+    internal static float ExpectedGroups(Patch patch, MicrobeSpecies species)
+    {
+        // Include player deaths before the next Auto-Evo run applies the population change.
+        double population = patch.GetSpeciesGameplayPopulation(species);
+        if (population <= 0)
+            return 0;
+
+        return (float)(species.GetGroupEquivalents(population) * SectorVolume);
+    }
+
+    /// <summary>
+    ///   Count Poisson arrivals up to the available capacity. Splitting a population among species leaves
+    ///   the expected total unchanged and even a single abundant species can have several groups per sector.
+    /// </summary>
+    internal static int SampleGroups(double mean, Random random, int capacity)
+    {
+        int groups = 0;
+        while (groups < capacity && mean > 0)
+        {
+            mean += Math.Log(1 - random.NextDouble());
+            if (mean <= 0)
+                break;
+
+            ++groups;
+        }
+
+        return groups;
+    }
+
+    /// <summary>
+    ///   A connected colony costs one sampled group. A loose swarm can only cluster individuals already
+    ///   drawn from the same water, so a dilute solitary species can still appear as just one bacterium.
+    /// </summary>
+    internal SpawnQueue Spawn(IWorldSimulation worldSimulation, Vector3 location, ISpawnSystem spawnSystem,
+        int availableGroups, Random placementRandom, out int groupsUsed)
+    {
+        groupsUsed = 1;
+
         // This should no longer happen, but let's keep this print here to keep track of the situation
         if (Species.Obsolete)
             GD.PrintErr("Obsolete species microbe has spawned");
@@ -1870,10 +1929,11 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
             };
         }
 
-        var firstSpawn = new SingleItemSpawnQueue(spawnMethod, location, SpawnQueue.IsTooCloseToPlayer, this,
-            postSpawnConfiguartion);
+        SingleItemSpawnQueue.CheckTooCloseToPlayer cancel = microbeSpecies == null ?
+            SpawnQueue.IsTooCloseToPlayer : CancelMicrobeSpawn;
+        var firstSpawn = new SingleItemSpawnQueue(spawnMethod, location, cancel, this, postSpawnConfiguartion);
 
-        if (!bacteria || colonySize > 0)
+        if (!bacteria || colonySize > 0 || availableGroups <= 1)
         {
             // Only the leader is queued here for a connected colony.
             return firstSpawn;
@@ -1885,11 +1945,26 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
         // More complex, first need to do normal spawn and then continue onto bacteria swarm ones, so we use a
         // combined queue specifically written for this use case
 
-        var stateData = SpawnHelpers.CalculateBacteriaSwarmPositions(location, microbeSpecies, random);
+        var stateData = SpawnHelpers.CalculateBacteriaSwarmPositions(location, microbeSpecies, placementRandom);
 
         // No swarm wants to spawn
         if (stateData == null)
             return firstSpawn;
+
+        if (stateData.Count >= availableGroups)
+            stateData.RemoveRange(availableGroups - 1, stateData.Count - availableGroups + 1);
+
+        // Each neighbour must also fit in the water. Return obstructed members to the sector's budget.
+        for (int i = stateData.Count - 1; i >= 0; --i)
+        {
+            if (!spawnSystem.IsSpawnAreaClear(stateData[i], TerrainCollisionRadius))
+                stateData.RemoveAt(i);
+        }
+
+        if (stateData.Count == 0)
+            return firstSpawn;
+
+        groupsUsed += stateData.Count;
 
         var swarmQueue = new CallbackSpawnQueue<List<Vector3>>((positions, out entity) =>
         {
@@ -1899,14 +1974,19 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
             positions.RemoveAt(0);
 
             return (recorder, weight, positions.Count < 1);
-        }, stateData, SpawnQueue.PruneSpawnListPositions, this);
+        }, stateData, (positions, player) => SpawnQueue.PruneSpawnListPositions(positions, player, cancel), this);
 
         return new CombinedSpawnQueue(firstSpawn, swarmQueue);
     }
 
-    public override string ToString()
+    private bool CancelMicrobeSpawn(Vector3 location, Vector3 player)
     {
-        return $"MicrobeSpawner for {Species.FormattedIdentifier}";
+        // The initial sample includes the centre of the field. Leave room around the player, and reject
+        // stale requests when the player has moved away before the queue was processed.
+        float clearance = TerrainCollisionRadius + MinimumClearance;
+        float distance = player.DistanceSquaredTo(location);
+        return DestroyQueued || Species.Obsolete || distance < clearance * clearance ||
+            distance > Constants.MICROBE_DESPAWN_RADIUS_SQUARED;
     }
 }
 

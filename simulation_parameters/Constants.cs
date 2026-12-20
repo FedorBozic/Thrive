@@ -98,7 +98,7 @@ public static class Constants
     public const float MIN_DISTANCE_FROM_PLAYER_FOR_SPAWN = SPAWN_SECTOR_SIZE - 10;
 
     /// <summary>
-    ///   Used to reduce how commonly the player species spawns to make it more likely for the player to encounter
+    ///   Used to reduce how commonly the multicellular player species spawns so the player can encounter
     ///   other species.
     /// </summary>
     public const float PLAYER_SPECIES_SPAWN_MULTIPLIER = 0.5f;
@@ -117,12 +117,7 @@ public static class Constants
     public const float BACTERIA_CELL_SCALE = 0.5f;
 
     /// <summary>
-    ///   Smaller spawn penalty to make binding agents easier to use with better player species spawn rates.
-    /// </summary>
-    public const float PLAYER_SPECIES_SPAWN_MULTIPLIER_BINDING_AGENTS = 0.7f;
-
-    /// <summary>
-    ///   Cells farther than this are forced to move towards the player to get on screen to give better activity
+    ///   Multicellular organisms farther than this move towards the player to get on screen to give better activity
     ///   from our limited entity count. Lower values let farther away cells to just chill without having to move.
     /// </summary>
     public const float ON_STAGE_THRESHOLD_AROUND_PLAYER = 0.71f;
@@ -152,7 +147,7 @@ public static class Constants
     public const float ENTITY_SPAWNING_AROUND_PLAYER_THRESHOLD = 0.8f;
 
     /// <summary>
-    ///   Scale factor for how dense microbes spawn (also affected by their populations).
+    ///   Scale factor for the spawn probability of multicellular species.
     /// </summary>
     /// <remarks>
     ///   <para>
@@ -164,7 +159,7 @@ public static class Constants
     public const float MICROBE_SPAWN_DENSITY_SCALE_FACTOR = 0.022f;
 
     /// <summary>
-    ///   Along with <see cref="MICROBE_SPAWN_DENSITY_SCALE_FACTOR"/> affects spawn density of microbes.
+    ///   Along with <see cref="MICROBE_SPAWN_DENSITY_SCALE_FACTOR"/> scales multicellular spawns.
     ///   The lower this multiplier is set, the more even species with different populations are spawned.
     /// </summary>
     public const float MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER = 1 / 25.0f;

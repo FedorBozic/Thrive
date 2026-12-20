@@ -19,6 +19,7 @@ public static class WorldSeed
         OrganicGraveyards = 5,
         OrganicFragments = 6,
         DissolvedOrganics = 7,
+        SulfideSources = 8,
     }
 
     /// <summary>
