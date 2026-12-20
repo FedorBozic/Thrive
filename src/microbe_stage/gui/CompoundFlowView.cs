@@ -26,7 +26,7 @@ public partial class CompoundFlowView : Control
     private BioProcess? hoveredReaction;
     private List<ProcessInspection>? contributors;
     private int sampleRevision = -1;
-    private string summary = string.Empty;
+    private Vector2 reflection;
     private CompoundBag? bag;
     private CompoundDefinition[] compounds = Array.Empty<CompoundDefinition>();
     private int revision = -1;
@@ -37,6 +37,8 @@ public partial class CompoundFlowView : Control
 #pragma warning disable CA2213 // Shared scene resources and controls
     private Font font = null!;
     private Label? hint;
+    private PanelContainer preview = null!;
+    private ProcessFactorList factors = null!;
 #pragma warning restore CA2213
 
     public Func<BioProcess, List<ProcessInspection>>? FindContributors { private get; set; }
@@ -62,9 +64,14 @@ public partial class CompoundFlowView : Control
         FocusExited += ClearHover;
     }
 
-    public void SetHint(Label target)
+    public void SetHint(Label target, PanelContainer glass)
     {
         hint = target;
+        preview = glass;
+        factors = new ProcessFactorList { Compact = true, MouseFilter = MouseFilterEnum.Ignore };
+        preview.AddChild(factors);
+        preview.MinimumSizeChanged += preview.ResetSize;
+        preview.Resized += PositionPreview;
     }
 
     public void Refresh(CompoundBag? storage)
@@ -320,6 +327,30 @@ public partial class CompoundFlowView : Control
                 contributors = FindContributors?.Invoke(reaction);
         }
 
+        if (contributors is { Count: > 0 })
+        {
+            hint.Hide();
+            if (sampleRevision != revision)
+            {
+                sampleRevision = revision;
+                var data = contributors[0];
+                if (!data.ReadLive())
+                {
+                    ClearHover();
+                    return;
+                }
+
+                factors.DisplayPreview(data, contributors.Count);
+                preview.Show();
+                preview.ResetSize();
+            }
+
+            PositionPreview();
+            HudGlassReflection.Update(preview, (ShaderMaterial)preview.Material, ref reflection);
+            return;
+        }
+
+        preview.Hide();
         string message;
         if (row.Header)
         {
@@ -350,31 +381,6 @@ public partial class CompoundFlowView : Control
             }
         }
 
-        if (contributors is { Count: > 0 })
-        {
-            if (sampleRevision != revision)
-            {
-                sampleRevision = revision;
-                var data = contributors[0];
-                if (data.ReadLive())
-                {
-                    summary = ProcessFactorList.Summarize(data);
-                }
-                else
-                {
-                    // A contributor can be replaced while its reaction is still under the pointer.
-                    data.StopReading();
-                    hoveredReaction = null;
-                    summary = Localization.Translate("PROCESS_WAITING");
-                }
-
-                if (contributors.Count > 1)
-                    summary += "\n" + Localization.Translate("FLOW_CONTRIBUTOR_HINT").FormatSafe(contributors.Count);
-            }
-
-            message += "\n" + summary + "\n" + Localization.Translate("FLOW_INSPECT_HINT");
-        }
-
         hint.Text = message;
         hint.Show();
         hint.Size = new Vector2(255, 0);
@@ -385,11 +391,24 @@ public partial class CompoundFlowView : Control
                 Math.Max(0, screen.Y - hint.Size.Y)));
     }
 
+    private void PositionPreview()
+    {
+        if (!preview.Visible || selected < 0 || selected >= rows.Count)
+            return;
+
+        var bounds = CockpitPanel.GetHudRect(GetParent<Control>());
+        var screen = preview.GetViewportRect().Size;
+        var y = bounds.Position.Y + rows[selected].Y - GetParent<ScrollContainer>().ScrollVertical;
+        preview.Position = new Vector2(Math.Min(bounds.End.X + 10, Math.Max(0, screen.X - preview.Size.X)),
+            Math.Clamp(y - preview.Size.Y * 0.5f, 0, Math.Max(0, screen.Y - preview.Size.Y - 76)));
+    }
+
     private void ClearHover()
     {
         ReleaseInspection();
         hovering = false;
         hint?.Hide();
+        preview?.Hide();
     }
 
     private void ReleaseInspection()

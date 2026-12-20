@@ -53,6 +53,17 @@
 [ext_resource type="Script" path="res://src/microbe_stage/gui/CompoundFlowView.cs" id="flow_view"]
 [ext_resource type="ShaderMaterial" path="res://src/gui_common/InterfaceAccentIcon.tres" id="flow_accent"]
 
+[sub_resource type="ShaderMaterial" id="preview_glass"]
+resource_local_to_scene = true
+shader = ExtResource("5_environment_glass")
+
+[sub_resource type="StyleBoxFlat" id="preview_surface"]
+bg_color = Color(0.017, 0.062, 0.09, 0.76)
+content_margin_left = 15.0
+content_margin_right = 15.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+
 [sub_resource type="StyleBoxFlat" id="flow_hint"]
 bg_color = Color(0.025, 0.065, 0.09, 0.96)
 content_margin_left = 10.0
@@ -962,6 +973,15 @@ theme_type_variation = &"SprintBar"
 max_value = 0.9
 step = 0.001
 show_percentage = false
+
+[node name="ProcessPreview" type="PanelContainer" parent="."]
+visible = false
+z_index = 30
+material = SubResource("preview_glass")
+custom_minimum_size = Vector2(318, 0)
+mouse_filter = 2
+mouse_behavior_recursive = 1
+theme_override_styles/panel = SubResource("preview_surface")
 
 [node name="FlowHint" type="Label" parent="."]
 visible = false

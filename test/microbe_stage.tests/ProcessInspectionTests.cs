@@ -134,11 +134,27 @@ public class ProcessInspectionTests
         data.Effects.Add(new ProcessModifierEffect(definitions["proteinCatalysis"], 2, 1.2f));
         data.Effects.Add(new ProcessModifierEffect(definitions["storedInput"], 0, 0, Compound.Glucose));
 
-        string summary = ProcessFactorList.Summarize(data);
-        AssertThat(summary.Contains(definitions["storedInput"].Name, System.StringComparison.Ordinal)).IsTrue();
-        AssertThat(summary.Contains(definitions["proteinCatalysis"].Name, System.StringComparison.Ordinal)).IsTrue();
-        AssertThat(summary.Contains(definitions["outputSpace"].Name, System.StringComparison.Ordinal)).IsFalse();
-        AssertThat(summary.Contains(definitions["temperatureHealth"].Name, System.StringComparison.Ordinal)).IsFalse();
+        data.Effects.Add(new ProcessModifierEffect(definitions["substrateSpecialisation"], 0, 1));
+        var list = new ProcessFactorList { Compact = true };
+        try
+        {
+            list.DisplayPreview(data, 1);
+            var labels = list.GetChildren().OfType<Godot.Control>().Where(row => row.Visible)
+                .Select(row => row.GetChild<Godot.HBoxContainer>(0).GetChild<Godot.Label>(1).Text).ToList();
+            AssertThat(labels.Exists(name => name.StartsWith(definitions["storedInput"].Name,
+                System.StringComparison.Ordinal))).IsTrue();
+            AssertThat(labels.Contains(definitions["proteinCatalysis"].Name)).IsTrue();
+            AssertThat(labels.Exists(name => name.StartsWith(definitions["outputSpace"].Name,
+                System.StringComparison.Ordinal))).IsTrue();
+            AssertThat(labels.Contains(definitions["temperatureHealth"].Name)).IsFalse();
+            AssertThat(labels.Contains(definitions["substrateSpecialisation"].Name)).IsFalse();
+            AssertThat(labels.Contains(SimulationParameters.GetCompound(Compound.Glucose).Name)).IsTrue();
+            AssertThat(labels.Contains(SimulationParameters.GetCompound(Compound.ATP).Name)).IsTrue();
+        }
+        finally
+        {
+            list.Free();
+        }
     }
 
     [TestCase]
@@ -158,7 +174,7 @@ public class ProcessInspectionTests
             AssertThat(HasCatalysis()).IsTrue();
             list.Display(data, false);
             AssertThat(HasCatalysis()).IsFalse();
-            AssertThat(list.GetChild<Godot.Control>(reaction.Outputs.Count + 1).TooltipText
+            AssertThat(list.GetChild<Godot.Control>(1).TooltipText
                 .StartsWith(registry["storedInput"].Description, System.StringComparison.Ordinal)).IsTrue();
             list.Display(data, true);
             AssertThat(list.GetChildCount()).IsEqual(count);
@@ -173,6 +189,44 @@ public class ProcessInspectionTests
         {
             return list.GetChildren().OfType<Godot.Control>()
                 .Any(c => c.Visible && c.TooltipText == registry["proteinCatalysis"].Description);
+        }
+    }
+
+    [TestCase]
+    public void InspectorShowsStoredTransfersAndDistinguishesAmbientInputsAndOutputs()
+    {
+        var parameters = SimulationParameters.Instance;
+        var list = new ProcessFactorList();
+        try
+        {
+            var data = new ProcessInspection(new TweakedProcess(parameters.GetBioProcess("respiration")), 1)
+            {
+                Speed = 2,
+            };
+            list.Display(data, false);
+            string perSecond = Localization.Translate("PER_SECOND_SLASH");
+            string glucose = 0.2f.ToString("0.###", System.Globalization.CultureInfo.CurrentCulture);
+            AssertThat(Value(Compound.Glucose)).IsEqual(glucose + perSecond);
+            AssertThat(Value(Compound.Oxygen)).IsEqual(Localization.Translate("PROCESS_AMBIENT_INPUT"));
+            AssertThat(Value(Compound.ATP)).IsEqual("140" + perSecond);
+            AssertThat(Value(Compound.Carbondioxide)).IsEqual(
+                Localization.Translate("PROCESS_AMBIENT_OUTPUT").FormatSafe("2" + perSecond));
+            data.Speed = 0;
+            list.Display(data, false);
+            AssertThat(Value(Compound.Glucose)).IsEqual("0" + perSecond);
+            AssertThat(Value(Compound.ATP)).IsEqual("0" + perSecond);
+        }
+        finally
+        {
+            list.Free();
+        }
+
+        string Value(Compound compound)
+        {
+            string name = SimulationParameters.GetCompound(compound).Name;
+            return list.GetChildren().OfType<Godot.Control>().Where(row => row.Visible)
+                .Select(row => row.GetChild<Godot.HBoxContainer>(0))
+                .Single(line => line.GetChild<Godot.Label>(1).Text == name).GetChild<Godot.Label>(2).Text;
         }
     }
 

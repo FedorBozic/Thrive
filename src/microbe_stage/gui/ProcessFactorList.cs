@@ -17,63 +17,9 @@ public partial class ProcessFactorList : VBoxContainer
     private int used;
     private bool includeNeutral;
 
-    /// <summary>
-    ///   The strongest speed penalty and benefit in one live contributor's latest step.
-    ///   Source capacity, health, and maintenance belong to separate sections in the full inspector.
-    /// </summary>
-    public static string Summarize(ProcessInspection data)
-    {
-        if (data.WaitingForSample)
-            return Localization.Translate("PROCESS_WAITING");
+    private Color glassAccent;
 
-        float lowest = 0;
-        float highest = 0;
-        string penalty = string.Empty;
-        string benefit = string.Empty;
-        Collect(data.CellEffects);
-        Collect(data.Effects);
-        ConsiderControl("PROCESS_MANUAL", Math.Clamp(data.Process.SpeedMultiplier, 0, 1));
-        ConsiderControl("PROCESS_ATP_CONTROL", data.Regulation);
-        if (data.Tolerances.ProcessSpeedModifier > 0)
-            ConsiderControl("PROCESS_CELL_ADJUSTMENT", data.CellSpeed / data.Tolerances.ProcessSpeedModifier);
-
-        if (penalty.Length == 0 && benefit.Length == 0)
-            return Localization.Translate("PROCESS_NO_CHANGE");
-
-        return penalty.Length > 0 && benefit.Length > 0 ? penalty + "\n" + benefit : penalty + benefit;
-
-        void Collect(List<ProcessModifierEffect> effects)
-        {
-            foreach (var effect in effects)
-            {
-                if (effect.Definition.Target != ProcessModifierTarget.ProcessSpeed || !effect.Visible)
-                    continue;
-
-                var (name, result, change) = FormatEffect(effect);
-                Consider(name, result, change);
-            }
-        }
-
-        void ConsiderControl(string key, float multiplier)
-        {
-            if (multiplier != 1)
-                Consider(Localization.Translate(key), Multiplier(multiplier), multiplier - 1);
-        }
-
-        void Consider(string name, string result, float change)
-        {
-            if (change < lowest)
-            {
-                lowest = change;
-                penalty = Localization.Translate("FLOW_LIMITING_FACTOR").FormatSafe(name, result);
-            }
-            else if (change > highest)
-            {
-                highest = change;
-                benefit = Localization.Translate("FLOW_BOOSTING_FACTOR").FormatSafe(name, result);
-            }
-        }
-    }
+    public bool Compact { get; init; }
 
     public override void _Ready()
     {
@@ -86,16 +32,13 @@ public partial class ProcessFactorList : VBoxContainer
         used = 0;
         includeNeutral = showNeutral;
         var process = data.Process;
-        var reaction = process.Process;
         Heading(Localization.Translate("PROCESS_PRODUCTS"), Rate(data.Speed));
-        foreach (var (compound, amount) in reaction.Outputs)
-        {
-            Add(compound.Name, Rate(amount * data.Speed), Accent, icon: compound.LoadedIcon);
-        }
 
-        // Put a stopped reaction's cause next to its output, even on a small screen.
+        // Keep the reason for a stopped reaction visible even with a long recipe.
         if (!data.WaitingForSample)
             ShowReactionFactors(data, true);
+
+        ShowTransfers(data);
 
         Heading(Localization.Translate("PROCESS_CAPACITY"), Rate(process.Rate));
         foreach (var source in data.Sources)
@@ -131,8 +74,43 @@ public partial class ProcessFactorList : VBoxContainer
         }
 
         ShowSeparateTargets(data);
-        for (int i = used; i < rows.Count; ++i)
-            rows[i].Panel.Visible = false;
+        HideUnusedRows();
+    }
+
+    public void DisplayPreview(ProcessInspection data, int contributorCount)
+    {
+        used = 0;
+        glassAccent = Color.FromString(Settings.Instance.InterfaceAccent.Value, Accent).Lightened(0.24f);
+        Heading(data.Process.Process.Name, Rate(data.Speed));
+        ShowTransfers(data);
+
+        if (data.WaitingForSample)
+        {
+            Add(Localization.Translate("PROCESS_WAITING"), string.Empty, Muted);
+        }
+        else
+        {
+            int heading = used;
+            Heading(Localization.Translate("PROCESS_REACTION_FACTORS"), string.Empty);
+            ShowReactionFactors(data, true);
+            ShowEffects(data.CellEffects, ProcessModifierTarget.ProcessSpeed, true);
+            ShowEffects(data.CellEffects, ProcessModifierTarget.ProcessSpeed);
+            if (data.Tolerances.ProcessSpeedModifier > 0 && data.CellSpeed != data.Tolerances.ProcessSpeedModifier)
+            {
+                AddMultiplier(Localization.Translate("PROCESS_CELL_ADJUSTMENT"),
+                    data.CellSpeed / data.Tolerances.ProcessSpeedModifier);
+            }
+
+            ShowReactionFactors(data, false);
+            if (used == heading + 1)
+                used = heading;
+        }
+
+        if (contributorCount > 1)
+            Add(Localization.Translate("FLOW_CONTRIBUTOR_HINT").FormatSafe(contributorCount), string.Empty, Muted);
+
+        Add(Localization.Translate("FLOW_INSPECT_HINT"), string.Empty, Muted);
+        HideUnusedRows();
     }
 
     private static (string Name, string Result, float Change) FormatEffect(ProcessModifierEffect effect)
@@ -172,6 +150,37 @@ public partial class ProcessFactorList : VBoxContainer
             return Muted;
 
         return change > 0 ? Benefit : Cost;
+    }
+
+    private void HideUnusedRows()
+    {
+        for (int i = used; i < rows.Count; ++i)
+            rows[i].Panel.Visible = false;
+    }
+
+    private void ShowTransfers(ProcessInspection data)
+    {
+        var reaction = data.Process.Process;
+        if (reaction.Inputs.Count > 0)
+            Heading(Localization.Translate("INPUTS"), string.Empty);
+
+        foreach (var (compound, amount) in reaction.Inputs)
+        {
+            string value = compound.IsEnvironmental ? Localization.Translate("PROCESS_AMBIENT_INPUT") :
+                Rate(amount * data.Speed);
+            Add(compound.Name, value, Accent, icon: compound.LoadedIcon);
+        }
+
+        if (reaction.Outputs.Count > 0)
+            Heading(Localization.Translate("PROCESS_OUTPUTS"), string.Empty);
+
+        foreach (var (compound, amount) in reaction.Outputs)
+        {
+            string rate = Rate(amount * data.Speed);
+            string value = compound.IsEnvironmental ?
+                Localization.Translate("PROCESS_AMBIENT_OUTPUT").FormatSafe(rate) : rate;
+            Add(compound.Name, value, Accent, icon: compound.LoadedIcon);
+        }
     }
 
     private void ShowReactionFactors(ProcessInspection data, bool stopped)
@@ -239,6 +248,9 @@ public partial class ProcessFactorList : VBoxContainer
                 continue;
 
             var (label, result, change) = FormatEffect(effect);
+            if (Compact && change == 0)
+                continue;
+
             if (target is ProcessModifierTarget.Osmoregulation or ProcessModifierTarget.ResistanceUpkeep)
                 change = -change;
 
@@ -271,30 +283,50 @@ public partial class ProcessFactorList : VBoxContainer
 
         var row = rows[used++];
         row.Panel.Visible = true;
-        row.Panel.TooltipText = help;
-        row.Style.BgColor = heading ? new Color(0.06f, 0.31f, 0.36f, 0.86f) : new Color(0.02f, 0.09f, 0.13f, 0.64f);
-        if (blocked)
-            row.Style.BgColor = new Color(0.32f, 0.15f, 0.09f, 0.9f);
+        row.Panel.TooltipText = Compact ? string.Empty : help;
+        if (Compact)
+        {
+            row.Style.BgColor = Colors.Transparent;
+            row.Style.BorderWidthLeft = 0;
+            row.Style.BorderWidthTop = heading && used > 1 ? 1 : 0;
+            row.Style.BorderColor = glassAccent with { A = 0.34f };
+            row.Style.ContentMarginLeft = 0;
+            row.Style.ContentMarginTop = heading && used > 1 ? 5 : 1;
+            row.Name.AddThemeFontSizeOverride("font_size", used == 1 ? 17 : 14);
+            if (heading || colour == Accent)
+                colour = glassAccent;
+        }
+        else
+        {
+            row.Style.BgColor = heading ? new Color(0.06f, 0.31f, 0.36f, 0.86f) :
+                new Color(0.02f, 0.09f, 0.13f, 0.64f);
+            if (blocked)
+                row.Style.BgColor = new Color(0.32f, 0.15f, 0.09f, 0.9f);
 
-        row.Style.BorderColor = blocked ? Cost : Accent;
-        row.Style.BorderWidthLeft = heading || blocked ? 3 : 0;
-        row.Style.ContentMarginLeft = heading ? 10 : 16;
+            row.Style.BorderColor = blocked ? Cost : Accent;
+            row.Style.BorderWidthLeft = heading || blocked ? 3 : 0;
+            row.Style.ContentMarginLeft = heading ? 10 : 16;
+        }
+
         row.Icon.Visible = icon != null;
         row.Icon.Texture = icon;
         row.Name.Text = label;
-        row.Name.Modulate = heading ? Accent : Colors.White;
+        row.Name.Modulate = heading ? colour : Colors.White;
         row.Value.Modulate = colour;
+        if (Compact && value.Length == 0 && !heading)
+            row.Name.Modulate = colour;
+
         row.Value.Text = value;
     }
 
     private Row CreateRow()
     {
-        var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Pass };
+        var panel = new PanelContainer { MouseFilter = Compact ? MouseFilterEnum.Ignore : MouseFilterEnum.Pass };
         var style = new StyleBoxFlat
         {
-            ContentMarginRight = 14,
+            ContentMarginRight = Compact ? 0 : 14,
             ContentMarginTop = 5,
-            ContentMarginBottom = 5,
+            ContentMarginBottom = Compact ? 1 : 5,
         };
         panel.AddThemeStyleboxOverride("panel", style);
         AddChild(panel);
@@ -303,7 +335,7 @@ public partial class ProcessFactorList : VBoxContainer
         panel.AddChild(line);
         var icon = new TextureRect
         {
-            CustomMinimumSize = new Vector2(24, 24),
+            CustomMinimumSize = Compact ? new Vector2(17, 17) : new Vector2(24, 24),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = MouseFilterEnum.Ignore,
@@ -316,7 +348,7 @@ public partial class ProcessFactorList : VBoxContainer
         };
         var value = new Label { HorizontalAlignment = HorizontalAlignment.Right };
         label.AddThemeFontSizeOverride("font_size", 16);
-        value.AddThemeFontSizeOverride("font_size", 16);
+        value.AddThemeFontSizeOverride("font_size", Compact ? 14 : 16);
         line.AddChild(label);
         line.AddChild(value);
         return new Row(panel, style, icon, label, value);

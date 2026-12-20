@@ -3691,16 +3691,10 @@ msgstr ""
 msgid "FLOW_OTHER_USE"
 msgstr ""
 
-msgid "FLOW_BOOSTING_FACTOR"
-msgstr ""
-
 msgid "FLOW_CONTRIBUTOR_HINT"
 msgstr ""
 
 msgid "FLOW_INSPECT_HINT"
-msgstr ""
-
-msgid "FLOW_LIMITING_FACTOR"
 msgstr ""
 
 msgid "FLOW_PANEL_TITLE"
@@ -8428,6 +8422,12 @@ msgid "PROCESSING_LOADED_OBJECTS"
 msgstr ""
 
 #: ../src/microbe_stage/gui/ProcessFactorList.cs:72
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr ""
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -8536,6 +8536,9 @@ msgid "PROCESS_PATCH_POTENTIAL"
 msgstr ""
 
 #: ../src/microbe_stage/gui/ProcessFactorList.cs:32
+msgid "PROCESS_OUTPUTS"
+msgstr ""
+
 msgid "PROCESS_PRODUCTS"
 msgstr ""
 

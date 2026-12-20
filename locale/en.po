@@ -2899,17 +2899,11 @@ msgstr "Other intake"
 msgid "FLOW_OTHER_USE"
 msgstr "Other use"
 
-msgid "FLOW_BOOSTING_FACTOR"
-msgstr "Boost: {0}  {1}"
-
 msgid "FLOW_CONTRIBUTOR_HINT"
 msgstr "Showing contributor 1 of {0}."
 
 msgid "FLOW_INSPECT_HINT"
 msgstr "Select to inspect this reaction."
-
-msgid "FLOW_LIMITING_FACTOR"
-msgstr "Limit: {0}  {1}"
 
 msgid "FLOW_PANEL_TITLE"
 msgstr "Compounds & Processes"
@@ -6087,6 +6081,12 @@ msgstr "Bioprocesses Speed"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Processing loaded objects"
 
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Ambient condition"
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "{0} (theoretical)"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr "ATP production limit"
 
@@ -6161,6 +6161,9 @@ msgstr "Average light and patch resources. Iron supply and organic uptake affect
 
 msgid "PROCESS_PATCH_POTENTIAL"
 msgstr "Patch potential  ·  {0}"
+
+msgid "PROCESS_OUTPUTS"
+msgstr "Outputs"
 
 msgid "PROCESS_PRODUCTS"
 msgstr "Reaction rate"

@@ -24,8 +24,11 @@ same species across discovered patches at average light. The
 [evolution lab](evolution_lab.md#inspecting-metabolic-reactions) records this
 same estimate for patch residents.
 
-Read the product rates at the top. A factor that stops a reaction appears below
-them. Each source shows its base rate and its contribution to expressed capacity.
+The reaction rate and any blocking factor appear first, followed by inputs and
+outputs. Stored compounds show the amount consumed or produced per second.
+Ambient inputs such as light and oxygen affect reaction speed. Environmental
+outputs show the theoretical rate because live cells do not deposit them in the water.
+Each source shows its base rate and its contribution to expressed capacity.
 Whole-cell speed applies to the combined capacity. Health, osmoregulation, patch
 production and organic uptake have their own sections because they affect different
 quantities. Hover over a factor to read its definition and select **Show unchanged

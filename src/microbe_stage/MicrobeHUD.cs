@@ -167,7 +167,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         originalCompoundGrid = contents.GetNode<Control>("Body/BarContainer");
         flowScroll = contents.GetNode<ScrollContainer>("Body/FlowScroll");
         compoundFlow = flowScroll.GetNode<CompoundFlowView>("CompoundFlow");
-        compoundFlow.SetHint(GetNode<Label>("FlowHint"));
+        compoundFlow.SetHint(GetNode<Label>("FlowHint"), GetNode<PanelContainer>("ProcessPreview"));
         compoundFlow.FindContributors = reaction => FindContributors(reaction, false);
         compoundFlow.Inspect = observations =>
         {
