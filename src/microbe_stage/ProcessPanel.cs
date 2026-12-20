@@ -30,7 +30,7 @@ public partial class ProcessPanel : CustomWindow
     private ScrollContainer? fitOnFirstOpen;
 #pragma warning restore CA2213
 
-    private Vector2 viewOffset;
+    private (Vector2 Direction, Vector4 Pane) viewOffset;
     private bool isMicrobe;
 
     [Signal]

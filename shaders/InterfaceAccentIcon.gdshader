@@ -1,5 +1,9 @@
 shader_type canvas_item;
 
+#include "res://shaders/HudHex.gdshaderinc"
+
+instance uniform bool hex_hover = false;
+
 uniform vec4 accent : source_color = vec4(0.447, 0.804, 1.0, 1.0);
 uniform float halo = 1.0;
 varying vec4 tint;
@@ -25,4 +29,7 @@ void fragment() {
     float alpha = glyph.a + (1.0 - glyph.a) * light;
     vec3 rgb = (core * glyph.a + accent.rgb * light * (1.0 - intensity(glyph))) / max(alpha, 0.001);
     COLOR = vec4(rgb * max(max(tint.r, tint.g), tint.b), alpha * tint.a);
+    if (hex_hover) {
+        COLOR.a = glyph.a * tint.a * halo * hudHex(FRAGCOORD.xy, vec2(0.0));
+    }
 }

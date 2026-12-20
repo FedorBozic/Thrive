@@ -22,7 +22,7 @@ public partial class MouseHoverPanel : PanelContainer
     /// </summary>
     private Array<Node> categoryControls = new();
 
-    private Vector2 viewOffset;
+    private (Vector2 Direction, Vector4 Pane) viewOffset;
 
     [Export]
     public LabelSettings? HeadingSettings { get; set; }

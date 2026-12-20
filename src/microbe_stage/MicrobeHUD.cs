@@ -46,6 +46,9 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     private ScrollContainer flowScroll = null!;
     private CursorInspectionMark inspectionMark = null!;
     private Vector2 lastInspectionPoint;
+    private float scaleLength;
+    private float scaleMicrometres;
+    private Color instrumentAccent;
 
     [Export]
     private ActionButton bindingModeHotkey = null!;
@@ -210,6 +213,34 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         Settings.Instance.AlternativeTimescale.OnChanged -= OnAlternativeTimescaleChanged;
     }
 
+    public override void _Draw()
+    {
+        base._Draw();
+        if (scaleLength <= 0)
+            return;
+
+        var start = new Vector2(21, Size.Y - 24);
+        var end = start + Vector2.Right * scaleLength;
+        var ink = new Color(0.01f, 0.045f, 0.075f, 0.85f);
+        var glow = instrumentAccent with { A = 0.19f };
+        DrawLine(start, end, ink, 4, true);
+        DrawLine(start, end, glow, 7, true);
+        DrawLine(start, end, instrumentAccent, 1.5f, true);
+        for (int i = 0; i <= 10; ++i)
+        {
+            var point = start.Lerp(end, i / 10.0f);
+            var tip = point + Vector2.Up * (i % 5 == 0 ? 10 : 4);
+            DrawLine(point, tip, ink, 3, true);
+            DrawLine(point, tip, instrumentAccent, 1.4f, true);
+        }
+
+        var font = GetThemeDefaultFont();
+        var label = $"≈ {scaleMicrometres:0.##} µm";
+        var position = end + new Vector2(10, 1);
+        DrawStringOutline(font, position, label, HorizontalAlignment.Left, -1, 14, 4, ink);
+        DrawString(font, position, label, HorizontalAlignment.Left, -1, 14, Colors.White);
+    }
+
     public override void _Process(double delta)
     {
         base._Process(delta);
@@ -217,6 +248,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         if (stage == null)
             return;
 
+        UpdateMicroscopeScale(stage.Camera, stage.HasAlivePlayer);
         originalCompoundGrid.Visible = compoundsPanel.PanelCompressed;
         flowScroll.Visible = !compoundsPanel.PanelCompressed;
         compoundFlow.Refresh(IsVisibleInTree() && stage.HasAlivePlayer ? stage.Player.Get<CompoundStorage>().Compounds :
@@ -1398,6 +1430,38 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                 activeProcesses[i] = process;
             }
         }
+    }
+
+    private void UpdateMicroscopeScale(Camera3D camera, bool active)
+    {
+        // Provisional visual calibration. The microbe stage defines geometry in world units.
+        const float MicrometresPerUnit = 1;
+        float length = 0;
+        float distance = 0;
+        if (active && IsVisibleInTree() && camera.IsInsideTree())
+        {
+            var centre = camera.GlobalPosition with { Y = 0 };
+            var left = camera.UnprojectPosition(centre);
+            var right = camera.UnprojectPosition(centre + Vector3.Right);
+            float pixels = left.DistanceTo(right) / GetGlobalTransformWithCanvas().Scale.X;
+            if (pixels > 0 && float.IsFinite(pixels))
+            {
+                float target = 110 * MicrometresPerUnit / pixels;
+                float decade = MathF.Pow(10, MathF.Floor(MathF.Log10(target)));
+                float fraction = target / decade;
+                distance = decade * (fraction < 1.5f ? 1 : fraction < 3.5f ? 2 : fraction < 7.5f ? 5 : 10);
+                length = MathF.Round(distance * pixels / MicrometresPerUnit);
+            }
+        }
+
+        var accent = Color.FromString(Settings.Instance.InterfaceAccent.Value, Colors.SkyBlue);
+        if (length == scaleLength && distance == scaleMicrometres && accent == instrumentAccent)
+            return;
+
+        scaleLength = length;
+        scaleMicrometres = distance;
+        instrumentAccent = accent;
+        QueueRedraw();
     }
 
     private void InspectPlayerProcess(IProcessDisplayInfo display, int index)

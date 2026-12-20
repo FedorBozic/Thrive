@@ -7,7 +7,13 @@ public partial class CockpitPanel : TextureRect
 {
     private const float Curvature = 0.16f;
 
+    private static readonly StringName PointerParameter = new("pointer");
+
     private Vector4 pane;
+    private Vector3 pointer;
+    private string? accent;
+    private bool lighting;
+    private bool hovering;
 
 #pragma warning disable CA2213 // Scene children
     private SubViewport view = null!;
@@ -65,6 +71,8 @@ public partial class CockpitPanel : TextureRect
         GetViewport().Connect(Viewport.SignalName.SizeChanged, Callable.From(ResizeView));
         Connect(Control.SignalName.MouseEntered, Callable.From(view.NotifyMouseEntered));
         Connect(Control.SignalName.MouseExited, Callable.From(view.NotifyMouseExited));
+        MouseEntered += () => hovering = true;
+        MouseExited += () => hovering = false;
         ResizeView();
 
         SetNotifyTransform(true);
@@ -84,6 +92,36 @@ public partial class CockpitPanel : TextureRect
             content.Connect(CanvasItem.SignalName.VisibilityChanged, Callable.From(SyncLayout));
             SyncLayout();
         }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!IsVisibleInTree())
+            return;
+
+        var settings = Settings.Instance;
+        if (lighting != settings.GUILightEffectsEnabled || accent != settings.InterfaceAccent.Value)
+        {
+            lighting = settings.GUILightEffectsEnabled;
+            accent = settings.InterfaceAccent.Value;
+            var shader = (ShaderMaterial)Material;
+            shader.SetShaderParameter("lighting", lighting);
+            shader.SetShaderParameter("accent", Color.FromString(accent, Colors.SkyBlue));
+        }
+
+        if (!lighting || (!hovering && pointer.Z == 0))
+            return;
+
+        // Keep the light at its last location during the fade out.
+        var position = hovering ? GetViewport().GetMousePosition() / GetViewportRect().Size :
+            new Vector2(pointer.X, pointer.Y);
+        float strength = System.Math.Clamp(pointer.Z + (float)delta * (hovering ? 7 : -7), 0, 1);
+        var next = new Vector3(position.X, position.Y, strength);
+        if (pointer == next)
+            return;
+
+        pointer = next;
+        ((ShaderMaterial)Material).SetShaderParameter(PointerParameter, pointer);
     }
 
     public override bool _HasPoint(Vector2 point)

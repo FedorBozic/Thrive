@@ -185,6 +185,13 @@ public partial class HUDBottomBar : HBoxContainer
     private void ApplyToolbarIcons(Texture2D atlas)
     {
         var accent = GD.Load<ShaderMaterial>("res://src/gui_common/InterfaceAccentIcon.tres");
+        var light = new GradientTexture2D
+        {
+            Fill = GradientTexture2D.FillEnum.Radial,
+            FillFrom = Vector2.One * 0.5f,
+            FillTo = Vector2.Right + Vector2.Down * 0.5f,
+            Gradient = new Gradient { Colors = new[] { Colors.White, Colors.White with { A = 0 } } },
+        };
         pauseButton.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkCenter;
         SetToolbarIcon(GetNode<BaseButton>("OpenMenu"), 0);
         SetToolbarIcon(pauseButton.GetNode<Button>("Pause"), 1);
@@ -208,6 +215,22 @@ public partial class HUDBottomBar : HBoxContainer
             // Keep the original control responsible for focus, input, tooltips and toggle state.
             button.SelfModulate = Colors.Transparent;
             button.GetNodeOrNull<TextureRect>("Icon")?.Hide();
+            var pool = new TextureRect
+            {
+                Material = accent,
+                Texture = light,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                MouseFilter = MouseFilterEnum.Ignore,
+                SelfModulate = Colors.White with { A = 0 },
+                ShowBehindParent = true,
+            };
+            button.AddChild(pool);
+            pool.SetInstanceShaderParameter("hex_hover", true);
+            pool.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            pool.OffsetLeft = -12;
+            pool.OffsetRight = 12;
+            Tween? fade = null;
+            bool illuminated = false;
             var icon = new TextureRect
             {
                 Material = accent,
@@ -236,6 +259,17 @@ public partial class HUDBottomBar : HBoxContainer
                 var mode = button.GetDrawMode();
                 var active = mode is BaseButton.DrawMode.Pressed or BaseButton.DrawMode.HoverPressed;
                 var lit = active || mode == BaseButton.DrawMode.Hover || button.HasFocus();
+                bool illuminate = !button.Disabled && Settings.Instance.GUILightEffectsEnabled &&
+                    (button.IsHovered() || button.HasFocus());
+                if (illuminated != illuminate)
+                {
+                    illuminated = illuminate;
+                    fade?.Kill();
+                    fade = pool.CreateTween();
+                    fade.TweenProperty(pool, "self_modulate:a", illuminate ? 0.56f : 0.0f, 0.15)
+                        .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+                }
+
                 icon.SelfModulate = Colors.White with { A = button.Disabled ? 0.40f : lit ? 1 : 0.78f };
                 indicator.Visible = !button.Disabled && lit;
                 indicator.SelfModulate = Colors.White with { A = active ? 0.95f : 0.55f };

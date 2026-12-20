@@ -29,7 +29,7 @@ public partial class BarPanelBase : VBoxContainer
 
     protected bool showPanels = true;
 
-    private Vector2 viewOffset;
+    private (Vector2 Direction, Vector4 Pane) viewOffset;
 
     private bool panelCompressed;
 

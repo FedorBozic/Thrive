@@ -38,7 +38,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 material = ExtResource("accent")
-color = Color(1, 1, 1, 0.17)
+instance_shader_parameters/hex_hover = true
+color = Color(1, 1, 1, 0.36)
 modulate = Color(1, 1, 1, 0)
 
 [node name="Icon" type="TextureRect" parent="."]

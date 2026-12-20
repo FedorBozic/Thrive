@@ -16,6 +16,7 @@ public partial class CompoundFlowView : Control
     private static readonly Color Headroom = new("eca35e");
     private static readonly Color Track = new("081c26cc");
     private static readonly Color TextColour = new("e1eff4");
+    private static readonly Color SecondaryText = new("b4cbd6");
 
     private static readonly IComparer<Row> TransferOrder = Comparer<Row>.Create((a, b) =>
     {
@@ -32,7 +33,7 @@ public partial class CompoundFlowView : Control
     private BioProcess? hoveredReaction;
     private List<ProcessInspection>? contributors;
     private int sampleRevision = -1;
-    private Vector2 reflection;
+    private (Vector2 Direction, Vector4 Pane) reflection;
     private CompoundBag? bag;
     private CompoundDefinition[] compounds = Array.Empty<CompoundDefinition>();
     private int revision = -1;
@@ -369,7 +370,7 @@ public partial class CompoundFlowView : Control
 
         var colour = row.Bars.Y >= 0 ? Gain : Loss;
         DrawString(font, new Vector2(27, row.Y + 16), definition.Name, HorizontalAlignment.Left, Size.X - 130,
-            14, TextColour);
+            14, expanded.Contains(row.Compound) ? TextColour : SecondaryText);
         DrawString(font, new Vector2(Size.X - 110, row.Y + 16), row.Reading, HorizontalAlignment.Right, 94, 13,
             TextColour);
         DrawString(font, new Vector2(Size.X - 11, row.Y + 16), expanded.Contains(row.Compound) ? "−" : "+",
@@ -379,6 +380,12 @@ public partial class CompoundFlowView : Control
         float fill = row.Bars.X * width;
         DrawRect(new Rect2(26, row.Y + 20, width, 6), Track);
         DrawRect(new Rect2(26, row.Y + 20, fill, 6), definition.BarColour.Darkened(0.32f) with { A = 0.84f });
+        for (int i = 1; i < 4; ++i)
+        {
+            var tick = new Vector2(26 + width * i / 4, row.Y + 21);
+            DrawLine(tick, tick + Vector2.Down * 4, TextColour with { A = 0.46f }, 1);
+        }
+
         if (Math.Abs(row.Bars.Y) > 0.00001f)
         {
             float edge = 26 + Math.Clamp(fill, 1.5f, width - 1.5f);
@@ -398,7 +405,7 @@ public partial class CompoundFlowView : Control
         float reveal = row.Height / TransferHeight;
         float y = row.Y + row.Height * 0.5f - 1;
         float opacity = Math.Clamp((reveal - 0.45f) / 0.55f, 0, 1);
-        var ink = TextColour with { A = opacity };
+        var ink = SecondaryText with { A = opacity };
         var colour = (row.Gain ? Gain : Loss) with { A = opacity };
         DrawString(font, new Vector2(8, y + 4), row.Reaction?.Name ?? Localization.Translate(row.Source),
             HorizontalAlignment.Left, left - 11, 12, ink);
