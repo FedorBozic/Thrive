@@ -734,7 +734,7 @@ msgid "BACTERIAL_TURNOVER"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1049
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:622
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:624
 msgid "BACTERIAL_UPTAKE"
 msgstr ""
 
@@ -1299,9 +1299,29 @@ msgstr ""
 msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr ""
 
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:298
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:291
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:279
+msgid "CELL_STAT_PATCH"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:163
+msgid "CELL_STAT_RANK"
+msgstr ""
+
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:129
 #: ../src/multicellular_stage/editor/CellTypeTooltip.tscn:150
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:292
+msgid "CELL_STAT_SLOWER"
 msgstr ""
 
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:123
@@ -1312,6 +1332,10 @@ msgstr ""
 #: ../src/microbe_stage/OrganismStatisticsPanel.cs:497
 #: ../src/multicellular_stage/editor/CellTypeTooltip.tscn:136
 msgid "CELL_STAT_STORAGE_TOOLTIP"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:287
+msgid "CELL_STAT_TIED"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.cs:602
@@ -2472,7 +2496,7 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:1027
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:983
-#: ../src/microbe_stage/editor/CapacityRings.cs:68
+#: ../src/microbe_stage/editor/CapacityRings.cs:70
 msgid "CYTOPLASM"
 msgstr ""
 
@@ -5902,7 +5926,7 @@ msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:694
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:996
-#: ../src/microbe_stage/editor/CapacityRings.cs:69
+#: ../src/microbe_stage/editor/CapacityRings.cs:71
 msgid "MEMBRANE"
 msgstr ""
 
@@ -7748,7 +7772,7 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1076
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:624
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:626
 msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
 
@@ -8592,7 +8616,7 @@ msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:794
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1009
-#: ../src/microbe_stage/editor/CapacityRings.cs:70
+#: ../src/microbe_stage/editor/CapacityRings.cs:72
 msgid "PROTEINS"
 msgstr ""
 
@@ -10058,12 +10082,12 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:458
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:460
 msgid "STRUCTURE_ACTIONS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:284
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:348
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:286
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:350
 msgid "STRUCTURE_ADD_NEW"
 msgstr ""
 
@@ -10075,7 +10099,7 @@ msgstr ""
 msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CapacityRings.cs:118
+#: ../src/microbe_stage/editor/CapacityRings.cs:120
 msgid "STRUCTURE_UNUSED"
 msgstr ""
 

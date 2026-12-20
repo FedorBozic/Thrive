@@ -177,6 +177,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
             var header = MembraneCard.Header(definition.UntranslatedName, definition.LoadedIcon);
             line.AddChild(header);
             header.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
+            header.MouseEntered += () => ToolTipManager.Instance.ReserveLeftForHover(scroll.GetGlobalRect().End.X + 8,
+                0.85);
             var minus = StepButton("Remove", "×");
             minus.AddThemeColorOverride("font_color", new Color("ff8c82"));
             minus.TooltipText = Localization.Translate("DELETE_ORGANELLE");

@@ -1251,6 +1251,7 @@ public partial class CellEditorComponent :
     /// <param name="patch">The patch that is set</param>
     public void OnCurrentPatchUpdated(Patch patch)
     {
+        readoutStyle?.SelectPatch(patch);
         RefreshSystems();
 
         organismStatisticsPanel.UpdateLightSelectionPanelVisibility(
@@ -1945,6 +1946,7 @@ public partial class CellEditorComponent :
     /// </summary>
     private void OnPatchDataReady()
     {
+        readoutStyle?.CompareCells(Editor.CurrentGame.GameWorld.Map, Editor.CurrentPatch);
         CalculateOrganelleEffectivenessInCurrentPatch();
         UpdatePatchDependentBalanceData();
     }

@@ -9,6 +9,12 @@ internal sealed class EditorReadoutStyle : IDisposable
 {
     private readonly EditorProjection projection;
 
+#pragma warning disable CA2213 // Owned by the editor scene
+    private readonly CapacityRings capacity;
+    private readonly CellStatDistribution health = new();
+    private readonly CellStatDistribution speed = new();
+#pragma warning restore CA2213
+
     private readonly ShaderMaterial glass = new()
     {
         Shader = GD.Load<Shader>("res://shaders/EnvironmentGlass.gdshader"),
@@ -112,6 +118,7 @@ internal sealed class EditorReadoutStyle : IDisposable
         };
         StyleControls(left, track, thumb);
         var systems = (BacterialSystemsPanel)left.FindChild("BacterialSystems", true, false);
+        capacity = systems.Capacity;
         var cardStack = systems.GetNode<ScrollContainer>("Scroll");
         cardStack.Material = glass;
         var rail = cardStack.GetVScrollBar();
@@ -185,6 +192,11 @@ internal sealed class EditorReadoutStyle : IDisposable
 
         var stats = statistics.GetNode<VBoxContainer>(
             "VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer");
+        var hp = stats.GetNode<CellStatsIndicator>("Hp");
+        var swim = stats.GetNode<CellStatsIndicator>("Speed");
+        stats.MoveChild(swim, hp.GetIndex() + 1);
+        health.Attach(hp, theme, true);
+        speed.Attach(swim, theme, false);
         stats.GetNode<Label>("CompoundStorageStatistics/Label").LabelSettings = section;
         stats.GetNode<Label>("CompoundBalanceDisplay/Label").LabelSettings = section;
         stats.GetNode<Label>("HBoxContainer/SpecializationTitle").LabelSettings = body;
@@ -263,6 +275,17 @@ internal sealed class EditorReadoutStyle : IDisposable
         projection.Dispose();
     }
 
+    public void CompareCells(PatchMap map, Patch patch)
+    {
+        CellStatDistribution.Populate(map, patch, health, speed);
+    }
+
+    public void SelectPatch(Patch patch)
+    {
+        health.SelectPatch(patch);
+        speed.SelectPatch(patch);
+    }
+
     public void AlignControls(Vector2 point)
     {
         projection.AlignControls(point);
@@ -272,6 +295,7 @@ internal sealed class EditorReadoutStyle : IDisposable
     {
         HudGlassReflection.Update(panel, glass, ref reflection);
         projection.Update(panel, delta);
+        capacity.UpdateSourceHover();
         UpdateTooltip(panel.IsVisibleInTree() ? ToolTipManager.Instance.MainToolTip?.ToolTipNode : null);
     }
 

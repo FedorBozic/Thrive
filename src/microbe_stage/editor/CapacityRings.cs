@@ -23,6 +23,7 @@ public partial class CapacityRings : Control
     private readonly List<Slice> slices = new();
     private readonly string[] names = new string[3];
     private readonly string[] readings = new string[3];
+    private readonly Vector2[] readingCentres = new Vector2[3];
 
 #pragma warning disable CA2213 // Scene controls and shared resources
     private readonly Control overlay = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -38,6 +39,7 @@ public partial class CapacityRings : Control
     private Vector3 demand;
     private int selected = -1;
     private float elapsed;
+    private string? hoveredSource;
 
     public void Initialize(Control editor, Control leftPanel, Control rightPanel, Material glass, StyleBox surface)
     {
@@ -125,6 +127,35 @@ public partial class CapacityRings : Control
         QueueRedraw();
     }
 
+    // Buttons and sliders consume their own mouse events. Check the hovered descendant so that
+    // moving between controls on the same card doesn't restart the animation or steal input.
+    public void UpdateSourceHover()
+    {
+        if (!IsVisibleInTree())
+            return;
+
+        var hovered = GetViewport().GuiGetHoveredControl();
+        string? key = null;
+        if (hovered != null && left.IsAncestorOf(hovered))
+        {
+            foreach (var source in sources)
+            {
+                if (source.Target != null && (hovered == source.Target || source.Target.IsAncestorOf(hovered)))
+                {
+                    key = source.Key;
+                    break;
+                }
+            }
+        }
+
+        if (key == hoveredSource)
+            return;
+
+        ClearSelection();
+        hoveredSource = key;
+        SetProcess(key != null);
+    }
+
     public override void _GuiInput(InputEvent input)
     {
         if (input is not InputEventMouseMotion motion)
@@ -182,13 +213,20 @@ public partial class CapacityRings : Control
             float start = (arc.Start + gap - 0.25f) * MathF.Tau;
             float end = (arc.End - gap - 0.25f) * MathF.Tau;
             var tint = arc.Source.Colour;
-            if (selected == i)
+            bool highlighted = selected == i || arc.Source.Key == hoveredSource;
+            if (highlighted)
+            {
                 tint = tint.Lightened(0.35f);
+            }
+            else if (hoveredSource != null)
+            {
+                tint.A = 0.45f;
+            }
 
             if (Settings.Instance.GUILightEffectsEnabled)
                 DrawArc(centre, 29, start, end, 64, tint with { A = 0.16f }, 10, true);
 
-            DrawArc(centre, 29, start, end, 64, tint, selected == i ? 8 : 5.5f, true);
+            DrawArc(centre, 29, start, end, 64, tint, highlighted ? 8 : 5.5f, true);
         }
     }
 
@@ -205,6 +243,7 @@ public partial class CapacityRings : Control
     private void ClearSelection()
     {
         selected = -1;
+        hoveredSource = null;
         elapsed = 0;
         SetProcess(false);
         overlay.QueueRedraw();
@@ -213,10 +252,30 @@ public partial class CapacityRings : Control
 
     private void DrawLink()
     {
-        if (selected < 0 || !IsVisibleInTree())
+        if (!IsVisibleInTree())
             return;
 
-        var arc = slices[selected];
+        var origin = Flat(right, this);
+        var size = overlay.Size;
+        for (int i = 0; i < readingCentres.Length; ++i)
+            readingCentres[i] = CockpitPanel.ProjectPoint(origin + Centre(i), size);
+
+        if (selected >= 0)
+        {
+            DrawConnection(slices[selected], false);
+        }
+        else if (hoveredSource != null)
+        {
+            foreach (var slice in slices)
+            {
+                if (slice.Source.Key == hoveredSource)
+                    DrawConnection(slice, true);
+            }
+        }
+    }
+
+    private void DrawConnection(Slice arc, bool fromCard)
+    {
         var source = arc.Source;
         var tint = source.Colour.Lightened(0.2f);
         var size = overlay.Size;
@@ -236,13 +295,23 @@ public partial class CapacityRings : Control
             end.Y = Math.Clamp(end.Y, top.Y + 7, top.Y + Math.Max(7, scroll.Size.Y - 7));
             int direction = Math.Sign(originalY - end.Y);
             end = CockpitPanel.ProjectPoint(end, size);
+            if (fromCard)
+            {
+                (start, end) = (end, start);
+                direction = 0;
+            }
+
             var bend = new Vector2((start.X - end.X) * 0.42f, 0);
             float progress = Math.Min(1, elapsed * 4);
             var last = start;
             for (int i = 1; i <= 48; ++i)
             {
                 var next = start.BezierInterpolate(start - bend, end + bend, end, progress * i / 48);
-                overlay.DrawLine(last, next, tint with { A = 0.44f }, 1.2f, true);
+
+                // Keep the percentages legible when the lines fan out across adjacent rings.
+                if (!OverReading(next))
+                    overlay.DrawLine(last, next, tint with { A = fromCard ? 0.34f : 0.44f }, 1.2f, true);
+
                 last = next;
             }
 
@@ -259,6 +328,9 @@ public partial class CapacityRings : Control
             }
         }
 
+        if (fromCard)
+            return;
+
         float width = Math.Min(330, font.GetStringSize(source.Title, fontSize: 15).X + 98);
         var origin = new Vector2(right.Position.X - width - 12, Math.Max(10, start.Y - 48));
         overlay.DrawRect(new Rect2(origin, new Vector2(width, 36)), new Color("071a28f5"));
@@ -267,6 +339,18 @@ public partial class CapacityRings : Control
             width - 85, 15, Colors.White);
         overlay.DrawString(digits, origin + new Vector2(width - 77, 23), arc.Value,
             HorizontalAlignment.Right, 66, 14, new Color("cbecff"));
+    }
+
+    private bool OverReading(Vector2 position)
+    {
+        foreach (var centre in readingCentres)
+        {
+            var offset = (centre - position).Abs();
+            if (offset.X < 22 && offset.Y < 10)
+                return true;
+        }
+
+        return false;
     }
 
     private readonly record struct Source(string Key, string Title, Color Colour, Control? Target,

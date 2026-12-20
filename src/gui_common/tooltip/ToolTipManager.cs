@@ -42,6 +42,7 @@ public partial class ToolTipManager : CanvasLayer
     private bool display;
     private int tooltipNonTransparentDelay;
     private double displayTimer;
+    private float reservedLeft;
     private double hideTimer;
 
     /// <summary>
@@ -88,6 +89,7 @@ public partial class ToolTipManager : CanvasLayer
             if (field != value)
                 ResetAutoScrolling();
 
+            reservedLeft = 0;
             previousToolTip = field;
             field = value;
         }
@@ -434,6 +436,16 @@ public partial class ToolTipManager : CanvasLayer
     }
 
     /// <summary>
+    ///   Give the source control time to show its hover feedback and keep it visible when space permits.
+    ///   This affects only the current display, even if several controls share a tooltip.
+    /// </summary>
+    internal void ReserveLeftForHover(float width, double delay)
+    {
+        reservedLeft = width;
+        displayTimer = Math.Max(displayTimer, delay);
+    }
+
+    /// <summary>
     ///   Adjusts <see cref="MainToolTip"/>'s position and size.
     /// </summary>
     private void UpdateCurrentTooltip(double delta)
@@ -493,6 +505,9 @@ public partial class ToolTipManager : CanvasLayer
             if (newPos.Y < screenRect.Position.Y)
                 newPos.Y = position.Y + offset.Y;
         }
+
+        if (reservedLeft > 0 && reservedLeft + tooltipSize.X <= screenRect.End.X)
+            newPos.X = Math.Max(newPos.X, reservedLeft);
 
         UpdateAutoScrollingOffset(delta);
 

@@ -957,10 +957,25 @@ msgstr ""
 "The current bonus is granted as there are {1} {2} hexes.\n"
 "The bonus increases as more organelles of the most common type are placed, and organelles of other types are removed."
 
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Gold marks your edit. Higher curves mean more cells.\nThe world sample uses equal volumes from each patch.\nHP reflects each habitat. Speed is an estimate."
+
+msgid "CELL_STAT_LOWER_HP"
+msgstr "{0} have less HP here"
+
+msgid "CELL_STAT_PATCH"
+msgstr "Patch"
+
+msgid "CELL_STAT_RANK"
+msgstr "{0}    {1} below    {2} tied    {3} above"
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Rotation rate of the cell. Bigger cells rotate slower, but cilia can be added to compensate.\n"
 "Organelle placement affects rotation with organelles farther away from the center reducing rotation more."
+
+msgid "CELL_STAT_SLOWER"
+msgstr "{0} are slower here"
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -974,6 +989,9 @@ msgstr ""
 "High-storage cells can use a strategy where they cannot move indefinitely but need to recharge their ATP stores for a while to then move.\n"
 "Note that a low amount of storage can cause ATP shortages even if the ATP balance is positive. These problems can become worse due to lag spikes\n"
 "or general low performance of the game. Adding more storage helps with these issues."
+
+msgid "CELL_STAT_TIED"
+msgstr "All tied here"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Cell Type Name"
