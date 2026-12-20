@@ -3941,6 +3941,10 @@ msgid "MAY"
 msgstr ""
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "තේරූ:"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "තේරූ:"
 
@@ -4185,6 +4189,10 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "තේරූ:"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
@@ -4206,10 +4214,6 @@ msgstr ""
 
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
-msgstr "තේරූ:"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
 msgstr "තේරූ:"
 
 #, fuzzy
@@ -5306,6 +5310,13 @@ msgstr ""
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "තේරූ:"
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
 msgstr "තේරූ:"
 
 #, fuzzy
@@ -10158,4 +10169,8 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "TARGET_TIME"
+#~ msgstr "තේරූ:"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
 #~ msgstr "තේරූ:"

@@ -4241,6 +4241,10 @@ msgid "MAY"
 msgstr "Květen"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Změnit typ membrány"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Smazání tohoto uložení nelze vrátit zpět. Opravdu ho chceš trvale smazat?"
 
@@ -4543,6 +4547,10 @@ msgstr "Chybu opravíš stisknutím tlačítka Zpět v editoru"
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Záleží na umístění částí buňky, protože její tvar má značný dopad na její rychlost otáčení i pohybu."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mikrobiální Editor"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Nalezeno v {1} druzích"
 
@@ -4567,10 +4575,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Statistika organizmu"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Mikrobiální Období"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5842,6 +5846,14 @@ msgstr "Statistika organizmu"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Zobrazit / skrýt sloučeniny"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Statistika organizmu"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Počet mikrobů:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11774,3 +11786,7 @@ msgstr "Oddálit"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Stupnice hodnocení"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Mikrobiální Období"

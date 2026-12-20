@@ -39,23 +39,23 @@ public class RejectedMutationRecoveryTests
         AssertThat(leaf.Occupant).IsSame(rejected);
 
         var cost = MichePopulation.CalculateIndividualCost(rejected, fixture.Patch.Biome, fixture.Cache);
-        pressure.Energy = cost * (Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION + 0.25f);
+        pressure.Energy = cost * 5.25f;
         AssertThat(MichePopulation.CalculatePopulationInPatch(rejected, leaf, fixture.Patch, fixture.Cache))
-            .IsEqual(Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION);
+            .IsBetween(5.24999, 5.25001);
         AssertThat(modify.RunStep(results)).IsTrue();
         AssertThat(leaf.Occupant).IsSame(prior);
         AssertThat(results.GetPossibleSpeciesList()).IsEmpty();
 
         // The parent and prior resident score equally, so each receives half of the leaf's energy.
         var priorCost = MichePopulation.CalculateIndividualCost(prior, fixture.Patch.Biome, fixture.Cache);
-        var expectedPopulation = (int)(pressure.Energy / 2 / priorCost);
-        AssertThat(expectedPopulation > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION).IsTrue();
+        var expectedPopulation = PopulationDynamics.Capacity(pressure.Energy / 2, priorCost);
+        AssertThat(expectedPopulation > 0).IsTrue();
         AssertThat(new CalculatePopulation(fixture.Settings.AutoEvoConfiguration, fixture.Settings, fixture.World.Map,
             null, true).RunStep(results)).IsTrue();
         AssertThat(new RegisterNewSpecies(fixture.World, new HashSet<Species> { fixture.Parent, prior })
             .RunStep(results)).IsTrue();
         AssertThat(results.GetPatchEnergyResults(prior)[fixture.Patch].UnadjustedPopulation)
-            .IsEqual((long)expectedPopulation);
+            .IsEqual(expectedPopulation);
         AssertThat(results.GetPopulationInPatch(prior, fixture.Patch))
             .IsEqual(PopulationDynamics.Advance(100, expectedPopulation));
         AssertThat(results.SpeciesHasResults(rejected)).IsFalse();
@@ -102,7 +102,7 @@ public class RejectedMutationRecoveryTests
         AssertThat(other.Occupant).IsSame(sameId);
         AssertThat(MichePopulation.CalculatePopulationInPatch(rejected, root, fixture.Patch, fixture.Cache)).IsEqual(0);
         var acceptedEstimate = MichePopulation.CalculatePopulationInPatch(accepted, root, fixture.Patch, fixture.Cache);
-        AssertThat(acceptedEstimate > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION).IsTrue();
+        AssertThat(acceptedEstimate > 25).IsTrue();
         AssertThat(modify.RunStep(results)).IsTrue();
         AssertThat(first.Occupant).IsSame(prior);
         AssertThat(empty.Occupant).IsNull();
@@ -153,7 +153,7 @@ public class RejectedMutationRecoveryTests
         results.AddNewMicheForPatch(fixture.Patch, root);
         var modify = PrepareInsertion(fixture, results, 7233);
         sharedPressure.Energy = MichePopulation.CalculateIndividualCost(hidden, fixture.Patch.Biome, fixture.Cache) *
-            (Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION + 2.25f);
+            26.0f;
         var sharedHistory = new List<Species?> { shared.Occupant };
         rootPressure.ObserveScore = _ =>
         {
@@ -168,9 +168,9 @@ public class RejectedMutationRecoveryTests
         AssertThat(shared.Occupant).IsSame(rejected);
         AssertThat(retained.Occupant).IsSame(accepted);
         var rejectedEstimate = MichePopulation.CalculatePopulationInPatch(rejected, root, fixture.Patch, fixture.Cache);
-        AssertThat(rejectedEstimate <= Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION).IsTrue();
+        AssertThat(rejectedEstimate <= 12.5).IsTrue();
         var acceptedEstimate = MichePopulation.CalculatePopulationInPatch(accepted, root, fixture.Patch, fixture.Cache);
-        AssertThat(acceptedEstimate > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION).IsTrue();
+        AssertThat(acceptedEstimate > 25).IsTrue();
         AssertThat(modify.RunStep(results)).IsTrue();
         AssertThat(shared.Occupant).IsSame(fixture.Parent);
         AssertThat(retained.Occupant).IsSame(accepted);
@@ -186,7 +186,7 @@ public class RejectedMutationRecoveryTests
         AssertThat(retryTree.InsertSpecies(hidden, fixture.Patch, null, fixture.Cache, false,
             new Miche.InsertWorkingMemory())).IsTrue();
         AssertThat(MichePopulation.CalculatePopulationInPatch(hidden, retryTree, fixture.Patch, fixture.Cache) >
-            Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION).IsTrue();
+            25).IsTrue();
         var expansionTree = new Miche(sharedPressure) { Occupant = fixture.Parent };
         AssertThat(expansionTree.InsertSpecies(accepted, fixture.Patch, null, fixture.Cache, false,
             new Miche.InsertWorkingMemory())).IsTrue();

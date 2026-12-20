@@ -7,8 +7,8 @@ using System;
 ///   Counts are cells. Material is in units of newborn ancestral biomass, never ATP or cloud stock.
 ///   This observation does not add food to the world.
 /// </summary>
-public readonly record struct OrganicMatterFlux(double UnitMass, long Recruits, long ShortfallDeaths,
-    long BelowThreshold, double Replacements, double Ingested, double GrazingResidue, double Leakage,
+public readonly record struct OrganicMatterFlux(double UnitMass, double Recruits, double ShortfallDeaths,
+    double BelowThreshold, double Replacements, double Ingested, double GrazingResidue, double Leakage,
     double Dissolved, double Particulate, double Production)
 {
     // Scenario assumptions per population step. These are not measured biological constants.
@@ -19,7 +19,8 @@ public readonly record struct OrganicMatterFlux(double UnitMass, long Recruits, 
     ///   supported survivors can turn over even at equilibrium. Never replace a killed cell
     ///   twice or assume that cells removed by the numerical viability floor became corpses.
     /// </summary>
-    public static OrganicMatterFlux Estimate(long opening, long capacity, long killed, double unitMass, Rates rates)
+    public static OrganicMatterFlux Estimate(double opening, double capacity, double killed, double unitMass,
+        Rates rates)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(opening);
         ArgumentOutOfRangeException.ThrowIfNegative(capacity);
@@ -34,11 +35,11 @@ public readonly record struct OrganicMatterFlux(double UnitMass, long Recruits, 
             throw new ArgumentOutOfRangeException(nameof(rates));
         }
 
-        long remaining = PopulationDynamics.BeforeViability(opening, capacity, killed);
-        long belowThreshold = remaining < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION ? remaining : 0;
-        long recruits = Math.Max(0, remaining - (opening - killed));
-        long deaths = Math.Max(0, opening - killed - remaining);
-        long supported = Math.Min(capacity, Math.Min(opening - killed, remaining - belowThreshold));
+        double remaining = PopulationDynamics.BeforeViability(opening, capacity, killed);
+        double belowThreshold = remaining <= PopulationDynamics.Resolution ? remaining : 0;
+        double recruits = Math.Max(0, remaining - (opening - killed));
+        double deaths = Math.Max(0, opening - killed - remaining);
+        double supported = Math.Min(capacity, Math.Min(opening - killed, remaining - belowThreshold));
 
         // Equal replacement births and deaths cancel in the census. Live release requires
         // additional synthesis. It is reported separately so it can be excluded from projections.

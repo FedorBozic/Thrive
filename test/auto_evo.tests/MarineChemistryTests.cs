@@ -245,7 +245,9 @@ public class MarineChemistryTests
         var patch = world.Map.CurrentPatch!;
         AssertThat(patch.BiomeType is BiomeType.Epipelagic or BiomeType.IceShelf).IsTrue();
         AssertThat(patch.GetSpeciesSimulationPopulation(world.PlayerSpecies))
-            .IsEqual((long)Constants.INITIAL_SPECIES_POPULATION);
+            .IsEqual(Constants.INITIAL_SPECIES_POPULATION);
+        AssertThat(world.PlayerSpecies.Population)
+            .IsEqual(Constants.INITIAL_SPECIES_POPULATION / world.Map.Patches.Count);
     }
 
     [TestCase]
@@ -397,11 +399,11 @@ public class MarineChemistryTests
         {
             var world = CreateWorld();
             var patch = world.Map.CurrentPatch!;
-            long opening = patch.GetSpeciesSimulationPopulation(world.PlayerSpecies);
+            double opening = patch.GetSpeciesSimulationPopulation(world.PlayerSpecies);
             EvolutionCalibration.SeedForager(world, scenario);
             var forager = (MicrobeSpecies)patch.SpeciesInPatch.Keys.Single(s => !s.PlayerSpecies);
-            AssertThat(forager.Population).IsEqual(opening / 4);
-            AssertThat(world.PlayerSpecies.Population + forager.Population).IsEqual(opening);
+            AssertThat(patch.GetSpeciesDensity(forager)).IsEqual(opening / 4);
+            AssertThat(world.PlayerSpecies.Population + forager.Population).IsEqual(opening / world.Map.Patches.Count);
             AssertThat(forager.Organelles.Any(o => o.Definition.Innovation == PhototrophicPathway.Iron)).IsFalse();
             bool redox = scenario is "SunlitRedox" or "SunlitRedoxHigh";
             AssertThat(forager.History.Families.HasFlag(ProteinFamilies.LightHarvesting))
@@ -478,7 +480,7 @@ public class MarineChemistryTests
         // At the default 25 cells/µL the provisional winner in seed 103 can now fund its
         // quarter. Increase concentration alone to exercise recovery with a winning sibling.
         if (worldSeed == 103)
-            patch.CurrentSnapshot.DensityScale[carrier] = 48.0 / patch.GetSpeciesSimulationPopulation(carrier);
+            patch.UpdateSpeciesSimulationPopulation(carrier, 48);
 
         var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, 1);
         var run = EvolutionLab.Advance(world, seed, disableThermosynthesis: true, treatment: treatment);
@@ -487,7 +489,7 @@ public class MarineChemistryTests
         AssertThat(trial.Minority).IsEqual(decision == "Admitted");
         AssertThat(trial.Won).IsFalse();
         if (decision == "Admitted")
-            AssertThat(trial.Opening).IsEqual(5L);
+            AssertThat(trial.Opening).IsEqual(trial.TrialSize);
 
         if (decision == null)
         {
@@ -524,8 +526,9 @@ public class MarineChemistryTests
         AssertThat(candidate?.Organelles.Any(o => o.Definition.Innovation == PhototrophicPathway.Iron) ?? false)
             .IsEqual(inherited);
         AssertThat(cell.History.CanDevelop(PhototrophicPathway.Iron)).IsEqual(inherited);
+        AssertThat(world.GenerationHistory[0].AllSpeciesData[cell.ID].Population).IsEqual(cell.Population);
         AssertThat(cell.Population + world.PlayerSpecies.Population)
-            .IsEqual((long)Constants.INITIAL_SPECIES_POPULATION);
+            .IsEqual(Constants.INITIAL_SPECIES_POPULATION / world.Map.Patches.Count);
 
         var run = EvolutionLab.Advance(world, 123, disableThermosynthesis: true);
         var trial = run.Results!.Accounting!.PhototrophyTrials.Single(t => t.Patch == patch.ID);
@@ -538,7 +541,7 @@ public class MarineChemistryTests
             AssertThat(trial.TrialSize).IsEqual(1.0);
             AssertThat(trial.Precursor.ParentPopulation).IsEqual(25L);
             AssertThat(trial.Supported!.Value)
-                .IsEqual(PopulationDynamics.Support(trial.Precursor.Energy, trial.Precursor.UnitCost));
+                .IsEqual(PopulationDynamics.Capacity(trial.Precursor.Energy, trial.Precursor.UnitCost));
             AssertThat(trial.MinorityDecision).IsNotNull();
         }
     }
@@ -588,7 +591,7 @@ public class MarineChemistryTests
             if (enzymes > 0)
                 total += particles.Pressure.GetEnergy(patch);
 
-            int estimate = (int)(total / MichePopulation.CalculateIndividualCost(cell, patch.Biome, cache));
+            double estimate = total / (double)MichePopulation.CalculateIndividualCost(cell, patch.Biome, cache);
             AssertThat(MichePopulation.CalculatePopulationInPatch(cell, tree, patch, cache)).IsEqual(estimate);
             if (enzymes > 0)
             {
@@ -833,7 +836,7 @@ public class MarineChemistryTests
         var time = world.TotalPassedTime;
         var habitat = results.ResourceUse.Habitat;
         habitat.Record(patch.ID, [new HabitatBalance.Award(species, light, 1000, 0)],
-            new() { [species] = new HabitatBalance.Cohort(5, 1, 0.000015, 1000, 1000, 0.5) });
+            new() { [species] = new HabitatBalance.Cohort(0.5, 1, 0.000015, 1000, 1000) });
         habitat.Refine(world, results, false);
         AssertThat(habitat.ExtraPasses).IsBetween(1, 8);
         AssertThat(habitat.RenewalFailed).IsFalse();
@@ -842,7 +845,7 @@ public class MarineChemistryTests
         AssertThat(patch.GetSpeciesDensity(species)).IsEqual(density);
         AssertThat(patch.CurrentSnapshot.OrganicMatter == before).IsTrue();
         AssertThat(results.ResourceUse.OrganicBalances == null).IsTrue();
-        AssertThat(habitat.Scale(patch, species)).IsEqual(patch.DensityPerMember(species));
+        AssertThat(habitat.SettledDensity(patch.ID, species, density)).IsEqual(density);
     }
 
     [TestCase]
@@ -907,24 +910,86 @@ public class MarineChemistryTests
     }
 
     [TestCase]
+    public void OxygenProductionScalesWithFractionalLocalDensity()
+    {
+        float Produced(double density)
+        {
+            var world = CreateWorld();
+            var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+            patch.Biome.ModifyLongTermCondition(Compound.Oxygen, default);
+            var producer = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+            producer.Organelles.Add(new OrganelleTemplate(
+                SimulationParameters.Instance.GetOrganelleType("chromatophore"), new Hex(1, 0), 0));
+            producer.OnEdited();
+            patch.AddSpecies(producer, density);
+            new PhotosynthesisProductionEffect(world).OnTimePassed(1, 50000000);
+            return patch.Biome.Compounds[Compound.Oxygen].Ambient;
+        }
+
+        float oxygen = Produced(0.125);
+        AssertThat(oxygen).IsGreater(0.0f);
+        AssertThat(Produced(0.25) / oxygen).IsBetween(1.99f, 2.01f);
+    }
+
+    [TestCase]
+    public void SparsePlayerDensityRemainsLocalUntilAutoEvoAppliesGameplayEffects()
+    {
+        var world = CreateWorld();
+        var species = world.PlayerSpecies;
+        var source = world.Map.CurrentPatch!;
+        var target = world.Map.Patches.Values.First(p => p != source);
+        source.UpdateSpeciesSimulationPopulation(species, 0.125);
+        target.AddSpecies(species, 0.25);
+        world.Map.UpdateGlobalPopulations();
+        AssertThat(species.Population).IsEqual(0.375 / world.Map.Patches.Count);
+
+        world.AlterSpeciesPopulationInCurrentPatch(species, -0.125, "test", true, 0.5f);
+        AssertThat(source.GetSpeciesGameplayPopulation(species)).IsEqual(0.046875);
+        AssertThat(source.GetSpeciesDensity(species)).IsEqual(0.125);
+        AssertThat(world.Map.GetSpeciesGlobalGameplayPopulation(species))
+            .IsEqual(0.296875 / world.Map.Patches.Count);
+        AssertThat(world.Map.GetSpeciesGlobalSimulationPopulation(species)).IsEqual(species.Population);
+    }
+
+    [TestCase]
+    public void EditorMovesAndRescueRespectDiluteDonors()
+    {
+        var world = CreateWorld();
+        var species = world.PlayerSpecies;
+        var source = world.Map.CurrentPatch!;
+        var destination = source.Adjacent.First();
+        source.UpdateSpeciesSimulationPopulation(species, 0.125);
+
+        var results = new RunResults();
+        results.AddPopulationResultForSpecies(species, source, 0);
+        AssertThat(results.EnsureIsNotExtinct(species, source)).IsTrue();
+        AssertThat(results.GetPopulationInPatch(species, source)).IsEqual(0.03125);
+
+        world.Map.SettlePlayerPatch(destination, species);
+        AssertThat(destination.GetSpeciesDensity(species)).IsEqual(0.0125);
+        source.MovePopulationTo(destination, species, 0.025);
+        world.Map.SettlePlayerPatch(destination, species);
+        AssertThat(source.GetSpeciesDensity(species) + destination.GetSpeciesDensity(species)).IsEqual(0.125);
+        AssertThat(Math.Abs(destination.GetSpeciesDensity(species) - 0.0375)).IsLess(1e-12);
+    }
+
+    [TestCase]
     public void FractionalDensityMixesAndSurvivesReload()
     {
         var world = CreateWorld();
         var source = world.Map.CurrentPatch!;
         var target = world.Map.Patches.Values.First(p => p != source);
         var species = world.PlayerSpecies;
-        source.UpdateSpeciesSimulationPopulation(species, 100);
-        source.CurrentSnapshot.DensityScale[species] = 0.005;
-        target.AddSpecies(species, 10);
-        target.CurrentSnapshot.DensityScale[species] = 0.025;
-        source.MovePopulationTo(target, species, 50);
+        source.UpdateSpeciesSimulationPopulation(species, 0.5);
+        target.AddSpecies(species, 0.25);
+        source.MovePopulationTo(target, species, 0.25);
         AssertThat(source.GetSpeciesDensity(species)).IsEqual(0.25);
         AssertThat(target.GetSpeciesDensity(species)).IsEqual(0.5);
         AssertThat(MicrobePopulation.FormatDensity(0.00001)).IsNotEqual("0");
         var snapshot = (PatchSnapshot)source.CurrentSnapshot.Clone();
         source.MovePopulationTo(target, species, 500, 0.001);
         AssertThat(source.GetSpeciesDensity(species)).IsEqual(0.0);
-        AssertThat(snapshot.DensityScale[species]).IsEqual(0.005);
+        AssertThat(snapshot.SpeciesInPatch[species]).IsEqual(0.25);
         AssertThat(Math.Abs(target.GetSpeciesDensity(species) - 0.50025)).IsLess(1e-12);
 
         var file = Path.GetTempFileName();
@@ -951,12 +1016,16 @@ public class MarineChemistryTests
         var habitat = new HabitatBalance();
         var light = new ResourceSupply(Compound.Sunlight, null, 100, 0, 0);
         habitat.Record(patch.ID, [new(candidate, light, 1, 0)],
-            new() { [candidate] = new HabitatBalance.Cohort(5, 1, 0.000015, 1, 0.5, 0.5) });
-        habitat.Rebind(patch.ID, candidate, parent);
+            new() { [candidate] = new HabitatBalance.Cohort(0.5, 1, 0.000015, 1, 0.5) });
         AssertThat(habitat.Calculate(world, OrganicReservoir.Describe(world.Map), null)).IsGreater(0);
         AssertThat(patch.CurrentSnapshot.Support.Density).IsEqual(0.5);
-        AssertThat(habitat.Scale(patch, parent)).IsEqual(0.1);
-        AssertThat(patch.DensityPerMember(parent)).IsEqual(1.0);
+        var results = new RunResults();
+        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, double>(patch, 7),
+            RunResults.NewSpeciesType.FillNiche, parent);
+        results.ResolveDensities(habitat);
+        results.AddMutationResultForSpecies(parent, candidate, results.GetPossibleSpeciesList()[0]
+            .InitialPopulationInPatches);
+        AssertThat(results.GetPopulationInPatch(parent, patch)).IsEqual(0.5);
     }
 
     [TestCase]

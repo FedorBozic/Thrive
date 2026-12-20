@@ -104,8 +104,7 @@ Health, upkeep, patch production and organic uptake have separate targets.
 Hover a factor for its definition. The complete generation history is in each world’s modifiers.csv.</p>
 </section>
 </div>
-<p>Each patch contributes one microlitre. Sampled cells sum those counts.
-Mean density includes empty patches. Occupied density excludes them. Player cells count while present. The player record can persist at zero cells. Pathways count species carrying a positive-rate process.
+<p>The world mean gives every patch equal weight, including empty patches. Occupied density excludes them. The player record can persist at zero density. Pathways count species carrying a positive-rate process.
 Source counts use awarded energy and group all prey together. Patch averages indicate availability.
 Biomass uses the starting bacterium as one unit. Groups estimate independent cells and mature colonies.
 See the lab guide for units and diagnostic thresholds.</p>
@@ -115,6 +114,7 @@ const data=/*DATA*/;
 const el=id=>document.getElementById(id), worlds=data.worlds, focusBox=el('focus'), metric=el('measure'), slider=el('cursor');
 const fmt=x=>x.toLocaleString('en',Number.isInteger(x)?{}:{maximumSignificantDigits:6});
 el('status').textContent=data.scenario+'   ·   '+data.complete+' / '+data.expected+' complete   ·   '+fmt(data.generations)+' generations';
+const densities=worlds.every(w=>w.final.densityVersion===2);
 const names={richness:'Living species',population:'Sampled cells',
 columnDensity:'Open water (cells/µL)',ventDensity:'Vents (cells/µL)',columnEnergy:'Open-water energy per sample',
 heatEnergy:'Energy from heat',liftedDOM:'Dissolved organics lifted',liftedPOM:'Particle mass lifted',
@@ -253,6 +253,17 @@ if(worlds.every(w=>'longerTested' in w.final)){
   }
  }
 }
+if(densities){
+ delete names.population;
+ Object.assign(names,{playerPopulation:'Player mean cells/µL',dominance:'Largest share of mean density',
+  groups:'Mean groups/µL',colonyGroups:'Mean colonies/µL',colonialCells:'Colonial cells/µL',
+  biomass:'Mean biomass/µL',colonialBiomass:'Colonial biomass/µL',medianPopulation:'Median species density (cells/µL)',
+  viableHunters:'Hunters gaining energy from prey',importerPopulation:'Organic importers (cells/µL)',
+  decomposerPopulation:'Enzyme producers (cells/µL)',migrated:'Departures (cells/µL)',preventedOverdraft:'Withheld (cells/µL)'});
+ for(const k of ['births','deaths','capacity','aboveCapacity','vacantCapacity','founderCells','preyKilled','founderKills',
+  'exposedPrey','nonOccupantCapacity','playerOpening','playerCapacity','playerSelected','playerBirths','playerDeaths',
+  'playerKilled','playerWithoutCatch','pursuitCells'])if(names[k])names[k]+=' (mean/µL)';
+}
 for(const [key,label] of Object.entries(names)){
  if(worlds.every(w=>w.rows.every(r=>key in r)))metric.add(new Option(label,key));
 }
@@ -308,11 +319,12 @@ function inspect(){
  const w=worlds[focusBox.value], i=+slider.value, r=w.rows[i], k=metric.value;
  el('detail').textContent='Generation '+i+'   ·   '+fmt(r[k]);
  el('point').textContent='Generation '+i+' of '+w.final.generation;
- const stats=hasMass?['richness','population','occupiedDensity','biomass','groups','colonies','colonyGroups']:
-  ['richness','population','shannon','colonies','occupied','splits'];
+ const abundance=densities?'meanDensity':'population';
+ const stats=hasMass?['richness',abundance,'occupiedDensity','biomass','groups','colonies','colonyGroups']:
+  ['richness',abundance,'shannon','colonies','occupied','splits'];
  el('stats').replaceChildren(...stats.map(key=>{
   const box=document.createElement('article'), label=document.createElement('label'), n=document.createElement('strong');
-  label.textContent=({groups:'Groups (est.)',colonyGroups:'Colonies (est.)'})[key]??names[key];
+  label.textContent=densities?names[key]:({groups:'Groups (est.)',colonyGroups:'Colonies (est.)'})[key]??names[key];
   box.title=names[key];n.textContent=fmt(r[key]);box.append(label,n);return box;
  }));
  const mark=el('mark');mark.setAttribute('x1',mark.dataset.step*i+90);mark.setAttribute('x2',mark.dataset.step*i+90);
@@ -391,7 +403,7 @@ function inspect(){
   if('organicEnergy' in r)el('stockNote').textContent+=' '+fmt(r.organicConsumers)+' cohorts consumed '+
    fmt(r.consumedDOM)+' dissolved units, earning '+fmt(r.organicEnergy)+' energy after processing cost '+
    fmt(r.processingLoss)+'. At census, '+fmt(r.importers)+' species carry transporters ('+
-   fmt(r.importerPopulation)+' cells across all patches).';
+   fmt(r.importerPopulation)+(densities?' cells/µL on average).':' cells across all patches).');
   if('hydrolysed' in r)el('stockNote').textContent+=' Enzymes broke down '+fmt(r.hydrolysed)+
    ' particle units. '+fmt(r.particleConsumers)+' cohorts captured '+fmt(r.capturedPOM)+' for '+
    fmt(r.particleEnergy)+' energy. The next round receives '+fmt(r.sharedDOM)+' shared units plus '+
@@ -445,7 +457,7 @@ function draw(reset=false){
   ' The unedited starter can lose ground as its competitors evolve.':'';
  el('flags').textContent=w.flags.join('   ·   ') || 'No diagnostic thresholds crossed in the selected world.';
  const extra=hasMass?['Biomass','Groups']:[];
- table('leaders',['Species','ID','Parent','First','Cells',...extra],w.leaders.map(l=>[
+ table('leaders',['Species','ID','Parent','First',densities?'Mean cells/µL':'Cells',...extra],w.leaders.map(l=>[
   l.name,l.id,l.parent??'—',l.first,fmt(l.lastPopulation),...(hasMass?[fmt(l.lastBiomass),fmt(l.lastGroups)]:[])]));
  table('worlds',['Seed','Generation',names[k],'Peak species','New IDs','Lost IDs','Crashes','Recoveries','Flags'],
  worlds.map((s,i)=>{const b=document.createElement('button');b.textContent=s.seed;b.setAttribute('aria-pressed',s===w);

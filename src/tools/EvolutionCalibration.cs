@@ -13,6 +13,7 @@ internal static class EvolutionCalibration
 {
     public static void Write(string directory, long seed, int rounds)
     {
+        File.WriteAllText(Path.Combine(directory, "density.version"), "2");
         var rows = Run(seed, rounds);
         var hunts = Path.Combine(directory, "hunts.json");
         File.WriteAllText(hunts + ".tmp", JsonSerializer.Serialize(RunHunts(seed)));
@@ -90,8 +91,8 @@ internal static class EvolutionCalibration
     {
         var ancestor = (MicrobeSpecies)current.PlayerSpecies;
         var patch = current.Map.CurrentPatch!;
-        long opening = patch.GetSpeciesSimulationPopulation(ancestor);
-        long cohort = opening / 4;
+        double opening = patch.GetSpeciesSimulationPopulation(ancestor);
+        double cohort = opening / 4;
         var cell = current.NewMicrobeSpecies("Primum", "socius");
         cell.ApplyMutation(ancestor);
         cell.Morphology = cell.Morphology with { OrganicShare = 5, HydrolaseShare = 5 };
@@ -123,7 +124,7 @@ internal static class EvolutionCalibration
         current.Map.UpdateGlobalPopulations();
         var initial = current.GenerationHistory[0].AllSpeciesData;
         initial[ancestor.ID] = new SpeciesRecordLite(ancestor.Population, ancestor.Clone(true));
-        initial.Add(cell.ID, new SpeciesRecordLite(cohort, cell.Clone(true)));
+        initial.Add(cell.ID, new SpeciesRecordLite(cell.Population, cell.Clone(true)));
 
         void Add(string name, int stage, float level)
         {
@@ -266,8 +267,8 @@ internal static class EvolutionCalibration
             }
 
             var hunting = new ResourceCompetition();
-            long testLoss = 0;
-            long controlLoss = 0;
+            double testLoss = 0;
+            double controlLoss = 0;
             double grazerEnergy = 0;
             Cohort first = default;
             Cohort control = default;
@@ -342,9 +343,9 @@ internal static class EvolutionCalibration
             Cohort Advance(MicrobeSpecies cell, float energy, double limit)
             {
                 float cost = MichePopulation.CalculateIndividualCost(cell, patch.Biome, cache);
-                long capacity = PopulationDynamics.Capacity(energy, cost);
-                long killed = hunting.Kills.GetValueOrDefault(cell);
-                long selected = PopulationDynamics.Advance(competition.Opening.GetValueOrDefault(cell), capacity,
+                double capacity = PopulationDynamics.Capacity(energy, cost);
+                double killed = hunting.Kills.GetValueOrDefault(cell);
+                double selected = PopulationDynamics.Advance(competition.Opening.GetValueOrDefault(cell), capacity,
                     killed);
                 bool refuge = predator != null && cache.ColonyPreventsFeeding(predator, cell);
                 float avoidance = cache.GetPressureScore(global.GeneralAvoidPredationSelectionPressure, patch, cell);
@@ -352,7 +353,7 @@ internal static class EvolutionCalibration
                     cell.BiomassPerCell);
             }
 
-            void Apply(MicrobeSpecies cell, long count)
+            void Apply(MicrobeSpecies cell, double count)
             {
                 if (count > 0)
                 {
@@ -411,7 +412,7 @@ internal static class EvolutionCalibration
                                 world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition, onlyConsumer: hunter);
                             var claim = competition.Claims.SingleOrDefault();
                             float cost = MichePopulation.CalculateIndividualCost(hunter, patch.Biome, cache);
-                            long capacity = PopulationDynamics.Capacity(claim.Energy, cost);
+                            double capacity = PopulationDynamics.Capacity(claim.Energy, cost);
                             trials.Add(new Hunt(seed, volume, count, population, linear, yield,
                                 competition.Kills.GetValueOrDefault(prey), claim.Energy, claim.Limit, cost, capacity,
                                 PopulationDynamics.Advance(population, capacity)));
@@ -478,11 +479,11 @@ internal static class EvolutionCalibration
                             // in both arms and remove the glucose branch in only one of them.
                             foreach (bool withdraw in new[] { false, true })
                             {
-                                long count = PopulationDynamics.Advance(hunters, initial.Capacity);
+                                double count = PopulationDynamics.Advance(hunters, initial.Capacity);
                                 for (int round = 1; round <= 8; ++round)
                                 {
                                     var meal = Feed(hunter, prey, population, leaves, count, withdraw);
-                                    long selected = PopulationDynamics.Advance(count, meal.Capacity);
+                                    double selected = PopulationDynamics.Advance(count, meal.Capacity);
                                     diets.Add(new Diet(seed, volume, form, population, aggression, withdraw, round,
                                         count, meal.Killed, meal.Food, meal.Glucose, meal.Cost, meal.Capacity,
                                         selected));
@@ -497,8 +498,8 @@ internal static class EvolutionCalibration
 
         return trials;
 
-        (long Killed, float Food, float Glucose, float Cost, long Capacity) Feed(MicrobeSpecies hunter,
-            MicrobeSpecies prey, int population, List<Miche> leaves, long count, bool withdraw)
+        (double Killed, float Food, float Glucose, float Cost, double Capacity) Feed(MicrobeSpecies hunter,
+            MicrobeSpecies prey, int population, List<Miche> leaves, double count, bool withdraw)
         {
             cache.Clear();
             patch.SpeciesInPatch[hunter] = count;
@@ -595,14 +596,14 @@ internal static class EvolutionCalibration
             if (glucose.Count != 1 || (grazers > 0 && targets.Count != 1))
                 throw new InvalidDataException("Missing recovery food source");
 
-            long opening = initial;
+            double opening = initial;
             for (int round = 1; round <= shortage + 6; ++round)
             {
                 float stock = round <= shortage ? 0.01f : 1;
                 SetCloud(patch, Compound.Glucose, stock);
                 cache.Clear();
                 float energy = 0;
-                long killed = 0;
+                double killed = 0;
                 if (opening > 0)
                 {
                     patch.SpeciesInPatch[focal] = opening;
@@ -625,8 +626,8 @@ internal static class EvolutionCalibration
                 }
 
                 float cost = MichePopulation.CalculateIndividualCost(focal, patch.Biome, cache);
-                long capacity = PopulationDynamics.Capacity(energy, cost);
-                long selected = PopulationDynamics.Advance(opening, capacity, killed);
+                double capacity = PopulationDynamics.Capacity(energy, cost);
+                double selected = PopulationDynamics.Advance(opening, capacity, killed);
                 var observation = new Recovery(seed, initial, size, competitors, grazers, shortage, round, stock,
                     opening, energy, cost, capacity, killed, selected);
                 rows.Add(observation);
@@ -668,8 +669,8 @@ internal static class EvolutionCalibration
             var test = CreateCell(1, new Design(Transport: change));
             var reference = CreateCell(2, new Design());
             var competition = new ResourceCompetition();
-            long opening = rare ? 25 : 1000;
-            long resident = rare ? 1000 : 25;
+            double opening = rare ? 25 : 1000;
+            double resident = rare ? 1000 : 25;
             patch.SpeciesInPatch.Clear();
             patch.AddSpecies(test, opening);
             patch.AddSpecies(reference, resident);
@@ -707,10 +708,10 @@ internal static class EvolutionCalibration
 
                 float cost = MichePopulation.CalculateIndividualCost(test, patch.Biome, cache);
                 float otherCost = MichePopulation.CalculateIndividualCost(reference, patch.Biome, cache);
-                long capacity = PopulationDynamics.Capacity(energy, cost);
-                long otherCapacity = PopulationDynamics.Capacity(other, otherCost);
-                long selected = PopulationDynamics.Advance(opening, capacity);
-                long otherSelected = PopulationDynamics.Advance(resident, otherCapacity);
+                double capacity = PopulationDynamics.Capacity(energy, cost);
+                double otherCapacity = PopulationDynamics.Capacity(other, otherCost);
+                double selected = PopulationDynamics.Advance(opening, capacity);
+                double otherSelected = PopulationDynamics.Advance(resident, otherCapacity);
                 double consumed = source.Withdrawal((double)energy + other);
                 rows.Add(new Invasion(seed, change + 20, supply, renewal, rare, round, stock, source.Available,
                     consumed, opening, resident, energy, other, cost, otherCost, capacity, otherCapacity,
@@ -752,8 +753,8 @@ internal static class EvolutionCalibration
                     var focal = CreateCell(1, decomposition ?
                         new Design(Organic: 5, Hydrolases: share) : new Design(Organic: share));
                     var rival = CreateCell(2, new Design(Organic: 5));
-                    long count = 100;
-                    long other = mixed ? 100 : 0;
+                    double count = 100;
+                    double other = mixed ? 100 : 0;
                     patch.SpeciesInPatch.Clear();
                     patch.AddSpecies(focal, count);
                     if (mixed)
@@ -891,10 +892,10 @@ internal static class EvolutionCalibration
             }
         }
 
-        Consumer Select(MicrobeSpecies cell, long previous, float dom, float sugar, float particleFood = 0)
+        Consumer Select(MicrobeSpecies cell, double previous, float dom, float sugar, float particleFood = 0)
         {
             float cost = MichePopulation.CalculateIndividualCost(cell, patch.Biome, cache);
-            long capacity = PopulationDynamics.Capacity(dom + sugar + particleFood, cost);
+            double capacity = PopulationDynamics.Capacity(dom + sugar + particleFood, cost);
             var energy = cache.GetEnergyBalanceForSpecies(cell, patch.Biome);
             return new Consumer(previous, dom, sugar, cost, capacity, PopulationDynamics.Advance(previous, capacity),
                 energy.FinalBalanceStationary,
@@ -1037,28 +1038,29 @@ internal static class EvolutionCalibration
         SetCloud(patch, Compound.Hydrogensulfide, 3000 * (1 - fraction) / unit);
     }
 
-    internal readonly record struct Cohort(float Cost, double Limit, float Energy, long Capacity, long Selected,
-        bool Refuge, float Avoidance, long Killed, float Biomass);
+    internal readonly record struct Cohort(float Cost, double Limit, float Energy, double Capacity, double Selected,
+        bool Refuge, float Avoidance, double Killed, float Biomass);
 
     internal sealed record Trial(long Seed, string Axis, string Variant, int Opening, float Glucose, float Iron,
-        int Grazer, int Density, float Available, Cohort Test, Cohort Control, long Final, long ControlFinal,
-        long TestLoss, long ControlLoss, double GrazerEnergy, double YieldPerBiomass, int TestOpening);
+        int Grazer, int Density, float Available, Cohort Test, Cohort Control, double Final, double ControlFinal,
+        double TestLoss, double ControlLoss, double GrazerEnergy, double YieldPerBiomass, int TestOpening);
 
     internal sealed record Hunt(long Seed, int Volume, int Prey, int Hunters, bool Linear, double Yield,
-        long Killed, double Energy, double Limit, float Cost, long Capacity, long Selected);
+        double Killed, double Energy, double Limit, float Cost, double Capacity, double Selected);
 
     internal sealed record Specialist(long Seed, int Volume, string Form, int Prey, float Stock, int Aggression,
-        int Hunters, long Killed, float Biomass, double Food, double Glucose, float Cost, long Capacity);
+        int Hunters, double Killed, float Biomass, double Food, double Glucose, float Cost, double Capacity);
 
     internal sealed record Diet(long Seed, int Volume, string Form, int Prey, int Aggression, bool Withdraw,
-        int Round, long Opening, long Killed, double Food, double Glucose, float Cost, long Capacity, long Selected);
+        int Round, double Opening, double Killed, double Food, double Glucose, float Cost, double Capacity,
+        double Selected);
 
     internal sealed record Invasion(long Seed, int Transport, float Supply, int Renewal, bool Rare, int Round,
-        float Stock, float Available, double Consumed, long Opening, long Resident, float Energy, float Other,
-        float Cost, float OtherCost, long Capacity, long OtherCapacity, long Selected, long OtherSelected);
+        float Stock, float Available, double Consumed, double Opening, double Resident, float Energy, float Other,
+        float Cost, float OtherCost, double Capacity, double OtherCapacity, double Selected, double OtherSelected);
 
-    internal sealed record Consumer(long Opening, float Organic, float Glucose, float Cost, long Capacity,
-        long Selected, float StationaryBalance, OrganicMatterFlux Release);
+    internal sealed record Consumer(double Opening, float Organic, float Glucose, float Cost, double Capacity,
+        double Selected, float StationaryBalance, OrganicMatterFlux Release);
 
     internal sealed record UptakeRound(long Seed, string Treatment, int Share, bool Mixed, int Round, float Glucose,
         double Input, Consumer Focal, Consumer Rival, OrganicReservoir.Balance Balance, double Snow, double Primary,
@@ -1071,7 +1073,8 @@ internal static class EvolutionCalibration
         OrganicMatterFlux Flux);
 
     internal sealed record Recovery(long Seed, int Initial, int Size, int Competitors, int Grazers, int Shortage,
-        int Round, float Stock, long Opening, float Energy, float Cost, long Capacity, long Killed, long Selected);
+        int Round, float Stock, double Opening, float Energy, float Cost, double Capacity, double Killed,
+        double Selected);
 
     private sealed record Design(int Volume = 100, int Transport = 0, int Quality = 0, int Bias = 0, int Size = 1,
         bool Compact = false, float IronShare = -1, int Organic = 0, int Hydrolases = 0);

@@ -4566,6 +4566,10 @@ msgid "MAY"
 msgstr "mai"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Membraani liigid"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Selle salvestamise kustutamist ei saa tagasi võtta. Kas olete kindel, et soovite selle jäädavalt kustutada?"
 
@@ -4877,6 +4881,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Vea parandamiseks vajutage redaktoris tagasivõtmisnuppu"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mikroobide redaktori laadimine"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Organismi statistika"
 
@@ -4903,17 +4911,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Organismi statistika"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr ""
-"Kaugel võõral planeedil on vulkaanitegevuse ja meteoriidide kokkupõrked viinud universumis uue nähtuse väljakujunemiseni.\n"
-"\n"
-"Elu.\n"
-"\n"
-"Lihtsad mikroobid elavad ookeani sügavates piirkondades. Olete viimane universaalne ühine esivanem (LUCA) sellel planeedil.\n"
-"\n"
-"Selles vaenulikus maailmas ellujäämiseks peate koguma kokku kõik ühendid, mida leiate ja põlvkondade kaupa edasi arenema, et võistelda teiste mikroobiliikidega."
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6255,6 +6252,21 @@ msgstr "Organismi statistika"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Näita/peida keskkonda ja ühendeid"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Organismi statistika"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr ""
+"Kaugel võõral planeedil on vulkaanitegevuse ja meteoriidide kokkupõrked viinud universumis uue nähtuse väljakujunemiseni.\n"
+"\n"
+"Elu.\n"
+"\n"
+"Lihtsad mikroobid elavad ookeani sügavates piirkondades. Olete viimane universaalne ühine esivanem (LUCA) sellel planeedil.\n"
+"\n"
+"Selles vaenulikus maailmas ellujäämiseks peate koguma kokku kõik ühendid, mida leiate ja põlvkondade kaupa edasi arenema, et võistelda teiste mikroobiliikidega."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12259,3 +12271,14 @@ msgstr "Suumi välja"
 
 #~ msgid "PATCH_PANGONIAN_ESTUARY"
 #~ msgstr "Pangoonia suudmeala"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr ""
+#~ "Kaugel võõral planeedil on vulkaanitegevuse ja meteoriidide kokkupõrked viinud universumis uue nähtuse väljakujunemiseni.\n"
+#~ "\n"
+#~ "Elu.\n"
+#~ "\n"
+#~ "Lihtsad mikroobid elavad ookeani sügavates piirkondades. Olete viimane universaalne ühine esivanem (LUCA) sellel planeedil.\n"
+#~ "\n"
+#~ "Selles vaenulikus maailmas ellujäämiseks peate koguma kokku kõik ühendid, mida leiate ja põlvkondade kaupa edasi arenema, et võistelda teiste mikroobiliikidega."

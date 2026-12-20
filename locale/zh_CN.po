@@ -4156,6 +4156,10 @@ msgstr "不允许显示超过{0}个数据集！"
 msgid "MAY"
 msgstr "五月"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "更改细胞膜类型"
+
 msgid "MECHANICS_BUTTON"
 msgstr "机制"
 
@@ -4420,6 +4424,10 @@ msgstr "记得将鞭毛或粘液喷射器对称地放置在细胞后部。否则
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "部件的放置位置至关重要，细胞形状会影响您的移动速度和转向速度。"
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "微生物编辑器"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}：发现于 {1} 个物种"
 
@@ -4442,10 +4450,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "微生物移动波纹效果"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "微生物阶段"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5626,6 +5630,14 @@ msgstr "生物数据"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "您的物种能耐受多少氧化损伤而不受到负面影响。如果所处区域的氧气浓度超过耐受阈值，您将受到负面效果。"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "生物数据"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "微生物计数："
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12086,3 +12098,7 @@ msgstr "缩小"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". 产出速率取决于"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "微生物阶段"

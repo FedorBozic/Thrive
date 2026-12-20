@@ -20,7 +20,7 @@ public class EvolutionLabTests
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
         var player = (MicrobeSpecies)world.PlayerSpecies;
         int count = player.Organelles.Count;
-        long population = player.Population;
+        double population = player.Population;
         AssertThat(EvolutionCalibration.TryAdaptation(world, 2, "SulfurAdapted")).IsFalse();
         AssertThat(EvolutionCalibration.TryAdaptation(world, 4, "SulfurAdapted")).IsFalse();
         player.Population = 0;
@@ -74,8 +74,8 @@ public class EvolutionLabTests
             if (row.Withdraw)
                 AssertThat(row.Glucose).IsEqual(0.0);
 
-            if (row.Withdraw && row.Form == "Cellulose" && row.Round == 8)
-                AssertThat(row.Selected).IsEqual(0L);
+            if (row.Withdraw && row.Form == "Cellulose")
+                AssertThat(row.Selected).IsEqual(row.Opening / 4);
         }
     }
 
@@ -106,9 +106,9 @@ public class EvolutionLabTests
 
         AssertThat(rows.Count).IsEqual(576);
         AssertThat(rows.Any(r => r.Killed > 0)).IsTrue();
-        AssertThat(rows.Any(r => r.Selected == 0)).IsTrue();
+        AssertThat(rows.Any(r => r.Selected is > 0 and < 0.1)).IsTrue();
         AssertThat(rows.Any(r => r.Shortage > 0 && r.Round > r.Shortage && r.Selected > r.Opening)).IsTrue();
-        long previous = 0;
+        double previous = 0;
         foreach (var row in rows)
         {
             AssertThat(row.Opening).IsEqual(row.Round == 1 ? row.Initial : previous);
@@ -226,13 +226,12 @@ public class EvolutionLabTests
     }
 
     [TestCase]
-    public void PopulationLabelsDistinguishDensityFromCombinedSamples()
+    public void PopulationLabelsDistinguishLocalAndMeanDensity()
     {
         var cell = new MicrobeSpecies(1, "Test", "density") { ColonySize = 5 };
-        AssertThat(Species.ScalePopulationByType(cell, 100)).IsEqual(100.0);
         AssertThat(MicrobePopulation.Density(100).TranslationKey).IsEqual("MICROBE_CELL_DENSITY");
-        AssertThat(MicrobePopulation.SampleTotal(100).TranslationKey).IsEqual("MICROBE_SAMPLED_CELLS");
-        AssertThat(MicrobePopulation.Global(cell, 100)).IsEqual(MicrobePopulation.SampleTotal(100).ToString());
+        AssertThat(MicrobePopulation.Mean(100).TranslationKey).IsEqual("MICROBE_MEAN_DENSITY");
+        AssertThat(MicrobePopulation.Global(cell, 100)).IsEqual(MicrobePopulation.Mean(100).ToString());
     }
 
     [TestCase]
@@ -242,8 +241,15 @@ public class EvolutionLabTests
         AssertThat(trials.Count).IsEqual(5 * 3 * 2 * 24);
         AssertThat(trials.Where(t => t.Share == 0).All(t => t.ParticleFood == 0)).IsTrue();
         AssertThat(trials.Any(t => t.Treatment == "Snow" && t.Share == 5 && t.ParticleFood > 0)).IsTrue();
-        AssertThat(trials.Where(t => t.Round == 24 && t.Treatment is "Pulse" or "SnowShutdown")
-            .All(t => t.Focal.Selected == 0 && t.Rival.Selected == 0)).IsTrue();
+        foreach (var history in trials.Where(t => t.Treatment is "Pulse" or "SnowShutdown")
+                     .GroupBy(t => (t.Treatment, t.Share, t.Mixed)))
+        {
+            // Withdrawal leaves a decaying reservoir. Even a sparse consumer can keep feeding on it.
+            var densities = history.ToDictionary(t => t.Round, t => t.Focal.Selected + t.Rival.Selected);
+            AssertThat(densities[24]).IsLess(densities[8] * 0.05);
+            AssertThat(densities[24]).IsLess(densities[20]);
+        }
+
         AssertThat(trials.Any(t => t.Treatment == "Exudate" && t.Primary > 0)).IsTrue();
         foreach (var row in trials)
         {
@@ -263,8 +269,15 @@ public class EvolutionLabTests
         var trials = EvolutionCalibration.RunUptake(101).ToList();
         AssertThat(trials.Count).IsEqual(6 * 4 * 2 * 24);
         AssertThat(trials.Where(t => t.Share == 0).All(t => t.Focal.Organic == 0)).IsTrue();
-        AssertThat(trials.Where(t => t.Round == 24 && t.Treatment is "Closed" or "Shutdown")
-            .All(t => t.Focal.Selected == 0 && t.Rival.Selected == 0)).IsTrue();
+        foreach (var history in trials.Where(t => t.Treatment is "Closed" or "Shutdown")
+                     .GroupBy(t => (t.Treatment, t.Share, t.Mixed)))
+        {
+            // Withdrawal leaves a decaying reservoir. Even a sparse consumer can keep feeding on it.
+            var densities = history.ToDictionary(t => t.Round, t => t.Focal.Selected + t.Rival.Selected);
+            AssertThat(densities[24]).IsLess(densities[8] * 0.05);
+            AssertThat(densities[24]).IsLess(densities[20]);
+        }
+
         AssertThat(trials.Any(t => t.Round == 24 && t.Treatment == "Producer" && t.Focal.Selected > 0)).IsTrue();
         AssertThat(trials.Where(t => t.Mixed && t.Share == 5).All(t => t.Focal.Selected == t.Rival.Selected))
             .IsTrue();
@@ -333,6 +346,54 @@ public class EvolutionLabTests
             .IsEqual(control.Map.CurrentPatch!.GetSpeciesDensity(control.PlayerSpecies));
         AssertThat(refined.Results.ResourceUse.OrganicBalances!.SequenceEqual(
             original.Results!.ResourceUse.OrganicBalances!)).IsTrue();
+    }
+
+    [TestCase(0.0, 45.0)]
+    [TestCase(0.8, 9.0)]
+    [TestCase(1.0, 0.0)]
+    public void PlayerProtectionWithholdsOnlyShortfallDebris(double strength, double expected)
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var results = new RunResults();
+        var use = results.ResourceUse;
+        var player = OrganicMatterFlux.Estimate(100, 20, 20, 2, OrganicMatterFlux.Reference);
+        var neighbour = OrganicMatterFlux.Estimate(8, 0, 0, 1, OrganicMatterFlux.Reference);
+        use.RecordRelease(patch.ID, player, true);
+        use.RecordRelease(patch.ID, neighbour);
+
+        // A larger census drop cannot recover a catch or draw on another cohort.
+        AssertThat(use.ProtectPlayer(patch.ID + 1, 65, strength).Saved).IsEqual(0.0);
+        var protection = use.ProtectPlayer(patch.ID, 65, strength);
+        AssertThat(protection.Saved).IsBetween(expected - 1e-10, expected + 1e-10);
+        AssertThat(use.ProtectPlayer(patch.ID, 65, strength).Saved).IsEqual(0.0);
+        world.OnTimePassed(1, results);
+        double removed = expected * player.UnitMass;
+        double dom = 20 + player.Dissolved + neighbour.Dissolved - removed * 0.35;
+        double pom = player.Particulate + neighbour.Particulate - removed * 0.65;
+        AssertThat(patch.CurrentSnapshot.OrganicMatter.Dissolved).IsBetween(dom - 1e-10, dom + 1e-10);
+        AssertThat(patch.CurrentSnapshot.OrganicMatter.Particulate).IsBetween(pom - 1e-10, pom + 1e-10);
+        AssertThat(results.Accounting).IsNull();
+    }
+
+    [TestCase]
+    public void ProtectedStarvationStillDeclinesToExtinction()
+    {
+        double living = 100;
+        double released = 0;
+        for (int i = 0; i < 50 && living > 0; ++i)
+        {
+            var use = new ResourceUse();
+            var flux = OrganicMatterFlux.Estimate(living, 0, 0, 1, OrganicMatterFlux.Reference);
+            use.RecordRelease(1, flux, true);
+            double selected = PopulationDynamics.Advance(living, 0);
+            var protection = selected > 0 ? use.ProtectPlayer(1, living - selected, 0.8) : default;
+            living = selected + protection.Saved;
+            released += flux.Dissolved + flux.Particulate - protection.Dissolved - protection.Particulate;
+            AssertThat(living + released).IsBetween(100 - 1e-10, 100 + 1e-10);
+        }
+
+        AssertThat(living).IsEqual(0.0);
     }
 
     [TestCase]
@@ -404,7 +465,7 @@ public class EvolutionLabTests
             AssertThat(reservoir.GetProperty("Changes").GetArrayLength()).IsEqual(world.Map.Patches.Count);
             AssertThat(reservoir.GetProperty("Sites").GetArrayLength()).IsEqual(world.Map.Patches.Count);
             var accounting = root.GetProperty("Accounting");
-            AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(2);
+            AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(3);
             AssertThat(accounting.GetProperty("CompetitionVersion").GetInt32()).IsEqual(2);
             AssertThat(accounting.GetProperty("ResourceChanges").EnumerateArray()
                 .Any(c => c.GetProperty("Consumed").GetDouble() > 0)).IsTrue();
@@ -446,14 +507,14 @@ public class EvolutionLabTests
                 AssertThat(flux.GetProperty("UnitMass").GetDouble() > 0).IsTrue();
             }
 
-            AssertThat(outcomes.Sum(o => o.GetProperty("Previous").GetInt64())).IsEqual(100L);
-            AssertThat(outcomes.Sum(o => o.GetProperty("Opening").GetInt64())).IsEqual(100L);
+            AssertThat(outcomes.Sum(o => o.GetProperty("Previous").GetDouble())).IsEqual(100L);
+            AssertThat(outcomes.Sum(o => o.GetProperty("Opening").GetDouble())).IsEqual(100L);
             foreach (var outcome in outcomes)
             {
-                long opening = outcome.GetProperty("Opening").GetInt64();
-                long capacity = outcome.GetProperty("Capacity").GetInt64();
-                AssertThat(outcome.GetProperty("Population").GetInt64())
-                    .IsEqual(PopulationDynamics.Advance(opening, capacity, outcome.GetProperty("Killed").GetInt64()));
+                double opening = outcome.GetProperty("Opening").GetDouble();
+                double capacity = outcome.GetProperty("Capacity").GetDouble();
+                AssertThat(outcome.GetProperty("Population").GetDouble())
+                    .IsEqual(PopulationDynamics.Advance(opening, capacity, outcome.GetProperty("Killed").GetDouble()));
             }
 
             var loaded = EvolutionLab.LoadWorld(archive);
@@ -464,7 +525,7 @@ public class EvolutionLabTests
             foreach (var item in species)
             {
                 var id = item.GetProperty("ID").GetUInt32();
-                AssertThat(item.GetProperty("Population").GetInt64()).IsEqual(loaded.Species[id].Population);
+                AssertThat(item.GetProperty("Population").GetDouble()).IsEqual(loaded.Species[id].Population);
             }
 
             EvolutionLab.Advance(loaded, 18);

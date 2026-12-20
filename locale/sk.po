@@ -4242,6 +4242,10 @@ msgid "MAY"
 msgstr "Máj"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Typy membrán"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Zahodiť a pokračovať"
 
@@ -4543,6 +4547,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Chybu opravíš stlačením tlačidla Zrušiť v editore"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Editor Mikróbov"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Štatistika organizmu"
 
@@ -4569,10 +4577,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Štatistika organizmu"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Fáza Mikróbov"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5747,6 +5751,14 @@ msgstr "Štatistika organizmu"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Zobraziť / skryť prostredie a zlúčeniny"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Štatistika organizmu"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Fáza Mikróbov"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11120,3 +11132,7 @@ msgstr "Oddialiť"
 
 #~ msgid "NOT_RUNNING_DOT"
 #~ msgstr "Nebeží."
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Fáza Mikróbov"

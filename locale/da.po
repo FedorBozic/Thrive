@@ -4209,6 +4209,10 @@ msgstr "Ikke tilladt at vise mere end {0} dataset!"
 msgid "MAY"
 msgstr "Maj"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Skift membran type"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mekanismer"
 
@@ -4474,6 +4478,10 @@ msgstr "Placer flageller eller slimjets symmetrisk, bagerst i din celle. Ellers 
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Det betyder noget hvor du placerer dine dele. Formen på din celle påvirker hastigheden du drejer og bevæger dig på."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mikrobe editor"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Fundet i {1} arter"
 
@@ -4496,10 +4504,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Mikrobe bølgeeffekt ved bevægelse"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Mikrobestadiet"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5710,6 +5714,14 @@ msgstr "Organismestatistik"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Hvor meget ilt-baseret skade din art kan afbøde før effekten bliver skadefuld. Hvis du er i en patch med for meget ilt i forhold til din resistens, vil det have negative konsekvenser."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Organismestatistik"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Mikrobe antal:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -10532,3 +10544,7 @@ msgstr "Zoom ud"
 #, fuzzy
 #~ msgid "GLOBAL_GLACIATION_EVENT_LOG"
 #~ msgstr "Halver Bestand"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Mikrobestadiet"

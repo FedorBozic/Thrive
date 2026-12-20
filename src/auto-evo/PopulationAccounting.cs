@@ -24,6 +24,7 @@ internal sealed class PopulationAccounting
     public List<PhototrophyTrial> PhotosystemTrials { get; } = new();
     public List<object> Transfers { get; } = new();
     public List<object> Rejections { get; } = new();
+    public List<object> FounderRechecks { get; } = new();
     public List<object> Adjustments { get; } = new();
     public List<object> DensityTransfers { get; } = new();
 
@@ -48,6 +49,7 @@ internal sealed class PopulationAccounting
         r.OrganicShare,
         r.HydrolaseShare,
         r.Population,
+        SettledDensity = r.SettledDensity ?? r.Population,
     });
 
     // Capture cell mass at selection, before a successor can replace its parent in place.
@@ -120,7 +122,8 @@ internal sealed class PopulationAccounting
             ReproductionCompoundPressure.FeasibleAmmonia(r.Species, world.Map.Patches[r.Patch], cache))).ToArray();
     }
 
-    public void RecordFounder(Species species, long opening, float energy, float cost, long capacity, long closing)
+    public void RecordFounder(Species species, double opening, float energy, float cost, double capacity,
+        double closing)
     {
         foreach (var trial in PhototrophyTrials.Concat(PhotosystemTrials))
         {
@@ -137,9 +140,9 @@ internal sealed class PopulationAccounting
     }
 
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
-        long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed,
-        OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare, double? FoundingDensity = null,
-        double? FeedingDensity = null);
+        double Previous, double Opening, bool Eligible, double Capacity, double Population, bool HoldsNiche,
+        double Killed, OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare, double? FoundingDensity = null,
+        double? FeedingDensity = null, double? SettledDensity = null);
 
     internal readonly record struct NutrientCohort(uint ID, int Patch, bool Founder, float AmmoniaCost,
         float PhosphateCost, float FeasibleAmmoniaPerSecond);
@@ -150,13 +153,13 @@ internal sealed class PopulationAccounting
     // Candidate IDs can change during registration. Match by reference until the
     // population pass has recorded a definitive rejection or successful recruitment.
     internal sealed class PhototrophyTrial(int patch, MicrobeSpecies parent, MicrobeSpecies? candidate,
-        bool won, int? estimate, int development, int pump, string target)
+        bool won, double? estimate, int development, int pump, string target)
     {
         public int Patch => patch;
         public uint Parent { get; } = parent.ID;
         public BiochemicalHistory History { get; } = parent.History;
         public bool Won { get; set; } = won;
-        public int? Estimate { get; set; } = estimate;
+        public double? Estimate { get; set; } = estimate;
         public int Development => development;
         public int Pump => pump;
         public string Target { get; set; } = target;
@@ -170,20 +173,21 @@ internal sealed class PopulationAccounting
         public bool Minority { get; set; }
         public string? MinorityDecision { get; set; }
         public string? RetryDecision { get; set; }
+        public string? FinalDecision { get; set; }
         public PrecursorTrial? Precursor { get; set; }
-        public long? Opening { get; set; }
+        public double? Opening { get; set; }
         public float Energy { get; set; }
         public float Cost { get; set; }
-        public long Capacity { get; set; }
-        public long Closing { get; set; }
+        public double Capacity { get; set; }
+        public double Closing { get; set; }
         internal MicrobeSpecies? Candidate => candidate;
     }
 
-    // The five-cell challenge uses the opening residents, even when admission rules prevent
+    // The minority challenge uses the opening residents, even when admission rules prevent
     // a split. Its energy and capacity must stay separate from the final, settled awards.
     internal sealed class PrecursorTrial
     {
-        public long ParentPopulation { get; init; }
+        public double ParentPopulation { get; init; }
         public int ParentPump { get; init; }
         public bool ParentRedox { get; init; }
         public bool CandidateRedox { get; init; }
@@ -235,7 +239,7 @@ internal sealed class PopulationAccounting
             bool RunoffOnly, double IronEnergy)> Awards = new();
 
         public bool PreyFounder { get; set; }
-        public long Killed { get; set; }
+        public double Killed { get; set; }
         public double Demand { get; set; }
         public int Patch => patch;
         public int Leaf => leaf;

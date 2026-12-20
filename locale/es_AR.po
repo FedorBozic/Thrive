@@ -4346,6 +4346,10 @@ msgid "MAY"
 msgstr ""
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Depredación de {0}"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Pili de depredador"
 
@@ -4645,6 +4649,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Presiona el botón de deshacer en el editor para corregir el error"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Habilitar el editor"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Mover organela"
 
@@ -4671,10 +4679,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Mover organela"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Usá W, A, S y D y el mouse para moverte. E para disparar OxiToxi NT si tenés una vacuola de toxinas. G para activar o desactivar el modo engullir."
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5903,6 +5907,13 @@ msgstr ""
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Anda a la etapa del despertar. Solo cuando dejes de ser un boludo ( El tipo de tejido son axones)."
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Usá W, A, S y D y el mouse para moverte. E para disparar OxiToxi NT si tenés una vacuola de toxinas. G para activar o desactivar el modo engullir."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11644,3 +11655,7 @@ msgstr "Alejar la pantalla"
 #, fuzzy
 #~ msgid "CURRENT_GENERATION_COLON"
 #~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Usá W, A, S y D y el mouse para moverte. E para disparar OxiToxi NT si tenés una vacuola de toxinas. G para activar o desactivar el modo engullir."

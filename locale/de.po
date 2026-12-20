@@ -4170,6 +4170,10 @@ msgstr "Darf nicht mehr als {0} Datensets zeigen!"
 msgid "MAY"
 msgstr "Mai"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Membrantypen ändern"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mechaniken"
 
@@ -4438,6 +4442,10 @@ msgstr "Platziere Flagellen und Schleimdüsen auf der Rückseite deiner Zelle, s
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Es ist nicht egal, wo du Teile platzierst. Die Form deiner Zelle beeinflusst Bewegung und Drehgeschwindigkeit."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mikrobeneditor"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Gefunden in {1} Spezies"
 
@@ -4461,10 +4469,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Mikroben Kamerawinkel"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Mikroben Stadium"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5688,6 +5692,14 @@ msgstr "Organismus-Statistik"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Wie viel durch Sauerstoff erzeugter Schade von deiner Spezies ignoriert werden kann ohne das schädliche Effekte auftreten. Wenn du in ein Gebiet gehst welches mehr Sauerstoff hat als du Resistenz hast, wirst du negative Effekte erhalten."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Organismus-Statistik"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Anzahl der Mikroben:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11875,3 +11887,7 @@ msgstr "Herauszoomen"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Die Rate skaliert"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Mikroben Stadium"

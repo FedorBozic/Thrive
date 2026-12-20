@@ -656,7 +656,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             if (!species.PlayerSpecies)
             {
                 gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                    Constants.CREATURE_REPRODUCE_POPULATION_GAIN, Localization.Translate("REPRODUCED"));
+                    Constants.CREATURE_REPRODUCE_DENSITY_FRACTION, Localization.Translate("REPRODUCED"));
             }
             else if (!entity.Has<PlayerMarker>())
             {
@@ -665,8 +665,8 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
                 if (difficulty is { PlayerSpeciesAIPopulationStrength: > 0 })
                 {
                     gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                        (int)Math.Ceiling(Constants.CREATURE_REPRODUCE_POPULATION_GAIN *
-                            difficulty.PlayerSpeciesAIPopulationStrength), Localization.Translate("REPRODUCED"));
+                        Constants.CREATURE_REPRODUCE_DENSITY_FRACTION *
+                            difficulty.PlayerSpeciesAIPopulationStrength, Localization.Translate("REPRODUCED"));
                 }
             }
 

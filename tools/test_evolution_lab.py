@@ -21,7 +21,7 @@ from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, a
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
                            habitat_metrics, invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
                            modifier_report, nutrient_metrics, precursor_rows, specialist_trials, summarise, uptake_trials,
-                           withdrawal_trials)
+                           predation_metrics, selected_cells, withdrawal_trials)
 
 
 def sample(generation, populations, glucose):
@@ -33,6 +33,43 @@ def sample(generation, populations, glucose):
                for i, n in enumerate(glucose)]
     patches[0]["Population"] = {str(s["ID"]): s["Population"] for s in species}
     return dict(Species=species, Generation=generation, Patches=patches, Events=[], Seconds=0, HeapBytes=0)
+
+
+class DensityTests(unittest.TestCase):
+    def test_equal_patch_weight_includes_empty_water(self):
+        state = sample(0, [0.125], [1, 1, 1, 1])
+        state.update(DensityVersion=2, Player=1)
+        state["Patches"][0]["Population"]["1"] = 0.5
+        row, _ = summarise(state, set(), {}, {})
+        self.assertEqual(row["mismatches"], 0)
+        self.assertEqual(row["playerPopulation"], 0.125)
+        self.assertEqual(row["meanDensity"], 0.125)
+        self.assertEqual(row["occupiedDensity"], 0.5)
+
+    def test_fractional_growth_uses_survivors_after_the_catch(self):
+        self.assertAlmostEqual(selected_cells(0.5, 1.125, 0.125, True), 0.75)
+        self.assertAlmostEqual(selected_cells(0.5, 0, 0.125, True), 0.09375)
+        self.assertEqual(selected_cells(1e-12, 0, 0, True), 0)
+
+    def test_predation_preserves_sub_cell_exposure_and_energy(self):
+        hunt = dict(Prey=1, PreyFounder=False, Biomass=1, EnergyPerKill=0.96, Demand=0.12,
+                    Killed=0.0625, Exposed=0.125)
+        source = dict(Available=0.12, Patch=0, IsPrey=True, Hunt=hunt,
+                      Awards=[dict(ID=2, Founder=False, Energy=0.06, Limit=0.12)])
+        prey = dict(Patch=0, ID=1, Founder=False, Opening=0.5, Deaths=0.0625, Killed=0.0625)
+        hunter = dict(Patch=0, ID=2, Founder=False, Opening=0.05, Killed=0, Energy=0.06, Cost=1)
+        ledger = dict(PredationVersion=3, Outcomes=[prey, hunter], Budgets=[source])
+        self.assertEqual(predation_metrics(ledger)["predationErrors"], 0)
+        hunt["Exposed"] = 0
+        self.assertGreater(predation_metrics(ledger)["predationErrors"], 0)
+
+    def test_dilution_charges_phosphorus_once(self):
+        rows = {i: dict(selected=1 if i == 1 else 0, removed=0, movement=0) for i in (1, 2)}
+        move = {"From": 1, "To": 2, "ID": 7, "Moved": 0.025, "DepartureLimit": 0.025, "Delivery": 0.001}
+        move_cells(rows, {(1, 7): (0.25, 1)}, [], [move], 1)
+        self.assertAlmostEqual(rows[1]["live"], 0.9)
+        self.assertAlmostEqual(rows[2]["live"], 0.0001)
+        self.assertAlmostEqual(rows[1]["removed"], 0.0999)
 
 
 class ModifierTests(unittest.TestCase):
@@ -120,6 +157,17 @@ class NutrientTests(unittest.TestCase):
         self.assertAlmostEqual(0.000375, row["foodN"])
         self.assertAlmostEqual(0.000105, row["preyN"])
         self.assertAlmostEqual(0.000195, row["debrisN"])
+
+    def test_protected_survivors_keep_their_nitrogen_and_phosphorus(self):
+        self.census["Player"] = 1
+        self.ledger["Adjustments"] = [dict(Patch=0, ProtectedDeaths=1)]
+        self.ledger["Outcomes"][0]["Population"] = 9
+        self.ledger["OrganicMatter"]["Cohorts"][0]["Flux"]["ShortfallDeaths"] = 2
+        _, (row, _) = nutrient_metrics(self.census, self.water, self.pools)
+        self.assertAlmostEqual(10 * 0.00015, row["selectedN"])
+        self.assertAlmostEqual(2.3 * 0.00015, row["debrisN"])
+        self.assertAlmostEqual(10 * 0.000015, row["selectedP"])
+        self.assertAlmostEqual(2.3 * 0.000015, row["debrisP"])
 
     def test_fixation_is_private_and_capped_at_division_cost(self):
         self.cost["FeasibleAmmoniaPerSecond"] = 1
@@ -1015,6 +1063,25 @@ class OrganicMatterTests(unittest.TestCase):
         for field in self.flux:
             bad = dict(self.flux, **{field: self.flux[field] + 0.1})
             self.assertFalse(balanced_flux(bad, ORGANIC_RATES, 100, 100, 0, 100), field)
+
+    def test_protected_cells_are_excluded_from_deaths_and_both_debris_pools(self):
+        self.row.update(Capacity=0, Population=25)
+        self.flux.update(ShortfallDeaths=75, Replacements=0, Leakage=0, Production=0, Dissolved=52.5, Particulate=97.5)
+        change = dict(Patch=6, Strength=0.8, Previous=100, Selected=25, Adjusted=40,
+                      ProtectedDeaths=15, WithheldDissolved=10.5, WithheldParticulate=19.5)
+        self.ledger.update(Adjustments=[change], DemographyVersion=2)
+        patches = {}
+        result = organic_metrics(self.ledger, patches, 1)
+        self.assertEqual(result["organicErrors"], 0)
+        self.assertAlmostEqual(result["grossDeaths"], 60)
+        self.assertAlmostEqual(result["selectedMass"], 80)
+        self.assertAlmostEqual(patches[6]["dissolved"], 42)
+        self.assertAlmostEqual(patches[6]["particulate"], 78)
+        self.assertGreater(organic_metrics(self.ledger, player=2)["organicErrors"], 0)
+        for key in ("ProtectedDeaths", "WithheldDissolved", "WithheldParticulate", "Adjusted"):
+            change[key] += 0.5
+            self.assertGreater(organic_metrics(self.ledger, player=1)["organicErrors"], 0)
+            change[key] -= 0.5
 
     def test_rebound_ids_and_patch_totals(self):
         cohorts = self.ledger["OrganicMatter"]["Cohorts"]

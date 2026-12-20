@@ -3890,6 +3890,9 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr ""
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4132,6 +4135,10 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Перамясціцца на стадыю Абуджэння. Дасягома толькі калі ў вас ёсць дастатковая колькасць развітасці мозга (Размясціце аксон у які небудзь тып клеткі)."
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
@@ -4152,10 +4159,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "3D Рэдактар"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5232,6 +5235,13 @@ msgstr ""
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Перамясціцца на стадыю Абуджэння. Дасягома толькі калі ў вас ёсць дастатковая колькасць развітасці мозга (Размясціце аксон у які небудзь тып клеткі)."
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
 msgstr "Перамясціцца на стадыю Абуджэння. Дасягома толькі калі ў вас ёсць дастатковая колькасць развітасці мозга (Размясціце аксон у які небудзь тып клеткі)."
 
 #, fuzzy
@@ -9656,4 +9666,8 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "WIKI_RADIOSYNTHESIS"
+#~ msgstr "3D Рэдактар"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
 #~ msgstr "3D Рэдактар"

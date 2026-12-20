@@ -4270,6 +4270,10 @@ msgid "MAY"
 msgstr "Maio"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Mudar tipo de membrana"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Regredir"
 
@@ -4567,6 +4571,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Pressione o botão \"reverter\" no editor para corrigir um erro"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Editor de Microrganismos"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "  {0}: Encontrado em {1} espécies, com uma média de {2} cada"
 
@@ -4592,10 +4600,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "  {0}: Encontrado em {1} espécies, com uma média de {2} cada"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Fase Microbial"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5862,6 +5866,14 @@ msgstr "Estatísticas de Organismo"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Mostrar / ocultar compostos"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Estatísticas de Organismo"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Número de micróbios:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11686,3 +11698,7 @@ msgstr "Reduzir"
 #~ "Também podes alterar outras propriedades da espécie nos outros separadores do editor de células.\n"
 #~ "\n"
 #~ "Para continuar, seleciona um organelo no painel à esquerda (o citoplasma é uma boa escolha). Em seguida, clica com o botão esquerdo próximo ao hexágono mostrado no meio da tela para adicionar aquele organelo à tua espécie."
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Fase Microbial"

@@ -40,13 +40,13 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
     private string? bestPatchName;
 
     // This and worstPatchPopulation used to be displayed but are now kept for potential future use
-    private long bestPatchPopulation;
+    private double bestPatchPopulation;
 
     private float bestPatchEnergyGathered;
 
     private string? worstPatchName;
 
-    private long worstPatchPopulation;
+    private double worstPatchPopulation;
 
     private float worstPatchEnergyGathered;
 
@@ -91,7 +91,7 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
         var results = run.Results ??
             throw new Exception("Auto evo prediction has no results even though it succeeded");
 
-        // Total population
+        // Mean density, including unoccupied patches
         var newPopulation = results.GetGlobalPopulation(playerSpeciesNew);
 
         autoEvoPredictionRunSuccessful = true;
@@ -138,8 +138,7 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
         var formatted = StringUtils.ThreeDigitFormat(totalEnergy);
 
-        var total = playerSpeciesNew is MicrobeSpecies ? MicrobePopulation.SampleTotal(newPopulation).ToString() :
-            $"{newPopulation} {Constants.MICROBE_POPULATION_SUFFIX}";
+        var total = MicrobePopulation.Global(playerSpeciesNew, newPopulation);
         totalEnergyLabel.SetMultipartValue($"{formatted} ({total})", totalEnergy);
 
         // Set the best and worst patch displays
@@ -272,8 +271,8 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
             predictionDetailsText.Append(new LocalizedString("ENERGY_SUMMARY_LINE",
                 Round(energyResult.Value.TotalEnergyGathered), Round(energyResult.Value.IndividualCost),
-                showDensity ? MicrobePopulation.SampleTotal(energyResult.Value.UnadjustedPopulation) :
-                    $"{energyResult.Value.UnadjustedPopulation} {Constants.MICROBE_POPULATION_SUFFIX}"));
+                showDensity ? MicrobePopulation.Density(energyResult.Value.UnadjustedPopulation) :
+                    MicrobePopulation.Organisms(energyResult.Value.UnadjustedPopulation)));
 
             predictionDetailsText.Append('\n');
             predictionDetailsText.Append('\n');

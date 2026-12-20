@@ -4172,6 +4172,10 @@ msgstr "Не дозволено показувати більше ніж {0} д�
 msgid "MAY"
 msgstr "Травень"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Змінити тип мембрани"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Механіки"
 
@@ -4436,6 +4440,10 @@ msgstr "Розміщуйте джгутики або слизові сопла �
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Місце розташування частин має значення. Форма вашої клітини впливає на швидкість її руху та повороту."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Мікробний редактор"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Виявлено у {1} видів"
 
@@ -4458,10 +4466,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Ефект хвиль від руху мікроорганізма"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Мікробна стадія"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5645,6 +5649,14 @@ msgstr "Статистика Організму"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Скільки ушкодження киснем ваш вид здатен нівелювати до появлення негативних ефектів. Якщо на поточній ділянці надто велика кількість кисню у порівнянні з вашим опором, ви отримаєте негативні ефекти."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Статистика Організму"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Кількість бактерій:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11819,3 +11831,7 @@ msgstr "Віддалитись"
 #~ "Ви також можете змінювати й інші властивості свого виду, в інших панелях клітинного редактору.\n"
 #~ "\n"
 #~ "Щоб продовжити, виберіть органелу з панелі зліва (цитоплазма– чудовий початок. Потім ЛКМ клацніть по гексу(шестикутнику) показаному на екрані та додайте органелу до вашого виду."
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Мікробна стадія"

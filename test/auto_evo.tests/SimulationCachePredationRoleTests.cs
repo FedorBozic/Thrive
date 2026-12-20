@@ -13,6 +13,25 @@ using static SimulationCacheTestFixtures;
 [RequireGodotRuntime]
 public class SimulationCachePredationRoleTests
 {
+    [TestCase]
+    public void ChemoreceptorUsesLocalPreyDensityEvenForCachedPairs()
+    {
+        var prey = CreateRoleSpecies(305, false);
+        var sensor = CreateOrganelle("chemoreceptor", new Hex(1, 0));
+        sensor.ModifiableUpgrades = new OrganelleUpgrades
+        {
+            CustomUpgradeData = new ChemoreceptorUpgrades(Compound.Invalid, prey, 1000, 1, prey.SpeciesColour),
+        };
+        var hunter = CreateRoleSpecies(306, false, CreateOrganelle("oxytoxy", new Hex(0, 1)), sensor);
+        var cache = CreateCache();
+        var biome = CreateBiome();
+        float sparse = cache.GetPredationScore(hunter, prey, biome, preyDensity: 0.125);
+        float dense = cache.GetPredationScore(hunter, prey, biome, preyDensity: 1000);
+        AssertThat(dense).IsGreater(0.0f);
+        AssertThat(sparse).IsGreater(dense);
+        AssertBits(cache.GetPredationScore(hunter, prey, biome, preyDensity: 0.125), sparse);
+    }
+
     [TestCase(false, false, false)]
     [TestCase(false, false, true)]
     [TestCase(false, true, false)]

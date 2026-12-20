@@ -53,7 +53,7 @@ public abstract class SpeciesEditsFacade : EditsFacadeBase, IReadOnlySpecies
     public uint ID => baseSpecies.ID;
     public string Genus => baseSpecies.Genus;
     public string Epithet => baseSpecies.Epithet;
-    public long Population => baseSpecies.Population;
+    public double Population => baseSpecies.Population;
     public int Generation => baseSpecies.Generation;
     public bool PlayerSpecies => baseSpecies.PlayerSpecies;
 

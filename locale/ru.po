@@ -4169,6 +4169,10 @@ msgstr "Не разрешается показывать более {0} набо
 msgid "MAY"
 msgstr "Май"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Сменить тип Мембраны"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Механики"
 
@@ -4434,6 +4438,10 @@ msgstr "Ставьте Жгутики или Слизь симметрично, 
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Размещайте части Клетки с умом. Форма вашей клетки влияет на Передвижение и Скорость Поворота."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Одноклеточный редактор"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Найдено у {1} вид{1: |а|ов}"
 
@@ -4456,10 +4464,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Эффект ряби от Передвижения Микробов"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Одноклеточная стадия"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5642,6 +5646,14 @@ msgstr "Статистика Организма"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Сколько повреждений, связанных с кислородом, ваша клетка может сократить до возникновения вредных эффектов. Если вы в биоме с кислородом, превышающем ваше сопротивление, вы получите негативные эффекты."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Количество микробов:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12170,3 +12182,7 @@ msgstr "Уменьшить масштаб"
 #, fuzzy
 #~ msgid "EVENT_TOOLTIP_ERUPTION"
 #~ msgstr "{0}: +{1} АТФ"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Одноклеточная стадия"

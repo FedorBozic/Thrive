@@ -3981,6 +3981,10 @@ msgstr ""
 msgid "MAY"
 msgstr "5月"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "膜の種類を変更する"
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4225,6 +4229,10 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "微生物エディター"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
@@ -4245,9 +4253,6 @@ msgid "MICROBE_RENEWABLE_SUPPORT"
 msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
-msgstr ""
-
-msgid "MICROBE_SAMPLED_CELLS"
 msgstr ""
 
 #, fuzzy
@@ -5339,6 +5344,13 @@ msgstr ""
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "広大な世界にするとシミュレーション速度が低下する可能性があります。動作の遅いコンピューターでは非推奨です。"
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "微生物エディター"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

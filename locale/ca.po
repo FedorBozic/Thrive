@@ -4418,6 +4418,10 @@ msgid "MAY"
 msgstr "Maig"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Tipus de Membrana"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "L'acció d'eliminar aquest arxiu de guardat és irreversible. Esteu segur que el voleu eliminar permanentment?"
 
@@ -4733,6 +4737,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Prem el botó de 'desfer' per tal de corregir qualsevol equivocació"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Editor de Microbi"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Estadístiques de la Cèl·lula"
 
@@ -4759,10 +4767,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Estadístiques de la Cèl·lula"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Estadi de Microbi"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6074,6 +6078,14 @@ msgstr "Estadístiques de la Cèl·lula"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Mostrar / amagar l'entorn i els compostos"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Estadístiques de la Cèl·lula"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Estadi de Microbi"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12145,3 +12157,7 @@ msgstr "Zoom enfora"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". La velocitat augmenta proporcionalment"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Estadi de Microbi"

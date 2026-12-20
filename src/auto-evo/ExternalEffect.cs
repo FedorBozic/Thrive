@@ -6,9 +6,9 @@ using SharedBase.Archive;
 /// </summary>
 public class ExternalEffect : IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
-    public ExternalEffect(Species species, int constant, float coefficient, string eventType, Patch patch)
+    public ExternalEffect(Species species, double constant, float coefficient, string eventType, Patch patch)
     {
         if (string.IsNullOrEmpty(eventType))
             throw new ArgumentException("May not be empty or null", nameof(eventType));
@@ -22,7 +22,7 @@ public class ExternalEffect : IArchivable
 
     public Species Species { get; }
 
-    public int Constant { get; set; }
+    public double Constant { get; set; }
 
     public float Coefficient { get; set; }
 
@@ -49,10 +49,10 @@ public class ExternalEffect : IArchivable
 
     public static ExternalEffect ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
-        return new ExternalEffect(reader.ReadObject<Species>(), reader.ReadInt32(), reader.ReadFloat(),
+        return new ExternalEffect(reader.ReadObject<Species>(), reader.ReadDouble(), reader.ReadFloat(),
             reader.ReadString() ?? throw new NullArchiveObjectException(), reader.ReadObject<Patch>())
         {
             Immediate = reader.ReadBool(),

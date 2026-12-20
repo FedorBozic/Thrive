@@ -1,5 +1,5 @@
 ﻿/// <summary>
-///   Local densities are continuous. Global counts pool the integer samples used for selection.
+///   Local densities are continuous. World figures are equal-weight means across all patches.
 /// </summary>
 internal static class MicrobePopulation
 {
@@ -13,15 +13,20 @@ internal static class MicrobePopulation
         return density.ToString(System.Math.Abs(density) < 1 ? "G3" : "#,0.##");
     }
 
-    public static LocalizedString SampleTotal(long count)
+    public static LocalizedString Mean(double density)
     {
-        return new LocalizedString("MICROBE_SAMPLED_CELLS", count);
+        return new LocalizedString("MICROBE_MEAN_DENSITY", FormatDensity(density));
     }
 
-    public static string Global(Species species, long count)
+    public static LocalizedString Organisms(double density, bool global = false)
     {
-        return species is MicrobeSpecies ? SampleTotal(count).ToString() :
-            Species.ScalePopulationByType(species, count).FormatNumber();
+        return global ? new LocalizedString("MEAN_ORGANISM_DENSITY", FormatDensity(density)) :
+            new LocalizedString("ORGANISM_DENSITY", FormatDensity(density));
+    }
+
+    public static string Global(Species species, double density)
+    {
+        return species is MicrobeSpecies ? Mean(density).ToString() : Organisms(density, true).ToString();
     }
 
     public static string Explain(double count)

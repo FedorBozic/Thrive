@@ -4562,6 +4562,10 @@ msgid "MAY"
 msgstr "Maj"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Membrantyper"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Skriv över aktuell sparfil:"
 
@@ -4863,6 +4867,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Använd ångraknapped i cellredigeraren för att fixa ett mistag"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mikrobredigerare"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Organismstatistik"
 
@@ -4889,10 +4897,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Organismstatistik"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Mikrob Stadiet"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6166,6 +6170,14 @@ msgstr "Organismstatistik"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Hjälp"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Organismstatistik"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Mikrob Stadiet"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12066,3 +12078,7 @@ msgstr "Zooma ut"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Betygsskalor"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Mikrob Stadiet"

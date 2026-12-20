@@ -953,7 +953,7 @@ public partial class EditorBase<TAction, TStage> : NodeWithInput, IEditor, ILoad
 
         // Sanity-check the species status for easier problem reporting during development
         if (CurrentGame.GameWorld.PlayerSpecies.IsExtinct ||
-            CurrentGame.GameWorld.Map.GetSpeciesGlobalSimulationPopulation(CurrentGame.GameWorld.PlayerSpecies) < 1)
+            CurrentGame.GameWorld.Map.GetSpeciesGlobalSimulationPopulation(CurrentGame.GameWorld.PlayerSpecies) <= 0)
         {
             GD.PrintErr("Player species is extinct when starting the editor. This should not happen!");
             GD.PrintErr("Something has incorrectly killed off the player species" +

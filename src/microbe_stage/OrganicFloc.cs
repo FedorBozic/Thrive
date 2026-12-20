@@ -308,7 +308,7 @@ internal sealed class OrganicFloc
         pieces.Add(new Piece(kind, point, angle, length, width, tint, decay, random.NextSingle(), drift));
     }
 
-    private readonly record struct Source(uint Id, long Population, Color Pigment, MorphologySettings Shape,
+    private readonly record struct Source(uint Id, double Population, Color Pigment, MorphologySettings Shape,
         bool Eukaryote);
 
     private readonly record struct Piece(Kind Kind, Vector3 Position, float Angle, float Length, float Width,

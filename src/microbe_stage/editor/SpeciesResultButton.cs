@@ -45,7 +45,6 @@ public partial class SpeciesResultButton : Button
 #pragma warning restore CA2213
 
     private Species? shownForSpecies;
-    private RunResults.SpeciesResult? displayedResult;
 
     [Signal]
     public delegate void SpeciesSelectedEventHandler(uint id);
@@ -64,7 +63,6 @@ public partial class SpeciesResultButton : Button
     public void DisplaySpecies(RunResults.SpeciesResult speciesResult, bool showNewGloballyIndicator)
     {
         shownForSpecies = speciesResult.Species;
-        displayedResult = speciesResult;
         preview.PreviewSpecies = shownForSpecies;
 
         // TODO: underline when showing the player species?
@@ -79,28 +77,20 @@ public partial class SpeciesResultButton : Button
         }
     }
 
-    public void DisplayPopulation(long newPopulation, long oldPopulation, bool showNewInPatchIndicator,
-        bool global = false, Patch? localPatch = null)
+    public void DisplayPopulation(double newPopulation, double oldPopulation, bool showNewInPatchIndicator,
+        bool global = false)
     {
-        partialExtinctionIndicator.Visible = newPopulation < 1;
+        partialExtinctionIndicator.Visible = newPopulation <= 0;
         double difference = newPopulation - oldPopulation;
 
         if (shownForSpecies is MicrobeSpecies)
         {
-            double density = localPatch?.GetSpeciesDensity(shownForSpecies) ?? newPopulation;
-            if (localPatch != null && displayedResult != null)
-            {
-                difference = density - (displayedResult.PreviousDensities.TryGetValue(localPatch.ID, out var old) ?
-                    old : oldPopulation);
-            }
-
-            var value = global ? MicrobePopulation.SampleTotal(newPopulation) :
-                MicrobePopulation.Density(density);
-            resultPatchPopulation.Text = value.ToString();
+            resultPatchPopulation.Text = (global ? MicrobePopulation.Mean(newPopulation) :
+                MicrobePopulation.Density(newPopulation)).ToString();
         }
         else
         {
-            resultPatchPopulation.Text = $"{newPopulation} {Constants.MICROBE_POPULATION_SUFFIX}";
+            resultPatchPopulation.Text = MicrobePopulation.Organisms(newPopulation, global).ToString();
         }
 
         string change = MicrobePopulation.FormatDensity(difference);
@@ -119,7 +109,7 @@ public partial class SpeciesResultButton : Button
         if (showNewInPatchIndicator)
         {
             // New when gets population in this patch that previously didn't have population
-            newIndicator.Visible = oldPopulation < 1;
+            newIndicator.Visible = oldPopulation <= 0;
         }
     }
 

@@ -4229,6 +4229,10 @@ msgstr "不允許顯示超過 {0} 個資料集！"
 msgid "MAY"
 msgstr "五月"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "細胞膜類型"
+
 msgid "MECHANICS_BUTTON"
 msgstr "機制"
 
@@ -4496,6 +4500,10 @@ msgstr "將鞭毛或黏液噴嘴對稱地放置在細胞的後部。否則，您
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "部件的放置位置很重要。您的細胞形狀會影響您的移動與轉動速度。"
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "微生物編輯器"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}：在 {1} 個物種中發現"
 
@@ -4518,10 +4526,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "微生物運動漣漪"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "微生物階段"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5732,6 +5736,14 @@ msgstr "生物統計"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "在產生有害影響之前，您的物種可以減輕多少由氧造成的傷害。如果您所處區域的氧含量超過您的抵抗能力，您將會受到負面影響。"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "生物統計"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "微生物數量："
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12195,3 +12207,7 @@ msgstr "縮小"
 #, fuzzy
 #~ msgid "EVENT_TOOLTIP_ERUPTION"
 #~ msgstr "{0}：+{1} ATP"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "微生物階段"

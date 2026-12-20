@@ -3940,6 +3940,9 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr ""
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4187,6 +4190,10 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "জাগ্রত পর্যায়ে চলে যাওয়া। আপনার পর্যাপ্ত মস্তিষ্কের শক্তি (অ্যাক্সন সহ টিস্যু টাইপ) থাকলে উপলব্ধ।"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
@@ -4207,10 +4214,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5305,6 +5308,13 @@ msgstr ""
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "জাগ্রত পর্যায়ে চলে যাওয়া। আপনার পর্যাপ্ত মস্তিষ্কের শক্তি (অ্যাক্সন সহ টিস্যু টাইপ) থাকলে উপলব্ধ।"
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
 msgstr "জাগ্রত পর্যায়ে চলে যাওয়া। আপনার পর্যাপ্ত মস্তিষ্কের শক্তি (অ্যাক্সন সহ টিস্যু টাইপ) থাকলে উপলব্ধ।"
 
 #, fuzzy
@@ -9902,3 +9912,7 @@ msgstr ""
 
 #~ msgid "ALLOW_SPECIES_TO_NOT_MIGRATE"
 #~ msgstr "প্রজাতিগুলিকে স্থানান্তরিত হওয়া নিষিদ্ধ করুন (যদি কোন ভাল স্থানান্তর না পাওয়া যায়)"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "সবাত নাইট্রোজেন ফিক্সেশন"

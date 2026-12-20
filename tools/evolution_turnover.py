@@ -136,7 +136,7 @@ def ecological_metrics(sample, stocks, links):
     residents = {p["ID"]: {int(k): v for k, v in p["Population"].items() if v} for p in sample["Patches"]}
     for r in accounting["Outcomes"]:
         i = r["Patch"]
-        if r["Population"] > 0 and r["ID"] in residents[i]:
+        if r.get("SettledDensity", r["Population"]) > 0 and r["ID"] in residents[i]:
             cohorts[i].append((r["Capacity"], r["Energy"], r["Cost"], mass[i, r["ID"], r["Founder"]]))
 
     entries = []

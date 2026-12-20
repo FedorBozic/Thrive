@@ -59,7 +59,7 @@ public partial class AutoEvoExploringTool
         }
 
         // Generate headers
-        var header = new List<string> { "Name", "Generation", "Split from", "Population", "Color" };
+        var header = new List<string> { "Name", "Generation", "Split from", "Mean density per µL", "Color" };
 
         header.AddRange(Enum.GetNames(typeof(BehaviouralValueType))
             .OrderBy(n => Enum.Parse(typeof(BehaviouralValueType), n)));
@@ -97,7 +97,7 @@ public partial class AutoEvoExploringTool
                 {
                     evolutionaryTree.CurrentWorldSpecies[speciesId], generation.ToString(),
                     splitFrom,
-                    species.Population.ToString(),
+                    species.Population.ToString(CultureInfo.InvariantCulture),
                     "#" + species.SpeciesColour.ToHtml(),
                 };
 
@@ -154,7 +154,7 @@ public partial class AutoEvoExploringTool
             return;
         }
 
-        var header = new[] { "Generation", "Patch", "Species", "Population" };
+        var header = new[] { "Generation", "Patch", "Species", "Density per µL" };
         file.StoreCsvLine(header);
 
         foreach (var patch in world.GameProperties.GameWorld.Map.Patches.Values)
@@ -167,7 +167,7 @@ public partial class AutoEvoExploringTool
                     var data = new[]
                     {
                         generation.ToString(), patch.Name.ToString(), speciesPopulation.Key.FormattedName,
-                        speciesPopulation.Value.ToString(),
+                        speciesPopulation.Value.ToString(CultureInfo.InvariantCulture),
                     };
 
                     file.StoreCsvLine(data);

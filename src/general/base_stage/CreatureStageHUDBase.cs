@@ -939,18 +939,14 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     protected void UpdatePopulation()
     {
         var playerSpecies = stage!.GameWorld.PlayerSpecies;
-        long population = stage.GameWorld.Map.CurrentPatch!.GetSpeciesGameplayPopulation(playerSpecies);
-
-        // Don't show 0 for population before the player is extinct so that players don't report that as a bug
-        if (population <= 0 && stage.HasPlayer)
-            population = 1;
+        double population = stage.GameWorld.Map.CurrentPatch!.GetSpeciesGameplayPopulation(playerSpecies);
 
         if (playerSpecies is MicrobeSpecies)
         {
             var patch = stage.GameWorld.Map.CurrentPatch!;
             var support = patch.CurrentSnapshot.Support;
             double density = support.Assessed ? support.Density : -1;
-            double standing = population * patch.DensityPerMember(playerSpecies);
+            double standing = population;
             if (showingMicrobeDensity && displayedPopulation == standing && displayedSupport == density &&
                 ReferenceEquals(populationCulture, CultureInfo.CurrentCulture))
             {
@@ -970,9 +966,8 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         }
 
         showingMicrobeDensity = false;
-        double scaled = Species.ScalePopulationByType(playerSpecies, population);
-        populationLabel.Text = scaled.FormatNumber();
-        populationLabel.TooltipText = scaled.ToString("N0", CultureInfo.CurrentCulture);
+        populationLabel.Text = MicrobePopulation.Organisms(population).ToString();
+        populationLabel.TooltipText = populationLabel.Text;
     }
 
     /// <summary>

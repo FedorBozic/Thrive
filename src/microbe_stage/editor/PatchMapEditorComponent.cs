@@ -156,18 +156,32 @@ public partial class PatchMapEditorComponent<TEditor> : EditorComponentBase<TEdi
 
     public override void OnFinishEditing()
     {
-        // Move patches
+        var map = Editor.CurrentGame.GameWorld.Map;
+        var playerSpecies = Editor.CurrentGame.GameWorld.PlayerSpecies;
+        bool migrateAI = targetPatch != null && targetPatch.GetSpeciesCount() <
+            Constants.AI_FOLLOW_PLAYER_MIGRATION_TO_EMPTY_PATCH_THRESHOLD;
+
+        // Apply the explicit transfer first. A destination chosen in both tools must only
+        // charge the source once, even when the player moves to a previously empty patch.
+        foreach (var migration in detailsPanel.Migrations)
+        {
+            if (migration.Amount <= 0 || migration.DestinationPatch == null || migration.SourcePatch == null)
+            {
+                GD.PrintErr("Not applying an invalid migration");
+                continue;
+            }
+
+            migration.SourcePatch.MovePopulationTo(migration.DestinationPatch, playerSpecies, migration.Amount);
+        }
+
+        map.SettlePlayerPatch(CurrentPatch, playerSpecies);
+
         if (targetPatch != null)
         {
             GD.Print(GetType().Name, ": applying player move to patch: ", targetPatch.Name);
-            var previousPatch = Editor.CurrentGame.GameWorld.Map.CurrentPatch;
-            Editor.CurrentGame.GameWorld.Map.CurrentPatch = targetPatch;
+            var previousPatch = map.CurrentPatch;
 
-            bool migrateAI = targetPatch.GetSpeciesCount() <
-                Constants.AI_FOLLOW_PLAYER_MIGRATION_TO_EMPTY_PATCH_THRESHOLD;
-
-            // Add the edited species to that patch to allow the species to gain population there
-            targetPatch.AddSpecies(Editor.EditedBaseSpecies, 0);
+            map.CurrentPatch = targetPatch;
 
             // Log the player migration
             Editor.CurrentGame.GameWorld.LogEvent(new LocalizedString("TIMELINE_PLAYER_MIGRATED_TO",
@@ -184,43 +198,8 @@ public partial class PatchMapEditorComponent<TEditor> : EditorComponentBase<TEdi
                     Editor.CurrentGame.GameWorld, Editor.EditedBaseSpecies);
             }
         }
-        else
-        {
-            var currentPatch = Editor.CurrentGame.GameWorld.Map.CurrentPatch;
-            if (currentPatch != null)
-            {
-                // Ensure the player is in the current patch when exiting, as otherwise that will not allow player
-                // population to be added to the current patch, and that can cause false extinction events
-                if (currentPatch.FindSpeciesByID(Editor.CurrentGame.GameWorld
-                        .PlayerSpecies.ID) == null)
-                {
-                    // Note: this is just fixing the most serious symptom of the issue, but this doesn't do anything to
-                    // the root cause of the problem
-                    GD.PrintErr("Something has removed the player species from the current patch. " +
-                        "Adding back the player to fix this.");
-                    if (!currentPatch.AddSpecies(Editor.CurrentGame.GameWorld.PlayerSpecies, 0))
-                        GD.PrintErr("Failed to add the player species back");
-                }
-            }
-            else
-            {
-                GD.PrintErr("Player current patch is not set on the map when exiting map editor component");
-            }
-        }
 
-        // Migrations
-        foreach (var migration in detailsPanel.Migrations)
-        {
-            if (migration.Amount <= 0 || migration.DestinationPatch == null || migration.SourcePatch == null)
-            {
-                GD.PrintErr("Not applying an invalid migration");
-                continue;
-            }
-
-            var playerSpecies = Editor.CurrentGame.GameWorld.PlayerSpecies;
-
-            migration.SourcePatch.MovePopulationTo(migration.DestinationPatch, playerSpecies, migration.Amount);
-        }
+        map.UpdateGlobalPopulations();
     }
 
     public override void OnMutationPointsChanged(double mutationPoints)
@@ -326,7 +305,7 @@ public partial class PatchMapEditorComponent<TEditor> : EditorComponentBase<TEdi
     private HashSet<Patch> GetMovablePatches()
     {
         var movablePatches = Editor.CurrentGame.GameWorld.Map.Patches.Values.Where(p =>
-            p.SpeciesInPatch.ContainsKey(Editor.CurrentGame.GameWorld.PlayerSpecies)).ToHashSet();
+            p.GetSpeciesDensity(Editor.CurrentGame.GameWorld.PlayerSpecies) > 0).ToHashSet();
 
         foreach (var patch in movablePatches.ToList())
         {
@@ -414,6 +393,7 @@ public partial class PatchMapEditorComponent<TEditor> : EditorComponentBase<TEdi
         generation.PopulateMiche(miche);
 
         Species? foundSpecies = null;
+        Patch? source = null;
 
         var workMemory = new Miche.InsertWorkingMemory();
 
@@ -421,12 +401,13 @@ public partial class PatchMapEditorComponent<TEditor> : EditorComponentBase<TEdi
         {
             foreach (var entry in from.SpeciesInPatch)
             {
-                if (entry.Key.PlayerSpecies || entry.Value <= 0)
+                if (entry.Key.PlayerSpecies || entry.Value <= 0 || patch.SpeciesInPatch.ContainsKey(entry.Key))
                     continue;
 
                 if (miche.InsertSpecies(entry.Key, patch, null, cache, false, workMemory))
                 {
                     foundSpecies = entry.Key;
+                    source = from;
                     break;
                 }
             }
@@ -451,24 +432,13 @@ public partial class PatchMapEditorComponent<TEditor> : EditorComponentBase<TEdi
             }
         }
 
-        if (foundSpecies == null)
-        {
-            // TODO: if this is common we might need to have a fallback to pick just whatever species?
-            // Though we are pretty lenient on just requiring the species to fit into the miche tree and not gain
-            // population from the initial 100
-            GD.PrintErr("No suitable AI species found to add to patch to keep the player company");
+        if (foundSpecies == null || source == null)
             return;
-        }
 
-        if (!patch.AddSpecies(foundSpecies, Constants.AI_FOLLOW_FREE_POPULATION_GIVEN))
-        {
-            GD.PrintErr("Failed to add extra AI species migration to patch");
-        }
-        else
-        {
-            patch.LogEvent(new LocalizedString("TIMELINE_SPECIES_FOLLOWED", foundSpecies.FormattedNameBbCodeUnstyled,
-                followedSpecies.FormattedNameBbCodeUnstyled), false, false, "popMigrated.png");
-        }
+        source.MovePopulationTo(patch, foundSpecies, source.GetSpeciesDensity(foundSpecies) *
+            SpeciesMigration.DispersalFraction, HabitatWater.Delivery(source.BiomeType, patch.BiomeType));
+        patch.LogEvent(new LocalizedString("TIMELINE_SPECIES_FOLLOWED", foundSpecies.FormattedNameBbCodeUnstyled,
+            followedSpecies.FormattedNameBbCodeUnstyled), false, false, "popMigrated.png");
     }
 
     private void ValidateMigration(PatchDetailsPanel.Migration migration)

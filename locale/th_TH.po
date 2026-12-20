@@ -4419,6 +4419,10 @@ msgid "MAY"
 msgstr ""
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "เปลี่ยนชนิดของเยื่อหุ้มเซลล์"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "ประชากร:"
 
@@ -4711,6 +4715,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "กดปุ่มเลิกทำในตัวแก้ไขเพื่อแก้ไขข้อผิดพลาด"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "สร้างจุลินทรีย์ฟรี"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "เอาออร์แกเนลล์ออก"
 
@@ -4737,10 +4745,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "เอาออร์แกเนลล์ออก"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "W, A, S, D และเมาส์เพื่อย้าย กด E เพื่อยิง OxyToxy NT หากคุณมีสารพิษแวคิวโอล กด G เพื่อสลับโหมดเขมือบ"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6005,6 +6009,14 @@ msgstr ""
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "ดำเนินการต่อ"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "แทงเซลล์อื่นด้วยสิ่งนี้"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "W, A, S, D และเมาส์เพื่อย้าย กด E เพื่อยิง OxyToxy NT หากคุณมีสารพิษแวคิวโอล กด G เพื่อสลับโหมดเขมือบ"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11631,3 +11643,7 @@ msgstr "ซูมออก"
 #, fuzzy
 #~ msgid "CURRENT_GENERATION_COLON"
 #~ msgstr "{0} ประชากรเปลี่ยนแปลงโดย {1} เนื่องจาก: {2}"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "W, A, S, D และเมาส์เพื่อย้าย กด E เพื่อยิง OxyToxy NT หากคุณมีสารพิษแวคิวโอล กด G เพื่อสลับโหมดเขมือบ"

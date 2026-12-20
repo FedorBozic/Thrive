@@ -4240,6 +4240,10 @@ msgstr "Não é permitido mostrar mais de {0} datasets!"
 msgid "MAY"
 msgstr "Maio"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Tipos de Membranas"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mecânicas"
 
@@ -4505,6 +4509,10 @@ msgstr "Coloque flagelos ou jatos de gosma simetricamente atrás da sua célula.
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Onde você coloca partes importa. O formato da sua célula tem um impacto na sua velocidade de movimento e rotação."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Editor de Micróbios"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Membrana encontrada em {1} espécie(s)"
 
@@ -4527,10 +4535,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Efeito de onda de movimento microbial"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Estágio Microbial"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5740,6 +5744,14 @@ msgstr "Estatísticas do Organismo"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Quanto dano causado por oxigênio a sua espécie pode mitigar antes de sofrer efeitos nocivos. Se você está em uma região com oxigênio demais comparado à sua resistência, você vai sofrer efeitos negativos."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Estatísticas do Organismo"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Quantidade de micróbios:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11710,3 +11722,7 @@ msgstr "Diminuir o zoom"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Proporção aumenta"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Estágio Microbial"

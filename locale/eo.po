@@ -4503,6 +4503,10 @@ msgid "MAY"
 msgstr ""
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Membranaj Tipoj"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Forigi ĉi tiun konservadon ne povas esti malfarita, ĉu vi certas, ke vi volas forigi ĉi tion por ĉiam?"
 
@@ -4810,6 +4814,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Premu la malfaran butonon en la redaktilo por korekti eraron"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Ŝarĝante Mikrobredaktilon"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Organisma Statistiko"
 
@@ -4836,17 +4844,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Organisma Statistiko"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr ""
-"Sur fora fremda planedo, vulkana kaj meteora agado kondukis al la disvolviĝo de nova fenomeno en la universo.\n"
-"\n"
-"Vivo.\n"
-"\n"
-"Simplaj mikroboj loĝas en la profundaj regionoj de la oceano. Vi estas la lasta universala komuna prapatro (LUCA) sur ĉi tiu planedo.\n"
-"\n"
-"Por postvivi en ĉi tiu malamika mondo, vi devos kolekti iujn ajn komponaĵojn, kiujn vi povas trovi, kaj evoluigi ĉiun generacion por konkurenci kontraŭ la aliaj specioj de mikroboj."
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6151,6 +6148,21 @@ msgstr "Organisma Statistiko"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Aldonunovan funkcion por klavo"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Organisma Statistiko"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr ""
+"Sur fora fremda planedo, vulkana kaj meteora agado kondukis al la disvolviĝo de nova fenomeno en la universo.\n"
+"\n"
+"Vivo.\n"
+"\n"
+"Simplaj mikroboj loĝas en la profundaj regionoj de la oceano. Vi estas la lasta universala komuna prapatro (LUCA) sur ĉi tiu planedo.\n"
+"\n"
+"Por postvivi en ĉi tiu malamika mondo, vi devos kolekti iujn ajn komponaĵojn, kiujn vi povas trovi, kaj evoluigi ĉiun generacion por konkurenci kontraŭ la aliaj specioj de mikroboj."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12336,3 +12348,14 @@ msgstr "Malzomu"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Takso-skalo"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr ""
+#~ "Sur fora fremda planedo, vulkana kaj meteora agado kondukis al la disvolviĝo de nova fenomeno en la universo.\n"
+#~ "\n"
+#~ "Vivo.\n"
+#~ "\n"
+#~ "Simplaj mikroboj loĝas en la profundaj regionoj de la oceano. Vi estas la lasta universala komuna prapatro (LUCA) sur ĉi tiu planedo.\n"
+#~ "\n"
+#~ "Por postvivi en ĉi tiu malamika mondo, vi devos kolekti iujn ajn komponaĵojn, kiujn vi povas trovi, kaj evoluigi ĉiun generacion por konkurenci kontraŭ la aliaj specioj de mikroboj."

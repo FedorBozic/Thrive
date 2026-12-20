@@ -4083,6 +4083,10 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Bãi bỏ Di cư"
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4327,6 +4331,10 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mật độ đám mây hợp chất"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
@@ -4348,10 +4356,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Các tế bào bị ngắt kết nối"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5456,6 +5460,13 @@ msgstr ""
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Giá trị dùng để tạo thế giới, phải là số nguyên dương"
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
 msgstr "Giá trị dùng để tạo thế giới, phải là số nguyên dương"
 
 #, fuzzy
@@ -9852,3 +9863,7 @@ msgstr "Thu nhỏ"
 
 #~ msgid "ANAEROBIC_NITROGEN_FIXATION"
 #~ msgstr "Cố định nitơ kỵ khí"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Các tế bào bị ngắt kết nối"

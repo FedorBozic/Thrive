@@ -4316,6 +4316,10 @@ msgstr "Il n'est pas permis d'afficher plus de {0} datasets !"
 msgid "MAY"
 msgstr "Mai"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Types de membrane"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Méchaniques"
 
@@ -4596,6 +4600,10 @@ msgstr "Placez les flagelles ou les jets de mucus symétriquement à l'arrière 
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "L'emplacement des organites est important. La forme de votre cellule a un impact sur vos vitesses de déplacement et de rotation."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Éditeur de microbe"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0} : Trouvée dans {1} des espèces"
 
@@ -4618,10 +4626,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Vaguelettes par le mouvement des microbes"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Phase microbienne"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5881,6 +5885,14 @@ msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr ""
 "Cette section montre la balance totale (production - consommation) pour chaque composé.\n"
 "Par exemple, pour former une cellule végétale, le bilan du glucose doit être très positif."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Statistiques de l'organisme"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Nombre de microbes :"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12522,3 +12534,7 @@ msgstr "Dézoomer"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Taux changent"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Phase microbienne"

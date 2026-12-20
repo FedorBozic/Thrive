@@ -264,13 +264,9 @@ public class PatchManager
             }
 
             // A colony spawner creates a complete adult group for each spawn opportunity.
-            float groups = species is MicrobeSpecies cell ?
-                (float)(cell.GetGroupEquivalents(population) * patch.DensityPerMember(species)) : population;
-
-            // Keep a finite chance of encountering dilute microbes below the old logarithmic cutoff.
-            float ratio = groups / Constants.MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER;
-            var density = MathF.Max(MathF.Log(species is MicrobeSpecies ? 1 + ratio : ratio) *
-                Constants.MICROBE_SPAWN_DENSITY_SCALE_FACTOR, 0.0f);
+            double groups = species is MicrobeSpecies cell ? cell.GetGroupEquivalents(population) : population;
+            double ratio = groups / Constants.MICROBE_SPAWN_DENSITY_POPULATION_MULTIPLIER;
+            var density = (float)(Math.Log(1 + ratio) * Constants.MICROBE_SPAWN_DENSITY_SCALE_FACTOR);
 
             if (entry.Key.PlayerSpecies)
             {

@@ -177,7 +177,7 @@ def replay(job):
     for generation in range(1, 11):
         sample = snapshot(folder, generation, seed)
         releases = {}
-        metrics = organic_metrics(sample["Accounting"], releases)
+        metrics = organic_metrics(sample["Accounting"], releases, sample.get("Player"))
         if metrics["organicErrors"] or not metrics["organicSteps"]:
             raise ValueError(f"Invalid organic history in {folder} at generation {generation}")
         _, previous, _ = reservoir_metrics(sample, previous, releases)

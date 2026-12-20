@@ -4421,6 +4421,10 @@ msgid "MAY"
 msgstr "מאי"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "סוגי קרום"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "מחיקת שמירה זו היינו פעולה בלתי הפיכה, האם אתה בטוח שאתה רוצה למחוק אתה לצמיתות?"
 
@@ -4736,6 +4740,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "לחץ על הכפתור \"בטל\" בעורך בשביל לתקן טעויות"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "עורך המיקרובי"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "סטטיסטיקת האורגניזם"
 
@@ -4762,10 +4770,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "סטטיסטיקת האורגניזם"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "שלב המיקרובי"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6047,6 +6051,14 @@ msgstr "סטטיסטיקת האורגניזם"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "הראה/החבא תרכובות"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "סטטיסטיקת האורגניזם"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "שלב המיקרובי"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12167,3 +12179,7 @@ msgstr "זום החוצה"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". עולה בהתאם"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "שלב המיקרובי"

@@ -3890,6 +3890,9 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr ""
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4132,6 +4135,10 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
@@ -4152,10 +4159,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "3D redakteurder"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5234,6 +5237,13 @@ msgstr ""
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
 msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
 #, fuzzy
@@ -9671,4 +9681,8 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "WIKI_RADIOSYNTHESIS"
+#~ msgstr "3D redakteurder"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
 #~ msgstr "3D redakteurder"

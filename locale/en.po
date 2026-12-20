@@ -180,7 +180,7 @@ msgstr ""
 "  Average {5}; Standard deviation {6}\n"
 "[b]Per-patch Species Count:[/b]\n"
 "  Average {7}; Standard deviation {8}\n"
-"[b]Per-patch Total Population:[/b]\n"
+"[b]Mean density across all patches (cells/µL):[/b]\n"
 "  Average {9}; Standard deviation {10}\n"
 "[b]Microbe Species Average Hex Size:[/b]\n"
 "  Average {11}; Standard deviation {12}\n"
@@ -370,17 +370,17 @@ msgid "AUTO"
 msgstr "Auto"
 
 msgid "AUTO-EVO_EXPLANATION_EXPLANATION"
-msgstr "Species share each food source they can use. A species' competitive weight combines its local population with how well it gathers and converts that food and survives in the patch. Its share of the total weight determines its share of the energy. A rare specialist can grow by using a resource that others struggle to exploit. Total energy divided by the cost per individual gives the population the patch can support. Growth and decline take time. Migration and your own performance can also change the final population."
+msgstr "Species share each food source they can use. A species' competitive weight combines its local density with how well it gathers and converts that food and survives in the patch. Its share of the total weight determines its share of the energy. A rare specialist can grow by using a resource that others struggle to exploit. Total energy divided by the cost per individual gives the population the patch can support. Growth and decline take time. Migration and your own performance can also change the final population."
 
 msgid "AUTO-EVO_POPULATION_CHANGED_2"
-msgstr "{0} population changed by {1} in {2} because of: {3}"
+msgstr "{0} density changed by {1} in {2} because of: {3}"
 
 msgid "AUTO-EVO_PREDICTION"
 msgstr "Auto-Evo Prediction"
 
 msgid "AUTO-EVO_PREDICTION_BOX_DESCRIPTION"
 msgstr ""
-"This panel shows the expected total energy gathered and population numbers (in parentheses) from auto-evo for the edited species.\n"
+"Auto-Evo predicts total energy gathered and mean density (in parentheses) across all patches, including empty ones.\n"
 "Auto-evo runs the population simulation that is the other part (besides your own performance) that affects your population."
 
 msgid "AUTO-EVO_RESULTS_TITLE"
@@ -1829,9 +1829,9 @@ msgstr ""
 "  {4}\n"
 "[b]Species Count per Patch:[/b]\n"
 "  Average {5}; Standard deviation {6}\n"
-"[b]Total Population:[/b]\n"
+"[b]Mean density across all patches (cells/µL):[/b]\n"
 "  {7}\n"
-"[b]Most Populous Species:[/b]\n"
+"[b]Species with the highest mean density:[/b]\n"
 "  {8}\n"
 "[b]Basic Microbe Species Data:[/b]\n"
 "  Average hex size: {9}\n"
@@ -2529,7 +2529,7 @@ msgid "ENERGY_SOURCES"
 msgstr "Energy Sources:"
 
 msgid "ENERGY_SUMMARY_LINE"
-msgstr "With {0} total energy and a cost of {1} per individual, available energy can support a population of {2}."
+msgstr "With {0} total energy and a cost of {1} per individual, available energy can support {2}."
 
 msgid "ENGULF_CELL_OR_CHUNK"
 msgstr "Engulf another cell or a chunk"
@@ -3012,7 +3012,7 @@ msgstr "Game Systems"
 
 msgid "GATHERED_ENERGY_TOOLTIP"
 msgstr ""
-"Shows total predicted energy gathered by your species in all patches and the resulting population (in parentheses).\n"
+"Shows predicted total energy and mean density (in parentheses) across all patches, including empty ones.\n"
 "Previous energy: {0}"
 
 msgid "GENERAL"
@@ -4139,6 +4139,9 @@ msgstr "Not allowed to show more than {0} datasets!"
 msgid "MAY"
 msgstr "May"
 
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Mean {0} organisms/µL"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mechanics"
 
@@ -4401,6 +4404,9 @@ msgstr "Place flagella or slime jets symmetrically at the back of your cell. Oth
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "It matters where you place parts. The shape of your cell impacts your movement and turning speed."
 
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mean {0} cells/µL"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Found in {1} species"
 
@@ -4408,7 +4414,7 @@ msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr "[b]Membranes Data:[/b]"
 
 msgid "MICROBE_MIGRATION_DENSITY"
-msgstr "Migration will lower density in {0} by {2:N0} cells/µL and raise it in {1} by the same amount."
+msgstr "Migration will lower density in {0} by {2} cells/µL and raise it in {1} by the same amount."
 
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr "  {0}: Found in {1} species, averaging {2} each"
@@ -4422,11 +4428,8 @@ msgstr "Renewable resources can sustain about {0:G3} cells/µL across all local 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Microbe movement ripple effect"
 
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "{0:N0} population units"
-
 msgid "MICROBE_SAMPLE_EXPLANATION"
-msgstr "The global total tracks the sample used for evolution. Mean density across occupied patches is {0} cells/µL. Each cell in a colony counts separately."
+msgstr "The world mean includes empty patches. In occupied patches, this species averages {0} cells/µL. Each colony member counts as one cell."
 
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
@@ -4546,7 +4549,7 @@ msgid "MIGRATION_STATUS_DESTINATION_NOT_SELECTED"
 msgstr "Going to migrate population from {0} to ..."
 
 msgid "MIGRATION_STATUS_TEXT"
-msgstr "Going to migrate {2} units of population from {0} to {1}"
+msgstr "Migration will lower density in {0} by {2} organisms/µL and raise it in {1} by the same amount."
 
 msgid "MIGRATION_STEP_DESTINATION_EXPLANATION"
 msgstr "Select a destination patch for the migration that is connected to the source patch"
@@ -4555,7 +4558,7 @@ msgid "MIGRATION_STEP_ONLY_ONE_ALLOWED"
 msgstr "Only one migration can be performed per editor session. You can view the queued migration below and keep it or cancel it to create a different migration"
 
 msgid "MIGRATION_STEP_POPULATION_EXPLANATION"
-msgstr "Select how much population to migrate from the source patch to the destination"
+msgstr "Select the percentage of the source density to transfer to the destination"
 
 msgid "MIGRATION_STEP_SOURCE_EXPLANATION"
 msgstr "Select a patch that has your species in it currently to act as the source for the migration"
@@ -5571,6 +5574,12 @@ msgstr "Organic uptake"
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Import dissolved organic matter (DOM) to produce ATP without consuming glucose. Follow the green plumes in chemical view. Uptake needs active glucose-processing enzymes, uses membrane space and leaves less protein for metabolism. Transporters cost ATP even in poor water. They cannot digest particles."
 
+msgid "ORGANISM_DENSITY"
+msgstr "{0} organisms/µL"
+
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "organisms/µL"
+
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr ""
 "Large organisms are harder to keep running efficiently, which works like a negative specialization bonus for all cells.\n"
@@ -5956,10 +5965,10 @@ msgid "POPULATION_CAPITAL"
 msgstr "POPULATION:"
 
 msgid "POPULATION_COLON"
-msgstr "population:"
+msgstr "density:"
 
 msgid "POPULATION_IN_PATCHES"
-msgstr "population in patches:"
+msgstr "density in patches:"
 
 msgid "POPULATION_IN_PATCH_SHORT"
 msgstr "{0} ({1})"
@@ -6458,7 +6467,7 @@ msgid "RUN_ONE_STEP"
 msgstr "Run One Step"
 
 msgid "RUN_RESULT_BY_SENDING_POPULATION"
-msgstr "{0} by sending: {1} population from patch: {2}"
+msgstr "{0} by sending {1} from {2}"
 
 msgid "RUN_RESULT_GENE_CODE"
 msgstr "gene code:"
@@ -7036,7 +7045,7 @@ msgid "SPECIES_NAME_TOO_LONG_POPUP"
 msgstr "Species name is too long!"
 
 msgid "SPECIES_POPULATION"
-msgstr "Species Population"
+msgstr "Species density"
 
 msgid "SPECIES_PRESENT"
 msgstr "Species Present"
@@ -7045,7 +7054,7 @@ msgid "SPECIES_TO_FIND"
 msgstr "Species to Find:"
 
 msgid "SPECIES_WITH_POPULATION"
-msgstr "{0} with population: {1}"
+msgstr "{0} at {1}"
 
 msgid "SPEED_COLON"
 msgstr "Speed:"
@@ -7492,7 +7501,7 @@ msgstr "This page lists the species that exist in this world."
 
 msgid "THRIVEOPEDIA_SPECIES_PAGE_INTRO_TEXT"
 msgstr ""
-"{0} is a species that exists in this world. It has a current population of {1} and is present in {2} area(s). It is in the {3}.\n"
+"{0} is a species that exists in this world. Its density is {1} across the world. It occupies {2} area(s). It is in the {3}.\n"
 "\n"
 "Note that this page will disappear if navigated away from, unless the page is pinned. Pin this page if this is an interesting species you want to refer back to."
 
@@ -7573,10 +7582,10 @@ msgid "TIMELINE_SPECIES_MIGRATED_TO"
 msgstr "Part of [b][u]{0}[/u][/b] population has migrated to {1}"
 
 msgid "TIMELINE_SPECIES_POPULATION_DECREASE"
-msgstr "[b][u]{0}[/u][/b] population has decreased to {1}"
+msgstr "[b][u]{0}[/u][/b] density has decreased to {1}"
 
 msgid "TIMELINE_SPECIES_POPULATION_INCREASE"
-msgstr "[b][u]{0}[/u][/b] population has increased to {1}"
+msgstr "[b][u]{0}[/u][/b] density has increased to {1}"
 
 msgid "TIME_INDICATOR_TOOLTIP"
 msgstr "Time Passed: {0:#,#} years"
@@ -7799,7 +7808,7 @@ msgstr ""
 
 msgid "TUTORIAL_MICROBE_EDITOR_AUTO-EVO_PREDICTION"
 msgstr ""
-"This panel shows a prediction of your future total energy gathered (and population in parentheses). These numbers are from the simulation of [b]auto-evo[/b].\n"
+"This panel shows a prediction of your future total energy gathered (and mean density across all patches in parentheses). These numbers are from the simulation of [b]auto-evo[/b].\n"
 "\n"
 "They don't take into account your individual performance. So in your current patch the final numbers will be different than they would be from auto-evo alone. Your species' population decreases every time your cell dies, and it increases every time you enter the editor.\n"
 "\n"
@@ -7879,7 +7888,7 @@ msgid "TUTORIAL_MICROBE_EDITOR_MIGRATION"
 msgstr ""
 "In addition to being able to move around on the map, you can also control migration of your species' population without moving yourself.\n"
 "\n"
-"This allows you to spread your species faster to new patches. When spread more widely, you'll have more total population and can move more easily yourself.\n"
+"Migration lowers density in the source patch and raises it in the destination. Settling more patches gives you more places to move.\n"
 "\n"
 "Though be careful to not send your population to patches your species is not tolerant to.\n"
 "\n"
@@ -9607,7 +9616,7 @@ msgstr ""
 "\n"
 "The [color=#3796e1][url=thriveopedia:bindingAgent]Binding Agent[/url][/color] allows your cell and others of its species to build a cell [b]colony[/b] where the cells share the compounds they absorb and produce with each other. While in a colony, you can't enter the editor. To do this, you must leave the colony by pressing the [b]Unbind all[/b] key. Large cell colonies are the way towards [b]Multicellularity[/b], and the end of the Single-Cell Stage.\n"
 "\n"
-"If you survive for twenty-five generations with 300 population and have placed 10 cells in multicellular, you are considered to have \"won\" the current game. You can still continue playing as you wish."
+"If you survive for twenty-five generations with at least 300 organisms/µL in your current patch and have placed 10 cells in multicellular, you are considered to have \"won\" the current game. You can still continue playing as you wish."
 
 msgid "WIKI_HYDROGENASE_EFFECTS"
 msgstr "Decreases [thrive:compound type=\"oxygen\"][/thrive:compound] [b] Resistance[/b] by 4%."
@@ -11609,7 +11618,7 @@ msgstr "Zoom out"
 #~ msgstr "Loading..."
 
 #~ msgid "RUN_RESULT_POP_IN_PATCHES"
-#~ msgstr "population in patches:"
+#~ msgstr "density in patches:"
 
 #~ msgid "SAVING"
 #~ msgstr "Saving..."

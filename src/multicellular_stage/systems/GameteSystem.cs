@@ -397,7 +397,7 @@ public partial class GameteSystem : BaseSystem<World, float>
 
         // Add the reproduction bonus which is bigger than normal due to the difficulty
         gameWorld!.AlterSpeciesPopulationInCurrentPatch(gamete.ForSpecies,
-            Constants.CREATURE_REPRODUCE_SEXUAL_POPULATION_GAIN, Localization.Translate("REPRODUCED"));
+            Constants.CREATURE_REPRODUCE_SEXUAL_DENSITY_FRACTION, Localization.Translate("REPRODUCED"));
 
         // Did normal spawn immediately, can despawn now
         return true;

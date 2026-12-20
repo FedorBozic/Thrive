@@ -13,11 +13,13 @@ internal sealed class ResourceUse
 {
     private readonly Dictionary<(int Patch, Compound Compound, string? Chunk), double> requests = new();
     private readonly Dictionary<int, OrganicReservoir.Stock> releases = new();
+    private readonly Dictionary<int, (double Deaths, double Mass)> playerShortfalls = new();
     private readonly Dictionary<int, double> photoOxidation = new();
     private readonly Dictionary<int, double> oxidisedIron = new();
     private readonly Dictionary<int, double> organicConsumption = new();
     private readonly Dictionary<int, OrganicReservoir.Processing> processing = new();
     private bool applied;
+    private bool resolved;
     private float sulfideSupply = 1;
 
     public List<MarineChemistry.Balance>? MineralBalances { get; private set; }
@@ -37,10 +39,45 @@ internal sealed class ResourceUse
     // The older glucose fade experiments have their own intervention before selection.
     internal bool UseLegacyGlucoseDecay { get; set; }
 
-    public void RecordRelease(int patch, OrganicMatterFlux flux, double scale = 1)
+    /// <summary>
+    ///   Resolve renewable support before succession, player adjustments and migration. Predictions
+    ///   use the same calculation. Only advancing world time publishes the assessment and spends stocks.
+    /// </summary>
+    public void ResolveDensities(GameWorld world, RunResults results)
+    {
+        long start = Stopwatch.GetTimestamp();
+        var plumes = DisablePlumes ? null : HydrothermalFlow.Plumes(world);
+        HabitatIterations = Habitat.Calculate(world, OrganicReservoir.Describe(world.Map), plumes, false);
+        HabitatMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        resolved = true;
+        if (HabitatIterations > 0)
+            results.ResolveDensities(Habitat);
+    }
+
+    public void RecordRelease(int patch, OrganicMatterFlux flux, bool player = false)
     {
         releases[patch] = releases.GetValueOrDefault(patch) +
-            new OrganicReservoir.Stock(flux.Dissolved * scale, flux.Particulate * scale);
+            new OrganicReservoir.Stock(flux.Dissolved, flux.Particulate);
+        if (player && flux.ShortfallDeaths > 0)
+            playerShortfalls[patch] = (flux.ShortfallDeaths, flux.UnitMass);
+    }
+
+    // Selection books deaths before the player difficulty adjustment. Return only the
+    // protected shortfall to living cells. Splits, catches, turnover and leakage stand.
+    public (double Saved, double Dissolved, double Particulate) ProtectPlayer(int patch, double decline,
+        double strength)
+    {
+        if (decline <= 0 || !playerShortfalls.Remove(patch, out var shortfall))
+            return default;
+
+        double saved = Math.Min(decline, shortfall.Deaths) * (1 - strength);
+        double mass = saved * shortfall.Mass;
+        double dissolved = mass * OrganicMatterFlux.Reference.Soluble;
+        double particulate = mass - dissolved;
+        var release = releases[patch];
+        releases[patch] = new OrganicReservoir.Stock(Math.Max(0, release.Dissolved - dissolved),
+            Math.Max(0, release.Particulate - particulate));
+        return (saved, dissolved, particulate);
     }
 
     public void Record(Patch patch, ResourceSupply supply, double energy, double ironEnergy = 0)
@@ -110,11 +147,19 @@ internal sealed class ResourceUse
             start = Stopwatch.GetTimestamp();
         }
 
-        HabitatIterations = Habitat.Calculate(world, sites, plumes);
+        if (!resolved)
+        {
+            HabitatIterations = Habitat.Calculate(world, sites, plumes);
+        }
+        else if (HabitatIterations > 0)
+        {
+            Habitat.Publish(world.Map);
+        }
+
         if (HabitatIterations < 0)
             Godot.GD.PushWarning("Local renewal did not converge. Retaining the last assessment.");
 
-        if (trackChanges)
+        if (trackChanges && !resolved)
             HabitatMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
         sulfideSupply = world.WorldSettings.HydrogenSulfideLevel == WorldGenerationSettings.CompoundLevel.None ?

@@ -1262,7 +1262,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         // TODO: remove this entirely once macroscopic stage is no longer a prototype
         if (!CurrentGame!.FreeBuild && GameWorld.PlayerSpecies.Generation >= 25 &&
-            GameWorld.PlayerSpecies.Population >= 300 &&
+            GameWorld.Map.CurrentPatch!.GetSpeciesGameplayPopulation(GameWorld.PlayerSpecies) >= 300 &&
             GameWorld.PlayerSpecies is MulticellularSpecies multicellular && !wonOnce)
         {
             // To make it less likely for the "you have won" and the multicellular tutorial popups to appear at the

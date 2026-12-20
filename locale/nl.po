@@ -4326,6 +4326,10 @@ msgid "MAY"
 msgstr "Mei"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Membraantypes"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Neerdalen"
 
@@ -4630,6 +4634,10 @@ msgstr "Klik de ongedaan maken knop in de bewerker om een fout te corrigeren"
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Klik de ongedaan maken knop in de bewerker om een fout te corrigeren"
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Microbe Bewerker"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Gevonden in {1} soorten"
 
@@ -4654,10 +4662,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "[b]Membranendata:[/b]"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Microbieel Stage"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5929,6 +5933,14 @@ msgstr "Organismestatistieken"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Toon / verberg stoffen"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Organismestatistieken"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Hoeveelheid microben:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11882,3 +11894,7 @@ msgstr "Uitzoomen"
 #, fuzzy
 #~ msgid "STATUS_COLON"
 #~ msgstr "Soorten:"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Microbieel Stage"

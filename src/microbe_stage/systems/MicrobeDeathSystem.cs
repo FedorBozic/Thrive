@@ -493,14 +493,14 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
             if (!species.PlayerSpecies)
             {
                 gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                    Constants.CREATURE_DEATH_POPULATION_LOSS, Localization.Translate("DEATH"));
+                    Constants.CREATURE_DEATH_DENSITY_FRACTION, Localization.Translate("DEATH"));
             }
             else if (difficulty is { PlayerSpeciesAIPopulationStrength: > 0 })
             {
                 // Member of the player species died
                 gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                    (int)Math.Ceiling(Constants.CREATURE_DEATH_POPULATION_LOSS *
-                        difficulty.PlayerSpeciesAIPopulationStrength), Localization.Translate("DEATH"));
+                    Constants.CREATURE_DEATH_DENSITY_FRACTION *
+                        difficulty.PlayerSpeciesAIPopulationStrength, Localization.Translate("DEATH"));
             }
         }
 

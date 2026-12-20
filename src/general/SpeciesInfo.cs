@@ -13,10 +13,10 @@ using SharedBase.Archive;
 /// </remarks>
 public class SpeciesInfo : IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     public uint ID;
-    public long Population;
+    public double Population;
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.SpeciesInfo;
@@ -32,13 +32,13 @@ public class SpeciesInfo : IArchivable
 
     public static SpeciesInfo ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         return new SpeciesInfo
         {
             ID = reader.ReadUInt32(),
-            Population = reader.ReadInt64(),
+            Population = reader.ReadDouble(),
         };
     }
 

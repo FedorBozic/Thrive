@@ -617,7 +617,9 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
         temperatureChart.Plot(Localization.Translate("YEARS"), "°C", 5, null, null, null, 5);
         atmosphericGassesChart.Plot(Localization.Translate("YEARS"), "%", 5,
             Localization.Translate("ATMOSPHERIC_GASSES"), null, null, 5);
-        string unit = microbesOnly ? Localization.Translate("MICROBE_DENSITY_UNIT") : string.Empty;
+        string unit = microbesOnly ? Localization.Translate("MICROBE_DENSITY_UNIT") :
+            Localization.Translate("ORGANISM_DENSITY_UNIT");
+        speciesPopulationChart.TooltipYAxisFormat = "{0:G4} " + unit;
         speciesPopulationChart.Plot(Localization.Translate("YEARS"), unit, 5,
             Localization.Translate("SPECIES_LIST"), speciesPopDatasetsLegend,
             Editor.CurrentGame.GameWorld.PlayerSpecies.FormattedName, 5);

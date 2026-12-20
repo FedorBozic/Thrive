@@ -4522,6 +4522,10 @@ msgid "MAY"
 msgstr "Toukokuu"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Solukalvotyypit"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Tämän tallennuksen poistamista ei voi kumota, haluatko varmasti poistaa sen lopullisesti?"
 
@@ -4831,6 +4835,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Paina kumoamispainiketta editorissa korjataksesi tehdyn virheen"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Mikrobieditori"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Statistiikkaa organismista"
 
@@ -4857,17 +4865,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Statistiikkaa organismista"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr ""
-"Kaukaisella planeetalla maailmankausien vulkaaninen aktiivisuus ja meteoriittien iskeymät ovat johtaneet uuden ilmiön kehittymisen maailmankaikkeudessa.\n"
-"\n"
-"Elämä.\n"
-"\n"
-"Yksinkertaiset mikrobit lymyilevät syvällä meren uumenissa. Olet viimeinen universaali esivanhempi (LUCA) tällä planeetalla.\n"
-"\n"
-"Selviytyäkseksi tässä armottomassa ympäristössä, sinun täytyy etsiä ja kerätä yhdisteitä. Niiden avulla voit kehittyä sukupolvien saatossa ja kilpailla muiden lajien kanssa."
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6185,6 +6182,21 @@ msgstr "Statistiikkaa organismista"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Näytä / piilota ympäristö ja yhdisteet"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Statistiikkaa organismista"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr ""
+"Kaukaisella planeetalla maailmankausien vulkaaninen aktiivisuus ja meteoriittien iskeymät ovat johtaneet uuden ilmiön kehittymisen maailmankaikkeudessa.\n"
+"\n"
+"Elämä.\n"
+"\n"
+"Yksinkertaiset mikrobit lymyilevät syvällä meren uumenissa. Olet viimeinen universaali esivanhempi (LUCA) tällä planeetalla.\n"
+"\n"
+"Selviytyäkseksi tässä armottomassa ympäristössä, sinun täytyy etsiä ja kerätä yhdisteitä. Niiden avulla voit kehittyä sukupolvien saatossa ja kilpailla muiden lajien kanssa."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12360,3 +12372,14 @@ msgstr "Zoomaa ulospäin"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Nopeus skaalautuu"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr ""
+#~ "Kaukaisella planeetalla maailmankausien vulkaaninen aktiivisuus ja meteoriittien iskeymät ovat johtaneet uuden ilmiön kehittymisen maailmankaikkeudessa.\n"
+#~ "\n"
+#~ "Elämä.\n"
+#~ "\n"
+#~ "Yksinkertaiset mikrobit lymyilevät syvällä meren uumenissa. Olet viimeinen universaali esivanhempi (LUCA) tällä planeetalla.\n"
+#~ "\n"
+#~ "Selviytyäkseksi tässä armottomassa ympäristössä, sinun täytyy etsiä ja kerätä yhdisteitä. Niiden avulla voit kehittyä sukupolvien saatossa ja kilpailla muiden lajien kanssa."

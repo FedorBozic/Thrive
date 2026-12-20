@@ -32,7 +32,7 @@ public class RegisterNewSpeciesTests
         var cache = new SimulationCache(settings);
         var leaf = new Miche(new MutationPressure(1000000)) { Occupant = parent };
         Species? candidate = null;
-        long candidatePopulation = 0;
+        double candidatePopulation = 0;
         float recordedEnergy = 0;
         float recordedCost = 0;
         var run = new ControlledRun(world,
@@ -50,7 +50,7 @@ public class RegisterNewSpeciesTests
                 AssertThat(accepted.Species).IsSame(candidate);
                 AssertThat(accepted.ParentSpecies).IsSame(parent);
                 candidatePopulation = accepted.InitialPopulationInPatches.Value;
-                AssertThat(candidatePopulation > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION).IsTrue();
+                AssertThat(candidatePopulation > 0).IsTrue();
             }),
             new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map, null, true),
             new ActionStep(results =>
@@ -156,15 +156,15 @@ public class RegisterNewSpeciesTests
         results.AddTrackedEnergyConsumptionForSpecies(parent, firstPatch, 40, 2);
         if (winnerFirst)
         {
-            results.AddPossibleMutation(selected, new KeyValuePair<Patch, long>(secondPatch, 50),
+            results.AddPossibleMutation(selected, new KeyValuePair<Patch, double>(secondPatch, 50),
                 RunResults.NewSpeciesType.SplitDueToMutation, parent);
         }
 
-        results.AddPossibleMutation(split, new KeyValuePair<Patch, long>(firstPatch, 30),
+        results.AddPossibleMutation(split, new KeyValuePair<Patch, double>(firstPatch, 30),
             RunResults.NewSpeciesType.SplitDueToMutation, parent);
         if (!winnerFirst)
         {
-            results.AddPossibleMutation(selected, new KeyValuePair<Patch, long>(secondPatch, 50),
+            results.AddPossibleMutation(selected, new KeyValuePair<Patch, double>(secondPatch, 50),
                 RunResults.NewSpeciesType.SplitDueToMutation, parent);
         }
 
@@ -239,7 +239,7 @@ public class RegisterNewSpeciesTests
         results.AddNewMicheForPatch(patches[1], survivingLeaf);
         results.AddPopulationResultForSpecies(parent, patches[0], 0);
         results.AddPopulationResultForSpecies(parent, patches[1], 100);
-        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, long>(patches[0], 50),
+        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, double>(patches[0], 50),
             RunResults.NewSpeciesType.SplitDueToMutation, parent);
 
         AssertThat(new RegisterNewSpecies(world, [parent]).RunStep(results)).IsTrue();
@@ -280,9 +280,9 @@ public class RegisterNewSpeciesTests
         var results = new RunResults();
         results.AddNewMicheForPatch(patch, root);
         results.AddPopulationResultForSpecies(parent, patch, 13);
-        results.AddPossibleMutation(sameStage, new KeyValuePair<Patch, long>(patch, 30),
+        results.AddPossibleMutation(sameStage, new KeyValuePair<Patch, double>(patch, 30),
             RunResults.NewSpeciesType.SplitDueToMutation, parent);
-        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, long>(patch, 50),
+        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, double>(patch, 50),
             RunResults.NewSpeciesType.SplitDueToMutation, parent);
 
         AssertThat(new RegisterNewSpecies(world, [parent]).RunStep(results)).IsTrue();
@@ -320,8 +320,8 @@ public class RegisterNewSpeciesTests
         var results = new RunResults();
         results.AddPopulationResultForSpecies(parent, patch, 120);
         results.AddPopulationResultForSpecies(unchanged, patch, 80);
-        results.AddMutationResultForSpecies(parent, candidate, new KeyValuePair<Patch, long>(patch, 0));
-        results.AddMutationResultForSpecies(unchanged, null, new KeyValuePair<Patch, long>(patch, 0));
+        results.AddMutationResultForSpecies(parent, candidate, new KeyValuePair<Patch, double>(patch, 0));
+        results.AddMutationResultForSpecies(unchanged, null, new KeyValuePair<Patch, double>(patch, 0));
 
         results.ApplyResults(world, skipMutations);
 
@@ -342,8 +342,8 @@ public class RegisterNewSpeciesTests
         var patch = world.Map.CurrentPatch!;
         var parent = CreateParent(world);
 
-        // With no energy, half of nine falls below the viability threshold.
-        patch.AddSpecies(parent, 9);
+        // A quarter of the last trace falls below the solver resolution.
+        patch.AddSpecies(parent, 2e-12);
         var emptyLeaf = new Miche(new MutationPressure(0));
         var run = new ControlledRun(world,
             new ActionStep(results => results.AddNewMicheForPatch(patch, emptyLeaf)),
@@ -364,7 +364,7 @@ public class RegisterNewSpeciesTests
         AssertThat(world.Species.ContainsKey(parent.ID)).IsFalse();
         AssertThat(patch.SpeciesInPatch.ContainsKey(parent)).IsFalse();
         AssertThat(results.SpeciesHasResults(parent)).IsTrue();
-        AssertThat(results.GetSpeciesResultForInternalUse(parent).OldPopulationInPatches[patch]).IsEqual(9L);
+        AssertThat(results.GetSpeciesResultForInternalUse(parent).OldPopulationInPatches[patch]).IsEqual(2e-12);
         AssertThat(results.MakeSummary().ToString().Contains(parent.FormattedName)).IsTrue();
     }
 
@@ -428,11 +428,10 @@ public class RegisterNewSpeciesTests
         var from = patches[0];
         var to = patches[1];
         var parent = CreateParent(world);
-        from.AddSpecies(parent, 5);
-        from.CurrentSnapshot.DensityScale[parent] = 0.02;
+        from.AddSpecies(parent, 0.1);
         var results = new RunResults();
-        results.AddPopulationResultForSpecies(parent, from, survivors);
-        results.AddMigrationResultForSpecies(parent, new SpeciesMigration(from, to, 5) { DepartureLimit = 0.01 });
+        results.AddPopulationResultForSpecies(parent, from, survivors * 0.02);
+        results.AddMigrationResultForSpecies(parent, new SpeciesMigration(from, to, 0.01) { DepartureLimit = 0.01 });
         results.LimitMigrations();
         var prediction = results.GetSpeciesPopulationsByPatch(parent, true);
         results.ApplyResults(world, false);
@@ -441,8 +440,6 @@ public class RegisterNewSpeciesTests
         AssertThat(Math.Abs(from.GetSpeciesDensity(parent) - (survivors * 0.02 - sent))).IsLess(1e-12);
         AssertThat(Math.Abs(to.GetSpeciesDensity(parent) -
             sent * HabitatWater.Delivery(from.BiomeType, to.BiomeType))).IsLess(1e-12);
-        AssertThat(from.GetSpeciesSimulationPopulation(parent)).IsEqual((long)survivors);
-        AssertThat(to.GetSpeciesSimulationPopulation(parent)).IsEqual(survivors > 0 ? 5L : 0L);
         AssertThat(prediction.GetValueOrDefault(from)).IsEqual(from.GetSpeciesSimulationPopulation(parent));
         AssertThat(prediction.GetValueOrDefault(to)).IsEqual(to.GetSpeciesSimulationPopulation(parent));
     }
@@ -467,9 +464,10 @@ public class RegisterNewSpeciesTests
 
         long moved = Math.Min(survivors, requested);
         AssertThat(patches[0].GetSpeciesSimulationPopulation(parent)).IsEqual(survivors - moved);
-        AssertThat(patches[1].GetSpeciesSimulationPopulation(parent)).IsEqual(moved);
-        AssertThat(world.Map.GetSpeciesGlobalSimulationPopulation(parent)).IsEqual((long)survivors);
-        AssertThat(patches[1].SpeciesInPatch.ContainsKey(parent)).IsEqual(moved > 0);
+        double received = moved * HabitatWater.Delivery(patches[0].BiomeType, patches[1].BiomeType);
+        AssertThat(patches[1].GetSpeciesSimulationPopulation(parent)).IsEqual(received);
+        AssertThat(world.Map.GetSpeciesGlobalSimulationPopulation(parent))
+            .IsEqual((survivors - moved + received) / world.Map.Patches.Count);
     }
 
     /// <summary>
@@ -490,7 +488,7 @@ public class RegisterNewSpeciesTests
             root.AddChild(new Miche(new MutationPressure(3000)) { Occupant = species });
             if (species != parent)
             {
-                results.AddPossibleMutation(species, new KeyValuePair<Patch, long>(patch, 100000),
+                results.AddPossibleMutation(species, new KeyValuePair<Patch, double>(patch, 100000),
                     RunResults.NewSpeciesType.SplitDueToMutation, parent);
             }
         }
@@ -534,7 +532,7 @@ public class RegisterNewSpeciesTests
     [TestCase(9, false, 2.25)]
     [TestCase(10, false, 2.5)]
     [TestCase(16, false, 4.0)]
-    [TestCase(16, true, 0.0)]
+    [TestCase(16, true, 4.0)]
     [TestCase(24, true, 6.0)]
     public void WildSplitsConserveConcentrationAndPlayerRetainsChoice(int opening, bool player, double expected)
     {
@@ -550,7 +548,7 @@ public class RegisterNewSpeciesTests
         root.AddChild(new Miche(new MutationPressure(3000)));
         results.AddNewMicheForPatch(patch, root);
         root.Children[1].Occupant = child;
-        results.AddPossibleMutation(child, new KeyValuePair<Patch, long>(patch, 1000),
+        results.AddPossibleMutation(child, new KeyValuePair<Patch, double>(patch, 1000),
             RunResults.NewSpeciesType.FillNiche, parent);
         new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map).RunStep(results);
 
@@ -572,11 +570,9 @@ public class RegisterNewSpeciesTests
         AssertThat(donated + retained).IsEqual((double)opening);
     }
 
-    [TestCase(1)]
-    [TestCase(6)]
-    [TestCase(10)]
-    [TestCase(60)]
-    public void SampleResolutionCannotDecideWildEstablishment(int sample)
+    [TestCase(0.125)]
+    [TestCase(0.000125)]
+    public void DiluteLineagesCompeteAtTheirOwnConcentration(double density)
     {
         Check(false, false);
         Check(true, false);
@@ -588,9 +584,7 @@ public class RegisterNewSpeciesTests
             var patch = world.Map.CurrentPatch!;
             var settings = world.WorldSettings;
             var parent = CreateParent(world);
-            patch.AddSpecies(parent, sample);
-            const double density = 0.125;
-            patch.CurrentSnapshot.DensityScale[parent] = density / sample;
+            patch.AddSpecies(parent, density);
             var candidate = parent.Clone(true);
             float cost = MichePopulation.CalculateIndividualCost(candidate, patch.Biome, new SimulationCache(settings));
             var tree = new Miche(new MutationPressure(0));
@@ -601,7 +595,7 @@ public class RegisterNewSpeciesTests
             var results = new RunResults { Accounting = new PopulationAccounting() };
             results.AddNewMicheForPatch(patch, tree);
             won.Occupant = candidate;
-            results.AddPossibleMutation(candidate, new KeyValuePair<Patch, long>(patch, 1),
+            results.AddPossibleMutation(candidate, new KeyValuePair<Patch, double>(patch, 1),
                 RunResults.NewSpeciesType.FillNiche, parent);
             new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map).RunStep(results);
 
@@ -612,7 +606,7 @@ public class RegisterNewSpeciesTests
             {
                 AssertThat(results.GetPossibleSpeciesList()).IsEmpty();
                 AssertThat(won.Occupant).IsNull();
-                AssertThat(results.Accounting.Results[0].Opening).IsEqual((long)sample);
+                AssertThat(results.Accounting.Results[0].Opening).IsEqual(density);
                 return;
             }
 
@@ -637,31 +631,30 @@ public class RegisterNewSpeciesTests
         }
     }
 
-    [TestCase(6)]
-    [TestCase(60)]
-    public void FoundingCompetitionUsesResidentConcentrationForIntakeAndPrey(int sample)
+    [TestCase(0.125)]
+    [TestCase(6.0)]
+    public void FoundingCompetitionUsesResidentConcentrationForIntakeAndPrey(double density)
     {
         var world = CreateWorld();
         var patch = world.Map.CurrentPatch!;
         var parent = CreateParent(world);
         var rival = CreateParent(world);
         patch.AddSpecies(parent, 6);
-        patch.AddSpecies(rival, sample);
-        patch.CurrentSnapshot.DensityScale[rival] = 0.125 / sample;
+        patch.AddSpecies(rival, density);
         var cache = new SimulationCache(world.WorldSettings);
         var child = parent.Clone(true);
         var competition = new ResourceCompetition();
-        competition.SetFoundingDensity(parent, 4.5);
-        competition.SetFoundingDensity(child, 1.5);
-        competition.Opening.Add(rival, sample);
+        competition.Opening.Add(parent, 4.5);
+        competition.Opening.Add(child, 1.5);
+        competition.Opening.Add(rival, density);
         var food = new Miche(new MutationPressure(100));
         var prey = new Miche(new PredationEffectivenessPressure(rival, 8));
         competition.Prepare([food, prey], patch, cache);
         competition.Score(food, competition.Supplies[0], patch, cache, true);
         var claim = competition.Claims.Find(c => c.Species == rival);
-        AssertThat(claim.Limit).IsEqual(12.5);
-        AssertThat(competition.Supplies[1].Exposed).IsEqual(0L);
-        AssertThat(patch.GetSpeciesSimulationPopulation(rival)).IsEqual((long)sample);
+        AssertThat(claim.Limit).IsEqual(100 * density);
+        AssertThat(competition.Supplies[1].Exposed).IsEqual(density / 4);
+        AssertThat(patch.GetSpeciesSimulationPopulation(rival)).IsEqual(density);
     }
 
     [TestCase(true)]
@@ -677,7 +670,7 @@ public class RegisterNewSpeciesTests
         var tree = new Miche(new MutationPressure(abundant ? 100000 : 10)) { Occupant = parent };
         var results = new RunResults { Accounting = new PopulationAccounting() };
         results.AddNewMicheForPatch(patch, tree);
-        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, long>(patch, 50),
+        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, double>(patch, 50),
             RunResults.NewSpeciesType.FillNiche, parent, true);
         new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map).RunStep(results);
 
@@ -696,11 +689,71 @@ public class RegisterNewSpeciesTests
             {
                 AssertThat(row.Species).IsSame(candidate);
                 AssertThat(row.FoundingDensity!.Value).IsEqual(1.0);
-                AssertThat(row.Opening).IsEqual(5L);
+                AssertThat(row.Opening).IsEqual(1.0);
                 AssertThat(row.HoldsNiche).IsFalse();
                 AssertThat(row.Capacity).IsGreater(5L);
             }
         }
+    }
+
+    [TestCase(false, false)]
+    [TestCase(false, true)]
+    [TestCase(true, true)]
+    public void FailedWinnerCanFreeOneOriginalAlternative(bool survivingSibling, bool abundant)
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var parent = CreateParent(world);
+        patch.AddSpecies(parent, 100);
+        var failed = parent.Clone(true);
+        var sibling = parent.Clone(true);
+        var alternative = parent.Clone(true);
+        var settings = world.WorldSettings;
+        var root = new Miche(new MutationPressure(0));
+        var restored = new Miche(new MutationPressure(abundant ? 30000 : 1, failed)) { Occupant = parent };
+        var other = new Miche(new MutationPressure(0));
+        root.AddChild(restored);
+        root.AddChild(other);
+        var results = new RunResults { Accounting = new PopulationAccounting() };
+        results.AddNewMicheForPatch(patch, root);
+
+        restored.Occupant = failed;
+        var estimate = new KeyValuePair<Patch, double>(patch, 1000);
+        results.AddPossibleMutation(failed, estimate, RunResults.NewSpeciesType.FillNiche, parent);
+        if (survivingSibling)
+        {
+            other.Occupant = sibling;
+            results.AddPossibleMutation(sibling, estimate, RunResults.NewSpeciesType.FillNiche, parent);
+        }
+
+        foreach (var cell in new[] { alternative, parent.Clone(true) })
+        {
+            results.DeferFounder(patch.ID, new RunResults.FounderAlternative(parent, cell,
+                RunResults.NewSpeciesType.FillNiche, new Random(1), null));
+        }
+
+        new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map, null, true).RunStep(results);
+        AssertThat(restored.Occupant).IsSame(parent);
+        AssertThat(results.TakeFounderAlternatives(patch.ID)).IsNull();
+        AssertThat(results.Accounting.Rejections.Count).IsEqual(1);
+        AssertThat(results.Accounting.Sources.Count).IsEqual(2);
+        AssertThat(results.SpeciesHasResults(failed)).IsFalse();
+        AssertThat(results.GetPossibleSpeciesList().Count).IsEqual(abundant ? 1 : 0);
+        AssertThat(results.Accounting.FounderRechecks.Count).IsEqual(survivingSibling ? 0 : abundant ? 1 : 2);
+        if (!abundant)
+        {
+            AssertThat(results.Accounting.Results[0].Opening).IsEqual(100.0);
+            return;
+        }
+
+        var admitted = results.GetPossibleSpeciesList()[0];
+        AssertThat(admitted.Species).IsSame(survivingSibling ? sibling : alternative);
+        AssertThat(admitted.Minority).IsEqual(!survivingSibling);
+        var donor = results.Accounting.Results.Find(r => r.Species == parent);
+        var child = results.Accounting.Results.Find(r => r.Species == admitted.Species);
+        AssertThat(child.Opening).IsEqual(survivingSibling ? 25.0 : 1.0);
+        AssertThat(child.Opening + donor.Opening).IsEqual(100.0);
+        AssertThat(child.Capacity).IsGreater(child.Opening);
     }
 
     [TestCase]
@@ -719,7 +772,7 @@ public class RegisterNewSpeciesTests
         results.AddNewMicheForPatch(patch, leaf);
         var candidate = (Species)parent.Clone();
         leaf.Occupant = candidate;
-        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, long>(patch, 8),
+        results.AddPossibleMutation(candidate, new KeyValuePair<Patch, double>(patch, 8),
             RunResults.NewSpeciesType.SplitDueToMutation, parent);
 
         new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map, null, true).RunStep(results);
@@ -727,8 +780,8 @@ public class RegisterNewSpeciesTests
         AssertThat(results.SpeciesHasResults(candidate)).IsFalse();
         AssertThat(leaf.Occupant).IsSame(parent);
         AssertThat(results.Accounting.Results[0].Opening).IsEqual(100L);
-        AssertThat(results.Accounting.Results[0].Capacity).IsEqual(5L);
-        AssertThat(results.GetPopulationInPatch(parent, patch)).IsEqual(52L);
+        AssertThat(results.Accounting.Results[0].Capacity).IsBetween(5.49999, 5.50001);
+        AssertThat(results.GetPopulationInPatch(parent, patch)).IsBetween(29.12499, 29.12501);
         AssertThat(results.Accounting.Sources.Count).IsEqual(1);
         AssertThat(results.Accounting.Rejections.Count).IsEqual(1);
     }
@@ -745,7 +798,7 @@ public class RegisterNewSpeciesTests
         results.AddPopulationResultForSpecies(parent, patches[1], 20);
         results.AddMigrationResultForSpecies(parent, new SpeciesMigration(patches[0], patches[2], 8));
         results.AddMigrationResultForSpecies(parent, new SpeciesMigration(patches[1], patches[2], 12));
-        results.AddNewSpecies(child, new KeyValuePair<Patch, long>(patches[0], 15),
+        results.AddNewSpecies(child, new KeyValuePair<Patch, double>(patches[0], 15),
             RunResults.NewSpeciesType.SplitDueToMutation, parent, true);
         results.LimitMigrations();
         AssertThat(results.GetPopulationInPatch(parent, patches[0])).IsEqual(0L);
@@ -774,7 +827,7 @@ public class RegisterNewSpeciesTests
         foreach (var leaf in new[] { first, second })
         {
             leaf.Occupant = (Species)parent.Clone();
-            results.AddPossibleMutation(leaf.Occupant, new KeyValuePair<Patch, long>(patch, 1000),
+            results.AddPossibleMutation(leaf.Occupant, new KeyValuePair<Patch, double>(patch, 1000),
                 RunResults.NewSpeciesType.SplitDueToMutation, parent);
         }
 
@@ -799,7 +852,7 @@ public class RegisterNewSpeciesTests
         var config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings, 3);
         config.Results.AddNewMicheForPatch(patch, new Miche(new MutationPressure(0)));
         MichePopulation.Simulate(config, null, new Random(1));
-        AssertThat(config.Results.GetPopulationInPatch(parent, patch)).IsEqual(12L);
+        AssertThat(config.Results.GetPopulationInPatch(parent, patch)).IsEqual(100.0 / 64);
         AssertThat(patch.GetSpeciesSimulationPopulation(parent)).IsEqual(100L);
     }
 

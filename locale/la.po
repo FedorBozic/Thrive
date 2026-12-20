@@ -4027,6 +4027,10 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "[thrive:input]g_move_forward[/thrive:input],[thrive:input]g_move_left[/thrive:input],[thrive:input]g_move_backwards[/thrive:input],[thrive:input]g_move_right[/thrive:input] et mus movere. [thrive:input]g_fire_toxin[/thrive:input] conjicere [thrive:compound type=\"oxytoxy\"][/thrive:compound] si toxicum vacuole habes. [thrive:input]g_toggle_engulf[/thrive:input] modum absorbentem mutare. Despectum tuum cum muris rota ampliare aut minuere potes."
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4311,6 +4315,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "[thrive:input]g_move_forward[/thrive:input],[thrive:input]g_move_left[/thrive:input],[thrive:input]g_move_backwards[/thrive:input],[thrive:input]g_move_right[/thrive:input] et mus movere. [thrive:input]g_fire_toxin[/thrive:input] conjicere [thrive:compound type=\"oxytoxy\"][/thrive:compound] si toxicum vacuole habes. [thrive:input]g_toggle_engulf[/thrive:input] modum absorbentem mutare. Despectum tuum cum muris rota ampliare aut minuere potes."
 
@@ -4336,10 +4344,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "[thrive:input]g_move_forward[/thrive:input],[thrive:input]g_move_left[/thrive:input],[thrive:input]g_move_backwards[/thrive:input],[thrive:input]g_move_right[/thrive:input] et mus movere. [thrive:input]g_fire_toxin[/thrive:input] conjicere [thrive:compound type=\"oxytoxy\"][/thrive:compound] si toxicum vacuole habes. [thrive:input]g_toggle_engulf[/thrive:input] modum absorbentem mutare. Despectum tuum cum muris rota ampliare aut minuere potes."
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5450,6 +5454,13 @@ msgstr ""
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Movere ad Gradum Excitantem. In promptu cum semel satis mentis potentem habes (textus coporis generem cum axonibus)."
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -10320,3 +10331,7 @@ msgstr ""
 #, fuzzy
 #~ msgid "TARGET_TIME"
 #~ msgstr "Actores:"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."

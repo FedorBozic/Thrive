@@ -4418,6 +4418,10 @@ msgid "MAY"
 msgstr "Май"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Видове"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Изтриването не може да бъде отменено, сигурни ли сте, че искате да изтриете този запис?"
 
@@ -4731,6 +4735,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Натиснете бутона „Отмяна“ в редактора, ако допуснете грешка"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Микробен редактор"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "  {0}: Среща се в {1} от създанията, средно по {2}"
 
@@ -4756,10 +4764,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "  {0}: Среща се в {1} от създанията, средно по {2}"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Микробен етап"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6029,6 +6033,14 @@ msgstr "Характеристика"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Превключване на химичните съединения"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Характеристика"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Микроб"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12241,3 +12253,7 @@ msgstr "Отдалечаване"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Количеството зависи"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Микробен етап"

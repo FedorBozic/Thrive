@@ -109,7 +109,7 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             // Mutation pruning caches the aggregate avoidance score. Retaining every resident / variant
             // pair as well would grow the cache in proportion to the number of residents.
             var predationScore = cache.GetPredationScore(predator.Key, species, patch.Biome,
-                cachePair: species.AutoEvoAttemptCache == 0);
+                cachePair: species.AutoEvoAttemptCache == 0, preyDensity: cache.GetSpeciesPopulation(patch, species));
 
             // Count the local feeding window that adhesion closes. Large hunters still eat the
             // entire group, and hunters too small to eat even a solitary cell exert no pressure.

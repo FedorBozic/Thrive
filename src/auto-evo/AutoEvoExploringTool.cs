@@ -972,7 +972,7 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
             world.CurrentSpeciesCount,
             world.PatchSpeciesCountAverage.ToString("F2", CultureInfo.CurrentCulture),
             world.PatchSpeciesCountStandardDeviation.ToString("F2", CultureInfo.CurrentCulture),
-            world.TotalPopulation,
+            MicrobePopulation.FormatDensity(world.MeanDensity),
             world.SpeciesHistoryList.Last().Values.OrderByDescending(s => s.Population).First().FormattedNameBbCode,
             world.MicrobeSpeciesAverageHexSize.ToString("F2", CultureInfo.CurrentCulture));
 
@@ -1027,7 +1027,7 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
             worldsList.Select(w => w.PatchSpeciesCountAverage).CalculateAverageAndStandardDeviation();
 
         var (populationPerPatchAverage, populationPerPatchStandardDeviation) =
-            worldsList.Select(w => (double)w.TotalPopulation / w.PatchesCount).CalculateAverageAndStandardDeviation();
+            worldsList.Select(w => w.MeanDensity).CalculateAverageAndStandardDeviation();
 
         var (microbeSpeciesHexSizeAverage, microbeSpeciesHexSizeStandardDeviation) =
             worldsList.Select(w => w.MicrobeSpeciesAverageHexSize).CalculateAverageAndStandardDeviation();
@@ -1045,8 +1045,8 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
             speciesStillAliveStandardDeviation.ToString("F2", CultureInfo.CurrentCulture),
             speciesCountPerPatchAverage.ToString("F2", CultureInfo.CurrentCulture),
             speciesCountPerPatchStandardDeviation.ToString("F2", CultureInfo.CurrentCulture),
-            populationPerPatchAverage.ToString("F2", CultureInfo.CurrentCulture),
-            populationPerPatchStandardDeviation.ToString("F2", CultureInfo.CurrentCulture),
+            MicrobePopulation.FormatDensity(populationPerPatchAverage),
+            MicrobePopulation.FormatDensity(populationPerPatchStandardDeviation),
             microbeSpeciesHexSizeAverage.ToString("F2", CultureInfo.CurrentCulture),
             microbeSpeciesHexSizeStandardDeviation.ToString("F2", CultureInfo.CurrentCulture)));
 
@@ -1315,7 +1315,7 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
 
         public double PatchSpeciesCountStandardDeviation { get; private set; }
 
-        public long TotalPopulation { get; private set; }
+        public double MeanDensity { get; private set; }
 
         public double MicrobeSpeciesAverageHexSize { get; private set; }
 
@@ -1325,7 +1325,7 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
             CurrentSpeciesCount = SpeciesHistoryList.Last().Values.Count;
             (PatchSpeciesCountAverage, PatchSpeciesCountStandardDeviation) = GameProperties.GameWorld.Map.Patches.Values
                 .Select(p => p.SpeciesInPatch.Count).CalculateAverageAndStandardDeviation();
-            TotalPopulation = SpeciesHistoryList.Last().Values.Sum(s => s.Population);
+            MeanDensity = SpeciesHistoryList.Last().Values.Sum(s => s.Population);
 
             var microbeSpecies = SpeciesHistoryList.Last().Values.Select(s => s as MicrobeSpecies).WhereNotNull()
                 .ToList();

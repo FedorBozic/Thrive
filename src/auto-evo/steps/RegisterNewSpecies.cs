@@ -60,7 +60,7 @@ public class RegisterNewSpecies : IRunStep
                 continue;
 
             RunResults.PossibleSpecies? bestSpecies = null;
-            var bestPopulation = 0L;
+            double bestPopulation = 0;
 
             foreach (var species in modifiedSpecies)
             {

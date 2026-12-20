@@ -4241,6 +4241,10 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Zerstöre"
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4484,6 +4488,10 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Stoffwulchedichti"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
@@ -4506,10 +4514,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Trennti Zelle"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5598,6 +5602,13 @@ msgstr ""
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr "E grossi Welt z'ha chann d'Simulation verlangsame und isch nöd empfohle für langsameri PC."
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
 msgstr "E grossi Welt z'ha chann d'Simulation verlangsame und isch nöd empfohle für langsameri PC."
 
 #, fuzzy
@@ -9995,3 +10006,7 @@ msgstr ""
 #, fuzzy
 #~ msgid "WORLD_SEA_LEVEL_DEEP"
 #~ msgstr "{0}-{1}m unter em Meeresspiegel"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Trennti Zelle"

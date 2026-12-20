@@ -8,9 +8,9 @@ using SharedBase.Archive;
 /// </summary>
 public class SpeciesRecordLite : SpeciesRecord, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
-    public SpeciesRecordLite(long population, uint? mutatedPropertiesID,
+    public SpeciesRecordLite(double population, uint? mutatedPropertiesID,
         uint? splitFromID, Species? species) : base(population, mutatedPropertiesID, splitFromID)
     {
         if (species == null && (mutatedPropertiesID != null || splitFromID != null))
@@ -19,7 +19,7 @@ public class SpeciesRecordLite : SpeciesRecord, IArchivable
         Species = species;
     }
 
-    public SpeciesRecordLite(long population, Species species) : this(population, null, null, species)
+    public SpeciesRecordLite(double population, Species species) : this(population, null, null, species)
     {
     }
 
@@ -43,10 +43,10 @@ public class SpeciesRecordLite : SpeciesRecord, IArchivable
 
     public static SpeciesRecordLite ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
-        return new SpeciesRecordLite(reader.ReadInt64(), reader.ReadObjectOrNull<uint?>(),
+        return new SpeciesRecordLite(reader.ReadDouble(), reader.ReadObjectOrNull<uint?>(),
             reader.ReadObjectOrNull<uint?>(), reader.ReadObjectOrNull<Species>());
     }
 

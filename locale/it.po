@@ -4434,6 +4434,10 @@ msgid "MAY"
 msgstr "Maggio"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Cambia tipo di Membrana"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Eliminare questo salvataggio è un'operazione irreversibile. Non potrai recuperarlo. Sei sicuro di volerlo fare?"
 
@@ -4743,6 +4747,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Nell'editor, premi il tasto \"Annulla l'ultima azione\" per correggere eventuali errori"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Editor Microbico"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Statistiche dell'organismo"
 
@@ -4768,10 +4776,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "[b]Dati sulle membrane:[/b]"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Fase Microbica"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6088,6 +6092,14 @@ msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr ""
 "In questa sezione è riportato il bilancio totale (produzione - consumo) per ciascun composto.\n"
 "Ad esempio, per creare una cellula vegetale, il bilancio del glucosio deve essere abbastanza positivo."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Statistiche dell'organismo"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Fase Microbica"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12192,3 +12204,7 @@ msgstr "Zoom indietro"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". La produzione aumenta"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Fase Microbica"

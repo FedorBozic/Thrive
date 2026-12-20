@@ -64,7 +64,7 @@ public class SimulationCache
     private readonly Dictionary<int, float> cachedNominalStorage = new();
     private readonly Dictionary<int, float> cachedRotationSpeeds = new();
 
-    private readonly Dictionary<(int, int, IBiomeConditions), float> predationScores = new();
+    private readonly Dictionary<(int, int, IBiomeConditions, double), float> predationScores = new();
 
     private readonly Dictionary<ulong, ProcessSpeedInformation> cachedProcessSpeeds = new();
 
@@ -135,7 +135,7 @@ public class SimulationCache
     /// <summary>
     ///   Reads the original patch population for a replacement without modifying the patch's species collection.
     /// </summary>
-    public long GetSpeciesPopulation(Patch patch, Species species)
+    public double GetSpeciesPopulation(Patch patch, Species species)
     {
         if (speciesReplacements != null)
         {
@@ -730,7 +730,7 @@ public class SimulationCache
     }
 
     public float GetPredationScore(Species predatorSpecies, Species preySpecies, BiomeConditions biomeConditions,
-        bool cachePair = true)
+        bool cachePair = true, double preyDensity = 0)
     {
         predatorSpecies = ResolveSpecies(predatorSpecies);
         preySpecies = ResolveSpecies(preySpecies);
@@ -774,17 +774,17 @@ public class SimulationCache
                 }
             }
 
-            return CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions);
+            return CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions, preyDensity);
         }
 
         var key = (MicrobeSpecies: GetSpeciesCacheKey(predatorSpecies), GetSpeciesCacheKey(preySpecies),
-            biomeConditions);
+            biomeConditions, preyDensity);
 
         ref var score = ref CollectionsMarshal.GetValueRefOrNullRef(predationScores, key);
         if (!Unsafe.IsNullRef(ref score))
             return score;
 
-        var calculatedScore = CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions);
+        var calculatedScore = CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions, preyDensity);
         predationScores.Add(key, calculatedScore);
         return calculatedScore;
     }
@@ -1693,7 +1693,8 @@ public class SimulationCache
             mucocystsScore, pullingCiliaModifier);
     }
 
-    private float CalculatePredationScore(Species predatorSpecies, Species preySpecies, BiomeConditions biomeConditions)
+    private float CalculatePredationScore(Species predatorSpecies, Species preySpecies,
+        BiomeConditions biomeConditions, double preyDensity)
     {
         var noPredationScore = 0.0f;
 
@@ -1778,7 +1779,12 @@ public class SimulationCache
         var preyRotationSpeed = GetRotationSpeedForSpecies(preySpecies);
         var preyEnergyBalance = GetEnergyBalanceForSpecies(preySpecies, biomeConditions);
         var preyOsmoregulationCost = preyEnergyBalance.Osmoregulation;
-        var preyIndividualCost = MichePopulation.CalculateIndividualCost(preySpecies, biomeConditions, this);
+
+        // Tracking a particular prey helps most when encounters are sparse. Use the opening
+        // density and bound the bonus even for an extremely rare or hypothetical variant.
+        float trackingBonus = hasChemoreceptor ?
+            Constants.AUTO_EVO_CHEMORECEPTOR_PREDATION_VARIABLE_MODIFIER /
+            (float)Math.Sqrt(1 + preyDensity / Constants.INITIAL_SPECIES_POPULATION) : 0;
 
         var toxicity = predatorToolScores.AverageToxicity;
         var predatorSlimeJetScore = predatorToolScores.SlimeJetScore;
@@ -1861,7 +1867,7 @@ public class SimulationCache
         var catchScore = CalculateCatchScores(canDigestPrey, in predatorToolScores, predatorSpeed, preySpeed,
             slowedProportion, slowedPreySpeed, predatorSprintSpeed, predatorSprintTime, preySprintSpeed,
             slowedPreySprintSpeed, preySprintTime, predatorSlimeSpeed, preySlimeSpeed, predatorRotationModifier,
-            hasChemoreceptor, preyIndividualCost, activityScore, focusScore, preyRotationModifier,
+            hasChemoreceptor, trackingBonus, activityScore, focusScore, preyRotationModifier,
             preyOpportunismScore, preyFocusScore, out var accidentalCatchScore);
 
         pilusScore = CalculatePhysicalPredationScores(in predatorData, in preyData, in predatorToolScores,
@@ -1877,7 +1883,7 @@ public class SimulationCache
             Opportunism: preyOpportunismScore);
         var predatorToxinBehaviour = (Opportunism: opportunismScore, Activity: activityScore, Focus: focusScore);
         var toxinEncounter = (HitProportion: hitProportion, PredatorRotationModifier: predatorRotationModifier,
-            PreyRotationModifier: preyRotationModifier, PreyIndividualCost: preyIndividualCost);
+            PreyRotationModifier: preyRotationModifier, TrackingBonus: trackingBonus);
         var (damagingToxinScore, preyDamagingToxinScore) = CalculateToxinScores(in predatorData, in preyData,
             in predatorToxins, in preyToxins, in inhibitedEnergy, in preyToxinBehaviour, in predatorToxinBehaviour,
             in toxinEncounter);
@@ -1926,7 +1932,7 @@ public class SimulationCache
         in (float Fear, float Aggression, float Opportunism) preyBehaviour,
         in (float Opportunism, float Activity, float Focus) predatorBehaviour,
         in (float HitProportion, float PredatorRotationModifier, float PreyRotationModifier,
-            float PreyIndividualCost) encounter)
+            float TrackingBonus) encounter)
     {
         var damagingToxinScore = CalculateBaseToxinDamage(in predatorToxins, preyData.OxygenUsingOrganellesCount,
             inhibitedEnergy.PreyProduction, inhibitedEnergy.PreyOsmoregulationCost);
@@ -1960,8 +1966,7 @@ public class SimulationCache
             if (predatorData.HasChemoreceptor)
             {
                 damagingToxinScore *= Constants.AUTO_EVO_CHEMORECEPTOR_PREDATION_BASE_MODIFIER;
-                damagingToxinScore *= 1 + Constants.AUTO_EVO_CHEMORECEPTOR_PREDATION_VARIABLE_MODIFIER
-                    * float.Sqrt(encounter.PreyIndividualCost);
+                damagingToxinScore *= 1 + encounter.TrackingBonus;
             }
 
             // Active hunting is more effective for active species
@@ -2094,7 +2099,7 @@ public class SimulationCache
         float predatorSpeed, float preySpeed, float slowedProportion, float slowedPreySpeed, float predatorSprintSpeed,
         float predatorSprintTime, float preySprintSpeed, float slowedPreySprintSpeed, float preySprintTime,
         float predatorSlimeSpeed, float preySlimeSpeed, float predatorRotationModifier, bool hasChemoreceptor,
-        float preyIndividualCost, float activityScore, float focusScore, float preyRotationModifier,
+        float trackingBonus, float activityScore, float focusScore, float preyRotationModifier,
         float preyOpportunismScore, float preyFocusScore, out float accidentalCatchScore)
     {
         var pilusScore = predatorToolScores.PilusScore;
@@ -2149,10 +2154,7 @@ public class SimulationCache
             if (hasChemoreceptor)
             {
                 catchScore *= Constants.AUTO_EVO_CHEMORECEPTOR_PREDATION_BASE_MODIFIER;
-
-                // Uses crude estimate of population density assuming same energy capture
-                catchScore *= 1 + Constants.AUTO_EVO_CHEMORECEPTOR_PREDATION_VARIABLE_MODIFIER
-                    * float.Sqrt(preyIndividualCost);
+                catchScore *= 1 + trackingBonus;
             }
 
             // Active hunting is more effective for active species

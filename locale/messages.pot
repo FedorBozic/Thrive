@@ -5776,6 +5776,10 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+#: ../src/microbe_stage/gui/MicrobePopulation.cs:23
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr ""
+
 #: ../src/thriveopedia/pages/ThriveopediaWikiRootPage.tscn:61
 msgid "MECHANICS_BUTTON"
 msgstr ""
@@ -5988,11 +5992,11 @@ msgstr ""
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr ""
 
-#: ../src/microbe_stage/gui/MicrobePopulation.cs:9
+#: ../src/microbe_stage/gui/MicrobePopulation.cs:8
 msgid "MICROBE_CELL_DENSITY"
 msgstr ""
 
-#: ../src/microbe_stage/gui/MicrobePopulation.cs:27
+#: ../src/microbe_stage/gui/MicrobePopulation.cs:36
 msgid "MICROBE_CELL_DENSITY_TOOLTIP"
 msgstr ""
 
@@ -6118,6 +6122,10 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#: ../src/microbe_stage/gui/MicrobePopulation.cs:18
+msgid "MICROBE_MEAN_DENSITY"
+msgstr ""
+
 #: ../src/auto-evo/AutoEvoExploringTool.cs:1000
 #: ../src/auto-evo/AutoEvoExploringTool.cs:1086
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
@@ -6128,7 +6136,7 @@ msgstr ""
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:853
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:840
 msgid "MICROBE_MIGRATION_DENSITY"
 msgstr ""
 
@@ -6146,16 +6154,12 @@ msgstr ""
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr ""
 
-#: ../src/microbe_stage/gui/MicrobePopulation.cs:41
+#: ../src/microbe_stage/gui/MicrobePopulation.cs:50
 msgid "MICROBE_RENEWABLE_SUPPORT"
 msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:1032
 msgid "MICROBE_RIPPLE_EFFECT"
-msgstr ""
-
-#: ../src/microbe_stage/gui/MicrobePopulation.cs:14
-msgid "MICROBE_SAMPLED_CELLS"
 msgstr ""
 
 #: ../src/thriveopedia/pages/ThriveopediaSpeciesInfoPage.cs:134
@@ -6246,7 +6250,7 @@ msgstr ""
 msgid "MIGRATION_STATUS_DESTINATION_NOT_SELECTED"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:853
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:840
 msgid "MIGRATION_STATUS_TEXT"
 msgstr ""
 
@@ -7680,6 +7684,14 @@ msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1089
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MicrobePopulation.cs:24
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:621
+msgid "ORGANISM_DENSITY_UNIT"
 msgstr ""
 
 #: ../src/microbe_stage/OrganismStatisticsPanel.cs:288

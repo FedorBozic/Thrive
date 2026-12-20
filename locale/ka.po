@@ -4065,6 +4065,10 @@ msgstr "დაუშვებელია {0}-ზე მეტი მონა�
 msgid "MAY"
 msgstr "მაისი"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "მემბრანის ტიპის შეცვლა"
+
 msgid "MECHANICS_BUTTON"
 msgstr "მექანიკა"
 
@@ -4316,6 +4320,10 @@ msgstr "მოათავსეთ შოლტის ან ლორწოს
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "იმას, სად მოათავსებთ ნაწილებს, აქვს მნიშვნელობა. თქვენი უჯრედის ფორმა განსაზღვრავს მის გავლენას თქვენი გადაადგილების და მობრუნების სიჩქარეზე."
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "მიკრობის რედაქტორი"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: აღმოჩენილია {1} სახეობაში"
 
@@ -4338,10 +4346,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "მიკრობების მოძრაობის ტალღური ეფექტი"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "მიკრობის ფაზა"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5470,6 +5474,14 @@ msgstr "ორგანიზმის სტატისტიკები"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "რამდენი ჟანგბადისგან მიღებული ზიანის ატანა შეუძლია თქვენს სახეობას დამაზიანებელი ეფექტების გამოჩნებამდე. თუ იმყოფებით ბიომში, რომელიც თქვენს გამძლეობასთან შედარებით მეტიმეტად ბევრ ჟანგბადს შეიცავს, თქვენ უარყოფით ეფექტებს მიიღებთ."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "ორგანიზმის სტატისტიკები"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "მიკრობების რაოდენობა:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -10176,3 +10188,7 @@ msgstr "დაპატარავება"
 #, fuzzy
 #~ msgid "WIKI_THERMOSYNTHESIS"
 #~ msgstr "თერმოსინთეზი"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "მიკრობის ფაზა"

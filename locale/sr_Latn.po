@@ -4315,6 +4315,10 @@ msgid "MAY"
 msgstr ""
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Vrste Membrana"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "populacija:"
 
@@ -4603,6 +4607,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Pritisnite dugme poništi u uređivaču da biste ispravili grešku"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Učitavanje Uređivača Mikroba"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Statistika Organizma"
 
@@ -4629,10 +4637,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Statistika Organizma"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Zona: {0}"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5821,6 +5825,14 @@ msgstr "Statistika Organizma"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Dodajte novo vezivanje tastera"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Statistika Organizma"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Zona: {0}"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11473,3 +11485,7 @@ msgstr "Odzumirati"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Stopa skalira se"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Zona: {0}"

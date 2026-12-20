@@ -225,8 +225,22 @@ def ratio(part, total):
     return part / total if total else 0
 
 
-def selected_cells(initial, capacity, killed):
-    """Independently reconstruct the version 1 transition, before migration and player adjustments."""
+def density_step(initial, capacity, killed):
+    """Reconstruct selection independently, before removing numerical dust."""
+    surviving = initial - killed
+    if surviving <= 0:
+        return 0
+    if capacity <= surviving:
+        return capacity + 0.25 * (surviving - capacity)
+    potential, space = 2.0 * surviving, capacity - surviving
+    return surviving + potential * space / (potential + space)
+
+
+def selected_cells(initial, capacity, killed, continuous=False):
+    """Version 1 is retained only for replay of archived experiments."""
+    if continuous:
+        density = density_step(initial, capacity, killed)
+        return density if density > 1e-12 else 0
     if initial <= 0:
         return 0
     if capacity > initial:
@@ -242,9 +256,10 @@ def demographic_metrics(ledger, previous, previous_density=None):
     """Verify opening cohorts against local donors, before player adjustments and migrations."""
     counts = dict(demographicSteps=0, demographicErrors=0, births=0, deaths=0, founderCells=0,
                   capacity=0, aboveCapacity=0, vacantCapacity=0, ineligibleEnergy=0, limitedFounders=0)
-    if not ledger or ledger.get("DemographyVersion") != 1:
+    if not ledger or ledger.get("DemographyVersion") not in (1, 2):
         return counts
 
+    continuous = ledger["DemographyVersion"] == 2
     counts.update(demographicSteps=1, limitedFounders=sum(r["InsufficientFounders"] for r in ledger["Rejections"]))
     donors, openings = {}, {}
     concentrations, discrete = {}, set()
@@ -258,7 +273,7 @@ def demographic_metrics(ledger, previous, previous_density=None):
         else:
             key = (patch, parent)
             counts["founderCells"] += initial
-            counts["demographicErrors"] += outcome["Previous"] != 0 or initial < 5
+            counts["demographicErrors"] += outcome["Previous"] != 0 or (initial <= 0 if continuous else initial < 5)
         openings[key] = openings.get(key, 0) + initial
         density = outcome.get("FoundingDensity")
         if density is None:
@@ -267,7 +282,7 @@ def demographic_metrics(ledger, previous, previous_density=None):
             concentrations[key] = concentrations.get(key, 0.0) + density
             counts["demographicErrors"] += (
                 not math.isfinite(density) or density < 0 or
-                initial != (max(5, math.ceil(density)) if density else 0) or
+                initial != (density if continuous else max(5, math.ceil(density)) if density else 0) or
                 (parent is not None and (density <= 0 or amount <= 0 or
                                          outcome["Energy"] * 1.00001 < density * outcome["Cost"])))
         counts["births"] += births
@@ -278,14 +293,16 @@ def demographic_metrics(ledger, previous, previous_density=None):
         if not outcome["Eligible"]:
             counts["ineligibleEnergy"] += outcome["Energy"]
         killed = outcome.get("Killed", 0)
-        expected = selected_cells(initial, capacity, killed)
+        expected = selected_cells(initial, capacity, killed, continuous)
         counts["demographicErrors"] += (
-            min(initial, capacity, amount, births, deaths) < 0 or amount != initial + births - deaths or
-            not 0 <= killed <= deaths or (births > 0 and deaths > killed) or
+            min(initial, capacity, amount, births, deaths) < 0 or not math.isclose(amount, initial + births - deaths, abs_tol=1e-12) or
+            not 0 <= killed <= deaths or (births > 1e-12 and deaths > killed + 1e-12) or
             outcome["Founder"] != (parent is not None) or
-            (not outcome["Eligible"] and capacity != 0) or amount != expected)
-    # A wild founding family can change its numerical resolution. Reconcile its total
-    # concentration against the independent opening snapshot, including a displaced parent.
+            (not outcome["Eligible"] and capacity != 0) or not math.isclose(amount, expected, abs_tol=1e-12))
+    # Reconcile each donor family against the independent opening, including displaced parents.
+    if continuous:
+        counts["demographicErrors"] += sum(
+            not math.isclose(v, donors.get(k, 0), abs_tol=1e-12) for k, v in concentrations.items())
     counts["demographicErrors"] += len(concentrations.keys() & discrete)
     counts["demographicErrors"] += len(concentrations.keys() - donors.keys())
     counts["demographicErrors"] += sum(openings.get(k, 0) != donors.get(k, 0)
@@ -377,12 +394,13 @@ def predation_metrics(ledger):
     counts = dict(predationSteps=0, predationErrors=0, preyKilled=0, biomassEaten=0, preyEnergy=0,
                   huntedCohorts=0, sharedCatches=0, exposedPrey=0, founderKills=0,
                   hunters=0, majorityHunters=0, supportedHunters=0, viableHunters=0)
-    if not ledger or ledger.get("PredationVersion") not in (1, 2):
+    if not ledger or ledger.get("PredationVersion") not in (1, 2, 3):
         return counts
 
     consumers = {}
     counts["predationSteps"] = 1
-    yield_per_mass = 0.96 if ledger["PredationVersion"] == 2 else 0.32
+    continuous = ledger["PredationVersion"] == 3
+    yield_per_mass = 0.96 if ledger["PredationVersion"] >= 2 else 0.32
     outcomes = {(r["Patch"], r["ID"], r["Founder"]): r for r in ledger["Outcomes"]}
     seen = set()
     for source in ledger["Budgets"]:
@@ -400,15 +418,16 @@ def predation_metrics(ledger):
         if source["Available"] > 0 and unit > 0 and demand > 0:
             available = source["Available"] if ledger["PredationVersion"] == 1 else exposed * unit
             encounters = exposed * (demand / (available + demand))
-            expected = min(math.floor(encounters + 0.5), math.floor(demand / unit))
+            expected = encounters if continuous else min(math.floor(encounters + 0.5), math.floor(demand / unit))
         energy = math.fsum(a["Energy"] for a in awards)
         prey = outcome.get("Opening", 0)
         density = outcome.get("FeedingDensity", outcome.get("FoundingDensity"))
         if density is not None:
             prey = min(prey, density)
         counts["predationErrors"] += (
-            not source["IsPrey"] or key in seen or exposed != int(prey) // 4 or
-            not 0 <= killed <= exposed or killed != expected or killed != outcome.get("Killed", 0) or
+            not source["IsPrey"] or key in seen or exposed != (prey / 4 if continuous else int(prey) // 4) or
+            not 0 <= killed <= exposed or not math.isclose(killed, expected, rel_tol=1e-6) or
+            killed != outcome.get("Killed", 0) or
             killed > outcome.get("Deaths", 0) or demand < 0 or
             not math.isclose(unit, yield_per_mass * hunt["Biomass"], rel_tol=1e-5) or
             not math.isclose(source["Available"], exposed * unit, rel_tol=1e-5) or
@@ -434,7 +453,7 @@ def predation_metrics(ledger):
         hunter = outcomes[key]
         counts["hunters"] += 1
         counts["majorityHunters"] += 2 * received >= hunter["Energy"]
-        counts["viableHunters"] += received >= 5 * hunter["Cost"]
+        counts["viableHunters"] += received > 0 if continuous else received >= 5 * hunter["Cost"]
         counts["supportedHunters"] += received >= hunter["Opening"] * hunter["Cost"]
 
     counts["predationErrors"] += sum(k not in seen and r["Killed"] != 0 for k, r in outcomes.items())
@@ -562,7 +581,7 @@ def access_metrics(ledger):
 
 
 # The lab estimates material released during selection only. The stock and food ledgers
-# remain independent. Check the rates, integer census and mass balance from raw observations.
+# remain independent. Check the rates, local density and mass balance from raw observations.
 ORGANIC_RATES = dict(Turnover=0.10, Leakage=0.02, Ingestion=0.70, Soluble=0.35)
 ORGANIC_TREATMENTS = {
     "Reference": ORGANIC_RATES,
@@ -575,22 +594,28 @@ ORGANIC_TREATMENTS = {
 }
 
 
-def balanced_flux(flux, rates, opening, capacity, killed, closing):
+def balanced_flux(flux, rates, opening, capacity, killed, closing, continuous=False):
     """Reconstruct overlapping losses without counting the viability cutoff as mortality."""
     mass = flux["UnitMass"]
     if not math.isfinite(mass) or mass <= 0 or not 0 <= killed <= opening or capacity < 0:
         return False
-    if closing != selected_cells(opening, capacity, killed):
+    if not math.isclose(closing, selected_cells(opening, capacity, killed, continuous), abs_tol=1e-12):
         return False
-    # Recruits are independent of mortality. A growing small cohort can still fall below five.
-    vacancies = max(0, capacity - opening)
-    potential = 2.0 * opening
-    recruits = math.ceil(potential * vacancies / (potential + vacancies)) if vacancies else 0
-    shortfall = (max(0, opening - capacity) + 1) // 2
-    cutoff = opening + recruits - shortfall - killed - closing
-    if not 0 <= cutoff < 5 or (cutoff and closing):
-        return False
-    supported = min(capacity, closing, opening - shortfall - killed)
+    if continuous:
+        raw = density_step(opening, capacity, killed)
+        recruits = max(0, raw - (opening - killed))
+        shortfall = max(0, opening - killed - raw)
+        cutoff = raw if raw <= 1e-12 else 0
+        supported = min(capacity, closing, opening - killed)
+    else:
+        vacancies = max(0, capacity - opening)
+        potential = 2.0 * opening
+        recruits = math.ceil(potential * vacancies / (potential + vacancies)) if vacancies else 0
+        shortfall = (max(0, opening - capacity) + 1) // 2
+        cutoff = opening + recruits - shortfall - killed - closing
+        if not 0 <= cutoff < 5 or (cutoff and closing):
+            return False
+        supported = min(capacity, closing, opening - shortfall - killed)
     turnover = supported * rates["Turnover"]
     leakage = supported * rates["Leakage"] * mass
     residue = killed * (1 - rates["Ingestion"]) * mass
@@ -607,18 +632,25 @@ def balanced_flux(flux, rates, opening, capacity, killed, closing):
                         rel_tol=1e-8, abs_tol=1e-9)
 
 
-def organic_metrics(ledger, patches=None):
+def player_protection(ledger, player):
+    # Older histories only recorded the player census adjustment and deposited all provisional debris.
+    return {(r["Patch"], player, False): r for r in ledger.get("Adjustments", []) if "ProtectedDeaths" in r}
+
+
+def organic_metrics(ledger, patches=None, player=None):
     """Match each material observation to one accepted cohort, including rebound founder IDs."""
     totals = dict(organicSteps=0, organicErrors=0, organicCohorts=0, openingMass=0, selectedMass=0,
                   production=0, grossBirths=0, grossDeaths=0, turnoverMass=0, shortfallMass=0,
                   thresholdMass=0, ingestedMass=0, grazingResidue=0, leakage=0, dissolved=0,
-                  particulate=0, organicRelease=0)
+                  particulate=0, organicRelease=0, protectedDeaths=0, protectedMass=0)
     if not ledger or "OrganicMatter" not in ledger:
         return totals
     material = ledger["OrganicMatter"]
     if material["Version"] != 1 or material["Rates"] != ORGANIC_RATES:
         raise ValueError("Unsupported organic matter accounting")
     totals["organicSteps"] = 1
+    protection = player_protection(ledger, player)
+    totals["organicErrors"] += sum("ProtectedDeaths" in r for r in ledger.get("Adjustments", [])) - len(protection)
     outcomes = {(r["Patch"], r["ID"], r["Founder"]): r for r in ledger["Outcomes"]}
     totals["organicErrors"] += len(ledger["Outcomes"]) - len(outcomes)
     for record in material["Cohorts"]:
@@ -629,18 +661,37 @@ def organic_metrics(ledger, patches=None):
             continue
         flux = record["Flux"]
         opening, capacity, killed, closing = (row[k] for k in ("Opening", "Capacity", "Killed", "Population"))
-        if not balanced_flux(flux, material["Rates"], opening, capacity, killed, closing):
+        if not balanced_flux(flux, material["Rates"], opening, capacity, killed, closing,
+                             ledger.get("DemographyVersion") == 2):
             totals["organicErrors"] += 1
             continue
         mass = flux["UnitMass"]
-        parts = dict(organicCohorts=1, openingMass=opening * mass, selectedMass=closing * mass,
+        saved = 0
+        dissolved, particulate = flux["Dissolved"], flux["Particulate"]
+        if change := protection.pop(key, None):
+            # Check the protected share separately from the provisional award and the later settling census.
+            strength = change["Strength"]
+            decline = change["Previous"] - change["Selected"]
+            saved = min(max(0, decline), flux["ShortfallDeaths"]) * (1 - strength)
+            withheld = saved * mass * material["Rates"]["Soluble"]
+            particles = saved * mass - withheld
+            adjusted = change["Selected"] + saved if decline > 0 else change["Previous"] - decline * strength
+            expected = dict(ProtectedDeaths=saved, WithheldDissolved=withheld,
+                            WithheldParticulate=particles, Adjusted=adjusted)
+            if not 0 <= strength <= 1 or any(not math.isclose(change[k], v, abs_tol=1e-12)
+                                             for k, v in expected.items()):
+                totals["organicErrors"] += 1
+            dissolved -= withheld
+            particulate -= particles
+        deaths = flux["ShortfallDeaths"] - saved
+        parts = dict(organicCohorts=1, openingMass=opening * mass, selectedMass=(closing + saved) * mass,
+                     protectedDeaths=saved, protectedMass=saved * mass,
                      grossBirths=flux["Recruits"] + flux["Replacements"],
-                     grossDeaths=killed + flux["ShortfallDeaths"] + flux["Replacements"],
+                     grossDeaths=killed + deaths + flux["Replacements"],
                      production=flux["Production"], turnoverMass=flux["Replacements"] * mass,
-                     shortfallMass=flux["ShortfallDeaths"] * mass, thresholdMass=flux["BelowThreshold"] * mass,
+                     shortfallMass=deaths * mass, thresholdMass=flux["BelowThreshold"] * mass,
                      ingestedMass=flux["Ingested"], grazingResidue=flux["GrazingResidue"], leakage=flux["Leakage"],
-                     dissolved=flux["Dissolved"], particulate=flux["Particulate"],
-                     organicRelease=flux["Dissolved"] + flux["Particulate"])
+                     dissolved=dissolved, particulate=particulate, organicRelease=dissolved + particulate)
         if row.get("FoundingDensity") is not None and opening:
             scale = row["FoundingDensity"] / opening
             parts = {k: v if k == "organicCohorts" else v * scale for k, v in parts.items()}
@@ -650,12 +701,19 @@ def organic_metrics(ledger, patches=None):
             patch = patches.setdefault(key[0], dict.fromkeys(parts, 0))
             for field, amount in parts.items():
                 patch[field] += amount
-    totals["organicErrors"] += len(outcomes)
+    totals["organicErrors"] += len(outcomes) + len(protection)
     return totals
+
+
+def valid_capacity(capacity, expected, continuous):
+    if continuous:
+        return math.isclose(capacity, expected, rel_tol=1e-5, abs_tol=1e-12)
+    return capacity - 0.001 <= expected <= capacity + 1.001
 
 
 def organic_trials(folder, recovery):
     """Reconcile material for all seven treatments against the unmodified recovery control."""
+    continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "organic.json").read_text(encoding="utf-8"))
     seen = set()
     result = []
@@ -668,7 +726,7 @@ def organic_trials(folder, recovery):
         step = recovery[index]
         flux = trial["Flux"]
         if not balanced_flux(flux, trial["Rates"], step["Opening"], step["Capacity"],
-                             step["Killed"], step["Selected"]):
+                             step["Killed"], step["Selected"], continuous):
             raise ValueError(f"Unbalanced organic material in {folder}")
         result.append(dict(**step, Treatment=name, **flux))
     if len(seen) != len(recovery) * len(ORGANIC_TREATMENTS):
@@ -1063,10 +1121,12 @@ def nutrient_metrics(sample, previous_water, reservoirs):
     costs = indexed(ledger["Cohorts"])
     outcomes = indexed(accounting["Outcomes"])
     material = indexed(accounting["OrganicMatter"]["Cohorts"])
+    protection = player_protection(accounting, sample.get("Player"))
     if costs.keys() != outcomes.keys() or costs.keys() != material.keys():
         raise ValueError("Inconsistent nutrient cohorts")
     for key, cost in costs.items():
         row, outcome, flux = rows[key[0]], outcomes[key], material[key]["Flux"]
+        saved = protection.get(key, {}).get("ProtectedDeaths", 0)
         rate = cost["FeasibleAmmoniaPerSecond"]
         prices = {"N": cost["AmmoniaCost"], "P": cost["PhosphateCost"]}
         mass = flux["UnitMass"]
@@ -1091,9 +1151,9 @@ def nutrient_metrics(sample, previous_water, reservoirs):
             row["living" + element] += cell * outcome["Opening"]
             row["recruit" + element] += cell * recruits
             row["replacement" + element] += cell * turnover
-            row["selected" + element] += cell * outcome["Population"]
+            row["selected" + element] += cell * (outcome["Population"] + saved)
             row["cutoff" + element] += cell * flux["BelowThreshold"]
-            row["debris" + element] += cell * (flux["ShortfallDeaths"] + turnover + flux["GrazingResidue"] / mass)
+            row["debris" + element] += cell * (flux["ShortfallDeaths"] - saved + turnover + flux["GrazingResidue"] / mass)
             row["prey" + element] += cell * flux["Ingested"] / mass
             row["leakage" + element] += cell * flux["Leakage"] / mass
 
@@ -1241,10 +1301,11 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
                   moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0,
                   **demographic_metrics(ledger, previous, previous_density),
                   **competition_metrics(ledger), **resource_metrics(ledger), **predation_metrics(ledger),
-                  **access_metrics(ledger), **organic_metrics(ledger, organic_patches))
+                  **access_metrics(ledger), **organic_metrics(ledger, organic_patches, sample.get("Player")))
     if not ledger:
         return counts
 
+    continuous = ledger.get("DemographyVersion") == 2
     counts.update(audited=1, rejectedFounders=len(ledger["Rejections"]))
     expected, energy = {}, {}
     for source in ledger["Budgets"]:
@@ -1260,7 +1321,7 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
 
     for result in ledger["Outcomes"]:
         key = (result["Patch"], result["ID"])
-        amount = result["Population"]
+        amount = result["SettledDensity"] if continuous else result["Population"]
         expected[key] = expected.get(key, 0) + amount
         received = energy.pop((*key, result["Founder"]), 0)
         if not math.isclose(received, result["Energy"], rel_tol=1e-5, abs_tol=1e-5):
@@ -1271,6 +1332,10 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
             counts["acceptedFounders"] += 1
         # Some existing cells survive above capacity for a time. Only the supported part is funded.
         supported = result.get("Capacity", amount)
+        if continuous:
+            capacity = received / result["Cost"] if result["Eligible"] and result["Cost"] > 0 else 0
+            counts["energyErrors"] += not math.isclose(supported, capacity, rel_tol=1e-5, abs_tol=1e-12)
+            continue
         # A five-member sample can stand for less than one cell/µL. Verify the exception
         # independently from the previous census, before splitting or migration.
         required = supported
@@ -1296,6 +1361,7 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
         counts["populationErrors"] += expected.get(key, 0) != change["Selected"]
         expected[key] = change["Adjusted"]
     fractional = {}
+    departures = expected.copy()
     for move in ledger["Transfers"]:
         source, target = (move["From"], move["ID"]), (move["To"], move["ID"])
         moved = move["Moved"]
@@ -1303,6 +1369,18 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
         counts["limitedMoves"] += moved < move["Requested"]
         counts["preventedOverdraft"] += move["Requested"] - moved
         counts["migrated"] += moved
+        if continuous:
+            available = departures.get(source, 0)
+            limit = move.get("DepartureLimit", 0)
+            allowed = min(limit, available * 0.1) if limit else min(move["Requested"], available)
+            delivery = move["Delivery"]
+            counts["populationErrors"] += (
+                not 0 < delivery <= 1 or not math.isclose(available, move["Available"], abs_tol=1e-12) or
+                not math.isclose(moved, allowed, abs_tol=1e-12))
+            departures[source] = available - moved
+            expected[source] = expected.get(source, 0) - moved
+            expected[target] = expected.get(target, 0) + moved * delivery
+            continue
         if move.get("DepartureLimit", 0) > 0:
             # The donor's sample is reweighted. Only an occupied source may add new representatives.
             counts["populationErrors"] += moved != (move["Requested"] if move["Available"] > 0 else 0)
@@ -1314,6 +1392,19 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
             counts["populationErrors"] += not 0 <= moved <= min(move["Available"], move["Requested"])
             expected[source] = expected.get(source, 0) - moved
         expected[target] = expected.get(target, 0) + moved
+    if continuous:
+        transfers = [m for m in ledger["Transfers"] if m["Moved"]]
+        actual = ledger["DensityTransfers"]
+        counts["populationErrors"] += abs(len(transfers) - len(actual))
+        # Reservation and application can enumerate species in different orders.
+        def route(move):
+            return move["ID"], move["From"], move["To"]
+
+        for move, row in zip(sorted(transfers, key=route), sorted(actual, key=route)):
+            counts["populationErrors"] += (
+                any(move[k] != row[k] for k in ("From", "To", "ID", "Delivery")) or
+                not math.isclose(move["Moved"], row["Departed"], abs_tol=1e-12) or
+                not math.isclose(move["Moved"] * move["Delivery"], row["Arrived"], abs_tol=1e-12))
     if fractional:
         observed_density = {(p["ID"], int(k)): n for p in sample["Patches"] for k, n in p["Density"].items()}
         for row in ledger["DensityTransfers"]:
@@ -1331,8 +1422,14 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
                 not math.isclose(observed_density.get(target, 0), row["Previous"] + arrived, abs_tol=1e-12))
         counts["populationErrors"] += len(fractional)
     observed = {(p["ID"], int(k)): n for p in sample["Patches"] for k, n in p["Population"].items()}
-    counts["populationErrors"] += sum(expected.get(k, 0) != observed.get(k, 0) or expected.get(k, 0) < 0
+    counts["populationErrors"] += sum(not math.isclose(expected.get(k, 0), observed.get(k, 0), abs_tol=1e-12)
+                                      or expected.get(k, 0) < -1e-12
                                       for k in expected.keys() | observed.keys())
+    if continuous:
+        for key in ("capacity", "aboveCapacity", "vacantCapacity", "births", "deaths", "founderCells",
+                    "preyKilled", "founderKills", "exposedPrey", "nonOccupantCapacity", "migrated",
+                    "preventedOverdraft"):
+            counts[key] /= max(1, len(sample["Patches"]))
     return counts
 
 
@@ -1361,8 +1458,9 @@ def biomass_metrics(sample):
         local = [(species[key], n) for key, n in patch["Population"].items() if key in species]
         errors += check(patch, sum(s["BiomassPerCell"] * n for s, n in local),
                         sum(n / group_size(s) for s, n in local))
-    errors += check(dict(Biomass=biomass, Groups=groups), sum(p["Biomass"] for p in sample["Patches"]),
-                    sum(p["Groups"] for p in sample["Patches"]))
+    divisor = max(1, len(sample["Patches"])) if sample.get("DensityVersion") == 2 else 1
+    errors += check(dict(Biomass=biomass, Groups=groups), sum(p["Biomass"] for p in sample["Patches"]) / divisor,
+                    sum(p["Groups"] for p in sample["Patches"]) / divisor)
     return dict(biomass=biomass, biomassPerCell=ratio(biomass, cells), groups=groups,
                 colonyGroups=sum(s["Groups"] for s in colonial),
                 colonialCells=sum(s["Population"] for s in colonial),
@@ -1372,7 +1470,7 @@ def biomass_metrics(sample):
 
 
 def local_density(patch, microbes):
-    """Legacy archives used integer samples as concentrations. New snapshots include both measures."""
+    """Prefer standing density when reading historical samples with a separate selection census."""
     population = patch["Population"]
     values = patch.get("Density")
     if values is None:
@@ -1427,10 +1525,12 @@ def summarise(sample, previous, lines, last_resources, previous_local=None, orga
     energy = 0
     designs = set()
     sizes = []
+    continuous = sample.get("DensityVersion") == 2
+    divisor = max(1, len(patches)) if continuous else 1
     for s in species:
         key = s["ID"]
         population = s["Population"]
-        if sum(p["Population"].get(str(key), 0) for p in patches) != population:
+        if not math.isclose(sum(p["Population"].get(str(key), 0) for p in patches) / divisor, population):
             mismatches += 1
         lineage = lines.setdefault(key, dict(id=key, name=s["FormattedName"], parent=events.get(key, {}).get("Parent"),
                                              first=generation, peak=0, mutations=0))
@@ -1463,7 +1563,12 @@ def summarise(sample, previous, lines, last_resources, previous_local=None, orga
     # Pool equal water samples. Skip later stages, whose individuals are not single cells.
     densities = [local_density(p, ids) for p in patches]
     inhabited = [n for n in densities if n > 0]
-    counts = dict(meanDensity=ratio(sum(densities), len(patches)), occupiedPatches=len(inhabited),
+    if continuous:
+        for patch in patches:
+            for key, value in patch.get("Density", {}).items():
+                mismatches += not math.isclose(value, patch["Population"][key], abs_tol=1e-12)
+    counts = dict(densityVersion=sample.get("DensityVersion", 1), meanDensity=ratio(sum(densities), len(patches)),
+                  occupiedPatches=len(inhabited),
                   occupiedDensity=ratio(sum(inhabited), len(inhabited)), peakDensity=max(densities, default=0),
                   richness=len(ids), population=total, dominance=max(fractions, default=0),
                   shannon=-sum(p * math.log(p) for p in fractions if p),
@@ -1486,14 +1591,15 @@ def summarise(sample, previous, lines, last_resources, previous_local=None, orga
                   heapMiB=sample["HeapBytes"] / 2**20, **resources)
     if "Player" in sample:
         player = sample["Player"]
-        counts["playerPopulation"] = sum(p["Population"].get(str(player), 0) for p in patches)
+        counts["playerPopulation"] = sum(p["Population"].get(str(player), 0) for p in patches) / divisor
         ledger = sample.get("Accounting") or {}
-        if ledger.get("DemographyVersion") == 1:
+        if ledger.get("DemographyVersion") in (1, 2):
             cohorts = [r for r in ledger["Outcomes"] if r["ID"] == player]
             for field in ("Opening", "Capacity", "Births", "Deaths", "Killed", "Population"):
                 key = "Selected" if field == "Population" else field
-                counts["player" + key] = sum(r.get(field, 0) for r in cohorts)
-            counts["playerWithoutCatch"] = sum(selected_cells(r["Opening"], r["Capacity"], 0) for r in cohorts)
+                counts["player" + key] = sum(r.get(field, 0) for r in cohorts) / divisor
+            counts["playerWithoutCatch"] = sum(
+                selected_cells(r["Opening"], r["Capacity"], 0, continuous) for r in cohorts) / divisor
     if any("HuntingEffort" in s for s in bacteria):
         counts["pursuitCells"] = sum(s["Population"] for s in bacteria if s.get("HuntingEffort", 0) >= 0.5)
     if sample.get("Accounting") and "ColonyTrials" in sample["Accounting"]:
@@ -1573,6 +1679,7 @@ def diagnose(rows):
 
 def hunt_trials(folder, seed):
     """Audit the two handling curves and two energy yields at each frozen starting census."""
+    continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "hunts.json").read_text(encoding="utf-8"))
     seen = set()
     catches = {}
@@ -1583,9 +1690,9 @@ def hunt_trials(folder, seed):
                 row["Volume"] not in (2, 5, 8) or row["Prey"] not in (100, 1000, 10000, 30000) or
                 row["Hunters"] not in (10, 100, 1000) or not isinstance(row["Linear"], bool) or
                 row["Killed"] != catches.setdefault(key, row["Killed"]) or
-                not 0 <= row["Killed"] <= row["Prey"] // 4 or not 0 <= row["Energy"] <= row["Limit"] * 1.00001 or
+                not 0 <= row["Killed"] <= row["Prey"] / 4 or not 0 <= row["Energy"] <= row["Limit"] * 1.00001 or
                 not math.isclose(row["Energy"], row["Killed"] * row["Yield"], rel_tol=1e-5) or
-                row["Cost"] <= 0 or not row["Capacity"] - 0.001 <= row["Energy"] / row["Cost"] <= row["Capacity"] + 1.001):
+                row["Cost"] <= 0 or not valid_capacity(row["Capacity"], row["Energy"] / row["Cost"], continuous)):
             raise ValueError(f"Invalid hunter trial in {folder}")
         seen.add(treatment)
     if len(seen) != 144 or len(catches) != 72:
@@ -1595,6 +1702,7 @@ def hunt_trials(folder, seed):
 
 def specialist_trials(folder, seed):
     """Check each diet at fixed hunter density and matched pursuit levels."""
+    continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "specialists.json").read_text(encoding="utf-8"))
     seen = set()
     for row in rows:
@@ -1604,10 +1712,10 @@ def specialist_trials(folder, seed):
         if (key in seen or row["Seed"] != seed or row["Hunters"] != 100 or volume not in (2, 5, 8) or
                 stock not in (0.01, 6) or population not in (100, 1000, 10000, 30000) or
                 aggression not in (100, 250, 400) or form not in ("Single", "Chain", "Cellulose") or
-                not 0 <= row["Killed"] <= (0 if blocked else population // 4) or row["Glucose"] < 0 or
+                not 0 <= row["Killed"] <= (0 if blocked else population / 4) or row["Glucose"] < 0 or
                 not math.isclose(row["Food"], row["Biomass"] * 0.96 * row["Killed"], rel_tol=1e-5) or
                 row["Cost"] <= 0 or
-                not row["Capacity"] - 0.001 <= (row["Glucose"] + row["Food"]) / row["Cost"] <= row["Capacity"] + 1.001):
+                not valid_capacity(row["Capacity"], (row["Glucose"] + row["Food"]) / row["Cost"], continuous)):
             raise ValueError(f"Invalid specialist trial in {folder}")
         seen.add(key)
     if len(seen) != 216:
@@ -1617,6 +1725,7 @@ def specialist_trials(folder, seed):
 
 def withdrawal_trials(folder, seed, specialists):
     """Both arms must start from the same fed cohort. The prey supply is replenished."""
+    continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "withdrawal.json").read_text(encoding="utf-8"))
     keys = ("Volume", "Form", "Prey", "Aggression")
     fed = {tuple(t[k] for k in keys): t for t in specialists if t["Stock"] == 6}
@@ -1627,15 +1736,15 @@ def withdrawal_trials(folder, seed, specialists):
         if trial is None or not isinstance(row["Withdraw"], bool):
             raise ValueError(f"Unknown diet in {folder}")
         history = traces.setdefault((*key, row["Withdraw"]), [])
-        opening = history[-1]["Selected"] if history else selected_cells(trial["Hunters"], trial["Capacity"], 0)
+        opening = history[-1]["Selected"] if history else selected_cells(trial["Hunters"], trial["Capacity"], 0, continuous)
         killed, food, glucose, cost, capacity = (row[k] for k in ("Killed", "Food", "Glucose", "Cost", "Capacity"))
         blocked = row["Form"] == "Cellulose" or (row["Form"] == "Chain" and row["Volume"] == 2)
         if (row["Seed"] != seed or row["Round"] != len(history) + 1 or row["Opening"] != opening or
-                not 0 <= killed <= (0 if blocked or not opening else row["Prey"] // 4) or
+                not 0 <= killed <= (0 if blocked or not opening else row["Prey"] / 4) or
                 not math.isclose(food, trial["Biomass"] * 0.96 * killed, rel_tol=1e-5) or
                 glucose < 0 or (glucose and (row["Withdraw"] or not opening)) or cost <= 0 or capacity < 0 or
-                not capacity - 0.001 <= (food + glucose) / cost <= capacity + 1.001 or
-                row["Selected"] != selected_cells(opening, capacity, 0)):
+                not valid_capacity(capacity, (food + glucose) / cost, continuous) or
+                not math.isclose(row["Selected"], selected_cells(opening, capacity, 0, continuous))):
             raise ValueError(f"Invalid withdrawal sequence in {folder}")
         history.append(row)
     if len(traces) != 216 or any(len(trace) != 8 for trace in traces.values()):
@@ -1645,6 +1754,7 @@ def withdrawal_trials(folder, seed, specialists):
 
 def recovery_trials(folder, seed):
     """Validate the complete shortage matrix and the continuity of every local census."""
+    continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "recovery.json").read_text(encoding="utf-8"))
     traces = {}
     for row in rows:
@@ -1657,10 +1767,10 @@ def recovery_trials(folder, seed):
         if (row["Seed"] != seed or initial not in (100, 1000) or size not in (1, 3) or
                 competitors not in (0, 1000) or grazers not in (0, 1000) or shortage not in (0, 2, 4, 6) or
                 step != len(history) + 1 or row["Stock"] != (0.01 if step <= shortage else 1) or
-                row["Opening"] != opening or not 0 <= killed <= (opening // 4 if grazers and size == 1 else 0) or
+                row["Opening"] != opening or not 0 <= killed <= ((opening / 4 if continuous else opening // 4) if grazers and size == 1 else 0) or
                 cost <= 0 or energy < 0 or (not opening and energy) or capacity < 0 or
-                not capacity - 0.001 <= energy / cost <= capacity + 1.001 or
-                row["Selected"] != selected_cells(opening, capacity, killed)):
+                not valid_capacity(capacity, energy / cost, continuous) or
+                not math.isclose(row["Selected"], selected_cells(opening, capacity, killed, continuous))):
             raise ValueError(f"Invalid recovery sequence in {folder}")
         history.append(row)
     if len(traces) != 64 or any(len(trace) != key[-1] + 6 for key, trace in traces.items()):
@@ -1670,6 +1780,7 @@ def recovery_trials(folder, seed):
 
 def invasion_trials(folder, seed):
     """Check both evolving populations and the stock carried across rounds of each reciprocal invasion."""
+    continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "invasions.json").read_text(encoding="utf-8"))
     traces = {}
     for row in rows:
@@ -1693,8 +1804,8 @@ def invasion_trials(folder, seed):
                 (opening, row["Energy"], row["Cost"], row["Capacity"], row["Selected"]),
                 (resident, row["Other"], row["OtherCost"], row["OtherCapacity"], row["OtherSelected"])):
             if (cost <= 0 or amount < 0 or (not count and amount) or capacity < 0 or
-                    not capacity - 0.001 <= amount / cost <= capacity + 1.001 or
-                    result != selected_cells(count, capacity, 0)):
+                    not valid_capacity(capacity, amount / cost, continuous) or
+                    not math.isclose(result, selected_cells(count, capacity, 0, continuous))):
                 raise ValueError(f"Invalid invasion selection in {folder}")
         history.append(row)
     if len(traces) != 54 or any(len(trace) != 12 for trace in traces.values()):
@@ -1710,6 +1821,7 @@ DECOMPOSITION_ARMS = ("Pulse", "Snow", "SnowShutdown", "Soluble", "Exudate")
 
 def uptake_trials(folder, seed, decomposition=False):
     """Validate closed, subsidised and glucose-dependent histories including post-extinction rounds."""
+    continuous = (folder / "density.version").is_file()
     filename = "decomposition.json" if decomposition else "uptake.json"
     raw = json.loads((folder / filename).read_text(encoding="utf-8"))
     arms = DECOMPOSITION_ARMS if decomposition else UPTAKE_ARMS
@@ -1751,10 +1863,10 @@ def uptake_trials(folder, seed, decomposition=False):
             if (cell["Opening"] != expected or not 0 <= food or not 0 <= sugar or
                     (not glucose and sugar) or (not investment and food) or (not expected and food + sugar) or
                     cell["Cost"] <= 0 or not balanced_flux(cell["Release"], ORGANIC_RATES, expected,
-                                                          cell["Capacity"], 0, cell["Selected"])):
+                                                          cell["Capacity"], 0, cell["Selected"], continuous)):
                 raise ValueError(f"Invalid consumer in {folder}")
             supported = (food + sugar + (particles if label == "Focal" else 0)) / cell["Cost"]
-            if not cell["Capacity"] - 1e-4 <= supported < cell["Capacity"] + 1.0001:
+            if not valid_capacity(cell["Capacity"], supported, continuous):
                 raise ValueError(f"Invalid organic capacity in {folder}")
             entry.update({label + k: v for k, v in cell.items() if k != "Release"})
         focal, other = row["Focal"], row["Rival"]
@@ -1816,7 +1928,7 @@ def calibration_report(output, config):
                 for side in ("Test", "Control"):
                     lost = row[side + "Loss"]
                     opening = row.get(side + "Opening", row["Opening"])
-                    if not 0 <= row[side]["Killed"] <= min(lost, opening // 4):
+                    if not 0 <= row[side]["Killed"] <= min(lost, opening / 4):
                         raise ValueError(f"Invalid prey loss in {folder}")
                     if lost and (not row["Grazer"] or row[side]["Refuge"]):
                         raise ValueError(f"Inaccessible prey consumed in {folder}")
@@ -1892,7 +2004,7 @@ def calibration_report(output, config):
     uptake_summary = []
     if uptake:
         totals["uptakeRounds"] = len(uptake)
-        text.append(f"{len(uptake)} DOM uptake rounds. Mean final focal density at 0, 5, 10 and 15% allocation.")
+        text.append(f"{len(uptake)} DOM uptake rounds. Mean final focal cells/µL at 0, 5, 10 and 15% allocation.")
         for name in UPTAKE_ARMS:
             for mixed in (False, True):
                 arm = [r for r in uptake if r["Treatment"] == name and r["Mixed"] == mixed and r["Round"] == 24]
@@ -1903,7 +2015,7 @@ def calibration_report(output, config):
     particle_summary = []
     if decomposition:
         totals["decompositionRounds"] = len(decomposition)
-        text.append(f"{len(decomposition)} particle and producer rounds. Mean final cells at 0, 5 and 10% enzymes.")
+        text.append(f"{len(decomposition)} particle and producer rounds. Mean final cells/µL at 0, 5 and 10% enzymes.")
         for name in DECOMPOSITION_ARMS:
             for mixed in (False, True):
                 arm = [r for r in decomposition if r["Treatment"] == name and r["Mixed"] == mixed and r["Round"] == 24]
@@ -2048,6 +2160,7 @@ def precursor_rows(sample):
                    competitor=trace["Competitor"], margin=math.fsum(margins) if compared else None,
                    largestPenalty=worst["Pressure"] if worst else None, target=trial["Target"], won=trial["Won"],
                    decision=trial["MinorityDecision"], retry=trial.get("RetryDecision"),
+                   finalDecision=trial.get("FinalDecision"),
                    trialSize=trial["TrialSize"], supported=trial["Supported"],
                    trialEnergy=trace["Energy"], trialCost=trace["UnitCost"], trialDOM=trace["Dissolved"],
                    trialParticles=trace["Particulate"], estimate=trial["Estimate"], opening=trial["Opening"],
@@ -2244,7 +2357,10 @@ def report(output, config):
     text = [f"THRIVE   {config['scenario']}   {complete}/{config['worlds']} complete   {steps} generations",
             f"First seed {config['seed']}   target {config['generations']}   build {config['build'][:12]}"]
     if worlds:
+        continuous = all(w["final"].get("densityVersion") == 2 for w in worlds)
         text.append("Latest checkpoints (including partial worlds)")
+        if continuous:
+            text.append("Densities in cells/µL. The world mean includes empty patches.")
         for key in ("richness", "population", "meanDensity", "occupiedDensity", "peakDensity", "occupiedPatches",
                     "biomass", "biomassPerCell", "groups", "colonyGroups",
                     "colonialCells", "colonialBiomass", "shannon", "dominance", "volume", "colonies", "designs",
@@ -2259,7 +2375,7 @@ def report(output, config):
                     "planetSupported",
                     "columnDensity", "ventDensity", "heatEnergy",
                     "columnEnergy", "liftedDOM", "liftedPOM"):
-            if not all(key in w["final"] for w in worlds):
+            if (continuous and key == "population") or not all(key in w["final"] for w in worlds):
                 continue
             values = [w["final"][key] for w in worlds]
             text.append(f"{key:16} median {statistics.median(values):.4g}   range {min(values):.4g} to {max(values):.4g}")
@@ -2318,7 +2434,7 @@ def report(output, config):
         for flag in sorted({flag for w in worlds for flag in w["flags"]}):
             hits = [w["seed"] for w in worlds if flag in w["flags"]]
             text.append(f"{len(hits)}/{len(worlds)}  {flag}  (first seeds {', '.join(hits[:5])})")
-    text.append("Source counts describe awarded energy. Resources are patch means. Player cell counts can reach zero.")
+    text.append("Source counts describe awarded energy. Resources are patch means. Player density can reach zero.")
     summary = dict(config=config, **totals, worlds=[{k: v for k, v in w.items() if k != "rows"} for w in worlds])
     publish(output / "summary.json", json.dumps(summary, indent=2))
     publish(output / "report.txt", "\n".join(text) + "\n")

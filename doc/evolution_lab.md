@@ -103,8 +103,8 @@ rows at each expression level to isolate the effect of initial eligibility.
 In the compressed censuses, `PhototrophyTrials` follows the reserved
 proposal. `Target` describes the DOM or sunlight branch, while `Won`
 counts any niche. A missing `Estimate` means there was no admission bid.
-An estimate of five or less fails admission. A zero `Opening` means
-insufficient donor cells. Compare `Energy`, `Cost`, `Capacity` and
+Compare the estimate to the proposed share of the donor density.
+A zero `Opening` indicates no contribution from the donor. Compare `Energy`, `Cost`, `Capacity` and
 `Closing` for funded trials. The last value precedes migration.
 
 `PhotosystemTrials` follows the separate chromatophore search in lit
@@ -115,8 +115,8 @@ patches. `First` distinguishes initial recruitment from higher expression.
 `TrialSize` to the subsequent admission estimate. A proposal left at
 `Rank` did not advance to niche competition. For both lists, `Tested`
 records entry into competition and `Inserted` records initial success
-before later competitors. A `Minority` can enter with five donated
-cells even when `Won` is false. The final pass may still reject it.
+before later competitors. A `Minority` can receive up to a quarter of the donor density,
+capped at one cell/µL, even when `Won` is false. The final pass may still reject it.
 Older samples omit these additional diagnostics.
 
 When precursor diagnostics are available, each world with reserved
@@ -131,24 +131,24 @@ summed margin for complete contests. A blocked branch has no total.
 `MinorityDecision` gives the first applicable outcome in admission order.
 When a displaced donor regains a niche after preliminary rejection,
 `RetryDecision` (CSV `retry`) records the second decision separately.
-An empty field means no retry was recorded. `Admitted` still requires
-confirmation from the final population pass. Use `closing` for survival.
+`FinalDecision` (CSV `finalDecision`) records a later trial if shared
+competition freed the donor. An empty field means that check did not run.
+`Admitted` still requires confirmation from the final population pass.
+Use `closing` for survival.
 A parent may be displaced, too small, or already funding a winning sibling.
 The slot can also be taken, the stage ineligible, the trait already present
-or support insufficient. In the lab a non-fixing precursor with at least
-five donor cells also gets a hypothetical five-cell competition against
-opening residents, even if the actual split was forbidden. `trialDOM` and
+or support insufficient. In the lab a non-fixing precursor can also get a hypothetical
+minority competition against opening residents, even if the actual split
+was forbidden. `trialDOM` and
 `trialParticles` are parts of `trialEnergy`, which includes other resources.
-`supported` is the resulting capacity. It is blank when there were fewer
-than five cells or the proposal already fixes carbon. Only `opening`,
+`supported` is the resulting capacity. It is blank when no trial was run. Only `opening`,
 `capacity` and `closing` describe the settled founder pass. These diagnostics
 never supply extra cells or withdraw food.
 
-`DispersalTrials` records the proposed `Count`, supported sample size
-(`Supported`) and `Accepted` cohort before subsequent cancellation or
-competition. For fractional trials compare `ArrivalDensity` with
-`SupportedDensity` to interpret admission. Both sample sizes may round
-to five even for a rejected proposal.
+`DispersalTrials` records the proposed departure (`Count`), supported density
+(`Supported`) and `Accepted` departure before subsequent cancellation or
+competition. Compare `ArrivalDensity` with `SupportedDensity` to interpret
+admission. All four measures use cells/µL.
 `Tolerance` and `Metabolic` are destination scores when available.
 Sunlight awards include
 `IronEnergy`, the net energy from iron-dependent fixation. Its sum
@@ -301,7 +301,7 @@ that starting stock. This feed applies only in the experiment.
 
 The dashboard shows survival and changes in density and share separately.
 Neither twelve rounds of persistence nor simultaneous growth establishes
-long-term coexistence. Integer losses and local extinction can eliminate even
+long-term coexistence. Density losses and local extinction can eliminate even
 identical rare strains. The report validates both censuses, food allocation,
 the stock transition and all 648 observations per completed world.
 
@@ -477,9 +477,8 @@ For two continuations from generation 12, use `--first 13` to exclude their comm
 
 Generation zero is the initial world. Each later observation follows one seeded
 Auto-Evo run in serial steps, the explorer's world effects and result application.
-The lab keeps the player species record even if its last population falls below
-the viability threshold. Living player cells contribute to the totals. Check
-`playerPopulation` for the combined count across patches. `playerFirstZero`
+The lab keeps the player species record at zero density. `playerPopulation`
+is the mean across all patches, including empty water. `playerFirstZero`
 records the first absent census. Only loss at or before the generation 3
 intervention point raises an early warning. An unedited starter can gradually
 lose to evolving competitors.
@@ -536,13 +535,17 @@ cells per microlitre after selection and dispersal. An initial density of
 the player species in the current patch, including gameplay changes. Each
 member of a bacterial colony contributes to the concentration.
 
-`Population` holds the integer sample used for lineage selection, founding
-and external events. Its global sum (`population`) is in population units.
-The energy, structural biomass, organic stock and nutrient ledgers continue
-to describe this representative sample. Density statistics use `Density`
-where present and the previous one-cell-per-unit convention for older
-histories. Patch volumes are unknown, so summing concentrations cannot
-estimate all living cells on the planet.
+In `DensityVersion` 2 the local `Population` and `Density` fields have
+the same values for microbes. The former also covers multicellular
+organisms. The global species value is a mean across all patches including
+empty ones. Summing those means across microbial species gives `meanDensity`.
+The `population` field retains the same value for existing report readers.
+Biomass, mature group equivalents and player density follow this convention.
+A world mean describes the model's equally weighted habitats. Unknown patch
+volumes preclude estimating the number of living cells on the planet.
+
+The reporter still understands archived histories with separate sampling
+counts. Use `meanDensity` when comparing those histories to new experiments.
 
 The habitat report includes `beforeMigration`, `departed`, `arrived`,
 `cellsPerMicrolitre` and `supportedCellsPerMicrolitre`. The signed
@@ -556,7 +559,8 @@ The lab reports `meanDensity` across every patch, `occupiedDensity` across
 inhabited patches only, `occupiedPatches` and `peakDensity`. Unoccupied worlds
 report zero for all four. When comparing differently sized worlds, use density
 and the number of occupied patches together. The lab measures the following additional
-quantities for each living microbe species and sums them by patch and world.
+quantities for each living microbe species, summing within patches and
+averaging across patches.
 
 - **Structural biomass** equals cells times the cost of building one newborn cell
   in units of the ancestral bacterium. One unit currently costs 17 ammonia and
@@ -606,17 +610,21 @@ The compressed snapshot's `Accounting` object contains the following arrays.
   Candidate estimates used during mutation search are never additional awards.
 - `Rejections` records candidates failing the shared allocation after passing the
   initial screen. That patch is rescored with the previous niche occupants restored.
+- `FounderRechecks` records the donor, patch, trial density, support and
+  admission decision for each late trial. At most one enters full competition
+  per patch. Check the founder outcome for the same patch and parent to see
+  whether it survived that competition.
 - `Adjustments` describes the player population clamp. `Transfers` gives requested,
   available and moved populations after that clamp. Transfers cannot borrow from
-  incoming migrants. A capped request can move zero individuals. With a
-  positive `DepartureLimit`, `Moved` counts the new destination representatives
-  and the source sample keeps its size. The lab reconciles both concentrations
-  using `Before`, `Previous`, `Departed`, `Delivery` and `Arrived` in
+  incoming migrants. `Moved` is the source debit. Multiply it by `Delivery`
+  to obtain the arrival. A positive `DepartureLimit` also caps departure at
+  10% of surviving density. The report matches the planned and observed
+  transfers by source, destination and species using
   `DensityTransfers`.
 
 The report checks source limits and reconciles individual energy and patch
 populations after player adjustments and dispersal. Energy comparisons tolerate
-floating-point rounding (relative tolerance 0.00001). Population checks are exact.
+floating-point rounding (relative tolerance 0.00001). Density checks allow floating-point roundoff.
 Discarded energy counts awards to zero-population outcomes. A declining lineage
 can still have survivors after losing its last niche, so this measure alone
 cannot identify all awards to species without a niche. The lab measures
@@ -624,8 +632,8 @@ allocations within Auto-Evo, independently of chemical consumption.
 
 ### Demographic continuity
 
-With `Accounting.DemographyVersion` 1, an outcome records `Previous` individuals before splitting,
-`Opening` individuals after splitting and the local `Capacity` supported by
+With `Accounting.DemographyVersion` 2, an outcome records `Previous` density before splitting,
+`Opening` density after splitting and the local `Capacity` supported by
 the resource allocation. Founders start with zero prior population and identify their
 local donor through `Parent`. Group by patch and donor, including the resident,
 to reconcile the starting counts against both the recorded prior and the
@@ -633,8 +641,11 @@ preceding snapshot. A founder retaining its parent's ID still has a separate row
 
 `Births` and `Deaths` measure recruitment and losses per outcome.
 With predation, both can be positive. `Deaths` already includes `Killed`.
-Starting count plus recruitment minus losses gives the selected population
-before player adjustments and migration.
+Opening density plus recruitment minus losses gives the provisional
+food-supported result (`Population`). `SettledDensity` is the density
+after renewable support and refinement, before player effects and migration.
+The report uses the first for food and organic flows and the second for
+checking the committed patch densities.
 The report checks those identities, founding transfers, growth limits, survival
 and the final patch counts. See the [population step](auto_evo.md#population-step)
 for the current rates. A zero demographic step count means older observations
@@ -653,6 +664,14 @@ The reporter reconstructs each release, verifies the census and mass balance,
 and flags missing or duplicated cohorts. `organicSteps` measures coverage.
 The initial census and older snapshots have no organic observations.
 
+The raw cohort flux describes provisional selection. For newer observations,
+the reporter also checks `Adjustments.ProtectedDeaths` against the decline,
+shortfall and difficulty strength. `WithheldDissolved` and `WithheldParticulate`
+must match the mass of these protected cells and the configured soluble share.
+The organic totals and nutrient diagnostics retain that mass in survivors.
+The reservoir receives the net release. Histories without these fields
+retain the original gross release for comparison.
+
 Each world exports `organic.csv` with one row per patch and step represented
 by accepted cohorts. A patch that loses its last cells can release material.
 Patches without cohorts produce nothing and have no row. All material figures
@@ -665,7 +684,9 @@ when estimating release in a crash.
   `shortfallMass` plus `turnoverMass` plus `grazingResidue` plus `leakage`.
   These are two views of the same production. Never add the views together.
 - `grossBirths` and `grossDeaths` are expected cell counts including balanced
-  turnover. `thresholdMass` is neither a death nor a release.
+  turnover. `protectedDeaths` and `protectedMass` quantify avoided deaths
+  and their mass. They are excluded from release and counted in `selectedMass`.
+  `thresholdMass` is neither a death nor a release.
 - `openingMass` plus `production` equals `selectedMass` plus `thresholdMass`,
   `ingestedMass` and `organicRelease`. `organicErrors` counts discrepancies.
   `production` is required gross synthesis, including live release.
@@ -1377,16 +1398,16 @@ time, before a mutation can change the parent's phenotype. The report checks
 exposure against opening count, reconstructs the catch from handling demand,
 and verifies total energy, shares, deaths and the resulting population.
 
-`preyKilled` counts cells eaten in all patch samples, including `founderKills`.
+`preyKilled` measures the mean density eaten across patches, including `founderKills`.
 `sharedCatches` counts prey cohorts that fed more than one hunter cohort.
 `preyEnergy` and `biomassEaten` sum the energy received and biomass lost.
 These are flows per generation, distinct from the surviving population.
 A zero `predationSteps` count indicates that mortality observations are unavailable.
 
-Version 2 uses a yield of 0.96 per unit of biomass. The report retains version
+Version 3 retains fractional exposure and catch. Versions 2 and 3 use a yield of 0.96 per unit of biomass. The report retains version
 1's 0.32 for historical samples. `hunters` counts local cohorts with prey
 awards. `majorityHunters` obtain at least half their energy from prey,
-`viableHunters` can support at least five individuals on prey and
+`viableHunters` receive positive prey energy and
 `supportedHunters` can support their opening population on prey alone.
 
 `ColonyTrials` counts proposed adhesion and size changes and those passing

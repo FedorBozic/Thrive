@@ -7,7 +7,7 @@ using System;
 ///   density in the biome, while Available is an energy budget. Light and prey have no mineral stock.
 /// </summary>
 internal readonly record struct ResourceSupply(Compound Compound, string? Chunk, float Available,
-    double Stock, double MaxWithdrawal, Species? Prey = null, long Exposed = 0, double EnergyPerKill = 0,
+    double Stock, double MaxWithdrawal, Species? Prey = null, double Exposed = 0, double EnergyPerKill = 0,
     float PreyBiomass = 0, SelectionPressure? Organic = null)
 {
     // Population energy units per unit of consumed structural biomass.
@@ -30,11 +30,11 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
     private double HalfSaturation => Compound == Compound.Glucose ? 1000 : 800;
 
-    public static ResourceSupply FromPrey(Species prey, long opening, double yieldPerBiomass = EnergyPerBiomass)
+    public static ResourceSupply FromPrey(Species prey, double opening, double yieldPerBiomass = EnergyPerBiomass)
     {
         // At most a quarter of the local census is exposed in one step. Exposure and handling
         // are physical limits, independent of the usable energy obtained per unit of biomass.
-        long exposed = Math.Max(0, opening) / Constants.AUTO_EVO_PREY_EXPOSURE_DIVISOR;
+        double exposed = Math.Max(0, opening) / Constants.AUTO_EVO_PREY_EXPOSURE_DIVISOR;
 
         // Registration can mutate the parent in place before the lab writes its observations.
         float biomass = PredationEffectivenessPressure.Biomass(prey);

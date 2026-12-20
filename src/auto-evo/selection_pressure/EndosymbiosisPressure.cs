@@ -63,17 +63,17 @@ public class EndosymbiosisPressure : SelectionPressure
 
     public override float GetEnergy(Patch patch, SimulationCache cache)
     {
-        long population = cache.GetSpeciesPopulation(patch, cache.ResolveSpecies(Host));
+        double population = cache.GetSpeciesPopulation(patch, cache.ResolveSpecies(Host));
         if (population <= 0)
             return 0;
 
-        return population * cache.ResolveSpecies(Endosymbiont).GetPredationTargetSizeFactor();
+        return (float)population * cache.ResolveSpecies(Endosymbiont).GetPredationTargetSizeFactor();
     }
 
     public override float GetEnergy(Patch patch)
     {
         // Generated prediction pressures hold the replacement, while the patch retains the original identity.
-        patch.SpeciesInPatch.TryGetValue(Host, out long population);
+        patch.SpeciesInPatch.TryGetValue(Host, out double population);
         if (population == 0)
         {
             // This is needed when replacement species feature is used to resolve the population.
@@ -90,7 +90,7 @@ public class EndosymbiosisPressure : SelectionPressure
         if (population <= 0)
             return 0;
 
-        return population * Endosymbiont.GetPredationTargetSizeFactor();
+        return (float)population * Endosymbiont.GetPredationTargetSizeFactor();
     }
 
     public override string ToString()

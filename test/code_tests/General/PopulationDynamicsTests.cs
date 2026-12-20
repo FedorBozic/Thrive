@@ -31,48 +31,46 @@ public class PopulationDynamicsTests
         Assert.Equal(0, PopulationDynamics.AdvanceDensity(0, 1, 1));
         Assert.Equal(0.125, PopulationDynamics.AdvanceDensity(0.5, 0, 0));
         Assert.Equal(0.25, PopulationDynamics.AdvanceDensity(0.5, 0, 1));
-        Assert.Equal(5, PopulationDynamics.ResidentCapacity(0.5f, 1, 0.1, 0.5));
-        Assert.Equal(0, PopulationDynamics.ResidentCapacity(0.4f, 1, 0.1, 0.5));
-        Assert.Equal(0, PopulationDynamics.ResidentCapacity(0, 1, 0.001, 1));
-        Assert.Equal(0, PopulationDynamics.ResidentCapacity(0.5f, 1, 0.001, 0));
+        Assert.Equal(0.5, PopulationDynamics.Capacity(0.5f, 1));
+        Assert.Equal(0.125, PopulationDynamics.Advance(0.125, 0.125));
+        Assert.Equal(0, PopulationDynamics.Advance(2e-12, 0));
     }
 
     [Theory]
     [InlineData(0, 10000, 0)]
     [InlineData(5, 5, 5)]
-    [InlineData(100, 101, 101)]
+    [InlineData(100, 101, 100.9950248756219)]
     [InlineData(100, 300, 200)]
-    [InlineData(100, 1000000, 300)]
-    [InlineData(100, 60, 80)]
-    [InlineData(100, 0, 50)]
-    [InlineData(9, 0, 0)]
-    [InlineData(5, 4, 0)]
-    [InlineData(long.MaxValue, long.MaxValue, long.MaxValue)]
-    public void DemographyUsesPreviousAbundance(long initial, long capacity, long expected)
+    [InlineData(100, 60, 70)]
+    [InlineData(100, 0, 25)]
+    [InlineData(9, 0, 2.25)]
+    [InlineData(5, 4, 4.25)]
+    [InlineData(0.1, 0.3, 0.2)]
+    public void DemographyUsesPreviousAbundance(double initial, double capacity, double expected)
     {
-        Assert.Equal(expected, PopulationDynamics.Advance(initial, capacity));
+        Assert.Equal(expected, PopulationDynamics.Advance(initial, capacity), 10);
     }
 
     [Theory]
-    [InlineData(100, 100, 25, 75)]
-    [InlineData(100, 300, 25, 175)]
-    [InlineData(100, 0, 25, 25)]
-    [InlineData(10, 0, 1, 0)]
-    [InlineData(6, 6, 1, 5)]
-    public void PredationIsChargedOnceBeforeViability(long opening, long capacity, long killed, long expected)
+    [InlineData(100, 75, 25, 75)]
+    [InlineData(100, 300, 25, 165)]
+    [InlineData(100, 0, 25, 18.75)]
+    [InlineData(10, 0, 1, 2.25)]
+    [InlineData(0.125, 0.1, 0.025, 0.1)]
+    public void PredationIsChargedOnceBeforeGrowth(double opening, double capacity, double killed, double expected)
     {
-        Assert.Equal(expected, PopulationDynamics.Advance(opening, capacity, killed));
+        Assert.Equal(expected, PopulationDynamics.Advance(opening, capacity, killed), 10);
     }
 
     [Fact]
     public void RepeatedStepsConvergeWithoutOvershootOrImmortalRemnants()
     {
-        long population = 5;
+        double population = 5;
         foreach (long capacity in new long[] { 1000000, 200, 10000, 5, 0 })
         {
             for (int i = 0; i < 64 && population != capacity; ++i)
             {
-                long next = PopulationDynamics.Advance(population, capacity);
+                double next = PopulationDynamics.Advance(population, capacity);
                 Assert.InRange(next, Math.Min(population, capacity), Math.Max(population, capacity));
                 Assert.NotEqual(population, next);
                 Assert.True(next <= 3 * population);
@@ -103,13 +101,12 @@ public class PopulationDynamicsTests
     [Fact]
     public void ExtinctionThresholdDoesNotTurnSurvivorsIntoDetritus()
     {
-        var flux = OrganicMatterFlux.Estimate(10, 0, 1, 1, OrganicMatterFlux.Reference);
-        Assert.Equal(5, flux.ShortfallDeaths);
-        Assert.Equal(4, flux.BelowThreshold);
+        var flux = OrganicMatterFlux.Estimate(2e-12, 0, 0, 1, OrganicMatterFlux.Reference);
+        Assert.Equal(1.5e-12, flux.ShortfallDeaths);
+        Assert.Equal(0.5e-12, flux.BelowThreshold);
         Assert.Equal(0, flux.Replacements);
         Assert.Equal(0, flux.Leakage);
-        Assert.Equal(0.7, flux.Ingested);
-        Assert.Equal(5.3, flux.Dissolved + flux.Particulate, 10);
+        Assert.Equal(1.5e-12, flux.Dissolved + flux.Particulate);
     }
 
     [Fact]
@@ -135,8 +132,8 @@ public class PopulationDynamicsTests
                 {
                     const double mass = 0.875;
                     var f = OrganicMatterFlux.Estimate(opening, capacity, killed, mass, OrganicMatterFlux.Reference);
-                    long selected = PopulationDynamics.Advance(opening, capacity, killed);
-                    Assert.Equal(opening + f.Recruits, selected + f.BelowThreshold + f.ShortfallDeaths + killed);
+                    double selected = PopulationDynamics.Advance(opening, capacity, killed);
+                    Assert.Equal(opening + f.Recruits, selected + f.BelowThreshold + f.ShortfallDeaths + killed, 10);
                     Assert.Equal(opening * mass + f.Production,
                         (selected + f.BelowThreshold) * mass + f.Ingested + f.Dissolved + f.Particulate, 8);
                     Assert.InRange(f.Replacements, 0, Math.Min(selected, capacity));
@@ -163,7 +160,7 @@ public class PopulationDynamicsTests
         Assert.Equal(0, PopulationDynamics.Capacity(10, 0));
         Assert.Equal(0, PopulationDynamics.Capacity(float.NaN, 2));
         Assert.Equal(0, PopulationDynamics.Capacity(10, -1));
-        Assert.Equal(4, PopulationDynamics.Capacity(9, 2));
-        Assert.Equal(long.MaxValue, PopulationDynamics.Capacity(float.MaxValue, float.Epsilon));
+        Assert.Equal(4.5, PopulationDynamics.Capacity(9, 2));
+        Assert.True(double.IsFinite(PopulationDynamics.Capacity(float.MaxValue, float.Epsilon)));
     }
 }

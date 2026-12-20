@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 9;
+    public const ushort SERIALIZATION_VERSION = 10;
 
     // One biomass unit is the construction budget of an ancestral sphere with one cytoplasm.
     private const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
@@ -234,7 +234,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public static MicrobeSpecies ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         var instance = new MicrobeSpecies(reader.ReadUInt32(),
@@ -523,9 +523,9 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     ///   Estimate independent groups at adult size. Keep fractions so splitting a population between
     ///   patches conserves its abundance. Live colonies can be smaller while growing or regenerating.
     /// </summary>
-    public double GetGroupEquivalents(long cells)
+    public double GetGroupEquivalents(double cells)
     {
-        return IsBacteria && !PlayerSpecies && ColonySize > 1 ? (double)cells / ColonySize : cells;
+        return IsBacteria && !PlayerSpecies && ColonySize > 1 ? cells / ColonySize : cells;
     }
 
     public override float GetPredationTargetSizeFactor()

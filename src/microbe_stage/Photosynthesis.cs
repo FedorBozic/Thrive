@@ -130,14 +130,14 @@ public static class Photosynthesis
 
             if (species is MicrobeSpecies microbe)
             {
-                AddCell(microbe, population);
+                AddCell(microbe, (float)population);
             }
             else if (species is MulticellularSpecies multicellular)
             {
                 foreach (var cell in multicellular.GameplayCells)
                 {
                     if (!cell.IsCavity)
-                        AddCell(cell, population);
+                        AddCell(cell, (float)population);
                 }
             }
         }

@@ -25,19 +25,19 @@ internal sealed class HabitatBalance
     public double RefinementMilliseconds { get; private set; }
     public double MaximumChange { get; private set; }
 
-    // In-place mutations are assigned their final identity after the accepted diet was recorded.
-    public void Rebind(int patch, Species candidate, Species parent)
+    // A completed run can be inspected or discarded without mutating any live patch.
+    public void Publish(PatchMap map)
     {
-        if (diets.TryGetValue(patch, out var diet) && diet.Residents.TryGetValue(candidate, out var resident))
-            resident.Identity = parent;
+        foreach (var (id, patch) in map.Patches)
+            patch.CurrentSnapshot.Support = diets.TryGetValue(id, out var diet) ? diet.Support : default;
     }
 
-    public double Scale(Patch patch, Species species)
+    public double SettledDensity(int patch, Species species, double fallback)
     {
-        if (diets.TryGetValue(patch.ID, out var diet) && diet.Settled.TryGetValue(species, out var scale))
-            return scale;
+        if (diets.TryGetValue(patch, out var diet) && diet.Settled.TryGetValue(species, out double density))
+            return density > PopulationDynamics.Resolution ? density : 0;
 
-        return patch.DensityPerMember(species);
+        return fallback;
     }
 
     public void Record(int patch, List<Award> awards, Dictionary<Species, Cohort> survivors)
@@ -45,7 +45,7 @@ internal sealed class HabitatBalance
         var diet = new Diet();
         foreach (var (species, cohort) in survivors)
         {
-            diet.Residents.Add(species, new Resident(species, cohort));
+            diet.Residents.Add(species, new Resident(cohort));
             diet.Cells += cohort.Abundance;
             diet.Mass += cohort.Mass * cohort.Abundance;
             diet.Quota += cohort.Phosphate * cohort.Abundance;
@@ -197,7 +197,7 @@ internal sealed class HabitatBalance
                 double total = 0;
                 foreach (var (species, resident) in diet.Residents)
                 {
-                    double density = diet.Settled[species] * resident.Cohort.Population;
+                    double density = diet.Settled[species];
                     difference += Math.Abs(density - resident.Cohort.Abundance);
                     total += density;
                 }
@@ -228,22 +228,21 @@ internal sealed class HabitatBalance
                 leaves.Clear();
                 results.GetModifiableMicheForPatch(patch).GetLeafNodes(leaves);
                 competition.Opening.Clear();
-                competition.FoundingDensities.Clear();
                 competition.ProvisionalSupport = diet.Support;
                 cohorts.Clear();
                 awards.Clear();
                 foreach (var (species, resident) in diet.Residents)
                 {
                     var cohort = resident.Cohort;
-                    double density = diet.Settled[species] * cohort.Population;
+                    double density = diet.Settled[species];
 
                     // Keep the initial demographic step. Under-relax subsequent estimates to
                     // damp alternation as a lineage switches between food and nutrient limits.
                     if (diet.PreviousSupport.HasValue)
                         density = (density + cohort.Abundance) * 0.5;
 
-                    competition.SetFoundingDensity(species, density);
-                    cohorts.Add(species, cohort with { Surviving = density, Energy = 0, Capacity = 0 });
+                    competition.Opening[species] = density;
+                    cohorts.Add(species, cohort with { Abundance = density, Energy = 0, Capacity = 0 });
                 }
 
                 competition.Prepare(leaves, patch, cache, parents);
@@ -275,7 +274,7 @@ internal sealed class HabitatBalance
             ++ExtraPasses;
         }
 
-        // Only the final world-time calculation can publish scales, after ID succession.
+        // The final solve supplies absolute densities for registration and summaries.
         foreach (var diet in diets.Values)
             diet.Settled.Clear();
 
@@ -411,19 +410,15 @@ internal sealed class HabitatBalance
 
     internal readonly record struct Award(Species Consumer, ResourceSupply Source, double Energy, double IronEnergy);
 
-    internal readonly record struct Cohort(long Population, double Mass, double Phosphate, double Energy,
-        double Capacity, double Surviving = -1)
-    {
-        public double Abundance => Surviving < 0 ? Population : Surviving;
-    }
+    internal readonly record struct Cohort(double Abundance, double Mass, double Phosphate, double Energy,
+        double Capacity);
 
     internal readonly record struct Catch(double Request, double Mass, double Capacity, double Fraction);
 
-    internal sealed class Resident(Species species, Cohort cohort)
+    internal sealed class Resident(Cohort cohort)
     {
         public readonly Cohort Cohort = cohort;
         public readonly List<(Species Prey, double Capacity)> Hunts = new();
-        public Species Identity = species;
         public double Independent;
         public double Iron;
         public double Sulfide;
@@ -476,7 +471,7 @@ internal sealed class HabitatBalance
         public void Settle()
         {
             Settled.Clear();
-            foreach (var resident in Residents.Values)
+            foreach (var (identity, resident) in Residents)
             {
                 double target = resident.Independent + resident.Iron * IronShare + resident.Sulfide * SulfurShare +
                     resident.Dissolved * SolubleShare + resident.Particles * ParticleShare;
@@ -489,7 +484,7 @@ internal sealed class HabitatBalance
                 var cohort = resident.Cohort;
                 double next = PopulationDynamics.AdvanceDensity(cohort.Abundance,
                     target * PhosphateShare + resident.Glucose, resident.DepositShare);
-                Settled[resident.Identity] = next / cohort.Population;
+                Settled[identity] = next;
             }
         }
     }

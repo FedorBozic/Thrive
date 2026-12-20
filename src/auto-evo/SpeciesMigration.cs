@@ -8,7 +8,7 @@ using SharedBase.Archive;
 /// </summary>
 public class SpeciesMigration : IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     // At most one automatic departure per source. The screen uses the opening density and
     // the actual transfer also respects any subsequent loss of the local population.
@@ -16,9 +16,9 @@ public class SpeciesMigration : IArchivable
 
     public Patch From;
     public Patch To;
-    public long Population;
+    public double Population;
 
-    public SpeciesMigration(Patch from, Patch to, long population)
+    public SpeciesMigration(Patch from, Patch to, double population)
     {
         From = from ?? throw new ArgumentNullException(nameof(from));
         To = to ?? throw new ArgumentNullException(nameof(to));
@@ -29,8 +29,7 @@ public class SpeciesMigration : IArchivable
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.SpeciesMigration;
     public bool CanBeReferencedInArchive => false;
 
-    // For a density transfer Population is the receiving sample. The donor retains its
-    // representatives at a reduced concentration, even when it has only five of them.
+    // Population is the outgoing density before dilution. The limit preserves the initial offer.
     internal double DepartureLimit { get; init; }
 
     public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)
@@ -43,12 +42,12 @@ public class SpeciesMigration : IArchivable
 
     public static SpeciesMigration ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
-        return new SpeciesMigration(reader.ReadObject<Patch>(), reader.ReadObject<Patch>(), reader.ReadInt64())
+        return new SpeciesMigration(reader.ReadObject<Patch>(), reader.ReadObject<Patch>(), reader.ReadDouble())
         {
-            DepartureLimit = version >= 2 ? reader.ReadDouble() : 0,
+            DepartureLimit = reader.ReadDouble(),
         };
     }
 
@@ -60,8 +59,14 @@ public class SpeciesMigration : IArchivable
         writer.Write(DepartureLimit);
     }
 
+    internal double Delivery(Species species)
+    {
+        return species is MicrobeSpecies ? HabitatWater.Delivery(From.BiomeType, To.BiomeType) : 1;
+    }
+
     internal double Departure(double available)
     {
-        return Math.Min(DepartureLimit, available * DispersalFraction);
+        double limit = DepartureLimit > 0 ? Math.Min(DepartureLimit, available * DispersalFraction) : available;
+        return Math.Min(Population, Math.Max(0, limit));
     }
 }

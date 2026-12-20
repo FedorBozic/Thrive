@@ -170,7 +170,7 @@ public class MichePopulationTests
         AssertFloatBits(results.GetPatchEnergyResults(fixture.Species[1])[patch].TotalEnergyGathered, 300);
         AssertFloatBits(results.GetPatchEnergyResults(fixture.Species[2])[patch].TotalEnergyGathered, 0);
         AssertThat(results.GetPopulationInPatch(fixture.Species[1], patch) > 10).IsTrue();
-        AssertThat(results.GetPopulationInPatch(fixture.Species[2], patch)).IsEqual(500L);
+        AssertThat(results.GetPopulationInPatch(fixture.Species[2], patch)).IsEqual(250.0);
     }
 
     [TestCase]
@@ -362,7 +362,7 @@ public class MichePopulationTests
     }
 
     [TestCase]
-    public void FractionalDispersalCompetesAtTheSameDensityAcrossResidentSampleSizes()
+    public void FractionalDispersalRespondsToResidentDensity()
     {
         var fixture = CreateFixture();
         var resident = fixture.Species[0];
@@ -372,14 +372,12 @@ public class MichePopulationTests
         var tree = new Miche(new CountingPressure(406, _ => 1)) { Occupant = resident };
         var competition = new ResourceCompetition();
         var cache = new SimulationCache(fixture.Settings);
-        patch.AddSpecies(resident, 5);
-        patch.CurrentSnapshot.DensityScale[resident] = 0.2;
+        patch.AddSpecies(resident, 1);
         double first = competition.ArrivalSupport(migrant, 0.01, patch, tree, cache, true);
         patch.SpeciesInPatch[resident] = 100;
-        patch.CurrentSnapshot.DensityScale[resident] = 0.01;
         double second = competition.ArrivalSupport(migrant, 0.01, patch, tree, cache, true);
         AssertThat(first).IsGreater(0.01);
-        AssertThat(second).IsEqual(first);
+        AssertThat(second).IsLess(first);
         AssertThat(competition.ArrivalSupport(migrant, 0, patch, tree, cache, true)).IsEqual(0.0);
         AssertThat(patch.SpeciesInPatch.ContainsKey(migrant)).IsFalse();
         AssertThat(tree.Occupant).IsSame(resident);
@@ -395,10 +393,10 @@ public class MichePopulationTests
         var tree = new Miche(new CountingPressure(406, _ => 1));
         var competition = new ResourceCompetition();
         var cache = new SimulationCache(fixture.Settings);
-        long accepted = competition.SizeMigration(migrant, 1000000, patch, tree, cache, true, out long supported);
+        double accepted = competition.SizeMigration(migrant, 1000000, patch, tree, cache, true, out double supported);
         AssertThat(accepted).IsEqual(supported).IsBetween(5L, 999999L);
         AssertThat(competition.CanEstablish(migrant, accepted, patch, tree, cache, true)).IsTrue();
-        AssertThat(competition.SizeMigration(migrant, 4, patch, tree, cache, true, out _)).IsEqual(0L);
+        AssertThat(competition.SizeMigration(migrant, 0.004, patch, tree, cache, true, out _)).IsEqual(0.004);
 
         // An oversized pulse temporarily wins a large share. A smaller group loses
         // that advantage and cannot persist, even at the minimum viable size.
@@ -420,10 +418,10 @@ public class MichePopulationTests
         var leaf = new Miche(new CountingPressure(407, s => s == stronger ? 1000 : 1)) { Occupant = stronger };
         var trees = new Dictionary<Patch, Miche> { { patch, leaf } };
         var first = SimulatePatches(fixture, trees, [patch], true, 1);
-        var later = SimulatePatches(fixture, trees, [patch], true, 16);
+        var later = SimulatePatches(fixture, trees, [patch], true, 32);
         var energy = first.GetPatchEnergyResults(weaker)[patch];
         AssertThat(energy.TotalEnergyGathered > 0).IsTrue();
-        AssertThat(first.GetPopulationInPatch(weaker, patch) is >= 500 and < 1000).IsTrue();
+        AssertThat(first.GetPopulationInPatch(weaker, patch) is >= 250 and < 1000).IsTrue();
         AssertThat(later.GetPopulationInPatch(weaker, patch)).IsEqual(0L);
         AssertThat(later.GetPopulationInPatch(stronger, patch) > 1000).IsTrue();
     }
@@ -708,8 +706,8 @@ public class MichePopulationTests
         AssertThat(first).IsGreater(0.0f).IsEqual(second);
         AssertThat(results.GetPatchEnergyResults(prey)[patch].TotalEnergyGathered).IsEqual(0.0f);
 
-        // Without a food source 500 cells would survive. Duplicate leaves cannot double the catch.
-        long killed = 500 - results.GetPopulationInPatch(prey, patch);
+        // A quarter of the uneaten density survives starvation. Duplicate leaves cannot double the catch.
+        double killed = 1000 - 4 * results.GetPopulationInPatch(prey, patch);
         AssertThat(killed).IsGreater(0L).IsLessEqual(250L);
         double captured = killed * ResourceSupply.EnergyPerBiomass * prey.BiomassPerCell;
         AssertThat(Math.Abs(first + second - captured)).IsLess(0.001);

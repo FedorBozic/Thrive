@@ -4156,6 +4156,10 @@ msgstr "Nie można pokazać więcej niż {0} zbiorów danych!"
 msgid "MAY"
 msgstr "Maj"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Zmień Typ Osłony Komórkowej"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mechaniki"
 
@@ -4435,6 +4439,10 @@ msgstr "Wciśnij przycisk \"cofnij\" w edytorze żeby poprawić błąd"
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "Wciśnij przycisk \"cofnij\" w edytorze żeby poprawić błąd"
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Edytor Mikroba"
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Znaleziono w {1} gatunkach"
 
@@ -4457,10 +4465,6 @@ msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Efekt fal za mikrobami"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Etap Mikroba"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5666,6 +5670,14 @@ msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr ""
 "Ta część pokazuje bilans całkowity (produkcja - konsumpcja) dla każdego związku.\n"
 "Na przykład by stworzyć komórkę roślinną, bilans glukozy powinien być pozytywny z zapasem."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Statystyki Organizmu"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Ilość mikrobów:"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11811,3 +11823,7 @@ msgstr "Oddal"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Stosunek się skaluje"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Etap Mikroba"

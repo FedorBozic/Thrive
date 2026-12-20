@@ -4241,6 +4241,10 @@ msgstr "¡No se pueden mostrar más de {0} datasets!"
 msgid "MAY"
 msgstr "Mayo"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Cambiar tipo de Membrana"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mecánicas"
 
@@ -4552,6 +4556,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Presiona el botón de deshacer en el editor para corregir un error"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Editor de microbio"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "  Estadísticas del Organismo"
 
@@ -4578,10 +4586,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "  Estadísticas del Organismo"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Etapa de microbio"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5868,6 +5872,14 @@ msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr ""
 "Esta sección muestra el balance total (producción - consumo) por cada compuesto.\n"
 "Por ejemplo, para hacer una célula vegetal el balance de glucosa tiene que ser positivo."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Estadísticas del Organismo"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Microbio"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12081,3 +12093,7 @@ msgstr "Alejar el zoom"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". La eficiencia escala"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Etapa de microbio"

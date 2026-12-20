@@ -86,7 +86,7 @@ public class ModifyExistingSpecies : IRunStep
     private readonly List<Miche> nonEmptyLeafNodes = new();
     private readonly List<Miche> emptyLeafNodes = new();
 
-    private Dictionary<Species, long>.Enumerator speciesEnumerator;
+    private Dictionary<Species, double>.Enumerator speciesEnumerator;
 
     private Dictionary<(int Size, bool Compact), PopulationAccounting.ColonySearch>? colonyTrials;
     private PopulationAccounting.MutationProfile? profile;
@@ -100,8 +100,9 @@ public class ModifyExistingSpecies : IRunStep
     private ResourceCompetition? innovationTrial;
     private List<PopulationAccounting.PhototrophyTrial>? photosystemTrials;
     private PopulationAccounting.PhototrophyTrial? selectedPhotosystem;
+    private int reserved;
     private Species? minority;
-    private int minoritySupport;
+    private double minoritySupport;
     private bool displacedPhotosystemParent;
     private bool displacedPrecursorParent;
     private PopulationAccounting.PhototrophyTrial? precursorTrial;
@@ -241,7 +242,7 @@ public class ModifyExistingSpecies : IRunStep
 
                 // Protect a small number of locally useful alternatives through the random
                 // shortlist only. Each still needs a donor cohort and enough resources to establish.
-                int reserved = 0;
+                reserved = 0;
                 Reserve(chain, ref reserved);
                 Reserve(rosette, ref reserved);
                 Reserve(hunter, ref reserved);
@@ -362,7 +363,7 @@ public class ModifyExistingSpecies : IRunStep
 
             case Step.FinalApply:
             {
-                int? estimate = null;
+                double? estimate = null;
                 var winners = new Dictionary<Species, int>(ReferenceEqualityComparer.Instance);
                 foreach (var mutation in mutationsToTry)
                 {
@@ -396,21 +397,13 @@ public class ModifyExistingSpecies : IRunStep
                         continue;
                     }
 
-                    double support = 0;
                     var newPopulation = rare ? minoritySupport :
-                        MichePopulation.CalculatePopulationInPatch(mutation.MutatedSpecies, miche!, patch, cache,
-                            out support);
-                    bool wild = mutation.ParentSpecies is MicrobeSpecies { PlayerSpecies: false };
-                    bool viable = newPopulation > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
-                    if (wild)
-                    {
-                        // Even with a retained parent and every provisional sibling, the won diet
-                        // must cover this share. Competition decides the final split or replacement.
-                        double density = patch.GetSpeciesDensity(mutation.ParentSpecies);
-                        viable = rare || (density > 0 && support > density / (4 * winners[mutation.ParentSpecies]));
-                        if (viable)
-                            newPopulation = Math.Max(1, newPopulation);
-                    }
+                        MichePopulation.CalculatePopulationInPatch(mutation.MutatedSpecies, miche!, patch, cache);
+
+                    // Competition decides the final split. Screen the provisional share in the same units.
+                    double localDensity = patch.GetSpeciesDensity(mutation.ParentSpecies);
+                    bool viable = rare || (localDensity > 0 &&
+                        newPopulation > localDensity / (4 * winners[mutation.ParentSpecies]));
 
                     if (ReferenceEquals(mutation.MutatedSpecies, phototroph.Candidate.MutatedSpecies))
                         estimate = newPopulation;
@@ -466,7 +459,7 @@ public class ModifyExistingSpecies : IRunStep
                         }
 
                         results.AddPossibleMutation(mutation.MutatedSpecies,
-                            new KeyValuePair<Patch, long>(patch, newPopulation), mutation.AddType,
+                            new KeyValuePair<Patch, double>(patch, newPopulation), mutation.AddType,
                             mutation.ParentSpecies, rare);
                     }
                     else
@@ -483,6 +476,9 @@ public class ModifyExistingSpecies : IRunStep
                     selectedPhotosystem.Target = DiagnoseTrial(system, true);
 
                 RestoreRejectedOccupants(results);
+                if (ReconsiderFounders && minority == null && reserved > 0)
+                    DeferBlockedFounders(results);
+
                 if (ReferenceEquals(phototroph.Candidate.MutatedSpecies, minority) && minority != null)
                     estimate = minoritySupport;
 
@@ -542,7 +538,8 @@ public class ModifyExistingSpecies : IRunStep
             // Exponential races sample without replacement. Sublinear weights temper the impact of
             // abundance, and one uniform draw keeps small or newly arrived lineages in play.
             double biomass = ResourceSupply.FromPrey(species, count).ExposedBiomass;
-            double rank = -Math.Log(1 - sampler.NextDouble()) / Math.Sqrt(Math.Max(1, biomass));
+            double rank = -Math.Log(1 - sampler.NextDouble()) /
+                Math.Sqrt(Math.Max(PopulationDynamics.Resolution, biomass));
             ranks.Add((species.ID, rank));
         }
 
@@ -866,12 +863,34 @@ public class ModifyExistingSpecies : IRunStep
         if (density <= 0)
             return "AbsentParent";
 
+        if (HasWinningSibling(parent, occupants))
+            return "SiblingWon";
+
+        if (CheckInnovation(candidate) is { } rejection)
+            return rejection;
+
+        double support = EvaluateTrial(parent, candidate);
+        if (support <= PopulationDynamics.MinorityDensity(density))
+            return "InsufficientSupport";
+
+        minority = candidate;
+        minoritySupport = support;
+        return "Admitted";
+    }
+
+    private bool HasWinningSibling(Species parent, HashSet<Species> occupants)
+    {
         foreach (var trial in mutationsToTry)
         {
             if (trial.ParentSpecies == parent && occupants.Contains(trial.MutatedSpecies))
-                return "SiblingWon";
+                return true;
         }
 
+        return false;
+    }
+
+    private string? CheckInnovation(MicrobeSpecies candidate)
+    {
         // Distinguish acquiring a redox partner from merely having a pump. The first
         // weak fixation reaction may also coexist with its heterotrophic ancestor.
         var parameters = SimulationParameters.Instance;
@@ -906,13 +925,35 @@ public class ModifyExistingSpecies : IRunStep
             }
         }
 
-        double support = EvaluateTrial(parent, candidate);
-        if (support <= PopulationDynamics.MinorityDensity(density))
-            return "InsufficientSupport";
+        return null;
+    }
 
-        minority = candidate;
-        minoritySupport = Math.Max(1, (int)Math.Min(int.MaxValue, support));
-        return "Admitted";
+    private void DeferBlockedFounders(RunResults results)
+    {
+        // Use the same reserved shortlist in its existing order. These are local defence,
+        // hunting and metabolic proposals that have already paid the normal mutation costs.
+        // Never give a winner that failed its own screen a second, smaller cohort.
+        speciesWorkMemory.Clear();
+        miche!.GetOccupants(speciesWorkMemory);
+        for (int i = 0; i < reserved; ++i)
+        {
+            var proposal = mutationsToTry[i];
+            if (proposal.ParentSpecies is not MicrobeSpecies { PlayerSpecies: false } parent ||
+                proposal.MutatedSpecies is not MicrobeSpecies cell || newOccupantsWorkMemory.Contains(cell) ||
+                (speciesWorkMemory.Contains(parent) && !HasWinningSibling(parent, speciesWorkMemory)))
+            {
+                continue;
+            }
+
+            bool precursor = ReferenceEquals(phototroph.Candidate.MutatedSpecies, cell);
+            bool recruiting = ReferenceEquals(photosystem.Candidate.MutatedSpecies, cell);
+            if ((precursor || recruiting) && CheckInnovation(cell) != null)
+                continue;
+
+            var trace = precursor ? precursorTrial : recruiting ? selectedPhotosystem : null;
+            results.DeferFounder(patch.ID, new RunResults.FounderAlternative(parent, cell, proposal.AddType,
+                random, trace));
+        }
     }
 
     private void RestoreRejectedOccupants(RunResults results)
@@ -957,7 +998,7 @@ public class ModifyExistingSpecies : IRunStep
             cell.OnEdited();
             MutationLogicFunctions.NameNewSpecies(random, cell, parent);
             MutationLogicFunctions.ColourNewMicrobeSpecies(random, cell, parent);
-            results.AddPossibleMutation(cell, new KeyValuePair<Patch, long>(patch, minoritySupport),
+            results.AddPossibleMutation(cell, new KeyValuePair<Patch, double>(patch, minoritySupport),
                 proposal.AddType, parent, true);
             if (trace != null)
                 trace.Estimate = minoritySupport;
@@ -1163,7 +1204,7 @@ public class ModifyExistingSpecies : IRunStep
         var shape = parent.Morphology;
         foreach (var (resident, population) in patch.SpeciesInPatch)
         {
-            if (resident.ID == parent.ID || resident is not MicrobeSpecies prey || population < 4)
+            if (resident.ID == parent.ID || resident is not MicrobeSpecies prey || population <= 0)
                 continue;
 
             int volume = HuntingVolume(parent, prey);

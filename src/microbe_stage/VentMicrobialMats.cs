@@ -32,7 +32,7 @@ internal sealed class VentMicrobialMats
                 continue;
             }
 
-            double population = patch.GetSpeciesGameplayPopulation(species) * patch.DensityPerMember(species);
+            double population = patch.GetSpeciesGameplayPopulation(species);
             if (population <= 0)
                 continue;
 

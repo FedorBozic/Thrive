@@ -440,10 +440,10 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
         foreach (var species in SelectedPatch.SpeciesInPatch.Keys.OrderBy(s => s.FormattedName,
                      StringComparer.CurrentCulture))
         {
-            long count = SelectedPatch.GetSpeciesSimulationPopulation(species);
+            double count = SelectedPatch.GetSpeciesDensity(species);
             speciesList.AppendLine(Localization.Translate("SPECIES_WITH_POPULATION").FormatSafe(
                 species.FormattedNameBbCode, species is MicrobeSpecies ?
-                    MicrobePopulation.Density(SelectedPatch.GetSpeciesDensity(species)) : count));
+                    MicrobePopulation.Density(count) : MicrobePopulation.Organisms(count)));
         }
 
         speciesInfoDisplay.ExtendedBbcode = speciesList.ToString();
@@ -730,29 +730,13 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
                 currentlyEditedMigration.DestinationPatch = patch;
                 MigrationStep = MigrationWizardStep.SelectPopulationAmount;
 
-                // Setup population selection
-                // TODO: should there be min and max limits for the migration to not allow migrating all of the
-                // population?
+                // A percentage slider remains usable even below the precision of Godot's Range.
+                // Leave a share in the habitat where the player will resume play.
                 migrationAmountSelector.MinValue = 1;
+                migrationAmountSelector.MaxValue = currentlyEditedMigration.SourcePatch == CurrentPatch ? 99 : 100;
                 migrationAmountSelector.Step = 1;
-
-                if (currentlyEditedMigration.SourcePatch == null)
-                {
-                    GD.PrintErr("Migration in incorrect state, source patch not set");
-                    migrationAmountSelector.MaxValue = 200;
-                }
-                else if (SpeciesToUseForMigrations == null)
-                {
-                    GD.PrintErr("Missing species to use for migrations so max population is incorrect");
-                    migrationAmountSelector.MaxValue = 200;
-                }
-                else
-                {
-                    migrationAmountSelector.MaxValue =
-                        currentlyEditedMigration.SourcePatch.GetSpeciesSimulationPopulation(SpeciesToUseForMigrations);
-                }
-
-                migrationAmountSelector.Value = migrationAmountSelector.MaxValue * 0.5f;
+                migrationAmountSelector.Value = 50;
+                MigrationAmountSliderChanged(migrationAmountSelector.Value);
 
                 break;
             }
@@ -857,7 +841,7 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
                 Localization.Translate("MICROBE_MIGRATION_DENSITY") : Localization.Translate("MIGRATION_STATUS_TEXT");
             migrationStatusLabel.Text = message
                 .FormatSafe(currentlyEditedMigration.SourcePatch.Name, currentlyEditedMigration.DestinationPatch.Name,
-                    currentlyEditedMigration.Amount);
+                    MicrobePopulation.FormatDensity(currentlyEditedMigration.Amount));
         }
     }
 
@@ -869,9 +853,11 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
             return;
         }
 
-        var population = (long)Math.Round(value);
+        if (currentlyEditedMigration.SourcePatch == null || SpeciesToUseForMigrations == null)
+            return;
 
-        currentlyEditedMigration.Amount = population;
+        double density = currentlyEditedMigration.SourcePatch.GetSpeciesDensity(SpeciesToUseForMigrations);
+        currentlyEditedMigration.Amount = density * (value / 100);
         UpdateMigrationStatusText();
     }
 
@@ -911,12 +897,12 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
 
     public class Migration : IArchivable
     {
-        public const ushort SERIALIZATION_VERSION_MIGRATION = 1;
+        public const ushort SERIALIZATION_VERSION_MIGRATION = 2;
 
         public Patch? SourcePatch;
         public Patch? DestinationPatch;
 
-        public long Amount = 100;
+        public double Amount;
 
         public ushort CurrentArchiveVersion => SERIALIZATION_VERSION_MIGRATION;
         public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.PatchDetailsMigration;
@@ -932,14 +918,14 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
 
         public static Migration ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
         {
-            if (version is > SERIALIZATION_VERSION_MIGRATION or <= 0)
+            if (version != SERIALIZATION_VERSION_MIGRATION)
                 throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION_MIGRATION);
 
             return new Migration
             {
                 SourcePatch = reader.ReadObjectOrNull<Patch>(),
                 DestinationPatch = reader.ReadObjectOrNull<Patch>(),
-                Amount = reader.ReadInt64(),
+                Amount = reader.ReadDouble(),
             };
         }
 

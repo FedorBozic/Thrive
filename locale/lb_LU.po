@@ -4089,6 +4089,23 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr ""
+"[b]Generatiounen[/b]\n"
+"  {0}\n"
+"[b]All Aarten:[/b]\n"
+"  Duerchschnëtt {1}; Standard Deviatioun {2}\n"
+"[b]Nach liewend Aarten:[/b]\n"
+"  Duerchschnëtt {3}; Standard Deviatioun {4}\n"
+"[b]Pro-Gebitt Aarten Unzuel:[/b]\n"
+"  Duerchschnëtt {5}; Standard Deviatioun {6}\n"
+"[b]Pro-Gebitt Total Populatioun:[/b]\n"
+"  Duerchschnëtt {7}; Standard Deviatioun {8}\n"
+"[b]Duerchschnëttlëch Hex Gréisst Mikroben Aarten:[/b]\n"
+"  Duerchschnëtt {9}; Standard Deviatioun {10}\n"
+"[b]Algeméng Organellen Daten:[/b]"
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4417,6 +4434,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Dréck den zeréck Knäppchen am Beaarbechter fier ee Fehler ze corrigéieren"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Fräie Mikroben Beaarbechter"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 "[b]Generatiounen[/b]\n"
@@ -4507,10 +4528,6 @@ msgstr ""
 "[b]Duerchschnëttlëch Hex Gréisst Mikroben Aarten:[/b]\n"
 "  Duerchschnëtt {9}; Standard Deviatioun {10}\n"
 "[b]Algeméng Organellen Daten:[/b]"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "ATP PRODUKTIOUN ZE NIEDREG!"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -5616,6 +5633,26 @@ msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr ""
 "Di hei Sektioun weist di total Balance (Produktioun - Verbrauch) fier all Stoff.\n"
 "Vier zum Beispill eng Planzenzell ze maachen muss d'Glucose Balance wäit positiv sinn."
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr ""
+"[b]Generatiounen[/b]\n"
+"  {0}\n"
+"[b]All Aarten:[/b]\n"
+"  Duerchschnëtt {1}; Standard Deviatioun {2}\n"
+"[b]Nach liewend Aarten:[/b]\n"
+"  Duerchschnëtt {3}; Standard Deviatioun {4}\n"
+"[b]Pro-Gebitt Aarten Unzuel:[/b]\n"
+"  Duerchschnëtt {5}; Standard Deviatioun {6}\n"
+"[b]Pro-Gebitt Total Populatioun:[/b]\n"
+"  Duerchschnëtt {7}; Standard Deviatioun {8}\n"
+"[b]Duerchschnëttlëch Hex Gréisst Mikroben Aarten:[/b]\n"
+"  Duerchschnëtt {9}; Standard Deviatioun {10}\n"
+"[b]Algeméng Organellen Daten:[/b]"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -10528,3 +10565,7 @@ msgstr "Eraus Zoomen"
 #, fuzzy
 #~ msgid "ALLOW_SPECIES_TO_NOT_MIGRATE"
 #~ msgstr "Erlaabt der Spezies net ze migreiren (wann keng gut Migratioun fonnt get)"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "ATP PRODUKTIOUN ZE NIEDREG!"

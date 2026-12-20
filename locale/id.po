@@ -4477,6 +4477,10 @@ msgid "MAY"
 msgstr ""
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Jenis Membran"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Save yang terhapus tidak akan bisa dikembalikan, apakah kamu yakin ingin menghapus ini secara permanen?"
 
@@ -4792,6 +4796,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Tekan tombol undo di editor untuk membatalkan kesalahan"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Editor Mikrob"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "Statistika Organisme"
 
@@ -4818,10 +4826,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "Statistika Organisme"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Tahapan Mikrob"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6100,6 +6104,14 @@ msgstr "Statistika Organisme"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Tambah keybind baru"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Statistika Organisme"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Tahapan Mikrob"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11975,3 +11987,7 @@ msgstr "Perkecil"
 
 #~ msgid "PATCH_PANGONIAN_ESTUARY"
 #~ msgstr "Muara Pangonia"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Tahapan Mikrob"

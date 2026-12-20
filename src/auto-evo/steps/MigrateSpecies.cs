@@ -80,8 +80,7 @@ public class MigrateSpecies : IRunStep
 
             var population = patch.GetSpeciesSimulationPopulation(species);
 
-            if (FractionalMigration && species is MicrobeSpecies ?
-                patch.GetSpeciesDensity(species) <= 0 : population < Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION)
+            if (population <= PopulationDynamics.Resolution)
             {
                 continue;
             }
@@ -125,7 +124,7 @@ public class MigrateSpecies : IRunStep
     }
 
     private bool GenerateMigrations(RunResults results, List<Patch> shuffledNeighbours, HashSet<Patch> usedTargets,
-        Patch patch, long population, ref int attemptsLeft)
+        Patch patch, double population, ref int attemptsLeft)
     {
         foreach (var target in shuffledNeighbours)
         {
@@ -140,30 +139,26 @@ public class MigrateSpecies : IRunStep
             var targetMiche = results.GetReadOnlyMicheForPatch(target);
 
             bool strict = worldSettings.AutoEvoConfiguration.StrictNicheCompetition;
-            double delivery = HabitatWater.Delivery(patch.BiomeType, target.BiomeType);
+            double delivery = species is MicrobeSpecies ? HabitatWater.Delivery(patch.BiomeType, target.BiomeType) : 1;
             double departure = 0;
-            double support = 0;
-            long moveAmount;
-            long supported;
-            long accepted;
+            double moveAmount;
+            double supported;
+            double accepted;
             if (FractionalMigration && species is MicrobeSpecies)
             {
-                departure = patch.GetSpeciesDensity(species) * SpeciesMigration.DispersalFraction;
+                departure = population * SpeciesMigration.DispersalFraction;
                 double arrival = departure * delivery;
-                support = competition.ArrivalSupport(species, arrival, target, targetMiche, cache, strict);
-                moveAmount = PopulationDynamics.RepresentativeSample(arrival);
-                supported = PopulationDynamics.RepresentativeSample(support);
-
-                // Ignore concentrations below the absolute tolerance of the renewal calculation.
-                accepted = arrival > 1e-12 && support >= arrival ? moveAmount : 0;
+                supported = competition.ArrivalSupport(species, arrival, target, targetMiche, cache, strict);
+                moveAmount = departure;
+                accepted = arrival > PopulationDynamics.Resolution && supported >= arrival ? departure : 0;
             }
             else
             {
-                // Legacy microbe control and later stages still select a random number of individuals.
-                moveAmount = (long)random.Next(population * Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION,
-                    population * Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
-                accepted = competition.SizeMigration(species, moveAmount, target, targetMiche, cache,
-                    strict, out supported, species is MicrobeSpecies ? patch.DensityPerMember(species) * delivery : 1);
+                // Variable dispersal control. Test the delivered concentration, then charge the source.
+                moveAmount = population * random.Next(Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION,
+                    Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
+                accepted = competition.SizeMigration(species, moveAmount * delivery, target, targetMiche, cache,
+                    strict, out supported) / delivery;
             }
 
             if (results.Accounting is { } accounting)
@@ -178,8 +173,8 @@ public class MigrateSpecies : IRunStep
                         Count = moveAmount,
                         Supported = supported,
                         Accepted = accepted,
-                        ArrivalDensity = departure * delivery,
-                        SupportedDensity = support,
+                        ArrivalDensity = moveAmount * delivery,
+                        SupportedDensity = supported,
                         Tolerance = species is MicrobeSpecies cell ?
                             MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(cell, target.Biome) :
                             (double?)null,

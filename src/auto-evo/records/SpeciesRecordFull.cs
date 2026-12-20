@@ -6,7 +6,7 @@
 /// </summary>
 public class SpeciesRecordFull : SpeciesRecord
 {
-    public SpeciesRecordFull(Species species, long population, uint? mutatedPropertiesID = null,
+    public SpeciesRecordFull(Species species, double population, uint? mutatedPropertiesID = null,
         uint? splitFromID = null) : base(population, mutatedPropertiesID, splitFromID)
     {
         Species = species;

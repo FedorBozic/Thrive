@@ -138,7 +138,13 @@ def move_cells(rows, cohorts, adjustments, transfers, player, density_transfers=
         src, dst, species = move["From"], move["To"], move["ID"]
         count, held = cells.get((src, species), (0, 0))
         moved = move["Moved"]
-        if move.get("DepartureLimit", 0) > 0:
+        if "Delivery" in move:
+            departed = held * portion(moved, count)
+            amount = departed * move["Delivery"]
+            rows[src]["removed"] += departed - amount
+            cells[src, species] = [count - moved, held - departed]
+            moved *= move["Delivery"]
+        elif move.get("DepartureLimit", 0) > 0:
             if not moved:
                 continue
             # A new sample can have as many representatives as its donor. Tag only
@@ -173,7 +179,7 @@ def cohort_weights(accounting):
             weight *= r["FoundingDensity"] / r["Opening"]
         totals[i] = totals.get(i, 0) + weight
         cohort = selected.setdefault((i, species), [0, 0])
-        cohort[0] += count
+        cohort[0] += r.get("SettledDensity", count)
         cohort[1] += weight
     return {key: (count, portion(weight, totals[key[0]])) for key, (count, weight) in selected.items()}
 

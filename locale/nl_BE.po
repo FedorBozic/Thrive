@@ -4483,6 +4483,10 @@ msgid "MAY"
 msgstr "Mei"
 
 #, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Membraantypes"
+
+#, fuzzy
 msgid "MECHANICS_BUTTON"
 msgstr "Het verwijderen van dit opgeslagen bestand kan niet ongedaan worden gemaakt. Weet je zeker dat je dit definitief wilt verwijderen?"
 
@@ -4766,6 +4770,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "Druk op de \"ongedaan maken\" knop in de \"editor\" om een fout te corrigeren"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Microbebewerker"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "  {0}: Gevonden in {1} soort(en), gemiddeld {2} per soort"
 
@@ -4791,10 +4799,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "  {0}: Gevonden in {1} soort(en), gemiddeld {2} per soort"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Microbestadium"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6066,6 +6070,14 @@ msgstr "Organismestatistieken"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Hoeveelheid door zuurstof veroorzaakte schade je soort kan verdragen voordat schadelijke effecten zich vertonen. Je zal negatieve gevolgen ervaren als jij je in een zone met te veel zuurstof bevindt vergeleken met je weerstand ervoor."
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Organismestatistieken"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Microbestadium"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -12108,3 +12120,7 @@ msgstr "Uitzoomen"
 
 #~ msgid "DOT_RATE_SCALES"
 #~ msgstr ". Beoordeel schalen"
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Microbestadium"

@@ -3824,6 +3824,9 @@ msgstr ""
 msgid "MAY"
 msgstr ""
 
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr ""
+
 msgid "MECHANICS_BUTTON"
 msgstr ""
 
@@ -4061,6 +4064,14 @@ msgstr ""
 msgid "MICROBE_LOADING_TIP_9"
 msgstr ""
 
+#, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr ""
+"Агрессив mikroorganizmnar олы arалыklar аša ulov \n"
+"ezәrlәр һәm hөjüm itkәndә jirtкıčlar belән suгаšırga mömkin. \n"
+"Тınıč mikroorganizmnar оlı аrалıklar аša башkaлar \n"
+"belән кереšmиләр һәm jirtкıčlar каršı agулar kuллаnmıйlar."
+
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
@@ -4080,9 +4091,6 @@ msgid "MICROBE_RENEWABLE_SUPPORT"
 msgstr ""
 
 msgid "MICROBE_RIPPLE_EFFECT"
-msgstr ""
-
-msgid "MICROBE_SAMPLED_CELLS"
 msgstr ""
 
 #, fuzzy
@@ -5121,6 +5129,12 @@ msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
 
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
+msgstr ""
+
+msgid "ORGANISM_DENSITY"
+msgstr ""
+
+msgid "ORGANISM_DENSITY_UNIT"
 msgstr ""
 
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"

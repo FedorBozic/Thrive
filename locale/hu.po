@@ -4476,6 +4476,10 @@ msgstr "Nem engedélyezett {0}-nál/nél több adathalmaz mutatása!"
 msgid "MAY"
 msgstr "Május"
 
+#, fuzzy
+msgid "MEAN_ORGANISM_DENSITY"
+msgstr "Membrán típusok"
+
 msgid "MECHANICS_BUTTON"
 msgstr "Mechanikák"
 
@@ -4788,6 +4792,10 @@ msgid "MICROBE_LOADING_TIP_9"
 msgstr "A szerkesztőben a visszavonás gomb lenyomásával kíjavíthatsz egy véletlen elkövetett hibát"
 
 #, fuzzy
+msgid "MICROBE_MEAN_DENSITY"
+msgstr "Sejtszerkesztő"
+
+#, fuzzy
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr "{0}: Megtalálható a {1} fajokban, átlagosan {2} darabja"
 
@@ -4813,10 +4821,6 @@ msgstr ""
 #, fuzzy
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr "{0}: Megtalálható a {1} fajokban, átlagosan {2} darabja"
-
-#, fuzzy
-msgid "MICROBE_SAMPLED_CELLS"
-msgstr "Sejtfázis"
 
 #, fuzzy
 msgid "MICROBE_SAMPLE_EXPLANATION"
@@ -6120,6 +6124,14 @@ msgstr "Organizmus statisztikái"
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr "Az összetevők mutatása / elrejtése"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY"
+msgstr "Organizmus statisztikái"
+
+#, fuzzy
+msgid "ORGANISM_DENSITY_UNIT"
+msgstr "Sejtfázis"
 
 #, fuzzy
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
@@ -11951,3 +11963,7 @@ msgstr "Távolodás"
 #~ "A sejted többi tulajdonságát is megváltoztathatod a sejtszerkesztő többi részében.\n"
 #~ "\n"
 #~ "A folytatáshoz válassz ki egy sejtszervecskét a bal oldali panelről (a citoplazma egy jó választás elsőnek). Ezután a képernyő közepén elhelyezkedő valamelyik hexagonra való bal kattintással helyezd el az adott sejtszervecskét."
+
+#, fuzzy
+#~ msgid "MICROBE_SAMPLED_CELLS"
+#~ msgstr "Sejtfázis"

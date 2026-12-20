@@ -227,11 +227,11 @@ Wild microbe families divide the parent's standing concentration in cells/µL.
 Each winner's accessible diet must first cover a quarter of the parent's
 density divided by the number of provisional winners in its family.
 This inexpensive screen can restore a displaced occupant before competition.
-An integer estimate is kept for reporting and ordering only. The player
-retains the quarter limit and the existing integer rules.
+Admission, ranking and the final transfer use the same units. Player
+parents retain at least three quarters of their density.
 
 A parent retaining a niche contributes a quarter of its local concentration.
-If it lost every local niche, it contributes the entire concentration.
+A wild parent that lost every local niche contributes its entire concentration.
 Siblings divide the donation equally. Each must earn more energy than the
 cost of its actual share in competition with the other cohorts. Reject
 unfunded winners, restore the original occupants and repeat the allocation.
@@ -250,12 +250,21 @@ cover that concentration with a surplus in both a trial against residents and th
 competition pass. A failed trial leaves no resource claim. The niche
 occupant keeps its position.
 
-If provisional winners fail admission and a displaced parent regains a
-niche, retry a proposal blocked by that displacement once. Reuse the
-existing proposal, priority, local novelty and support tests. A remaining
-winning sibling blocks the split. There is still only one minority slot
-per patch. Rejections during the later population pass cannot trigger
-another retry.
+If the preliminary screen restores the parent, recheck the blocked
+proposal with the original priority and eligibility tests. A surviving
+sibling blocks the split. There is one minority slot per patch.
+
+The full competition can also eliminate the last winner in a family or
+restore a displaced donor. If the slot was unused, retain blocked proposals
+from the same reserved shortlist, including colony defences, hunters and
+locally novel light-dependent variants. Exclude candidates that won a
+niche and failed their own funding test. Once competition has settled,
+check the original proposals in shortlist order. A wild donor must now
+hold a niche with no remaining winning sibling. The first proposal with
+surplus support against residents enters full competition once, paying
+the usual split. Discard the previous awards and rescore all competitors.
+If the new founder fails, return its cells and finish without another
+reconsideration. This draws no new mutations and grants no extra MP.
 
 The best same-stage successor of a globally displaced non-player parent can retain
 the parent ID as before. It retains the winning microbe's environmental
@@ -290,8 +299,7 @@ award fits. The unused balance stays unallocated when all consumers saturate.
 Identical cells collectively win the same share even if divided among several
 lineages. A rare specialist can still increase on an underused source.
 
-The sum of awards divided by individual cost, rounded down, gives supported
-population K. For bacteria, multiply the activity-weighted cost of a mature cell
+The sum of awards divided by individual cost gives supported density K. For bacteria, multiply the activity-weighted cost of a mature cell
 by `1 + 0.15 × (relative structural biomass - 1)`.
 This represents replacement over an interval. A reference cell retains its cost.
 A larger cell needs to earn back the extra expense through its capabilities.
@@ -381,9 +389,8 @@ When the world accepts a census, `HabitatBalance` uses the final food awards,
 surviving cohorts and their structural phosphorus quotas to estimate how many
 cells per microlitre the current community can sustain. It samples the diets
 before migration. The patch panel and population tooltip show the estimate
-for all species together. Integer cohorts still mediate external population
-effects and player-directed migration. A density below one cell per microlitre
-can represent a viable lineage.
+for all species together. External effects and player-directed migration also use local density.
+A density below one cell per microlitre can represent a viable lineage.
 
 `HabitatWater` balances daily iron, sulfide and phosphorus inputs against
 flushing, exchange, chemical losses and uptake. Transfer out of a vent is
@@ -448,12 +455,16 @@ A founder uses the parent's path through the tree with its own capture score,
 biomass and separate census. A failed trial discards both the catch and its
 energy awards. Endosymbiosis keeps its separate host budget.
 
-The provisional exposure ceiling is one quarter of each opening census, rounded
-down. For a wild founding family use its split concentrations before rounding.
+The provisional exposure ceiling is one quarter of each opening density after splitting.
 A kill yields 0.96 energy units per unit of structural biomass. For
 non-bacterial targets the existing predation size factor estimates biomass.
 The gross energy estimate is therefore 0.24 per unit of standing biomass
-before rounding and handling. These are provisional game balance parameters.
+before handling. These are provisional game balance parameters.
+
+A prey-specific chemoreceptor helps with pursuit and toxin targeting. Its
+variable bonus is `0.8 / sqrt(1 + local prey density / 100)`, with density in
+cells/µL. This is a bounded gameplay response. Prey metabolic cost previously
+served as a proxy for rarity.
 
 The existing pair score includes relative size, pursuit, digestive compatibility,
 defensive tools and weapons. Engulfment tests the entire colony, while weapons
@@ -484,8 +495,8 @@ to weapons. Existing shape restrictions and mutation point costs apply.
    even in an empty hunting ground. This leaves the endosymbiosis budget intact.
 2. Sum these biomass limits across hunters to get demand D. For each target with
    exposed biomass A, the expected catch is its exposed count times D / (A + D).
-   This accounts for multiple hunters finding the same prey. Round to the nearest
-   individual, capped by how many whole prey the combined handling limits allow.
+   This accounts for multiple hunters finding the same prey. Cap the catch by the combined handling limits
+   divided by the biomass per prey. Fractional catches contribute to both energy and mortality.
 3. Split the energy from that catch once, using the same capped competition as
    for other foods. All cohorts feed simultaneously. A predator can itself be
    eaten in this interval. No additional chemical stock is created by a death.
@@ -619,32 +630,25 @@ enrichments. No single composition is known for the prebiotic ocean.
 
 ##### Fractional population density
 
-A microbe lineage has two local measures. An integer sample tracks
-representatives through selection. Standing density in cells/µL
-is the sample times a species-specific conversion saved in each patch.
-Version 6 patch snapshots retain this factor across saves and history.
-Older snapshots start at one. Species result version 2 also stores the
-previous local densities for the editor.
+Each patch has one standing density per species. Microbes use cells/µL,
+counting every colony member. Multicellular populations use organisms/µL.
+A local value of 0.02 cells/µL corresponds to one expected cell in 50 µL.
+The population stored on a species and in global history is the arithmetic
+mean across **all** patches, including unoccupied ones. This gives each
+habitat equal weight without estimating ocean volume. Only local densities
+enter competition, environmental effects and spawn rates. Spawning uses
+group density for colonies because a spawn creates all the members.
 
-Apply the concentration per member once to competitive weight, outside the
-strict fitness exponent. When a wild microbe family divides, use concentration
-for every competitor's uptake and limit exposed prey to the smaller of
-concentration and available representatives. Represent each positive share with its density
-rounded up, with at least five representatives. A funded share keeps enough
-representatives to clear the numerical census after hunting. Use the actual
-energy award for renewal and weight releases to the organic reservoir by
-the concentration per representative. Remove hunted cells once from the
-opening concentration. Surviving density determines the mass, phosphorus
-quota and prey fractions of the local community. Other residents retain
-their demographic rules. Ordinary selection outside founding contests still
-uses per-sample intake limits. Wild dispersal trials and the additional
-ecological passes use the physical density of each competitor.
+The confirmed patch snapshot stays fixed during Auto-Evo. Immediate effects
+use a gameplay copy in the same units. Death and reproduction apply their
+multipliers plus a fraction of the opening local density. The game reconciles
+the effects in order against the selected density before reserving migrants.
 
-The laboratory records `FoundingDensity` on the parent and all offspring
-of each such family. Their sum must match the parent's previous concentration,
-even when the number of representatives changes. A zero denotes full transfer.
-An absent value denotes ordinary integer accounting. Light innovation trial
-sizes and support are expressed in cells/µL.
+Each family splits its opening density before competition. Multiply the
+per-cell competitive score by that density once, outside the fitness
+exponent. Use the same abundance for uptake, available prey and material
+release. The lab records the split as `FoundingDensity` on both parent and
+offspring. A zero share denotes complete displacement.
 
 When the renewal calculation converges, allocate its support back to each
 lineage according to its own accepted food awards, including partial
@@ -655,9 +659,9 @@ without adding permanent support.
 
 For surviving concentration N and target K, an empty cohort stays empty.
 If K exceeds N, add `2N × (K − N) / (2N + K − N)`. If K is smaller,
-retain `K + (N − K) × (1 + deposit share) / 4`. The result changes the
-concentration per member of the selected sample. Player events then
-adjust density in proportion to changes in that sample.
+retain `K + (N − K) × (1 + deposit share) / 4`. The numerical resolution
+for local selection and renewal is 10⁻¹² cells/µL. At or below that value
+the remaining density is set to zero.
 
 ##### Ecological settling
 
@@ -667,8 +671,8 @@ coupled renewal calculation on temporary stocks. The surviving species then
 compete for the same food sources at the new densities, using the provisional
 throughput fractions. The first estimate uses the ordinary demographic
 step. Later rounds take the midpoint between the old and proposed densities
-to damp oscillations. The last diet goes through the ordinary world-time
-calculation once identities have settled.
+to damp oscillations. The last diet determines densities before successor
+registration. World advancement publishes the support estimate.
 
 Skip extra rounds in patches with a surviving glucose consumer drawing on
 the finite pulse or with renewable support at or below the solver's absolute
@@ -680,23 +684,20 @@ Composition change is the sum of absolute changes in lineage density divided
 by the larger community total. Reaching the pass limit leaves an approximation.
 
 Extra rounds change diet shares and concentration only. The original
-selection determines the integer census, births, deaths, food withdrawals
+food awards determine the provisional recruitment, deaths, withdrawals
 and releases. Mutation, catch settlement, organic stocks, chemistry,
 migration and geological events each retain their original interval.
 An editor prediction without world advancement still uses a single census.
 
 ##### Concentration transfers
 
-Wild microbes offer 10% of local density, even in a five-representative
-sample. The destination tests the delivered concentration against its
+Wild microbes offer 10% of local density. The destination tests the delivered concentration against its
 pre-mutation residents. Require an arrival above 10⁻¹² cells/µL and enough
 energy to sustain it. On application the donor pays the smaller of the
 screened offer and 10% of its surviving concentration. An extinct source
-cannot send anything. Keep the donor's representatives at reduced density
-and assign the recipient a new sample based on the screened arrival, with
-the same five-representative minimum used for founding. Counts can increase
-without increasing total transferred concentration. A version 2 species
-migration stores the maximum departure. A zero limit denotes a count transfer.
+cannot send anything. The source loses the actual departure, including
+any fraction that disperses beyond the receiving habitat. Transfers in
+the same interval cannot borrow arrivals to fund another departure.
 
 Natural dispersal uses the directed water delivery factor on arrival. For
 example, vent discharge spreads through a much larger area and only 0.001
@@ -704,38 +705,21 @@ of the outgoing concentration reaches a neighbouring non-vent sample.
 Player-directed transfers deliver the entire outgoing concentration. The
 receiving species mixes residents and arrivals. Arrivals compete next turn.
 
-##### Demography and dispersal
+Player-directed migration selects a percentage of the source density.
+The current player habitat retains at least 1% when sending a manual migration.
+If the destination is still empty after that transfer, moving there takes 10%
+of the home density, using another occupied patch if the home population has
+died out. When the player has reached the editor despite a predicted global
+extinction, the survival safeguard uses the same small founding share as a
+minority variant, with a lower bound just above numerical resolution.
 
-For the integer selection sample, start with local count N and funded capacity K.
-If the previous patch had renewable support, retain a minimum sample of five
-for an established dilute lineage whose energy can pay for the concentration
-those five represent. This exception cannot qualify a new founder, add to
-the continuous target or keep a community alive solely on its own debris.
-The sample then changes as follows.
+Later stages and the variable migration control test a proposed concentration
+against the destination's residents. If the full transfer cannot persist,
+try the supported concentration again against the same residents. Smaller
+groups can lose their competitive share. Only an accepted transfer leaves.
 
-- When K exceeds N, potential recruitment is twice N and available space is K minus N.
-  Multiply potential by available space, divide by their sum and round up. The result
-  approaches two new individuals per existing individual in abundant conditions and
-  approaches the remaining space near capacity. An empty population cannot grow.
-- When N exceeds K, the supported individuals and half the excess survive. Round the
-  excess survivors down. Existing individuals can temporarily exceed capacity.
-- Subtract predation deaths from this result. A cohort can recruit and suffer
-  predation in the same interval. Both processes use its opening population.
-- A population below the viability minimum of five after this step disappears locally.
-  Apply the existing player adjustment, external effects and capped migration after
-  selection. Arrivals contribute to growth from the following generation.
-
-Later stages and the laboratory's original migration control test a proposed
-integer cohort against the destination's residents. The destination must be able to
-support the entire arriving cohort. When the original group is too large,
-try the supported count again against the residents, then the minimum
-cohort if needed. A smaller group may lose its competitive share. Discard
-proposals with fewer than five supported cells. Only the accepted group
-can leave the source. Simultaneous arrivals are planned independently and
-compete together from the next step.
-
-These rates describe net changes during an Auto-Evo interval. The model does not
-simulate individual divisions. Resource withdrawals take effect when world time advances.
+These rates describe net changes during an Auto-Evo interval. The model does
+not simulate individual divisions. World advancement applies withdrawals once.
 
 ##### Organic matter production
 
@@ -744,20 +728,20 @@ the laboratory. It captures structural mass before registration can
 change a parent in place. Use newborn biomass per microbe, counting each member
 of a colony once. For multicellular species the predation size factor is a proxy.
 Only the last successful competition pass contributes. Split founders enter
-with their own assigned cells and unit mass. Migration, player adjustments
-and the mass difference between parent and offspring designs fall outside
-this boundary. The lab records individual contributions. The world receives
-the aggregate release after selection, ready for the next step.
+with their own assigned cells and unit mass. Migration and mass differences
+between parent and offspring designs fall outside this boundary. The lab
+records individual contributions before player protection. The world receives
+the net release after protection, ready for the next step.
 
-Let N denote the opening count after splitting, K food-supported capacity,
-H actual kills and V the survivors after the viability threshold. Reconstruct
-recruits and shortfall deaths from the demographic result **before** applying
-that threshold and with the catch added back. Track survivors falling below
-five separately. Their fate is unknown. In particular, losing a patch or
-transferring a founder does not create a corpse.
+Let N denote opening density after splitting, K food-supported capacity and
+H the catch. Apply recruitment or decline to N minus H using the same
+formula as above with a zero deposit share. This provisional food balance
+determines production and release once, before any renewal refinements.
+Track any residue at the numerical resolution separately. Losing a patch
+or transferring a founder does not create a corpse.
 
-The supported count is the smallest of K, V and the opening cells left after
-shortfall deaths and H. The following fractions are provisional scenarios per
+The supported density is the smallest of K, the provisional closing
+density and N minus H. The following fractions are provisional scenarios per
 selection step. They are independent of the elapsed geological time.
 
 - Replace 10% of supported cells. Count equal births and deaths even when
@@ -771,9 +755,19 @@ selection step. They are independent of the elapsed geological time.
 - Dissolve 35% of that debris and add the live release. The rest of the debris
   is particulate. Neither fraction says how much is immediately digestible.
 
+When a surviving player population declines, the difficulty setting can
+prevent a fraction of its deaths. Use the smaller of the census decline
+after settling and the provisional deaths from food shortage. Multiply
+by one minus the player Auto-Evo strength. Restore those cells to the
+player and subtract their mass from the patch release in the same
+35% dissolved and 65% particulate proportions. Never refund a catch,
+a founder transfer or a loss due solely to settling. Local extinction
+remains final. The separate damping of positive population changes does
+not add debris.
+
 For each cohort, opening biomass plus required synthesis equals selected
-biomass plus material below threshold, ingested biomass, dissolved release
-and particulate release. Synthesis includes recruitment, replacement and
+biomass including protected survivors plus material below threshold,
+ingested biomass, net dissolved release and net particulate release. Synthesis includes recruitment, replacement and
 live release. This is a structural material balance within one cohort.
 The ledger uses relative biomass. Its energy yield is a tuning parameter.
 It gives no conversion to glucose concentration or elemental carbon.

@@ -45,13 +45,13 @@ def feeding_plan(sample, reference, mineral_cost=None):
     accounting = sample["Accounting"]
     residents = {p["ID"]: {int(k): v for k, v in p["Population"].items() if v} for p in sample["Patches"]}
     cohorts = {(r["Patch"], r["ID"], r["Founder"]): r for r in accounting["Outcomes"]
-               if r["Population"] and r["ID"] in residents[r["Patch"]]}
+               if r.get("SettledDensity", r["Population"]) and r["ID"] in residents[r["Patch"]]}
     plans = {i: {} for i in reference}
     capacity = defaultdict(int)
     size = defaultdict(int)
     for (i, _, _), row in cohorts.items():
         capacity[i] += row["Capacity"]
-        size[i] += row["Population"]
+        size[i] += row.get("SettledDensity", row["Population"])
     changes = {(r["Patch"], r["Compound"], r["Chunk"]): r for r in accounting["ResourceChanges"]}
     # One shared Fe(II) draw for direct metabolism and iron-dependent sunlight.
     # Each entry contains requested stock, usable energy, and supported cells.
@@ -85,7 +85,7 @@ def feeding_plan(sample, reference, mineral_cost=None):
                 if prey:
                     key = ("prey", hunt["Prey"], hunt["PreyFounder"], hunt["Biomass"])
                     add_source(plans[i], key, energy / hunt["EnergyPerKill"], 0.70 * energy, conversion,
-                               prey["Population"] / size[i])
+                               prey.get("SettledDensity", prey["Population"]) / size[i])
             elif compound in ("DOM", "POM"):
                 add_source(plans[i], compound.lower(), energy / (0.72 if compound == "DOM" else 0.468),
                            energy, conversion)

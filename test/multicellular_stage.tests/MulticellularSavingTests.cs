@@ -68,7 +68,7 @@ public class MulticellularSavingTests
 
         // Simulate auto-evo has changed the multicellular species. This is key to triggering the bug.
         runResults.AddMutationResultForSpecies(species, (Species)species.Clone(),
-            new KeyValuePair<Patch, long>(firstPatch, 0));
+            new KeyValuePair<Patch, double>(firstPatch, 0));
 
         gameWorld.AddCurrentGenerationToHistory();
 

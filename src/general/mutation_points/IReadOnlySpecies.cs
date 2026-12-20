@@ -16,7 +16,7 @@ public interface IReadOnlySpecies
 
     public IReadOnlyBehaviourDictionary Behaviour { get; }
 
-    public long Population { get; }
+    public double Population { get; }
 
     public int Generation { get; }
 
