@@ -1,0 +1,104 @@
+﻿using System.Collections.Generic;
+using Components;
+using GdUnit4;
+using Systems;
+using static GdUnit4.Assertions;
+using static SimulationCacheTestFixtures;
+
+/// <summary>
+///   Compares the actual storage paths used at spawn, in editor estimates and in selection.
+/// </summary>
+[TestSuite]
+[RequireGodotRuntime]
+public class BacterialStorageTests
+{
+    [TestCase(0, 0)]
+    [TestCase(80, -60)]
+    [TestCase(0, 100)]
+    public void LimitsAgreeAcrossLiveCellsEditorAndAutoEvo(int elongation, int size)
+    {
+        var species = CreateMicrobe(352, "Pools", "single", "cytoplasm", "acetogenesis", "rusticyanin");
+        species.Morphology = new MorphologySettings(elongation, 0, 0, size);
+        species.OnEdited();
+        var factor = species.Physiology.StorageFactor;
+        var layout = new OrganelleLayout<PlacedOrganelle>();
+        layout.SetBacterialShape(species.Morphology);
+        foreach (var system in species.Organelles)
+            layout.Add(new PlacedOrganelle(system.Definition, system.Position, system.Orientation, null));
+
+        var container = new OrganelleContainer { Organelles = layout };
+        var storage = new CompoundStorage { Compounds = new CompoundBag(0) };
+        container.CalculateOrganelleLayoutStatistics(1);
+        container.UpdateCompoundBagStorageFromOrganelles(ref storage, 1, factor);
+        var cache = CreateCache();
+        var editor = new StorageValueBreakdown();
+        var specific = MicrobeInternalCalculations.GetTotalSpecificCapacity(species.Organelles, factor,
+            out var nominal, editor);
+        AssertBits(nominal, species.NominalStorageCapacity);
+        AssertBits(nominal, storage.Compounds.NominalCapacity);
+        var balances = new Dictionary<Compound, CompoundBalance>();
+        foreach (var definition in SimulationParameters.Instance.GetAllCompounds().Values)
+        {
+            if (definition.BacterialStorage == null)
+                continue;
+
+            var id = definition.ID;
+            float actual = storage.Compounds.GetCapacityForCompound(id, true);
+            AssertThat(actual).IsGreater(0.0f);
+            AssertBits(cache.GetStorageCapacity(species, id), actual);
+            AssertThat(nominal + specific.GetValueOrDefault(id)).IsEqualApprox(actual, 0.000001f);
+            AssertThat(editor.NominalStorage.Total + editor.SpecificStorage.GetValueOrDefault(id).Total)
+                .IsEqualApprox(actual, 0.000001f);
+            AssertThat(species.InitialCompounds.GetValueOrDefault(id)).IsLessEqual(actual + 0.000001f);
+            balances[id] = new CompoundBalance { Production = 2 };
+        }
+
+        ProcessSystem.ComputeCompoundFillTimes(balances, nominal, specific);
+        foreach (var (id, balance) in balances)
+        {
+            AssertThat(balance.FillTime * 2).IsEqualApprox(storage.Compounds.GetCapacityForCompound(id, true),
+                0.000001f);
+        }
+    }
+
+    [TestCase]
+    public void GrowthAndSurfaceBindingAreIndependentOfExtraPathways()
+    {
+        var cell = CreateMicrobe(353, "Simple", "single", "cytoplasm");
+        var extra = cell.Clone(true);
+        extra.Organelles.Add(CreateOrganelle("acetogenesis", new Hex(3, 0)));
+        extra.OnEdited();
+        var cache = CreateCache();
+        AssertBits(cache.GetStorageCapacity(extra, Compound.Glucose), cache.GetStorageCapacity(cell, Compound.Glucose));
+        AssertBits(cache.GetStorageCapacity(extra, Compound.Ammonia), cache.GetStorageCapacity(cell, Compound.Ammonia));
+        AssertThat(cache.GetStorageCapacity(extra, Compound.Ammonia))
+            .IsLess(cache.GetStorageCapacity(extra, Compound.Phosphates));
+        extra.Morphology = new MorphologySettings(100, 0, 0);
+        extra.OnAttemptedInAutoEvo(true, false);
+        AssertThat(cache.GetStorageCapacity(extra, Compound.Iron)).IsGreater(cache.GetStorageCapacity(cell,
+            Compound.Iron));
+        AssertBits(cache.GetStorageCapacity(extra, Compound.Glucose), cache.GetStorageCapacity(cell, Compound.Glucose));
+        extra.Morphology = new MorphologySettings(0, 0, 0, 100);
+        extra.OnAttemptedInAutoEvo(true, false);
+        AssertBits(cache.GetStorageCapacity(extra, Compound.Glucose), 1.5f);
+        AssertBits(cache.GetStorageCapacity(cell, Compound.Glucose), 0.75f);
+        cache.Clear();
+        AssertBits(cache.GetStorageCapacity(extra, Compound.Glucose), 1.5f);
+    }
+
+    [TestCase]
+    public void ShrinkingAndRefillingDoNotCreateOrDestroyMaterial()
+    {
+        var bag = new CompoundBag(1);
+        AssertBits(bag.AddCompound(Compound.Glucose, 1, true), 1);
+        bag.SetCompoundCapacity(Compound.Glucose, 0.5f);
+        AssertBits(bag.AddCompound(Compound.Glucose, 1, true), 0);
+        bag.TopUpCompound(Compound.Glucose, 2);
+        bag.AddExtraInitialCompoundIfUnderStorageLimit(Compound.Glucose, 0.5f);
+        AssertBits(bag.GetCompoundAmount(Compound.Glucose), 1);
+        AssertBits(bag.TakeCompound(Compound.Glucose, 0.75f), 0.75f);
+        AssertBits(bag.AddCompound(Compound.Glucose, 1, true), 0.25f);
+        AssertBits(bag.TakeCompound(Compound.Glucose, 2), 0.5f);
+        AssertBits(bag.GetCompoundAmount(Compound.Glucose), 0);
+    }
+}

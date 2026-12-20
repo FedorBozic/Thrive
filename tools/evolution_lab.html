@@ -17,6 +17,9 @@ min-width:570px;max-height:410px}text{fill:#a9c2c7;font-size:13px}input{width:10
 table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid #27444e}
 td:first-child,th:first-child{text-align:left}th{font-weight:500}#flags{color:#ffc683}#detail{color:#76e6ca}
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}meter{width:100%;accent-color:#76e6ca}
+#cellUnits select{max-width:100%}#cellUnits h3{font-size:16px;color:#76e6ca;margin:20px 0 12px}
+#unitFiles a{color:#76e6ca}#unitFiles{justify-content:flex-start}
+#modifierSection{grid-column:1/-1}
 @media(max-width:960px){.columns{display:block}}
 </style>
 <header><div><small>THRIVE &nbsp; / &nbsp; AUTO-EVO</small><h1>Evolution laboratory</h1></div><div id="status"></div></header>
@@ -88,6 +91,30 @@ Turnover and leakage are assumptions. This material is recorded before migration
 </section>
 <section><h2>World comparison · latest checkpoints</h2><div id="worlds"></div>
 <p id="starter"></p><p id="flags"></p></section>
+<section id="cellUnits" hidden>
+<div class="bar"><h2>Cell chemistry · latest checkpoint</h2><b id="cellGeneration"></b></div>
+<div id="cellDetails">
+<label>Bacterial resident <select id="bacterium"></select></label>
+<p id="dimensions"></p>
+<div id="storageDetails" hidden>
+<h3>Storage limits per cell</h3>
+<div id="storagePools"></div>
+<p id="surfaceBuffers"></p>
+<p>Each row splits a full store into dissolved material and reserves. The census records limits. Actual contents vary during play.</p>
+</div>
+<div id="cellBudget"></div>
+<p>Water volume assumes complete uptake. Doubling demand is the amount one local population would use to double once,
+before losses or recycling. These estimates have no effect on selection.</p>
+</div>
+<p id="noBacteria" hidden>No bacterial residents at this checkpoint.</p>
+<h3>Reference reactions</h3>
+<label>Process <select id="referenceReaction"></select></label>
+<div id="referenceTerms"></div>
+<p>Reference rates use a reaction speed of one per gameplay second. Conditions control speed.
+Molar ratios give the amounts consumed and produced in one reaction. Gas exchange is estimated separately
+from ambient conditions. Residual carbon is bound in other products. A dash marks an unavailable conversion.</p>
+<div class="bar" id="unitFiles"></div>
+</section>
 <div class="columns">
 <section><h2 id="paths"></h2><div id="distribution"></div></section>
 <section><h2>Largest surviving lineages · latest</h2><div id="leaders"></div></section>
@@ -98,7 +125,7 @@ Turnover and leakage are assumptions. This material is recorded before migration
 <label>Reaction <select id="reaction"></select></label>
 <label><input id="unchanged" type="checkbox" style="width:auto"> Show unchanged factors</label>
 </div>
-<p id="production"></p><div id="effects"></div>
+<p id="production"></p><div id="physicalRates"></div><div id="effects"></div>
 <p>Rates use average light after selection. Each source contributes to expressed capacity.
 Health, upkeep, patch production and organic uptake have separate targets.
 Hover a factor for its definition. The complete generation history is in each world’s modifiers.csv.</p>
@@ -278,7 +305,74 @@ function table(id,head,rows){
  }
  el(id).replaceChildren(t);
 }
-function showModifiers(sample){
+function showTerms(id,units,name,speed){
+ const reaction=units.Reactions[name], model=reaction.Stoichiometry, rows=[];
+ for(const side of ['Inputs','Outputs']){
+  for(const t of reaction[side]){
+   const d=units.Compounds[t.Compound], rate=t.AttomolesPerSecond;
+   const kind=d.IsEnvironmental?(side==='Inputs'?'Condition':'Ambient output'):side;
+   const unit={GasFraction:' fraction',Micromolar:' µM',LightIntensity:' relative'}[d.Quantity]??'';
+   if(!model||rate==null)rows.push([kind,t.Compound,d.Basis,fmt(t.Coefficient)+unit,'—',rate==null?'—':fmt(speed*rate)]);
+  }
+  if(!model)continue;
+  for(const [key,ratio] of Object.entries(model[side])){
+   const d=units.Compounds[key], term=reaction[side].find(t=>t.Compound===key);
+   const coefficient=d.IsEnvironmental?'—':fmt(term.Coefficient);
+   rows.push([side,key,d.Basis,coefficient,fmt(ratio),fmt(speed*model.TurnoverAttomolesPerSecond*ratio)]);
+  }
+ }
+ if(model?.ResidualCarbon)rows.push(['Residual','Other products','C','—',fmt(model.ResidualCarbon),
+  fmt(speed*model.TurnoverAttomolesPerSecond*model.ResidualCarbon)]);
+ table(id,['Role','Compound','Basis','Game coefficient','Molar ratio','Potential (amol/s)'],rows);
+}
+function showUnits(w){
+ el('cellUnits').hidden=!w.units;
+ if(!w.units)return;
+ el('cellGeneration').textContent='Generation '+w.final.generation;
+ const files=el('unitFiles');
+ files.replaceChildren();
+ for(const [file,title] of [['cell_units','Cell history'],['compound_units','Compound scales'],
+  ['reaction_units','Reference reactions'],['stoichiometry','Molecular balances'],['reaction_rates','Resident rates']]){
+  if(file==='stoichiometry'&&!Object.values(w.units.Reactions).some(r=>r.Stoichiometry))continue;
+  if(file==='reaction_rates'&&!w.modifiers)continue;
+  const link=document.createElement('a');
+  link.href='world-'+String(w.world).padStart(4,'0')+'/'+file+'.csv';
+  link.textContent=title+' (CSV)';
+  files.append(link);
+ }
+ const cell=el('bacterium'), reaction=el('referenceReaction');
+ cell.replaceChildren();
+ w.residents.forEach((c,i)=>cell.add(new Option(c.biome+' #'+c.patch+' · '+c.name+' #'+c.species,i)));
+ el('cellDetails').hidden=!w.residents.length;
+ el('noBacteria').hidden=!!w.residents.length;
+ cell.onchange=()=>{
+  const c=w.residents[cell.value];
+  el('dimensions').textContent=fmt(c.cellsPerMicroliter)+' cells/µL   ·   '+fmt(c.volume_fL)+' fL per cell   ·   '+
+   fmt(c.surfaceArea_um2)+' µm² surface   ·   '+fmt(c.water_fL)+' fL water   ·   ATP capacity '+
+   fmt(c.atpCapacity_amol)+' amol ('+fmt(c.atpCapacity_mM)+' mM)   ·   Total glucose equivalents '+
+   fmt(c.glucoseCapacity_amol)+' amol';
+  el('storageDetails').hidden=c.storageFactor==null;
+  if(c.storageFactor!=null){
+   table('storagePools',['Material','Dissolved (amol)','Reserve form','Stored (amol)','Total (amol)'],
+    [['glucose','Glucose equivalents','Carbohydrate'],['N','Nitrogen','Assimilated nitrogen'],
+     ['P','Phosphorus','Polyphosphate']].map(([key,label,form])=>{
+     const free=c[key+'FreeCapacity_amol'], reserve=c[key+'ReserveCapacity_amol'];
+     return [label,fmt(free),form,fmt(reserve),fmt(free+reserve)];
+    }));
+   el('surfaceBuffers').textContent='Surface buffers in processing units   ·   Iron '+
+    fmt(c.ironSurfaceBuffer_units)+'   ·   Hydrogen sulfide '+fmt(c.hydrogensulfideSurfaceBuffer_units);
+  }
+  table('cellBudget',['Nutrient','Growth (amol/cell)','Water stock (µM)','Water (pL/cell)','Doubling demand (µM)'],
+   ['N','P'].map(n=>[n==='N'?'Nitrogen':'Phosphorus',fmt(c[n+'AmolPerCell']),fmt(c[n+'Dissolved_uM']),
+    c[n+'Water_pL']==null?'No supply':fmt(c[n+'Water_pL']),fmt(c[n+'Doubling_uM'])]));
+ };
+ if(w.residents.length)cell.onchange();
+ reaction.replaceChildren();
+ Object.keys(w.units.Reactions).sort().forEach(name=>reaction.add(new Option(name,name)));
+ reaction.onchange=()=>showTerms('referenceTerms',w.units,reaction.value,1);
+ reaction.onchange();
+}
+function showModifiers(sample,units){
  el('modifierSection').hidden=!sample?.Residents.length;
  if(!sample?.Residents.length)return;
  el('modifierGeneration').textContent='Generation '+sample.Generation;
@@ -287,9 +381,12 @@ function showModifiers(sample){
  sample.Residents.forEach((c,i)=>resident.add(new Option(c.Biome+' #'+c.Patch+' · '+c.FormattedName+' #'+c.Species,i)));
  function details(){
   const c=sample.Residents[resident.value], p=c.Reactions[reaction.value];
-  const products=Object.entries(p.Products).map(([id,rate])=>fmt(rate)+' '+id+'/s');
+  const products=Object.entries(p.Products).filter(([id])=>!units?.Compounds[id]?.IsEnvironmental)
+   .map(([id,rate])=>fmt(rate)+' '+id+' units/s');
   el('production').textContent='Capacity '+fmt(p.Rate)+'/s   ·   Cell speed ×'+fmt(c.CellSpeed)+
    '   ·   Reaction rate '+fmt(p.Speed)+'/s   ·   '+products.join(', ');
+  el('physicalRates').hidden=!units;
+  if(units)showTerms('physicalRates',units,p.InternalName,p.Speed);
   const rows=[];
   function add(group,items){
    for(const e of items){
@@ -426,7 +523,10 @@ function inspect(){
 function draw(reset=false){
  const w=worlds[focusBox.value], k=metric.value, group=el('compare').checked?worlds:[w];
  slider.max=w.final.generation;if(reset)slider.value=slider.max;
- if(reset)showModifiers(w.modifiers);
+ if(reset){
+  showUnits(w);
+  showModifiers(w.modifiers,w.units);
+ }
  el('title').textContent=names[k];
  const maxX=Math.max(1,...group.map(s=>s.final.generation)),step=945/maxX;
  let maxY=0;for(const s of group)for(const r of s.rows)maxY=Math.max(maxY,r[k]);

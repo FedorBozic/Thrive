@@ -339,6 +339,11 @@ public partial class SimulationParameters : Node
         return bioProcesses[name];
     }
 
+    public IReadOnlyCollection<BioProcess> GetAllBioProcesses()
+    {
+        return bioProcesses.Values;
+    }
+
     public Meteor GetMeteor(string name)
     {
         return meteors[name];

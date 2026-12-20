@@ -216,7 +216,12 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
 
         float existingAmount = GetCompoundAmount(compound);
 
-        float newAmount = Math.Min(existingAmount + amount, GetCapacityForCompound(compound, ignoreUsefulness));
+        // A change in capacity can leave excess pending venting. An attempted deposit must never destroy it.
+        float capacity = GetCapacityForCompound(compound, ignoreUsefulness);
+        if (existingAmount >= capacity)
+            return 0;
+
+        float newAmount = Math.Min(existingAmount + amount, capacity);
 
         Compounds[compound] = newAmount;
 
@@ -379,9 +384,7 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
         if (amount <= 0)
             return;
 
-        Compounds.TryGetValue(compound, out var existingAmount);
-
-        Compounds[compound] = Math.Min(existingAmount + amount, GetCapacityForCompound(compound, true));
+        AddCompound(compound, amount, true);
     }
 
     /// <summary>
@@ -397,8 +400,8 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
 
         Compounds.TryGetValue(compound, out var existingAmount);
 
-        Compounds[compound] = Math.Min(Math.Max(existingAmount, wantedMinimumAmount),
-            GetCapacityForCompound(compound, true));
+        Compounds[compound] = Math.Max(existingAmount,
+            Math.Min(wantedMinimumAmount, GetCapacityForCompound(compound, true)));
     }
 
     public void ClampNegativeCompoundAmounts()
@@ -449,5 +452,14 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
+    }
+
+    /// <summary>
+    ///   Overrides the default limit, including for substrates whose buffer is smaller than nominal capacity.
+    /// </summary>
+    internal void SetCompoundCapacity(Compound compound, float capacity)
+    {
+        compoundCapacities ??= new Dictionary<Compound, float>();
+        compoundCapacities[compound] = capacity;
     }
 }

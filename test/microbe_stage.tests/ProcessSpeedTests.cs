@@ -14,6 +14,27 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class ProcessSpeedTests
 {
+    [TestCase("glycolysis", Compound.Glucose, Compound.ATP, 2.0)]
+    [TestCase("glycolysis_cytoplasm", Compound.Glucose, Compound.ATP, 2.0)]
+    [TestCase("clostridial_fermentation", Compound.Glucose, Compound.ATP, 3.0)]
+    [TestCase("hydrogenosome_fermentation", Compound.Glucose, Compound.ATP, 4.0)]
+    [TestCase("protein_respiration", Compound.Glucose, Compound.ATP, 20.0)]
+    [TestCase("respiration", Compound.Glucose, Compound.ATP, 30.0)]
+    [TestCase("nitrogenaseReaction", Compound.ATP, Compound.Ammonia, 0.125)]
+    [TestCase("nitrogenFixing", Compound.ATP, Compound.Ammonia, 0.125)]
+    [TestCase("bacterial_photoferrotrophy", Compound.Iron, Compound.Glucose, 1.0 / 24)]
+    [TestCase("bacterial_sulfidePhototrophy", Compound.Hydrogensulfide, Compound.Glucose, 1.0 / 12)]
+    public void LiveInventoriesObeyMolecularYields(string name, Compound input, Compound output, double yieldPerInput)
+    {
+        var process = SimulationParameters.Instance.GetBioProcess(name);
+        var actual = Run(process, CreateBiome(process), 2, 0.75f, 0.5f);
+        double used = SimulationParameters.GetCompound(input).Physical.ToAttomoles(
+            actual.Before[input] - actual.After.GetValueOrDefault(input));
+        double made = SimulationParameters.GetCompound(output).Physical.ToAttomoles(actual.After[output]);
+        AssertThat(used > 0).IsTrue();
+        AssertThat(made / used).IsEqualApprox(yieldPerInput, yieldPerInput * 0.0001);
+    }
+
     [TestCase("bacterial_rhodopsin")]
     [TestCase("bacterial_sulfidePhototrophy")]
     [TestCase("bacterial_photoferrotrophy")]
@@ -180,10 +201,12 @@ public class ProcessSpeedTests
     public void Runtime_AccumulatesInventoryAndCapacityLimits()
     {
         var process = SimulationParameters.Instance.GetBioProcess("glycolysis");
-        var actual = Run(process, CreateBiome(process), 1, 1, 1, 0.003f, 0.5f);
+        float demand = process.Inputs[SimulationParameters.GetCompound(Compound.Glucose)];
+        float halfSupply = demand * 0.5f;
+        var actual = Run(process, CreateBiome(process), 1, 1, 1, halfSupply, 0.5f);
 
         AssertClose(actual.Speed, 0.25f);
-        AssertClose(actual.After[Compound.Glucose], 0.0015f);
+        AssertClose(actual.After[Compound.Glucose], demand * 0.25f);
         AssertClose(actual.After[Compound.ATP], 0.5f);
     }
 
@@ -193,21 +216,23 @@ public class ProcessSpeedTests
     public void Runtime_ReportsOnlyTheTightestInventoryLimit(float space, float fraction, bool inputLimited)
     {
         var process = SimulationParameters.Instance.GetBioProcess("glycolysis");
+        float demand = process.Inputs[SimulationParameters.GetCompound(Compound.Glucose)];
+        float halfSupply = demand * 0.5f;
         var active = new TweakedProcess(process);
         var bag = new CompoundBag(0);
         bag.AddSpecificCapacityForCompound(Compound.Glucose, 10);
         bag.AddSpecificCapacityForCompound(Compound.ATP, space);
-        bag.Compounds[Compound.Glucose] = 0.003f;
+        bag.Compounds[Compound.Glucose] = halfSupply;
         var effects = new List<ProcessModifierEffect>();
         var statistics = RunProcesses([active], bag, CreateBiome(process), 1, 1, effects: effects);
         var limit = effects.Single(e => e.Definition.Source is ProcessModifierSource.Inventory or
             ProcessModifierSource.FreeSpace);
         AssertThat(limit.Compound).IsEqual(inputLimited ? Compound.Glucose : Compound.ATP);
-        AssertThat(limit.Input).IsEqual(inputLimited ? 0.003f : space);
-        AssertThat(limit.Requirement).IsEqual(inputLimited ? 0.006f : 2);
+        AssertThat(limit.Input).IsEqual(inputLimited ? halfSupply : space);
+        AssertThat(limit.Requirement).IsEqual(inputLimited ? demand : 2);
         AssertThat(limit.Multiplier).IsEqual(fraction);
         AssertThat(statistics.Processes[active].LatestStepSpeed).IsEqual(fraction);
-        AssertClose(bag.GetCompoundAmount(Compound.Glucose), 0.003f - 0.006f * fraction);
+        AssertClose(bag.GetCompoundAmount(Compound.Glucose), halfSupply - demand * fraction);
         AssertClose(bag.GetCompoundAmount(Compound.ATP), 2 * fraction);
     }
 
@@ -215,20 +240,22 @@ public class ProcessSpeedTests
     public void Runtime_StopsAtOrBelowCumulativeMinimumFraction()
     {
         var process = SimulationParameters.Instance.GetBioProcess("glycolysis");
+        float demand = process.Inputs[SimulationParameters.GetCompound(Compound.Glucose)];
+        float halfSupply = demand * 0.5f;
         var minimum = Constants.MINIMUM_RUNNABLE_PROCESS_FRACTION;
         foreach (var fraction in new[] { minimum * 0.75f, minimum, float.BitIncrement(minimum) })
         {
-            var actual = Run(process, CreateBiome(process), 1, 1, 1, 0.003f, fraction * 2);
+            var actual = Run(process, CreateBiome(process), 1, 1, 1, halfSupply, fraction * 2);
             if (fraction <= minimum)
             {
                 AssertThat(actual.Speed).IsEqual(0.0f);
-                AssertThat(actual.After.GetValueOrDefault(Compound.Glucose)).IsEqual(0.003f);
+                AssertThat(actual.After.GetValueOrDefault(Compound.Glucose)).IsEqual(halfSupply);
                 AssertThat(actual.After.GetValueOrDefault(Compound.ATP)).IsEqual(0.0f);
             }
             else
             {
                 AssertThat(actual.Speed).IsEqual(fraction);
-                AssertThat(actual.After[Compound.Glucose]).IsLess(0.003f);
+                AssertThat(actual.After[Compound.Glucose]).IsLess(halfSupply);
                 AssertThat(actual.After[Compound.ATP]).IsGreater(0.0f);
             }
         }

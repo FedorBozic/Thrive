@@ -162,13 +162,12 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     }
 
     /// <summary>
-    ///   Current nominal storage capacity for Auto-Evo scoring that only needs nominal capacity.
+    ///   Standard capacity. For bacteria this is the ATP buffer.
     /// </summary>
     /// <remarks>
     ///   <para>
-    ///     Do not use this property for gameplay storage limits: it excludes compound-specific
-    ///     capacity provided by vacuole upgrades. Use <see cref="StorageCapacities"/> and include
-    ///     the relevant compound-specific capacity instead.
+    ///     Use <see cref="StorageCapacities"/> for gameplay limits. Add the compound offset to the nominal
+    ///     capacity. Vacuoles can increase it and some bacterial pools are smaller than the standard.
     ///   </para>
     ///   <para>
     ///     Calculated from the current organelles and specialization bonus on every access.

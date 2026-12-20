@@ -21,6 +21,9 @@ internal static class EvolutionTelemetry
             Generation = generation,
             BiomassVersion = 1,
             DensityVersion = 2,
+
+            // Archive the loaded definitions once so offline reports never apply a later build's calibration.
+            PhysicalUnits = generation == 0 ? PhysicalUnits() : null,
             world.WorldSettings.Seed,
             RunSeed = seed,
             world.TotalPassedTime,
@@ -123,6 +126,7 @@ internal static class EvolutionTelemetry
                 s.Morphology.TransportShare,
                 s.Morphology.OrganicShare,
                 s.Morphology.HydrolaseShare,
+                Physical = s.IsBacteria ? BacterialMeasurements(s) : null,
                 s.Physiology,
                 Systems = s.Organelles.Organelles.Select(o => new
                 {
@@ -175,6 +179,89 @@ internal static class EvolutionTelemetry
             JsonSerializer.Serialize(output, sample);
 
         File.Move(path + ".tmp", path, true);
+    }
+
+    private static object PhysicalUnits()
+    {
+        var parameters = SimulationParameters.Instance;
+        return new
+        {
+            Version = 1,
+            BacterialGeometry.AncestralDiameterMicrometers,
+            BacterialGeometry.WaterFraction,
+            Compounds = parameters.GetAllCompounds().ToDictionary(c => c.Key, c => new
+            {
+                Quantity = c.Value.Physical.Quantity.ToString(),
+                c.Value.Physical.Basis,
+                c.Value.Physical.AttomolesPerUnit,
+                Storage = c.Value.BacterialStorage,
+                c.Value.IsEnvironmental,
+            }),
+            Reactions = parameters.GetAllBioProcesses().ToDictionary(p => p.InternalName, p => new
+            {
+                Inputs = Terms(p.Inputs),
+                Outputs = Terms(p.Outputs),
+                Stoichiometry = MolecularReaction(p.Stoichiometry),
+            }),
+        };
+
+        static object? MolecularReaction(ReactionStoichiometry? reaction)
+        {
+            if (reaction == null)
+                return null;
+
+            return new
+            {
+                reaction.TurnoverAttomolesPerSecond,
+                Inputs = MolecularTerms(reaction.Inputs),
+                Outputs = MolecularTerms(reaction.Outputs),
+                reaction.ResidualCarbon,
+            };
+        }
+
+        static Dictionary<string, double> MolecularTerms(Dictionary<Compound, double> terms)
+        {
+            return terms.ToDictionary(e => SimulationParameters.GetCompound(e.Key).InternalName, e => e.Value);
+        }
+
+        static IEnumerable<object> Terms(Dictionary<CompoundDefinition, float> terms)
+        {
+            foreach (var (compound, coefficient) in terms)
+            {
+                yield return new
+                {
+                    Compound = compound.InternalName,
+                    Coefficient = coefficient,
+                    AttomolesPerSecond = compound.Physical.AttomolesPerSecond(coefficient, 1),
+                };
+            }
+        }
+    }
+
+    private static object BacterialMeasurements(MicrobeSpecies species)
+    {
+        var geometry = new BacterialGeometry(species.Morphology);
+        var (nominal, specific) = species.StorageCapacities;
+        var atp = SimulationParameters.GetCompound(Compound.ATP).Physical;
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose).Physical;
+        double atpCapacity = nominal + specific.GetValueOrDefault(Compound.ATP);
+        var cost = species.TotalReproductionCost;
+        return new
+        {
+            geometry.VolumeFemtoliters,
+            geometry.SurfaceAreaSquareMicrometers,
+            geometry.WaterFemtoliters,
+            StorageFactor = species.CellTypeSpecializationBonus * species.Physiology.StorageFactor,
+            Capacities = specific.ToDictionary(c => SimulationParameters.GetCompound(c.Key).InternalName,
+                c => nominal + c.Value),
+            ATPCapacityAttomoles = atp.ToAttomoles(atpCapacity),
+            ATPCapacityMillimolar = atp.DissolvedMillimolar(atpCapacity, geometry),
+            GlucoseCapacityAttomoles = glucose.ToAttomoles(nominal + specific.GetValueOrDefault(Compound.Glucose)),
+            GrowthNitrogenAttomoles = SimulationParameters.GetCompound(Compound.Ammonia).Physical
+                .ToAttomoles(cost[Compound.Ammonia]),
+            GrowthPhosphorusAttomoles = SimulationParameters.GetCompound(Compound.Phosphates).Physical
+                .ToAttomoles(cost[Compound.Phosphates]),
+        };
     }
 
     private static IEnumerable<object> Energy(RunResults? results, Species species)

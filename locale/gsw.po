@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 21:05+0100\n"
+"POT-Creation-Date: 2026-12-20 22:44+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -576,6 +576,22 @@ msgstr ""
 
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"Spiicherkapazität vode Zelle. Höheri Kapazität erlaubt s'lagere vo meh Stoffe gliichziitig.\n"
+"Zelle mit grosse Spiicherkapazitäte chönnd e Strategie verfolge, i dere sie sich nöd durchgehend bewege chönnd aber ihres ATP erneueret und denn sich beweget.\n"
+"Beachte, dass e niedriges Fassvermöge zu ATP-Knappheite führe chann au wenn d'ATP Balance positiv isch. Die Problem chönnd schlimmer werde wegge Lag\n"
+"oder generell niedrigere Performance vom Spiel. Meh Spiicherkapazität hilft mit dene Problem."
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"Spiicherkapazität vode Zelle. Höheri Kapazität erlaubt s'lagere vo meh Stoffe gliichziitig.\n"
+"Zelle mit grosse Spiicherkapazitäte chönnd e Strategie verfolge, i dere sie sich nöd durchgehend bewege chönnd aber ihres ATP erneueret und denn sich beweget.\n"
+"Beachte, dass e niedriges Fassvermöge zu ATP-Knappheite führe chann au wenn d'ATP Balance positiv isch. Die Problem chönnd schlimmer werde wegge Lag\n"
+"oder generell niedrigere Performance vom Spiel. Meh Spiicherkapazität hilft mit dene Problem."
 
 msgid "BACTERIAL_SYSTEMS"
 msgstr ""
@@ -6120,6 +6136,13 @@ msgstr ""
 msgid "PROCESS_MANUAL"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Toleranz"
+
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr ""
+
 msgid "PROCESS_NO_CHANGE"
 msgstr ""
 
@@ -6158,6 +6181,9 @@ msgid "PROCESS_PRODUCTS"
 msgstr ""
 
 msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+msgid "PROCESS_RESIDUAL_CARBON"
 msgstr ""
 
 msgid "PROCESS_SHOW_NEUTRAL"

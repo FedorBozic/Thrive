@@ -2,34 +2,55 @@
   "respiration": {
     "Name": "RESPIRATION",
     "Inputs": {
-      "oxygen": 1,
-      "glucose": 0.10
+      "oxygen": 1
     },
     "Outputs": {
-      "atp": 70,
       "carbondioxide": 1
+    },
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 2.3333333333333335,
+      "Inputs": {
+        "glucose": 1,
+        "oxygen": 6
+      },
+      "Outputs": {
+        "atp": 30,
+        "carbondioxide": 6
+      }
     },
     "IsMetabolismProcess": true
   },
   "glycolysis": {
     "EukaryoticOnly": true,
     "Name": "GLYCOLYSIS",
-    "Inputs": {
-      "glucose": 0.006
-    },
-    "Outputs": {
-      "atp": 2
+    "Inputs": {},
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 1.0,
+      "Inputs": {
+        "glucose": 1
+      },
+      "Outputs": {
+        "atp": 2
+      },
+      "ResidualCarbon": 6
     },
     "IsMetabolismProcess": true
   },
   "glycolysis_cytoplasm": {
     "ScalesWithCytoplasm": true,
     "Name": "CYTOPLASM_GLYCOLYSIS",
-    "Inputs": {
-      "glucose": 0.007
-    },
-    "Outputs": {
-      "atp": 2.4
+    "Inputs": {},
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 1.2,
+      "Inputs": {
+        "glucose": 1
+      },
+      "Outputs": {
+        "atp": 2
+      },
+      "ResidualCarbon": 6
     },
     "IsMetabolismProcess": true
   },
@@ -41,8 +62,17 @@
       "carbondioxide": 0.15
     },
     "Outputs": {
-      "glucose": 0.10,
       "oxygen": 0.27
+    },
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 17.142857142857142,
+      "Inputs": {
+        "carbondioxide": 6
+      },
+      "Outputs": {
+        "glucose": 1,
+        "oxygen": 6
+      }
     }
   },
   "photosynthesisRed": {
@@ -53,8 +83,17 @@
       "carbondioxide": 0.15
     },
     "Outputs": {
-      "glucose": 0.10,
       "oxygen": 0.27
+    },
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 17.142857142857142,
+      "Inputs": {
+        "carbondioxide": 6
+      },
+      "Outputs": {
+        "glucose": 1,
+        "oxygen": 6
+      }
     }
   },
   "photosynthesisPurple": {
@@ -65,8 +104,17 @@
       "carbondioxide": 0.15
     },
     "Outputs": {
-      "glucose": 0.10,
       "oxygen": 0.27
+    },
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 17.142857142857142,
+      "Inputs": {
+        "carbondioxide": 6
+      },
+      "Outputs": {
+        "glucose": 1,
+        "oxygen": 6
+      }
     }
   },
   "cytotoxinSynthesis": {
@@ -165,64 +213,108 @@
   },
   "mucilage_synthesis": {
     "Name": "MUCILAGE_SYNTHESIS",
-    "Inputs": {
-      "glucose": 0.002
-    },
-    "Outputs": {
-      "mucilage": 0.2
+    "Inputs": {},
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 0.34285714285714286,
+      "Inputs": {
+        "glucose": 1
+      },
+      "Outputs": {
+        "mucilage": 1
+      }
     }
   },
   "chemoSynthesis": {
     "Name": "CHEMO_SYNTHESIS",
     "Inputs": {
-      "hydrogensulfide": 0.08,
       "carbondioxide": 0.09
     },
-    "Outputs": {
-      "glucose": 0.1
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 17.142857142857142,
+      "Inputs": {
+        "carbondioxide": 6,
+        "hydrogensulfide": 12.903225806451612
+      },
+      "Outputs": {
+        "glucose": 1
+      }
     },
     "IsMetabolismProcess": true
   },
   "bacterial_ChemoSynthesis": {
     "Name": "CHEMO_SYNTHESIS",
     "Inputs": {
-      "hydrogensulfide": 0.04,
       "carbondioxide": 0.09
     },
-    "Outputs": {
-      "glucose": 0.04
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 6.857142857142857,
+      "Inputs": {
+        "carbondioxide": 6,
+        "hydrogensulfide": 12.903225806451612
+      },
+      "Outputs": {
+        "glucose": 1
+      }
     },
     "IsMetabolismProcess": true
   },
   "nitrogenFixing": {
     "Name": "NITROGEN_FIXATION",
     "Inputs": {
-      "nitrogen": 1,
-      "atp": 6.5
+      "nitrogen": 1
     },
-    "Outputs": {
-      "ammonia": 0.24
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 0.40625,
+      "Inputs": {
+        "nitrogen": 1,
+        "atp": 16
+      },
+      "Outputs": {
+        "ammonia": 2,
+        "hydrogen": 1
+      }
     }
   },
   "nitrogenaseReaction": {
     "Name": "NITROGEN_FIXATION",
     "Inputs": {
-      "nitrogen": 1,
-      "atp": 2.5
+      "nitrogen": 1
     },
-    "Outputs": {
-      "ammonia": 0.08
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 0.15625,
+      "Inputs": {
+        "nitrogen": 1,
+        "atp": 16
+      },
+      "Outputs": {
+        "ammonia": 2,
+        "hydrogen": 1
+      }
     }
   },
   "protein_respiration": {
     "Name": "RESPIRATION",
     "Inputs": {
-      "oxygen": 1,
-      "glucose": 0.09
+      "oxygen": 1
     },
     "Outputs": {
-      "atp": 30,
       "carbondioxide": 1
+    },
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 1.5,
+      "Inputs": {
+        "glucose": 1,
+        "oxygen": 6
+      },
+      "Outputs": {
+        "atp": 20,
+        "carbondioxide": 6
+      }
     },
     "IsMetabolismProcess": true
   },
@@ -236,28 +328,52 @@
       "hydrogen": 0.025,
       "carbondioxide": 0.1
     },
-    "Outputs": {
-      "glucose": 0.009
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 1.5428571428571427,
+      "Inputs": {
+        "carbondioxide": 6,
+        "hydrogen": 12
+      },
+      "Outputs": {
+        "glucose": 1
+      }
     },
     "IsMetabolismProcess": true
   },
   "clostridial_fermentation": {
     "Name": "CLOSTRIDIAL_FERMENTATION",
-    "Inputs": {
-      "glucose": 0.013
-    },
-    "Outputs": {
-      "atp": 4
+    "Inputs": {},
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 1.3333333333333333,
+      "Inputs": {
+        "glucose": 1
+      },
+      "Outputs": {
+        "atp": 3,
+        "carbondioxide": 2,
+        "hydrogen": 2
+      },
+      "ResidualCarbon": 4
     },
     "IsMetabolismProcess": true
   },
   "hydrogenosome_fermentation": {
     "Name": "CLOSTRIDIAL_FERMENTATION",
-    "Inputs": {
-      "glucose": 0.02
-    },
-    "Outputs": {
-      "atp": 8.5
+    "Inputs": {},
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 2.125,
+      "Inputs": {
+        "glucose": 1
+      },
+      "Outputs": {
+        "atp": 4,
+        "carbondioxide": 2,
+        "hydrogen": 4
+      },
+      "ResidualCarbon": 4
     },
     "IsMetabolismProcess": true
   },
@@ -269,8 +385,17 @@
       "carbondioxide": 0.081
     },
     "Outputs": {
-      "glucose": 0.015,
       "oxygen": 0.081
+    },
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 2.571428571428571,
+      "Inputs": {
+        "carbondioxide": 6
+      },
+      "Outputs": {
+        "glucose": 1,
+        "oxygen": 6
+      }
     }
   },
   "chromatophore_photosynthesisRed": {
@@ -281,8 +406,17 @@
       "carbondioxide": 0.081
     },
     "Outputs": {
-      "glucose": 0.015,
       "oxygen": 0.081
+    },
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 2.571428571428571,
+      "Inputs": {
+        "carbondioxide": 6
+      },
+      "Outputs": {
+        "glucose": 1,
+        "oxygen": 6
+      }
     }
   },
   "chromatophore_photosynthesisPurple": {
@@ -293,18 +427,34 @@
       "carbondioxide": 0.081
     },
     "Outputs": {
-      "glucose": 0.015,
       "oxygen": 0.081
+    },
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 2.571428571428571,
+      "Inputs": {
+        "carbondioxide": 6
+      },
+      "Outputs": {
+        "glucose": 1,
+        "oxygen": 6
+      }
     }
   },
   "iron_chemolithoautotrophy": {
     "Name": "IRON_OXIDATION",
     "Inputs": {
-      "iron": 0.055,
       "oxygen": 0.21
     },
-    "Outputs": {
-      "atp": 5.5
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 137.5,
+      "Inputs": {
+        "iron": 1,
+        "oxygen": 0.25
+      },
+      "Outputs": {
+        "atp": 0.04
+      }
     },
     "IsMetabolismProcess": false
   },
@@ -329,11 +479,18 @@
   "ferrosynthesis": {
     "Name": "IRON_OXIDATION",
     "Inputs": {
-      "iron": 0.048,
       "oxygen": 0.21
     },
-    "Outputs": {
-      "atp": 14
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 140.0,
+      "Inputs": {
+        "iron": 1,
+        "oxygen": 0.25
+      },
+      "Outputs": {
+        "atp": 0.1
+      }
     },
     "IsMetabolismProcess": false
   },
@@ -374,11 +531,18 @@
     "Pigment": "Red",
     "Inputs": {
       "sunlight": 1,
-      "carbondioxide": 0.081,
-      "hydrogensulfide": 0.03
+      "carbondioxide": 0.081
     },
-    "Outputs": {
-      "glucose": 0.024
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 4.114285714285714,
+      "Inputs": {
+        "carbondioxide": 6,
+        "hydrogensulfide": 12
+      },
+      "Outputs": {
+        "glucose": 1
+      }
     }
   },
   "bacterial_photoferrotrophy": {
@@ -390,11 +554,18 @@
     ],
     "Inputs": {
       "sunlight": 1,
-      "carbondioxide": 0.081,
-      "iron": 0.035
+      "carbondioxide": 0.081
     },
-    "Outputs": {
-      "glucose": 0.022
+    "Outputs": {},
+    "Stoichiometry": {
+      "TurnoverAttomolesPerSecond": 3.771428571428571,
+      "Inputs": {
+        "carbondioxide": 6,
+        "iron": 24
+      },
+      "Outputs": {
+        "glucose": 1
+      }
     }
   }
 }

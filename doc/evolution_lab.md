@@ -457,6 +457,163 @@ when comparing builds. Only resume your own trusted world archives.
   **world.bin** is a Thrive archive for the lab. **resumes.txt** records requested
   continuation points. Ignore snapshots newer than **progress** until saved.
 
+## Cell chemistry and physical units
+
+Open **Cell chemistry** on the dashboard to compare a bacterial resident with its
+surrounding water at the latest checkpoint. Select a reference reaction to see the
+inputs and outputs at speed one, including pathways that have yet to evolve.
+Use `-Modifiers` to see the potential rates of the reactions a resident actually
+has in its patch. The lab reports potential rates after selection. The game uses
+the bacterial storage limits described below. Reaction coefficients and the
+nutrient ledgers retain their existing units.
+
+Each world records the loaded `Physical` and `BacterialStorage` entries from
+[`compounds.json`](../simulation_parameters/microbe_stage/compounds.json) and the
+resolved process coefficients in `PhysicalUnits` in generation zero. The report
+reads this snapshot even when the current checkout uses a different calibration.
+Older histories without this block retain their original reports.
+
+| World file | Contents |
+| --- | --- |
+| `compound_units.csv` | Quantity, basis, attomoles per unit and storage parameters where defined |
+| `reaction_units.csv` | Resolved gameplay coefficients and their reference rates |
+| `stoichiometry.csv` | Molecular ratios, turnover and material rates at speed one, when recorded |
+| `cell_units.csv` | One row per bacterial species, occupied patch and generation, including generation zero |
+| `reaction_rates.csv` | With `-Modifiers`, one row per calibrated input or output of each resident reaction |
+
+Amounts use attomoles (amol). Rates use amol per gameplay second. The rate is
+the molar ratio times the turnover times the inspected speed. For stored
+materials this equals the resolved coefficient times its calibration times speed.
+Match the last file to `modifiers.csv` by seed, generation, patch, species and
+`reactionIndex`. Each reaction already includes its contributors and modifiers.
+Summing repeated factor rows would double-count production. These rates estimate
+potential under average light. They cannot be integrated over 50 million years
+as continuous realised fluxes.
+
+A blank molar conversion means that the entry has a different physical meaning.
+For instance, the hydrogen coefficient for acetogenesis sets a half-saturation
+concentration in µM. Hydrogen consumption is a separate molecular term.
+Ambient gas fractions, relative light, collected heat, radiation exposure, toxin doses and
+light charges also retain their own meanings. The ATP cost of a charge appears
+as an input to its synthesis reaction. A measured zero rate remains zero.
+
+### Molecular accounting
+
+For a calibrated reaction in [bio_processes.json](../simulation_parameters/microbe_stage/bio_processes.json),
+`Stoichiometry` gives molecular equivalents consumed and produced in one net
+reaction. `TurnoverAttomolesPerSecond` sets its activity at speed one. The registry
+converts stored materials to bag units once during loading. The process inspector
+reports the same balance at the observed or predicted speed. Minus indicates
+consumption and plus indicates production.
+
+The outer inputs still specify environmental requirements. Outer gas outputs
+carry the patch model's existing long-term response. Gas exchange in amol/s is
+diagnostic and never enters the bag or debits an environmental stock twice.
+For example, the starter's 0.025 µM hydrogen affinity coexists with an estimated
+18.51 amol H₂/s at speed one. That flux uses 12 H₂ and six CO₂ per glucose
+equivalent of fixed carbon, representing [acetate production](https://pmc.ncbi.nlm.nih.gov/articles/PMC4676187/).
+The glucose pool combines metabolically usable carbon products.
+
+| Pathway | Net assumption per reaction |
+| --- | --- |
+| Glycolysis | One glucose yields [two ATP](https://www.ncbi.nlm.nih.gov/sites/books/NBK26894/) and six carbon atoms in untracked products |
+| Fermentation | One glucose yields three or four ATP in [butyrate-like or acetate-like models](https://pmc.ncbi.nlm.nih.gov/articles/PMC4959221/), two CO₂ and four residual carbons |
+| Respiration | One glucose and six O₂ yield six CO₂, with a provisional [20 ATP in bacteria](https://pmc.ncbi.nlm.nih.gov/articles/PMC12636570/) or [30 in mitochondria](https://www.ncbi.nlm.nih.gov/sites/books/NBK26894/) |
+| Nitrogen fixation | [One N₂ and 16 ATP](https://pmc.ncbi.nlm.nih.gov/articles/PMC4057678/) yield two ammonia equivalents and one H₂ |
+| Oxygenic photosynthesis | Six CO₂ yield one glucose equivalent and six O₂ |
+| Anoxygenic phototrophy | Six CO₂ require [24 Fe(II)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2737918/) or [12 H₂S](https://pmc.ncbi.nlm.nih.gov/articles/PMC5934491/) per glucose equivalent |
+| Sulfide chemosynthesis | 0.465 fixed C per S, a game yield within a [published range](https://pmc.ncbi.nlm.nih.gov/articles/PMC5928099/) |
+| Iron oxidation | Four Fe(II) per O₂, with provisional yields of 0.04 or 0.10 ATP per Fe(II) |
+| Mucilage | One hexose residue per glucose equivalent |
+
+Fermentation and respiration include their glycolytic steps. Each pathway
+pays for its own glucose. Auto-Evo weights ATP yield by how much glucose
+each active pathway can use in that patch. The starter's cytoplasm still
+consumes 1.2 amol glucose/s and produces 2.4 amol ATP/s at speed one.
+
+Validation covers substrate carbon and fixed nitrogen. ATP is a recycled
+energy carrier. Residual carbon tracks material in unmodelled end products
+without releasing extra DOM. The model omits cofactors, protons, water and
+several redox products. Turnover rates and energy efficiencies are game
+parameters. Temperature, radiation, light-driven pumps, toxin and light
+charges retain their existing gameplay coefficients where a molecular recipe
+would require an additional calibration.
+
+### Bacterial storage and reserves
+
+The editor's storage figure is the ATP limit. Hover over it for capacities by
+compound. Each row assumes the cell can use or absorb the substance. A secretion
+limit does not confer the ability to manufacture the product. The lab shows
+capacity at the census size. It has no information about how full a living
+cell's stores were during play.
+
+| Material | Dissolved ceiling at reference size | Additional capacity at reference size |
+| --- | ---: | ---: |
+| ATP | 0.750 amol | None |
+| Glucose equivalents | 0.367 amol | 128.205 amol stored carbohydrate |
+| Nitrogen | 0.183 amol | 35 amol assimilated nitrogen |
+| Phosphorus | 0.733 amol | 1.5 amol polyphosphate |
+| Iron and hydrogen sulfide | — | 0.100 and 0.125 surface processing units |
+| Toxin, mucilage and light products | — | 1, 0.5 and 0.5 product units |
+
+These are provisional game parameters. Preserving the starter's ATP and total
+carbohydrate capacities fixes two of the values. The reserve categories draw
+on [bacterial storage inclusions](https://api.pageplace.de/preview/DT0400.9781292235196_A31976983/preview-9781292235196_A31976983.pdf#page=90).
+The numerical limits make no claim about the measured composition of LUCA.
+
+Multiply the dissolved concentration in mM by cell water in fL. Add reserve
+attomoles scaled by relative cell volume. Apply cytoplasmic crowding once and
+divide by the compound's attomoles per unit to obtain the gameplay limit.
+Product limits also scale with usable volume. Fe(II) and reduced sulfur use
+small buffers proportional to surface area. Their amounts describe available
+substrate for processing. No free cytosolic concentration is inferred.
+Hydrogen remains an environmental condition and DOM uses the existing uptake path.
+
+Each compound has one conserved balance. Dissolved material fills first and
+the remainder is held in reserve. Mobilization is immediate at the existing
+consumption rate. There is no second stock to duplicate at division, on loading
+or when sharing between colony members. Reserve synthesis costs, mobilization
+kinetics and heritable investments in storage machinery are outside this model.
+Adding a metabolic system no longer grants a bacterial storage bonus. Its
+cytoplasmic demand can lower storage if the cell is crowded.
+
+Live storage uses absolute limits. Editor and species dictionaries express
+differences from the nominal capacity, including negative differences. Auto-Evo
+uses the appropriate compound for cloud and chunk collection, nutrient scoring
+and toxin storage. The lab records the actual species limits in `Physical.Capacities`
+and the crowding multiplier in `Physical.StorageFactor`. The ATP ceiling is in
+`ATPCapacityAttomoles`. Older reports without a profile omit the split.
+
+### Calibration assumptions
+
+- The ancestral sphere has a diameter of 1 µm. Scale its volume (π/6 fL) and
+  surface area (π µm²) by the existing bacterial capsule ratios. Assume 70% of
+  the volume is accessible water. Eukaryotes have no calibrated geometry here.
+- One ATP unit represents 1 amol. Dividing an amount dissolved in cell water
+  by that water volume in fL gives mM. ATP capacity at full storage is a ceiling.
+  Glucose capacity counts hexose equivalents and may include polymer reserves.
+- Cytoplasmic glycolysis anchors glucose at two ATP per glucose. This gives
+  1.2 amol glucose and 2.4 amol ATP per second at speed one. Mucilage counts
+  incorporated sugar residues. Iron and sulfide describe substrate processed
+  using four Fe(II) per fixed carbon and 0.465 carbon per sulfide respectively.
+  These are provisional pathway equivalents. They cannot give a free cytosolic
+  concentration. DOM retains the habitat ledger's 12.4 fg C per biomass unit.
+- The ammonia and phosphate conversions divide estimated elemental mass by
+  the starter's 19 and 18 growth units. The estimates use the modern microbial
+  [cell mass fits, equations 4 and 6](https://doi.org/10.1128/AEM.00493-19),
+  with nitrogen and phosphorus masses of 39 V^0.38 and 2.8 V^0.15 fg for volume
+  V in fL. Phosphorus has the weaker fit. The resulting factors stay fixed as
+  species evolve. A species' growth costs determine its reported quotas.
+
+In `cell_units.csv`, `_uM` means µM and `_um2` means µm². One µM supplies
+1 amol per pL, or a million amol per µL. Divide the per-cell quota by the
+local dissolved concentration to get the ideal water volume in pL. With
+zero supply the volume is blank. Multiply the quota by the local cells/µL
+and divide by a million to get the demand in µM for one doubling. For example,
+100 starter cells/µL would need about 0.218 µM N and 0.0082 µM P. A colony
+already contributes each member to the census. This comparison assumes
+complete capture with no recycling, new inflow or losses.
+
 ## Inspecting metabolic reactions
 
 Enable `-Modifiers` on a new experiment to record the

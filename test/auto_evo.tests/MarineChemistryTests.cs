@@ -458,10 +458,11 @@ public class MarineChemistryTests
         }
     }
 
-    // With the expanded mutation pool, 122 restores the donor and 109 retains a winning sibling.
-    [TestCase(122, 100, "reference", null)]
-    [TestCase(122, 100, "founders", "Admitted")]
-    [TestCase(109, 100, "founders", "SiblingWon")]
+    // Under the molecular glucose costs, 113 restores the donor and 101 retains a winning sibling.
+    [TestCase(113, 100, "reference", null)]
+    [TestCase(113, 100, "founders", "Admitted")]
+    [TestCase(122, 100, "founders", null)]
+    [TestCase(101, 100, "founders", "SiblingWon")]
     [TestCase(102, 25, "founders", null)]
     public void RestoredDonorCanFundOneSmallPrecursor(int worldSeed, int density, string treatment, string? decision)
     {

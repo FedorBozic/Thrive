@@ -16,6 +16,7 @@ from evolution_phosphorus import PhosphorusLedger, Stock, move_cells, route_orga
 from evolution_planet import Community, Experiment, Planet, mix, replacement_density
 from evolution_recycling import CARBON, Recycling, Routing, reduction
 from evolution_turnover import Rates, ecological_metrics, supported_cells, window
+from evolution_units import cell_rows, compound_rows, molecular_terms, reaction_rates, reference_terms, storage_limits
 from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
@@ -72,6 +73,96 @@ class DensityTests(unittest.TestCase):
         self.assertAlmostEqual(rows[1]["removed"], 0.0999)
 
 
+class PhysicalUnitTests(unittest.TestCase):
+    def test_per_cell_quota_uses_standing_density_and_unscaled_hydrogen(self):
+        cell = dict(VolumeFemtoliters=1, SurfaceAreaSquareMicrometers=4, WaterFemtoliters=0.7,
+                    ATPCapacityAttomoles=1, ATPCapacityMillimolar=1 / 0.7, GlucoseCapacityAttomoles=100,
+                    GrowthNitrogenAttomoles=2000, GrowthPhosphorusAttomoles=80)
+        bacterium = dict(ID=1, FormattedName="Test", IsBacteria=True, Physical=cell, ColonySize=7)
+        patch = dict(ID=5, Biome="Coastal", Population={"1": 100}, Density={"1": 0.5, "2": 3}, DissolvedHydrogen=2)
+        snapshot = dict(Seed=8, Generation=2, Species=[bacterium, dict(ID=2, IsBacteria=False)], Patches=[patch])
+        water = dict(patch=5, dissolvedAmmonia=40, dissolvedPhosphate=0, dissolvedIron=20, dissolvedSulfide=0)
+        row, = cell_rows(snapshot, [water])
+        self.assertEqual(row["hydrogen_uM"], 2)
+        self.assertEqual(row["NWater_pL"], 50)
+        self.assertEqual(row["NDoubling_uM"], 0.001)
+        self.assertEqual(row["PDoubling_uM"], 0.00004)
+        self.assertIsNone(row["PWater_pL"])
+        patch["Density"]["1"] = 0
+        self.assertEqual(list(cell_rows(snapshot, [water])), [])
+
+    def test_storage_uses_archived_geometry_and_does_not_convert_surface_units_to_free_solutes(self):
+        limits = dict(glucose=1.5, ammonia=1.5, phosphates=1.5, iron=0.1, hydrogensulfide=0.125,
+                      oxytoxy=1, luciferase=0.5, mucilage=0.5)
+        cell = dict(Capacities=limits, StorageFactor=0.5, WaterFemtoliters=1, VolumeFemtoliters=math.pi / 3)
+        compounds = {name: dict(AttomolesPerUnit=2, Storage=dict(DissolvedMillimolar=2, ReserveAttomoles=2))
+                     for name in ("glucose", "ammonia", "phosphates")}
+        compounds["hydrogen"] = dict(AttomolesPerUnit=None, Storage=None)
+        units = dict(Compounds=compounds, AncestralDiameterMicrometers=1)
+        row = storage_limits(cell, units)
+        self.assertEqual(row["glucoseFreeCapacity_amol"], 1)
+        self.assertEqual(row["NReserveCapacity_amol"], 2)
+        self.assertEqual(row["ironSurfaceBuffer_units"], 0.1)
+        self.assertNotIn("ironFreeCapacity_amol", row)
+        registry = list(compound_rows(units))
+        self.assertEqual(registry[0]["ReserveAttomoles"], 2)
+        self.assertIsNone(registry[-1]["ReserveAttomoles"])
+        limits["ammonia"] = 2
+        with self.assertRaises(ValueError):
+            storage_limits(cell, units)
+
+    def test_reference_rates_reject_converted_environmental_inputs(self):
+        units = dict(Version=1, Compounds={"hydrogen": dict(AttomolesPerUnit=None, IsEnvironmental=True,
+                                                          Quantity="Micromolar", Basis="H2")},
+                     Reactions={"acetogenesis": dict(Inputs=[dict(Compound="hydrogen", Coefficient=0.025,
+                                                                  AttomolesPerSecond=None)], Outputs=[])})
+        term, = reference_terms(units)
+        self.assertIsNone(term["amolPerSecond"])
+        self.assertEqual(term["coefficient"], 0.025)
+        units["Compounds"]["hydrogen"]["AttomolesPerUnit"] = 1
+        units["Reactions"]["acetogenesis"]["Inputs"][0]["AttomolesPerSecond"] = 0.025
+        with self.assertRaises(ValueError):
+            list(reference_terms(units))
+
+    def test_molecular_rates_separate_exchange_from_ambient_conditions(self):
+        model = dict(Inputs=dict(hydrogen=12), Outputs=dict(glucose=1), TurnoverAttomolesPerSecond=2,
+                     ResidualCarbon=4)
+        raw = dict(Inputs=[dict(Compound="hydrogen", Coefficient=0.025, AttomolesPerSecond=None)],
+                   Outputs=[dict(Compound="glucose", Coefficient=0.01, AttomolesPerSecond=2)], Stoichiometry=model)
+        units = dict(Compounds=dict(hydrogen=dict(Basis="H2", IsEnvironmental=True),
+                                    glucose=dict(Basis="sugar", IsEnvironmental=False)), Reactions=dict(test=raw))
+        self.assertEqual([r["amolPerSecond"] for r in molecular_terms(units)], [24, 2, 8])
+        with tempfile.TemporaryDirectory() as path:
+            folder = Path(path)
+            with reaction_rates(folder, units) as record:
+                record(123, 0, dict(Patch=3, Species=6), 0, dict(InternalName="test", Speed=0.5))
+            with (folder / "reaction_rates.csv").open(encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual([(r["compound"], float(r["amolPerSecond"])) for r in rows],
+                             [("hydrogen", 12), ("glucose", 1), ("residualCarbon", 4)])
+        model["Outputs"]["glucose"] = 2
+        with self.assertRaises(ValueError):
+            list(molecular_terms(units))
+
+    def test_rates_use_effective_speed_once_per_profile(self):
+        with tempfile.TemporaryDirectory() as path:
+            folder = Path(path)
+            (folder / "modifiers").mkdir()
+            units = dict(Compounds=dict(atp=dict(Basis="ATP")), Reactions=dict(test=dict(
+                Inputs=[dict(Compound="oxygen", AttomolesPerSecond=None)],
+                Outputs=[dict(Compound="atp", AttomolesPerSecond=3)])))
+            profiles = [dict(InternalName="test", Rate=9, Speed=s, Effects=[], Sources=[]) for s in (0, 0.5)]
+            cell = dict(Patch=3, Biome="Vents", Species=6, CellSpeed=2, Specialisation=1,
+                        CellEffects=[], Reactions=profiles)
+            with gzip.open(folder / "modifiers" / "000000.json.gz", "wt") as stream:
+                json.dump(dict(Seed=123, Generation=0, Residents=[cell]), stream)
+            modifier_report(folder, 123, 0, units)
+            with (folder / "reaction_rates.csv").open(encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual([(r["reactionIndex"], r["compound"], float(r["amolPerSecond"])) for r in rows],
+                             [("0", "atp", 0), ("1", "atp", 1.5)])
+
+
 class ModifierTests(unittest.TestCase):
     def test_export_keeps_scopes_and_separate_sources(self):
         with tempfile.TemporaryDirectory() as path:
@@ -88,6 +179,7 @@ class ModifierTests(unittest.TestCase):
                 with gzip.open(folder / "modifiers" / f"{g:06}.json.gz", "wt") as f:
                     json.dump(data, f)
             self.assertEqual(data, modifier_report(folder, 7, 1))
+            self.assertFalse((folder / "reaction_rates.csv").exists())
             with (folder / "modifiers.csv").open(encoding="utf-8") as f:
                 rows = list(csv.DictReader(f))
             self.assertEqual(8, len(rows))

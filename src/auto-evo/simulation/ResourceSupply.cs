@@ -210,7 +210,7 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
             out ironFraction);
         if (FixesCarbon)
         {
-            output *= cache.GetCompoundConversionScoreForSpecies(glucose, atp, species);
+            output *= cache.GetCompoundConversionScoreForSpecies(glucose, atp, species, patch.Biome);
             output = Math.Min(output, cache.GetCompoundGeneratedFrom(glucose, atp, species, patch.Biome));
         }
 

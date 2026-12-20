@@ -186,6 +186,30 @@ public static class MicrobeInternalCalculations
         var count = organelles.Count;
 
         // Update the variant of this logic in UpdateSpecificCapacities if changes are made
+        if (count > 0 && organelles[0].BacterialGeometry is { } geometry)
+        {
+            if (breakdown != null)
+            {
+                breakdown.BacterialGeometry = geometry;
+                breakdown.StorageFactor = totalSpecializationBonus;
+            }
+
+            // Template capacities are offsets from the nominal ATP pool. They may be negative.
+            float standard = SimulationParameters.GetCompound(Compound.ATP).BacterialStorage!.Capacity(geometry, 1);
+            foreach (var definition in SimulationParameters.Instance.GetAllCompounds().Values)
+            {
+                if (definition.BacterialStorage is not { } profile || definition.ID == Compound.ATP)
+                    continue;
+
+                float offset = profile.Capacity(geometry, totalSpecializationBonus) -
+                    standard * totalSpecializationBonus;
+                capacities[definition.ID] = capacities.GetValueOrDefault(definition.ID) + offset;
+                breakdown?.AddOffset(definition.ID, profile.Capacity(geometry, 1) - standard, offset);
+            }
+
+            return;
+        }
+
         for (int i = 0; i < count; ++i)
         {
             var organelle = organelles[i];
@@ -217,6 +241,20 @@ public static class MicrobeInternalCalculations
         compoundBag.ClearSpecificCapacities();
 
         int count = organelles.Count;
+        if (count > 0 && organelles[0].BacterialGeometry is { } geometry)
+        {
+            foreach (var definition in SimulationParameters.Instance.GetAllCompounds().Values)
+            {
+                if (definition.BacterialStorage is { } profile)
+                {
+                    compoundBag.SetCompoundCapacity(definition.ID,
+                        profile.Capacity(geometry, totalSpecializationBonus));
+                }
+            }
+
+            return;
+        }
+
         for (int i = 0; i < count; ++i)
         {
             var organelle = organelles[i];
@@ -234,26 +272,36 @@ public static class MicrobeInternalCalculations
         float totalSpecializationBonus, StorageValueBreakdown? breakdown = null)
     {
         var definition = organelle.Definition;
-        var upgrades = organelle.Upgrades;
-        if (upgrades?.CustomUpgradeData is StorageComponentUpgrades storage &&
-            storage.SpecializedFor != Compound.Invalid)
+        float baseCapacity;
+        if (organelle.BacterialGeometry is { } geometry)
         {
-            return 0;
+            // One cytoplasm per cell. Expressing a pathway or copying it during division adds no volume.
+            if (definition.InternalName != "cytoplasm" || organelle is PlacedOrganelle { IsDuplicate: true })
+                return 0;
+
+            baseCapacity = SimulationParameters.GetCompound(Compound.ATP).BacterialStorage!.Capacity(geometry, 1);
+        }
+        else
+        {
+            if (definition.Components.Storage == null ||
+                (organelle.Upgrades?.CustomUpgradeData is StorageComponentUpgrades storage &&
+                    storage.SpecializedFor != Compound.Invalid))
+            {
+                return 0;
+            }
+
+            baseCapacity = definition.Components.Storage.Capacity;
         }
 
-        if (definition.Components.Storage == null)
-            return 0;
-
-        // Altering the concentration of glycolytic enzymes doesn't create or remove storage space.
-        float total = definition.Components.Storage!.Capacity * totalSpecializationBonus *
-            (organelle.BacterialGeometry is { } geometry && definition.InternalName == "cytoplasm" ?
-                geometry.Volume : BacterialExpression.Output(upgrades));
+        float total = baseCapacity * totalSpecializationBonus;
+        if (organelle.BacterialGeometry == null)
+            total *= BacterialExpression.Output(organelle.Upgrades);
 
         if (breakdown != null)
         {
             breakdown.NominalStorage.Total += total;
-            breakdown.NominalStorage.Base += definition.Components.Storage!.Capacity;
-            breakdown.NominalStorage.Specialization += total - definition.Components.Storage!.Capacity;
+            breakdown.NominalStorage.Base += baseCapacity;
+            breakdown.NominalStorage.Specialization += total - baseCapacity;
         }
 
         return total;
@@ -614,7 +662,7 @@ public static class MicrobeInternalCalculations
                     continue;
                 }
 
-                var capacity = cachedCapacities.GetValueOrDefault(normalBalance.Key, cachedCapacity);
+                var capacity = cachedCapacity + cachedCapacities.GetValueOrDefault(normalBalance.Key);
 
                 var time = capacity / normalBalance.Value.Balance;
 
@@ -707,7 +755,7 @@ public static class MicrobeInternalCalculations
         IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType, bool moving, bool playerSpecies,
         float totalSpecializationBonus, BiomeConditions biomeConditions,
         ResolvedMicrobeTolerances environmentalTolerances, WorldGenerationSettings worldSettings,
-        ref Dictionary<Compound, CompoundBalance>? dayCompoundBalances)
+        ref Dictionary<Compound, CompoundBalance>? dayCompoundBalances, float storageFactor = 1)
     {
         var (daySupply, nightDrainSupply) = CalculateDayAndNightDrainSupplyLimits(organelles,
             environmentalTolerances.ProcessSpeedModifier * totalSpecializationBonus, biomeConditions);
@@ -742,7 +790,7 @@ public static class MicrobeInternalCalculations
             minimums);
 
         var cachedCapacities =
-            GetTotalSpecificCapacity(organelles, totalSpecializationBonus, out var cachedCapacity);
+            GetTotalSpecificCapacity(organelles, totalSpecializationBonus * storageFactor, out var cachedCapacity);
 
         var nightSeconds = worldSettings.DayLength * (1 - worldSettings.DaytimeFraction);
 
@@ -772,7 +820,7 @@ public static class MicrobeInternalCalculations
             // TODO: more accurate math
             var overestimatedDrain = drainRate * nightSeconds;
 
-            var capacity = cachedCapacities.GetValueOrDefault(normalBalance.Key, cachedCapacity);
+            var capacity = cachedCapacity + cachedCapacities.GetValueOrDefault(normalBalance.Key);
 
             if (overestimatedDrain > capacity)
             {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 21:05+0100\n"
+"POT-Creation-Date: 2026-12-20 22:44+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: xzihnago <xzihnago@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hant/>\n"
@@ -568,6 +568,22 @@ msgstr ""
 
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"細胞的儲存容量。更大的儲存空間允許同時儲存更多的化合物。\n"
+"大容量細胞可以採用一種策略，即細胞並非無限移動，而是需要暫停一段時間補充 ATP 儲備後再移動。\n"
+"請注意，即使 ATP 平衡為正，儲存量過低仍可能導致 ATP 短缺。\n"
+"這些問題可能會由於嚴重卡頓或遊戲整體效能較低而變得更糟。增加儲存容量有助於緩解這些問題。"
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"細胞的儲存容量。更大的儲存空間允許同時儲存更多的化合物。\n"
+"大容量細胞可以採用一種策略，即細胞並非無限移動，而是需要暫停一段時間補充 ATP 儲備後再移動。\n"
+"請注意，即使 ATP 平衡為正，儲存量過低仍可能導致 ATP 短缺。\n"
+"這些問題可能會由於嚴重卡頓或遊戲整體效能較低而變得更糟。增加儲存容量有助於緩解這些問題。"
 
 msgid "BACTERIAL_SYSTEMS"
 msgstr ""
@@ -6264,6 +6280,14 @@ msgstr ""
 msgid "PROCESS_MANUAL"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "您的物種所偏好的壓力以及適應範圍。當處於範圍之外的條件時，您的物種將受到許多負面影響。使用滑桿更改偏好壓力與適應範圍。"
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "您的物種所偏好的壓力以及適應範圍。當處於範圍之外的條件時，您的物種將受到許多負面影響。使用滑桿更改偏好壓力與適應範圍。"
+
 msgid "PROCESS_NO_CHANGE"
 msgstr ""
 
@@ -6294,6 +6318,10 @@ msgstr ""
 
 msgid "PROCESS_REACTION_FACTORS"
 msgstr ""
+
+#, fuzzy
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "細胞代謝過程"
 
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr ""

@@ -9,12 +9,19 @@ public class StorageValueBreakdown
 
     public ValueBreakdown NominalStorage;
 
+    public BacterialGeometry? BacterialGeometry;
+    public float StorageFactor;
+
     public void Add(Compound compound, float baseValue, float specializationBonus)
+    {
+        AddOffset(compound, baseValue, baseValue * specializationBonus);
+    }
+
+    public void AddOffset(Compound compound, float baseValue, float total)
     {
         if (!SpecificStorage.TryGetValue(compound, out ValueBreakdown breakdown))
             breakdown = default(ValueBreakdown);
 
-        var total = baseValue * specializationBonus;
         breakdown.Total += total;
 
         var specialization = total - baseValue;
@@ -32,5 +39,7 @@ public class StorageValueBreakdown
         NominalStorage.Base = 0;
 
         SpecificStorage.Clear();
+        BacterialGeometry = null;
+        StorageFactor = 0;
     }
 }

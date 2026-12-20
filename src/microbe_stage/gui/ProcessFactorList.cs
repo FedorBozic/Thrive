@@ -32,12 +32,17 @@ public partial class ProcessFactorList : VBoxContainer
         Heading(Localization.Translate("PROCESS_PRODUCTS"), Rate(data.Speed));
         foreach (var (compound, amount) in reaction.Outputs)
         {
-            Add(compound.Name, Rate(amount * data.Speed), Accent, icon: compound.LoadedIcon);
+            if (!compound.IsEnvironmental || reaction.Stoichiometry == null)
+                Add(compound.Name, Rate(amount * data.Speed), Accent, icon: compound.LoadedIcon);
         }
 
         // Put a stopped reaction's cause next to its output, even on a small screen.
         if (!data.WaitingForSample)
+        {
             ShowReactionFactors(data, true);
+            if (reaction.Stoichiometry != null)
+                ShowMolecularRates(reaction.Stoichiometry, data.Speed);
+        }
 
         Heading(Localization.Translate("PROCESS_CAPACITY"), Rate(process.Rate));
         foreach (var source in data.Sources)
@@ -101,6 +106,32 @@ public partial class ProcessFactorList : VBoxContainer
             return Muted;
 
         return change > 0 ? Benefit : Cost;
+    }
+
+    private void ShowMolecularRates(ReactionStoichiometry reaction, float speed)
+    {
+        Heading(Localization.Translate("PROCESS_MOLECULAR_BALANCE"), "amol/s",
+            Localization.Translate("PROCESS_MOLECULAR_BALANCE_HELP"));
+        double turnover = reaction.TurnoverAttomolesPerSecond * speed;
+        ShowSide(reaction.Inputs, -1, Cost);
+        ShowSide(reaction.Outputs, 1, Benefit);
+        if (reaction.ResidualCarbon > 0)
+        {
+            Add(Localization.Translate("PROCESS_RESIDUAL_CARBON"),
+                (reaction.ResidualCarbon * turnover).ToString("G4", CultureInfo.CurrentCulture), Muted);
+        }
+
+        void ShowSide(Dictionary<Compound, double> side, int sign, Color colour)
+        {
+            foreach (var (id, coefficient) in side)
+            {
+                var compound = SimulationParameters.GetCompound(id);
+                double rate = turnover * coefficient;
+                string prefix = rate == 0 ? string.Empty : sign < 0 ? "−" : "+";
+                Add(compound.Name, prefix + rate.ToString("G4", CultureInfo.CurrentCulture), colour,
+                    icon: compound.LoadedIcon);
+            }
+        }
     }
 
     private void ShowReactionFactors(ProcessInspection data, bool stopped)

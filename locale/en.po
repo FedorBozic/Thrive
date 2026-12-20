@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 21:05+0100\n"
+"POT-Creation-Date: 2026-12-20 22:44+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -559,6 +559,17 @@ msgstr "Here   {0} °C    pH {1}"
 
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr "One step per trait each generation. Catalysis costs 18 MP, nutrient preference 10 MP and local adaptation 12 MP."
+
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr "({0} amol dissolved + {1} amol in reserve)"
+
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"Storage limits per cell. The main value is ATP capacity.\n"
+"Larger cells hold more. Crowded cytoplasm leaves less room for reserves.\n"
+"Glucose includes stored carbohydrate. Ammonia and phosphate include assimilated nitrogen and polyphosphate.\n"
+"Iron and hydrogen sulfide use short-lived buffers at the surface.\n"
+"Each limit applies when the cell can use or absorb the compound."
 
 msgid "BACTERIAL_SYSTEMS"
 msgstr "Bacterial systems"
@@ -6108,6 +6119,12 @@ msgstr "Latest step for this contributor. The process panel averages all contrib
 msgid "PROCESS_MANUAL"
 msgstr "Process control"
 
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "Molecular rates"
+
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "Estimated attomoles per second at this speed. Minus means consumed and plus means produced. Gas exchange is an estimate. Carbon in other products stays outside the compound inventory."
+
 msgid "PROCESS_NO_CHANGE"
 msgstr "No additional change to reaction speed."
 
@@ -6137,6 +6154,9 @@ msgstr "Reaction rate"
 
 msgid "PROCESS_REACTION_FACTORS"
 msgstr "Reaction factors"
+
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "Carbon in other products"
 
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr "Show unchanged factors"

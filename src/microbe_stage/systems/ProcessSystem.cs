@@ -628,7 +628,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             if (balance.Balance <= 0)
                 continue;
 
-            var capacity = specificCapacities.GetValueOrDefault(entry.Key, nominalCapacity);
+            var capacity = nominalCapacity + specificCapacities.GetValueOrDefault(entry.Key);
 
             balance.FillTime = capacity / balance.Balance;
         }

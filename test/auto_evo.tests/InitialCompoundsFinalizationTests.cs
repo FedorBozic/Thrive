@@ -235,7 +235,10 @@ public class InitialCompoundsFinalizationTests
             // The bacterial variant doubles its cytoplasmic volume, with no placement bonus.
             AssertThat(cytoplasmsPerCell is 1 or 2).IsTrue();
             AssertThat(cytoplasmsPerCell <= Constants.FULL_INITIAL_GLUCOSE_SMALL_SIZE_LIMIT).IsTrue();
-            return capacityPerCell;
+            var profile = glucose.BacterialStorage!;
+            double free = profile.DissolvedMillimolar * BacterialGeometry.AncestralVolumeFemtoliters *
+                BacterialGeometry.WaterFraction;
+            return (float)glucose.Physical.FromAttomoles(free + profile.ReserveAttomoles) * cytoplasmsPerCell;
         }
 
         if (specializedStorage)

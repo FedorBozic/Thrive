@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 21:05+0100\n"
+"POT-Creation-Date: 2026-12-20 22:44+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -563,6 +563,22 @@ msgstr ""
 
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"细胞的存储容量。更大的存储容量允许一次存储更多化合物。\n"
+"高存储容量的细胞可以采用一种策略，即它们无法无限移动，但需要先补充 ATP 储备一段时间，然后才能继续移动。\n"
+"需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
+"或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"细胞的存储容量。更大的存储容量允许一次存储更多化合物。\n"
+"高存储容量的细胞可以采用一种策略，即它们无法无限移动，但需要先补充 ATP 储备一段时间，然后才能继续移动。\n"
+"需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
+"或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
 
 msgid "BACTERIAL_SYSTEMS"
 msgstr ""
@@ -6143,6 +6159,14 @@ msgstr ""
 msgid "PROCESS_MANUAL"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "压力耐受性"
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "您的物种能适应的压力值。两个滑块可以分别设置最小值与最大值。当环境压力超出设定范围时，将对您的物种产生诸多负面影响。取消勾选滑块下方复选框即可调整压力范围大小。"
+
 msgid "PROCESS_NO_CHANGE"
 msgstr ""
 
@@ -6173,6 +6197,10 @@ msgstr ""
 
 msgid "PROCESS_REACTION_FACTORS"
 msgstr ""
+
+#, fuzzy
+msgid "PROCESS_RESIDUAL_CARBON"
+msgstr "细胞代谢过程"
 
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr ""

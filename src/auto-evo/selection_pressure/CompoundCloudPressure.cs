@@ -103,17 +103,17 @@ public class CompoundCloudPressure : SelectionPressure
     public override float Score(Species species, Patch patch, SimulationCache cache)
     {
         float compoundATP;
-        float nominalStorageCapacity;
+        float storageCapacity;
 
         var activity = species.Behaviour.Activity;
 
         if (species is MicrobeSpecies microbeSpecies)
         {
-            nominalStorageCapacity = cache.GetNominalStorageCapacity(microbeSpecies);
+            storageCapacity = cache.GetStorageCapacity(microbeSpecies, compound);
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {
-            nominalStorageCapacity = multicellularSpecies.GetStorageCapacities(cache.WorldSettings).Nominal;
+            storageCapacity = multicellularSpecies.GetStorageCapacities(cache.WorldSettings).Nominal;
         }
         else
         {
@@ -126,7 +126,7 @@ public class CompoundCloudPressure : SelectionPressure
         var score = MathF.Pow(speed, 0.6f);
 
         // Diminishing returns on storage
-        score += (MathF.Pow(nominalStorageCapacity + 1, 0.8f) - 1) / 0.8f;
+        score += (MathF.Pow(storageCapacity + 1, 0.8f) - 1) / 0.8f;
 
         // Species that are less active during the night get a penalty to their activity
         if (isDayNightCycleEnabled && cache.GetUsesVaryingCompoundsForSpecies(species, patch.Biome))
@@ -165,7 +165,7 @@ public class CompoundCloudPressure : SelectionPressure
         {
             var compoundOutGenerated =
                 cache.GetCompoundGeneratedFrom(compoundDefinition, compoundOut, species, patch.Biome);
-            compoundATP = cache.GetCompoundConversionScoreForSpecies(compoundOut, atp, species) *
+            compoundATP = cache.GetCompoundConversionScoreForSpecies(compoundOut, atp, species, patch.Biome) *
                 compoundOutGenerated;
         }
         else

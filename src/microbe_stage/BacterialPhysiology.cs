@@ -71,6 +71,12 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 /// </summary>
 public sealed class BacterialGeometry
 {
+    // Calibrate the ancestral sphere once. Stage coordinates and relative gameplay dimensions stay independent.
+    public const double AncestralDiameterMicrometers = 1;
+    public const double WaterFraction = 0.70;
+    public const double AncestralVolumeFemtoliters = Math.PI / 6 * AncestralDiameterMicrometers *
+        AncestralDiameterMicrometers * AncestralDiameterMicrometers;
+
     public BacterialGeometry(MorphologySettings shape)
     {
         Shape = shape;
@@ -86,4 +92,8 @@ public sealed class BacterialGeometry
     public float Volume { get; }
     public float Area { get; }
     public float Swimming { get; }
+    public double VolumeFemtoliters => Volume * AncestralVolumeFemtoliters;
+    public double SurfaceAreaSquareMicrometers => Area * (Math.PI * AncestralDiameterMicrometers *
+        AncestralDiameterMicrometers);
+    public double WaterFemtoliters => WaterFraction * VolumeFemtoliters;
 }

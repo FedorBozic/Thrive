@@ -330,8 +330,11 @@ public class SelfSupplyLimitsTests
     {
         // During the day the little glucose that is made limits the respiration, but at night stored glucose lets
         // all the mitochondria run, so the cell needs to throttle them much more to stay at ATP equilibrium
-        var organelles = CreateOrganelles(("chloroplast", 1), ("mitochondrion", 10));
-        AssertThat(GlucoseInput("respiration", "mitochondrion", 10))
+        // Keep daytime demand above twice the supply as the ATP yield per glucose changes.
+        int count = (int)MathF.Ceiling(3 * GlucoseOutput("photosynthesis", "chloroplast", 1) /
+            GlucoseInput("respiration", "mitochondrion", 1));
+        var organelles = CreateOrganelles(("chloroplast", 1), ("mitochondrion", count));
+        AssertThat(GlucoseInput("respiration", "mitochondrion", count))
             .IsGreater(GlucoseOutput("photosynthesis", "chloroplast", 1) * 2);
 
         var biome = CreateBiomeWithoutGlucose();

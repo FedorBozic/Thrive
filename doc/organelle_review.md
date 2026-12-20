@@ -41,6 +41,26 @@ Compared [all organelle definitions](../simulation_parameters/microbe_stage/orga
 All **36** reactions have an owner. No two nonempty default process maps match. Three groups have identical
 input and output quantities under different reaction IDs. The products alone miss several important overlaps.
 
+### U3 follow-up on molecular yields
+
+The inventory ratings and numerical tables below record the earlier builds. For the current
+recipes see [molecular accounting and sources](evolution_lab.md#molecular-accounting).
+Read the `Stoichiometry` block in addition to the outer conditions and patch gas outputs.
+The two glycolysis reactions yield 2 ATP per glucose. The provisional fermentation yields
+are 3 and 4, and the aerobic yields are 20 and 30. Nitrogen fixation requires 16 ATP per N₂.
+The fermentation gas products are diagnostic. Their availability to other cells remains open.
+
+**Shared evidence.** On `352a6914d` with the local U3 changes, 240 no-Heat histories were
+paired with U2 for ten 50 Myr intervals each. See `reports/lab/u3/results.md` and
+`reports/lab/u3/run/manifest.json` for settings, build fingerprint and the hydrogen controls.
+In the 168 standard worlds, wild fermentation appeared at a census in 162 versus 59 before.
+Its median share of wild cells in the starting patch at 500 Myr reached 93% in light-enabled
+vent starts and 3% in light-enabled tide pools. Neither build recorded wild nitrogen fixation
+or oxygen-dependent glucose respiration in these histories. Compare supplied strains before
+drawing conclusions about their fitness. The mixed glucose yield test covers local oxygen
+availability. The matched panel changed multiple pathways together, so individual fit decisions
+remain open.
+
 ### Highest priorities
 
 1. **Glucose and ATP.** Five system definitions and six pigment or toxin overrides contain `glycolysis`.
@@ -62,7 +82,7 @@ input and output quantities under different reaction IDs. The products alone mis
 
 ### Iron
 
-| System | Inputs in Thrive | Output per base reaction | Additional iron machinery |
+| System | Inputs before U3 | Output per base reaction | Additional iron machinery |
 | --- | --- | --- | --- |
 | Rusticyanin | 0.055 iron + 0.21 oxygen | 5.5 ATP | Enzyme `rusticyanin` 1, breakdown 1 |
 | Ferroplast | 0.048 iron + 0.21 oxygen | 14 ATP | Enzyme `rusticyanin` 1, breakdown 2 |
@@ -82,7 +102,7 @@ should not be assumed to be a universal prerequisite.
 
 ### ATP
 
-| Reaction | Glucose consumed | ATP produced | ATP per glucose in game units |
+| Reaction before U3 | Glucose consumed | ATP produced | ATP per glucose in game units |
 | --- | ---: | ---: | ---: |
 | `glycolysis` | 0.006 | 2 | 333.3 |
 | `glycolysis_cytoplasm` | 0.007 | 2.4 | 342.9 |
@@ -91,10 +111,10 @@ should not be assumed to be a universal prerequisite.
 | `protein_respiration` | 0.090 | 30 | 333.3 |
 | `respiration` | 0.100 | 70 | 700.0 |
 
-The first four have exactly the same compound types. No hydrogen or fermentation by-product distinguishes
-them in these recipes. [Hydrogenosome biology](https://pmc.ncbi.nlm.nih.gov/articles/PMC3372258/) gives a reason
+In the earlier recipes the first four used exactly the same compound types. The fermentation
+products were implicit. [Hydrogenosome biology](https://pmc.ncbi.nlm.nih.gov/articles/PMC3372258/) gives a reason
 to investigate a distinct role. The last two consume oxygen and release CO₂. Metabolosomes and bundled glycolysis
-have the same nominal ATP per glucose but very different maximum rates. Compare carbon-limited and rate-limited
+had the same nominal ATP per glucose but very different maximum rates. Compare carbon-limited and rate-limited
 conditions separately. These ratios exclude modifiers, maintenance, storage and synthesis costs.
 
 ### Bacterial glycolysis proposal

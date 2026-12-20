@@ -16,10 +16,12 @@ import sys
 import time
 
 if __package__:
+    from . import evolution_units
     from .evolution_phosphorus import PhosphorusLedger, water_links
     from .evolution_planet import planet_metrics
     from .evolution_turnover import ecological_metrics
 else:
+    import evolution_units
     from evolution_phosphorus import PhosphorusLedger, water_links
     from evolution_planet import planet_metrics
     from evolution_turnover import ecological_metrics
@@ -2217,11 +2219,12 @@ def precursor_rows(sample):
                    capacity=trial["Capacity"], closing=trial["Closing"])
 
 
-def modifier_report(folder, seed, last):
+def modifier_report(folder, seed, last, units=None):
     """Stream the full history to disk. Only the latest observations go into the interactive dashboard."""
     path = folder / "modifiers.csv"
     temporary = path.with_suffix(f".csv.{os.getpid()}.tmp")
-    with temporary.open("w", encoding="utf-8", newline="") as stream:
+    with (temporary.open("w", encoding="utf-8", newline="") as stream,
+          evolution_units.reaction_rates(folder, units) as record):
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["seed", "generation", "patch", "biome", "species", "cellSpeed", "specialisation",
                          "reactionIndex", "reaction", "rate", "speed", "sourceIndex", "system", "baseRate",
@@ -2243,6 +2246,8 @@ def modifier_report(folder, seed, last):
 
                 effects(cell + [None] * 8, resident["CellEffects"])
                 for i, reaction in enumerate(resident["Reactions"]):
+                    if record:
+                        record(seed, generation, resident, i, reaction)
                     process = cell + [i, reaction["InternalName"], reaction["Rate"], reaction["Speed"]]
                     effects(process + [None] * 4, reaction["Effects"])
                     for j, system in enumerate(reaction["Sources"]):
@@ -2256,11 +2261,15 @@ def report(output, config):
     if config["scenario"] == "Calibration":
         return calibration_report(output, config)
 
+    physical = {}
     worlds = []
     for i in range(config["worlds"]):
         folder = output / f"world-{i+1:04}"
         seed = config["seed"] + i
         rows, previous, lines, last_resources = [], set(), {}, {}
+        units = None
+        cell_buffer = io.StringIO()
+        cell_writer = None
         previous_local = None
         previous_density = None
         habitat_buffer = io.StringIO()
@@ -2294,6 +2303,13 @@ def report(output, config):
                 raise ValueError(f"Unexpected seed or generation in {folder} at {generation}")
             if generation == 0:
                 initial_water = {p["ID"]: p for p in sample["Patches"]}
+                units = sample.get("PhysicalUnits")
+                if units:
+                    publish(folder / "reaction_units.csv", evolution_units.table(evolution_units.reference_terms(units)))
+                    publish(folder / "compound_units.csv", evolution_units.table(evolution_units.compound_rows(units)))
+                    molecular = evolution_units.table(evolution_units.molecular_terms(units))
+                    if molecular:
+                        publish(folder / "stoichiometry.csv", molecular)
             for entry in precursor_rows(sample):
                 if precursor_writer is None:
                     precursor_writer = csv.DictWriter(precursor_buffer, fieldnames=entry, lineterminator="\n")
@@ -2311,6 +2327,13 @@ def report(output, config):
                 habitat_writer.writerow(entry)
             minerals, balances = mineral_metrics(sample)
             row.update(minerals)
+            if units:
+                residents = list(evolution_units.cell_rows(sample, balances, units))
+                for entry in residents:
+                    if cell_writer is None:
+                        cell_writer = csv.DictWriter(cell_buffer, fieldnames=entry, lineterminator="\n")
+                        cell_writer.writeheader()
+                    cell_writer.writerow(entry)
             for entry in balances:
                 if mineral_writer is None:
                     mineral_writer = csv.DictWriter(mineral_buffer, fieldnames=entry, lineterminator="\n")
@@ -2372,6 +2395,9 @@ def report(output, config):
             rows.append(row)
         if not rows:
             continue
+        if units:
+            publish(folder / "cell_units.csv", cell_buffer.getvalue())
+            physical[i+1] = dict(units=units, residents=residents)
         publish(folder / "generations.jsonl", "".join(json.dumps(r) + "\n" for r in rows))
         publish(folder / "lineages.json", json.dumps(list(lines.values())))
         if habitat_writer is not None:
@@ -2489,10 +2515,13 @@ def report(output, config):
     publish(output / "summary.json", json.dumps(summary, indent=2))
     publish(output / "report.txt", "\n".join(text) + "\n")
     template = Path(__file__).with_name("evolution_lab.html").read_text(encoding="utf-8")
-    if config.get("modifiers"):
-        for world in worlds:
+    for world in worlds:
+        if world["world"] in physical:
+            world.update(physical[world["world"]])
+        if config.get("modifiers"):
             folder = output / f"world-{world['world']:04}"
-            world["modifiers"] = modifier_report(folder, int(world["seed"]), world["final"]["generation"])
+            world["modifiers"] = modifier_report(folder, int(world["seed"]), world["final"]["generation"],
+                                                 world.get("units"))
     data = json.dumps(dict(**totals, scenario=config["scenario"], target=config["generations"], worlds=worlds),
                       separators=(",", ":")).replace("<", "\\u003c")
     publish(output / "dashboard.html", template.replace("/*DATA*/", data))

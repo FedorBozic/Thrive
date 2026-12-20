@@ -414,6 +414,64 @@ public class EvolutionLabTests
     }
 
     [TestCase]
+    public void PhysicalUnitsDescribeTheStarterWithoutChangingItsCheckpoint()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
+            var archive = Path.Combine(directory.FullName, "world.bin");
+            var snapshot = Path.Combine(directory.FullName, "starter.gz");
+            EvolutionLab.SaveWorld(world, archive);
+            var before = File.ReadAllBytes(archive);
+            EvolutionTelemetry.Write(snapshot, world, 0, null, null);
+            EvolutionLab.SaveWorld(world, archive);
+            AssertThat(before.SequenceEqual(File.ReadAllBytes(archive))).IsTrue();
+
+            using var data = new GZipStream(File.OpenRead(snapshot), CompressionMode.Decompress);
+            using var document = JsonDocument.Parse(data);
+            var units = document.RootElement.GetProperty("PhysicalUnits");
+            var compounds = units.GetProperty("Compounds");
+            AssertThat(compounds.EnumerateObject().Count())
+                .IsEqual(SimulationParameters.Instance.GetAllCompounds().Count);
+            AssertThat(compounds.GetProperty("iron").GetProperty("Quantity").GetString()).IsEqual("Substrate");
+            var reactions = units.GetProperty("Reactions");
+            var glycolysis = reactions.GetProperty("glycolysis_cytoplasm");
+            AssertThat(glycolysis.GetProperty("Inputs")[0].GetProperty("AttomolesPerSecond").GetDouble())
+                .IsBetween(1.19999, 1.20001);
+            AssertThat(glycolysis.GetProperty("Outputs")[0].GetProperty("AttomolesPerSecond").GetDouble())
+                .IsBetween(2.39999, 2.40001);
+            var acetate = reactions.GetProperty("acetogenesis").GetProperty("Stoichiometry");
+            AssertThat(acetate.GetProperty("Inputs").GetProperty("hydrogen").GetDouble()).IsEqual(12.0);
+            AssertThat(acetate.GetProperty("Outputs").GetProperty("glucose").GetDouble()).IsEqual(1.0);
+            foreach (var input in reactions.GetProperty("acetogenesis").GetProperty("Inputs").EnumerateArray())
+                AssertThat(input.GetProperty("AttomolesPerSecond").ValueKind == JsonValueKind.Null).IsTrue();
+
+            var starter = document.RootElement.GetProperty("Species")[0];
+            AssertThat(starter.GetProperty("AmmoniaCost").GetDouble()).IsEqual(19.0);
+            AssertThat(starter.GetProperty("PhosphateCost").GetDouble()).IsEqual(18.0);
+            var cell = starter.GetProperty("Physical");
+            AssertThat(cell.GetProperty("ATPCapacityAttomoles").GetDouble()).IsEqual(0.75);
+            AssertThat(cell.GetProperty("ATPCapacityMillimolar").GetDouble()).IsBetween(2.046, 2.047);
+            AssertThat(cell.GetProperty("GlucoseCapacityAttomoles").GetDouble()).IsBetween(128.57, 128.58);
+            var limits = cell.GetProperty("Capacities");
+            AssertThat(limits.GetProperty("iron").GetDouble()).IsBetween(0.09999, 0.10001);
+            AssertThat(limits.GetProperty("hydrogensulfide").GetDouble()).IsEqual(0.125);
+            AssertThat(limits.TryGetProperty("hydrogen", out _)).IsFalse();
+            AssertThat(compounds.GetProperty("ammonia").GetProperty("Storage")
+                .GetProperty("ReserveAttomoles").GetDouble()).IsEqual(35.0);
+            AssertThat(compounds.GetProperty("glucose").GetProperty("Storage")
+                .GetProperty("DissolvedMillimolar").GetDouble()).IsEqual(1.0);
+            AssertThat(cell.GetProperty("GrowthNitrogenAttomoles").GetDouble()).IsBetween(2178.49, 2178.50);
+            AssertThat(cell.GetProperty("GrowthPhosphorusAttomoles").GetDouble()).IsBetween(82.03, 82.04);
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
+    [TestCase]
     public void CheckpointAndTelemetryPreserveWorld()
     {
         var directory = Directory.CreateTempSubdirectory();
@@ -507,8 +565,9 @@ public class EvolutionLabTests
                 AssertThat(flux.GetProperty("UnitMass").GetDouble() > 0).IsTrue();
             }
 
-            AssertThat(outcomes.Sum(o => o.GetProperty("Previous").GetDouble())).IsEqual(100L);
-            AssertThat(outcomes.Sum(o => o.GetProperty("Opening").GetDouble())).IsEqual(100L);
+            // Fractional founders can round the sum by a few units in the last place.
+            AssertThat(outcomes.Sum(o => o.GetProperty("Previous").GetDouble())).IsEqualApprox(100.0, 1e-12);
+            AssertThat(outcomes.Sum(o => o.GetProperty("Opening").GetDouble())).IsEqualApprox(100.0, 1e-12);
             foreach (var outcome in outcomes)
             {
                 double opening = outcome.GetProperty("Opening").GetDouble();

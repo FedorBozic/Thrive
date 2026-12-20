@@ -321,6 +321,7 @@ public class MicrobeSpeciesTests
     public void VacuoleSpecializationUpdatesCompoundCapacities()
     {
         var species = CreateMicrobe(37, "StorageSpecialization", "single", "cytoplasm");
+        species.IsBacteria = false;
         var cytoplasm = species.Organelles.Organelles[0];
         species.CellTypeSpecializationBonus = 1;
 
@@ -378,6 +379,7 @@ public class MicrobeSpeciesTests
     public void NominalCapacityImmediatelyObservesDirectChanges()
     {
         var species = CreateMicrobe(33, "ChangingStorage", "single", "cytoplasm", "vacuole");
+        species.IsBacteria = false;
         var vacuole = species.Organelles.Organelles[1];
         var original = species.NominalStorageCapacity;
         Specialize(vacuole, Compound.Glucose);
@@ -415,7 +417,7 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void SpecializedStorageAndInitialCompoundsSurviveSerialization()
     {
-        var species = CreateMicrobe(36, "SavedStorage", "single", "cytoplasm", "vacuole", "vacuole");
+        var species = CreateMicrobe(36, "SavedStorage", "single", "cytoplasm", "vacuole", "vacuole", "nucleus");
         Specialize(species.Organelles.Organelles[1], Compound.Glucose);
         Specialize(species.Organelles.Organelles[2], Compound.Ammonia);
         species.OnEdited();

@@ -89,7 +89,7 @@ public class EnvironmentalCompoundPressure : SelectionPressure
         if (createdCompound.ID == Compound.Glucose)
         {
             amountCreated *=
-                cache.GetCompoundConversionScoreForSpecies(createdCompound, atp, species);
+                cache.GetCompoundConversionScoreForSpecies(createdCompound, atp, species, patch.Biome);
         }
 
         // Penalize Species that cannot rely exclusively on this compound

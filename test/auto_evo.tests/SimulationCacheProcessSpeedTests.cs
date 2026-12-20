@@ -13,6 +13,29 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class SimulationCacheProcessSpeedTests
 {
+    [TestCase]
+    public void MixedGlucoseYieldDependsOnActiveRespiration()
+    {
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1083, "Mixed", "single", "cytoplasm", "metabolosome");
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var atp = SimulationParameters.GetCompound(Compound.ATP);
+        var cache = SimulationCacheTestFixtures.CreateCache();
+        var biome = SimulationCacheTestFixtures.CreateBiome();
+        biome.ModifyLongTermCondition(Compound.Oxygen, default);
+        AssertThat(Yield()).IsEqualApprox(2.0, 0.00001);
+        biome.ModifyLongTermCondition(Compound.Oxygen, new BiomeCompoundProperties { Ambient = 0.5f });
+        double intermediate = Yield();
+        AssertThat(intermediate).IsGreater(2.0);
+        biome.ModifyLongTermCondition(Compound.Oxygen, new BiomeCompoundProperties { Ambient = 1 });
+        AssertThat(Yield()).IsBetween(intermediate, 20.0);
+
+        double Yield()
+        {
+            return cache.GetCompoundConversionScoreForSpecies(glucose, atp, species, biome) *
+                atp.Physical.ToAttomoles(1) / glucose.Physical.ToAttomoles(1);
+        }
+    }
+
     [TestCase(-50)]
     [TestCase(0)]
     [TestCase(100)]

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 21:05+0100\n"
+"POT-Creation-Date: 2026-12-20 22:44+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: monkey <monkeygorun@gmail.com>\n"
 "Language-Team: Thai <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/th/>\n"
@@ -576,6 +576,22 @@ msgstr ""
 
 msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_POOLS"
+msgstr ""
+"ความจุในการจัดเก็บของเซลล์ ความจุที่สูงขึ้นช่วยให้สามารถจัดเก็บสารประกอบได้มากขึ้นในคราวเดียว\n"
+"เซลล์ที่มีความจุสูงสามารถใช้กลยุทธ์ที่ไม่สามารถเคลื่อนที่ได้ตลอดไป แต่จำเป็นต้องชาร์จพลังงาน ATP สักครู่ก่อนที่จะเคลื่อนที่ได้\n"
+"โปรดทราบว่าความจุในการจัดเก็บที่ต่ำอาจทำให้เกิดปัญหาการขาดแคลน ATP แม้ว่าสมดุล ATP จะเป็นบวกก็ตาม ปัญหาเหล่านี้อาจแย่ลงเนื่องจากอาการกระตุก\n"
+"หรือประสิทธิภาพโดยรวมของเกมต่ำ การเพิ่มความจุจะช่วยแก้ไขปัญหาเหล่านี้ได้"
+
+#, fuzzy
+msgid "BACTERIAL_STORAGE_TOOLTIP"
+msgstr ""
+"ความจุในการจัดเก็บของเซลล์ ความจุที่สูงขึ้นช่วยให้สามารถจัดเก็บสารประกอบได้มากขึ้นในคราวเดียว\n"
+"เซลล์ที่มีความจุสูงสามารถใช้กลยุทธ์ที่ไม่สามารถเคลื่อนที่ได้ตลอดไป แต่จำเป็นต้องชาร์จพลังงาน ATP สักครู่ก่อนที่จะเคลื่อนที่ได้\n"
+"โปรดทราบว่าความจุในการจัดเก็บที่ต่ำอาจทำให้เกิดปัญหาการขาดแคลน ATP แม้ว่าสมดุล ATP จะเป็นบวกก็ตาม ปัญหาเหล่านี้อาจแย่ลงเนื่องจากอาการกระตุก\n"
+"หรือประสิทธิภาพโดยรวมของเกมต่ำ การเพิ่มความจุจะช่วยแก้ไขปัญหาเหล่านี้ได้"
 
 msgid "BACTERIAL_SYSTEMS"
 msgstr ""
@@ -6559,6 +6575,14 @@ msgstr ""
 msgid "PROCESS_MANUAL"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE"
+msgstr "กลับไปที่เมนู"
+
+#, fuzzy
+msgid "PROCESS_MOLECULAR_BALANCE_HELP"
+msgstr "กลับไปที่เมนู"
+
 msgid "PROCESS_NO_CHANGE"
 msgstr ""
 
@@ -6589,6 +6613,9 @@ msgid "PROCESS_PRODUCTS"
 msgstr ""
 
 msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+msgid "PROCESS_RESIDUAL_CARBON"
 msgstr ""
 
 msgid "PROCESS_SHOW_NEUTRAL"

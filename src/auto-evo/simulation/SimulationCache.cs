@@ -61,7 +61,7 @@ public class SimulationCache
 
     private readonly Dictionary<int, float> cachedBaseSpeeds = new();
     private readonly Dictionary<int, float> cachedBaseHexSizes = new();
-    private readonly Dictionary<int, float> cachedNominalStorage = new();
+    private readonly Dictionary<int, (float Nominal, float Factor)> cachedStorage = new();
     private readonly Dictionary<int, float> cachedRotationSpeeds = new();
 
     private readonly Dictionary<(int, int, IBiomeConditions, double), float> predationScores = new();
@@ -413,14 +413,27 @@ public class SimulationCache
     /// </summary>
     public float GetNominalStorageCapacity(MicrobeSpecies species)
     {
+        return GetStorageCapacity(species, Compound.Invalid);
+    }
+
+    public float GetStorageCapacity(MicrobeSpecies species, Compound compound)
+    {
         var key = GetSpeciesCacheKey(species);
-        if (!cachedNominalStorage.TryGetValue(key, out var capacity))
+        if (!cachedStorage.TryGetValue(key, out var storage))
         {
-            capacity = species.NominalStorageCapacity;
-            cachedNominalStorage.Add(key, capacity);
+            float factor = species.CellTypeSpecializationBonus * species.Physiology.StorageFactor;
+            storage = (MicrobeInternalCalculations.GetTotalNominalCapacity(species.Organelles, factor), factor);
+            cachedStorage.Add(key, storage);
         }
 
-        return capacity;
+        // Preserve the existing nominal score for placed organelles. Avoid building a dictionary per candidate.
+        if (compound != Compound.Invalid && species.Organelles.BacterialGeometry is { } geometry &&
+            SimulationParameters.GetCompound(compound).BacterialStorage is { } profile)
+        {
+            return profile.Capacity(geometry, storage.Factor);
+        }
+
+        return storage.Nominal;
     }
 
     public float GetRotationSpeedForSpecies(Species species)
@@ -466,6 +479,30 @@ public class SimulationCache
 
         if (fromCompound.ID == Compound.Sunlight && biome != null)
             return CalculateLightYield(activeProcessList, fromCompound, toCompound, biome);
+
+        if (fromCompound.ID == Compound.Glucose && toCompound.ID == Compound.ATP && biome != null)
+        {
+            // Competing pathways draw from one glucose pool. Their fluxes weight the yield, so respiration
+            // cannot improve fermentation in anoxic water. Common cell speed factors cancel in this ratio.
+            double consumed = 0;
+            double produced = 0;
+            foreach (var process in activeProcessList)
+            {
+                var reaction = process.Process;
+                if (!reaction.Inputs.TryGetValue(fromCompound, out var input) ||
+                    !reaction.Outputs.TryGetValue(toCompound, out var output))
+                {
+                    continue;
+                }
+
+                double speed = process.Rate * process.Protein.Factor(reaction, biome) *
+                    ProcessSystem.CalculateEnvironmentalSpeedFactor(reaction, biome, CompoundAmountType.Average);
+                consumed += input * speed;
+                produced += output * speed;
+            }
+
+            return consumed > 0 ? (float)(produced / consumed) : 0;
+        }
 
         // For maximum efficiency, as this is called an absolute ton, the following approach is used
         foreach (var process in activeProcessList)
@@ -998,7 +1035,7 @@ public class SimulationCache
         cachedSimpleEnergyBalances.Clear();
         cachedBaseSpeeds.Clear();
         cachedBaseHexSizes.Clear();
-        cachedNominalStorage.Clear();
+        cachedStorage.Clear();
         cachedRotationSpeeds.Clear();
         predationScores.Clear();
         cachedProcessSpeeds.Clear();
@@ -1952,7 +1989,7 @@ public class SimulationCache
             if (preyData.HexSize > predatorData.HexSize)
                 damagingToxinScore *= predatorBehaviour.Opportunism;
 
-            damagingToxinScore = ApplyToxinStorageAndResistance(damagingToxinScore, predatorData.StorageNominal,
+            damagingToxinScore = ApplyToxinStorageAndResistance(damagingToxinScore, predatorData.ToxinStorage,
                 preyData.Hitpoints, preyData.ToxinResistance);
 
             // Toxins also require facing and tracking the target
@@ -1985,7 +2022,7 @@ public class SimulationCache
                 preyDamagingToxinScore *= preyBehaviour.Opportunism;
             }
 
-            preyDamagingToxinScore = ApplyToxinStorageAndResistance(preyDamagingToxinScore, preyData.StorageNominal,
+            preyDamagingToxinScore = ApplyToxinStorageAndResistance(preyDamagingToxinScore, preyData.ToxinStorage,
                 predatorData.Hitpoints, predatorData.ToxinResistance);
 
             // Toxins also require facing and tracking the target
@@ -2232,7 +2269,7 @@ public class SimulationCache
         var preyHP = 0.0f;
         float preyToxinResistance;
         float preyPhysicalResistance;
-        float preyStorageNominal;
+        float preyToxinStorage;
 
         PredationToolsRawScores preyToolScores;
         var preyHasSignallingAgent = false;
@@ -2246,7 +2283,7 @@ public class SimulationCache
             // Only engulfment requires swallowing the entire chain. Damage still targets one cell.
             smallestPreyHexSize = preyHexSize * microbePrey.ColonySize;
             dissolverEnzyme = microbePrey.MembraneType.DissolverEnzyme;
-            preyStorageNominal = GetNominalStorageCapacity(microbePrey);
+            preyToxinStorage = GetStorageCapacity(microbePrey, Compound.Oxytoxy);
 
             // uses an HP estimate without taking into account environmental tolerance effect
             preyHP = microbePrey.MembraneType.Hitpoints + microbePrey.MembraneRigidity *
@@ -2274,7 +2311,7 @@ public class SimulationCache
             preyToolScores = GetPredationToolsRawScores(multicellularPrey);
             smallestPreyHexSize = preyHexSize;
             var hasSelectedSmallestPreyCell = false;
-            preyStorageNominal = multicellularPrey.GetStorageCapacities(worldSettings).Nominal;
+            preyToxinStorage = multicellularPrey.GetStorageCapacities(worldSettings).Nominal;
 
             var totalToxinResistance = 0.0f;
             var totalPhysicalResistance = 0.0f;
@@ -2342,7 +2379,7 @@ public class SimulationCache
         }
 
         data = new PreyPredationData(preyToolScores, preyHexSize, smallestPreyHexSize, dissolverEnzyme, preyHP,
-            preyToxinResistance, preyPhysicalResistance, preyStorageNominal, preyHasSignallingAgent,
+            preyToxinResistance, preyPhysicalResistance, preyToxinStorage, preyHasSignallingAgent,
             preyOxygenUsingOrganellesCount);
         return true;
     }
@@ -2354,7 +2391,7 @@ public class SimulationCache
         var predatorHP = 0.0f;
         float predatorToxinResistance;
         float predatorPhysicalResistance;
-        float predatorStorageNominal;
+        float predatorToxinStorage;
 
         var hasChemoreceptor = false;
         var hasSignallingAgent = false;
@@ -2375,7 +2412,7 @@ public class SimulationCache
             predatorToxinResistance = microbePredator.MembraneType.ToxinResistance;
             predatorPhysicalResistance = microbePredator.MembraneType.PhysicalResistance;
 
-            predatorStorageNominal = GetNominalStorageCapacity(microbePredator);
+            predatorToxinStorage = GetStorageCapacity(microbePredator, Compound.Oxytoxy);
 
             var organelles = microbePredator.Organelles.Organelles;
             int count = organelles.Count;
@@ -2403,7 +2440,7 @@ public class SimulationCache
         }
         else if (predatorSpecies is MulticellularSpecies multicellularPredator)
         {
-            predatorStorageNominal = multicellularPredator.GetStorageCapacities(worldSettings).Nominal;
+            predatorToxinStorage = multicellularPredator.GetStorageCapacities(worldSettings).Nominal;
 
             var totalToxinResistance = 0.0f;
             var totalPhysicalResistance = 0.0f;
@@ -2482,7 +2519,7 @@ public class SimulationCache
         }
 
         data = new PredatorPredationData(predatorHexSize, predatorHP, predatorToxinResistance,
-            predatorPhysicalResistance, predatorStorageNominal, hasChemoreceptor, hasSignallingAgent,
+            predatorPhysicalResistance, predatorToxinStorage, hasChemoreceptor, hasSignallingAgent,
             predatorOxygenUsingOrganellesCount, enzymesScore);
         return true;
     }
@@ -2671,7 +2708,7 @@ public class SimulationCache
         float Hitpoints,
         float ToxinResistance,
         float PhysicalResistance,
-        float StorageNominal,
+        float ToxinStorage,
         bool HasSignallingAgent,
         float OxygenUsingOrganellesCount);
 
@@ -2679,7 +2716,7 @@ public class SimulationCache
         float Hitpoints,
         float ToxinResistance,
         float PhysicalResistance,
-        float StorageNominal,
+        float ToxinStorage,
         bool HasChemoreceptor,
         bool HasSignallingAgent,
         float OxygenUsingOrganellesCount,

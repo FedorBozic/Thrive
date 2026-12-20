@@ -74,7 +74,7 @@ public class ReproductionCompoundPressure : SelectionPressure
 
     public override float Score(Species species, Patch patch, SimulationCache cache)
     {
-        float nominalStorageCapacity;
+        float storageCapacity;
 
         var microbeBaseHexSize = 0.0f;
         var microbeCanEngulf = false;
@@ -83,13 +83,13 @@ public class ReproductionCompoundPressure : SelectionPressure
 
         if (species is MicrobeSpecies microbeSpecies)
         {
-            nominalStorageCapacity = cache.GetNominalStorageCapacity(microbeSpecies);
+            storageCapacity = cache.GetStorageCapacity(microbeSpecies, compound);
             microbeBaseHexSize = cache.GetBaseHexSizeForSpecies(microbeSpecies);
             microbeCanEngulf = microbeSpecies.CanEngulf;
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {
-            nominalStorageCapacity = multicellularSpecies.GetStorageCapacities(cache.WorldSettings).Nominal;
+            storageCapacity = multicellularSpecies.GetStorageCapacities(cache.WorldSettings).Nominal;
         }
         else
         {
@@ -110,7 +110,7 @@ public class ReproductionCompoundPressure : SelectionPressure
         var score = MathF.Pow(speed, 0.6f);
 
         // Diminishing returns on storage
-        var capacitiesScore = (MathF.Pow(nominalStorageCapacity + 1, 0.8f) - 1) * 1.25f;
+        var capacitiesScore = (MathF.Pow(storageCapacity + 1, 0.8f) - 1) * 1.25f;
         score += capacitiesScore;
 
         // Bonus from chemoreceptor
