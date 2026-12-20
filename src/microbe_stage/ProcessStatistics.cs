@@ -109,6 +109,17 @@ public class SingleProcessStatistics : IProcessDisplayInfo
 
     public bool Used { get; internal set; }
 
+    /// <summary>
+    ///   Optional caller-owned buffer for the latest simulation step. Set, read and detach under the lock
+    ///   on this statistics instance. The normal statistics path does not allocate an effect list.
+    /// </summary>
+    public List<ProcessModifierEffect>? ModifierEffects { get; set; }
+
+    /// <summary>
+    ///   Speed corresponding to ModifierEffects. CurrentSpeed averages several snapshots.
+    /// </summary>
+    public float LatestStepSpeed => LatestSnapshot?.CurrentSpeed ?? 0;
+
     public string Name => Process.Process.Name;
 
     public IEnumerable<KeyValuePair<Compound, float>> Inputs
@@ -160,11 +171,17 @@ public class SingleProcessStatistics : IProcessDisplayInfo
 
     public IReadOnlyList<Compound>? LimitingCompounds => limitingCompounds;
 
+    // Captured with ModifierEffects under the same lock, including steps stopped by an empty input.
+    internal float InspectedCellSpeed { get; set; }
+    internal float InspectedATPControl { get; set; }
+
     private SingleProcessStatisticsSnapshot? LatestSnapshot =>
         snapshots.Count > 0 ? snapshots[snapshots.Count - 1] : null;
 
     public void BeginFrame(float delta)
     {
+        ModifierEffects?.Clear();
+
         // Prepare the next snapshot object to fill
         SingleProcessStatisticsSnapshot? existing = null;
 

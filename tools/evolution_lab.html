@@ -91,6 +91,18 @@ Turnover and leakage are assumptions. This material is recorded before migration
 <div class="columns">
 <section><h2 id="paths"></h2><div id="distribution"></div></section>
 <section><h2>Largest surviving lineages · latest</h2><div id="leaders"></div></section>
+<section id="modifierSection" hidden>
+<div class="bar"><h2>Reaction potential · latest checkpoint</h2><b id="modifierGeneration"></b></div>
+<div class="bar">
+<label>Resident <select id="resident"></select></label>
+<label>Reaction <select id="reaction"></select></label>
+<label><input id="unchanged" type="checkbox" style="width:auto"> Show unchanged factors</label>
+</div>
+<p id="production"></p><div id="effects"></div>
+<p>Rates use average light after selection. Each source contributes to expressed capacity.
+Health, upkeep, patch production and organic uptake have separate targets.
+Hover a factor for its definition. The complete generation history is in each world’s modifiers.csv.</p>
+</section>
 </div>
 <p>Each patch contributes one microlitre. Sampled cells sum those counts.
 Mean density includes empty patches. Occupied density excludes them. Player cells count while present. The player record can persist at zero cells. Pathways count species carrying a positive-rate process.
@@ -255,6 +267,43 @@ function table(id,head,rows){
  }
  el(id).replaceChildren(t);
 }
+function showModifiers(sample){
+ el('modifierSection').hidden=!sample?.Residents.length;
+ if(!sample?.Residents.length)return;
+ el('modifierGeneration').textContent='Generation '+sample.Generation;
+ const resident=el('resident'), reaction=el('reaction');
+ resident.replaceChildren();
+ sample.Residents.forEach((c,i)=>resident.add(new Option(c.Biome+' #'+c.Patch+' · '+c.FormattedName+' #'+c.Species,i)));
+ function details(){
+  const c=sample.Residents[resident.value], p=c.Reactions[reaction.value];
+  const products=Object.entries(p.Products).map(([id,rate])=>fmt(rate)+' '+id+'/s');
+  el('production').textContent='Capacity '+fmt(p.Rate)+'/s   ·   Cell speed ×'+fmt(c.CellSpeed)+
+   '   ·   Reaction rate '+fmt(p.Speed)+'/s   ·   '+products.join(', ');
+  const rows=[];
+  function add(group,items){
+   for(const e of items){
+    if(!e.Visible&&!el('unchanged').checked)continue;
+    const d=sample.Definitions[e.ID], name=document.createElement('span');
+    name.textContent=d.Name;name.title=e.ID+' — '+d.Description;
+    const value=(d.Operation==='Add'?'+':'×')+fmt(e.Value);
+    rows.push([name,group,d.Target,e.Compound??'—',fmt(e.Input),e.Requirement?fmt(e.Requirement):'—',value]);
+   }
+  }
+  p.Sources.forEach((s,i)=>add(s.Name+' #'+(i+1)+' · '+fmt(s.BaseRate)+' → '+fmt(s.Rate),s.Effects));
+  add('Cell',c.CellEffects);
+  add(p.Name,p.Effects);
+  if(rows.length)table('effects',['Factor','Source','Target','Compound','Input','Reference','Effect'],rows);
+  else el('effects').textContent='All factors are neutral.';
+ }
+ function reactions(){
+  reaction.replaceChildren();
+  sample.Residents[resident.value].Reactions.forEach((p,i)=>reaction.add(new Option((i+1)+' · '+p.Name,i)));
+  details();
+ }
+ resident.onchange=reactions;
+ reaction.onchange=el('unchanged').onchange=details;
+ reactions();
+}
 function inspect(){
  const w=worlds[focusBox.value], i=+slider.value, r=w.rows[i], k=metric.value;
  el('detail').textContent='Generation '+i+'   ·   '+fmt(r[k]);
@@ -365,6 +414,7 @@ function inspect(){
 function draw(reset=false){
  const w=worlds[focusBox.value], k=metric.value, group=el('compare').checked?worlds:[w];
  slider.max=w.final.generation;if(reset)slider.value=slider.max;
+ if(reset)showModifiers(w.modifiers);
  el('title').textContent=names[k];
  const maxX=Math.max(1,...group.map(s=>s.final.generation)),step=945/maxX;
  let maxY=0;for(const s of group)for(const r of s.rows)maxY=Math.max(maxY,r[k]);

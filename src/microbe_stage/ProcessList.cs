@@ -22,8 +22,10 @@ public partial class ProcessList : VBoxContainer
 
     public IEnumerable<IProcessDisplayInfo>? ProcessesToShow
     {
-        set => processesToShow = value?.Select(d => new StrictProcessDisplayInfoEquality(d)).ToList();
+        set => processesToShow = value?.Select((d, i) => new StrictProcessDisplayInfoEquality(d, i)).ToList();
     }
+
+    public System.Action<IProcessDisplayInfo, int>? InspectProcess { get; set; }
 
     [Export]
     public bool ShowSpinners { get; set; } = true;
@@ -129,6 +131,9 @@ public partial class ProcessList : VBoxContainer
 
         if (ProcessesTitleColour != null)
             equation.DefaultTitleFont = ProcessesTitleColour;
+
+        if (InspectProcess != null)
+            equation.AddInspectionButton(() => InspectProcess?.Invoke(process.DisplayInfo, process.Index));
 
         // This creates processes already, so this needs to be done last
         equation.EquationFromProcess = process.DisplayInfo;

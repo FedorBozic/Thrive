@@ -151,6 +151,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         inspectionMark = mouseHoverPanel.GetParent<CursorInspectionMark>();
 
+        processPanel.InspectProcess = InspectPlayerProcess;
         var barScene = GD.Load<PackedScene>("res://src/microbe_stage/gui/CompoundProgressBar.tscn");
 
         ingestedMatterBar = CompoundProgressBar.Create(barScene,
@@ -1180,7 +1181,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         ref var cellProperties = ref player.Get<CellProperties>();
 
         heatAccumulationBar.UpdateHeat(Math.Max(cellProperties.Temperature, 0), ReadTemperature(null),
-            Constants.THERMOPLAST_MIN_ATP_TEMPERATURE, Constants.OPTIMAL_THERMOPLAST_TEMPERATURE,
+            Constants.THERMOPLAST_MIN_ATP_TEMPERATURE,
+            SimulationParameters.Instance.ProcessModifiers.Environment.OptimalTemperature,
             Constants.THERMOPLAST_MAX_ATP_TEMPERATURE, Constants.THERMOPLAST_GUI_MAX_TEMPERATURE);
 
         if (!float.IsNaN(previousTemperature))
@@ -1383,6 +1385,60 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                 var process = activeProcesses[i];
                 process.SpeedMultiplier = enabled ? 1 : 0;
                 activeProcesses[i] = process;
+            }
+        }
+    }
+
+    private void InspectPlayerProcess(IProcessDisplayInfo display, int index)
+    {
+        if (stage?.HasAlivePlayer != true || display is not SummedProcessStatistics summed)
+            return;
+
+        var player = stage.Player;
+        var biome = stage.CurrentBiome;
+        var species = player.Get<SpeciesMember>().Species;
+        var scores = species is MulticellularSpecies multicellular ?
+            MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(multicellular, biome, stage.WorldSettings) :
+            MicrobeEnvironmentalToleranceCalculations.CalculateTolerances((MicrobeSpecies)species, biome);
+        var reactions = new List<ProcessInspection>();
+
+        // Storage, regulation and protein profiles can differ between contributors to the HUD total.
+        if (player.TryGet<MicrobeColony>(out var colony))
+        {
+            foreach (var member in colony.ColonyMembers)
+                AddReactions(member);
+        }
+        else
+        {
+            AddReactions(player);
+        }
+
+        if (reactions.Count > 0)
+        {
+            ProcessInspector.ShowLive(processPanel, reactions, stage.GameWorld.Map.CurrentPatch!.VisibleName,
+                () => stage.HasAlivePlayer && stage.Player == player && processPanel.Visible);
+        }
+
+        void AddReactions(Entity member)
+        {
+            if (!member.TryGet<BioProcesses>(out var data) || data.ProcessStatistics == null ||
+                !member.TryGet<OrganelleContainer>(out var container) || container.Organelles == null)
+            {
+                return;
+            }
+
+            var processes = data.ProcessStatistics.Processes;
+            lock (processes)
+            {
+                foreach (var (active, stats) in processes)
+                {
+                    if (active.Process != summed.Process.Process)
+                        continue;
+
+                    var inspection = new ProcessInspection(stats);
+                    inspection.DescribeCell(container.Organelles.Organelles, scores);
+                    reactions.Add(inspection);
+                }
             }
         }
     }

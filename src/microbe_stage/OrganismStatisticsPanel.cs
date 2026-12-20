@@ -574,6 +574,11 @@ public partial class OrganismStatisticsPanel : PanelContainer
         phosphatesCostLabel.Value = phosphatesCost;
     }
 
+    public void EnableProcessInspection(Action<int> inspect)
+    {
+        processList.InspectProcess = (_, index) => inspect(index);
+    }
+
     public void UpdateProcessList(List<ProcessSpeedInformation> processInfo)
     {
         processList.ProcessesToShow = processInfo;

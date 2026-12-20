@@ -77,6 +77,8 @@ public partial class SimulationParameters : Node
 
     public IAutoEvoConfiguration AutoEvoConfiguration => autoEvoConfiguration;
 
+    public ProcessModifierRegistry ProcessModifiers { get; private set; } = null!;
+
     public NameGenerator NameGenerator { get; private set; } = null!;
     public PatchMapNameGenerator PatchMapNameGenerator { get; private set; } = null!;
 
@@ -149,6 +151,8 @@ public partial class SimulationParameters : Node
         membranes = LoadRegistry<MembraneType>("res://simulation_parameters/microbe_stage/membranes.json");
         backgrounds = LoadRegistry<Background>("res://simulation_parameters/microbe_stage/backgrounds.json");
         bioProcesses = LoadRegistry<BioProcess>("res://simulation_parameters/microbe_stage/bio_processes.json");
+        ProcessModifiers = ProcessModifierRegistry.Load(
+            ReadJSONFile("res://simulation_parameters/microbe_stage/process_modifiers.json"));
         meteors = LoadRegistry<Meteor>("res://simulation_parameters/microbe_stage/meteors.json");
 
         NameGenerator = LoadDirectObject<NameGenerator>("res://simulation_parameters/microbe_stage/species_names.json");
@@ -644,6 +648,7 @@ public partial class SimulationParameters : Node
         ApplyRegistryObjectTranslations(backgrounds);
         ApplyRegistryObjectTranslations(biomes);
         ApplyRegistryObjectTranslations(bioProcesses);
+        ApplyRegistryObjectTranslations(ProcessModifiers.Definitions.Values);
         ApplyRegistryObjectTranslations(meteors);
         ApplyRegistryObjectTranslations(compounds);
         ApplyRegistryObjectTranslations(organelles);

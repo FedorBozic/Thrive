@@ -522,7 +522,7 @@ public class SimulationCache
         foreach (var process in GetActiveProcessList(species))
         {
             var data = process.Process;
-            if (data.InternalName == "bacterial_rhodopsin")
+            if (data.ModifierLinks.PumpTransport)
             {
                 pumping += process.Rate * modifier * process.Protein.Factor(data, biome) *
                     ProcessSystem.CalculateEnvironmentalSpeedFactor(data, biome, CompoundAmountType.Average);
@@ -574,13 +574,10 @@ public class SimulationCache
                             supplyLimits).CurrentSpeed;
 
                     float output = outputAmount * processSpeed;
-                    if (process.Process.InternalName == "bacterial_photoferrotrophy")
+                    if (process.Process.ModifierLinks.DissolvedIron)
                     {
-                        // Insoluble deposits do not substitute for dissolved ferrous iron.
-                        // Half-saturation at two stock units is a provisional uptake parameter.
-                        biomeConditions.TryGetCompound(Compound.Iron, CompoundAmountType.Biome, out var iron);
-                        float stock = iron.Amount * iron.Density;
-                        output *= stock / (stock + 2);
+                        output *= SimulationParameters.Instance.ProcessModifiers.Environment.PatchProductionFactor(
+                            process.Process, biomeConditions);
                         ironOutput += output;
                     }
 

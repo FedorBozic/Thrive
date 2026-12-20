@@ -4666,6 +4666,171 @@ msgstr "Моделі"
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr "Режим руху у 2D можна буде будь-коли змінити пізніше в меню налаштувань"
 
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr ""
+
 msgid "MODIFY"
 msgstr "Змінити"
 
@@ -5648,6 +5813,14 @@ msgstr "Зміни:"
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Оглянути повний лист змін цього релізу на [color=#3796e1][url={0}]GitHub[/url][/color]"
 
+#, fuzzy
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+#, fuzzy
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr ""
+
 msgid "PATREON_TOOLTIP"
 msgstr "Відвідайте"
 
@@ -5936,11 +6109,75 @@ msgstr "Швидкість біопроцесів"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Обробка об'єктів завантаження"
 
+#, fuzzy
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "При"
 
+#, fuzzy
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 msgid "PROCESS_INACTIVE"
 msgstr "НЕАКТИВНО"
+
+#, fuzzy
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_LIVE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_PANEL_EXPLANATION"
@@ -5955,8 +6192,43 @@ msgstr "Процеси організму"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Клітинні процеси"
 
+#, fuzzy
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Швидкість біопроцесів"
+
+#, fuzzy
+msgid "PROCESS_WAITING"
+msgstr ""
 
 msgid "PROGRAMMING_TEAM"
 msgstr "Команда програмістів"
@@ -5966,6 +6238,29 @@ msgstr "Команда з проджект менеджменту"
 
 msgid "PROTEINS"
 msgstr "Білки"
+
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+#, fuzzy
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+#, fuzzy
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+#, fuzzy
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+#, fuzzy
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
+msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "Pull Requests / Програмування"
@@ -7138,6 +7433,13 @@ msgstr "Перемкнути на вигляд верхньої камери"
 
 msgid "SYSREQ"
 msgstr "Кл.SysRq"
+
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+#, fuzzy
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
+msgstr ""
 
 #, fuzzy
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"

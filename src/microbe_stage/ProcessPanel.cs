@@ -38,6 +38,11 @@ public partial class ProcessPanel : CustomWindow
 
     public IEnumerable<IProcessDisplayInfo>? ShownData { get; set; }
 
+    public System.Action<IProcessDisplayInfo, int>? InspectProcess
+    {
+        set => processList.InspectProcess = value;
+    }
+
     public bool IsMicrobe
     {
         get => isMicrobe;

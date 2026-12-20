@@ -1,5 +1,6 @@
 """Run with python -B tools/test_evolution_lab.py."""
 import contextlib
+import csv
 import gzip
 import io
 import json
@@ -19,7 +20,8 @@ from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, a
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
                            habitat_metrics, invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
-                           nutrient_metrics, precursor_rows, specialist_trials, summarise, uptake_trials, withdrawal_trials)
+                           modifier_report, nutrient_metrics, precursor_rows, specialist_trials, summarise, uptake_trials,
+                           withdrawal_trials)
 
 
 def sample(generation, populations, glucose):
@@ -31,6 +33,32 @@ def sample(generation, populations, glucose):
                for i, n in enumerate(glucose)]
     patches[0]["Population"] = {str(s["ID"]): s["Population"] for s in species}
     return dict(Species=species, Generation=generation, Patches=patches, Events=[], Seconds=0, HeapBytes=0)
+
+
+class ModifierTests(unittest.TestCase):
+    def test_export_keeps_scopes_and_separate_sources(self):
+        with tempfile.TemporaryDirectory() as path:
+            folder = Path(path)
+            (folder / "modifiers").mkdir()
+            effect = dict(ID="quality", Input=1, Requirement=0, Compound=None, Value=1.2)
+            source = dict(InternalName="system", BaseRate=1, Rate=1.2, Effects=[effect])
+            reaction = dict(InternalName="reaction", Rate=2.4, Speed=1, Effects=[effect], Sources=[source, source])
+            cell = dict(Patch=3, Biome="Coastal", Species=1, CellSpeed=0.75, Specialisation=1,
+                        CellEffects=[effect], Reactions=[reaction])
+            for g in range(2):
+                data = dict(Generation=g, Seed=7, Residents=[cell],
+                            Definitions=dict(quality=dict(Operation="Multiply", Target="ProcessSpeed")))
+                with gzip.open(folder / "modifiers" / f"{g:06}.json.gz", "wt") as f:
+                    json.dump(data, f)
+            self.assertEqual(data, modifier_report(folder, 7, 1))
+            with (folder / "modifiers.csv").open(encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(8, len(rows))
+            self.assertEqual(["", "0", "0", "0"], [r["reactionIndex"] for r in rows[:4]])
+            self.assertEqual(["", "", "0", "1"], [r["sourceIndex"] for r in rows[4:]])
+            self.assertTrue(all(r["value"] == "1.2" for r in rows))
+            with self.assertRaises(ValueError):
+                modifier_report(folder, 8, 1)
 
 
 class PrecursorTests(unittest.TestCase):

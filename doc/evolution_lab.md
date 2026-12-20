@@ -406,6 +406,36 @@ when comparing builds. Only resume your own trusted world archives.
   **world.bin** is a Thrive archive for the lab. **resumes.txt** records requested
   continuation points. Ignore snapshots newer than **progress** until saved.
 
+## Inspecting metabolic reactions
+
+Enable `-Modifiers` on a new experiment to record the
+[process inspector](process_modifiers.md#reading-the-inspector-in-game) for
+every resident microbe species in each occupied patch.
+
+```powershell
+.\Simulate.ps1 -Modifiers -Scenario SunlitOrigin -Generations 10 -Seed 101 -Output reports/lab/inspected
+```
+
+The Python option is `--modifiers`. The manifest keeps this setting on resume.
+Collecting the extra data takes time and disk space, so it defaults to off.
+Calibration runs and earlier histories lack the observations needed for this view.
+
+In the dashboard, **Reaction potential** shows the latest checkpoint of the
+selected world. Select a patch resident and reaction, then hover over a factor
+for its definition. The generation slider controls the historical charts only.
+The rates estimate what residents could produce at average light after selection.
+Competition, resource allocation and live cell inventories can further limit output.
+
+Each world has a `modifiers/NNNNNN.json.gz` file per generation including generation
+zero. These files store definitions, products and individual source rates alongside
+the measured inputs and effects. The report streams the history to `modifiers.csv`
+in that world's folder. Use the seed, generation, patch and species to identify a
+resident. A blank `reactionIndex` marks a whole-cell effect. For a reaction, a blank
+`sourceIndex` marks a shared factor. Both indices are zero-based within their
+parent and distinguish profiles or sources that share a name. Use `effect` for the
+stable JSON ID and `target` and `operation` to interpret the raw value. The rate
+columns repeat for each effect and should be read once per reaction or source.
+
 ## Comparing builds
 
 For a performance regression check, run the same experiment in two different folders.

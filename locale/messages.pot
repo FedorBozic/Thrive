@@ -6406,6 +6406,182 @@ msgstr ""
 msgid "MODE_CAN_BE_CHANGED_IN_OPTIONS"
 msgstr ""
 
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:326
+msgid "MODIFIER_AMBIENT_SUPPLY"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:327
+msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:405
+msgid "MODIFIER_BIOME_SUPPLY"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:406
+msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:372
+msgid "MODIFIER_FERROUS_IRON_SUPPLY"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:373
+msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:356
+msgid "MODIFIER_LIGHT_ANTENNA"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:357
+msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:447
+msgid "MODIFIER_OUTPUT_SPACE"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:448
+msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:206
+msgid "MODIFIER_OXYGEN_HEALTH"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:207
+msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:222
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:223
+msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:190
+msgid "MODIFIER_OXYGEN_SPEED"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:191
+msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:288
+msgid "MODIFIER_PIGMENT_EFFICIENCY"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:289
+msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:157
+msgid "MODIFIER_PRESSURE_HEALTH"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:158
+msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:174
+msgid "MODIFIER_PRESSURE_OSMOREGULATION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:175
+msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:141
+msgid "MODIFIER_PRESSURE_SPEED"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:142
+msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:388
+msgid "MODIFIER_PUMP_TRANSPORT"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:389
+msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:419
+msgid "MODIFIER_SELF_SUPPLY"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:420
+msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:433
+msgid "MODIFIER_STORED_INPUT"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:434
+msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:109
+msgid "MODIFIER_TEMPERATURE_HEALTH"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:110
+msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:125
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:126
+msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:92
+msgid "MODIFIER_TEMPERATURE_SPEED"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:93
+msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:340
+msgid "MODIFIER_THERMAL_RESPONSE"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:341
+msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:255
+msgid "MODIFIER_UV_HEALTH"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:256
+msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:271
+msgid "MODIFIER_UV_RESISTANCE_COST"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:272
+msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:239
+msgid "MODIFIER_UV_SPEED"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:240
+msgid "MODIFIER_UV_SPEED_DESCRIPTION"
+msgstr ""
+
 #: ../src/microbe_stage/editor/OrganellePopupMenu.tscn:273
 msgid "MODIFY"
 msgstr ""
@@ -7790,6 +7966,14 @@ msgstr ""
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr ""
 
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:19
+msgid "PATHWAY_DEVELOPMENT"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:20
+msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
+msgstr ""
+
 #: ../src/general/MainMenu.tscn:715
 msgid "PATREON_TOOLTIP"
 msgstr ""
@@ -8231,12 +8415,77 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr ""
 
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:72
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:38
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:60
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:55
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:56
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:73
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessInspector.cs:205
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessInspector.cs:206
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 #: ../src/gui_common/ChemicalEquation.cs:446
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr ""
 
+#: ../src/gui_common/ChemicalEquation.cs:245
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+#: ../src/gui_common/ChemicalEquation.cs:246
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 #: ../src/gui_common/ChemicalEquation.tscn:136
 msgid "PROCESS_INACTIVE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:161
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/ProteinEditor.cs:85
+#: ../src/thriveopedia/pages/ThriveopediaSpeciesInfoPage.cs:124
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessInspector.cs:200
+msgid "PROCESS_LIVE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessInspector.cs:201
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:68
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:78
+msgid "PROCESS_NO_CHANGE"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1494
@@ -8262,8 +8511,44 @@ msgstr ""
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr ""
 
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:115
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessInspector.cs:196
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessInspector.cs:195
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:32
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:64
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessInspector.cs:172
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:42
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:47
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 #: ../src/microbe_stage/editor/tooltips/EnvironmentalToleranceToolTip.tscn:140
 msgid "PROCESS_SPEED_MODIFIER"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:51
+msgid "PROCESS_WAITING"
 msgstr ""
 
 #: ../src/gui_common/CreditsScroll.cs:525
@@ -8277,6 +8562,30 @@ msgstr ""
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:794
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1009
 msgid "PROTEINS"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:37
+msgid "PROTEIN_CATALYTIC_EFFICIENCY"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:38
+msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:73
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:74
+msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:54
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:55
+msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
 #: ../src/gui_common/CreditsScroll.cs:541
@@ -9824,6 +10133,14 @@ msgstr ""
 
 #: ../src/engine/input/key_mapping/KeyNames.cs:159
 msgid "SYSREQ"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:3
+msgid "SYSTEM_EXPRESSION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:4
+msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 
 #: ../src/general/base_stage/EditorComponentBase.cs:210

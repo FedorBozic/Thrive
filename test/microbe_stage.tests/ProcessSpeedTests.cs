@@ -187,6 +187,30 @@ public class ProcessSpeedTests
         AssertClose(actual.After[Compound.ATP], 0.5f);
     }
 
+    [TestCase(5.0f, 0.5f, true)]
+    [TestCase(0.5f, 0.25f, false)]
+    [TestCase(0.0f, 0.0f, false)]
+    public void Runtime_ReportsOnlyTheTightestInventoryLimit(float space, float fraction, bool inputLimited)
+    {
+        var process = SimulationParameters.Instance.GetBioProcess("glycolysis");
+        var active = new TweakedProcess(process);
+        var bag = new CompoundBag(0);
+        bag.AddSpecificCapacityForCompound(Compound.Glucose, 10);
+        bag.AddSpecificCapacityForCompound(Compound.ATP, space);
+        bag.Compounds[Compound.Glucose] = 0.003f;
+        var effects = new List<ProcessModifierEffect>();
+        var statistics = RunProcesses([active], bag, CreateBiome(process), 1, 1, effects: effects);
+        var limit = effects.Single(e => e.Definition.Source is ProcessModifierSource.Inventory or
+            ProcessModifierSource.FreeSpace);
+        AssertThat(limit.Compound).IsEqual(inputLimited ? Compound.Glucose : Compound.ATP);
+        AssertThat(limit.Input).IsEqual(inputLimited ? 0.003f : space);
+        AssertThat(limit.Requirement).IsEqual(inputLimited ? 0.006f : 2);
+        AssertThat(limit.Multiplier).IsEqual(fraction);
+        AssertThat(statistics.Processes[active].LatestStepSpeed).IsEqual(fraction);
+        AssertClose(bag.GetCompoundAmount(Compound.Glucose), 0.003f - 0.006f * fraction);
+        AssertClose(bag.GetCompoundAmount(Compound.ATP), 2 * fraction);
+    }
+
     [TestCase]
     public void Runtime_StopsAtOrBelowCumulativeMinimumFraction()
     {
@@ -464,10 +488,14 @@ public class ProcessSpeedTests
     }
 
     private static ProcessStatistics RunProcesses(List<TweakedProcess> processes, CompoundBag bag,
-        BiomeConditions biome, float modifier, float delta, float toxin = 0)
+        BiomeConditions biome, float modifier, float delta, float toxin = 0,
+        List<ProcessModifierEffect>? effects = null)
     {
         using var world = new TestWorldSimulation();
         var statistics = new ProcessStatistics();
+        if (effects != null)
+            statistics.GetAndMarkUsed(processes[0]).ModifierEffects = effects;
+
         world.EntitySystem.Create(new CompoundStorage { Compounds = bag },
             new BioProcesses
             {

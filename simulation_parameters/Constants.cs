@@ -1217,7 +1217,6 @@ public static class Constants
 
     public const float THERMOPLAST_MIN_ATP_TEMPERATURE = 20.0f;
     public const float THERMOPLAST_MAX_ATP_TEMPERATURE = 120.0f;
-    public const float OPTIMAL_THERMOPLAST_TEMPERATURE = 100.0f;
     public const float THERMOPLAST_GUI_MAX_TEMPERATURE = 140.0f;
 
     public const float TEMPERATURE_CHANGE_TO_TEMPERATURE_MULTIPLIER = 40.0f;
@@ -2366,27 +2365,6 @@ public static class Constants
     public const double TOLERANCE_CHANGE_MP_PER_PRESSURE_MINIMUM = 0.000002;
 
     public const double TOLERANCE_CHANGE_MP_PER_PRESSURE_TOLERANCE = 0.00001;
-
-    // Environmental tolerance debuff / buff tweak variables
-    public const float TOLERANCE_TEMPERATURE_SPEED_MODIFIER_MIN = 0.8f;
-    public const float TOLERANCE_TEMPERATURE_OSMOREGULATION_MAX = 1.2f;
-    public const float TOLERANCE_TEMPERATURE_HEALTH_MIN = 0.8f;
-    public const float TOLERANCE_TEMPERATURE_SPEED_BUFF_MAX = 1.1f;
-
-    public const float TOLERANCE_PRESSURE_SPEED_MODIFIER_MIN = 0.8f;
-    public const float TOLERANCE_PRESSURE_OSMOREGULATION_MAX = 1.1f;
-    public const float TOLERANCE_PRESSURE_HEALTH_MIN = 0.5f;
-    public const float TOLERANCE_PRESSURE_HEALTH_BUFF_MAX = 1.2f;
-
-    public const float TOLERANCE_OXYGEN_HEALTH_MIN = 0.5f;
-    public const float TOLERANCE_OXYGEN_SPEED_MODIFIER_MAX = 0.8f;
-    public const float TOLERANCE_OXYGEN_OSMOREGULATION_MODIFIER = 1.0f;
-    public const float TOLERANCE_OXYGEN_OSMOREGULATION_COST_MAX = 0.3f;
-
-    public const float TOLERANCE_UV_HEALTH_MIN = 0.5f;
-    public const float TOLERANCE_UV_SPEED_MODIFIER_MAX = 0.8f;
-    public const float TOLERANCE_UV_OSMOREGULATION_MODIFIER = 1.0f;
-    public const float TOLERANCE_UV_OSMOREGULATION_COST_MAX = 0.3f;
 
     /// <summary>
     ///   This is an additional modifier on top of the averaging effect applied to make the values less extreme.
