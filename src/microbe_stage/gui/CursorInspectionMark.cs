@@ -92,11 +92,14 @@ public partial class CursorInspectionMark : Node2D
         float reach = radius + 13 + 3 * (1 - reveal);
         side = Position.X + reach + size.X + 4 <= space.End.X ? 1 : -1;
         float x = side > 0 ? reach : -reach - size.X;
-        float y = Math.Clamp(Position.Y - radius - 9, space.Position.Y + 4,
+        float anchorX = Position.X + side * reach;
+        float y = Math.Clamp(CockpitPanel.InverseY(new Vector2(anchorX, Position.Y - radius), space.Size) - 9,
+            space.Position.Y + 4,
             MathF.Max(space.Position.Y + 4, space.End.Y - size.Y - 4));
         panel.Position = new Vector2(Math.Clamp(Position.X + x, space.Position.X + 4,
-            MathF.Max(space.Position.X + 4, space.End.X - size.X - 4)), y) - Position;
-        leaderEnd = panel.Position + new Vector2(side > 0 ? 0 : size.X, 9);
+            MathF.Max(space.Position.X + 4, space.End.X - size.X - 4)), y);
+        var anchor = panel.Position + new Vector2(side > 0 ? 0 : size.X, 9);
+        leaderEnd = CockpitPanel.ProjectPoint(anchor, space.Size) - Position;
         Show();
         QueueRedraw();
     }

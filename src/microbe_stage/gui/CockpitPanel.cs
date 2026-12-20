@@ -1,11 +1,13 @@
 ﻿using Godot;
 
 /// <summary>
-///   Projects a side instrument about its vertical axis and maps pointer events back onto its flat controls.
+///   Projects instruments onto one screen-wide curve and maps pointer events back onto its flat controls.
 /// </summary>
 public partial class CockpitPanel : TextureRect
 {
-    private const float EDGE_RATIO = 0.82f;
+    private const float Curvature = 0.16f;
+
+    private Vector4 pane;
 
 #pragma warning disable CA2213 // Scene children
     private SubViewport view = null!;
@@ -14,6 +16,9 @@ public partial class CockpitPanel : TextureRect
 
     [Export]
     public bool RightSide { get; set; }
+
+    [Export]
+    public bool Overlay { get; set; }
 
     /// <summary>
     ///   Bounds for overlays that draw in the main HUD rather than inside the instrument viewport.
@@ -29,7 +34,26 @@ public partial class CockpitPanel : TextureRect
         var bounds = new Rect2(panel.Project(min), Vector2.Zero);
         bounds = bounds.Expand(panel.Project(new Vector2(max.X, min.Y)));
         bounds = bounds.Expand(panel.Project(new Vector2(min.X, max.Y)));
+        float centre = panel.Size.X * (0.5f - panel.pane.X) / panel.pane.Z;
+        if (centre > min.X && centre < max.X)
+        {
+            bounds = bounds.Expand(panel.Project(new Vector2(centre, min.Y)));
+            bounds = bounds.Expand(panel.Project(new Vector2(centre, max.Y)));
+        }
+
         return panel.GetGlobalTransformWithCanvas() * bounds.Expand(panel.Project(max));
+    }
+
+    public static float InverseY(Vector2 point, Vector2 screen)
+    {
+        float middle = screen.Y * 0.5f;
+        return middle + (point.Y - middle) / HeightAt(point.X / screen.X);
+    }
+
+    public static Vector2 ProjectPoint(Vector2 point, Vector2 screen)
+    {
+        float middle = screen.Y * 0.5f;
+        return new Vector2(point.X, middle + (point.Y - middle) * HeightAt(point.X / screen.X));
     }
 
     public override void _Ready()
@@ -43,11 +67,18 @@ public partial class CockpitPanel : TextureRect
         Connect(Control.SignalName.MouseExited, Callable.From(view.NotifyMouseExited));
         ResizeView();
 
-        var material = (ShaderMaterial)Material;
-        material.SetShaderParameter("right_side", RightSide);
-        material.SetShaderParameter("edge_ratio", EDGE_RATIO);
+        SetNotifyTransform(true);
+        if (Overlay)
+        {
+            foreach (var node in view.GetChildren())
+            {
+                if (node is Control child)
+                    child.VisibilityChanged += SyncOverlay;
+            }
 
-        if (!RightSide)
+            SyncOverlay();
+        }
+        else if (!RightSide)
         {
             content.Connect(Control.SignalName.MinimumSizeChanged, Callable.From(SyncLayout));
             content.Connect(CanvasItem.SignalName.VisibilityChanged, Callable.From(SyncLayout));
@@ -60,6 +91,9 @@ public partial class CockpitPanel : TextureRect
         var source = Unproject(point);
         if (!new Rect2(Vector2.Zero, Size).HasPoint(source))
             return false;
+
+        if (Overlay)
+            return content.Visible && content._HasPoint(source - content.Position);
 
         if (!RightSide)
             return true;
@@ -118,11 +152,53 @@ public partial class CockpitPanel : TextureRect
         }
     }
 
+    public override void _Notification(int what)
+    {
+        if (what == NotificationTransformChanged && IsNodeReady())
+            UpdateProjection();
+    }
+
+    private static float HeightAt(float fraction)
+    {
+        float x = 2 * fraction - 1;
+        return 1 - Curvature * System.MathF.Max(0, 1 - x * x);
+    }
+
+    private void SyncOverlay()
+    {
+        foreach (var node in view.GetChildren())
+        {
+            if (node is Control { Visible: true })
+            {
+                Show();
+                return;
+            }
+        }
+
+        Hide();
+    }
+
+    private void UpdateProjection()
+    {
+        if (Size.X <= 0 || Size.Y <= 0)
+            return;
+
+        var screen = GetViewportRect().Size;
+        var rect = GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, Size);
+        pane = new Vector4(rect.Position.X / screen.X, rect.Position.Y / screen.Y,
+            rect.Size.X / screen.X, rect.Size.Y / screen.Y);
+        var shader = (ShaderMaterial)Material;
+        shader.SetShaderParameter("pane", pane);
+        shader.SetShaderParameter("logical_height", Size.Y);
+        shader.SetShaderParameter("curvature", Curvature);
+    }
+
     private void ResizeView()
     {
         // Render at window pixel density while preserving the logical GUI coordinates for layout and input.
         var logicalSize = (Vector2I)Size.Ceil().Max(Vector2.One);
         var density = GetViewport().GetFinalTransform().Scale;
+        UpdateProjection();
         view.Size2DOverride = logicalSize;
         view.Size = (Vector2I)(Size * density).Ceil().Max(Vector2.One * 2);
     }
@@ -135,21 +211,21 @@ public partial class CockpitPanel : TextureRect
 
     private Vector2 Project(Vector2 point)
     {
-        float x = RightSide ? Size.X - point.X : point.X;
-        float denominator = EDGE_RATIO + (1 - EDGE_RATIO) * x / Size.X;
-        var projected = new Vector2(x / denominator,
-            Size.Y * 0.5f + (point.Y - Size.Y * 0.5f) * EDGE_RATIO / denominator);
-        return RightSide ? new Vector2(Size.X - projected.X, projected.Y) : projected;
+        if (pane.W <= 0)
+            return point;
+
+        float horizon = (0.5f - pane.Y) * Size.Y / pane.W;
+        float height = HeightAt(pane.X + point.X * pane.Z / Size.X);
+        return new Vector2(point.X, horizon + (point.Y - horizon) * height);
     }
 
     private Vector2 Unproject(Vector2 point)
     {
-        if (Size.X <= 0)
+        if (pane.W <= 0 || Size.X <= 0)
             return point;
 
-        float x = RightSide ? Size.X - point.X : point.X;
-        float height = 1 - (1 - EDGE_RATIO) * x / Size.X;
-        var source = new Vector2(x * EDGE_RATIO / height, Size.Y * 0.5f + (point.Y - Size.Y * 0.5f) / height);
-        return RightSide ? new Vector2(Size.X - source.X, source.Y) : source;
+        float horizon = (0.5f - pane.Y) * Size.Y / pane.W;
+        float height = HeightAt(pane.X + point.X * pane.Z / Size.X);
+        return new Vector2(point.X, horizon + (point.Y - horizon) / height);
     }
 }

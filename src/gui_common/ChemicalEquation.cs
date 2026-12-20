@@ -61,6 +61,7 @@ public partial class ChemicalEquation : CheckButton
     private bool showSpinner;
     private bool showToggle;
     private bool showSpeedBar;
+    private float speedTarget;
 
     // TODO: if some people prefer this on, add a GUI option to default this value as on
     private bool showFullSecondText;
@@ -224,6 +225,13 @@ public partial class ChemicalEquation : CheckButton
 
         if (AutoRefreshProcess)
             UpdateEquation();
+
+        if (showSpeedBar && EquationFromProcess is SummedProcessStatistics && processSpeedBar.Value != speedTarget)
+        {
+            double difference = speedTarget - processSpeedBar.Value;
+            processSpeedBar.Value = PauseManager.Instance.Paused || Math.Abs(difference) < 0.0001 ?
+                speedTarget : speedTarget - difference * Math.Exp(-10 * delta);
+        }
     }
 
     public override Vector2 _GetMinimumSize()
@@ -347,7 +355,9 @@ public partial class ChemicalEquation : CheckButton
     private void UpdateSpeedBar()
     {
         processSpeedBar.Visible = showSpeedBar;
-        processSpeedBar.Value = EquationFromProcess?.CurrentSpeed ?? 0.0f;
+        speedTarget = EquationFromProcess?.CurrentSpeed ?? 0.0f;
+        if (EquationFromProcess is not SummedProcessStatistics || !IsVisibleInTree())
+            processSpeedBar.Value = speedTarget;
     }
 
     private void UpdateHeader()

@@ -8,6 +8,9 @@ using Godot;
 /// </summary>
 public partial class CompoundFlowView : Control
 {
+    private const float TransferHeight = 20;
+    private const float ExpansionDuration = 0.24f;
+
     private static readonly Color Gain = new("62cec0");
     private static readonly Color Loss = new("e48281");
     private static readonly Color Headroom = new("eca35e");
@@ -21,7 +24,10 @@ public partial class CompoundFlowView : Control
     });
 
     private readonly List<Row> rows = new();
+    private readonly Dictionary<(Compound Compound, string Source, bool Gain), Vector3> previousBars = new();
     private readonly HashSet<Compound> expanded = new() { Compound.ATP };
+
+    private readonly Dictionary<Compound, float> transitions = new();
 
     private BioProcess? hoveredReaction;
     private List<ProcessInspection>? contributors;
@@ -89,11 +95,49 @@ public partial class CompoundFlowView : Control
             return;
 
         if (bag != storage)
+        {
             ClearHover();
+            rows.Clear();
+            transitions.Clear();
+        }
 
         bag = storage;
         revision = current;
         Rebuild();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (bag == null || !IsVisibleInTree())
+            return;
+
+        // Follow live stores between accounting samples. A time-based weight keeps the response
+        // consistent across render rates and lets a new sample interrupt a transition smoothly.
+        float weight = paused ? 1 : 1 - MathF.Exp(-10 * (float)delta);
+        if (transitions.Count > 0)
+            AnimateExpansion((float)delta);
+
+        bool changed = false;
+        for (int i = 0; i < rows.Count; ++i)
+        {
+            var row = rows[i];
+            if (row.Header)
+                row = row with { Actual = bag.GetCompoundAmount(row.Compound) };
+
+            var target = row.Target;
+            if (row.Bars == target)
+                continue;
+
+            var next = row.Bars.Lerp(target, weight);
+            if (paused || next.DistanceSquaredTo(target) < 0.0000001f || next == row.Bars)
+                next = target;
+
+            rows[i] = row.WithBars(next);
+            changed = true;
+        }
+
+        if (changed)
+            QueueRedraw();
     }
 
     public override void _Draw()
@@ -104,7 +148,7 @@ public partial class CompoundFlowView : Control
             {
                 DrawReserve(row);
             }
-            else
+            else if (row.Height > 0)
             {
                 DrawTransfer(row);
             }
@@ -146,6 +190,11 @@ public partial class CompoundFlowView : Control
         }
     }
 
+    private static float Rounded(float amount)
+    {
+        return MathF.Round(amount, amount is > 0 and < 0.1f ? 3 : 2);
+    }
+
     private static string Number(float amount)
     {
         return amount.ToString(amount is > 0 and < 0.1f ? "0.###" : "0.##", CultureInfo.CurrentCulture);
@@ -170,16 +219,71 @@ public partial class CompoundFlowView : Control
         }
 
         var compound = rows[selected].Compound;
-        if (!expanded.Remove(compound))
+        bool opening = !expanded.Remove(compound);
+        if (opening)
             expanded.Add(compound);
+
+        // Reversing direction keeps the current reveal position.
+        transitions.TryAdd(compound, opening ? 0 : 1);
 
         Rebuild();
     }
 
+    private void AnimateExpansion(float delta)
+    {
+        bool finishedClosing = false;
+        foreach (var (compound, progress) in transitions)
+        {
+            bool opening = expanded.Contains(compound);
+            float next = progress + (opening ? delta : -delta) / ExpansionDuration;
+            if (next is > 0 and < 1)
+            {
+                transitions[compound] = next;
+                continue;
+            }
+
+            transitions.Remove(compound);
+            finishedClosing |= !opening;
+        }
+
+        if (finishedClosing)
+        {
+            Rebuild();
+        }
+        else
+        {
+            LayoutRows();
+        }
+    }
+
+    private void LayoutRows()
+    {
+        float y = 0;
+        for (int i = 0; i < rows.Count; ++i)
+        {
+            var row = rows[i];
+            float height = row.Header ? 33 : TransferHeight;
+            if (!row.Header && transitions.TryGetValue(row.Compound, out float progress))
+                height *= progress * progress * (3 - 2 * progress);
+
+            rows[i] = row with { Y = y, Height = height };
+            y += height;
+        }
+
+        CustomMinimumSize = new Vector2(230, y);
+        GetParent<ScrollContainer>().CustomMinimumSize = new Vector2(0, Math.Min(y, 262));
+        QueueRedraw();
+    }
+
     private void Rebuild()
     {
+        // Expansion and changing demand can insert or reorder rows between samples.
+        previousBars.Clear();
+        foreach (var row in rows)
+            previousBars[(row.Compound, row.Source, row.Gain)] = row.Bars;
+
         rows.Clear();
-        float y = 0;
+
         if (bag != null)
         {
             foreach (var definition in compounds)
@@ -200,12 +304,12 @@ public partial class CompoundFlowView : Control
                 float net = account?.Net.GetValueOrDefault(id) ?? 0;
                 float scale = Math.Abs(net);
                 int header = rows.Count;
-                rows.Add(new Row(id, string.Empty, true, true, y, 33, bag.GetCompoundAmount(id), capacity,
+                rows.Add(new Row(id, string.Empty, true, true, 0, 33, bag.GetCompoundAmount(id), capacity,
                     net, 1, default));
-                y += 33;
                 if (account == null)
                     continue;
 
+                bool showTransfers = expanded.Contains(id) || transitions.ContainsKey(id);
                 float attributed = 0;
                 foreach (var (key, flow) in account.Rates)
                 {
@@ -217,11 +321,10 @@ public partial class CompoundFlowView : Control
 
                     scale = Math.Max(scale, flow.Actual + flow.Extra);
                     attributed += key.Gain ? flow.Actual : -flow.Actual;
-                    if (expanded.Contains(id))
+                    if (showTransfers)
                     {
-                        rows.Add(new Row(id, key.Source, false, key.Gain, y, 20, flow.Actual, flow.Extra,
+                        rows.Add(new Row(id, key.Source, false, key.Gain, 0, TransferHeight, flow.Actual, flow.Extra,
                             0, 1, flow));
-                        y += 20;
                     }
                 }
 
@@ -230,30 +333,32 @@ public partial class CompoundFlowView : Control
                 if (Math.Abs(residual) > Math.Max(0.0001f, scale * 0.0005f))
                 {
                     scale = Math.Max(scale, Math.Abs(residual));
-                    if (expanded.Contains(id))
+                    if (showTransfers)
                     {
-                        rows.Add(new Row(id, "FLOW_ADJUSTMENT", false, residual > 0, y, 20, Math.Abs(residual),
-                            0, 0, 1, default));
-                        y += 20;
+                        rows.Add(new Row(id, "FLOW_ADJUSTMENT", false, residual > 0, 0, TransferHeight,
+                            Math.Abs(residual), 0, 0, 1, default));
                     }
                 }
 
                 // Keep the zero line and the row order stable while the rates change.
                 rows.Sort(header + 1, rows.Count - header - 1, TransferOrder);
-                for (int i = header + 1; i < rows.Count; ++i)
-                    rows[i] = rows[i] with { Y = rows[header].Y + 33 + (i - header - 1) * 20 };
 
                 for (int i = header; i < rows.Count; ++i)
                     rows[i] = rows[i] with { Scale = Math.Max(scale, 0.00001f) };
             }
         }
 
-        CustomMinimumSize = new Vector2(230, y);
-        GetParent<ScrollContainer>().CustomMinimumSize = new Vector2(0, Math.Min(y, 262));
+        for (int i = 0; i < rows.Count; ++i)
+        {
+            var row = rows[i];
+            var key = (row.Compound, row.Source, row.Gain);
+            var start = row.Header || transitions.ContainsKey(row.Compound) ? row.Target : Vector3.Zero;
+            rows[i] = row.WithBars(paused ? row.Target : previousBars.GetValueOrDefault(key, start));
+        }
+
+        LayoutRows();
         if (hovering || HasFocus())
             ShowHint();
-
-        QueueRedraw();
     }
 
     private void DrawReserve(Row row)
@@ -262,23 +367,23 @@ public partial class CompoundFlowView : Control
         if (definition.LoadedIcon != null)
             DrawTextureRect(definition.LoadedIcon, new Rect2(1, row.Y + 2, 20, 20), false);
 
-        var colour = row.Net >= 0 ? Gain : Loss;
+        var colour = row.Bars.Y >= 0 ? Gain : Loss;
         DrawString(font, new Vector2(27, row.Y + 16), definition.Name, HorizontalAlignment.Left, Size.X - 130,
             14, TextColour);
-        var amount = $"{Number(row.Actual)} / {Number(row.Extra)}";
-        DrawString(font, new Vector2(Size.X - 110, row.Y + 16), amount, HorizontalAlignment.Right, 94, 13, TextColour);
+        DrawString(font, new Vector2(Size.X - 110, row.Y + 16), row.Reading, HorizontalAlignment.Right, 94, 13,
+            TextColour);
         DrawString(font, new Vector2(Size.X - 11, row.Y + 16), expanded.Contains(row.Compound) ? "−" : "+",
             HorizontalAlignment.Left, -1, 14, TextColour);
 
         float width = Size.X - 28;
-        float fill = Math.Clamp(row.Actual / row.Extra, 0, 1) * width;
+        float fill = row.Bars.X * width;
         DrawRect(new Rect2(26, row.Y + 20, width, 6), Track);
         DrawRect(new Rect2(26, row.Y + 20, fill, 6), definition.BarColour.Darkened(0.32f) with { A = 0.84f });
-        if (Math.Abs(row.Net) > 0.00001f)
+        if (Math.Abs(row.Bars.Y) > 0.00001f)
         {
             float edge = 26 + Math.Clamp(fill, 1.5f, width - 1.5f);
             DrawRect(new Rect2(edge - 1.5f, row.Y + 19, 3, 8), colour);
-            float length = row.Net / row.Scale * width * 0.20f;
+            float length = row.Bars.Y * width * 0.20f;
             float start = Math.Clamp(edge + Math.Min(0, length), 26, 26 + width - Math.Abs(length));
             DrawRect(new Rect2(start, row.Y + 28, Math.Abs(length), 2), colour);
         }
@@ -290,22 +395,28 @@ public partial class CompoundFlowView : Control
         float right = Size.X - 46;
         float centre = (left + right) * 0.5f;
         float half = (right - left) * 0.5f;
-        float y = row.Y + 9;
+        float reveal = row.Height / TransferHeight;
+        float y = row.Y + row.Height * 0.5f - 1;
+        float opacity = Math.Clamp((reveal - 0.45f) / 0.55f, 0, 1);
+        var ink = TextColour with { A = opacity };
+        var colour = (row.Gain ? Gain : Loss) with { A = opacity };
         DrawString(font, new Vector2(8, y + 4), row.Reaction?.Name ?? Localization.Translate(row.Source),
-            HorizontalAlignment.Left, left - 11, 12, TextColour);
-        string rate = (row.Gain ? "+" : "−") + Number(row.Actual);
-        DrawString(font, new Vector2(right + 3, y + 4), rate, HorizontalAlignment.Right, 41, 12,
-            row.Gain ? Gain : Loss);
-        DrawLine(new Vector2(left, y), new Vector2(right, y), Track, 2);
-        float actual = row.Actual / row.Scale * half;
-        float extra = row.Extra / row.Scale * half;
+            HorizontalAlignment.Left, left - 11, 12, ink);
+        DrawString(font, new Vector2(right + 3, y + 4), row.Reading, HorizontalAlignment.Right, 41, 12,
+            colour);
+        DrawLine(new Vector2(left, y), new Vector2(right, y), Track with { A = Track.A * opacity }, 2);
+        float actual = row.Bars.X * half;
+        float extra = row.Bars.Y * half;
         float direction = row.Gain ? 1 : -1;
-        DrawRect(new Rect2(row.Gain ? centre : centre - actual, y - 2, actual, 4), row.Gain ? Gain : Loss);
+        DrawRect(new Rect2(row.Gain ? centre : centre - actual, y - 2, actual, 4), colour);
         float end = centre + actual * direction;
         if (extra > 0)
-            DrawRect(new Rect2(row.Gain ? end : end - extra, y - 1, extra, 2), Headroom);
+        {
+            DrawRect(new Rect2(row.Gain ? end : end - extra, y - 1, extra, 2),
+                Headroom with { A = opacity });
+        }
 
-        DrawLine(new Vector2(centre, y - 4), new Vector2(centre, y + 4), TextColour, 1);
+        DrawLine(new Vector2(centre, y - 4), new Vector2(centre, y + 4), ink, 1);
     }
 
     private void ShowHint()
@@ -386,7 +497,7 @@ public partial class CompoundFlowView : Control
         hint.Size = new Vector2(255, 0);
         var bounds = CockpitPanel.GetHudRect(GetParent<Control>());
         var screen = hint.GetViewportRect().Size;
-        hint.Position = new Vector2(Math.Clamp(bounds.End.X + 9, 0, Math.Max(0, screen.X - hint.Size.X)),
+        hint.Position = new Vector2(Math.Clamp(bounds.End.X + 19, 0, Math.Max(0, screen.X - hint.Size.X)),
             Math.Clamp(bounds.Position.Y + row.Y - GetParent<ScrollContainer>().ScrollVertical, 0,
                 Math.Max(0, screen.Y - hint.Size.Y)));
     }
@@ -399,7 +510,7 @@ public partial class CompoundFlowView : Control
         var bounds = CockpitPanel.GetHudRect(GetParent<Control>());
         var screen = preview.GetViewportRect().Size;
         var y = bounds.Position.Y + rows[selected].Y - GetParent<ScrollContainer>().ScrollVertical;
-        preview.Position = new Vector2(Math.Min(bounds.End.X + 10, Math.Max(0, screen.X - preview.Size.X)),
+        preview.Position = new Vector2(Math.Min(bounds.End.X + 19, Math.Max(0, screen.X - preview.Size.X)),
             Math.Clamp(y - preview.Size.Y * 0.5f, 0, Math.Max(0, screen.Y - preview.Size.Y - 76)));
     }
 
@@ -424,6 +535,24 @@ public partial class CompoundFlowView : Control
     private readonly record struct Row(Compound Compound, string Source, bool Header, bool Gain, float Y, float Height,
         float Actual, float Extra, float Net, float Scale, CompoundFlowAccount.Flow Flow)
     {
+        // Headers use fill and signed trend. Transfer rows use actual flow and unused capacity.
+        public Vector3 Bars { get; init; }
+        public Vector3 Target => Header ? new Vector3(Math.Clamp(Actual / Extra, 0, 1), Net / Scale, Actual) :
+            new Vector3(Actual / Scale, Extra / Scale, Actual);
+
+        public string Reading { get; init; } = string.Empty;
+        public float RoundedAmount { get; init; }
         public BioProcess? Reaction => Header ? null : SimulationParameters.Instance.FindBioProcess(Source);
+
+        public Row WithBars(Vector3 bars)
+        {
+            // The third channel eases the amount independently of changes to the graph scale.
+            float amount = Rounded(bars.Z);
+            if (Reading.Length > 0 && RoundedAmount == amount)
+                return this with { Bars = bars };
+
+            string text = Header ? $"{Number(amount)} / {Number(Extra)}" : (Gain ? "+" : "−") + Number(amount);
+            return this with { Bars = bars, Reading = text, RoundedAmount = amount };
+        }
     }
 }

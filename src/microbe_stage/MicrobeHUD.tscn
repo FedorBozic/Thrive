@@ -76,11 +76,16 @@ atlas = ExtResource("toolbar_icons")
 region = Rect2(160, 0, 32, 32)
 
 [sub_resource type="ShaderMaterial" id="yaw_left"]
+resource_local_to_scene = true
 shader = ExtResource("yaw_shader")
 
 [sub_resource type="ShaderMaterial" id="yaw_right"]
 shader = ExtResource("yaw_shader")
-shader_parameter/right_side = true
+resource_local_to_scene = true
+
+[sub_resource type="ShaderMaterial" id="wrap_overlay"]
+resource_local_to_scene = true
+shader = ExtResource("yaw_shader")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b2vtv"]
 bg_color = Color(1, 0.301961, 0.301961, 1)
@@ -341,7 +346,7 @@ FossilisationButtonScene = ExtResource("58")
 MicrobePickupOrganelleSound = ExtResource("18")
 ExtinctionBoxScene = ExtResource("54")
 PatchExtinctionBoxScene = ExtResource("60")
-mouseHoverPanel = NodePath("InspectionMark/MouseHoverPanel")
+mouseHoverPanel = NodePath("PaneSurface/View/MouseHoverPanel")
 environmentPanel = NodePath("BottomLeft/LeftPanels/InstrumentSurface/View/Stack/EnvironmentPanel")
 compoundsPanel = NodePath("BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels")
 editorButton = NodePath("RightSurface/View/BottomRight/EditorButton")
@@ -355,7 +360,7 @@ healthBar = NodePath("RightSurface/View/BottomRight/HealthBar")
 hintText = NodePath("HintText")
 packControlRadial = NodePath("RadialPopup")
 bottomLeftBar = NodePath("HUDBottomBar")
-processPanel = NodePath("ProcessPanel")
+processPanel = NodePath("PaneSurface/View/ProcessPanel")
 sprintHotkey = NodePath("ScrollContainer/HotBar/SprintSlot/Sprint")
 strainBar = NodePath("Strain")
 damageScreenEffect = NodePath("DamageEffect")
@@ -369,20 +374,6 @@ hudMessages = NodePath("HUDMessages")
 [node name="InspectionMark" type="Node2D" parent="."]
 visible = false
 script = ExtResource("57_mark")
-
-[node name="MouseHoverPanel" parent="InspectionMark" unique_id=1923968137 instance=ExtResource("57")]
-custom_minimum_size = Vector2(185, 0)
-mouse_behavior_recursive = 1
-material = SubResource("ShaderMaterial_cursor")
-theme_override_styles/panel = SubResource("StyleBoxFlat_cursor")
-HeadingSettings = ExtResource("5_category_title")
-ReadingSettings = SubResource("LabelSettings_environment_values")
-
-[node name="MousePos" parent="InspectionMark/MouseHoverPanel/MarginContainer/VBoxContainer" index="0"]
-visible = false
-
-[node name="TitleSeparator" parent="InspectionMark/MouseHoverPanel/MarginContainer/VBoxContainer" index="1"]
-visible = false
 
 [node name="BottomLeft" type="Control" parent="." unique_id=1106123112]
 anchors_preset = 0
@@ -653,13 +644,6 @@ offset_top = 108.0
 offset_bottom = -432.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="ProcessPanel" parent="." unique_id=1378601291 instance=ExtResource("61")]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 71.0
-offset_right = 410.0
-offset_bottom = 542.0
 
 [node name="MicrobeCheatMenu" parent="." unique_id=713905242 instance=ExtResource("55")]
 layout_mode = 0
@@ -974,7 +958,43 @@ max_value = 0.9
 step = 0.001
 show_percentage = false
 
-[node name="ProcessPreview" type="PanelContainer" parent="."]
+[node name="PaneSurface" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+expand_mode = 1
+material = SubResource("wrap_overlay")
+script = ExtResource("yaw_script")
+Overlay = true
+
+[node name="View" type="SubViewport" parent="PaneSurface"]
+transparent_bg = true
+disable_3d = true
+size_2d_override_stretch = true
+handle_input_locally = false
+
+[node name="ProcessPanel" parent="PaneSurface/View" unique_id=1378601291 instance=ExtResource("61")]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 71.0
+offset_right = 410.0
+offset_bottom = 542.0
+
+[node name="MouseHoverPanel" parent="PaneSurface/View" unique_id=1923968137 instance=ExtResource("57")]
+visible = false
+custom_minimum_size = Vector2(185, 0)
+mouse_behavior_recursive = 1
+material = SubResource("ShaderMaterial_cursor")
+theme_override_styles/panel = SubResource("StyleBoxFlat_cursor")
+HeadingSettings = ExtResource("5_category_title")
+ReadingSettings = SubResource("LabelSettings_environment_values")
+
+[node name="MousePos" parent="PaneSurface/View/MouseHoverPanel/MarginContainer/VBoxContainer" index="0"]
+visible = false
+
+[node name="TitleSeparator" parent="PaneSurface/View/MouseHoverPanel/MarginContainer/VBoxContainer" index="1"]
+visible = false
+
+[node name="ProcessPreview" type="PanelContainer" parent="PaneSurface/View"]
 visible = false
 z_index = 30
 material = SubResource("preview_glass")
@@ -983,7 +1003,7 @@ mouse_filter = 2
 mouse_behavior_recursive = 1
 theme_override_styles/panel = SubResource("preview_surface")
 
-[node name="FlowHint" type="Label" parent="."]
+[node name="FlowHint" type="Label" parent="PaneSurface/View"]
 visible = false
 z_index = 30
 custom_minimum_size = Vector2(255, 0)
@@ -1003,8 +1023,8 @@ autowrap_mode = 3
 [connection signal="pressed" from="RightSurface/VBoxContainer/Control/Multicellular" to="." method="OnBecomeMulticellularPressed"]
 [connection signal="pressed" from="RightSurface/VBoxContainer/Control/Macroscopic" to="." method="OnBecomeMacroscopicPressed"]
 [connection signal="pressed" from="RightSurface/View/BottomRight/EditorButton" to="." method="EditorButtonPressed"]
-[connection signal="ToggleProcessPressed" from="ProcessPanel" to="." method="ToggleProcessPressed"]
-[connection signal="hidden" from="ProcessPanel" to="." method="OnProcessPanelClosed"]
+[connection signal="ToggleProcessPressed" from="PaneSurface/View/ProcessPanel" to="." method="ToggleProcessPressed"]
+[connection signal="hidden" from="PaneSurface/View/ProcessPanel" to="." method="OnProcessPanelClosed"]
 [connection signal="Closed" from="RevertToEditor" to="." method="OnRevertPromptClosed"]
 [connection signal="pressed" from="RevertToEditor/VBoxContainer/LoadSave" to="." method="OnAcceptRevertPrompt"]
 [connection signal="pressed" from="ScrollContainer/HotBar/EngulfmentSlot/Engulfment" to="." method="OnEngulfmentPressed"]
@@ -1021,7 +1041,7 @@ autowrap_mode = 3
 [connection signal="Canceled" from="StagePrototypeConfirm" to="." method="OnBecomeMacroscopicCanceled"]
 [connection signal="Confirmed" from="StagePrototypeConfirm" to="." method="OnBecomeMacroscopicConfirmed"]
 
-[editable path="InspectionMark/MouseHoverPanel"]
+[editable path="PaneSurface/View/MouseHoverPanel"]
 [editable path="BottomLeft/LeftPanels/InstrumentSurface/View/Stack/EnvironmentPanel"]
 [editable path="BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels"]
 [editable path="PausePrompt"]

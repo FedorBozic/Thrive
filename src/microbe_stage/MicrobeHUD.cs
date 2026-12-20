@@ -149,7 +149,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     {
         base._Ready();
 
-        inspectionMark = mouseHoverPanel.GetParent<CursorInspectionMark>();
+        inspectionMark = GetNode<CursorInspectionMark>("InspectionMark");
 
         processPanel.InspectProcess = InspectPlayerProcess;
         var barScene = GD.Load<PackedScene>("res://src/microbe_stage/gui/CompoundProgressBar.tscn");
@@ -167,7 +167,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         originalCompoundGrid = contents.GetNode<Control>("Body/BarContainer");
         flowScroll = contents.GetNode<ScrollContainer>("Body/FlowScroll");
         compoundFlow = flowScroll.GetNode<CompoundFlowView>("CompoundFlow");
-        compoundFlow.SetHint(GetNode<Label>("FlowHint"), GetNode<PanelContainer>("ProcessPreview"));
+        var panes = GetNode<SubViewport>("PaneSurface/View");
+        compoundFlow.SetHint(panes.GetNode<Label>("FlowHint"), panes.GetNode<PanelContainer>("ProcessPreview"));
         compoundFlow.FindContributors = reaction => FindContributors(reaction, false);
         compoundFlow.Inspect = observations =>
         {
@@ -222,6 +223,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             null);
 
         inspectionMark.Track(stage.Camera, mouseHoverPanel, stage.HasAlivePlayer, (float)delta);
+        mouseHoverPanel.Visible = inspectionMark.Visible;
+        mouseHoverPanel.Modulate = inspectionMark.Modulate;
 
         if (stage.HasPlayer)
         {
@@ -1406,7 +1409,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         var player = stage.Player;
         if (reactions.Count > 0)
         {
-            ProcessInspector.ShowLive(processPanel, reactions, stage.GameWorld.Map.CurrentPatch!.VisibleName,
+            ProcessInspector.ShowLive(this, reactions, stage.GameWorld.Map.CurrentPatch!.VisibleName,
                 () => stage.HasAlivePlayer && stage.Player == player && processPanel.Visible);
         }
     }
