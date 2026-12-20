@@ -17,6 +17,8 @@ public partial class ChemicalEquation : CheckButton
     [Export]
     private Label? title;
 
+    private Button? inspectionButton;
+
     [Export]
     private TextureRect spinner = null!;
 
@@ -234,6 +236,24 @@ public partial class ChemicalEquation : CheckButton
         ProcessEnabled = !ProcessEnabled;
     }
 
+    /// <summary>
+    ///   An independent button so inspecting a reaction never flips its enabled state.
+    /// </summary>
+    public void AddInspectionButton(Action inspect)
+    {
+        inspectionButton = new Button
+        {
+            Name = "InspectProcess",
+            Text = Localization.Translate("PROCESS_FACTORS"),
+            TooltipText = Localization.Translate("PROCESS_FACTORS_HELP"),
+            SizeFlagsHorizontal = SizeFlags.Expand | SizeFlags.ShrinkEnd,
+            MouseFilter = MouseFilterEnum.Stop,
+        };
+        inspectionButton.AddThemeFontSizeOverride("font_size", 14);
+        inspectionButton.Connect(BaseButton.SignalName.Pressed, Callable.From(inspect));
+        title!.GetParent().AddChild(inspectionButton);
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -246,6 +266,12 @@ public partial class ChemicalEquation : CheckButton
 
     private void OnTranslationsChanged()
     {
+        if (inspectionButton != null)
+        {
+            inspectionButton.Text = Localization.Translate("PROCESS_FACTORS");
+            inspectionButton.TooltipText = Localization.Translate("PROCESS_FACTORS_HELP");
+        }
+
         UpdateHeader();
 
         UpdateSecondLabel();

@@ -5,6 +5,31 @@ how expression, protein adaptations, cell tolerances and environmental inputs af
 biological processes. Each definition has a stable ID, translated text, display settings,
 a source, a target, an operation and a response function with its coefficients.
 
+## Reading the inspector in game
+
+Open **Cell Processes** and select **Factors** on a reaction. The panel averages
+all contributors over time. The inspector shows the most recent simulation step
+for one contributor, including its own stores, free space and ATP controls. When
+several cells or protein profiles contribute, use the reaction selector to switch
+between them. Resume a paused game if the first detailed sample is still pending.
+
+In the cell editor, open **Factors** in the process list or choose **Evolve**
+on a bacterial system and then **Inspect metabolism**. These estimates follow
+the editor's light, resource and ATP demand settings. A living cell can run out
+of a substrate even when the editor predicts a high rate.
+
+On a microbe species page in Thriveopedia, **Inspect metabolism** compares the
+same species across discovered patches at average light. The
+[evolution lab](evolution_lab.md#inspecting-metabolic-reactions) records this
+same estimate for patch residents.
+
+Read the product rates at the top. A factor that stops a reaction appears below
+them. Each source shows its base rate and its contribution to expressed capacity.
+Whole-cell speed applies to the combined capacity. Health, osmoregulation, patch
+production and organic uptake have their own sections because they affect different
+quantities. Hover over a factor to read its definition and select **Show unchanged
+factors** to include neutral responses.
+
 ## Inspecting a system
 
 Use `SimulationParameters.Instance.ProcessModifiers.Definitions` to look up definitions

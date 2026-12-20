@@ -120,8 +120,10 @@ public class CellEditorStatisticsCalculator
 
     public List<ProcessSpeedInformation> CalculateProcessStatistics(IReadOnlyList<OrganelleTemplate> organelles,
         List<TweakedProcess> processes, in ResolvedMicrobeTolerances tolerances, EnergyBalanceInfoFull energyBalance,
-        IBiomeConditions biome, float sizePenalty, in CellSupplyLimits cellSupplyLimits)
+        IBiomeConditions biome, float sizePenalty, in CellSupplyLimits cellSupplyLimits,
+        List<ProcessInspection>? inspections = null)
     {
+        inspections?.Clear();
         var limits = cellSupplyLimits.ForAmountType(CompoundAmountType.Current);
 
         // Empty list to later fill
@@ -139,8 +141,9 @@ public class CellEditorStatisticsCalculator
         {
             // This requires the inputs to be in the biome (or made by the organism itself) to give a realistic
             // prediction of how fast the processes *might* run once swimming around in the stage.
+            var inspection = inspections != null ? new ProcessInspection(process, speedModifier) : null;
             var singleProcess = ProcessSystem.CalculateProcessMaximumSpeed(process, speedModifier,
-                biome, CompoundAmountType.Current, limits);
+                biome, CompoundAmountType.Current, limits, inspection?.Effects);
 
             // If produces more ATP than consumes, lower down production for inputs and for outputs,
             // otherwise use maximum production values (this matches the equilibrium display mode and what happens
@@ -148,6 +151,15 @@ public class CellEditorStatisticsCalculator
             if (consumptionProductionRatio < 1.0f)
             {
                 singleProcess.ScaleSpeed(consumptionProductionRatio, processSpeedWorkMemory);
+                if (inspection != null)
+                    inspection.Regulation = consumptionProductionRatio;
+            }
+
+            // Snapshot the display values here. The solver reuses the limits on its next refresh.
+            if (inspection != null)
+            {
+                inspection.Speed = singleProcess.CurrentSpeed;
+                inspections!.Add(inspection);
             }
 
             processStatistics.Add(singleProcess);

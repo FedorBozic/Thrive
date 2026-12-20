@@ -79,6 +79,8 @@ def simulate(folder, seed, config, godot):
     command = [godot, "--headless", "--language", "en", "--log-file", str(folder / "engine.log"),
                "res://src/tools/EvolutionLab.tscn", "--", str(folder), str(seed), str(target),
                str(config["checkpoint"]), config["scenario"], config.get("treatment", "combined")]
+    if config.get("modifiers"):
+        command.append("--modifiers")
     boundary = progress(folder)
     if boundary >= 0:
         with (folder / "resumes.txt").open("a", encoding="utf-8") as history:
@@ -105,6 +107,8 @@ def main():
     parser.add_argument("--checkpoint", type=int, default=10)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--background", action="store_true")
+    parser.add_argument("--modifiers", action="store_true",
+                        help="Record per-resident process factors at each generation (larger reports)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--resume", action="store_true")
     mode.add_argument("--report-only", action="store_true")
@@ -113,6 +117,8 @@ def main():
     manifest = output / "experiment.json"
     if args.report_only or args.resume:
         config = json.loads(manifest.read_text(encoding="utf-8"))
+        if args.modifiers and not config.get("modifiers"):
+            parser.error("Modifier recording must be enabled when starting the experiment")
         if args.treatment is not None and args.treatment != config.get("treatment", "combined"):
             parser.error("Treatment is fixed by the original experiment")
         if config["schema"] != 1:
@@ -134,10 +140,14 @@ def main():
             parser.error("Seed range exceeds signed 64 bits")
         if args.scenario == "Calibration" and args.treatment is not None:
             parser.error("Calibration runs a fixed matrix without mutation search")
+        if args.modifiers and args.scenario == "Calibration":
+            parser.error("Calibration has no evolving patch residents to inspect")
         config = dict(schema=1, scenario=args.scenario, treatment=args.treatment or "combined",
                       worlds=args.worlds, seed=args.seed,
                       generations=args.generations if args.generations is not None else
                       (6 if args.scenario == "Calibration" else 50), checkpoint=args.checkpoint)
+        if args.modifiers:
+            config["modifiers"] = True
     if min(args.workers, config["generations"], config["checkpoint"], config["worlds"]) < 1:
         parser.error("Worlds, generations, checkpoint and workers must be positive")
     if (output / "PAUSE").exists():
@@ -1975,6 +1985,41 @@ def precursor_rows(sample):
                    capacity=trial["Capacity"], closing=trial["Closing"])
 
 
+def modifier_report(folder, seed, last):
+    """Stream the full history to disk. Only the latest observations go into the interactive dashboard."""
+    path = folder / "modifiers.csv"
+    temporary = path.with_suffix(f".csv.{os.getpid()}.tmp")
+    with temporary.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["seed", "generation", "patch", "biome", "species", "cellSpeed", "specialisation",
+                         "reactionIndex", "reaction", "rate", "speed", "sourceIndex", "system", "baseRate",
+                         "expressedRate", "effect", "target", "operation", "compound", "input", "reference", "value"])
+        for generation in range(last + 1):
+            with gzip.open(folder / "modifiers" / f"{generation:06}.json.gz") as source:
+                sample = json.load(source)
+            if sample["Seed"] != seed or sample["Generation"] != generation:
+                raise ValueError(f"Unexpected modifier seed or generation in {folder} at {generation}")
+            for resident in sample["Residents"]:
+                cell = [seed, generation, resident["Patch"], resident["Biome"], resident["Species"],
+                        resident["CellSpeed"], resident["Specialisation"]]
+
+                def effects(prefix, entries):
+                    for e in entries:
+                        definition = sample["Definitions"][e["ID"]]
+                        writer.writerow([*prefix, e["ID"], definition["Target"], definition["Operation"],
+                                         e["Compound"], e["Input"], e["Requirement"], e["Value"]])
+
+                effects(cell + [None] * 8, resident["CellEffects"])
+                for i, reaction in enumerate(resident["Reactions"]):
+                    process = cell + [i, reaction["InternalName"], reaction["Rate"], reaction["Speed"]]
+                    effects(process + [None] * 4, reaction["Effects"])
+                    for j, system in enumerate(reaction["Sources"]):
+                        effects(process + [j, system["InternalName"], system["BaseRate"], system["Rate"]],
+                                system["Effects"])
+    temporary.replace(path)
+    return sample
+
+
 def report(output, config):
     if config["scenario"] == "Calibration":
         return calibration_report(output, config)
@@ -2210,6 +2255,10 @@ def report(output, config):
     publish(output / "summary.json", json.dumps(summary, indent=2))
     publish(output / "report.txt", "\n".join(text) + "\n")
     template = Path(__file__).with_name("evolution_lab.html").read_text(encoding="utf-8")
+    if config.get("modifiers"):
+        for world in worlds:
+            folder = output / f"world-{world['world']:04}"
+            world["modifiers"] = modifier_report(folder, int(world["seed"]), world["final"]["generation"])
     data = json.dumps(dict(**totals, scenario=config["scenario"], target=config["generations"], worlds=worlds),
                       separators=(",", ":")).replace("<", "\\u003c")
     publish(output / "dashboard.html", template.replace("/*DATA*/", data))

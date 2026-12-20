@@ -11,6 +11,7 @@ param(
     [string]$Godot = $env:GODOT_BIN,
     [switch]$Resume,
     [switch]$ReportOnly,
+    [switch]$Modifiers,
     [switch]$Background
 )
 
@@ -19,6 +20,7 @@ $Scenario = $MyInvocation.MyCommand.Parameters['Scenario'].Attributes.ValidValue
 if ($Scenario -eq "Calibration" -and !$PSBoundParameters.ContainsKey("Generations")) { $Generations = 6 }
 $arguments = @("$PSScriptRoot/tools/evolution_lab.py", "--output", $Output, "--workers", $Workers)
 if ($Treatment) { $arguments += @("--treatment", $Treatment.ToLowerInvariant()) }
+if ($Modifiers) { $arguments += "--modifiers" }
 if ($ReportOnly) {
     $arguments += "--report-only"
 } else {

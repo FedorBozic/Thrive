@@ -103,11 +103,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// <returns>The processes, the returned list must not be modified</returns>
     public static List<TweakedProcess> GetOrganelleProcesses(IReadOnlyPositionedOrganelle organelle)
     {
-        if (organelle.Upgrades is not { } upgrades)
-            return organelle.Definition.RunnableProcesses;
-
-        var source = organelle.Definition.GetUpgradeProcesses(upgrades) ?? organelle.Definition.RunnableProcesses;
-        return upgrades is OrganelleUpgrades expressed ? expressed.GetExpressedProcesses(source) : source;
+        var source = GetUnexpressedProcesses(organelle);
+        return organelle.Upgrades is OrganelleUpgrades expressed ? expressed.GetExpressedProcesses(source) : source;
     }
 
     /// <summary>
@@ -1073,6 +1070,17 @@ public partial class ProcessSystem : BaseSystem<World, float>
 #endif
     }
 
+    /// <summary>
+    ///   Base rates for the selected reaction variants, before expression and development. Shared, read-only.
+    /// </summary>
+    internal static List<TweakedProcess> GetUnexpressedProcesses(IReadOnlyPositionedOrganelle organelle)
+    {
+        var definition = organelle.Definition;
+        return organelle.Upgrades is { } upgrades ?
+            definition.GetUpgradeProcesses(upgrades) ?? definition.RunnableProcesses :
+            definition.RunnableProcesses;
+    }
+
     private static void CalculateSimplePartOfEnergyBalance(IReadOnlyList<OrganelleTemplate> organelles,
         IBiomeConditions biome, in ResolvedMicrobeTolerances environmentTolerances, float specializationFactor,
         MembraneType membrane, Vector3 onlyMovementInDirection, bool includeMovementCost, bool isPlayerSpecies,
@@ -1492,6 +1500,12 @@ public partial class ProcessSystem : BaseSystem<World, float>
         bool canDoProcess = true;
 
         var effects = currentProcessStatistics?.ModifierEffects;
+        if (effects != null)
+        {
+            currentProcessStatistics!.InspectedCellSpeed = overallSpeedModifier;
+            currentProcessStatistics.InspectedATPControl = 1;
+        }
+
         var environment = SimulationParameters.Instance.ProcessModifiers.Environment;
         float effectiveRate = process.Rate * overallSpeedModifier *
             process.Protein.Factor(processData, biome!, effects);
@@ -1663,7 +1677,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
         // Apply ATP production speed cap if in effect
         if (isATPProducer && processorInfo.ATPProductionSpeedModifier != 0)
         {
-            // TODO: should external modifier effects be shown in the process info somehow?
+            if (effects != null)
+                currentProcessStatistics!.InspectedATPControl = Math.Max(0, processorInfo.ATPProductionSpeedModifier);
 
             if (processorInfo.ATPProductionSpeedModifier < 0)
             {

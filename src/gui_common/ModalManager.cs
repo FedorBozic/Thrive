@@ -264,7 +264,8 @@ public partial class ModalManager : NodeWithInput
 
             DeleteParentLostSignal(modal);
 
-            if (!originalParents.TryGetValue(modal, out var parent))
+            // Release both references once the modal returns, including transient inspectors.
+            if (!originalParents.Remove(modal, out var parent))
             {
                 modal.ReParent(this);
                 continue;

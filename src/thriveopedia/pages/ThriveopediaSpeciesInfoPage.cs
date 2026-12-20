@@ -30,6 +30,8 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
     [Export]
     private Label internalName = null!;
 
+    private Button inspect = null!;
+
 #pragma warning restore CA2213
 
     private bool changingAutomatically;
@@ -68,6 +70,13 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
     public override void _Ready()
     {
         base._Ready();
+        inspect = new Button
+        {
+            Name = "InspectMetabolism",
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+        };
+        inspect.Connect(BaseButton.SignalName.Pressed, new Callable(this, nameof(OnInspectPressed)));
+        mainText.AddSibling(inspect);
         RebuildInfo();
         RefreshPinStatus();
     }
@@ -102,8 +111,20 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
         changingAutomatically = false;
     }
 
+    private void OnInspectPressed()
+    {
+        if (SpeciesToShow is MicrobeSpecies microbe && CurrentGame != null)
+            ProcessInspector.ShowSpecies(this, microbe, CurrentGame.GameWorld);
+    }
+
     private void RebuildInfo()
     {
+        if (inspect != null)
+        {
+            inspect.Text = Localization.Translate("PROCESS_INSPECT");
+            inspect.Visible = SpeciesToShow is MicrobeSpecies && CurrentGame?.GameWorld.Map.CurrentPatch != null;
+        }
+
         var areas = -1;
         double density = 0;
 

@@ -171,6 +171,10 @@ public class SingleProcessStatistics : IProcessDisplayInfo
 
     public IReadOnlyList<Compound>? LimitingCompounds => limitingCompounds;
 
+    // Captured with ModifierEffects under the same lock, including steps stopped by an empty input.
+    internal float InspectedCellSpeed { get; set; }
+    internal float InspectedATPControl { get; set; }
+
     private SingleProcessStatisticsSnapshot? LatestSnapshot =>
         snapshots.Count > 0 ? snapshots[snapshots.Count - 1] : null;
 

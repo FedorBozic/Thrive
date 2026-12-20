@@ -348,7 +348,25 @@ public class EvolutionLabTests
             var archive = Path.Combine(directory.FullName, "world.bin");
             var snapshot = Path.Combine(directory.FullName, "sample.gz");
             EvolutionTelemetry.Write(snapshot, world, 1, 17, run);
+            var details = Path.Combine(directory.FullName, "modifiers", "sample.gz");
+            AssertThat(File.Exists(details)).IsFalse();
             EvolutionLab.SaveWorld(world, archive);
+            var before = File.ReadAllBytes(archive);
+            EvolutionModifierTelemetry.Write(snapshot, world, 1);
+            EvolutionLab.SaveWorld(world, archive);
+            AssertThat(before.SequenceEqual(File.ReadAllBytes(archive))).IsTrue();
+
+            using var factors = new GZipStream(File.OpenRead(details), CompressionMode.Decompress);
+            using var captured = JsonDocument.Parse(factors);
+            var census = captured.RootElement;
+            AssertThat(census.GetProperty("Generation").GetInt32()).IsEqual(1);
+            var sample = census.GetProperty("Residents")[0];
+            AssertThat(sample.GetProperty("CellEffects").GetArrayLength()).IsEqual(12);
+            var reaction = sample.GetProperty("Reactions")[0];
+            var source = reaction.GetProperty("Sources")[0];
+            AssertThat(source.GetProperty("Effects")[0].GetProperty("ID").GetString()).IsEqual("systemExpression");
+            AssertThat(reaction.GetProperty("Effects").EnumerateArray()
+                .Any(e => e.GetProperty("ID").GetString() == "proteinCatalysis")).IsTrue();
 
             using var data = new GZipStream(File.OpenRead(snapshot), CompressionMode.Decompress);
             using var document = JsonDocument.Parse(data);

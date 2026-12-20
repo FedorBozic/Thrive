@@ -14,6 +14,7 @@ public partial class ProteinEditor : ScrollContainer
     private readonly Label summary = new();
     private readonly Label patch = new();
     private readonly Label target = new();
+    private readonly Button factors = new() { Name = "InspectSystem" };
 #pragma warning restore CA2213
 
     private Adjustment quality = null!;
@@ -43,7 +44,8 @@ public partial class ProteinEditor : ScrollContainer
         return max - min > 0.005f ? $"{min:F2}\u2013{max:F2}" : max.ToString("F2", CultureInfo.CurrentCulture);
     }
 
-    public void Initialize(Action<OrganelleTemplate, ProteinAdaptation> change, Action back)
+    public void Initialize(Action<OrganelleTemplate, ProteinAdaptation> change, Action back,
+        Action<OrganelleTemplate> inspect)
     {
         Name = "ProteinEditor";
         apply = change;
@@ -64,6 +66,9 @@ public partial class ProteinEditor : ScrollContainer
         header.AddChild(title);
         AddText(summary, 15, Colors.Aquamarine);
         AddText(patch, 14, Colors.White);
+        factors.AddThemeFontSizeOverride("font_size", 14);
+        factors.Connect(BaseButton.SignalName.Pressed, Callable.From(() => inspect(System!)));
+        list.AddChild(factors);
         quality = AddAdjustment("Quality", (p, step) => p with { Quality = p.Quality + step });
         AddText(new Label { Text = Localization.Translate("BACTERIAL_CATALYSIS_HELP") }, 13, Colors.LightGray);
         bias = AddAdjustment("Bias", (p, step) => p with { Bias = p.Bias + step });
@@ -77,6 +82,8 @@ public partial class ProteinEditor : ScrollContainer
     public void Refresh(MicrobeSpecies parent, IBiomeConditions biome, bool freebuild)
     {
         var system = System!;
+        factors.Text = Localization.Translate("PROCESS_INSPECT");
+        factors.Visible = ProcessSystem.GetOrganelleProcesses(system).Count > 0;
         var inherited = BacterialExpression.InheritedSystem(parent, system)?.Upgrades?.Protein ?? default;
         var current = system.Upgrades?.Protein ?? default;
         float level = system.Upgrades?.Expression ?? 1;

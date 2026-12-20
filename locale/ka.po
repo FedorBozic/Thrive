@@ -5935,11 +5935,75 @@ msgstr "ბიოპროცესის სიჩქარე"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "ჩატვირთული ობიექტების დამუშავება"
 
+#, fuzzy
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "დრო"
 
+#, fuzzy
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
 msgid "PROCESS_INACTIVE"
 msgstr "არააქტიური"
+
+#, fuzzy
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_LIVE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_PANEL_EXPLANATION"
@@ -5954,8 +6018,43 @@ msgstr "ორგანიზმის პროცესები"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "უჯრედის პროცესები"
 
+#, fuzzy
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "ბიოპროცესის სიჩქარე"
+
+#, fuzzy
+msgid "PROCESS_WAITING"
+msgstr ""
 
 msgid "PROGRAMMING_TEAM"
 msgstr "პროგრამირების გუნდი"

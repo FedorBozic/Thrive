@@ -6024,11 +6024,59 @@ msgstr "Bioprocesses Speed"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Processing loaded objects"
 
+msgid "PROCESS_ATP_CONTROL"
+msgstr "ATP production limit"
+
+msgid "PROCESS_CAPACITY"
+msgstr "Expressed capacity"
+
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr "Allocation and specialisation"
+
+msgid "PROCESS_CELL_SPEED"
+msgstr "Whole-cell speed"
+
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr "The combined effect of environmental tolerances, cell specialisation and metabolic allocation."
+
+msgid "PROCESS_DEMAND"
+msgstr "ATP demand"
+
+msgid "PROCESS_EDITOR"
+msgstr "Editor estimate  ·  {0}"
+
+msgid "PROCESS_EDITOR_NOTE"
+msgstr "Uses your current light and resource settings. Stored compounds and free space can further limit a living cell."
+
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "At"
 
+msgid "PROCESS_FACTORS"
+msgstr "Factors"
+
+msgid "PROCESS_FACTORS_HELP"
+msgstr "See what speeds up or slows down this reaction."
+
 msgid "PROCESS_INACTIVE"
 msgstr "INACTIVE"
+
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr "Available {0}  ·  Reference {1}"
+
+msgid "PROCESS_INSPECT"
+msgstr "Inspect metabolism"
+
+msgid "PROCESS_LIVE"
+msgstr "Live cell  ·  {0}"
+
+msgid "PROCESS_LIVE_NOTE"
+msgstr "Latest step for this contributor. The process panel averages all contributors over time."
+
+msgid "PROCESS_MANUAL"
+msgstr "Process control"
+
+msgid "PROCESS_NO_CHANGE"
+msgstr "No additional change to reaction speed."
 
 msgid "PROCESS_PANEL_EXPLANATION"
 msgstr "This panel displays the status of the processes that run in your organism. Productive processes scale dynamically based on consumption, which is why they might sometimes run at a fraction of their full speed. Because of this, the data shown here might be inconsistent with the editor's ATP balance bars, which assume that processes run at maximum speed."
@@ -6042,8 +6090,35 @@ msgstr "Organism Processes"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Cell Processes"
 
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr "Patch effects"
+
+msgid "PROCESS_PATCH_NOTE"
+msgstr "Average light and patch resources. Iron supply and organic uptake affect the patch estimate separately."
+
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr "Patch potential  ·  {0}"
+
+msgid "PROCESS_PRODUCTS"
+msgstr "Reaction rate"
+
+msgid "PROCESS_REACTION_FACTORS"
+msgstr "Reaction factors"
+
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr "Show unchanged factors"
+
+msgid "PROCESS_SOURCE_HELP"
+msgstr "The first rate is this system’s base capacity. The second includes expression and pathway development."
+
+msgid "PROCESS_SPECIALISATION"
+msgstr "Cell specialisation"
+
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Bioprocess Speed"
+
+msgid "PROCESS_WAITING"
+msgstr "Resume the simulation to sample the current limits."
 
 msgid "PROGRAMMING_TEAM"
 msgstr "Programming Team"

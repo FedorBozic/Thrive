@@ -38,6 +38,7 @@ public partial class CellEditorComponent :
     private readonly Dictionary<OrganelleDefinition, int> definitionCountWorkMemory = new();
 
     private readonly CellEditorStatisticsCalculator statisticsCalculator = new();
+    private readonly List<ProcessInspection> processInspections = new();
 
     private readonly CellEditorPreview cellPreview = new();
 
@@ -537,13 +538,15 @@ public partial class CellEditorComponent :
         // These tooltip updates are now here as they take current effective MP costs into account to write into them
         SetupMicrobePartSelections();
 
+        organismStatisticsPanel.EnableProcessInspection(InspectProcess);
         if (!IsMulticellularEditor && !IsMacroscopicEditor)
         {
             systemsPanel = new BacterialSystemsPanel { Visible = false };
             structureTab.AddChild(systemsPanel);
             systemsPanel.Initialize(placeablePartSelectionElements, AddSystem, RemoveSystem, ModifyOrganelle,
-                SetSystemExpression, SystemExpressionLimit, ChangeProtein, DevelopPathway, morphologyPanel,
-                OnEndosymbiosisButtonPressed, undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
+                SetSystemExpression, SystemExpressionLimit, ChangeProtein, InspectSystem, DevelopPathway,
+                morphologyPanel, OnEndosymbiosisButtonPressed, undiscoveredOrganellesScene,
+                undiscoveredOrganellesTooltipScene);
         }
 
         // Visual simulation is needed very early when loading a save
@@ -2461,9 +2464,33 @@ public partial class CellEditorComponent :
         var tolerances = CalculateLatestTolerances();
         var processStatistics = statisticsCalculator.CalculateProcessStatistics(editedMicrobeOrganelles,
             processes, tolerances, energyBalance, biome,
-            CalculateEditedCellSizePenalty(editedMicrobeOrganelles.Organelles), supplyLimits);
+            CalculateEditedCellSizePenalty(editedMicrobeOrganelles.Organelles), supplyLimits, processInspections);
 
         organismStatisticsPanel.UpdateProcessList(processStatistics);
+    }
+
+    private void InspectSystem(OrganelleTemplate system)
+    {
+        var reactions = ProcessSystem.GetOrganelleProcesses(system);
+        if (reactions.Count == 0)
+            return;
+
+        var first = reactions[0];
+        InspectProcess(processInspections.FindIndex(p =>
+            p.Process.Process == first.Process && p.Process.Protein == first.Protein));
+    }
+
+    private void InspectProcess(int index)
+    {
+        if (index < 0 || index >= processInspections.Count)
+            return;
+
+        var scores = IsMulticellularEditor ? Editor.CalculateRawTolerances() : CalculateRawTolerances();
+        foreach (var inspection in processInspections)
+            inspection.DescribeCell(editedMicrobeOrganelles.Organelles, scores);
+
+        ProcessInspector.ShowEditor(this, new List<ProcessInspection>(processInspections), index,
+            Editor.CurrentPatch.VisibleName);
     }
 
     /// <summary>

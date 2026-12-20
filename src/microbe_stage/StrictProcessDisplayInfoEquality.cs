@@ -8,12 +8,14 @@ using System.Linq;
 /// </summary>
 public class StrictProcessDisplayInfoEquality : IEquatable<StrictProcessDisplayInfoEquality>
 {
-    public StrictProcessDisplayInfoEquality(IProcessDisplayInfo displayInfo)
+    public StrictProcessDisplayInfoEquality(IProcessDisplayInfo displayInfo, int index = -1)
     {
         DisplayInfo = displayInfo;
+        Index = index;
     }
 
     public IProcessDisplayInfo DisplayInfo { get; }
+    public int Index { get; }
 
     public static bool operator ==(StrictProcessDisplayInfoEquality? left, StrictProcessDisplayInfoEquality? right)
     {
@@ -35,7 +37,8 @@ public class StrictProcessDisplayInfoEquality : IEquatable<StrictProcessDisplayI
         var our = DisplayInfo;
         var theirs = other.DisplayInfo;
 
-        if (our.Name != theirs.Name)
+        // Different protein profiles can have identical displayed rates, especially at night.
+        if (Index != other.Index || our.Name != theirs.Name)
             return false;
 
         if (Math.Abs(our.CurrentSpeed - theirs.CurrentSpeed) > MathUtils.EPSILON)

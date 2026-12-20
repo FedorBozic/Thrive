@@ -6246,12 +6246,76 @@ msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Spracovanie načítaných objektov"
 
 #, fuzzy
+msgid "PROCESS_ATP_CONTROL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CAPACITY"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CELL_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CELL_SPEED"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_CELL_SPEED_HELP"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_DEMAND"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_EDITOR"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_EDITOR_NOTE"
+msgstr ""
+
+#, fuzzy
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "@"
 
 #, fuzzy
+msgid "PROCESS_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_FACTORS_HELP"
+msgstr ""
+
+#, fuzzy
 msgid "PROCESS_INACTIVE"
 msgstr "Bunkové procesy"
+
+#, fuzzy
+msgid "PROCESS_INPUT_REFERENCE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_INSPECT"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_LIVE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_LIVE_NOTE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_MANUAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_NO_CHANGE"
+msgstr ""
 
 #, fuzzy
 msgid "PROCESS_PANEL_EXPLANATION"
@@ -6270,8 +6334,44 @@ msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Bunkové procesy"
 
 #, fuzzy
+msgid "PROCESS_PATCH_EFFECTS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_PATCH_NOTE"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_PATCH_POTENTIAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_PRODUCTS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_REACTION_FACTORS"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_SHOW_NEUTRAL"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_SOURCE_HELP"
+msgstr ""
+
+#, fuzzy
+msgid "PROCESS_SPECIALISATION"
+msgstr ""
+
+#, fuzzy
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Bunkové procesy"
+
+#, fuzzy
+msgid "PROCESS_WAITING"
+msgstr ""
 
 msgid "PROGRAMMING_TEAM"
 msgstr "Programátori"

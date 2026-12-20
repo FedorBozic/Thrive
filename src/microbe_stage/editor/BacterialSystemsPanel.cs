@@ -40,7 +40,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
     public void Initialize(Dictionary<OrganelleDefinition, MicrobePartSelection> selections,
         Action<OrganelleDefinition> add, Action<OrganelleTemplate> remove, Action<OrganelleTemplate> modify,
         Action<OrganelleTemplate, float, bool> change, Func<OrganelleTemplate, float> limit,
-        Action<OrganelleTemplate, ProteinAdaptation> changeProtein, Action<OrganelleDefinition> develop,
+        Action<OrganelleTemplate, ProteinAdaptation> changeProtein, Action<OrganelleTemplate> inspect,
+        Action<OrganelleDefinition> develop,
         Control morphologyPanel,
         Action endosymbiosis, PackedScene lockedButton, PackedScene lockedTooltip)
     {
@@ -127,7 +128,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         shares.AddChild(explanation);
 
         AddChild(proteinEditor);
-        proteinEditor.Initialize(changeProtein, () => ShowProteinEditor(null));
+        proteinEditor.Initialize(changeProtein, () => ShowProteinEditor(null), inspect);
 
         var innovations = SimulationParameters.Instance.GetAllOrganelles()
             .Where(d => d.Innovation != PhototrophicPathway.None).ToList();

@@ -20,6 +20,7 @@ public partial class EvolutionLab : Node
     private string treatment = "combined";
     private int target;
     private int interval;
+    private bool inspectModifiers;
     private FileStream? lease;
 
     private string Checkpoint => Path.Combine(directory, "world.bin");
@@ -39,6 +40,8 @@ public partial class EvolutionLab : Node
             scenario = arguments[4];
             if (arguments.Length > 5)
                 treatment = arguments[5];
+
+            inspectModifiers = arguments.Length > 6 && arguments[6] == "--modifiers";
 
             if (scenario == "Calibration")
             {
@@ -109,6 +112,9 @@ public partial class EvolutionLab : Node
                     EvolutionCalibration.SeedForager(world, scenario);
 
                 EvolutionTelemetry.Write(SnapshotPath(), world, 0, null, null);
+                if (inspectModifiers)
+                    EvolutionModifierTelemetry.Write(SnapshotPath(), world, 0);
+
                 SaveProgress();
             }
 
@@ -139,6 +145,8 @@ public partial class EvolutionLab : Node
                 scenario == "NoThermosynthesis" || IsSurfaceScenario(scenario), scenario == "NoPlume", fade,
                 treatment);
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
+            if (inspectModifiers)
+                EvolutionModifierTelemetry.Write(SnapshotPath(), world, generation);
 
             var pause = File.Exists(Path.Combine(directory, "..", "PAUSE"));
             if (generation % interval == 0 || generation == target || pause)
