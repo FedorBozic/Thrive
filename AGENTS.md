@@ -29,6 +29,10 @@ imported Godot resources, and vendored dependencies.
 
 ## Reading routes
 
+- **Experimental microbe-stage development** — Start with the
+  [experimental project guide](doc/experimental/README.md) and the relevant system page.
+  For cross-system work, read [shared quantities](doc/experimental/integration_contracts.md).
+  Update the relevant record when a phase changes behaviour, assumptions or established findings.
 - **Any repository edit** — [Git](doc/style_guide.md#git).
 - **Source code** — [Pull requests](CONTRIBUTING.md#pull-requests).
   Read relevant existing comments before changing code, preserve them, and update any made
