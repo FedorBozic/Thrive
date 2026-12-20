@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 02:42+0100\n"
+"POT-Creation-Date: 2026-12-20 21:05+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -48,6 +48,18 @@ msgstr "Абиссопелагический"
 
 msgid "ACCEPT"
 msgstr "Принять"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Хемосинтез"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Актомиозины — это простые мышечные структуры, которые клеточные колонии могут использовать для более эффективного перемещения в определённом направлении или вращения. Они не встречаются в мембранах клеточных стенок, так как для их функционирования требуется деформация колонии. Поэтому они наиболее эффективны, когда в каждой клетке есть только один такой орган, но в колонии их много."
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Увеличивает базовую скорость передвижения и скорость вращения колонии клеток."
 
 msgid "ACHIEVEMENTS"
 msgstr "Достижения"
@@ -4458,7 +4470,6 @@ msgstr "  {0}: Найдено {1} видов, среднее {2} которых"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "[b]Данные об улучшениях органелл:[/b]"
 
-#, fuzzy
 msgid "MICROBE_RENEWABLE_SUPPORT"
 msgstr ""
 
@@ -4671,165 +4682,148 @@ msgstr "2D режим перемещения может быть позже из
 msgid "MODIFIER_AMBIENT_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_BIOME_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_FERROUS_IRON_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
 msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Сероводород"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Ферментируйте [thrive:compound type=\\\"glucose\\\"][/thrive:compound] для получения энергии и производства побочных продуктов, таких как водород. Более эффективен при низком содержании [thrive:compound type=\\\"oxygen\\\"][/thrive:compound] , в отличии от метаболосом.Большое количество организмов, живущих в гипоксических средах используют гидрогеносомы в качестве основного источника энергии."
 
 msgid "MODIFIER_LIGHT_ANTENNA"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_OXYGEN_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Синтез Ингибитора Кислорода"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Цианид \"держит под прицелом\" процессы метаболизма с участием кислорода. При попадании данного токсина на кислороднодышащих микробов им становится вовсе не счастливо."
+
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PIGMENT_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PUMP_TRANSPORT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_SELF_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_STORED_INPUT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_THERMAL_RESPONSE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_SPEED_DESCRIPTION"
 msgstr ""
 
@@ -5008,6 +5002,9 @@ msgid "MOD_VERSION"
 msgstr "Версия мода:"
 
 msgid "MOD_VERSION_TOOLTIP"
+msgstr ""
+
+msgid "MOLECULAR_HYDROGEN"
 msgstr ""
 
 msgid "MONITOR_AUTO"
@@ -5822,11 +5819,9 @@ msgstr "Изменения:"
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Просмотреть полный список изменений этого обновления на [color=#3796e1][url={0}]Github[/url][/color]"
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
 msgstr ""
 
@@ -6116,73 +6111,57 @@ msgstr "Скорость Биопроцессов"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Обработка загруженных объектов"
 
-#, fuzzy
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CAPACITY"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_ADJUSTMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_SPEED_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_DEMAND"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR_NOTE"
 msgstr ""
 
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "При"
 
-#, fuzzy
 msgid "PROCESS_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_FACTORS_HELP"
 msgstr ""
 
 msgid "PROCESS_INACTIVE"
 msgstr "НЕАКТИВЕН"
 
-#, fuzzy
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_INSPECT"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_LIVE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_LIVE_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_MANUAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_NO_CHANGE"
 msgstr ""
 
@@ -6199,41 +6178,33 @@ msgstr "Процессы Организма"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Клеточные Процессы"
 
-#, fuzzy
 msgid "PROCESS_PATCH_EFFECTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_POTENTIAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PRODUCTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_REACTION_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr ""
 
 msgid "PROCESS_SOURCE_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SPECIALISATION"
 msgstr ""
 
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Скорость Биопроцессов"
 
-#, fuzzy
 msgid "PROCESS_WAITING"
 msgstr ""
 
@@ -6249,23 +6220,18 @@ msgstr "Белки"
 msgid "PROTEIN_CATALYTIC_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
@@ -7427,7 +7393,6 @@ msgstr "Sys Rq"
 msgid "SYSTEM_EXPRESSION"
 msgstr ""
 
-#, fuzzy
 msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 

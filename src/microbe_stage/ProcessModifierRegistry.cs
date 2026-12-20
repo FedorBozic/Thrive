@@ -204,6 +204,13 @@ public sealed class ProcessModifierRegistry
             bool light = process.Inputs.ContainsKey(SimulationParameters.GetCompound(Compound.Sunlight));
             switch (definition.Source)
             {
+                case ProcessModifierSource.DissolvedHydrogen when !links.HydrogenSupply &&
+                    process.Inputs.ContainsKey(SimulationParameters.GetCompound(Compound.Hydrogen)):
+                    links = links with { HydrogenSupply = true };
+                    break;
+                case ProcessModifierSource.OxygenInhibition when !links.OxygenInhibition:
+                    links = links with { OxygenInhibition = true };
+                    break;
                 case ProcessModifierSource.Sunlight when light && !links.LightAntenna:
                     links = links with { LightAntenna = true };
                     break;

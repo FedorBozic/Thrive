@@ -72,6 +72,17 @@ public class GenerateMiche : IRunStep
 
         AddIronBranch(ammoniaMiche, globalCache);
         AddHydrogenSulfideBranch(ammoniaMiche, globalCache);
+        if (HydrogenCycle.Stock(patch) > 0)
+        {
+            var fixation = new Miche(globalCache.HydrogenConversionPressure);
+            var generateATP = new Miche(globalCache.MinorGlucoseConversionEfficiencyPressure);
+            var storage = new Miche(globalCache.MaintainGlucose);
+            storage.AddChild(new Miche(globalCache.HydrogenPressure));
+            generateATP.AddChild(storage);
+            fixation.AddChild(generateATP);
+            ammoniaMiche.AddChild(fixation);
+        }
+
         AddRadiationBranch(ammoniaMiche, globalCache);
         AddSunlightBranch(ammoniaMiche, globalCache);
         AddTemperatureBranch(ammoniaMiche, globalCache);

@@ -509,7 +509,8 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
                     continue;
 
                 var dataPoint = DataPoint.GetDataPoint(snapshot.TimePeriod,
-                    Math.Round(patch.GetCompoundAmountInSnapshotForDisplay(snapshot, compound.ID), 3));
+                    Math.Round(patch.GetCompoundAmountInSnapshotForDisplay(snapshot, compound.ID),
+                        compound.ID == Compound.Hydrogen ? 6 : 3));
                 dataPoint.MarkerColour = dataset.Colour;
 
                 dataset.AddPoint(dataPoint);

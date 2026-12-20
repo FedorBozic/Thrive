@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://bylql42xmffwq" path="res://assets/textures/gui/bevel/CarbonDioxide.svg" id="15_iepc5"]
 [ext_resource type="LabelSettings" uid="uid://bx7mw3uvqpo42" path="res://src/gui_common/fonts/Body-Regular-Smaller.tres" id="15_ng6rp"]
 [ext_resource type="Texture2D" uid="uid://c2nk78uls8vui" path="res://assets/textures/gui/bevel/OtherCompounds.svg" id="16_ggwv7"]
+[ext_resource type="Texture2D" uid="uid://dcsuhvygejm7i" path="res://assets/textures/gui/bevel/Hydrogen.png" id="17_h2gas"]
 [ext_resource type="Texture2D" uid="uid://dui1qqyh4jn7t" path="res://assets/textures/gui/bevel/HydrogenSulfide.svg" id="17_nrwlw"]
 [ext_resource type="Texture2D" uid="uid://d4bj3835y827e" path="res://assets/textures/gui/bevel/Ammonia.svg" id="18_h7r2b"]
 [ext_resource type="LabelSettings" uid="uid://c07qrffjvqfw" path="res://src/gui_common/fonts/Body-Regular-Tiny.tres" id="19_6m1o4"]
@@ -337,6 +338,31 @@ label_settings = ExtResource("15_ng6rp")
 layout_mode = 2
 DisplayName = "COMPOUNDS"
 Columns = 2
+
+[node name="Hydrogen" type="HBoxContainer" parent="NormalContent/MarginContainer/ScrollContainer/VBoxContainer/PatchDetailsContainer/Compounds" unique_id=1752513727]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TextureRect" type="TextureRect" parent="NormalContent/MarginContainer/ScrollContainer/VBoxContainer/PatchDetailsContainer/Compounds/Hydrogen" unique_id=1515000601]
+custom_minimum_size = Vector2(25, 25)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "MOLECULAR_HYDROGEN"
+texture = ExtResource("17_h2gas")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="NormalContent/MarginContainer/ScrollContainer/VBoxContainer/PatchDetailsContainer/Compounds/Hydrogen" unique_id=1361850027]
+editor_description = "PLACEHOLDER"
+layout_mode = 2
+text = "0.075 µM"
+label_settings = ExtResource("15_ng6rp")
+
+[node name="Situation" type="TextureRect" parent="NormalContent/MarginContainer/ScrollContainer/VBoxContainer/PatchDetailsContainer/Compounds/Hydrogen" unique_id=729905218]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
 
 [node name="HydrogenSulfide" type="HBoxContainer" parent="NormalContent/MarginContainer/ScrollContainer/VBoxContainer/PatchDetailsContainer/Compounds" unique_id=1223576043]
 layout_mode = 2

@@ -191,6 +191,39 @@ measure timing and ecological effects of the six-target search limit.
 .\Simulate.ps1 -Scenario IronRich -Worlds 2 -Generations 12 -Seed 32 -Output reports/lab/iron
 ```
 
+## Hydrogen comparisons
+
+Use the same seeds for `PondOrigin`, `NoThermosynthesis` (vents) and `SunlitOrigin`.
+Run each once with light pathways available and once with `-NoPhototrophy`.
+Use `-NoHeat` throughout to exclude thermal awards and thermal protein mutations
+while retaining hydrothermal flow. The phototrophy switch excludes light pumps as
+well as photosystems. It leaves illumination and the day/night cycle in place.
+
+```powershell
+.\Simulate.ps1 -Scenario PondOrigin -Seed 101 -Worlds 4 -Generations 10 -NoHeat -Output reports/lab/spring
+.\Simulate.ps1 -Scenario PondOrigin -Seed 101 -Worlds 4 -Generations 10 -NoHeat -NoPhototrophy -Hydrogen 0.1 -Output reports/lab/weak
+```
+
+`-Hydrogen` scales both the initial concentration and recurring input from 0 to 10
+(default 1). The zero-supply control still carries the protein at generation zero.
+These options correspond to `--no-heat`, `--no-phototrophy` and `--hydrogen` in
+`tools/evolution_lab.py`. Resume uses the original conditions and saved stock.
+Calibration has its own fixed conditions. Light-pump seeding requires phototrophy.
+
+Compare home-patch density, density excluding the protected player and renewable
+support separately. The habitat CSV distinguishes energy from `Hydrogen` and
+`Hydrogensulfide`. The patch fields `DissolvedHydrogen` and `HydrogenInput` give
+µM and pmol/µL per model day. Each `Accounting.HydrogenBalances` entry reconciles
+opening plus input and net exchange less use and loss with the closing concentration.
+The [game model](auto_evo.md#dissolved-hydrogen-and-acetogenesis) describes its
+assumptions.
+
+The finite planetary replay also debits H₂, replenishes the local stock, removes
+escape and oxidation losses, and exchanges dissolved hydrogen between neighbours.
+The older local Fe/S/P sensitivity solver holds hydrogen within each site. It uses
+the same six-to-one demand assumption and local loss rates, omitting transfers of H₂.
+Its equilibrium can differ from the game where neighbouring sites supply hydrogen.
+
 ## Controlled competitions
 
 ```powershell

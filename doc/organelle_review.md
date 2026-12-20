@@ -5,8 +5,8 @@ Baseline `b3c15fedf` on `codex/main`. This is a development record. No balance d
 
 | Inventory | Prior focused science | Focused Auto-Evo trial | Both on record |
 | --- | ---: | ---: | ---: |
-| 35 organelles and systems | 5 | 7 | 5 |
-| 27 process modifiers | 3 | 4 | 0 |
+| 36 organelles and systems | 5 | 8 | 5 |
+| 29 process modifiers | 3 | 4 | 0 |
 | 21 individual tolerance changes on 19 systems | 0 | 0 | 0 |
 
 The third row tracks inputs to the modifiers. It adds no new systems or modifier IDs.
@@ -226,6 +226,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `nitrogenase` | Nitrogenase | Context | Trial | E9J, N, Marine | N₂ + ATP → ammonia. Recheck selection across ammonia and oxygen gradients after the scoring change. |
 | `nitrogenfixingplastid` | Nitroplast | Open | Shared | N, Nitrogen | Same reaction class as nitrogenase. Compare host ATP costs and fixation under oxygen exposure after endosymbiosis. |
 | `cytoplasm` | Cytoplasm | Open | Trial | E5.1, E6C, E7, G1 | Volume-dependent glucose → ATP and storage. Compare enzyme investment, cell volume and persistence after glucose withdrawal. |
+| `acetogenesis` | Acetogenesis | Open | Trial | H1, H2 | Uses H₂ and CO₂. Compare the inherited pathway across origins and donor supplies. Test independent reacquisition after loss. |
 | `hydrogenase` | Hydrogenase | Open | Open | ATP | Glucose → ATP. Test for a viable niche against ordinary glycolysis at fixed sugar and protein budgets. |
 | `hydrogenosome` | Hydrogenosome | Open | Open | ATP | Same displayed fermentation as hydrogenase. Compare with both glycolysis and mitochondria across oxygen regimes. |
 | `metabolosome` | Metabolosomes | Open | Open | ATP | Aerobic glucose → ATP. Check whether oxygen availability, protein cost and throughput allow coexistence with fermentation. |
@@ -300,6 +301,8 @@ and pigment switching have separate routes. Confirm that the trait can arise bef
 | `ambientSupply` | Ambient supply · `ProcessSpeed` | Context | Shared | E9F, Marine, Rates | Ordinary environmental input ratio. Vary light, CO₂, N₂ and oxygen separately, including excess above the reference. |
 | `thermalResponse` | Thermosynthesis · `ProcessSpeed` | Context | Blocked | Heat, Rates | Heat optimum. Trace a real reaction through the modifier before tuning its curve. Test separately from the patch heat budget. |
 | `lightAntenna` | Low-light capture · `ProcessSpeed` | Focused | Shared | E9F, Marine | Iron phototrophy only. Compare the saturating and ordinary light responses with identical photons and donor stock. |
+| `hydrogenSupply` | Dissolved hydrogen · `ProcessSpeed` | Open | Shared | H1, H2 | Donor stock and input varied together. Isolate the half-saturation curve from the resource ceiling. |
+| `oxygenInhibition` | Oxygen inhibition · `ProcessSpeed` | Open | Check | H1 | Compare sensitivity separately from cell-level tolerance and oxidation of the dissolved stock. |
 | `ferrousIronSupply` | Dissolved iron supply · `PatchProduction` | Focused | Shared | E9F, E9O, Marine | Patch iron-dependent production. Vary the saturation point separately from the finite withdrawal limit. |
 | `pumpTransport` | Light-assisted transport · `OrganicUptake` | Focused | Shared | E9G, Organic | Combined pump activity improves organic uptake. Hold light-driven ATP fixed and remove only the uptake benefit. |
 | `biomeSupply` | External substrate · `ProcessSpeed` | Open | Open | Supply | Prediction without a self-supply solution. Trace which Auto-Evo calls use this fallback, especially when substrate is absent. |
@@ -368,6 +371,7 @@ Results from different eras are not directly comparable. The [lab guide](evoluti
 
 | Record | What it tested and what remains uncertain |
 | --- | --- |
+| H1, H2 | `h1/results.md` and [hydrogen comparisons](evolution_lab.md#hydrogen-comparisons). Heat excluded, with and without light pathways. Zero supply preserves the enzyme burden. The original pre-H1 comparison also changes the niche and mutation pool. |
 | E5.1 | `e51/findings.md` and [controlled competitions](evolution_lab.md#controlled-competitions). On glucose, high affinity won 16/16 low-stock trials, fast turnover 16/16 high-stock trials and preset quality 4 won 32/32. Mixed mineral investment won 16/16 mixed trials at that time. The later runoff cap changed the mineral result (`e6a1-final/findings.md`). |
 | E6C, E7 | `e6c-verified/findings.md` compared an unchanged starter with a single sulfide system addition. `e7/findings.md` followed [reciprocal invasions](evolution_lab.md#reciprocal-invasions). Neither isolated the bundled glycolysis contribution. |
 | E9D | `e9d/findings.md` compared normal and disabled [thermal work](auto_evo.md#hydrothermal-energy) with plume transport retained. Sulfide took 89.3% of awards in the no-Heat comparison. Heat remains speculative. |

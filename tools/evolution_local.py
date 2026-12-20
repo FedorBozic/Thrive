@@ -185,6 +185,13 @@ class State(NamedTuple):
     dom: float = 0
     pom: float = 0
     limit: str = "Empty"
+    hydrogen: float = 0
+
+
+def local_hydrogen(cell, use):
+    """This older Fe/S/P sensitivity model keeps H₂ local. Planet and the game also mix H₂."""
+    draw = next((s[2] for s in cell.sources if s[0] == "hydrogen"), 0)
+    return available(cell.hydrogen_input, cell.hydrogen_loss, draw, use)
 
 
 def resources(cell, incoming, loss, density, use, food=None):
@@ -207,13 +214,15 @@ def resources(cell, incoming, loss, density, use, food=None):
             fraction = min(1, 0.18 * iron / cell.fe_request)
         elif kind == "sulfide":
             fraction = min(1, 0.18 * sulfur / draw)
+        elif kind == "hydrogen":
+            fraction = min(1, 0.18 * local_hydrogen(cell, use) / draw)
         elif kind == "prey":
             fraction = min(1, deaths * limit / draw)
             caught += draw * fraction * use * key[-1]
         else:
             fraction = 1
         supported += cap * fraction
-        if kind in ("light", "ironLight", "sulfide"):
+        if kind in ("light", "ironLight", "sulfide", "hydrogen"):
             primary += energy * fraction * use
 
     if food is None:
@@ -273,7 +282,8 @@ def local_balance(cell, incoming, loss, net_export, food=None):
         use = 0
     _, iron, sulfur, dom, pom = resources(cell, incoming, loss, target, use, food)
     water = (incoming[P] - target * net_export) / loss[P]
-    return State(target, (iron, sulfur, water), dom, pom, "Phosphate" if target == p_limit else "Energy")
+    return State(target, (iron, sulfur, water), dom, pom, "Phosphate" if target == p_limit else "Energy",
+                 local_hydrogen(cell, use))
 
 
 def reduce_water(model, kind):
@@ -380,10 +390,12 @@ def check_day(model, states, cycle=None):
         cell.live = state.density * cell.quota
         cell.dom, cell.pom = state.dom, state.pom
         cell.glucose = 0
+        cell.hydrogen = state.hydrogen
         cell.deposits = dict.fromkeys(cell.deposits, 0)
         iron, sulfur, water = state.water
         returned, fe, hs = cell.advance(water, iron, sulfur, False)
         reconcile(cell.live / cell.quota, state.density, "stationary cells")
+        reconcile(cell.hydrogen, state.hydrogen, "stationary hydrogen")
         if cycle is None:
             reconcile(cell.dom, state.dom, "stationary DOM")
             reconcile(cell.pom, state.pom, "stationary POM")
@@ -417,6 +429,7 @@ def perturb(model, states, multiplier):
         cell.detritus = live * RATES.turnover / RATES.processing
         cell.dom, cell.pom = state.dom, state.pom
         cell.initial_carbon = state.dom + state.pom
+        cell.hydrogen = cell.initial_hydrogen = state.hydrogen
         cell.glucose = cell.initial_glucose = cell.initial_deposits = 0
         cell.deposits = dict.fromkeys(cell.deposits, 0)
         for j, fraction in model.bottom[i]:

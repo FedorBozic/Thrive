@@ -430,6 +430,16 @@ public class GameWorld : IArchivable
 
         SetInitialSpeciesProperties(species, workMemory1, workMemory2);
 
+        // Only the original ancestor inherits acetogenesis. Rebuilding an unrelated mutant
+        // from bare cytoplasm must not grant the pathway again after it has been lost.
+        var pathway = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("acetogenesis"),
+            new Hex(0, 0), 0);
+        if (!BacterialSystemLayout.FindSpace(species.Organelles, pathway))
+            throw new InvalidOperationException("No space for the ancestral carbon fixation system");
+
+        species.Organelles.AddFast(pathway, workMemory1, workMemory2);
+        species.OnEdited();
+
         return species;
     }
 

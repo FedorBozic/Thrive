@@ -731,6 +731,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         var environment = SimulationParameters.Instance.ProcessModifiers.Environment;
         float speedFactor = environment.Pigments.Efficiency(process.Process.Pigment, biome, effects);
+        speedFactor *= environment.InhibitionFactor(process.Process, biome, pointInTimeType, effects);
         float efficiency = speedFactor;
 
         if (requireInputCompoundsInBiome)
@@ -1559,6 +1560,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             process.Protein.Factor(processData, biome!, effects);
 
         float environmentModifier = environment.Pigments.Efficiency(processData.Pigment, spectrum, effects);
+        environmentModifier *= environment.InhibitionFactor(processData, biome!, CompoundAmountType.Current, effects);
 
         // This modifies the process overall speed to allow really fast processes to run, for example if there are
         // a ton of one organelle it might consume 100 glucose per go, which might be unlikely for the cell to have

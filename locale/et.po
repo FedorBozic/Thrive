@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 02:42+0100\n"
+"POT-Creation-Date: 2026-12-20 21:05+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Anelle Lisetter Viktoria Rodin <lisete.rodin@gmail.com>\n"
 "Language-Team: Estonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/et/>\n"
@@ -59,6 +59,18 @@ msgstr "Abyss"
 
 msgid "ACCEPT"
 msgstr ""
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Kemosüntees"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Kirjeldus puudub"
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Muudab [thrive:compound type=\"glucose\"][/thrive:compound] tüübiks [thrive:compound type=\"atp\"][/thrive:compound]."
 
 #, fuzzy
 msgid "ACHIEVEMENTS"
@@ -4904,7 +4916,6 @@ msgstr "Organismi statistika"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "Organismi statistika"
 
-#, fuzzy
 msgid "MICROBE_RENEWABLE_SUPPORT"
 msgstr ""
 
@@ -5181,163 +5192,148 @@ msgstr ""
 msgid "MODIFIER_AMBIENT_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_BIOME_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_FERROUS_IRON_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
 msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Vesiniksulfiid"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Lämmastik on valk, mis on võimeline kasutama gaasilist lämmastikku ja rakuenergiat ATP kujul, et toota ammoniaaki, mis on rakkude kasvu peamine toitaine. Seda protsessi nimetatakse anaeroobseks lämmastiku fikseerimiseks. Kuna lämmastik suspendeeritakse otse tsütoplasmas, teostab ümbritsev vedelik teatud glükolüüsi."
 
 msgid "MODIFIER_LIGHT_ANTENNA"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_OXYGEN_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Oksütotsiin"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Metabolosoomid on valkude klastrid, mis on mähitud valgukestesse. Nad on võimelised muutma glükoosi ATP-ks palju suurema kiirusega, kui seda saab teha tsütoplasmas protsessis, mida nimetatakse aeroobseks hingamiseks. Siiski vajab see toimimiseks hapnikku ja madalam hapnikusisaldus keskkonnas aeglustab selle ATP tootmist. Kuna metabolosoomid suspendeeritakse otse tsütoplasmas, teostab ümbritsev vedelik teatud määral glükolüüsi."
+
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PIGMENT_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PRESSURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PRESSURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PUMP_TRANSPORT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_SELF_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_STORED_INPUT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_THERMAL_RESPONSE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_SPEED_DESCRIPTION"
 msgstr ""
 
@@ -5517,6 +5513,9 @@ msgid "MOD_VERSION"
 msgstr "Modifikatsiooni versioon:"
 
 msgid "MOD_VERSION_TOOLTIP"
+msgstr ""
+
+msgid "MOLECULAR_HYDROGEN"
 msgstr ""
 
 #, fuzzy
@@ -6455,11 +6454,9 @@ msgstr ""
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Nii nagu 99% kõigist kunagi eksisteerinud liikidest, on ka teie liik välja surnud. Teised täidavad teie nišši ja arenevad hästi, kuid see pole teie. Teid unustatakse, ebaõnnestunud evolutsioonikatse."
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
 msgstr ""
 
@@ -6778,35 +6775,27 @@ msgstr "Rakuprotsessid"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Laaditud objektide töötlemine"
 
-#, fuzzy
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CAPACITY"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_ADJUSTMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_SPEED_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_DEMAND"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR_NOTE"
 msgstr ""
 
@@ -6814,11 +6803,9 @@ msgstr ""
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "@"
 
-#, fuzzy
 msgid "PROCESS_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_FACTORS_HELP"
 msgstr ""
 
@@ -6826,27 +6813,21 @@ msgstr ""
 msgid "PROCESS_INACTIVE"
 msgstr "Rakuprotsessid"
 
-#, fuzzy
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_INSPECT"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_LIVE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_LIVE_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_MANUAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_NO_CHANGE"
 msgstr ""
 
@@ -6866,34 +6847,27 @@ msgstr "Rakuprotsessid"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Rakuprotsessid"
 
-#, fuzzy
 msgid "PROCESS_PATCH_EFFECTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_POTENTIAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PRODUCTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_REACTION_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr ""
 
 msgid "PROCESS_SOURCE_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SPECIALISATION"
 msgstr ""
 
@@ -6901,7 +6875,6 @@ msgstr ""
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Rakuprotsessid"
 
-#, fuzzy
 msgid "PROCESS_WAITING"
 msgstr ""
 
@@ -6917,23 +6890,18 @@ msgstr "Valgud"
 msgid "PROTEIN_CATALYTIC_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
@@ -8215,7 +8183,6 @@ msgstr "Sysrq"
 msgid "SYSTEM_EXPRESSION"
 msgstr ""
 
-#, fuzzy
 msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 

@@ -211,6 +211,9 @@ public class MarineChemistryTests
     {
         var world = CreateWorld();
         var patch = world.Map.CurrentPatch!;
+
+        // Isolate glycolysis from glucose produced by the ancestral carbon fixation pathway.
+        HydrogenCycle.SetStock(patch, 0);
         var cell = (MicrobeSpecies)world.PlayerSpecies;
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var atp = SimulationParameters.GetCompound(Compound.ATP);
@@ -286,6 +289,7 @@ public class MarineChemistryTests
     public void PartialSystemsPayForExpressedMachineryInBothBalances()
     {
         var world = CreateWorld();
+        SetCytoplasmOnlyAncestor(world);
         var patch = world.Map.CurrentPatch!;
         var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
         var pump = SimulationParameters.Instance.GetOrganelleType("rhodopsin");
@@ -454,12 +458,12 @@ public class MarineChemistryTests
         }
     }
 
-    // With continuous fitness comparisons, seed 122 restores the donor and 103 retains a winning sibling.
-    [TestCase(122, "reference", null)]
-    [TestCase(122, "founders", "Admitted")]
-    [TestCase(103, "founders", "SiblingWon")]
-    [TestCase(102, "founders", null)]
-    public void RestoredDonorCanFundOneSmallPrecursor(int worldSeed, string treatment, string? decision)
+    // With the expanded mutation pool, 122 restores the donor and 109 retains a winning sibling.
+    [TestCase(122, 100, "reference", null)]
+    [TestCase(122, 100, "founders", "Admitted")]
+    [TestCase(109, 100, "founders", "SiblingWon")]
+    [TestCase(102, 25, "founders", null)]
+    public void RestoredDonorCanFundOneSmallPrecursor(int worldSeed, int density, string treatment, string? decision)
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
         {
@@ -467,6 +471,15 @@ public class MarineChemistryTests
             Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
             PreferSunlitWater = true,
         }).GameWorld;
+
+        // Reproduce the original glycolytic donor competition without a second primary energy source.
+        SetCytoplasmOnlyAncestor(world);
+        foreach (var site in world.Map.Patches.Values)
+        {
+            HydrogenCycle.SetStock(site, 0);
+            site.CurrentSnapshot.HydrogenInput = 0;
+        }
+
         EvolutionCalibration.SeedForager(world, "SunlitPump2");
         var patch = world.Map.CurrentPatch!;
 
@@ -477,10 +490,8 @@ public class MarineChemistryTests
         cytoplasm.ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.25f };
         carrier.OnEdited();
 
-        // At the default 25 cells/µL the provisional winner in seed 103 can now fund its
-        // quarter. Increase concentration alone to exercise recovery with a winning sibling.
-        if (worldSeed == 103)
-            patch.UpdateSpeciesSimulationPopulation(carrier, 48);
+        // A larger donor raises the quarter-share threshold for the provisional winner.
+        patch.UpdateSpeciesSimulationPopulation(carrier, density);
 
         var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, 1);
         var run = EvolutionLab.Advance(world, seed, disableThermosynthesis: true, treatment: treatment);
@@ -675,7 +686,8 @@ public class MarineChemistryTests
         AssertThat(ModifyExistingSpecies.DevelopPhototrophy(second, patch, 100, true, out _)).IsNull();
         AssertThat(first.Organelles.Single(o => o.Definition.Innovation == PhototrophicPathway.Pump)
             .Upgrades!.Development).IsEqual(1);
-        AssertThat(parent.Organelles.Count).IsEqual(1);
+        AssertThat(parent.Organelles.Count).IsEqual(2);
+        AssertThat(parent.Organelles.Any(o => o.Definition.InternalName == "acetogenesis")).IsTrue();
     }
 
     [TestCase]
@@ -918,8 +930,10 @@ public class MarineChemistryTests
             var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
             patch.Biome.ModifyLongTermCondition(Compound.Oxygen, default);
             var producer = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
-            producer.Organelles.Add(new OrganelleTemplate(
-                SimulationParameters.Instance.GetOrganelleType("chromatophore"), new Hex(1, 0), 0));
+            var thylakoids = new OrganelleTemplate(
+                SimulationParameters.Instance.GetOrganelleType("chromatophore"), new Hex(0, 0), 0);
+            AssertThat(BacterialSystemLayout.FindSpace(producer.Organelles, thylakoids)).IsTrue();
+            producer.Organelles.Add(thylakoids);
             producer.OnEdited();
             patch.AddSpecies(producer, density);
             new PhotosynthesisProductionEffect(world).OnTimePassed(1, 50000000);
@@ -1043,6 +1057,13 @@ public class MarineChemistryTests
         AssertThat(HabitatWater.Source(BiomeType.Epipelagic, 0).Sulfide).IsEqual(0.0);
         AssertThat(HabitatWater.Delivery(BiomeType.Vents, BiomeType.Seafloor)).IsEqual(0.001);
         AssertThat(HabitatWater.Delivery(BiomeType.Seafloor, BiomeType.Vents)).IsEqual(1.0);
+    }
+
+    private static void SetCytoplasmOnlyAncestor(GameWorld world)
+    {
+        var cell = (MicrobeSpecies)world.PlayerSpecies;
+        cell.Organelles.Remove(cell.Organelles.Single(o => o.Definition.InternalName == "acetogenesis"));
+        cell.OnEdited();
     }
 
     private static GameWorld CreateWorld()

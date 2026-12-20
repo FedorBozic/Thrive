@@ -11,6 +11,8 @@ public sealed class ProcessEnvironmentModifiers
     private readonly ThermalOptimum thermal;
     private readonly NormalizedSaturation antenna;
     private readonly SaturatingFraction iron;
+    private readonly SaturatingFraction hydrogen;
+    private readonly Inhibition oxygen;
     private readonly SaturatingBonus pump;
 
     internal ProcessEnvironmentModifiers(ProcessModifierRegistry.Bindings bindings)
@@ -22,6 +24,10 @@ public sealed class ProcessEnvironmentModifiers
         thermal = bindings.Bind<ThermalOptimum>("thermalResponse", ProcessModifierSource.Heat,
             ProcessModifierTarget.ProcessSpeed);
         antenna = bindings.Bind<NormalizedSaturation>("lightAntenna", ProcessModifierSource.Sunlight,
+            ProcessModifierTarget.ProcessSpeed);
+        hydrogen = bindings.Bind<SaturatingFraction>("hydrogenSupply", ProcessModifierSource.DissolvedHydrogen,
+            ProcessModifierTarget.ProcessSpeed);
+        oxygen = bindings.Bind<Inhibition>("oxygenInhibition", ProcessModifierSource.OxygenInhibition,
             ProcessModifierTarget.ProcessSpeed);
         iron = bindings.Bind<SaturatingFraction>("ferrousIronSupply", ProcessModifierSource.DissolvedIron,
             ProcessModifierTarget.PatchProduction);
@@ -61,6 +67,7 @@ public sealed class ProcessEnvironmentModifiers
         List<ProcessModifierEffect>? effects = null)
     {
         float factor = Pigments.Efficiency(process.Pigment, biome, effects);
+        factor *= InhibitionFactor(process, biome, amountType, effects);
         foreach (var input in process.Inputs)
         {
             if (!input.Key.IsEnvironmental)
@@ -72,6 +79,19 @@ public sealed class ProcessEnvironmentModifiers
         }
 
         return factor;
+    }
+
+    public float InhibitionFactor(BioProcess process, IBiomeConditions biome, CompoundAmountType amountType,
+        List<ProcessModifierEffect>? effects = null)
+    {
+        if (!process.ModifierLinks.OxygenInhibition)
+            return 1;
+
+        biome.TryGetCompound(Compound.Oxygen, amountType, out var gas);
+        float rate = oxygen.Evaluate(gas.Ambient);
+        effects?.Add(new ProcessModifierEffect(oxygen.Definition, gas.Ambient, rate, Compound.Oxygen,
+            oxygen.HalfSaturation));
+        return rate;
     }
 
     /// <summary>
@@ -87,6 +107,17 @@ public sealed class ProcessEnvironmentModifiers
             definition = thermal.Definition;
             rate = thermal.Evaluate(available);
             requirement = thermal.Optimum;
+        }
+        else if (compound == Compound.Hydrogen && process.ModifierLinks.HydrogenSupply)
+        {
+            definition = hydrogen.Definition;
+            requirement = hydrogen.HalfSaturation;
+            rate = hydrogen.Evaluate(available);
+        }
+        else if (compound == Compound.Carbondioxide && process.ModifierLinks.HydrogenSupply)
+        {
+            // Extra inorganic carbon cannot compensate for a shortage of electron donors.
+            rate = System.Math.Min(1, available / requirement);
         }
         else if (compound == Compound.Sunlight && process.ModifierLinks.LightAntenna)
         {

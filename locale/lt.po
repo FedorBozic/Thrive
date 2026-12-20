@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 02:42+0100\n"
+"POT-Creation-Date: 2026-12-20 21:05+0100\n"
 "PO-Revision-Date: 2026-05-11 14:00+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -48,6 +48,18 @@ msgstr "Bedugnė"
 
 msgid "ACCEPT"
 msgstr "Patvirtinti"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Chemosintezė"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Chitinazė leidžia ląstelei suardyti chitino membraną. Kiekvienas papildymas didina veiksmingumą."
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Padidina didelių ląstelių sukimosi greitį."
 
 msgid "ACHIEVEMENTS"
 msgstr "Pasiekimai"
@@ -4515,7 +4527,6 @@ msgstr ""
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "Tam, kad atrakinti redaktorių ir dauginimąsi tau reikės surinkti [thrive:compound type=\"ammonia\"][/thrive:compound] (Oranžinis Debesis) ir [thrive:compound type=\"phosphates\"][/thrive:compound] (Purpurinis Debesis)."
 
-#, fuzzy
 msgid "MICROBE_RENEWABLE_SUPPORT"
 msgstr ""
 
@@ -4697,159 +4708,147 @@ msgstr ""
 msgid "MODIFIER_AMBIENT_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_BIOME_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_FERROUS_IRON_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
 msgstr ""
+
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Chitinazė leidžia ląstelei suardyti chitino membraną. Kiekvienas papildymas didina veiksmingumą."
 
 msgid "MODIFIER_LIGHT_ANTENNA"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_OXYGEN_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
 msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Mikroorganizmo būsena"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Elemento aprašymas:"
 
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_OXYGEN_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PIGMENT_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PRESSURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PRESSURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PUMP_TRANSPORT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_SELF_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_STORED_INPUT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_THERMAL_RESPONSE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_SPEED_DESCRIPTION"
 msgstr ""
 
@@ -5027,6 +5026,9 @@ msgid "MOD_VERSION"
 msgstr ""
 
 msgid "MOD_VERSION_TOOLTIP"
+msgstr ""
+
+msgid "MOLECULAR_HYDROGEN"
 msgstr ""
 
 msgid "MONITOR_AUTO"
@@ -5841,11 +5843,9 @@ msgstr ""
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr ""
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
 msgstr ""
 
@@ -6142,18 +6142,15 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Apdorojami įkrauti objektai"
 
-#, fuzzy
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
 msgid "PROCESS_CAPACITY"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_ADJUSTMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_SPEED"
 msgstr ""
 
@@ -6163,22 +6160,18 @@ msgstr ""
 msgid "PROCESS_DEMAND"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR_NOTE"
 msgstr ""
 
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_FACTORS_HELP"
 msgstr ""
 
@@ -6188,14 +6181,12 @@ msgstr ""
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_INSPECT"
 msgstr ""
 
 msgid "PROCESS_LIVE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_LIVE_NOTE"
 msgstr ""
 
@@ -6227,42 +6218,33 @@ msgstr ""
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_EFFECTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_POTENTIAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PRODUCTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_REACTION_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SOURCE_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SPECIALISATION"
 msgstr ""
 
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_WAITING"
 msgstr ""
 
@@ -6278,23 +6260,18 @@ msgstr ""
 msgid "PROTEIN_CATALYTIC_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
@@ -7462,7 +7439,6 @@ msgstr ""
 msgid "SYSTEM_EXPRESSION"
 msgstr ""
 
-#, fuzzy
 msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 

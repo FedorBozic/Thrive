@@ -269,6 +269,21 @@
     },
     "IconPath": "res://assets/textures/gui/bevel/Luciferase.svg"
   },
+  "hydrogen": {
+    "Name": "MOLECULAR_HYDROGEN",
+    "Volume": 1,
+    "IsCloud": false,
+    "IsEnvironmental": true,
+    "CanBeDistributed": false,
+    "CanBeInitialCompound": false,
+    "Colour": {
+      "r": 0.64,
+      "g": 0.88,
+      "b": 0.94
+    },
+    "IconPath": "res://assets/textures/gui/bevel/Hydrogen.png",
+    "Unit": "\u00B5M"
+  },
   "dissolvedOrganicMatter": {
     "Name": "DISSOLVED_ORGANIC_MATTER",
     "Volume": 1,

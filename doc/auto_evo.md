@@ -419,6 +419,33 @@ particles and imports become eligible next interval. Snapshot version 5
 persists the assessment and reactive stock. Earlier saves start unassessed
 with an empty reactive pool.
 
+##### Dissolved hydrogen and acetogenesis
+
+New LUCA cells inherit a removable acetogenesis system alongside cytoplasmic glycolysis.
+The process uses H₂ and CO₂. Glucose represents assimilated carbon that can fuel glycolysis.
+This is a simplified Wood–Ljungdahl pathway. It produces no free ATP award in addition to the
+glycolysis budget. The existing hydrogenase system still ferments sugar. Neither system
+requires the other. The two process modifiers use a half-saturation of 0.025 µM H₂ and
+half-inhibition at an oxygen fraction of 0.005. Excess CO₂ cannot replace a missing donor.
+
+`HydrogenCycle` stores H₂ as dissolved µM (pmol/µL) in the patch, separate from atmospheric
+fractions, sulfide and the Heat niche. The geological input in pmol/µL per representative
+day starts at 0.12 for vents, 0.006 for one spring-fed tide pool, 0.00012 for other pools
+and 0.00001 for epipelagic water. Geological activity and a deterministic local factor
+modify these values. The map has the same spring regardless of where life starts.
+Escape, oxidation and conservative neighbour exchange affect both the stock ledger and
+the habitat calculation. Initial stock is local input divided by local loss before mixing.
+
+All consumers share the same mobile 18% of the opening stock. Only awarded production
+withdraws H₂. The ordinary producer fraction (10%) enters the existing dissolved organic
+reservoir as a proxy for released carbon including acetate. It has no second food award.
+The local renewal solver uses six H₂ per retained carbon equivalent before correcting
+for exudation. Its resource share limits both primary production and the associated
+organic release. The game commits actual withdrawals once per population interval.
+Daily supply, yield, response curves and the conversion of 2400 energy units per µM
+are model assumptions. A representative day estimates support within an interval.
+It does not integrate every day in 50 million years.
+
 ##### Hydrothermal energy
 
 Thermosynthesis remains a speculative, non-LAWK pathway. The existing cell

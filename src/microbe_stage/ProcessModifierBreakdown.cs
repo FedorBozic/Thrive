@@ -27,4 +27,5 @@ public readonly record struct ProcessModifierEffect(ProcessModifierDefinition De
 /// <summary>
 ///   Resolved once for each process. The default reaction only uses common modifiers.
 /// </summary>
-internal readonly record struct ProcessModifierLinks(bool LightAntenna, bool DissolvedIron, bool PumpTransport);
+internal readonly record struct ProcessModifierLinks(bool LightAntenna, bool DissolvedIron, bool PumpTransport,
+    bool HydrogenSupply, bool OxygenInhibition);

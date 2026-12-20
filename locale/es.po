@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 02:42+0100\n"
+"POT-Creation-Date: 2026-12-20 21:05+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: Pedri17 <pedrojalda@gmail.com>\n"
 "Language-Team: Spanish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es/>\n"
@@ -48,6 +48,18 @@ msgstr "Abisopelágico"
 
 msgid "ACCEPT"
 msgstr "Aceptar"
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Quimiosíntesis"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Las actomiosinas son estructuras musculares simples que las colonias celulares pueden emplear para desplazarse de forma más eficaz en una dirección o para rotar. No están disponibles para membranas de tipo pared, ya que dependen de la flexión de la colonia para funcionar. Como resultado de ello, son más efectivas cuando hay una sola por célula, pero muchas células de la colonia tienen este orgánulo."
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Aumenta la velocidad de movimiento base y la tasa de rotación de la colonia celular."
 
 msgid "ACHIEVEMENTS"
 msgstr "Logros"
@@ -4579,7 +4591,6 @@ msgstr "  Estadísticas del Organismo"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "  Estadísticas del Organismo"
 
-#, fuzzy
 msgid "MICROBE_RENEWABLE_SUPPORT"
 msgstr ""
 
@@ -4818,165 +4829,148 @@ msgstr "Rotar la vista estratégica cuando el cursor esté en el limite de la pa
 msgid "MODIFIER_AMBIENT_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_BIOME_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_FERROUS_IRON_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
 msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Ácido Sulfhídrico"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Fermenta [thrive:compound type=\\\"glucose\\\"][/thrive:compound] para ganar energía y produce derivados como Hidrógeno. Más efectivo con bajos niveles de [thrive:compound type=\\\"oxygen\\\"][/thrive:compound] que las metabolosomas. Muchos organismos en ambientes anóxicos las utilizan como fuente primaria de energía."
 
 msgid "MODIFIER_LIGHT_ANTENNA"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_OXYGEN_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Síntesis de OxiToxi"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Los metabolosomas son aglomeraciones de proteínas envueltas en cápsides. Pueden convertir la [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"atp\"][/thrive:compound] de forma mucho más eficiente que el citoplasma en un proceso llamado [b]respiración aeróbica[/b]. Sin embargo, requiere [thrive:compound type=\"oxygen\"][/thrive:compound] para funcionar, y niveles bajos de [thrive:compound type=\"oxygen\"][/thrive:compound] en el ambiente causarán la ralentización de su producción de [thrive:compound type=\"atp\"][/thrive:compound]. Como los metabolosomas están directamente suspendidos en el citoplasma, este fluido realiza la [b]glucólisis[/b]."
+
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PIGMENT_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PUMP_TRANSPORT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_SELF_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_STORED_INPUT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_THERMAL_RESPONSE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_SPEED_DESCRIPTION"
 msgstr ""
 
@@ -5157,6 +5151,9 @@ msgid "MOD_VERSION"
 msgstr "Versión:"
 
 msgid "MOD_VERSION_TOOLTIP"
+msgstr ""
+
+msgid "MOLECULAR_HYDROGEN"
 msgstr ""
 
 #, fuzzy
@@ -6072,11 +6069,9 @@ msgstr ""
 "Tu especie se ha extinguido en esta zona.\n"
 "Pero este no es el final, ¡puedes elegir otra zona y continuar allí!"
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
 msgstr ""
 
@@ -6400,35 +6395,27 @@ msgstr "Procesos celulares"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Procesando objetos cargados"
 
-#, fuzzy
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CAPACITY"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_ADJUSTMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_SPEED_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_DEMAND"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR_NOTE"
 msgstr ""
 
@@ -6436,11 +6423,9 @@ msgstr ""
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "@"
 
-#, fuzzy
 msgid "PROCESS_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_FACTORS_HELP"
 msgstr ""
 
@@ -6448,27 +6433,21 @@ msgstr ""
 msgid "PROCESS_INACTIVE"
 msgstr "Procesos celulares"
 
-#, fuzzy
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_INSPECT"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_LIVE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_LIVE_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_MANUAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_NO_CHANGE"
 msgstr ""
 
@@ -6488,35 +6467,27 @@ msgstr "Procesos celulares"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Procesos celulares"
 
-#, fuzzy
 msgid "PROCESS_PATCH_EFFECTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_POTENTIAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PRODUCTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_REACTION_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SOURCE_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SPECIALISATION"
 msgstr ""
 
@@ -6524,7 +6495,6 @@ msgstr ""
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Procesos celulares"
 
-#, fuzzy
 msgid "PROCESS_WAITING"
 msgstr ""
 
@@ -6540,23 +6510,18 @@ msgstr "Proteínas"
 msgid "PROTEIN_CATALYTIC_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
@@ -7795,7 +7760,6 @@ msgstr "SysRq"
 msgid "SYSTEM_EXPRESSION"
 msgstr ""
 
-#, fuzzy
 msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 

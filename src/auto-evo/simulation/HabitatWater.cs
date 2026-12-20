@@ -14,6 +14,7 @@ internal sealed class HabitatWater
 
     private readonly double[][] iron;
     private readonly double[][] sulfide;
+    private readonly double[][] hydrogen;
     private readonly double[][] phosphate;
     private readonly double[][] work;
     private readonly bool[] saturated;
@@ -23,6 +24,7 @@ internal sealed class HabitatWater
         int count = patches.Length;
         iron = Matrix(count);
         sulfide = Matrix(count);
+        hydrogen = Matrix(count);
         phosphate = Matrix(count);
         work = Matrix(count);
         saturated = new bool[count];
@@ -41,6 +43,8 @@ internal sealed class HabitatWater
             phosphate[i][count] = Supply(Compound.Phosphates, settings.PhosphatesLevel, source.Phosphate);
             iron[i][i] = source.Flush + 0.00001 + 0.01 * oxygen.Ambient;
             sulfide[i][i] = source.Flush + 0.03;
+            hydrogen[i][count] = patch.CurrentSnapshot.HydrogenInput;
+            hydrogen[i][i] = HydrogenCycle.Loss(patch);
             phosphate[i][i] = 0.000001 + (patch.BiomeType == BiomeType.Vents ? 0 : source.Flush);
 
             foreach (var neighbour in patch.Adjacent.OrderBy(p => p.ID))
@@ -50,6 +54,8 @@ internal sealed class HabitatWater
                 iron[i][j] = sulfide[i][j] = phosphate[i][j] = -rate;
                 iron[i][i] += rate;
                 sulfide[i][i] += rate;
+                hydrogen[i][j] = -HydrogenCycle.Exchange(patch, neighbour);
+                hydrogen[i][i] -= hydrogen[i][j];
                 phosphate[i][i] += rate;
             }
 
@@ -123,8 +129,21 @@ internal sealed class HabitatWater
 
     public void SolveMinerals(HabitatBalance.Diet[] diets, double[] returned, double[] ferrous, double[] sulfur)
     {
-        Solve(iron, diets, returned, ferrous);
-        Solve(sulfide, diets, null, sulfur);
+        Solve(iron, diets, returned, ferrous, static d => d.Iron);
+        Solve(sulfide, diets, null, sulfur, static d => d.Sulfide);
+    }
+
+    public void SolveHydrogen(HabitatBalance.Diet[] diets, double[] result)
+    {
+        // Skip the extra matrix solve when no one is using this source.
+        foreach (var diet in diets)
+        {
+            if (diet.Hydrogen <= 0)
+                continue;
+
+            Solve(hydrogen, diets, null, result, static d => d.Hydrogen);
+            return;
+        }
     }
 
     public double PhosphateLimit(int index, HabitatBalance.Diet[] diets)
@@ -210,7 +229,8 @@ internal sealed class HabitatWater
 
     // Start with exposure-limited harvest. Capping a saturated consumer can only raise
     // concentrations elsewhere. Each repeat permanently fixes at least one additional row.
-    private void Solve(double[][] source, HabitatBalance.Diet[] diets, double[]? returned, double[] result)
+    private void Solve(double[][] source, HabitatBalance.Diet[] diets, double[]? returned, double[] result,
+        Func<HabitatBalance.Diet, double> demand)
     {
         int count = diets.Length;
         Array.Clear(saturated);
@@ -224,7 +244,7 @@ internal sealed class HabitatWater
                 Array.Copy(source[i], row, count + 1);
                 row[count] += returned?[i] ?? 0;
                 var cell = diets[i];
-                double request = returned == null ? cell.Sulfide : cell.Iron;
+                double request = demand(cell);
                 if (saturated[i])
                 {
                     row[count] -= request * cell.Use;
@@ -239,7 +259,7 @@ internal sealed class HabitatWater
             for (int i = 0; i < count; ++i)
             {
                 result[i] = Math.Max(0, work[i][count]);
-                double draw = returned == null ? diets[i].Sulfide : diets[i].Iron;
+                double draw = demand(diets[i]);
                 if (!saturated[i] && draw > 0 && result[i] * ResourceSupply.MobileFraction > draw)
                 {
                     saturated[i] = true;

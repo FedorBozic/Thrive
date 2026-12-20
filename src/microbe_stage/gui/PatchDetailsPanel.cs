@@ -92,6 +92,7 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
     private Label nitrogenLabel = null!;
     private Label co2Label = null!;
     private Label otherCompoundLabel = null!;
+    private Label hydrogenLabel = null!;
     private Label hydrogenSulfideLabel = null!;
     private Label ammoniaLabel = null!;
     private Label glucoseLabel = null!;
@@ -104,6 +105,7 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
     private TextureRect temperatureSituation = null!;
     private TextureRect pressureSituation = null!;
     private TextureRect lightSituation = null!;
+    private TextureRect hydrogenSituation = null!;
     private TextureRect hydrogenSulfideSituation = null!;
     private TextureRect glucoseSituation = null!;
     private TextureRect ironSituation = null!;
@@ -271,6 +273,10 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
         otherCompoundLabel = otherCompoundBase.GetNode<Label>(labelPath);
 
         // Compounds list
+        var hydrogenBase = compoundsContainer.GetItem<Control>("Hydrogen");
+        hydrogenLabel = hydrogenBase.GetNode<Label>(labelPath);
+        hydrogenSituation = hydrogenBase.GetNode<TextureRect>(situation);
+
         hydrogenSulfideLabel = null!;
         var hydrogenSulfideBase = compoundsContainer.GetItem<Control>("HydrogenSulfide");
         hydrogenSulfideLabel = hydrogenSulfideBase.GetNode<Label>(labelPath);
@@ -413,6 +419,9 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
         }
 
         // Compounds
+        hydrogenLabel.Text = unitFormat.FormatSafe(
+            GetCompoundAmount(SelectedPatch, Compound.Hydrogen).ToString("G3", CultureInfo.CurrentCulture),
+            SimulationParameters.Instance.GetCompoundDefinition(Compound.Hydrogen).Unit);
         hydrogenSulfideLabel.Text =
             Math.Round(GetCompoundAmount(SelectedPatch, Compound.Hydrogensulfide),
                 Constants.PATCH_CONDITIONS_COMPOUND_DISPLAY_DECIMALS).ToString(CultureInfo.CurrentCulture);
@@ -532,6 +541,14 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
         {
             lightSituation.Texture = null;
         }
+
+        nextCompound = GetCompoundAmount(SelectedPatch, Compound.Hydrogen);
+        hydrogenSituation.Texture = nextCompound.CompareTo(GetCompoundAmount(CurrentPatch, Compound.Hydrogen)) switch
+        {
+            > 0 => increaseIcon,
+            < 0 => decreaseIcon,
+            _ => null,
+        };
 
         nextCompound = GetCompoundAmount(SelectedPatch, Compound.Hydrogensulfide);
 

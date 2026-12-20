@@ -128,6 +128,15 @@ internal sealed class HabitatBalance
                 diet.IronCapacity += energy * conversion;
                 resident.Iron += energy * conversion;
             }
+            else if (source.Compound == Compound.Hydrogen)
+            {
+                // Two H₂ per fixed carbon plus an allowance for energy conservation.
+                // The six-to-one total is a model yield, not reaction stoichiometry.
+                diet.Hydrogen += energy * carbon * 6 / Retained;
+                diet.HydrogenCapacity += energy * conversion;
+                resident.Hydrogen += energy * conversion;
+                diet.HydrogenProduction += energy;
+            }
             else if (source.Compound == Compound.Hydrogensulfide)
             {
                 diet.Sulfide += energy * carbon / (0.465 * Retained);
@@ -154,7 +163,7 @@ internal sealed class HabitatBalance
     /// </summary>
     public void Refine(GameWorld world, RunResults results, bool disablePlumes)
     {
-        if (!diets.Values.Any(d => d.Independent + d.IronCapacity + d.SulfideCapacity > 0))
+        if (!diets.Values.Any(d => d.Independent + d.IronCapacity + d.SulfideCapacity + d.HydrogenCapacity > 0))
             return;
 
         long start = Stopwatch.GetTimestamp();
@@ -311,12 +320,14 @@ internal sealed class HabitatBalance
         var rates = new OrganicReservoir.Rates(0.1, 0.025, 0.075, 0, OrganicReservoir.Reference.Sinking);
         var iron = new double[sites.Length];
         var sulfide = new double[sites.Length];
+        var hydrogen = new double[sites.Length];
         var ferric = new double[sites.Length];
         var oxidised = new double[sites.Length];
         var returned = new double[sites.Length];
         for (int step = 1; step <= 1024; ++step)
         {
             water.SolveMinerals(active, returned, iron, sulfide);
+            water.SolveHydrogen(active, hydrogen);
             bool stable = true;
             for (int i = 0; i < sites.Length; ++i)
             {
@@ -328,6 +339,7 @@ internal sealed class HabitatBalance
                 var food = opening[id];
                 cell.IronShare = Share(iron[i] * ResourceSupply.MobileFraction, cell.Iron);
                 cell.SulfurShare = Share(sulfide[i] * ResourceSupply.MobileFraction, cell.Sulfide);
+                cell.HydrogenShare = Share(hydrogen[i] * ResourceSupply.MobileFraction, cell.Hydrogen);
                 cell.SolubleShare = Share(food.Dissolved * DissolvedOrganicPressure.AccessibleFraction,
                     cell.Dissolved);
                 cell.ParticleShare = Share(food.Particulate * ParticulateOrganicPressure.HydrolysableFraction,
@@ -335,7 +347,7 @@ internal sealed class HabitatBalance
 
                 double maximum = cell.Independent + cell.IronShare * cell.IronCapacity +
                     cell.SulfurShare * cell.SulfideCapacity + cell.SolubleShare * cell.DissolvedCapacity +
-                    cell.ParticleShare * cell.ParticleCapacity;
+                    cell.ParticleShare * cell.ParticleCapacity + cell.HydrogenShare * cell.HydrogenCapacity;
                 double eaten = 0;
                 foreach (var prey in cell.Prey.Values)
                 {
@@ -357,7 +369,7 @@ internal sealed class HabitatBalance
                 double soluble = OrganicMatterFlux.Reference.Soluble * debris;
                 releases[id] = new OrganicReservoir.Stock(soluble, debris - soluble);
                 double primary = cell.Primary + cell.PhotoIron * cell.IronShare +
-                    cell.SulfurProduction * cell.SulfurShare;
+                    cell.SulfurProduction * cell.SulfurShare + cell.HydrogenProduction * cell.HydrogenShare;
                 double exuded = use * primary * ResourceSupply.ExudationFraction /
                     (Retained * ResourceSupply.EnergyPerBiomass);
                 consumption[id] = Math.Min(food.Dissolved * DissolvedOrganicPressure.AccessibleFraction,
@@ -422,6 +434,7 @@ internal sealed class HabitatBalance
         public double Independent;
         public double Iron;
         public double Sulfide;
+        public double Hydrogen;
         public double Dissolved;
         public double Particles;
         public double Glucose;
@@ -438,10 +451,14 @@ internal sealed class HabitatBalance
         public double Quota;
         public double Iron;
         public double Sulfide;
+        public double Hydrogen;
         public double Dissolved;
         public double Particles;
         public double IronCapacity;
         public double SulfideCapacity;
+        public double HydrogenCapacity;
+        public double HydrogenProduction;
+        public double HydrogenShare;
         public double DissolvedCapacity;
         public double ParticleCapacity;
         public double PhotoIron;
@@ -463,7 +480,8 @@ internal sealed class HabitatBalance
         public bool CanRefine => Density > 1e-12 && !Residents.Values.Any(r => r.Glucose > 0);
 
         public HabitatSupport Support => Cells > 0 ?
-            new HabitatSupport(true, Density, IronShare, SulfurShare, SolubleShare, ParticleShare, PhosphateShare) :
+            new HabitatSupport(true, Density, IronShare, SulfurShare, SolubleShare, ParticleShare, PhosphateShare,
+                HydrogenShare) :
             default;
 
         // Resolve each diet only once, after the entire network has converged. Preserve the same
@@ -474,7 +492,8 @@ internal sealed class HabitatBalance
             foreach (var (identity, resident) in Residents)
             {
                 double target = resident.Independent + resident.Iron * IronShare + resident.Sulfide * SulfurShare +
-                    resident.Dissolved * SolubleShare + resident.Particles * ParticleShare;
+                    resident.Dissolved * SolubleShare + resident.Particles * ParticleShare +
+                    resident.Hydrogen * HydrogenShare;
                 foreach (var (species, capacity) in resident.Hunts)
                 {
                     var prey = Prey[species];

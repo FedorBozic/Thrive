@@ -536,6 +536,13 @@ public class Patch : IArchivable
                 return GetAmbientCompoundInSnapshot(snapshot, compound, CompoundAmountType.Biome) * 100;
             }
 
+            case Compound.Hydrogen:
+            {
+                // Dissolved concentration in µM. Local geology supplies it after template generation.
+                var source = amountType == CompoundAmountType.Template ? CompoundAmountType.Biome : amountType;
+                return snapshot.Biome.TryGetCompound(compound, source, out var hydrogen) ? hydrogen.Ambient : 0;
+            }
+
             case Compound.Radiation:
                 return GetTotalChunkCompoundAmountInSnapshot(snapshot, compound);
             case Compound.Iron:
@@ -859,7 +866,7 @@ public class Patch : IArchivable
 /// </summary>
 public class PatchSnapshot : ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 7;
+    public const ushort SERIALIZATION_VERSION = 8;
 
     // Iron stock units deposited by photoferrotrophs in this interval.
     public double FerricPrecipitate;
@@ -880,6 +887,7 @@ public class PatchSnapshot : ICloneable, IArchivable
 
     // Reactive Fe(III) in pmol/µL, separate from this interval's photo-oxidation event.
     internal double ReactiveFerric;
+    internal double HydrogenInput;
     internal HabitatSupport Support;
 
     public PatchSnapshot(BiomeConditions biome, string? background)
@@ -922,7 +930,8 @@ public class PatchSnapshot : ICloneable, IArchivable
             ReactiveFerric = version < 5 ? 0 : reader.ReadDouble(),
             Support = version < 5 ? default :
                 new HabitatSupport(reader.ReadBool(), reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble(),
-                    reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble()),
+                    reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble()),
+            HydrogenInput = reader.ReadDouble(),
         };
 
         return snapshot;
@@ -948,6 +957,8 @@ public class PatchSnapshot : ICloneable, IArchivable
         writer.Write(Support.Dissolved);
         writer.Write(Support.Particulate);
         writer.Write(Support.Phosphate);
+        writer.Write(Support.Hydrogen);
+        writer.Write(HydrogenInput);
     }
 
     public void ReplaceSpecies(Species old, Species newSpecies)
@@ -976,6 +987,7 @@ public class PatchSnapshot : ICloneable, IArchivable
             OrganicMatter = OrganicMatter,
             FerricPrecipitate = FerricPrecipitate,
             ReactiveFerric = ReactiveFerric,
+            HydrogenInput = HydrogenInput,
             Support = Support,
             SpeciesInPatch = new Dictionary<Species, double>(SpeciesInPatch),
             RecordedSpeciesInfo = new Dictionary<Species, SpeciesInfo>(RecordedSpeciesInfo),

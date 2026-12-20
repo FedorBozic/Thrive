@@ -35,6 +35,8 @@ class Yields(NamedTuple):
     def demand(self, pathway):
         """pmol donor per reference cell-day of replacement production at constant biomass."""
         carbon = self.carbon_fg / FG_PER_PMOL_C * RATES.turnover
+        if pathway == "hydrogen":
+            return carbon * 6 / RETAINED
         if pathway == "sulfide":
             return carbon / (RETAINED * self.carbon_per_sulfide)
         if pathway == "ironLight":
@@ -59,6 +61,8 @@ class MineralCost:
         patch = cohort["Patch"]
         mass = self.mass[patch, cohort["ID"], cohort["Founder"]]
         factor = self.units[patch] * (self.yields.deposit_scale if solid else 1)
+        if pathway == "hydrogen":
+            factor = 1  # The game already stores dissolved H₂ in pmol/µL.
         requested = self.yields.demand(pathway) * cells * mass
         if not math.isfinite(requested) or requested <= 0 or not math.isfinite(factor) or factor <= 0:
             raise ValueError("Invalid mineral conversion")

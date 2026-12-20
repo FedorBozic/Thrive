@@ -412,6 +412,39 @@
     "EndosymbiosisUnlocks": "mitochondrion",
     "EquivalentInSpecializationTo": "mitochondrion"
   },
+  "acetogenesis": {
+    "MPCost": 50,
+    "InitialComposition": {
+      "ammonia": 2,
+      "phosphates": 1
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {
+      "acetogenesis": 1
+    },
+    "Components": {
+      "Storage": {
+        "Capacity": 0.25
+      }
+    },
+    "Density": 1100,
+    "Graphics": {
+      "ScenePath": "res://assets/models/organelles/Hydrogenase.tscn"
+    },
+    "Name": "ACETOGENESIS",
+    "Description": "ACETOGENESIS_DESCRIPTION",
+    "ProcessesDescription": "ACETOGENESIS_PROCESSES_DESCRIPTION",
+    "ProductionColour": "#73cbbf",
+    "ConsumptionColour": "#d0a276",
+    "IconPath": "res://assets/textures/gui/bevel/Hydrogen.png",
+    "EditorButtonGroup": "Protein",
+    "EditorButtonOrder": 4
+  },
   "hydrogenase": {
     "MPCost": 45,
     "InitialComposition": {

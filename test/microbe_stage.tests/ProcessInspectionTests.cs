@@ -137,15 +137,17 @@ public class ProcessInspectionTests
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
         var species = (MicrobeSpecies)world.PlayerSpecies;
-        species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("photoferrotrophy"),
-            new Hex(1, 0), 0)
+        var pathway = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("photoferrotrophy"),
+            new Hex(0, 0), 0)
         {
             ModifiableUpgrades = new OrganelleUpgrades
             {
                 Protein = new ProteinAdaptation(4, -2, 2, 20, 7.4f),
                 Expression = 1.3f,
             },
-        });
+        };
+        AssertThat(BacterialSystemLayout.FindSpace(species.Organelles, pathway)).IsTrue();
+        species.Organelles.Add(pathway);
         species.OnEdited();
         var cache = new SimulationCache(world.WorldSettings);
         foreach (var patch in world.Map.Patches.Values)

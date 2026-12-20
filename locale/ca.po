@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 02:42+0100\n"
+"POT-Creation-Date: 2026-12-20 21:05+0100\n"
 "PO-Revision-Date: 2026-11-14 12:20+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Catalan <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ca/>\n"
@@ -50,6 +50,18 @@ msgstr "Zona abissal"
 
 msgid "ACCEPT"
 msgstr ""
+
+#, fuzzy
+msgid "ACETOGENESIS"
+msgstr "Quimiosíntesi"
+
+#, fuzzy
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "Falta una descripció"
+
+#, fuzzy
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Transforma [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"atp\"][/thrive:compound]."
 
 #, fuzzy
 msgid "ACHIEVEMENTS"
@@ -4760,7 +4772,6 @@ msgstr "Estadístiques de la Cèl·lula"
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr "Estadístiques de la Cèl·lula"
 
-#, fuzzy
 msgid "MICROBE_RENEWABLE_SUPPORT"
 msgstr ""
 
@@ -5015,163 +5026,148 @@ msgstr ""
 msgid "MODIFIER_AMBIENT_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_AMBIENT_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_BIOME_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_BIOME_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_FERROUS_IRON_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
 msgstr ""
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Àcid Sulfhídric"
+
+#, fuzzy
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "La Nitrogenasa és una proteïna capaç de produïr Amoníac, nutrient bàsic per al desenvolupament i reproducció de les cèl·lules, mitjançant Nitrogen i mol·lècules d'ATP. Aquest procés s'anomena Fixació de Nitrogen Anaeròbica. Com que la Nitrogenasa està suspesa en el Citoplasma, aquest fluid duu a terme una certa Glicòlisi."
 
 msgid "MODIFIER_LIGHT_ANTENNA"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_LIGHT_ANTENNA_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OUTPUT_SPACE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_OXYGEN_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Síntesi de les toxines OxyToxy"
+
+#, fuzzy
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Els Metabolosomes són cúmuls de proteïnes embolcallades per una membrana de proteïnes. Transformen la Glucosa en ATP mitjançant la Respiració Aeròbica, de manera més ràpida i eficient que el Citoplasma. No obstant, necessita grans quantitats d'Oxigen atmosfèric per funcionar amb eficàcia, i nivells d'Oxigen més baixos en reduïran la velocitat de producció d'ATP. Com que els Metabolosomes estan suspesos en el Citoplasma, el fluid que els envolta duu a terme una certa glicòlisi."
+
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_OXYGEN_SPEED_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PIGMENT_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PIGMENT_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PRESSURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PRESSURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PRESSURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_PUMP_TRANSPORT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_PUMP_TRANSPORT_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_SELF_SUPPLY"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_SELF_SUPPLY_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_STORED_INPUT"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_STORED_INPUT_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_TEMPERATURE_SPEED_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_THERMAL_RESPONSE"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_THERMAL_RESPONSE_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_HEALTH"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_HEALTH_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_RESISTANCE_COST"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_UV_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "MODIFIER_UV_SPEED_DESCRIPTION"
 msgstr ""
 
@@ -5349,6 +5345,9 @@ msgid "MOD_VERSION"
 msgstr "Versió del Mod:"
 
 msgid "MOD_VERSION_TOOLTIP"
+msgstr ""
+
+msgid "MOLECULAR_HYDROGEN"
 msgstr ""
 
 #, fuzzy
@@ -6275,11 +6274,9 @@ msgstr ""
 "La teva espècie s'ha extingit en aquest ecosistema.\n"
 "Però encara no s'ha acabat, encara pots seleccionar un nou ecosistema per a jugar-hi!"
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
 msgstr ""
 
@@ -6597,35 +6594,27 @@ msgstr "Processos de la Cèl·lula"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Processant objectes carregats"
 
-#, fuzzy
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CAPACITY"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_ADJUSTMENT"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_SPEED"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_CELL_SPEED_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_DEMAND"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR_NOTE"
 msgstr ""
 
@@ -6633,11 +6622,9 @@ msgstr ""
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr "@"
 
-#, fuzzy
 msgid "PROCESS_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_FACTORS_HELP"
 msgstr ""
 
@@ -6645,27 +6632,21 @@ msgstr ""
 msgid "PROCESS_INACTIVE"
 msgstr "Processos de la Cèl·lula"
 
-#, fuzzy
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_INSPECT"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_LIVE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_LIVE_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_MANUAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_NO_CHANGE"
 msgstr ""
 
@@ -6685,35 +6666,27 @@ msgstr "Processos de la Cèl·lula"
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr "Processos de la Cèl·lula"
 
-#, fuzzy
 msgid "PROCESS_PATCH_EFFECTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_POTENTIAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PRODUCTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_REACTION_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SOURCE_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SPECIALISATION"
 msgstr ""
 
@@ -6721,7 +6694,6 @@ msgstr ""
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr "Processos de la Cèl·lula"
 
-#, fuzzy
 msgid "PROCESS_WAITING"
 msgstr ""
 
@@ -6737,23 +6709,18 @@ msgstr "Proteïnes"
 msgid "PROTEIN_CATALYTIC_EFFICIENCY"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
@@ -7995,7 +7962,6 @@ msgstr "Requeriments"
 msgid "SYSTEM_EXPRESSION"
 msgstr ""
 
-#, fuzzy
 msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 

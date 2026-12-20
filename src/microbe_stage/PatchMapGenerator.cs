@@ -224,6 +224,7 @@ public static class PatchMapGenerator
         }
 
         ApplyPatchEnvironmentVariation(map, settings, random);
+        AutoEvo.HydrogenCycle.Initialize(map, tidepool, settings);
 
         return map;
     }

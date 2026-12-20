@@ -21,7 +21,8 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     public const double MobileFraction = 0.18;
     public const double LightEnergyPerIron = 1000;
 
-    public bool FixesCarbon => Compound is Compound.Hydrogensulfide or Compound.Sunlight or Compound.Temperature;
+    public bool FixesCarbon => Compound is Compound.Hydrogensulfide or Compound.Sunlight or Compound.Temperature
+        or Compound.Hydrogen;
     public double Retained => FixesCarbon ? 1 - ExudationFraction : 1;
 
     public double ExposedBiomass => Exposed * (double)PreyBiomass;
@@ -106,6 +107,12 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         if (pressure is EnvironmentalCompoundPressure ambient)
         {
             var compound = ambient.GetUsedCompoundType();
+            if (compound == Compound.Hydrogen)
+            {
+                double dissolved = HydrogenCycle.Stock(patch);
+                return FromCompound(compound, null, gross, dissolved, dissolved * MobileFraction);
+            }
+
             float flux = compound == Compound.Sunlight ? gross * 1.2f : gross;
             return FromCompound(compound, null, flux, 0, 0);
         }
@@ -209,9 +216,9 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
         // Four units of metabolic throughput per generation in the population model's energy units.
         double throughput = 4 * output;
-        if (Compound is Compound.Sunlight or Compound.Temperature or Compound.Radiation)
+        if (Compound is Compound.Sunlight or Compound.Temperature or Compound.Radiation or Compound.Hydrogen)
         {
-            // The environmental process speed already includes irradiance or temperature.
+            // The process speed already includes the local environmental response.
             return throughput * Retained;
         }
 

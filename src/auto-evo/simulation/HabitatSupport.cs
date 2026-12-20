@@ -5,7 +5,7 @@
 ///   The other values are fractions of the awarded diet that local flows can sustain.
 /// </summary>
 internal readonly record struct HabitatSupport(bool Assessed, double Density, double Iron, double Sulfide,
-    double Dissolved, double Particulate, double Phosphate)
+    double Dissolved, double Particulate, double Phosphate, double Hydrogen = 1)
 {
     // One selection interval can draw down finite stocks. Give current conditions and recurring
     // supply equal weight until the rate of adjustment between censuses is better constrained.
@@ -22,6 +22,10 @@ internal readonly record struct HabitatSupport(bool Assessed, double Density, do
         else if (source.Organic is ParticulateOrganicPressure)
         {
             fraction = Particulate;
+        }
+        else if (source.Compound == Compound.Hydrogen)
+        {
+            fraction = Hydrogen;
         }
         else if (source.Compound == Compound.Hydrogensulfide)
         {

@@ -368,6 +368,38 @@
       "ShowWhenNeutral": false
     }
   },
+  "hydrogenSupply": {
+    "Name": "MODIFIER_HYDROGEN_SUPPLY",
+    "Description": "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION",
+    "Category": "Substrate",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "SaturatingFraction",
+    "Source": "DissolvedHydrogen",
+    "Parameters": {
+      "HalfSaturation": 0.025
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
+  "oxygenInhibition": {
+    "Name": "MODIFIER_OXYGEN_INHIBITION",
+    "Description": "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION",
+    "Category": "EnvironmentalStress",
+    "Target": "ProcessSpeed",
+    "Operation": "Multiply",
+    "Function": "Inhibition",
+    "Source": "OxygenInhibition",
+    "Parameters": {
+      "HalfSaturation": 0.005
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
   "ferrousIronSupply": {
     "Name": "MODIFIER_FERROUS_IRON_SUPPLY",
     "Description": "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION",

@@ -22,6 +22,7 @@ public partial class EvolutionLab : Node
     private int target;
     private int interval;
     private bool inspectModifiers;
+    private bool noHeat;
     private FileStream? lease;
 
     private string Checkpoint => Path.Combine(directory, "world.bin");
@@ -43,10 +44,39 @@ public partial class EvolutionLab : Node
                 treatment = arguments[5];
 
             inspectModifiers = arguments.Contains("--modifiers");
+            noHeat = arguments.Contains("--no-heat");
+            bool noPhototrophy = arguments.Contains("--no-phototrophy");
+            double hydrogen = 1;
             foreach (var argument in arguments.Skip(6))
             {
                 if (argument.StartsWith("--dynamics=", StringComparison.Ordinal))
+                {
                     dynamics = argument["--dynamics=".Length..];
+                }
+                else if (argument.StartsWith("--hydrogen=", StringComparison.Ordinal))
+                {
+                    hydrogen = double.Parse(argument["--hydrogen=".Length..], CultureInfo.InvariantCulture);
+                }
+            }
+
+            if (!double.IsFinite(hydrogen) || hydrogen is < 0 or > 10)
+                throw new ArgumentOutOfRangeException(nameof(hydrogen));
+
+            // Each lab process owns one isolated world. Apply exclusions before constructing
+            // any mutation strategies, including when resuming from a checkpoint.
+            if (noHeat || noPhototrophy)
+            {
+                var light = SimulationParameters.GetCompound(Compound.Sunlight);
+                var heat = SimulationParameters.GetCompound(Compound.Temperature);
+                foreach (var system in SimulationParameters.Instance.GetAllOrganelles())
+                {
+                    if (system.RunnableProcesses.Any(p => (noHeat && p.Process.Inputs.ContainsKey(heat)) ||
+                            (noPhototrophy && p.Process.Inputs.ContainsKey(light))))
+                    {
+                        system.AutoEvoCanPlace = false;
+                        system.AutoEvoCanDevelop = false;
+                    }
+                }
             }
 
             if (scenario == "Calibration")
@@ -114,6 +144,15 @@ public partial class EvolutionLab : Node
                 }
 
                 world = GameProperties.StartNewMicrobeGame(settings).GameWorld;
+                if (hydrogen != 1)
+                {
+                    foreach (var patch in world.Map.Patches.Values)
+                    {
+                        patch.CurrentSnapshot.HydrogenInput *= hydrogen;
+                        HydrogenCycle.SetStock(patch, HydrogenCycle.Stock(patch) * hydrogen);
+                    }
+                }
+
                 if (IsForagerScenario(scenario))
                     EvolutionCalibration.SeedForager(world, scenario);
 
@@ -148,7 +187,7 @@ public partial class EvolutionLab : Node
 
             var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake",
                 scenario is "NoHydrolysis" or "FadeNoHydrolysis",
-                scenario == "NoThermosynthesis" || IsSurfaceScenario(scenario), scenario == "NoPlume", fade,
+                noHeat || scenario == "NoThermosynthesis" || IsSurfaceScenario(scenario), scenario == "NoPlume", fade,
                 treatment, dynamics);
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
             if (inspectModifiers)

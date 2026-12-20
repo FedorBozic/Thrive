@@ -446,6 +446,26 @@ class PlanetTests(unittest.TestCase):
             s.update(Adjacent=[9 if s["ID"] == 5 else 5])
         return Habitat(self.data, self.stocks, trial)
 
+    def test_hydrogen_replay_limits_awards_and_accounts_for_exchange(self):
+        self.patch.update(DissolvedHydrogen=1, HydrogenInput=0.01)
+        self.budget.update(Compound="Hydrogen", MaxWithdrawal=0.18, Available=100)
+        habitat = self.habitat()
+        coast, bed = self.planet().run("Hydrogen", Experiment(), 1)
+        self.assertGreater(coast["hydrogenUsed"], 0)
+        self.assertGreater(coast["exudate"], 0)
+        self.assertGreater(bed["hydrogenStock"], 0)
+        self.assertAlmostEqual(coast["hydrogenExchange"], -bed["hydrogenExchange"])
+        self.assertAlmostEqual(1 + 365 * 0.01, sum(row["hydrogenStock"] + row["hydrogenUsed"] +
+                                                  row["hydrogenLost"] for row in (coast, bed)))
+        states, _ = solve(habitat)
+        check_day(habitat, states)
+        self.assertGreater(states[0].density, 0)
+        self.patch.update(DissolvedHydrogen=0, HydrogenInput=0)
+        coast, bed = self.planet().run("Dry", Experiment(), 1)
+        self.assertEqual(coast["hydrogen"], 0)
+        self.assertEqual(coast["exudate"], 0)
+        self.assertEqual(solve(self.habitat())[0][0].density, 0)
+
     def test_local_supplies_are_independent_of_opening_concentrations(self):
         self.patch["Biome"] = "Vents"
         expected = source(self.patch, Trial())
@@ -1640,6 +1660,24 @@ class LabTests(unittest.TestCase):
         change.update(Requested=0.2, Consumed=0.2, After=0.8)
         self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
         ledger["ResourceChanges"] = []
+        self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
+
+    def test_hydrogen_awards_exchange_and_losses(self):
+        source = dict(Patch=1, Compound="Hydrogen", Chunk=None, Available=100, Stock=1,
+                      MaxWithdrawal=0.18, Allocated=50, Awards=[dict(Energy=50)])
+        one = dict(Patch=1, Opening=1, Input=0.01, Used=0.09, Lost=0.08, Exchange=-0.01, Closing=0.83)
+        two = dict(Patch=2, Opening=0, Input=0, Used=0, Lost=0, Exchange=0.01, Closing=0.01)
+        ledger = dict(CompetitionVersion=2, Budgets=[source], HydrogenBalances=[one, two])
+        row = resource_metrics(ledger)
+        self.assertEqual((row["resourceErrors"], row["hydrogenConsumed"], row["hydrogenLost"]), (0, 0.09, 0.08))
+        two.update(Exchange=0, Closing=0)
+        self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
+        two.update(Exchange=0.01, Closing=0.01)
+        one.update(Used=0, Closing=0.92)
+        self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
+        one.update(Used=0.09, Closing=0.92)
+        self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
+        ledger["HydrogenBalances"] = []
         self.assertGreater(resource_metrics(ledger)["resourceErrors"], 0)
 
     def test_resource_accounting_links_awards_to_physical_stock(self):

@@ -22,6 +22,8 @@ internal sealed class ResourceUse
     private bool resolved;
     private float sulfideSupply = 1;
 
+    public List<HydrogenCycle.Balance>? HydrogenBalances { get; private set; }
+
     public List<MarineChemistry.Balance>? MineralBalances { get; private set; }
 
     public List<Change>? Changes { get; private set; }
@@ -170,7 +172,10 @@ internal sealed class ResourceUse
         {
             Changes = new List<Change>();
             MineralBalances = new List<MarineChemistry.Balance>();
+            HydrogenBalances = new List<HydrogenCycle.Balance>();
         }
+
+        HydrogenCycle.Advance(world.Map, requests, HydrogenBalances);
 
         foreach (var patch in world.Map.Patches.Values)
         {

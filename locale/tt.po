@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 02:42+0100\n"
+"POT-Creation-Date: 2026-12-20 21:05+0100\n"
 "PO-Revision-Date: 2026-01-01 23:54+0000\n"
 "Last-Translator: Alihan Yildiz <aywhy@protonmail.ch>\n"
 "Language-Team: Tatar <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tt/>\n"
@@ -48,6 +48,15 @@ msgstr "Uçkın dәrya"
 
 msgid "ACCEPT"
 msgstr "Kabul itü"
+
+msgid "ACETOGENESIS"
+msgstr ""
+
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr ""
+
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr ""
 
 msgid "ACHIEVEMENTS"
 msgstr "Uñışlar"
@@ -4257,6 +4266,12 @@ msgstr ""
 msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
 msgstr ""
 
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr ""
+
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr ""
+
 msgid "MODIFIER_LIGHT_ANTENNA"
 msgstr ""
 
@@ -4273,6 +4288,12 @@ msgid "MODIFIER_OXYGEN_HEALTH"
 msgstr ""
 
 msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr ""
+
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
 msgstr ""
 
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
@@ -4543,6 +4564,9 @@ msgid "MOD_VERSION"
 msgstr ""
 
 msgid "MOD_VERSION_TOOLTIP"
+msgstr ""
+
+msgid "MOLECULAR_HYDROGEN"
 msgstr ""
 
 msgid "MONITOR_AUTO"
@@ -5591,7 +5615,6 @@ msgstr ""
 msgid "PROCESS_DEMAND"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_EDITOR"
 msgstr ""
 
@@ -5601,7 +5624,6 @@ msgstr ""
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_FACTORS"
 msgstr ""
 
@@ -5614,7 +5636,6 @@ msgstr ""
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_INSPECT"
 msgstr ""
 
@@ -5655,36 +5676,30 @@ msgstr ""
 msgid "PROCESS_PATCH_EFFECTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_NOTE"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_PATCH_POTENTIAL"
 msgstr ""
 
 msgid "PROCESS_PRODUCTS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_REACTION_FACTORS"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr ""
 
 msgid "PROCESS_SOURCE_HELP"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_SPECIALISATION"
 msgstr ""
 
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr ""
 
-#, fuzzy
 msgid "PROCESS_WAITING"
 msgstr ""
 
@@ -5703,7 +5718,6 @@ msgstr ""
 msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
 msgstr ""
 
-#, fuzzy
 msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
 msgstr ""
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 02:42+0100\n"
+"POT-Creation-Date: 2026-12-20 21:05+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -48,6 +48,15 @@ msgstr "Abyssopelagic"
 
 msgid "ACCEPT"
 msgstr "Accept"
+
+msgid "ACETOGENESIS"
+msgstr "Acetogenesis"
+
+msgid "ACETOGENESIS_DESCRIPTION"
+msgstr "These enzymes use dissolved molecular hydrogen (H₂) to fix carbon dioxide without sunlight. They form the Wood–Ljungdahl pathway. Oxygen inhibits this pathway, and producing the enzymes costs protein even when hydrogen runs out."
+
+msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
+msgstr "Uses hydrogen and carbon dioxide to make organic carbon, stored as glucose for glycolysis. Some fixed carbon returns to the water as dissolved organic matter."
 
 msgid "ACHIEVEMENTS"
 msgstr "Achievements"
@@ -4494,7 +4503,7 @@ msgstr ""
 "\n"
 "Life.\n"
 "\n"
-"You are the Last Universal Common Ancestor (LUCA) on this planet. This simple bubble can replicate itself from molecules in the water. In time, it may develop into a complex species that dominates the stars.\n"
+"You are the Last Universal Common Ancestor (LUCA) on this planet. Your cell uses dissolved hydrogen and carbon dioxide to make food through acetogenesis. In time, it may develop into a complex species that dominates the stars.\n"
 "\n"
 "But first, you will need to survive in this hostile world by collecting compounds to grow, spread out, and evolve while competing against other microbes."
 
@@ -4514,7 +4523,7 @@ msgstr ""
 "\n"
 "Life.\n"
 "\n"
-"You are the Last Universal Common Ancestor (LUCA) on this planet. This simple bubble can replicate itself from molecules in the water. In time, it may develop into a complex species that dominates the stars.\n"
+"You are the Last Universal Common Ancestor (LUCA) on this planet. Your cell uses dissolved hydrogen and carbon dioxide to make food through acetogenesis. In time, it may develop into a complex species that dominates the stars.\n"
 "\n"
 "But first, you will need to survive in this hostile world by collecting compounds to grow, spread out, and evolve while competing against other microbes."
 
@@ -4644,6 +4653,12 @@ msgstr "Dissolved iron supply"
 msgid "MODIFIER_FERROUS_IRON_SUPPLY_DESCRIPTION"
 msgstr "Only dissolved ferrous iron supports the estimated carbon fixation of this pathway in the patch."
 
+msgid "MODIFIER_HYDROGEN_SUPPLY"
+msgstr "Dissolved hydrogen"
+
+msgid "MODIFIER_HYDROGEN_SUPPLY_DESCRIPTION"
+msgstr "Hydrogen gives up electrons for carbon fixation. More dissolved hydrogen speeds up this reaction until its enzymes approach saturation."
+
 msgid "MODIFIER_LIGHT_ANTENNA"
 msgstr "Low-light capture"
 
@@ -4661,6 +4676,12 @@ msgstr "Oxygen and health"
 
 msgid "MODIFIER_OXYGEN_HEALTH_DESCRIPTION"
 msgstr "Oxygen levels above the cell’s resistance reduce maximum health."
+
+msgid "MODIFIER_OXYGEN_INHIBITION"
+msgstr "Oxygen inhibition"
+
+msgid "MODIFIER_OXYGEN_INHIBITION_DESCRIPTION"
+msgstr "Oxygen inhibits the enzymes used in anaerobic carbon fixation, even in cells that tolerate oxygen."
 
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
 msgstr "Oxygen resistance upkeep"
@@ -4941,6 +4962,9 @@ msgstr "Mod Version:"
 
 msgid "MOD_VERSION_TOOLTIP"
 msgstr "Version number for your mod"
+
+msgid "MOLECULAR_HYDROGEN"
+msgstr "Molecular hydrogen"
 
 msgid "MONITOR_AUTO"
 msgstr "Auto"
@@ -7860,7 +7884,7 @@ msgstr ""
 "\n"
 "Just remember: [u]if you don't make enough [thrive:compound type=\"atp\"][/thrive:compound] you won't survive[/u].\n"
 "\n"
-"On Normal and Hard, the initial [thrive:compound type=\"glucose\"][/thrive:compound] clouds disappear on your first trip to the editor. Choose a new energy source now. Try hydrogen sulfide near vents or photosynthesis in sunlight.\n"
+"On Normal and Hard, the initial [thrive:compound type=\"glucose\"][/thrive:compound] clouds disappear on your first trip to the editor. Your cell can still make glucose by acetogenesis where dissolved hydrogen is plentiful. Check your energy balance before moving into hydrogen-poor water.\n"
 "\n"
 "As a finishing touch, you can rename your species by clicking on the name on the bottom left and editing the text."
 
@@ -9197,7 +9221,7 @@ msgstr ""
 
 msgid "WIKI_CYTOPLASM_STRATEGY"
 msgstr ""
-"If you can keep collecting [thrive:compound type=\"glucose\"][/thrive:compound] from clouds in the environment, each hex of [b]Cytoplasm[/b] produces net positive energy (in the form of [thrive:compound type=\"atp\"][/thrive:compound]). Once the initial clouds disappear, the cell needs another source of glucose or energy. Indeed, the starting cell (LUCA) is a single hex of [b]Cytoplasm[/b].\n"
+"Your [b]Cytoplasm[/b] breaks down [thrive:compound type=\"glucose\"][/thrive:compound] to produce [thrive:compound type=\"atp\"][/thrive:compound]. The starting cell (LUCA) can make its own glucose by acetogenesis using dissolved hydrogen and carbon dioxide. As the initial glucose clouds disappear, the local supply of hydrogen becomes important.\n"
 "\n"
 "There are however more powerful methods of [thrive:compound type=\"atp\"][/thrive:compound] generation available. As the game progresses, we recommend investing in more specialised organelles depending on environmental conditions, especially since [thrive:compound type=\"glucose\"][/thrive:compound] concentrations decrease with time. For example, [b][color=#3796e1][url=thriveopedia:metabolosome]Metabolosomes[/url][/color][/b] are effective if the current patch has plenty of [thrive:compound type=\"oxygen\"][/thrive:compound], and [b][color=#3796e1][url=thriveopedia:thermosynthase]Thermosynthase[/url][/color][/b] is powerful in patches with high [thrive:compound type=\"temperature\"][/thrive:compound].\n"
 "\n"
@@ -9873,7 +9897,7 @@ msgstr ""
 
 msgid "WIKI_METABOLOSOMES_STRATEGY"
 msgstr ""
-"In many ways, [b]Metabolosomes[/b] are an extension of [b][color=#3796e1][url=thriveopedia:cytoplasm]Cytoplasm[/url][/color][/b]. A playstyle that works for the starting cell (LUCA) is likely to work for a cell built from [b]Metabolosomes[/b] – simply gather [thrive:compound type=\"glucose\"][/thrive:compound] from the environment. The difference is increased efficiency that can support more organelles with wider functions, such as [b][color=#3796e1][url=thriveopedia:pilus]Perforator Pili[/url][/color][/b] or [b][color=#3796e1][url=thriveopedia:flagellum]Flagella[/url][/color][/b].\n"
+"In many ways, [b]Metabolosomes[/b] are an extension of [b][color=#3796e1][url=thriveopedia:cytoplasm]Cytoplasm[/url][/color][/b]. To fuel them in oxygenated water, make or gather [thrive:compound type=\"glucose\"][/thrive:compound] for respiration. The increased efficiency can support more organelles with wider functions, such as [b][color=#3796e1][url=thriveopedia:pilus]Perforator Pili[/url][/color][/b] or [b][color=#3796e1][url=thriveopedia:flagellum]Flagella[/url][/color][/b].\n"
 "\n"
 "However, natural [thrive:compound type=\"glucose\"][/thrive:compound] clouds disappear after the opening generation on Normal and Hard. Choose a sustainable food source on your first editor visit.\n"
 "\n"

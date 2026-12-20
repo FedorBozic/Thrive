@@ -226,6 +226,21 @@
     },
     "IsMetabolismProcess": true
   },
+  "acetogenesis": {
+    "Name": "ACETOGENESIS",
+    "Modifiers": [
+      "hydrogenSupply",
+      "oxygenInhibition"
+    ],
+    "Inputs": {
+      "hydrogen": 0.025,
+      "carbondioxide": 0.1
+    },
+    "Outputs": {
+      "glucose": 0.009
+    },
+    "IsMetabolismProcess": true
+  },
   "clostridial_fermentation": {
     "Name": "CLOSTRIDIAL_FERMENTATION",
     "Inputs": {

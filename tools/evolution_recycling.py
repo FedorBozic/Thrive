@@ -67,6 +67,7 @@ def daily_claims(cell, state):
     scratch.live = state.density * cell.quota
     scratch.dom, scratch.pom = state.dom, state.pom
     scratch.glucose = 0
+    scratch.hydrogen = state.hydrogen
     scratch.deposits = dict.fromkeys(cell.deposits, 0)
     iron, sulfur, water = state.water
     scratch.advance(water, iron, sulfur, False)

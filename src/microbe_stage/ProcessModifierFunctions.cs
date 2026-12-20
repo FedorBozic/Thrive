@@ -86,6 +86,9 @@ internal static class ProcessModifierFunctions
             case ProcessModifierFunction.ThermalOptimum:
                 curve = new ThermalOptimum(definition, Read("Optimum"));
                 break;
+            case ProcessModifierFunction.Inhibition:
+                curve = new Inhibition(definition, Read("HalfSaturation"));
+                break;
             case ProcessModifierFunction.SaturatingFraction:
                 curve = new SaturatingFraction(definition, Read("HalfSaturation"));
                 break;
@@ -167,6 +170,14 @@ internal static class ProcessModifierFunctions
 
             // A lower configured optimum can put a hot vent beyond the descending side of the curve.
             return Math.Clamp(relative, 0, Math.Max(0, 2 - relative));
+        }
+    }
+
+    public readonly record struct Inhibition(ProcessModifierDefinition Definition, float HalfSaturation)
+    {
+        public float Evaluate(float stock)
+        {
+            return HalfSaturation / (HalfSaturation + stock);
         }
     }
 

@@ -79,6 +79,12 @@ def simulate(folder, seed, config, godot):
     command = [godot, "--headless", "--language", "en", "--log-file", str(folder / "engine.log"),
                "res://src/tools/EvolutionLab.tscn", "--", str(folder), str(seed), str(target),
                str(config["checkpoint"]), config["scenario"], config.get("treatment", "combined")]
+    if "hydrogen" in config:
+        command.append("--hydrogen=" + str(config["hydrogen"]))
+    if config.get("noHeat"):
+        command.append("--no-heat")
+    if config.get("noPhototrophy"):
+        command.append("--no-phototrophy")
     if config.get("modifiers"):
         command.append("--modifiers")
     if config.get("dynamics"):
@@ -107,6 +113,9 @@ def main():
     parser.add_argument("--scenario", choices=SCENARIOS, default="Default")
     parser.add_argument("--treatment", choices=("reference", "ammonia", "founders", "combined"))
     parser.add_argument("--dynamics", choices=("p2a", "migration", "settling", "both"))
+    parser.add_argument("--hydrogen", type=float, help="Dissolved H2 stock and renewal multiplier (0 to 10)")
+    parser.add_argument("--no-heat", action="store_true", help="Exclude thermal metabolism at every origin")
+    parser.add_argument("--no-phototrophy", action="store_true", help="Exclude light metabolism including pumps")
     parser.add_argument("--checkpoint", type=int, default=10)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--background", action="store_true")
@@ -120,6 +129,10 @@ def main():
     manifest = output / "experiment.json"
     if args.report_only or args.resume:
         config = json.loads(manifest.read_text(encoding="utf-8"))
+        if ((args.hydrogen is not None and args.hydrogen != config.get("hydrogen", 1)) or
+                (args.no_heat and not config.get("noHeat")) or
+                (args.no_phototrophy and not config.get("noPhototrophy"))):
+            parser.error("Supply and metabolic exclusions are fixed by the original experiment")
         if args.modifiers and not config.get("modifiers"):
             parser.error("Modifier recording must be enabled when starting the experiment")
         if args.treatment is not None and args.treatment != config.get("treatment", "combined"):
@@ -143,6 +156,10 @@ def main():
             parser.error("Choose an empty directory or use -Resume")
         if not -2**63 <= args.seed <= 2**63 - args.worlds:
             parser.error("Seed range exceeds signed 64 bits")
+        if args.scenario == "Calibration" and (args.no_heat or args.no_phototrophy or args.hydrogen is not None):
+            parser.error("Calibration uses its own fixed energy conditions")
+        if args.no_phototrophy and args.scenario.startswith(("SunlitPump", "SunlitRedox", "SunlitIronHistory")):
+            parser.error("This scenario requires an initial light pump")
         if args.scenario == "Calibration" and args.treatment is not None:
             parser.error("Calibration runs a fixed matrix without mutation search")
         if args.scenario == "Calibration" and args.dynamics is not None:
@@ -153,6 +170,14 @@ def main():
                       worlds=args.worlds, seed=args.seed,
                       generations=args.generations if args.generations is not None else
                       (6 if args.scenario == "Calibration" else 50), checkpoint=args.checkpoint)
+        if args.hydrogen is not None:
+            if not 0 <= args.hydrogen <= 10:
+                parser.error("Hydrogen multiplier must be between 0 and 10")
+            config["hydrogen"] = args.hydrogen
+        if args.no_heat:
+            config["noHeat"] = True
+        if args.no_phototrophy:
+            config["noPhototrophy"] = True
         if args.modifiers:
             config["modifiers"] = True
         if args.scenario != "Calibration":
@@ -336,7 +361,8 @@ def capped_shares(available, weights, limits):
 def resource_metrics(ledger):
     """Check physical stock changes separately from energy, event pulses, diffusion and oxidation."""
     counts = dict(resourceSteps=0, resourceErrors=0, stockChanges=0, uptakeLimited=0,
-                  glucoseConsumed=0, sulfideConsumed=0, ironConsumed=0, ironRenewed=0, sulfideRenewed=0)
+                  glucoseConsumed=0, sulfideConsumed=0, ironConsumed=0, ironRenewed=0, sulfideRenewed=0,
+                  hydrogenConsumed=0, hydrogenRenewed=0, hydrogenLost=0)
     if not ledger or ledger.get("CompetitionVersion") != 2:
         return counts
 
@@ -385,6 +411,22 @@ def resource_metrics(ledger):
             counts[compound + "Renewed"] += renewed
         elif renewed:
             counts["resourceErrors"] += 1
+    hydrogen = ledger.get("HydrogenBalances") or []
+    for change in hydrogen:
+        key = (change["Patch"], "Hydrogen", None)
+        opening, supply, exchange, used, lost, closing = [change[k] for k in
+                                                          ("Opening", "Input", "Exchange", "Used", "Lost", "Closing")]
+        expected = requests.pop(key, 0)
+        counts["hydrogenConsumed"] += used
+        counts["hydrogenRenewed"] += supply
+        counts["hydrogenLost"] += lost
+        counts["resourceErrors"] += (key in seen or not 0 <= used <= opening * 0.180001 or
+                                     min(opening, supply, lost, closing) < 0 or
+                                     not math.isclose(expected, used, rel_tol=1e-5, abs_tol=1e-12) or
+                                     not math.isclose(opening + supply + exchange - used - lost, closing,
+                                                      rel_tol=1e-7, abs_tol=1e-12))
+        seen.add(key)
+    counts["resourceErrors"] += abs(math.fsum(c["Exchange"] for c in hydrogen)) > 1e-10
     counts["resourceErrors"] += len(requests)
     return counts
 
@@ -768,7 +810,7 @@ EXUDATION = 0.10
 PARTICLE_FRACTION = 0.40
 PRIVATE = 0.65
 PARTICLE_YIELD = PRIVATE * DOM_YIELD
-PRODUCERS = {"Sunlight", "Hydrogensulfide", "Temperature"}
+PRODUCERS = {"Sunlight", "Hydrogensulfide", "Temperature", "Hydrogen"}
 
 
 def organic_withdrawals(sample, opening, particles=False):
@@ -1305,6 +1347,13 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
     if not ledger:
         return counts
 
+    if any("DissolvedHydrogen" in p for p in sample["Patches"]):
+        changes = {c["Patch"]: c for c in ledger.get("HydrogenBalances") or []}
+        counts["resourceErrors"] += len(changes) != len(sample["Patches"])
+        for patch in sample["Patches"]:
+            c = changes.get(patch["ID"])
+            counts["resourceErrors"] += (not c or c["Input"] != patch["HydrogenInput"] or
+                                         not math.isclose(c["Closing"], patch["DissolvedHydrogen"], rel_tol=1e-6))
     continuous = ledger.get("DemographyVersion") == 2
     counts.update(audited=1, rejectedFounders=len(ledger["Rejections"]))
     expected, energy = {}, {}
@@ -2094,7 +2143,8 @@ def habitat_metrics(sample):
         return {}, []
     sites = {s["ID"]: s for s in reservoir["Sites"]}
     microbes = {s["ID"] for s in sample["Species"]}
-    sources = ("Temperature", "Sunlight", "Hydrogensulfide", "Iron", "Glucose", "Radiation", "DOM", "POM", "Prey")
+    sources = ("Temperature", "Sunlight", "Hydrogensulfide", "Hydrogen", "Iron", "Glucose", "Radiation",
+               "DOM", "POM", "Prey")
     awards = {i: dict.fromkeys(sources + ("Other",), 0.0) for i in sites}
     for b in (sample.get("Accounting") or {}).get("Budgets", []):
         key = "Prey" if b["IsPrey"] else b["Compound"]

@@ -32,6 +32,8 @@ public enum ProcessModifierSource
     Heat,
     Sunlight,
     DissolvedIron,
+    DissolvedHydrogen,
+    OxygenInhibition,
     PumpActivity,
     BiomeInput,
     SelfSupply,
@@ -71,6 +73,7 @@ public enum ProcessModifierFunction
     InputRatio,
     ThermalOptimum,
     SaturatingFraction,
+    Inhibition,
     Availability,
 }
 

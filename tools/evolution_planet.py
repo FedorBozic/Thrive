@@ -94,14 +94,15 @@ def feeding_plan(sample, reference, mineral_cost=None):
                 add_source(plans[i], key, 0, energy, conversion)
             elif b["MaxWithdrawal"] > 0:
                 draw = b["MaxWithdrawal"] * energy / b["Available"]
-                if mineral_cost is not None and compound in ("Iron", "Hydrogensulfide"):
-                    pathway = "iron" if compound == "Iron" else "sulfide"
+                if mineral_cost is not None and compound in ("Iron", "Hydrogensulfide", "Hydrogen"):
+                    pathway = {"Iron": "iron", "Hydrogensulfide": "sulfide", "Hydrogen": "hydrogen"}[compound]
                     draw = mineral_cost(cohort, pathway, bool(chunk), energy * conversion, draw)
                 if chunk:
                     key = ("deposit", chunk, compound)
                     add_source(plans[i], key, draw, energy, conversion, changes[i, compound, chunk]["After"])
                 else:
-                    key = {"Iron": "iron", "Hydrogensulfide": "sulfide", "Glucose": "glucose"}[compound]
+                    key = {"Iron": "iron", "Hydrogensulfide": "sulfide",
+                           "Hydrogen": "hydrogen", "Glucose": "glucose"}[compound]
                     add_source(plans[i], key, draw, energy, conversion)
             else:
                 raise ValueError(f"Unclassified ecological energy source {compound}")
@@ -133,6 +134,12 @@ class Community:
         cloud = patch["Compounds"].get("Glucose", {})
         self.glucose = cloud.get("Amount", 0) * cloud.get("Density", 0)
         self.initial_glucose = self.glucose
+        # H₂ is already in pmol/µL. Keep it separate from the Fe and sulfide pickup units.
+        self.hydrogen = self.initial_hydrogen = patch.get("DissolvedHydrogen", 0)
+        self.hydrogen_input = patch.get("HydrogenInput", 0)
+        exposed = patch["Biome"] in ("Tidepool", "Coastal", "Estuary", "Epipelagic")
+        oxygen = patch["Compounds"].get("Oxygen", {}).get("Ambient", 0)
+        self.hydrogen_loss = (0.08 if exposed else 0.04) + 0.4 * min(1, max(0, oxygen))
         self.sources = []
         self.deposits = {}
         self.fe_request = 0
@@ -169,6 +176,8 @@ class Community:
                 fraction = min(1, 0.18 * iron / self.fe_request)
             elif kind == "sulfide":
                 fraction = min(1, 0.18 * sulfur / draw)
+            elif kind == "hydrogen":
+                fraction = min(1, 0.18 * self.hydrogen / draw)
             elif kind == "deposit":
                 fraction = min(1, 0.12 * self.deposits[key] / draw)
             elif kind == "glucose":
@@ -195,6 +204,9 @@ class Community:
                 fe += amount
             elif kind == "sulfide":
                 hs += amount
+            elif kind == "hydrogen":
+                self.hydrogen -= amount
+                self.flows["hydrogenUsed"] += amount
             elif kind == "deposit":
                 self.deposits[key] -= amount
                 self.flows["depositUsed"] += amount
@@ -211,7 +223,7 @@ class Community:
             elif kind == "prey":
                 self.flows["preyTaken"] += amount
                 eaten_mass += amount * key[-1]
-            if kind in ("light", "ironLight", "sulfide") or (
+            if kind in ("light", "ironLight", "sulfide", "hydrogen") or (
                     kind in ("deposit", "ambient") and key[-1] in ("Hydrogensulfide", "Temperature")):
                 primary += award
             self.earned[kind] += award
@@ -221,9 +233,17 @@ class Community:
         self.flows["preyMass"] += eaten_mass
         return supported * use, fe, hs, primary, eaten_mass
 
+    def renew_hydrogen(self, opening):
+        lost = opening * self.hydrogen_loss
+        self.hydrogen += self.hydrogen_input - lost
+        self.flows["hydrogenLost"] += lost
+        self.flows["hydrogenInput"] += self.hydrogen_input
+
     def advance(self, water, iron, sulfur, fixed):
         """Run one day. P follows structural biomass independently of edible carbon."""
+        opening = self.hydrogen
         if not self.assessed:
+            self.renew_hydrogen(opening)
             return water, iron, sulfur
         cells = self.live / self.quota
         deaths = cells * RATES.turnover
@@ -252,18 +272,21 @@ class Community:
         self.flows["decay"] += decay
         self.flows["debris"] += residue
         self.flows["exudate"] += exudate
+        self.renew_hydrogen(opening)
         return water - paid, iron - fe, sulfur - hs
 
     def check(self):
         f = self.flows
         reconcile(self.initial_glucose, self.glucose + f["glucoseUsed"], "glucose")
+        reconcile(self.initial_hydrogen + f["hydrogenInput"] + f["hydrogenExchange"],
+                  self.hydrogen + f["hydrogenUsed"] + f["hydrogenLost"], "hydrogen")
         reconcile(self.initial_deposits, sum(self.deposits.values()) + f["depositUsed"], "deposits")
         reconcile(self.initial_carbon + f["debris"] + f["exudate"],
                   self.dom + self.pom + f["domTaken"] + f["pomTaken"] + f["decay"], "organic food")
         reconcile(f["deaths"] * self.mass, f["debris"] + 0.70 * f["preyMass"], "prey")
         reconcile(self.earned["dom"], 0.72 * f["domTaken"], "DOM energy")
         reconcile(self.earned["pom"], 0.72 * f["pomTaken"], "POM energy")
-        if min(self.live, self.dom, self.pom, self.glucose, *self.deposits.values()) < -1e-12:
+        if min(self.live, self.dom, self.pom, self.glucose, self.hydrogen, *self.deposits.values()) < -1e-12:
             raise ValueError("Negative food or biomass inventory")
 
 
@@ -305,6 +328,12 @@ class Planet:
         self.plans, self.capacities, self.selected = feeding_plan(sample, self.reference, mineral_cost)
         self.bottom = seabed({s["ID"]: s for s in sample["Reservoir"]["Sites"]}, self.patches)
         self.links = [(index[i], index[j], fraction / 8) for i, j, fraction in links]
+        self.hydrogen = any("DissolvedHydrogen" in p for p in self.patches)
+        self.hydrogen_links = []
+        if self.hydrogen:
+            sites = {s["ID"]: s["Adjacent"] for s in sample["Reservoir"]["Sites"]}
+            self.hydrogen_links = [(index[i], index[j], 0.01 / max(len(adjacent), len(sites[j])))
+                                   for i, adjacent in sites.items() for j in adjacent if i < j]
         self.targets = []
         self.inlets = []
         for j, p in enumerate(self.patches):
@@ -358,9 +387,20 @@ class Planet:
             for _ in range(DAYS):
                 # Apply only old material today. New deaths enter tomorrow's processing pool.
                 old = [sites[i].detritus * RATES.processing for i in decaying]
+                if self.hydrogen:
+                    opening = [s.hydrogen for s in sites]
+                    for s in sites:
+                        if not s.assessed:
+                            s.renew_hydrogen(s.hydrogen)
                 for i, s in active:
                     water[i], iron[i], sulfur[i] = s.advance(water[i], iron[i], sulfur[i], settings.fixed)
                     days[i] += s.live / s.quota
+                for i, j, rate in self.hydrogen_links:
+                    delta = rate * settings.mixing * (opening[j] - opening[i])
+                    sites[i].hydrogen += delta
+                    sites[j].hydrogen -= delta
+                    sites[i].flows["hydrogenExchange"] += delta
+                    sites[j].flows["hydrogenExchange"] -= delta
                 previous = water
                 water, iron, sulfur = mix(previous, iron, sulfur, links, settings.iron_mixing,
                                          settings.phosphate_mixing)
@@ -401,6 +441,7 @@ class Planet:
             if min(*water, *iron, *sulfur, *sediment) < -1e-12:
                 raise ValueError("Overdrawn planetary stock")
             reconcile(math.fsum(exchange), 0, "net exchange")
+            reconcile(math.fsum(s.flows["hydrogenExchange"] for s in sites), 0, "hydrogen exchange")
             reconcile(math.fsum(deposited), sum(recycled) * RATES.export / (1 - RATES.export), "settling")
             reconcile(start_fe + sum(supplied_fe), math.fsum(iron) + sum(s.flows["ironUsed"] for s in sites), "iron")
             reconcile(start_hs + sum(supplied_hs), math.fsum(sulfur) + sum(s.flows["sulfideUsed"] for s in sites), "sulfide")
@@ -431,6 +472,10 @@ class Planet:
                                  **{k: s.flows[k] for k in ("uptake", "deaths", "ironUsed", "sulfideUsed",
                                                            "domTaken", "pomTaken", "preyTaken", "preyMass")},
                                  **{k: s.earned[k] for k in ENERGY_SOURCES}))
+                if self.hydrogen:
+                    rows[-1].update(hydrogen=s.earned["hydrogen"], hydrogenStock=s.hydrogen,
+                                    hydrogenInput=s.flows["hydrogenInput"], hydrogenUsed=s.flows["hydrogenUsed"],
+                                    hydrogenLost=s.flows["hydrogenLost"], hydrogenExchange=s.flows["hydrogenExchange"])
         return rows
 
 
@@ -453,6 +498,11 @@ def replacement_density(rows):
     sulfide = annual("sulfide")
     total = light + iron + sulfide + annual("deposit") + annual("glucose")
     replenished = light + iron * coverage("ironInput", "ironUsed") + sulfide * coverage("sulfideInput", "sulfideUsed")
+    if last and "hydrogen" in last[0]:
+        total += annual("hydrogen")
+        if used := annual("hydrogenUsed"):
+            renewal = max(0, annual("hydrogenInput") - annual("hydrogenLost"))
+            replenished += annual("hydrogen") * min(1, renewal / used)
     energy = replenished / total if total else 0
     phosphorus = coverage("weathered", "buried")
     density = math.fsum(r["meanCells"] for r in last) / len(last)

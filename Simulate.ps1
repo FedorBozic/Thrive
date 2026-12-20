@@ -13,6 +13,9 @@ param(
     [switch]$Resume,
     [switch]$ReportOnly,
     [switch]$Modifiers,
+    [ValidateRange(0, 10)][double]$Hydrogen,
+    [switch]$NoHeat,
+    [switch]$NoPhototrophy,
     [switch]$Background
 )
 
@@ -22,6 +25,11 @@ if ($Scenario -eq "Calibration" -and !$PSBoundParameters.ContainsKey("Generation
 $arguments = @("$PSScriptRoot/tools/evolution_lab.py", "--output", $Output, "--workers", $Workers)
 if ($Treatment) { $arguments += @("--treatment", $Treatment.ToLowerInvariant()) }
 if ($Dynamics) { $arguments += @("--dynamics", $Dynamics.ToLowerInvariant()) }
+if ($PSBoundParameters.ContainsKey("Hydrogen")) {
+    $arguments += @("--hydrogen", $Hydrogen.ToString([Globalization.CultureInfo]::InvariantCulture))
+}
+if ($NoHeat) { $arguments += "--no-heat" }
+if ($NoPhototrophy) { $arguments += "--no-phototrophy" }
 if ($Modifiers) { $arguments += "--modifiers" }
 if ($ReportOnly) {
     $arguments += "--report-only"

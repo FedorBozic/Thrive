@@ -33,6 +33,9 @@ public class AutoEvoGlobalCache
     public readonly ChunkCompoundPressure MediumSulfurChunkPressure;
     public readonly ChunkCompoundPressure LargeSulfurChunkPressure;
 
+    public readonly CompoundConversionEfficiencyPressure HydrogenConversionPressure;
+    public readonly EnvironmentalCompoundPressure HydrogenPressure;
+
     public readonly CompoundConversionEfficiencyPressure SunlightConversionEfficiencyPressure;
     public readonly EnvironmentalCompoundPressure SunlightCompoundPressure;
 
@@ -98,6 +101,11 @@ public class AutoEvoGlobalCache
         LargeSulfurChunkPressure = new ChunkCompoundPressure("sulfurLargeChunk",
             new LocalizedString("LARGE_SULFUR_CHUNK"), Compound.Hydrogensulfide, Compound.Glucose,
             worldSettings.DayNightCycleEnabled, 2.0f);
+
+        HydrogenConversionPressure =
+            new CompoundConversionEfficiencyPressure(Compound.Hydrogen, Compound.Glucose, true, 1.5f);
+        HydrogenPressure = new EnvironmentalCompoundPressure(Compound.Hydrogen, Compound.Glucose,
+            HydrogenCycle.EnergyPerUnit, 2.0f);
 
         SunlightConversionEfficiencyPressure =
             new CompoundConversionEfficiencyPressure(Compound.Sunlight, Compound.Glucose, true, 1.5f);
