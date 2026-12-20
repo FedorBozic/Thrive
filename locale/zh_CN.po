@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -504,8 +504,13 @@ msgstr "返回设置"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
+"细胞的存储容量。更大的存储容量允许一次存储更多化合物。\n"
+"高存储容量的细胞可以采用一种策略，即它们无法无限移动，但需要先补充 ATP 储备一段时间，然后才能继续移动。\n"
+"需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
+"或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -538,9 +543,6 @@ msgid "BACTERIAL_LOCAL"
 msgstr ""
 
 msgid "BACTERIAL_LOCAL_HELP"
-msgstr ""
-
-msgid "BACTERIAL_MACHINERY"
 msgstr ""
 
 msgid "BACTERIAL_MAXIMUM"
@@ -580,16 +582,10 @@ msgstr ""
 "需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
 "或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -986,10 +982,40 @@ msgstr ""
 "当前加成由 {1} 个 {2} 六角格提供。\n"
 "放置更多该主要类型的细胞器，并移除其他类型的细胞器，即可进一步提升加成。"
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "纤维素酶使细胞能够分解纤维素膜。每次添加都会增加其有效性。"
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"细胞的存储容量。更大的存储容量允许一次存储更多化合物。\n"
+"高存储容量的细胞可以采用一种策略，即它们无法无限移动，但需要先补充 ATP 储备一段时间，然后才能继续移动。\n"
+"需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
+"或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "选择一个地区以显示详细"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"细胞旋转速率。更大的细胞旋转更慢，但增加纤毛可以补偿。\n"
+"细胞器放置距离中心越远，影响越大。"
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "细胞旋转速率。更大的细胞旋转更慢，但增加纤毛可以补偿。\n"
 "细胞器放置距离中心越远，影响越大。"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"细胞的存储容量。更大的存储容量允许一次存储更多化合物。\n"
+"高存储容量的细胞可以采用一种策略，即它们无法无限移动，但需要先补充 ATP 储备一段时间，然后才能继续移动。\n"
+"需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
+"或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -1003,6 +1029,10 @@ msgstr ""
 "高存储容量的细胞可以采用一种策略，即它们无法无限移动，但需要先补充 ATP 储备一段时间，然后才能继续移动。\n"
 "需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
 "或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "细胞大小"
 
 msgid "CELL_TYPE_NAME"
 msgstr "细胞类型名称"
@@ -1057,6 +1087,19 @@ msgstr "作弊菜单"
 
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "成为宏观生物的条件"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "更改细胞膜类型"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "显示/隐藏细胞过程"
@@ -1318,9 +1361,6 @@ msgstr "最大速率时平衡"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "显示/隐藏化合物"
-
-msgid "COMPOUNDS_COLON"
-msgstr "化合物："
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "（在 {0} 秒内填满储存空间）"
@@ -2037,9 +2077,6 @@ msgstr "开发者wiki"
 
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "访问我们的开发者wiki"
-
-msgid "DEVOURED"
-msgstr "被吞噬"
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuilds 支持者"
@@ -2899,6 +2936,76 @@ msgstr "漂浮的碎块："
 msgid "FLOATING_HAZARD"
 msgstr "漂浮的危害物"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "关闭选项菜单？"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "切换聚合模式"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "外部贡献者"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "无"
+
+#, fuzzy
+msgid "FLOW_ENGULFMENT"
+msgstr "免疫胞吞"
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "保存该物种到化石中"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "极少"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "压力耐受性"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "不再提醒这项内容"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "生物代谢过程"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "流质"
 
@@ -3198,6 +3305,10 @@ msgstr "生长顺序"
 
 msgid "GUI"
 msgstr "GUI"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "线条颜色："
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6108,6 +6219,14 @@ msgstr "生物代谢速度"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "处理载入的物体中"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "生物代谢过程"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "生物代谢过程"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6168,6 +6287,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "您的物种能适应的压力值。两个滑块可以分别设置最小值与最大值。当环境压力超出设定范围时，将对您的物种产生诸多负面影响。取消勾选滑块下方复选框即可调整压力范围大小。"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7297,11 +7419,23 @@ msgstr "结构"
 msgid "STRUCTURE"
 msgstr "结构"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "飞升之门"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "结构"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "飞升之门"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "戴森云"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "结构"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "已具有用于建造的材料"
@@ -7311,6 +7445,10 @@ msgstr "渔猎采集者居所"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "正在建造：{0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "飞升之门"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "完成该建筑所需要的材料: {0}"
@@ -7326,6 +7464,14 @@ msgstr "社会中心"
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "蒸汽动力工厂"
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "结构"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "结构"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "成功完成内共生"
@@ -7353,6 +7499,34 @@ msgstr "阳光"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "支持者"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "多个细胞"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "生物数据"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "能量"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "能量"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "生存"
@@ -11255,6 +11429,12 @@ msgstr "放大"
 msgid "ZOOM_OUT"
 msgstr "缩小"
 
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "化合物："
+
+#~ msgid "DEVOURED"
+#~ msgstr "被吞噬"
+
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "不适应当前环境条件。渗透调节成本 {0}%，代谢速度 {1}%，生命值 {2}%"
 
@@ -11786,9 +11966,6 @@ msgstr "缩小"
 #~ msgid "CONFIRM_NORMAL"
 #~ msgstr "确认"
 
-#~ msgid "DO_NOT_SHOW_AGAIN"
-#~ msgstr "不再提醒这项内容"
-
 #~ msgid "STUFF_AT"
 #~ msgstr "在{0:F1}, {1:F1}的东西："
 
@@ -11800,9 +11977,6 @@ msgstr "缩小"
 
 #~ msgid "STATISTICS_BUTTON_TOOLTIP"
 #~ msgstr "关于当前游戏的统计数据"
-
-#~ msgid "INVULNERABLE_TO_ENGULFMENT"
-#~ msgstr "免疫胞吞"
 
 #, fuzzy
 #~ msgid "AUTO_GPU_NAME"

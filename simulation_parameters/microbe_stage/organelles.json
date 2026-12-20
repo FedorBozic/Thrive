@@ -443,7 +443,7 @@
     "ConsumptionColour": "#d0a276",
     "IconPath": "res://assets/textures/gui/bevel/Hydrogen.png",
     "EditorButtonGroup": "Protein",
-    "EditorButtonOrder": 4
+    "EditorButtonOrder": 7
   },
   "hydrogenase": {
     "MPCost": 45,

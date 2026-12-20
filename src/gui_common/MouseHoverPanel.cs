@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using Godot;
 using Godot.Collections;
 
@@ -21,22 +20,37 @@ public partial class MouseHoverPanel : PanelContainer
     /// <summary>
     ///   The array of category controls ordered based on their position in the scene tree.
     /// </summary>
-    /// <remarks>
-    ///   <para>
-    ///     TODO: this being a Godot.Array causes the enumeration of this to allocate memory each time
-    ///   </para>
-    /// </remarks>
     private Array<Node> categoryControls = new();
+
+    private (Vector2 Direction, Vector4 Pane) viewOffset;
+
+    [Export]
+    public LabelSettings? HeadingSettings { get; set; }
+
+    [Export]
+    public LabelSettings? ReadingSettings { get; set; }
 
     public override void _Process(double delta)
     {
+        if (Material is ShaderMaterial glass && IsVisibleInTree())
+            HudGlassReflection.Update(this, glass, ref viewOffset);
+
         var visibleEntriesCount = 0;
 
         MouseHoverCategory? firstVisibleCategory = null;
 
-        // TODO: avoid the enumerator allocation here
-        foreach (var category in categoryControls.OfType<MouseHoverCategory>())
+        int categoryCount = categoryControls.Count;
+        for (int i = 0; i < categoryCount; ++i)
         {
+            var item = categoryControls[i];
+            if (item is not MouseHoverCategory category)
+            {
+                if (item is Control { Visible: true })
+                    ++visibleEntriesCount;
+
+                continue;
+            }
+
             var entriesCount = category.VisibleEntriesCount;
             category.Visible = entriesCount > 0;
             category.SeparatorVisible = firstVisibleCategory != null;
@@ -49,12 +63,18 @@ public partial class MouseHoverPanel : PanelContainer
         nothingHereContainer.Visible = visibleEntriesCount <= 0;
     }
 
+    public void AddReport(Control report)
+    {
+        categoriesContainer.AddChild(report);
+        categoryControls = categoriesContainer.GetChildren();
+    }
+
     public void AddCategory(string internalName, LocalizedString displayName)
     {
         if (categories.ContainsKey(internalName))
             throw new InvalidOperationException("Category already exist for \"" + internalName + "\"");
 
-        var categoryControl = new MouseHoverCategory(displayName);
+        var categoryControl = new MouseHoverCategory(displayName, HeadingSettings);
         categories.Add(internalName, categoryControl);
         categoriesContainer.AddChild(categoryControl);
 
@@ -85,7 +105,7 @@ public partial class MouseHoverPanel : PanelContainer
         if (!categories.TryGetValue(category, out var categoryControl))
             throw new InvalidOperationException("Can't add item, category doesn't exist for \"" + category + "\"");
 
-        var label = new InspectedEntityLabel(text, icon);
+        var label = new InspectedEntityLabel(text, icon, ReadingSettings);
         categoryControl.EmplaceLabel(label);
 
         return label;
@@ -123,21 +143,16 @@ public partial class MouseHoverPanel : PanelContainer
         private HSeparator separator;
 #pragma warning restore CA2213 // Disposable fields should be disposed
 
-        /// <summary>
-        ///   Cached number of added entity labels. This needs to be used to avoid unnecessary memory allocations each
-        ///   frame.
-        /// </summary>
-        private int totalEntityLabels;
-
         private LocalizedString title;
 
-        public MouseHoverCategory(LocalizedString title)
+        public MouseHoverCategory(LocalizedString title, LabelSettings? headingSettings = null)
         {
             this.title = title;
 
             titleLabel = new Label
             {
                 Text = title.ToString(),
+                LabelSettings = headingSettings,
                 CustomMinimumSize = new Vector2(0, 20),
             };
 
@@ -145,7 +160,7 @@ public partial class MouseHoverPanel : PanelContainer
             separator = new HSeparator { CustomMinimumSize = new Vector2(0, 5) };
         }
 
-        public int TotalEntriesCount => totalEntityLabels;
+        public int TotalEntriesCount => container.GetChildCount();
 
         public int VisibleEntriesCount
         {
@@ -153,11 +168,10 @@ public partial class MouseHoverPanel : PanelContainer
             {
                 int visibleCount = 0;
 
-                var children = container.GetChildren();
-                int count = children.Count;
+                int count = container.GetChildCount();
                 for (int i = 0; i < count; ++i)
                 {
-                    if (children[i] is Control control && control.Visible)
+                    if (container.GetChild<Control>(i).Visible)
                         ++visibleCount;
                 }
 
@@ -199,13 +213,11 @@ public partial class MouseHoverPanel : PanelContainer
         public void EmplaceLabel(InspectedEntityLabel label)
         {
             container.AddChild(label);
-            ++totalEntityLabels;
         }
 
         public void ClearEntries()
         {
             container.FreeChildren();
-            totalEntityLabels = 0;
         }
 
         private void OnTranslationsChanged()

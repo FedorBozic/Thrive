@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="32" viewBox="0 0 128 32"
+     fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Undo, redo, reset and random name. -->
+  <path d="M12 7l-6 6 6 6M6 13h11q8 0 8 9v2"/>
+  <path d="M52 7l6 6-6 6m6-6H47q-8 0-8 9v2"/>
+  <path d="M70 12a10.5 10.5 0 1 1 0 9M70 6v6h6M80 10v6l4 3"/>
+  <path d="M112 5l10 5.5v11L112 27l-10-5.5v-11zM102 10.5l10 5.5 10-5.5M112 16v11"/>
+  <path stroke-width="2.6" d="M112 10.5h0m-5 8h0m9.5-1.5h0m2 3h0"/>
+</svg>

@@ -14,7 +14,8 @@ Open **Cell Processes** and select **Factors** on a reaction. The panel averages
 all contributors over time. The inspector shows the most recent simulation step
 for one contributor, including its own stores, free space and ATP controls. When
 several cells or protein profiles contribute, use the reaction selector to switch
-between them. Resume a paused game if the first detailed sample is still pending.
+between them. While paused, newly inspected reactions use the last completed simulation
+step. A cell that has yet to run its first step has no sample.
 
 In the cell editor, open **Factors** in the process list or choose **Evolve**
 on a bacterial system and then **Inspect metabolism**. These estimates follow
@@ -26,8 +27,11 @@ same species across discovered patches at average light. The
 [evolution lab](evolution_lab.md#inspecting-metabolic-reactions) records this
 same estimate for patch residents.
 
-Read the product rates at the top. A factor that stops a reaction appears below
-them. Each source shows its base rate and its contribution to expressed capacity.
+The reaction rate and any blocking factor appear first, followed by inputs and
+outputs. Stored compounds show the amount consumed or produced per second.
+Ambient inputs such as light and oxygen affect reaction speed. Environmental
+outputs show the theoretical rate because live cells do not deposit them in the water.
+Each source shows its base rate and its contribution to expressed capacity.
 Whole-cell speed applies to the combined capacity. Health, osmoregulation, patch
 production and organic uptake have their own sections because they affect different
 quantities. Hover over a factor to read its definition and select **Show unchanged

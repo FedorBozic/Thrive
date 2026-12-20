@@ -86,6 +86,41 @@ public class BacterialStorageTests
         AssertBits(cache.GetStorageCapacity(extra, Compound.Glucose), 1.5f);
     }
 
+    [TestCase(-60)]
+    [TestCase(100)]
+    public void CytoplasmRingAndCapacityUseTheSameCellSize(int size)
+    {
+        var shape = new MorphologySettings(0, 0, 0, size);
+        var cytoplasm = CreateOrganelle("cytoplasm", new Hex(0, 0));
+        const float expression = 0.75f;
+        var budget = BacterialPhysiology.Calculate(new[] { cytoplasm }, shape, cytoplasm, expression);
+        var contribution = BacterialPhysiology.SystemDemand(cytoplasm, shape.RelativeVolume, cytoplasm, expression);
+        AssertThat(budget.CytoplasmLoad).IsEqualApprox(0.2f * expression, 0.000001f);
+        AssertBits(contribution.Interior / shape.RelativeVolume, budget.CytoplasmLoad);
+        AssertThat(contribution.Enzymes).IsEqualApprox(0.1f * expression * shape.RelativeVolume, 0.000001f);
+    }
+
+    [TestCase]
+    public void FlowAccountMeasuresOnlyAcceptedMaterialAndKeepsShortfallsSeparate()
+    {
+        var bag = new CompoundBag(2);
+        var account = new CompoundFlowAccount();
+        bag.FlowAccount = account;
+        bag.SetCompoundCapacity(Compound.Glucose, 0.5f);
+        account.BeginTick(bag, 1);
+        bag.AddCompound(Compound.Glucose, 1, true, "FLOW_ABSORPTION");
+        bag.AddCompound(Compound.Glucose, 1, true, "FLOW_ABSORPTION");
+        bag.TakeCompound(Compound.Glucose, 0.75f, "glycolysis", true);
+        account.BeginTick(bag, 1);
+        AssertBits(account.Rates[(Compound.Glucose, "FLOW_ABSORPTION", true)].Actual, 0.5f);
+        var demand = account.Rates[(Compound.Glucose, "glycolysis", false)];
+        AssertBits(demand.Actual, 0.5f);
+        AssertBits(demand.Extra, 0.25f);
+        AssertBits(account.Net[Compound.Glucose], 0);
+        account.BeginTick(bag, 1);
+        AssertThat(account.Rates.Count).IsEqual(0);
+    }
+
     [TestCase]
     public void ShrinkingAndRefillingDoNotCreateOrDestroyMaterial()
     {

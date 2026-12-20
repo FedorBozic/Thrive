@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Thrive.Scripts 1.2.0.0\n"
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2755
+#: ../src/gui_common/menus/OptionsMenu.tscn:2777
 msgid "2D_MOVEMENT_TYPE_SELECTION"
 msgstr ""
 
@@ -29,7 +29,7 @@ msgstr ""
 msgid "3D_MOVEMENT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2795
+#: ../src/gui_common/menus/OptionsMenu.tscn:2817
 msgid "3D_MOVEMENT_TYPE_SELECTION"
 msgstr ""
 
@@ -107,7 +107,7 @@ msgstr ""
 
 #: ../src/general/base_stage/EditorBase.cs:976
 #: ../src/macroscopic_stage/editor/MacroscopicEditor.cs:593
-#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:55
+#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:71
 #: ../src/multicellular_stage/editor/MulticellularEditor.cs:836
 msgid "ACTION_BLOCKED_WHILE_ANOTHER_IN_PROGRESS"
 msgstr ""
@@ -136,7 +136,7 @@ msgstr ""
 msgid "ACTIVE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2007
+#: ../src/gui_common/menus/OptionsMenu.tscn:2029
 msgid "ACTIVE_THREAD_COUNT"
 msgstr ""
 
@@ -176,11 +176,11 @@ msgstr ""
 msgid "AEROBIC_RESPIRATION"
 msgstr ""
 
-#: ../src/microbe_stage/gui/CompoundPanels.tscn:739
+#: ../src/microbe_stage/gui/CompoundPanels.tscn:744
 msgid "AGENTS"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:159
+#: ../src/microbe_stage/MicrobeHUD.cs:189
 msgid "AGENTS_COLON"
 msgstr ""
 
@@ -234,13 +234,13 @@ msgstr ""
 msgid "ALT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1837
-#: ../src/gui_common/menus/OptionsMenu.tscn:1844
-#: ../src/gui_common/menus/OptionsMenu.tscn:1857
+#: ../src/gui_common/menus/OptionsMenu.tscn:1859
+#: ../src/gui_common/menus/OptionsMenu.tscn:1866
+#: ../src/gui_common/menus/OptionsMenu.tscn:1879
 msgid "ALTERNATIVE_TIMESCALE_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1839
+#: ../src/gui_common/menus/OptionsMenu.tscn:1861
 msgid "ALTERNATVE_TIMESCALE"
 msgstr ""
 
@@ -252,11 +252,11 @@ msgstr ""
 msgid "ALWAYS_RESET_ENVIRONMENT_EXPLANATION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1320
+#: ../src/gui_common/menus/OptionsMenu.tscn:1342
 msgid "ALWAYS_VISIBLE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1513
+#: ../src/gui_common/menus/OptionsMenu.tscn:1535
 msgid "AMBIANCE_VOLUME"
 msgstr ""
 
@@ -274,11 +274,11 @@ msgstr ""
 msgid "AMMONIA_LEVELS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3013
+#: ../src/gui_common/menus/OptionsMenu.tscn:3035
 msgid "AMOUNT_OF_AUTOSAVE_TO_KEEP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3038
+#: ../src/gui_common/menus/OptionsMenu.tscn:3060
 msgid "AMOUNT_OF_QUICKSAVE_TO_KEEP"
 msgstr ""
 
@@ -286,27 +286,27 @@ msgstr ""
 msgid "AND_UNLOCK_CONDITION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:500
+#: ../src/gui_common/menus/OptionsMenu.tscn:501
 msgid "ANISOTROPIC_FILTERING"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:432
+#: ../src/gui_common/menus/OptionsMenu.tscn:433
 msgid "ANTIALIASING_MSAA_TAA"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:434
+#: ../src/gui_common/menus/OptionsMenu.tscn:435
 msgid "ANTI_ALIASING_FXAA"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:417
+#: ../src/gui_common/menus/OptionsMenu.tscn:418
 msgid "ANTI_ALIASING_MODE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:428
+#: ../src/gui_common/menus/OptionsMenu.tscn:429
 msgid "ANTI_ALIASING_MSAA"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:430
+#: ../src/gui_common/menus/OptionsMenu.tscn:431
 msgid "ANTI_ALIASING_TAA"
 msgstr ""
 
@@ -327,11 +327,11 @@ msgstr ""
 msgid "APRIL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3468
+#: ../src/gui_common/menus/OptionsMenu.tscn:3490
 msgid "ARE_YOU_SURE_TO_RESET_ALL_SETTINGS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3474
+#: ../src/gui_common/menus/OptionsMenu.tscn:3496
 msgid "ARE_YOU_SURE_TO_RESET_INPUT_SETTINGS"
 msgstr ""
 
@@ -372,12 +372,12 @@ msgstr ""
 msgid "ASSEMBLY_REQUIRED_WITH_MOD_CLASS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2029
+#: ../src/gui_common/menus/OptionsMenu.tscn:2051
 msgid "ASSUME_HYPERTHREADING"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2027
-#: ../src/gui_common/menus/OptionsMenu.tscn:2036
+#: ../src/gui_common/menus/OptionsMenu.tscn:2049
+#: ../src/gui_common/menus/OptionsMenu.tscn:2058
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:812
 msgid "ASSUME_HYPERTHREADING_TOOLTIP"
 msgstr ""
@@ -392,7 +392,6 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:11
 #: ../src/macroscopic_stage/MacroscopicHUD.tscn:340
-#: ../src/microbe_stage/MicrobeHUD.tscn:502
 msgid "ATP"
 msgstr ""
 
@@ -446,7 +445,7 @@ msgstr ""
 msgid "AT_CURSOR"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1612
+#: ../src/gui_common/menus/OptionsMenu.tscn:1634
 msgid "AUDIO_OUTPUT_DEVICE"
 msgstr ""
 
@@ -454,8 +453,8 @@ msgstr ""
 msgid "AUGUST"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1274
-#: ../src/gui_common/menus/OptionsMenu.tscn:2770
+#: ../src/gui_common/menus/OptionsMenu.tscn:1296
+#: ../src/gui_common/menus/OptionsMenu.tscn:2792
 msgid "AUTO"
 msgstr ""
 
@@ -492,7 +491,7 @@ msgstr ""
 msgid "AUTO-EVO_STRENGHT_MULTIPLIER_EXPLANATION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2994
+#: ../src/gui_common/menus/OptionsMenu.tscn:3016
 msgid "AUTOSAVE_DURING_THE_GAME"
 msgstr ""
 
@@ -554,8 +553,8 @@ msgstr ""
 msgid "AUTO_MOVE_FORWARDS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:953
-#: ../src/gui_common/menus/OptionsMenu.tscn:559
+#: ../src/gui_common/menus/OptionsMenu.cs:958
+#: ../src/gui_common/menus/OptionsMenu.tscn:560
 msgid "AUTO_RESOLUTION"
 msgstr ""
 
@@ -612,7 +611,7 @@ msgstr ""
 #: ../src/general/MainMenu.tscn:547 ../src/general/MainMenu.tscn:889
 #: ../src/general/NewGameSettings.tscn:1199 ../src/general/PauseMenu.tscn:289
 #: ../src/gui_common/menus/AchievementsView.tscn:53
-#: ../src/gui_common/menus/OptionsMenu.tscn:3430
+#: ../src/gui_common/menus/OptionsMenu.tscn:3452
 #: ../src/gui_common/menus/PlanetCustomizerTool.tscn:160
 #: ../src/microbe_stage/gui/ExtinctionBox.tscn:70
 #: ../src/modding/ModManager.tscn:87 ../src/saving/NewSaveMenu.tscn:98
@@ -620,7 +619,7 @@ msgstr ""
 msgid "BACK"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1086
+#: ../src/gui_common/menus/OptionsMenu.tscn:1108
 msgid "BACKGROUND_BLUR"
 msgstr ""
 
@@ -640,11 +639,11 @@ msgstr ""
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:72
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:351
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:124
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:145
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
 
@@ -664,11 +663,11 @@ msgstr ""
 msgid "BACTERIAL_CATALYSIS_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:205
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:239
 msgid "BACTERIAL_EVOLVE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:408
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:590
 msgid "BACTERIAL_GENERATION_LIMIT"
 msgstr ""
 
@@ -676,7 +675,7 @@ msgstr ""
 msgid "BACTERIAL_GROWTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:371
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:507
 #: ../src/microbe_stage/editor/ProteinEditor.cs:91
 msgid "BACTERIAL_INVESTMENT"
 msgstr ""
@@ -689,11 +688,7 @@ msgstr ""
 msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:63
-msgid "BACTERIAL_MACHINERY"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:408
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:590
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -709,7 +704,7 @@ msgstr ""
 msgid "BACTERIAL_OPTIMUM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:368
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:504
 #: ../src/microbe_stage/editor/ProteinEditor.cs:92
 msgid "BACTERIAL_OUTPUT"
 msgstr ""
@@ -730,20 +725,12 @@ msgstr ""
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:294
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:295
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:352
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2824
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2845
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:56
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 #: ../simulation_parameters/common/wiki.json:2405
@@ -754,6 +741,7 @@ msgstr ""
 msgid "BACTERIAL_TURNOVER"
 msgstr ""
 
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:625
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1049
 msgid "BACTERIAL_UPTAKE"
 msgstr ""
@@ -800,17 +788,17 @@ msgstr ""
 msgid "BATHYPELAGIC"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1102
-#: ../src/microbe_stage/MicrobeHUD.tscn:433
+#: ../src/microbe_stage/MicrobeHUD.cs:1196
+#: ../src/microbe_stage/MicrobeHUD.tscn:573
 msgid "BECOME_MACROSCOPIC"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1068
+#: ../src/microbe_stage/MicrobeHUD.cs:1162
 msgid "BECOME_MACROSCOPIC_MISSING_CONDITIONS"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1041
-#: ../src/microbe_stage/MicrobeHUD.tscn:426
+#: ../src/microbe_stage/MicrobeHUD.cs:1135
+#: ../src/microbe_stage/MicrobeHUD.tscn:566
 msgid "BECOME_MULTICELLULAR"
 msgstr ""
 
@@ -936,12 +924,12 @@ msgstr ""
 msgid "BINDING_AGENT_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2559
-#: ../src/gui_common/menus/OptionsMenu.tscn:2716
+#: ../src/gui_common/menus/OptionsMenu.tscn:2581
+#: ../src/gui_common/menus/OptionsMenu.tscn:2738
 msgid "BIND_AXES_SENSITIVITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:81
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:385
 #: ../src/microbe_stage/editor/BiochemistryEditor.cs:34
 msgid "BIOCHEMISTRY"
 msgstr ""
@@ -962,7 +950,7 @@ msgstr ""
 msgid "BIOCHEMISTRY_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BiochemistryEditor.cs:144
+#: ../src/microbe_stage/editor/BiochemistryEditor.cs:151
 msgid "BIOCHEMISTRY_IRON_REQUIRED"
 msgstr ""
 
@@ -978,11 +966,11 @@ msgstr ""
 msgid "BIOCHEMISTRY_MATURE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BiochemistryEditor.cs:149
+#: ../src/microbe_stage/editor/BiochemistryEditor.cs:156
 msgid "BIOCHEMISTRY_NEEDS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BiochemistryEditor.cs:132
+#: ../src/microbe_stage/editor/BiochemistryEditor.cs:139
 msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
 msgstr ""
 
@@ -990,11 +978,11 @@ msgstr ""
 msgid "BIOCHEMISTRY_REFINE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BiochemistryEditor.cs:137
+#: ../src/microbe_stage/editor/BiochemistryEditor.cs:144
 msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BiochemistryEditor.cs:130
+#: ../src/microbe_stage/editor/BiochemistryEditor.cs:137
 msgid "BIOCHEMISTRY_SUN_REQUIRED"
 msgstr ""
 
@@ -1022,7 +1010,7 @@ msgstr ""
 msgid "BIOME_LABEL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:905
+#: ../src/gui_common/menus/OptionsMenu.tscn:927
 msgid "BLOOM_RENDER_EFFECT"
 msgstr ""
 
@@ -1072,23 +1060,23 @@ msgstr ""
 msgid "BY_REVOLUTIONARY_GAMES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2312
+#: ../src/gui_common/menus/OptionsMenu.tscn:2334
 msgid "CACHE_DISK_MAX_TIME"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2354
+#: ../src/gui_common/menus/OptionsMenu.tscn:2376
 msgid "CACHE_MEMORY_MAX_ITEMS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2270
+#: ../src/gui_common/menus/OptionsMenu.tscn:2292
 msgid "CACHE_TIME_MEMORY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2395
+#: ../src/gui_common/menus/OptionsMenu.tscn:2417
 msgid "CACHE_TIME_MEMORY_ONLY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2139
+#: ../src/gui_common/menus/OptionsMenu.tscn:2161
 msgid "CACHING_TITLE"
 msgstr ""
 
@@ -1109,7 +1097,7 @@ msgstr ""
 #: ../src/awakening_stage/gui/SelectBuildingPopup.tscn:49
 #: ../src/gui_common/dialogs/CustomConfirmationDialog.tscn:17
 #: ../src/gui_common/dialogs/CustomConfirmationDialog.tscn:70
-#: ../src/gui_common/menus/OptionsMenu.tscn:3532
+#: ../src/gui_common/menus/OptionsMenu.tscn:3554
 #: ../src/microbe_stage/editor/EndosymbiosisProgressDisplay.tscn:71
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:662
 #: ../src/modding/NewModGUI.tscn:338
@@ -1184,27 +1172,27 @@ msgstr ""
 msgid "CARBON_DIOXIDE"
 msgstr ""
 
-#: ../src/general/base_stage/CreatureStageHUDBase.cs:1021
+#: ../src/general/base_stage/CreatureStageHUDBase.cs:1037
 msgid "CATEGORY_AN_ABUNDANCE"
 msgstr ""
 
-#: ../src/general/base_stage/CreatureStageHUDBase.cs:1025
+#: ../src/general/base_stage/CreatureStageHUDBase.cs:1041
 msgid "CATEGORY_A_FAIR_AMOUNT"
 msgstr ""
 
-#: ../src/general/base_stage/CreatureStageHUDBase.cs:1029
+#: ../src/general/base_stage/CreatureStageHUDBase.cs:1045
 msgid "CATEGORY_LITTLE"
 msgstr ""
 
-#: ../src/general/base_stage/CreatureStageHUDBase.cs:1023
+#: ../src/general/base_stage/CreatureStageHUDBase.cs:1039
 msgid "CATEGORY_QUITE_A_BIT"
 msgstr ""
 
-#: ../src/general/base_stage/CreatureStageHUDBase.cs:1027
+#: ../src/general/base_stage/CreatureStageHUDBase.cs:1043
 msgid "CATEGORY_SOME"
 msgstr ""
 
-#: ../src/general/base_stage/CreatureStageHUDBase.cs:1031
+#: ../src/general/base_stage/CreatureStageHUDBase.cs:1047
 msgid "CATEGORY_VERY_LITTLE"
 msgstr ""
 
@@ -1309,7 +1297,7 @@ msgid "CELL_LAYOUT_IS_BEING_CALCULATED"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:875
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:53
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:49
 #: ../src/microbe_stage/MicrobeEnvironmentalToleranceCalculations.cs:218
 msgid "CELL_SIZE"
 msgstr ""
@@ -1320,9 +1308,29 @@ msgstr ""
 msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr ""
 
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:298
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:291
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:279
+msgid "CELL_STAT_PATCH"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:163
+msgid "CELL_STAT_RANK"
+msgstr ""
+
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:129
 #: ../src/multicellular_stage/editor/CellTypeTooltip.tscn:150
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:292
+msgid "CELL_STAT_SLOWER"
 msgstr ""
 
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:123
@@ -1335,7 +1343,11 @@ msgstr ""
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:606
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:287
+msgid "CELL_STAT_TIED"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:617
 msgid "CELL_TYPE_NAME"
 msgstr ""
 
@@ -1348,8 +1360,8 @@ msgstr ""
 msgid "CHANGE_DESCRIPTION_IS_TOO_LONG"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1121
-#: ../src/gui_common/menus/OptionsMenu.tscn:1133
+#: ../src/gui_common/menus/OptionsMenu.tscn:1143
+#: ../src/gui_common/menus/OptionsMenu.tscn:1155
 msgid "CHANGE_GPU_IN_LAUNCHER"
 msgstr ""
 
@@ -1361,7 +1373,7 @@ msgstr ""
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:1415
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:1428
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE_EXPLANATION_NOT_ENOUGH_MP"
 msgstr ""
 
@@ -1384,7 +1396,7 @@ msgstr ""
 msgid "CHEATS_USED_NOTICE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3154
+#: ../src/gui_common/menus/OptionsMenu.tscn:3176
 msgid "CHEAT_KEYS_ENABLED"
 msgstr ""
 
@@ -1394,6 +1406,22 @@ msgstr ""
 
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1091
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ChemicalSampleReport.cs:79
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ChemicalSampleReport.cs:80
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ChemicalSampleReport.cs:90
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ChemicalSampleReport.cs:91
+msgid "CHEMICAL_ANALYSIS_STORAGE"
 msgstr ""
 
 #: ../src/microbe_stage/HUDBottomBar.tscn:109
@@ -1493,7 +1521,7 @@ msgstr ""
 msgid "CHOSEN_FILENAME_ALREADY_EXISTS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:866
+#: ../src/gui_common/menus/OptionsMenu.tscn:888
 msgid "CHROMATIC_ABERRATION"
 msgstr ""
 
@@ -1533,7 +1561,7 @@ msgstr ""
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2207
+#: ../src/gui_common/menus/OptionsMenu.tscn:2229
 msgid "CLEAR_CACHE"
 msgstr ""
 
@@ -1573,7 +1601,7 @@ msgstr ""
 #: ../src/gui_common/art_gallery/GalleryViewer.tscn:95
 #: ../src/gui_common/charts/line/LineChart.tscn:215
 #: ../src/gui_common/dialogs/LicensesDisplay.tscn:91
-#: ../src/gui_common/menus/OptionsMenu.tscn:3594
+#: ../src/gui_common/menus/OptionsMenu.tscn:3616
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:235
 #: ../src/microbe_stage/editor/EndosymbiosisPopup.tscn:123
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:609
@@ -1588,7 +1616,7 @@ msgstr ""
 msgid "CLOSE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3480
+#: ../src/gui_common/menus/OptionsMenu.tscn:3502
 msgid "CLOSE_OPTIONS"
 msgstr ""
 
@@ -1603,11 +1631,11 @@ msgstr ""
 msgid "CLOUD_BENCHMARK"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1785
+#: ../src/gui_common/menus/OptionsMenu.tscn:1807
 msgid "CLOUD_RESOLUTION_DIVISOR"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1741
+#: ../src/gui_common/menus/OptionsMenu.tscn:1763
 msgid "CLOUD_SIMULATION_MINIMUM_INTERVAL"
 msgstr ""
 
@@ -1624,11 +1652,11 @@ msgstr ""
 msgid "COLLISION_SHAPE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:920
+#: ../src/gui_common/tooltip/ToolTipManager.cs:935
 msgid "COLONY_BASE_ROTATION_INCREASE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:919
+#: ../src/gui_common/tooltip/ToolTipManager.cs:934
 msgid "COLONY_BASE_SPEED_INCREASE"
 msgstr ""
 
@@ -1636,11 +1664,11 @@ msgstr ""
 msgid "COLONY_GROWTH_ORDER_EXPLANATION"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:922
+#: ../src/gui_common/tooltip/ToolTipManager.cs:937
 msgid "COLONY_ORGANELLE_ROTATION_INCREASE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:921
+#: ../src/gui_common/tooltip/ToolTipManager.cs:936
 msgid "COLONY_ORGANELLE_SPEED_INCREASE"
 msgstr ""
 
@@ -1648,7 +1676,7 @@ msgstr ""
 msgid "COLOUR"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:736
+#: ../src/gui_common/menus/OptionsMenu.tscn:737
 msgid "COLOURBLIND_CORRECTION"
 msgstr ""
 
@@ -1729,7 +1757,7 @@ msgstr ""
 msgid "COMMUNITY_WIKI_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3410
+#: ../src/gui_common/menus/OptionsMenu.tscn:3432
 msgid "COMPILED_AT_COLON"
 msgstr ""
 
@@ -1742,7 +1770,7 @@ msgstr ""
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:487
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:491
 #: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:33
-#: ../src/microbe_stage/gui/CompoundPanels.tscn:662
+#: ../src/microbe_stage/gui/CompoundPanels.tscn:664
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:339
 msgid "COMPOUNDS"
 msgstr ""
@@ -1757,10 +1785,6 @@ msgstr ""
 
 #: ../src/microbe_stage/HUDBottomBar.tscn:96
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
-msgstr ""
-
-#: ../src/microbe_stage/MicrobeHUD.cs:156
-msgid "COMPOUNDS_COLON"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CompoundBalanceDisplay.cs:142
@@ -1784,7 +1808,7 @@ msgstr ""
 msgid "COMPOUND_BALANCE_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1720
+#: ../src/gui_common/menus/OptionsMenu.tscn:1742
 msgid "COMPOUND_CLOUDS"
 msgstr ""
 
@@ -1992,11 +2016,11 @@ msgstr ""
 msgid "CONFIRM_NEW_GAME_BUTTON_TOOLTIP_DISABLED"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3558
+#: ../src/gui_common/menus/OptionsMenu.tscn:3580
 msgid "CONFIRM_RESET_ACHIEVEMENTS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3557
+#: ../src/gui_common/menus/OptionsMenu.tscn:3579
 msgid "CONFIRM_RESET_ACHIEVEMENTS_DESCRIPTION"
 msgstr ""
 
@@ -2220,7 +2244,7 @@ msgstr ""
 msgid "CONTROLLER_BUTTON_XBOX_Y"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2736
+#: ../src/gui_common/menus/OptionsMenu.tscn:2758
 msgid "CONTROLLER_DEADZONES"
 msgstr ""
 
@@ -2233,11 +2257,11 @@ msgstr ""
 msgid "CONTROLLER_DEADZONE_COLON"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1263
+#: ../src/gui_common/menus/OptionsMenu.tscn:1285
 msgid "CONTROLLER_PROMPT_TYPE_SETTING"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2630
+#: ../src/gui_common/menus/OptionsMenu.tscn:2652
 msgid "CONTROLLER_SENSITIVITY"
 msgstr ""
 
@@ -2245,7 +2269,7 @@ msgstr ""
 msgid "CONTROLLER_UNKNOWN_AXIS"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:2409
+#: ../src/microbe_stage/MicrobeStage.cs:2414
 msgid "COOLDOWN_NOT_ELAPSED_FOR_MATE_SPAWN"
 msgstr ""
 
@@ -2258,11 +2282,11 @@ msgstr ""
 msgid "COPY_RESULTS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:750
+#: ../src/gui_common/menus/OptionsMenu.tscn:751
 msgid "CORRECTION_PROTANOPE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:752
+#: ../src/gui_common/menus/OptionsMenu.tscn:753
 msgid "CORRECTION_TRITANOPE"
 msgstr ""
 
@@ -2270,7 +2294,7 @@ msgstr ""
 msgid "CPU_POWER_NOT_ENOUGH_FOR_SPEED_MODE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1966
+#: ../src/gui_common/menus/OptionsMenu.tscn:1988
 msgid "CPU_THREADS"
 msgstr ""
 
@@ -2421,12 +2445,12 @@ msgstr ""
 msgid "CTRL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2188
+#: ../src/gui_common/menus/OptionsMenu.tscn:2210
 msgid "CURRENT_CACHE_SIZE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2186
-#: ../src/gui_common/menus/OptionsMenu.tscn:2193
+#: ../src/gui_common/menus/OptionsMenu.tscn:2208
+#: ../src/gui_common/menus/OptionsMenu.tscn:2215
 msgid "CURRENT_CACHE_SIZE_TOOLTIP"
 msgstr ""
 
@@ -2446,15 +2470,15 @@ msgstr ""
 msgid "CURRENT_LOCATION_CAPITAL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1013
+#: ../src/gui_common/menus/OptionsMenu.tscn:1035
 msgid "CURRENT_PARTICLES_ALL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1015
+#: ../src/gui_common/menus/OptionsMenu.tscn:1037
 msgid "CURRENT_PARTICLES_CIRCLES_ONLY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1017
+#: ../src/gui_common/menus/OptionsMenu.tscn:1039
 msgid "CURRENT_PARTICLES_NONE"
 msgstr ""
 
@@ -2475,11 +2499,12 @@ msgstr ""
 msgid "CURRENT_WORLD_STATISTICS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3191
+#: ../src/gui_common/menus/OptionsMenu.tscn:3213
 msgid "CUSTOM_USERNAME"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:1061
+#: ../src/microbe_stage/editor/CapacityRings.cs:70
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:983
 msgid "CYTOPLASM"
 msgstr ""
@@ -2572,7 +2597,7 @@ msgstr ""
 msgid "DECREASE_ITEM_SIZE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1693
+#: ../src/gui_common/menus/OptionsMenu.cs:1698
 msgid "DEFAULT_AUDIO_OUTPUT_DEVICE"
 msgstr ""
 
@@ -2607,6 +2632,7 @@ msgid "DELETE_OLD_SAVES_PROMPT"
 msgstr ""
 
 #: ../simulation_parameters/common/input_options.json:199
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:184
 msgid "DELETE_ORGANELLE"
 msgstr ""
 
@@ -2658,7 +2684,7 @@ msgstr ""
 msgid "DESPAWN_ENTITIES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1986
+#: ../src/gui_common/menus/OptionsMenu.tscn:2008
 msgid "DETECTED_CPU_COUNT"
 msgstr ""
 
@@ -2688,10 +2714,6 @@ msgstr ""
 
 #: ../src/general/MainMenu.tscn:621
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
-msgstr ""
-
-#: ../src/microbe_stage/MicrobeHUD.cs:580 ../src/microbe_stage/MicrobeHUD.cs:585
-msgid "DEVOURED"
 msgstr ""
 
 #: ../src/gui_common/CreditsScroll.cs:545
@@ -2738,7 +2760,7 @@ msgstr ""
 msgid "DIFFICULTY_PRESET_VERY_EASY"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:914
+#: ../src/gui_common/tooltip/ToolTipManager.cs:929
 msgid "DIGESTION_EFFICIENCY"
 msgstr ""
 
@@ -2746,7 +2768,7 @@ msgstr ""
 msgid "DIGESTION_EFFICIENCY_COLON"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:913
+#: ../src/gui_common/tooltip/ToolTipManager.cs:928
 msgid "DIGESTION_SPEED"
 msgstr ""
 
@@ -2760,9 +2782,9 @@ msgstr ""
 msgid "DIGESTION_SPEED_VALUE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:436
-#: ../src/gui_common/menus/OptionsMenu.tscn:471
-#: ../src/gui_common/menus/OptionsMenu.tscn:512
+#: ../src/gui_common/menus/OptionsMenu.tscn:437
+#: ../src/gui_common/menus/OptionsMenu.tscn:472
+#: ../src/gui_common/menus/OptionsMenu.tscn:513
 msgid "DISABLED"
 msgstr ""
 
@@ -2770,7 +2792,7 @@ msgstr ""
 msgid "DISABLE_ALL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3521
+#: ../src/gui_common/menus/OptionsMenu.tscn:3543
 msgid "DISCARD_AND_CONTINUE"
 msgstr ""
 
@@ -2810,18 +2832,18 @@ msgstr ""
 msgid "DISCORD_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2150
-#: ../src/gui_common/menus/OptionsMenu.tscn:2159
-#: ../src/gui_common/menus/OptionsMenu.tscn:2168
+#: ../src/gui_common/menus/OptionsMenu.tscn:2172
+#: ../src/gui_common/menus/OptionsMenu.tscn:2181
+#: ../src/gui_common/menus/OptionsMenu.tscn:2190
 msgid "DISK_CACHE_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3288
+#: ../src/gui_common/menus/OptionsMenu.tscn:3310
 msgid "DISMISSED_POPUPS_COLON"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3286
-#: ../src/gui_common/menus/OptionsMenu.tscn:3298
+#: ../src/gui_common/menus/OptionsMenu.tscn:3308
+#: ../src/gui_common/menus/OptionsMenu.tscn:3320
 msgid "DISMISSED_POPUPS_EXPLANATION"
 msgstr ""
 
@@ -2834,47 +2856,47 @@ msgstr ""
 msgid "DISMISS_WARNING_PERMANENTLY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1068
+#: ../src/gui_common/menus/OptionsMenu.tscn:1090
 msgid "DISPLAY_3D_MENU_BACKGROUNDS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1335
+#: ../src/gui_common/menus/OptionsMenu.tscn:1357
 msgid "DISPLAY_ABILITIES_BAR"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:962
+#: ../src/gui_common/menus/OptionsMenu.tscn:984
 msgid "DISPLAY_BACKGROUND_DISTORTION_EFFECT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:944
+#: ../src/gui_common/menus/OptionsMenu.tscn:966
 msgid "DISPLAY_BACKGROUND_PARTICLES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:973
+#: ../src/gui_common/menus/OptionsMenu.cs:978
 msgid "DISPLAY_DRIVER_DIRECT3D"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:976
+#: ../src/gui_common/menus/OptionsMenu.cs:981
 msgid "DISPLAY_DRIVER_METAL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:970
+#: ../src/gui_common/menus/OptionsMenu.cs:975
 msgid "DISPLAY_DRIVER_OPENGL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:967
+#: ../src/gui_common/menus/OptionsMenu.cs:972
 msgid "DISPLAY_DRIVER_VULKAN"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:325
+#: ../src/gui_common/menus/OptionsMenu.tscn:326
 msgid "DISPLAY_MODE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1391
+#: ../src/gui_common/menus/OptionsMenu.tscn:1413
 msgid "DISPLAY_PART_NAMES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:357
+#: ../src/gui_common/menus/OptionsMenu.tscn:358
 msgid "DISPLAY_SELECTION"
 msgstr ""
 
@@ -3016,7 +3038,7 @@ msgstr ""
 msgid "EASTER_EGG_BANANA_BIOME"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2847
+#: ../src/gui_common/menus/OptionsMenu.tscn:2869
 msgid "EDGE_PAN_SPEED"
 msgstr ""
 
@@ -3033,7 +3055,7 @@ msgstr ""
 msgid "EDITORS_AND_MUTATIONS_BUTTON"
 msgstr ""
 
-#: ../src/microbe_stage/gui/EditorEntryButton.tscn:66
+#: ../src/microbe_stage/gui/EditorEntryButton.tscn:68
 msgid "EDITOR_BUTTON_TOOLTIP"
 msgstr ""
 
@@ -3109,8 +3131,8 @@ msgstr ""
 msgid "EFFECTIVE_VALUE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:477
-#: ../src/gui_common/menus/OptionsMenu.tscn:518
+#: ../src/gui_common/menus/OptionsMenu.tscn:478
+#: ../src/gui_common/menus/OptionsMenu.tscn:519
 msgid "EIGHT_TIMES"
 msgstr ""
 
@@ -3119,7 +3141,7 @@ msgid "EJECT_ENGULFED"
 msgstr ""
 
 #: ../src/macroscopic_stage/MacroscopicHUD.tscn:500
-#: ../src/microbe_stage/MicrobeHUD.tscn:685
+#: ../src/microbe_stage/MicrobeHUD.tscn:758
 msgid "EJECT_ENGULFED_TOOLTIP"
 msgstr ""
 
@@ -3139,7 +3161,7 @@ msgstr ""
 msgid "ENABLE_EDITOR"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1372
+#: ../src/gui_common/menus/OptionsMenu.tscn:1394
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr ""
 
@@ -3268,7 +3290,7 @@ msgstr ""
 msgid "ENTITY_LABEL"
 msgstr ""
 
-#: ../src/microbe_stage/gui/EnvironmentPanel.tscn:232
+#: ../src/microbe_stage/gui/EnvironmentPanel.tscn:234
 msgid "ENVIRONMENT"
 msgstr ""
 
@@ -3302,8 +3324,8 @@ msgstr ""
 msgid "EQUIPMENT_TYPE_AXE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3537
-#: ../src/gui_common/menus/OptionsMenu.tscn:3544
+#: ../src/gui_common/menus/OptionsMenu.tscn:3559
+#: ../src/gui_common/menus/OptionsMenu.tscn:3566
 #: ../src/modding/ModManager.tscn:471
 msgid "ERROR"
 msgstr ""
@@ -3316,7 +3338,7 @@ msgstr ""
 msgid "ERROR_CREATING_INFO_FILE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3542
+#: ../src/gui_common/menus/OptionsMenu.tscn:3564
 msgid "ERROR_FAILED_TO_SAVE_NEW_SETTINGS"
 msgstr ""
 
@@ -3332,7 +3354,7 @@ msgstr ""
 msgid "ERROR_LOADING"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:773
+#: ../src/microbe_stage/MicrobeStage.cs:775
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:1186
 msgid "ERROR_REQUIRED_AT_LEAST_TWO_CELLS_FOR_SEXUAL_REPRODUCTION"
 msgstr ""
@@ -3353,7 +3375,7 @@ msgstr ""
 msgid "ESCAPE"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:3238
+#: ../src/microbe_stage/MicrobeStage.cs:3243
 msgid "ESCAPE_ENGULFING"
 msgstr ""
 
@@ -3405,12 +3427,12 @@ msgstr ""
 msgid "EVOLUTIONARY_TREE_BUILD_FAILED"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3380
+#: ../src/gui_common/menus/OptionsMenu.tscn:3402
 msgid "EXACT_VERSION_COLON"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3378
-#: ../src/gui_common/menus/OptionsMenu.tscn:3389
+#: ../src/gui_common/menus/OptionsMenu.tscn:3400
+#: ../src/gui_common/menus/OptionsMenu.tscn:3411
 msgid "EXACT_VERSION_TOOLTIP"
 msgstr ""
 
@@ -3426,7 +3448,7 @@ msgstr ""
 msgid "EXCEPTION_HAPPENED_WHILE_LOADING"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:340
+#: ../src/gui_common/menus/OptionsMenu.tscn:341
 msgid "EXCLUSIVE_FULLSCREEN"
 msgstr ""
 
@@ -3614,7 +3636,7 @@ msgid "FIRE_TOXIN"
 msgstr ""
 
 #: ../src/macroscopic_stage/MacroscopicHUD.tscn:475
-#: ../src/microbe_stage/MicrobeHUD.tscn:695
+#: ../src/microbe_stage/MicrobeHUD.tscn:773
 msgid "FIRE_TOXIN_TOOLTIP"
 msgstr ""
 
@@ -3647,7 +3669,7 @@ msgstr ""
 msgid "FLEET_UNITS"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:158
+#: ../src/microbe_stage/MicrobeHUD.cs:188
 msgid "FLOATING_CHUNKS_COLON"
 msgstr ""
 
@@ -3664,6 +3686,86 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:4366
 #: ../simulation_parameters/microbe_stage/biomes.json:4970
 msgid "FLOATING_HAZARD"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:575
+msgid "FLOW_ABSORPTION"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:576
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:577
+msgid "FLOW_BINDING"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:113
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:578
+msgid "FLOW_DIGESTION"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:579
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:497
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:481
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:115
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:489
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:490
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:492
+msgid "FLOW_MIXED"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:510
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:516
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:580
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:581
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#: ../src/microbe_stage/MicrobeHUD.tscn:468
+msgid "FLOW_PANEL_TITLE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:495
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:475
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:481
+msgid "FLOW_USE_HINT"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1160
@@ -3750,12 +3852,12 @@ msgstr ""
 msgid "FOSSILISATION_FAILED_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:962
+#: ../src/microbe_stage/MicrobeHUD.cs:1056
 #: ../src/thriveopedia/fossilisation/FossilisationButton.tscn:16
 msgid "FOSSILISATION_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:961
+#: ../src/microbe_stage/MicrobeHUD.cs:1055
 msgid "FOSSILISATION_HINT_ALREADY_FOSSILISED"
 msgstr ""
 
@@ -3780,8 +3882,8 @@ msgstr ""
 msgid "FOSSIL_DELETION_FAILED_DESCRIPTION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:475
-#: ../src/gui_common/menus/OptionsMenu.tscn:516
+#: ../src/gui_common/menus/OptionsMenu.tscn:476
+#: ../src/gui_common/menus/OptionsMenu.tscn:517
 msgid "FOUR_TIMES"
 msgstr ""
 
@@ -3812,7 +3914,7 @@ msgstr ""
 msgid "FREE_GLUCOSE_CLOUD_EXPLANATION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:338
+#: ../src/gui_common/menus/OptionsMenu.tscn:339
 msgid "FULLSCREEN"
 msgstr ""
 
@@ -3988,7 +4090,7 @@ msgstr ""
 msgid "GERMINATE_SPORE"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:779
+#: ../src/microbe_stage/MicrobeHUD.tscn:897
 msgid "GERMINATE_SPORE_ACTION_TOOLTIP"
 msgstr ""
 
@@ -3996,7 +4098,7 @@ msgstr ""
 msgid "GITHUB_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1160
+#: ../src/gui_common/menus/OptionsMenu.tscn:1182
 msgid "GLES3"
 msgstr ""
 
@@ -4092,15 +4194,15 @@ msgstr ""
 msgid "GPL_LICENSE_HEADING"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1123
+#: ../src/gui_common/menus/OptionsMenu.tscn:1145
 msgid "GPU_NAME"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:211
+#: ../src/gui_common/menus/OptionsMenu.tscn:212
 msgid "GRAPHICS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:380
+#: ../src/gui_common/menus/OptionsMenu.tscn:381
 msgid "GRAPHICS_PRESET"
 msgstr ""
 
@@ -4113,21 +4215,25 @@ msgstr ""
 msgid "GROWTH_ORDER"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1193
+#: ../src/gui_common/menus/OptionsMenu.tscn:1215
 msgid "GUI"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1370
-#: ../src/gui_common/menus/OptionsMenu.tscn:1377
+#: ../src/gui_common/menus/OptionsMenu.tscn:764
+msgid "GUI_ACCENT_COLOUR"
+msgstr ""
+
+#: ../src/gui_common/menus/OptionsMenu.tscn:1392
+#: ../src/gui_common/menus/OptionsMenu.tscn:1399
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:806
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1246
+#: ../src/gui_common/menus/OptionsMenu.tscn:1268
 msgid "GUI_SCALE_INCREASED_SIZE_NOTE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1214
+#: ../src/gui_common/menus/OptionsMenu.tscn:1236
 msgid "GUI_SCALE_OPTION"
 msgstr ""
 
@@ -4135,7 +4241,7 @@ msgstr ""
 msgid "GUI_TAB_NAVIGATION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1579
+#: ../src/gui_common/menus/OptionsMenu.tscn:1601
 msgid "GUI_VOLUME"
 msgstr ""
 
@@ -4147,7 +4253,7 @@ msgstr ""
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:485
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:538
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.tscn:135
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:165
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:261
 msgid "HEALTH"
 msgstr ""
 
@@ -4160,6 +4266,7 @@ msgid "HEAT_ACCUMULATION_BAR_TOOLTIP"
 msgstr ""
 
 #: ../src/general/PauseMenu.tscn:242
+#: ../src/microbe_stage/gui/MicrobeProcessWindow.tscn:82
 msgid "HELP"
 msgstr ""
 
@@ -4167,16 +4274,16 @@ msgstr ""
 msgid "HELP_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1767
-#: ../src/gui_common/menus/OptionsMenu.tscn:1807
+#: ../src/gui_common/menus/OptionsMenu.tscn:1789
+#: ../src/gui_common/menus/OptionsMenu.tscn:1829
 msgid "HIGHER_VALUES_INCREASE_PERFORMANCE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:483
-#: ../src/gui_common/menus/OptionsMenu.tscn:526
-#: ../src/gui_common/menus/OptionsMenu.tscn:804
-#: ../src/gui_common/menus/OptionsMenu.tscn:850
-#: ../src/gui_common/menus/OptionsMenu.tscn:1957
+#: ../src/gui_common/menus/OptionsMenu.tscn:484
+#: ../src/gui_common/menus/OptionsMenu.tscn:527
+#: ../src/gui_common/menus/OptionsMenu.tscn:826
+#: ../src/gui_common/menus/OptionsMenu.tscn:872
+#: ../src/gui_common/menus/OptionsMenu.tscn:1979
 msgid "HIGHER_VALUES_WORSEN_PERFORMANCE"
 msgstr ""
 
@@ -4208,8 +4315,8 @@ msgstr ""
 msgid "HOME"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2493
-#: ../src/gui_common/menus/OptionsMenu.tscn:2653
+#: ../src/gui_common/menus/OptionsMenu.tscn:2515
+#: ../src/gui_common/menus/OptionsMenu.tscn:2675
 msgid "HORIZONTAL_COLON"
 msgstr ""
 
@@ -4297,7 +4404,7 @@ msgstr ""
 msgid "ID_NUMBER"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:442
+#: ../src/gui_common/menus/OptionsMenu.tscn:443
 msgid "IF_FALLBACK_RENDERER_USED_ALL_NOT_AVAILABLE"
 msgstr ""
 
@@ -4742,7 +4849,7 @@ msgstr ""
 msgid "INFO_BOX_UPGRADES"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:150
+#: ../src/microbe_stage/MicrobeHUD.cs:164
 msgid "INGESTED_MATTER"
 msgstr ""
 
@@ -4750,7 +4857,8 @@ msgstr ""
 msgid "INIT_NEW_WORLD_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:238
+#: ../src/gui_common/menus/OptionsMenu.tscn:239
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:212
 msgid "INPUTS"
 msgstr ""
 
@@ -4899,10 +5007,10 @@ msgstr ""
 msgid "INVENTORY_TOGGLE_GROUND"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2512
-#: ../src/gui_common/menus/OptionsMenu.tscn:2545
-#: ../src/gui_common/menus/OptionsMenu.tscn:2671
-#: ../src/gui_common/menus/OptionsMenu.tscn:2702
+#: ../src/gui_common/menus/OptionsMenu.tscn:2534
+#: ../src/gui_common/menus/OptionsMenu.tscn:2567
+#: ../src/gui_common/menus/OptionsMenu.tscn:2693
+#: ../src/gui_common/menus/OptionsMenu.tscn:2724
 msgid "INVERTED"
 msgstr ""
 
@@ -5181,19 +5289,19 @@ msgstr ""
 msgid "KPSUBTRACT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1642
+#: ../src/gui_common/menus/OptionsMenu.tscn:1664
 msgid "LANGUAGE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1745
+#: ../src/gui_common/menus/OptionsMenu.cs:1750
 msgid "LANGUAGE_TRANSLATION_PROGRESS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1741
+#: ../src/gui_common/menus/OptionsMenu.cs:1746
 msgid "LANGUAGE_TRANSLATION_PROGRESS_LOW"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1737
+#: ../src/gui_common/menus/OptionsMenu.cs:1742
 msgid "LANGUAGE_TRANSLATION_PROGRESS_REALLY_LOW"
 msgstr ""
 
@@ -5206,7 +5314,7 @@ msgstr ""
 msgid "LARGE_SULFUR_CHUNK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2135
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2151
 msgid "LAST_ORGANELLE_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -5433,7 +5541,7 @@ msgstr ""
 msgid "LIGHT_MAX"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1951
+#: ../src/gui_common/menus/OptionsMenu.tscn:1973
 msgid "LIMIT_EXTREME"
 msgstr ""
 
@@ -5445,31 +5553,31 @@ msgstr ""
 msgid "LIMIT_GROWTH_RATE_EXPLANATION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1949
+#: ../src/gui_common/menus/OptionsMenu.tscn:1971
 msgid "LIMIT_HUGE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1945
+#: ../src/gui_common/menus/OptionsMenu.tscn:1967
 msgid "LIMIT_LARGE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1943
+#: ../src/gui_common/menus/OptionsMenu.tscn:1965
 msgid "LIMIT_NORMAL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1941
+#: ../src/gui_common/menus/OptionsMenu.tscn:1963
 msgid "LIMIT_SMALL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1937
+#: ../src/gui_common/menus/OptionsMenu.tscn:1959
 msgid "LIMIT_TINY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1947
+#: ../src/gui_common/menus/OptionsMenu.tscn:1969
 msgid "LIMIT_VERY_LARGE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1939
+#: ../src/gui_common/menus/OptionsMenu.tscn:1961
 msgid "LIMIT_VERY_SMALL"
 msgstr ""
 
@@ -5520,7 +5628,7 @@ msgstr ""
 msgid "LOADING_MICROBE_EDITOR"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:1841
+#: ../src/microbe_stage/MicrobeStage.cs:1845
 msgid "LOADING_MICROBE_STAGE"
 msgstr ""
 
@@ -5528,7 +5636,7 @@ msgstr ""
 msgid "LOADING_MULTICELLULAR_EDITOR"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:1837
+#: ../src/microbe_stage/MicrobeStage.cs:1841
 msgid "LOADING_MULTICELLULAR_STAGE"
 msgstr ""
 
@@ -5602,11 +5710,11 @@ msgstr ""
 msgid "LOOK_SCREEN_UP_OR_3D_TOWARDS_DOWN"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:608
+#: ../src/gui_common/menus/OptionsMenu.tscn:609
 msgid "LOWER_SCALE_INCREASES_PERFORMANCE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:675
+#: ../src/gui_common/menus/OptionsMenu.tscn:676
 msgid "LOWER_VALUE_MAKES_SHARPER_IMAGE"
 msgstr ""
 
@@ -5618,12 +5726,12 @@ msgstr ""
 msgid "LOW_MENU_PERFORMANCE_DESCRIPTION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:981
+#: ../src/gui_common/menus/OptionsMenu.tscn:1003
 msgid "LOW_QUALITY_BACKGROUND_BLUR"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:979
-#: ../src/gui_common/menus/OptionsMenu.tscn:986
+#: ../src/gui_common/menus/OptionsMenu.tscn:1001
+#: ../src/gui_common/menus/OptionsMenu.tscn:1008
 msgid "LOW_QUALITY_BACKGROUND_BLUR_TOOLTIP"
 msgstr ""
 
@@ -5657,7 +5765,7 @@ msgstr ""
 msgid "MACROSCOPIC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:1397
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:1410
 msgid "MACROSCOPIC_CANNOT_CHANGE_MEMBRANE_TYPE"
 msgstr ""
 
@@ -5757,7 +5865,7 @@ msgstr ""
 msgid "MASS_BUDDING_REPRODUCTION_METHOD_EXPLANATION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1437
+#: ../src/gui_common/menus/OptionsMenu.tscn:1459
 msgid "MASTER_VOLUME"
 msgstr ""
 
@@ -5765,29 +5873,29 @@ msgstr ""
 msgid "MASTODON_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:2585
+#: ../src/microbe_stage/MicrobeStage.cs:2590
 msgid "MATE_SPAWNED_DUE_TO_CALLING_FOR_ONE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2226
-#: ../src/gui_common/menus/OptionsMenu.tscn:2233
-#: ../src/gui_common/menus/OptionsMenu.tscn:2247
+#: ../src/gui_common/menus/OptionsMenu.tscn:2248
+#: ../src/gui_common/menus/OptionsMenu.tscn:2255
+#: ../src/gui_common/menus/OptionsMenu.tscn:2269
 msgid "MAX_CACHE_SIZE_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:692
+#: ../src/gui_common/menus/OptionsMenu.tscn:693
 msgid "MAX_FPS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:719
+#: ../src/gui_common/menus/OptionsMenu.tscn:720
 msgid "MAX_FPS_NO_LIMIT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2228
+#: ../src/gui_common/menus/OptionsMenu.tscn:2250
 msgid "MAX_SIZE_COLON"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1926
+#: ../src/gui_common/menus/OptionsMenu.tscn:1948
 msgid "MAX_SPAWNED_ENTITIES"
 msgstr ""
 
@@ -5856,6 +5964,7 @@ msgstr ""
 msgid "MELANOSOME_PROCESSES_DESCRIPTION"
 msgstr ""
 
+#: ../src/microbe_stage/editor/CapacityRings.cs:71
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:694
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:996
 msgid "MEMBRANE"
@@ -5915,8 +6024,8 @@ msgid "METRICS_CONTENT"
 msgstr ""
 
 #: ../src/engine/DebugOverlays.PerformanceMetrics.cs:168
-#: ../src/gui_common/menus/OptionsMenu.cs:1821
-#: ../src/gui_common/menus/OptionsMenu.cs:2808
+#: ../src/gui_common/menus/OptionsMenu.cs:1826
+#: ../src/gui_common/menus/OptionsMenu.cs:2822
 #: ../src/saving/SaveManagerGUI.cs:117
 msgid "MIB_VALUE"
 msgstr ""
@@ -6012,7 +6121,7 @@ msgstr ""
 msgid "MICROBE_BENCHMARK"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1050
+#: ../src/gui_common/menus/OptionsMenu.tscn:1072
 msgid "MICROBE_CAMERA_TILT_EFFECT"
 msgstr ""
 
@@ -6024,7 +6133,7 @@ msgstr ""
 msgid "MICROBE_CELL_DENSITY_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1002
+#: ../src/gui_common/menus/OptionsMenu.tscn:1024
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr ""
 
@@ -6182,7 +6291,7 @@ msgstr ""
 msgid "MICROBE_RENEWABLE_SUPPORT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1032
+#: ../src/gui_common/menus/OptionsMenu.tscn:1054
 msgid "MICROBE_RIPPLE_EFFECT"
 msgstr ""
 
@@ -6325,7 +6434,7 @@ msgid "MIN_VISIBLE_DATASET_WARNING"
 msgstr ""
 
 #: ../src/general/NewGameSettings.tscn:284
-#: ../src/gui_common/menus/OptionsMenu.tscn:247
+#: ../src/gui_common/menus/OptionsMenu.tscn:248
 msgid "MISC"
 msgstr ""
 
@@ -6338,7 +6447,7 @@ msgstr ""
 msgid "MISCELLANEOUS_3D_STAGE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3325
+#: ../src/gui_common/menus/OptionsMenu.tscn:3347
 msgid "MISC_FUN"
 msgstr ""
 
@@ -6816,11 +6925,11 @@ msgstr ""
 msgid "MOLECULAR_HYDROGEN"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:912
+#: ../src/gui_common/menus/OptionsMenu.cs:917
 msgid "MONITOR_AUTO"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:916
+#: ../src/gui_common/menus/OptionsMenu.cs:921
 msgid "MONITOR_IDENTIFIER"
 msgstr ""
 
@@ -6844,15 +6953,15 @@ msgstr ""
 msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2832
+#: ../src/gui_common/menus/OptionsMenu.tscn:2854
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2469
+#: ../src/gui_common/menus/OptionsMenu.tscn:2491
 msgid "MOUSE_LOOK_SENSITIVITY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2583
+#: ../src/gui_common/menus/OptionsMenu.tscn:2605
 msgid "MOUSE_SENSITIVITY_WINDOW_SIZE_ADJUSTMENT"
 msgstr ""
 
@@ -6909,16 +7018,16 @@ msgstr ""
 msgid "MOVE_TO_LAND"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1078
-#: ../src/microbe_stage/MicrobeHUD.tscn:432
+#: ../src/microbe_stage/MicrobeHUD.cs:1172
+#: ../src/microbe_stage/MicrobeHUD.tscn:572
 msgid "MOVE_TO_MACROSCOPIC_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1069
+#: ../src/microbe_stage/MicrobeHUD.cs:1163
 msgid "MOVE_TO_MACROSCOPIC_TOOLTIP_MISSING_REQUIREMENTS"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:425
+#: ../src/microbe_stage/MicrobeHUD.tscn:565
 msgid "MOVE_TO_MULTICELLULAR_STAGE_TOOLTIP"
 msgstr ""
 
@@ -6952,7 +7061,7 @@ msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballPopupMenu.cs:94
 #: ../src/macroscopic_stage/editor/MetaballPopupMenu.cs:116
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:331
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:392
 #: ../src/microbe_stage/editor/BiochemistryEditor.cs:102
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:92
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:114
@@ -6971,7 +7080,7 @@ msgid "MUCILAGE_SYNTHESIS"
 msgstr ""
 
 #: ../src/macroscopic_stage/MacroscopicHUD.tscn:517
-#: ../src/microbe_stage/MicrobeHUD.tscn:758
+#: ../src/microbe_stage/MicrobeHUD.tscn:866
 msgid "MUCOCYST_ACTION_TOOLTIP"
 msgstr ""
 
@@ -7045,15 +7154,15 @@ msgstr ""
 msgid "MULTIPLE_ORGANELLES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:459
+#: ../src/gui_common/menus/OptionsMenu.tscn:460
 msgid "MULTISAMPLE_ANTI_ALIASING"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1897
+#: ../src/gui_common/menus/OptionsMenu.tscn:1919
 msgid "MULTITHREADED_SIMULATION_ENABLED"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1908
+#: ../src/gui_common/menus/OptionsMenu.tscn:1930
 msgid "MULTITHREADED_SIMULATION_EXPLANATION"
 msgstr ""
 
@@ -7065,7 +7174,7 @@ msgstr ""
 msgid "MUSIC"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1480
+#: ../src/gui_common/menus/OptionsMenu.tscn:1502
 msgid "MUSIC_VOLUME"
 msgstr ""
 
@@ -7085,11 +7194,11 @@ msgstr ""
 msgid "MUTATION_POINTS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1463
-#: ../src/gui_common/menus/OptionsMenu.tscn:1500
-#: ../src/gui_common/menus/OptionsMenu.tscn:1533
-#: ../src/gui_common/menus/OptionsMenu.tscn:1566
-#: ../src/gui_common/menus/OptionsMenu.tscn:1599
+#: ../src/gui_common/menus/OptionsMenu.tscn:1485
+#: ../src/gui_common/menus/OptionsMenu.tscn:1522
+#: ../src/gui_common/menus/OptionsMenu.tscn:1555
+#: ../src/gui_common/menus/OptionsMenu.tscn:1588
+#: ../src/gui_common/menus/OptionsMenu.tscn:1621
 msgid "MUTE"
 msgstr ""
 
@@ -7110,8 +7219,8 @@ msgstr ""
 msgid "NAME_LABEL_STRUCTURE_UNFINISHED"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2096
-#: ../src/gui_common/menus/OptionsMenu.tscn:2105
+#: ../src/gui_common/menus/OptionsMenu.tscn:2118
+#: ../src/gui_common/menus/OptionsMenu.tscn:2127
 msgid "NATIVE_THREAD_ADVICE_TOOLTIP"
 msgstr ""
 
@@ -7285,9 +7394,9 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:2658
 #: ../simulation_parameters/common/wiki.json:2678
 #: ../simulation_parameters/common/wiki.json:2733
-#: ../src/gui_common/menus/OptionsMenu.tscn:748
-#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:511
+#: ../src/gui_common/menus/OptionsMenu.tscn:749
 #: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:527
+#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:543
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.GUI.cs:443
 #: ../src/thriveopedia/pages/wiki/organelles/OrganelleInfoBox.cs:151
 #: ../src/thriveopedia/pages/wiki/organelles/OrganelleInfoBox.cs:160
@@ -7365,7 +7474,7 @@ msgstr ""
 msgid "NOTICE_READY_TO_EDIT"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:258
+#: ../src/microbe_stage/MicrobeHUD.cs:323
 msgid "NOTICE_READY_TO_SHOOT_GAMETE"
 msgstr ""
 
@@ -7395,7 +7504,10 @@ msgid "NO_COMPATIBLE_MODS_TO_ENABLE"
 msgstr ""
 
 #: ../src/gui_common/charts/line/LineChart.cs:665
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:161
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:283
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:301
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:92
 msgid "NO_DATA_TO_SHOW"
 msgstr ""
 
@@ -7435,7 +7547,7 @@ msgstr ""
 msgid "NO_SAVE_DIRECTORY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3552
+#: ../src/gui_common/menus/OptionsMenu.tscn:3574
 msgid "NO_SCREENSHOT_DIRECTORY"
 msgstr ""
 
@@ -7453,11 +7565,11 @@ msgstr ""
 msgid "NO_SPORE_CELL_TYPE_SET_TITLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:157
+#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:173
 msgid "NO_SUGGESTION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:2540
+#: ../src/microbe_stage/MicrobeStage.cs:2545
 msgid "NO_UNBLOCKED_POSITION_FOUND_FOR_MATE_SPAWNED_ANYWAY"
 msgstr ""
 
@@ -7465,7 +7577,7 @@ msgstr ""
 msgid "NUCLEUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2134
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2150
 msgid "NUCLEUS_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -7492,7 +7604,6 @@ msgstr ""
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:210
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:222
 #: ../src/microbe_stage/editor/MicrobePartSelection.tscn:154
-#: ../src/microbe_stage/MicrobeHUD.cs:894
 msgid "N_A"
 msgstr ""
 
@@ -7510,7 +7621,7 @@ msgstr ""
 msgid "OCTOBER"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1314
+#: ../src/gui_common/menus/OptionsMenu.tscn:1336
 msgid "OFF"
 msgstr ""
 
@@ -7574,7 +7685,7 @@ msgstr ""
 msgid "OPEN_IN_FREEBUILD"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3139
+#: ../src/gui_common/menus/OptionsMenu.tscn:3161
 msgid "OPEN_LOGS_FOLDER"
 msgstr ""
 
@@ -7602,7 +7713,7 @@ msgstr ""
 msgid "OPEN_SCIENCE_MENU"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3128
+#: ../src/gui_common/menus/OptionsMenu.tscn:3150
 msgid "OPEN_SCREENSHOT_FOLDER"
 msgstr ""
 
@@ -7610,7 +7721,7 @@ msgstr ""
 msgid "OPEN_THE_MENU"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1678
+#: ../src/gui_common/menus/OptionsMenu.tscn:1700
 msgid "OPEN_TRANSLATION_SITE"
 msgstr ""
 
@@ -7648,8 +7759,8 @@ msgstr ""
 msgid "ORGANELLES_BUTTON"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:255
-#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:435
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:303
+#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:451
 msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 msgstr ""
 
@@ -7724,6 +7835,7 @@ msgstr ""
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:627
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1076
 msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
@@ -7759,7 +7871,7 @@ msgstr ""
 msgid "OR_UNLOCK_CONDITION"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:172
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:268
 #: ../src/microbe_stage/OrganismStatisticsPanel.cs:410
 msgid "OSMOREGULATION"
 msgstr ""
@@ -7956,7 +8068,7 @@ msgstr ""
 msgid "PATCH_NOTES_RECENT_BOUNDARY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3562
+#: ../src/gui_common/menus/OptionsMenu.tscn:3584
 #: ../src/gui_common/PatchNotesDisplayer.tscn:28
 msgid "PATCH_NOTES_TITLE"
 msgstr ""
@@ -7997,7 +8109,7 @@ msgstr ""
 msgid "PAUSE_MENU_RESUME_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:139
+#: ../src/microbe_stage/MicrobeHUD.cs:151
 msgid "PAUSE_PROMPT"
 msgstr ""
 
@@ -8037,15 +8149,15 @@ msgstr ""
 #: ../src/general/WorldGenerationSettings.cs:479
 #: ../src/general/WorldGenerationSettings.cs:486
 #: ../src/gui_common/CompoundAmount.cs:316
-#: ../src/gui_common/menus/OptionsMenu.cs:996
-#: ../src/gui_common/menus/OptionsMenu.cs:2174
+#: ../src/gui_common/menus/OptionsMenu.cs:1001
+#: ../src/gui_common/menus/OptionsMenu.cs:2179
 #: ../src/gui_common/menus/PlanetStatistics.cs:113
-#: ../src/gui_common/tooltip/ToolTipManager.cs:801
-#: ../src/gui_common/tooltip/ToolTipManager.cs:810
-#: ../src/gui_common/tooltip/ToolTipManager.cs:819
-#: ../src/gui_common/tooltip/ToolTipManager.cs:828
-#: ../src/gui_common/tooltip/ToolTipManager.cs:871
-#: ../src/gui_common/tooltip/ToolTipManager.cs:885
+#: ../src/gui_common/tooltip/ToolTipManager.cs:816
+#: ../src/gui_common/tooltip/ToolTipManager.cs:825
+#: ../src/gui_common/tooltip/ToolTipManager.cs:834
+#: ../src/gui_common/tooltip/ToolTipManager.cs:843
+#: ../src/gui_common/tooltip/ToolTipManager.cs:886
+#: ../src/gui_common/tooltip/ToolTipManager.cs:900
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:580
 #: ../src/microbe_stage/editor/MutationPointsBar.cs:101
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.cs:813
@@ -8056,10 +8168,9 @@ msgstr ""
 #: ../src/microbe_stage/editor/tooltips/StatModifierToolTip.cs:172
 #: ../src/microbe_stage/editor/tooltips/StatModifierToolTip.cs:259
 #: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.cs:57
-#: ../src/microbe_stage/gui/CompoundProgressBar.cs:532
-#: ../src/microbe_stage/gui/CompoundProgressBar.cs:626
+#: ../src/microbe_stage/gui/CompoundProgressBar.cs:547
+#: ../src/microbe_stage/gui/CompoundProgressBar.cs:641
 #: ../src/microbe_stage/gui/PatchDetailsPanel.cs:379
-#: ../src/microbe_stage/MicrobeHUD.cs:592
 #: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:142
 #: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:145
 #: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:163
@@ -8087,7 +8198,7 @@ msgstr ""
 msgid "PERFECT_ADAPTATION_DESCRIPTION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:229
+#: ../src/gui_common/menus/OptionsMenu.tscn:230
 msgid "PERFORMANCE"
 msgstr ""
 
@@ -8095,14 +8206,14 @@ msgstr ""
 msgid "PERFORM_UNBINDING"
 msgstr ""
 
-#: ../src/gui_common/ChemicalEquation.cs:286
-#: ../src/gui_common/ChemicalEquation.cs:330
+#: ../src/gui_common/ChemicalEquation.cs:294
+#: ../src/gui_common/ChemicalEquation.cs:338
 msgid "PER_SECOND_ABBREVIATION"
 msgstr ""
 
-#: ../src/gui_common/ChemicalEquation.cs:285
-#: ../src/gui_common/ChemicalEquation.cs:329
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:95
+#: ../src/gui_common/ChemicalEquation.cs:293
+#: ../src/gui_common/ChemicalEquation.cs:337
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:142
 msgid "PER_SECOND_SLASH"
 msgstr ""
 
@@ -8189,7 +8300,7 @@ msgstr ""
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2633
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2651
 msgid "PLACEMENT_BLOCKED_BECAUSE_INCOMPATIBLE_MEMBRANE"
 msgstr ""
 
@@ -8220,7 +8331,8 @@ msgstr ""
 msgid "PLANET_STATISTICS"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:929
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:138
+#: ../src/microbe_stage/MicrobeHUD.cs:1005
 msgid "PLAYER"
 msgstr ""
 
@@ -8253,8 +8365,8 @@ msgid "PLAYER_NAME_HAS_INVALID_NODE_CHARACTERS"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.cs:1361
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3382
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3388
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3426
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3432
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:2953
 msgid "PLAYER_NAME_REQUIREMENTS"
 msgstr ""
@@ -8263,7 +8375,7 @@ msgstr ""
 msgid "PLAYER_NAME_TOO_LONG"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2772
+#: ../src/gui_common/menus/OptionsMenu.tscn:2794
 #: ../src/microbe_stage/gui/MovementModeSelectionPopup.tscn:50
 msgid "PLAYER_RELATIVE_MOVEMENT"
 msgstr ""
@@ -8280,23 +8392,23 @@ msgstr ""
 msgid "PLAYER_SPEED"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1282
+#: ../src/gui_common/menus/OptionsMenu.tscn:1304
 msgid "PLAYSTATION_3"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1284
+#: ../src/gui_common/menus/OptionsMenu.tscn:1306
 msgid "PLAYSTATION_4"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1286
+#: ../src/gui_common/menus/OptionsMenu.tscn:1308
 msgid "PLAYSTATION_5"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2958
+#: ../src/gui_common/menus/OptionsMenu.tscn:2980
 msgid "PLAY_INTRO_VIDEO"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2976
+#: ../src/gui_common/menus/OptionsMenu.tscn:2998
 msgid "PLAY_MICROBE_INTRO_ON_NEW_GAME"
 msgstr ""
 
@@ -8322,7 +8434,6 @@ msgid "PLUS_FROM_SPECIALIZATION_VALUE_INDENTED"
 msgstr ""
 
 #: ../src/macroscopic_stage/MacroscopicHUD.tscn:289
-#: ../src/microbe_stage/MicrobeHUD.tscn:446
 #: ../src/society_stage/gui/SocietyHUD.tscn:210
 msgid "POPULATION_CAPITAL"
 msgstr ""
@@ -8351,27 +8462,27 @@ msgstr ""
 msgid "PREDICTION_DETAILS_OPEN_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:391
+#: ../src/gui_common/menus/OptionsMenu.tscn:392
 msgid "PRESET_CUSTOM"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:399
+#: ../src/gui_common/menus/OptionsMenu.tscn:400
 msgid "PRESET_HIGH"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:395
+#: ../src/gui_common/menus/OptionsMenu.tscn:396
 msgid "PRESET_LOW"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:397
+#: ../src/gui_common/menus/OptionsMenu.tscn:398
 msgid "PRESET_MEDIUM"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:401
+#: ../src/gui_common/menus/OptionsMenu.tscn:402
 msgid "PRESET_VERY_HIGH"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:393
+#: ../src/gui_common/menus/OptionsMenu.tscn:394
 msgid "PRESET_VERY_LOW"
 msgstr ""
 
@@ -8386,7 +8497,7 @@ msgstr ""
 msgid "PRESSURE_SHORT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:917
+#: ../src/gui_common/tooltip/ToolTipManager.cs:932
 msgid "PRESSURE_TOLERANCE"
 msgstr ""
 
@@ -8423,27 +8534,37 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:146
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:203
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:216
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:228
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:242
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:47
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:43
 msgid "PROCESS_CAPACITY"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:72
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:68
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:103
 msgid "PROCESS_CELL_ADJUSTMENT"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:67
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:63
 msgid "PROCESS_CELL_SPEED"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:68
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:64
 msgid "PROCESS_CELL_SPEED_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:147
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:243
 msgid "PROCESS_DEMAND"
 msgstr ""
 
@@ -8455,17 +8576,17 @@ msgstr ""
 msgid "PROCESS_EDITOR_NOTE"
 msgstr ""
 
-#: ../src/gui_common/ChemicalEquation.cs:472
+#: ../src/gui_common/ChemicalEquation.cs:482
 msgid "PROCESS_ENVIRONMENT_SEPARATOR"
 msgstr ""
 
-#: ../src/gui_common/ChemicalEquation.cs:247
-#: ../src/gui_common/ChemicalEquation.cs:271
+#: ../src/gui_common/ChemicalEquation.cs:255
+#: ../src/gui_common/ChemicalEquation.cs:279
 msgid "PROCESS_FACTORS"
 msgstr ""
 
-#: ../src/gui_common/ChemicalEquation.cs:248
-#: ../src/gui_common/ChemicalEquation.cs:272
+#: ../src/gui_common/ChemicalEquation.cs:256
+#: ../src/gui_common/ChemicalEquation.cs:280
 msgid "PROCESS_FACTORS_HELP"
 msgstr ""
 
@@ -8473,7 +8594,7 @@ msgstr ""
 msgid "PROCESS_INACTIVE"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:217
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:307
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
@@ -8490,20 +8611,24 @@ msgstr ""
 msgid "PROCESS_LIVE_NOTE"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:142
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:238
 msgid "PROCESS_MANUAL"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:113
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:160
 msgid "PROCESS_MOLECULAR_BALANCE"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:114
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:161
 msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:80
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:76
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:222
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1494
@@ -8518,18 +8643,19 @@ msgstr ""
 msgid "PROCESS_PANEL_EXPLANATION_TITLE"
 msgstr ""
 
-#: ../src/microbe_stage/ProcessPanel.cs:94
+#: ../src/microbe_stage/ProcessPanel.cs:114
 #: ../src/microbe_stage/ProcessPanel.tscn:34
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1292
 msgid "PROCESS_PANEL_TITLE"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1444
-#: ../src/microbe_stage/ProcessPanel.cs:93
+#: ../src/microbe_stage/MicrobeHUD.tscn:472
+#: ../src/microbe_stage/ProcessPanel.cs:113
 msgid "PROCESS_PANEL_TITLE_MICROBE"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:157
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:253
 msgid "PROCESS_PATCH_EFFECTS"
 msgstr ""
 
@@ -8541,15 +8667,16 @@ msgstr ""
 msgid "PROCESS_PATCH_POTENTIAL"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:32
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:35
 msgid "PROCESS_PRODUCTS"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:76
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:72
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:97
 msgid "PROCESS_REACTION_FACTORS"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:120
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:167
 msgid "PROCESS_RESIDUAL_CARBON"
 msgstr ""
 
@@ -8557,11 +8684,11 @@ msgstr ""
 msgid "PROCESS_SHOW_NEUTRAL"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:51
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:47
 msgid "PROCESS_SOURCE_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:59
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:55
 msgid "PROCESS_SPECIALISATION"
 msgstr ""
 
@@ -8569,7 +8696,8 @@ msgstr ""
 msgid "PROCESS_SPEED_MODIFIER"
 msgstr ""
 
-#: ../src/microbe_stage/gui/ProcessFactorList.cs:63
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:59
+#: ../src/microbe_stage/gui/ProcessFactorList.cs:92
 msgid "PROCESS_WAITING"
 msgstr ""
 
@@ -8581,6 +8709,7 @@ msgstr ""
 msgid "PROJECT_MANAGEMENT_TEAM"
 msgstr ""
 
+#: ../src/microbe_stage/editor/CapacityRings.cs:72
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:794
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1009
 msgid "PROTEINS"
@@ -8744,7 +8873,7 @@ msgstr ""
 msgid "REGIONS_NUMBER"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:579
+#: ../src/gui_common/menus/OptionsMenu.tscn:580
 msgid "RENDER_SCALE"
 msgstr ""
 
@@ -8832,14 +8961,14 @@ msgstr ""
 msgid "RESEARCH"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1649
-#: ../src/gui_common/menus/OptionsMenu.tscn:3437
+#: ../src/gui_common/menus/OptionsMenu.tscn:1671
+#: ../src/gui_common/menus/OptionsMenu.tscn:3459
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:866
 #: ../src/microbe_stage/editor/GrowthOrderPicker.tscn:27
 msgid "RESET"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3318
+#: ../src/gui_common/menus/OptionsMenu.tscn:3340
 msgid "RESET_ACHIEVEMENTS"
 msgstr ""
 
@@ -8847,11 +8976,11 @@ msgstr ""
 msgid "RESET_DEADZONES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3308
+#: ../src/gui_common/menus/OptionsMenu.tscn:3330
 msgid "RESET_DISMISSED_POPUPS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3475
+#: ../src/gui_common/menus/OptionsMenu.tscn:3497
 msgid "RESET_INPUTS_TO_DEFAULTS"
 msgstr ""
 
@@ -8859,23 +8988,23 @@ msgstr ""
 msgid "RESET_ITEM_ORDER_TO_DEFAULT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2914
+#: ../src/gui_common/menus/OptionsMenu.tscn:2936
 msgid "RESET_KEYBINDINGS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3463
+#: ../src/gui_common/menus/OptionsMenu.tscn:3485
 msgid "RESET_SETTINGS_TO_DEFAULTS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3114
+#: ../src/gui_common/menus/OptionsMenu.tscn:3136
 msgid "RESET_SHOWN_TUTORIALS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3113
+#: ../src/gui_common/menus/OptionsMenu.tscn:3135
 msgid "RESET_SHOWN_TUTORIALS_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3469
+#: ../src/gui_common/menus/OptionsMenu.tscn:3491
 msgid "RESET_TO_DEFAULTS"
 msgstr ""
 
@@ -8888,7 +9017,7 @@ msgstr ""
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:550
+#: ../src/gui_common/menus/OptionsMenu.tscn:551
 msgid "RESOLUTION"
 msgstr ""
 
@@ -8961,15 +9090,15 @@ msgstr ""
 msgid "REVEAL_ALL_PATCHES"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:646
+#: ../src/microbe_stage/MicrobeHUD.tscn:708
 msgid "REVERT_TO_EDITOR"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:634
+#: ../src/microbe_stage/MicrobeHUD.tscn:696
 msgid "REVERT_TO_EDITOR_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:617
+#: ../src/microbe_stage/MicrobeHUD.tscn:679
 msgid "REVERT_TO_EDITOR_PROMPT"
 msgstr ""
 
@@ -9020,7 +9149,7 @@ msgstr ""
 msgid "ROTATION_COLON"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:916
+#: ../src/gui_common/tooltip/ToolTipManager.cs:931
 msgid "ROTATION_FORCE"
 msgstr ""
 
@@ -9028,12 +9157,12 @@ msgstr ""
 msgid "RUNOFF_EVENT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1876
+#: ../src/gui_common/menus/OptionsMenu.tscn:1898
 msgid "RUN_AUTO_EVO_DURING_GAMEPLAY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1874
-#: ../src/gui_common/menus/OptionsMenu.tscn:1883
+#: ../src/gui_common/menus/OptionsMenu.tscn:1896
+#: ../src/gui_common/menus/OptionsMenu.tscn:1905
 msgid "RUN_AUTO_EVO_DURING_GAMEPLAY_TOOLTIP"
 msgstr ""
 
@@ -9097,12 +9226,12 @@ msgstr ""
 msgid "SAFE_MODE_TITLE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3446
+#: ../src/gui_common/menus/OptionsMenu.tscn:3468
 #: ../src/saving/NewSaveMenu.tscn:68
 msgid "SAVE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3515
+#: ../src/gui_common/menus/OptionsMenu.tscn:3537
 msgid "SAVE_AND_CONTINUE"
 msgstr ""
 
@@ -9202,15 +9331,15 @@ msgstr ""
 msgid "SAVING_SUCCEEDED"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2595
+#: ../src/gui_common/menus/OptionsMenu.tscn:2617
 msgid "SCALING_NONE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2597
+#: ../src/gui_common/menus/OptionsMenu.tscn:2619
 msgid "SCALING_ON"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2599
+#: ../src/gui_common/menus/OptionsMenu.tscn:2621
 msgid "SCALING_ON_INVERSE"
 msgstr ""
 
@@ -9222,7 +9351,7 @@ msgstr ""
 msgid "SCREENSHOT_SAVE_FAILED"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3350
+#: ../src/gui_common/menus/OptionsMenu.tscn:3372
 msgid "SCREEN_EFFECT"
 msgstr ""
 
@@ -9242,8 +9371,8 @@ msgstr ""
 msgid "SCREEN_EFFECT_NONE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2774
-#: ../src/gui_common/menus/OptionsMenu.tscn:2810
+#: ../src/gui_common/menus/OptionsMenu.tscn:2796
+#: ../src/gui_common/menus/OptionsMenu.tscn:2832
 #: ../src/microbe_stage/gui/MovementModeSelectionPopup.tscn:88
 msgid "SCREEN_RELATIVE_MOVEMENT"
 msgstr ""
@@ -9277,7 +9406,7 @@ msgid "SECRETE_SLIME"
 msgstr ""
 
 #: ../src/macroscopic_stage/MacroscopicHUD.tscn:492
-#: ../src/microbe_stage/MicrobeHUD.tscn:737
+#: ../src/microbe_stage/MicrobeHUD.tscn:835
 msgid "SECRETE_SLIME_TOOLTIP"
 msgstr ""
 
@@ -9375,8 +9504,8 @@ msgstr ""
 msgid "SESSILE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1784
-#: ../src/gui_common/menus/OptionsMenu.tscn:1793
+#: ../src/gui_common/menus/OptionsMenu.tscn:1806
+#: ../src/gui_common/menus/OptionsMenu.tscn:1815
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:800
 msgid "SETTING_ONLY_APPLIES_TO_NEW_GAMES"
 msgstr ""
@@ -9404,39 +9533,39 @@ msgstr ""
 msgid "SEXUAL_REPRODUCTION_UPGRADE_ANISOGAMY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1546
+#: ../src/gui_common/menus/OptionsMenu.tscn:1568
 msgid "SFX_VOLUME"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:821
+#: ../src/gui_common/menus/OptionsMenu.tscn:843
 msgid "SHADOW_FILTERING"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:834
+#: ../src/gui_common/menus/OptionsMenu.tscn:856
 msgid "SHADOW_FILTERING_OPTION_HARD"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:842
+#: ../src/gui_common/menus/OptionsMenu.tscn:864
 msgid "SHADOW_FILTERING_OPTION_SOFT_HIGH"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:838
+#: ../src/gui_common/menus/OptionsMenu.tscn:860
 msgid "SHADOW_FILTERING_OPTION_SOFT_LOW"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:840
+#: ../src/gui_common/menus/OptionsMenu.tscn:862
 msgid "SHADOW_FILTERING_OPTION_SOFT_MEDIUM"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:844
+#: ../src/gui_common/menus/OptionsMenu.tscn:866
 msgid "SHADOW_FILTERING_OPTION_SOFT_ULTRA"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:836
+#: ../src/gui_common/menus/OptionsMenu.tscn:858
 msgid "SHADOW_FILTERING_OPTION_SOFT_VERY_LOW"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:776
+#: ../src/gui_common/menus/OptionsMenu.tscn:798
 msgid "SHADOW_RESOLUTION"
 msgstr ""
 
@@ -9453,7 +9582,7 @@ msgstr ""
 msgid "SHOW_ALL_TUTORIALS_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1353
+#: ../src/gui_common/menus/OptionsMenu.tscn:1375
 msgid "SHOW_DAMAGE_EFFECT"
 msgstr ""
 
@@ -9479,29 +9608,29 @@ msgstr ""
 msgid "SHOW_MATE_POSITION_EXPLANATION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3231
+#: ../src/gui_common/menus/OptionsMenu.tscn:3253
 msgid "SHOW_NEW_PATCH_NOTES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3229
-#: ../src/gui_common/menus/OptionsMenu.tscn:3236
+#: ../src/gui_common/menus/OptionsMenu.tscn:3251
+#: ../src/gui_common/menus/OptionsMenu.tscn:3258
 msgid "SHOW_NEW_PATCH_NOTES_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3100
+#: ../src/gui_common/menus/OptionsMenu.tscn:3122
 msgid "SHOW_TUTORIALS_IN_NEW_CURRENT_OPTION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3081
+#: ../src/gui_common/menus/OptionsMenu.tscn:3103
 msgid "SHOW_TUTORIALS_IN_NEW_GAMES_OPTION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3079
-#: ../src/gui_common/menus/OptionsMenu.tscn:3086
+#: ../src/gui_common/menus/OptionsMenu.tscn:3101
+#: ../src/gui_common/menus/OptionsMenu.tscn:3108
 msgid "SHOW_TUTORIALS_OPTION_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3062
+#: ../src/gui_common/menus/OptionsMenu.tscn:3084
 msgid "SHOW_UNSAVED_PROGRESS_WARNING"
 msgstr ""
 
@@ -9509,11 +9638,11 @@ msgstr ""
 msgid "SHOW_UNSAVED_PROGRESS_WARNING_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3212
+#: ../src/gui_common/menus/OptionsMenu.tscn:3234
 msgid "SHOW_WEB_NEWS_FEED"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:769
+#: ../src/microbe_stage/MicrobeHUD.tscn:882
 msgid "SIDEROPHORE_ACTION_TOOLTIP"
 msgstr ""
 
@@ -9521,7 +9650,7 @@ msgstr ""
 msgid "SIGNALING_AGENT"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:726
+#: ../src/microbe_stage/MicrobeHUD.tscn:819
 msgid "SIGNALING_AGENTS_ACTION_TOOLTIP"
 msgstr ""
 
@@ -9533,35 +9662,35 @@ msgstr ""
 msgid "SIGNALING_AGENT_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:344
+#: ../src/microbe_stage/MicrobeHUD.cs:409
 msgid "SIGNAL_COMMAND_AGGRESSION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:354
+#: ../src/microbe_stage/MicrobeHUD.cs:419
 msgid "SIGNAL_COMMAND_CALL_MATE"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:355
+#: ../src/microbe_stage/MicrobeHUD.cs:420
 msgid "SIGNAL_COMMAND_FIRE_GAMETES"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:343
+#: ../src/microbe_stage/MicrobeHUD.cs:408
 msgid "SIGNAL_COMMAND_FLEE"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:341
+#: ../src/microbe_stage/MicrobeHUD.cs:406
 msgid "SIGNAL_COMMAND_FOLLOW"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:340
+#: ../src/microbe_stage/MicrobeHUD.cs:405
 msgid "SIGNAL_COMMAND_NONE"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:342
+#: ../src/microbe_stage/MicrobeHUD.cs:407
 msgid "SIGNAL_COMMAND_TO_ME"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:360
+#: ../src/microbe_stage/MicrobeHUD.cs:425
 msgid "SIGNAL_TO_EMIT"
 msgstr ""
 
@@ -9574,7 +9703,7 @@ msgstr ""
 msgid "SILICA_MEMBRANE_DESCRIPTION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1816
+#: ../src/gui_common/menus/OptionsMenu.tscn:1838
 msgid "SIMULATION_CONFIG"
 msgstr ""
 
@@ -9582,7 +9711,7 @@ msgstr ""
 msgid "SIMULATION_FACTOR"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:520
+#: ../src/gui_common/menus/OptionsMenu.tscn:521
 msgid "SIXTEEN_TIMES"
 msgstr ""
 
@@ -9680,7 +9809,7 @@ msgstr ""
 msgid "SOCIETY_STAGE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:220
+#: ../src/gui_common/menus/OptionsMenu.tscn:221
 msgid "SOUND"
 msgstr ""
 
@@ -9727,7 +9856,7 @@ msgstr ""
 msgid "SPAWN_ENEMY"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:2599
+#: ../src/microbe_stage/MicrobeStage.cs:2604
 msgid "SPAWN_ENEMY_CHEAT_FAIL"
 msgstr ""
 
@@ -9788,7 +9917,7 @@ msgstr ""
 msgid "SPECIES"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:157
+#: ../src/microbe_stage/MicrobeHUD.cs:187
 msgid "SPECIES_COLON"
 msgstr ""
 
@@ -9868,7 +9997,7 @@ msgid "SPRINT"
 msgstr ""
 
 #: ../src/macroscopic_stage/MacroscopicHUD.tscn:507
-#: ../src/microbe_stage/MicrobeHUD.tscn:747
+#: ../src/microbe_stage/MicrobeHUD.tscn:850
 msgid "SPRINT_ACTION_TOOLTIP"
 msgstr ""
 
@@ -10003,7 +10132,7 @@ msgstr ""
 msgid "STOP"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:912
+#: ../src/gui_common/tooltip/ToolTipManager.cs:927
 msgid "STORAGE"
 msgstr ""
 
@@ -10022,11 +10151,11 @@ msgid "STORE_LOGGED_IN_AS"
 msgstr ""
 
 #: ../src/macroscopic_stage/MacroscopicHUD.tscn:612
-#: ../src/microbe_stage/MicrobeHUD.tscn:837
+#: ../src/microbe_stage/MicrobeHUD.tscn:955
 msgid "STRAIN_BAR_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1303
+#: ../src/gui_common/menus/OptionsMenu.tscn:1325
 msgid "STRAIN_BAR_VISIBILITY"
 msgstr ""
 
@@ -10048,12 +10177,25 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:461
+msgid "STRUCTURE_ACTIONS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:286
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:350
+msgid "STRUCTURE_ADD_NEW"
+msgstr ""
+
 #: ../simulation_parameters/space_stage/space_structures.json:26
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #: ../simulation_parameters/space_stage/space_structures.json:3
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr ""
+
+#: ../src/microbe_stage/editor/MembraneCard.cs:137
+msgid "STRUCTURE_FLUIDITY"
 msgstr ""
 
 #: ../src/awakening_stage/PlacedStructure.cs:70
@@ -10067,6 +10209,10 @@ msgstr ""
 #: ../src/awakening_stage/PlacedStructure.cs:43
 #: ../src/space_stage/PlacedSpaceStructure.cs:53
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
+msgstr ""
+
+#: ../src/microbe_stage/editor/MembraneCard.cs:215
+msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
 #: ../src/awakening_stage/PlacedStructure.cs:75
@@ -10091,15 +10237,23 @@ msgstr ""
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
 
+#: ../src/microbe_stage/editor/CapacityRings.cs:120
+msgid "STRUCTURE_UNUSED"
+msgstr ""
+
+#: ../src/microbe_stage/editor/MembraneCard.cs:146
+msgid "STRUCTURE_VOLUME"
+msgstr ""
+
 #: ../simulation_parameters/common/achievements.json:103
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:3236
+#: ../src/microbe_stage/MicrobeStage.cs:3241
 msgid "SUCCESSFUL_KILL"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:3237
+#: ../src/microbe_stage/MicrobeStage.cs:3242
 msgid "SUCCESSFUL_SCAVENGE"
 msgstr ""
 
@@ -10131,6 +10285,38 @@ msgstr ""
 
 #: ../src/gui_common/CreditsScroll.cs:547
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:84
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:83
+msgid "SURVEY_CELLS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:79
+msgid "SURVEY_DENSITY"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:85
+msgid "SURVEY_ENERGY"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:193
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:194
+msgid "SURVEY_ENERGY_LAST"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:244
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:109
+msgid "SURVEY_RANGE"
 msgstr ""
 
 #: ../src/thriveopedia/pages/wiki/mechanics/ThriveopediaMechanicsRootPage.tscn:123
@@ -10277,7 +10463,7 @@ msgstr ""
 msgid "TEMPERATURE_SHORT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:918
+#: ../src/gui_common/tooltip/ToolTipManager.cs:933
 msgid "TEMPERATURE_TOLERANCE_RANGE"
 msgstr ""
 
@@ -10364,8 +10550,8 @@ msgstr ""
 msgid "THIS_IS_WORKSHOP_MOD"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2071
-#: ../src/gui_common/menus/OptionsMenu.tscn:2120
+#: ../src/gui_common/menus/OptionsMenu.tscn:2093
+#: ../src/gui_common/menus/OptionsMenu.tscn:2142
 msgid "THREADS"
 msgstr ""
 
@@ -10468,7 +10654,7 @@ msgstr ""
 msgid "THRIVIN_ACHIEVEMENT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:915
+#: ../src/gui_common/tooltip/ToolTipManager.cs:930
 msgid "THRUST_FORCE"
 msgstr ""
 
@@ -10512,8 +10698,8 @@ msgstr ""
 msgid "TIMELINE_SELECTION_PRESSURE_SPLIT"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeStage.cs:1051
-#: ../src/microbe_stage/MicrobeStage.cs:1055
+#: ../src/microbe_stage/MicrobeStage.cs:1053
+#: ../src/microbe_stage/MicrobeStage.cs:1057
 msgid "TIMELINE_SPECIES_BECAME_MULTICELLULAR"
 msgstr ""
 
@@ -10561,7 +10747,7 @@ msgstr ""
 msgid "TOGGLE_BINDING"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:705
+#: ../src/microbe_stage/MicrobeHUD.tscn:788
 msgid "TOGGLE_BINDING_TOOLTIP"
 msgstr ""
 
@@ -10583,7 +10769,7 @@ msgstr ""
 msgid "TOGGLE_ENGULF"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:673
+#: ../src/microbe_stage/MicrobeHUD.tscn:741
 msgid "TOGGLE_ENGULF_TOOLTIP"
 msgstr ""
 
@@ -10827,7 +11013,7 @@ msgstr ""
 msgid "TRY_MAKING_A_SAVE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3551
+#: ../src/gui_common/menus/OptionsMenu.tscn:3573
 msgid "TRY_TAKING_SOME_SCREENSHOTS"
 msgstr ""
 
@@ -10994,8 +11180,8 @@ msgstr ""
 msgid "TUTORIAL_VIEW_NOW"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:473
-#: ../src/gui_common/menus/OptionsMenu.tscn:514
+#: ../src/gui_common/menus/OptionsMenu.tscn:474
+#: ../src/gui_common/menus/OptionsMenu.tscn:515
 msgid "TWO_TIMES"
 msgstr ""
 
@@ -11039,7 +11225,7 @@ msgstr ""
 msgid "UNBIND_ALL"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.tscn:716
+#: ../src/microbe_stage/MicrobeHUD.tscn:804
 msgid "UNBIND_ALL_TOOLTIP"
 msgstr ""
 
@@ -11047,7 +11233,7 @@ msgstr ""
 msgid "UNBIND_HELP_TEXT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1835
+#: ../src/gui_common/menus/OptionsMenu.cs:1840
 msgid "UNCERTAIN_VERSION_WARNING"
 msgstr ""
 
@@ -11114,7 +11300,7 @@ msgstr ""
 msgid "UNKNOWN"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:980
+#: ../src/gui_common/menus/OptionsMenu.cs:985
 msgid "UNKNOWN_DISPLAY_DRIVER"
 msgstr ""
 
@@ -11135,7 +11321,7 @@ msgstr ""
 msgid "UNKNOWN_SHORT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1850
+#: ../src/gui_common/menus/OptionsMenu.cs:1855
 msgid "UNKNOWN_VERSION"
 msgstr ""
 
@@ -11211,12 +11397,12 @@ msgstr ""
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:265
-#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:417
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:313
+#: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:433
 msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3497
+#: ../src/gui_common/menus/OptionsMenu.tscn:3519
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
 
@@ -11285,23 +11471,23 @@ msgstr ""
 msgid "UPLOAD_SUCCEEDED"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:637
+#: ../src/gui_common/menus/OptionsMenu.tscn:638
 msgid "UPSCALE_BILINEAR"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:639
+#: ../src/gui_common/menus/OptionsMenu.tscn:640
 msgid "UPSCALE_FSR_1"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:641
+#: ../src/gui_common/menus/OptionsMenu.tscn:642
 msgid "UPSCALE_FSR_22"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:626
+#: ../src/gui_common/menus/OptionsMenu.tscn:627
 msgid "UPSCALE_METHOD"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:658
+#: ../src/gui_common/menus/OptionsMenu.tscn:659
 msgid "UPSCALE_SHARPENING_FSR"
 msgstr ""
 
@@ -11313,7 +11499,7 @@ msgstr ""
 msgid "USED_LIBRARIES_LICENSES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1151
+#: ../src/gui_common/menus/OptionsMenu.tscn:1173
 msgid "USED_RENDERER_NAME"
 msgstr ""
 
@@ -11321,19 +11507,19 @@ msgstr ""
 msgid "USES_FEATURE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3172
+#: ../src/gui_common/menus/OptionsMenu.tscn:3194
 msgid "USE_A_CUSTOM_USERNAME"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2161
+#: ../src/gui_common/menus/OptionsMenu.tscn:2183
 msgid "USE_DISK_CACHE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2050
+#: ../src/gui_common/menus/OptionsMenu.tscn:2072
 msgid "USE_MANUAL_THREAD_COUNT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2098
+#: ../src/gui_common/menus/OptionsMenu.tscn:2120
 msgid "USE_MANUAL_THREAD_COUNT_NATIVE"
 msgstr ""
 
@@ -11345,7 +11531,7 @@ msgstr ""
 msgid "USE_SPECIES_AUTOMATIC_LAYOUT_EXPLANATION"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2619
+#: ../src/gui_common/menus/OptionsMenu.tscn:2641
 msgid "USE_VIRTUAL_WINDOW_SIZE"
 msgstr ""
 
@@ -11400,15 +11586,15 @@ msgstr ""
 
 #: ../src/gui_common/CompoundAmount.cs:311
 #: ../src/gui_common/menus/PlanetStatistics.cs:114
-#: ../src/gui_common/tooltip/ToolTipManager.cs:842
 #: ../src/gui_common/tooltip/ToolTipManager.cs:857
+#: ../src/gui_common/tooltip/ToolTipManager.cs:872
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.cs:810
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:102
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:110
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:129
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:137
-#: ../src/microbe_stage/gui/CompoundProgressBar.cs:536
-#: ../src/microbe_stage/gui/CompoundProgressBar.cs:630
+#: ../src/microbe_stage/gui/CompoundProgressBar.cs:551
+#: ../src/microbe_stage/gui/CompoundProgressBar.cs:645
 #: ../src/microbe_stage/gui/PatchDetailsPanel.cs:380
 #: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:142
 #: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:145
@@ -11433,8 +11619,8 @@ msgstr ""
 msgid "VERSION_COLON"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2525
-#: ../src/gui_common/menus/OptionsMenu.tscn:2683
+#: ../src/gui_common/menus/OptionsMenu.tscn:2547
+#: ../src/gui_common/menus/OptionsMenu.tscn:2705
 msgid "VERTICAL_COLON"
 msgstr ""
 
@@ -11443,12 +11629,12 @@ msgstr ""
 msgid "VERTICAL_WITH_AXIS_NAME_COLON"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1176
+#: ../src/gui_common/menus/OptionsMenu.tscn:1198
 msgid "VIDEO_MEMORY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:990
-#: ../src/gui_common/menus/OptionsMenu.tscn:1185
+#: ../src/gui_common/menus/OptionsMenu.cs:995
+#: ../src/gui_common/menus/OptionsMenu.tscn:1207
 msgid "VIDEO_MEMORY_MIB"
 msgstr ""
 
@@ -11474,11 +11660,11 @@ msgstr ""
 msgid "VIEW_PATCH_MICHES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3267
+#: ../src/gui_common/menus/OptionsMenu.tscn:3289
 msgid "VIEW_PATCH_NOTES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:3264
+#: ../src/gui_common/menus/OptionsMenu.tscn:3286
 msgid "VIEW_PATCH_NOTES_TOOLTIP"
 msgstr ""
 
@@ -11503,11 +11689,11 @@ msgstr ""
 msgid "VISIBLE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1316
+#: ../src/gui_common/menus/OptionsMenu.tscn:1338
 msgid "VISIBLE_WHEN_CLOSE_TO_FULL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1318
+#: ../src/gui_common/menus/OptionsMenu.tscn:1340
 msgid "VISIBLE_WHEN_OVER_ZERO"
 msgstr ""
 
@@ -11533,7 +11719,7 @@ msgstr ""
 msgid "VOLUMEUP"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:306
+#: ../src/gui_common/menus/OptionsMenu.tscn:307
 msgid "VSYNC"
 msgstr ""
 
@@ -13756,7 +13942,7 @@ msgstr ""
 msgid "WILL_YOU_THRIVE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:336
+#: ../src/gui_common/menus/OptionsMenu.tscn:337
 msgid "WINDOWED"
 msgstr ""
 
@@ -13809,6 +13995,7 @@ msgid "WORKSHOP_VISIBILITY_TOOLTIP"
 msgstr ""
 
 #: ../src/auto-evo/AutoEvoExploringTool.tscn:102
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:280
 msgid "WORLD"
 msgstr ""
 
@@ -13851,7 +14038,7 @@ msgstr ""
 msgid "WORLD_OCEANIC_COVERAGE_SMALL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:2812
+#: ../src/gui_common/menus/OptionsMenu.tscn:2834
 msgid "WORLD_RELATIVE_MOVEMENT"
 msgstr ""
 
@@ -13917,15 +14104,15 @@ msgstr ""
 msgid "WRONG_GROWTH_ORDER_TEXT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1276
+#: ../src/gui_common/menus/OptionsMenu.tscn:1298
 msgid "XBOX360"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1278
+#: ../src/gui_common/menus/OptionsMenu.tscn:1300
 msgid "XBOX_ONE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.tscn:1280
+#: ../src/gui_common/menus/OptionsMenu.tscn:1302
 msgid "XBOX_SERIES"
 msgstr ""
 

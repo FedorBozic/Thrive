@@ -334,6 +334,11 @@ public partial class SimulationParameters : Node
         return biomes[name];
     }
 
+    public BioProcess? FindBioProcess(string name)
+    {
+        return bioProcesses.GetValueOrDefault(name);
+    }
+
     public BioProcess GetBioProcess(string name)
     {
         return bioProcesses[name];

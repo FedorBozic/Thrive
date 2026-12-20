@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: monkey <monkeygorun@gmail.com>\n"
 "Language-Team: Thai <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/th/>\n"
@@ -517,8 +517,13 @@ msgstr "กลับไปที่การตั้งค่า"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
+"ความจุในการจัดเก็บของเซลล์ ความจุที่สูงขึ้นช่วยให้สามารถจัดเก็บสารประกอบได้มากขึ้นในคราวเดียว\n"
+"เซลล์ที่มีความจุสูงสามารถใช้กลยุทธ์ที่ไม่สามารถเคลื่อนที่ได้ตลอดไป แต่จำเป็นต้องชาร์จพลังงาน ATP สักครู่ก่อนที่จะเคลื่อนที่ได้\n"
+"โปรดทราบว่าความจุในการจัดเก็บที่ต่ำอาจทำให้เกิดปัญหาการขาดแคลน ATP แม้ว่าสมดุล ATP จะเป็นบวกก็ตาม ปัญหาเหล่านี้อาจแย่ลงเนื่องจากอาการกระตุก\n"
+"หรือประสิทธิภาพโดยรวมของเกมต่ำ การเพิ่มความจุจะช่วยแก้ไขปัญหาเหล่านี้ได้"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -551,9 +556,6 @@ msgid "BACTERIAL_LOCAL"
 msgstr ""
 
 msgid "BACTERIAL_LOCAL_HELP"
-msgstr ""
-
-msgid "BACTERIAL_MACHINERY"
 msgstr ""
 
 msgid "BACTERIAL_MAXIMUM"
@@ -593,16 +595,10 @@ msgstr ""
 "โปรดทราบว่าความจุในการจัดเก็บที่ต่ำอาจทำให้เกิดปัญหาการขาดแคลน ATP แม้ว่าสมดุล ATP จะเป็นบวกก็ตาม ปัญหาเหล่านี้อาจแย่ลงเนื่องจากอาการกระตุก\n"
 "หรือประสิทธิภาพโดยรวมของเกมต่ำ การเพิ่มความจุจะช่วยแก้ไขปัญหาเหล่านี้ได้"
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -1004,10 +1000,43 @@ msgstr ""
 "โบนัสปัจจุบันได้รับเนื่องจากมี {1} {2} ช่อง\n"
 "โบนัสจะเพิ่มขึ้นเมื่อมีการวางออร์แกเนลล์ประเภทที่พบมากที่สุดมากขึ้น และนำออร์แกเนลล์ประเภทอื่นออก"
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "เอนไซม์เซลลูเลสช่วยให้เซลล์ย่อยสลายเยื่อหุ้มเซลลูโลสได้ การเติมเอนไซม์แต่ละครั้งจะเพิ่มประสิทธิภาพขึ้น"
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"ความจุในการจัดเก็บของเซลล์ ความจุที่สูงขึ้นช่วยให้สามารถจัดเก็บสารประกอบได้มากขึ้นในคราวเดียว\n"
+"เซลล์ที่มีความจุสูงสามารถใช้กลยุทธ์ที่ไม่สามารถเคลื่อนที่ได้ตลอดไป แต่จำเป็นต้องชาร์จพลังงาน ATP สักครู่ก่อนที่จะเคลื่อนที่ได้\n"
+"โปรดทราบว่าความจุในการจัดเก็บที่ต่ำอาจทำให้เกิดปัญหาการขาดแคลน ATP แม้ว่าสมดุล ATP จะเป็นบวกก็ตาม ปัญหาเหล่านี้อาจแย่ลงเนื่องจากอาการกระตุก\n"
+"หรือประสิทธิภาพโดยรวมของเกมต่ำ การเพิ่มความจุจะช่วยแก้ไขปัญหาเหล่านี้ได้"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr ""
+"ความเร็วของเซลล์ โปรดทราบว่าเนื่องจากข้อจำกัดของอัลกอริธึมที่ใช้คำนวณ ค่าที่ได้จึงเป็นค่าประมาณ\n"
+"และตัวอย่างเช่น เมื่อปรับเปลี่ยนความยาวของแฟลเจลลัม ค่าความเร็วที่ได้จะไม่สมเหตุสมผลและไม่ตรงกับสิ่งที่เกิดขึ้นในขั้นตอนการพัฒนา\n"
+"นี่เป็นปัญหาที่ทราบกันดีอยู่แล้ว แต่ยังไม่ได้รับการแก้ไขเนื่องจากมีความสำคัญน้อยกว่าปัญหาอื่นๆ และฟีเจอร์ใหม่ๆ อีกมากมาย"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"อัตราการหมุนของเซลล์ เซลล์ขนาดใหญ่จะหมุนช้าลง แต่สามารถเพิ่มซีเลียเพื่อชดเชยได้\n"
+"ตำแหน่งของออร์แกเนลล์ส่งผลต่อการหมุน โดยออร์แกเนลล์ที่อยู่ห่างจากศูนย์กลางมากขึ้นจะทำให้การหมุนลดลงมากขึ้น"
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "อัตราการหมุนของเซลล์ เซลล์ขนาดใหญ่จะหมุนช้าลง แต่สามารถเพิ่มซีเลียเพื่อชดเชยได้\n"
 "ตำแหน่งของออร์แกเนลล์ส่งผลต่อการหมุน โดยออร์แกเนลล์ที่อยู่ห่างจากศูนย์กลางมากขึ้นจะทำให้การหมุนลดลงมากขึ้น"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"ความจุในการจัดเก็บของเซลล์ ความจุที่สูงขึ้นช่วยให้สามารถจัดเก็บสารประกอบได้มากขึ้นในคราวเดียว\n"
+"เซลล์ที่มีความจุสูงสามารถใช้กลยุทธ์ที่ไม่สามารถเคลื่อนที่ได้ตลอดไป แต่จำเป็นต้องชาร์จพลังงาน ATP สักครู่ก่อนที่จะเคลื่อนที่ได้\n"
+"โปรดทราบว่าความจุในการจัดเก็บที่ต่ำอาจทำให้เกิดปัญหาการขาดแคลน ATP แม้ว่าสมดุล ATP จะเป็นบวกก็ตาม ปัญหาเหล่านี้อาจแย่ลงเนื่องจากอาการกระตุก\n"
+"หรือประสิทธิภาพโดยรวมของเกมต่ำ การเพิ่มความจุจะช่วยแก้ไขปัญหาเหล่านี้ได้"
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -1021,6 +1050,10 @@ msgstr ""
 "เซลล์ที่มีความจุสูงสามารถใช้กลยุทธ์ที่ไม่สามารถเคลื่อนที่ได้ตลอดไป แต่จำเป็นต้องชาร์จพลังงาน ATP สักครู่ก่อนที่จะเคลื่อนที่ได้\n"
 "โปรดทราบว่าความจุในการจัดเก็บที่ต่ำอาจทำให้เกิดปัญหาการขาดแคลน ATP แม้ว่าสมดุล ATP จะเป็นบวกก็ตาม ปัญหาเหล่านี้อาจแย่ลงเนื่องจากอาการกระตุก\n"
 "หรือประสิทธิภาพโดยรวมของเกมต่ำ การเพิ่มความจุจะช่วยแก้ไขปัญหาเหล่านี้ได้"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "เซลล์"
 
 msgid "CELL_TYPE_NAME"
 msgstr "ชื่อประเภทเซลล์"
@@ -1077,6 +1110,19 @@ msgstr "เมนูของโหมดโกง"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "โรงไฟฟ้าของเซลล์ mitochondrion (พหูพจน์: mitochondria) เป็นโครงสร้างเมมเบรนสองชั้นที่เต็มไปด้วยโปรตีนและเอนไซม์ เป็นโปรคาริโอตที่ถูกดูดซึมเพื่อใช้โดยโฮสต์ยูคาริโอต สามารถเปลี่ยนกลูโคสเป็น ATP ได้อย่างมีประสิทธิภาพสูงกว่าที่ทำได้ในไซโตพลาสซึมในกระบวนการที่เรียกว่า Aerobic Respiration อย่างไรก็ตามมันต้องการออกซิเจนในการทำงานและระดับออกซิเจนในสิ่งแวดล้อมที่ต่ำลงจะทำให้อัตราการผลิต ATP ช้าลง"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "เปลี่ยนชนิดของเยื่อหุ้มเซลล์"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "แสดง/ซ่อนกระบวนการของเซลล์"
@@ -1343,9 +1389,6 @@ msgstr "การทรงตัวที่ความเร็วสูงส
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "แสดง/ซ่อนสารประกอบ"
-
-msgid "COMPOUNDS_COLON"
-msgstr "สารประกอบ:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(เติมพื้นที่จัดเก็บใน {0} วินาที)"
@@ -2066,9 +2109,6 @@ msgstr ""
 #, fuzzy
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "ดำเนินการต่อ"
-
-msgid "DEVOURED"
-msgstr ""
 
 msgid "DEV_BUILD_PATRONS"
 msgstr ""
@@ -3019,6 +3059,71 @@ msgstr "{0} ประชากรเปลี่ยนแปลงโดย {1} 
 msgid "FLOATING_HAZARD"
 msgstr "อันตรายจากการลอยตัว"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "ปิดตัวเลือกไหม"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "สลับเขมือบ"
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "ความละเอียด:"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "กลับไปที่เมนู"
+
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "\"{0}\" - {1}"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -3357,6 +3462,10 @@ msgstr "ปกติ"
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "ตัวแทน:"
 
 #, fuzzy
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
@@ -6524,6 +6633,13 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "{0} ประชากรเปลี่ยนแปลงโดย {1} เนื่องจาก: {2}"
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6584,6 +6700,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "กลับไปที่เมนู"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7836,10 +7955,20 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "เสร็จ"
+
+msgid "STRUCTURE_ADD_NEW"
+msgstr ""
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr ""
+
+msgid "STRUCTURE_FLUIDITY"
 msgstr ""
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7849,6 +7978,9 @@ msgid "STRUCTURE_HUNTER_GATHERER_LODGE"
 msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
+msgstr ""
+
+msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
@@ -7865,6 +7997,13 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+msgid "STRUCTURE_UNUSED"
+msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "ระดับเสียงหลัก"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -7891,6 +8030,34 @@ msgid "SUNLIGHT"
 msgstr "แสงแดด"
 
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "วางออร์แกเนลล์"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "แทงเซลล์อื่นด้วยสิ่งนี้"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "ดูซอร์สโค้ด"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "ดูซอร์สโค้ด"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
 msgstr ""
 
 msgid "SURVIVAL_TITLE"
@@ -11140,6 +11307,9 @@ msgstr "ซูมเข้า"
 
 msgid "ZOOM_OUT"
 msgstr "ซูมออก"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "สารประกอบ:"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"

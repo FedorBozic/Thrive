@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: KaeTuuN <KaeTuuN@mailbox.org>\n"
 "Language-Team: German <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/de/>\n"
@@ -505,8 +505,13 @@ msgstr "Zurück zu den Einstellungen"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
+"Speicherkapazität der Zelle. Ein größerer Speicher ermöglicht die Speicherung mehrerer Substanzen auf einmal.\n"
+"Zellen mit großem Speicher können eine Strategie verfolgen, wo sie ihre ATP-Speicher zuerst wieder füllen müssen, bevor sie sich bewegen.\n"
+"Eine geringe Speicherkapazität kann ATP-Engpässe verursachen, auch wenn der ATP-Haushalt positiv ist. \n"
+"Diese Probleme können sich durch Verzögerungen und allgemein niedrige Spielperformance verschlimmern. Zusätzlicher Speicher kann hier helfen."
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -539,9 +544,6 @@ msgid "BACTERIAL_LOCAL"
 msgstr ""
 
 msgid "BACTERIAL_LOCAL_HELP"
-msgstr ""
-
-msgid "BACTERIAL_MACHINERY"
 msgstr ""
 
 msgid "BACTERIAL_MAXIMUM"
@@ -581,16 +583,10 @@ msgstr ""
 "Eine geringe Speicherkapazität kann ATP-Engpässe verursachen, auch wenn der ATP-Haushalt positiv ist. \n"
 "Diese Probleme können sich durch Verzögerungen und allgemein niedrige Spielperformance verschlimmern. Zusätzlicher Speicher kann hier helfen."
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -989,10 +985,40 @@ msgstr ""
 "Der aktuelle Bonus wird gewährt, da {1} {2} Hexagone vorhanden sind.\n"
 "Der Bonus erhöht sich, wenn mehr Organellen des selben Typs platziert werden und andere Organellen entfernt werden."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Cellulase ermöglicht es der Zelle Cellulose Membranen zu zersetzen. Dies erhöht die Effektivität des Prozesses."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"Speicherkapazität der Zelle. Ein größerer Speicher ermöglicht die Speicherung mehrerer Substanzen auf einmal.\n"
+"Zellen mit großem Speicher können eine Strategie verfolgen, wo sie ihre ATP-Speicher zuerst wieder füllen müssen, bevor sie sich bewegen.\n"
+"Eine geringe Speicherkapazität kann ATP-Engpässe verursachen, auch wenn der ATP-Haushalt positiv ist. \n"
+"Diese Probleme können sich durch Verzögerungen und allgemein niedrige Spielperformance verschlimmern. Zusätzlicher Speicher kann hier helfen."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Wähle ein Gebiet aus, um hier Details anzuzeigen"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"Rotationsrate der Zelle. Größere Zellen drehen sich langsamer, aber Zilien können dies ausgleichen.\n"
+"Die Platzierung der Organellen beeinflusst die Rotation, wobei Organellen, die weiter vom Zentrum entfernt sind, die Rotation stärker reduzieren."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Rotationsrate der Zelle. Größere Zellen drehen sich langsamer, aber Zilien können dies ausgleichen.\n"
 "Die Platzierung der Organellen beeinflusst die Rotation, wobei Organellen, die weiter vom Zentrum entfernt sind, die Rotation stärker reduzieren."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"Speicherkapazität der Zelle. Ein größerer Speicher ermöglicht die Speicherung mehrerer Substanzen auf einmal.\n"
+"Zellen mit großem Speicher können eine Strategie verfolgen, wo sie ihre ATP-Speicher zuerst wieder füllen müssen, bevor sie sich bewegen.\n"
+"Eine geringe Speicherkapazität kann ATP-Engpässe verursachen, auch wenn der ATP-Haushalt positiv ist. \n"
+"Diese Probleme können sich durch Verzögerungen und allgemein niedrige Spielperformance verschlimmern. Zusätzlicher Speicher kann hier helfen."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -1006,6 +1032,10 @@ msgstr ""
 "Zellen mit großem Speicher können eine Strategie verfolgen, wo sie ihre ATP-Speicher zuerst wieder füllen müssen, bevor sie sich bewegen.\n"
 "Eine geringe Speicherkapazität kann ATP-Engpässe verursachen, auch wenn der ATP-Haushalt positiv ist. \n"
 "Diese Probleme können sich durch Verzögerungen und allgemein niedrige Spielperformance verschlimmern. Zusätzlicher Speicher kann hier helfen."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Zellenngröße"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Zellentypname"
@@ -1060,6 +1090,19 @@ msgstr "Cheatmenü"
 
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Makroskopische Anforderungen"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Membrantypen ändern"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Zellprozesse ein-/ausblenden"
@@ -1321,9 +1364,6 @@ msgstr "Haushalt bei max. Geschwindigkeit"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Substanzen ein-/ausblenden"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Substanzen:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(füllt den Speicher in {0} s)"
@@ -2040,9 +2080,6 @@ msgstr "Entwickler-Wiki"
 
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Besuche unser Entwickler-Wiki"
-
-msgid "DEVOURED"
-msgstr "Entrückt"
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Entwicklungsversions Unterstützer"
@@ -2903,6 +2940,75 @@ msgstr "Schwebende Brocken:"
 msgid "FLOATING_HAZARD"
 msgstr "Schwimmende Gefahr"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Optionen schließen?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Bindungsmodus umschalten"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Äußere Beitragende"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Nichts"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Diese Art fossilisieren"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Winzig"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Der Umgebungsdruck, den deine Spezies bevorzugt. Minimal- und Maximalwerte können in separaten Schiebern eingestellt werden. Wenn die Umweltbedingungen außerhalb des Bereichs liegen, hat das viele negative Auswirkungen auf deine Spezies. Die Bereichsgröße kannst du mit der Checkbox unter den Schiebern verändern."
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Diese Warnung nicht mehr anzeigen"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Zellprozesse"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "flüssig"
 
@@ -3204,6 +3310,10 @@ msgstr "Wachstums-Reihenfolge"
 
 msgid "GUI"
 msgstr "Benutzeroberfläche"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Linienfarbe:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6203,6 +6313,14 @@ msgstr "Bioprozess-Geschwindigkeit"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Verarbeitung geladener Objekte"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Zellprozesse"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Zellprozesse"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6265,6 +6383,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "Der Umgebungsdruck, den deine Spezies bevorzugt. Minimal- und Maximalwerte können in separaten Schiebern eingestellt werden. Wenn die Umweltbedingungen außerhalb des Bereichs liegen, hat das viele negative Auswirkungen auf deine Spezies. Die Bereichsgröße kannst du mit der Checkbox unter den Schiebern verändern."
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7466,12 +7587,24 @@ msgstr "Strukturell"
 msgid "STRUCTURE"
 msgstr "Struktur"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Struktur"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Struktur"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "Dyson-Schwarm"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "Struktur"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr ""
@@ -7481,6 +7614,10 @@ msgstr "Jäger- und Sammlerhütte"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "Im Bau: {0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Dyson-Schwarm"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "Benötigte Materialien zum Abschluss des Baus: {0}"
@@ -7496,6 +7633,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "Dampfbetriebene Fabrik"
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Struktur"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Struktur"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "Vollführe eine erfolgreiche Endosymbiose"
@@ -7523,6 +7668,34 @@ msgstr "Sonnenlicht"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Unterstützer"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "mehrere Zellen"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Organismus-Statistik"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Quellcode anschauen"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Quellcode anschauen"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "Überleben"
@@ -11035,6 +11208,12 @@ msgstr "Hereinzoomen"
 msgid "ZOOM_OUT"
 msgstr "Herauszoomen"
 
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Substanzen:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "Entrückt"
+
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "Nicht an die derzeitigen Umweltbedingungen angepasst. Osmoregulations-Kosten {0}%, Bioprozess-Geschwindigkeit {1}%, Gesundheit {2}%"
 
@@ -11576,9 +11755,6 @@ msgstr "Herauszoomen"
 
 #~ msgid "CONFIRM_NORMAL"
 #~ msgstr "Los!"
-
-#~ msgid "DO_NOT_SHOW_AGAIN"
-#~ msgstr "Diese Warnung nicht mehr anzeigen"
 
 #~ msgid "STUFF_AT"
 #~ msgstr "Sachen bei {0:F1}, {1:F1}:"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: khalid <khalid50540@gmail.com>\n"
 "Language-Team: Arabic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ar/>\n"
@@ -508,8 +508,9 @@ msgstr "الرجوع الى الإعدادت"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
-msgstr ""
+msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -544,9 +545,6 @@ msgstr ""
 msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
-msgid "BACTERIAL_MACHINERY"
-msgstr ""
-
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -576,16 +574,10 @@ msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا �
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 #, fuzzy
@@ -993,7 +985,27 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
 
 #, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "انزيم السليوليز يسمح للخلية بتحليل اغشية السليولوز. كل اضافة من انزيم السليوليز تزيد الفعالية."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
+
+#, fuzzy
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
 msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
 
 #, fuzzy
@@ -1003,6 +1015,10 @@ msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا �
 #, fuzzy
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "خلايا"
 
 msgid "CELL_TYPE_NAME"
 msgstr ""
@@ -1047,6 +1063,19 @@ msgstr ""
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "المتطلبات"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "عام"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr ""
@@ -1304,9 +1333,6 @@ msgstr ""
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "اظهر/اخف المركبات"
-
-msgid "COMPOUNDS_COLON"
-msgstr "المركبات:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr ""
@@ -1974,9 +2000,6 @@ msgstr "موسوعة التطوير"
 
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "زر موسوعتنا للتطوير"
-
-msgid "DEVOURED"
-msgstr "ملتهم"
 
 msgid "DEV_BUILD_PATRONS"
 msgstr ""
@@ -2724,6 +2747,70 @@ msgstr ""
 msgid "FLOATING_HAZARD"
 msgstr ""
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "إغلاق الخيارات؟"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+msgid "FLOW_BINDING"
+msgstr ""
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "لا يوجد اقتراح"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
+
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "عنوان الصفحة"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -3027,6 +3114,10 @@ msgstr ""
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "عملاء مستقلون:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6025,6 +6116,17 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr ""
+"تطارد الميكروبات العدوانية فرائسها عبر مسافات أبعد،\n"
+"وتميل إلى قتال المفترسين عند تعرضها للهجوم.\n"
+"تتجنب الميكروبات المسالمة الاشتباك عن بعد،\n"
+"ونادرًا ما تستخدم السموم ضد المفترسين."
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6085,6 +6187,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7236,10 +7341,20 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "اكتمل"
+
+msgid "STRUCTURE_ADD_NEW"
+msgstr ""
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr ""
+
+msgid "STRUCTURE_FLUIDITY"
 msgstr ""
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7249,6 +7364,9 @@ msgid "STRUCTURE_HUNTER_GATHERER_LODGE"
 msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
+msgstr ""
+
+msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
@@ -7265,6 +7383,13 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+msgid "STRUCTURE_UNUSED"
+msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "مستوى صوت التأثيرات"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -7291,6 +7416,30 @@ msgid "SUNLIGHT"
 msgstr ""
 
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+msgid "SURVEY_CELLS"
+msgstr ""
+
+msgid "SURVEY_DENSITY"
+msgstr ""
+
+msgid "SURVEY_ENERGY"
+msgstr ""
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+msgid "SURVEY_ENERGY_LAST"
+msgstr ""
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
 msgstr ""
 
 msgid "SURVIVAL_TITLE"
@@ -10483,6 +10632,12 @@ msgstr "تقريب الشاشة"
 
 msgid "ZOOM_OUT"
 msgstr "ابعاد الشاشة"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "المركبات:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "ملتهم"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"

@@ -273,7 +273,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             // We can take some
             var amountToTake = MathF.Min(allowedUseAmount, amountAvailable);
 
-            usedAmount += compounds.TakeCompound(compound, amountToTake);
+            usedAmount += compounds.TakeCompound(compound, amountToTake, "REPRODUCTION");
         }
 
         if (usedAmount < MathUtils.EPSILON)

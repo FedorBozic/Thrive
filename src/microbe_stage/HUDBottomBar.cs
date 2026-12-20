@@ -74,6 +74,9 @@ public partial class HUDBottomBar : HBoxContainer
     [Signal]
     public delegate void OnSpeedModeToggledEventHandler(bool enabled);
 
+    [Export]
+    public Texture2D? ToolbarIcons { get; set; }
+
     public bool Paused
     {
         get => pauseButton.Paused;
@@ -168,6 +171,115 @@ public partial class HUDBottomBar : HBoxContainer
         UpdateSpeedButton();
 
         UpdateButtonVisibility();
+
+        if (ToolbarIcons != null)
+            ApplyToolbarIcons(ToolbarIcons);
+    }
+
+    public override void _Draw()
+    {
+        if (ToolbarIcons != null)
+            DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.025f, 0.075f, 0.11f, 0.72f));
+    }
+
+    internal static void StyleToolbarButton(BaseButton button, Texture2D? texture)
+    {
+        var accent = GD.Load<ShaderMaterial>("res://src/gui_common/InterfaceAccentIcon.tres");
+        var light = new GradientTexture2D
+        {
+            Fill = GradientTexture2D.FillEnum.Radial,
+            FillFrom = Vector2.One * 0.5f,
+            FillTo = Vector2.Right + Vector2.Down * 0.5f,
+            Gradient = new Gradient { Colors = new[] { Colors.White, Colors.White with { A = 0 } } },
+        };
+
+        // Keep the original control responsible for focus, input, tooltips and toggle state.
+        button.SelfModulate = Colors.Transparent;
+        button.GetNodeOrNull<TextureRect>("Icon")?.Hide();
+        var pool = new TextureRect
+        {
+            Material = accent,
+            Texture = light,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            MouseFilter = MouseFilterEnum.Ignore,
+            SelfModulate = Colors.White with { A = 0 },
+            ShowBehindParent = true,
+        };
+        button.AddChild(pool);
+        pool.SetInstanceShaderParameter("hex_hover", true);
+        pool.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        pool.OffsetLeft = -12;
+        pool.OffsetRight = 12;
+        Tween? fade = null;
+        bool illuminated = false;
+        var icon = new TextureRect
+        {
+            Material = accent,
+            MouseFilter = MouseFilterEnum.Ignore,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        };
+        icon.Texture = texture;
+        button.AddChild(icon);
+        icon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+        var indicator = new ColorRect { Material = accent, MouseFilter = MouseFilterEnum.Ignore };
+        button.AddChild(indicator);
+        indicator.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
+        indicator.OffsetLeft = -6;
+        indicator.OffsetRight = 6;
+        indicator.OffsetTop = -3;
+        indicator.OffsetBottom = -1;
+        button.Draw += UpdateAppearance;
+        UpdateAppearance();
+
+        void UpdateAppearance()
+        {
+            var mode = button.GetDrawMode();
+            var active = mode is BaseButton.DrawMode.Pressed or BaseButton.DrawMode.HoverPressed;
+            var lit = active || mode == BaseButton.DrawMode.Hover || button.HasFocus();
+            bool illuminate = !button.Disabled && Settings.Instance.GUILightEffectsEnabled &&
+                (button.IsHovered() || button.HasFocus());
+            if (illuminated != illuminate)
+            {
+                illuminated = illuminate;
+                fade?.Kill();
+                fade = pool.CreateTween();
+                fade.TweenProperty(pool, "self_modulate:a", illuminate ? 0.56f : 0.0f, 0.15)
+                    .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+            }
+
+            icon.SelfModulate = Colors.White with { A = button.Disabled ? 0.40f : lit ? 1 : 0.78f };
+            indicator.Visible = !button.Disabled && lit;
+            indicator.SelfModulate = Colors.White with { A = active ? 0.95f : 0.55f };
+        }
+    }
+
+    private void ApplyToolbarIcons(Texture2D atlas)
+    {
+        pauseButton.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        SetToolbarIcon(GetNode<BaseButton>("OpenMenu"), 0);
+        SetToolbarIcon(pauseButton.GetNode<Button>("Pause"), 1);
+        SetToolbarIcon(pauseButton.GetNode<Button>("Play"), 2);
+        SetToolbarIcon(environmentButton!, 3);
+        SetToolbarIcon(compoundsButton!, 4);
+        SetToolbarIcon(processPanelButton!, 5);
+        SetToolbarIcon(GetNode<BaseButton>("StatisticsButton"), 6);
+        SetToolbarIcon(GetNode<BaseButton>("SearchButton"), 7);
+        SetToolbarIcon(suicideButton!, 8);
+        SetToolbarIcon(GetNode<BaseButton>("QuestionMarkButton"), 9);
+        SetToolbarIcon(heatButton, 10);
+        if (speedButton != null)
+        {
+            speedButton.UseLightLabel(GD.Load<ShaderMaterial>("res://src/gui_common/InterfaceAccentIcon.tres"));
+            SetToolbarIcon(speedButton, null);
+        }
+
+        void SetToolbarIcon(BaseButton button, int? column)
+        {
+            StyleToolbarButton(button, column.HasValue ?
+                new AtlasTexture { Atlas = atlas, Region = new Rect2(column.Value * 32, 0, 32, 32) } : null);
+        }
     }
 
     private void MenuPressed()

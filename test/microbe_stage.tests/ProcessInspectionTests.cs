@@ -98,6 +98,66 @@ public class ProcessInspectionTests
     }
 
     [TestCase]
+    public void FirstInspectionBetweenTicksUsesTheLastMeasuredBottleneck()
+    {
+        var registry = SimulationParameters.Instance.ProcessModifiers;
+        var process = SimulationParameters.Instance.GetBioProcess("glycolysis");
+        var stats = new ProcessStatistics().GetAndMarkUsed(new TweakedProcess(process));
+        stats.BeginFrame(0.1f);
+        stats.SetInspectionInputs(default, Godot.Vector3.One, 0.8f);
+        var limit = new ProcessModifierEffect(registry.Definitions["outputSpace"], 0, 0, Compound.ATP, 2);
+        stats.InspectedBottleneck = limit;
+        stats.CurrentSpeed = 0;
+        AssertThat(stats.ModifierEffects == null).IsTrue();
+
+        // Hover, then open the inspector without any intervening simulation step.
+        foreach (var reader in new[] { new ProcessInspection(stats), new ProcessInspection(stats) })
+        {
+            AssertThat(reader.ReadLive()).IsTrue();
+            AssertThat(reader.WaitingForSample).IsFalse();
+            AssertThat(reader.Effects.Contains(limit)).IsTrue();
+            AssertThat(reader.CellSpeed).IsEqual(0.8f);
+            AssertThat(reader.Speed).IsEqual(0.0f);
+            reader.StopReading();
+            AssertThat(stats.ModifierEffects == null).IsTrue();
+        }
+    }
+
+    [TestCase]
+    public void CompoundHoverPrioritisesAStoppedReactionAndSeparatesCellHealth()
+    {
+        var parameters = SimulationParameters.Instance;
+        var definitions = parameters.ProcessModifiers.Definitions;
+        var data = new ProcessInspection(new TweakedProcess(parameters.GetBioProcess("glycolysis")), 1);
+        data.CellEffects.Add(new ProcessModifierEffect(definitions["temperatureHealth"], 0, 0));
+        data.Effects.Add(new ProcessModifierEffect(definitions["outputSpace"], 1, 0.5f, Compound.ATP));
+        data.Effects.Add(new ProcessModifierEffect(definitions["proteinCatalysis"], 2, 1.2f));
+        data.Effects.Add(new ProcessModifierEffect(definitions["storedInput"], 0, 0, Compound.Glucose));
+
+        data.Effects.Add(new ProcessModifierEffect(definitions["substrateSpecialisation"], 0, 1));
+        var list = new ProcessFactorList { Compact = true };
+        try
+        {
+            list.DisplayPreview(data, 1);
+            var labels = list.GetChildren().OfType<Godot.Control>().Where(row => row.Visible)
+                .Select(row => row.GetChild<Godot.HBoxContainer>(0).GetChild<Godot.Label>(1).Text).ToList();
+            AssertThat(labels.Exists(name => name.StartsWith(definitions["storedInput"].Name,
+                System.StringComparison.Ordinal))).IsTrue();
+            AssertThat(labels.Contains(definitions["proteinCatalysis"].Name)).IsTrue();
+            AssertThat(labels.Exists(name => name.StartsWith(definitions["outputSpace"].Name,
+                System.StringComparison.Ordinal))).IsTrue();
+            AssertThat(labels.Contains(definitions["temperatureHealth"].Name)).IsFalse();
+            AssertThat(labels.Contains(definitions["substrateSpecialisation"].Name)).IsFalse();
+            AssertThat(labels.Contains(SimulationParameters.GetCompound(Compound.Glucose).Name)).IsTrue();
+            AssertThat(labels.Contains(SimulationParameters.GetCompound(Compound.ATP).Name)).IsTrue();
+        }
+        finally
+        {
+            list.Free();
+        }
+    }
+
+    [TestCase]
     public void ListKeepsTheBlockingFactorNearTheProductsAndHidesNeutralRowsOnRefresh()
     {
         var registry = SimulationParameters.Instance.ProcessModifiers.Definitions;
@@ -114,7 +174,7 @@ public class ProcessInspectionTests
             AssertThat(HasCatalysis()).IsTrue();
             list.Display(data, false);
             AssertThat(HasCatalysis()).IsFalse();
-            AssertThat(list.GetChild<Godot.Control>(reaction.Outputs.Count + 1).TooltipText
+            AssertThat(list.GetChild<Godot.Control>(1).TooltipText
                 .StartsWith(registry["storedInput"].Description, System.StringComparison.Ordinal)).IsTrue();
             list.Display(data, true);
             AssertThat(list.GetChildCount()).IsEqual(count);
@@ -129,6 +189,51 @@ public class ProcessInspectionTests
         {
             return list.GetChildren().OfType<Godot.Control>()
                 .Any(c => c.Visible && c.TooltipText == registry["proteinCatalysis"].Description);
+        }
+    }
+
+    [TestCase]
+    public void InspectorShowsStoredTransfersAndDistinguishesAmbientInputsAndOutputs()
+    {
+        var parameters = SimulationParameters.Instance;
+        var list = new ProcessFactorList();
+        try
+        {
+            var data = new ProcessInspection(new TweakedProcess(parameters.GetBioProcess("respiration")), 1)
+            {
+                Speed = 2,
+            };
+            list.Display(data, false);
+
+            // At speed two the calibrated recipe turns over 14/3 amol of glucose per second.
+            // The ambient proxy coefficients are both one and must never be read as gas exchange.
+            var gas = Localization.Translate("PROCESS_AMBIENT_OUTPUT");
+            string glucose = (14.0 / 3).ToString("G4", System.Globalization.CultureInfo.CurrentCulture);
+            AssertThat(Value(Compound.Glucose)).IsEqual("−" + glucose);
+            AssertThat(Value(Compound.Oxygen)).IsEqual(gas.FormatSafe("−28"));
+            AssertThat(Value(Compound.ATP)).IsEqual("+140");
+            AssertThat(Value(Compound.Carbondioxide)).IsEqual(gas.FormatSafe("+28"));
+
+            list.DisplayPreview(data, 1);
+            AssertThat(Value(Compound.Glucose)).IsEqual("−" + glucose);
+            AssertThat(Value(Compound.ATP)).IsEqual("+140");
+
+            data.Speed = 0;
+            list.Display(data, false);
+            AssertThat(Value(Compound.Glucose)).IsEqual("0");
+            AssertThat(Value(Compound.ATP)).IsEqual("0");
+        }
+        finally
+        {
+            list.Free();
+        }
+
+        string Value(Compound compound)
+        {
+            string name = SimulationParameters.GetCompound(compound).Name;
+            return list.GetChildren().OfType<Godot.Control>().Where(row => row.Visible)
+                .Select(row => row.GetChild<Godot.HBoxContainer>(0))
+                .Single(line => line.GetChild<Godot.Label>(1).Text == name).GetChild<Godot.Label>(2).Text;
         }
     }
 

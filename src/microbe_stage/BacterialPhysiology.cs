@@ -14,32 +14,28 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
     public static BacterialPhysiology Calculate(IReadOnlyList<IReadOnlyPositionedOrganelle> systems,
         MorphologySettings shape, OrganelleTemplate? preview = null, float previewLevel = 1)
     {
+        float volume = shape.RelativeVolume;
         float cytoplasm = 0;
         float membrane = 0;
         float proteins = 0;
 
         for (int i = 0; i < systems.Count; ++i)
         {
-            var demand = Demand(systems[i].Definition, shape.RelativeVolume);
-
-            float expression = ReferenceEquals(systems[i], preview) ? previewLevel :
-                systems[i].Upgrades?.Expression ?? 1;
-            expression *= BiochemicalHistory.Investment(systems[i].Upgrades);
-            cytoplasm += demand.Interior * expression;
-            membrane += demand.Surface * expression;
-            proteins += demand.Enzymes * expression;
+            var demand = SystemDemand(systems[i], volume, preview, previewLevel);
+            cytoplasm += demand.Interior;
+            membrane += demand.Surface;
+            proteins += demand.Enzymes;
         }
 
         // Transporters also occupy membrane. Enzyme supply scales with expressed protein mass.
-        float volume = shape.RelativeVolume;
         float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
         float metabolism = shape.MetabolismShare / 55.0f;
         float transport = shape.TransportShare / 20.0f;
         float interiorLoad = cytoplasm / volume;
 
         // Broad organic import also requires membrane binding sites and processing proteins.
-        float organic = shape.OrganicShare / 10.0f;
-        float surfaceLoad = (membrane + (0.1f * transport + 0.22f * organic) * volume) / area;
+        var sites = TransportSites(shape);
+        float surfaceLoad = (membrane + (sites.Nutrients + sites.Organics) * volume) / area;
         float proteinLoad = proteins / (volume * metabolism);
         float storage = 1 / Math.Max(1, interiorLoad);
         float coverage = 1 / Math.Max(1, surfaceLoad);
@@ -47,6 +43,22 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 
         return new BacterialPhysiology(interiorLoad, surfaceLoad, proteinLoad, storage,
             efficiency * MathF.Sqrt(metabolism), coverage * MathF.Sqrt(transport));
+    }
+
+    internal static (float Nutrients, float Organics) TransportSites(MorphologySettings shape)
+    {
+        float transport = shape.TransportShare / 20.0f;
+        float organic = shape.OrganicShare / 10.0f;
+        return (0.1f * transport, 0.22f * organic);
+    }
+
+    internal static (float Interior, float Surface, float Enzymes) SystemDemand(
+        IReadOnlyPositionedOrganelle system, float volume, OrganelleTemplate? preview, float previewLevel)
+    {
+        var demand = Demand(system.Definition, volume);
+        float expression = ReferenceEquals(system, preview) ? previewLevel : system.Upgrades?.Expression ?? 1;
+        expression *= BiochemicalHistory.Investment(system.Upgrades);
+        return (demand.Interior * expression, demand.Surface * expression, demand.Enzymes * expression);
     }
 
     internal static (float Interior, float Surface, float Enzymes) Demand(OrganelleDefinition definition, float volume)

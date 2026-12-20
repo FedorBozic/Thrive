@@ -1,0 +1,88 @@
+﻿using System;
+using System.Collections.Generic;
+
+/// <summary>
+///   A short, simulation-time account of transfers into and out of the controlled cell's compound bag.
+///   Samples are transient. Reserves are measured independently of attributed transfers.
+/// </summary>
+public sealed class CompoundFlowAccount
+{
+    private readonly Dictionary<(Compound Compound, string Source, bool Gain), Flow> pending = new();
+    private readonly Dictionary<Compound, float> previous = new();
+    private float elapsed;
+    private bool started;
+
+    public enum Limit
+    {
+        None,
+        Input,
+        Space,
+        PartialInput,
+        Mixed,
+    }
+
+    public Dictionary<(Compound Compound, string Source, bool Gain), Flow> Rates { get; } = new();
+    public Dictionary<Compound, float> Net { get; } = new();
+    public int Revision { get; private set; }
+
+    public void Record(Compound compound, string source, bool gain, float actual, float extra = 0,
+        Limit reason = Limit.None, Compound limiter = Compound.Invalid)
+    {
+        var key = (compound, source, gain);
+        var last = pending.GetValueOrDefault(key);
+        float unusedInput = reason == Limit.PartialInput ? extra : 0;
+        if (extra <= 0 || reason == Limit.PartialInput)
+        {
+            reason = last.Reason;
+            limiter = last.Limiter;
+        }
+        else if (last.Extra > last.UnusedInput && (last.Reason != reason || last.Limiter != limiter))
+        {
+            reason = Limit.Mixed;
+            limiter = Compound.Invalid;
+        }
+
+        pending[key] = new Flow(last.Actual + actual, last.Extra + Math.Max(0, extra), reason, limiter,
+            last.UnusedInput + unusedInput);
+    }
+
+    public void BeginTick(CompoundBag bag, float delta)
+    {
+        if (started)
+        {
+            elapsed += delta;
+            if (elapsed < 0.75f)
+                return;
+
+            Rates.Clear();
+            foreach (var (key, flow) in pending)
+            {
+                Rates.Add(key, flow with
+                {
+                    Actual = flow.Actual / elapsed,
+                    Extra = flow.Extra / elapsed,
+                    UnusedInput = flow.UnusedInput / elapsed,
+                });
+            }
+
+            Net.Clear();
+            foreach (var (id, amount) in previous)
+                Net[id] = (bag.GetCompoundAmount(id) - amount) / elapsed;
+
+            foreach (var (id, amount) in bag.Compounds)
+                Net.TryAdd(id, amount / elapsed);
+
+            ++Revision;
+        }
+
+        started = true;
+        elapsed = 0;
+        previous.Clear();
+        foreach (var (id, amount) in bag.Compounds)
+            previous.Add(id, amount);
+
+        pending.Clear();
+    }
+
+    public readonly record struct Flow(float Actual, float Extra, Limit Reason, Compound Limiter, float UnusedInput);
+}

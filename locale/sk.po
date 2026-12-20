@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-04 14:52+0000\n"
 "Last-Translator: Mr.Pukilar <doskodler@gmail.com>\n"
 "Language-Team: Slovak <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sk/>\n"
@@ -496,8 +496,9 @@ msgstr ""
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
-msgstr ""
+msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -532,9 +533,6 @@ msgstr ""
 msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
-msgid "BACTERIAL_MACHINERY"
-msgstr ""
-
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -564,16 +562,10 @@ msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť �
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 #, fuzzy
@@ -987,7 +979,27 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
 
 #, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
+
+#, fuzzy
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
 msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
 
 #, fuzzy
@@ -997,6 +1009,10 @@ msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť �
 #, fuzzy
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr "Hodnota, ktorá sa používa pri generovaní sveta (musí kladné byť číslo)"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Bunky"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Názov typu bunky"
@@ -1045,6 +1061,19 @@ msgstr "Cheat menu"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Termosyntáza"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Typy membrán"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Zobraziť / skryť bunkové procesy"
@@ -1320,9 +1349,6 @@ msgstr ""
 #, fuzzy
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Zobraziť / skryť prostredie a zlúčeniny"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Zlúčeniny:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr ""
@@ -2043,9 +2069,6 @@ msgstr "Vývojári"
 #, fuzzy
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Ako hrať hru"
-
-msgid "DEVOURED"
-msgstr ""
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuilds podporovatelia"
@@ -2854,6 +2877,75 @@ msgstr "Rotácia:"
 msgid "FLOATING_HAZARD"
 msgstr "Plávajúce nebezpečenstvo"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Zatvoriť možnosti?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Prepnúť spájanie"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Externí prispievatelia"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Rozlíšenie:"
+
+#, fuzzy
+msgid "FLOW_ENGULFMENT"
+msgstr "Odolný voči pohlteniu"
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Maličký"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Vrátiť sa do hlavného menu"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Externí prispievatelia"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Bunkové procesy"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Tekutina"
 
@@ -3190,6 +3282,10 @@ msgstr "Normálny"
 
 msgid "GUI"
 msgstr "GUI"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Farba čiary:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6262,6 +6358,14 @@ msgstr "Bunkové procesy"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Spracovanie načítaných objektov"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Bunkové procesy"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Bunkové procesy"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6324,6 +6428,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "Vrátiť sa do hlavného menu"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7538,11 +7645,23 @@ msgstr "Štrukturálny"
 msgid "STRUCTURE"
 msgstr "Štruktúra"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Štruktúra"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Štruktúra"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "Štruktúra"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "Štruktúra"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7553,6 +7672,10 @@ msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Štruktúra"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -7568,6 +7691,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Štruktúra"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Štruktúra"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -7595,6 +7726,34 @@ msgstr "Slnečné žiarenie"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Podporovatelia"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Viac buniek"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Štatistika organizmu"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Zobraziť zdrojový kód"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Zobraziť zdrojový kód"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr ""
@@ -10660,6 +10819,9 @@ msgstr "Priblížiť"
 msgid "ZOOM_OUT"
 msgstr "Oddialiť"
 
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Zlúčeniny:"
+
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"
 #~ msgstr "Fyzické podmienky"
@@ -11107,10 +11269,6 @@ msgstr "Oddialiť"
 
 #~ msgid "STATISTICS_BUTTON_TOOLTIP"
 #~ msgstr "Užitočné štatistiky o aktuálnej hre"
-
-#, fuzzy
-#~ msgid "INVULNERABLE_TO_ENGULFMENT"
-#~ msgstr "Odolný voči pohlteniu"
 
 #, fuzzy
 #~ msgid "AUTO_GPU_NAME"

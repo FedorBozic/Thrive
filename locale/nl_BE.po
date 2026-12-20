@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: William <William.berger@outlook.be>\n"
 "Language-Team: Dutch (Belgium) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/nl_BE/>\n"
@@ -522,8 +522,9 @@ msgstr "Terug naar Instellingen"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
-msgstr ""
+msgstr "Pauzeer het spel"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -558,9 +559,6 @@ msgstr ""
 msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
-msgid "BACTERIAL_MACHINERY"
-msgstr ""
-
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -590,16 +588,10 @@ msgstr "Pauzeer het spel"
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr "Pauzeer het spel"
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -999,7 +991,27 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr "Pauzeer het spel"
 
 #, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "De vacuole is een intern membraanorganel dat gebruikt wordt voor opslag in de cel. Ze bestaan uit meerdere vesikels, kleinere membraanstructuren vaak gebruikt in cellen voor opslag, die samengesmolten zijn. Het is gevuld met water dat gebruikt wordt om moleculen, enzymen, vaste stoffen en andere substanties op te slaan. Hun vorm is veranderlijk en kan variëren tussen cellen."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr "Pauzeer het spel"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Kies een plek om de details hier te zien"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr "Pauzeer het spel"
+
+#, fuzzy
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr "Pauzeer het spel"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
 msgstr "Pauzeer het spel"
 
 #, fuzzy
@@ -1009,6 +1021,10 @@ msgstr "Pauzeer het spel"
 #, fuzzy
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr "Pauzeer het spel"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Cellen"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Celtypenaam"
@@ -1059,6 +1075,19 @@ msgstr "Cheat menu"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Voorwaarden"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Membraantypes"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Toon / verberg celprocessen"
@@ -1343,9 +1372,6 @@ msgstr "Wolken met chemische stoffen"
 #, fuzzy
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Toon / verstop omgeving en verbindingen"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Chemische verbindingen:"
 
 #, fuzzy
 msgid "COMPOUND_BALANCE_FILL_TIME"
@@ -2105,9 +2131,6 @@ msgstr "Ontwikkelaars"
 #, fuzzy
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Help"
-
-msgid "DEVOURED"
-msgstr ""
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuilds Supporters"
@@ -3035,6 +3058,73 @@ msgstr "Totale populatie:"
 msgid "FLOATING_HAZARD"
 msgstr "Drijvend Gevaar"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Opties sluiten?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Schakel verbinden"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Externe bijdragers"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Resolutie:"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "De gewenste druk van je soort. Ingesteld met een minimum- en maximumwaarde als aparte schuifbalken. Wanneer jouw soort zich onder omstandigheden buiten dit bereik bevindt, zullen er veel negatieve effecten zijn. Verander de grootte van het bereik door het vakje onder de schuifbalken uit te vinken."
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Externe bijdragers"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Celprocessen"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Flexibel"
 
@@ -3391,6 +3481,10 @@ msgstr "Volgorde Van Groei"
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Kleur"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6587,6 +6681,14 @@ msgstr "Bioproces Snelheid"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Verwerken van geladen objecten"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Celprocessen"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Celprocessen"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6649,6 +6751,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "De gewenste druk van je soort. Ingesteld met een minimum- en maximumwaarde als aparte schuifbalken. Wanneer jouw soort zich onder omstandigheden buiten dit bereik bevindt, zullen er veel negatieve effecten zijn. Verander de grootte van het bereik door het vakje onder de schuifbalken uit te vinken."
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7907,11 +8012,23 @@ msgstr "Structureel"
 msgid "STRUCTURE"
 msgstr "Structuur"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Structuur"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Structuur"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "Structuur"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "Structuur"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7922,6 +8039,10 @@ msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Structuur"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -7937,6 +8058,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Structuur"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Structuur"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -7964,6 +8093,34 @@ msgstr "Zonlicht"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Supporters"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Meerdere Cellen"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Organismestatistieken"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Bekijk de broncode"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Bekijk de broncode"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr ""
@@ -11341,6 +11498,9 @@ msgstr "Inzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Uitzoomen"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Chemische verbindingen:"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"

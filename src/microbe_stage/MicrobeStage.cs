@@ -1719,7 +1719,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             // If we are starting with tutorials on, disable extra panels that don't matter right now
             if (TutorialState.Enabled)
             {
-                HUD.HideEnvironmentAndCompoundPanels(false);
+                HUD.HideEnvironmentForTutorial();
                 waitingForWelcomeTutorialToEnd = true;
             }
         }

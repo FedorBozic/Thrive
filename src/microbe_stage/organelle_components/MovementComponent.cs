@@ -140,7 +140,7 @@ public class MovementComponent : IOrganelleComponent
 
         var requiredEnergy = (Constants.FLAGELLA_ENERGY_COST + Constants.FLAGELLA_MAX_UPGRADE_ATP_USAGE
             * flagellumLength) * elapsed * energyCostMultiplier * (parentOrganelle.Upgrades?.Expression ?? 1);
-        var availableEnergy = compounds.TakeCompound(Compound.ATP, requiredEnergy);
+        var availableEnergy = compounds.TakeCompound(Compound.ATP, requiredEnergy, "MOVEMENT", true);
 
         if (availableEnergy < requiredEnergy)
         {

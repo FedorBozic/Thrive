@@ -82,7 +82,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
     {
         var actomyosinCost = Constants.ACTOMYOSIN_ENERGY_COST * organelles.ActomyosinComponents!.Count *
             delta * energyCostMultiplier;
-        if (compounds.TakeCompound(Compound.ATP, actomyosinCost) >= 0.8f * actomyosinCost)
+        if (compounds.TakeCompound(Compound.ATP, actomyosinCost, "MOVEMENT", true) >= 0.8f * actomyosinCost)
         {
             // Only "activate" actomyosin if there was ATP
             return organelles.CalculateEffectiveActomyosinCount();
@@ -95,7 +95,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         float energyCostMultiplier, float delta)
     {
         var axonCost = Constants.AXON_ENERGY_COST * delta * energyCostMultiplier;
-        if (compounds.TakeCompound(Compound.ATP, axonCost) >= 0.8f * axonCost)
+        if (compounds.TakeCompound(Compound.ATP, axonCost, "MOVEMENT", true) >= 0.8f * axonCost)
         {
             // Only "activate" axon if there was ATP
             return true;
@@ -247,7 +247,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
                 var strainCost = Constants.BASE_MOVEMENT_ATP_COST * organelles.SwimmingCost() * delta * strainMultiplier
                     * energyCostMultiplier;
 
-                compounds.TakeCompound(Compound.ATP, strainCost);
+                compounds.TakeCompound(Compound.ATP, strainCost, "MOVEMENT", true);
             }
 
             // Slime jets work even when not holding down any movement keys
@@ -293,7 +293,13 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         var cost = Constants.BASE_MOVEMENT_ATP_COST * organelles.SwimmingCost() * length * delta * strainMultiplier *
             energyCostMultiplier;
 
-        var got = compounds.TakeCompound(Compound.ATP, cost);
+        if (length is > 0 and < 1 && compounds.FlowAccount is { } account)
+        {
+            account.Record(Compound.ATP, "MOVEMENT", false, 0, cost / length - cost,
+                CompoundFlowAccount.Limit.PartialInput);
+        }
+
+        var got = compounds.TakeCompound(Compound.ATP, cost, "MOVEMENT", true);
 
         // Halve base movement speed if out of ATP
         if (got < cost)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: mousleep <willowisp0919@gmail.com>\n"
 "Language-Team: Japanese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ja/>\n"
@@ -518,8 +518,13 @@ msgstr "設定へ戻る"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
+"細胞の貯蔵容量。容量が大きいほど、一度により多くの化合物を保持できます。\n"
+"高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
+"なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
+"この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -552,9 +557,6 @@ msgid "BACTERIAL_LOCAL"
 msgstr ""
 
 msgid "BACTERIAL_LOCAL_HELP"
-msgstr ""
-
-msgid "BACTERIAL_MACHINERY"
 msgstr ""
 
 msgid "BACTERIAL_MAXIMUM"
@@ -594,16 +596,10 @@ msgstr ""
 "なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
 "この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -1002,10 +998,43 @@ msgstr ""
 "細胞の回転速度。大きな細胞ほど回転は遅くなりますが、線毛を追加することで補えます。\n"
 "細胞小器官の配置も回転に影響し、中心から遠いほど回転速度は低下します。"
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "セルラーゼは細胞がセルロース膜を分解できるようにします。追加するたびその効果は高まります。"
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"細胞の貯蔵容量。容量が大きいほど、一度により多くの化合物を保持できます。\n"
+"高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
+"なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
+"この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr ""
+"細胞の移動速度。ただし、これを計算するアルゴリズムの制限により、この値はあくまで概算です。\n"
+"例えば、鞭毛の長さを変更した場合、速度の値は完全に正確ではなく、ステージで実際に起こることと一致しないことがあります。\n"
+"これは既知の問題ですが、他の多くの問題や新機能より優先度が低いため、まだ修正されていません。"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"細胞の回転速度。大きな細胞ほど回転は遅くなりますが、線毛を追加することで補えます。\n"
+"細胞小器官の配置も回転に影響し、中心から遠いほど回転速度は低下します。"
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "細胞の回転速度。大きな細胞ほど回転は遅くなりますが、線毛を追加することで補えます。\n"
 "細胞小器官の配置も回転に影響し、中心から遠いほど回転速度は低下します。"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"細胞の貯蔵容量。容量が大きいほど、一度により多くの化合物を保持できます。\n"
+"高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
+"なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
+"この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -1019,6 +1048,10 @@ msgstr ""
 "高容量の細胞は移動し続けられず、一時的にATPを補充してから再び移動する、といった戦略を取ることもできます。\n"
 "なお、貯蔵容量が少ないと、ATPバランスが正でもATP不足になることがあります。\n"
 "この問題はラグの発生やゲーム全体の低パフォーマンスによってさらに悪化する可能性があります。貯蔵容量を増やすことでこうした問題を軽減できます。"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "細胞たち"
 
 msgid "CELL_TYPE_NAME"
 msgstr "細胞タイプ名"
@@ -1069,6 +1102,19 @@ msgstr "チートメニュー"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "微生物エディター"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "膜の種類を変更する"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "細胞プロセスを表示／非表示"
@@ -1334,9 +1380,6 @@ msgstr "最大速度時のバランス"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "化合物の表示/非表示"
-
-msgid "COMPOUNDS_COLON"
-msgstr "化合物:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "（{0}秒で貯蔵を満たす）"
@@ -2011,9 +2054,6 @@ msgid "DEVELOPMENT_WIKI"
 msgstr ""
 
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
-msgstr ""
-
-msgid "DEVOURED"
 msgstr ""
 
 msgid "DEV_BUILD_PATRONS"
@@ -2717,6 +2757,67 @@ msgstr "浮遊している塊："
 msgid "FLOATING_HAZARD"
 msgstr ""
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "オプションを閉じる？"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+msgid "FLOW_BINDING"
+msgstr ""
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+msgid "FLOW_DIGESTION"
+msgstr ""
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr ""
+
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+msgid "FLOW_PANEL_TITLE"
+msgstr ""
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -3029,6 +3130,10 @@ msgstr ""
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "作用物質:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -5821,6 +5926,17 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr ""
+"攻撃的な微生物はより遠くまで獲物を追い、\n"
+"捕食者に対して反撃する可能性が高い。\n"
+"平和的な微生物は他の生物を深追いせず、\n"
+"捕食者に対して毒素を使いにくい。"
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -5879,6 +5995,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr ""
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7003,10 +7122,20 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "終了"
+
+msgid "STRUCTURE_ADD_NEW"
+msgstr ""
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr ""
+
+msgid "STRUCTURE_FLUIDITY"
 msgstr ""
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7016,6 +7145,9 @@ msgid "STRUCTURE_HUNTER_GATHERER_LODGE"
 msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
+msgstr ""
+
+msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
@@ -7031,6 +7163,12 @@ msgid "STRUCTURE_SOCIETY_CENTER"
 msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
+msgstr ""
+
+msgid "STRUCTURE_UNUSED"
+msgstr ""
+
+msgid "STRUCTURE_VOLUME"
 msgstr ""
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
@@ -7058,6 +7196,30 @@ msgid "SUNLIGHT"
 msgstr ""
 
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+msgid "SURVEY_CELLS"
+msgstr ""
+
+msgid "SURVEY_DENSITY"
+msgstr ""
+
+msgid "SURVEY_ENERGY"
+msgstr ""
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+msgid "SURVEY_ENERGY_LAST"
+msgstr ""
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
 msgstr ""
 
 msgid "SURVIVAL_TITLE"
@@ -9643,6 +9805,9 @@ msgstr "ズームイン"
 
 msgid "ZOOM_OUT"
 msgstr "ズームアウト"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "化合物:"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cf65ovetig4om"]
 
+[ext_resource type="Material" path="res://src/gui_common/InterfaceAccentIcon.tres" id="accent_icon"]
 [ext_resource type="LabelSettings" uid="uid://2wocwdhy8088" path="res://src/gui_common/fonts/Title-SemiBold-AlmostSmaller.tres" id="1_8bbgm"]
 [ext_resource type="Script" uid="uid://b25hrr68fbj04" path="res://src/microbe_stage/gui/EnvironmentPanel.cs" id="1_vxpah"]
 [ext_resource type="Texture2D" uid="uid://c72h7bdtxhwf2" path="res://assets/textures/gui/bevel/Environment.svg" id="2_61d08"]
@@ -219,6 +220,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="Icon" type="TextureRect" parent="EnvironmentPanelPanel/VBoxContainer/Header/HBoxContainer" unique_id=196860064]
+material = ExtResource("accent_icon")
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
 size_flags_vertical = 4
@@ -233,6 +235,7 @@ text = "ENVIRONMENT"
 label_settings = ExtResource("1_8bbgm")
 
 [node name="EnvironmentExpandButton" type="Button" parent="EnvironmentPanelPanel/VBoxContainer/Header/HBoxContainer" unique_id=459055658]
+material = ExtResource("accent_icon")
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -247,6 +250,7 @@ action_mode = 0
 button_group = SubResource("ButtonGroup_1u4ht")
 
 [node name="EnvironmentCompressButton" type="Button" parent="EnvironmentPanelPanel/VBoxContainer/Header/HBoxContainer" unique_id=2058377403]
+material = ExtResource("accent_icon")
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 size_flags_horizontal = 0

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: fractalino <francescosollazzi37@gmail.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -511,8 +511,12 @@ msgstr "Torna alle Impostazioni"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
+"Capacità di immagazzinamento della cellula. Una maggiore capacità consente di accumulare più composti contemporaneamente.\n"
+"Le cellule con un'elevata capacità di immagazzinamento possono adottare una strategia in cui non possono muoversi all'infinito, ma devono fermarsi per un po' a ricaricare le proprie riserve di ATP prima di riprendere a muoversi.\n"
+"Tieni presente che una capacità di immagazzinamento ridotta può causare carenze di ATP anche se il bilancio dell'ATP è positivo. Questi problemi possono aggravarsi a causa di picchi di latenza o delle prestazioni generalmente ridotte del gioco. Aumentare la capacità di immagazzinamento aiuta ad attenuarli."
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -545,9 +549,6 @@ msgid "BACTERIAL_LOCAL"
 msgstr ""
 
 msgid "BACTERIAL_LOCAL_HELP"
-msgstr ""
-
-msgid "BACTERIAL_MACHINERY"
 msgstr ""
 
 msgid "BACTERIAL_MAXIMUM"
@@ -585,16 +586,10 @@ msgstr ""
 "Le cellule con un'elevata capacità di immagazzinamento possono adottare una strategia in cui non possono muoversi all'infinito, ma devono fermarsi per un po' a ricaricare le proprie riserve di ATP prima di riprendere a muoversi.\n"
 "Tieni presente che una capacità di immagazzinamento ridotta può causare carenze di ATP anche se il bilancio dell'ATP è positivo. Questi problemi possono aggravarsi a causa di picchi di latenza o delle prestazioni generalmente ridotte del gioco. Aumentare la capacità di immagazzinamento aiuta ad attenuarli."
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -996,10 +991,38 @@ msgstr ""
 "Il bonus attuale viene applicato perché sono presenti {1} esagoni di tipo {2}.\n"
 "Il bonus aumenta aggiungendo altri organelli del tipo più comune e rimuovendo gli organelli degli altri tipi."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "La cellulasi permette alla cellula di rompere le membrane in cellulosa. Ogni aggiunta ne aumenta l'efficacia."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"Capacità di immagazzinamento della cellula. Una maggiore capacità consente di accumulare più composti contemporaneamente.\n"
+"Le cellule con un'elevata capacità di immagazzinamento possono adottare una strategia in cui non possono muoversi all'infinito, ma devono fermarsi per un po' a ricaricare le proprie riserve di ATP prima di riprendere a muoversi.\n"
+"Tieni presente che una capacità di immagazzinamento ridotta può causare carenze di ATP anche se il bilancio dell'ATP è positivo. Questi problemi possono aggravarsi a causa di picchi di latenza o delle prestazioni generalmente ridotte del gioco. Aumentare la capacità di immagazzinamento aiuta ad attenuarli."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Seleziona una zona per visualizzarne i dettagli qui"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"Velocità di rotazione della cellula. Le cellule più grandi ruotano più lentamente, ma si possono aggiungere ciglia per compensare.\n"
+"Anche il posizionamento degli organelli influisce sulla rotazione, poiché organelli più lontani dal centro che rallentano ulteriormente la rotazione."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Velocità di rotazione della cellula. Le cellule più grandi ruotano più lentamente, ma si possono aggiungere ciglia per compensare.\n"
 "Anche il posizionamento degli organelli influisce sulla rotazione, poiché organelli più lontani dal centro che rallentano ulteriormente la rotazione."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"Capacità di immagazzinamento della cellula. Una maggiore capacità consente di accumulare più composti contemporaneamente.\n"
+"Le cellule con un'elevata capacità di immagazzinamento possono adottare una strategia in cui non possono muoversi all'infinito, ma devono fermarsi per un po' a ricaricare le proprie riserve di ATP prima di riprendere a muoversi.\n"
+"Tieni presente che una capacità di immagazzinamento ridotta può causare carenze di ATP anche se il bilancio dell'ATP è positivo. Questi problemi possono aggravarsi a causa di picchi di latenza o delle prestazioni generalmente ridotte del gioco. Aumentare la capacità di immagazzinamento aiuta ad attenuarli."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -1013,6 +1036,10 @@ msgstr ""
 "Capacità di immagazzinamento della cellula. Una maggiore capacità consente di accumulare più composti contemporaneamente.\n"
 "Le cellule con un'elevata capacità di immagazzinamento possono adottare una strategia in cui non possono muoversi all'infinito, ma devono fermarsi per un po' a ricaricare le proprie riserve di ATP prima di riprendere a muoversi.\n"
 "Tieni presente che una capacità di immagazzinamento ridotta può causare carenze di ATP anche se il bilancio dell'ATP è positivo. Questi problemi possono aggravarsi a causa di picchi di latenza o delle prestazioni generalmente ridotte del gioco. Aumentare la capacità di immagazzinamento aiuta ad attenuarli."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Cellule"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Nome del tipo di cellula"
@@ -1073,6 +1100,19 @@ msgstr "Menù dei trucchi"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "La centrale energetica della cellula. Il mitocondrio è una struttura a doppia membrana piena di proteine ed enzimi. Si tratta di un organismo procariote, vivente all'interno di un eucariote. Converte il [thrive:compound type=\"glucose\"][/thrive:compound] in [thrive:compound type=\"atp\"][/thrive:compound] con un'efficienza di gran lunga superiore a quella del citoplasma. Questo processo si chiama [b]respirazione aerobica[/b]. Tuttavia, ha bisogno di [thrive:compound type=\"oxygen\"][/thrive:compound] per funzionare, e livelli inferiori nell'ambiente lo rallentano."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Cambia tipo di Membrana"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Mostra/nascondi i processi cellulari"
@@ -1342,9 +1382,6 @@ msgstr "BIlancia per la massima velocità"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Mostra/nascondi i composti"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Composti:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(riempie l' inventario in {0} s)"
@@ -2081,9 +2118,6 @@ msgstr "Wiki per sviluppatori"
 
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Visita la nostra wiki per sviluppatori"
-
-msgid "DEVOURED"
-msgstr "Divorato"
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Sostenitori Devbuilds"
@@ -3015,6 +3049,76 @@ msgstr "Frammenti Galleggianti:"
 msgid "FLOATING_HAZARD"
 msgstr "Pericolo galleggiante"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Chiudere le opzioni?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Attiva la modalità di legatura"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Contributori esterni"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Risoluzione:"
+
+#, fuzzy
+msgid "FLOW_ENGULFMENT"
+msgstr "Immune alla fagocitazione"
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Fossilizza questa specie"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Minuscolo"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Torna al menù principale"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Fossilizza questa specie"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Processi cellulari"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Fluida"
 
@@ -3362,6 +3466,10 @@ msgstr "Ordine di Crescita"
 
 msgid "GUI"
 msgstr "GUI"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Colore linea:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6621,6 +6729,14 @@ msgstr "Processi cellulari"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Elaborazione degli oggetti caricati"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Processi cellulari"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Processi cellulari"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6683,6 +6799,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "Torna al menù principale"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7920,11 +8039,23 @@ msgstr "Strutturale"
 msgid "STRUCTURE"
 msgstr "Struttura"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Cancelli ascensionale"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Struttura"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "Cancelli ascensionale"
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "Struttura"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "Struttura"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7935,6 +8066,10 @@ msgstr "Rifugio cacciatori-raccoglitori"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Cancelli ascensionale"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -7950,6 +8085,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Struttura"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Struttura"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -7977,6 +8120,34 @@ msgstr "Luce solare"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Sostenitori"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Cellule multiple"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Statistiche dell'organismo"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Vedi codice sorgente"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Vedi codice sorgente"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr ""
@@ -11380,6 +11551,12 @@ msgstr "Zoom avanti"
 msgid "ZOOM_OUT"
 msgstr "Zoom indietro"
 
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Composti:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "Divorato"
+
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "Non adattato alle attuali condizioni ambientali. Costo di osmoregolazione {0}%, velocità del bioprocesso {1}%, salute {2}%"
 
@@ -11914,9 +12091,6 @@ msgstr "Zoom indietro"
 
 #~ msgid "STATISTICS_BUTTON_TOOLTIP"
 #~ msgstr "Dati interessanti sulla partita attuale"
-
-#~ msgid "INVULNERABLE_TO_ENGULFMENT"
-#~ msgstr "Immune alla fagocitazione"
 
 #~ msgid "NOT_RUNNING_DOT"
 #~ msgstr "Processo non eseguito."

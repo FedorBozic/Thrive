@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: Yuchan An <chanyz1402@gmail.com>\n"
 "Language-Team: Korean <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ko/>\n"
@@ -540,8 +540,9 @@ msgstr ""
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
-msgstr ""
+msgstr "재개"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -576,9 +577,6 @@ msgstr ""
 msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
-msgid "BACTERIAL_MACHINERY"
-msgstr ""
-
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -608,16 +606,10 @@ msgstr "재개"
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr "재개"
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 #, fuzzy
@@ -1039,7 +1031,27 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr "재개"
 
 #, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "액포는 세포 내부 공간 저장에 사용되는 내부 막질 소기관입니다. 그들은 여러 개의 소낭, 저장을 위해 세포에서 널리 사용되는 작은 막 구조로 구성되어 합쳐졌습니다. 이 물질은 분자, 효소, 고체 및 기타 물질을 포함하는 데 사용되는 물로 채워져 있습니다. 액포의 모양은 유동적이며 세포마다 다를 수 있습니다."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr "재개"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "세부 사항을 표시하려면 지역을 선택하세요"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr "재개"
+
+#, fuzzy
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr "재개"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
 msgstr "재개"
 
 #, fuzzy
@@ -1049,6 +1061,10 @@ msgstr "재개"
 #, fuzzy
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr "재개"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "섬유소"
 
 msgid "CELL_TYPE_NAME"
 msgstr "세포 종류 이름"
@@ -1098,6 +1114,19 @@ msgstr "치트 메뉴"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "세포의 핵심. 미토콘드리온(복수형: 미토콘드리아)는 단백질과 효소로 이루어진 이중막 구조입니다. 진핵 숙주가 사용하기 위해 동화된 원핵 생물입니다. 호기성 호흡을 통해 세포질에서 할 수 있는 것보다 훨씬 더 높은 효율로 포도당을 ATP로 전환 할 수 있습니다. 그러나 산소를 필요로 하며 환경의 산소 수준이 낮으면 ATP 생산 속도가 느려집니다."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "세포막 유형"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 #, fuzzy
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
@@ -1393,9 +1422,6 @@ msgstr "화합물 구름"
 #, fuzzy
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "새로운 키 배치 추가"
-
-msgid "COMPOUNDS_COLON"
-msgstr "화합물:"
 
 #, fuzzy
 msgid "COMPOUND_BALANCE_FILL_TIME"
@@ -2150,9 +2176,6 @@ msgstr "개발 위키"
 #, fuzzy
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "새로운 키 배치 추가"
-
-msgid "DEVOURED"
-msgstr ""
 
 msgid "DEV_BUILD_PATRONS"
 msgstr ""
@@ -3058,6 +3081,71 @@ msgstr "다음으로 인하여 개체 수가 {0} 에서 {1} 로 변화됨: {2}"
 msgid "FLOATING_HAZARD"
 msgstr "부동 위험"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "설정을 종료합니까?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "결합 모드 켜고 끄기"
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "해상도:"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "메뉴로 돌아가기"
+
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "세포 진행률"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -3398,6 +3486,10 @@ msgstr "확인"
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "색"
 
 #, fuzzy
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
@@ -6635,6 +6727,14 @@ msgstr "세포 진행률"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "불러온 객체 처리 중"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "세포 진행률"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "세포 진행률"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6696,6 +6796,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "메뉴로 돌아가기"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7969,11 +8072,23 @@ msgstr "구조의"
 msgid "STRUCTURE"
 msgstr "구조"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "구조"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "구조"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "구조"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "구조"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7984,6 +8099,10 @@ msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "구조"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -7999,6 +8118,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "구조"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "구조"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -8026,6 +8153,34 @@ msgid "SUNLIGHT"
 msgstr "햇빛"
 
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "세포 기관 배치"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "생체 상태창"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "소스 코드 보기"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "소스 코드 보기"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
 msgstr ""
 
 msgid "SURVIVAL_TITLE"
@@ -11379,6 +11534,9 @@ msgstr "확대"
 
 msgid "ZOOM_OUT"
 msgstr "축소"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "화합물:"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"

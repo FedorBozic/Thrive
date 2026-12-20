@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-01-01 23:54+0000\n"
 "Last-Translator: Alihan Yildiz <aywhy@protonmail.ch>\n"
 "Language-Team: Tatar <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tt/>\n"
@@ -476,8 +476,9 @@ msgstr ""
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
-msgstr ""
+msgstr "Uyanış basgıčına küčü. Mi yitәrlәk kөče bulgan čakta mömnkin (aksonlı tukıma töre belәn)."
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -512,9 +513,6 @@ msgstr ""
 msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
-msgid "BACTERIAL_MACHINERY"
-msgstr ""
-
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -543,16 +541,10 @@ msgstr ""
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr "Uyanış basgıčına küčü. Mi yitәrlәk kөče bulgan čakta mömnkin (aksonlı tukıma töre belәn)."
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -937,13 +929,31 @@ msgstr ""
 msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr ""
 
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr ""
+
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+
+msgid "CELL_STAT_PATCH"
+msgstr ""
+
+msgid "CELL_STAT_RANK"
+msgstr ""
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr ""
+
+msgid "CELL_STAT_SLOWER"
 msgstr ""
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
 
 msgid "CELL_STAT_STORAGE_TOOLTIP"
+msgstr ""
+
+msgid "CELL_STAT_TIED"
 msgstr ""
 
 msgid "CELL_TYPE_NAME"
@@ -987,6 +997,23 @@ msgid "CHEAT_MENU"
 msgstr ""
 
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr ""
+"Агрессив mikroorganizmnar олы arалыklar аša ulov \n"
+"ezәrlәр һәm hөjüm itkәndә jirtкıčlar belән suгаšırga mömkin. \n"
+"Тınıč mikroorganizmnar оlı аrалıklar аša башkaлar \n"
+"belән кереšmиләр һәm jirtкıčlar каršı agулar kuллаnmıйlar."
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
 msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
@@ -1235,9 +1262,6 @@ msgid "COMPOUNDS_AT_MAX_SPEED"
 msgstr ""
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
-msgstr ""
-
-msgid "COMPOUNDS_COLON"
 msgstr ""
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
@@ -1886,9 +1910,6 @@ msgid "DEVELOPMENT_WIKI"
 msgstr ""
 
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
-msgstr ""
-
-msgid "DEVOURED"
 msgstr ""
 
 msgid "DEV_BUILD_PATRONS"
@@ -2585,6 +2606,66 @@ msgstr ""
 msgid "FLOATING_HAZARD"
 msgstr ""
 
+msgid "FLOW_ABSORPTION"
+msgstr ""
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+msgid "FLOW_BINDING"
+msgstr ""
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+msgid "FLOW_DIGESTION"
+msgstr ""
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr ""
+
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+msgid "FLOW_PANEL_TITLE"
+msgstr ""
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -2875,6 +2956,10 @@ msgstr ""
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Agentlar:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -5604,6 +5689,17 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr ""
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr ""
+"Агрессив mikroorganizmnar олы arалыklar аša ulov \n"
+"ezәrlәр һәm hөjüm itkәndә jirtкıčlar belән suгаšırga mömkin. \n"
+"Тınıč mikroorganizmnar оlı аrалıklar аša башkaлar \n"
+"belән кереšmиләр һәm jirtкıčlar каršı agулar kuллаnmıйlar."
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -5662,6 +5758,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr ""
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -6759,10 +6858,19 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
+msgid "STRUCTURE_ACTIONS"
+msgstr ""
+
+msgid "STRUCTURE_ADD_NEW"
+msgstr ""
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr ""
+
+msgid "STRUCTURE_FLUIDITY"
 msgstr ""
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -6772,6 +6880,9 @@ msgid "STRUCTURE_HUNTER_GATHERER_LODGE"
 msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
+msgstr ""
+
+msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
@@ -6787,6 +6898,12 @@ msgid "STRUCTURE_SOCIETY_CENTER"
 msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
+msgstr ""
+
+msgid "STRUCTURE_UNUSED"
+msgstr ""
+
+msgid "STRUCTURE_VOLUME"
 msgstr ""
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
@@ -6814,6 +6931,30 @@ msgid "SUNLIGHT"
 msgstr ""
 
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+msgid "SURVEY_CELLS"
+msgstr ""
+
+msgid "SURVEY_DENSITY"
+msgstr ""
+
+msgid "SURVEY_ENERGY"
+msgstr ""
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+msgid "SURVEY_ENERGY_LAST"
+msgstr ""
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
 msgstr ""
 
 msgid "SURVIVAL_TITLE"

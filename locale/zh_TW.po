@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: xzihnago <xzihnago@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hant/>\n"
@@ -509,8 +509,13 @@ msgstr "返回設定"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
+"細胞的儲存容量。更大的儲存空間允許同時儲存更多的化合物。\n"
+"大容量細胞可以採用一種策略，即細胞並非無限移動，而是需要暫停一段時間補充 ATP 儲備後再移動。\n"
+"請注意，即使 ATP 平衡為正，儲存量過低仍可能導致 ATP 短缺。\n"
+"這些問題可能會由於嚴重卡頓或遊戲整體效能較低而變得更糟。增加儲存容量有助於緩解這些問題。"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -543,9 +548,6 @@ msgid "BACTERIAL_LOCAL"
 msgstr ""
 
 msgid "BACTERIAL_LOCAL_HELP"
-msgstr ""
-
-msgid "BACTERIAL_MACHINERY"
 msgstr ""
 
 msgid "BACTERIAL_MAXIMUM"
@@ -585,16 +587,10 @@ msgstr ""
 "請注意，即使 ATP 平衡為正，儲存量過低仍可能導致 ATP 短缺。\n"
 "這些問題可能會由於嚴重卡頓或遊戲整體效能較低而變得更糟。增加儲存容量有助於緩解這些問題。"
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -999,10 +995,40 @@ msgstr ""
 "放置更多該類型的細胞器可以進一步提升增益。\n"
 "如果細胞器數量達到上限，則需要用該主要類型的細胞器替換其他類型的細胞器才能繼續提升增益。"
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "纖維素酶使細胞能夠分解纖維素膜。每次添加都會增加其有效性。"
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"細胞的儲存容量。更大的儲存空間允許同時儲存更多的化合物。\n"
+"大容量細胞可以採用一種策略，即細胞並非無限移動，而是需要暫停一段時間補充 ATP 儲備後再移動。\n"
+"請注意，即使 ATP 平衡為正，儲存量過低仍可能導致 ATP 短缺。\n"
+"這些問題可能會由於嚴重卡頓或遊戲整體效能較低而變得更糟。增加儲存容量有助於緩解這些問題。"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "選擇一個區域以在此處顯示詳細資訊"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"細胞的旋轉速率。較大的細胞旋轉較慢，但可以添加纖毛來補償。\n"
+"細胞器的放置位置會影響旋轉，離中心越遠的細胞器對旋轉的影響越大。"
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "細胞的旋轉速率。較大的細胞旋轉較慢，但可以添加纖毛來補償。\n"
 "細胞器的放置位置會影響旋轉，離中心越遠的細胞器對旋轉的影響越大。"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"細胞的儲存容量。更大的儲存空間允許同時儲存更多的化合物。\n"
+"大容量細胞可以採用一種策略，即細胞並非無限移動，而是需要暫停一段時間補充 ATP 儲備後再移動。\n"
+"請注意，即使 ATP 平衡為正，儲存量過低仍可能導致 ATP 短缺。\n"
+"這些問題可能會由於嚴重卡頓或遊戲整體效能較低而變得更糟。增加儲存容量有助於緩解這些問題。"
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -1016,6 +1042,10 @@ msgstr ""
 "大容量細胞可以採用一種策略，即細胞並非無限移動，而是需要暫停一段時間補充 ATP 儲備後再移動。\n"
 "請注意，即使 ATP 平衡為正，儲存量過低仍可能導致 ATP 短缺。\n"
 "這些問題可能會由於嚴重卡頓或遊戲整體效能較低而變得更糟。增加儲存容量有助於緩解這些問題。"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "細胞"
 
 msgid "CELL_TYPE_NAME"
 msgstr "細胞類型名稱"
@@ -1064,6 +1094,19 @@ msgstr "作弊選單"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "僅從[color=#3796e1][url=thriveopedia:macroscopic_stage]宏觀階段[/url][/color]開始可用。"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "細胞膜類型"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "顯示／隱藏細胞代謝過程"
@@ -1328,9 +1371,6 @@ msgstr "最大速率時平衡"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "顯示／隱藏化合物"
-
-msgid "COMPOUNDS_COLON"
-msgstr "化合物："
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "（在 {0} 秒內填滿儲存空間）"
@@ -2055,9 +2095,6 @@ msgstr "開發者 Wiki"
 
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "造訪我們的開發者 Wiki"
-
-msgid "DEVOURED"
-msgstr "被吞噬"
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuilds 支持者"
@@ -2922,6 +2959,75 @@ msgstr "漂浮的碎塊："
 msgid "FLOATING_HAZARD"
 msgstr "漂浮有害物"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "關閉選項選單？"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "切換結合模式"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "外部貢獻者"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "無"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "將該物種化石化"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "極少"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "您的物種所偏好的壓力以及適應範圍。當處於範圍之外的條件時，您的物種將受到許多負面影響。使用滑桿更改偏好壓力與適應範圍。"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "將該物種化石化"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "生物代謝過程"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "流體"
 
@@ -3238,6 +3344,10 @@ msgstr "生長順序"
 
 msgid "GUI"
 msgstr "GUI"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "線條顏色："
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6227,6 +6337,14 @@ msgstr "生物代謝速度"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "處理載入的物件中"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "生物代謝過程"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "生物代謝過程"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6289,6 +6407,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "您的物種所偏好的壓力以及適應範圍。當處於範圍之外的條件時，您的物種將受到許多負面影響。使用滑桿更改偏好壓力與適應範圍。"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7456,11 +7577,23 @@ msgstr "結構性"
 msgid "STRUCTURE"
 msgstr "結構"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "飛昇之門"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "結構"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "飛昇之門"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "戴森雲"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "結構"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "施工所需材料已存放"
@@ -7470,6 +7603,10 @@ msgstr "狩獵採集者小屋"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "建造中：{0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "飛昇之門"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "完成建築所需材料：{0}"
@@ -7485,6 +7622,14 @@ msgstr "社會中心"
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "蒸汽動力工廠"
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "結構"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "結構"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "成功完成內共生"
@@ -7512,6 +7657,34 @@ msgstr "日光"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "支持者"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "多個細胞"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "生物統計"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "能量"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "能量"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "生存"
@@ -11392,6 +11565,12 @@ msgstr "放大"
 
 msgid "ZOOM_OUT"
 msgstr "縮小"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "化合物："
+
+#~ msgid "DEVOURED"
+#~ msgstr "被吞噬"
 
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "不適應當前的環境條件。滲透調節成本 {0}%、代謝速度 {1}%、生命值 {2}%"

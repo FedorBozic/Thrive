@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -506,8 +506,13 @@ msgstr "Tilbage til indstillinger"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
+"Cellens lagerkapacitet. Større lager tillader at lagre flere stoffer samtidigt.\n"
+"Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
+"Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
+"eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -540,9 +545,6 @@ msgid "BACTERIAL_LOCAL"
 msgstr ""
 
 msgid "BACTERIAL_LOCAL_HELP"
-msgstr ""
-
-msgid "BACTERIAL_MACHINERY"
 msgstr ""
 
 msgid "BACTERIAL_MAXIMUM"
@@ -582,16 +584,10 @@ msgstr ""
 "Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
 "eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -993,10 +989,40 @@ msgstr ""
 "Den nuværende bonus gives da der er {1} {2} hexes.\n"
 "Bonussen øges i takt med at flere organeller er den mest almindelige type placeres, og organeller af andre typer fjernes."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Cellulase tillader cellen at nedbryde cellulose membraner. Yderligere tilføjelser øger effekten."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"Cellens lagerkapacitet. Større lager tillader at lagre flere stoffer samtidigt.\n"
+"Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
+"Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
+"eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Vælg en patch for at vise detaljerne her"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"Cellens rotationshastighed. Større celler roterer langsommere, men kan kompenseres for ved at tilføje cilier.\n"
+"Placering af organeller påvirker rotationen, hvor organeller længere væk fra midten har en kraftigere rotationensreduktion."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Cellens rotationshastighed. Større celler roterer langsommere, men kan kompenseres for ved at tilføje cilier.\n"
 "Placering af organeller påvirker rotationen, hvor organeller længere væk fra midten har en kraftigere rotationensreduktion."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"Cellens lagerkapacitet. Større lager tillader at lagre flere stoffer samtidigt.\n"
+"Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
+"Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
+"eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -1010,6 +1036,10 @@ msgstr ""
 "Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
 "Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
 "eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Celler"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Celletype navn"
@@ -1066,6 +1096,19 @@ msgstr "Snyd menu"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Kun tilgængeligt fra Flercellestadiet og fremefter."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Skift membran type"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Vis / gem celle processer"
@@ -1329,9 +1372,6 @@ msgstr "Balance ved max hastighed"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Vis / gem stoffer"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Stoffer:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(fylder lager om {0} s)"
@@ -2055,9 +2095,6 @@ msgstr "Development Wiki"
 
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Besøg vore development wiki"
-
-msgid "DEVOURED"
-msgstr "Fortæret"
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuilds Supportere"
@@ -2922,6 +2959,75 @@ msgstr "Flydende klumper:"
 msgid "FLOATING_HAZARD"
 msgstr "Flydende fare"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Luk indstillinger?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Slå bindingtilstand til/fra"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Udefrakommende Bidragsydere"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Intet"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Fossiliser denne art"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Mini"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Din arts fortrukne tryk. Konfigureret som minimum og maksimum værdier med hver deres slider. Når forholdene er uden for det spænd vil det have en negativ effekt på din art. Ændre spændet ved at fjerne markeringen i afkrydsningsfeltet under slideren."
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Fossiliser denne art"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Organismeprocesser"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Smidig"
 
@@ -3226,6 +3332,10 @@ msgstr "Gro-rækkefølgen"
 
 msgid "GUI"
 msgstr "GUI"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Linjefarve:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6204,6 +6314,14 @@ msgstr "Bioprocess hastighed"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Behandler indlæste objekter"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Organismeprocesser"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Organismeprocesser"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6266,6 +6384,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "Din arts fortrukne tryk. Konfigureret som minimum og maksimum værdier med hver deres slider. Når forholdene er uden for det spænd vil det have en negativ effekt på din art. Ændre spændet ved at fjerne markeringen i afkrydsningsfeltet under slideren."
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7431,11 +7552,23 @@ msgstr "Strukturel"
 msgid "STRUCTURE"
 msgstr "Struktur"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Opstigningsport"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Struktur"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr "Opstigningsport"
 
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr "Dysonsværm"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
+msgstr "Struktur"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
 msgstr "Materialer nødvendige til konstruktionen er blevet anbragt"
@@ -7445,6 +7578,10 @@ msgstr "Jæger-samler hytte"
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "Bygger: {0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Opstigningsport"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr "Nødvendige materialer før konstruktionen kan færdiggøres: {0}"
@@ -7460,6 +7597,14 @@ msgstr "Samfundscenter"
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "Dampdrevet fabrik"
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Struktur"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Struktur"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "Udfør endosymbiose succesfuldt"
@@ -7487,6 +7632,34 @@ msgstr "Sollys"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Supportere"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Adskillelige celler"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Organismestatistik"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Energi"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Energi"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "Overlevelse"
@@ -10459,6 +10632,12 @@ msgstr "Zoom ind"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom ud"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Stoffer:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "Fortæret"
 
 #~ msgid "TOLERANCES_UNSUITABLE_DEBUFFS"
 #~ msgstr "Ikke tilpasset det nuværende miljø. Osmoreguleringsomkostning {0}%, bioproceshastighed {1}%, helbred {2}%"

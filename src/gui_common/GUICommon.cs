@@ -14,9 +14,12 @@ public partial class GUICommon : Node
 
     private readonly NodePath valueReference = new("value");
     private readonly NodePath modulateAlphaReference = new("modulate:a");
+    private readonly List<LabelSettings> accentHeadings = new();
 
 #pragma warning disable CA2213
     private AudioStream buttonPressSound = null!;
+    private Theme interfaceTheme = null!;
+    private ShaderMaterial accentIcon = null!;
     private Texture2D? requirementFulfilledIcon;
     private Texture2D? requirementInsufficientIcon;
 #pragma warning restore CA2213
@@ -159,11 +162,34 @@ public partial class GUICommon : Node
         ProcessMode = ProcessModeEnum.Always;
 
         buttonPressSound = GD.Load<AudioStream>("res://assets/sounds/soundeffects/gui/button-hover-click.ogg");
+        interfaceTheme = GD.Load<Theme>("res://src/gui_common/thrive_theme.tres");
+        accentIcon = GD.Load<ShaderMaterial>("res://src/gui_common/InterfaceAccentIcon.tres");
+
+        const string fonts = "res://src/gui_common/fonts/";
+        foreach (var file in ResourceLoader.ListDirectory(fonts))
+        {
+            if (!file.StartsWith("Title-", StringComparison.Ordinal) ||
+                !file.EndsWith(".tres", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var heading = GD.Load<LabelSettings>(fonts + file);
+            if (heading.FontColor == Colors.White)
+                accentHeadings.Add(heading);
+        }
+
+        Settings.Instance.InterfaceAccent.OnChanged += ApplyInterfaceAccent;
+        Settings.Instance.GUILightEffectsEnabled.OnChanged += OnInterfaceLightEffectsChanged;
+        ApplyInterfaceAccent(Settings.Instance.InterfaceAccent);
     }
 
     public override void _ExitTree()
     {
         base._ExitTree();
+
+        Settings.Instance.InterfaceAccent.OnChanged -= ApplyInterfaceAccent;
+        Settings.Instance.GUILightEffectsEnabled.OnChanged -= OnInterfaceLightEffectsChanged;
 
         if (instance == this)
             instance = null;
@@ -328,6 +354,13 @@ public partial class GUICommon : Node
         base.Dispose(disposing);
     }
 
+    private static void SetSeparatorAccent(StyleBoxFlat separator, Color accent, bool glow)
+    {
+        separator.BgColor = accent with { A = 0.78f };
+        separator.ShadowColor = accent with { A = 0.23f };
+        separator.ShadowSize = glow ? 2 : 0;
+    }
+
     /// <summary>
     ///   Swaps the focus neighbours of two controls that have swapped places. Each control takes over the focus
     ///   neighbours of the other, with references to the controls themselves swapped as well (for example a
@@ -396,5 +429,28 @@ public partial class GUICommon : Node
         }
 
         return result;
+    }
+
+    private void OnInterfaceLightEffectsChanged(bool enabled)
+    {
+        ApplyInterfaceAccent(Settings.Instance.InterfaceAccent);
+    }
+
+    private void ApplyInterfaceAccent(string html)
+    {
+        var accent = Color.FromString(html, new Color(Settings.DEFAULT_INTERFACE_ACCENT));
+        bool glow = Settings.Instance.GUILightEffectsEnabled;
+        accentIcon.SetShaderParameter("accent", accent);
+        accentIcon.SetShaderParameter("halo", glow ? 1.0f : 0.0f);
+
+        foreach (var heading in accentHeadings)
+        {
+            heading.FontColor = accent.Lerp(Colors.White, 0.34f);
+            heading.OutlineSize = glow ? 3 : 0;
+            heading.OutlineColor = accent with { A = 0.18f };
+        }
+
+        SetSeparatorAccent((StyleBoxFlat)interfaceTheme.GetStylebox("separator", "HSeparator"), accent, glow);
+        SetSeparatorAccent((StyleBoxFlat)interfaceTheme.GetStylebox("separator", "VSeparator"), accent, glow);
     }
 }

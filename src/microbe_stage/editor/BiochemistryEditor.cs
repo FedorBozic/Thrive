@@ -123,6 +123,13 @@ public partial class BiochemistryEditor : ScrollContainer
         }
     }
 
+    // The catalogue mirrors these controls so eligibility, development limits and costs stay identical.
+    public (bool Available, string Action, string Hint) GetDevelopment(OrganelleDefinition definition)
+    {
+        var row = rows.First(item => item.Definition == definition);
+        return (row.Action.Visible, row.Action.Text, row.Status.Text);
+    }
+
     private static string Requirements(BiochemicalHistory history, PhototrophicPathway pathway)
     {
         var missing = new List<string>();

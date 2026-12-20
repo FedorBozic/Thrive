@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: Nozt <alib.athq@gmail.com>\n"
 "Language-Team: Indonesian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/id/>\n"
@@ -524,8 +524,9 @@ msgstr ""
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
-msgstr ""
+msgstr "Lanjutkan"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -560,9 +561,6 @@ msgstr ""
 msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
-msgid "BACTERIAL_MACHINERY"
-msgstr ""
-
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -592,16 +590,10 @@ msgstr "Lanjutkan"
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr "Lanjutkan"
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 #, fuzzy
@@ -1018,7 +1010,27 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr "Lanjutkan"
 
 #, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Vakuola adalah organel ber-membran internal yang digunakan untuk peyimpanan dalam sel. Mereka tersusun dari beberapa gelembung (vesikel), struktur ber-membran lebih kecil yang banyak digunakan oleh sel untuk penyimpanan, yang telah menyatu. Gelembung tersebut terisi air yang digunakan untuk menampung molekul, enzim, padatan dan zat lainnya. Bentuk mereka cair dan bervariasi antar sel."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr "Lanjutkan"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Pilih daerah untuk menampilkan rincian"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr "Lanjutkan"
+
+#, fuzzy
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr "Lanjutkan"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
 msgstr "Lanjutkan"
 
 #, fuzzy
@@ -1028,6 +1040,10 @@ msgstr "Lanjutkan"
 #, fuzzy
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr "Lanjutkan"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Sel-sel"
 
 msgid "CELL_TYPE_NAME"
 msgstr ""
@@ -1077,6 +1093,19 @@ msgstr "Menu Cheat"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Pembangkit listrik sel. Mitokondria adalah struktur membran ganda yang terisi oleh protein dan enzim. Mitokondria merupakan prokariota yang telah terasimilasi untuk kegunaan induk sel eukariota-nya. Ia juga dapat mengkonversi glukosa menjadi ATP pada efisiensi yang lebih tinggi daripada yang dapat dilakukan oleh sitoplasma dalam proses yang disebut Respirasi Aerob. Namun, ini tentunya memerlukan oksigen untuk berfungsi dan tingkat oksigen yang lebih rendah di lingkungan dapat memperlambat laju produksi ATP-nya."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Jenis Membran"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 #, fuzzy
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
@@ -1363,9 +1392,6 @@ msgstr "Awan senyawa"
 #, fuzzy
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Tambah keybind baru"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Senyawa:"
 
 #, fuzzy
 msgid "COMPOUND_BALANCE_FILL_TIME"
@@ -2114,9 +2140,6 @@ msgstr "Pengembang"
 #, fuzzy
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Tambah keybind baru"
-
-msgid "DEVOURED"
-msgstr ""
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Pendukung Devbuilds"
@@ -3040,6 +3063,73 @@ msgstr "{0} populasi berubah {1} karena: {2}"
 msgid "FLOATING_HAZARD"
 msgstr "Bahaya Apung"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Tutup pilihan?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Nyala/matikan pelekatan"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Kontributor Luar"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Resolusi:"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Kembali ke Menu"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Kontributor Luar"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Proses Sel"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -3387,6 +3477,10 @@ msgstr "KONFIRMASI"
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Warna"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6635,6 +6729,14 @@ msgstr "Proses Sel"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Memproses obyek yang termuat"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Proses Sel"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Proses Sel"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6697,6 +6799,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "Kembali ke Menu"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7965,11 +8070,23 @@ msgstr "Struktural"
 msgid "STRUCTURE"
 msgstr "Struktur"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Struktur"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Struktur"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "Struktur"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "Struktur"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7980,6 +8097,10 @@ msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Struktur"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -7995,6 +8116,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Struktur"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Struktur"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -8023,6 +8152,34 @@ msgstr "Sinar Matahari"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Pendukung"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Beberapa Sel"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Statistika Organisme"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Lihat Kode Sumber"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Lihat Kode Sumber"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr ""
@@ -11393,6 +11550,9 @@ msgstr "Perbesar"
 
 msgid "ZOOM_OUT"
 msgstr "Perkecil"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Senyawa:"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"

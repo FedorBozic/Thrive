@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Arch.Core;
 using Arch.Core.Extensions;
@@ -23,14 +22,14 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     public PackedScene WinBoxScene = null!;
 
     // These are category keys for MouseHoverPanel
-    private const string COMPOUNDS_CATEGORY = "compounds";
     private const string SPECIES_CATEGORY = "species";
     private const string FLOATING_CHUNKS_CATEGORY = "chunks";
     private const string AGENTS_CATEGORY = "agents";
 
     private const double SHOW_REVERT_POPUP_FOR = 80;
 
-    private readonly Dictionary<CompoundDefinition, InspectedEntityLabel> hoveredCompoundControls = new();
+    private readonly Dictionary<Entity, InspectedEntityLabel> hoveredEntities = new();
+    private readonly List<Entity> expiredHoverRows = new();
 
     /// <summary>
     ///   Because of how <see cref="ChildObjectCache{TKey, TNode}"/> works, process stats instances need to remain
@@ -39,6 +38,17 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     private readonly Dictionary<BioProcess, SummedProcessStatistics> organismProcesses = new();
 
     private readonly List<BioProcess> tempProcesses = new();
+
+    private CompoundFlowView compoundFlow = null!;
+    private Control originalCompoundGrid = null!;
+    private ScrollContainer flowScroll = null!;
+    private CursorInspectionMark inspectionMark = null!;
+    private ChemicalSampleReport sampleReport = null!;
+    private SpeciesSampleReport speciesReport = null!;
+    private Vector2 lastInspectionPoint;
+    private float scaleLength;
+    private float scaleMicrometres;
+    private Color instrumentAccent;
 
     [Export]
     private ActionButton bindingModeHotkey = null!;
@@ -136,11 +146,15 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     public override ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public override ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.MicrobeHUD;
 
+    internal SpeciesSurvey Survey { get; } = new();
+
     protected override string UnPauseHelpText => Localization.Translate("PAUSE_PROMPT");
 
     public override void _Ready()
     {
         base._Ready();
+
+        inspectionMark = GetNode<CursorInspectionMark>("InspectionMark");
 
         processPanel.InspectProcess = InspectPlayerProcess;
         var barScene = GD.Load<PackedScene>("res://src/microbe_stage/gui/CompoundProgressBar.tscn");
@@ -150,20 +164,33 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             new LocalizedString("INGESTED_MATTER"), 0, 1);
         ingestedMatterBar.FillColour = IngestedMatterBarFillColour;
 
-        compoundsPanel.AddPrimaryBar(ingestedMatterBar);
+        var contents = compoundsPanel.GetNode<VBoxContainer>("CompoundsPanel/VBoxContainer");
+        contents.AddChild(ingestedMatterBar);
+        if (compoundsPanel.ReadingSettings != null)
+            ingestedMatterBar.ApplyReadingStyle(compoundsPanel.ReadingSettings);
+
+        originalCompoundGrid = contents.GetNode<Control>("Body/BarContainer");
+        flowScroll = contents.GetNode<ScrollContainer>("Body/FlowScroll");
+        compoundFlow = flowScroll.GetNode<CompoundFlowView>("CompoundFlow");
+        var panes = GetNode<SubViewport>("PaneSurface/View");
+        compoundFlow.SetHint(panes.GetNode<Label>("FlowHint"), panes.GetNode<PanelContainer>("ProcessPreview"));
+        compoundFlow.FindContributors = reaction => FindContributors(reaction, false);
+        compoundFlow.Inspect = observations =>
+        {
+            var player = stage!.Player;
+            ProcessInspector.ShowLive(this, observations, stage.GameWorld.Map.CurrentPatch!.VisibleName,
+                () => stage.HasAlivePlayer && stage.Player == player);
+        };
+        bottomLeftBar.ProcessPanelButtonControl = contents.GetNode<Control>("Header/HBoxContainer/FlowDetails");
         ingestedMatterBar.Visible = false;
 
-        mouseHoverPanel.AddCategory(COMPOUNDS_CATEGORY, new LocalizedString("COMPOUNDS_COLON"));
         mouseHoverPanel.AddCategory(SPECIES_CATEGORY, new LocalizedString("SPECIES_COLON"));
         mouseHoverPanel.AddCategory(FLOATING_CHUNKS_CATEGORY, new LocalizedString("FLOATING_CHUNKS_COLON"));
         mouseHoverPanel.AddCategory(AGENTS_CATEGORY, new LocalizedString("AGENTS_COLON"));
-
-        foreach (var compound in SimulationParameters.Instance.GetCloudCompounds())
-        {
-            var hoveredCompoundControl = mouseHoverPanel.AddItem(
-                COMPOUNDS_CATEGORY, compound.Name, compound.LoadedIcon);
-            hoveredCompoundControls.Add(compound, hoveredCompoundControl);
-        }
+        speciesReport = new SpeciesSampleReport { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        mouseHoverPanel.AddReport(speciesReport);
+        sampleReport = new ChemicalSampleReport { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        mouseHoverPanel.AddReport(sampleReport);
 
         multicellularButton.Visible = false;
         macroscopicButton.Visible = false;
@@ -184,12 +211,50 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         Settings.Instance.AlternativeTimescale.OnChanged -= OnAlternativeTimescaleChanged;
     }
 
+    public override void _Draw()
+    {
+        base._Draw();
+        if (scaleLength <= 0)
+            return;
+
+        var start = new Vector2(21, Size.Y - 24);
+        var end = start + Vector2.Right * scaleLength;
+        var ink = new Color(0.01f, 0.045f, 0.075f, 0.85f);
+        var glow = instrumentAccent with { A = 0.19f };
+        DrawLine(start, end, ink, 4, true);
+        DrawLine(start, end, glow, 7, true);
+        DrawLine(start, end, instrumentAccent, 1.5f, true);
+        for (int i = 0; i <= 10; ++i)
+        {
+            var point = start.Lerp(end, i / 10.0f);
+            var tip = point + Vector2.Up * (i % 5 == 0 ? 10 : 4);
+            DrawLine(point, tip, ink, 3, true);
+            DrawLine(point, tip, instrumentAccent, 1.4f, true);
+        }
+
+        var font = GetThemeDefaultFont();
+        var label = $"≈ {scaleMicrometres:0.##} µm";
+        var position = end + new Vector2(10, 1);
+        DrawStringOutline(font, position, label, HorizontalAlignment.Left, -1, 14, 4, ink);
+        DrawString(font, position, label, HorizontalAlignment.Left, -1, 14, Colors.White);
+    }
+
     public override void _Process(double delta)
     {
         base._Process(delta);
 
         if (stage == null)
             return;
+
+        UpdateMicroscopeScale(stage.Camera, stage.HasAlivePlayer);
+        originalCompoundGrid.Visible = compoundsPanel.PanelCompressed;
+        flowScroll.Visible = !compoundsPanel.PanelCompressed;
+        compoundFlow.Refresh(IsVisibleInTree() && stage.HasAlivePlayer ? stage.Player.Get<CompoundStorage>().Compounds :
+            null);
+
+        inspectionMark.Track(stage.Camera, mouseHoverPanel, healthBar, stage.HasAlivePlayer, (float)delta);
+        mouseHoverPanel.Visible = inspectionMark.Visible;
+        mouseHoverPanel.Modulate = inspectionMark.Modulate;
 
         if (stage.HasPlayer)
         {
@@ -559,7 +624,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             playerAlive = !health.Dead;
             playerEngulfed = engulfable.PhagocytosisStep != PhagocytosisPhase.None;
 
-            // Reset engulfed status to avoid the "devoured" text unnecessarily
+            // Reset the digestion state when the player is free
             if (!playerEngulfed)
                 playerWasDigested = false;
         }
@@ -576,33 +641,22 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         float hp = 0;
 
-        string hpText = playerWasDigested ?
-            Localization.Translate("DEVOURED") :
-            hp.ToString(CultureInfo.CurrentCulture);
-
         if (stage.HasPlayer && !playerAlive && playerEngulfed)
         {
-            hpText = Localization.Translate("DEVOURED");
             playerWasDigested = true;
             FlashHealthBar(new Color(0.96f, 0.5f, 0.27f), delta);
         }
         else if (stage.HasPlayer && (playerEngulfed || playerWasDigested))
         {
-            // Update to the player's current digested progress, unless the player does not exist
-            var percentageValue = Localization.Translate("PERCENTAGE_VALUE");
-
             // Show the digestion progress to the player
             hp = 1 - stage.Player.Get<Engulfable>().DigestedAmount;
             maxHP = Constants.FULLY_DIGESTED_LIMIT;
-            hpText = percentageValue.FormatSafe(MathF.Round((1 - hp) * 100));
             playerWasDigested = true;
             FlashHealthBar(new Color(0.96f, 0.5f, 0.27f), delta);
         }
 
         healthBar.MaxValue = maxHP;
         GUICommon.SmoothlyUpdateBar(healthBar, hp, delta);
-        hpLabel.Text = hpText;
-        hpLabel.TooltipText = hpText;
     }
 
     protected override CompoundBag? GetPlayerUsefulCompounds()
@@ -676,6 +730,9 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
     protected override bool ShouldShowAgentsPanel()
     {
+        if (!compoundsPanel.PanelCompressed)
+            return false;
+
         if (!stage!.Player.Has<MicrobeColony>())
         {
             return GetPlayerUsefulCompounds()!.AreAnySpecificallySetUseful(AllAgents);
@@ -873,33 +930,35 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         bottomLeftBar.HeatViewAvailable = organelles.HeatCollection > 0;
     }
 
+    protected override bool ShouldRefreshHoverInfo(double elapsed)
+    {
+        return base.ShouldRefreshHoverInfo(elapsed) || (elapsed >= 1.0 / 30 &&
+            GetViewport().GetMousePosition().DistanceSquaredTo(lastInspectionPoint) > 9);
+    }
+
     protected override void UpdateHoverInfo(float delta)
     {
+        lastInspectionPoint = GetViewport().GetMousePosition();
         stage!.HoverInfo.Process(delta);
 
-        // Show hovered compound information in GUI
-        foreach (var compound in hoveredCompoundControls)
+        bool hasReadings = false;
+
+        foreach (var entry in hoveredEntities)
         {
-            var compoundControl = compound.Value;
-            stage.HoverInfo.HoveredCompounds.TryGetValue(compound.Key, out float amount);
-
-            // It is not useful to show trace amounts of a compound, so those are skipped
-            if (amount < Constants.COMPOUND_DENSITY_CATEGORY_VERY_LITTLE)
+            if (!entry.Key.IsAliveAndHas<ReadableName>() || !stage.HoverInfo.GetRaycastData(entry.Key, out _))
             {
-                compoundControl.Visible = false;
-                continue;
+                entry.Value.DetachAndQueueFree();
+                expiredHoverRows.Add(entry.Key);
             }
-
-            compoundControl.SetText(compound.Key.Name);
-            compoundControl.SetDescription(GetCompoundDensityCategory(amount) ?? Localization.Translate("N_A"));
-            compoundControl.SetDescriptionColor(GetCompoundDensityCategoryColor(amount));
-            compoundControl.Visible = true;
         }
 
-        // Refresh list
-        mouseHoverPanel.ClearEntries(SPECIES_CATEGORY);
-        mouseHoverPanel.ClearEntries(FLOATING_CHUNKS_CATEGORY);
-        mouseHoverPanel.ClearEntries(AGENTS_CATEGORY);
+        foreach (var expired in expiredHoverRows)
+            hoveredEntities.Remove(expired);
+
+        expiredHoverRows.Clear();
+
+        var nearest = Entity.Null;
+        float nearestHit = float.PositiveInfinity;
 
         foreach (var entity in stage.HoverInfo.Entities)
         {
@@ -922,7 +981,24 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                 category = FLOATING_CHUNKS_CATEGORY;
             }
 
-            var item = mouseHoverPanel.AddItem(category, entity.Get<ReadableName>().Name.ToString());
+            hasReadings = true;
+            var name = entity.Get<ReadableName>().Name.ToString();
+            if (!hoveredEntities.TryGetValue(entity, out var item))
+            {
+                item = mouseHoverPanel.AddItem(category, name);
+                hoveredEntities.Add(entity, item);
+            }
+            else
+            {
+                item.SetText(name);
+            }
+
+            if (entity.Has<WorldPosition>() &&
+                stage.HoverInfo.GetRaycastData(entity, out var hit) && hit.HitFraction < nearestHit)
+            {
+                nearestHit = hit.HitFraction;
+                nearest = entity;
+            }
 
             if (entity.Has<PlayerMarker>())
             {
@@ -933,6 +1009,24 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                 item.SetDescription($"{MathF.Round(health.CurrentHealth, 1)}/{MathF.Round(health.MaxHealth, 1)}");
             }
         }
+
+        // Keep secondary hits in the ordinary list. Give the nearest cell the whole instrument surface.
+        bool inspectCell = nearest != Entity.Null && nearest.Has<SpeciesMember>();
+        foreach (var entry in hoveredEntities)
+            entry.Value.Visible = !inspectCell || entry.Key != nearest;
+
+        if (inspectCell)
+        {
+            sampleReport.Hide();
+            speciesReport.Inspect(stage.GameWorld, nearest, Survey);
+        }
+        else
+        {
+            speciesReport.Hide();
+            sampleReport.Sample(stage.HoverInfo.HoveredCompounds, stage.HasAlivePlayer ? GetPlayerStorage() : null);
+        }
+
+        inspectionMark.SetReadings(nearest, hasReadings || sampleReport.Visible);
     }
 
     private void ShootGamete(MicrobeStage currentStage)
@@ -1332,10 +1426,56 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         }
     }
 
+    private void UpdateMicroscopeScale(Camera3D camera, bool active)
+    {
+        // Provisional visual calibration. The microbe stage defines geometry in world units.
+        const float MicrometresPerUnit = 1;
+        float length = 0;
+        float distance = 0;
+        if (active && IsVisibleInTree() && camera.IsInsideTree())
+        {
+            var centre = camera.GlobalPosition with { Y = 0 };
+            var left = camera.UnprojectPosition(centre);
+            var right = camera.UnprojectPosition(centre + Vector3.Right);
+            float pixels = left.DistanceTo(right) / GetGlobalTransformWithCanvas().Scale.X;
+            if (pixels > 0 && float.IsFinite(pixels))
+            {
+                float target = 110 * MicrometresPerUnit / pixels;
+                float decade = MathF.Pow(10, MathF.Floor(MathF.Log10(target)));
+                float fraction = target / decade;
+                distance = decade * (fraction < 1.5f ? 1 : fraction < 3.5f ? 2 : fraction < 7.5f ? 5 : 10);
+                length = MathF.Round(distance * pixels / MicrometresPerUnit);
+            }
+        }
+
+        var accent = Color.FromString(Settings.Instance.InterfaceAccent.Value, Colors.SkyBlue);
+        if (length == scaleLength && distance == scaleMicrometres && accent == instrumentAccent)
+            return;
+
+        scaleLength = length;
+        scaleMicrometres = distance;
+        instrumentAccent = accent;
+        QueueRedraw();
+    }
+
     private void InspectPlayerProcess(IProcessDisplayInfo display, int index)
     {
         if (stage?.HasAlivePlayer != true || display is not SummedProcessStatistics summed)
             return;
+
+        var reactions = FindContributors(summed.Process.Process, true);
+        var player = stage.Player;
+        if (reactions.Count > 0)
+        {
+            ProcessInspector.ShowLive(this, reactions, stage.GameWorld.Map.CurrentPatch!.VisibleName,
+                () => stage.HasAlivePlayer && stage.Player == player && processPanel.Visible);
+        }
+    }
+
+    private List<ProcessInspection> FindContributors(BioProcess reaction, bool includeColony)
+    {
+        if (stage?.HasAlivePlayer != true)
+            return new List<ProcessInspection>();
 
         var player = stage.Player;
         var biome = stage.CurrentBiome;
@@ -1346,7 +1486,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         var reactions = new List<ProcessInspection>();
 
         // Storage, regulation and protein profiles can differ between contributors to the HUD total.
-        if (player.TryGet<MicrobeColony>(out var colony))
+        if (includeColony && player.TryGet<MicrobeColony>(out var colony))
         {
             foreach (var member in colony.ColonyMembers)
                 AddReactions(member);
@@ -1356,11 +1496,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             AddReactions(player);
         }
 
-        if (reactions.Count > 0)
-        {
-            ProcessInspector.ShowLive(processPanel, reactions, stage.GameWorld.Map.CurrentPatch!.VisibleName,
-                () => stage.HasAlivePlayer && stage.Player == player && processPanel.Visible);
-        }
+        return reactions;
 
         void AddReactions(Entity member)
         {
@@ -1375,7 +1511,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             {
                 foreach (var (active, stats) in processes)
                 {
-                    if (active.Process != summed.Process.Process)
+                    if (active.Process != reaction)
                         continue;
 
                     var inspection = new ProcessInspection(stats);

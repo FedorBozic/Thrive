@@ -33,6 +33,22 @@ public partial class CellEditorComponent
     /// </remarks>
     public override void _Input(InputEvent @event)
     {
+        if (readoutStyle != null && IsVisibleInTree())
+        {
+            switch (@event)
+            {
+                case InputEventMouse mouse:
+                    readoutStyle.AlignControls(mouse.Position);
+                    break;
+                case InputEventScreenTouch touch:
+                    readoutStyle.AlignControls(touch.Position);
+                    break;
+                case InputEventScreenDrag drag:
+                    readoutStyle.AlignControls(drag.Position);
+                    break;
+            }
+        }
+
         if (@event is InputEventMouseButton { Pressed: true })
         {
             EmitSignal(SignalName.Clicked);

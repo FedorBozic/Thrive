@@ -105,7 +105,7 @@ public sealed class ProcessInspection
 
     /// <summary>
     ///   Only the selected reaction owns an active capture. Copy under the simulation lock and release it
-    ///   before touching the scene tree. A paused game may have a speed but no detailed sample yet.
+    ///   before touching the scene tree. Seed a new capture without advancing the simulation.
     /// </summary>
     public bool ReadLive()
     {
@@ -122,6 +122,8 @@ public sealed class ProcessInspection
                 ownsCapture = statistics.ModifierEffects == null;
                 capture = statistics.ModifierEffects ??= new List<ProcessModifierEffect>(10);
                 Effects.Clear();
+                if (ownsCapture)
+                    statistics.DescribeLastStep(capture);
             }
 
             Process = statistics.Process;

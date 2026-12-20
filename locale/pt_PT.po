@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: SylvaGX <tomascsilvapro@gmail.com>\n"
 "Language-Team: Portuguese (Portugal) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_PT/>\n"
@@ -504,8 +504,13 @@ msgstr "Voltar às definições"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
+"Capacidade de armazenamento da célula. Maior armazenamento permite guardar mais compostos ao mesmo tempo.\n"
+"As células com muito armazenamento podem usar uma estratégia em que não conseguem mover-se indefinidamente, mas precisam de recarregar as reservas de ATP durante algum tempo para depois se moverem.\n"
+"Tenha em conta que pouco armazenamento pode causar falta de ATP mesmo que o balanço de ATP seja positivo. Estes problemas podem agravar-se devido a picos de lag\n"
+"ou ao fraco desempenho geral do jogo. Adicionar mais armazenamento ajuda a resolver estes problemas."
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -538,9 +543,6 @@ msgid "BACTERIAL_LOCAL"
 msgstr ""
 
 msgid "BACTERIAL_LOCAL_HELP"
-msgstr ""
-
-msgid "BACTERIAL_MACHINERY"
 msgstr ""
 
 msgid "BACTERIAL_MAXIMUM"
@@ -580,16 +582,10 @@ msgstr ""
 "Tenha em conta que pouco armazenamento pode causar falta de ATP mesmo que o balanço de ATP seja positivo. Estes problemas podem agravar-se devido a picos de lag\n"
 "ou ao fraco desempenho geral do jogo. Adicionar mais armazenamento ajuda a resolver estes problemas."
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -986,10 +982,40 @@ msgstr ""
 "O bónus atual é atribuído porque existem {1} hexágonos de {2}.\n"
 "O bónus aumenta à medida que se colocam mais organelos do tipo mais comum e se removem organelos de outros tipos."
 
+#, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Celulase permite à célula decompor membranas de celulose. Cada adição aumenta a eficácia."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr ""
+"Capacidade de armazenamento da célula. Maior armazenamento permite guardar mais compostos ao mesmo tempo.\n"
+"As células com muito armazenamento podem usar uma estratégia em que não conseguem mover-se indefinidamente, mas precisam de recarregar as reservas de ATP durante algum tempo para depois se moverem.\n"
+"Tenha em conta que pouco armazenamento pode causar falta de ATP mesmo que o balanço de ATP seja positivo. Estes problemas podem agravar-se devido a picos de lag\n"
+"ou ao fraco desempenho geral do jogo. Adicionar mais armazenamento ajuda a resolver estes problemas."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Selecione uma região para mostrar detalhes"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr ""
+"Velocidade de rotação da célula. As células maiores rodam mais devagar, mas é possível adicionar cílios para compensar.\n"
+"A posição dos organelos afeta a rotação, sendo que os organelos mais afastados do centro a reduzem mais."
+
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 "Velocidade de rotação da célula. As células maiores rodam mais devagar, mas é possível adicionar cílios para compensar.\n"
 "A posição dos organelos afeta a rotação, sendo que os organelos mais afastados do centro a reduzem mais."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
+msgstr ""
+"Capacidade de armazenamento da célula. Maior armazenamento permite guardar mais compostos ao mesmo tempo.\n"
+"As células com muito armazenamento podem usar uma estratégia em que não conseguem mover-se indefinidamente, mas precisam de recarregar as reservas de ATP durante algum tempo para depois se moverem.\n"
+"Tenha em conta que pouco armazenamento pode causar falta de ATP mesmo que o balanço de ATP seja positivo. Estes problemas podem agravar-se devido a picos de lag\n"
+"ou ao fraco desempenho geral do jogo. Adicionar mais armazenamento ajuda a resolver estes problemas."
 
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
@@ -1003,6 +1029,10 @@ msgstr ""
 "As células com muito armazenamento podem usar uma estratégia em que não conseguem mover-se indefinidamente, mas precisam de recarregar as reservas de ATP durante algum tempo para depois se moverem.\n"
 "Tenha em conta que pouco armazenamento pode causar falta de ATP mesmo que o balanço de ATP seja positivo. Estes problemas podem agravar-se devido a picos de lag\n"
 "ou ao fraco desempenho geral do jogo. Adicionar mais armazenamento ajuda a resolver estes problemas."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Tamanho da célula"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Nome do tipo de célula"
@@ -1057,6 +1087,19 @@ msgstr "Cheat Menu"
 
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Requisitos para a fase macroscópica"
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Mudar tipo de membrana"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "Mostrar / ocultar processos de célula"
@@ -1318,9 +1361,6 @@ msgstr "Balanço à velocidade máxima"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Mostrar / ocultar compostos"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Compostos:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr "(enche o armazenamento em {0} s)"
@@ -2037,9 +2077,6 @@ msgstr "Wiki de desenvolvimento"
 
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Visite a nossa wiki de programador"
-
-msgid "DEVOURED"
-msgstr "Devorado"
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Apoiadores Devbuilds"
@@ -2901,6 +2938,75 @@ msgstr "Fragmentos Flutuantes:"
 msgid "FLOATING_HAZARD"
 msgstr "Perigo Flutufante"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Fechar as opções?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Conectar"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Colaboradores externos"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Resolução:"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Fossilizar esta espécie"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Minúsculo"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Sair para o menu principal"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Fossilizar esta espécie"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Processos de Célula"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr "Fluido"
 
@@ -3228,6 +3334,10 @@ msgstr "CONFIRMAR"
 
 msgid "GUI"
 msgstr "GUI"
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Cor da linha:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6395,6 +6505,14 @@ msgstr "Processos de Célula"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "A processar objetos carregados"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Processos de Célula"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Processos de Célula"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6457,6 +6575,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "Sair para o menu principal"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7667,11 +7788,23 @@ msgstr "Estrutural"
 msgid "STRUCTURE"
 msgstr "Estrutura"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Estrutura"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Estrutura"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "Estrutura"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "Estrutura"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7682,6 +7815,10 @@ msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr "Em construção: {0}"
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Estrutura"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -7697,6 +7834,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Estrutura"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Estrutura"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -7724,6 +7869,34 @@ msgstr "Luz Solar"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Apoiantes"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Múltiplas Células"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Estatísticas de Organismo"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Energia"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Energia"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr ""
@@ -11055,6 +11228,12 @@ msgstr "Ampliar"
 
 msgid "ZOOM_OUT"
 msgstr "Reduzir"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Compostos:"
+
+#~ msgid "DEVOURED"
+#~ msgstr "Devorado"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"

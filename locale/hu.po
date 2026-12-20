@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-12-10 09:45+0000\n"
 "Last-Translator: zynskeywolf <istvanszabo314@protonmail.com>\n"
 "Language-Team: Hungarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hu/>\n"
@@ -512,8 +512,9 @@ msgstr "Vissza a beállításokhoz"
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
-msgstr ""
+msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az értéknek pozitívnak kell lennie."
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -548,9 +549,6 @@ msgstr ""
 msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
-msgid "BACTERIAL_MACHINERY"
-msgstr ""
-
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -580,16 +578,10 @@ msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az ért�
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az értéknek pozitívnak kell lennie."
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
@@ -984,7 +976,27 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az értéknek pozitívnak kell lennie."
 
 #, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "A celluláz lehetővé teszi a sejt számára a cellulóz membrán lebontását. Minden hozzáadás növeli a hatékonyságot."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az értéknek pozitívnak kell lennie."
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Válassz ki egy patch-et a további részletek megtekintéséhez"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az értéknek pozitívnak kell lennie."
+
+#, fuzzy
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az értéknek pozitívnak kell lennie."
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
 msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az értéknek pozitívnak kell lennie."
 
 #, fuzzy
@@ -994,6 +1006,10 @@ msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az ért�
 #, fuzzy
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr "Az az érték, ami a világok generálásáért felelős. Ennek az értéknek pozitívnak kell lennie."
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Sejtek"
 
 msgid "CELL_TYPE_NAME"
 msgstr "Sejttípus neve"
@@ -1042,6 +1058,19 @@ msgstr "Csalások menü"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Csak a Többsejtű szakasztól kezdve elérhető."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Membrán típusok"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 msgstr "A sejt folyamatainak mutatása/elrejtése"
@@ -1319,9 +1348,6 @@ msgstr "Egyensúly max sebességnél"
 
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Összetevők mutatása / elrejtése"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Vegyületek:"
 
 #, fuzzy
 msgid "COMPOUND_BALANCE_FILL_TIME"
@@ -2114,9 +2140,6 @@ msgstr "Fejlesztők"
 #, fuzzy
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Segítség"
-
-msgid "DEVOURED"
-msgstr ""
 
 msgid "DEV_BUILD_PATRONS"
 msgstr "Devbuild támogatók"
@@ -3053,6 +3076,75 @@ msgstr "Fordulás:"
 msgid "FLOATING_HAZARD"
 msgstr "Lebegő akadály"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Bezárod a beállítás panelt?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Összekapcsolás be/ki"
+
+#, fuzzy
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr "Külső Közreműködők"
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Felbontás:"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_GAIN_HINT"
+msgstr "Faj fosszilizálása"
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_LIMIT_INPUT"
+msgstr "Apró"
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Kilépés a főmenübe"
+
+#, fuzzy
+msgid "FLOW_OTHER_GAIN"
+msgstr "Faj fosszilizálása"
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "Sejtfolyamatok"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -3404,6 +3496,10 @@ msgstr "Elfogad"
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Vonal színe:"
 
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
@@ -6632,6 +6728,14 @@ msgstr "Sejtfolyamatok"
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Betöltött objektumok feldolgozása"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Sejtfolyamatok"
+
+#, fuzzy
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr "Sejtfolyamatok"
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6694,6 +6798,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "Kilépés a főmenübe"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -7939,11 +8046,23 @@ msgstr "Strukturális"
 msgid "STRUCTURE"
 msgstr "Struktúra"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Struktúra"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Struktúra"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "Struktúra"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "Struktúra"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -7954,6 +8073,10 @@ msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Struktúra"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -7969,6 +8092,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr "Gőzhajtású gyár"
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Struktúra"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Struktúra"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr "Endoszimbiózis sikeres végrehajtása"
@@ -7996,6 +8127,34 @@ msgstr "Napfény"
 
 msgid "SUPPORTER_PATRONS"
 msgstr "Támogatók"
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Több sejt"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Organizmus statisztikái"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "A forráskód megtekintése"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "A forráskód megtekintése"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
+msgstr ""
 
 msgid "SURVIVAL_TITLE"
 msgstr "Túlélés"
@@ -11366,6 +11525,9 @@ msgstr "Közelítés"
 
 msgid "ZOOM_OUT"
 msgstr "Távolodás"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Vegyületek:"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"

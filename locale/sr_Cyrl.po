@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:44+0100\n"
+"POT-Creation-Date: 2026-12-20 23:38+0100\n"
 "PO-Revision-Date: 2026-11-13 17:46+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Serbian (Cyrillic script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Cyrl/>\n"
@@ -536,8 +536,9 @@ msgstr ""
 msgid "BACTERIAL_AFFINITY"
 msgstr ""
 
+#, fuzzy
 msgid "BACTERIAL_ALLOCATION"
-msgstr ""
+msgstr "Наставити"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
@@ -572,9 +573,6 @@ msgstr ""
 msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
-msgid "BACTERIAL_MACHINERY"
-msgstr ""
-
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -604,16 +602,10 @@ msgstr "Наставити"
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr "Наставити"
 
-msgid "BACTERIAL_SYSTEMS"
-msgstr ""
-
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
 msgid "BACTERIAL_SYSTEMS_TAB"
-msgstr ""
-
-msgid "BACTERIAL_SYSTEM_PROTEINS"
 msgstr ""
 
 #, fuzzy
@@ -1039,7 +1031,27 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr "Наставити"
 
 #, fuzzy
+msgid "CELL_STAT_DISTRIBUTION"
+msgstr "Вакуола је унутрашња мембранска органела која се користи за складиштење у ћелији. Састоје се од неколико везикула, мањих опнастих структура које се широко користе у ћелијама за складиштење, а које су се стопиле. Испуњен је водом која се користи да садржи молекуле, ензиме, чврсте материје и друге супстанце. Њихов облик је течан и може се разликовати између ћелија."
+
+#, fuzzy
+msgid "CELL_STAT_LOWER_HP"
+msgstr "Наставити"
+
+#, fuzzy
+msgid "CELL_STAT_PATCH"
+msgstr "Изаберите зону да бисте овде приказали детаље"
+
+#, fuzzy
+msgid "CELL_STAT_RANK"
+msgstr "Наставити"
+
+#, fuzzy
 msgid "CELL_STAT_ROTATION_TOOLTIP"
+msgstr "Наставити"
+
+#, fuzzy
+msgid "CELL_STAT_SLOWER"
 msgstr "Наставити"
 
 #, fuzzy
@@ -1049,6 +1061,10 @@ msgstr "Наставити"
 #, fuzzy
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr "Наставити"
+
+#, fuzzy
+msgid "CELL_STAT_TIED"
+msgstr "Целулоза"
 
 msgid "CELL_TYPE_NAME"
 msgstr ""
@@ -1098,6 +1114,19 @@ msgstr "Мени варања"
 #, fuzzy
 msgid "CHECK_MACROSCOPIC_REQUIREMENTS"
 msgstr "Моћ ћелије. Митохондрион (множина: митохондрије) је двострука мембранска структура испуњена протеинима и ензимима. То је прокариот који је асимилирао за употребу од свог еукариотског домаћина. У стању је да претвори глукозу у ATP са много већом ефикасношћу него што се то може учинити у цитоплазми у процесу који се назива аеробно дисање. Међутим, потребан му је кисеоник да би функционисао, а нижи нивои кисеоника у околини успориће брзину његове производње ATP."
+
+msgid "CHEMICAL_ANALYSIS"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMICAL_ANALYSIS_DENSITY"
+msgstr "Врсте Мембрана"
+
+msgid "CHEMICAL_ANALYSIS_FULL"
+msgstr ""
+
+msgid "CHEMICAL_ANALYSIS_STORAGE"
+msgstr ""
 
 #, fuzzy
 msgid "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
@@ -1393,9 +1422,6 @@ msgstr "Облак једињења"
 #, fuzzy
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr "Додајте ново везивање тастера"
-
-msgid "COMPOUNDS_COLON"
-msgstr "Једињења:"
 
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr ""
@@ -2139,9 +2165,6 @@ msgstr ""
 #, fuzzy
 msgid "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 msgstr "Додајте ново везивање тастера"
-
-msgid "DEVOURED"
-msgstr ""
 
 msgid "DEV_BUILD_PATRONS"
 msgstr ""
@@ -3059,6 +3082,71 @@ msgstr "популација:"
 msgid "FLOATING_HAZARD"
 msgstr "Плутајућа опасност"
 
+#, fuzzy
+msgid "FLOW_ABSORPTION"
+msgstr "Затворити опције?"
+
+msgid "FLOW_ADJUSTMENT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_BINDING"
+msgstr "Укључи повезивање"
+
+msgid "FLOW_CONTRIBUTOR_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_DIGESTION"
+msgstr "Резолуција:"
+
+msgid "FLOW_ENGULFMENT"
+msgstr ""
+
+msgid "FLOW_EXTRA_HINT"
+msgstr ""
+
+msgid "FLOW_GAIN_HINT"
+msgstr ""
+
+msgid "FLOW_INSPECT_HINT"
+msgstr ""
+
+msgid "FLOW_LIMIT_INPUT"
+msgstr ""
+
+msgid "FLOW_LIMIT_SPACE"
+msgstr ""
+
+msgid "FLOW_MIXED"
+msgstr ""
+
+msgid "FLOW_MOLECULAR_RESERVE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_MOLECULAR_TRANSFER"
+msgstr "Вратите се у Мени"
+
+msgid "FLOW_OTHER_GAIN"
+msgstr ""
+
+msgid "FLOW_OTHER_USE"
+msgstr ""
+
+#, fuzzy
+msgid "FLOW_PANEL_TITLE"
+msgstr "ВИ СТЕ ПРОСПЕРИРАЛИ!"
+
+msgid "FLOW_PARTIAL_INPUT"
+msgstr ""
+
+msgid "FLOW_RESERVE_HINT"
+msgstr ""
+
+msgid "FLOW_USE_HINT"
+msgstr ""
+
 msgid "FLUID"
 msgstr ""
 
@@ -3400,6 +3488,10 @@ msgstr "ПОТВРДИ"
 
 msgid "GUI"
 msgstr ""
+
+#, fuzzy
+msgid "GUI_ACCENT_COLOUR"
+msgstr "Боја"
 
 #, fuzzy
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
@@ -6679,6 +6771,13 @@ msgstr ""
 msgid "PROCESSING_LOADED_OBJECTS"
 msgstr "Обрада учитаних објеката"
 
+#, fuzzy
+msgid "PROCESS_AMBIENT_INPUT"
+msgstr "Број популације од {0} променио се за {1} због: {2}"
+
+msgid "PROCESS_AMBIENT_OUTPUT"
+msgstr ""
+
 msgid "PROCESS_ATP_CONTROL"
 msgstr ""
 
@@ -6739,6 +6838,9 @@ msgid "PROCESS_MOLECULAR_BALANCE_HELP"
 msgstr "Вратите се у Мени"
 
 msgid "PROCESS_NO_CHANGE"
+msgstr ""
+
+msgid "PROCESS_OUTPUTS"
 msgstr ""
 
 #, fuzzy
@@ -8034,11 +8136,23 @@ msgstr "Структурни"
 msgid "STRUCTURE"
 msgstr "Структура"
 
+#, fuzzy
+msgid "STRUCTURE_ACTIONS"
+msgstr "Структура"
+
+#, fuzzy
+msgid "STRUCTURE_ADD_NEW"
+msgstr "Структура"
+
 msgid "STRUCTURE_ASCENSION_GATE"
 msgstr ""
 
 #, fuzzy
 msgid "STRUCTURE_DYSON_SWARM"
+msgstr "Структура"
+
+#, fuzzy
+msgid "STRUCTURE_FLUIDITY"
 msgstr "Структура"
 
 msgid "STRUCTURE_HAS_REQUIRED_RESOURCES_TO_BUILD"
@@ -8049,6 +8163,10 @@ msgstr ""
 
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_OPENING_VALUE"
+msgstr "Структура"
 
 msgid "STRUCTURE_REQUIRED_RESOURCES_TO_FINISH"
 msgstr ""
@@ -8064,6 +8182,14 @@ msgstr ""
 
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
+
+#, fuzzy
+msgid "STRUCTURE_UNUSED"
+msgstr "Структура"
+
+#, fuzzy
+msgid "STRUCTURE_VOLUME"
+msgstr "Структура"
 
 msgid "SUCCESSFULLY_PERFORM_ENDOSYMBIOSIS"
 msgstr ""
@@ -8091,6 +8217,34 @@ msgid "SUNLIGHT"
 msgstr "Сунчева Светлост"
 
 msgid "SUPPORTER_PATRONS"
+msgstr ""
+
+msgid "SURVEY_BIOMASS"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_CELLS"
+msgstr "Поставите органелу"
+
+#, fuzzy
+msgid "SURVEY_DENSITY"
+msgstr "Статистика Организма"
+
+#, fuzzy
+msgid "SURVEY_ENERGY"
+msgstr "Погледајте Изворни Код"
+
+msgid "SURVEY_ENERGY_ESTIMATE"
+msgstr ""
+
+#, fuzzy
+msgid "SURVEY_ENERGY_LAST"
+msgstr "Погледајте Изворни Код"
+
+msgid "SURVEY_HUNTING"
+msgstr ""
+
+msgid "SURVEY_RANGE"
 msgstr ""
 
 msgid "SURVIVAL_TITLE"
@@ -11587,6 +11741,9 @@ msgstr "Зумирати"
 
 msgid "ZOOM_OUT"
 msgstr "Одзумирати"
+
+#~ msgid "COMPOUNDS_COLON"
+#~ msgstr "Једињења:"
 
 #, fuzzy
 #~ msgid "PASSED_FULFILLED_CONDITION"
