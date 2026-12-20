@@ -36,6 +36,56 @@ public class SulfideSourceTests
         AssertThat(SulfideSources.Estimate(patch, 1, 1).Recharge).IsEqual(0.0f);
     }
 
+    [TestCase(0.0f)]
+    [TestCase(0.999f)]
+    [TestCase(1.0f)]
+    public void SulfideWithdrawalMatchesStoredAndReportedMaterial(float initial)
+    {
+        using var water = new Water();
+        var position = Vector3.Right * water.Clouds.Resolution;
+        const double doseInPmol = 0.001;
+        float gridDose = (float)(doseInPmol * SulfideSources.UnitsPerPmol);
+        AssertThat(water.Clouds.AddCloud(Sulfide, gridDose, position)).IsTrue();
+
+        var bag = new CompoundBag(1);
+        bag.SetUseful(Sulfide);
+        bag.AddCompound(Sulfide, initial);
+        var account = new CompoundFlowAccount();
+        bag.FlowAccount = account;
+        account.BeginTick(bag, 1);
+        water.Clouds.AbsorbCompounds(position, 3, bag, null, 1, 1);
+        account.BeginTick(bag, 1);
+
+        double removed = gridDose - water.Total();
+        float stored = bag.GetCompoundAmount(Sulfide) - initial;
+        if (initial >= 1)
+        {
+            AssertThat(removed).IsEqual(0.0);
+            AssertThat(stored).IsEqual(0.0f);
+            AssertThat(account.Rates.Count).IsEqual(0);
+            return;
+        }
+
+        AssertThat(stored).IsGreater(0.0f);
+        AssertThat(stored).IsLessEqual(1 - initial);
+        AssertThat(account.Rates[(Sulfide, "FLOW_ABSORPTION", true)].Actual).IsEqualApprox(stored, 0.0000001f);
+        AssertThat(account.Net[Sulfide]).IsEqualApprox(stored, 0.0000001f);
+
+        // Compare the actual withdrawal with the bag. The cloud dose and the cellular processing buffer
+        // currently use different calibrations, so their absolute molecular equivalents can differ.
+        var calibration = SimulationParameters.GetCompound(Sulfide).Physical;
+        double expected = calibration.ToAttomoles(removed * Constants.ABSORPTION_RATIO);
+        AssertThat(Math.Abs(calibration.ToAttomoles(stored) - expected)).IsLess(0.0002);
+        if (initial == 0)
+        {
+            AssertThat(Math.Abs(removed - gridDose)).IsLess(0.001);
+        }
+        else
+        {
+            AssertThat(removed).IsLess((double)gridDose);
+        }
+    }
+
     [TestCase]
     public void ImportedSulfideIsFiniteAndReseedsOnlyAfterAnEditorJump()
     {
