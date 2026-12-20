@@ -418,6 +418,35 @@ public class RegisterNewSpeciesTests
     }
 #endif
 
+    [TestCase(0)]
+    [TestCase(5)]
+    [TestCase(50)]
+    public void FractionalMigrationDebitsDensityAndPreservesASparseDonor(int survivors)
+    {
+        var world = CreateWorld(2);
+        var patches = new List<Patch>(world.Map.Patches.Values);
+        var from = patches[0];
+        var to = patches[1];
+        var parent = CreateParent(world);
+        from.AddSpecies(parent, 5);
+        from.CurrentSnapshot.DensityScale[parent] = 0.02;
+        var results = new RunResults();
+        results.AddPopulationResultForSpecies(parent, from, survivors);
+        results.AddMigrationResultForSpecies(parent, new SpeciesMigration(from, to, 5) { DepartureLimit = 0.01 });
+        results.LimitMigrations();
+        var prediction = results.GetSpeciesPopulationsByPatch(parent, true);
+        results.ApplyResults(world, false);
+
+        double sent = survivors > 0 ? 0.01 : 0;
+        AssertThat(Math.Abs(from.GetSpeciesDensity(parent) - (survivors * 0.02 - sent))).IsLess(1e-12);
+        AssertThat(Math.Abs(to.GetSpeciesDensity(parent) -
+            sent * HabitatWater.Delivery(from.BiomeType, to.BiomeType))).IsLess(1e-12);
+        AssertThat(from.GetSpeciesSimulationPopulation(parent)).IsEqual((long)survivors);
+        AssertThat(to.GetSpeciesSimulationPopulation(parent)).IsEqual(survivors > 0 ? 5L : 0L);
+        AssertThat(prediction.GetValueOrDefault(from)).IsEqual(from.GetSpeciesSimulationPopulation(parent));
+        AssertThat(prediction.GetValueOrDefault(to)).IsEqual(to.GetSpeciesSimulationPopulation(parent));
+    }
+
     /// <summary>
     ///   Seed 101 had a 6073 request against 4847 survivors and a separate 34 request against zero.
     /// </summary>
@@ -473,7 +502,7 @@ public class RegisterNewSpeciesTests
         foreach (var source in results.Accounting.Sources)
             AssertThat(source.Allocated).IsEqual(source.Available);
 
-        long initial = 0;
+        double initial = 0;
         foreach (var outcome in results.Accounting.Results)
         {
             var species = outcome.Species;
@@ -481,7 +510,8 @@ public class RegisterNewSpeciesTests
 
             // Identical phenotypes share in proportion to actual founding cells, regardless of
             // the admission estimates. Splitting the parent cannot amplify its combined claim.
-            AssertThat(energy.TotalEnergyGathered).IsEqual(90.0f * outcome.Opening);
+            var density = outcome.FoundingDensity!.Value;
+            AssertThat(energy.TotalEnergyGathered).IsEqual((float)(90 * density));
             AssertThat(outcome.Capacity).IsEqual(energy.UnadjustedPopulation);
             if (species == parent)
             {
@@ -489,23 +519,24 @@ public class RegisterNewSpeciesTests
             }
             else
             {
-                AssertThat(outcome.Opening is 12 or 13).IsTrue();
+                AssertThat(density).IsEqual(12.5);
             }
 
-            initial += outcome.Opening;
+            initial += density;
             AssertThat(results.GetPopulationInPatch(species, patch))
                 .IsEqual(PopulationDynamics.Advance(outcome.Opening, outcome.Capacity));
         }
 
-        AssertThat(initial).IsEqual(100L);
+        AssertThat(initial).IsEqual(100.0);
     }
 
-    [TestCase(9, false, 0)]
-    [TestCase(10, false, 5)]
-    [TestCase(16, false, 5)]
-    [TestCase(16, true, 0)]
-    [TestCase(24, true, 6)]
-    public void SmallWildSplitsKeepEnoughCellsOnBothSides(int opening, bool player, int expected)
+    [TestCase(1, false, 0.25)]
+    [TestCase(9, false, 2.25)]
+    [TestCase(10, false, 2.5)]
+    [TestCase(16, false, 4.0)]
+    [TestCase(16, true, 0.0)]
+    [TestCase(24, true, 6.0)]
+    public void WildSplitsConserveConcentrationAndPlayerRetainsChoice(int opening, bool player, double expected)
     {
         var world = CreateWorld();
         var patch = world.Map.CurrentPatch!;
@@ -523,22 +554,114 @@ public class RegisterNewSpeciesTests
             RunResults.NewSpeciesType.FillNiche, parent);
         new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map).RunStep(results);
 
-        long donated = 0;
-        long retained = 0;
+        double donated = 0;
+        double retained = 0;
         foreach (var outcome in results.Accounting.Results)
         {
             if (outcome.Species == child)
             {
-                donated += outcome.Opening;
+                donated += outcome.FoundingDensity ?? outcome.Opening;
             }
             else
             {
-                retained += outcome.Opening;
+                retained += outcome.FoundingDensity ?? outcome.Opening;
             }
         }
 
-        AssertThat(donated).IsEqual((long)expected);
-        AssertThat(donated + retained).IsEqual((long)opening);
+        AssertThat(donated).IsEqual(expected);
+        AssertThat(donated + retained).IsEqual((double)opening);
+    }
+
+    [TestCase(1)]
+    [TestCase(6)]
+    [TestCase(10)]
+    [TestCase(60)]
+    public void SampleResolutionCannotDecideWildEstablishment(int sample)
+    {
+        Check(false, false);
+        Check(true, false);
+        Check(true, true);
+
+        void Check(bool funded, bool replace)
+        {
+            var world = CreateWorld();
+            var patch = world.Map.CurrentPatch!;
+            var settings = world.WorldSettings;
+            var parent = CreateParent(world);
+            patch.AddSpecies(parent, sample);
+            const double density = 0.125;
+            patch.CurrentSnapshot.DensityScale[parent] = density / sample;
+            var candidate = parent.Clone(true);
+            float cost = MichePopulation.CalculateIndividualCost(candidate, patch.Biome, new SimulationCache(settings));
+            var tree = new Miche(new MutationPressure(0));
+            var retained = new Miche(new MutationPressure(0)) { Occupant = parent };
+            var won = new Miche(new MutationPressure(cost * (funded ? 2 : 0.5f), replace ? parent : null));
+            tree.AddChild(retained);
+            tree.AddChild(won);
+            var results = new RunResults { Accounting = new PopulationAccounting() };
+            results.AddNewMicheForPatch(patch, tree);
+            won.Occupant = candidate;
+            results.AddPossibleMutation(candidate, new KeyValuePair<Patch, long>(patch, 1),
+                RunResults.NewSpeciesType.FillNiche, parent);
+            new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map).RunStep(results);
+
+            AssertThat(results.Accounting.Sources.Count).IsEqual(2);
+            AssertThat(results.Accounting.Rejections.Count).IsEqual(funded ? 0 : 1);
+            AssertThat(patch.GetSpeciesDensity(parent)).IsEqual(density);
+            if (!funded)
+            {
+                AssertThat(results.GetPossibleSpeciesList()).IsEmpty();
+                AssertThat(won.Occupant).IsNull();
+                AssertThat(results.Accounting.Results[0].Opening).IsEqual((long)sample);
+                return;
+            }
+
+            var child = results.Accounting.Results.Find(r => r.Species == candidate);
+            var donor = results.Accounting.Results.Find(r => r.Species == parent);
+            AssertThat(child.FoundingDensity!.Value).IsEqual(replace ? density : density / 4);
+            AssertThat(child.FoundingDensity.Value + donor.FoundingDensity!.Value).IsEqual(density);
+            AssertThat(child.Population).IsGreater(0L);
+            AssertThat(donor.Population > 0).IsEqual(!replace);
+            AssertThat(child.Energy / child.Cost).IsLess(1.0f);
+            new RegisterNewSpecies(world, [parent]).RunStep(results);
+            if (replace)
+            {
+                AssertThat(won.Occupant).IsSame(parent);
+                AssertThat(results.GetSpeciesResultForInternalUse(parent).MutatedProperties).IsSame(candidate);
+            }
+            else
+            {
+                AssertThat(won.Occupant).IsSame(candidate);
+                AssertThat(results.GetPopulationInPatch(candidate, patch)).IsGreater(0L);
+            }
+        }
+    }
+
+    [TestCase(6)]
+    [TestCase(60)]
+    public void FoundingCompetitionUsesResidentConcentrationForIntakeAndPrey(int sample)
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var parent = CreateParent(world);
+        var rival = CreateParent(world);
+        patch.AddSpecies(parent, 6);
+        patch.AddSpecies(rival, sample);
+        patch.CurrentSnapshot.DensityScale[rival] = 0.125 / sample;
+        var cache = new SimulationCache(world.WorldSettings);
+        var child = parent.Clone(true);
+        var competition = new ResourceCompetition();
+        competition.SetFoundingDensity(parent, 4.5);
+        competition.SetFoundingDensity(child, 1.5);
+        competition.Opening.Add(rival, sample);
+        var food = new Miche(new MutationPressure(100));
+        var prey = new Miche(new PredationEffectivenessPressure(rival, 8));
+        competition.Prepare([food, prey], patch, cache);
+        competition.Score(food, competition.Supplies[0], patch, cache, true);
+        var claim = competition.Claims.Find(c => c.Species == rival);
+        AssertThat(claim.Limit).IsEqual(12.5);
+        AssertThat(competition.Supplies[1].Exposed).IsEqual(0L);
+        AssertThat(patch.GetSpeciesSimulationPopulation(rival)).IsEqual((long)sample);
     }
 
     [TestCase(true)]
@@ -567,11 +690,12 @@ public class RegisterNewSpeciesTests
         {
             if (row.Species == parent)
             {
-                AssertThat(row.Opening).IsEqual(abundant ? 95L : 100L);
+                AssertThat(row.Opening).IsEqual(abundant ? 99L : 100L);
             }
             else
             {
                 AssertThat(row.Species).IsSame(candidate);
+                AssertThat(row.FoundingDensity!.Value).IsEqual(1.0);
                 AssertThat(row.Opening).IsEqual(5L);
                 AssertThat(row.HoldsNiche).IsFalse();
                 AssertThat(row.Capacity).IsGreater(5L);
@@ -632,7 +756,7 @@ public class RegisterNewSpeciesTests
     }
 
     [TestCase]
-    public void SmallParentCanOnlyFundOneViableSplit()
+    public void SmallParentCanFundBothSupportedSiblings()
     {
         var world = CreateWorld();
         var settings = world.WorldSettings;
@@ -655,13 +779,13 @@ public class RegisterNewSpeciesTests
         }
 
         new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map, null, true).RunStep(results);
-        AssertThat(results.GetPossibleSpeciesList().Count).IsEqual(1);
-        AssertThat(second.Occupant).IsNull();
-        AssertThat(results.Accounting.Rejections.Count).IsEqual(1);
+        AssertThat(results.GetPossibleSpeciesList().Count).IsEqual(2);
+        AssertThat(second.Occupant).IsNotNull();
+        AssertThat(results.Accounting.Rejections.Count).IsEqual(0);
         AssertThat(results.Accounting.Sources.Count).IsEqual(3);
-        AssertThat(results.Accounting.Results.Count).IsEqual(2);
+        AssertThat(results.Accounting.Results.Count).IsEqual(3);
         foreach (var outcome in results.Accounting.Results)
-            AssertThat(outcome.Opening).IsEqual(outcome.Parent.HasValue ? 5L : 15L);
+            AssertThat(outcome.FoundingDensity!.Value).IsEqual(outcome.Parent.HasValue ? 2.5 : 15.0);
     }
 
     [TestCase]
@@ -741,7 +865,8 @@ public class RegisterNewSpeciesTests
         }
     }
 
-    private sealed class MutationPressure(float energy) : SelectionPressure(1, [new CostlyMutation()])
+    private sealed class MutationPressure(float energy, Species? excluded = null) :
+        SelectionPressure(1, [new CostlyMutation()])
     {
         public override ushort CurrentArchiveVersion => 1;
         public override ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.RootPressure;
@@ -749,6 +874,9 @@ public class RegisterNewSpeciesTests
 
         public override float Score(Species species, Patch patch, SimulationCache cache)
         {
+            if (ReferenceEquals(species, excluded))
+                return 0;
+
             return ((MicrobeSpecies)species).MembraneRigidity > 0 ? 2 : 1;
         }
 

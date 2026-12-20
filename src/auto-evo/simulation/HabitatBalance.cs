@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 /// <summary>
@@ -16,6 +17,13 @@ internal sealed class HabitatBalance
     private const double Retained = 1 - ResourceSupply.ExudationFraction;
 
     private readonly Dictionary<int, Diet> diets = new();
+
+    public int ExtraPasses { get; private set; }
+    public int RefinedPatches { get; private set; }
+    public bool Converged { get; private set; }
+    public bool RenewalFailed { get; private set; }
+    public double RefinementMilliseconds { get; private set; }
+    public double MaximumChange { get; private set; }
 
     // In-place mutations are assigned their final identity after the accepted diet was recorded.
     public void Rebind(int patch, Species candidate, Species parent)
@@ -140,13 +148,155 @@ internal sealed class HabitatBalance
     }
 
     /// <summary>
+    ///   Relax the accepted community before registering new identities. A pass replaces the
+    ///   estimate of each lineage's diet at the new density. It cannot split another founder,
+    ///   withdraw another stock, kill a second cohort or advance the live patch clock.
+    /// </summary>
+    public void Refine(GameWorld world, RunResults results, bool disablePlumes)
+    {
+        if (!diets.Values.Any(d => d.Independent + d.IronCapacity + d.SulfideCapacity > 0))
+            return;
+
+        long start = Stopwatch.GetTimestamp();
+        var sites = OrganicReservoir.Describe(world.Map);
+        var plumes = disablePlumes ? null : HydrothermalFlow.Plumes(world);
+        var cache = new SimulationCache(world.WorldSettings);
+        var competition = new ResourceCompetition();
+        var parents = new Dictionary<Species, Species>(ReferenceEqualityComparer.Instance);
+        foreach (var candidate in results.GetPossibleSpeciesList())
+            parents.Add(candidate.Species, candidate.ParentSpecies);
+
+        var leaves = new List<Miche>();
+        var awards = new List<Award>();
+        var cohorts = new Dictionary<Species, Cohort>(ReferenceEqualityComparer.Instance);
+        int stable = 0;
+
+        // The last diet is always resolved by the ordinary time step. Stop early only when
+        // changes in individual lineages and in renewable support are both small across the map.
+        const int maximumPasses = 8;
+        for (int pass = 0; pass < maximumPasses; ++pass)
+        {
+            if (Calculate(world, sites, plumes, false) < 0)
+            {
+                RenewalFailed = true;
+                break;
+            }
+
+            MaximumChange = 0;
+            int eligible = 0;
+            foreach (var (id, diet) in diets)
+            {
+                if (!diet.CanRefine)
+                    continue;
+
+                ++eligible;
+                var patch = world.Map.Patches[id];
+                double previous = diet.PreviousSupport ?? patch.CurrentSnapshot.Support.Density;
+                double change = Math.Abs(diet.Density - previous) / Math.Max(1e-12, Math.Max(diet.Density, previous));
+                double difference = 0;
+                double total = 0;
+                foreach (var (species, resident) in diet.Residents)
+                {
+                    double density = diet.Settled[species] * resident.Cohort.Population;
+                    difference += Math.Abs(density - resident.Cohort.Abundance);
+                    total += density;
+                }
+
+                MaximumChange = Math.Max(MaximumChange, Math.Max(change,
+                    difference / Math.Max(1e-12, Math.Max(total, diet.Cells))));
+            }
+
+            if (eligible == 0)
+                break;
+
+            stable = MaximumChange <= 0.01 ? stable + 1 : 0;
+            if (stable >= 2)
+            {
+                Converged = true;
+                break;
+            }
+
+            foreach (var site in sites)
+            {
+                if (!diets.TryGetValue(site.ID, out var diet) || !diet.CanRefine)
+                    continue;
+
+                if (!diet.PreviousSupport.HasValue)
+                    ++RefinedPatches;
+
+                var patch = world.Map.Patches[site.ID];
+                leaves.Clear();
+                results.GetModifiableMicheForPatch(patch).GetLeafNodes(leaves);
+                competition.Opening.Clear();
+                competition.FoundingDensities.Clear();
+                competition.ProvisionalSupport = diet.Support;
+                cohorts.Clear();
+                awards.Clear();
+                foreach (var (species, resident) in diet.Residents)
+                {
+                    var cohort = resident.Cohort;
+                    double density = diet.Settled[species] * cohort.Population;
+
+                    // Keep the initial demographic step. Under-relax subsequent estimates to
+                    // damp alternation as a lineage switches between food and nutrient limits.
+                    if (diet.PreviousSupport.HasValue)
+                        density = (density + cohort.Abundance) * 0.5;
+
+                    competition.SetFoundingDensity(species, density);
+                    cohorts.Add(species, cohort with { Surviving = density, Energy = 0, Capacity = 0 });
+                }
+
+                competition.Prepare(leaves, patch, cache, parents);
+                for (int i = 0; i < competition.Supplies.Count; ++i)
+                {
+                    var source = competition.Supplies[i];
+                    var leaf = leaves[competition.SourceIndices[i]];
+                    competition.Score(leaf, source, patch, cache,
+                        world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition);
+                    foreach (var claim in competition.Claims)
+                    {
+                        if (claim.Energy <= 0)
+                            continue;
+
+                        var species = claim.Species;
+                        awards.Add(new Award(species, source, claim.Energy, claim.IronEnergy));
+                        var cohort = cohorts[species];
+                        double cost = MichePopulation.CalculateIndividualCost(species, patch.Biome, cache);
+                        double energy = cohort.Energy + claim.Energy;
+                        cohorts[species] = cohort with { Energy = energy, Capacity = cost > 0 ? energy / cost : 0 };
+                    }
+                }
+
+                Record(site.ID, awards, cohorts);
+                if (diets.TryGetValue(site.ID, out var next))
+                    next.PreviousSupport = diet.Density;
+            }
+
+            ++ExtraPasses;
+        }
+
+        // Only the final world-time calculation can publish scales, after ID succession.
+        foreach (var diet in diets.Values)
+            diet.Settled.Clear();
+
+        RefinementMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    }
+
+    /// <summary>
     ///   Solve in stable patch order, including unoccupied water in transport. Leave the previous
     ///   assessment intact if a novel configuration cannot reach a stationary balance.
     /// </summary>
-    public int Calculate(GameWorld world, OrganicReservoir.Site[] sites, Dictionary<int, OrganicReservoir.Plume>? lift)
+    public int Calculate(GameWorld world, OrganicReservoir.Site[] sites, Dictionary<int, OrganicReservoir.Plume>? lift,
+        bool publish = true)
     {
         var patches = sites.Select(s => world.Map.Patches[s.ID]).ToArray();
         var active = patches.Select(p => diets.GetValueOrDefault(p.ID) ?? new Diet()).ToArray();
+        foreach (var diet in active)
+        {
+            diet.Density = 0;
+            diet.Use = 1;
+        }
+
         var water = new HabitatWater(world, patches);
         var transport = new IronCycle(sites);
         var opening = sites.ToDictionary(s => s.ID, _ => default(OrganicReservoir.Stock));
@@ -239,9 +389,8 @@ internal sealed class HabitatBalance
             {
                 var cell = active[i];
                 cell.Settle();
-                patches[i].CurrentSnapshot.Support = cell.Cells > 0 ?
-                    new HabitatSupport(true, cell.Density, cell.IronShare, cell.SulfurShare, cell.SolubleShare,
-                        cell.ParticleShare, cell.PhosphateShare) : default;
+                if (publish)
+                    patches[i].CurrentSnapshot.Support = cell.Support;
             }
 
             return step;
@@ -311,11 +460,22 @@ internal sealed class HabitatBalance
         public double SolubleShare;
         public double ParticleShare;
         public double PhosphateShare;
+        public double? PreviousSupport;
+
+        // The finite glucose pulse and the reprieve before a community finds any renewable
+        // resource both belong to the geological interval. Repeating either creates a boom or
+        // an extinction from the same opening stocks. Keep those diets in the transport solve.
+        public bool CanRefine => Density > 1e-12 && !Residents.Values.Any(r => r.Glucose > 0);
+
+        public HabitatSupport Support => Cells > 0 ?
+            new HabitatSupport(true, Density, IronShare, SulfurShare, SolubleShare, ParticleShare, PhosphateShare) :
+            default;
 
         // Resolve each diet only once, after the entire network has converged. Preserve the same
         // prey turnover and nutrient limits used by the community calculation.
         public void Settle()
         {
+            Settled.Clear();
             foreach (var resident in Residents.Values)
             {
                 double target = resident.Independent + resident.Iron * IronShare + resident.Sulfide * SulfurShare +

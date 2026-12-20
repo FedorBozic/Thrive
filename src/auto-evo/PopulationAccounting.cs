@@ -35,6 +35,8 @@ internal sealed class PopulationAccounting
         r.Parent,
         r.Previous,
         r.Opening,
+        r.FoundingDensity,
+        r.FeedingDensity,
         r.Eligible,
         r.HoldsNiche,
         r.Capacity,
@@ -136,7 +138,8 @@ internal sealed class PopulationAccounting
 
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
         long Previous, long Opening, bool Eligible, long Capacity, long Population, bool HoldsNiche, long Killed,
-        OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare);
+        OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare, double? FoundingDensity = null,
+        double? FeedingDensity = null);
 
     internal readonly record struct NutrientCohort(uint ID, int Patch, bool Founder, float AmmoniaCost,
         float PhosphateCost, float FeasibleAmmoniaPerSecond);
@@ -160,8 +163,8 @@ internal sealed class PopulationAccounting
         public string Route { get; init; } = "Precursor";
         public bool First { get; init; }
         public double Spent { get; init; }
-        public long TrialSize { get; set; }
-        public long? Supported { get; set; }
+        public double TrialSize { get; set; }
+        public double? Supported { get; set; }
         public bool Tested { get; set; }
         public bool Inserted { get; set; }
         public bool Minority { get; set; }

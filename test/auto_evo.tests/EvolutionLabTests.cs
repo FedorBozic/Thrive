@@ -321,6 +321,21 @@ public class EvolutionLabTests
     }
 
     [TestCase]
+    public void ExtraPassesDoNotReplayTheInitialGlucosePulse()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 109 }).GameWorld;
+        var control = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 109 }).GameWorld;
+        var original = EvolutionLab.Advance(control, 17, disableThermosynthesis: true, dynamics: "p2a");
+        var refined = EvolutionLab.Advance(world, 17, disableThermosynthesis: true, dynamics: "settling");
+        AssertThat(refined.Results!.ResourceUse.Habitat.ExtraPasses).IsEqual(0);
+        AssertThat(world.TotalPassedTime).IsEqual(control.TotalPassedTime);
+        AssertThat(world.Map.CurrentPatch!.GetSpeciesDensity(world.PlayerSpecies))
+            .IsEqual(control.Map.CurrentPatch!.GetSpeciesDensity(control.PlayerSpecies));
+        AssertThat(refined.Results.ResourceUse.OrganicBalances!.SequenceEqual(
+            original.Results!.ResourceUse.OrganicBalances!)).IsTrue();
+    }
+
+    [TestCase]
     public void OrganicStockAdvancesWithoutLabAccounting()
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;

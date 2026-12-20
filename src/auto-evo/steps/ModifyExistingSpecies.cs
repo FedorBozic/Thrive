@@ -363,6 +363,16 @@ public class ModifyExistingSpecies : IRunStep
             case Step.FinalApply:
             {
                 int? estimate = null;
+                var winners = new Dictionary<Species, int>(ReferenceEqualityComparer.Instance);
+                foreach (var mutation in mutationsToTry)
+                {
+                    if (newOccupantsWorkMemory.Contains(mutation.MutatedSpecies))
+                    {
+                        var donor = mutation.ParentSpecies;
+                        winners[donor] = winners.GetValueOrDefault(donor) + 1;
+                    }
+                }
+
                 foreach (var mutation in mutationsToTry)
                 {
                     if (colonyTrials != null && mutation.MutatedSpecies is MicrobeSpecies { ColonySize: > 1 } child &&
@@ -386,8 +396,22 @@ public class ModifyExistingSpecies : IRunStep
                         continue;
                     }
 
+                    double support = 0;
                     var newPopulation = rare ? minoritySupport :
-                        MichePopulation.CalculatePopulationInPatch(mutation.MutatedSpecies, miche!, patch, cache);
+                        MichePopulation.CalculatePopulationInPatch(mutation.MutatedSpecies, miche!, patch, cache,
+                            out support);
+                    bool wild = mutation.ParentSpecies is MicrobeSpecies { PlayerSpecies: false };
+                    bool viable = newPopulation > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
+                    if (wild)
+                    {
+                        // Even with a retained parent and every provisional sibling, the won diet
+                        // must cover this share. Competition decides the final split or replacement.
+                        double density = patch.GetSpeciesDensity(mutation.ParentSpecies);
+                        viable = rare || (density > 0 && support > density / (4 * winners[mutation.ParentSpecies]));
+                        if (viable)
+                            newPopulation = Math.Max(1, newPopulation);
+                    }
+
                     if (ReferenceEquals(mutation.MutatedSpecies, phototroph.Candidate.MutatedSpecies))
                         estimate = newPopulation;
 
@@ -399,7 +423,7 @@ public class ModifyExistingSpecies : IRunStep
                     // TODO This method of nulling and later restoring gameplay cells should be a temporary hack
                     multicellularMutant?.RestoreGameplayCellsForAutoEvo();
 
-                    if (newPopulation > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
+                    if (viable)
                     {
                         // For Multicellular species, we need to calculate the gameplay shape here before OnEdited
                         // as otherwise it fails
@@ -533,13 +557,6 @@ public class ModifyExistingSpecies : IRunStep
             if (selected.Count == PreySearchLimit)
                 break;
         }
-    }
-
-    // A ratio is undefined when the parent lacks a pathway. Preserve equal scores as a
-    // tie and reward new access with a finite, increasing score instead of infinity or NaN.
-    internal static float RelativeScore(float score, float parent)
-    {
-        return parent > 0 ? score / parent : 1 + score / (1 + score);
     }
 
     internal static int HuntingVolume(MicrobeSpecies parent, MicrobeSpecies prey)
@@ -793,7 +810,7 @@ public class ModifyExistingSpecies : IRunStep
                 return;
 
             candidate.OnAttemptedInAutoEvo(true, false, specializationMemory);
-            long capacity = EvaluateTrial(parent, candidate);
+            double capacity = EvaluateTrial(parent, candidate);
             if (trace != null)
                 trace.Supported = capacity;
 
@@ -816,18 +833,18 @@ public class ModifyExistingSpecies : IRunStep
                 Route = route,
                 First = index < 0,
                 Spent = cell == null ? 0 : cost,
-                TrialSize = cell == null ? 0 : Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION,
+                TrialSize = cell == null ? 0 : PopulationDynamics.MinorityDensity(patch.GetSpeciesDensity(parent)),
             };
             photosystemTrials.Add(row);
             return row;
         }
     }
 
-    private long EvaluateTrial(Species parent, Species candidate)
+    private double EvaluateTrial(Species parent, Species candidate)
     {
         innovationTrial ??= new ResourceCompetition();
-        return innovationTrial.TrialCapacity(parent, candidate, Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION,
-            patch, miche!, cache, worldSettings.AutoEvoConfiguration.StrictNicheCompetition);
+        return innovationTrial.TrialCapacity(parent, candidate, patch, miche!, cache,
+            worldSettings.AutoEvoConfiguration.StrictNicheCompetition);
     }
 
     // A resident can support a rare variant without losing its entire niche.
@@ -845,8 +862,9 @@ public class ModifyExistingSpecies : IRunStep
             return "WonNiche";
         if (!occupants.Contains(parent))
             return "ParentDisplaced";
-        if (patch.GetSpeciesSimulationPopulation(parent) < 2 * Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
-            return "SmallParent";
+        double density = patch.GetSpeciesDensity(parent);
+        if (density <= 0)
+            return "AbsentParent";
 
         foreach (var trial in mutationsToTry)
         {
@@ -888,12 +906,12 @@ public class ModifyExistingSpecies : IRunStep
             }
         }
 
-        long support = EvaluateTrial(parent, candidate);
-        if (support <= Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
+        double support = EvaluateTrial(parent, candidate);
+        if (support <= PopulationDynamics.MinorityDensity(density))
             return "InsufficientSupport";
 
         minority = candidate;
-        minoritySupport = (int)Math.Min(int.MaxValue, support);
+        minoritySupport = Math.Max(1, (int)Math.Min(int.MaxValue, support));
         return "Admitted";
     }
 
@@ -968,11 +986,11 @@ public class ModifyExistingSpecies : IRunStep
             return;
 
         var observationCache = new SimulationCache(worldSettings);
-        const int size = Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
-        if (trace.ParentPopulation >= size)
+        double density = patch.GetSpeciesDensity(parent);
+        if (density > 0)
         {
-            trial.TrialSize = size;
-            trial.Supported = new ResourceCompetition().TrialCapacity(parent, candidate, size, patch, miche!,
+            trial.TrialSize = PopulationDynamics.MinorityDensity(density);
+            trial.Supported = new ResourceCompetition().TrialCapacity(parent, candidate, patch, miche!,
                 observationCache, worldSettings.AutoEvoConfiguration.StrictNicheCompetition, trace);
         }
 
@@ -1010,7 +1028,7 @@ public class ModifyExistingSpecies : IRunStep
             float margin = pressure.WeightedComparedScores(proposed, rival);
             trace.Pressures.Add(new PopulationAccounting.PressureComparison(pressure.GetType().Name,
                 proposed, rival, float.IsFinite(margin) ? margin : null));
-            if (proposed <= 0)
+            if (!SelectionPressure.HasAccess(proposed))
             {
                 trace.Contest = "Blocked";
                 break;
@@ -1035,7 +1053,7 @@ public class ModifyExistingSpecies : IRunStep
 
             foreach (var node in leaf.BackTraversal(new List<Miche>()))
             {
-                if (cache.GetPressureScore(node.Pressure, patch, trial) <= 0)
+                if (!SelectionPressure.HasAccess(cache.GetPressureScore(node.Pressure, patch, trial)))
                     return node.Pressure.GetType().Name;
             }
 
@@ -1123,7 +1141,8 @@ public class ModifyExistingSpecies : IRunStep
 
                 // Weapons can remain effective even after engulfment becomes impossible.
                 float after = PredationEffectivenessPressure.ScoreAgainst(resident, group, patch, cache);
-                blocked += population * Math.Max(0, before / (before + 0.5) - after / (after + 0.5));
+                blocked += patch.GetSpeciesDensity(resident) *
+                    Math.Max(0, before / (before + 0.5) - after / (after + 0.5));
             }
 
             if (blocked <= 0)
@@ -1280,7 +1299,7 @@ public class ModifyExistingSpecies : IRunStep
             }
 
             stage = stage > 0 ? stage + 2 : Development(candidate, PhototrophicPathway.Pump);
-            double value = stage + 1 - 1.0 / (1 + patch.GetSpeciesSimulationPopulation(parent));
+            double value = stage + 1 - 1.0 / (1 + patch.GetSpeciesDensity(parent));
             if (value > phototroph.Value)
                 phototroph = (new Mutation(parent, candidate, RunResults.NewSpeciesType.FillNiche), value);
         }
@@ -1689,8 +1708,11 @@ public class ModifyExistingSpecies : IRunStep
                     cache.GetPressureScore(pressure, patch, parent);
                 ++index;
 
+                bool hasAccess = SelectionPressure.HasAccess(score);
+                bool hadAccess = SelectionPressure.HasAccess(previous);
+
                 // Break if the mutation fails a new pressure check.
-                if (score <= 0 && previous > 0)
+                if (!hasAccess && hadAccess)
                 {
                     combinedScores = -1;
                     break;
@@ -1698,7 +1720,7 @@ public class ModifyExistingSpecies : IRunStep
 
                 // Never prune if the mutation succeeds a new pressure check because the parent
                 // does not fill the same niche.
-                if (score > 0 && previous <= 0)
+                if (hasAccess && !hadAccess)
                 {
                     combinedScores = 1;
                     break;
@@ -1754,7 +1776,7 @@ public class ModifyExistingSpecies : IRunStep
             {
                 float previous = BaseScore(index, pressure);
                 float score = cache.GetPressureScore(pressure, patch, mutant.Species);
-                strength += RelativeScore(score, previous) * pressure.Weight;
+                strength += pressure.WeightedComparedScores(score, previous);
                 ++index;
             }
 

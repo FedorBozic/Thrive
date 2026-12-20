@@ -464,6 +464,9 @@ public class SimulationCache
         var compoundOut = 0.0f;
         var activeProcessList = GetActiveProcessList(species);
 
+        if (fromCompound.ID == Compound.Sunlight && biome != null)
+            return CalculateLightYield(activeProcessList, fromCompound, toCompound, biome);
+
         // For maximum efficiency, as this is called an absolute ton, the following approach is used
         foreach (var process in activeProcessList)
         {
@@ -471,20 +474,9 @@ public class SimulationCache
             {
                 if (process.Process.Outputs.TryGetValue(toCompound, out var outputAmount))
                 {
-                    // Compare glucose per incident light, weighting mixed pigments by their abundance.
-                    // The absolute sunlight level already enters the food-source pressure separately.
-                    if (fromCompound.ID == Compound.Sunlight && biome != null)
-                    {
-                        compoundIn += inputAmount * process.Rate;
-                        compoundOut += outputAmount * process.Rate *
-                            Photosynthesis.Efficiency(process.Process.Pigment, biome);
-                    }
-                    else
-                    {
-                        // We don't multiply by speed here as it is about pure efficiency
-                        compoundIn += inputAmount;
-                        compoundOut += outputAmount;
-                    }
+                    // We don't multiply by speed here as it is about pure efficiency
+                    compoundIn += inputAmount;
+                    compoundOut += outputAmount;
                 }
             }
         }
@@ -1213,6 +1205,31 @@ public class SimulationCache
         }
 
         return budget;
+    }
+
+    private static float CalculateLightYield(List<TweakedProcess> processes, CompoundDefinition light,
+        CompoundDefinition product, IBiomeConditions biome)
+    {
+        // Compare glucose per incident light, weighting mixed pigments by their abundance.
+        // The absolute sunlight level already enters the food-source pressure separately.
+        double input = 0;
+        double output = 0;
+        foreach (var process in processes)
+        {
+            if (!process.Process.Inputs.TryGetValue(light, out var consumed) ||
+                !process.Process.Outputs.TryGetValue(product, out var produced))
+            {
+                continue;
+            }
+
+            // Round only after dividing. With one pigment, its rate must cancel even when
+            // development or expression changes the amount of active protein.
+            double rate = process.Rate;
+            input += rate * consumed;
+            output += rate * produced * Photosynthesis.Efficiency(process.Process.Pigment, biome);
+        }
+
+        return input > 0 ? (float)(output / input) : 0;
     }
 
     /// <summary>

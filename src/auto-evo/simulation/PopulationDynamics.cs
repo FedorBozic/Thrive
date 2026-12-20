@@ -62,6 +62,31 @@ public static class PopulationDynamics
         return surviving + potential * vacancies / (potential + vacancies);
     }
 
+    // Test a rare innovation at up to one cell/µL. A smaller parent still keeps three quarters.
+    internal static double MinorityDensity(double density)
+    {
+        return Math.Min(1, density / 4);
+    }
+
+    /// <summary>
+    ///   Choose a representative sample after dividing concentrations. Rounding here must never
+    ///   give a daughter more standing biomass, uptake or reproductive support.
+    /// </summary>
+    internal static long RepresentativeSample(double density)
+    {
+        if (!double.IsFinite(density) || density <= 0)
+            return 0;
+
+        return density >= long.MaxValue ? long.MaxValue :
+            Math.Max(Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION, (long)Math.Ceiling(density));
+    }
+
+    internal static double Support(float energy, float cost)
+    {
+        return float.IsFinite(energy) && energy > 0 && float.IsFinite(cost) && cost > 0 ?
+            energy / (double)cost : 0;
+    }
+
     // Keep the census threshold separate from observed mortality in the laboratory.
     internal static long BeforeViability(long initial, long capacity, long killed)
     {

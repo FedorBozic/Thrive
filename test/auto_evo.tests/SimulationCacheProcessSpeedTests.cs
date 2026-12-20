@@ -97,6 +97,56 @@ public class SimulationCacheProcessSpeedTests
     }
 
     [TestCase]
+    public void IronPhotosystemDevelopmentChangesThroughputWithoutChangingLightYield()
+    {
+        var biome = SimulationParameters.Instance.GetBiome("default").Conditions;
+        var light = SimulationParameters.GetCompound(Compound.Sunlight);
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var process = SimulationParameters.Instance.GetBioProcess("bacterial_photoferrotrophy");
+        double efficiency = Photosynthesis.Efficiency(process.Pigment, biome);
+        float expected = (float)(process.Outputs[glucose] * efficiency / process.Inputs[light]);
+        float previousRate = 0;
+        for (int stage = 1; stage <= BiochemicalHistory.Mature; ++stage)
+        {
+            var species = SimulationCacheTestFixtures.CreateMicrobe(1084, "Iron", "single", "cytoplasm",
+                "photoferrotrophy");
+            species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades { Development = stage };
+            species.OnEdited();
+            var cache = SimulationCacheTestFixtures.CreateCache();
+            float rate = cache.GetActiveProcessList(species).Single(p => p.Process == process).Rate;
+            AssertThat(rate).IsGreater(previousRate);
+            previousRate = rate;
+            SimulationCacheTestFixtures.AssertBits(
+                cache.GetCompoundConversionScoreForSpecies(light, glucose, species, biome), expected);
+        }
+    }
+
+    [TestCase]
+    public void MixedLightYieldStillWeightsBothPigmentsByIncidentLight()
+    {
+        var biome = SimulationParameters.Instance.GetBiome("default").Conditions;
+        var light = SimulationParameters.GetCompound(Compound.Sunlight);
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1085, "Mixed", "single", "cytoplasm",
+            "photoferrotrophy", "chromatophore");
+        species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades { Development = 1, Expression = 0.5f };
+        species.OnEdited();
+        var cache = SimulationCacheTestFixtures.CreateCache();
+        var processes = cache.GetActiveProcessList(species);
+        var iron = processes.Single(p => p.Process.InternalName == "bacterial_photoferrotrophy");
+        var green = processes.Single(p => p.Process.InternalName == "chromatophore_photosynthesis");
+        AssertThat(iron.Rate).IsLess(green.Rate);
+        double purpleYield = iron.Process.Outputs[glucose] *
+            (double)Photosynthesis.Efficiency(iron.Process.Pigment, biome);
+        double greenYield = green.Process.Outputs[glucose] *
+            (double)Photosynthesis.Efficiency(green.Process.Pigment, biome);
+        double expected = (iron.Rate * purpleYield + green.Rate * greenYield) /
+            (iron.Rate * (double)iron.Process.Inputs[light] + green.Rate * (double)green.Process.Inputs[light]);
+        SimulationCacheTestFixtures.AssertBits(
+            cache.GetCompoundConversionScoreForSpecies(light, glucose, species, biome), (float)expected);
+    }
+
+    [TestCase]
     public void CytoplasmInvestmentIsIndependentOfStorageAndSystemAddresses()
     {
         var species = SimulationCacheTestFixtures.CreateMicrobe(1083, "Test", "single", "cytoplasm", "cytoplasm");

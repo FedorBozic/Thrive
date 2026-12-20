@@ -172,6 +172,11 @@ The numerical cancellation illustrates the coupling. It does not establish the o
   In the 18 survivors, 13 had only stage-one iron phototrophy at 500 Myr. This stage already works at
   reduced capacity. Compare the first two development steps at fixed volume, including competition
   with the parent, uptake of organics and the cost of extra glycolytic enzymes.
+- **G1.2 separated two remaining problems.** Seven sunlit worlds produced a first-stage iron
+  phototroph that won sunlight but received no founders. Test replacement when a small parent
+  cannot split. Separately, in 69 of 75 stage-two contests both competitors reached the ceilings
+  for glucose maintenance and sunlight coverage. Compare usable energy after costs at equal
+  founding density before revising those pressures.
 
 ### Intentional pairs and variants
 
@@ -210,7 +215,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | Registry ID | In game | Science | Auto-Evo | Evidence | Next decision |
 | --- | --- | --- | --- | --- | --- |
 | `rusticyanin` | Rusticyanin | Focused | Trial | E5.1, E9I, E9O, Marine | Oxygen-dependent iron → ATP. Separate the value of iron respiration from precursor eligibility and mineral access. |
-| `photoferrotrophy` | Photoferrotrophy | Focused | Trial | E9F–J, E9O, Marine | Light + Fe + CO₂ → glucose. Test dissolved Fe versus chunks and compare carriers with and without retained rusticyanin. |
+| `photoferrotrophy` | Photoferrotrophy | Focused | Trial | E9F–J, E9O, G1.2, Marine | Light + Fe + CO₂ → glucose. Test dissolved Fe versus chunks and compare carriers with and without retained rusticyanin. |
 | `ferroplast` | Ferroplast | Context | Shared | E9O, Iron | Same aerobic route. Compare with retained rusticyanin at equal investment, including storage and chunk access. |
 | `chemoSynthesizingProteins` | Chemosynthesizing Proteins | Focused | Trial | E5.1, E6C, E9O | Dark sulfide fixation. G1 removed bacterial bundled ATP. Separate the benefits of sulfide protection and the assumed oxidant. |
 | `sulfidePhototrophy` | Sulfur phototrophy | Open | Blocked | Access, Live | Light + sulfide + CO₂ → glucose. Confirm wild access and whether one finite donor pool constrains both light and dark claims. |
@@ -372,6 +377,7 @@ Results from different eras are not directly comparable. The [lab guide](evoluti
 | E9J | `e9j/findings.md` compared [ammonia scoring](auto_evo.md#nitrogen-fixation-in-reproduction-scoring) and founder retries. Nitrogenase was present in 393/400 surviving reference worlds versus 17/490 with both changes. Ordinary mixed surface starts retained iron phototrophy in 20/24 worlds with both changes. Conditions reuse seeds. The counts are historical and the nitrogenase decline remains unresolved. |
 | E9O | `e9o/findings.md` repriced donor demand using [published conversion estimates](evolution_lab.md#cost-per-cell-day) on 96 archived histories. The exercise examined mineral demand, with no new mutation search or carrier-specific comparison of bacterial and eukaryotic forms. |
 | G1 | `g1/results.md` compares `c53dceda9` with G1 on seeds 101–112 and 2401–2412, ten 50 Myr steps per start. Both builds disabled Heat awards and placement of both thermal systems, retaining plumes. Starting-patch median cells/µL including extinctions went from 561 to 684 at vents and 0.897 to 0.416 in sunlit starts (21 epipelagic, 3 ice shelf). Stage-two or better iron phototrophy fell from 21 to 5 sunlit starts out of 24. The comparison covers the whole change to bacterial costs and capacity. |
+| G1.2 | `g12/results.md` compares continuous [fitness comparisons](auto_evo.md#insert-step) with G1 on the same 48 no-Heat starts per build. All 24 vent starts survived in both. Sunlit survival fell from 18 to 16 of 24 and stage-two iron phototrophy from five to two. The identical-recipe yield discrepancy disappeared in all 75 stage-two contests. |
 | N | [Abiotic nitrogen](auto_evo.md#dissolved-nitrogen-and-phosphorus) and [nutrient accounting](evolution_lab.md#nitrogen-and-phosphorus-demand) constrain the context. The ATP cost and oxygen sensitivity of each fixer still need separate review. |
 | Organic | [Dissolved uptake](auto_evo.md#bacterial-uptake-of-dissolved-organics) and [particle digestion](auto_evo.md#extracellular-digestion-of-particles) have distinct E8C and E8D controls. Those predate the pump bonus and cannot validate its size. |
 

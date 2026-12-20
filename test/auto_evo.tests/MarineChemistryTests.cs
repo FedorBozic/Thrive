@@ -452,9 +452,10 @@ public class MarineChemistryTests
         }
     }
 
-    [TestCase(2435, "reference", null)]
-    [TestCase(2435, "founders", "Admitted")]
-    [TestCase(101, "founders", "SiblingWon")]
+    // With continuous fitness comparisons, seed 122 restores the donor and 103 retains a winning sibling.
+    [TestCase(122, "reference", null)]
+    [TestCase(122, "founders", "Admitted")]
+    [TestCase(103, "founders", "SiblingWon")]
     [TestCase(102, "founders", null)]
     public void RestoredDonorCanFundOneSmallPrecursor(int worldSeed, string treatment, string? decision)
     {
@@ -473,6 +474,12 @@ public class MarineChemistryTests
         var cytoplasm = carrier.Organelles.Single(o => o.Definition.InternalName == "cytoplasm");
         cytoplasm.ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.25f };
         carrier.OnEdited();
+
+        // At the default 25 cells/µL the provisional winner in seed 103 can now fund its
+        // quarter. Increase concentration alone to exercise recovery with a winning sibling.
+        if (worldSeed == 103)
+            patch.CurrentSnapshot.DensityScale[carrier] = 48.0 / patch.GetSpeciesSimulationPopulation(carrier);
+
         var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, 1);
         var run = EvolutionLab.Advance(world, seed, disableThermosynthesis: true, treatment: treatment);
         var trial = run.Results!.Accounting!.PhototrophyTrials.Single(t => t.Patch == patch.ID);
@@ -528,10 +535,10 @@ public class MarineChemistryTests
         AssertThat(trial.Development).IsEqual(inherited ? 1 : 0);
         if (!inherited)
         {
-            AssertThat(trial.TrialSize).IsEqual(5L);
+            AssertThat(trial.TrialSize).IsEqual(1.0);
             AssertThat(trial.Precursor.ParentPopulation).IsEqual(25L);
             AssertThat(trial.Supported!.Value)
-                .IsEqual(PopulationDynamics.Capacity(trial.Precursor.Energy, trial.Precursor.UnitCost));
+                .IsEqual(PopulationDynamics.Support(trial.Precursor.Energy, trial.Precursor.UnitCost));
             AssertThat(trial.MinorityDecision).IsNotNull();
         }
     }
@@ -808,6 +815,34 @@ public class MarineChemistryTests
         AssertThat(remaining * fraction).IsEqual(0.25);
         AssertThat(remaining * (1 - fraction)).IsEqual(0.5);
         AssertThat(support.Throughput(light with { Compound = Compound.Glucose }, ref fraction)).IsEqual(1.0);
+    }
+
+    [TestCase]
+    public void EcologicalPassesRepriceLivingCohortsWithoutAdvancingTheWorld()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var species = world.PlayerSpecies;
+        var results = new RunResults();
+        var cache = new SimulationCache(world.WorldSettings);
+        var global = new AutoEvoGlobalCache(world.WorldSettings) { DisableThermosynthesis = true };
+        new GenerateMiche(patch, cache, global).RunStep(results);
+        var light = new ResourceSupply(Compound.Sunlight, null, 1000, 0, 0);
+        var before = patch.CurrentSnapshot.OrganicMatter;
+        var density = patch.GetSpeciesDensity(species);
+        var time = world.TotalPassedTime;
+        var habitat = results.ResourceUse.Habitat;
+        habitat.Record(patch.ID, [new HabitatBalance.Award(species, light, 1000, 0)],
+            new() { [species] = new HabitatBalance.Cohort(5, 1, 0.000015, 1000, 1000, 0.5) });
+        habitat.Refine(world, results, false);
+        AssertThat(habitat.ExtraPasses).IsBetween(1, 8);
+        AssertThat(habitat.RenewalFailed).IsFalse();
+        AssertThat(patch.CurrentSnapshot.Support.Assessed).IsFalse();
+        AssertThat(world.TotalPassedTime).IsEqual(time);
+        AssertThat(patch.GetSpeciesDensity(species)).IsEqual(density);
+        AssertThat(patch.CurrentSnapshot.OrganicMatter == before).IsTrue();
+        AssertThat(results.ResourceUse.OrganicBalances == null).IsTrue();
+        AssertThat(habitat.Scale(patch, species)).IsEqual(patch.DensityPerMember(species));
     }
 
     [TestCase]

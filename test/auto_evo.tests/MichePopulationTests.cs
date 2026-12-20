@@ -362,6 +362,30 @@ public class MichePopulationTests
     }
 
     [TestCase]
+    public void FractionalDispersalCompetesAtTheSameDensityAcrossResidentSampleSizes()
+    {
+        var fixture = CreateFixture();
+        var resident = fixture.Species[0];
+        var migrant = fixture.Species[1];
+        var patch = fixture.Patch;
+        patch.SpeciesInPatch.Clear();
+        var tree = new Miche(new CountingPressure(406, _ => 1)) { Occupant = resident };
+        var competition = new ResourceCompetition();
+        var cache = new SimulationCache(fixture.Settings);
+        patch.AddSpecies(resident, 5);
+        patch.CurrentSnapshot.DensityScale[resident] = 0.2;
+        double first = competition.ArrivalSupport(migrant, 0.01, patch, tree, cache, true);
+        patch.SpeciesInPatch[resident] = 100;
+        patch.CurrentSnapshot.DensityScale[resident] = 0.01;
+        double second = competition.ArrivalSupport(migrant, 0.01, patch, tree, cache, true);
+        AssertThat(first).IsGreater(0.01);
+        AssertThat(second).IsEqual(first);
+        AssertThat(competition.ArrivalSupport(migrant, 0, patch, tree, cache, true)).IsEqual(0.0);
+        AssertThat(patch.SpeciesInPatch.ContainsKey(migrant)).IsFalse();
+        AssertThat(tree.Occupant).IsSame(resident);
+    }
+
+    [TestCase]
     public void DispersalCanShrinkButMustStillCoverTheEntireArrivingCohort()
     {
         var fixture = CreateFixture();
@@ -516,10 +540,80 @@ public class MichePopulationTests
     [TestCase]
     public void RankingNewNichesUsesFiniteScores()
     {
-        AssertThat(ModifyExistingSpecies.RelativeScore(0, 0)).IsEqual(1.0f);
-        AssertThat(ModifyExistingSpecies.RelativeScore(3, 0)).IsGreater(ModifyExistingSpecies.RelativeScore(1, 0));
-        AssertThat(ModifyExistingSpecies.RelativeScore(3, 0)).IsLess(2.0f);
-        AssertThat(ModifyExistingSpecies.RelativeScore(3, 2)).IsEqual(1.5f);
+        var pressure = new CountingPressure(501, _ => 1);
+        AssertThat(pressure.WeightedComparedScores(0, 0)).IsEqual(0.0f);
+        float gain = pressure.WeightedComparedScores(3, 0);
+        AssertThat(gain).IsGreater(pressure.WeightedComparedScores(1, 0));
+        AssertThat(gain).IsLess(1.0f);
+        AssertThat(pressure.WeightedComparedScores(0, 3)).IsEqual(-gain);
+        AssertThat(pressure.WeightedComparedScores(3, 2)).IsEqualApprox(0.5849625f, 0.000001f);
+    }
+
+    [TestCase]
+    public void FitnessDifferencesAreProportionalNearTiesAndSymmetricAcrossScales()
+    {
+        var pressure = new CountingPressure(502, _ => 1, 1.5f);
+        AssertThat(pressure.WeightedComparedScores(1, 1)).IsEqual(0.0f);
+        AssertThat(pressure.WeightedComparedScores(MathF.BitIncrement(1), 1)).IsBetween(1e-8f, 1e-6f);
+        AssertThat(pressure.WeightedComparedScores(101, 100)).IsBetween(0.021f, 0.022f);
+        AssertThat(pressure.WeightedComparedScores(2, 1)).IsEqual(1.5f);
+        AssertThat(pressure.WeightedComparedScores(5, 10)).IsEqual(-1.5f);
+        float extreme = pressure.WeightedComparedScores(float.MaxValue, float.Epsilon);
+        AssertThat(float.IsFinite(extreme)).IsTrue();
+        AssertThat(pressure.WeightedComparedScores(float.Epsilon, float.MaxValue)).IsEqual(-extreme);
+    }
+
+    [TestCase]
+    public void PruningRankingAndInsertionAgreeOnTradeOffs()
+    {
+        var fixture = CreateFixture(4);
+        var parent = fixture.Species[0];
+        var uneven = fixture.Species[1];
+        var better = fixture.Species[2];
+        var tied = fixture.Species[3];
+        var cache = new SimulationCache(fixture.Settings);
+        var first = new CountingPressure(503, s => s == uneven ? 4 : s == parent ? 1 : 2);
+        var second = new CountingPressure(504, s => s == uneven ? 0.3f : s == tied ? 0.5f : 1);
+        var sorter = new ModifyExistingSpecies.MutationSorter(fixture.Patch, cache);
+        sorter.Setup(parent, new Stack<SelectionPressure>([first, second]), null);
+
+        // 4 * 0.3 beats the parent, but loses to 2 * 1 even with more spare MP.
+        AssertThat(sorter.Passes(parent, uneven)).IsTrue();
+        AssertThat(sorter.Passes(parent, tied)).IsTrue();
+        AssertThat(sorter.Passes(better, uneven)).IsFalse();
+        AssertThat(sorter.Compare(new CommonMutationFunctions.Mutant(uneven, 50),
+            new CommonMutationFunctions.Mutant(better, 0))).IsGreater(0);
+
+        var root = new Miche(first);
+        var leaf = new Miche(second) { Occupant = parent };
+        root.AddChild(leaf);
+        var memory = new Miche.InsertWorkingMemory();
+        AssertThat(root.InsertSpecies(tied, fixture.Patch, null, cache, false, memory)).IsFalse();
+        AssertThat(root.InsertSpecies(uneven, fixture.Patch, null, cache, false, memory)).IsTrue();
+        AssertThat(root.InsertSpecies(better, fixture.Patch, null, cache, false, memory)).IsTrue();
+        AssertThat(leaf.Occupant == better).IsTrue();
+    }
+
+    [TestCase]
+    public void MissingOrInvalidAccessCannotBeOffsetByOtherAdvantages()
+    {
+        var fixture = CreateFixture();
+        var parent = fixture.Species[0];
+        var blocked = fixture.Species[1];
+        var cache = new SimulationCache(fixture.Settings);
+        var first = new CountingPressure(505, s => s == parent ? 1 : 1000);
+        foreach (float score in new[] { 0.0f, -1, float.NaN, float.PositiveInfinity })
+        {
+            var second = new CountingPressure(506, s => s == blocked ? score : 1);
+            var sorter = new ModifyExistingSpecies.MutationSorter(fixture.Patch, cache);
+            sorter.Setup(parent, new Stack<SelectionPressure>([first, second]), null);
+            AssertThat(sorter.Passes(parent, blocked)).IsFalse();
+            AssertThat(sorter.Passes(blocked, parent)).IsTrue();
+            var root = new Miche(first);
+            root.AddChild(new Miche(second) { Occupant = parent });
+            AssertThat(root.InsertSpecies(blocked, fixture.Patch, null, cache, false,
+                new Miche.InsertWorkingMemory())).IsFalse();
+        }
     }
 
     [TestCase]
@@ -936,7 +1030,8 @@ public class MichePopulationTests
     private sealed record Fixture(WorldGenerationSettings Settings, GameWorld World, Patch Patch,
         List<MicrobeSpecies> Species);
 
-    private sealed class CountingPressure(int identity, Func<Species, float> score) : SelectionPressure(1, [])
+    private sealed class CountingPressure(int identity, Func<Species, float> score, float weight = 1) :
+        SelectionPressure(weight, [])
     {
         private readonly LocalizedString description = new("TEST_MICHE_ENERGY", identity);
 

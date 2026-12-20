@@ -18,6 +18,7 @@ public partial class EvolutionLab : Node
     private int generation;
     private string scenario = string.Empty;
     private string treatment = "combined";
+    private string dynamics = "both";
     private int target;
     private int interval;
     private bool inspectModifiers;
@@ -41,7 +42,12 @@ public partial class EvolutionLab : Node
             if (arguments.Length > 5)
                 treatment = arguments[5];
 
-            inspectModifiers = arguments.Length > 6 && arguments[6] == "--modifiers";
+            inspectModifiers = arguments.Contains("--modifiers");
+            foreach (var argument in arguments.Skip(6))
+            {
+                if (argument.StartsWith("--dynamics=", StringComparison.Ordinal))
+                    dynamics = argument["--dynamics=".Length..];
+            }
 
             if (scenario == "Calibration")
             {
@@ -143,7 +149,7 @@ public partial class EvolutionLab : Node
             var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake",
                 scenario is "NoHydrolysis" or "FadeNoHydrolysis",
                 scenario == "NoThermosynthesis" || IsSurfaceScenario(scenario), scenario == "NoPlume", fade,
-                treatment);
+                treatment, dynamics);
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
             if (inspectModifiers)
                 EvolutionModifierTelemetry.Write(SnapshotPath(), world, generation);
@@ -179,10 +185,14 @@ public partial class EvolutionLab : Node
 
     internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false,
         bool disableOrganicUptake = false, bool disableHydrolysis = false, bool disableThermosynthesis = false,
-        bool disablePlumes = false, bool useLegacyGlucoseDecay = false, string treatment = "combined")
+        bool disablePlumes = false, bool useLegacyGlucoseDecay = false, string treatment = "combined",
+        string dynamics = "both")
     {
         if (treatment is not ("reference" or "ammonia" or "founders" or "combined"))
             throw new ArgumentException("Unknown lab treatment", nameof(treatment));
+
+        if (dynamics is not ("p2a" or "migration" or "settling" or "both"))
+            throw new ArgumentException("Unknown population dynamics", nameof(dynamics));
 
         // Serial steps keep each worker independent of task scheduling. Match the explorer's application order.
         var global = new AutoEvoGlobalCache(world.WorldSettings, treatment is "reference" or "founders")
@@ -191,12 +201,15 @@ public partial class EvolutionLab : Node
             DisableOrganicUptake = disableOrganicUptake,
             DisableHydrolysis = disableHydrolysis,
             DisableThermosynthesis = disableThermosynthesis,
+            FractionalMigration = dynamics is "migration" or "both",
+            EcologicalSettling = dynamics is "settling" or "both",
         };
         var run = new AutoEvoRun(world, global, seed)
         {
             ExhaustivePreySearch = exhaustivePreySearch,
             TrackMemoryInfo = true,
             Accounting = new PopulationAccounting(),
+            DisablePlumes = disablePlumes,
         };
 
         while (!run.Finished)
@@ -210,7 +223,6 @@ public partial class EvolutionLab : Node
         results.RegisterNewSpeciesForSummary(world);
         results.Accounting?.CaptureNutrients(world);
         results.StorePreviousPopulations(world.Map);
-        results.ResourceUse.DisablePlumes = disablePlumes;
         results.ResourceUse.UseLegacyGlucoseDecay = useLegacyGlucoseDecay;
         world.OnTimePassed(1, results);
         run.ApplyAllResults(true);

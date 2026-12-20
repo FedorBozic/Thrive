@@ -25,9 +25,13 @@ Every Miche additionally contains a Selection Pressure further explained below.
 A Selection Pressure is a function that provides a fitness score to a species.
 Selection Pressures measure fitness in a specific attribute, eg, being able to
 osmoregulate or the ability to find food. Fitness Scores are arbitrary and
-specific to each pressure (With the exception that a score <= 0 means a pressure
-has been failed.) Therefore scores are always compared relative to another
-species via WeightedComparedScores. Each selection pressure contains a list of
+specific to each pressure. A species needs a positive, finite score to pass.
+For two passing scores, `WeightedComparedScores` returns
+`weight × log2(candidate / opponent)`. A doubling contributes one weight,
+a halving subtracts one weight and a tie contributes zero. A 1% advantage
+contributes about 0.0144 times the weight. This same comparison is used for
+mutation pruning, ranking and niche contests. It does not award resources.
+Each selection pressure contains a list of
 Mutation Strategies that are applied to try and increase the Pressure's score in
 the mutations.
 
@@ -51,14 +55,14 @@ predation.) This should be expanded to be much more dynamic in the future.
 #### Insert Step
 After the Miche Tree is generated, all of the species present in the patch are
 inserted one by one into the top of the tree. First the species gets a score
-from the Root Miche's Selection Pressure. If it failed the pressure (score <= 0)
+from the Root Miche's Selection Pressure. If it fails the pressure,
 it is pruned and does not continue down that branch. Otherwise it continues down
 the tree recursively, going to each child of the Miche and repeating the
 process. If a species reaches a leaf node without being pruned its scores on
 each Selection Pressure are compared relative to the Leaf Miche's current
-occupant. If with the weighted average the new species has a higher fitness than
-the occupant or there is no current occupant the new species becomes that Leaf
-Miches new occupant.
+occupant. A positive sum of weighted log ratios along the path displaces the
+occupant. An exact tie leaves the occupant in place. The first species to pass
+all pressures on an empty path occupies its leaf.
 
 #### Mutate Step
 After all of the species are inserted into the tree, a list of occupants from
@@ -73,10 +77,18 @@ holding a leaf must pass both the initial viability screen and competition with
 the residents and other candidates. Failed candidates give up their leaves and
 the patch is scored again.
 
-Ranking compares candidate pressure scores with the parent's. When the parent
-has no access, use `1 + score / (1 + score)`. This keeps ties finite and allows
-different levels of new access to compete. A lineage cannot hunt itself, so
-skip that target's mutation search.
+Pruning accepts ties. As before, the first change of access along the path
+accepts a gain or rejects a loss immediately. Ranking compares candidates
+with their parent. For a pressure the parent cannot pass, rank new access by
+`weight × score / (1 + score)`. Losing access gives the opposite margin
+and two failures tie. A lineage cannot hunt itself, so skip that target's
+mutation search.
+
+Light yield is glucose per unit of incident sunlight. Accumulate inputs and
+outputs adjusted for pigment efficiency in double precision before dividing.
+For a single photosystem, changing its rate changes throughput but leaves
+yield equal at every development stage. For a mixture, each pigment still
+contributes in proportion to its incident light.
 
 In crowded patches each parent explores up to six other prey branches per
 generation. One target is drawn uniformly. The remaining draws are without
@@ -112,7 +124,7 @@ slot tests increased aggression and, where needed, enough volume for a
 locally abundant, digestible prey type. This proposal rounds growth up to a
 quarter of ancestral volume, allows at most one doubling and charges normal
 size MP. Aggression can increase by 100 up to the existing behaviour limit.
-To reserve this slot, a trial cohort of five cells taken from the parent
+To reserve this slot, a trial cohort at a quarter of the parent's density
 must cover its cost on the selected prey after competing with the actual
 residents. The trial shares handling across prey without debiting the patch.
 The ordinary search can still produce mixed-diet hunters. All trials still
@@ -159,8 +171,8 @@ Eligible bacteria can add a chromatophore at half expression for its
 full acquisition cost or increase expression by half a unit if below one. A second
 proposal can also redirect up to half a unit of expression from inherited
 phototrophic machinery. This costs additional MP and leaves at least
-the minimum expression of the older systems. Both routes test a cohort
-of five taken from the same parent against the opening community without
+the minimum expression of the older systems. Both routes test a quarter
+of the same parent's local density, capped at one cell/µL, without
 settling withdrawals. The proposal with greatest support gets one slot
 in the existing shortlist, with the first proposal winning ties. Ordinary
 expression mutations remain available. The player editor and eukaryotic
@@ -211,16 +223,30 @@ Each accepted lineage needs a founding cohort from its parent in that patch.
 Admission for an organic specialist estimates the combined accessible
 dissolved and particulate diet when it wins either organic niche. Actual
 support still depends on uptake limits and competing claims.
-A parent retaining a niche normally contributes at most a quarter of its
-population. A wild parent with 10–19 cells may instead contribute five
-and keep at least five. The player retains the quarter limit.
+Wild microbe families divide the parent's standing concentration in cells/µL.
+Each winner's accessible diet must first cover a quarter of the parent's
+density divided by the number of provisional winners in its family.
+This inexpensive screen can restore a displaced occupant before competition.
+An integer estimate is kept for reporting and ordering only. The player
+retains the quarter limit and the existing integer rules.
+
+A parent retaining a niche contributes a quarter of its local concentration.
+If it lost every local niche, it contributes the entire concentration.
+Siblings divide the donation equally. Each must earn more energy than the
+cost of its actual share in competition with the other cohorts. Reject
+unfunded winners, restore the original occupants and repeat the allocation.
+When a retained parent cannot cover its own share, try transferring its
+entire concentration to the winning offspring once. Revert to the split if
+any successor fails the larger test. Only the final pass withdraws resources.
+This tests support for one selection interval. Neither outcome guarantees
+long-term coexistence.
 
 One locally novel light-dependent variant per patch may found a population
 without winning a niche. Try the first chromatophore proposal before the
 reserved pump, redox partner or first iron fixation proposal. The wild
-parent must retain a niche and at least five of its own cells, and no
-sibling can have won a niche. The variant takes exactly five cells and
-must support more than five in both a trial against residents and the final
+parent must retain a niche and no sibling can have won one. The variant
+takes a quarter of the parent's density up to one cell/µL. It must
+cover that concentration with a surplus in both a trial against residents and the final
 competition pass. A failed trial leaves no resource claim. The niche
 occupant keeps its position.
 
@@ -231,12 +257,6 @@ winning sibling blocks the split. There is still only one minority slot
 per patch. Rejections during the later population pass cannot trigger
 another retry.
 
-A displaced parent with viable successors contributes its whole local
-population. Siblings share the available cells as evenly as integer counts allow.
-If there are too few cells to give each at least five, prefer higher admission
-estimates, breaking ties by seeded mutation order. Founders must still support
-more than five individuals after competition. Failed cohorts release their cells
-for another allocation before the remaining unfunded candidates are rejected.
 The best same-stage successor of a globally displaced non-player parent can retain
 the parent ID as before. It retains the winning microbe's environmental
 tolerances along with its other traits.
@@ -361,9 +381,9 @@ When the world accepts a census, `HabitatBalance` uses the final food awards,
 surviving cohorts and their structural phosphorus quotas to estimate how many
 cells per microlitre the current community can sustain. It samples the diets
 before migration. The patch panel and population tooltip show the estimate
-for all species together. Integer cohorts determine founder selection
-and external population effects. A density below one cell per microlitre can represent a
-viable lineage.
+for all species together. Integer cohorts still mediate external population
+effects and player-directed migration. A density below one cell per microlitre
+can represent a viable lineage.
 
 `HabitatWater` balances daily iron, sulfide and phosphorus inputs against
 flushing, exchange, chemical losses and uptake. Transfer out of a vent is
@@ -429,7 +449,8 @@ biomass and separate census. A failed trial discards both the catch and its
 energy awards. Endosymbiosis keeps its separate host budget.
 
 The provisional exposure ceiling is one quarter of each opening census, rounded
-down. A kill yields 0.96 energy units per unit of structural biomass. For
+down. For a wild founding family use its split concentrations before rounding.
+A kill yields 0.96 energy units per unit of structural biomass. For
 non-bacterial targets the existing predation size factor estimates biomass.
 The gross energy estimate is therefore 0.24 per unit of standing biomass
 before rounding and handling. These are provisional game balance parameters.
@@ -598,20 +619,32 @@ enrichments. No single composition is known for the prebiotic ocean.
 
 ##### Fractional population density
 
-A microbe lineage has two local measures. The integer sample sizes the
-founder trials and budgets used for selection. Standing density in cells/µL
+A microbe lineage has two local measures. An integer sample tracks
+representatives through selection. Standing density in cells/µL
 is the sample times a species-specific conversion saved in each patch.
 Version 6 patch snapshots retain this factor across saves and history.
 Older snapshots start at one. Species result version 2 also stores the
 previous local densities for the editor.
 
-After splitting the opening sample between parent and founders, use the
-same concentration per member for each. Apply this factor once to the
-competitive weight, outside the strict fitness exponent. Remove hunted
-cells once from the opening concentration. Surviving density determines
-the mass, phosphorus quota and prey fractions of the local community.
-The existing per-sample intake limits, energy ledgers and organic reservoir
-remain in selection units.
+Apply the concentration per member once to competitive weight, outside the
+strict fitness exponent. When a wild microbe family divides, use concentration
+for every competitor's uptake and limit exposed prey to the smaller of
+concentration and available representatives. Represent each positive share with its density
+rounded up, with at least five representatives. A funded share keeps enough
+representatives to clear the numerical census after hunting. Use the actual
+energy award for renewal and weight releases to the organic reservoir by
+the concentration per representative. Remove hunted cells once from the
+opening concentration. Surviving density determines the mass, phosphorus
+quota and prey fractions of the local community. Other residents retain
+their demographic rules. Ordinary selection outside founding contests still
+uses per-sample intake limits. Wild dispersal trials and the additional
+ecological passes use the physical density of each competitor.
+
+The laboratory records `FoundingDensity` on the parent and all offspring
+of each such family. Their sum must match the parent's previous concentration,
+even when the number of representatives changes. A zero denotes full transfer.
+An absent value denotes ordinary integer accounting. Light innovation trial
+sizes and support are expressed in cells/µL.
 
 When the renewal calculation converges, allocate its support back to each
 lineage according to its own accepted food awards, including partial
@@ -622,12 +655,49 @@ without adding permanent support.
 
 For surviving concentration N and target K, an empty cohort stays empty.
 If K exceeds N, add `2N × (K − N) / (2N + K − N)`. If K is smaller,
-retain `K + (N − K) × (1 + deposit share) / 4`. These provisional rates
-apply once per Auto-Evo interval. The result changes the concentration per
-member of the selected sample. Player events then adjust density in
-proportion to changes in that sample.
+retain `K + (N − K) × (1 + deposit share) / 4`. The result changes the
+concentration per member of the selected sample. Player events then
+adjust density in proportion to changes in that sample.
 
-Moving a fraction of a sample removes that fraction of its concentration.
+##### Ecological settling
+
+After selection and before registering successors, `HabitatBalance.Refine`
+can run up to eight additional rounds of competition. Each round solves the
+coupled renewal calculation on temporary stocks. The surviving species then
+compete for the same food sources at the new densities, using the provisional
+throughput fractions. The first estimate uses the ordinary demographic
+step. Later rounds take the midpoint between the old and proposed densities
+to damp oscillations. The last diet goes through the ordinary world-time
+calculation once identities have settled.
+
+Skip extra rounds in patches with a surviving glucose consumer drawing on
+the finite pulse or with renewable support at or below the solver's absolute
+tolerance of 10⁻¹² cells/µL. They still participate in water transport. This
+keeps a one-time food pulse and the initial period of unsupported decline
+on the ordinary clock. Stop early after two successive passes with at most
+1% change in both support and local composition in every eligible patch.
+Composition change is the sum of absolute changes in lineage density divided
+by the larger community total. Reaching the pass limit leaves an approximation.
+
+Extra rounds change diet shares and concentration only. The original
+selection determines the integer census, births, deaths, food withdrawals
+and releases. Mutation, catch settlement, organic stocks, chemistry,
+migration and geological events each retain their original interval.
+An editor prediction without world advancement still uses a single census.
+
+##### Concentration transfers
+
+Wild microbes offer 10% of local density, even in a five-representative
+sample. The destination tests the delivered concentration against its
+pre-mutation residents. Require an arrival above 10⁻¹² cells/µL and enough
+energy to sustain it. On application the donor pays the smaller of the
+screened offer and 10% of its surviving concentration. An extinct source
+cannot send anything. Keep the donor's representatives at reduced density
+and assign the recipient a new sample based on the screened arrival, with
+the same five-representative minimum used for founding. Counts can increase
+without increasing total transferred concentration. A version 2 species
+migration stores the maximum departure. A zero limit denotes a count transfer.
+
 Natural dispersal uses the directed water delivery factor on arrival. For
 example, vent discharge spreads through a much larger area and only 0.001
 of the outgoing concentration reaches a neighbouring non-vent sample.
@@ -655,8 +725,8 @@ The sample then changes as follows.
   Apply the existing player adjustment, external effects and capped migration after
   selection. Arrivals contribute to growth from the following generation.
 
-Migration tests the proposed cohort against the destination's pre-mutation
-residents using the same competition rule. The destination must be able to
+Later stages and the laboratory's original migration control test a proposed
+integer cohort against the destination's residents. The destination must be able to
 support the entire arriving cohort. When the original group is too large,
 try the supported count again against the residents, then the minimum
 cohort if needed. A smaller group may lose its competitive share. Discard

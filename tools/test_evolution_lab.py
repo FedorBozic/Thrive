@@ -243,6 +243,15 @@ class PhosphorusTests(unittest.TestCase):
         self.assertEqual(3, row["live"])
         self.assertEqual(0, row["dom"] + row["pom"])
 
+    def test_dilute_migrants_carry_only_the_delivered_share_of_their_donors_phosphorus(self):
+        rows = {i: dict(selected=20 if i == 0 else 0, movement=0, removed=0) for i in (0, 1)}
+        move_cells(rows, {(0, 1): (5, 1)}, [], [dict(From=0, To=1, ID=1, Moved=5, DepartureLimit=0.01)], 1,
+                   [dict(From=0, To=1, ID=1, Before=0.1, Departed=0.01, Delivery=0.001)])
+        self.assertAlmostEqual(18, rows[0]["live"])
+        self.assertAlmostEqual(0.002, rows[1]["live"])
+        self.assertAlmostEqual(1.998, rows[0]["removed"])
+        self.assertAlmostEqual(0, rows[0]["movement"] + rows[1]["movement"])
+
     def test_moves_carry_the_selected_species_quota(self):
         rows = {i: dict(selected=20 if i == 0 else 0, movement=0) for i in (0, 1)}
         move_cells(rows, {(0, 1): (5, 0.75), (0, 2): (5, 0.25)}, [],
@@ -1303,6 +1312,25 @@ class LabTests(unittest.TestCase):
         self.assertEqual(row["biomassDominance"], 0)
         self.assertEqual(row["biomassErrors"], 0)
 
+    def test_fractional_dispersal_preserves_source_sample_and_checks_both_densities(self):
+        observation = sample(1, [10], [1, 1])
+        source, target = observation["Patches"]
+        source.update(Population={"1": 5}, Density={"1": 0.09})
+        target.update(Population={"1": 5}, Density={"1": 0.00001})
+        observation["Accounting"] = dict(
+            Budgets=[dict(Patch=0, Leaf=0, Available=5, Unused=0, Awards=[dict(ID=1, Energy=5, Founder=False)])],
+            Outcomes=[dict(Patch=0, ID=1, Founder=False, Energy=5, Cost=1, Population=5)],
+            Adjustments=[], Rejections=[],
+            Transfers=[dict(ID=1, From=0, To=1, Requested=5, Available=5, Moved=5, DepartureLimit=0.02)],
+            DensityTransfers=[dict(ID=1, From=0, To=1, Before=0.1, Previous=0, Departed=0.01, Arrived=0.00001,
+                                   Delivery=0.001)])
+        self.assertEqual(accounting_metrics(observation)["populationErrors"], 0)
+        source["Density"]["1"] = 0.1
+        self.assertGreater(accounting_metrics(observation)["populationErrors"], 0)
+        source["Density"]["1"] = 0.09
+        target["Density"]["1"] = 0.01
+        self.assertGreater(accounting_metrics(observation)["populationErrors"], 0)
+
     def test_player_adjustment_and_capped_transfer(self):
         observation = sample(1, [80], [1, 1])
         observation["Player"] = 1
@@ -1337,6 +1365,29 @@ class LabTests(unittest.TestCase):
         self.assertEqual(accounting_metrics(observation, previous)["energyErrors"], 1)
         density[0, 1] = 0.51
         self.assertEqual(accounting_metrics(observation, previous, previous_density=density)["energyErrors"], 1)
+
+    def test_fractional_split_conserves_density_and_requires_real_energy(self):
+        observation = sample(1, [5, 5], [1])
+        parent = dict(Patch=0, ID=1, Founder=False, Parent=None, Previous=6, Opening=5, Capacity=5,
+                      Eligible=True, Births=0, Deaths=0, Population=5, Energy=0.1, Cost=1, FoundingDensity=0.075)
+        child = dict(parent, ID=2, Parent=1, Founder=True, Previous=0, FoundingDensity=0.025, Energy=0.03)
+        awards = [dict(ID=r["ID"], Founder=r["Founder"], Energy=r["Energy"]) for r in (parent, child)]
+        observation["Accounting"] = dict(
+            DemographyVersion=1, Outcomes=[parent, child], Adjustments=[], Rejections=[], Transfers=[],
+            Budgets=[dict(Available=1, Patch=0, Unused=0.87, Awards=awards)])
+
+        def audit():
+            return accounting_metrics(observation, {(0, 1): 6}, previous_density={(0, 1): 0.1})
+
+        row = audit()
+        self.assertEqual(row["demographicErrors"] + row["energyErrors"] + row["populationErrors"], 0)
+        self.assertEqual(row["diluteSamples"], 2)
+        child["FoundingDensity"] = 0.04
+        self.assertGreater(audit()["energyErrors"], 0)
+        child["FoundingDensity"] = 0.02
+        self.assertGreater(audit()["demographicErrors"], 0)
+        del child["FoundingDensity"]
+        self.assertGreater(audit()["demographicErrors"], 0)
 
     def test_founding_and_survival_share_one_local_history(self):
         observation = sample(1, [30, 25], [1])

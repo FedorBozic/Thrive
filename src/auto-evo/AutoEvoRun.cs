@@ -210,6 +210,11 @@ public class AutoEvoRun
         init => results.Accounting = value;
     }
 
+    internal bool DisablePlumes
+    {
+        init => results.ResourceUse.DisablePlumes = value;
+    }
+
     protected RunParameters Parameters { get; }
 
     public static AutoEvoGlobalCache GetGlobalCache(AutoEvoRun? autoEvoRun, WorldGenerationSettings worldSettings)
@@ -499,7 +504,10 @@ public class AutoEvoRun
                 continue;
 
             steps.Enqueue(new MigrateSpecies(species, map, worldSettings, new SimulationCache(worldSettings),
-                WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoMigrateSpecies, species.ID)));
+                WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoMigrateSpecies, species.ID))
+            {
+                FractionalMigration = GlobalCache.FractionalMigration,
+            });
         }
 
         // End concurrent steps.
@@ -507,6 +515,12 @@ public class AutoEvoRun
         // Residents and successful candidates compete in the same allocation. Editor predictions have
         // no mutation search and continue to use their explicit replacement species.
         steps.Enqueue(new CalculatePopulation(autoEvoConfiguration, worldSettings, map, null, true));
+
+        if (GlobalCache.EcologicalSettling)
+        {
+            steps.Enqueue(new LambdaStep(result =>
+                result.ResourceUse.Habitat.Refine(Parameters.World, result, result.ResourceUse.DisablePlumes)));
+        }
 
         steps.Enqueue(new RegisterNewSpecies(Parameters.World, allSpecies));
 

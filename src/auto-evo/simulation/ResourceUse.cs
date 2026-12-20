@@ -37,10 +37,10 @@ internal sealed class ResourceUse
     // The older glucose fade experiments have their own intervention before selection.
     internal bool UseLegacyGlucoseDecay { get; set; }
 
-    public void RecordRelease(int patch, OrganicMatterFlux flux)
+    public void RecordRelease(int patch, OrganicMatterFlux flux, double scale = 1)
     {
         releases[patch] = releases.GetValueOrDefault(patch) +
-            new OrganicReservoir.Stock(flux.Dissolved, flux.Particulate);
+            new OrganicReservoir.Stock(flux.Dissolved * scale, flux.Particulate * scale);
     }
 
     public void Record(Patch patch, ResourceSupply supply, double energy, double ironEnergy = 0)

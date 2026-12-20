@@ -29,6 +29,15 @@ internal static class EvolutionTelemetry
             ReservoirMs = results?.ResourceUse.ReservoirMilliseconds ?? 0,
             HabitatMs = results?.ResourceUse.HabitatMilliseconds ?? 0,
             HabitatIterations = results?.ResourceUse.HabitatIterations ?? 0,
+            Settling = results == null ? null : new
+            {
+                results.ResourceUse.Habitat.ExtraPasses,
+                results.ResourceUse.Habitat.RefinedPatches,
+                results.ResourceUse.Habitat.Converged,
+                results.ResourceUse.Habitat.RenewalFailed,
+                results.ResourceUse.Habitat.MaximumChange,
+                results.ResourceUse.Habitat.RefinementMilliseconds,
+            },
             Reservoir = new
             {
                 Version = 4,

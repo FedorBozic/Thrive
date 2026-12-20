@@ -81,6 +81,8 @@ def simulate(folder, seed, config, godot):
                str(config["checkpoint"]), config["scenario"], config.get("treatment", "combined")]
     if config.get("modifiers"):
         command.append("--modifiers")
+    if config.get("dynamics"):
+        command.append("--dynamics=" + config["dynamics"])
     boundary = progress(folder)
     if boundary >= 0:
         with (folder / "resumes.txt").open("a", encoding="utf-8") as history:
@@ -104,6 +106,7 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--scenario", choices=SCENARIOS, default="Default")
     parser.add_argument("--treatment", choices=("reference", "ammonia", "founders", "combined"))
+    parser.add_argument("--dynamics", choices=("p2a", "migration", "settling", "both"))
     parser.add_argument("--checkpoint", type=int, default=10)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--background", action="store_true")
@@ -121,6 +124,8 @@ def main():
             parser.error("Modifier recording must be enabled when starting the experiment")
         if args.treatment is not None and args.treatment != config.get("treatment", "combined"):
             parser.error("Treatment is fixed by the original experiment")
+        if args.dynamics is not None and args.dynamics != config.get("dynamics", "p2a"):
+            parser.error("Population dynamics are fixed by the original experiment")
         if config["schema"] != 1:
             parser.error("Unsupported experiment format")
         if args.report_only:
@@ -140,6 +145,8 @@ def main():
             parser.error("Seed range exceeds signed 64 bits")
         if args.scenario == "Calibration" and args.treatment is not None:
             parser.error("Calibration runs a fixed matrix without mutation search")
+        if args.scenario == "Calibration" and args.dynamics is not None:
+            parser.error("Calibration does not run population dynamics")
         if args.modifiers and args.scenario == "Calibration":
             parser.error("Calibration has no evolving patch residents to inspect")
         config = dict(schema=1, scenario=args.scenario, treatment=args.treatment or "combined",
@@ -148,6 +155,8 @@ def main():
                       (6 if args.scenario == "Calibration" else 50), checkpoint=args.checkpoint)
         if args.modifiers:
             config["modifiers"] = True
+        if args.scenario != "Calibration":
+            config["dynamics"] = args.dynamics or "both"
     if min(args.workers, config["generations"], config["checkpoint"], config["worlds"]) < 1:
         parser.error("Worlds, generations, checkpoint and workers must be positive")
     if (output / "PAUSE").exists():
@@ -229,7 +238,7 @@ def selected_cells(initial, capacity, killed):
     return expected if expected >= 5 else 0
 
 
-def demographic_metrics(ledger, previous):
+def demographic_metrics(ledger, previous, previous_density=None):
     """Verify opening cohorts against local donors, before player adjustments and migrations."""
     counts = dict(demographicSteps=0, demographicErrors=0, births=0, deaths=0, founderCells=0,
                   capacity=0, aboveCapacity=0, vacantCapacity=0, ineligibleEnergy=0, limitedFounders=0)
@@ -238,6 +247,7 @@ def demographic_metrics(ledger, previous):
 
     counts.update(demographicSteps=1, limitedFounders=sum(r["InsufficientFounders"] for r in ledger["Rejections"]))
     donors, openings = {}, {}
+    concentrations, discrete = {}, set()
     for outcome in ledger["Outcomes"]:
         patch, parent = outcome["Patch"], outcome["Parent"]
         initial, capacity, amount = outcome["Opening"], outcome["Capacity"], outcome["Population"]
@@ -250,6 +260,16 @@ def demographic_metrics(ledger, previous):
             counts["founderCells"] += initial
             counts["demographicErrors"] += outcome["Previous"] != 0 or initial < 5
         openings[key] = openings.get(key, 0) + initial
+        density = outcome.get("FoundingDensity")
+        if density is None:
+            discrete.add(key)
+        else:
+            concentrations[key] = concentrations.get(key, 0.0) + density
+            counts["demographicErrors"] += (
+                not math.isfinite(density) or density < 0 or
+                initial != (max(5, math.ceil(density)) if density else 0) or
+                (parent is not None and (density <= 0 or amount <= 0 or
+                                         outcome["Energy"] * 1.00001 < density * outcome["Cost"])))
         counts["births"] += births
         counts["deaths"] += deaths
         counts["capacity"] += capacity
@@ -264,8 +284,16 @@ def demographic_metrics(ledger, previous):
             not 0 <= killed <= deaths or (births > 0 and deaths > killed) or
             outcome["Founder"] != (parent is not None) or
             (not outcome["Eligible"] and capacity != 0) or amount != expected)
+    # A wild founding family can change its numerical resolution. Reconcile its total
+    # concentration against the independent opening snapshot, including a displaced parent.
+    counts["demographicErrors"] += len(concentrations.keys() & discrete)
+    counts["demographicErrors"] += len(concentrations.keys() - donors.keys())
     counts["demographicErrors"] += sum(openings.get(k, 0) != donors.get(k, 0)
-                                       for k in openings.keys() | donors.keys())
+                                       for k in (openings.keys() | donors.keys()) - concentrations.keys())
+    if previous_density is not None:
+        counts["demographicErrors"] += sum(
+            not math.isclose(v, previous_density.get(k, 0), rel_tol=1e-9, abs_tol=1e-12)
+            for k, v in concentrations.items())
     if previous is not None:
         counts["demographicErrors"] += sum(previous.get(k, 0) != donors.get(k, 0)
                                            for k in previous.keys() | donors.keys())
@@ -374,8 +402,12 @@ def predation_metrics(ledger):
             encounters = exposed * (demand / (available + demand))
             expected = min(math.floor(encounters + 0.5), math.floor(demand / unit))
         energy = math.fsum(a["Energy"] for a in awards)
+        prey = outcome.get("Opening", 0)
+        density = outcome.get("FeedingDensity", outcome.get("FoundingDensity"))
+        if density is not None:
+            prey = min(prey, density)
         counts["predationErrors"] += (
-            not source["IsPrey"] or key in seen or exposed != outcome.get("Opening", 0) // 4 or
+            not source["IsPrey"] or key in seen or exposed != int(prey) // 4 or
             not 0 <= killed <= exposed or killed != expected or killed != outcome.get("Killed", 0) or
             killed > outcome.get("Deaths", 0) or demand < 0 or
             not math.isclose(unit, yield_per_mass * hunt["Biomass"], rel_tol=1e-5) or
@@ -609,6 +641,9 @@ def organic_metrics(ledger, patches=None):
                      ingestedMass=flux["Ingested"], grazingResidue=flux["GrazingResidue"], leakage=flux["Leakage"],
                      dissolved=flux["Dissolved"], particulate=flux["Particulate"],
                      organicRelease=flux["Dissolved"] + flux["Particulate"])
+        if row.get("FoundingDensity") is not None and opening:
+            scale = row["FoundingDensity"] / opening
+            parts = {k: v if k == "organicCohorts" else v * scale for k, v in parts.items()}
         for field, amount in parts.items():
             totals[field] += amount
         if patches is not None:
@@ -1039,17 +1074,20 @@ def nutrient_metrics(sample, previous_water, reservoirs):
                 not math.isclose(mass, sum(prices.values()) / sum(reference.values()), rel_tol=1e-6)):
             raise ValueError(f"Invalid nutrient costs for {key}")
         recruits, turnover = flux["Recruits"], flux["Replacements"]
-        row["recruits"] += recruits
-        row["replacements"] += turnover
+        scale = 1
+        if outcome.get("FoundingDensity") is not None and outcome["Opening"]:
+            scale = outcome["FoundingDensity"] / outcome["Opening"]
+        row["recruits"] += recruits * scale
+        row["replacements"] += turnover * scale
         # One reference growth window per division. Never transfer a fixer's surplus
         # to other cells or grant nitrogen just because a lineage carries nitrogenase.
         output = rate * interval
-        divisions = recruits + turnover
+        divisions = (recruits + turnover) * scale
         conversion = NUTRIENT_QUOTAS["N"] / reference["N"]
         row["fixationPotential"] += output * divisions * conversion
         row["selfSuppliedN"] += min(output, prices["N"]) * divisions * conversion
         for element, quota in NUTRIENT_QUOTAS.items():
-            cell = quota * prices[element] / reference[element]
+            cell = quota * prices[element] / reference[element] * scale
             row["living" + element] += cell * outcome["Opening"]
             row["recruit" + element] += cell * recruits
             row["replacement" + element] += cell * turnover
@@ -1200,7 +1238,8 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
     ledger = sample.get("Accounting")
     counts = dict(audited=0, sourcesChecked=0, overdrawn=0, energyErrors=0, populationErrors=0,
                   rejectedFounders=0, acceptedFounders=0, unusedEnergy=0, discardedEnergy=0, diluteSamples=0,
-                  moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0, **demographic_metrics(ledger, previous),
+                  moves=0, limitedMoves=0, preventedOverdraft=0, migrated=0,
+                  **demographic_metrics(ledger, previous, previous_density),
                   **competition_metrics(ledger), **resource_metrics(ledger), **predation_metrics(ledger),
                   **access_metrics(ledger), **organic_metrics(ledger, organic_patches))
     if not ledger:
@@ -1235,7 +1274,12 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
         # A five-member sample can stand for less than one cell/µL. Verify the exception
         # independently from the previous census, before splitting or migration.
         required = supported
-        if (supported == 5 and not result["Founder"] and received < supported * result["Cost"] and
+        density = result.get("FoundingDensity")
+        if (density is not None and supported == 5 + result.get("Killed", 0) and 0 < density < supported and
+                received < supported * result["Cost"]):
+            required = density
+            counts["diluteSamples"] += 1
+        elif (supported == 5 and not result["Founder"] and received < supported * result["Cost"] and
                 previous and previous.get(key, 0) > 0 and previous_density and key in previous_density):
             scale = previous_density[key] / previous[key]
             if 0 < scale < 1 and supported * scale * result["Cost"] <= received * 1.00001:
@@ -1251,6 +1295,7 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
         key = (change["Patch"], sample["Player"])
         counts["populationErrors"] += expected.get(key, 0) != change["Selected"]
         expected[key] = change["Adjusted"]
+    fractional = {}
     for move in ledger["Transfers"]:
         source, target = (move["From"], move["ID"]), (move["To"], move["ID"])
         moved = move["Moved"]
@@ -1258,9 +1303,33 @@ def accounting_metrics(sample, previous=None, organic_patches=None, previous_den
         counts["limitedMoves"] += moved < move["Requested"]
         counts["preventedOverdraft"] += move["Requested"] - moved
         counts["migrated"] += moved
-        counts["populationErrors"] += not 0 <= moved <= min(move["Available"], move["Requested"])
-        expected[source] = expected.get(source, 0) - moved
+        if move.get("DepartureLimit", 0) > 0:
+            # The donor's sample is reweighted. Only an occupied source may add new representatives.
+            counts["populationErrors"] += moved != (move["Requested"] if move["Available"] > 0 else 0)
+            if moved:
+                counts["populationErrors"] += (source in fractional or
+                                               move["Available"] != expected.get(source, 0))
+                fractional[source] = (target, move["DepartureLimit"])
+        else:
+            counts["populationErrors"] += not 0 <= moved <= min(move["Available"], move["Requested"])
+            expected[source] = expected.get(source, 0) - moved
         expected[target] = expected.get(target, 0) + moved
+    if fractional:
+        observed_density = {(p["ID"], int(k)): n for p in sample["Patches"] for k, n in p["Density"].items()}
+        for row in ledger["DensityTransfers"]:
+            source = (row["From"], row["ID"])
+            if source not in fractional:
+                continue
+            target, limit = fractional.pop(source)
+            sent = min(limit, row["Before"] * 0.1)
+            arrived = sent * row["Delivery"]
+            counts["populationErrors"] += (
+                target[0] != row["To"] or not 0 < row["Delivery"] <= 1 or not sent > 0 or
+                not math.isclose(row["Departed"], sent, abs_tol=1e-12) or
+                not math.isclose(row["Arrived"], arrived, abs_tol=1e-12) or
+                not math.isclose(observed_density.get(source, 0), row["Before"] - sent, abs_tol=1e-12) or
+                not math.isclose(observed_density.get(target, 0), row["Previous"] + arrived, abs_tol=1e-12))
+        counts["populationErrors"] += len(fractional)
     observed = {(p["ID"], int(k)): n for p in sample["Patches"] for k, n in p["Population"].items()}
     counts["populationErrors"] += sum(expected.get(k, 0) != observed.get(k, 0) or expected.get(k, 0) < 0
                                       for k in expected.keys() | observed.keys())
@@ -2134,9 +2203,8 @@ def report(output, config):
                         organic_writer.writeheader()
                     organic_writer.writerow(entry)
             previous_local = {(p["ID"], int(k)): n for p in sample["Patches"] for k, n in p["Population"].items()}
-            # Only a patch with positive recurring support can retain an affordable dilute sample.
+            # A founding family or a new arrival can precede the first renewable assessment.
             previous_density = {(p["ID"], int(k)): n for p in sample["Patches"]
-                                if p.get("Support", {}).get("Density", 0) > 0
                                 for k, n in p.get("Density", {}).items()}
             rows.append(row)
         if not rows:

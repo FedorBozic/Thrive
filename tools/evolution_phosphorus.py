@@ -119,7 +119,7 @@ def local_budget(stock, nutrient, mineral, reservoir, rates, soluble, scenario):
                 movement=0.0, removed=0.0), mobile
 
 
-def move_cells(rows, cohorts, adjustments, transfers, player):
+def move_cells(rows, cohorts, adjustments, transfers, player, density_transfers=()):
     """Carry a species' share of selected biomass through adjustments and migration."""
     cells = {}
     for (patch, species), (count, weight) in cohorts.items():
@@ -133,12 +133,24 @@ def move_cells(rows, cohorts, adjustments, transfers, player):
         removed = held * portion(max(0, count - change["Adjusted"]), count)
         cells[patch, player] = [change["Adjusted"], held - removed]
         rows[patch]["removed"] += removed
+    concentrations = {(m["From"], m["To"], m["ID"]): m for m in density_transfers}
     for move in transfers:
         src, dst, species = move["From"], move["To"], move["ID"]
         count, held = cells.get((src, species), (0, 0))
         moved = move["Moved"]
-        amount = held * portion(moved, count)
-        cells[src, species] = [count - moved, held - amount]
+        if move.get("DepartureLimit", 0) > 0:
+            if not moved:
+                continue
+            # A new sample can have as many representatives as its donor. Tag only
+            # the departing share and remove the undelivered part from the sampled water.
+            route = concentrations[src, dst, species]
+            departed = held * portion(route["Departed"], route["Before"])
+            amount = departed * route["Delivery"]
+            rows[src]["removed"] += departed - amount
+            cells[src, species] = [count, held - departed]
+        else:
+            amount = held * portion(moved, count)
+            cells[src, species] = [count - moved, held - amount]
         target = cells.setdefault((dst, species), [0, 0])
         target[0] += moved
         target[1] += amount
@@ -157,6 +169,8 @@ def cohort_weights(accounting):
     for r in accounting["Outcomes"]:
         i, species, count = r["Patch"], r["ID"], r["Population"]
         weight = prices[i, species, r["Founder"]] * count
+        if r.get("FoundingDensity") is not None and r["Opening"]:
+            weight *= r["FoundingDensity"] / r["Opening"]
         totals[i] = totals.get(i, 0) + weight
         cohort = selected.setdefault((i, species), [0, 0])
         cohort[0] += count
@@ -252,7 +266,8 @@ class PhosphorusLedger:
             rows, mobile = {}, {}
             for i, n in nutrients.items():
                 rows[i], mobile[i] = local_budget(opening[i], n, minerals[i], reservoirs[i], rates, soluble, scenario)
-            move_cells(rows, cohorts, accounting["Adjustments"], accounting["Transfers"], sample["Player"])
+            move_cells(rows, cohorts, accounting["Adjustments"], accounting["Transfers"], sample["Player"],
+                       accounting.get("DensityTransfers", ()))
             next_stocks[name] = settle(rows, opening, mobile, links, fractions, minerals)
             for i, row in rows.items():
                 records.append(dict(seed=sample["Seed"], generation=sample["Generation"], patch=i,

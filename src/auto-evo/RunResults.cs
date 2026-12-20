@@ -759,6 +759,13 @@ public class RunResults : IArchivable
                 {
                     populationResults.TryGetValue(migration.To, out var populationsTo);
 
+                    if (migration.DepartureLimit > 0)
+                    {
+                        // The donor's sample is reweighted. Only the recipient needs new representatives.
+                        populationResults[migration.To] = populationsTo + migration.Population;
+                        continue;
+                    }
+
                     // In the case the population is lower than migration, we assume as much population moves
                     // as possible. This is possible to happen because this code can be called after the population
                     // numbers have been calculated meaning that migrations that use *previous* step population
@@ -1131,7 +1138,9 @@ public class RunResults : IArchivable
                     {
                         builder.Append("  ");
                         builder.Append(new LocalizedString("RUN_RESULT_BY_SENDING_POPULATION",
-                            spreadEntry.To.VisibleName, spreadEntry.Population,
+                            spreadEntry.To.VisibleName, spreadEntry.DepartureLimit > 0 ?
+                                MicrobePopulation.Density(ProjectedDeparture(entry.Species, spreadEntry)) :
+                                spreadEntry.Population,
                             spreadEntry.From.VisibleName));
                     }
                     else
@@ -1602,8 +1611,21 @@ public class RunResults : IArchivable
             {
                 var available = Math.Max(0, remaining.GetValueOrDefault(move.From));
                 var requested = move.Population;
-                move.Population = Math.Clamp(requested, 0, available);
-                remaining[move.From] = available - move.Population;
+                if (move.DepartureLimit > 0)
+                {
+                    // A surviving donor can fund one fractional transfer. Reserve its source
+                    // here, then determine the exact density once local renewal has settled.
+                    if (available == 0)
+                        move.Population = 0;
+
+                    remaining[move.From] = 0;
+                }
+                else
+                {
+                    move.Population = Math.Clamp(requested, 0, available);
+                    remaining[move.From] = available - move.Population;
+                }
+
                 Accounting?.Transfers.Add(new
                 {
                     species.ID,
@@ -1612,6 +1634,7 @@ public class RunResults : IArchivable
                     Available = available,
                     Requested = requested,
                     Moved = move.Population,
+                    move.DepartureLimit,
                 });
             }
 
@@ -1654,7 +1677,26 @@ public class RunResults : IArchivable
             // Only natural dispersal uses the same delivery factor as the local water model.
             double delivery = species is MicrobeSpecies ? HabitatWater.Delivery(from.BiomeType, to.BiomeType) : 1;
             double before = from.GetSpeciesDensity(species);
-            from.MovePopulationTo(to, species, spreadEntry.Population, delivery);
+            double previous = to.GetSpeciesDensity(species);
+            if (spreadEntry.DepartureLimit > 0)
+            {
+                double sent = spreadEntry.Departure(before);
+                if (sent <= 0 || spreadEntry.Population <= 0 || from == to)
+                    continue;
+
+                long destination = to.GetSpeciesSimulationPopulation(species) + spreadEntry.Population;
+                if (!to.UpdateSpeciesSimulationPopulation(species, destination))
+                    to.AddSpecies(species, destination);
+
+                from.CurrentSnapshot.DensityScale[species] = (before - sent) /
+                    from.GetSpeciesSimulationPopulation(species);
+                to.CurrentSnapshot.DensityScale[species] = (previous + sent * delivery) / destination;
+            }
+            else
+            {
+                from.MovePopulationTo(to, species, spreadEntry.Population, delivery);
+            }
+
             if (accounting != null && species is MicrobeSpecies)
             {
                 double departed = before - from.GetSpeciesDensity(species);
@@ -1665,6 +1707,9 @@ public class RunResults : IArchivable
                     To = to.ID,
                     Departed = departed,
                     Arrived = departed * delivery,
+                    Before = before,
+                    Previous = previous,
+                    Delivery = delivery,
                 });
             }
         }
@@ -1778,6 +1823,14 @@ public class RunResults : IArchivable
         }
     }
 
+    private double ProjectedDeparture(Species species, SpeciesMigration move)
+    {
+        var scale = ResourceUse.Habitat.Scale(move.From, species);
+        return move.DepartureLimit > 0 ?
+            move.Departure(results[species].NewPopulationInPatches.GetValueOrDefault(move.From) * scale) :
+            move.Population * scale;
+    }
+
     private double ProjectedDensity(Species species, Patch patch, long finalPopulation)
     {
         if (finalPopulation <= 0)
@@ -1786,11 +1839,14 @@ public class RunResults : IArchivable
         double arrivals = 0;
         foreach (var move in results[species].SpreadToPatches)
         {
+            if (move.From == patch && move.DepartureLimit > 0)
+                arrivals -= ProjectedDeparture(species, move);
+
             if (move.To != patch)
                 continue;
 
             finalPopulation -= move.Population;
-            arrivals += move.Population * ResourceUse.Habitat.Scale(move.From, species) *
+            arrivals += ProjectedDeparture(species, move) *
                 HabitatWater.Delivery(move.From.BiomeType, patch.BiomeType);
         }
 
@@ -1809,7 +1865,7 @@ public class RunResults : IArchivable
 
         foreach (var entry in speciesResult.SpreadToPatches)
         {
-            if (entry.From == targetPatch)
+            if (entry.From == targetPatch && entry.DepartureLimit <= 0)
             {
                 totalPopulation -= entry.Population;
             }

@@ -1,5 +1,6 @@
 ﻿namespace AutoEvo;
 
+using System;
 using System.Collections.Generic;
 using SharedBase.Archive;
 
@@ -45,31 +46,24 @@ public abstract class SelectionPressure : IArchivable
     }
 
     /// <summary>
-    ///   Calculates the relative difference between the old and new scores
+    ///   Weighted change in fitness, in doublings. Opposite fold changes cancel and small
+    ///   differences near a tie contribute proportionally little to the path total.
     /// </summary>
     public float WeightedComparedScores(float newScore, float oldScore)
     {
-        if (newScore <= 0)
-        {
-            return -1;
-        }
+        if (newScore == oldScore)
+            return 0;
 
-        if (oldScore == 0)
-        {
-            return newScore > 0 ? Weight : 0;
-        }
+        // Gaining or losing access is handled separately during pruning. Ranking still needs
+        // a finite margin when the parent lacks a pathway, even for very large scores.
+        if (!HasAccess(newScore))
+            return HasAccess(oldScore) ? -Weight * (oldScore / (1 + oldScore)) : 0;
 
-        if (newScore > oldScore)
-        {
-            return newScore / oldScore * Weight;
-        }
+        if (!HasAccess(oldScore))
+            return Weight * (newScore / (1 + newScore));
 
-        if (oldScore > newScore)
-        {
-            return -(oldScore / newScore) * Weight;
-        }
-
-        return 0;
+        // Divide in double precision to cover the full range of positive float scores.
+        return (float)(Weight * Math.Log2((double)newScore / oldScore));
     }
 
     /// <summary>
@@ -95,6 +89,11 @@ public abstract class SelectionPressure : IArchivable
     public override string ToString()
     {
         return Name.ToString();
+    }
+
+    internal static bool HasAccess(float score)
+    {
+        return score > 0 && float.IsFinite(score);
     }
 
     protected virtual void ReadBasePropertiesFromArchive(ISArchiveReader reader, ushort version)

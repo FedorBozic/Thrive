@@ -38,6 +38,8 @@ public class MigrateSpecies : IRunStep
 
     public bool CanRunConcurrently => true;
 
+    internal bool FractionalMigration { get; init; } = true;
+
     public bool RunStep(RunResults results)
     {
         // Player has a separate GUI to control their migrations purposefully so auto-evo doesn't do it automatically
@@ -78,8 +80,11 @@ public class MigrateSpecies : IRunStep
 
             var population = patch.GetSpeciesSimulationPopulation(species);
 
-            if (population < Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION)
+            if (FractionalMigration && species is MicrobeSpecies ?
+                patch.GetSpeciesDensity(species) <= 0 : population < Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION)
+            {
                 continue;
+            }
 
             // First try all empty neighbor patches in random order
             shuffledNeighbours.Clear();
@@ -134,14 +139,33 @@ public class MigrateSpecies : IRunStep
             // generation was just processing the patch and ended up modifying it
             var targetMiche = results.GetReadOnlyMicheForPatch(target);
 
-            // Calculate random amount of population to send
-            var moveAmount = (long)random.Next(population * Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION,
-                population * Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
+            bool strict = worldSettings.AutoEvoConfiguration.StrictNicheCompetition;
+            double delivery = HabitatWater.Delivery(patch.BiomeType, target.BiomeType);
+            double departure = 0;
+            double support = 0;
+            long moveAmount;
+            long supported;
+            long accepted;
+            if (FractionalMigration && species is MicrobeSpecies)
+            {
+                departure = patch.GetSpeciesDensity(species) * SpeciesMigration.DispersalFraction;
+                double arrival = departure * delivery;
+                support = competition.ArrivalSupport(species, arrival, target, targetMiche, cache, strict);
+                moveAmount = PopulationDynamics.RepresentativeSample(arrival);
+                supported = PopulationDynamics.RepresentativeSample(support);
 
-            long accepted = competition.SizeMigration(species, moveAmount, target, targetMiche, cache,
-                worldSettings.AutoEvoConfiguration.StrictNicheCompetition, out long supported,
-                species is MicrobeSpecies ?
-                    patch.DensityPerMember(species) * HabitatWater.Delivery(patch.BiomeType, target.BiomeType) : 1);
+                // Ignore concentrations below the absolute tolerance of the renewal calculation.
+                accepted = arrival > 1e-12 && support >= arrival ? moveAmount : 0;
+            }
+            else
+            {
+                // Legacy microbe control and later stages still select a random number of individuals.
+                moveAmount = (long)random.Next(population * Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION,
+                    population * Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
+                accepted = competition.SizeMigration(species, moveAmount, target, targetMiche, cache,
+                    strict, out supported, species is MicrobeSpecies ? patch.DensityPerMember(species) * delivery : 1);
+            }
+
             if (results.Accounting is { } accounting)
             {
                 lock (accounting.DispersalTrials)
@@ -154,6 +178,8 @@ public class MigrateSpecies : IRunStep
                         Count = moveAmount,
                         Supported = supported,
                         Accepted = accepted,
+                        ArrivalDensity = departure * delivery,
+                        SupportedDensity = support,
                         Tolerance = species is MicrobeSpecies cell ?
                             MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(cell, target.Biome) :
                             (double?)null,
@@ -167,7 +193,10 @@ public class MigrateSpecies : IRunStep
 
             if (accepted > 0)
             {
-                results.AddMigrationResultForSpecies(species, new SpeciesMigration(patch, target, accepted));
+                results.AddMigrationResultForSpecies(species, new SpeciesMigration(patch, target, accepted)
+                {
+                    DepartureLimit = departure,
+                });
                 usedTargets.Add(target);
 
                 // Only one migration per patch

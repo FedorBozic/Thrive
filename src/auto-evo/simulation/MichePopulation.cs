@@ -54,25 +54,7 @@ public static class MichePopulation
     public static int CalculatePopulationInPatch(Species species, Miche miche,
         Patch patch, SimulationCache cache)
     {
-        // This assumes that only leaf nodes have energy, but the way Selection Pressures are designed
-        // this is a reasonable assumption
-        var leafNodes = new List<Miche>();
-        miche.GetLeafNodes(leafNodes, x => x.Occupant == species);
-
-        // Both organic leaves share the same survival pressures. Winning either can support
-        // a mixed diet, just as in the actual allocation. Count each accessible source once.
-        if (leafNodes.Any(x => x.Pressure is DissolvedOrganicPressure or ParticulateOrganicPressure))
-        {
-            miche.GetLeafNodes(leafNodes, x => x.Occupant != species &&
-                x.Pressure is DissolvedOrganicPressure or ParticulateOrganicPressure &&
-                cache.GetPressureScore(x.Pressure, patch, species) > 0);
-        }
-
-        var individualCost = CalculateIndividualCost(species, patch.Biome, cache);
-
-        var available = leafNodes.Sum(x =>
-            ResourceSupply.Read(x.Pressure, patch, cache).AccessibleEnergy(species, patch, cache));
-        return (int)Math.Min(int.MaxValue, PopulationDynamics.Capacity(available, individualCost));
+        return CalculatePopulationInPatch(species, miche, patch, cache, out _);
     }
 
     /// <summary>
@@ -113,6 +95,31 @@ public static class MichePopulation
         float mass = species is MicrobeSpecies microbe ? microbe.BiomassPerCell :
             species.GetPredationTargetSizeFactor();
         return cost + (float)((rates.Turnover + rates.Leakage) * ResourceSupply.EnergyPerBiomass * mass);
+    }
+
+    internal static int CalculatePopulationInPatch(Species species, Miche miche, Patch patch, SimulationCache cache,
+        out double support)
+    {
+        // This assumes that only leaf nodes have energy, but the way Selection Pressures are designed
+        // this is a reasonable assumption
+        var leafNodes = new List<Miche>();
+        miche.GetLeafNodes(leafNodes, x => x.Occupant == species);
+
+        // Both organic leaves share the same survival pressures. Winning either can support
+        // a mixed diet, just as in the actual allocation. Count each accessible source once.
+        if (leafNodes.Any(x => x.Pressure is DissolvedOrganicPressure or ParticulateOrganicPressure))
+        {
+            miche.GetLeafNodes(leafNodes, x => x.Occupant != species &&
+                x.Pressure is DissolvedOrganicPressure or ParticulateOrganicPressure &&
+                cache.GetPressureScore(x.Pressure, patch, species) > 0);
+        }
+
+        var individualCost = CalculateIndividualCost(species, patch.Biome, cache);
+
+        var available = leafNodes.Sum(x =>
+            ResourceSupply.Read(x.Pressure, patch, cache).AccessibleEnergy(species, patch, cache));
+        support = PopulationDynamics.Support(available, individualCost);
+        return (int)Math.Min(int.MaxValue, PopulationDynamics.Capacity(available, individualCost));
     }
 
     /// <summary>
@@ -252,7 +259,10 @@ public static class MichePopulation
             return;
         }
 
-        // Each failed pass removes at least one candidate. Only the final allocation is committed.
+        // Each retry removes a candidate or tests a retained parent's replacement once.
+        // Only the final allocation is committed.
+        workMemory.Replacements.Clear();
+        workMemory.TriedReplacement.Clear();
         var sourceStart = populations.Accounting?.Sources.Count ?? 0;
         var competition = workMemory.Competition;
         bool strict = simulationConfiguration.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
@@ -274,7 +284,7 @@ public static class MichePopulation
             }
 
             if (!workMemory.FirstStep || workMemory.Founders.Count == 0 ||
-                !RemoveFailedFounders(populations, patch, workMemory, cache))
+                !ReconsiderFounders(populations, patch, workMemory, cache))
             {
                 break;
             }
@@ -287,6 +297,17 @@ public static class MichePopulation
                 workMemory.Energy[species] = 0;
                 if (trackEnergy && populations.SpeciesHasResults(species))
                     populations.GetPatchEnergyResults(species).Remove(patch);
+            }
+        }
+
+        // A replaced parent cannot keep a stale niche and force its successor to become a
+        // separate species. The child still has to earn that particular niche next generation.
+        foreach (var leaf in workMemory.LeafNodes)
+        {
+            if (leaf.Occupant != null && workMemory.Replacements.Contains(leaf.Occupant))
+            {
+                workMemory.Occupants.Remove(leaf.Occupant);
+                leaf.Occupant = null;
             }
         }
 
@@ -429,6 +450,7 @@ public static class MichePopulation
         }
 
         memory.Opening.Clear();
+        memory.Competition.FoundingDensities.Clear();
         foreach (var species in memory.Species)
         {
             if (!memory.Founders.Contains(species))
@@ -438,12 +460,13 @@ public static class MichePopulation
         memory.FounderIndices.Clear();
         memory.Parents.Clear();
         if (memory.Founders.Count > 0)
-            AllocateFounders(results.GetPossibleSpeciesList(), memory);
+            AllocateFounders(results.GetPossibleSpeciesList(), patch, memory);
     }
 
-    private static void AllocateFounders(List<RunResults.PossibleSpecies> candidates, WorkingMemory memory)
+    private static void AllocateFounders(List<RunResults.PossibleSpecies> candidates, Patch patch, WorkingMemory memory)
     {
         memory.Families.Clear();
+        memory.SiblingDensity.Clear();
         memory.FoundingOrder.Clear();
         for (int i = 0; i < candidates.Count; ++i)
         {
@@ -465,13 +488,13 @@ public static class MichePopulation
             // its niche. It has no siblings in this patch and no exclusive food.
             if (candidate.Minority)
             {
-                const int minimum = Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
                 var donor = candidate.ParentSpecies;
-                if (!donor.PlayerSpecies && memory.Occupants.Contains(donor) &&
-                    memory.Opening.GetValueOrDefault(donor) >= 2 * minimum)
+                if (!donor.PlayerSpecies && memory.Occupants.Contains(donor) && memory.Opening.ContainsKey(donor))
                 {
-                    memory.Opening[donor] -= minimum;
-                    memory.Opening[species] = minimum;
+                    double density = memory.Opening[donor] * patch.DensityPerMember(donor);
+                    double split = PopulationDynamics.MinorityDensity(density);
+                    memory.Competition.SetFoundingDensity(donor, density - split);
+                    memory.Competition.SetFoundingDensity(species, split);
                 }
 
                 continue;
@@ -486,9 +509,7 @@ public static class MichePopulation
             var parent = candidate.ParentSpecies;
             if (!memory.Families.TryGetValue(parent, out var family))
             {
-                // An established parent normally buds off a quarter. In small wild populations
-                // allow one viable split if both sides can retain the minimum cohort.
-                // If displaced entirely, its successors inherit the whole local population between them.
+                // The player and later stages retain their existing integer allocation rules.
                 long available = memory.Opening.GetValueOrDefault(parent);
                 if (parent.PlayerSpecies || memory.Occupants.Contains(parent))
                 {
@@ -514,6 +535,26 @@ public static class MichePopulation
             var candidate = candidates[index];
             var parent = candidate.ParentSpecies;
             var family = memory.Families[parent];
+            if (parent is MicrobeSpecies { PlayerSpecies: false })
+            {
+                if (!memory.Opening.ContainsKey(parent))
+                    continue;
+
+                // Divide the concentration once, before choosing numerical representatives.
+                // A displaced parent leaves all its local cells to the winning siblings.
+                if (!memory.Competition.FoundingDensities.ContainsKey(parent))
+                {
+                    double density = memory.Opening[parent] * patch.DensityPerMember(parent);
+                    double donated = memory.Occupants.Contains(parent) && !memory.Replacements.Contains(parent) ?
+                        density / 4 : density;
+                    memory.Competition.SetFoundingDensity(parent, density - donated);
+                    memory.SiblingDensity[parent] = donated / family.Count;
+                }
+
+                memory.Competition.SetFoundingDensity(candidate.Species, memory.SiblingDensity[parent]);
+                continue;
+            }
+
             long viable = Math.Min(family.Count, family.Remaining / Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION);
             if (viable < 1)
                 continue;
@@ -525,13 +566,49 @@ public static class MichePopulation
         }
     }
 
-    private static bool RemoveFailedFounders(RunResults results, Patch patch, WorkingMemory memory,
+    private static bool ReconsiderFounders(RunResults results, Patch patch, WorkingMemory memory,
         SimulationCache cache)
     {
+        var densities = memory.Competition.FoundingDensities;
+
+        // If a whole-family transfer failed, go back to the original split before discarding
+        // a viable daughter. Recheck other families too, as their food shares may have changed.
+        foreach (var (child, parent) in memory.Parents)
+        {
+            if (memory.Replacements.Contains(parent) &&
+                !CanFund(child, densities.GetValueOrDefault(child), true))
+            {
+                memory.Replacements.Remove(parent);
+                return true;
+            }
+        }
+
         // If an allocated sibling fails competition, retry before rejecting siblings still
         // waiting for a cohort. Restoring an occupant can also change the available donor pool.
-        return RemoveFailedFounders(results, patch, memory, cache, true) ||
-            RemoveFailedFounders(results, patch, memory, cache, false);
+        if (RemoveFailedFounders(results, patch, memory, cache, true) ||
+            RemoveFailedFounders(results, patch, memory, cache, false))
+        {
+            return true;
+        }
+
+        foreach (var parent in memory.Families.Keys)
+        {
+            if (densities.TryGetValue(parent, out double retained) && retained > 0 &&
+                !CanFund(parent, retained, false) && memory.TriedReplacement.Add(parent))
+            {
+                memory.Replacements.Add(parent);
+                return true;
+            }
+        }
+
+        return false;
+
+        bool CanFund(Species species, double density, bool requireGrowth)
+        {
+            float cost = CalculateIndividualCost(species, patch.Biome, cache);
+            double support = PopulationDynamics.Support(memory.Energy[species], cost);
+            return density > 0 && (requireGrowth ? support > density : support >= density);
+        }
     }
 
     private static bool RemoveFailedFounders(RunResults results, Patch patch, WorkingMemory memory,
@@ -548,7 +625,9 @@ public static class MichePopulation
 
             var cost = CalculateIndividualCost(species, patch.Biome, cache);
             var population = PopulationDynamics.Capacity(memory.Energy[species], cost);
-            if (population > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION &&
+            bool continuous = memory.Competition.FoundingDensities.TryGetValue(species, out double density);
+            if (continuous ? density > 0 && PopulationDynamics.Support(memory.Energy[species], cost) > density :
+                population > Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION &&
                 PopulationDynamics.Advance(memory.Opening[species], population,
                     memory.Competition.Kills.GetValueOrDefault(species)) > 0)
             {
@@ -577,6 +656,8 @@ public static class MichePopulation
                 Parent = candidate.ParentSpecies.ID,
                 Population = population,
                 InsufficientFounders = !hasCohort,
+                TrialDensity = density,
+                Support = PopulationDynamics.Support(memory.Energy[species], cost),
             });
             candidates.RemoveAt(i);
             memory.Species.Remove(species);
@@ -602,10 +683,18 @@ public static class MichePopulation
             long opening = memory.Opening[species];
             bool eligible = opening > 0 && energy > 0;
             bool founder = memory.FounderIndices.TryGetValue(species, out int index);
-            long capacity = founder ? PopulationDynamics.Capacity(energy, individualCost) :
+            long killed = memory.Competition.Kills.GetValueOrDefault(species);
+            bool continuous = memory.Competition.FoundingDensities.TryGetValue(species, out double density);
+            long capacity = founder || continuous ? PopulationDynamics.Capacity(energy, individualCost) :
                 PopulationDynamics.ResidentCapacity(energy, individualCost, patch.DensityPerMember(species),
                     patch.CurrentSnapshot.Support.Density);
-            long killed = memory.Competition.Kills.GetValueOrDefault(species);
+            if (continuous && density > 0 && PopulationDynamics.Support(energy, individualCost) >= density)
+            {
+                // A funded fractional cohort needs enough representatives to survive the
+                // integer census. Never count this sampling floor as renewable energy.
+                capacity = Math.Max(capacity, Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION + killed);
+            }
+
             long population = PopulationDynamics.Advance(opening, capacity, killed);
 
             if (trackEnergy)
@@ -614,16 +703,19 @@ public static class MichePopulation
             var flux = OrganicMatterFlux.Estimate(opening, capacity, killed,
                 species is MicrobeSpecies cell ? cell.BiomassPerCell : species.GetPredationTargetSizeFactor(),
                 OrganicMatterFlux.Reference);
-            populations.ResourceUse.RecordRelease(patch.ID, flux);
+
+            // The extra representatives of a dilute split cannot create detritus or leakage.
+            double materialScale = continuous && opening > 0 ? density / opening : 1;
+            populations.ResourceUse.RecordRelease(patch.ID, flux, materialScale);
             if (population > 0 && species is MicrobeSpecies)
             {
                 double quota = 0.000015 * species.TotalReproductionCost[Compound.Phosphates] /
                     (Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES + 1);
                 if (quota > 0)
                 {
-                    // Splitting partitions the parent's concentration in exactly the same ratio as its sample.
                     var donor = founder ? candidates[index].ParentSpecies : species;
-                    double surviving = (opening - killed) * patch.DensityPerMember(donor);
+                    double scale = continuous ? materialScale : patch.DensityPerMember(donor);
+                    double surviving = (opening - killed) * scale;
                     memory.Survivors[species] = new HabitatBalance.Cohort(population, flux.UnitMass, quota,
                         energy, individualCost > 0 ? energy / (double)individualCost : 0, surviving);
                 }
@@ -634,7 +726,8 @@ public static class MichePopulation
                 founder ? 0 : populations.GetPopulationInPatch(species, patch), opening, eligible, capacity,
                 population, memory.Occupants.Contains(species), killed, flux,
                 species is MicrobeSpecies { IsBacteria: true } bacterium ? bacterium.Morphology.OrganicShare : 0,
-                species is MicrobeSpecies { IsBacteria: true } producer ? producer.Morphology.HydrolaseShare : 0));
+                species is MicrobeSpecies { IsBacteria: true } producer ? producer.Morphology.HydrolaseShare : 0,
+                continuous ? density : null, memory.Competition.FeedingDensity(species, opening, patch)));
 
             // Registration assigns this population once, either to a new ID or to a displaced parent.
             if (founder)
@@ -666,6 +759,9 @@ public static class MichePopulation
         public readonly List<(ResourceSupply Source, double Energy, double IronEnergy)> Withdrawals = new();
         public readonly Dictionary<Species, Species> Parents = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Species, int> FounderIndices = new(ReferenceEqualityComparer.Instance);
+        public readonly HashSet<Species> Replacements = new(ReferenceEqualityComparer.Instance);
+        public readonly HashSet<Species> TriedReplacement = new(ReferenceEqualityComparer.Instance);
+        public readonly Dictionary<Species, double> SiblingDensity = new(ReferenceEqualityComparer.Instance);
         public readonly Dictionary<Species, (long Remaining, int Count)> Families =
             new(ReferenceEqualityComparer.Instance);
         public readonly List<(int Index, long Capacity)> FoundingOrder = new();

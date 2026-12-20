@@ -38,6 +38,22 @@ example, run `./Simulate.ps1 -Scenario SunlitPump2 -Treatment founders
 The manifest fixes the treatment on resume. Calibration has its own
 fixed comparisons and does not accept a treatment.
 
+Use `-Dynamics` to vary wild microbe dispersal and ecological settling
+independently of mutation treatment. This setting is fixed on resume too.
+
+| Dynamics | Dispersal | Additional ecological competition |
+| --- | --- | --- |
+| `p2a` | Sample counts | Off |
+| `migration` | Fraction of cells/µL | Off |
+| `settling` | Sample counts | Up to eight passes |
+| `both` (default) | Fraction of cells/µL | Up to eight passes |
+
+For each setting use separate output directories and identical scenario,
+seed range and generation count. For example, run
+`./Simulate.ps1 -Dynamics migration -Scenario SunlitOrigin -Seed 101 -Worlds 12 -Generations 10`.
+Calibration has no population dynamics. Details are in
+[Ecological settling](auto_evo.md#ecological-settling).
+
 Three controls isolate [hydrothermal effects](auto_evo.md#hydrothermal-energy).
 `NoPlume` retains ordinary exchange, sinking and the shared heat budget.
 `NoThermosynthesis` removes heat as an Auto-Evo food source but keeps plume
@@ -128,9 +144,11 @@ than five cells or the proposal already fixes carbon. Only `opening`,
 `capacity` and `closing` describe the settled founder pass. These diagnostics
 never supply extra cells or withdraw food.
 
-`DispersalTrials` records the proposed `Count`, how many of those
-cells the destination could support (`Supported`) and the rechecked
-`Accepted` cohort before subsequent cancellation or competition.
+`DispersalTrials` records the proposed `Count`, supported sample size
+(`Supported`) and `Accepted` cohort before subsequent cancellation or
+competition. For fractional trials compare `ArrivalDensity` with
+`SupportedDensity` to interpret admission. Both sample sizes may round
+to five even for a rejected proposal.
 `Tolerance` and `Metabolic` are destination scores when available.
 Sunlight awards include
 `IronEnergy`, the net energy from iron-dependent fixation. Its sum
@@ -590,7 +608,11 @@ The compressed snapshot's `Accounting` object contains the following arrays.
   initial screen. That patch is rescored with the previous niche occupants restored.
 - `Adjustments` describes the player population clamp. `Transfers` gives requested,
   available and moved populations after that clamp. Transfers cannot borrow from
-  incoming migrants. A capped request can move zero individuals.
+  incoming migrants. A capped request can move zero individuals. With a
+  positive `DepartureLimit`, `Moved` counts the new destination representatives
+  and the source sample keeps its size. The lab reconciles both concentrations
+  using `Before`, `Previous`, `Departed`, `Delivery` and `Arrived` in
+  `DensityTransfers`.
 
 The report checks source limits and reconciles individual energy and patch
 populations after player adjustments and dispersal. Energy comparisons tolerate
@@ -787,8 +809,9 @@ or leakage because their elemental composition is unknown.
    assumption conserves P when mutation changes quotas and when the
    observed births could not all be funded. The resulting `live` stock
    can differ from the theoretical requirement. Transfer P with the
-   selected species during migration. Report removals by player adjustments
-   and the viability cutoff separately from physical mortality.
+   selected species during migration. A fractional move carries the departing
+   share of structural P. Report transit dilution and player adjustments in
+   `removed` and the viability cutoff separately from physical mortality.
 3. Trace P in old dissolved and particulate organic pools using measured
    consumption, hydrolysis, sinking, diffusion and plume transport. Shared
    hydrolysate stays in DOM. New debris enters the two pools after transport.
@@ -1088,6 +1111,11 @@ still operate on archived histories and cannot change a world.
   conditional on the accepted diets before migration. In `minerals.csv`,
   `supportedCellsPerMicrolitre` is blank for unassessed patches. Zero means
   the community has no sustainable yield from its current resources.
+- `Settling` records `ExtraPasses`, `RefinedPatches`, `Converged`,
+  `MaximumChange`, `RenewalFailed` and `RefinementMilliseconds` for the
+  optional competition passes. Maximum change is the last provisional
+  assessment before committing the final diet. Convergence means the
+  early stop fired. A skipped calculation also has zero extra passes.
 - `HabitatMs` times the local calculation. `HabitatIterations` is zero before
   assessment and negative if the solver retained the previous result.
 - `ReactiveFerric` and `Accounting.IronBalances` track live reactive Fe(III)

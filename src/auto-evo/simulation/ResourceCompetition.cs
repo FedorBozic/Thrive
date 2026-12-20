@@ -36,7 +36,11 @@ internal sealed class ResourceCompetition
     public List<ResourceSupply> Supplies { get; } = new();
 
     public Dictionary<Species, long> Opening { get; } = new(ReferenceEqualityComparer.Instance);
+    public Dictionary<Species, double> FoundingDensities { get; } = new(ReferenceEqualityComparer.Instance);
     public List<Claim> Claims { get; } = new();
+
+    // During ecological relaxation only, feed back the provisional support from the previous pass.
+    internal HabitatSupport? ProvisionalSupport { get; set; }
 
     /// <summary>
     ///   Saturated consumers leave their excess for the remaining competitors. At the final
@@ -98,6 +102,25 @@ internal sealed class ResourceCompetition
         Distribute(claims, light, weight);
     }
 
+    public void SetFoundingDensity(Species species, double density)
+    {
+        FoundingDensities[species] = density;
+        Opening[species] = PopulationDynamics.RepresentativeSample(density);
+    }
+
+    // Use the same physical units for every consumer in an establishment contest. Otherwise
+    // changing just a rival's resolution can change the amount it processes or leaves for others.
+    public double FeedingDensity(Species species, long count, Patch patch)
+    {
+        if (FoundingDensities.Count == 0)
+            return count;
+
+        if (FoundingDensities.TryGetValue(species, out double density))
+            return density;
+
+        return count * patch.DensityPerMember(donors?.GetValueOrDefault(species) ?? species);
+    }
+
     public void Prepare(List<Miche> sources, Patch patch, SimulationCache cache,
         Dictionary<Species, Species>? parents = null, Species? candidate = null, double scale = 1)
     {
@@ -117,7 +140,7 @@ internal sealed class ResourceCompetition
             {
                 var prey = cache.ResolveSpecies(target.Prey);
                 if (preyLeaves.TryAdd(prey, i))
-                    Add(i, ResourceSupply.FromPrey(prey, Opening.GetValueOrDefault(prey), YieldPerBiomass));
+                    Add(i, PreySupply(prey, Opening.GetValueOrDefault(prey)));
             }
             else
             {
@@ -134,7 +157,7 @@ internal sealed class ResourceCompetition
                 if (preyLeaves.TryGetValue(parent, out int index) && Opening.TryGetValue(child, out long count) &&
                     preyLeaves.TryAdd(child, index))
                 {
-                    Add(index, ResourceSupply.FromPrey(child, count, YieldPerBiomass));
+                    Add(index, PreySupply(child, count));
                 }
             }
         }
@@ -146,6 +169,16 @@ internal sealed class ResourceCompetition
         respiratoryShare = 1;
         if (photoBudget > 0 && pools.ContainsKey(Compound.Sunlight) && pools.ContainsKey(Compound.Iron))
             ShareIron(sources, patch, cache);
+
+        ResourceSupply PreySupply(Species prey, long sample)
+        {
+            // A minimum computational sample cannot create edible biomass.
+            double density = FeedingDensity(prey, sample, patch);
+            if (density < sample)
+                sample = (long)density;
+
+            return ResourceSupply.FromPrey(prey, sample, YieldPerBiomass);
+        }
 
         void Add(int index, ResourceSupply supply)
         {
@@ -192,7 +225,8 @@ internal sealed class ResourceCompetition
             // Competition is proportional to standing density. Apply the concentration conversion
             // outside the strict fitness exponent so strict competition doesn't square abundance.
             var donor = donors?.GetValueOrDefault(species) ?? species;
-            double scale = ReferenceEquals(species, trial) ? trialScale : patch.DensityPerMember(donor);
+            double scale = FoundingDensities.TryGetValue(species, out var density) ? density / count :
+                ReferenceEquals(species, trial) ? trialScale : patch.DensityPerMember(donor);
             if (scale != 1)
                 score += Math.Log(scale) / (strict ? 2 : 1);
 
@@ -216,15 +250,18 @@ internal sealed class ResourceCompetition
             // Strict competition magnifies biological differences without squaring the population.
             double performance = Math.Exp((score - best) * (strict ? 2 : 1));
             double weight = count * performance;
+
+            // Subdividing a wild family cannot multiply its uptake by creating additional samples.
+            double consumers = FeedingDensity(species, count, patch);
             double ironFraction = 0;
             double uptake = supply.IsPrey ?
-                count * supply.HuntingLimit(cache.GetBaseHexSizeForSpecies(species),
+                consumers * supply.HuntingLimit(cache.GetBaseHexSizeForSpecies(species),
                     AccessiblePrey(species, patch, cache), attack, LinearHandling) :
-                count * supply.Uptake(species, patch, cache, pool, out ironFraction);
+                consumers * supply.Uptake(species, patch, cache, pool, out ironFraction);
 
             // Apply the last committed assessment equally in trials, migration and resident competition.
             if (species is MicrobeSpecies && (supply.Compound != Compound.Invalid || supply.Organic != null))
-                uptake *= patch.CurrentSnapshot.Support.Throughput(supply, ref ironFraction);
+                uptake *= (ProvisionalSupport ?? patch.CurrentSnapshot.Support).Throughput(supply, ref ironFraction);
 
             // A time budget costs independent production even when the patch runs out of prey.
             // Endosymbiosis has its own host budget and is independent of foraging.
@@ -304,22 +341,18 @@ internal sealed class ResourceCompetition
 
     /// <summary>
     ///   Screen the extra hunter trial against the actual residents. The candidate has
-    ///   to cover a minimum founding cohort on its target alone. Other prey still draw
+    ///   to cover a quarter of its parent's density on its target alone. Other prey still draw
     ///   handling time. This dry run never settles a catch or edits the patch.
     /// </summary>
     internal double HuntingReturn(Species parent, Species hunter, Species target, Patch patch,
         List<Miche> preyLeavesToTest, SimulationCache cache, bool strict)
     {
-        const int founders = Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION;
-        if (patch.SpeciesInPatch.GetValueOrDefault(parent) < founders)
+        double founders = patch.GetSpeciesDensity(parent) / 4;
+        if (founders <= 0)
             return 0;
 
-        Opening.Clear();
-        Opening.Add(hunter, founders);
-        foreach (var (resident, count) in patch.SpeciesInPatch)
-            Opening.Add(resident, resident == parent ? count - founders : count);
-
-        Prepare(preyLeavesToTest, patch, cache, candidate: hunter, scale: patch.DensityPerMember(parent));
+        PrepareSplit(patch, parent, hunter, founders);
+        Prepare(preyLeavesToTest, patch, cache);
         for (int i = 0; i < Supplies.Count; ++i)
         {
             if (Supplies[i].Prey != target)
@@ -386,29 +419,63 @@ internal sealed class ResourceCompetition
 
     // A dry run for a rare phenotype uses actual resident competitors. Split the
     // trial cells off their parent and never settle resource withdrawals here.
-    internal long TrialCapacity(Species parent, Species candidate, long count, Patch patch, Miche tree,
+    internal double TrialCapacity(Species parent, Species candidate, Patch patch, Miche tree,
         SimulationCache cache, bool strict, PopulationAccounting.PrecursorTrial? trace = null)
     {
-        if (count < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION ||
-            count > patch.SpeciesInPatch.GetValueOrDefault(parent))
-        {
+        double density = patch.GetSpeciesDensity(parent);
+        double split = PopulationDynamics.MinorityDensity(density);
+        if (split <= 0)
             return 0;
-        }
 
-        return SupportedMigrants(candidate, count, patch, tree, cache, strict, parent, trace);
+        PrepareSplit(patch, parent, candidate, split);
+        return EvaluateCohort(candidate, patch, tree, cache, strict, 0, 1, trace);
+    }
+
+    // Compete in cells/µL after transport loss. Only the trial has no previous scale at the destination.
+    internal double ArrivalSupport(Species migrant, double density, Patch target, Miche tree, SimulationCache cache,
+        bool strict)
+    {
+        if (density <= 0 || !double.IsFinite(density) || target.SpeciesInPatch.ContainsKey(migrant))
+            return 0;
+
+        Opening.Clear();
+        FoundingDensities.Clear();
+        SetFoundingDensity(migrant, density);
+        foreach (var (resident, population) in target.SpeciesInPatch)
+            Opening.Add(resident, population);
+
+        return EvaluateCohort(migrant, target, tree, cache, strict, 0, 1, null);
+    }
+
+    private void PrepareSplit(Patch patch, Species parent, Species candidate, double split)
+    {
+        Opening.Clear();
+        FoundingDensities.Clear();
+        foreach (var (resident, population) in patch.SpeciesInPatch)
+            Opening.Add(resident, population);
+
+        SetFoundingDensity(parent, patch.GetSpeciesDensity(parent) - split);
+        SetFoundingDensity(candidate, split);
     }
 
     private long SupportedMigrants(Species migrant, long count, Patch target, Miche tree, SimulationCache cache,
-        bool strict, Species? parent = null, PopulationAccounting.PrecursorTrial? trace = null, double scale = 1)
+        bool strict, double scale)
     {
         if (count < Constants.AUTO_EVO_MINIMUM_VIABLE_POPULATION)
             return 0;
 
         Opening.Clear();
+        FoundingDensities.Clear();
         Opening.Add(migrant, count);
         foreach (var (resident, population) in target.SpeciesInPatch)
-            Opening.Add(resident, resident == parent ? population - count : population);
+            Opening.Add(resident, population);
 
+        return (long)EvaluateCohort(migrant, target, tree, cache, strict, count, scale, null);
+    }
+
+    private double EvaluateCohort(Species migrant, Patch target, Miche tree, SimulationCache cache, bool strict,
+        long count, double scale, PopulationAccounting.PrecursorTrial? trace)
+    {
         leaves.Clear();
         tree.GetLeafNodes(leaves);
 
@@ -417,8 +484,7 @@ internal sealed class ResourceCompetition
             trace.UnitCost = cost;
 
         float energy = 0;
-        Prepare(leaves, target, cache, candidate: migrant,
-            scale: parent == null ? scale : target.DensityPerMember(parent));
+        Prepare(leaves, target, cache, candidate: migrant, scale: scale);
         for (int i = 0; i < Supplies.Count; ++i)
         {
             Score(leaves[SourceIndices[i]], Supplies[i], target, cache, strict, migrant);
@@ -442,14 +508,14 @@ internal sealed class ResourceCompetition
                     }
                 }
 
-                if (parent == null && PopulationDynamics.Capacity(energy, cost) >= count)
+                if (count > 0 && PopulationDynamics.Capacity(energy, cost) >= count)
                     return count;
 
                 break;
             }
         }
 
-        return PopulationDynamics.Capacity(energy, cost);
+        return count > 0 ? PopulationDynamics.Capacity(energy, cost) : PopulationDynamics.Support(energy, cost);
     }
 
     // First pass measures feasible demand under the photon and enzyme limits. If the two
