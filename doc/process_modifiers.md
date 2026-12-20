@@ -5,6 +5,9 @@ how expression, protein adaptations, cell tolerances and environmental inputs af
 biological processes. Each definition has a stable ID, translated text, display settings,
 a source, a target, an operation and a response function with its coefficients.
 
+The [organelle and modifier review tracker](organelle_review.md) records shared reactions,
+scientific support, Auto-Evo comparisons and outstanding balance questions.
+
 ## Reading the inspector in game
 
 Open **Cell Processes** and select **Factors** on a reaction. The panel averages
