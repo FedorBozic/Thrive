@@ -103,6 +103,7 @@ void fragment() {
     walls *= 1.0 - smoothstep(0.14, 0.62, fwidth(chamber));
     float opacity = 0.45 + 0.18 * rim + 0.20 * grain;
     float spot = smoothstep(0.39, 0.81, grain);
+    float trace = walls;
     vec3 body = pigment * (0.037 + 0.25 * spot) + shell * (0.086 + 0.19 * walls);
     if (kind > 1.5) {
         // Stagger small colonies within the wider sheets and the swollen distal pockets.
@@ -112,20 +113,26 @@ void fragment() {
         float film = 1.0 - smoothstep(0.29, 0.44, d);
         float edge = 1.0 - smoothstep(0.0, 0.14, abs(d - 0.32));
         float cluster = kind > 2.5 ? section.z : smoothstep(0.31, 0.67, fold);
+        trace = mix(walls, edge, cluster);
         body = mix(body * 0.34, pigment * (0.11 + 0.32 * spot) * film + shell * (0.075 + 0.34 * edge), cluster);
         opacity = 0.13 + 0.17 * grain + 0.22 * rim + cluster * (0.21 + 0.26 * film);
     }
 
-    vec3 colour = body * (0.43 + 0.74 * light) + shell * (0.32 * rim + 0.40 * gleam);
-    colour *= 0.65 + 0.46 * smoothstep(0.02, 0.37, t);
-    float depth = clamp(-gardenPoint.y / 15.0, 0.0, 1.0);
-    WaterLight water = sampleWaterLight(gardenPoint.xz, depth, TIME);
-    colour *= water.transmission * matTransmission(depth);
-    float drift = TIME * layerAnimateSpeed;
-    vec2 slope = (1.0 - 2.0 * SCREEN_UV) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
-    VentSite plume = nearestVent(worldPos - slope * (bedDistance - PLUME_BASE));
-    colour = ventPlume(colour, plume, slope, drift, 15.0 + gardenPoint.y - PLUME_BASE);
-    vec2 flow = gardenPoint.xz * 0.0007 + drift * vec2(0.004, -0.003);
-    ALBEDO = applyWaterHaze(colour, 0.0, flow, flow.yx, vec2(seed));
+    if (wireframeMode) {
+        ALBEDO = shell * (0.012 + 0.18 * rim + 0.088 * trace) * (0.55 + 0.45 * spot);
+        opacity *= 0.62;
+    } else {
+        vec3 colour = body * (0.43 + 0.74 * light) + shell * (0.32 * rim + 0.40 * gleam);
+        colour *= 0.65 + 0.46 * smoothstep(0.02, 0.37, t);
+        float depth = clamp(-gardenPoint.y / 15.0, 0.0, 1.0);
+        WaterLight water = sampleWaterLight(gardenPoint.xz, depth, TIME);
+        colour *= water.transmission * matTransmission(depth);
+        float drift = TIME * layerAnimateSpeed;
+        vec2 slope = (1.0 - 2.0 * SCREEN_UV) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+        VentSite plume = nearestVent(worldPos - slope * (bedDistance - PLUME_BASE));
+        colour = ventPlume(colour, plume, slope, drift, 15.0 + gardenPoint.y - PLUME_BASE);
+        vec2 flow = gardenPoint.xz * 0.0007 + drift * vec2(0.004, -0.003);
+        ALBEDO = applyWaterHaze(colour, 0.0, flow, flow.yx, vec2(seed));
+    }
     ALPHA = opacity * coverage;
 }

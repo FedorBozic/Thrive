@@ -28,10 +28,10 @@ float iceBlurSigma(vec2 uv, vec2 size) {
 }
 
 // Horizontal and vertical passes use the same focus at each point of the vent bed.
-// The view contains the centre in height-map texels, the half-height in texels, and
+// The blur parameters contain the centre in height-map texels, the half-height in texels, and
 // the height of the swimming plane. Other biomes leave it at zero.
 uniform sampler2D ventHeights : filter_linear, repeat_disable;
-uniform vec4 ventView = vec4(0.0);
+uniform vec4 ventBlurParameters = vec4(0.0);
 uniform sampler2D matMask : filter_linear_mipmap, repeat_enable;
 uniform vec3 matView = vec3(0.0);
 
@@ -53,14 +53,14 @@ float matFocus(vec2 ray) {
 }
 
 float ventBlurSigma(vec2 ray, out float height) {
-    vec2 offset = ray * ventView.z;
-    vec2 mapUV = (ventView.xy + offset) / vec2(textureSize(ventHeights, 0));
+    vec2 offset = ray * ventBlurParameters.z;
+    vec2 mapUV = (ventBlurParameters.xy + offset) / vec2(textureSize(ventHeights, 0));
     height = textureLod(ventHeights, mapUV, 0.0).r;
 
     // Keep a narrow band of sharp rock around the collision contour. The bed falls
     // further out of focus under magnification, leaving the cell and debris clear.
-    float defocus = smoothstep(0.025, 0.27, abs(height - ventView.w));
-    float farBlur = mix(0.62, 0.42, smoothstep(2.5, 18.0, ventView.z));
+    float defocus = smoothstep(0.025, 0.27, abs(height - ventBlurParameters.w));
+    float farBlur = mix(0.62, 0.42, smoothstep(2.5, 18.0, ventBlurParameters.z));
     if (matView.z > 0.0 && matView.z < 58.0)
         farBlur = mix(farBlur, 0.197, matFocus(ray));
 
@@ -90,7 +90,7 @@ vec3 blurWithSigma(vec2 uv, vec2 size, float sigma) {
 
 vec3 blurBackground(vec2 uv) {
     vec2 size = vec2(textureSize(textureAlbedo, 0));
-    if (ventView.w > 0.0) {
+    if (ventBlurParameters.w > 0.0) {
         float height;
         vec2 ray = (uv * 2.0 - 1.0) * vec2(size.x / size.y, 1.0);
         return blurWithSigma(uv, size, ventBlurSigma(ray, height));

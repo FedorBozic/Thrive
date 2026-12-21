@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode depth_prepass_alpha, diffuse_lambert_wrap;
 
+#include "res://shaders/WireframeModeOrganelles.gdshaderinc"
+
 #include "res://shaders/MitochondrialMotion.gdshaderinc"
 
 global uniform float microbeFluorescence;
@@ -70,4 +72,9 @@ void fragment() {
 
     ALPHA *= step(0.5, cutoff);
     EMISSION += growColor.rgb * (1.0 - step(0.5 + outlineWidth, cutoff)) * dissolveValue;
+
+    if (wireframeMode) {
+        applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        SPECULAR = 0.0;
+    }
 }

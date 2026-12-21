@@ -9,6 +9,14 @@ uniform vec4 nucleoidFrame = vec4(0.0);
 uniform vec3 cytoplasmMotion = vec3(0.0);
 varying vec2 cellPosition;
 
+// Separate lineages in the cool part of the spectrum, leaving warm colours for chemistry.
+vec3 wireframeTint(vec3 pigment) {
+    vec3 hue = pigment / max(0.001, max(pigment.r, max(pigment.g, pigment.b)));
+    float mint = smoothstep(-0.12, 0.58, hue.g - hue.r);
+    vec3 cool = mix(vec3(0.48, 0.52, 1.0), vec3(0.055, 1.0, 0.79), mint);
+    return mix(cool, vec3(0.08, 0.51, 1.0), smoothstep(0.0, 0.67, hue.b - hue.r));
+}
+
 vec3 tileRandom(vec2 position)
 {
     vec3 seed = fract(floor(position).xyx * vec3(0.1031f, 0.1030f, 0.0973f));

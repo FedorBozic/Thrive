@@ -4,6 +4,7 @@
 [ext_resource type="Shader" uid="uid://srqfmfn6rh6j" path="res://shaders/EditorHexGrid.gdshader" id="3_yr5pr"]
 [ext_resource type="Texture2D" uid="uid://cai50f52nr8gw" path="res://assets/textures/background_particle_fuzzy.png" id="4_vutib"]
 [ext_resource type="PackedScene" uid="uid://bako5jivv1dji" path="res://src/microbe_stage/MicrobeCamera.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://d1mwl825xlq0t" path="res://src/microbe_stage/HeatGradientPlane.tscn" id="6_heat"]
 
 [sub_resource type="PlaneMesh" id="3"]
 size = Vector2(15, 15)
@@ -18,10 +19,15 @@ shader_parameter/edgeLength = 1.299
 
 [node name="MicrobeEditorWorld" type="Node" unique_id=619763701]
 
-[node name="PrimaryCamera" parent="." unique_id=945110176 instance=ExtResource("5")]
+[node name="PrimaryCamera" parent="." unique_id=945110176 node_paths=PackedStringArray("editorHeat") instance=ExtResource("5")]
 DefaultCameraHeight = 10.0
 MaxCameraHeight = 40.0
 InterpolateSpeed = 1.0
+editorHeat = NodePath("HeatGradientPlane")
+
+[node name="HeatGradientPlane" parent="PrimaryCamera" instance=ExtResource("6_heat")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -10)
+visible = false
 
 [node name="CameraLookAt" type="Node3D" parent="." unique_id=957981856]
 

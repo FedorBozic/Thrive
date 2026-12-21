@@ -33,6 +33,10 @@ The live sample and the patch renewal ledger also advance on different clocks.
 
 ## What to check together
 
+- In live vents, compare the HUD and a thermoplast at the same world position. Both use the
+  patch temperature range and the local heated water fraction. Contour animation and Q input
+  must preserve that sample. Keep the heat field separate from sulfide mass and patch-level
+  Auto-Evo inputs.
 - Resize a bacterium, change expression, undo, and compare component demand, ring contributions,
   transport sites and maximum storage. Keep the cytoplasm anchor.
 - Check a fractional resident, a colony, temporary gameplay losses, an empty sector and a save/reload.

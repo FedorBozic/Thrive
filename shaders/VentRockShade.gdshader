@@ -63,7 +63,7 @@ void vertex() {
     vec3 shift = vec3(VERTEX.x - UV.x, VERTEX.z, VERTEX.y - UV.y) * extent * 0.84;
     groundPoint = vec3(point.x, min(level, -1.45), point.y) + shift;
     POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(groundPoint, 1.0);
-    if ((shelf <= 0.001 || distance > 5.0) && UV2.x > 0.0)
+    if (wireframeMode || ((shelf <= 0.001 || distance > 5.0) && UV2.x > 0.0))
         POSITION = vec4(0.0, 0.0, 0.0, 1.0);
 }
 

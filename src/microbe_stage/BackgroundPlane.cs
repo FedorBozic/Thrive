@@ -20,12 +20,13 @@ public partial class BackgroundPlane : Node3D
     private const int HEIGHT_SAMPLES = 225;
 
     private readonly Dictionary<string, VentMineral> ventMinerals = new(StringComparer.Ordinal);
+    private readonly HashSet<string> wireframeRockPaths = new(StringComparer.Ordinal);
 
     private readonly StringName bedDistanceParameter = new("bedDistance");
     private readonly StringName iceViewParameter = new("iceView");
     private readonly StringName matViewParameter = new("matView");
     private readonly StringName ventCameraParameter = new("ventCamera");
-    private readonly StringName ventViewParameter = new("ventView");
+    private readonly StringName ventBlurParameter = new("ventBlurParameters");
     private readonly StringName blurAmountParameter = new("blurAmount");
     private readonly StringName textureAlbedoParameter = new("textureAlbedo");
     private readonly StringName worldPositionParameter = new("worldPos");
@@ -51,6 +52,9 @@ public partial class BackgroundPlane : Node3D
     private ShaderMaterial? iceMaterial;
     private Node3D? ventBed;
     private ShaderMaterial? ventMaterial;
+    private ShaderMaterial? detritusMaterial;
+    private Patch? displayedPatch;
+    private ShaderMaterial? wireframeRockMaterial;
     private VentMicrobialMats? ventMats;
     private MultiMeshInstance3D? matModels;
     private ShaderMaterial? matMaterial;
@@ -87,6 +91,9 @@ public partial class BackgroundPlane : Node3D
 #pragma warning restore CA2213
 
     private bool blurEnabledLastTime;
+    private bool chemicalView;
+    private bool wireframeModeLocked;
+    private float virusDensity = -1;
 
     private Background? appliedBackground;
     private Background? pendingBackground;
@@ -109,6 +116,10 @@ public partial class BackgroundPlane : Node3D
             blurResultPlane.Position = new Vector3(0, 0, value);
         }
     }
+
+    internal bool WireframeMode => wireframeModeLocked || (chemicalView && ventBed != null);
+
+    internal bool ShowVentContours => WireframeMode && ventBed != null;
 
     // The blur viewport has a separate camera set back from the origin. Use the same offset
     // for the terrain and its attached colonies so both retain their height when switching views.
@@ -181,6 +192,7 @@ public partial class BackgroundPlane : Node3D
         if (elapsed > 1.0f)
         {
             UpdateSubViewportResolution();
+            UpdateVirusDensity();
 
             // Presets are inferred from multiple options. Check once they have all been applied.
             if (ventMats != null && VentMicrobialMats.UseModels(Settings.Instance) != (matModels != null))
@@ -223,6 +235,40 @@ public partial class BackgroundPlane : Node3D
             material.SetShaderParameter(lightLevelParameter, lightLevel);
     }
 
+    internal void UpdateWireframeMode(bool chemicalView, bool lockWireframeMode = false)
+    {
+        this.chemicalView = chemicalView;
+        wireframeModeLocked = lockWireframeMode;
+        foreach (var material in waterMaterials)
+            material.SetShaderParameter("wireframeModeLocked", wireframeModeLocked);
+
+        if (ventBed != null)
+        {
+            ApplyTerrainWireframeMode();
+        }
+        else
+        {
+            SetWireframeRocks(wireframeModeLocked ? displayedPatch?.BiomeTemplate.Terrain : null);
+        }
+
+        OnDisplayBackgroundParticlesChanged(Settings.Instance.DisplayBackgroundParticles.Value);
+        ApplyBlurEffect();
+    }
+
+    internal void BindVentFlow(ShaderMaterial material)
+    {
+        material.SetShaderParameter("detailNoise", currentBackgroundMaterial.GetShaderParameter("detailNoise"));
+        material.SetShaderParameter("layerAnimateSpeed",
+            currentBackgroundMaterial.GetShaderParameter("layerAnimateSpeed"));
+    }
+
+    internal void RegisterDetritus(ShaderMaterial material)
+    {
+        RegisterWaterMaterial(material, true);
+        detritusMaterial = material;
+        material.SetShaderParameter("virusDensity", virusDensity);
+    }
+
     // A new game can apply its first patch before the cloud planes exist. Start with the
     // current debris lighting, then follow the same patch, ice and day/night updates.
     internal void RegisterWaterMaterial(ShaderMaterial material, bool useDetailNoise = false)
@@ -232,7 +278,7 @@ public partial class BackgroundPlane : Node3D
         {
             "noiseTex1", "noiseTex2", "layerAnimateSpeed", "lightLevel", "visualBiome", "waterColour",
             "waterLightStrength", "turbidity", "causticStrength", "mineralHaze", "ironPrecipitate",
-            "plankton", "iceRays",
+            "plankton", "iceRays", "wireframeModeLocked",
         })
         {
             material.SetShaderParameter(parameter, source.GetShaderParameter(parameter));
@@ -261,7 +307,7 @@ public partial class BackgroundPlane : Node3D
         if (appliedBackground == background)
         {
             ApplyWaterHaze(haze);
-            ApplyVentMats(patch);
+            ApplyResidents(patch);
             pendingBackground = null;
             pendingPatch = null;
             pendingBackgroundTextures = null;
@@ -286,6 +332,7 @@ public partial class BackgroundPlane : Node3D
         if (terrainRoot == root)
             return;
 
+        SetWireframeRocks(null);
         if (terrainRoot != null && ventRockMaterial != null)
             SetRockOverrides(false);
 
@@ -304,7 +351,7 @@ public partial class BackgroundPlane : Node3D
             iceViewParameter.Dispose();
             matViewParameter.Dispose();
             ventCameraParameter.Dispose();
-            ventViewParameter.Dispose();
+            ventBlurParameter.Dispose();
             blurAmountParameter.Dispose();
             lightLevelParameter.Dispose();
             distortionStrengthParameter.Dispose();
@@ -358,13 +405,48 @@ public partial class BackgroundPlane : Node3D
         }
     }
 
-    private void ApplyVentMats(Patch? patch)
+    private void ApplyResidents(Patch? patch)
     {
+        displayedPatch = patch;
+        UpdateVirusDensity();
         if (ventMaterial == null)
             return;
 
         ventMats = patch?.BiomeType == BiomeType.Vents ? new VentMicrobialMats(patch) : null;
         RefreshVentMats();
+    }
+
+    private void UpdateVirusDensity()
+    {
+        // Negative selects ordinary debris. Zero is an empty patch in Wireframe Mode.
+        float density = -1;
+        if (WireframeMode && Settings.Instance.DisplayBackgroundParticles.Value)
+        {
+            double cells = 0;
+            if (displayedPatch != null)
+            {
+                foreach (var species in displayedPatch.SpeciesInPatch.Keys)
+                {
+                    if (species.Obsolete)
+                        continue;
+
+                    // Match the HUD census. Bacterial colonies already count their individual cells.
+                    double count = displayedPatch.GetSpeciesGameplayPopulation(species);
+                    cells += species is MulticellularSpecies multi ? count * multi.GameplayCells.Count : count;
+                }
+            }
+
+            // A square root leaves sparse communities visible. This is a visual proxy only.
+            density = (float)Math.Sqrt(Math.Min(1, cells / 10000));
+        }
+
+        if (virusDensity == density)
+            return;
+
+        virusDensity = density;
+        ((ShaderMaterial)suspendedDebris.MaterialOverride).SetShaderParameter("virusDensity", density);
+        ((ShaderMaterial)foregroundDebris.MaterialOverride).SetShaderParameter("virusDensity", density);
+        detritusMaterial?.SetShaderParameter("virusDensity", density);
     }
 
     private void RefreshVentMats()
@@ -448,6 +530,8 @@ public partial class BackgroundPlane : Node3D
             Shader = GD.Load<Shader>("res://shaders/VentGarden.gdshader"),
             RenderPriority = -97,
         };
+        matMaterial.SetShaderParameter("wireframeMode", WireframeMode);
+        gardenMaterial.SetShaderParameter("wireframeMode", WireframeMode);
 
         foreach (var parameter in new[]
         {
@@ -505,6 +589,7 @@ public partial class BackgroundPlane : Node3D
 
     private void ApplyBackground(Background background, Texture2D[] textures, Background.WaterHaze haze, Patch? patch)
     {
+        SetWireframeRocks(null);
         if (appliedBackground?.VisualBiome != background.VisualBiome)
         {
             // Remove the previous biome's materials before appending the new ones.
@@ -528,9 +613,9 @@ public partial class BackgroundPlane : Node3D
         }
 
         appliedBackground = background;
-        SetBlurStrength(Settings.Instance.MicrobeBackgroundBlurStrength);
+        ApplyBlurEffect();
         ApplyWaterHaze(haze);
-        ApplyVentMats(patch);
+        ApplyResidents(patch);
         foreach (var material in waterMaterials)
         {
             material.SetShaderParameter("visualBiome", (int?)background.VisualBiome ?? -1);
@@ -613,6 +698,20 @@ public partial class BackgroundPlane : Node3D
         UpdateSubViewportResolution();
     }
 
+    private void ApplyTerrainWireframeMode()
+    {
+        ventMaterial!.SetShaderParameter("wireframeMode", WireframeMode);
+
+        // New mineral variants duplicate this material when they first enter the scene.
+        ventRockMaterial!.SetShaderParameter("wireframeMode", WireframeMode);
+        foreach (var variant in ventMinerals.Values)
+            variant.Material?.SetShaderParameter("wireframeMode", WireframeMode);
+
+        ventContactMaterial!.SetShaderParameter("wireframeMode", WireframeMode);
+        matMaterial?.SetShaderParameter("wireframeMode", WireframeMode);
+        gardenMaterial?.SetShaderParameter("wireframeMode", WireframeMode);
+    }
+
     private void SetVentBed(bool enabled)
     {
         if (!enabled)
@@ -638,8 +737,8 @@ public partial class BackgroundPlane : Node3D
                 ventRockShade = null;
                 ventRockMaterial = null;
                 ventMaterial = null;
-                canvasBlurMaterial.SetShaderParameter(ventViewParameter, Vector4.Zero);
-                spatialBlurMaterial.SetShaderParameter(ventViewParameter, Vector4.Zero);
+                canvasBlurMaterial.SetShaderParameter(ventBlurParameter, Vector4.Zero);
+                spatialBlurMaterial.SetShaderParameter(ventBlurParameter, Vector4.Zero);
                 spatialBlurMaterial.SetShaderParameter(ventCameraParameter, Vector3.Zero);
                 spatialBlurMaterial.SetShaderParameter("detailNoise", default);
                 canvasBlurMaterial.SetShaderParameter("ventHeights", default);
@@ -683,6 +782,7 @@ public partial class BackgroundPlane : Node3D
         waterMaterials.Add(ventMaterial);
         waterMaterials.Add(ventRockMaterial);
         waterMaterials.Add(ventContactMaterial);
+        ApplyTerrainWireframeMode();
         SetRockOverrides(true);
         ApplyDistortionEffect();
         SetWorldPosition(new Vector2(GlobalPosition.X, GlobalPosition.Z));
@@ -778,6 +878,62 @@ public partial class BackgroundPlane : Node3D
         }
 
         return terrain;
+    }
+
+    // Outside vents, keep the patch's own terrain meshes and use only the wireframe pass.
+    // No chimney relief, sediment contacts or garden attachments are needed here.
+    private void SetWireframeRocks(TerrainConfiguration? terrain)
+    {
+        if (terrainRoot == null)
+            return;
+
+        if (wireframeRockPaths.Count > 0)
+        {
+            terrainRoot.ChildEnteredTree -= ApplyWireframeRock;
+            foreach (var child in terrainRoot.GetChildren())
+            {
+                if (wireframeRockPaths.Contains(child.SceneFilePath) && child.GetChildCount() > 0 &&
+                    child.GetChild(0) is MeshInstance3D mesh && mesh.MaterialOverride == wireframeRockMaterial)
+                {
+                    mesh.MaterialOverride = null;
+                }
+            }
+
+            wireframeRockPaths.Clear();
+        }
+
+        if (terrain == null)
+            return;
+
+        foreach (var cluster in terrain.PotentialClusters)
+        {
+            foreach (var group in cluster.TerrainGroups)
+            {
+                foreach (var chunk in group.Chunks)
+                {
+                    var resource = SimulationParameters.Instance.GetVisualResource(chunk.Visuals);
+                    wireframeRockPaths.Add(resource.NormalQualityPath);
+                }
+            }
+        }
+
+        if (wireframeRockPaths.Count == 0)
+            return;
+
+        wireframeRockMaterial ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/VentRock.gdshader") };
+        wireframeRockMaterial.SetShaderParameter("wireframeMode", true);
+        terrainRoot.ChildEnteredTree += ApplyWireframeRock;
+        foreach (var child in terrainRoot.GetChildren())
+            ApplyWireframeRock(child);
+    }
+
+    private void ApplyWireframeRock(Node child)
+    {
+        if (wireframeRockPaths.Contains(child.SceneFilePath) && child.GetChildCount() > 0 &&
+            child.GetChild(0) is MeshInstance3D mesh && mesh.MaterialOverride == null)
+        {
+            mesh.MaterialOverride = wireframeRockMaterial;
+        }
     }
 
     private void SetRockOverrides(bool enable)
@@ -958,8 +1114,8 @@ public partial class BackgroundPlane : Node3D
             var center = position / VentGeology.Spacing - ventCenter + Vector2.One * (HEIGHT_SAMPLES * 0.5f);
             float halfHeight = (-PlaneOffset - 15) / VentGeology.Spacing;
             var view = new Vector4(center.X, center.Y, halfHeight, VentGeology.SwimmingLevel / 255);
-            canvasBlurMaterial.SetShaderParameter(ventViewParameter, view);
-            spatialBlurMaterial.SetShaderParameter(ventViewParameter, view);
+            canvasBlurMaterial.SetShaderParameter(ventBlurParameter, view);
+            spatialBlurMaterial.SetShaderParameter(ventBlurParameter, view);
 
             // Refract the combined scenery once, after rendering both the bed and any attached cells.
             var camera = new Vector3(position.X, position.Y, -PlaneOffset);
@@ -1022,11 +1178,13 @@ public partial class BackgroundPlane : Node3D
         suspendedDebris.Visible = displayed;
         foregroundDebris.Emitting = displayed;
         foregroundDebris.Visible = displayed;
+        UpdateVirusDensity();
 
         // Some backgrounds have no additional biome-specific particles.
         if (backgroundParticles == null)
             return;
 
+        displayed &= !WireframeMode;
         backgroundParticles.Emitting = displayed;
 
         if (displayed)
@@ -1060,7 +1218,9 @@ public partial class BackgroundPlane : Node3D
     private void ApplyBlurEffect()
     {
         float blurStrength = Settings.Instance.MicrobeBackgroundBlurStrength;
-        bool enabled = blurStrength > 0;
+
+        // Render fine terrain lines directly, without the two defocus passes or thermal refraction.
+        bool enabled = blurStrength > 0 && !WireframeMode;
 
         SetBlurStrength(blurStrength);
 

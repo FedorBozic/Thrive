@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode depth_prepass_alpha, diffuse_lambert_wrap;
 
+#include "res://shaders/WireframeModeOrganelles.gdshaderinc"
+
 global uniform float microbeFluorescence;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform sampler2D dissolveTexture : source_color;
@@ -91,4 +93,9 @@ void fragment() {
 
     ALPHA *= step(0.5, cutoff);
     EMISSION += growColor.rgb * (1.0 - step(0.5 + outlineWidth, cutoff)) * dissolveValue;
+
+    if (wireframeMode) {
+        applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        SPECULAR = 0.0;
+    }
 }

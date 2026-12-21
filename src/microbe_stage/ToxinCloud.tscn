@@ -2,6 +2,8 @@
 
 [ext_resource type="Material" uid="uid://bxccofrrhkghm" path="res://src/microbe_stage/particles/burst.tres" id="1"]
 [ext_resource type="Texture2D" uid="uid://cai50f52nr8gw" path="res://assets/textures/background_particle_fuzzy.png" id="2"]
+[ext_resource type="Script" uid="uid://i8hn7g2aclwx" path="res://src/microbe_stage/ToxinCloud.cs" id="3"]
+[ext_resource type="Shader" uid="uid://bfaekcwnv487x" path="res://shaders/WireframeModeHazard.gdshader" id="4"]
 
 [sub_resource type="StandardMaterial3D" id="1"]
 transparency = 1
@@ -16,8 +18,23 @@ billboard_mode = 1
 material = SubResource("1")
 size = Vector2(3, 3)
 
-[node name="ToxinCloud" type="GPUParticles3D" unique_id=121003994]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_warning"]
+render_priority = 2
+shader = ExtResource("4")
+
+[sub_resource type="QuadMesh" id="QuadMesh_warning"]
+material = SubResource("ShaderMaterial_warning")
+size = Vector2(3, 3)
+
+[node name="ToxinCloud" type="GPUParticles3D" unique_id=121003994 node_paths=PackedStringArray("warning")]
 amount = 50
 lifetime = 2.0
 process_material = ExtResource("1")
 draw_pass_1 = SubResource("2")
+script = ExtResource("3")
+warning = NodePath("Warning")
+
+[node name="Warning" type="MeshInstance3D" parent="." unique_id=1574465760]
+visible = false
+cast_shadow = 0
+mesh = SubResource("QuadMesh_warning")

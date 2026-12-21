@@ -135,6 +135,8 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     public override ArchiveObjectType ArchiveObjectType =>
         (ArchiveObjectType)ThriveArchiveObjectType.MicrobeWorldSimulation;
 
+    internal VentHeatField? VentHeat => microbeHeatAccumulationSystem.VentHeat;
+
     public static MicrobeWorldSimulation ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         if (version is > SERIALIZATION_VERSION or <= 0)
@@ -473,7 +475,18 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 
     protected override void OnProcessFixedLogic(float delta)
     {
+        microbeVisualsSystem.WireframeMode = CameraFollowSystem.Camera is MicrobeCamera { WireframeMode: true };
         MicrobeTerrainSystem.PrepareVentWalls(this, PlayerPosition);
+        if (MicrobeTerrainSystem.InVents)
+        {
+            var heat = microbeHeatAccumulationSystem.VentHeat ??= new VentHeatField();
+            heat.Update(PlayerPosition, MicrobeTerrainSystem.Walls, FluidCurrentsSystem, delta);
+        }
+        else
+        {
+            microbeHeatAccumulationSystem.VentHeat = null;
+        }
+
         CloudSystem.Organics.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, delta);
         CloudSystem.Sulfide.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, FluidCurrentsSystem, delta);
 

@@ -182,96 +182,125 @@ void fragment() {
     float rim = smoothstep(0.43, 0.91, grazing);
     float seed = traits.x;
     vec3 pigment = max(COLOR.rgb, vec3(0.035));
-    vec3 scatter = mix(vec3(0.44, 0.86, 0.98), sqrt(pigment), 0.46);
-    vec3 body = pigment * (0.035 + 0.045 * seed);
-
-    // Use the live-cell textures in local coordinates. At a distance the water
-    // already filters out individual inclusions, so skip those samples entirely.
-    vec2 inner = cellPosition + 0.09 * eye.xz * shell.z;
-    float resolved = (1.0 - smoothstep(0.13, 0.42, pixel)) * (1.0 - 0.34 * distanceFade);
-    if (!gel && !streamer && resolved > 0.0) {
-        vec2 q = inner + vec2(19.0, 37.0) * seed;
-        vec3 content = packedInterior(q, pixel, length(shell.xy), pigment, 0.48);
-        vec4 vesicle = inclusions(q * 1.04, pixel * 1.04, true);
-        content = mix(content * 0.47, vesicle.rgb * 1.42, vesicle.a);
-        if (traits.y > 0.5) {
-            vec3 dna = nucleoid(vec2(shell.x, inner.y) * 1.36, pixel, seed * 13.0);
-            content *= 1.0 - 0.48 * dna.y;
-            content += scatter * (0.89 * dna.x + 0.028 * dna.z);
+    if (wireframeMode) {
+        // Keep scenery a step below the live membranes. The gel is only a faint enclosing film.
+        vec3 colour = wireframeTint(pigment);
+        float trace = rim;
+        float alpha = 0.34;
+        if (gel) {
+            trace *= 0.24;
+            alpha = 0.08;
+        } else if (streamer) {
+            float segment = cellPosition.x + seed;
+            float wall = smoothstep(0.34, 0.48, abs(fract(segment) - 0.5));
+            trace += 0.48 * wall * (1.0 - smoothstep(0.16, 0.56, footprint.x));
+            alpha = 0.22;
         } else {
-            // Larger, nucleated cells retain a dim core inside a clear envelope.
-            float r = length(inner + vec2(0.23 * seed, -0.08));
-            content *= 0.47 + 0.53 * smoothstep(0.29, 0.37, r);
-            content += scatter * 0.24 * (1.0 - smoothstep(0.0, 0.08, abs(r - 0.34)));
+            float resolved = 1.0 - smoothstep(0.13, 0.42, pixel);
+            trace = max(trace, smoothstep(0.76, 1.0, length(shell.xy)));
+            if (resolved > 0.0) {
+                if (traits.y > 0.5) {
+                    trace += 0.7 * resolved * nucleoid(shell.xy * 1.36, pixel, seed * 13.0).x;
+                } else {
+                    float core = length(cellPosition + vec2(0.23 * seed, -0.08));
+                    trace += 0.62 * resolved * (1.0 - smoothstep(0.0, 0.08 + pixel, abs(core - 0.34)));
+                }
+            }
         }
-        body += content * resolved;
+        ALBEDO = colour * (0.013 + 0.19 * trace) * (0.62 + 0.38 * seed) * (1.0 - 0.52 * distanceFade);
+        ALPHA = opacity * (alpha + 0.39 * trace);
+    } else {
+        vec3 scatter = mix(vec3(0.44, 0.86, 0.98), sqrt(pigment), 0.46);
+        vec3 body = pigment * (0.035 + 0.045 * seed);
+
+        // Use the live-cell textures in local coordinates. At a distance the water
+        // already filters out individual inclusions, so skip those samples entirely.
+        vec2 inner = cellPosition + 0.09 * eye.xz * shell.z;
+        float resolved = (1.0 - smoothstep(0.13, 0.42, pixel)) * (1.0 - 0.34 * distanceFade);
+        if (!gel && !streamer && resolved > 0.0) {
+            vec2 q = inner + vec2(19.0, 37.0) * seed;
+            vec3 content = packedInterior(q, pixel, length(shell.xy), pigment, 0.48);
+            vec4 vesicle = inclusions(q * 1.04, pixel * 1.04, true);
+            content = mix(content * 0.47, vesicle.rgb * 1.42, vesicle.a);
+            if (traits.y > 0.5) {
+                vec3 dna = nucleoid(vec2(shell.x, inner.y) * 1.36, pixel, seed * 13.0);
+                content *= 1.0 - 0.48 * dna.y;
+                content += scatter * (0.89 * dna.x + 0.028 * dna.z);
+            } else {
+                // Larger, nucleated cells retain a dim core inside a clear envelope.
+                float r = length(inner + vec2(0.23 * seed, -0.08));
+                content *= 0.47 + 0.53 * smoothstep(0.29, 0.37, r);
+                content += scatter * 0.24 * (1.0 - smoothstep(0.0, 0.08, abs(r - 0.34)));
+            }
+            body += content * resolved;
+        }
+
+        float specular = pow(max(0.0, dot(n, normalize(eye + VENT_KEY))), 18.0);
+        float border = max(rim, smoothstep(0.88, 1.0, length(shell.xy)) * 0.48);
+        vec3 colour = body * (0.34 + 0.72 * face);
+        // A narrow blue reflection catches the silhouette. Keep the inner membrane
+        // tinted by the species and lose the fine line on distant or unresolved cells.
+        vec3 membrane = mix(vec3(0.085, 0.31, 0.91), scatter, 0.18);
+        colour += scatter * (border * (0.055 + 0.21 * face) + 0.23 * specular);
+        colour += membrane * rim * (0.32 + 0.48 * face) * resolved;
+        float alpha = 0.34 + 0.12 * seed + 0.35 * border;
+        float sunlit = smoothstep(0.22, 0.8, colony);
+        colour *= 0.74 + (0.05 + 0.36 * exposure) * sunlit;
+        colour += pigment * sunlit * exposure * (0.015 + 0.047 * face);
+        alpha += 0.094 * sunlit;
+
+        if (gel) {
+            // A thin cool glint at grazing angles, with fine suspended material inside.
+            // Keep the centre clear so individual bacteria remain visible through the film.
+            vec2 uv = 0.049 * (p + shell.xy) + seed;
+            float cloud = texture(detailNoise, uv * 0.7).r;
+            float grain = texture(detailNoise, uv * 3.6).r;
+            float fleck = smoothstep(0.67, 0.94, grain * 0.72 + cloud * 0.4);
+            float fringe = smoothstep(0.45, 0.94, grazing + (grain - 0.5) * 0.26);
+            float threads = 1.0 - smoothstep(0.0, 0.08, abs(cloud + grain * 0.17 - 0.56));
+            vec3 matrix = mix(vec3(0.11, 0.58, 0.59), scatter, 0.18);
+            float veil = 0.5 * cloud + 0.45 * grain + 0.2 * threads;
+            colour = matrix * (0.02 + 0.23 * veil + 0.34 * fleck + 0.68 * fringe);
+            colour *= (0.32 + 1.02 * face) * (0.38 + 0.54 * sunlit);
+            colour += vec3(0.46, 0.85, 0.97) * (0.36 * specular * veil + 0.36 * fleck * fringe + 0.10 * threads);
+            alpha = 0.135 + 0.16 * veil + 0.39 * fringe + 0.12 * specular + 0.24 * fleck;
+            alpha *= 1.0 - smoothstep(0.81, 1.0, grazing) * 0.82;
+        }
+        // Darker, more opaque sheltered cores give way to fresh, clear growth at the edges.
+        float coreShade = COLOR.a * (1.0 - 0.74 * sunlit) * smoothstep(0.0, 0.18, colony);
+        colour *= 1.0 - 0.61 * coreShade;
+        alpha += 0.21 * coreShade - 0.08 * (1.0 - COLOR.a);
+        if (streamer) {
+            // Short cellular compartments enclosed in a longer translucent sheath. Suppress
+            // unresolved cross walls to keep the distant forest from flickering in motion.
+            float segment = cellPosition.x + seed;
+            segment += 0.12 * sin(1.68 * segment + 5.4 * seed);
+            float visible = 1.0 - smoothstep(0.16, 0.56, footprint.x);
+            float end = abs(fract(segment) - 0.5);
+            float wall = smoothstep(0.34, 0.48, end) * visible;
+            float granule = texture(detailNoise, vec2(segment * 0.037, cellPosition.y * 0.041 + seed)).r;
+            float inclusion = smoothstep(0.39, 0.78, granule) * visible;
+            vec3 sheath = mix(vec3(0.38, 0.79, 0.87), scatter, 0.57);
+            vec3 core = mix(vec3(0.19, 0.23, 0.12), pigment, 0.75);
+            colour = core * (0.058 + 0.30 * inclusion) * (0.38 + face);
+            colour += sheath * (0.042 + 0.28 * rim + 0.155 * wall + 0.42 * specular);
+            colour *= 0.56 + 0.37 * face + 0.44 * smoothstep(0.0, 0.27, shell.x);
+            alpha = (0.34 + 0.26 * rim + 0.13 * wall + 0.17 * inclusion) * (1.0 - 0.24 * shell.x);
+        }
+        colour *= matTransmission(distanceFade);
+        float path = clamp((15.0 - bedDistance - VERTEX.z) / 15.0, 0.12, 1.0);
+        WaterLight water = sampleWaterLight(p, path, TIME);
+        colour *= mix(vec3(1.0), water.transmission, 0.47);
+
+        // Use the viewing ray through the finished silhouette. The reduced
+        // perspective on a single cell should not shift the plume in front of it.
+        vec2 slope = (1.0 - 2.0 * SCREEN_UV) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+        VentSite plume = nearestVent(worldPos - slope * (bedDistance - PLUME_BASE));
+        float drift = TIME * layerAnimateSpeed;
+        colour = ventPlume(colour, plume, slope, drift, max(0.0, bedDistance + VERTEX.z - PLUME_BASE));
+
+        vec2 flow = p * 0.0007 + drift * vec2(0.004, -0.003);
+        ALBEDO = applyWaterHaze(colour, 0.0, flow, flow.yx, vec2(seed));
+        ALPHA = opacity * min(alpha, 1.0) * (1.0 - 0.14 * distanceFade);
     }
-
-    float specular = pow(max(0.0, dot(n, normalize(eye + VENT_KEY))), 18.0);
-    float border = max(rim, smoothstep(0.88, 1.0, length(shell.xy)) * 0.48);
-    vec3 colour = body * (0.34 + 0.72 * face);
-    // A narrow blue reflection catches the silhouette. Keep the inner membrane
-    // tinted by the species and lose the fine line on distant or unresolved cells.
-    vec3 membrane = mix(vec3(0.085, 0.31, 0.91), scatter, 0.18);
-    colour += scatter * (border * (0.055 + 0.21 * face) + 0.23 * specular);
-    colour += membrane * rim * (0.32 + 0.48 * face) * resolved;
-    float alpha = 0.34 + 0.12 * seed + 0.35 * border;
-    float sunlit = smoothstep(0.22, 0.8, colony);
-    colour *= 0.74 + (0.05 + 0.36 * exposure) * sunlit;
-    colour += pigment * sunlit * exposure * (0.015 + 0.047 * face);
-    alpha += 0.094 * sunlit;
-
-    if (gel) {
-        // A thin cool glint at grazing angles, with fine suspended material inside.
-        // Keep the centre clear so individual bacteria remain visible through the film.
-        vec2 uv = 0.049 * (p + shell.xy) + seed;
-        float cloud = texture(detailNoise, uv * 0.7).r;
-        float grain = texture(detailNoise, uv * 3.6).r;
-        float fleck = smoothstep(0.67, 0.94, grain * 0.72 + cloud * 0.4);
-        float fringe = smoothstep(0.45, 0.94, grazing + (grain - 0.5) * 0.26);
-        float threads = 1.0 - smoothstep(0.0, 0.08, abs(cloud + grain * 0.17 - 0.56));
-        vec3 matrix = mix(vec3(0.11, 0.58, 0.59), scatter, 0.18);
-        float veil = 0.5 * cloud + 0.45 * grain + 0.2 * threads;
-        colour = matrix * (0.02 + 0.23 * veil + 0.34 * fleck + 0.68 * fringe);
-        colour *= (0.32 + 1.02 * face) * (0.38 + 0.54 * sunlit);
-        colour += vec3(0.46, 0.85, 0.97) * (0.36 * specular * veil + 0.36 * fleck * fringe + 0.10 * threads);
-        alpha = 0.135 + 0.16 * veil + 0.39 * fringe + 0.12 * specular + 0.24 * fleck;
-        alpha *= 1.0 - smoothstep(0.81, 1.0, grazing) * 0.82;
-    }
-    // Darker, more opaque sheltered cores give way to fresh, clear growth at the edges.
-    float coreShade = COLOR.a * (1.0 - 0.74 * sunlit) * smoothstep(0.0, 0.18, colony);
-    colour *= 1.0 - 0.61 * coreShade;
-    alpha += 0.21 * coreShade - 0.08 * (1.0 - COLOR.a);
-    if (streamer) {
-        // Short cellular compartments enclosed in a longer translucent sheath. Suppress
-        // unresolved cross walls to keep the distant forest from flickering in motion.
-        float segment = cellPosition.x + seed;
-        segment += 0.12 * sin(1.68 * segment + 5.4 * seed);
-        float visible = 1.0 - smoothstep(0.16, 0.56, footprint.x);
-        float end = abs(fract(segment) - 0.5);
-        float wall = smoothstep(0.34, 0.48, end) * visible;
-        float granule = texture(detailNoise, vec2(segment * 0.037, cellPosition.y * 0.041 + seed)).r;
-        float inclusion = smoothstep(0.39, 0.78, granule) * visible;
-        vec3 sheath = mix(vec3(0.38, 0.79, 0.87), scatter, 0.57);
-        vec3 core = mix(vec3(0.19, 0.23, 0.12), pigment, 0.75);
-        colour = core * (0.058 + 0.30 * inclusion) * (0.38 + face);
-        colour += sheath * (0.042 + 0.28 * rim + 0.155 * wall + 0.42 * specular);
-        colour *= 0.56 + 0.37 * face + 0.44 * smoothstep(0.0, 0.27, shell.x);
-        alpha = (0.34 + 0.26 * rim + 0.13 * wall + 0.17 * inclusion) * (1.0 - 0.24 * shell.x);
-    }
-    colour *= matTransmission(distanceFade);
-    float path = clamp((15.0 - bedDistance - VERTEX.z) / 15.0, 0.12, 1.0);
-    WaterLight water = sampleWaterLight(p, path, TIME);
-    colour *= mix(vec3(1.0), water.transmission, 0.47);
-
-    // Use the viewing ray through the finished silhouette. The reduced
-    // perspective on a single cell should not shift the plume in front of it.
-    vec2 slope = (1.0 - 2.0 * SCREEN_UV) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
-    VentSite plume = nearestVent(worldPos - slope * (bedDistance - PLUME_BASE));
-    float drift = TIME * layerAnimateSpeed;
-    colour = ventPlume(colour, plume, slope, drift, max(0.0, bedDistance + VERTEX.z - PLUME_BASE));
-
-    vec2 flow = p * 0.0007 + drift * vec2(0.004, -0.003);
-    ALBEDO = applyWaterHaze(colour, 0.0, flow, flow.yx, vec2(seed));
-    ALPHA = opacity * min(alpha, 1.0) * (1.0 - 0.14 * distanceFade);
 }

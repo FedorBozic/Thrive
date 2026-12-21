@@ -7,6 +7,9 @@
 
 ## What should remain true
 
+- Gameplay uses Wireframe Mode throughout patches with zero maximum sunlight. Q can
+  toggle chemical view in lit patches, even when current sunlight falls to zero at night.
+  The display mode has no effect on temperature, resident density or cloud contents.
 - A sector is sampled on entry. A sampled empty area can stay empty through waiting and save/load.
   Swimming, birth, death and predation subsequently change abundance. Distant cells need a reason to
   approach the player. Swarms cluster the budgeted residents.
@@ -16,6 +19,12 @@
   Elsewhere dissolved sulfide supplies mobile clouds. Zero stock gives no initial sulfide.
   Minerals alone do not establish a vent. Local current transport, gradients, chemical perception
   and collection still operate. Hydrogen is an ambient input to metabolism.
+- [Vent heat](../../../src/microbe_stage/VentHeatField.cs) mixes local water toward the hot end
+  of the patch range. The field refreshes every quarter simulation second and on sector changes.
+  It follows the geological outlets and local current, including when the patch has no sulfide.
+  A ridge cuts off direct flow. The HUD samples water at the cell centre. Thermoplasts capture
+  energy while the cell warms within its existing 20–120 °C operating range. A stationary cell
+  in equilibrium gains nothing from a high reading alone.
 - Reuse organic particles, graveyards, DOM and the local cloud grid. Do not give decorative surfaces
   an additional material budget without a transfer out of an existing pool.
 

@@ -14,6 +14,7 @@ uniform float mineralHaze : hint_range(0.0, 1.0) = 0.0f;
 
 // Matches the stable values in BiomeType.cs. Unspecified backgrounds use -1.
 uniform int visualBiome = -1;
+uniform bool wireframeModeLocked = false;
 const int COASTAL = 0;
 const int ESTUARY = 1;
 const int TIDEPOOL = 2;

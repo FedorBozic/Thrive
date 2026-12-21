@@ -63,6 +63,37 @@ public sealed class VentWalls
         return VentGeology.IsSolid(position) || TryFindSurface(position, radius, out _, out _);
     }
 
+    // Local discharge can be cut off by a narrow ridge even if both ends are in water.
+    // Use the exposed edges, including those along a section seam, without a physics query.
+    internal bool CrossesSurface(Vector2 from, Vector2 to)
+    {
+        var min = SectionAt(from.Min(to));
+        var max = SectionAt(from.Max(to));
+        var path = to - from;
+        for (int z = min.Y; z <= max.Y; ++z)
+        {
+            for (int x = min.X; x <= max.X; ++x)
+            {
+                if (!sections.TryGetValue(new Vector2I(x, z), out var section))
+                    continue;
+
+                foreach (var edge in section.Edges)
+                {
+                    var a = edge.Start - from;
+                    var b = edge.End - from;
+                    if (a.Cross(path) * b.Cross(path) > 0)
+                        continue;
+
+                    // Only the crossing from water into rock can block the jet.
+                    if (a.Dot(edge.Normal) < 0 && (to - edge.Start).Dot(edge.Normal) <= 0)
+                        return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>
     ///   Only mutate the body list between the physics wait and the threaded system run.
     /// </summary>

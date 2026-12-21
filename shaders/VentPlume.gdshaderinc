@@ -1,5 +1,44 @@
 #include "res://shaders/VentFlow.gdshaderinc"
 
+// Relative discharge temperatures match VentHeatField at swimming depth.
+float outletStrength(int kind) {
+    if (kind == BLACK_SMOKER)
+        return 1.0;
+    if (kind == WHITE_SMOKER)
+        return 0.85;
+    return kind == DIFFUSE_VENT ? 0.52 : 0.38;
+}
+
+// Trace the same folds that refract light in the ordinary view. The hotter
+// base shows through cooler sheets, clipped against the projected rock.
+vec3 thermalPlume(VentSite site, vec2 slope, float drift, float surfaceHeight) {
+    float radius = length(site.offset);
+    if (radius >= 29.0 || surfaceHeight >= 10.0)
+        return vec3(0.0);
+
+    vec3 current = ventCurrent(site.seed, drift);
+    vec3 glow = vec3(0.0);
+    for (int i = 0; i < 7; ++i) {
+        float z = (float(i) + 0.5) * (10.0 / 7.0);
+        float h = z / 12.0;
+        vec2 q = (site.offset + slope * z - ventCentre(current, h)) / ventWidth(h, site.type == DIFFUSE_VENT);
+        if (dot(q, q) > 6.76)
+            continue;
+
+        // Shear the upper sheets sideways as the jet fans out. Successive
+        // slices see the same travelling curl at increasing elevation.
+        float phase = ventElevation(current.z, h);
+        vec2 curl = vec2(sin(q.y * 3.7 + 4.8 * phase), cos(q.x * 2.8 - 3.9 * phase));
+        q += curl * (0.08 + 0.19 * h);
+        float hot = ventHeat(q, current.z, h);
+        float fold = 1.0 - smoothstep(0.0, 0.055, abs(hot - 0.37));
+        float exposure = smoothstep(surfaceHeight - 0.7, surfaceHeight + 0.7, z);
+        vec3 tint = mix(vec3(0.65, 0.024, 0.31), vec3(1.0, 0.32, 0.034), hot * (1.0 - h));
+        glow += tint * (hot * 0.072 + fold * 0.22) * exposure * (1.0 - h);
+    }
+    return glow * outletStrength(site.type) * (1.0 - smoothstep(21.0, 29.0, radius));
+}
+
 // Cooler seeps carry few suspended minerals. Leave the refraction visible
 // through broken filaments rising along the same fracture as the deposits.
 vec3 ventSeep(vec3 bed, VentSite site, vec2 slope, vec3 current, float surfaceHeight, float fade) {

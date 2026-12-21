@@ -40,6 +40,12 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
     public override ArchiveObjectType ArchiveObjectType =>
         throw new NotSupportedException("This class is not meant to be saved");
 
+    internal bool WireframeMode
+    {
+        get => microbeVisualsSystem.WireframeMode;
+        set => microbeVisualsSystem.WireframeMode = value;
+    }
+
     /// <summary>
     ///   Initialises this visual simulation for use
     /// </summary>

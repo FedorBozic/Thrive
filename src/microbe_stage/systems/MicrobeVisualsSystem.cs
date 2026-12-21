@@ -39,6 +39,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     private readonly StringName flowMapParameter = new("organelleMap");
     private readonly StringName flowScaleParameter = new("organelleMapScale");
     private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
+    private readonly StringName wireframeModeParameter = new("wireframeMode");
 
     private readonly byte[] flowMap = new byte[FlowMapSize * FlowMapSize];
 
@@ -66,6 +67,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     private readonly List<Task> activeGenerationTasks = new();
 
     private bool pendingMembraneGenerations;
+    private bool appliedWireframeMode;
 
     /// <summary>
     ///   Limits error printing of inaccessible entities to not spam the log if the world gets badly corrupted
@@ -78,6 +80,9 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     {
         this.fluidCurrentsSystem = fluidCurrentsSystem;
     }
+
+    // Keep the view local to each simulation. The stage, editor and gallery share shaders.
+    internal bool WireframeMode { get; set; }
 
     public bool HasPendingOperations()
     {
@@ -93,6 +98,8 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
     public override void AfterUpdate(in float delta)
     {
+        appliedWireframeMode = WireframeMode;
+
         // TODO: if we need a separate mechanism to communicate our results back, then cleaning up that mechanism
         // here and in on PreUpdate will be needed
         // // Clear any ready resources that weren't required to not keep them forever (but only ones that were
@@ -117,14 +124,18 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     }
 
     [Query]
-    [All<CellProperties, SpatialInstance, EntityMaterial, RenderPriorityOverride>]
+    [All<CellProperties, SpatialInstance, RenderPriorityOverride>]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Update(ref OrganelleContainer organelleContainer, ref CellProperties cellProperties, in Entity entity)
+    private void Update(ref OrganelleContainer organelleContainer, ref CellProperties cellProperties,
+        ref EntityMaterial materialStorage, in Entity entity)
     {
         // Due to regularly reported errors in simulation pointing to this class, this whole thing is now slapped
         // with exception catches to try to get more information about what is going wrong
         try
         {
+            if (WireframeMode != appliedWireframeMode && materialStorage.Materials is { } materials)
+                ApplyWireframeMode(materials);
+
             // A membrane can become invalid after the organelle visuals have been created, for example, when a colony
             // changes shape. In that case the visuals need to be processed again instead of being skipped here.
             if (organelleContainer.OrganelleVisualsCreated && cellProperties.IsMembraneReady())
@@ -181,7 +192,8 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             }
 #endif
 
-            ProcessVisualsUpdate(entity, ref organelleContainer, ref cellProperties, ref spatialInstance);
+            ProcessVisualsUpdate(entity, ref organelleContainer, ref cellProperties, ref spatialInstance,
+                ref materialStorage);
         }
         catch (Exception e)
         {
@@ -245,10 +257,8 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     }
 
     private void ProcessVisualsUpdate(Entity entity, ref OrganelleContainer organelleContainer,
-        ref CellProperties cellProperties, ref SpatialInstance spatialInstance)
+        ref CellProperties cellProperties, ref SpatialInstance spatialInstance, ref EntityMaterial materialStorage)
     {
-        ref var materialStorage = ref entity.Get<EntityMaterial>();
-
         MembranePointData? data = null;
         bool useSingleCellMembraneGeneration = true;
         bool isSpeciesMulticellular = false;
@@ -363,6 +373,9 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             membraneMaterial);
 
         materialStorage.Materials = tempMaterialsList.ToArray();
+        if (WireframeMode)
+            ApplyWireframeMode(materialStorage.Materials);
+
         tempMaterialsList.Clear();
 
         organelleContainer.OrganelleVisualsCreated = true;
@@ -564,11 +577,10 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         // Refresh even when the last photosynthetic organelle was removed in the editor.
         var pigment = Photosynthesis.CellPigment(organelleContainer.Organelles!.Organelles);
         membraneMaterial.SetShaderParameter(cellPigmentParameter, pigment);
-        if (pigment.W > 0)
-        {
-            membraneMaterial.SetShaderParameter(restingTintParameter,
-                Membrane.MembraneTintFromSpeciesColour(cellProperties.Colour));
-        }
+
+        // Wireframe Mode also needs the resting tint to preserve flashes on non-photosynthetic cells.
+        membraneMaterial.SetShaderParameter(restingTintParameter,
+            Membrane.MembraneTintFromSpeciesColour(cellProperties.Colour));
 
         var organelleColour = PlacedOrganelle.CalculateHSVForOrganelle(cellProperties.Colour)
             * Constants.ORGANELLE_TINT_STRENGTH
@@ -807,6 +819,12 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         Interlocked.Decrement(ref runningMembraneTaskCount);
     }
 
+    private void ApplyWireframeMode(ShaderMaterial[] materials)
+    {
+        foreach (var material in materials)
+            material.SetShaderParameter(wireframeModeParameter, WireframeMode);
+    }
+
     private void Dispose(bool disposing)
     {
         if (disposing)
@@ -817,6 +835,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             flowMapParameter.Dispose();
             flowScaleParameter.Dispose();
             flowPhaseParameter.Dispose();
+            wireframeModeParameter.Dispose();
         }
 
         var maxWait = TimeSpan.FromSeconds(10);

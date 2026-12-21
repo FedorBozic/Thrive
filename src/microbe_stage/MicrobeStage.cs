@@ -38,7 +38,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
     private SulfideSeeps seeps = null!;
 
     [Export]
-    private Node3D heatViewOverlay = null!;
+    private HeatGradientPlane heatViewOverlay = null!;
 
     [Export]
     private FluidCurrentDisplay fluidCurrentDisplay = null!;
@@ -455,8 +455,10 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
             graveyards.Update(Camera.GlobalPosition, WorldSimulation.FluidCurrentsSystem,
                 WorldSimulation.MicrobeTerrainSystem.Walls, Clouds.ChemicalView, delta);
-            seeps.Update(Clouds.Sulfide, WorldSimulation.FluidCurrentsSystem, delta);
+            seeps.Update(Clouds.Sulfide, WorldSimulation.FluidCurrentsSystem, Camera.ShowVentContours, delta);
         }
+
+        heatViewOverlay.UpdateVentHeat(WorldSimulation.VentHeat, Camera.ShowVentContours);
 
         if (gameOver || playerExtinctInCurrentPatch)
             return;
@@ -817,11 +819,11 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
     {
         if (mode == ViewMode.Normal)
         {
-            heatViewOverlay.Visible = false;
+            heatViewOverlay.ShowGradient = false;
         }
         else if (mode == ViewMode.Heat)
         {
-            heatViewOverlay.Visible = true;
+            heatViewOverlay.ShowGradient = true;
         }
         else
         {
@@ -1699,7 +1701,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         // Init the simulation and finish setting up the systems (for example, cloud init happens here)
         WorldSimulation.InitForCurrentGame(CurrentGame!);
-        Camera.BindWaterLighting(Clouds, graveyards.Material, seeps.Material);
+        Camera.BindWaterLighting(Clouds, graveyards.Material, seeps.Material, heatViewOverlay);
         UpdateTerrainDensityModifier();
 
         tutorialGUI.EventReceiver = TutorialState;
@@ -1990,6 +1992,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         var currentPatch = GameWorld.Map.CurrentPatch!;
 
+        PatchManager.RefreshVentHazardRadius(currentPatch, WorldSimulation.EntitySystem);
+
         // TODO: would be nice to skip this if we are loading a save made in the editor as this gets called twice when
         // going back to the stage
         if (patchManager.ApplyChangedPatchSettingsIfNeeded(currentPatch, this))
@@ -2014,11 +2018,12 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         HUD.UpdateEnvironmentalBars(currentPatch.Biome);
 
         UpdateBackground();
-        graveyards.SetPatch(currentPatch);
+        UpdatePatchLightLevelSettings();
+        Clouds.SetPatchLight(maxLightLevel);
+        Camera.UpdateWireframeMode(Clouds.ChemicalView, Clouds.WireframeModeLocked);
+        graveyards.SetPatch(currentPatch, Clouds.WireframeModeLocked);
         Clouds.Organics.SetPatch(currentPatch, GameWorld.PlayerSpecies.Generation);
         Clouds.Sulfide.SetPatch(Clouds, currentPatch, GameWorld);
-
-        UpdatePatchLightLevelSettings();
 
         fluidCurrentDisplay.ApplyBiome(currentPatch.BiomeTemplate);
     }

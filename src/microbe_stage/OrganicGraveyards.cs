@@ -20,6 +20,7 @@ internal sealed partial class OrganicGraveyards : Node3D
     private long seed;
     private OrganicReservoir.Stock stock;
     private bool vents;
+    private bool wireframeModeLocked;
     private bool chemicalView;
     private bool coarse;
     private bool depthLayers;
@@ -34,12 +35,13 @@ internal sealed partial class OrganicGraveyards : Node3D
         RenderPriority = -5,
     };
 
-    public void SetPatch(Patch patch)
+    public void SetPatch(Patch patch, bool lockWireframeMode = false)
     {
         Clear();
         seed = WorldSeed.Derive(patch.DynamicDataSeed, WorldSeed.Domain.OrganicGraveyards, patch.ID);
         stock = patch.CurrentSnapshot.OrganicMatter;
         vents = patch.BiomeType == BiomeType.Vents;
+        wireframeModeLocked = lockWireframeMode;
         if (stock.Particulate <= 0)
             return;
 
@@ -193,7 +195,7 @@ internal sealed partial class OrganicGraveyards : Node3D
                 long key = WorldSeed.Derive(seed, WorldSeed.Domain.OrganicFragments,
                     ((long)tile.X << 32) | (uint)tile.Y);
                 var fragments = floc.BuildFragments(key, origin, Spacing, stock.Particulate, vents, depthLayers,
-                    distant);
+                    distant, wireframeModeLocked);
                 visible.Add(tile, new Tile(site, aggregate, fragments == null ? null : AddBatch(fragments, origin)));
             }
         }

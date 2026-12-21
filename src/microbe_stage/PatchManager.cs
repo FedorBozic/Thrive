@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Arch.Core;
+using Components;
 using Godot;
 using Systems;
 
@@ -182,6 +184,39 @@ public class PatchManager
             "BIG_IRON_CHUNK_BANANA" or "SMALL_PHOSPHATE_CHUNK_BANANA" or "BIG_PHOSPHATE_CHUNK_BANANA";
     }
 
+    // Saves contain both a copy of the biome's chunk settings and the shapes of existing hazards.
+    // Only upgrade the old vent default. Leave customised chunks and other biomes alone.
+    internal static void RefreshVentHazardRadius(Patch patch, World entities)
+    {
+        const string key = "floatingToxin";
+        if (patch.BiomeType != BiomeType.Vents || !patch.Biome.Chunks.TryGetValue(key, out var hazard) ||
+            hazard.Radius != 2 || !patch.BiomeTemplate.Conditions.Chunks.TryGetValue(key, out var template) ||
+            template.Radius == hazard.Radius)
+        {
+            return;
+        }
+
+        float previousRadius = hazard.Radius;
+        hazard.Radius = template.Radius;
+        patch.Biome.Chunks[key] = hazard;
+
+        var query = new QueryDescription().WithAll<PathLoadedSceneVisuals, SimpleShapeCreator, EntityRadiusInfo,
+            DamageOnTouch>();
+        entities.Query<PathLoadedSceneVisuals, SimpleShapeCreator, EntityRadiusInfo>(query,
+            (ref visual, ref shape, ref radius) =>
+            {
+                if (visual.ScenePath != "res://src/microbe_stage/ToxinCloud.tscn" ||
+                    shape.ShapeType != SimpleShapeType.Sphere || shape.Size != previousRadius)
+                {
+                    return;
+                }
+
+                shape.Size = hazard.Radius;
+                shape.ShapeCreated = false;
+                radius.Radius = hazard.Radius;
+            });
+    }
+
     private void HandleChunkSpawns(BiomeConditions biome)
     {
         if (CurrentGame == null)
@@ -209,7 +244,7 @@ public class PatchManager
 
             HandleSpawnHelper(chunkSpawners, entry.Value.Name, density,
                 () => new CreatedSpawner(entry.Value.Name, Spawners.MakeChunkSpawner(entry.Value),
-                    Constants.MICROBE_SPAWN_RADIUS));
+                    Constants.MICROBE_SPAWN_RADIUS), chunkRadius: entry.Value.Radius);
         }
     }
 
@@ -286,7 +321,8 @@ public class PatchManager
     }
 
     private void HandleSpawnHelper(List<CreatedSpawner> existingSpawners, string itemName,
-        float density, Func<CreatedSpawner> createNew, IEqualityComparer<CreatedSpawner>? customEqualityComparer = null)
+        float density, Func<CreatedSpawner> createNew, IEqualityComparer<CreatedSpawner>? customEqualityComparer = null,
+        float? chunkRadius = null)
     {
         if (density <= 0)
         {
@@ -294,7 +330,9 @@ public class PatchManager
             return;
         }
 
-        var existing = existingSpawners.Find(s => s.Name == itemName);
+        // A hazard can share its name across biomes but require a different collision sphere.
+        var existing = existingSpawners.Find(s => s.Name == itemName &&
+            (!chunkRadius.HasValue || s.Spawner.TerrainCollisionRadius == chunkRadius.Value));
 
         CreatedSpawner? newSpawner = null;
 

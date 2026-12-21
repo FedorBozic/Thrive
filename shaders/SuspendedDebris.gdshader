@@ -3,6 +3,7 @@ render_mode diffuse_lambert_wrap, specular_disabled, depth_draw_never, skip_vert
 
 #include "res://shaders/WaterLight.gdshaderinc"
 #include "res://shaders/IceLight.gdshaderinc"
+#include "res://shaders/WireframeModeVirus.gdshaderinc"
 
 uniform bool foreground = false;
 
@@ -155,14 +156,24 @@ void vertex() {
 
     float angle = seed * 3.17f + TIME * (grain - 0.5f) * 0.72f + 0.24f * sin(phase);
     vec2 axis = vec2(cos(angle), sin(angle));
-    vec2 flake = VERTEX.xy * vec2(1.0f, aspect);
+    vec2 quad = VERTEX.xy;
     VERTEX = (VIEW_MATRIX * vec4(centre, 1.0f)).xyz;
     NORMAL = vec3(0.0f, 0.0f, 1.0f);
-    VERTEX.xy += mat2(axis, vec2(-axis.y, axis.x)) * flake * diameter;
+    if (virusDensity >= 0.0) {
+        // Keep the emitter positions, depth and lifetime. Thin by stable particle index
+        // so changing patch density never restarts the emitter or reshuffles the field.
+        float rank = fract(seed * 0.819173);
+        float pixel = -2.0 * VERTEX.z / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+        float size = clamp((0.27 + 0.24 * grain) / pixel, 9.0, 16.0);
+        opacity = fade * (0.75 + 0.25 * variation.z) * smoothstep(rank, rank + 0.008, virusDensity);
+        VERTEX.xy += quad * size * pixel * step(rank, virusDensity);
+    } else {
+        vec2 flake = quad * vec2(1.0f, aspect);
+        VERTEX.xy += mat2(axis, vec2(-axis.y, axis.x)) * flake * diameter;
+    }
 }
 
-void fragment() {
-    vec2 offset = UV * 2.0f - 1.0f;
+vec4 debrisColour(vec2 offset) {
     float radius = length(offset);
     float disc = 1.0f - smoothstep(0.12f, 1.0f, radius);
     float halo = 1.0f - smoothstep(0.0f, 0.32f, abs(radius - 0.61f));
@@ -198,14 +209,27 @@ void fragment() {
         detail += 0.52f * rim * (1.0f - blur);
         coverage = mix(detail, coverage, blur);
     }
-    ALBEDO = mix(vec3(0.62f, 0.78f, 0.74f), vec3(0.32f, 0.64f, 0.72f), blur);
-    ALBEDO *= mix(vec3(0.61f, 0.92f, 1.2f), vec3(1.21f, 1.0f, 0.65f), grain);
-    ALBEDO *= debrisTint;
+    vec3 colour = mix(vec3(0.62f, 0.78f, 0.74f), vec3(0.32f, 0.64f, 0.72f), blur);
+    colour *= mix(vec3(0.61f, 0.92f, 1.2f), vec3(1.21f, 1.0f, 0.65f), grain);
+    colour *= debrisTint;
     vec3 oxide = mix(vec3(0.39f, 0.065f, 0.012f), vec3(0.95f, 0.24f, 0.035f), disc);
-    ALBEDO = mix(ALBEDO, oxide, sqrt(rust));
-    ALBEDO = mix(ALBEDO, plankton.rgb * (0.65f + 0.68f * disc), bloom);
-    // Light scattered towards the camera by the flake itself.
-    EMISSION = vec3(0.71, 1.37, 1.67) * iceGlint * (1.0 - 0.67 * blur);
-    ALBEDO *= illumination;
-    ALPHA = min(0.78f, coverage * opacity);
+    colour = mix(colour, oxide, sqrt(rust));
+    colour = mix(colour, plankton.rgb * (0.65f + 0.68f * disc), bloom);
+    return vec4(colour * illumination, min(0.78f, coverage * opacity));
+}
+
+void fragment() {
+    vec2 offset = UV * 2.0f - 1.0f;
+    if (virusDensity >= 0.0) {
+        vec4 dotColour = virusDot(offset, grain * 143.0, TIME);
+        ALBEDO = vec3(0.0);
+        EMISSION = dotColour.rgb;
+        ALPHA = dotColour.a * opacity;
+    } else {
+        vec4 debris = debrisColour(offset);
+        ALBEDO = debris.rgb;
+        // Light scattered towards the camera by the flake itself.
+        EMISSION = vec3(0.71, 1.37, 1.67) * iceGlint * (1.0 - 0.67 * blur);
+        ALPHA = debris.a;
+    }
 }

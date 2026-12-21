@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode depth_draw_opaque;
 
+#include "res://shaders/WireframeModeOrganelles.gdshaderinc"
+
 uniform sampler2D texture : source_color;
 
 uniform sampler2D dissolveTexture : source_color;
@@ -55,4 +57,9 @@ void fragment(){
     ALPHA = round(cutoff) * final.a;
 
     EMISSION = clamp(dissolveOutline, 0.f, dissolveValue);
+
+    if (wireframeMode) {
+        applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        SPECULAR = 0.0;
+    }
 }

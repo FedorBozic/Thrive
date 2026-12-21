@@ -2,10 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Arch.Core;
 using Arch.Core.Extensions;
 using Components;
 using GdUnit4;
 using Godot;
+using Systems;
+using Test.Utils;
 using static GdUnit4.Assertions;
 
 [TestSuite]
@@ -297,10 +300,10 @@ public class WaterOpticsTests
             AssertThat(offset).IsEqual(new Vector2(65, -66));
             if (Settings.Instance.MicrobeBackgroundBlurStrength.Value > 0)
             {
-                var view = horizontal.GetShaderParameter("ventView").AsVector4();
+                var view = horizontal.GetShaderParameter("ventBlurParameters").AsVector4();
                 AssertThat(view.Z).IsEqual(30.0f / VentGeology.Spacing);
                 AssertThat(view.W).IsGreater(0.0f);
-                AssertThat(vertical.GetShaderParameter("ventView").AsVector4()).IsEqual(view);
+                AssertThat(vertical.GetShaderParameter("ventBlurParameters").AsVector4()).IsEqual(view);
                 AssertThat(vertical.GetShaderParameter("ventCamera").AsVector3()).IsEqual(new Vector3(260, -263, 45));
             }
 
@@ -309,14 +312,446 @@ public class WaterOpticsTests
 
             plane.SetBackground(parameters.GetBackground("ocean"));
             AssertThat(plane.FindChild("VentGeology", true, false)).IsNull();
-            AssertThat(horizontal.GetShaderParameter("ventView").AsVector4()).IsEqual(Vector4.Zero);
-            AssertThat(vertical.GetShaderParameter("ventView").AsVector4()).IsEqual(Vector4.Zero);
+            AssertThat(horizontal.GetShaderParameter("ventBlurParameters").AsVector4()).IsEqual(Vector4.Zero);
+            AssertThat(vertical.GetShaderParameter("ventBlurParameters").AsVector4()).IsEqual(Vector4.Zero);
             AssertThat(vertical.GetShaderParameter("ventCamera").AsVector3()).IsEqual(Vector3.Zero);
             AssertThat(vertical.GetShaderParameter("detailNoise").As<Texture2D>()).IsNull();
         }
         finally
         {
             plane.Free();
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
+    public void WireframeModeSwitchesCellMaterialsWithoutReplacingTextures()
+    {
+        using var world = ThriveWorld.Create();
+        using var visuals = new MicrobeVisualsSystem(world, null);
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn");
+        var membrane = scene.Instantiate<Membrane>();
+        using var organelle = new ShaderMaterial
+        {
+            Shader = GD.Load<Shader>("res://shaders/OrganelleTransparent.gdshader"),
+        };
+        try
+        {
+            var material = membrane.MembraneShaderMaterial!;
+            var texture = material.GetShaderParameter("albedoTexture").As<Texture2D>();
+            AssertThat(texture).IsNotNull();
+            world.Create(new CellProperties { CreatedMembrane = membrane },
+                new OrganelleContainer { OrganelleVisualsCreated = true },
+                new EntityMaterial { Materials = [material, organelle] },
+                default(SpatialInstance), default(RenderPriorityOverride));
+
+            foreach (bool enabled in new[] { true, false })
+            {
+                visuals.WireframeMode = enabled;
+                visuals.BeforeUpdate(0);
+                visuals.Update(0);
+                visuals.AfterUpdate(0);
+                AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsEqual(enabled);
+                AssertThat(organelle.GetShaderParameter("wireframeMode").AsBool()).IsEqual(enabled);
+                AssertThat(material.GetShaderParameter("albedoTexture").As<Texture2D>()).IsSame(texture);
+            }
+        }
+        finally
+        {
+            membrane.Free();
+        }
+    }
+
+    [TestCase]
+    public void VentHeatFollowsTheOutflowAcrossSectorChanges()
+    {
+        using var world = ThriveWorld.Create();
+        using var currents = new FluidCurrentsSystem(world, 0);
+        var walls = new VentWalls();
+        var field = new VentHeatField();
+        var mouth = VentGeology.Chimney(Vector2I.Zero);
+        var downstream = new Vector3(8, 0, -6);
+        field.Update(Vector3.Zero, walls, currents, 0.1f);
+        float peak = field.Sample(mouth);
+        float tail = field.Sample(mouth + downstream);
+        AssertThat(peak).IsGreater(0.85f);
+        AssertThat(peak).IsLessEqual(1.0f);
+        AssertThat(tail).IsGreater(0.0f);
+        AssertThat(tail).IsLess(peak);
+        AssertThat(field.Sample(mouth - downstream)).IsEqual(0.0f);
+        AssertThat(field.Sample(mouth + downstream * 3)).IsEqual(0.0f);
+        field.Update(new Vector3(-90, 0, 64), walls, currents, 0.1f);
+        AssertThat(field.Sample(mouth)).IsEqual(peak);
+        AssertThat(field.Sample(mouth + downstream)).IsEqual(tail);
+        AssertThat(field.Sample(new Vector3(1024, 0, 0))).IsEqual(0.0f);
+    }
+
+    [TestCase]
+    public async Task VentHeatWarmsCollectorsAndLeavesDistantWaterUnchanged()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var game = new GameWorld(new WorldGenerationSettings { Seed = 101 });
+        game.Map.CurrentPatch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Vents);
+        using var world = ThriveWorld.Create();
+        using var currents = new FluidCurrentsSystem(world, 0);
+        using var system = new MicrobeHeatAccumulationSystem(world);
+        system.SetWorld(game);
+        var mouth = VentGeology.Chimney(Vector2I.Zero);
+        for (int i = 0; i < 120 && float.IsNaN(system.SampleTemperatureAt(mouth)); ++i)
+        {
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            system.BeforeUpdate(0);
+        }
+
+        float ambient = system.SampleTemperatureAt(mouth);
+        float distant = system.SampleTemperatureAt(Vector3.Zero);
+        var field = new VentHeatField();
+        field.Update(Vector3.Zero, new VentWalls(), currents, 0.1f);
+        system.VentHeat = field;
+        float hot = system.SampleTemperatureAt(mouth);
+        AssertThat(hot).IsGreater(ambient);
+        AssertThat(system.SampleTemperatureAt(Vector3.Zero)).IsEqual(distant);
+
+        var bag = new CompoundBag(100);
+        bag.SetUseful(Compound.Temperature);
+        var cell = world.Create(new WorldPosition(mouth), new CompoundStorage { Compounds = bag },
+            new OrganelleContainer { HeatCollection = 1, HexCount = 1 },
+            new CellProperties { UnadjustedRadius = 1, Temperature = ambient, HeatInitialized = true });
+        system.Update(0.1f);
+        AssertThat(cell.Get<CellProperties>().Temperature).IsGreater(ambient);
+        AssertThat(bag.GetCompoundAmount(Compound.Temperature)).IsGreater(0.0f);
+        system.VentHeat = null;
+        AssertThat(system.SampleTemperatureAt(mouth)).IsEqual(ambient);
+    }
+
+    [TestCase]
+    public async Task VentHeatOverlayTracksTheViewAndClearsOnLeavingVents()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = GD.Load<PackedScene>("res://src/microbe_stage/HeatGradientPlane.tscn")
+            .Instantiate<HeatGradientPlane>();
+        try
+        {
+            tree.Root.AddChild(plane);
+            var material = (ShaderMaterial)plane.MaterialOverride;
+            using var world = ThriveWorld.Create();
+            using var currents = new FluidCurrentsSystem(world, 0);
+            var field = new VentHeatField();
+            field.Update(Vector3.Zero, new VentWalls(), currents, 0.1f);
+            plane.ShowGradient = false;
+            plane.UpdateVentHeat(field, false);
+            AssertThat(plane.Visible).IsFalse();
+            plane.UpdateVentHeat(field, true);
+            AssertThat(plane.Visible).IsTrue();
+            AssertThat(material.GetShaderParameter("hasVentHeat").AsBool()).IsTrue();
+            AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsTrue();
+            plane.ShowGradient = true;
+            plane.UpdateVentHeat(field, false);
+            AssertThat(plane.Visible).IsTrue();
+            AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsFalse();
+            plane.UpdateVentHeat(null, false);
+            AssertThat(material.GetShaderParameter("hasVentHeat").AsBool()).IsFalse();
+            AssertThat(plane.Visible).IsTrue();
+            plane.ShowGradient = false;
+            AssertThat(plane.Visible).IsFalse();
+        }
+        finally
+        {
+            plane.Free();
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
+    public async Task EditorWireframeModeFollowsPatchSunlightAndClearsVentContours()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var world = GD.Load<PackedScene>("res://src/microbe_stage/editor/MicrobeEditorWorld.tscn").Instantiate();
+        try
+        {
+            tree.Root.AddChild(world);
+            var camera = world.GetNode<MicrobeCamera>("PrimaryCamera");
+            var heat = camera.GetNode<HeatGradientPlane>("HeatGradientPlane");
+            var vent = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
+            var dim = CreatePatch("mesopelagic", BiomeType.Mesopelagic, 2);
+            dim.Biome.CurrentCompoundAmounts[Compound.Sunlight] = default(BiomeCompoundProperties);
+
+            camera.SetPatchBackground(vent, true);
+            for (int i = 0; i < 120 && !heat.Visible; ++i)
+                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+
+            AssertThat(camera.WireframeMode).IsTrue();
+            AssertThat(camera.ShowVentContours).IsTrue();
+            AssertThat(heat.Visible).IsTrue();
+            camera.SetPatchBackground(dim, true);
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            AssertThat(camera.WireframeMode).IsFalse();
+            AssertThat(heat.Visible).IsFalse();
+        }
+        finally
+        {
+            world.Free();
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
+    public void DarkPatchesLockWireframeModeAndPreserveTheLastLitPreference()
+    {
+        var clouds = new CompoundCloudSystem();
+        try
+        {
+            clouds.SetPatchLight(0);
+            AssertThat(clouds.WireframeModeLocked).IsTrue();
+            AssertThat(clouds.ChemicalView).IsTrue();
+            clouds.ToggleChemicalView();
+            AssertThat(clouds.ChemicalView).IsTrue();
+
+            // Even very dim patches have a day/night cycle. Test a night with zero current light.
+            var dim = CreatePatch("mesopelagic", BiomeType.Mesopelagic, 1);
+            dim.Biome.CurrentCompoundAmounts[Compound.Sunlight] = default(BiomeCompoundProperties);
+            float maximum = dim.Biome.GetCompound(Compound.Sunlight, CompoundAmountType.Biome).Ambient;
+            clouds.SetPatchLight(maximum);
+            AssertThat(clouds.WireframeModeLocked).IsFalse();
+            AssertThat(clouds.ChemicalView).IsFalse();
+            clouds.ToggleChemicalView();
+            clouds.SetPatchLight(0);
+            clouds.ToggleChemicalView();
+            clouds.SetPatchLight(maximum);
+            AssertThat(clouds.ChemicalView).IsTrue();
+            clouds.ToggleChemicalView();
+            AssertThat(clouds.ChemicalView).IsFalse();
+        }
+        finally
+        {
+            clouds.Free();
+        }
+    }
+
+    [TestCase]
+    public async Task WireframeModeUsesCaveRocksAndRestoresThemInLitWater()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn").Instantiate<BackgroundPlane>();
+        var root = new Node();
+        var parameters = SimulationParameters.Instance;
+        var path = parameters.GetVisualResource(VisualResourceIdentifier.BasaltTerrainChunk1).NormalQualityPath;
+        using var rock = GD.Load<PackedScene>(path);
+        using var detritus = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/OrganicFloc.gdshader") };
+        try
+        {
+            tree.Root.AddChild(root);
+            tree.Root.AddChild(plane);
+            plane.SetTerrainRoot(root);
+            var cave = CreatePatch("underwater_cave", BiomeType.Cave, 1);
+            var existing = rock.Instantiate<Node3D>();
+            root.AddChild(existing);
+            var mesh = existing.GetChild<MeshInstance3D>(0);
+            var original = mesh.Mesh;
+            plane.SetBackground(parameters.GetBackground(cave.Background), patch: cave);
+            plane.UpdateWireframeMode(true, true);
+            plane.RegisterDetritus(detritus);
+            AssertThat(plane.WireframeMode).IsTrue();
+            AssertThat(plane.ShowVentContours).IsFalse();
+            AssertThat(detritus.GetShaderParameter("wireframeModeLocked").AsBool()).IsTrue();
+            AssertThat(mesh.Mesh).IsSame(original);
+            AssertThat(((ShaderMaterial)mesh.MaterialOverride).GetShaderParameter("wireframeMode").AsBool()).IsTrue();
+            AssertThat(mesh.HasNode("VentRockShade")).IsFalse();
+
+            var spawned = rock.Instantiate<Node3D>();
+            root.AddChild(spawned);
+            var other = spawned.GetChild<MeshInstance3D>(0);
+            AssertThat(other.MaterialOverride).IsSame(mesh.MaterialOverride);
+            plane.SetBackground(parameters.GetBackground("ocean"));
+            plane.UpdateWireframeMode(true);
+            AssertThat(plane.WireframeMode).IsFalse();
+            AssertThat(detritus.GetShaderParameter("wireframeModeLocked").AsBool()).IsFalse();
+            AssertThat(mesh.MaterialOverride).IsNull();
+            AssertThat(other.MaterialOverride).IsNull();
+            AssertThat(mesh.Mesh).IsSame(original);
+        }
+        finally
+        {
+            plane.Free();
+            root.Free();
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
+    public async Task WireframeModePreservesTheVentBedAndRestoresBackgroundBlur()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn").Instantiate<BackgroundPlane>();
+        var settings = Settings.Instance.MicrobeBackgroundBlurStrength;
+        float original = settings.Value;
+        try
+        {
+            settings.Value = 2;
+            tree.Root.AddChild(plane);
+            var blur = plane.GetNode<MeshInstance3D>("BlurResultPlane");
+            var parameters = SimulationParameters.Instance;
+            plane.SetBackground(parameters.GetBackground("ocean"));
+            plane.UpdateWireframeMode(true);
+            AssertThat(plane.ShowVentContours).IsFalse();
+            AssertThat(blur.Visible).IsTrue();
+
+            // Entering vents with Q already active should match toggling it in the patch.
+            plane.SetBackground(parameters.GetBackground("vent"));
+            AssertThat(plane.ShowVentContours).IsTrue();
+            var bed = plane.FindChild("VentGeology", true, false);
+            var section = bed.GetChild(0).GetChild<GeometryInstance3D>(0);
+            var material = (ShaderMaterial)section.MaterialOverride;
+            var heights = material.GetShaderParameter("faultMap").As<Texture2D>();
+            AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsTrue();
+            AssertThat(blur.Visible).IsFalse();
+            plane.UpdateWireframeMode(false);
+            AssertThat(blur.Visible).IsTrue();
+            AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsFalse();
+            AssertThat(plane.FindChild("VentGeology", true, false)).IsSame(bed);
+            AssertThat(section.MaterialOverride).IsSame(material);
+            AssertThat(material.GetShaderParameter("faultMap").As<Texture2D>()).IsSame(heights);
+
+            settings.Value = 0;
+            plane.UpdateWireframeMode(true);
+            plane.UpdateWireframeMode(false);
+            AssertThat(blur.Visible).IsFalse();
+            plane.UpdateWireframeMode(true);
+            settings.Value = 2;
+            AssertThat(blur.Visible).IsFalse();
+            plane.SetBackground(parameters.GetBackground("ocean"));
+            AssertThat(plane.ShowVentContours).IsFalse();
+            AssertThat(blur.Visible).IsTrue();
+        }
+        finally
+        {
+            plane.Free();
+            settings.Value = original;
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
+    public async Task WireframeModeVirusDotsFollowLocalCellDensityAndRespectParticleSettings()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn").Instantiate<BackgroundPlane>();
+        var particles = Settings.Instance.DisplayBackgroundParticles;
+        bool original = particles.Value;
+        using var detritus = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/OrganicFloc.gdshader") };
+        try
+        {
+            particles.Value = true;
+            tree.Root.AddChild(plane);
+            var suspended = (ShaderMaterial)plane.GetNode<GpuParticles3D>("SuspendedDebris").MaterialOverride;
+            var foreground = (ShaderMaterial)plane.GetNode<GpuParticles3D>("ForegroundDebris").MaterialOverride;
+            var vents = SimulationParameters.Instance.GetBackground("vent");
+            var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
+            var swimmer = SimulationCacheTestFixtures.CreateMicrobe(1, "Swimmer", "single", "cytoplasm");
+            patch.AddSpecies(swimmer, 2000);
+            patch.AddSpecies(SimulationCacheTestFixtures.CreateMicrobe(2, "Grazer", "single", "cytoplasm"), 500);
+            plane.SetBackground(vents, patch: patch);
+            plane.UpdateWireframeMode(true);
+            plane.RegisterDetritus(detritus);
+            AssertDensity(0.5f);
+
+            patch.UpdateSpeciesGameplayPopulation(swimmer, 9500);
+            plane._Process(1.1);
+            AssertDensity(1);
+            patch.UpdateSpeciesGameplayPopulation(swimmer, 20000);
+            plane._Process(1.1);
+            AssertDensity(1);
+            particles.Value = false;
+            AssertDensity(-1);
+            particles.Value = true;
+            AssertDensity(1);
+            plane.UpdateWireframeMode(false);
+            AssertDensity(-1);
+            plane.UpdateWireframeMode(true);
+            AssertDensity(1);
+            plane.QueueBackground(vents, default, CreatePatch("aavolcanic_vent", BiomeType.Vents, 2));
+            AssertDensity(0);
+            plane.SetBackground(SimulationParameters.Instance.GetBackground("ocean"));
+            AssertDensity(-1);
+
+            void AssertDensity(float expected)
+            {
+                AssertThat(suspended.GetShaderParameter("virusDensity").AsSingle()).IsEqual(expected);
+                AssertThat(foreground.GetShaderParameter("virusDensity").AsSingle()).IsEqual(expected);
+                AssertThat(detritus.GetShaderParameter("virusDensity").AsSingle()).IsEqual(expected);
+            }
+        }
+        finally
+        {
+            plane.Free();
+            particles.Value = original;
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
+    public async Task FloatingHazardKeepsItsEmitterWhenWireframeModeChanges()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var viewport = new SubViewport();
+        tree.Root.AddChild(viewport);
+        try
+        {
+            var cameraScene = GD.Load<PackedScene>("res://src/microbe_stage/MicrobeCamera.tscn");
+            var camera = cameraScene.Instantiate<MicrobeCamera>();
+            viewport.AddChild(camera);
+            var plane = camera.GetNode<BackgroundPlane>("BackgroundPlane");
+            var parameters = SimulationParameters.Instance;
+            plane.SetBackground(parameters.GetBackground("vent"));
+            var scene = GD.Load<PackedScene>("res://src/microbe_stage/ToxinCloud.tscn");
+            var cloud = scene.Instantiate<ToxinCloud>();
+            viewport.AddChild(cloud);
+            var original = cloud.DrawPass1;
+            var marker = cloud.GetNode<MeshInstance3D>("Warning");
+            uint layers = cloud.Layers;
+            AssertThat(marker.Visible).IsFalse();
+
+            camera.UpdateWireframeMode(true);
+            cloud._Process(0);
+            AssertThat(marker.Visible).IsTrue();
+            AssertThat(cloud.Layers).IsEqual(0U);
+            AssertThat(cloud.Emitting).IsTrue();
+            var arriving = scene.Instantiate<ToxinCloud>();
+            viewport.AddChild(arriving);
+            var second = arriving.GetNode<MeshInstance3D>("Warning");
+            AssertThat(second.Visible).IsTrue();
+
+            // Spent hazards can still have particles left to fade out.
+            arriving.Emitting = false;
+            arriving._Process(0);
+            AssertThat(second.Visible).IsFalse();
+            AssertThat(marker.Visible).IsTrue();
+            camera.UpdateWireframeMode(false);
+            cloud._Process(0);
+            AssertThat(marker.Visible).IsFalse();
+            AssertThat(cloud.Layers).IsEqual(layers);
+            AssertThat(cloud.DrawPass1).IsSame(original);
+            camera.SetPatchBackground(CreatePatch("underwater_cave", BiomeType.Cave, 1), false);
+            camera.UpdateWireframeMode(true, true);
+            cloud._Process(0);
+            AssertThat(marker.Visible).IsTrue();
+            AssertThat(marker.GetInstanceShaderParameter("hazardRadius").AsSingle()).IsEqual(2.0f);
+            camera.UpdateWireframeMode(true);
+            cloud._Process(0);
+            plane.SetBackground(parameters.GetBackground("ocean"));
+            cloud._Process(0);
+            AssertThat(marker.Visible).IsFalse();
+            AssertThat(cloud.Layers).IsEqual(layers);
+        }
+        finally
+        {
+            viewport.Free();
         }
 
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -359,6 +794,7 @@ public class WaterOpticsTests
             AssertThat(mesh.GetSurfaceOverrideMaterial(0)).IsSame(original);
 
             // A different shape needs its own UV layout but the same water and lighting as existing rocks.
+            plane.UpdateWireframeMode(true);
             plane.UpdateLightLevel(0.41f);
             var secondPath = parameters.GetVisualResource(VisualResourceIdentifier.PyriteTerrain2).NormalQualityPath;
             using var secondRock = GD.Load<PackedScene>(secondPath);
@@ -381,6 +817,13 @@ public class WaterOpticsTests
             var shade = mesh.GetNode<MeshInstance3D>("VentRockShade");
             var secondShade = variantMesh.GetNode<MeshInstance3D>("VentRockShade");
             var contact = (ShaderMaterial)shade.MaterialOverride;
+            AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsTrue();
+            AssertThat(variantMaterial.GetShaderParameter("wireframeMode").AsBool()).IsTrue();
+            AssertThat(contact.GetShaderParameter("wireframeMode").AsBool()).IsTrue();
+            plane.UpdateWireframeMode(false);
+            AssertThat(variantMaterial.GetShaderParameter("wireframeMode").AsBool()).IsFalse();
+            AssertThat(contact.GetShaderParameter("wireframeMode").AsBool()).IsFalse();
+            AssertThat(material.GetShaderParameter("rockOcclusion").As<Texture2D>()).IsSame(original.AOTexture);
             AssertThat(secondShade.Mesh).IsSame(shade.Mesh);
             AssertThat(secondShade.MaterialOverride).IsSame(contact);
             var map = contact.GetShaderParameter("contactMap").As<Texture3D>();
@@ -461,6 +904,9 @@ public class WaterOpticsTests
         var contact = direction * fraction;
         AssertThat(terrain.Walls.TryFindSurface(contact, 0.05f, out var point, out var normal)).IsTrue();
         AssertThat(normal.X).IsGreater(0.0f);
+        var edge = new Vector2(point.X, point.Z);
+        AssertThat(terrain.Walls.CrossesSurface(edge + Vector2.Right, edge + Vector2.Left)).IsTrue();
+        AssertThat(terrain.Walls.CrossesSurface(Vector2.Zero, edge + Vector2.Right)).IsFalse();
         AssertThat(terrain.IsPositionBlocked(point + Vector3.Right * 0.25f, 0.5f)).IsTrue();
         using var shape = PhysicsShape.CreateCylinder(0.5f, 0.65f);
         var body = simulation.CreateMovingBodyWithAxisLock(shape, contact + Vector3.Right * 3,
@@ -546,6 +992,7 @@ public class WaterOpticsTests
             settings.MicrobeDistortionStrength.Value = 0;
             AssertThat(blur.GetShaderParameter("distortionFactor").AsSingle()).IsEqual(0.0f);
 
+            plane.UpdateWireframeMode(true);
             GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.High, settings);
             AssertThat(blur.GetShaderParameter("distortionFactor").AsSingle()).IsGreater(0.0f);
             plane._Process(1.1);
@@ -566,6 +1013,13 @@ public class WaterOpticsTests
             AssertThat(forest.Multimesh.Mesh).IsInstanceOf<CylinderMesh>();
             AssertThat(rock.GetShaderParameter("raisedMats").AsBool()).IsTrue();
             var material = (ShaderMaterial)models.MaterialOverride;
+            var garden = (ShaderMaterial)wall.MaterialOverride;
+            AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsTrue();
+            AssertThat(garden.GetShaderParameter("wireframeMode").AsBool()).IsTrue();
+            AssertThat(models.Visible).IsTrue();
+            plane.UpdateWireframeMode(false);
+            AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsFalse();
+            AssertThat(garden.GetShaderParameter("wireframeMode").AsBool()).IsFalse();
             AssertThat(material.GetShaderParameter("bedMap").As<Texture2D>().GetSize()).IsEqual(new Vector2(512, 512));
             AssertThat(blur.GetShaderParameter("matMask").As<Texture2D>())
                 .IsSame(rock.GetShaderParameter("microbialMats").As<Texture2D>());
@@ -766,6 +1220,51 @@ public class WaterOpticsTests
         patch.UpdateSpeciesGameplayPopulation(settler, 0);
         residents = new VentMicrobialMats(patch);
         AssertThat(VentGardens.CreateWalls(residents, Vector2I.Zero, samples, width, origin).Count).IsEqual(0);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void VentHazardContactMatchesTheWarning(bool legacy)
+    {
+        var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
+        var hazard = patch.Biome.Chunks["floatingToxin"];
+        var scene = GD.Load<PackedScene>(hazard.Meshes[0].ScenePath).Instantiate<ToxinCloud>();
+        float radius = ((QuadMesh)scene.GetNode<MeshInstance3D>("Warning").Mesh).Size.X * 0.5f;
+        scene.Free();
+        AssertThat(hazard.Radius).IsEqual(radius);
+        AssertThat(Spawners.MakeChunkSpawner(hazard).TerrainCollisionRadius).IsEqual(radius);
+
+        if (legacy)
+        {
+            hazard.Radius = 2;
+            patch.Biome.Chunks["floatingToxin"] = hazard;
+        }
+
+        using var world = new TestWorldSimulation();
+        SpawnHelpers.SpawnChunk(world, hazard, Vector3.Zero, new Random(1), false);
+        world.ProcessAll(0.1f);
+        PatchManager.RefreshVentHazardRadius(patch, world.EntitySystem);
+        var query = new QueryDescription().WithAll<DamageOnTouch, SimpleShapeCreator>();
+        var entity = new FirstEntityGrabber(query, world.EntitySystem).Found;
+        AssertThat(patch.Biome.Chunks["floatingToxin"].Radius).IsEqual(radius);
+        AssertThat(entity.Get<EntityRadiusInfo>().Radius).IsEqual(radius);
+        AssertThat(entity.Get<DamageOnTouch>().DamageAmount).IsEqual(hazard.Damages);
+
+        using var shapes = new SimpleShapeCreatorSystem(world.EntitySystem);
+        shapes.Update(0);
+        using var physics = PhysicalWorld.Create();
+        var shape = entity.Get<PhysicsShapeHolder>().Shape!;
+        var body = physics.CreateStaticBody(shape, Vector3.Zero, Quaternion.Identity);
+        try
+        {
+            var hits = new PhysicsRayWithUserData[2];
+            AssertThat(physics.CastRayGetAllHits(Vector3.Right * 4, Vector3.Left * 4, hits)).IsEqual(1);
+            AssertThat(4 * (1 - hits[0].HitFraction)).IsEqualApprox(radius, 0.001f);
+        }
+        finally
+        {
+            physics.DestroyBody(body);
+        }
     }
 
     private static Patch CreatePatch(string name, BiomeType type, int id)

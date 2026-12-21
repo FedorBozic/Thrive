@@ -169,10 +169,13 @@ public sealed class CellEditorPreview : IDisposable
     /// <summary>
     ///   Ticks the visual simulation when its root is visible. The editor controls its own processing gate.
     /// </summary>
-    public void ProcessIfVisible(double delta)
+    public void ProcessIfVisible(double delta, bool wireframeMode)
     {
         if (cellPreviewVisualsRoot!.Visible)
-            previewSimulation!.ProcessAll((float)delta);
+        {
+            previewSimulation!.WireframeMode = wireframeMode;
+            previewSimulation.ProcessAll((float)delta);
+        }
     }
 
     public void Dispose()

@@ -84,9 +84,18 @@ public static class VentGeology
 
     internal static Vector3 Chimney(Vector2I tile)
     {
+        return Chimney(tile, out _);
+    }
+
+    internal static Vector3 Chimney(Vector2I tile, out float kind)
+    {
         var seed = new Vector3(tile.X * 0.1031f, tile.Y * 0.11369f, (tile.X + tile.Y) * 0.13787f);
         seed -= seed.Floor();
         seed += Vector3.One * seed.Dot(new Vector3(seed.Y, seed.Z, seed.X) + Vector3.One * 19.19f);
+
+        // Third component of the shader hash selects the chimney and its cross-current.
+        kind = (seed.Y + seed.Z) * seed.X;
+        kind -= MathF.Floor(kind);
         var jitter = new Vector2((seed.X + seed.Y) * seed.Z, (seed.X + seed.Z) * seed.Y);
         float shift = tile.Y * 0.413f;
         var offset = (Vector2)tile + new Vector2(shift - MathF.Floor(shift), 0) + (jitter - jitter.Floor()) * 0.38f;

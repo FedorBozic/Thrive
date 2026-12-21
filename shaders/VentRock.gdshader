@@ -26,7 +26,7 @@ void vertex() {
     localView = (transpose(mat3(MODEL_MATRIX)) * (CAMERA_POSITION_WORLD - worldPoint)) / size;
 }
 
-void fragment() {
+vec3 shadedRock(vec3 facet, vec3 eye, vec2 mapUV, vec4 paint) {
     vec3 p = localPoint;
     vec3 weights = rockWeights(normalize(localNormal));
     float broad = rockNoise(p * 0.0015, weights);
@@ -38,11 +38,9 @@ void fragment() {
     float seam = 1.0 - smoothstep(0.0, 0.025 + 0.32 * fwidth(fissure), fissure);
     // The etched host keeps its UV map. The younger crystals use their own baked contact
     // shading, including the shadows they cast across neighbouring facets of the host.
-    float ao = mix(1.0, texture(rockOcclusion, UV).r, COLOR.g);
-    float occlusion = (0.08 + 0.92 * ao * ao) * COLOR.r;
+    float ao = mix(1.0, texture(rockOcclusion, mapUV).r, paint.g);
+    float occlusion = (0.08 + 0.92 * ao * ao) * paint.r;
     float skin = smoothstep(0.29, 0.55, 0.38 * broad + 0.27 * rough + 0.18 * grain + 0.17 * pits);
-    vec3 facet = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-    vec3 eye = normalize(CAMERA_POSITION_WORLD - worldPoint);
     float glancing = 1.0 - clamp(dot(eye, facet), 0.0, 1.0);
     float relief = 0.20 * broad + 0.095 * rough + 0.044 * grain + 0.019 * pits + 0.005 * flecks;
     vec3 host = mix(vec3(0.009, 0.021, 0.038), vec3(0.089, 0.136, 0.146), rough);
@@ -134,7 +132,7 @@ void fragment() {
     float pocket = 1.0 - occlusion;
     float elevation = worldPoint.y + (broad - 0.5) * 5.6 + (rough - 0.5) * 3.2;
     float foot = 1.0 - smoothstep(-4.5, 6.5, elevation);
-    float shelter = clamp(0.69 * pocket + 0.21 * seam + 0.29 * COLOR.b, 0.0, 1.0);
+    float shelter = clamp(0.69 * pocket + 0.21 * seam + 0.29 * paint.b, 0.0, 1.0);
     float weather = 0.62 * foot + 0.36 * shelter + 0.10 * crust.a;
     float coverageNoise = 0.47 * rough + 0.29 * grain + 0.16 * pits + 0.08 * flecks;
     float matrix = smoothstep(0.52, 0.88, weather + 0.49 * (1.0 - coverageNoise));
@@ -165,7 +163,7 @@ void fragment() {
 
     lit += reflection * mix(vec3(0.043), lustre, skin) * (0.85 + 1.24 * inclusion);
     // Weathered pits stay dull beside freshly exposed faces.
-    lit *= occlusion * (1.0 - 0.31 * seam) * (1.0 - 0.25 * COLOR.b);
+    lit *= occlusion * (1.0 - 0.31 * seam) * (1.0 - 0.25 * paint.b);
 
     vec3 dark = mix(vec3(0.006, 0.016, 0.032), vec3(0.061, 0.123, 0.144), grain);
     vec3 basalt = dark * light * (0.39 + pits + 0.42 * flecks) + 0.048 * reflection;
@@ -188,5 +186,17 @@ void fragment() {
     vec3 submerged = lit * water.transmission + vec3(0.004, 0.021, 0.049) * waterPath;
     vec2 flow = uv * 0.0007 + vec2(0.004, -0.003) * TIME * layerAnimateSpeed;
     vec2 noise = vec2(texture(noiseTex1, flow).r, texture(noiseTex2, flow).r);
-    ALBEDO = applyWaterHaze(submerged, 1.0, flow, flow.yx, noise);
+    return applyWaterHaze(submerged, 1.0, flow, flow.yx, noise);
+}
+
+void fragment() {
+    vec3 facet = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    vec3 eye = normalize(CAMERA_POSITION_WORLD - worldPoint);
+    if (wireframeMode) {
+        float rim = 1.0 - clamp(dot(eye, facet), 0.0, 1.0);
+        float strength = (0.21 + 0.75 * rim * rim) * smoothstep(-10.0, 1.0, worldPoint.y);
+        ALBEDO = terrainWireframe(localPoint, strength);
+    } else {
+        ALBEDO = shadedRock(facet, eye, UV, COLOR);
+    }
 }

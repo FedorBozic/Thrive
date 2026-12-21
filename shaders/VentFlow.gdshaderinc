@@ -95,3 +95,13 @@ vec4 ventSection(vec2 q, float phase, float h, float lodBias) {
     q += (vec2(roll, fold) - 0.5f) * 1.26f;
     return vec4(q, roll, fold);
 }
+
+// Approximate a slice of the temperature anomaly along a ray. Clear mixing
+// water extends further than the mineral cloud. Turbulence carries narrow
+// sheets of warm water into the cooler surroundings.
+float ventHeat(vec2 q, float phase, float h) {
+    vec4 layer = ventSection(q, phase, h, 1.35);
+    float envelope = 1.0 - smoothstep(0.12, 2.65, dot(layer.xy, layer.xy));
+    float sheet = smoothstep(0.37, 0.63, dot(layer.zw, vec2(0.59, 0.41)));
+    return envelope * (0.24 + 0.76 * sheet);
+}

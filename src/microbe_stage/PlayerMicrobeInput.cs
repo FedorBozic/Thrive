@@ -56,7 +56,11 @@ public partial class PlayerMicrobeInput : NodeWithInput
     [RunOnKeyDown("g_toggle_chemical_view")]
     public void ToggleChemicalView()
     {
+        if (stage.Clouds.WireframeModeLocked)
+            return;
+
         stage.Clouds.ToggleChemicalView();
+        stage.Camera.UpdateWireframeMode(stage.Clouds.ChemicalView);
     }
 
     [RunOnKeyDown("g_hold_forward")]

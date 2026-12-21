@@ -4,6 +4,8 @@
 shader_type spatial;
 render_mode depth_prepass_alpha, blend_mix, depth_draw_opaque, cull_back;
 
+#include "res://shaders/WireframeModeOrganelles.gdshaderinc"
+
 uniform sampler2D albedoTexture : source_color, filter_linear_mipmap, repeat_enable;
 
 uniform float dissolveValue : hint_range(0, 1) = 0.f;
@@ -73,4 +75,9 @@ void fragment() {
     EMISSION = dissolveOutline + (emission.rgb * pixelEmission * emissionEnergy);
 
     ALPHA = round(cutoff) * final.a;
+
+    if (wireframeMode) {
+        applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        SPECULAR = 0.0;
+    }
 }

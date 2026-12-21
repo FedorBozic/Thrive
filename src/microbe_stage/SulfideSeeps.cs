@@ -8,6 +8,7 @@ using Systems;
 internal sealed partial class SulfideSeeps : MultiMeshInstance3D
 {
     private double elapsed;
+    private bool appliedWireframeMode;
 
     public ShaderMaterial Material { get; } = new()
     {
@@ -27,8 +28,14 @@ internal sealed partial class SulfideSeeps : MultiMeshInstance3D
         };
     }
 
-    public void Update(SulfideSources sources, FluidCurrentsSystem currents, double delta)
+    public void Update(SulfideSources sources, FluidCurrentsSystem currents, bool wireframeMode, double delta)
     {
+        if (appliedWireframeMode != wireframeMode)
+        {
+            appliedWireframeMode = wireframeMode;
+            Material.SetShaderParameter("wireframeMode", wireframeMode);
+        }
+
         elapsed += delta;
         if (elapsed < 0.2)
             return;

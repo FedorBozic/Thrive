@@ -7,16 +7,6 @@ uniform vec3 ventCamera = vec3(0.0);
 
 #include "res://shaders/VentFlow.gdshaderinc"
 
-// Approximate a slice of the temperature anomaly along a ray. Clear mixing
-// water extends further than the mineral cloud. Turbulence carries narrow
-// sheets of warm water into the cooler surroundings.
-float ventHeat(vec2 q, float phase, float h) {
-    vec4 layer = ventSection(q, phase, h, 1.35);
-    float envelope = 1.0 - smoothstep(0.12, 2.65, dot(layer.xy, layer.xy));
-    float sheet = smoothstep(0.37, 0.63, dot(layer.zw, vec2(0.59, 0.41)));
-    return envelope * (0.24 + 0.76 * sheet);
-}
-
 vec2 ventGradient(vec2 ray, float distanceToBase, float drift) {
     VentSite site = nearestVent(ventCamera.xy + ray * distanceToBase);
     float radius = length(site.offset);
@@ -61,7 +51,7 @@ vec3 refractVent(vec2 uv, float drift) {
 
     // Uniformly hot water stays clear. Only gradients across the ray bend it.
     float distanceToBase = max(1.0, ventCamera.z - PLUME_BASE);
-    float openWater = 1.0 - smoothstep(ventView.w - 0.15, ventView.w - 0.045, height);
+    float openWater = 1.0 - smoothstep(ventBlurParameters.w - 0.15, ventBlurParameters.w - 0.045, height);
     openWater *= smoothstep(0.045, 0.23, height);
     vec2 edge = min(uv, 1.0 - uv) * aspect;
     float strength = distortionFactor * openWater * smoothstep(0.0, 0.035, min(edge.x, edge.y));

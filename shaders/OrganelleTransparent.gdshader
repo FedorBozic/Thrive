@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode depth_prepass_alpha, diffuse_lambert_wrap;
 
+#include "res://shaders/WireframeModeOrganelles.gdshaderinc"
+
 uniform sampler2D texture : source_color;
 
 uniform sampler2D dissolveTexture : source_color;
@@ -180,5 +182,10 @@ void fragment(){
 
         // Keep pigment visible through a faint blue reflection on the envelope.
         EMISSION += vec3(0.015f, 0.24f, 0.68f) * microbeFluorescence * rim * (1.f - occlusion);
+    }
+
+    if (wireframeMode) {
+        applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        SPECULAR = 0.0;
     }
 }

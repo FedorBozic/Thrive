@@ -73,7 +73,7 @@ vec2 cloudFlow(vec2 p, float time) {
 
 // A sparse layer of suspended grains catches the light inside the folds.
 // Broaden the highlights as they approach a pixel and fade them at long range.
-float suspendedGrains(vec2 point, float pixel) {
+float suspendedGrains(vec2 point, float pixel, float coverage) {
     vec2 cell = floor(point);
     vec3 seed = fract(cell.xyx * vec3(0.1031, 0.1030, 0.0973));
     seed += dot(seed, seed.yzx + 33.33);
@@ -81,46 +81,79 @@ float suspendedGrains(vec2 point, float pixel) {
     vec2 offset = fract(point) - (0.18 + 0.64 * grain.xy);
     float radius = 0.034 + 0.082 * grain.z * grain.z;
     float width = radius * radius + pixel * pixel;
-    return exp(-dot(offset, offset) * 2.3 / width) * radius * radius / width;
+    // Fade individual grains in at stable thresholds rather than blinking on each update.
+    float threshold = fract(dot(grain.xy, vec2(7.3, 19.1)));
+    float visible = smoothstep(threshold - 0.14, threshold, coverage);
+    return visible * exp(-dot(offset, offset) * 2.3 / width) * radius * radius / width;
 }
 
-void fragment() {
-    float pixel = length(fwidth(waterPosition));
-    vec4 density = sampleDensitiesBSpline(UV + UVOffset);
+// Separate the compounds spatially even where their concentration fields coincide.
+// The phase comes from the compound colour, independent of its slot in a saved cloud plane.
+vec3 chemicalTrail(vec2 flow, vec2 point, float pixel, float time, float density, float contour,
+        vec3 colour, bool sulfide) {
+    if (density < 0.045)
+        return vec3(0.0);
 
-    // Dissolved substrates are nearly transparent. Reveal their gradient in chemical
-    // view without letting them mask iron, slime or other compounds in ordinary light.
-    if (organicChannel >= 0) {
-        float dom = density[organicChannel];
-        density[organicChannel] = chemicalView ? dom * (0.48 + 0.78 * smoothstep(0.06, 0.20, dom)) : dom * 0.27;
+    vec3 tint = colour / max(0.001, max(colour.r, max(colour.g, colour.b)));
+    float phase = dot(tint, vec3(3.7, 1.8, 5.1));
+    vec2 axis = vec2(cos(phase), sin(phase));
+    vec2 local = vec2(dot(flow, axis), dot(flow, vec2(-axis.y, axis.x)));
+
+    // A broken bundle of filaments and a few strays on either side. The water
+    // moves the grains along the bundle without moving the concentration front.
+    float lane = local.y * 0.205 + 0.31 * sin(local.x * 0.68 + phase) + phase;
+    float distanceToLane = abs(fract(lane) - 0.5);
+    float ribbon = exp(-29.0 * distanceToLane * distanceToLane);
+    float strand = abs(fract(4.3 * lane + 0.19 * sin(1.7 * local.x + phase)) - 0.5);
+    float width = 0.024 + 0.78 * pixel;
+    float thread = exp(-strand * strand / (width * width)) * (0.024 / width);
+    float pulse = 0.56 + 0.44 * sin(1.58 * local.x + 2.4 * lane - 26.0 * time);
+
+    // Local motion is illustrative. Only the sampled cloud grid supplies transport.
+    vec2 grains = point - axis * (0.67 * sin(time * 22.0 + phase)) + phase * vec2(1.35, 3.81);
+    float coverage = 0.18 + 0.95 * density;
+    float fine = suspendedGrains(grains * 5.4, pixel * 2.7, coverage);
+    float coarse = suspendedGrains(grains * 2.3 + phase, pixel * 1.15, 0.32 + coverage);
+    float particles = fine * 4.8 + coarse * 3.8;
+    float distant = smoothstep(0.048, 0.19, pixel);
+    if (distant > 0.0)
+        particles += distant * 3.8 * suspendedGrains(grains * 0.93 - phase, pixel * 0.465, 0.32 + coverage);
+
+    // Use the fourth-root display density for intensity and the number of visible
+    // grains. The brighter sulfide core retains its golden warning colour.
+    float amount = smoothstep(0.045, 0.105, density) * (0.11 + 1.33 * density);
+    if (sulfide)
+        tint.g *= 0.79 - 0.24 * smoothstep(0.14, 0.29, density);
+    float cluster = (0.082 + 0.92 * ribbon) * (0.34 + 0.66 * pulse);
+    float light = cluster * (0.024 + 1.21 * thread + particles * (1.0 + 2.35 * amount));
+    // A dim residual signal makes concentration legible even between bundles.
+    light += 0.002 + 0.017 * density + particles * (0.055 + 0.44 * density * density);
+    // Use the undistorted contour as a string of glints with a faint connecting line.
+    light += contour * (0.072 + 0.26 * pulse * pulse + 3.6 * particles);
+    return tint * amount * light;
+}
+
+vec4 ventTrails(vec4 density, vec4 contours, float pixel, float time) {
+    vec2 p = waterPosition * (NoiseScale / 600.0);
+    vec2 drift = cloudFlow(p * 0.42, time * 0.53);
+    vec2 curl = cloudFlow(p * 1.1 + 0.17 * drift, time * 0.61);
+    vec2 fold = cloudFlow(p * 2.7 + 0.23 * curl, time * 0.76);
+    vec2 flow = waterPosition + turbulence * (9.8 * drift + 1.72 * curl + 0.45 * fold);
+    vec2 point = waterPosition + turbulence * (1.18 * drift + 0.28 * curl);
+    vec3 light = vec3(0.0);
+    vec3 colours[4] = { colour1.rgb, colour2.rgb, colour3.rgb, colour4.rgb };
+    for (int i = 0; i < 4; ++i) {
+        light += chemicalTrail(flow, point, pixel, time, density[i], contours[i], colours[i], i == sulfideChannel);
     }
 
-    // Trace each compound separately so weaker deposits remain legible inside
-    // stronger ones. Measure screen-space slopes before discarding empty pixels.
-    vec4 contours = vec4(0.0);
-    if (chemicalView) {
-        vec4 width = max(fwidth(density), vec4(0.0001));
-        vec4 distanceToBand = min(abs(density - 0.14), abs(density - 0.32));
-        distanceToBand = min(distanceToBand, abs(density - 0.55));
-        if (sulfideChannel >= 0) {
-            // Seep gradients are much shallower than the old five-point pickups. Keep the
-            // receptor threshold and resolve the dilute fringe and the feeding core on either side.
-            float s = density[sulfideChannel];
-            distanceToBand[sulfideChannel] = min(distanceToBand[sulfideChannel],
-                min(abs(s - 0.098), abs(s - 0.208)));
-        }
-        contours = exp(-distanceToBand / width) * smoothstep(vec4(0.0001), vec4(0.002), width);
-    }
+    // The two transparent planes draw in priority order. Leave gaps for the
+    // weaker channels on the other plane and bound the brightest intersections.
+    float peak = max(light.r, max(light.g, light.b));
+    float opacity = min(0.78, 1.65 * peak);
+    return vec4(light / max(0.0001, opacity + 0.36 * peak), opacity);
+}
 
-    // Fourth-root encoding keeps dilute trails visible. Fade the lowest texels to
-    // zero so interpolation across empty water doesn't expand their apparent reach.
-    float peak = max(max(density.r, density.g), max(density.b, density.a));
-    if (peak < 0.045) {
-        discard;
-    }
-
-    float time = TIME * CLOUD_SPEED;
-
+vec4 shadedCloud(vec4 density, vec4 contours, float pixel, float peak, float time) {
     // NoiseScale measures repeats across the 600-unit plane.
     vec2 p = waterPosition * (NoiseScale / 600.0);
     vec2 drift = cloudFlow(p * 0.68, time);
@@ -138,7 +171,7 @@ void fragment() {
     float threads = exp(-26.0 * abs(veil + 0.62 * curl - 1.32));
     threads += 0.68 * exp(-25.0 * abs(curl + 0.27 * grain - 0.97));
 
-    float grains = suspendedGrains(waterPosition * 2.3 + drift * 0.8 + time * vec2(6.1, -9.0), pixel * 1.15);
+    float grains = suspendedGrains(waterPosition * 2.3 + drift * 0.8 + time * vec2(6.1, -9.0), pixel * 1.15, 1.0);
     grains *= detail * (0.22 + wisps + 0.38 * threads);
 
     // Give the stronger signal more weight without blowing out mixed colours.
@@ -169,8 +202,9 @@ void fragment() {
             float core = smoothstep(0.14, 0.29, density[sulfideChannel]);
             field += vec3(0.32, 0.24, 0.085) * core * (weights[sulfideChannel] / sum);
         }
-        ALBEDO = field * (1.0 - 0.84 * shoulder) + bands * (2.6 * line) + 0.17 * line;
-        ALPHA = min(0.88, concentration * (0.54 + 0.24 * wisps + 0.16 * peak) + 0.48 * shoulder);
+        vec3 colour = field * (1.0 - 0.84 * shoulder) + bands * (2.6 * line) + 0.17 * line;
+        float alpha = min(0.88, concentration * (0.54 + 0.24 * wisps + 0.16 * peak) + 0.48 * shoulder);
+        return vec4(colour, alpha);
     } else {
         float structure = 0.08 + 1.04 * wisps * wisps + threads * (0.73 + 1.22 * gel) * detail;
         float opacity = concentration * (mix(0.55, structure, turbulence) + grains * 2.4 + gel * 0.48);
@@ -188,12 +222,64 @@ void fragment() {
         vec3 scatter = mix(tint, vec3(0.54), min(0.74, 0.066 + edge + grains * 0.38));
         scatter += 0.24 * tint * (1.0 - max(tint.r, max(tint.g, tint.b)));
         scatter += grains * (0.42 + tint * 0.52);
-        ALBEDO = scatter * water.transmission * lighting * brightness;
+        vec3 colour = scatter * water.transmission * lighting * brightness;
         // Keep the original warning contrast for sulfide and sticky trails.
         float warning = gel;
         if (sulfideChannel >= 0) {
             warning += weights[sulfideChannel] / sum;
         }
-        ALPHA = min(0.60, mix(0.135, 0.255, warning) * opacity * brightness);
+        return vec4(colour, min(0.60, mix(0.135, 0.255, warning) * opacity * brightness));
     }
+}
+
+void fragment() {
+    float pixel = length(fwidth(waterPosition));
+    vec4 encoded = sampleDensitiesBSpline(UV + UVOffset);
+    vec4 density = encoded;
+    bool wireframeMode = wireframeModeLocked || (chemicalView && visualBiome == VENTS);
+
+    // Dissolved substrates are nearly transparent. Reveal their gradient in chemical
+    // view without letting them mask iron, slime or other compounds in ordinary light.
+    if (organicChannel >= 0) {
+        float dom = density[organicChannel];
+        density[organicChannel] = chemicalView ? dom * (0.48 + 0.78 * smoothstep(0.06, 0.20, dom)) : dom * 0.27;
+    }
+
+    // Trace each compound separately so weaker deposits remain legible inside
+    // stronger ones. Measure screen-space slopes before discarding empty pixels.
+    vec4 contours = vec4(0.0);
+    if (chemicalView) {
+        vec4 width = max(fwidth(density), vec4(0.0001));
+        vec4 distanceToBand = min(abs(density - 0.14), abs(density - 0.32));
+        distanceToBand = min(distanceToBand, abs(density - 0.55));
+        if (sulfideChannel >= 0) {
+            // Seep gradients are much shallower than the old five-point pickups. Keep the
+            // receptor threshold and resolve the dilute fringe and the feeding core on either side.
+            float s = density[sulfideChannel];
+            distanceToBand[sulfideChannel] = min(distanceToBand[sulfideChannel],
+                min(abs(s - 0.098), abs(s - 0.208)));
+        }
+        contours = exp(-distanceToBand / width) * smoothstep(vec4(0.0001), vec4(0.002), width);
+    }
+
+    // Keep the usual organic contour thresholds but compare particle intensities on one scale.
+    if (wireframeMode)
+        density = encoded;
+
+    // Fourth-root encoding keeps dilute trails visible. Fade the lowest texels to
+    // zero so interpolation across empty water doesn't expand their apparent reach.
+    float peak = max(max(density.r, density.g), max(density.b, density.a));
+    if (peak < 0.045) {
+        discard;
+    }
+
+    float time = TIME * CLOUD_SPEED;
+    vec4 cloud;
+    if (wireframeMode) {
+        cloud = ventTrails(density, contours, pixel, time);
+    } else {
+        cloud = shadedCloud(density, contours, pixel, peak, time);
+    }
+    ALBEDO = cloud.rgb;
+    ALPHA = cloud.a;
 }

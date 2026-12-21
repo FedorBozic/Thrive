@@ -32,6 +32,7 @@ internal sealed class OrganicFloc
         Crumb,
         Organelle,
         Mucus,
+        Swarm,
     }
 
     public static Mesh Geometry(bool distant)
@@ -128,7 +129,7 @@ internal sealed class OrganicFloc
     ///   count, but these visual tracers never create a second inventory of food.
     /// </summary>
     public MultiMesh? BuildFragments(long key, Vector3 origin, float spacing, double particles, bool vents,
-        bool depthLayers, bool distant)
+        bool depthLayers, bool distant, bool wireframeModeLocked = false)
     {
         pieces.Clear();
         var random = new XoShiRo128starstar(key);
@@ -147,7 +148,7 @@ internal sealed class OrganicFloc
             AddFragment(new XoShiRo128starstar(key ^ (i + 1)), position);
         }
 
-        return pieces.Count == 0 ? null : CreateBatch(distant, false);
+        return pieces.Count == 0 ? null : CreateBatch(distant, false, (wireframeModeLocked || vents) && depthLayers);
     }
 
     private static Vector3 Axis(float angle)
@@ -155,9 +156,23 @@ internal sealed class OrganicFloc
         return new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle));
     }
 
-    private MultiMesh CreateBatch(bool distant, bool anchored)
+    private MultiMesh CreateBatch(bool distant, bool anchored, bool allowSwarms = false)
     {
         pieces.Sort(static (a, b) => a.Position.Y.CompareTo(b.Position.Y));
+        if (allowSwarms)
+        {
+            // Append a transparent envelope for occasional loose husks at swimming depth.
+            // Keep the host's motion and random sequence intact across view and LOD changes.
+            const float chance = 0.35f;
+            int count = pieces.Count;
+            for (int i = 0; i < count; ++i)
+            {
+                var host = pieces[i];
+                if (host.Kind == Kind.Husk && host.Position.Y is < 0 and > -2 && host.Phase < chance)
+                    pieces.Add(host with { Kind = Kind.Swarm, Decay = host.Phase / chance });
+            }
+        }
+
         var mesh = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,

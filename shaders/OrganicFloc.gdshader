@@ -3,6 +3,7 @@ render_mode unshaded, depth_draw_never, skip_vertex_transform;
 
 #include "res://shaders/WaterLight.gdshaderinc"
 #include "res://shaders/IceLight.gdshaderinc"
+#include "res://shaders/WireframeModeVirus.gdshaderinc"
 
 uniform sampler2D detailNoise : repeat_enable;
 uniform bool chemicalView = false;
@@ -17,6 +18,7 @@ const int STRAND = 4;
 const int CRUMB = 5;
 const int ORGANELLE = 6;
 const int MUCUS = 7;
+const int SWARM = 8;
 
 varying vec3 shell;
 varying vec3 world;
@@ -43,7 +45,11 @@ void vertex() {
     float fold = sin(5.1 * u + seed) + 0.43 * sin(9.7 * u + 2.0 * seed + p.x * 3.0);
     float buckle = sin(4.6 * p.x + seed + u * 2.7) * cos(4.0 * u - seed);
 
-    if (kind == MUCUS) {
+    if (kind == SWARM) {
+        // For envelopes, the decay slot holds the host's stable selection threshold.
+        // Collapse inactive geometry without changing the host's own lifetime or motion.
+        p *= vec3(2.8, 1.95, 0.22) * (1.0 - step(virusDensity, traits.z));
+    } else if (kind == MUCUS) {
         p.x += 0.37 * sin(u * 3.2 + wave) + 0.16 * fold;
         p.xz *= 1.0 + 0.15 * buckle;
         p.z *= 0.48;
@@ -106,6 +112,59 @@ void vertex() {
         normalize(axis) * shell.y * length(side) / length(axis) + normalize(up) * shell.z);
 }
 
+vec4 huskSwarm(vec2 position, float seed) {
+    // The envelope follows the husk's translation and rotation. Each occupied
+    // pocket wanders on its own, clustering around the torn membrane.
+    vec2 grid = position * vec2(6.5, 7.8) + seed * 191.0;
+    vec3 hash = fract(floor(grid).xyx * vec3(0.1031, 0.1030, 0.0973));
+    hash += dot(hash, hash.yzx + 33.33);
+    vec3 random = fract((hash.xxy + hash.yzz) * hash.zyx);
+    float phase = random.z * 181.0;
+    vec2 motion = vec2(sin(1.8 * TIME + phase), cos(2.1 * TIME - phase));
+    vec2 offset = fract(grid) - 0.5 - 0.19 * motion - (random.xy - 0.5) * 0.32;
+    vec2 pixel = fwidth(grid);
+    float size = clamp(1.4 * (pixel.x + pixel.y), 0.24, 0.46);
+    vec4 point = virusDot(offset / size, phase, TIME);
+    float radius = length(position);
+    float band = smoothstep(0.08, 0.40, radius) * (1.0 - smoothstep(0.54, 0.96, radius));
+    float rank = fract(dot(random.xy, vec2(7.3, 19.1)));
+    float count = (0.25 + 0.75 * virusDensity) * (0.28 + 0.72 * band);
+    point.a *= smoothstep(rank, rank + 0.1, count) * (0.3 + 0.7 * band);
+    point.a *= 1.0 - smoothstep(0.65, 1.45, max(pixel.x, pixel.y));
+    return point;
+}
+
+// Broken facets stay attached to the folded membrane. Only occasional bands lose
+// registration, so even a flickering husk keeps its characteristic torn silhouette.
+vec4 huskSignal(float seed, float age, float facing, float tear) {
+    vec2 local = shell.xy + vec2(0.22, -0.16) * shell.z;
+    vec2 grid = local * vec2(3.2, 4.6) + seed * 17.0;
+    grid.x += grid.y * 0.42;
+    vec3 edges = vec3(grid, grid.x - grid.y);
+    vec3 width = max(fwidth(edges), vec3(0.001));
+    float pixel = max(width.x, width.y);
+    float band = floor(shell.y * 13.0);
+    float signal = sin(TIME * 3.3 + 89.0 * seed + band * 2.7);
+    float slip = smoothstep(0.82, 1.0, signal);
+    edges.xz += slip * 0.39;
+    vec3 distanceToEdge = abs(fract(edges + 0.5) - 0.5) / width;
+    vec3 stroke = 1.0 - smoothstep(vec3(0.15), vec3(0.93), distanceToEdge);
+    float wire = max(max(stroke.x, stroke.y), stroke.z) * (1.0 - smoothstep(0.23, 0.66, pixel));
+
+    // Adjacent triangles fade independently. Retain a dim torn rim at distant LODs.
+    float id = dot(floor(edges), vec3(19.1, 41.7, 7.3));
+    float facet = fract(sin(id) * 1721.3);
+    float flicker = sin(TIME * 4.2 + facet * 38.0 + seed * 11.0);
+    float intact = smoothstep(0.04, 0.40, facet + 0.14 * flicker - 0.21 * age);
+    float rupture = exp(-abs(tear) / max(0.018, fwidth(tear)));
+    float rim = 1.0 - smoothstep(0.06, 0.42, facing);
+    float contour = max(rupture, rim);
+    float strength = (0.15 + 0.85 * intact) * (1.0 - 0.79 * slip);
+    vec3 tint = mix(vec3(0.39, 0.25, 0.77), vec3(0.86, 0.65, 1.32), contour);
+    float alpha = (0.08 + 0.56 * wire + 0.76 * contour) * strength + 0.13 * contour;
+    return vec4(tint, alpha * smoothstep(-0.025, 0.04, tear));
+}
+
 void fragment() {
     int kind = int(traits.x + 0.5);
     float age = traits.z;
@@ -120,7 +179,13 @@ void fragment() {
     vec3 color = pigment * light;
     float alpha = 0.82;
 
-    if (kind == CRUMB) {
+    bool wireframeMode = wireframeModeLocked || (chemicalView && visualBiome == VENTS);
+    bool remains = wireframeMode && (kind == HUSK || kind == SHRED);
+    if (kind == SWARM) {
+        vec4 swarm = huskSwarm(shell.xy, seed);
+        color = swarm.rgb;
+        alpha = swarm.a;
+    } else if (kind == CRUMB) {
         color += 0.28 * glint;
         alpha = 0.29 + 0.42 * seed;
     } else if (kind == DROPLET) {
@@ -137,7 +202,14 @@ void fragment() {
         float mottling = 0.49 * coarse + 0.32 * fine + 0.19 * grain;
         float flecks = smoothstep(0.62, 0.78, grain);
         float seam = exp(-55.0 * abs(mottling - 0.50));
-        if (kind == MUCUS) {
+        // Both views follow the same torn edge.
+        float margin = shell.y + 1.45 * (coarse - 0.5) + 0.53 * (fine - 0.5);
+        float tear = (kind == ORGANELLE ? 1.49 : 1.08) - 0.86 * age - margin;
+        if (remains) {
+            vec4 broken = huskSignal(seed, age, facing, tear);
+            color = broken.rgb;
+            alpha = broken.a;
+        } else if (kind == MUCUS) {
             // Nearly clear slime with folded fibrils and trapped fine inclusions. Keep its
             // tint subdued so it cannot be mistaken for a gameplay mucilage trail.
             float threads = exp(-36.0 * abs(0.74 * coarse + 0.26 * fine - 0.48));
@@ -159,8 +231,6 @@ void fragment() {
             }
         } else {
             // A weak secondary internal reflection and a jagged edge bordering each tear.
-            float margin = shell.y + 1.45 * (coarse - 0.5) + 0.53 * (fine - 0.5);
-            float tear = (kind == ORGANELLE ? 1.49 : 1.08) - 0.86 * age - margin;
             float exposed = exp(-18.0 * abs(tear));
             float ring = exp(-30.0 * abs(facing - 0.39));
             float edge = rim + 0.46 * ring + 0.57 * exposed;
@@ -206,6 +276,6 @@ void fragment() {
     float soft = 1.0 - smoothstep(0.09, 1.0, dot(shell.xy, shell.xy));
     color = mix(color, pigment * 0.64 + 0.23, defocus);
     alpha = mix(alpha, soft * 0.16, defocus);
-    ALBEDO = color * lighting * water.transmission;
+    ALBEDO = kind == SWARM || remains ? color : color * lighting * water.transmission;
     ALPHA = min(0.94, alpha) * traits.w;
 }

@@ -688,7 +688,7 @@ public partial class CellEditorComponent :
 
         // Process microbe visuals preview when it is visible
         // Init being called is checked at the start of this method
-        cellPreview.ProcessIfVisible(delta);
+        cellPreview.ProcessIfVisible(delta, camera!.WireframeMode);
 
         if (refreshTolerancesWarnings)
         {

@@ -48,6 +48,8 @@ public partial class MicrobeHeatAccumulationSystem : BaseSystem<World, float>
             throw new Exception("Heat noise texture couldn't be loaded");
     }
 
+    internal VentHeatField? VentHeat { get; set; }
+
     public void SetWorld(GameWorld world)
     {
         gameWorld = world;
@@ -73,6 +75,11 @@ public partial class MicrobeHeatAccumulationSystem : BaseSystem<World, float>
 
         // Finally, convert UV coordinates to pixel coordinates (rounding down should be accurate enough)
         var rawNoise = noiseImage.GetPixel((int)(sampleX * noiseWidth), (int)(sampleY * noiseHeight)).R;
+
+        // Mix towards the hot end of the patch's own range. The HUD and heat collectors
+        // read this same sample regardless of which view the player has selected.
+        if (VentHeat != null)
+            rawNoise = Mathf.Lerp(rawNoise, 1, VentHeat.Sample(position));
 
         var differenceFromMiddle = rawNoise - Constants.MICROBE_HEAT_NOISE_MIDDLE_POINT;
 

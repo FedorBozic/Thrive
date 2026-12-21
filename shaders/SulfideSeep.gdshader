@@ -4,6 +4,7 @@ render_mode unshaded, depth_draw_never;
 #include "res://shaders/WaterLight.gdshaderinc"
 
 uniform sampler2D detailNoise : repeat_enable;
+uniform bool wireframeMode = false;
 
 varying vec3 world;
 varying vec2 local;
@@ -46,4 +47,10 @@ void fragment() {
     ALBEDO = (tint + vec3(0.77, 0.79, 0.62) * scatter * activeFlow) * light * water.transmission;
     ALPHA = clamp(crust * 0.86 + scatter * 0.78, 0.0, 0.94) * smoothstep(0.0, 0.13, seep.z) *
         (1.0 - smoothstep(4.3, 6.5, length(local)));
+    if (wireframeMode) {
+        // Satellite mineral deposits are not additional sources of heat.
+        float seam = 1.0 - smoothstep(0.0, max(0.04, fwidth(d)), abs(d - 0.18));
+        ALBEDO = vec3(0.86, 0.57, 0.17);
+        ALPHA *= seam * 0.47 + scatter * activeFlow;
+    }
 }

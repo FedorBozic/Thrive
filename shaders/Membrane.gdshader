@@ -27,6 +27,7 @@ uniform vec4 cellPigment = vec4(0.0);
 uniform vec4 restingTint : source_color = vec4(1.0);
 
 uniform bool opticalSurface = true;
+uniform bool wireframeMode = false;
 uniform float cytoplasmStrength : hint_range(0.0, 1.0) = 0.7f;
 global uniform float microbeFluorescence;
 
@@ -197,7 +198,42 @@ void fragment(){
 
     ALBEDO = final.rgb;
     METALLIC = 0.0f;
-    if (opticalSurface) {
+    if (wireframeMode) {
+        // Two contours follow the flexing membrane. Keep the outer one legible on a tiny swimmer.
+        float aa = max(0.004, fwidth(radius));
+        float grazing = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+        float edge = smoothstep(0.946 - aa, 0.984, radius);
+        edge = max(edge, smoothstep(0.55, 0.91, grazing));
+        float inner = (1.0 - smoothstep(0.0, 0.019 + aa, abs(radius - 0.79)))
+            * (1.0 - smoothstep(0.035, 0.13, aa));
+        float halo = smoothstep(0.47, 1.0, radius);
+        vec3 colour = wireframeTint(bodyTint);
+        float flash = smoothstep(0.01, 0.39, distance(tint.rgb, restingTint.rgb));
+        colour = mix(colour, tint.rgb, flash);
+        float grain = 0.81 + 0.19 * scaledNormal2.x;
+        float signal = (0.012 + 0.19 * halo * halo + 0.45 * inner + 1.82 * edge) * grain;
+        float pixel = length(fwidth(cellPosition));
+        float detail = (1.0 - smoothstep(0.14, 0.34, pixel)) * (1.0 - smoothstep(0.66, 0.89, radius));
+        float threads = 0.0;
+        if (detail > 0.0 && cytoplasmStrength > 0.0) {
+            float time = TIME + cytoplasmPhase;
+            float freeSpace;
+            vec2 inertia;
+            vec2 flow = currentOffset(cellPosition, time, freeSpace, inertia);
+            if (dot(nucleoidFrame.zw, nucleoidFrame.zw) > 0.0) {
+                vec3 dna = nucleoid(cellPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
+                threads = detail * (0.91 * dna.x + 0.042 * dna.z);
+            }
+            vec2 local = cellPosition + flow + inertia + cytoplasmPhase;
+            float points = granules(local * 3.5 + time * vec2(0.07, -0.11), pixel * 3.5);
+            signal += detail * freeSpace * (1.71 * points + 0.08 * dissolveTex.r);
+        }
+        ALBEDO = vec3(0.0);
+        SPECULAR = 0.0;
+        ROUGHNESS = 1.0;
+        EMISSION = colour * signal + mix(colour, vec3(1.0), 0.62) * threads;
+        ALPHA = min(0.97, 0.42 + 0.22 * halo + 0.72 * (signal + threads));
+    } else if (opticalSurface) {
         // Grazing rays travel through more material. Keep fine ripples out of the silhouette.
         float grazing = 1.0f - clamp(dot(adjustedNormals, adjustedView), 0.0f, 1.0f);
         float thickness = smoothstep(0.06f, 0.84f, 0.45f * radius + 0.55f * grazing);

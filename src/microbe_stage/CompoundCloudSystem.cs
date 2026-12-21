@@ -32,19 +32,22 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     private double elapsed;
 
     private float currentBrightness = 1.0f;
+    private bool requestedChemicalView;
 
     /// <summary>
     ///   The cloud resolution of the first cloud
     /// </summary>
     public int Resolution => clouds[0].CloudResolution;
 
-    // Local display preference for this stage, independent of saved cloud contents.
-    public bool ChemicalView { get; private set; }
+    // Keep the player's preference in lit water across trips through permanently dark patches.
+    public bool ChemicalView => WireframeModeLocked || requestedChemicalView;
 
     public bool IsLoadedFromSave { get; set; }
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.CompoundCloudSystem;
+
+    internal bool WireframeModeLocked { get; private set; }
 
     internal DissolvedOrganics Organics { get; } = new();
     internal SulfideSources Sulfide { get; } = new();
@@ -147,6 +150,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
             if (loadSucceeded)
             {
                 Organics.Bind(clouds);
+                ApplyChemicalView();
                 return;
             }
 
@@ -177,6 +181,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         }
 
         Organics.Bind(clouds);
+        ApplyChemicalView();
     }
 
     public override void _Process(double delta)
@@ -432,12 +437,11 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
 
     public void ToggleChemicalView()
     {
-        ChemicalView = !ChemicalView;
+        if (WireframeModeLocked)
+            return;
 
-        foreach (var cloud in clouds)
-        {
-            cloud.SetChemicalView(ChemicalView);
-        }
+        requestedChemicalView = !requestedChemicalView;
+        ApplyChemicalView();
     }
 
     public void SetBrightnessModifier(float brightness)
@@ -480,6 +484,13 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
             Sulfide.Read(reader);
     }
 
+    internal void SetPatchLight(float maximumSunlight)
+    {
+        // A surface patch at night still has daylight in its biome conditions.
+        WireframeModeLocked = maximumSunlight <= 0;
+        ApplyChemicalView();
+    }
+
     internal bool ContainsPoint(Vector3 position)
     {
         return clouds.Count > 0 && clouds[0].ContainsPositionWithRadius(position, 0);
@@ -494,6 +505,12 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         return new Vector3((int)Math.Round(pos.X / (Constants.CLOUD_EXTENT / 3)),
             0,
             (int)Math.Round(pos.Z / (Constants.CLOUD_EXTENT / 3)));
+    }
+
+    private void ApplyChemicalView()
+    {
+        foreach (var cloud in clouds)
+            cloud.SetChemicalView(ChemicalView);
     }
 
     /// <summary>

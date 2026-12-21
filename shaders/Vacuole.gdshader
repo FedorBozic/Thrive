@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap, depth_draw_never;
 
+#include "res://shaders/WireframeModeOrganelles.gdshaderinc"
+
 #include "res://shaders/MitochondrialMotion.gdshaderinc"
 
 uniform sampler2D dissolveTexture : source_color;
@@ -87,4 +89,9 @@ void fragment() {
     float cutoff = dot(texture(dissolveTexture, UV * dissolveScale).rgb, vec3(0.3)) - dissolveValue;
     ALPHA = min(0.94, 0.32 + 0.18 * mist + 0.22 * lip + 0.63 * shine) * step(0.0, cutoff);
     EMISSION += growColor.rgb * (1.0 - step(outlineWidth, cutoff)) * dissolveValue;
+
+    if (wireframeMode) {
+        applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        SPECULAR = 0.0;
+    }
 }

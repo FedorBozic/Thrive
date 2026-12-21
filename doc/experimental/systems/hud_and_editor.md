@@ -4,6 +4,11 @@ The live HUD uses curved instrument surfaces, a status cluster, cursor inspectio
 species reports, compound flows, process factors and a detailed inspector. The editor has a systems
 accordion, membrane controls, protein allocation, a biochemistry tree and the nucleated structure palette.
 
+The live cell preview follows the [selected patch's lighting](environmental_graphics.md#wireframe-mode).
+At zero maximum sunlight the membrane, organelles and background use Wireframe Mode. Selecting
+a lit patch restores ordinary rendering, including when previewing nighttime. Placement guides,
+editing controls and gallery thumbnails retain their usual materials.
+
 ## Reliable readings
 
 - [CompoundFlowView](../../../src/microbe_stage/gui/CompoundFlowView.cs) draws reserves and

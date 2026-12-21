@@ -12,6 +12,23 @@ public partial class HeatGradientPlane : MeshInstance3D
     private ShaderMaterial material = null!;
 #pragma warning restore CA2213
 
+    private ImageTexture? ventTexture;
+    private VentHeatField? displayedField;
+    private int displayedRevision;
+    private bool showWireframeContours;
+    private bool showGradient;
+
+    internal bool ShowGradient
+    {
+        get => showGradient;
+        set
+        {
+            showGradient = value;
+            material.SetShaderParameter("showGradient", value);
+            Visible = value || showWireframeContours;
+        }
+    }
+
     public override void _Ready()
     {
         material = (ShaderMaterial)MaterialOverride;
@@ -49,11 +66,54 @@ public partial class HeatGradientPlane : MeshInstance3D
         material.SetShaderParameter(uvParameterName, new Vector2(positionX, positionZ));
     }
 
+    internal void UpdateVentHeat(VentHeatField? field, bool wireframeMode)
+    {
+        bool thermal = wireframeMode && field != null;
+        if (showWireframeContours != thermal)
+        {
+            showWireframeContours = thermal;
+            material.SetShaderParameter("wireframeMode", thermal);
+            Visible = thermal || showGradient;
+        }
+
+        if (field == null)
+        {
+            if (displayedField != null)
+            {
+                material.SetShaderParameter("hasVentHeat", false);
+                displayedField = null;
+            }
+
+            return;
+        }
+
+        if ((!showGradient && !thermal) || (field == displayedField && field.Revision == displayedRevision))
+            return;
+
+        const int size = VentHeatField.Size;
+        using var image = Image.CreateFromData(size, size, false, Image.Format.R8, field.Samples);
+        if (ventTexture == null)
+        {
+            ventTexture = ImageTexture.CreateFromImage(image);
+            material.SetShaderParameter("ventHeatMap", ventTexture);
+        }
+        else
+        {
+            ventTexture.Update(image);
+        }
+
+        material.SetShaderParameter("hasVentHeat", true);
+        material.SetShaderParameter("ventGrid", new Vector3(field.Origin.X, field.Origin.Y, VentHeatField.Spacing));
+        displayedField = field;
+        displayedRevision = field.Revision;
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
             uvParameterName.Dispose();
+            ventTexture?.Dispose();
         }
 
         base.Dispose(disposing);

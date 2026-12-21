@@ -4,6 +4,7 @@ render_mode unshaded;
 #include "res://shaders/WaterLight.gdshaderinc"
 
 #include "res://shaders/BiomeScenery.gdshaderinc"
+#include "res://shaders/WireframeModeTerrain.gdshaderinc"
 
 uniform vec2 repeats = vec2(1.0f, 1.0f);
 uniform sampler2D layer0 : source_color;
@@ -49,60 +50,84 @@ void vertex(){
     UV4 = (0.05f + UV + worldPos / (speed3));
 }
 
+// Open abyssal water stays black. Where there is a bed, trace the same
+// cave strata or sediment banks as the ordinary background.
+vec3 wireframeScenery(vec2 position) {
+    if (visualBiome != CAVE && visualBiome != SEAFLOOR)
+        return vec3(0.0);
+
+    vec2 bed = position;
+    if (visualBiome == CAVE)
+        bed = vec2(position.x * 0.57 + position.y * 0.24, position.y * 0.29);
+    float height = mineralNoise(bed);
+    if (visualBiome == SEAFLOOR) {
+        float bank = texture(noiseTex2, position * 0.009).r;
+        height += 0.11 * sin(position.y * 0.58 + position.x * 0.15 + 13.0 * bank + 3.5 * height);
+    }
+
+    float strength = smoothstep(0.33, 0.7, height);
+    strength *= visualBiome == CAVE ? 0.21 : 0.092;
+    return terrainWireframe(vec3(position.x, 12.0 * height, position.y), strength);
+}
+
 void fragment(){
-    // Application of noise textures on parallax layers, creating distortion.
-    // Subtracting time results in a flip of the direction of distortion, and multiplying by factor amplifies speed.
-    vec2 noiseUV1 = UV + TIME * distortionSpeed;
-    vec2 noise1 = vec2(texture(noiseTex1, noiseUV1).r, texture(noiseTex2, noiseUV1).r);
-    vec2 distortedUV0 = UV + noise1 * distortionFactor;
+    if (wireframeModeLocked) {
+        ALBEDO = wireframeScenery(waterPosition);
+    } else {
+        // Application of noise textures on parallax layers, creating distortion.
+        // Subtracting time results in a flip of the direction of distortion, and multiplying by factor amplifies speed.
+        vec2 noiseUV1 = UV + TIME * distortionSpeed;
+        vec2 noise1 = vec2(texture(noiseTex1, noiseUV1).r, texture(noiseTex2, noiseUV1).r);
+        vec2 distortedUV0 = UV + noise1 * distortionFactor;
 
-#ifdef DISTORT_ALL_LAYERS
-    vec2 noiseUV2 = UV2 + TIME * distortionSpeed * 0.8f;
-    vec2 noiseUV3 = UV3 - TIME * distortionSpeed * 1.5f;
-    vec2 noiseUV4 = UV4 - TIME * distortionSpeed;
+    #ifdef DISTORT_ALL_LAYERS
+        vec2 noiseUV2 = UV2 + TIME * distortionSpeed * 0.8f;
+        vec2 noiseUV3 = UV3 - TIME * distortionSpeed * 1.5f;
+        vec2 noiseUV4 = UV4 - TIME * distortionSpeed;
 
-    vec2 noise2 = vec2(texture(noiseTex1, noiseUV2).r, texture(noiseTex2, noiseUV2).r);
-    vec2 noise3 = vec2(texture(noiseTex1, noiseUV3).r, texture(noiseTex2, noiseUV3).r);
-    vec2 noise4 = vec2(texture(noiseTex1, noiseUV4).r, texture(noiseTex2, noiseUV4).r);
+        vec2 noise2 = vec2(texture(noiseTex1, noiseUV2).r, texture(noiseTex2, noiseUV2).r);
+        vec2 noise3 = vec2(texture(noiseTex1, noiseUV3).r, texture(noiseTex2, noiseUV3).r);
+        vec2 noise4 = vec2(texture(noiseTex1, noiseUV4).r, texture(noiseTex2, noiseUV4).r);
 
-    vec2 distortedUV1 = UV2 + noise2 * distortionFactor;
-    vec2 distortedUV2 = UV3 + noise3 * distortionFactor;
-    vec2 distortedUV3 = UV4 + noise4 * distortionFactor;
-#else
-    // Apply time-based movement to other layers instead of the distortion
-    vec2 distortedUV1 = UV2 + vec2(TIME * 0.004f, TIME * 0.0035f + sin(TIME * 0.5f) * 0.01f) * layerAnimateSpeed;
-    vec2 distortedUV2 = UV3 + vec2(TIME * 0.004f, -TIME * 0.005f) * layerAnimateSpeed;
-    vec2 distortedUV3 = UV4 - vec2(TIME * 0.004f, TIME * 0.003f + cos(TIME * 0.2f) * 0.05f) * layerAnimateSpeed;
-#endif
+        vec2 distortedUV1 = UV2 + noise2 * distortionFactor;
+        vec2 distortedUV2 = UV3 + noise3 * distortionFactor;
+        vec2 distortedUV3 = UV4 + noise4 * distortionFactor;
+    #else
+        // Apply time-based movement to other layers instead of the distortion
+        vec2 distortedUV1 = UV2 + vec2(TIME * 0.004f, TIME * 0.0035f + sin(TIME * 0.5f) * 0.01f) * layerAnimateSpeed;
+        vec2 distortedUV2 = UV3 + vec2(TIME * 0.004f, -TIME * 0.005f) * layerAnimateSpeed;
+        vec2 distortedUV3 = UV4 - vec2(TIME * 0.004f, TIME * 0.003f + cos(TIME * 0.2f) * 0.05f) * layerAnimateSpeed;
+    #endif
 
-    vec4 colour0 = texture(layer0, distortedUV0);
-    vec4 colour1 = texture(layer1, distortedUV1);
-    vec4 colour2 = texture(layer2, distortedUV2);
-    vec4 colour3 = texture(layer3, distortedUV3);
+        vec4 colour0 = texture(layer0, distortedUV0);
+        vec4 colour1 = texture(layer1, distortedUV1);
+        vec4 colour2 = texture(layer2, distortedUV2);
+        vec4 colour3 = texture(layer3, distortedUV3);
 
-    // The distant backdrop loses contrast first. Keep the nearer parallax layers
-    // distinct, including the faint first layer between the backdrop and the motes.
-    WaterLight water = sampleWaterLight(waterPosition, 1.0f, TIME);
-    vec3 distant = colour0.rgb * 0.5f + colour1.rgb * colour1.a * 0.18f;
-    vec3 nearby = (colour2.rgb * colour2.a + colour3.rgb * colour3.a) * 0.25f;
-    vec3 composition = distant * water.transmission + nearby * sqrt(water.transmission);
+        // The distant backdrop loses contrast first. Keep the nearer parallax layers
+        // distinct, including the faint first layer between the backdrop and the motes.
+        WaterLight water = sampleWaterLight(waterPosition, 1.0f, TIME);
+        vec3 distant = colour0.rgb * 0.5f + colour1.rgb * colour1.a * 0.18f;
+        vec3 nearby = (colour2.rgb * colour2.a + colour3.rgb * colour3.a) * 0.25f;
+        vec3 composition = distant * water.transmission + nearby * sqrt(water.transmission);
 
-    // Tie diffuse backscatter to the available light so black areas stay black.
-    // Keep it separate from cells and compound clouds so they retain their pigments.
-    float brightness = dot(distant + nearby, vec3(0.21f, 0.72f, 0.07f));
-    float ambient = sqrt(brightness);
-    float scatter = 1.0f - dot(water.transmission, vec3(0.21f, 0.72f, 0.07f));
-    composition += waterColour * ambient * scatter * (0.11f + 0.23f * waterLightStrength);
+        // Tie diffuse backscatter to the available light so black areas stay black.
+        // Keep it separate from cells and compound clouds so they retain their pigments.
+        float brightness = dot(distant + nearby, vec3(0.21f, 0.72f, 0.07f));
+        float ambient = sqrt(brightness);
+        float scatter = 1.0f - dot(water.transmission, vec3(0.21f, 0.72f, 0.07f));
+        composition += waterColour * ambient * scatter * (0.11f + 0.23f * waterLightStrength);
 
-    float falloff = 1.0f - 0.76f * SCREEN_UV.y;
-    vec3 sunlight = mix(waterColour, vec3(1.0f), 0.32f);
-    composition += sunlight * ambient * (0.46f * water.shafts * falloff + 0.37f * water.caustics);
+        float falloff = 1.0f - 0.76f * SCREEN_UV.y;
+        vec3 sunlight = mix(waterColour, vec3(1.0f), 0.32f);
+        composition += sunlight * ambient * (0.46f * water.shafts * falloff + 0.37f * water.caustics);
 
-    if (visualBiome == VENTS)
-        composition = ventField(composition, waterPosition, viewSlope, water, TIME * layerAnimateSpeed);
-    else
-        composition = biomeScenery(composition, waterPosition, viewSlope, SCREEN_UV.y, water, TIME);
+        if (visualBiome == VENTS)
+            composition = ventField(composition, waterPosition, viewSlope, water, TIME * layerAnimateSpeed);
+        else
+            composition = biomeScenery(composition, waterPosition, viewSlope, SCREEN_UV.y, water, TIME);
 
-    ALBEDO.rgb = applyWaterHaze(composition, max(colour2.a, colour3.a), distortedUV1, distortedUV2, noise1);
+        ALBEDO.rgb = applyWaterHaze(composition, max(colour2.a, colour3.a), distortedUV1, distortedUV2, noise1);
+    }
     ALPHA = 1.0f;
 }

@@ -1,4 +1,7 @@
 uniform sampler2D detailNoise : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool wireframeMode = false;
+
+#include "res://shaders/WireframeModeTerrain.gdshaderinc"
 
 // Use the dominant faces of each surface, including cliff walls. The same
 // noise texture serves as fine grit and as the broader weathering pattern.

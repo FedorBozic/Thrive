@@ -14,7 +14,7 @@ uniform float blurAmount = 1.0f;
 void fragment() {
     // Use SCREEN_UV instead of UV, because otherwise the textureAlbedo is stretched
     // across the plane and only a small part of it is visible on the screen
-    if (ventView.w > 0.0 && distortionFactor > 0.0)
+    if (ventBlurParameters.w > 0.0 && distortionFactor > 0.0)
         ALBEDO = refractVent(SCREEN_UV, TIME * layerAnimateSpeed);
     else
         ALBEDO = blurBackground(SCREEN_UV);

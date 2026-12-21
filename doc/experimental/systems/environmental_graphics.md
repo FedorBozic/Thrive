@@ -9,13 +9,270 @@ particle layers, current motion, depth of field, zoom and quality settings when 
 - [Vent geology](../../../src/microbe_stage/VentGeology.cs) supplies height and exposed surfaces.
   [Walls](../../../src/microbe_stage/VentWalls.cs) stream collision geometry around the player.
   Verify channels, contact normals, camera motion and terrain transitions together. Deep fissures,
-  thermal refraction and mineral plumes are visual cues. A visible plume alone gives no chemical credit.
+  refraction and mineral clouds are visual cues. Chimneys also heat the swimming layer in both
+  views. A visible plume alone gives no chemical credit.
 - Ice uses fractured 3D formations, brine and bubble inclusions, internal optical effects, filtered
   illumination and open channels. Check both direct view and light projected through the water.
 - [Mats](../../../src/microbe_stage/VentMicrobialMats.cs) and [hanging gardens](../../../src/microbe_stage/VentGardens.cs)
   draw on eligible patch residents. Cell colours and shapes, EPS, towers, turf, flexible streamers
   and curtains are scenery. Exclude those instances from simulated individuals, consumption, AI and
   secondary population counts. An empty community can be correct. Record any forced eligibility in previews.
+
+## Wireframe Mode
+
+On `codex/vent-wireframe` (base `ce500d085a`), patches with zero maximum sunlight always use
+Wireframe Mode. Q has no effect there. Returning to water with a positive maximum restores
+the player's previous chemical view preference for this stage. Night and rounded HUD readings
+do not change the mode. The editor background and live cell preview follow the selected patch.
+Editor vent contours use the mean discharge without live currents or streamed wall collisions.
+The editing grid and placement tools stay visible. Gallery previews retain their original lighting.
+
+`WireframeMode` on the camera reports the active view. `WireframeModeLocked` records whether the
+patch forces it. Shared shaders use `wireframeMode` for the effect and `wireframeModeLocked`
+where chemical view and the sunlight rule need to be distinguished. The dedicated shader files
+use the `WireframeMode` prefix. Vent geology and local heat remain specific to vent patches.
+
+Godot 4.8 editor captures at heights 10 and 21 used separate fresh vent starts with the starter
+cell and no population or attachment overrides. Median root GPU times across 31 frames on the
+RX 7800 XT at 1600 × 900 were 2.85 and 3.02 ms on high, 1.63 and 1.68 ms at 75% scale on low.
+Low kept the baked mats and animated contours with particles off. The low capture reported four
+leaked objects and two retained resources at shutdown.
+
+Dark water shows holographic cells, fragmentary husks, virus dots, hazard warnings and chemical
+trails. Each hazard warning spans its patch's collision diameter. Caves and sediment banks use
+their own relief for the wire pattern. Open deep water stays black behind the suspended life
+and chemistry. The existing rock meshes receive a temporary material override. Only vents get
+the displaced vent bed, refined mineral meshes, gardens and hot discharge. The brightest cyan
+contour traces the swimming-plane intersection with the physical vent walls.
+
+### Moving plume contours
+
+The tint follows the sampled heat fraction. Travelling folds carry bright tracers along the
+jet, stretching and breaking up farther downstream. These animated lines illustrate motion.
+The HUD, collector uptake and the dedicated heat overlay still use the underlying field.
+
+The 500 Myr NoThermosynthesis101 preview used the same patch 5 residents, player and camera
+placement as the [temperature measurements](#vent-discharge-and-local-temperature). The vent
+opened in Wireframe Mode and stayed there after Q, with 129.93 °C at the black smoker both
+times. The same world had no resident species in cave 14 and mesopelagic patch 2. The preview
+placed the world's player there without adding residents. Q left the dark cave unchanged and
+toggled chemical view normally in the 1% sunlight patch. The seafloor in patch 4 also stayed
+dark. It held 21 resident species at 3.24 cells/µL and the preview controlled resident
+*Melomceae ramenan* #6. There were no forced mats or eligibility changes.
+
+Godot 4.8 .NET, RX 7800 XT, Forward+, 1600 × 900. Median GPU time in ms over 41 frames of
+the same frozen scene at XZ (16, −9), swapping only the plume and contour shaders. Low used
+75% scale with background particles, bloom, distortion and blur disabled. Both showed the flow.
+The low run reported eight leaked objects and four retained resources on shutdown. The
+differences, especially at height 80 on low, can include timing noise.
+
+| Height | High previous / moving | Low previous / moving |
+| --- | --- | --- |
+| 7 | 3.68 / 3.44 | 2.28 / 2.26 |
+| 14 | 3.58 / 3.51 | 2.32 / 2.32 |
+| 33 | 4.00 / 3.99 | 2.70 / 2.64 |
+| 80 | 3.62 / 3.62 | 3.18 / 2.65 |
+
+## Earlier Wireframe Mode experiments
+
+The comparisons below predate automatic darkness. They used Q to switch Wireframe Mode
+on and off. The direct render path skips defocus, refraction, painted mineral deposits and
+sediment shading. Leaving the dark patch reuses the textures and respects the blur setting.
+
+### Terrain baseline
+
+Godot 4.8 .NET, Forward+, RX 7800 XT, 1600 × 900. Both starts had only the original *Primum thrivium*
+lineage, zero sunlight and no forced residents. The high-quality run used Mameclenian Volcanic Vent
+(seed 4174184578992569222). The fallback used Taszermolean Volcanic Vent (seed 5162358849711308057),
+75% render scale, no blur, distortion or background particles. Compare modes within each run.
+
+| Camera height at XZ (16, 3) | High normal / Q (ms) | Fallback normal / Q (ms) |
+| --- | --- | --- |
+| 13 | 2.72 / 2.16 | 2.26 / 2.01 |
+| 30 | 3.00 / 2.48 | 2.52 / 2.25 |
+| 80 | 3.10 / 2.38 | 2.55 / 2.17 |
+
+These are indicative GPU times for the frozen stage with the HUD hidden and clouds shown, using
+41 frames per view. They sum the median main viewport time and median combined active background
+viewport time. They include the Q cloud shader and exclude simulation cost. Separate terrain
+captures hid cloud planes, and a separate mineral check placed a pyrite instance after switching.
+The live HUD captures used the Q input. Dense clouds can obscure ridges and low resolution softens
+the fine lines.
+
+### Cells in Wireframe Mode
+
+The stage passes `WireframeMode` to `MicrobeVisualsSystem` each fixed update. It switches the
+existing membrane and organelle materials on a view change and applies the mode to new visuals.
+The editor passes its own camera state. Cool contours follow the membrane, moving
+nucleoid, granules and organelle silhouettes. Flashes and dissolution still use the cell's normal
+signals. High and Very High draw dimmer mat cells, gel, streamers and hanging gardens. Lower presets
+and distant shelves use the baked mat, which loses individual strand and DNA detail.
+
+Tested with the same renderer and resolution as above in Tavetesian Volcanic Vent, patch 5 of the
+500 Myr `microbial-clades/matched/NoThermosynthesis101` checkpoint. The preview selected resident
+*Soceae veleus* (#2) as player. Of 31 living resident microbe species, 10 qualified naturally,
+dominated by *Prux chuster* (#9). No attachment or population overrides. The High mat batch held
+7,929 instances including gel, plus 2,198 streamers. These counts describe scenery only.
+The Q key worked at both settings. Live membrane material counts switched from 0 to 29 of 29
+and back on High, and from 0 to 37 of 37 and back on Low.
+
+| Camera height at XZ (8.2, 1.1) | High normal / Q (ms) | Low normal / Q (ms) |
+| --- | --- | --- |
+| 4 | 3.82 / 3.08 | 2.42 / 2.06 |
+| 14 | 4.02 / 3.27 | 2.40 / 2.13 |
+| 33 | 4.39 / 3.82 | 2.63 / 2.39 |
+| 80 | 3.98 / 3.28 | 2.73 / 2.48 |
+
+Same 41-frame GPU method, with a few simulation frames between modes. Low rendered at 75% scale
+without raised mats or blur. These numbers cover the entire view change, including the skipped
+passes on High. The close inspections also hid clouds and guidance lines. These measurements
+precede the cloud change below.
+
+### Chemical trails
+
+In Wireframe Mode, [the cloud shader](../../../shaders/CompoundCloudPlane.gdshader) draws each channel
+separately. Grains get more numerous and brighter with the fourth-root display density. The original
+compound colours set the direction and tint of each bundle, with a warmer gold core for sulfide.
+Glints mark the existing contour levels, including the two extra sulfide bands. Dissolved organic
+matter keeps its adjusted contour levels but uses the same particle intensity scale as other solutes.
+The grid sets the extent and movement of each deposit. Local curls are illustrative and give no
+information about current direction. Use the HUD for numerical readings, especially in mixtures.
+
+Matched Godot captures used the same Tavetesian checkpoint, resident player and unmodified
+populations as the cell test. The comparison switched cloud shaders on a frozen stage with Q
+active, the HUD and guidance lines hidden and the live cloud textures retained. Each entry is
+the median main viewport GPU time over 41 frames on the RX 7800 XT at 1600 × 900. Low used 75%
+render scale and the baked mat. Differences are small enough to be sensitive to frame variation.
+
+| Camera height at XZ (8.2, 1.1) | High previous / trails (ms) | Low previous / trails (ms) |
+| --- | --- | --- |
+| 5 | 3.11 / 3.13 | 2.01 / 2.03 |
+| 14 | 3.29 / 3.31 | 2.05 / 2.08 |
+| 33 | 3.86 / 3.87 | 2.38 / 2.36 |
+| 80 | 3.35 / 3.33 | 2.43 / 2.35 |
+
+Separate shader checks substituted synthetic textures on the two cloud planes. For all seven
+compounds, mean peak RGB rose at every step from 10 through 75, 325, 1,500, 10,000, 65,000 and
+230,000 grid units on High and Low, averaging over seven column positions. These are arbitrary
+grid units. Grain placement still varies locally. Overlapping gradients retained distinct colours.
+With shader time fixed, the previous and new renders of that mixture matched pixel for pixel
+for normal vents, epipelagic Q and ice shelf Q. Only Wireframe Mode differed.
+
+### Ambient viruses
+
+Wireframe Mode reuses the suspended and foreground debris emitters for amber points. Each point briefly
+dims, jitters and leaves an offset echo. These are decorative cues only. They create no entities,
+infections, food or chemical signals. The local gameplay census counts cells per µL, including
+individual members of multicellular organisms. The displayed fraction is
+`sqrt(min(cells / 10000, 1))`, refreshed on patch and view changes and about once per second.
+This keeps sparse communities visible. Empty patches have no points.
+
+At full density, each drifting husk near swimming depth has a 35% chance of a swarm. The same
+fraction scales both that chance and the number of points around a selected husk. Its existing
+random phase fixes the selection across Q toggles and zoom changes. The swarm shares the husk's
+motion and fade. Disabling background particles hides both effects and keeps the central husks.
+
+The same Tavetesian checkpoint and resident player gave 526.76 cells/µL, 31 resident species
+and 10 natural mat candidates. Of 106 eligible husks in the loaded High batches, 5 qualified
+naturally and 30 at the cap. No attachment or organic stock overrides. After live Q captures,
+the frozen stage used temporary gameplay census totals of 0, 2,500, 10,000 and 16,000 cells/µL.
+All three materials reached the same maximum at both upper values and reset on leaving Q.
+Matched close stills held the husk shader time fixed. Motion captures retained shader animation.
+
+Median main viewport GPU time in ms over 41 frames per height, RX 7800 XT at 1600 × 900,
+with the HUD and guidance lines hidden. The High comparison selected ordinary debris in Q
+on the same batches. Low used 75% render scale with background particles off and no swarm
+geometry. Differences on High were within 0.05 ms of ordinary debris.
+
+| Height at XZ (8.2, 1.1) | High debris / natural / capped | Low natural / capped |
+| --- | --- | --- |
+| 14 | 3.31 / 3.27 / 3.28 | 2.12 / 2.16 |
+| 33 | 3.85 / 3.82 / 3.81 | 2.54 / 2.52 |
+| 80 | 3.31 / 3.30 / 3.29 | 2.49 / 2.48 |
+
+### Husk fragments and floating hazards
+
+Wireframe Mode draws torn membranes and shreds in [OrganicFloc](../../../shaders/OrganicFloc.gdshader)
+as broken violet triangles. The existing folds, tear boundary, depth attenuation and drift remain.
+Facets fade independently and short bands slip out of alignment. Fine lines fade at distance to
+leave the torn contour legible. The effect applies to both drifting and deposited remains.
+
+Each [floating toxin](../../../src/microbe_stage/ToxinCloud.tscn) shows one crimson point.
+[Digital interference](../../../shaders/WireframeModeHazard.gdshader) shifts horizontal strips and
+breaks them into short blocks. The strongest displacement occurs in the core. Weaker streaks
+reach through the glow. A steady signal underneath keeps the centre visible at a distance.
+The full effect spans three world units across, down from five in the first preview.
+It tracks the chunk centre and disappears when emission stops. Its normal particle draw layers
+return outside Wireframe Mode. The warning is independent of ambient virus density and background
+particle settings.
+
+The vent floating toxin now uses a 1.5-unit sphere in both views. Its diameter matches the full
+marker, including the fading interference. The cell's own shape also contributes to contact.
+Spawn clearance uses the same radius. Other biomes retain their original two-unit radius.
+Patch changes replace a cached chunk spawner if the radius differs. On entering an older vent
+patch the stage updates its saved two-unit default and existing toxin shapes from the biome
+template. Damage, spawn density and deletion on contact are unchanged.
+
+`WaterOpticsTests.VentHazardContactMatchesTheWarning` measures the spawned Jolt shape by
+raycast for fresh and legacy radii. A separate live check loaded the Tavetesian checkpoint
+with radius 2 and confirmed 1.5 after patch setup. It spawned one extra physical toxin near the
+player and checked Jolt debug shapes at camera heights 9 and 14. This was a contact diagnostic
+and is separate from the rendering measurements below.
+
+The same Tavetesian resident sample and player as above ran with no stock, population or
+attachment overrides. The captures checked the Q switch on naturally spawned hazards. For a
+close comparison, one extra hazard visual was placed at XZ (2, 4.4) beside a naturally swarming husk.
+High showed amber points, Low retained the warning and violet husks with background particles
+off. The animation used a frozen stage with shader time advancing.
+
+Median main viewport GPU time in ms over 41 frames, RX 7800 XT, Godot 4.8, 1600 × 900.
+The comparison kept Q active, hid the HUD and guidance lines, and switched the husks and
+hazards back to their previous rendering on the same scene. Low used 75% render scale.
+The largest difference was +0.37 ms at height 33 on Low. These whole-view timings
+include animated effects and do not isolate the cost of the warning shader.
+
+| Height at XZ (-0.6, 4.6) | High previous / new | Low previous / new |
+| --- | --- | --- |
+| 7 | 3.31 / 3.29 | 2.29 / 2.25 |
+| 14 | 3.44 / 3.41 | 2.35 / 2.29 |
+| 33 | 3.88 / 3.89 | 2.52 / 2.88 |
+| 80 | 3.41 / 3.42 | 2.62 / 2.63 |
+
+### Vent discharge and local temperature
+
+Wireframe Mode picks out hot fractures in the bed and traces seven slices of turbulent water up to swimming
+depth. The moving folds use the same jet and noise as ordinary refraction. The thin contours at
+cell depth show the local fraction of heated water, from pink edges to an amber core. The
+temperature overlay uses the combined background and plume. The cyan cut still marks collision.
+Pale gold satellite seams are mineral deposits and have no separate heat budget.
+
+The live model is a local mixing approximation. It reconstructs a 512 × 512 grid at two world
+units per sample from geology and current. The relative source strengths for black, white,
+diffuse and alkaline outlets are 1, 0.85, 0.52 and 0.38. Water cools over 24 units downstream.
+Overlaps use the strongest contribution. Solid mouths use the nearby exposed outlet when one
+exists, and sampled paths crossing a wall are blocked. The projected bed follows the original
+formation even where the accessible outlet is offset. See [play area](play_area.md) for uptake.
+
+Godot 4.8 .NET, Forward+, RX 7800 XT, 1600 × 900. The matched NoThermosynthesis101 world
+at 500 Myr had 526.76 cells/µL in patch 5, Tavetesian Volcanic Vent. Of 31 living resident
+species, ten qualified for mats, including *Prux chuster* and *Melomceae ramenan*. The preview
+controlled resident *Soceae veleus* #2 and moved it to XZ (18, −11) for the HUD comparison.
+No eligibility, stock or temperature overrides. In a frozen Q toggle, the black smoker at
+(17, −10) read 129.85 °C, downstream (25, −16) read 106.57 °C and upstream (9, −4) read
+85.51 °C in both modes. The moving cell's readings vary as it drifts.
+
+Median root viewport GPU time in ms over 41 frames per view. Each run used the same frozen
+scene at XZ (16, −9) with and without thermal rendering. Low used 75% render scale with blur,
+distortion, background particles and bloom off. Both retained cracks, discharge and contours.
+Separately, 160 refreshes of the field at a fixed sector averaged 1.67 ms CPU per refresh in
+the debug build with cached wall crossings. This excludes streaming into a new sector.
+
+| Height | High previous / thermal Q | Low previous / thermal Q |
+| --- | --- | --- |
+| 7 | 3.34 / 3.54 | 2.14 / 2.28 |
+| 14 | 3.51 / 3.63 | 2.19 / 2.32 |
+| 33 | 3.94 / 4.12 | 2.60 / 2.72 |
+| 80 | 3.44 / 3.72 | 2.65 / 2.77 |
 
 ## Priorities
 

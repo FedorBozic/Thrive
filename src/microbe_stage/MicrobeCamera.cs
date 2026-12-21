@@ -70,7 +70,13 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
 #pragma warning disable CA2213
     [Export]
     private BackgroundPlane backgroundPlane = null!;
+
+    [Export]
+    private HeatGradientPlane? editorHeat;
 #pragma warning restore CA2213
+
+    private VentHeatField? previewField;
+    private VentWalls? previewWalls;
 
     /// <summary>
     ///   Used to manually tween the light level to the target value
@@ -153,12 +159,21 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.MicrobeCamera;
 
+    internal bool WireframeMode => backgroundPlane.WireframeMode;
+
+    internal bool ShowVentContours => backgroundPlane.ShowVentContours;
+
+    internal float HazardRadius { get; private set; } = 1.5f;
+
     public override void _Ready()
     {
         if (!IsLoadedFromSave)
             ResetHeight();
 
         UpdateBackgroundVisibility();
+
+        if (editorHeat != null)
+            backgroundPlane.BindVentFlow((ShaderMaterial)editorHeat.MaterialOverride);
 
         ProcessMode = ProcessModeEnum.Always;
     }
@@ -178,6 +193,19 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
     public override void _Process(double delta)
     {
         base._Process(delta);
+
+        if (editorHeat != null)
+        {
+            // The editor has no live current or physics simulation. Use the mean discharge
+            // and rebuild only when the camera pans into a new sector.
+            if (ShowVentContours)
+            {
+                previewField ??= new VentHeatField();
+                previewField.Update(GlobalPosition, previewWalls ??= new VentWalls(), null, 0);
+            }
+
+            editorHeat.UpdateVentHeat(previewField, ShowVentContours);
+        }
 
         // Once target is reached the value is set exactly the same
         // ReSharper disable once CompareOfFloatsByEqualityOperator
@@ -340,9 +368,11 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
         IsLoadedFromSave = true;
     }
 
-    internal void BindWaterLighting(CompoundCloudSystem clouds, ShaderMaterial detritus, ShaderMaterial seeps)
+    internal void BindWaterLighting(CompoundCloudSystem clouds, ShaderMaterial detritus, ShaderMaterial seeps,
+        HeatGradientPlane heat)
     {
-        backgroundPlane.RegisterWaterMaterial(detritus, true);
+        backgroundPlane.BindVentFlow((ShaderMaterial)heat.MaterialOverride);
+        backgroundPlane.RegisterDetritus(detritus);
         backgroundPlane.RegisterWaterMaterial(seeps, true);
         foreach (var child in clouds.GetChildren())
         {
@@ -351,13 +381,22 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
         }
     }
 
+    internal void UpdateWireframeMode(bool chemicalView, bool lockWireframeMode = false)
+    {
+        backgroundPlane.UpdateWireframeMode(chemicalView, lockWireframeMode);
+    }
+
     internal void SetPatchBackground(Patch patch, bool queue, Node? terrainRoot = null)
     {
+        HazardRadius = patch.Biome.Chunks.TryGetValue("floatingToxin", out var hazard) ? hazard.Radius : 1.5f;
         var background = SimulationParameters.Instance.GetBackground(patch.Background);
         backgroundPlane.SetTerrainRoot(terrainRoot);
         var haze = Background.CalculateWaterHaze(patch);
         if (queue)
         {
+            // Editor patch changes use the patch maximum, independent of the time-of-day preview.
+            var sunlight = patch.Biome.GetCompound(Compound.Sunlight, CompoundAmountType.Biome);
+            backgroundPlane.UpdateWireframeMode(false, sunlight.Ambient <= 0);
             backgroundPlane.QueueBackground(background, haze, patch);
         }
         else
