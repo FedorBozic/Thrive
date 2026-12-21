@@ -71,6 +71,14 @@ public static class BacterialExpression
         return Output(upgrades?.Expression ?? 1);
     }
 
+    // Non-reaction functions use the same stage curve as expressed processes. Never apply this
+    // a second time to a process rate, or to the amount of physical pigment present.
+    public static float FunctionalOutput(IReadOnlyOrganelleUpgrades? upgrades)
+    {
+        return upgrades?.Development is > 0 and var stage ?
+            SimulationParameters.Instance.ProcessModifiers.Capacity(upgrades.Expression, stage) : Output(upgrades);
+    }
+
     public static double Cost(float previous, float next)
     {
         return Math.Round(15.0 * Math.Abs(previous - next), 2);

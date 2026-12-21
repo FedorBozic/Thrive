@@ -110,6 +110,9 @@ public partial class MacroscopicEditor : EditorBase<EditorAction, MacroscopicSta
     [JsonIgnore]
     public ICellDefinition? EditedCellProperties => selectedCellTypeToEdit;
 
+    public ICellDefinition? InheritedCellProperties =>
+        selectedCellTypeToEdit == null ? null : cellTypeEditsHolder.GetOriginalType(selectedCellTypeToEdit);
+
     // TODO: same as multicellular editor, might be needed in the future to support tolerances editing
     public IReadOnlyList<OrganelleTemplate>? EditedCellOrganelles => null;
 

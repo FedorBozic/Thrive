@@ -121,6 +121,9 @@ public class RandomOrganelleSelectionTests
             var original = CreateMicrobe();
             original.IsBacteria = false;
 
+            // The sampling count assumes every candidate, including thylakoids, is eligible.
+            original.History = original.History with { Sunlit = 1 };
+
             foreach (int seed in new[] { 1, 71, 431 })
             {
                 var mutants = strategy.MutationsOf(original, budget, false,

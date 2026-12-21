@@ -306,6 +306,8 @@ public sealed class MicrobeEditorTestFixture : IDisposable
                 "get_RootOfDynamicallySpawned" => Fixture.visuals,
                 "get_CurrentPatch" => Fixture.patch,
                 "get_EditedBaseSpecies" => Fixture.baseSpecies,
+                "get_InheritedCellProperties" => Fixture.baseSpecies,
+                "get_FreeBuilding" => false,
                 "HexPlacedThisSession" => Fixture.History.HexPlacedThisSession<OrganelleTemplate, CellType>(
                     (OrganelleTemplate)args![0]!),
                 "CalculateRawTolerances" => new ToleranceResult { OverallScore = 1 },

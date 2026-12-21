@@ -99,6 +99,9 @@ public partial class MulticellularEditor : EditorBase<EditorAction, MicrobeStage
 
     public ICellDefinition? EditedCellProperties => selectedCellTypeToEdit;
 
+    public ICellDefinition? InheritedCellProperties =>
+        selectedCellTypeToEdit == null ? null : cellTypeEditsHolder.GetOriginalType(selectedCellTypeToEdit);
+
     // TODO: could implement this if desired but for now this is always null (might be needed for multicellular
     // tolerances implementation)
     public IReadOnlyList<OrganelleTemplate>? EditedCellOrganelles => null;

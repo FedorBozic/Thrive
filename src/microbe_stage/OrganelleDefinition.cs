@@ -75,12 +75,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public bool AutoEvoCanDevelop;
 
     /// <summary>
-    ///   Require prior adaptation to light use before Auto-Evo can add this bacterial system.
-    /// </summary>
-    public bool RequiresPhototrophicAdaptation;
-
-    /// <summary>
-    ///   Biochemical innovations are acquired through lineage history.
+    ///   Phototrophic machinery identity for physiology and mutation strategies. Access is in UnlockConditions.
     /// </summary>
     public PhototrophicPathway Innovation;
 
@@ -865,6 +860,34 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
                 IncompatibleMembranes.Add(parameters.GetMembrane(IncompatibleMembraneNames[i]));
             }
         }
+    }
+
+    /// <summary>
+    ///   Wild species have their own exposure history but no player statistics. A set with no lineage
+    ///   requirements does not constrain wild acquisition.
+    /// </summary>
+    public bool MeetsLineageRequirements(BiochemicalHistory history)
+    {
+        if (UnlockConditions == null)
+            return true;
+
+        foreach (var set in UnlockConditions)
+        {
+            bool satisfied = true;
+            foreach (var condition in set.Requirements)
+            {
+                if (condition is Lineage lineage && !lineage.Satisfied(history))
+                {
+                    satisfied = false;
+                    break;
+                }
+            }
+
+            if (satisfied)
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>

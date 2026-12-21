@@ -290,7 +290,6 @@
     "EquivalentInSpecializationTo": "oxytoxy"
   },
   "chromatophore": {
-    "RequiresPhototrophicAdaptation": true,
     "MPCost": 50,
     "AvailableUpgrades": {
       "none": {
@@ -355,9 +354,8 @@
     "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
     "UnlockConditions": [
       {
-        "PatchCompound": {
-          "Compound": "sunlight",
-          "Min": 20
+        "Lineage": {
+          "SunlitGenerations": 1
         }
       }
     ],
@@ -1765,8 +1763,16 @@
   "rhodopsin": {
     "MPCost": 20,
     "AutoEvoCanPlace": false,
+    "AutoEvoCanDevelop": true,
     "Innovation": "Pump",
-    "EditorButtonOrder": 1,
+    "UnlockConditions": [
+      {
+        "Lineage": {
+          "SunlitGenerations": 1
+        }
+      }
+    ],
+    "EditorButtonOrder": 9,
     "InitialComposition": {
       "ammonia": 0.8,
       "phosphates": 0.6
@@ -1791,13 +1797,22 @@
     "ProductionColour": "#bc8bd9",
     "ConsumptionColour": "#e5b06a",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
-    "EditorButtonGroup": "Hidden"
+    "EditorButtonGroup": "Protein"
   },
   "sulfidePhototrophy": {
     "MPCost": 30,
     "AutoEvoCanPlace": false,
     "Innovation": "Sulfur",
-    "EditorButtonOrder": 2,
+    "UnlockConditions": [
+      {
+        "Lineage": {
+          "SunlitGenerations": 2,
+          "Exposure": "hydrogensulfide",
+          "Families": "LightHarvesting, SulfurOxidation"
+        }
+      }
+    ],
+    "EditorButtonOrder": 10,
     "InitialComposition": {
       "ammonia": 0.8,
       "phosphates": 0.6
@@ -1822,14 +1837,23 @@
     "ProductionColour": "#bf6446",
     "ConsumptionColour": "#e5b06a",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChemoproteinsIcon.png",
-    "EditorButtonGroup": "Hidden"
+    "EditorButtonGroup": "Protein"
   },
   "photoferrotrophy": {
     "MPCost": 30,
     "AutoEvoCanPlace": false,
     "AutoEvoCanDevelop": true,
     "Innovation": "Iron",
-    "EditorButtonOrder": 3,
+    "UnlockConditions": [
+      {
+        "Lineage": {
+          "SunlitGenerations": 2,
+          "Exposure": "iron",
+          "Families": "LightHarvesting, IronOxidation"
+        }
+      }
+    ],
+    "EditorButtonOrder": 11,
     "InitialComposition": {
       "ammonia": 0.8,
       "phosphates": 0.6
@@ -1858,6 +1882,6 @@
     "ProductionColour": "#8d699e",
     "ConsumptionColour": "#e5b06a",
     "IconPath": "res://assets/textures/gui/bevel/parts/RusticyaninIcon.png",
-    "EditorButtonGroup": "Hidden"
+    "EditorButtonGroup": "Protein"
   }
 }

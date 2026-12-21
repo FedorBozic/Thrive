@@ -18,6 +18,11 @@ public interface ICellEditorData : IHexEditor, IEditorWithPatches, IEditorWithAc
     public ICellDefinition? EditedCellProperties { get; }
 
     /// <summary>
+    ///   The original cell before any edits, even after switching between cell types.
+    /// </summary>
+    public ICellDefinition? InheritedCellProperties => EditedCellProperties;
+
+    /// <summary>
     ///   Access to the latest edited organelle data
     /// </summary>
     public IReadOnlyList<OrganelleTemplate>? EditedCellOrganelles { get; }

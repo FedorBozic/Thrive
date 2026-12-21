@@ -152,7 +152,7 @@ first lit exposure. The transition to stage two doubles investment per
 unit of expression. When MP permit, the proposal pays to halve expression
 to keep the previous membrane footprint while increasing pump activity.
 At stage two it qualifies as light-harvesting
-machinery, as does a chromatophore. The iron pathway requires two
+machinery, as does a stage-two chromatophore. The iron pathway requires two
 lit exposures, iron exposure and inherited light-harvesting and iron
 oxidation families. New machinery cannot satisfy the same trial's
 prerequisites. Development starts at one and advances at most one
@@ -160,28 +160,19 @@ stage per generation, paying 15 MP per upgrade through stage four.
 The most advanced proposal has priority, breaking ties by abundance.
 It must found a viable population and compete for resources.
 
-For a first bacterial chromatophore, `RequiresPhototrophicAdaptation`
-requires two lit exposures and an inherited light family, together with
-a stage-three or better pump or at least stage-two iron or sulfur fixation.
-Legacy fully functional systems count as mature. The pump branch can
-continue in iron-poor water. In iron-rich water a stage-two pump may also
-advance through the ordinary shortlist alongside the iron proposal.
+The first chromatophore requires one sunlit generation for wild and player microbes.
+Both read the same `Lineage` condition. See [thylakoid access](organelle_review.md#thylakoid-access)
+for the evidence and the limits of that assumption. A pump can still evolve independently in
+iron-poor water. In iron-rich water a stage-two pump may also advance through the ordinary
+shortlist alongside the iron proposal.
 
-Eligible bacteria can add a chromatophore at half expression for its
-full acquisition cost or increase expression by half a unit if below one. A second
-proposal can also redirect up to half a unit of expression from inherited
-phototrophic machinery. This costs additional MP and leaves at least
-the minimum expression of the older systems. Both routes test a quarter
-of the same parent's local density, capped at one cell/µL, without
-settling withdrawals. The proposal with greatest support gets one slot
-in the existing shortlist, with the first proposal winning ties. Ordinary
-expression mutations remain available. The player editor and eukaryotic
-placement rules are unchanged.
-
-This is a gameplay proxy for the complexity of
-[coupling photosystems and oxidising water](https://web.gps.caltech.edu/~wfischer/pubs/Fischeretal2016a.pdf).
-It does not imply that modern photochemical reaction centres descended
-from rhodopsin or that a particular donor had to evolve first.
+Eligible bacteria can add a chromatophore precursor at half expression for its full acquisition
+price, advance one stage for 15 MP, or increase expression by half a unit once mature if below one.
+A second proposal can redirect up to half a unit of expression from inherited phototrophic machinery.
+This costs additional MP and leaves at least the minimum expression of the older systems.
+Both routes test a quarter of the same parent's local density, capped at one cell/µL, without
+settling withdrawals. The proposal with greatest support gets one slot in the existing shortlist,
+with the first proposal winning ties. Ordinary expression mutations remain available.
 
 For movement and osmoregulation, weight each system's hex contribution
 by expression times developmental investment, capped at one. Keep the

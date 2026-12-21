@@ -109,7 +109,8 @@ public partial class OrganelleUpgradeGUI : Control
 
                 var selectionButton = upgradeSelectionButtonScene.Instantiate<MicrobePartSelection>();
 
-                var newUpgrade = new OrganelleUpgrades();
+                var newUpgrade = oldUpgrade.Clone();
+                newUpgrade.ModifiableUnlockedFeatures.Clear();
                 newUpgrade.ModifiableUnlockedFeatures.Add(availableUpgrade.Key);
 
                 var data = new OrganelleUpgradeActionData(oldUpgrade, newUpgrade, organelle);

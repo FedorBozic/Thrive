@@ -7,12 +7,51 @@ using GdUnit4;
 using Godot;
 using Saving.Serializers;
 using SharedBase.Archive;
+using UnlockConstraints;
 using static GdUnit4.Assertions;
 
 [TestSuite]
 [RequireGodotRuntime]
 public class MicrobeSavingTests
 {
+    [TestCase]
+    public void OnlyDevelopedPathwaysRemainUnlockedAfterSaving()
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var world = game.GameWorld;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var source = new WorldAndPlayerDataSource(world, world.Map.CurrentPatch!, new UnlockData(), Stage.MicrobeStage);
+        var progress = world.UnlockProgress;
+        var pump = SimulationParameters.Instance.GetOrganelleType("rhodopsin");
+        var thylakoids = SimulationParameters.Instance.GetOrganelleType("chromatophore");
+        player.History = default;
+        AssertThat(progress.CanDevelop(pump, source, game, true)).IsFalse();
+        AssertThat(progress.CanDevelop(thylakoids, source, game, true)).IsFalse();
+        player.History = player.History with { Sunlit = 1 };
+        AssertThat(progress.CanDevelop(pump, source, game, true)).IsTrue();
+        AssertThat(progress.CanDevelop(thylakoids, source, game, true)).IsTrue();
+        AssertThat(progress.RecentlyUnlocked(thylakoids)).IsFalse();
+        AssertThat(progress.UnlockOrganelle(pump, game)).IsTrue();
+        AssertThat(progress.CanDevelop(thylakoids, source, game, false)).IsTrue();
+
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        progress.WritePropertiesToArchive(writer);
+        manager.OnFinishWrite(writer);
+        using var reader = new SArchiveMemoryReader(data, manager);
+        data.Position = 0;
+        manager.OnStartNewRead(reader);
+        progress.ReadPropertiesFromArchive(reader, progress.CurrentArchiveVersion);
+        manager.OnFinishRead(reader);
+
+        player.History = default;
+        AssertThat(progress.CanDevelop(thylakoids, source, game, false)).IsFalse();
+        AssertThat(progress.CanDevelop(thylakoids, source, game, true)).IsFalse();
+        AssertThat(progress.CanDevelop(pump, source, game, true)).IsTrue();
+    }
+
     [TestCase]
     public void OrganelleCollisionRetainsItsScaleAndLegacyShapesUseTheirResource()
     {
@@ -211,5 +250,11 @@ public class MicrobeSavingTests
         {
             CustomUpgradeData = new ChemoreceptorUpgrades(Compound.Invalid, target, 1000, 1, Colors.White),
         };
+    }
+
+    private sealed class UnlockData : IPlayerDataSource
+    {
+        public EnergyBalanceInfoSimple? EnergyBalance => null;
+        public float Speed => 20;
     }
 }

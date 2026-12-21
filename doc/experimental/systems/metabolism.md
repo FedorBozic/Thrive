@@ -20,6 +20,18 @@ and the [modifier guide](../../process_modifiers.md) for the factors applied to 
    [measured account](../../../src/microbe_stage/CompoundFlowAccount.cs). A theoretical gas exchange
    does not prove an atmospheric flux. See the [lab reference](../../evolution_lab.md#cell-chemistry-and-physical-units).
 
+## Lineage requirements
+
+**After Integration 1.** A `Lineage` condition in `UnlockConditions` reads completed sunlit
+generations, past exposure to a donor and inherited protein families. Rhodopsin and thylakoids
+each require one sunlit generation. The iron and sulfur routes still need two, past exposure to
+their donor, inherited light harvesting and the matching oxidation family. Changing the preview
+patch or acquiring a precursor in this editor cannot satisfy a lineage requirement.
+`Innovation` identifies the phototrophic machinery. It no longer selects an unlock rule.
+Player statistics remain player-specific. Wild lineages evaluate the lineage requirements
+against their own history. See the [science review](../../organelle_review.md#thylakoid-access)
+and [development tests](cellular_biology.md#organelle-development).
+
 ## Pending scientific work
 
 Update the [system and modifier tracker](../../organelle_review.md) for each review. Priorities include

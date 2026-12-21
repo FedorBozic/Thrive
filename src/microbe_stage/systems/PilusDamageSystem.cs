@@ -26,7 +26,7 @@ public partial class PilusDamageSystem : BaseSystem<World, float>
 
     private static float PilusOutput(Species species)
     {
-        if (species is not MicrobeSpecies { IsBacteria: true } microbe)
+        if (species is not MicrobeSpecies microbe)
             return 1;
 
         // Older layouts may have several pili. Collisions identify the shape type, not its template.
@@ -38,7 +38,7 @@ public partial class PilusDamageSystem : BaseSystem<World, float>
             if (!system.Definition.HasPilusComponent)
                 continue;
 
-            total += BacterialExpression.Output(system.Upgrades);
+            total += BacterialExpression.FunctionalOutput(system.Upgrades);
             ++count;
         }
 

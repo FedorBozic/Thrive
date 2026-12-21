@@ -349,7 +349,7 @@ public partial class CellEditorComponent
         }
     }
 
-    private void UpdateOrganelleUnlockTooltips(bool autoUnlockOrganelles)
+    private void UpdateOrganelleUnlockTooltips(bool checkConditions)
     {
         var organelles = SimulationParameters.Instance.GetAllOrganelles();
         foreach (var organelle in organelles)
@@ -370,7 +370,7 @@ public partial class CellEditorComponent
             }
         }
 
-        CreateUndiscoveredOrganellesButtons(true, autoUnlockOrganelles);
+        CreateUndiscoveredOrganellesButtons(true, checkConditions);
         RefreshSystems();
     }
 
@@ -383,14 +383,12 @@ public partial class CellEditorComponent
         }
     }
 
-    private void CreateUndiscoveredOrganellesButtons(bool refresh = false, bool autoUnlock = true)
+    private void CreateUndiscoveredOrganellesButtons(bool refresh = false, bool checkConditions = true)
     {
         if (allPartSelectionElements.Count < 1)
             GD.PrintErr("Create undiscovered organelles buttons is called too early");
 
-        // Note that if autoUnlock is true and this is called after the editor is initialized there's a potential
-        // logic conflict with UndoEndosymbiontPlaceAction in case we ever decide to allow organelle actions to also
-        // occur after entering the editor (other than endosymbiosis unlocks)
+        // Reuse entry eligibility during edits. Undoing endosymbiosis must restore the same opportunities.
 
         // Find groups with undiscovered organelles
         var groupsWithUndiscoveredOrganelles =
@@ -403,9 +401,9 @@ public partial class CellEditorComponent
             var organelle = entry.Key;
             var control = entry.Value;
 
-            // Skip already unlocked organelles
-            if (Editor.CurrentGame.GameWorld.UnlockProgress.IsUnlocked(organelle, worldAndPlayerData,
-                    Editor.CurrentGame, autoUnlock))
+            // Meeting conditions offers development. The first placement still requires a deliberate action.
+            if (Editor.CurrentGame.GameWorld.UnlockProgress.CanDevelop(organelle, worldAndPlayerData,
+                    Editor.CurrentGame, checkConditions))
             {
                 control.Undiscovered = false;
 

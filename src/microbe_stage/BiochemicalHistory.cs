@@ -65,6 +65,15 @@ public readonly record struct BiochemicalHistory(int Sunlit, bool Sulfide, bool 
         return SimulationParameters.Instance.ProcessModifiers.PathwayActivity(stage);
     }
 
+    // A missing system and a fully functional copy from before staged development both store zero.
+    public static int StageOf(IReadOnlyOrganelleTemplate? system)
+    {
+        if (system == null)
+            return 0;
+
+        return system.Upgrades?.Development is > 0 and var stage ? stage : Mature;
+    }
+
     public static int NextStage(int inherited, int current, bool freebuild)
     {
         if (freebuild)
@@ -89,7 +98,7 @@ public readonly record struct BiochemicalHistory(int Sunlit, bool Sulfide, bool 
         {
             families |= system.Definition.InternalName switch
             {
-                "chromatophore" => ProteinFamilies.LightHarvesting,
+                "chromatophore" when system.Upgrades?.Development != 1 => ProteinFamilies.LightHarvesting,
                 "rusticyanin" => ProteinFamilies.IronOxidation,
                 "chemoSynthesizingProteins" => ProteinFamilies.SulfurOxidation,
                 _ => ProteinFamilies.None,
@@ -125,18 +134,6 @@ public readonly record struct BiochemicalHistory(int Sunlit, bool Sulfide, bool 
         }
 
         return result;
-    }
-
-    public bool CanDevelop(PhototrophicPathway pathway)
-    {
-        bool light = Sunlit >= 2 && Families.HasFlag(ProteinFamilies.LightHarvesting);
-        return pathway switch
-        {
-            PhototrophicPathway.Pump => Sunlit >= 1,
-            PhototrophicPathway.Sulfur => light && Sulfide && Families.HasFlag(ProteinFamilies.SulfurOxidation),
-            PhototrophicPathway.Iron => light && Iron && Families.HasFlag(ProteinFamilies.IronOxidation),
-            _ => false,
-        };
     }
 
     private static bool HasSupply(IBiomeConditions biome, Compound compound)

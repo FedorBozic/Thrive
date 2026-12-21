@@ -88,29 +88,6 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
         return GenerateOrganelleAdditionMutants(baseSpecies, mp, lawk, random);
     }
 
-    // A proxy for the cost of acquiring coupled photosystems. Either sustained photoheterotrophy
-    // or an established fixation pathway suffices. Pumps are not reaction-centre ancestors.
-    internal static bool CanRecruitPhotosystems(MicrobeSpecies cell)
-    {
-        if (cell.History.Sunlit < 2 || !cell.History.Families.HasFlag(ProteinFamilies.LightHarvesting))
-            return false;
-
-        foreach (var system in cell.Organelles)
-        {
-            int stage = system.Upgrades?.Development ?? 0;
-            if (system.Definition.Innovation == PhototrophicPathway.Pump && stage >= 3)
-                return true;
-
-            if (system.Definition.Innovation is PhototrophicPathway.Iron or PhototrophicPathway.Sulfur &&
-                stage is 0 or >= 2)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     // Compare investing in extra machinery with gradually reallocating an inherited
     // photosystem. Both routes pay the full acquisition price. Reducing expression
     // also costs MP and leaves the ancestral protein available at low expression.
@@ -120,8 +97,7 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
         spent = 0;
         var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
         if (!parent.IsBacteria || parent.PlayerSpecies || !definition.AutoEvoCanPlace ||
-            !definition.RequiresPhototrophicAdaptation || (lawk && !definition.LAWK) ||
-            definition.IsIncompatibleWithMembrane(parent.MembraneType) || !CanRecruitPhotosystems(parent))
+            (lawk && !definition.LAWK) || definition.IsIncompatibleWithMembrane(parent.MembraneType))
         {
             return null;
         }
@@ -131,19 +107,28 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
         MicrobeSpecies child;
         if (current < 0)
         {
-            if (mp < definition.MPCost)
+            if (mp < definition.MPCost || !definition.MeetsLineageRequirements(parent.History))
                 return null;
 
             child = parent.Clone(true);
             var system = new OrganelleTemplate(definition, new Hex(0, 0), 0)
             {
-                ModifiableUpgrades = new OrganelleUpgrades { Expression = increment },
+                ModifiableUpgrades = new OrganelleUpgrades { Expression = increment, Development = 1 },
             };
             if (!BacterialSystemLayout.FindSpace(child.Organelles, system))
                 return null;
 
             child.Organelles.AddFast(system, new List<Hex>(), new List<Hex>());
             spent = definition.MPCost;
+        }
+        else if (BiochemicalHistory.StageOf(parent.Organelles[current]) < BiochemicalHistory.Mature)
+        {
+            if (mp < BiochemicalHistory.DevelopmentCost)
+                return null;
+
+            child = parent.Clone(true);
+            ++child.Organelles[current].ModifiableUpgrades!.Development;
+            spent = BiochemicalHistory.DevelopmentCost;
         }
         else
         {
@@ -233,14 +218,11 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                     continue;
                 }
 
-                if (organelle.RequiresPhototrophicAdaptation &&
-                    (separatePhotosystems || !CanRecruitPhotosystems(baseMicrobeSpecies)))
-                {
+                if (separatePhotosystems && organelle.InternalName == "chromatophore")
                     continue;
-                }
             }
 
-            if (organelle.MPCost > mp)
+            if (organelle.MPCost > mp || !organelle.MeetsLineageRequirements(baseMicrobeSpecies.History))
                 continue;
 
             // Don't add duplicate unique organelles
@@ -253,6 +235,13 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
             // is not any different
             if (AddOrganelle(organelle, direction, newSpecies, workMemory1, workMemory2, workMemory3, random))
             {
+                if (organelle.InternalName == "chromatophore")
+                {
+                    int existing = FindSystem(baseMicrobeSpecies, organelle);
+                    int stage = existing < 0 ? 1 : BiochemicalHistory.StageOf(baseMicrobeSpecies.Organelles[existing]);
+                    newSpecies.Organelles[^1].ModifiableUpgrades = new OrganelleUpgrades { Development = stage };
+                }
+
                 mutated.Add(new Mutant(newSpecies, mp - organelle.MPCost));
             }
         }

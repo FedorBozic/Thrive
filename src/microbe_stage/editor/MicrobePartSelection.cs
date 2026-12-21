@@ -14,6 +14,7 @@ public partial class MicrobePartSelection : MarginContainer
     private Control contentContainer = null!;
     private Label? mpLabel;
     private Button? button;
+    private Button? develop;
     private TextureRect? iconRect;
     private Control? recentlyUnlockedControl;
     private Label? nameLabel;
@@ -31,6 +32,7 @@ public partial class MicrobePartSelection : MarginContainer
     private double mpCost;
     private string name = "Error: unset";
     private bool locked;
+    private bool needsDevelopment;
     private bool recentlyUnlocked;
     private bool alwaysShowLabel;
     private bool selected;
@@ -181,6 +183,38 @@ public partial class MicrobePartSelection : MarginContainer
         Settings.Instance.DisplayPartNames.OnChanged -= OnDisplayPartNamesChanged;
     }
 
+    /// <summary>
+    ///   The first development selects the precursor for placement. Once installed the icon places
+    ///   additional copies, while the separate button advances all copies, including unique parts.
+    /// </summary>
+    public void UpdateDevelopment(int stage, int next, double cost, bool freebuild, Action advance)
+    {
+        if (develop == null)
+        {
+            develop = new Button
+            {
+                Name = "Develop",
+                CustomMinimumSize = new Vector2(88, 0),
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            };
+            develop.AddThemeFontSizeOverride("font_size", 13);
+            develop.Pressed += advance;
+            contentContainer.AddChild(develop);
+        }
+
+        needsDevelopment = stage == 0;
+        develop.Visible = stage < BiochemicalHistory.Mature;
+        develop.Disabled = next <= stage || (needsDevelopment && Locked);
+        string verb = Localization.Translate("BIOCHEMISTRY_DIVERSIFY");
+        develop.Text = needsDevelopment ? verb : $"{verb}\n{stage}/{BiochemicalHistory.Mature}";
+        if (!needsDevelopment && next > stage && !freebuild)
+            develop.Text += "\n" + Localization.Translate("MP_COST").FormatSafe(cost);
+
+        develop.TooltipText = next <= stage ? Localization.Translate("BIOCHEMISTRY_WAIT") :
+            Localization.Translate("BIOCHEMISTRY_HELP");
+        UpdateButton();
+    }
+
     private void OnDisplayPartNamesChanged(bool displayed)
     {
         if (nameLabel == null)
@@ -258,7 +292,9 @@ public partial class MicrobePartSelection : MarginContainer
 
         button.ButtonGroup = SelectionGroup;
         button.ButtonPressed = Selected;
-        button.Disabled = Locked;
+        button.Disabled = Locked || needsDevelopment;
+        if (needsDevelopment && develop != null)
+            develop.Disabled = Locked;
     }
 
     private void OnPressed()

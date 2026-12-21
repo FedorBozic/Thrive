@@ -574,7 +574,7 @@ public class ModifyExistingSpecies : IRunStep
         out double remaining, bool pumpOnly = false)
     {
         remaining = 0;
-        if (!parent.IsBacteria || parent.PlayerSpecies || parent.History.Sunlit == 0 ||
+        if (!parent.IsBacteria || parent.PlayerSpecies ||
             !patch.Biome.TryGetCompound(Compound.Sunlight, CompoundAmountType.Biome, out var light) ||
             light.Ambient < BiochemicalHistory.MinimumLight)
         {
@@ -583,16 +583,16 @@ public class ModifyExistingSpecies : IRunStep
 
         var parameters = SimulationParameters.Instance;
         var pathway = parameters.GetOrganelleType("photoferrotrophy");
-        var oxygenic = parameters.GetOrganelleType("chromatophore");
+        var pump = parameters.GetOrganelleType("rhodopsin");
         bool iron = !pumpOnly && pathway.AutoEvoCanDevelop && MarineChemistry.Stock(patch, Compound.Iron) > 0 &&
             BiochemicalHistory.Suitable(patch.Biome, PhototrophicPathway.Iron);
-        bool pumpRoute = oxygenic.AutoEvoCanPlace && oxygenic.RequiresPhototrophicAdaptation &&
-            FindSystem(parent, oxygenic) < 0 && !AddOrganelleAnywhere.CanRecruitPhotosystems(parent);
+        bool hasPump = FindSystem(parent, pump) >= 0;
+        bool pumpRoute = pump.AutoEvoCanDevelop && (hasPump || pump.MeetsLineageRequirements(parent.History));
         if (!iron && !pumpRoute)
             return null;
 
         int index = FindSystem(parent, pathway);
-        bool ready = iron && (index >= 0 || parent.History.CanDevelop(PhototrophicPathway.Iron));
+        bool ready = iron && (index >= 0 || pathway.MeetsLineageRequirements(parent.History));
         if (index >= 0 && parent.Organelles[index].Upgrades?.Development is null or 0 or BiochemicalHistory.Mature)
             return null;
 
@@ -622,9 +622,7 @@ public class ModifyExistingSpecies : IRunStep
             // These proteins cost MP and space even when respiration cannot run. A precursor
             // must compete on its existing diet. No fixation energy is granted for a pump.
             bool added = false;
-            var pump = parameters.GetOrganelleType("rhodopsin");
-            if (!parent.History.Families.HasFlag(ProteinFamilies.LightHarvesting) ||
-                (pumpRoute && FindSystem(parent, pump) >= 0))
+            if (pumpRoute && (!parent.History.Families.HasFlag(ProteinFamilies.LightHarvesting) || hasPump))
             {
                 added = Develop(pump);
             }
@@ -632,7 +630,7 @@ public class ModifyExistingSpecies : IRunStep
             // Defer the inactive redox protein until the cell has an inherited light
             // system. Otherwise the first pump competes with the transporters it needs.
             if (iron && !parent.History.Families.HasFlag(ProteinFamilies.IronOxidation) &&
-                (FindSystem(parent, pump) >= 0 || parent.History.Families.HasFlag(ProteinFamilies.LightHarvesting)))
+                (hasPump || parent.History.Families.HasFlag(ProteinFamilies.LightHarvesting)))
             {
                 added |= Develop(parameters.GetOrganelleType("rusticyanin"));
             }
@@ -781,14 +779,17 @@ public class ModifyExistingSpecies : IRunStep
         }
 
         var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
-        if (!definition.AutoEvoCanPlace || !definition.RequiresPhototrophicAdaptation)
+        if (!definition.AutoEvoCanPlace)
             return;
 
         int index = FindSystem(parent, definition);
-        if (index >= 0 && (parent.Organelles[index].Upgrades?.Expression ?? 1) >= 1)
+        if (index >= 0 && (parent.Organelles[index].Upgrades?.Expression ?? 1) >= 1 &&
+            BiochemicalHistory.StageOf(parent.Organelles[index]) == BiochemicalHistory.Mature)
+        {
             return;
+        }
 
-        if (!AddOrganelleAnywhere.CanRecruitPhotosystems(parent))
+        if (index < 0 && !definition.MeetsLineageRequirements(parent.History))
         {
             Record(null, "Blocked", "Prerequisites", 0);
             return;

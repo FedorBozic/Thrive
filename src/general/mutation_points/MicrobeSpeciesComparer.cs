@@ -19,6 +19,9 @@ public class MicrobeSpeciesComparer
     private readonly List<IReadOnlyOrganelleTemplate> unresolvedMoves = new();
     private readonly List<IReadOnlyOrganelleTemplate> unusedOldOrganelles = new();
 
+    private readonly Dictionary<OrganelleDefinition, int> inheritedStages = new();
+    private readonly HashSet<OrganelleDefinition> chargedStages = new();
+
     public MicrobeSpeciesComparer(OrganelleDefinition? cytoplasm = null)
     {
         this.cytoplasm = cytoplasm ?? SimulationParameters.Instance.GetOrganelleType("cytoplasm");
@@ -140,9 +143,14 @@ public class MicrobeSpeciesComparer
         bool bacterial = cellTypeB.IsBacteria;
         var moveCost = cellTypeA.IsBacteria ? 0 : Constants.ORGANELLE_MOVE_COST * costMultiplier;
         unusedOldOrganelles.AddRange(cellTypeB.Organelles);
+        inheritedStages.Clear();
+        chargedStages.Clear();
 
         foreach (var originalOrganelle in cellTypeA.Organelles)
         {
+            if (originalOrganelle.Definition.UnlockConditions != null)
+                inheritedStages[originalOrganelle.Definition] = BiochemicalHistory.StageOf(originalOrganelle);
+
             // First match existing organelles that are still there
             var newOrganelle = cellTypeB.Organelles.GetByExactElementRootPosition(originalOrganelle.Position);
 
@@ -253,6 +261,14 @@ public class MicrobeSpeciesComparer
         // Find added organelles that weren't used already
         foreach (var newOrganelle in cellTypeB.Organelles)
         {
+            // Development belongs to the design. Repeated placements each pay for their own
+            // construction, but all copies share one advance. Acquisition includes stage one.
+            if (newOrganelle.Upgrades?.Development is > 1 and var stage && chargedStages.Add(newOrganelle.Definition))
+            {
+                int previous = inheritedStages.GetValueOrDefault(newOrganelle.Definition, 1);
+                cost += Math.Max(0, stage - previous) * BiochemicalHistory.DevelopmentCost * costMultiplier;
+            }
+
             // If already processed, skip. As positions are checked from old to new, we know for sure that if something
             // is not in the processed list, it is at a position that doesn't match any old organelle
             if (usedNewOrganelles.Contains(newOrganelle))
@@ -265,8 +281,6 @@ public class MicrobeSpeciesComparer
             if (bacterial)
             {
                 cost += BacterialExpression.Cost(1, newOrganelle.Upgrades?.Expression ?? 1) * costMultiplier;
-                cost += Math.Max(0, (newOrganelle.Upgrades?.Development ?? 0) - 1) *
-                    BiochemicalHistory.DevelopmentCost * costMultiplier;
                 cost += default(ProteinAdaptation).CostTo(newOrganelle.Upgrades?.Protein ?? default) * costMultiplier;
             }
 
@@ -325,8 +339,6 @@ public class MicrobeSpeciesComparer
                 newOrganelle.Upgrades?.Expression ?? 1) * costMultiplier : 0;
         if (bacterial)
         {
-            int advance = (newOrganelle.Upgrades?.Development ?? 0) - (originalOrganelle.Upgrades?.Development ?? 0);
-            expressionCost += Math.Max(0, advance) * BiochemicalHistory.DevelopmentCost * costMultiplier;
             var previous = originalOrganelle.Upgrades?.Protein ?? default;
             expressionCost += previous.CostTo(newOrganelle.Upgrades?.Protein ?? default) * costMultiplier;
         }

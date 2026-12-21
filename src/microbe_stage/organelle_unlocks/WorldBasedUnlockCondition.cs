@@ -1,5 +1,6 @@
 ﻿namespace UnlockConstraints;
 
+using System.Collections.Generic;
 using System.Globalization;
 using Newtonsoft.Json;
 using ThriveScriptsShared;
@@ -19,6 +20,76 @@ public abstract class WorldBasedUnlockCondition : IUnlockCondition
 
     public virtual void Check(string name)
     {
+    }
+}
+
+/// <summary>
+///   Only completed generations contribute. Wild mutations use the same test on their own parent's history.
+/// </summary>
+public class Lineage : WorldBasedUnlockCondition
+{
+    [JsonProperty]
+    public int SunlitGenerations;
+
+    [JsonProperty]
+    public Compound Exposure;
+
+    [JsonProperty]
+    public ProteinFamilies Families;
+
+    public override bool Satisfied(IUnlockStateDataSource data)
+    {
+        return data is WorldAndPlayerDataSource { World.PlayerSpecies: MicrobeSpecies cell } &&
+            Satisfied(cell.History);
+    }
+
+    public bool Satisfied(BiochemicalHistory history)
+    {
+        return history.Sunlit >= SunlitGenerations && history.Families.HasFlag(Families) &&
+            (Exposure != Compound.Iron || history.Iron) &&
+            (Exposure != Compound.Hydrogensulfide || history.Sulfide);
+    }
+
+    public override void Check(string name)
+    {
+        if (SunlitGenerations is < 0 or > 2 ||
+            Exposure is not (Compound.Invalid or Compound.Iron or Compound.Hydrogensulfide) ||
+            (Families & ~(ProteinFamilies.LightHarvesting | ProteinFamilies.IronOxidation |
+                ProteinFamilies.SulfurOxidation)) != 0 ||
+            (SunlitGenerations == 0 && Exposure == Compound.Invalid && Families == ProteinFamilies.None))
+        {
+            throw new InvalidRegistryDataException(name, nameof(Lineage), "Invalid lineage requirements");
+        }
+    }
+
+    public override void GenerateTooltip(LocalizedStringBuilder builder, IUnlockStateDataSource data)
+    {
+        var history = data is WorldAndPlayerDataSource { World.PlayerSpecies: MicrobeSpecies cell } ?
+            cell.History : default;
+        var missing = new List<string>();
+        if (history.Sunlit < SunlitGenerations)
+            missing.Add(Localization.Translate("BIOCHEMISTRY_SUN_REQUIRED"));
+
+        var absent = Families & ~history.Families;
+        if (absent.HasFlag(ProteinFamilies.LightHarvesting))
+            missing.Add(Localization.Translate("BIOCHEMISTRY_PHOTON_REQUIRED"));
+        if (Exposure == Compound.Hydrogensulfide && !history.Sulfide)
+            missing.Add(Localization.Translate("BIOCHEMISTRY_SULFIDE_REQUIRED"));
+        if (absent.HasFlag(ProteinFamilies.SulfurOxidation))
+            missing.Add(SimulationParameters.Instance.GetOrganelleType("chemoSynthesizingProteins").Name);
+        if (Exposure == Compound.Iron && !history.Iron)
+            missing.Add(Localization.Translate("BIOCHEMISTRY_IRON_REQUIRED"));
+        if (absent.HasFlag(ProteinFamilies.IronOxidation))
+            missing.Add(SimulationParameters.Instance.GetOrganelleType("rusticyanin").Name);
+
+        if (missing.Count > 0)
+        {
+            builder.Append(new LocalizedString("BIOCHEMISTRY_NEEDS", string.Join(", ", missing)));
+        }
+        else
+        {
+            builder.Append("✓");
+        }
     }
 }
 

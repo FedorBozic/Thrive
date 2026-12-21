@@ -22,7 +22,9 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   including precursors that cannot currently be developed.
 - [x] **Organelle palette** — after acquiring a nucleus, use **Structure → Add New** for
   the original grouped palette and unlock information. Select an organelle and place
-  it on the grid. Back returns to the installed list without selecting a part.
+  it on the grid. For condition-gated organelles, press **Develop** to start the first placement.
+  The icon then places more copies. The development button advances all copies of this type in the cell.
+  Back returns to the installed list without selecting a part.
 - [x] **Individual organelles** — expand a grouped row and select the hex coordinates
   to open the original action menu. The grid context menu is still available.
 

@@ -1,12 +1,93 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
+using Godot;
 using static GdUnit4.Assertions;
 
 [TestSuite]
 [RequireGodotRuntime]
 public class MicrobeEditorTests
 {
+    [TestCase("rhodopsin")]
+    [TestCase("chromatophore")]
+    [TestCase("flagellum")]
+    public void DevelopmentPageFollowsPaletteEligibilityAndInheritedLimits(string name)
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType(name);
+        var parent = new MicrobeSpecies(1, "Test", "Bacterium") { IsBacteria = true };
+        var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
+        var page = new BiochemistryEditor();
+        var selection = new MicrobePartSelection { Undiscovered = true };
+        try
+        {
+            int presses = 0;
+            page.Initialize([(definition, selection)], _ => ++presses, () => { });
+            page.Refresh([], parent, biome, false, 1);
+            AssertThat(page.GetDevelopment(definition).Available).IsFalse();
+            selection.Undiscovered = false;
+            page.Refresh([], parent, biome, false, 1);
+            AssertThat(page.GetDevelopment(definition).Available).IsTrue();
+            AssertThat(presses).IsEqual(0);
+            page.FindChild(name, true, false).EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(presses).IsEqual(1);
+            var precursor = new OrganelleTemplate(definition, default, 0)
+            {
+                ModifiableUpgrades = new OrganelleUpgrades { Development = 1 },
+            };
+            page.Refresh([precursor], parent, biome, false, 1);
+            AssertThat(page.GetDevelopment(definition).Available).IsFalse();
+            parent.Organelles.Add(precursor);
+            page.Refresh([precursor], parent, biome, false, 1);
+            AssertThat(page.GetDevelopment(definition).Available).IsTrue();
+        }
+        finally
+        {
+            page.Free();
+            selection.Free();
+        }
+    }
+
+    [TestCase]
+    public void PlacedPartsUseDevelopBeforePlacementAndShareTheCurrentStage()
+    {
+        using var fixture = new MicrobeEditorTestFixture(false);
+        var definition = SimulationParameters.Instance.GetOrganelleType("mitochondrion");
+        var selection = GD.Load<PackedScene>("res://src/microbe_stage/editor/MicrobePartSelection.tscn")
+            .Instantiate<MicrobePartSelection>();
+        try
+        {
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(selection);
+            var icon = selection.GetNode<Button>("VBoxContainer/Button");
+            int presses = 0;
+            selection.UpdateDevelopment(0, 1, 15, false, () => ++presses);
+            var develop = selection.GetNode<Button>("VBoxContainer/Develop");
+            AssertThat(icon.Disabled).IsTrue();
+            AssertThat(develop.Disabled).IsFalse();
+            AssertThat(presses).IsEqual(0);
+            develop.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(presses).IsEqual(1);
+
+            var first = (OrganelleTemplate)fixture.Invoke("CreatePlacementTemplate", definition, default(Hex), 0)!;
+            AssertThat(first.Upgrades!.Development).IsEqual(1);
+            fixture.Seed(first);
+            selection.UpdateDevelopment(1, 1, 15, false, () => ++presses);
+            AssertThat(icon.Disabled).IsFalse();
+            AssertThat(develop.Disabled).IsTrue();
+            first.ModifiableUpgrades!.Development = 2;
+            var copy = (OrganelleTemplate)fixture.Invoke("CreatePlacementTemplate", definition, new Hex(4, 0), 0)!;
+            AssertThat(copy.Upgrades!.Development).IsEqual(2);
+            AssertThat(BacterialExpression.FunctionalOutput(copy.Upgrades)).IsEqual(BiochemicalHistory.Activity(2));
+            selection.UpdateDevelopment(2, 3, 15, false, () => ++presses);
+            AssertThat(develop.Disabled).IsFalse();
+            selection.UpdateDevelopment(4, 4, 15, false, () => ++presses);
+            AssertThat(develop.Visible).IsFalse();
+        }
+        finally
+        {
+            selection.Free();
+        }
+    }
+
     [TestCase]
     public void BacterialSystemsCanGainANucleusWithoutReplacingExistingSystems()
     {

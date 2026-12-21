@@ -698,7 +698,7 @@ msgid "BIOCHEMISTRY"
 msgstr "Biochemistry"
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
-msgstr "Develop precursor"
+msgstr "Develop"
 
 msgid "BIOCHEMISTRY_DUPLICATE"
 msgstr "Duplicate and specialize"
@@ -707,7 +707,7 @@ msgid "BIOCHEMISTRY_FAMILIES"
 msgstr "Inherited families   {0}"
 
 msgid "BIOCHEMISTRY_HELP"
-msgstr "One stage per generation. Duplication unlocks independent expression and protein evolution in Machinery."
+msgstr "Press Develop to acquire a precursor. For placed parts, choose a position to finish. Advance one stage per generation. Copies share a stage. Stage two allows independent expression and protein evolution in bacteria."
 
 msgid "BIOCHEMISTRY_IRON_REQUIRED"
 msgstr "iron exposure"
@@ -725,7 +725,7 @@ msgid "BIOCHEMISTRY_NEEDS"
 msgstr "Requires {0}"
 
 msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
-msgstr "thylakoids or a duplicated light pump"
+msgstr "inherited light harvesting from a stage-two or more advanced light pathway"
 
 msgid "BIOCHEMISTRY_REFINE"
 msgstr "Refine pathway"
@@ -5645,7 +5645,7 @@ msgid "ORGANELLES_BUTTON"
 msgstr "Organelles"
 
 msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
-msgstr "Unlock conditions are checked only once per generation when entering the editor. Some organelles can alternatively be unlocked through endosymbiosis."
+msgstr "Conditions are checked when you enter the editor. Once eligible, press Develop to acquire a precursor. Endosymbiosis can also supply certain organelles."
 
 msgid "ORGANELLE_AXON"
 msgstr "Axon"
@@ -8478,7 +8478,7 @@ msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "speed falls below {0}"
 
 msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
-msgstr "[b]{0}[/b] unlocked when"
+msgstr "[b]{0}[/b] can be developed when"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""

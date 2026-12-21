@@ -21,27 +21,35 @@ public class ProcessSystemTests
             [Compound.Iron] = new() { Amount = 1, Density = 1 },
         }, null, null, null, null) { Chunks = new Dictionary<string, ChunkConfiguration>() };
         var history = default(BiochemicalHistory).Observe(species, vent);
-        AssertThat(history.CanDevelop(PhototrophicPathway.Pump)).IsFalse();
+        var pumpDefinition = parameters.GetOrganelleType("rhodopsin");
+        var iron = parameters.GetOrganelleType("photoferrotrophy");
+        var sulfur = parameters.GetOrganelleType("sulfidePhototrophy");
+        AssertThat(pumpDefinition.MeetsLineageRequirements(history)).IsFalse();
         AssertThat(history.Iron).IsTrue();
         var pool = new BiomeConditions(new Dictionary<Compound, BiomeCompoundProperties>
         {
             [Compound.Sunlight] = new() { Ambient = 0.8f },
         }, null, null, null, null) { Chunks = new Dictionary<string, ChunkConfiguration>() };
         species.Organelles.Clear();
-        var pump = new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(0, 0), 0)
+        var pump = new OrganelleTemplate(pumpDefinition, new Hex(0, 0), 0)
         {
             ModifiableUpgrades = new OrganelleUpgrades { Development = 1 },
         };
         species.Organelles.Add(pump);
         history = history.Observe(species, pool);
-        AssertThat(history.CanDevelop(PhototrophicPathway.Pump)).IsTrue();
-        AssertThat(history.Observe(species, pool).CanDevelop(PhototrophicPathway.Iron)).IsFalse();
+        AssertThat(pumpDefinition.MeetsLineageRequirements(history)).IsTrue();
+        AssertThat(iron.MeetsLineageRequirements(history.Observe(species, pool))).IsFalse();
         var precursorRate = ProcessSystem.GetOrganelleProcesses(pump)[0].Rate;
         pump.ModifiableUpgrades.Development = 2;
         AssertThat(ProcessSystem.GetOrganelleProcesses(pump)[0].Rate > precursorRate).IsTrue();
         history = history.Observe(species, pool);
-        AssertThat(history.CanDevelop(PhototrophicPathway.Iron)).IsTrue();
-        AssertThat(history.CanDevelop(PhototrophicPathway.Sulfur)).IsFalse();
+        AssertThat(iron.MeetsLineageRequirements(history)).IsTrue();
+        AssertThat(sulfur.MeetsLineageRequirements(history)).IsFalse();
+        AssertThat(sulfur.MeetsLineageRequirements(history with
+        {
+            Sulfide = true,
+            Families = history.Families | ProteinFamilies.SulfurOxidation,
+        })).IsTrue();
         AssertThat(BiochemicalHistory.Suitable(pool, PhototrophicPathway.Iron)).IsFalse();
     }
 

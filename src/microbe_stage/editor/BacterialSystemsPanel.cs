@@ -151,24 +151,18 @@ public partial class BacterialSystemsPanel : VBoxContainer
         AddChild(proteinEditor);
         proteinEditor.Initialize(changeProtein, () => ShowProteinEditor(null), inspect);
 
-        var innovations = SimulationParameters.Instance.GetAllOrganelles()
-            .Where(d => d.Innovation != PhototrophicPathway.None).ToList();
+        var definitions = selections.Keys.Where(d => !d.RequiresNucleus && d.EditorButtonGroup is not
+                (OrganelleDefinition.OrganelleGroup.Multicellular or OrganelleDefinition.OrganelleGroup.Macroscopic))
+            .OrderBy(d => d.EditorButtonGroup).ToList();
         AddChild(chemistry);
-        chemistry.Initialize(innovations, develop, () => ShowPage(scroll));
+        chemistry.Initialize(definitions.Where(d => d.UnlockConditions != null).Select(d => (d, selections[d])),
+            develop, () => ShowPage(scroll));
         var pathways = new Button { Text = "BIOCHEMISTRY" };
         pathways.Pressed += () => ShowPage(chemistry);
 
         // Keep the ordering stable when expression changes. The nucleus is the transition out of this editor.
-        foreach (var definition in selections.Keys.OrderBy(d => d.EditorButtonGroup).Concat(innovations))
+        foreach (var definition in definitions)
         {
-            selections.TryGetValue(definition, out var selection);
-            if (definition.RequiresNucleus ||
-                definition.EditorButtonGroup == OrganelleDefinition.OrganelleGroup.Multicellular ||
-                definition.EditorButtonGroup == OrganelleDefinition.OrganelleGroup.Macroscopic)
-            {
-                continue;
-            }
-
             var row = new VBoxContainer { Name = "Contents" };
             var panel = AddPanel(list, definition.InternalName, row);
             var line = new HBoxContainer { Name = "Controls" };
@@ -204,7 +198,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             };
             plus.AddThemeConstantOverride("icon_max_width", 29);
             plus.AddThemeFontSizeOverride("font_size", 14);
-            if (definition.Innovation != PhototrophicPathway.None)
+            if (definition.UnlockConditions != null)
             {
                 precursors.AddChild(plus);
                 plus.Pressed += () => develop(definition);
@@ -242,8 +236,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
             var upgrade = new Button { Text = "MODIFY" };
             options.AddChild(upgrade);
 
-            var entry = new SystemRow(definition, selection, panel, minus, plus, count, price, options, copies,
-                slider, upgrade, ceiling, proteins);
+            var entry = new SystemRow(definition, selections[definition], panel, minus, plus, count, price, options,
+                copies, slider, upgrade, ceiling, proteins);
             proteins.Pressed += () => ShowProteinEditor(entry.Selected);
             bool dragging = false;
             slider.DragStarted += () => dragging = true;
@@ -299,13 +293,14 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
     public void UpdateUnlocks(WorldAndPlayerDataSource source, bool lawk)
     {
+        chemistry.UpdateUnlocks(source, lawk);
         var text = new LocalizedStringBuilder();
         text.Append(new LocalizedString("ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"));
         int count = 0;
         foreach (var row in rows)
         {
             var definition = row.Definition;
-            if (row.Selection?.Undiscovered != true || (lawk && !definition.LAWK))
+            if (!row.Selection.Undiscovered || (lawk && !definition.LAWK))
                 continue;
 
             ++count;
@@ -337,7 +332,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         freebuild = unlimited;
         if (proteinEditor.System is { } target)
         {
-            if (systems.Contains(target))
+            if (systems.Contains(target) && target.Upgrades?.Development != 1)
             {
                 proteinEditor.Refresh(parent, biome, unlimited);
             }
@@ -375,16 +370,17 @@ public partial class BacterialSystemsPanel : VBoxContainer
             }
 
             row.Container.Visible = active;
-            if (definition.Innovation != PhototrophicPathway.None)
+            if (definition.UnlockConditions != null)
             {
                 var development = chemistry.GetDevelopment(definition);
                 row.Plus.Visible = !active && development.Available;
+                row.Plus.Disabled = selection.Locked;
                 row.Plus.Text = definition.NameWithoutSpecialCharacters + "\n" + development.Action;
                 row.Plus.TooltipText = development.Hint;
                 row.Container.GetNode<Button>("Contents/Reveal/Details/Develop").Text = development.Available ?
                     development.Action + "  ›" : Localization.Translate("BIOCHEMISTRY") + "  ›";
             }
-            else if (selection != null)
+            else
             {
                 row.Plus.Visible = !active && selection.Visible && !selection.Undiscovered;
                 row.Plus.Disabled = selection.Locked;
@@ -629,7 +625,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         Capacity.FinishUpdate(scroll, budget);
     }
 
-    private sealed record SystemRow(OrganelleDefinition Definition, MicrobePartSelection? Selection,
+    private sealed record SystemRow(OrganelleDefinition Definition, MicrobePartSelection Selection,
         PanelContainer Container, Button Minus, Button Plus, Label Count, Label Price, HBoxContainer Options,
         OptionButton Copies, HSlider Slider, Button Upgrade, Label Ceiling, Button Proteins)
     {

@@ -127,7 +127,7 @@ public class MulticellularActomyosinTutorial : MulticellularEditorEntryCountingT
                     if (sender is MulticellularEditor editor &&
                         !actomyosin.IsIncompatibleWithMembrane(editor.EditedSpecies.ModifiableEditorCells[0].Data!
                             .MembraneType) &&
-                        editor.CurrentGame.GameWorld.UnlockProgress.IsUnlocked(actomyosin, editor.UnlocksDataSource,
+                        editor.CurrentGame.GameWorld.UnlockProgress.CanDevelop(actomyosin, editor.UnlocksDataSource,
                             editor.CurrentGame, false))
                     {
                         Show();

@@ -494,7 +494,7 @@ public class RunResults : IArchivable
         {
             foreach (var species in world.Species.Values)
             {
-                if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false } cell)
+                if (species is MicrobeSpecies { PlayerSpecies: false } cell)
                     cell.History = cell.History.ObserveResidents(cell, world.Map);
             }
         }

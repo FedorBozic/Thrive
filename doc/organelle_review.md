@@ -41,6 +41,21 @@ Compared [all organelle definitions](../simulation_parameters/microbe_stage/orga
 All **36** reactions have an owner. No two nonempty default process maps match. Three groups have identical
 input and output quantities under different reaction IDs. The products alone miss several important overlaps.
 
+### Thylakoid access
+
+**After Integration 1.** The [reaction centre review](https://nph.onlinelibrary.wiley.com/doi/full/10.1111/nph.16249)
+describes the ancestry of the chlorophyll-based photosystems. [Rhodopsin pumps](https://onlinelibrary.wiley.com/doi/10.1111/pala.12211)
+use a different mechanism. Neither a stage-three pump nor a specific iron or sulfur pathway is
+established as a necessary ancestor. The [low-light observations for Prochlorococcus](https://www.uco.es/organiza/departamentos/bioquimica-biol-mol/gjdiez/Sitio%20web/Publications_files/El%20Alaoui%20et%20al%202001.pdf)
+also give no basis for treating 20% of surface light as a universal minimum. Modern growth data
+cannot identify the illumination at which oxygenic photosynthesis first evolved.
+
+For both player and wild microbes, use one recorded lit generation as an opportunity to develop
+thylakoids. The exposure threshold of 0.01 ambient light and the four stages are game parameters.
+Actual production depends on local conditions. The older E9 trials below used different access rules.
+Revisit the opportunity cost after comparing early oxygenic establishment and the persistence of
+anoxygenic routes in matched low-light and iron-rich worlds.
+
 ### U3 follow-up on molecular yields
 
 The inventory ratings and numerical tables below record the earlier builds. For the current
@@ -411,9 +426,9 @@ The test names describe coverage in the checkout. The G1 results above refer to 
 
 - **Access** — [BiochemicalHistory](../src/microbe_stage/BiochemicalHistory.cs) grants an inherited family
   from rusticyanin or chemosynthesizing proteins. [Normal placement](../src/auto-evo/mutations/CommonMutationFunctions.cs)
-  excludes all three hidden innovations. [DevelopPhototrophy](../src/auto-evo/steps/ModifyExistingSpecies.cs)
-  has special pump and iron proposals. [Existing sulfur machinery](../src/auto-evo/mutation_strategy/AddOrganelleAnywhere.cs)
-  can qualify a descendant for thylakoids. No corresponding wild sulfur acquisition proposal was found.
+  excludes all three specialised pathways. [DevelopPhototrophy](../src/auto-evo/steps/ModifyExistingSpecies.cs)
+  has special pump and iron proposals. [Thylakoids](../src/auto-evo/mutation_strategy/AddOrganelleAnywhere.cs)
+  have an independent light requirement. No corresponding wild sulfur acquisition proposal was found.
 - **Marine** — [MarineChemistryTests](../test/auto_evo.tests/MarineChemistryTests.cs) cover iron and oxygen,
   dim light, shared iron, inheritance, partial expression, surplus ATP and nitrogen fixation.
 - **Rates, Protein** — [Registry tests](../test/code_tests/MicrobeStage.Tests/ProcessModifierRegistryTests.cs),
