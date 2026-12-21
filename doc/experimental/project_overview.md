@@ -4,10 +4,10 @@ Thrive is an open-source evolution game. This experimental line asks whether a p
 the emergence of a microbial ecosystem from a simple ancestor while retaining the freedom to evolve
 different strategies. The shared target is a beautiful, legible microbe stage with meaningful trade-offs.
 
-The game uses Godot 4 .NET, C#, an entity component system and native C++/Jolt. Follow
-[AGENTS.md](../../AGENTS.md) and its reading routes. The local Integration 1 reference is
-`codex/main`. The original environment, UI and play-area branches are preserved for provenance.
-See [the checkpoint map](development_history.md).
+The shared development base is `master`. Merge `8b84c3c95` combined Integration 1 with
+the Godot 4.8 .NET and .NET 11 upgrade. The original `codex/main`, environment, UI and
+play-area branches remain historical references. See the [checkpoint map](development_history.md),
+[toolchain setup](README.md#local-toolchain) and [AGENTS.md](../../AGENTS.md).
 
 ## Decisions to preserve
 
@@ -27,10 +27,10 @@ See [the checkpoint map](development_history.md).
 
 ## Working together
 
-Prefer one writer at a time in the shared checkout. Analysis in other threads can continue against
-identified checkpoints. Agree on the base before concurrent edits to shared files. Use short-lived
-branches for work that needs isolation and integrate at tested milestones. Avoid replacing another
-thread's work, switching the live checkout under a running job, or pushing without explicit permission.
+Use a short-lived `codex/<task>` branch from the latest local `master` for each new implementation.
+Keep ongoing work on its existing feature branch. Use the [prompt collection](thread_prompts.md)
+to start a discussion without changing the checkout.
 
-The previous authorisations for local commits applied to Integration 1. Consult the current task for
-later permissions. New chats can begin from the [prompt collection](thread_prompts.md).
+Prefer one writer at a time. Other threads can analyse identified checkpoints. Coordinate before
+switching the checkout, especially while a build or experiment is running. Preserve pending work.
+Commit, merge back into `master` or push only when explicitly requested.

@@ -1,19 +1,35 @@
 # Experimental microbe stage
 
-**Integration 1 · codex/main** brings cellular chemistry, the simulated water sample and the interface into one checkout.
-Start with the [project overview](project_overview.md) and [open work](roadmap.md).
-The [verification record](verification.md) identifies the tested revisions, scope and limitations.
-
-The local `master` merge combines this checkpoint with `66e906cec` and uses Godot 4.8 .NET
-and the .NET 11 SDK. The original `codex/main` checkpoint still uses Godot 4.7.2 and .NET 10.
-Check the current branch and its pinned submodules before building. See the
-[master merge verification](verification.md#merging-integration-1-into-master).
+**Start new work from the latest `master`.** Merge `8b84c3c95` brought Integration 1 from
+`codex/main` into `master`, combining the experimental microbe stage with Godot 4.8 .NET
+and the .NET 11 SDK. See [merge verification](verification.md#merging-integration-1-into-master)
+for the tested versions and results.
 
 ## Start a new conversation
 
-[Copy a thread prompt](thread_prompts.md). All seven work areas share this checkout.
-Check the current branch, status and recent commits before editing. Old branches and chat summaries
-describe earlier checkpoints. Newer code or recorded decisions can supersede them.
+[Copy a thread prompt](thread_prompts.md). The seven threads share one checkout. Check the branch,
+working tree and recent commits first. A read-only review can stay on the current branch.
+For a new implementation, create a short-lived `codex/<task>` branch from the current local `master`.
+Continue an existing task on its feature branch. Coordinate before switching branches or editing
+shared files. See the [project overview](project_overview.md) and [roadmap](roadmap.md).
+
+## Local toolchain
+
+On this Windows installation, run the following from the repository root in each PowerShell session
+used for builds, tests, Godot previews or the evolution lab.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+dotnet --version
+Get-Command godot-mono
+```
+
+The first line selects the local SDK and engine for that session. The merge was verified with
+SDK 11.0.101 and Godot 4.8 .NET. The helper lives in the ignored `reports/` directory.
+For another installation, follow the [setup instructions](../setup_instructions.md#godot-net-version)
+and check the submodule revisions pinned by the branch.
+
+## Choose a reading route
 
 | Working on | Read next |
 | --- | --- |
