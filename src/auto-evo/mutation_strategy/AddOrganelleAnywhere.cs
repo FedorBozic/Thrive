@@ -85,7 +85,8 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
     public List<Mutant>? MutationsOf(Species baseSpecies, double mp, bool lawk,
         Random random, BiomeConditions biomeToConsider, SimulationCache cache)
     {
-        return GenerateOrganelleAdditionMutants(baseSpecies, mp, lawk, random, biomeToConsider);
+        return GenerateOrganelleAdditionMutants(baseSpecies, mp, lawk, random, biomeToConsider,
+            requireDiscovery: cache.WorldSettings.Difficulty.OrganelleUnlocksEnabled);
     }
 
     // Compare investing in extra machinery with gradually reallocating an inherited
@@ -160,7 +161,7 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
     }
 
     internal List<Mutant>? GenerateOrganelleAdditionMutants(Species baseSpecies, double mp, bool lawk, Random random,
-        IBiomeConditions biome, bool separatePhotosystems = false)
+        IBiomeConditions biome, bool separatePhotosystems = false, bool requireDiscovery = true)
     {
         if (baseSpecies is not MicrobeSpecies baseMicrobeSpecies)
             return null;
@@ -210,8 +211,9 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                     continue;
             }
 
-            if (organelle.MPCost > mp || (!organelle.MeetsPatchRequirements(biome) &&
-                    FindSystem(baseMicrobeSpecies, organelle) < 0))
+            // Existing systems can still change expression or be copied. Only the world draw creates new ones.
+            if (organelle.MPCost > mp || (FindSystem(baseMicrobeSpecies, organelle) < 0 &&
+                    ((requireDiscovery && !organelle.AvailableFromStart) || !organelle.MeetsPatchRequirements(biome))))
             {
                 continue;
             }

@@ -21,6 +21,7 @@ public static class WorldSeed
         DissolvedOrganics = 7,
         SulfideSources = 8,
         MicrobeAppearance = 9,
+        OrganelleDiscovery = 10,
     }
 
     /// <summary>

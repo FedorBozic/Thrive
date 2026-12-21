@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 23:25+0100\n"
+"POT-Creation-Date: 2026-12-21 23:46+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -701,7 +701,7 @@ msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr "Develop"
 
 msgid "BIOCHEMISTRY_HELP"
-msgstr "Press Develop to add a system at full activity. For placed parts, choose a position to finish. You can adjust expression and proteins immediately."
+msgstr "A discovery gives your clade one turn to press Develop. Keep the system when you finish editing to unlock it permanently. It starts at full activity."
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Bioluminescent Vacuole"
@@ -2108,6 +2108,30 @@ msgstr ""
 
 msgid "DISCORD_TOOLTIP"
 msgstr "Join our community Discord server"
+
+msgid "DISCOVERY_ADD_NEW"
+msgstr "Add New   ({0} this turn only)"
+
+msgid "DISCOVERY_CHANCE"
+msgstr "World discovery chance {0}. Adds {1} per million years with an eligible clade."
+
+msgid "DISCOVERY_DEVELOP_NOW"
+msgstr "Develop this turn"
+
+msgid "DISCOVERY_OTHER_CLADE"
+msgstr "Another clade has already discovered this system."
+
+msgid "DISCOVERY_PLAYER_OFFER"
+msgstr "Your clade discovered {0}. Choose Develop this turn to keep it."
+
+msgid "DISCOVERY_RESERVED"
+msgstr "Reserved for another eligible clade."
+
+msgid "DISCOVERY_THIS_TURN"
+msgstr "Your clade discovered this system. Develop it this turn or another clade will receive it."
+
+msgid "DISCOVERY_WILD_ACQUIRED"
+msgstr "{0} developed {1}."
 
 msgid "DISK_CACHE_TOOLTIP"
 msgstr ""
@@ -5621,7 +5645,7 @@ msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Multicellular"
 
 msgid "ORGANELLE_DEVELOPMENT_HELP"
-msgstr "Meet all the requirements for one route, then press Develop."
+msgstr "Meet one route to enter the world discovery draw. If your clade is chosen, press Develop this turn."
 
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr "This tab allows setting the order organelles grow in. This can be important for cells that have unstable ATP production while in the progress of growing. Organelle order also has an impact on bio process run order. This is recommended to be edited only after finishing structure editing as structure edits can revert changes made here."
@@ -7977,7 +8001,7 @@ msgstr ""
 "\n"
 "Open [b]Add New[/b] and press [b]+[/b] or [b]Develop[/b] beside a system. Use its slider to set how much protein the cell invests. The limit rises more slowly each generation as investment grows. Press [b]×[/b] to remove it.\n"
 "\n"
-"Try adding [b]hydrogenase[/b] and watch how it changes your ATP balance."
+"Check [b]Biochemistry[/b] for discovery chances. If your clade gets an offer, use [b]Develop[/b] this turn or another clade will get it."
 
 msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
@@ -11358,7 +11382,7 @@ msgstr ""
 "Since [b]Thylakoids[/b] are suspended directly in the [b][color=#3796e1][url=thriveopedia:cytoplasm]Cytoplasm[/url][/color][/b], the surrounding fluid performs [b]Glycolysis[/b]."
 
 msgid "WIKI_THYLAKOIDS_REQUIREMENTS"
-msgstr "Check the current patch’s sunlight in the editor. When the sunlight requirement is met, press [b]Develop[/b] to add the system at full activity."
+msgstr "Check the current patch’s sunlight in the editor. If your clade discovers thylakoids, press [b]Develop[/b] that turn to add them at full activity."
 
 msgid "WIKI_THYLAKOIDS_SCIENTIFIC_BACKGROUND"
 msgstr ""

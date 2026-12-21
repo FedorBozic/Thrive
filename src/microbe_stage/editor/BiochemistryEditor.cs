@@ -68,7 +68,8 @@ public partial class BiochemistryEditor : ScrollContainer
             row.Action.Visible = row.Group.Visible && !installed && !row.Selection.Undiscovered;
             row.Action.Disabled = row.Selection.Locked;
             var price = row.Selection.MPCost;
-            var verb = Localization.Translate("BIOCHEMISTRY_DIVERSIFY");
+            var verb = row.Selection.DiscoveryOffered ? Localization.Translate("DISCOVERY_DEVELOP_NOW") :
+                Localization.Translate("BIOCHEMISTRY_DIVERSIFY");
             row.Action.Text = freebuild ? verb : verb + "   " + Localization.Translate("MP_COST").FormatSafe(price);
         }
     }

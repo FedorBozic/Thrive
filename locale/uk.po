@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 23:25+0100\n"
+"POT-Creation-Date: 2026-12-21 23:46+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -2142,6 +2142,32 @@ msgstr ""
 
 msgid "DISCORD_TOOLTIP"
 msgstr "Приєднуйтесь до спільноти Discord серверу"
+
+#, fuzzy
+msgid "DISCOVERY_ADD_NEW"
+msgstr "Структури"
+
+#, fuzzy
+msgid "DISCOVERY_CHANCE"
+msgstr "Скасувати зміни"
+
+msgid "DISCOVERY_DEVELOP_NOW"
+msgstr ""
+
+msgid "DISCOVERY_OTHER_CLADE"
+msgstr ""
+
+msgid "DISCOVERY_PLAYER_OFFER"
+msgstr ""
+
+msgid "DISCOVERY_RESERVED"
+msgstr ""
+
+msgid "DISCOVERY_THIS_TURN"
+msgstr ""
+
+msgid "DISCOVERY_WILD_ACQUIRED"
+msgstr ""
 
 msgid "DISK_CACHE_TOOLTIP"
 msgstr ""

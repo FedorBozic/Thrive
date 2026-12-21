@@ -379,7 +379,7 @@ public partial class CellEditorComponent
     {
         // Perform the unlocking to make the endosymbiont placeable for later
         if (Editor.CurrentGame.GameWorld.UnlockProgress.UnlockOrganelle(data.PlacedOrganelle.Definition,
-                Editor.CurrentGame))
+                Editor.CurrentGame, endosymbiosis: true))
         {
             GD.Print("Unlocking organelle due to endosymbiosis place");
             data.PerformedUnlock = true;

@@ -2956,7 +2956,7 @@ public partial class CellEditorComponent :
         var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0);
         var ancestor = (MicrobeSpecies)Editor.EditedBaseSpecies;
         var inherited = BacterialExpression.InheritedSystem(ancestor, addition);
-        if (definition.UnlockConditions != null && inherited != null)
+        if (definition.RequiresDevelopment && inherited != null)
         {
             // Removing and re-adding an inherited system must preserve its expression and upgrades.
             addition.ModifiableUpgrades = inherited.ModifiableUpgrades?.Clone();
@@ -3280,7 +3280,7 @@ public partial class CellEditorComponent :
         }
 
         item.RecentlyUnlocked = Editor.CurrentGame.GameWorld.UnlockProgress.RecentlyUnlocked(organelle);
-        if (organelle.UnlockConditions != null && !EditingSystems)
+        if (organelle.RequiresDevelopment && !EditingSystems)
         {
             item.UpdateDevelopment(!HasOrganelle(organelle),
                 () => OnOrganelleToPlaceSelected(organelle.InternalName));

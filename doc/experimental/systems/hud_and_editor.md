@@ -13,8 +13,10 @@ editing controls and gallery thumbnails retain their usual materials.
 Unlock checklists in **Biochemistry**, the grouped palette and selection tooltips share
 the [same requirements](metabolism.md#patch-requirements). A checked box means that
 condition holds for the inherited cell in the current destination. Conditions on one
-route must all hold. Routes separated by “or” provide alternatives. A complete route
-offers **Develop**. One press buys the system at its normal MP cost and full activity.
+route must all hold. Routes separated by “or” provide alternatives. A separate box shows
+the world discovery chance or the outcome. **Add New** counts available one-turn offers.
+**Develop this turn** buys the system at its normal MP cost and full activity.
+Changing destination can affect eligibility. It never draws another winner.
 See [organelle acquisition](cellular_biology.md#organelle-acquisition).
 
 ## Reliable readings

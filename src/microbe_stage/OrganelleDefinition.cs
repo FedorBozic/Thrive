@@ -73,12 +73,12 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public float RelativeDensityVolume = 1;
 
     /// <summary>
-    ///   Permit the separate pathway search without enabling unrestricted placement.
+    ///   Permit wild discovery and dedicated pathway proposals without enabling unrestricted placement.
     /// </summary>
     public bool AutoEvoCanDevelop;
 
     /// <summary>
-    ///   Phototrophic machinery identity for physiology and mutation strategies. Access is in UnlockConditions.
+    ///   Phototrophic machinery identity for physiology and mutation strategies. Discovery checks UnlockConditions.
     /// </summary>
     public PhototrophicPathway Innovation;
 
@@ -192,6 +192,21 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     ///   The upgrades that are available for this organelle type
     /// </summary>
     public Dictionary<string, AvailableUpgrade> AvailableUpgrades = new();
+
+    /// <summary>
+    ///   Starting equipment can be added without a world discovery.
+    /// </summary>
+    public bool AvailableFromStart;
+
+    /// <summary>
+    ///   Fraction added to the world's chance per eligible million years. 0.001 means 0.1 percentage points.
+    /// </summary>
+    public double ExNovoDiscoveryChancePerMillionYears = 0.001;
+
+    /// <summary>
+    ///   Start a fresh discovery cycle after acquisition, allowing independent origins in other clades.
+    /// </summary>
+    public bool AllowRepeatedExNovoDiscovery;
 
     /// <summary>
     ///   Each set is an alternative. All requirements in a set must hold to offer development.
@@ -347,6 +362,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     // The definitions remain loaded for the later-stage prototypes.
     [JsonIgnore]
     public bool DisabledForGameplay => HasNucleusFeature || RequiresNucleus;
+
+    [JsonIgnore]
+    public bool RequiresDevelopment => !AvailableFromStart || UnlockConditions != null;
 
     public bool HasAxonFeature { get; private set; }
 
@@ -707,6 +725,13 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
                 "Upgrader scene is required when default upgrade controls are suppressed");
         }
 
+        if (!double.IsFinite(ExNovoDiscoveryChancePerMillionYears) ||
+            ExNovoDiscoveryChancePerMillionYears is < 0 or > 1)
+        {
+            throw new InvalidRegistryDataException(name, GetType().Name,
+                "ExNovoDiscoveryChancePerMillionYears must be a fraction between 0 and 1");
+        }
+
         // Check unlock conditions
         if (UnlockConditions != null)
         {
@@ -880,6 +905,11 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
                 IncompatibleMembranes.Add(parameters.GetMembrane(IncompatibleMembraneNames[i]));
             }
         }
+    }
+
+    public bool MeetsUnlockConditions(WorldAndPlayerDataSource source)
+    {
+        return UnlockConditions == null || UnlockConditions.Any(set => set.Satisfied(source));
     }
 
     /// <summary>

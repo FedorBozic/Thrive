@@ -32,7 +32,8 @@ public class MicrobeEditorTests
 
         void Check(bool light, bool supply)
         {
-            AssertThat(world.UnlockProgress.CanDevelop(definition, source, game)).IsEqual(light && supply);
+            AssertThat(definition.MeetsUnlockConditions(source)).IsEqual(light && supply);
+            AssertThat(world.UnlockProgress.CanDevelop(definition, source, game)).IsFalse();
             AssertThat(definition.MeetsPatchRequirements(patch.Biome)).IsEqual(light && supply);
             var checklist = new LocalizedStringBuilder();
             definition.GenerateUnlockRequirementsText(checklist, source);
@@ -52,9 +53,10 @@ public class MicrobeEditorTests
         var world = game.GameWorld;
         var source = new WorldAndPlayerDataSource(world, world.Map.CurrentPatch!, new UnlockData(), Stage.MicrobeStage);
         var pilus = SimulationParameters.Instance.GetOrganelleType("pilus");
-        AssertThat(world.UnlockProgress.CanDevelop(pilus, source, game)).IsFalse();
+        AssertThat(pilus.MeetsUnlockConditions(source)).IsFalse();
         world.StatisticsTracker.TotalPlayerDeaths.Increment(5);
-        AssertThat(world.UnlockProgress.CanDevelop(pilus, source, game)).IsTrue();
+        AssertThat(pilus.MeetsUnlockConditions(source)).IsTrue();
+        AssertThat(world.UnlockProgress.CanDevelop(pilus, source, game)).IsFalse();
         var checklist = new LocalizedStringBuilder();
         pilus.GenerateUnlockRequirementsText(checklist, source);
         var rows = checklist.ToString().Split('\n');
@@ -114,6 +116,7 @@ public class MicrobeEditorTests
     }
 
     [TestCase("rhodopsin")]
+    [TestCase("hydrogenase")]
     [TestCase("chromatophore")]
     [TestCase("flagellum")]
     public void DevelopIsOfferedOnlyForEligibleMissingSystems(string name)
@@ -128,7 +131,10 @@ public class MicrobeEditorTests
             page.Refresh([], false);
             AssertThat(page.GetDevelopment(definition).Available).IsFalse();
             selection.Undiscovered = false;
+            selection.DiscoveryOffered = true;
             page.Refresh([], false);
+            AssertThat(page.GetDevelopment(definition).Action.Contains(Localization.Translate("DISCOVERY_DEVELOP_NOW")))
+                .IsTrue();
             AssertThat(page.GetDevelopment(definition).Available).IsTrue();
             var cost = Localization.Translate("MP_COST").FormatSafe(selection.MPCost);
             AssertThat(page.GetDevelopment(definition).Action.Contains(cost)).IsTrue();

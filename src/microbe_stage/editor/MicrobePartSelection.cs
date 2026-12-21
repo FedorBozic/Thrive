@@ -47,6 +47,8 @@ public partial class MicrobePartSelection : MarginContainer
 
     public bool Undiscovered { get; set; }
 
+    public bool DiscoveryOffered { get; set; }
+
     public LocalizedStringBuilder? UnlockRequirements { get; set; }
 
     [Export]

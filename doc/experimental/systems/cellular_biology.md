@@ -23,17 +23,29 @@ excludes the nucleus and every nucleus-dependent organelle from acquisition, inc
 Auto-Evo and endosymbiosis. Keep the definitions available for later-stage prototypes. Review
 the transition, placement, unlocks, symbiosis and tutorials together before enabling them.
 
-In [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json), omit
-`UnlockConditions` for a direct addition. Each array entry offers one route. All requirements
-within that entry must hold. The editor checks the inherited cell and current destination.
-See [patch requirements](metabolism.md#patch-requirements) for the shared light rule.
+[organelles.json](../../../simulation_parameters/microbe_stage/organelles.json) marks cytoplasm
+and acetogenesis with `AvailableFromStart`. Every other enabled system needs a world discovery,
+even when it has no `UnlockConditions`. Each entry in that array gives one route. All requirements
+within an entry must hold. See [patch requirements](metabolism.md#patch-requirements).
 
-Press **Develop** once to add an eligible system at its normal MP price and full activity.
-For placed structures, the button selects the first copy for placement. Keeping the addition
-through the end of editing makes the unlock permanent. Expression and protein traits are
-available immediately under their ordinary limits. The cell still pays maintenance, material
-and allocation costs. The competition between oxygenic and anoxygenic pathways needs
-fresh measurements with these costs.
+[World discoveries](../../../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs) track
+eligible time separately for each system. Each completed turn with at least one eligible clade
+adds the actual elapsed million years once. Without one the clock pauses and there is no draw.
+Multiply the accumulated time by `ExNovoDiscoveryChancePerMillionYears` and cap at 1 for one
+world roll that turn. For thylakoids, `0.001` gives 10% at 100 eligible million years.
+The initial rates of 0.001 to 0.004 are balance choices. A successful draw picks
+[one clade by local advantage](../../auto_evo.md#world-discoveries).
+
+Wild winners acquire the system immediately. A player winner can press **Develop** during this
+editor visit at the normal MP price and full activity. For placed structures this selects the
+first copy for placement. Keeping the addition through the end of editing makes it permanent.
+Skipping or undoing it reserves the next award for an eligible wild clade. The reservation
+waits through any number of turns without a candidate and never needs a second discovery roll.
+
+Acquisition closes the world draw even if the system is subsequently lost or its carriers die out.
+Set `AllowRepeatedExNovoDiscovery` to `true` to reset the clock after each acquisition instead.
+Descendants can inherit the equipment. Expression and protein traits remain subject to the usual
+maintenance, material and allocation costs. Disabling organelle unlocks bypasses the world draw.
 
 ## Individual contact shapes
 

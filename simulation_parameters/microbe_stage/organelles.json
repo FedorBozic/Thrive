@@ -1,6 +1,7 @@
 ﻿{
   "pilus": {
     "MPCost": 30,
+    "ExNovoDiscoveryChancePerMillionYears": 0.003,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -61,6 +62,7 @@
   },
   "rusticyanin": {
     "MPCost": 45,
+    "ExNovoDiscoveryChancePerMillionYears": 0.004,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -100,6 +102,7 @@
   },
   "nitrogenase": {
     "MPCost": 55,
+    "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -147,6 +150,7 @@
   },
   "chemoSynthesizingProteins": {
     "MPCost": 45,
+    "ExNovoDiscoveryChancePerMillionYears": 0.004,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -186,6 +190,7 @@
   },
   "oxytoxyProteins": {
     "MPCost": 55,
+    "ExNovoDiscoveryChancePerMillionYears": 0.003,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -291,6 +296,7 @@
   },
   "chromatophore": {
     "MPCost": 50,
+    "ExNovoDiscoveryChancePerMillionYears": 0.001,
     "AvailableUpgrades": {
       "none": {
         "Name": "PIGMENT_GREEN",
@@ -367,6 +373,7 @@
   },
   "metabolosome": {
     "MPCost": 45,
+    "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -413,6 +420,7 @@
   },
   "acetogenesis": {
     "MPCost": 50,
+    "AvailableFromStart": true,
     "InitialComposition": {
       "ammonia": 2,
       "phosphates": 1
@@ -446,6 +454,7 @@
   },
   "hydrogenase": {
     "MPCost": 45,
+    "ExNovoDiscoveryChancePerMillionYears": 0.004,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -579,6 +588,7 @@
   },
   "thermosynthase": {
     "MPCost": 50,
+    "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -669,6 +679,7 @@
   },
   "flagellum": {
     "MPCost": 55,
+    "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -1032,6 +1043,7 @@
   },
   "cytoplasm": {
     "MPCost": 22,
+    "AvailableFromStart": true,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -1139,6 +1151,7 @@
   },
   "chemoreceptor": {
     "MPCost": 45,
+    "ExNovoDiscoveryChancePerMillionYears": 0.003,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -1168,6 +1181,7 @@
   },
   "slimeJet": {
     "MPCost": 60,
+    "ExNovoDiscoveryChancePerMillionYears": 0.003,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -1764,6 +1778,7 @@
   },
   "rhodopsin": {
     "MPCost": 20,
+    "ExNovoDiscoveryChancePerMillionYears": 0.004,
     "AutoEvoCanPlace": false,
     "AutoEvoCanDevelop": true,
     "Innovation": "Pump",
@@ -1804,7 +1819,9 @@
   },
   "sulfidePhototrophy": {
     "MPCost": 30,
+    "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "AutoEvoCanPlace": false,
+    "AutoEvoCanDevelop": true,
     "Innovation": "Sulfur",
     "UnlockConditions": [
       {
@@ -1849,6 +1866,7 @@
   },
   "photoferrotrophy": {
     "MPCost": 30,
+    "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "AutoEvoCanPlace": false,
     "AutoEvoCanDevelop": true,
     "Innovation": "Iron",

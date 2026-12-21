@@ -9,15 +9,15 @@ using UnlockConstraints;
 /// </summary>
 public class UnlockProgress : IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     /// <summary>
     ///   The organelles that the player can use.
-    ///   The default value is, by-default, unlocked organelles (ones without a condition)
+    ///   Initially only the starting equipment is available.
     /// </summary>
     private readonly HashSet<OrganelleDefinition> unlockedOrganelles =
         SimulationParameters.Instance.GetAllOrganelles()
-            .Where(o => !o.DisabledForGameplay && o.UnlockConditions == null)
+            .Where(o => !o.DisabledForGameplay && !o.RequiresDevelopment)
             .ToHashSet();
 
     /// <summary>
@@ -30,6 +30,8 @@ public class UnlockProgress : IArchiveUpdatable
     /// </summary>
     public bool UnlockAll { get; set; }
 
+    public OrganelleDiscoveries Discoveries { get; } = new();
+
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.UnlockProgress;
 
@@ -41,15 +43,21 @@ public class UnlockProgress : IArchiveUpdatable
     /// <summary>
     ///   Unlock an organelle, returning true if this is the first time it has been unlocked.
     /// </summary>
-    public bool UnlockOrganelle(OrganelleDefinition organelle, GameProperties game)
+    public bool UnlockOrganelle(OrganelleDefinition organelle, GameProperties game, bool endosymbiosis = false)
     {
-        if (!RequiresUnlock(organelle, game))
+        if (!RequiresUnlock(organelle, game) ||
+            (!endosymbiosis && !organelle.AvailableFromStart && !Discoveries.IsOffered(organelle)))
+        {
             return false;
+        }
 
         var firstTimeUnlocking = unlockedOrganelles.Add(organelle);
 
         if (firstTimeUnlocking)
+        {
             recentlyUnlocked.Add(organelle);
+            Discoveries.Acquired(organelle);
+        }
 
         return firstTimeUnlocking;
     }
@@ -91,23 +99,17 @@ public class UnlockProgress : IArchiveUpdatable
             return false;
         }
 
-        if (organelle.UnlockConditions == null || !RequiresUnlock(organelle, game))
+        if (!RequiresUnlock(organelle, game))
             return true;
 
-        // The source describes the inherited cell in the current patch. Changing destination
-        // can change the offer, but only acquiring the system makes it permanent.
-        foreach (var set in organelle.UnlockConditions)
-        {
-            if (set.Satisfied(worldAndPlayerData))
-                return true;
-        }
-
-        return false;
+        // The offer lasts through this editor visit. Moving to a new patch can still change eligibility.
+        return (organelle.AvailableFromStart || Discoveries.IsOffered(organelle)) &&
+            organelle.MeetsUnlockConditions(worldAndPlayerData);
     }
 
     public bool RequiresUnlock(OrganelleDefinition organelle, GameProperties game)
     {
-        return !organelle.DisabledForGameplay && organelle.UnlockConditions != null && !game.FreeBuild && !UnlockAll &&
+        return !organelle.DisabledForGameplay && organelle.RequiresDevelopment && !game.FreeBuild && !UnlockAll &&
             !unlockedOrganelles.Contains(organelle);
     }
 
@@ -132,6 +134,7 @@ public class UnlockProgress : IArchiveUpdatable
         writer.WriteObject(unlockedOrganelles);
         writer.WriteObject(recentlyUnlocked);
         writer.Write(UnlockAll);
+        Discoveries.Write(writer);
     }
 
     public void ReadPropertiesFromArchive(ISArchiveReader reader, ushort version)
@@ -177,5 +180,34 @@ public class UnlockProgress : IArchiveUpdatable
         }
 
         UnlockAll = reader.ReadBool();
+        if (version >= 3)
+            Discoveries.Read(reader);
+    }
+
+    internal void InheritStartingEquipment(Species species)
+    {
+        if (species is not MicrobeSpecies cell)
+            return;
+
+        // Offers and acquired equipment belong to the previous clade when switching after extinction.
+        unlockedOrganelles.RemoveWhere(definition => definition.RequiresDevelopment);
+        recentlyUnlocked.Clear();
+        Discoveries.ReservePlayerOffers();
+
+        // A fossil or replacement clade can start with equipment already present.
+        foreach (var system in cell.Organelles)
+        {
+            var definition = system.Definition;
+            if (!definition.DisabledForGameplay && !definition.AvailableFromStart)
+            {
+                unlockedOrganelles.Add(definition);
+                Discoveries.Acquired(definition);
+            }
+        }
+    }
+
+    internal bool PlayerKnows(OrganelleDefinition organelle)
+    {
+        return unlockedOrganelles.Contains(organelle);
     }
 }

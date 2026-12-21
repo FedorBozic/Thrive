@@ -82,7 +82,15 @@ experiment with separate restrictions.
 All four use current patch chemistry for eligibility. Compare these controls on
 matched seeds to measure the effects of carrying and expressing existing machinery.
 
-In the compressed censuses, `PhototrophyTrials` follows the reserved
+In the compressed censuses, `Discoveries` records systems once their clocks start or an
+existing carrier is recorded. `Chance` is the accumulated fraction, zero after a successful
+draw. `Status` distinguishes an open clock, player offer, AI reservation and acquisition.
+The lab leaves player offers unspent. At the next turn they pass to an eligible wild
+clade or remain reserved until one qualifies. A wild acquisition affects the next
+competition. See [world discoveries](auto_evo.md#world-discoveries).
+
+The following first-acquisition proposal diagnostics apply to runs with organelle
+unlocks disabled. `PhototrophyTrials` follows the reserved
 proposal. `Target` describes the DOM or sunlight branch, while `Won`
 counts any niche. A missing `Estimate` means there was no admission bid.
 Compare the estimate to the proposed share of the donor density.

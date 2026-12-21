@@ -77,6 +77,7 @@ public partial class CellEditorComponent
         foreach (var entry in allPartSelectionElements)
         {
             entry.Value.Undiscovered = false;
+            entry.Value.DiscoveryOffered = false;
             entry.Value.UnlockRequirements = null;
             GetSelectionTooltip(entry.Key.InternalName, "organelleSelection")?.UnlockRequirements = null;
             entry.Value.Show();
@@ -403,12 +404,15 @@ public partial class CellEditorComponent
             var control = entry.Value;
 
             // Build the checklist once for the selection tooltip, grouped tooltip and development page.
-            bool installed = organelle.UnlockConditions != null && HasOrganelle(organelle);
+            bool installed = organelle.RequiresDevelopment && HasOrganelle(organelle);
             control.UnlockRequirements = null;
+            control.DiscoveryOffered = false;
             if (!installed && progress.RequiresUnlock(organelle, Editor.CurrentGame))
             {
                 var text = new LocalizedStringBuilder();
                 organelle.GenerateUnlockRequirementsText(text, worldAndPlayerData);
+                progress.Discoveries.AppendRequirement(text, organelle);
+                control.DiscoveryOffered = progress.Discoveries.IsOffered(organelle);
                 control.UnlockRequirements = text;
             }
 

@@ -14,6 +14,7 @@ internal static class EvolutionTelemetry
     public static void Write(string path, GameWorld world, int generation, long? seed, AutoEvoRun? run)
     {
         var records = world.GenerationHistory[generation].AllSpeciesData;
+        var discoveries = world.UnlockProgress.Discoveries;
         var results = run?.Results;
         var trees = results?.InspectPatchMicheData();
         var sample = new
@@ -30,6 +31,11 @@ internal static class EvolutionTelemetry
             Seconds = run?.RunDuration.TotalSeconds ?? 0,
             HeapBytes = run?.PeakMemoryUsage ?? 0,
             Player = world.PlayerSpecies.ID,
+            Discoveries = discoveries.TrackedSystems.ToDictionary(d => d.InternalName, d => new
+            {
+                Status = discoveries.GetStatus(d).ToString(),
+                Chance = discoveries.GetChance(d),
+            }),
             ReservoirMs = results?.ResourceUse.ReservoirMilliseconds ?? 0,
             HabitatMs = results?.ResourceUse.HabitatMilliseconds ?? 0,
             HabitatIterations = results?.ResourceUse.HabitatIterations ?? 0,

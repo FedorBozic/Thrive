@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 23:25+0100\n"
+"POT-Creation-Date: 2026-12-21 23:46+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: doomlightning <tamirt500@gmail.com>\n"
 "Language-Team: Hebrew <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/he/>\n"
@@ -2190,6 +2190,32 @@ msgstr ""
 
 msgid "DISCORD_TOOLTIP"
 msgstr "היצטרפו לשרת הדיסטורט הקהילתי שלנו"
+
+#, fuzzy
+msgid "DISCOVERY_ADD_NEW"
+msgstr "מבנה"
+
+#, fuzzy
+msgid "DISCOVERY_CHANCE"
+msgstr "בטל שינויים"
+
+msgid "DISCOVERY_DEVELOP_NOW"
+msgstr ""
+
+msgid "DISCOVERY_OTHER_CLADE"
+msgstr ""
+
+msgid "DISCOVERY_PLAYER_OFFER"
+msgstr ""
+
+msgid "DISCOVERY_RESERVED"
+msgstr ""
+
+msgid "DISCOVERY_THIS_TURN"
+msgstr ""
+
+msgid "DISCOVERY_WILD_ACQUIRED"
+msgstr ""
 
 #, fuzzy
 msgid "DISK_CACHE_TOOLTIP"

@@ -130,29 +130,37 @@ residents. The trial shares handling across prey without debiting the patch.
 The ordinary search can still produce mixed-diet hunters. All trials still
 require admission and must compete for food.
 
+##### World discoveries
+
+With organelle unlocks enabled, the [world draw](experimental/systems/cellular_biology.md#organelle-acquisition)
+controls first acquisition. Ordinary mutation searches can use starting equipment and modify
+inherited systems. After migrations, [selection](../src/auto-evo/OrganelleDiscoverySelection.cs)
+considers each living clade once, including fractional residents. Wild clades need an eligible
+patch and a system enabled by `AutoEvoCanPlace` or `AutoEvoCanDevelop`. Wild eligibility uses
+the same [patch requirements](experimental/systems/metabolism.md#patch-requirements) as the editor.
+Only the player checks statistics and cell measurements, in the current patch.
+
+On success, compare a minority cohort with and without the new system against the same
+residents using `ResourceCompetition.TrialCapacity`. The weight for a patch is
+`1 + 0.9 * (after - before) / (after + before)`, or 1 if both capacities are zero.
+Average over qualifying patches, then sample in proportion to these weights. This keeps
+a positive chance even at a disadvantage and limits the influence of tiny denominators.
+A wild winner acquires the system in place. The trials leave the settled census and withdrawals
+intact. The next competition measures the cost of the equipment.
+
 ##### Iron phototrophy in wild lineages
 
-For first acquisition, wild microbes read the same
-[patch requirements](experimental/systems/metabolism.md#patch-requirements) as the editor.
-Wild mutations ignore player-specific statistics and cell measurements. The normal
-placement filter stays closed for the specialised pump and iron pathways.
-`AutoEvoCanDevelop` enables their separate proposals for bacteria. The sulfur pathway
-has no dedicated wild proposal.
+Rhodopsin and thylakoids require at least 1% sunlight in the current patch.
+Iron and sulfur phototrophy also need their respective dissolved donors. See
+[thylakoid access](organelle_review.md#thylakoid-access) for the evidence and limits of the light rule.
 
-Rhodopsin requires at least 1% sunlight. Unspent MP can fund organic transport,
-hydrolases and local tolerance changes. In a lit patch with dissolved iron, a cell
-can acquire iron fixation directly. A separate pump proposal can compete alongside
-a new iron proposal. A fixation trial can redirect up to five points each from organic
-transport and hydrolases, keeping basal import if present, and raise weak glycolytic
-expression within the normal MP and generation limits. Newly acquired systems start
-at normal expression and full activity. The largest eligible parent cohort gets the
-reserved proposal. Its descendants must compete for resources and establish a population.
+With organelle unlocks disabled, the dedicated pump and iron proposals and the separate
+chromatophore search can still introduce a first copy. Unspent MP can fund organic transport,
+hydrolases and local tolerance changes. A fixation trial can redirect up to five points each
+from organic transport and hydrolases, keeping basal import if present, and raise weak
+glycolytic expression within the normal MP and generation limits. The largest eligible
+parent cohort gets the reserved proposal. Its descendants compete for resources and founders.
 
-The first chromatophore requires at least 1% sunlight in the current patch.
-See [thylakoid access](organelle_review.md#thylakoid-access) for the evidence
-and the limits of that assumption.
-
-Eligible bacteria can add a chromatophore at its full acquisition price.
 If inherited expression is below one, the search can increase it by half a unit.
 A second proposal can redirect up to half a unit of expression from inherited phototrophic machinery.
 This costs additional MP and leaves at least the minimum expression of the older systems.
@@ -218,7 +226,7 @@ any successor fails the larger test. Only the final pass withdraws resources.
 This tests support for one selection interval. Neither outcome guarantees
 long-term coexistence.
 
-One locally novel light-dependent variant per patch may found a population
+With organelle unlocks disabled, one locally novel light-dependent variant per patch may found a population
 without winning a niche. Try the first chromatophore proposal before the
 reserved pump or first iron fixation proposal. The wild
 parent must retain a niche and no sibling can have won one. The variant

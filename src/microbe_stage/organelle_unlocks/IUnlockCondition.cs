@@ -1,5 +1,8 @@
 ﻿namespace UnlockConstraints;
 
+using System.Collections.Generic;
+using Godot;
+using Systems;
 using ThriveScriptsShared;
 
 public interface IUnlockCondition
@@ -61,5 +64,38 @@ public class WorldAndPlayerDataSource : IUnlockStateDataSource
         CurrentPatch = currentPatch;
         PlayerDataSource = playerDataSource;
         CurrentStage = currentStage;
+    }
+
+    // The world discovery draw and editor must measure the same inherited cell in the same patch.
+    public static WorldAndPlayerDataSource ForMicrobe(GameWorld world, Patch patch, MicrobeSpecies cell,
+        Dictionary<OrganelleDefinition, int> specializationMemory)
+    {
+        var energyBalance = new EnergyBalanceInfoSimple();
+
+        var tolerances = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(
+            MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(cell, patch.Biome));
+        tolerances.ProcessSpeedModifier *= cell.Physiology.MetabolismFactor;
+
+        var specialization =
+            MicrobeInternalCalculations.CalculateSpecializationBonus(cell.ModifiableOrganelles.Organelles,
+                specializationMemory);
+
+        var supplyLimits = SelfSupplySolver.CalculateForCell(cell.ModifiableOrganelles.Organelles,
+            tolerances.ProcessSpeedModifier * specialization, patch.Biome, CompoundAmountType.Maximum);
+
+        ProcessSystem.ComputeEnergyBalanceSimple(cell.ModifiableOrganelles.Organelles,
+            patch.Biome, in tolerances, specialization, cell.MembraneType, Vector3.Zero, false, true,
+            world.WorldSettings, CompoundAmountType.Maximum, supplyLimits, null, energyBalance);
+
+        return new WorldAndPlayerDataSource(world, patch, new MicrobeUnlocksData(cell, energyBalance),
+            Stage.MicrobeStage);
+    }
+
+    private sealed class MicrobeUnlocksData(MicrobeSpecies cell, EnergyBalanceInfoSimple energyBalance)
+        : IPlayerDataSource
+    {
+        public EnergyBalanceInfoSimple EnergyBalance => energyBalance;
+
+        public float Speed => MicrobeInternalCalculations.SpeedToUserReadableNumber(cell.BaseSpeed);
     }
 }

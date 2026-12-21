@@ -75,6 +75,7 @@ public partial class EvolutionLab : Node
                     {
                         system.AutoEvoCanPlace = false;
                         system.AutoEvoCanDevelop = false;
+                        system.ExNovoDiscoveryChancePerMillionYears = 0;
                     }
                 }
             }

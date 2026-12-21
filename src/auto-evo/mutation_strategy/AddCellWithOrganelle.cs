@@ -148,7 +148,8 @@ public class AddCellWithOrganelle : IMutationStrategy<Species>
             }
             else
             {
-                if (!organelle.MeetsPatchRequirements(biomeToConsider) ||
+                if ((cache.WorldSettings.Difficulty.OrganelleUnlocksEnabled && !organelle.AvailableFromStart) ||
+                    !organelle.MeetsPatchRequirements(biomeToConsider) ||
                     mp < organelle.MPCost * Constants.MULTICELLULAR_EDITOR_COST_FACTOR + Constants.CELL_ADD_COST)
                 {
                     continue;

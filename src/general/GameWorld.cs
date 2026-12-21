@@ -170,6 +170,7 @@ public class GameWorld : IArchivable
         }
 
         UnlockProgress.UnlockAll = !settings.Difficulty.OrganelleUnlocksEnabled;
+        UnlockProgress.InheritStartingEquipment(PlayerSpecies);
     }
 
     /// <summary>
@@ -494,6 +495,7 @@ public class GameWorld : IArchivable
 
         species.BecomePlayerSpecies();
         PlayerSpecies = species;
+        UnlockProgress.InheritStartingEquipment(species);
 
         // Update the species generation to continue the game timeline from where it left off
         species.Generation = oldPlayer.Generation;
@@ -546,6 +548,9 @@ public class GameWorld : IArchivable
     /// </summary>
     public void OnTimePassed(double timePassed, RunResults? results = null)
     {
+        if (TotalPassedTime == 0 && WorldSettings.Difficulty.OrganelleUnlocksEnabled)
+            UnlockProgress.Discoveries.RecordFounders(Map);
+
         // The editor uses the world's run. The explorer and lab supply their own completed run.
         if (results == null && autoEvo?.WasSuccessful == true)
             results = autoEvo.Results;
@@ -561,6 +566,10 @@ public class GameWorld : IArchivable
         {
             ActiveResourceUse = null;
         }
+
+        // A normal turn defers discovery until Auto-Evo has applied population changes and migrations.
+        if (results == null && autoEvo == null)
+            UnlockProgress.Discoveries.Advance(this, AutoEvoGlobalCache, null);
     }
 
     public double CalculateNextTimeStep(double timePassed)

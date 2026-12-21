@@ -28,6 +28,12 @@ public class MicrobeSavingTests
         AssertThat(progress.CanDevelop(thylakoids, source, game)).IsFalse();
         source.CurrentPatch.Biome.ModifyLongTermCondition(Compound.Sunlight,
             new BiomeCompoundProperties { Ambient = 0.01f });
+        AssertThat(progress.CanDevelop(pump, source, game)).IsFalse();
+        AssertThat(progress.UnlockOrganelle(pump, game)).IsFalse();
+
+        // Patch events restore the baseline light level before the discovery draw.
+        source.CurrentPatch.Biome.StartingSunlightValue = 0.5f;
+        world.OnTimePassed(1000.0 / Constants.EDITOR_TIME_JUMP_MILLION_YEARS);
         AssertThat(progress.CanDevelop(pump, source, game)).IsTrue();
         AssertThat(progress.CanDevelop(thylakoids, source, game)).IsTrue();
         AssertThat(progress.RecentlyUnlocked(thylakoids)).IsFalse();
@@ -46,6 +52,8 @@ public class MicrobeSavingTests
         progress.ReadPropertiesFromArchive(reader, progress.CurrentArchiveVersion);
         manager.OnFinishRead(reader);
 
+        AssertThat(progress.Discoveries.IsOffered(thylakoids)).IsTrue();
+        AssertThat(progress.CanDevelop(thylakoids, source, game)).IsTrue();
         source.CurrentPatch.Biome.ModifyLongTermCondition(Compound.Sunlight, default);
         AssertThat(progress.CanDevelop(thylakoids, source, game)).IsFalse();
         AssertThat(progress.CanDevelop(pump, source, game)).IsTrue();

@@ -10,6 +10,9 @@ resources and persist under a common set of rules.
 - Follow the ordered work in [steps](../../../src/auto-evo/steps) and
   [simulation](../../../src/auto-evo/simulation). Distinguish an offered candidate, an accepted
   allocation, an established population and a surviving census entry.
+- [World discoveries](../../auto_evo.md#world-discoveries) run once after settlement. A wild
+  award changes the inheritable cell for the next competition. It leaves the previous energy
+  awards, population sizes and resource withdrawals intact.
 - Evaluate efficiencies in the context used by [SimulationCache](../../../src/auto-evo/simulation/SimulationCache.cs).
   Compare the contributing phenotype at scoring time. A species can mutate in place before telemetry.
 - Track dispersal and speciation separately from ecological settling. Use

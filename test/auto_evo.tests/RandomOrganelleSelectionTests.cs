@@ -15,7 +15,8 @@ public class RandomOrganelleSelectionTests
 {
     private readonly OrganelleDefinition cytoplasm = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
 
-    private readonly SimulationCache cache = SimulationCacheTestFixtures.CreateCache();
+    // These sampling tests need the full mutation pool independently of the world draw.
+    private readonly SimulationCache cache = CreateUnrestrictedCache();
 
     private readonly BiomeConditions biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
 
@@ -170,6 +171,15 @@ public class RandomOrganelleSelectionTests
                 AssertThat(original.EditorCells.Count).IsEqual(1);
             }
         }
+    }
+
+    private static SimulationCache CreateUnrestrictedCache()
+    {
+        var settings = new WorldGenerationSettings { Seed = 1 };
+        var difficulty = settings.Difficulty.Clone();
+        difficulty.OrganelleUnlocksEnabled = false;
+        settings.Difficulty = difficulty;
+        return new SimulationCache(settings);
     }
 
     private static OrganelleDefinition[] GetAddableDefinitions()

@@ -12,6 +12,7 @@ The experimental branch aims to make hypotheses testable while preserving playab
 | Surface processing | Iron and sulfide use effective substrate buffers. Their capacity models access and processing. It is unsafe to infer a cytosolic free-metal concentration from it. |
 | Energy and light | ATP is a recycled energy carrier. A light pump can supply ATP without fixing carbon. Carbon-fixing light pathways, electron donors and their constraints must be accounted for independently. |
 | Time | The standard lab interval is 50 Myr. Gameplay seconds and a representative day of renewal are model clocks. Extrapolating a measured per-second reaction rate over a whole evolutionary interval would be invalid. |
+| Origins of new systems | [Discovery rates](systems/cellular_biology.md#organelle-acquisition), one independent origin by default and the weighting of ecological advantage are gameplay assumptions. Eligible time measures opportunity at world scale. It gives no estimate of a per-cell mutation rate. |
 | Geography | A patch is a representative habitat. Global density uses equal samples. A finite concentration transfer can lose material from the receiving sample through dilution. |
 | Starting conditions | A hydrogen-fed vent or a geologically active tide pool can sustain an early food web. The starting pathway, spring strength, loss and renewal rates are experimental. |
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 23:25+0100\n"
+"POT-Creation-Date: 2026-12-21 23:46+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kristijan Miracevski <mircevskihristijan30@gmail.com>\n"
 "Language-Team: Macedonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/mk/>\n"
@@ -2056,6 +2056,31 @@ msgid "DISCONNECTED_ORGANELLES_TEXT"
 msgstr ""
 
 msgid "DISCORD_TOOLTIP"
+msgstr ""
+
+#, fuzzy
+msgid "DISCOVERY_ADD_NEW"
+msgstr "Дајсонов рој"
+
+msgid "DISCOVERY_CHANCE"
+msgstr ""
+
+msgid "DISCOVERY_DEVELOP_NOW"
+msgstr ""
+
+msgid "DISCOVERY_OTHER_CLADE"
+msgstr ""
+
+msgid "DISCOVERY_PLAYER_OFFER"
+msgstr ""
+
+msgid "DISCOVERY_RESERVED"
+msgstr ""
+
+msgid "DISCOVERY_THIS_TURN"
+msgstr ""
+
+msgid "DISCOVERY_WILD_ACQUIRED"
 msgstr ""
 
 #, fuzzy

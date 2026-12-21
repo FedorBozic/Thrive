@@ -1477,6 +1477,20 @@ public class RunResults : IArchivable
         }
     }
 
+    // The discovery changes the settled clade in place. Record its final phenotype in generation history
+    // even if normal mutation search left it unchanged, without allocating a second population.
+    internal void RecordDiscovery(MicrobeSpecies species)
+    {
+        var result = GetSpeciesResultForInternalUse(species);
+        if (result.SplitFrom != null)
+            return;
+
+        if (result.MutatedProperties == null)
+            ++species.Generation;
+
+        result.MutatedProperties = species.Clone(true);
+    }
+
     // The patch workers publish only their blocked proposals. The serial population step consumes
     // each shortlist once, without retaining mutation search caches or generating another variant.
     internal void DeferFounder(int patch, FounderAlternative alternative)

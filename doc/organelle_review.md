@@ -51,7 +51,8 @@ also give no basis for treating 20% of surface light as a universal minimum. Mod
 cannot identify the illumination at which oxygenic photosynthesis first evolved.
 
 For both player and wild microbes, use at least 1% sunlight in the current patch as the
-opportunity to develop thylakoids. The threshold is a game parameter. Acquisition gives full activity.
+eligibility threshold for the [world discovery](experimental/systems/cellular_biology.md#organelle-acquisition)
+of thylakoids. Both the threshold and the discovery rate are game parameters. Acquisition gives full activity.
 Actual production depends on local conditions. The older E9 trials below used different access rules.
 Revisit the opportunity cost after comparing early oxygenic establishment and the persistence of
 anoxygenic routes in matched low-light and iron-rich worlds.
@@ -253,7 +254,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `photoferrotrophy` | Photoferrotrophy | Focused | Trial | E9F–J, E9O, G1.2, Marine | Light + Fe + CO₂ → glucose. Test dissolved Fe versus chunks and compare carriers with and without retained rusticyanin. |
 | `ferroplast` | Ferroplast | Context | Shared | E9O, Iron | Same aerobic route. Compare with retained rusticyanin at equal investment, including storage and chunk access. |
 | `chemoSynthesizingProteins` | Chemosynthesizing Proteins | Focused | Trial | E5.1, E6C, E9O | Dark sulfide fixation. G1 removed bacterial bundled ATP. Separate the benefits of sulfide protection and the assumed oxidant. |
-| `sulfidePhototrophy` | Sulfur phototrophy | Open | Blocked | Access, Live | Light + sulfide + CO₂ → glucose. Confirm wild access and whether one finite donor pool constrains both light and dark claims. |
+| `sulfidePhototrophy` | Sulfur phototrophy | Open | Check | Access, Live | Light + sulfide + CO₂ → glucose. Check whether one finite donor pool constrains both light and dark claims. |
 | `chemoplast` | Chemoplast | Context | Shared | E9O, Sulfur | Shares dark fixation and sulfide protection. Compare its yield to the bacterial route after pricing glucose conversion to ATP. |
 | `rhodopsin` | Rhodopsin pump | Focused | Trial | E9G–I, Marine | Light → ATP and improved organic uptake. Separate the two benefits under poor and rich food supplies. |
 | `chromatophore` | Thylakoids | Focused | Trial | E9G–J, Pigment | Oxygenic photosynthesis. Distinguish first acquisition, persistence, pigment choice and actual light share. |
@@ -425,9 +426,8 @@ The test names describe coverage in the checkout. The G1 results above refer to 
 
 - **Access** — [Patch conditions](experimental/systems/metabolism.md#patch-requirements) check
   local light and dissolved donors. [Normal placement](../src/auto-evo/mutations/CommonMutationFunctions.cs)
-  excludes all three specialised pathways. [DevelopPhototrophy](../src/auto-evo/steps/ModifyExistingSpecies.cs)
-  has special pump and iron proposals. [Thylakoids](../src/auto-evo/mutation_strategy/AddOrganelleAnywhere.cs)
-  have an independent light requirement. No corresponding wild sulfur acquisition proposal was found.
+  excludes all three specialised pathways. [World discovery](../src/auto-evo/OrganelleDiscoverySelection.cs)
+  permits wild acquisition of the pump, both donor-dependent pathways and thylakoids.
 - **Marine** — [MarineChemistryTests](../test/auto_evo.tests/MarineChemistryTests.cs) cover iron and oxygen,
   dim light, shared iron, patch eligibility, partial expression, surplus ATP and nitrogen fixation.
 - **Rates, Protein** — [Registry tests](../test/code_tests/MicrobeStage.Tests/ProcessModifierRegistryTests.cs),

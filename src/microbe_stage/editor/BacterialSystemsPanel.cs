@@ -153,7 +153,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
                 (OrganelleDefinition.OrganelleGroup.Multicellular or OrganelleDefinition.OrganelleGroup.Macroscopic))
             .OrderBy(d => d.EditorButtonGroup).ToList();
         AddChild(chemistry);
-        chemistry.Initialize(definitions.Where(d => d.UnlockConditions != null).Select(d => (d, selections[d])),
+        chemistry.Initialize(definitions.Where(d => d.RequiresDevelopment).Select(d => (d, selections[d])),
             add, () => ShowPage(scroll));
         var pathways = new Button { Text = "BIOCHEMISTRY" };
         pathways.Pressed += () => ShowPage(chemistry);
@@ -196,7 +196,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             };
             plus.AddThemeConstantOverride("icon_max_width", 29);
             plus.AddThemeFontSizeOverride("font_size", 14);
-            (definition.UnlockConditions != null ? gatedSystems : choices).AddChild(plus);
+            (definition.RequiresDevelopment ? gatedSystems : choices).AddChild(plus);
             plus.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
             plus.Pressed += () => add(definition);
 
@@ -330,7 +330,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
             }
         }
 
-        addNew.Text = "+   " + Localization.Translate("STRUCTURE_ADD_NEW");
+        int offers = rows.Count(r => r.Selection.DiscoveryOffered && !r.Selection.Undiscovered);
+        addNew.Text = offers > 0 ? Localization.Translate("DISCOVERY_ADD_NEW").FormatSafe(offers) :
+            "+   " + Localization.Translate("STRUCTURE_ADD_NEW");
         allocation.Text = Localization.Translate("BACTERIAL_ALLOCATION");
         help.Text = Localization.Translate("BACTERIAL_SYSTEMS_HELP");
         currentSystems = systems;
@@ -358,7 +360,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             }
 
             row.Container.Visible = active;
-            if (definition.UnlockConditions != null)
+            if (definition.RequiresDevelopment)
             {
                 var development = chemistry.GetDevelopment(definition);
                 row.Plus.Visible = !active && development.Available;

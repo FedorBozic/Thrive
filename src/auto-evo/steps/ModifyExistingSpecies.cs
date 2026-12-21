@@ -696,10 +696,11 @@ public class ModifyExistingSpecies : IRunStep
             return;
 
         int index = FindSystem(parent, definition);
-        if (index >= 0 && (parent.Organelles[index].Upgrades?.Expression ?? 1) >= 1)
-        {
+        if (index < 0 && worldSettings.Difficulty.OrganelleUnlocksEnabled && !definition.AvailableFromStart)
             return;
-        }
+
+        if (index >= 0 && (parent.Organelles[index].Upgrades?.Expression ?? 1) >= 1)
+            return;
 
         if (!definition.MeetsPatchRequirements(patch.Biome))
         {
@@ -1197,7 +1198,8 @@ public class ModifyExistingSpecies : IRunStep
         if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, CanEngulf: true } cell)
             ConsiderHunter(cell, totalMP);
 
-        if (species is MicrobeSpecies parent &&
+        // In worlds with discovery enabled the dedicated search cannot create independent origins.
+        if (!worldSettings.Difficulty.OrganelleUnlocksEnabled && species is MicrobeSpecies parent &&
             DevelopPhototrophy(parent, patch, totalMP, worldSettings.LAWK, out double remaining) is { } candidate)
         {
             // The regular search can combine proteins with local acclimation. Allow the
@@ -1366,7 +1368,8 @@ public class ModifyExistingSpecies : IRunStep
                             GeneralAvoidPredationSelectionPressure.ChangeColonySize colony =>
                                 colony.Propose(speciesTuple.Species, speciesTuple.MP, patch),
                             AddOrganelleAnywhere add => add.GenerateOrganelleAdditionMutants(speciesTuple.Species,
-                                speciesTuple.MP, lawk, random, patch.Biome, true),
+                                speciesTuple.MP, lawk, random, patch.Biome, true,
+                                worldSettings.Difficulty.OrganelleUnlocksEnabled),
                             _ => mutationStrategy.MutationsOf(speciesTuple.Species, speciesTuple.MP, lawk, random,
                                 patch.Biome, cache),
                         };

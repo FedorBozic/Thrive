@@ -338,6 +338,8 @@ public class AutoEvoRun
 
         results.ApplyResults(Parameters.World, false);
 
+        // Only the committed, settled census participates. Prediction and per-patch searches never make draws.
+        Parameters.World.UnlockProgress.Discoveries.Advance(Parameters.World, GlobalCache, results);
         UpdateMap(playerCantGoExtinct);
     }
 

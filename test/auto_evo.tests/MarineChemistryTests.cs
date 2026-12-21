@@ -462,12 +462,7 @@ public class MarineChemistryTests
     public void RestoredDonorCannotAlsoFundAPumpWhenItsSiblingWins(int worldSeed, int density, float expression,
         string treatment, string? decision)
     {
-        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
-        {
-            Seed = worldSeed,
-            Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
-            PreferSunlitWater = true,
-        }).GameWorld;
+        var world = CreateUnrestrictedSunlitWorld(worldSeed);
 
         // Reproduce the original glycolytic donor competition without a second primary energy source.
         SetCytoplasmOnlyAncestor(world);
@@ -516,12 +511,7 @@ public class MarineChemistryTests
     [TestCase("SunlitRedox", true)]
     public void IronFixationIsOfferedIndependentlyOfTheParentsProteins(string scenario, bool expressed)
     {
-        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
-        {
-            Seed = 101,
-            Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
-            PreferSunlitWater = true,
-        }).GameWorld;
+        var world = CreateUnrestrictedSunlitWorld(101);
         EvolutionCalibration.SeedForager(world, scenario);
         var patch = world.Map.CurrentPatch!;
         var cell = (MicrobeSpecies)patch.SpeciesInPatch.Keys.Single(s => !s.PlayerSpecies);
@@ -555,9 +545,12 @@ public class MarineChemistryTests
         var random = new Random(103);
         var dark = world.Map.CurrentPatch!.Biome;
         dark.ModifyLongTermCondition(Compound.Sunlight, default);
-        AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random, dark)!).IsEmpty();
+        AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random, dark,
+            requireDiscovery: false)!).IsEmpty();
         AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(cell, 50, true, dark, false, out _)).IsNull();
-        AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random, patch.Biome)!.Count).IsEqual(1);
+        AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random, patch.Biome)!).IsEmpty();
+        AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random, patch.Biome,
+            requireDiscovery: false)!.Count).IsEqual(1);
         var candidate = AddOrganelleAnywhere.RecruitPhotosystem(cell, 50, true, patch.Biome, false, out var spent)!;
         AssertThat(spent).IsEqual(50.0);
         AssertThat(BacterialExpression.Output(candidate.Organelles[^1].Upgrades)).IsEqual(1.0f);
@@ -1024,6 +1017,21 @@ public class MarineChemistryTests
         var cell = (MicrobeSpecies)world.PlayerSpecies;
         cell.Organelles.Remove(cell.Organelles.Single(o => o.Definition.InternalName == "acetogenesis"));
         cell.OnEdited();
+    }
+
+    // Exercise the dedicated niche proposals in a world where discovery restrictions are disabled.
+    private static GameWorld CreateUnrestrictedSunlitWorld(int seed)
+    {
+        var settings = new WorldGenerationSettings
+        {
+            Seed = seed,
+            Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
+            PreferSunlitWater = true,
+        };
+        var difficulty = settings.Difficulty.Clone();
+        difficulty.OrganelleUnlocksEnabled = false;
+        settings.Difficulty = difficulty;
+        return GameProperties.StartNewMicrobeGame(settings).GameWorld;
     }
 
     private static GameWorld CreateWorld()

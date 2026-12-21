@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using SharedBase.Archive;
-using Systems;
 using UnlockConstraints;
 
 /// <summary>
@@ -68,7 +67,8 @@ public partial class MicrobeEditor : EditorBase<EditorAction, MicrobeStage>, IEd
     public Patch? SelectedPatch => patchMapTab.SelectedPatch;
 
     public WorldAndPlayerDataSource UnlocksDataSource =>
-        new(CurrentGame.GameWorld, CurrentPatch, GetPlayerDataSource(), Stage.MicrobeStage);
+        WorldAndPlayerDataSource.ForMicrobe(CurrentGame.GameWorld, CurrentPatch,
+            editedSpecies ?? throw new InvalidOperationException("No species to edit"), tempMemory1);
 
     public override MainGameState GameState => MainGameState.MicrobeEditor;
 
@@ -669,48 +669,5 @@ public partial class MicrobeEditor : EditorBase<EditorAction, MicrobeStage>, IEd
             // Make sure tabs are shown if the tutorial is turned off
             ShowTabBar(true);
         }
-    }
-
-    private IPlayerDataSource GetPlayerDataSource()
-    {
-        if (editedSpecies == null)
-        {
-            throw new Exception("Tried to get player unlocks data source without an edited species being set");
-        }
-
-        var energyBalance = new EnergyBalanceInfoSimple();
-
-        var tolerances = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(
-            MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(editedSpecies, CurrentPatch.Biome));
-        tolerances.ProcessSpeedModifier *= editedSpecies.Physiology.MetabolismFactor;
-
-        var specialization =
-            MicrobeInternalCalculations.CalculateSpecializationBonus(editedSpecies.ModifiableOrganelles.Organelles,
-                tempMemory1);
-
-        var supplyLimits = SelfSupplySolver.CalculateForCell(editedSpecies.ModifiableOrganelles.Organelles,
-            tolerances.ProcessSpeedModifier * specialization, CurrentPatch.Biome, CompoundAmountType.Maximum);
-
-        ProcessSystem.ComputeEnergyBalanceSimple(editedSpecies.ModifiableOrganelles.Organelles,
-            CurrentPatch.Biome, in tolerances, specialization, editedSpecies.MembraneType, Vector3.Zero, false, true,
-            CurrentGame.GameWorld.WorldSettings, CompoundAmountType.Maximum, supplyLimits, null, energyBalance);
-
-        return new MicrobeUnlocksData(editedSpecies, energyBalance);
-    }
-
-    private class MicrobeUnlocksData : IPlayerDataSource
-    {
-        private readonly MicrobeSpecies? species;
-
-        public MicrobeUnlocksData(MicrobeSpecies? species, EnergyBalanceInfoSimple? energyBalance)
-        {
-            this.species = species;
-            EnergyBalance = energyBalance;
-        }
-
-        public EnergyBalanceInfoSimple? EnergyBalance { get; set; }
-
-        public float Speed =>
-            species == null ? 0 : MicrobeInternalCalculations.SpeedToUserReadableNumber(species.BaseSpeed);
     }
 }
