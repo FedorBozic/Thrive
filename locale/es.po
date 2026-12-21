@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:18+0100\n"
+"POT-Creation-Date: 2026-12-21 01:44+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Pedri17 <pedrojalda@gmail.com>\n"
 "Language-Team: Spanish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es/>\n"
@@ -1206,6 +1206,10 @@ msgstr "Aumenta la velocidad de rotación de células grandes."
 
 msgid "CITY_SHORT_STATISTICS"
 msgstr "Pob: {0} Comida: {1} Ciencia: {2}"
+
+#, fuzzy
+msgid "CLADE_NAME_PLACEHOLDER"
+msgstr "Buscar..."
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr "Limpiar archivos de guardado antiguos"
@@ -4474,6 +4478,14 @@ msgstr ""
 "Cuando una célula es una cavidad, permite que otras células pasen a través de ella y proporciona bonificaciones por adyacencia.\n"
 "Sin embargo, una célula de cavidad necesita suficiente soporte en la mayoría de sus lados para estar correctamente unida.\n"
 "Además, la primera célula no puede ser una célula de cavidad."
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME"
+msgstr "Editor de microbio"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME_HINT"
+msgstr "Editor de microbio"
 
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Partículas actuales en la Etapa Microbiana:"

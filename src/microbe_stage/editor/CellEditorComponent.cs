@@ -521,6 +521,13 @@ public partial class CellEditorComponent :
     {
         base.Init(owningEditor, fresh);
 
+        if (!IsMulticellularEditor && !IsMacroscopicEditor)
+        {
+            componentBottomLeftButtons.UseCladeName = true;
+            componentBottomLeftButtons.SetNamePlaceholder(Localization.Translate("CLADE_NAME_PLACEHOLDER"),
+                Localization.Translate("MICROBE_CLADE_NAME_HINT"));
+        }
+
         if ((IsMulticellularEditor || IsMacroscopicEditor) && ValidateNewCellTypeName == null)
         {
             throw new InvalidOperationException("The new cell type name validation callback needs to be set");
@@ -849,6 +856,11 @@ public partial class CellEditorComponent :
         reader.ReadObjectProperties(tolerancesEditor);
         selectedSelectionMenuTab = (SelectionMenuTab)reader.ReadInt32();
         newName = reader.ReadString() ?? throw new NullArchiveObjectException();
+
+        // Older editor saves stored the representative's full binomial.
+        if (!multicellular && !IsMacroscopicEditor && newName.Contains(' '))
+            newName = NameGenerator.CladeNameFromBinomial(newName);
+
         colour = reader.ReadColor();
         rigidity = reader.ReadFloat();
         morphology = version >= 2 ?
@@ -963,7 +975,8 @@ public partial class CellEditorComponent :
             editedMicrobeOrganelles.AddFast(organelle.Clone(), hexTemporaryMemory, hexTemporaryMemory2);
         }
 
-        newName = properties.FormattedName;
+        newName = properties is MicrobeSpecies microbeSpecies ? microbeSpecies.GetNameForEditing() :
+            properties.FormattedName;
 
         // This needs to be calculated here, otherwise ATP-related unlock conditions would
         // get null as the ATP balance
@@ -1059,7 +1072,7 @@ public partial class CellEditorComponent :
                 GD.PrintErr("Invalid name on finishing cell editor, not applying name");
             }
         }
-        else
+        else if (NameGenerator.IsValidCladeName(newName))
         {
             editedProperties.UpdateNameIfValid(newName);
         }

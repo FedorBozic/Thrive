@@ -985,14 +985,16 @@ public class RunResults : IArchivable
                  results.Values.OrderByDescending(s => s.Species.PlayerSpecies)
                      .ThenBy(s => s.Species.FormattedName, StringComparer.CurrentCulture))
         {
-            builder.Append(playerReadable ? entry.Species.FormattedNameBbCode : entry.Species.FormattedIdentifier);
+            builder.Append(playerReadable ? entry.Species.GetDisplayName(useBbCode: true) :
+                entry.Species.FormattedIdentifier);
             builder.Append(":\n");
 
             if (entry.SplitFrom != null)
             {
                 builder.Append(' ');
                 builder.Append(new LocalizedString("RUN_RESULT_SPLIT_FROM",
-                    playerReadable ? entry.SplitFrom.FormattedNameBbCode : entry.SplitFrom.FormattedIdentifier));
+                    playerReadable ? entry.SplitFrom.GetDisplayName(useBbCode: true) :
+                        entry.SplitFrom.FormattedIdentifier));
 
                 builder.Append('\n');
             }
@@ -1025,7 +1027,8 @@ public class RunResults : IArchivable
 
                 builder.Append(' ');
                 builder.Append(new LocalizedString("RUN_RESULT_SPLIT_OFF_TO",
-                    playerReadable ? entry.SplitOff.FormattedNameBbCode : entry.SplitOff.FormattedIdentifier));
+                    playerReadable ? entry.SplitOff.GetDisplayName(useBbCode: true) :
+                        entry.SplitOff.FormattedIdentifier));
                 builder.Append('\n');
 
                 foreach (var patch in entry.SplitOffPatches)

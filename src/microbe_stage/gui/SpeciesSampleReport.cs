@@ -150,7 +150,7 @@ public partial class SpeciesSampleReport : Control
         refresh = 0.5;
         var species = entity.Get<SpeciesMember>().Species;
         var patch = world.Map.CurrentPatch!;
-        name = species.FormattedName;
+        name = species.GetDisplayName();
         accent = Color.FromString(Settings.Instance.InterfaceAccent.Value, Colors.SkyBlue);
         double allCells = 0;
         double allMass = 0;

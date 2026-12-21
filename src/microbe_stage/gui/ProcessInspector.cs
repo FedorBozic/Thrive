@@ -197,7 +197,7 @@ public partial class ProcessInspector : VBoxContainer
         reaction.Select(selected);
         if (species != null)
         {
-            context.Text = Localization.Translate("PROCESS_PATCH_POTENTIAL").FormatSafe(species.FormattedName);
+            context.Text = Localization.Translate("PROCESS_PATCH_POTENTIAL").FormatSafe(species.GetDisplayName());
             note.Text = Localization.Translate("PROCESS_PATCH_NOTE");
         }
         else if (stillLive != null)

@@ -123,7 +123,11 @@ public partial class ThriveopediaMuseumPage : ThriveopediaPage, IThriveopediaPag
             }
 
             card.FossilName = plainName;
-            card.SpeciesName = savedSpeciesInfo.FormattedName;
+            card.SpeciesName = savedSpeciesInfo.Type == FossilisedSpeciesInformation.SpeciesType.Microbe &&
+                !string.IsNullOrWhiteSpace(savedSpeciesInfo.FormattedName) ?
+                Localization.Translate("MICROBE_CLADE_NAME")
+                    .FormatSafe(NameGenerator.CladeNameFromBinomial(savedSpeciesInfo.FormattedName)) :
+                savedSpeciesInfo.FormattedName;
             card.OriginalName = speciesName;
 
             if (string.IsNullOrWhiteSpace(card.SpeciesName))
@@ -331,7 +335,7 @@ public partial class ThriveopediaMuseumPage : ThriveopediaPage, IThriveopediaPag
 
         // If the species we just deleted was being displayed in the sidebar
         if (speciesPreviewPanel.PreviewSpecies != null &&
-            speciesPreviewPanel.PreviewSpecies.FormattedName == cardToBeDeleted.SpeciesName)
+            speciesPreviewPanel.PreviewSpecies.GetDisplayName() == cardToBeDeleted.SpeciesName)
         {
             // Revert to the welcome message
             welcomeLabel.Visible = true;

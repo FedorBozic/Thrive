@@ -66,7 +66,7 @@ public partial class SpeciesResultButton : Button
         preview.PreviewSpecies = shownForSpecies;
 
         // TODO: underline when showing the player species?
-        nameLabel.Text = shownForSpecies.FormattedName;
+        nameLabel.Text = shownForSpecies.GetDisplayName();
 
         // Show the right indicators
         mutatedIndicator.Visible = speciesResult.MutatedProperties != null;

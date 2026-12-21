@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:18+0100\n"
+"POT-Creation-Date: 2026-12-21 01:44+0100\n"
 "PO-Revision-Date: 2026-01-01 23:54+0000\n"
 "Last-Translator: Alihan Yildiz <aywhy@protonmail.ch>\n"
 "Language-Team: Tatar <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tt/>\n"
@@ -1108,6 +1108,9 @@ msgid "CILIA_PROCESSES_DESCRIPTION"
 msgstr ""
 
 msgid "CITY_SHORT_STATISTICS"
+msgstr ""
+
+msgid "CLADE_NAME_PLACEHOLDER"
 msgstr ""
 
 msgid "CLEAN_UP_OLD_SAVES"
@@ -4089,6 +4092,22 @@ msgstr ""
 
 msgid "MICROBE_CELL_DENSITY_TOOLTIP"
 msgstr ""
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME"
+msgstr ""
+"Агрессив mikroorganizmnar олы arалыklar аša ulov \n"
+"ezәrlәр һәm hөjüm itkәndә jirtкıčlar belән suгаšırga mömkin. \n"
+"Тınıč mikroorganizmnar оlı аrалıklar аša башkaлar \n"
+"belән кереšmиләр һәm jirtкıčlar каršı agулar kuллаnmıйlar."
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME_HINT"
+msgstr ""
+"Агрессив mikroorganizmnar олы arалыklar аša ulov \n"
+"ezәrlәр һәm hөjüm itkәndә jirtкıčlar belән suгаšırga mömkin. \n"
+"Тınıč mikroorganizmnar оlı аrалıklar аša башkaлar \n"
+"belән кереšmиләр һәm jirtкıčlar каršı agулar kuллаnmıйlar."
 
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr ""

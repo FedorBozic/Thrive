@@ -438,7 +438,7 @@ public class AutoEvoRun
         foreach (var entry in combinedExternalEffects)
         {
             builder.Append(new LocalizedString("AUTO-EVO_POPULATION_CHANGED_2",
-                entry.Key.Species.FormattedNameBbCode, entry.Key.Species is MicrobeSpecies ?
+                entry.Key.Species.GetDisplayName(useBbCode: true), entry.Key.Species is MicrobeSpecies ?
                     MicrobePopulation.Density(entry.Value) : MicrobePopulation.Organisms(entry.Value),
                 entry.Key.Patch.Name, entry.Key.Event));
 

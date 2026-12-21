@@ -21,6 +21,7 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
     public WorldGenerationSettings? PlanetCustomizerWorldGenerationSettings;
 
     private readonly List<AutoEvoExploringToolWorld> worldsList = new();
+    private readonly List<Species> listedSpecies = new();
 
 #pragma warning disable CA2213
 
@@ -778,10 +779,12 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
     {
         speciesListMenu.ClearAllItems();
 
-        foreach (var pair in world.SpeciesHistoryList[generationDisplayed].OrderBy(p => p.Value.FormattedName,
-                     StringComparer.CurrentCulture))
+        listedSpecies.Clear();
+        foreach (var species in world.SpeciesHistoryList[generationDisplayed].Values
+                     .OrderBy(s => s.GetDisplayName(), StringComparer.CurrentCulture))
         {
-            speciesListMenu.AddItem(pair.Value.FormattedName, false, Colors.White);
+            listedSpecies.Add(species);
+            speciesListMenu.AddItem(species.GetDisplayName(), false, Colors.White);
         }
 
         speciesListMenu.CreateElements();
@@ -789,8 +792,7 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
 
     private void SpeciesListMenuIndexChanged(int index)
     {
-        var speciesName = speciesListMenu.Popup.GetItemText(index);
-        var species = world.SpeciesHistoryList[generationDisplayed].Values.First(p => p.FormattedName == speciesName);
+        var species = listedSpecies[index];
 
         if (species == speciesDetailsPanelWithFossilisation.PreviewSpecies)
             return;
@@ -806,7 +808,7 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
             return;
         }
 
-        speciesListMenu.Text = species.FormattedName;
+        speciesListMenu.Text = species.GetDisplayName();
         speciesDetailsPanelWithFossilisation.PreviewSpecies = species;
     }
 
@@ -973,7 +975,8 @@ public partial class AutoEvoExploringTool : NodeWithInput, ISpeciesDataProvider
             world.PatchSpeciesCountAverage.ToString("F2", CultureInfo.CurrentCulture),
             world.PatchSpeciesCountStandardDeviation.ToString("F2", CultureInfo.CurrentCulture),
             MicrobePopulation.FormatDensity(world.MeanDensity),
-            world.SpeciesHistoryList.Last().Values.OrderByDescending(s => s.Population).First().FormattedNameBbCode,
+            world.SpeciesHistoryList.Last().Values.OrderByDescending(s => s.Population).First()
+                .GetDisplayName(useBbCode: true),
             world.MicrobeSpeciesAverageHexSize.ToString("F2", CultureInfo.CurrentCulture));
 
         foreach (var stat in world.MicrobeSpeciesOrganelleStatistics.OrderByDescending(s => s.Value.Percentage))

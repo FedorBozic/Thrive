@@ -451,6 +451,10 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
 
         bool microbesOnly = true;
 
+        // The chart indexes series by label. Never merge two residents that happen to share a clade name.
+        var seriesNames = new Dictionary<uint, string>();
+        var usedNames = new HashSet<string>();
+
         // Initialize datasets
         var temperatureData = new LineChartData
         {
@@ -480,8 +484,16 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
             foreach (var entry in snapshot.SpeciesInPatch)
             {
                 microbesOnly &= entry.Key is MicrobeSpecies;
+                if (seriesNames.ContainsKey(entry.Key.ID))
+                    continue;
+
+                var label = entry.Key.GetDisplayName();
+                if (!usedNames.Add(label))
+                    label += $" ({entry.Key.ID})";
+
+                seriesNames.Add(entry.Key.ID, label);
                 var dataset = new LineChartData { Colour = entry.Key.GUIColour };
-                speciesPopulationChart.AddDataSet(entry.Key.FormattedName, dataset);
+                speciesPopulationChart.AddDataSet(label, dataset);
             }
         }
 
@@ -518,11 +530,12 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
 
             foreach (var entry in snapshot.SpeciesInPatch)
             {
-                var dataset = speciesPopulationChart.GetDataSet(entry.Key.FormattedName);
+                var seriesName = seriesNames[entry.Key.ID];
+                var dataset = speciesPopulationChart.GetDataSet(seriesName);
 
                 if (dataset == null)
                 {
-                    GD.PrintErr("Could not find species population dataset for: ", entry.Key.FormattedName);
+                    GD.PrintErr("Could not find species population dataset for: ", seriesName);
                     continue;
                 }
 
@@ -562,15 +575,15 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
 
                 if (extinctInPatch)
                 {
-                    extinctSpecies.Add(new KeyValuePair<string, ChartDataSet>(entry.Key.FormattedName, dataset));
-                    extinctPoints.Add((entry.Key.FormattedName, dataPoint, snapshot.TimePeriod, extinctEverywhere));
+                    extinctSpecies.Add(new KeyValuePair<string, ChartDataSet>(seriesName, dataset));
+                    extinctPoints.Add((seriesName, dataPoint, snapshot.TimePeriod, extinctEverywhere));
                 }
 
                 if (!extinctInPatch && extinctSpecies.Any(e =>
-                        e.Key == entry.Key.FormattedName && e.Value == dataset))
+                        e.Key == seriesName && e.Value == dataset))
                 {
                     // No longer extinct in later time period so remove it from the list
-                    extinctSpecies.RemoveAll(e => e.Key == entry.Key.FormattedName && e.Value == dataset);
+                    extinctSpecies.RemoveAll(e => e.Key == seriesName && e.Value == dataset);
                 }
 
                 dataset.AddPoint(dataPoint);
@@ -623,7 +636,7 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
         speciesPopulationChart.TooltipYAxisFormat = "{0:G4} " + unit;
         speciesPopulationChart.Plot(Localization.Translate("YEARS"), unit, 5,
             Localization.Translate("SPECIES_LIST"), speciesPopDatasetsLegend,
-            Editor.CurrentGame.GameWorld.PlayerSpecies.FormattedName, 5);
+            seriesNames.GetValueOrDefault(Editor.CurrentGame.GameWorld.PlayerSpecies.ID), 5);
         compoundsChart.Plot(Localization.Translate("YEARS"), string.Empty, 5, Localization.Translate("COMPOUNDS"),
             null, null, 5);
 

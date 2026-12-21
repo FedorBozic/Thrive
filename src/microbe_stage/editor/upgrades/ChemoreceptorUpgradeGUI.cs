@@ -74,11 +74,11 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
         }
 
         shownSpeciesChoices = currentGame.GameWorld.Map.FindAllSpeciesWithPopulation()
-            .OrderBy(c => c.FormattedName, StringComparer.OrdinalIgnoreCase).ToList();
+            .OrderBy(c => c.GetDisplayName(), StringComparer.OrdinalIgnoreCase).ToList();
 
         foreach (var choice in shownSpeciesChoices)
         {
-            speciesSelector.AddItem(choice.FormattedName);
+            speciesSelector.AddItem(choice.GetDisplayName());
         }
 
         // Apply current upgrade values or defaults

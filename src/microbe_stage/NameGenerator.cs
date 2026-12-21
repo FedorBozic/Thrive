@@ -7,6 +7,9 @@ using Xoshiro.PRNG64;
 
 public class NameGenerator : IRegistryType
 {
+    // Manually named clades use the same representative epithet as the starting clade.
+    public const string FounderEpithet = "thrivium";
+
     [JsonRequired]
     public List<string> PrefixCofix = null!;
 
@@ -34,10 +37,77 @@ public class NameGenerator : IRegistryType
     [JsonIgnore]
     public List<string> Suffixes = null!;
 
+    private static readonly string[] CladeEndings =
+    {
+        "ota", "ia", "ida", "alia", "ata", "ina", "oidea", "ales", "aria", "antia", "ida",
+    };
+
     /// <summary>
     ///   Unused
     /// </summary>
     public string InternalName { get; set; } = null!;
+
+    /// <summary>
+    ///   Derive one stable clade name from the stored binomial without drawing from Auto-Evo's random stream.
+    ///   Related microbes often share a genus, so combine its first syllable with a stem from the epithet.
+    /// </summary>
+    public static string CladeName(string genus, string epithet)
+    {
+        if (epithet == FounderEpithet || epithet.Length == 0 || genus.Length == 0)
+            return genus;
+
+        const string vowels = "aeiouyAEIOUY";
+        int prefixLength = genus.AsSpan().IndexOfAny(vowels);
+        if (prefixLength < 0)
+        {
+            prefixLength = Math.Min(2, genus.Length);
+        }
+        else if (!vowels.Contains(epithet[0]))
+        {
+            ++prefixLength;
+        }
+
+        int stemLength = Math.Min(5, epithet.Length);
+        while (stemLength > 1 && vowels.Contains(epithet[stemLength - 1]))
+            --stemLength;
+
+        // String.GetHashCode varies across processes. Include even the letters beyond the cut.
+        uint hash = 0;
+        foreach (char letter in genus)
+            hash = unchecked(hash * 31 + letter);
+
+        foreach (char letter in epithet)
+            hash = unchecked(hash * 31 + letter);
+
+        var ending = CladeEndings[hash % CladeEndings.Length];
+        var name = string.Concat(genus.AsSpan(0, prefixLength), epithet.AsSpan(0, stemLength), ending);
+        return prefixLength == 0 ? char.ToUpperInvariant(name[0]) + name[1..] : name;
+    }
+
+    public static string CladeNameFromBinomial(string name)
+    {
+        int separator = name.IndexOf(' ');
+        return separator > 0 ? CladeName(name[..separator], name[(separator + 1)..]) : name;
+    }
+
+    public static bool IsValidCladeName(string name)
+    {
+        if (name.Length == 0)
+            return false;
+
+        foreach (char letter in name)
+        {
+            if (!char.IsAsciiLetterOrDigit(letter))
+                return false;
+        }
+
+        return true;
+    }
+
+    public string GenerateCladeName()
+    {
+        return CladeName(GenerateNameSection(), GenerateNameSection(null, true));
+    }
 
     /// <summary>
     ///   Generates a single name section

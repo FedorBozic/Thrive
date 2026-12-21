@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:18+0100\n"
+"POT-Creation-Date: 2026-12-21 01:44+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -1205,6 +1205,10 @@ msgstr "增加大体型细胞的转向速度。"
 
 msgid "CITY_SHORT_STATISTICS"
 msgstr "种群数量：{0} 食物：{1} 科学：{2}"
+
+#, fuzzy
+msgid "CLADE_NAME_PLACEHOLDER"
+msgstr "搜索..."
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr "清除旧存档"
@@ -4492,6 +4496,14 @@ msgstr ""
 "当一个细胞被设为空腔时，其他细胞可以穿过它，并且提供相邻加成。\n"
 "然而，空腔细胞必须大多数面上都有支撑，才算连接有效。\n"
 "细胞群落里的第一个细胞也不能被设为空腔。"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME"
+msgstr "微生物编辑器"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME_HINT"
+msgstr "微生物编辑器"
 
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "微生物的粒子效果:"

@@ -422,7 +422,7 @@ public class GameWorld : IArchivable
     /// </summary>
     public MicrobeSpecies CreatePlayerSpecies()
     {
-        var species = NewMicrobeSpecies("Primum", "thrivium");
+        var species = NewMicrobeSpecies("Primum", NameGenerator.FounderEpithet);
         species.BecomePlayerSpecies();
 
         var workMemory1 = new List<Hex>();
@@ -1131,7 +1131,7 @@ public class GameWorld : IArchivable
             if (generation.Key == 0)
             {
                 var initialSpecies = GenerationHistory[0].AllSpeciesData.Values.Select(s => s.Species).WhereNotNull();
-                tree.Init(initialSpecies, PlayerSpecies.ID, PlayerSpecies.FormattedName);
+                tree.Init(initialSpecies, PlayerSpecies);
                 continue;
             }
 

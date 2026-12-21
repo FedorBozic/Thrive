@@ -55,7 +55,7 @@ public partial class FossilisationDialog : CustomWindow
             selectedSpecies = value;
             speciesDetailsPanel.PreviewSpecies = value;
 
-            SetNewName(selectedSpecies.FormattedName);
+            SetNewName(selectedSpecies.GetNameForEditing());
         }
     }
 
@@ -99,7 +99,7 @@ public partial class FossilisationDialog : CustomWindow
             GUICommon.MarkInputAsValid(speciesNameEdit);
             fossiliseButton.Disabled = false;
 
-            speciesName = speciesNameEdit.Text;
+            speciesName = SelectedSpecies.GetRepresentativeName(speciesNameEdit.Text);
         }
         else
         {
@@ -110,7 +110,7 @@ public partial class FossilisationDialog : CustomWindow
 
     private void OnNameTextChanged(string newText)
     {
-        ReportValidityOfName(Regex.IsMatch(newText, Constants.SPECIES_NAME_REGEX));
+        ReportValidityOfName(IsNameValid(newText));
     }
 
     private void OnNameTextEntered(string newText)
@@ -118,10 +118,16 @@ public partial class FossilisationDialog : CustomWindow
         PerformValidation(newText);
     }
 
+    private bool IsNameValid(string name)
+    {
+        return SelectedSpecies is MicrobeSpecies ? NameGenerator.IsValidCladeName(name) :
+            Regex.IsMatch(name, Constants.SPECIES_NAME_REGEX);
+    }
+
     private void PerformValidation(string text)
     {
         // Only defocus if the name is valid to indicate invalid namings to the player
-        if (Regex.IsMatch(text, Constants.SPECIES_NAME_REGEX))
+        if (IsNameValid(text))
         {
             speciesNameEdit.ReleaseFocus();
         }
@@ -131,7 +137,9 @@ public partial class FossilisationDialog : CustomWindow
             GetViewport().SetInputAsHandled();
 
             // TODO: Make the popup appear at the top of the line edit instead of at the last mouse position
-            ToolTipManager.Instance.ShowPopup(Localization.Translate("INVALID_SPECIES_NAME_POPUP"), 2.5f);
+            var message = SelectedSpecies is MicrobeSpecies ? Localization.Translate("MICROBE_CLADE_NAME_HINT") :
+                Localization.Translate("INVALID_SPECIES_NAME_POPUP");
+            ToolTipManager.Instance.ShowPopup(message, 2.5f);
 
             speciesNameEdit.GetNode<AnimationPlayer>("AnimationPlayer").Play("invalidSpeciesNameFlash");
         }
@@ -142,7 +150,8 @@ public partial class FossilisationDialog : CustomWindow
         GUICommon.Instance.PlayButtonPressSound();
 
         var nameGenerator = SimulationParameters.Instance.NameGenerator;
-        var randomizedName = nameGenerator.GenerateNameSection() + " " +
+        var randomizedName = SelectedSpecies is MicrobeSpecies ? nameGenerator.GenerateCladeName() :
+            nameGenerator.GenerateNameSection() + " " +
             nameGenerator.GenerateNameSection(null, true);
 
         speciesNameEdit.Text = randomizedName;

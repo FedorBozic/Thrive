@@ -982,15 +982,16 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             }
 
             hasReadings = true;
-            var name = entity.Get<ReadableName>().Name.ToString();
             if (!hoveredEntities.TryGetValue(entity, out var item))
             {
+                var name = entity.TryGet<SpeciesMember>(out var member) && member.Species is MicrobeSpecies ?
+                    member.Species.GetDisplayName() : entity.Get<ReadableName>().Name.ToString();
                 item = mouseHoverPanel.AddItem(category, name);
                 hoveredEntities.Add(entity, item);
             }
-            else
+            else if (category != SPECIES_CATEGORY)
             {
-                item.SetText(name);
+                item.SetText(entity.Get<ReadableName>().Name.ToString());
             }
 
             if (entity.Has<WorldPosition>() &&

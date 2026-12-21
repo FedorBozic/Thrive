@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:18+0100\n"
+"POT-Creation-Date: 2026-12-21 01:44+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Anelle Lisetter Viktoria Rodin <lisete.rodin@gmail.com>\n"
 "Language-Team: Estonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/et/>\n"
@@ -1234,6 +1234,10 @@ msgstr "Muudab [thrive:compound type=\"glucose\"][/thrive:compound] tüübiks [t
 #, fuzzy
 msgid "CITY_SHORT_STATISTICS"
 msgstr "Organismi statistika"
+
+#, fuzzy
+msgid "CLADE_NAME_PLACEHOLDER"
+msgstr "suri planeedilt välja"
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr "Vanade salvestuste puhastamine"
@@ -4887,6 +4891,14 @@ msgstr "Mikroobide redaktori laadimine"
 #, fuzzy
 msgid "MICROBE_CELL_DENSITY_TOOLTIP"
 msgstr "Peata mäng"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME"
+msgstr "Mikroobide redaktori laadimine"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME_HINT"
+msgstr "Mikroobide redaktori laadimine"
 
 #, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"

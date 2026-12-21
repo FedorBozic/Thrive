@@ -67,8 +67,8 @@ public partial class SpeciesPreviewTooltip : PanelContainer, ICustomToolTip
             return;
         }
 
-        DisplayName = PreviewSpecies.FormattedName;
-        Description = PreviewSpecies.FormattedName;
+        DisplayName = PreviewSpecies.GetDisplayName();
+        Description = DisplayName;
 
         hexesPreview.PreviewSpecies = PreviewSpecies;
     }

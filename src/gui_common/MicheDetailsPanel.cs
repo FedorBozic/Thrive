@@ -76,11 +76,20 @@ public partial class MicheDetailsPanel : MarginContainer
         var occupants = new HashSet<Species>();
         previewMiche.GetOccupants(occupants);
 
+        var pressure = previewMiche.Pressure;
+        var target = pressure switch
+        {
+            PredationEffectivenessPressure hunting => hunting.Prey,
+            AvoidPredationSelectionPressure avoidance => avoidance.Predator,
+            EndosymbiosisPressure symbiosis => symbiosis.Endosymbiont,
+            _ => null,
+        };
+
         micheDetailsLabel!.ExtendedBbcode = Localization.Translate("MICHE_DETAIL_TEXT").FormatSafe(
-            previewMiche.Pressure.ToString(),
+            target == null ? pressure.ToString() : $"{pressure.Name} ({target.GetDisplayName()})",
             previewMiche.Pressure.GetEnergy(CurrentPatch),
             string.Join("\n  ",
-                occupants.Select(b => b.FormattedName + ": " +
+                occupants.Select(b => b.GetDisplayName() + ": " +
                     Math.Round(previewMiche.Pressure.Score(b, CurrentPatch, cache), 3))));
     }
 

@@ -146,7 +146,7 @@ public partial class ExtinctionBox : CustomWindow
             var population = MicrobePopulation.Global(ShowContinueAs, ShowContinueAs.Population);
 
             continueText.ExtendedBbcode = Localization.Translate("CONTINUE_AS_SPECIES")
-                .FormatSafe(ShowContinueAs.FormattedNameBbCode, population);
+                .FormatSafe(ShowContinueAs.GetDisplayName(useBbCode: true), population);
             continueText.Visible = true;
         }
         else

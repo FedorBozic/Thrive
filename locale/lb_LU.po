@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:18+0100\n"
+"POT-Creation-Date: 2026-12-21 01:44+0100\n"
 "PO-Revision-Date: 2026-04-22 18:35+0000\n"
 "Last-Translator: bionick7 <nickfelten@yahoo.com>\n"
 "Language-Team: Luxembourgish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lb/>\n"
@@ -1208,6 +1208,9 @@ msgstr "Erhéicht d'Dréigeschwindegkeet vu gréisseren Zellen."
 
 msgid "CITY_SHORT_STATISTICS"
 msgstr "Populatioun: {0} Iessen: {1} Wëssenschaft {2}"
+
+msgid "CLADE_NAME_PLACEHOLDER"
+msgstr ""
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr "Al Späicherdateien raumen"
@@ -4421,6 +4424,14 @@ msgstr "Fräie Mikroben Beaarbechter"
 #, fuzzy
 msgid "MICROBE_CELL_DENSITY_TOOLTIP"
 msgstr "Geschwindegkeet vun der Zell"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME"
+msgstr "Fräie Mikroben Beaarbechter"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME_HINT"
+msgstr "Fräie Mikroben Beaarbechter"
 
 #, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"

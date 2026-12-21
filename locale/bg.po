@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:18+0100\n"
+"POT-Creation-Date: 2026-12-21 01:44+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kelvin2500 <georgkostov6@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/bg/>\n"
@@ -1204,6 +1204,10 @@ msgstr ""
 "[b]Основни данни за създанията:[/b]\n"
 "  Среден размер: {9}\n"
 "[b]Общи данни за органелите:[/b]"
+
+#, fuzzy
+msgid "CLADE_NAME_PLACEHOLDER"
+msgstr "{0} флот"
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr "Изтриване на старите записи"
@@ -4755,6 +4759,14 @@ msgstr "Микробен редактор"
 #, fuzzy
 msgid "MICROBE_CELL_DENSITY_TOOLTIP"
 msgstr "Идентификаторът трябва да е положително цяло число"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME"
+msgstr "Микробен редактор"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME_HINT"
+msgstr "Микробен редактор"
 
 #, fuzzy
 msgid "MICROBE_CURRENT_PARTICLES"

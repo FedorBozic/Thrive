@@ -446,12 +446,12 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
         if (SelectedPatch.CurrentSnapshot.Support.Assessed)
             speciesList.AppendLine(MicrobePopulation.DescribeSupport(SelectedPatch)).AppendLine();
 
-        foreach (var species in SelectedPatch.SpeciesInPatch.Keys.OrderBy(s => s.FormattedName,
+        foreach (var species in SelectedPatch.SpeciesInPatch.Keys.OrderBy(s => s.GetDisplayName(),
                      StringComparer.CurrentCulture))
         {
             double count = SelectedPatch.GetSpeciesDensity(species);
             speciesList.AppendLine(Localization.Translate("SPECIES_WITH_POPULATION").FormatSafe(
-                species.FormattedNameBbCode, species is MicrobeSpecies ?
+                species.GetDisplayName(useBbCode: true), species is MicrobeSpecies ?
                     MicrobePopulation.Density(count) : MicrobePopulation.Organisms(count)));
         }
 

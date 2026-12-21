@@ -109,7 +109,7 @@ public partial class ThriveopediaWorldSpeciesPage : ThriveopediaPage, IThriveope
             }
             else
             {
-                button.Text = species.FormattedName;
+                button.Text = species.GetDisplayName();
             }
 
             button.Connect(BaseButton.SignalName.Pressed,

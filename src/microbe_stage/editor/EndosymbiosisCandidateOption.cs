@@ -36,7 +36,7 @@ public partial class EndosymbiosisCandidateOption : VBoxContainer
 
     public void SetSpecies(Species species)
     {
-        speciesNameLabel.Text = species.FormattedName;
+        speciesNameLabel.Text = species.GetDisplayName();
         speciesPreview.PreviewSpecies = species;
     }
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:18+0100\n"
+"POT-Creation-Date: 2026-12-21 01:44+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -1209,6 +1209,10 @@ msgstr "Повышает скорость поворота клеток."
 
 msgid "CITY_SHORT_STATISTICS"
 msgstr "Популяция: {0} Еда: {1} Наука: {2}"
+
+#, fuzzy
+msgid "CLADE_NAME_PLACEHOLDER"
+msgstr "Поиск..."
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr "Удалить устаревшие сохранения"
@@ -4506,6 +4510,14 @@ msgstr ""
 "Текущий бонус составляет {0}% (максимально возможное бонусное ускорение увеличевается вместе с размером клетки, до {3} ячеек)\n"
 "Текущий бонус предоставляется в связи с {1} {2} ячейками.\n"
 "Бонус увеличивается по мере размещения большего количества органелл наиболее распространенного типа, и удаления органелл других типов."
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME"
+msgstr "Одноклеточный редактор"
+
+#, fuzzy
+msgid "MICROBE_CLADE_NAME_HINT"
+msgstr "Одноклеточный редактор"
 
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr "Текущие части микроба:"

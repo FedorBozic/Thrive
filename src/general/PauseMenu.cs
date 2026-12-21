@@ -425,7 +425,7 @@ public partial class PauseMenu : CanvasLayer
             return;
         }
 
-        SetNewSaveName(GameProperties.GameWorld.PlayerSpecies.FormattedName.Replace(' ', '_'));
+        SetNewSaveName(GameProperties.GameWorld.PlayerSpecies.GetNameForEditing().Replace(' ', '_'));
     }
 
     /// <summary>

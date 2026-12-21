@@ -49,6 +49,7 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
     private bool controlsHoveredOver;
 
     private string? nameValidationError;
+    private string? nameHint;
 
     [Signal]
     public delegate void OnNewClickedEventHandler();
@@ -95,6 +96,8 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
 
     [Export]
     public TextureButton RedoButton { get; private set; } = null!;
+
+    public bool UseCladeName { get; set; }
 
     public bool UndoEnabled { get => !UndoButton.Disabled; set => UndoButton.Disabled = !value; }
     public bool RedoEnabled { get => !RedoButton.Disabled; set => RedoButton.Disabled = !value; }
@@ -160,7 +163,7 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
         if (valid)
         {
             GUICommon.MarkInputAsValid(speciesNameEdit);
-            speciesNameEdit.TooltipText = validMessage ?? string.Empty;
+            speciesNameEdit.TooltipText = validMessage ?? nameHint ?? string.Empty;
             nameValidationError = null;
         }
         else
@@ -175,8 +178,10 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
         }
     }
 
-    public void SetNamePlaceholder(string placeholder)
+    public void SetNamePlaceholder(string placeholder, string? hint = null)
     {
+        nameHint = hint;
+        speciesNameEdit.TooltipText = hint ?? string.Empty;
         speciesNameEdit.PlaceholderText = placeholder;
     }
 
@@ -232,7 +237,7 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
     {
         if (UseSpeciesNameValidation)
         {
-            ReportValidityOfName(Regex.IsMatch(newText, Constants.SPECIES_NAME_REGEX) && ValidateNameLength(newText));
+            ReportValidityOfName(IsNameValid(newText) && ValidateNameLength(newText));
         }
 
         EmitSignal(SignalName.OnNameSet, newText);
@@ -264,7 +269,7 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
             bool nameLengthValid = ValidateNameLength(text);
 
             // Only defocus if the name is valid to indicate invalid namings to the player
-            if (Regex.IsMatch(text, Constants.SPECIES_NAME_REGEX) && nameLengthValid)
+            if (IsNameValid(text) && nameLengthValid)
             {
                 speciesNameEdit.ReleaseFocus();
             }
@@ -280,7 +285,8 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
                 }
                 else
                 {
-                    ToolTipManager.Instance.ShowPopup(Localization.Translate("INVALID_SPECIES_NAME_POPUP"), 2.5f);
+                    ToolTipManager.Instance.ShowPopup(UseCladeName ? Localization.Translate("MICROBE_CLADE_NAME_HINT") :
+                        Localization.Translate("INVALID_SPECIES_NAME_POPUP"), 2.5f);
                 }
 
                 speciesNameEdit.GetNode<AnimationPlayer>("AnimationPlayer").Play("invalidSpeciesNameFlash");
@@ -290,6 +296,11 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
         {
             speciesNameEdit.ReleaseFocus();
         }
+    }
+
+    private bool IsNameValid(string name)
+    {
+        return UseCladeName ? NameGenerator.IsValidCladeName(name) : Regex.IsMatch(name, Constants.SPECIES_NAME_REGEX);
     }
 
     private bool ValidateNameLength(string name)
@@ -304,7 +315,8 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
         if (HandleRandomSpeciesName)
         {
             var nameGenerator = SimulationParameters.Instance.NameGenerator;
-            var randomizedName = nameGenerator.GenerateNameSection() + " " +
+            var randomizedName = UseCladeName ? nameGenerator.GenerateCladeName() :
+                nameGenerator.GenerateNameSection() + " " +
                 nameGenerator.GenerateNameSection(null, true);
 
             speciesNameEdit.Text = randomizedName;

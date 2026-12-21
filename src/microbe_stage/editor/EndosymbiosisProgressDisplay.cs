@@ -31,7 +31,7 @@ public partial class EndosymbiosisProgressDisplay : VBoxContainer
     {
         species = targetSpecies;
 
-        speciesNameLabel.Text = species.FormattedName;
+        speciesNameLabel.Text = species.GetDisplayName();
         speciesPreview.PreviewSpecies = species;
     }
 

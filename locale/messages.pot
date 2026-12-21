@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 00:18+0100\n"
+"POT-Creation-Date: 2026-12-21 01:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -221,7 +221,7 @@ msgstr ""
 msgid "ALL_WORLDS_GENERAL_STATISTICS"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1039
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1042
 msgid "ALL_WORLDS_STATISTICS"
 msgstr ""
 
@@ -383,7 +383,7 @@ msgid "ASSUME_HYPERTHREADING_TOOLTIP"
 msgstr ""
 
 #: ../src/gui_common/menus/PlanetStatistics.tscn:145
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:620
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:633
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:478
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:482
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:256
@@ -533,11 +533,11 @@ msgstr ""
 msgid "AUTO_EVO_RESULTS"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1304
+#: ../src/auto-evo/RunResults.cs:1307
 msgid "AUTO_EVO_RESULTS_GLOBAL_TITLE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1245
+#: ../src/auto-evo/RunResults.cs:1248
 msgid "AUTO_EVO_RESULTS_PATCH_TITLE"
 msgstr ""
 
@@ -729,7 +729,7 @@ msgstr ""
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2845
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2858
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -788,16 +788,16 @@ msgstr ""
 msgid "BATHYPELAGIC"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1196
+#: ../src/microbe_stage/MicrobeHUD.cs:1197
 #: ../src/microbe_stage/MicrobeHUD.tscn:573
 msgid "BECOME_MACROSCOPIC"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1162
+#: ../src/microbe_stage/MicrobeHUD.cs:1163
 msgid "BECOME_MACROSCOPIC_MISSING_CONDITIONS"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1135
+#: ../src/microbe_stage/MicrobeHUD.cs:1136
 #: ../src/microbe_stage/MicrobeHUD.tscn:566
 msgid "BECOME_MULTICELLULAR"
 msgstr ""
@@ -1347,7 +1347,7 @@ msgstr ""
 msgid "CELL_STAT_TIED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:617
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:624
 msgid "CELL_TYPE_NAME"
 msgstr ""
 
@@ -1373,7 +1373,7 @@ msgstr ""
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:1428
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:1441
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE_EXPLANATION_NOT_ENOUGH_MP"
 msgstr ""
 
@@ -1555,6 +1555,10 @@ msgstr ""
 #: ../src/space_stage/gui/PlanetScreen.cs:93
 #: ../src/space_stage/gui/PlanetScreen.tscn:91
 msgid "CITY_SHORT_STATISTICS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:527
+msgid "CLADE_NAME_PLACEHOLDER"
 msgstr ""
 
 #: ../src/saving/SaveManagerGUI.tscn:70
@@ -1766,7 +1770,7 @@ msgid "COMPLETE_ACTION"
 msgstr ""
 
 #: ../src/gui_common/menus/PlanetStatistics.tscn:228
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:627
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:640
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:487
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:491
 #: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:33
@@ -2495,7 +2499,7 @@ msgstr ""
 msgid "CURRENT_WORLD"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:968
+#: ../src/auto-evo/AutoEvoExploringTool.cs:970
 msgid "CURRENT_WORLD_STATISTICS"
 msgstr ""
 
@@ -3254,19 +3258,19 @@ msgstr ""
 msgid "ENERGY_COST_MULTIPLIER_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:268
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:286
 msgid "ENERGY_IN_PATCH_FOR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:199
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:217
 msgid "ENERGY_IN_PATCH_SHORT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:280
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:298
 msgid "ENERGY_SOURCES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:272
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:290
 msgid "ENERGY_SUMMARY_LINE"
 msgstr ""
 
@@ -3511,13 +3515,13 @@ msgstr ""
 msgid "EXTINCTION_CAPITAL"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:636
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:647
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:649
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:660
 msgid "EXTINCT_FROM_PATCH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:635
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:648
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:661
 msgid "EXTINCT_FROM_THE_PLANET"
 msgstr ""
 
@@ -3627,7 +3631,7 @@ msgstr ""
 msgid "FINISH_ONE_GENERATION"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:534
+#: ../src/auto-evo/AutoEvoExploringTool.cs:535
 msgid "FINISH_X_GENERATIONS"
 msgstr ""
 
@@ -3816,7 +3820,7 @@ msgstr ""
 msgid "FOOD_CHAIN"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:286
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:305
 msgid "FOOD_SOURCE_ENERGY_INFO"
 msgstr ""
 
@@ -3852,12 +3856,12 @@ msgstr ""
 msgid "FOSSILISATION_FAILED_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1056
+#: ../src/microbe_stage/MicrobeHUD.cs:1057
 #: ../src/thriveopedia/fossilisation/FossilisationButton.tscn:16
 msgid "FOSSILISATION_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1055
+#: ../src/microbe_stage/MicrobeHUD.cs:1056
 msgid "FOSSILISATION_HINT_ALREADY_FOSSILISED"
 msgstr ""
 
@@ -4134,7 +4138,7 @@ msgstr ""
 msgid "GLOBAL_POPULATION_COLON"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1441
+#: ../src/auto-evo/RunResults.cs:1444
 msgid "GLOBAL_TIMELINE_SPECIES_MIGRATED_TO"
 msgstr ""
 
@@ -5015,8 +5019,8 @@ msgstr ""
 msgid "INVALID_SAVE_NAME_POPUP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorComponentBottomLeftButtons.cs:283
-#: ../src/thriveopedia/fossilisation/FossilisationDialog.cs:134
+#: ../src/microbe_stage/editor/EditorComponentBottomLeftButtons.cs:289
+#: ../src/thriveopedia/fossilisation/FossilisationDialog.cs:141
 msgid "INVALID_SPECIES_NAME_POPUP"
 msgstr ""
 
@@ -5355,7 +5359,7 @@ msgstr ""
 msgid "LARGE_SULFUR_CHUNK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2151
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2164
 msgid "LAST_ORGANELLE_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -5806,7 +5810,7 @@ msgstr ""
 msgid "MACROSCOPIC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:1410
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:1423
 msgid "MACROSCOPIC_CANNOT_CHANGE_MEMBRANE_TYPE"
 msgstr ""
 
@@ -5987,7 +5991,7 @@ msgstr ""
 msgid "MEDIUM_SULFUR_CHUNK"
 msgstr ""
 
-#: ../src/auto-evo/EvolutionaryTree.cs:405
+#: ../src/auto-evo/EvolutionaryTree.cs:413
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:237
 #: ../src/microbe_stage/editor/TimelineTab.cs:226
 msgid "MEGA_YEARS"
@@ -6097,7 +6101,7 @@ msgstr ""
 msgid "MICHE_COMPOUND_EFFICIENCY_PRESSURE"
 msgstr ""
 
-#: ../src/gui_common/MicheDetailsPanel.cs:79
+#: ../src/gui_common/MicheDetailsPanel.cs:88
 msgid "MICHE_DETAIL_TEXT"
 msgstr ""
 
@@ -6174,11 +6178,22 @@ msgstr ""
 msgid "MICROBE_CELL_DENSITY_TOOLTIP"
 msgstr ""
 
+#: ../src/general/Species.cs:496
+#: ../src/thriveopedia/pages/ThriveopediaMuseumPage.cs:128
+msgid "MICROBE_CLADE_NAME"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:528
+#: ../src/microbe_stage/editor/EditorComponentBottomLeftButtons.cs:288
+#: ../src/thriveopedia/fossilisation/FossilisationDialog.cs:140
+msgid "MICROBE_CLADE_NAME_HINT"
+msgstr ""
+
 #: ../src/gui_common/menus/OptionsMenu.tscn:1024
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:621
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:634
 msgid "MICROBE_DENSITY_UNIT"
 msgstr ""
 
@@ -6187,8 +6202,8 @@ msgstr ""
 msgid "MICROBE_EDITOR"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1004
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1091
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1007
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1094
 msgid "MICROBE_ENZYME_STATISTICS"
 msgstr ""
 
@@ -6300,13 +6315,13 @@ msgstr ""
 msgid "MICROBE_MEAN_DENSITY"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1000
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1086
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1003
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1089
 msgid "MICROBE_MEMBRANE_PERCENTAGE_STATISTICS"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:996
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1079
+#: ../src/auto-evo/AutoEvoExploringTool.cs:999
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1082
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr ""
 
@@ -6314,17 +6329,17 @@ msgstr ""
 msgid "MICROBE_MIGRATION_DENSITY"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:981
-#: ../src/auto-evo/AutoEvoExploringTool.cs:991
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1008
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1058
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1072
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1098
+#: ../src/auto-evo/AutoEvoExploringTool.cs:984
+#: ../src/auto-evo/AutoEvoExploringTool.cs:994
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1011
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1061
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1075
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1101
 msgid "MICROBE_ORGANELLE_STATISTICS"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:987
-#: ../src/auto-evo/AutoEvoExploringTool.cs:1065
+#: ../src/auto-evo/AutoEvoExploringTool.cs:990
+#: ../src/auto-evo/AutoEvoExploringTool.cs:1068
 msgid "MICROBE_ORGANELLE_UPGRADES_STATISTICS"
 msgstr ""
 
@@ -7059,12 +7074,12 @@ msgstr ""
 msgid "MOVE_TO_LAND"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1172
+#: ../src/microbe_stage/MicrobeHUD.cs:1173
 #: ../src/microbe_stage/MicrobeHUD.tscn:572
 msgid "MOVE_TO_MACROSCOPIC_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1163
+#: ../src/microbe_stage/MicrobeHUD.cs:1164
 msgid "MOVE_TO_MACROSCOPIC_TOOLTIP_MISSING_REQUIREMENTS"
 msgstr ""
 
@@ -7547,7 +7562,7 @@ msgstr ""
 #: ../src/gui_common/charts/line/LineChart.cs:665
 #: ../src/microbe_stage/editor/CellStatDistribution.cs:161
 #: ../src/microbe_stage/editor/CellStatDistribution.cs:283
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:301
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:320
 #: ../src/microbe_stage/gui/SpeciesSampleReport.cs:92
 msgid "NO_DATA_TO_SHOW"
 msgstr ""
@@ -7618,7 +7633,7 @@ msgstr ""
 msgid "NUCLEUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2150
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2163
 msgid "NUCLEUS_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -7642,8 +7657,8 @@ msgstr ""
 #: ../src/gui_common/art_gallery/GalleryDetailsTooltip.cs:25
 #: ../src/gui_common/art_gallery/GalleryDetailsTooltip.cs:35
 #: ../src/gui_common/art_gallery/GalleryDetailsTooltip.cs:45
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:210
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:222
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:228
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:240
 #: ../src/microbe_stage/editor/MicrobePartSelection.tscn:154
 msgid "N_A"
 msgstr ""
@@ -7709,7 +7724,7 @@ msgstr ""
 msgid "OPEN_FOSSIL_FOLDER"
 msgstr ""
 
-#: ../src/thriveopedia/pages/ThriveopediaMuseumPage.cs:225
+#: ../src/thriveopedia/pages/ThriveopediaMuseumPage.cs:229
 msgid "OPEN_FOSSIL_IN_FREEBUILD_WARNING"
 msgstr ""
 
@@ -7889,7 +7904,7 @@ msgstr ""
 msgid "ORGANISM_DENSITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:622
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:635
 msgid "ORGANISM_DENSITY_UNIT"
 msgstr ""
 
@@ -7959,7 +7974,7 @@ msgstr ""
 msgid "OVERWRITE_EXISTING_SAVE_PROMPT"
 msgstr ""
 
-#: ../src/thriveopedia/fossilisation/FossilisationDialog.cs:164
+#: ../src/thriveopedia/fossilisation/FossilisationDialog.cs:173
 msgid "OVERWRITE_SPECIES_NAME_CONFIRMATION"
 msgstr ""
 
@@ -8199,7 +8214,7 @@ msgstr ""
 #: ../src/gui_common/tooltip/ToolTipManager.cs:843
 #: ../src/gui_common/tooltip/ToolTipManager.cs:886
 #: ../src/gui_common/tooltip/ToolTipManager.cs:900
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:580
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:593
 #: ../src/microbe_stage/editor/MutationPointsBar.cs:101
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.cs:813
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:62
@@ -8341,7 +8356,7 @@ msgstr ""
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2651
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2664
 msgid "PLACEMENT_BLOCKED_BECAUSE_INCOMPATIBLE_MEMBRANE"
 msgstr ""
 
@@ -8373,7 +8388,7 @@ msgid "PLANET_STATISTICS"
 msgstr ""
 
 #: ../src/microbe_stage/gui/SpeciesSampleReport.cs:138
-#: ../src/microbe_stage/MicrobeHUD.cs:1005
+#: ../src/microbe_stage/MicrobeHUD.cs:1006
 msgid "PLAYER"
 msgstr ""
 
@@ -8406,8 +8421,8 @@ msgid "PLAYER_NAME_HAS_INVALID_NODE_CHARACTERS"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.cs:1361
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3426
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3432
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3439
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3445
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:2953
 msgid "PLAYER_NAME_REQUIREMENTS"
 msgstr ""
@@ -8483,11 +8498,11 @@ msgstr ""
 msgid "POPULATION_COLON"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1099
+#: ../src/auto-evo/RunResults.cs:1102
 msgid "POPULATION_IN_PATCHES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:229
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:247
 msgid "POPULATION_IN_PATCH_SHORT"
 msgstr ""
 
@@ -8496,6 +8511,8 @@ msgid "POSITION_NUMBER"
 msgstr ""
 
 #: ../src/auto-evo/selection_pressure/PredationEffectivenessPressure.cs:148
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:195
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:197
 msgid "PREDATION_FOOD_SOURCE"
 msgstr ""
 
@@ -8874,7 +8891,7 @@ msgstr ""
 msgid "READING_SAVE_DATA"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:702
+#: ../src/auto-evo/AutoEvoExploringTool.cs:703
 #: ../src/auto-evo/AutoEvoExploringTool.tscn:267
 msgid "READY"
 msgstr ""
@@ -9212,31 +9229,31 @@ msgstr ""
 msgid "RUN_ONE_STEP"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1076
+#: ../src/auto-evo/RunResults.cs:1079
 msgid "RUN_RESULT_BY_SENDING_POPULATION"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1783
+#: ../src/auto-evo/RunResults.cs:1786
 msgid "RUN_RESULT_GENE_CODE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1007
+#: ../src/auto-evo/RunResults.cs:1009
 msgid "RUN_RESULT_NICHE_FILL"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1010
+#: ../src/auto-evo/RunResults.cs:1012
 msgid "RUN_RESULT_SELECTION_PRESSURE_SPLIT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:994
+#: ../src/auto-evo/RunResults.cs:995
 msgid "RUN_RESULT_SPLIT_FROM"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1027
+#: ../src/auto-evo/RunResults.cs:1029
 msgid "RUN_RESULT_SPLIT_OFF_TO"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoExploringTool.cs:550
+#: ../src/auto-evo/AutoEvoExploringTool.cs:551
 msgid "RUN_X_WORLDS"
 msgstr ""
 
@@ -9963,11 +9980,11 @@ msgstr ""
 msgid "SPECIES_COLON"
 msgstr ""
 
-#: ../src/general/Species.cs:472
+#: ../src/general/Species.cs:507
 msgid "SPECIES_DETAIL_TEXT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1051
+#: ../src/auto-evo/RunResults.cs:1054
 msgid "SPECIES_HAS_A_MUTATION"
 msgstr ""
 
@@ -9979,7 +9996,7 @@ msgstr ""
 msgid "SPECIES_IN_OTHER_PATCHES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:625
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:638
 msgid "SPECIES_LIST"
 msgstr ""
 
@@ -9996,7 +10013,7 @@ msgstr ""
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorComponentBottomLeftButtons.cs:279
+#: ../src/microbe_stage/editor/EditorComponentBottomLeftButtons.cs:284
 msgid "SPECIES_NAME_TOO_LONG_POPUP"
 msgstr ""
 
@@ -10030,7 +10047,7 @@ msgstr ""
 msgid "SPORE_REPRODUCTION_METHOD_EXPLANATION"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1068
+#: ../src/auto-evo/RunResults.cs:1071
 msgid "SPREAD_TO_PATCHES"
 msgstr ""
 
@@ -10494,7 +10511,7 @@ msgstr ""
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:829
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:858
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:866
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:461
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:465
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:532
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:116
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:171
@@ -10724,7 +10741,7 @@ msgstr ""
 msgid "TIMELINE_LOCAL_FILTER_TOOLTIP"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1466
+#: ../src/auto-evo/RunResults.cs:1469
 msgid "TIMELINE_NICHE_FILL"
 msgstr ""
 
@@ -10736,7 +10753,7 @@ msgstr ""
 msgid "TIMELINE_PLAYER_MIGRATED_TO"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1473
+#: ../src/auto-evo/RunResults.cs:1476
 msgid "TIMELINE_SELECTION_PRESSURE_SPLIT"
 msgstr ""
 
@@ -10745,11 +10762,11 @@ msgstr ""
 msgid "TIMELINE_SPECIES_BECAME_MULTICELLULAR"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1378
+#: ../src/auto-evo/RunResults.cs:1381
 msgid "TIMELINE_SPECIES_EXTINCT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1406
+#: ../src/auto-evo/RunResults.cs:1409
 msgid "TIMELINE_SPECIES_EXTINCT_LOCAL"
 msgstr ""
 
@@ -10757,19 +10774,19 @@ msgstr ""
 msgid "TIMELINE_SPECIES_FOLLOWED"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1436
+#: ../src/auto-evo/RunResults.cs:1439
 msgid "TIMELINE_SPECIES_MIGRATED_FROM"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1447
+#: ../src/auto-evo/RunResults.cs:1450
 msgid "TIMELINE_SPECIES_MIGRATED_TO"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1398 ../src/auto-evo/RunResults.cs:1422
+#: ../src/auto-evo/RunResults.cs:1401 ../src/auto-evo/RunResults.cs:1425
 msgid "TIMELINE_SPECIES_POPULATION_DECREASE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1391 ../src/auto-evo/RunResults.cs:1414
+#: ../src/auto-evo/RunResults.cs:1394 ../src/auto-evo/RunResults.cs:1417
 msgid "TIMELINE_SPECIES_POPULATION_INCREASE"
 msgstr ""
 
@@ -11773,7 +11790,7 @@ msgstr ""
 msgid "WELCOME_TO_THRIVEOPEDIA"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1178
+#: ../src/auto-evo/RunResults.cs:1181
 msgid "WENT_EXTINCT_FROM_PLANET"
 msgstr ""
 
@@ -14267,11 +14284,11 @@ msgstr ""
 msgid "X_TWITTER_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:617
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:618
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:619
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:624
-#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:627
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:630
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:631
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:632
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:637
+#: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:640
 msgid "YEARS"
 msgstr ""
 

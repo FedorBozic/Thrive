@@ -80,6 +80,7 @@ public partial class EvolutionaryTree : Control
     private readonly Dictionary<uint, List<EvolutionaryTreeNode>> speciesNodes = new();
 
     private readonly Dictionary<uint, string> speciesNames = new();
+    private readonly Dictionary<uint, string> displayNames = new();
 
     private readonly Dictionary<uint, (uint ParentSpeciesID, int SplitGeneration)>
         speciesOrigin = new();
@@ -171,8 +172,7 @@ public partial class EvolutionaryTree : Control
         bodyFont = GD.Load<LabelSettings>("res://src/gui_common/fonts/Body-Regular-Small.tres");
     }
 
-    public void Init(IEnumerable<Species> initialSpecies, uint playerSpeciesId = 1,
-        string? updatedPlayerSpeciesName = null)
+    public void Init(IEnumerable<Species> initialSpecies, Species? updatedPlayerSpecies = null)
     {
         foreach (var species in initialSpecies)
         {
@@ -180,13 +180,17 @@ public partial class EvolutionaryTree : Control
 
             speciesOrigin.Add(species.ID, (uint.MaxValue, 0));
             speciesNames.Add(species.ID, species.FormattedName);
+            displayNames.Add(species.ID, species.GetDisplayName());
         }
 
         if (speciesNames.Count == 0)
             throw new ArgumentException("No initial species provided");
 
-        if (updatedPlayerSpeciesName != null)
-            speciesNames[playerSpeciesId] = updatedPlayerSpeciesName;
+        if (updatedPlayerSpecies != null)
+        {
+            speciesNames[updatedPlayerSpecies.ID] = updatedPlayerSpecies.FormattedName;
+            displayNames[updatedPlayerSpecies.ID] = updatedPlayerSpecies.GetDisplayName();
+        }
 
         generationTimes.Add(0, 0);
         dirty = true;
@@ -234,7 +238,10 @@ public partial class EvolutionaryTree : Control
                 // If the player switches to a new species, that can cause that a species name already exists, so
                 // names are only added if not already there to prevent player set names from being overwritten
                 if (!speciesNames.ContainsKey(speciesID))
+                {
                     speciesNames.Add(speciesID, record.Species.FormattedName);
+                    displayNames.Add(speciesID, record.Species.GetDisplayName());
+                }
             }
             else if (record.MutatedPropertiesID != null)
             {
@@ -264,6 +271,7 @@ public partial class EvolutionaryTree : Control
     {
         speciesOrigin.Clear();
         speciesNames.Clear();
+        displayNames.Clear();
         generationTimes.Clear();
         speciesNodes.Clear();
         maxSpeciesId = 0;
@@ -542,14 +550,14 @@ public partial class EvolutionaryTree : Control
             {
                 tree.DrawString(bodyItalicFont.Font,
                     new Vector2(lastNode.Position.X + sizeFactor * TreeNodeSize.X + speciesNameOffset,
-                        lastNode.Center.Y), speciesNames[pair.Key], HorizontalAlignment.Left, -1,
+                        lastNode.Center.Y), displayNames[pair.Key], HorizontalAlignment.Left, -1,
                     MathUtils.RoundToInt(size), Colors.DarkRed);
             }
             else
             {
                 tree.DrawString(bodyItalicFont.Font,
                     new Vector2(treeRightPosition + speciesNameOffset, pair.Value.First().Center.Y),
-                    speciesNames[pair.Key], HorizontalAlignment.Left, -1, MathUtils.RoundToInt(size));
+                    displayNames[pair.Key], HorizontalAlignment.Left, -1, MathUtils.RoundToInt(size));
             }
         }
     }

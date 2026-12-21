@@ -41,7 +41,7 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
     public string PageName => cachedName;
 
     public string TranslatedPageName =>
-        Localization.Translate("THRIVEOPEDIA_SPECIES_PAGE").FormatSafe(SpeciesToShow.FormattedName);
+        Localization.Translate("THRIVEOPEDIA_SPECIES_PAGE").FormatSafe(SpeciesToShow.GetDisplayName());
 
     public string? TranslatedPageBody => null;
 
@@ -150,7 +150,7 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
         var population = MicrobePopulation.Global(SpeciesToShow, SpeciesToShow.Population);
 
         mainText.ExtendedBbcode = Localization.Translate("THRIVEOPEDIA_SPECIES_PAGE_INTRO_TEXT")
-            .FormatSafe(SpeciesToShow.FormattedNameBbCode, population, areas, stageText);
+            .FormatSafe(SpeciesToShow.GetDisplayName(useBbCode: true), population, areas, stageText);
 
         if (SpeciesToShow is MicrobeSpecies && areas > 0)
         {
@@ -164,7 +164,7 @@ public partial class ThriveopediaSpeciesInfoPage : ThriveopediaPage, IThriveoped
     private void UpdateInfoBox()
     {
         stageInfo.Text = SpeciesToShow.StageForDisplay.GetAttribute<DescriptionAttribute>().Description;
-        internalName.Text = SpeciesToShow.FormattedIdentifier;
+        internalName.Text = $"{SpeciesToShow.GetNameForEditing()} ({SpeciesToShow.ID:n0})";
 
         // TODO: if the page is kept open and the player edits the species and goes back to the editor, the size
         // doesn't get updated for some reason (but the graphical visualization does get updated). Even though opening

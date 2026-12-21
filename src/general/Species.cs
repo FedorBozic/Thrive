@@ -143,20 +143,19 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
 
     public string FormattedName => Genus + " " + Epithet;
 
-    public string ReadableName => FormattedName;
+    public string ReadableName => GetNameForEditing();
 
     /// <summary>
-    ///   Returns <see cref="FormattedName"/> but includes bbcode tags for styling and hover-over tooltips. Player's
-    ///   species will be emphasized with bolding.
+    ///   The representative link also serves as an Auto-Evo predation key. Keep this independent of UI naming.
     /// </summary>
     public string FormattedNameBbCode => PlayerSpecies ?
-        $"[b][i]{FormattedNameBbCodeUnstyled}[/i][/b]" :
-        $"[i]{FormattedNameBbCodeUnstyled}[/i]";
+        $"[b][i][url=species:{ID}]{FormattedName}[/url][/i][/b]" :
+        $"[i][url=species:{ID}]{FormattedName}[/url][/i]";
 
     /// <summary>
-    ///   Returns <see cref="FormattedName"/> but includes bbcode tags for hover-over tooltips.
+    ///   Timeline links store the unstyled name so that the surrounding text controls emphasis.
     /// </summary>
-    public string FormattedNameBbCodeUnstyled => $"[url=species:{ID}]{FormattedName}[/url]";
+    public string FormattedNameBbCodeUnstyled => $"[url=species:{ID}]{GetNameForEditing()}[/url]";
 
     public string FormattedIdentifier => FormattedName + $" ({ID:n0})";
 
@@ -389,6 +388,9 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
     /// <param name="newName">The new name to try to switch to</param>
     public void UpdateNameIfValid(string newName)
     {
+        if (this is MicrobeSpecies && NameGenerator.IsValidCladeName(newName))
+            newName = GetRepresentativeName(newName);
+
         var match = Regex.Match(newName, Constants.SPECIES_NAME_REGEX, RegexOptions.None, TimeSpan.FromSeconds(1));
         if (match.Success)
         {
@@ -466,10 +468,43 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
         return SpeciesColour.GetVisualHashCode() * 67;
     }
 
+    /// <summary>
+    ///   The editable name excludes the translated clade label. The representative binomial remains the
+    ///   key for fossils and lab records.
+    /// </summary>
+    public string GetNameForEditing()
+    {
+        return this is MicrobeSpecies ? NameGenerator.CladeName(Genus, Epithet) : FormattedName;
+    }
+
+    /// <summary>
+    ///   Keep the original fossil key if the player accepts the existing name.
+    /// </summary>
+    public string GetRepresentativeName(string editedName)
+    {
+        if (this is not MicrobeSpecies)
+            return editedName;
+
+        return editedName == GetNameForEditing() ? FormattedName : editedName + " " + NameGenerator.FounderEpithet;
+    }
+
+    public string GetDisplayName(bool useBbCode = false)
+    {
+        if (this is not MicrobeSpecies)
+            return useBbCode ? FormattedNameBbCode : FormattedName;
+
+        var name = Localization.Translate("MICROBE_CLADE_NAME").FormatSafe(GetNameForEditing());
+        if (!useBbCode)
+            return name;
+
+        var link = $"[url=species:{ID}]{name}[/url]";
+        return PlayerSpecies ? $"[b]{link}[/b]" : link;
+    }
+
     public virtual string GetDetailString()
     {
         // TODO: include endosymbiosis data?
-        return Localization.Translate("SPECIES_DETAIL_TEXT").FormatSafe(FormattedNameBbCode,
+        return Localization.Translate("SPECIES_DETAIL_TEXT").FormatSafe(GetDisplayName(useBbCode: true),
             ID,
             Generation,
             MicrobePopulation.Global(this, Population),

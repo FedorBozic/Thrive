@@ -66,6 +66,40 @@ public class MicrobeSpeciesTests
     }
 
     [TestCase]
+    public void OnlyMicrobialDisplayNamesIncludeTheCladeLabel()
+    {
+        var label = Localization.Translate("MICROBE_CLADE_NAME");
+        var founder = new MicrobeSpecies(1, "Primum", "thrivium");
+        founder.BecomePlayerSpecies();
+        AssertThat(founder.GetDisplayName()).IsEqual(label.FormatSafe("Primum"));
+        AssertThat(founder.GetDisplayName(useBbCode: true))
+            .IsEqual($"[b][url=species:1]{label.FormatSafe("Primum")}[/url][/b]");
+        AssertThat(founder.FormattedNameBbCode).IsEqual("[b][i][url=species:1]Primum thrivium[/url][/i][/b]");
+        AssertThat(founder.FormattedNameBbCodeUnstyled).IsEqual("[url=species:1]Primum[/url]");
+
+        var multicellular = new MulticellularSpecies(3, "Cyiyes", "Thrive");
+        AssertThat(multicellular.GetDisplayName()).IsEqual("Cyiyes Thrive");
+        AssertThat(multicellular.GetDisplayName(useBbCode: true)).IsEqual("[i][url=species:3]Cyiyes Thrive[/url][/i]");
+    }
+
+    [TestCase]
+    public void CladeNamesDistinguishRelatedMicrobesAndSurviveEditing()
+    {
+        var resident = new MicrobeSpecies(3, "Primum", "clandata");
+        AssertThat(resident.GetNameForEditing()).IsEqual("Priclandia");
+        AssertThat(NameGenerator.CladeNameFromBinomial("Primum etola")).IsEqual("Pretolata");
+        resident.UpdateNameIfValid(resident.GetNameForEditing());
+        AssertThat(resident.FormattedName).IsEqual("Primum clandata");
+
+        AssertThat(NameGenerator.IsValidCladeName("Two words")).IsFalse();
+        AssertThat(NameGenerator.IsValidCladeName(string.Empty)).IsFalse();
+        AssertThat(NameGenerator.IsValidCladeName("[url]")).IsFalse();
+        resident.UpdateNameIfValid("Novata");
+        AssertThat(resident.GetNameForEditing()).IsEqual("Novata");
+        AssertThat(NameGenerator.CladeNameFromBinomial(resident.FormattedName)).IsEqual("Novata");
+    }
+
+    [TestCase]
     public void CellConstructionScalesWithVolumeAndSurface()
     {
         var cell = CreateMicrobe(71, "Biomass", "single", "cytoplasm");

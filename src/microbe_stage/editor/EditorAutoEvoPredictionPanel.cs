@@ -163,7 +163,7 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
         }
 
         CreateAutoEvoPredictionDetailsText(results.GetPatchEnergyResults(playerSpeciesNew),
-            playerSpeciesOriginal.FormattedNameBbCode, playerSpeciesNew is MicrobeSpecies);
+            playerSpeciesOriginal.GetDisplayName(useBbCode: true), playerSpeciesNew is MicrobeSpecies);
 
         UpdateAutoEvoPredictionTranslations();
 
@@ -182,6 +182,24 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
     {
         UpdateAutoEvoPredictionTranslations();
         UpdateAutoEvoPredictionDetailsText();
+    }
+
+    private static LocalizedString GetFoodSourceLabel(LocalizedString source, Patch patch)
+    {
+        // Keep the representative link used in the energy ledger and lab unchanged.
+        if (source.TranslationKey == "PREDATION_FOOD_SOURCE")
+        {
+            foreach (var resident in patch.SpeciesInPatch.Keys)
+            {
+                if (resident is MicrobeSpecies &&
+                    source.Equals(new LocalizedString("PREDATION_FOOD_SOURCE", resident.FormattedNameBbCode)))
+                {
+                    return new LocalizedString("PREDATION_FOOD_SOURCE", resident.GetDisplayName(useBbCode: true));
+                }
+            }
+        }
+
+        return source;
     }
 
     private void UpdateAutoEvoPredictionTranslations()
@@ -283,7 +301,8 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
             foreach (var nicheInfo in energyResult.Value.PerNicheEnergy)
             {
                 var data = nicheInfo.Value;
-                predictionDetailsText.Append(new LocalizedString("FOOD_SOURCE_ENERGY_INFO", nicheInfo.Key,
+                var source = GetFoodSourceLabel(nicheInfo.Key, energyResult.Key);
+                predictionDetailsText.Append(new LocalizedString("FOOD_SOURCE_ENERGY_INFO", source,
                     Round(data.CurrentSpeciesEnergy), Round(data.CurrentSpeciesFitness),
                     Round(data.TotalAvailableEnergy),
                     Round(data.TotalFitness)));
