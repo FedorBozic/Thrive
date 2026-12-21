@@ -11,12 +11,20 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class FilamentPhysicsTests
 {
-    [TestCase]
-    public void PiliOnOppositeLinksFollowTheBendAndKeepTheirContactIndices()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void PiliOnOppositeLinksFollowTheBendAndKeepTheirContactIndices(bool varied)
     {
         using var entities = ThriveWorld.Create();
         using var world = PhysicalWorld.Create();
-        var owner = entities.Create();
+        var cell = new CellProperties
+        {
+            IsBacteria = true,
+            AppearanceSample = varied ? 0x00FF4002u : 0u,
+            Morphology = new MorphologySettings(80, 0, 0, 270),
+        };
+        var scale = cell.GetVisualScale();
+        var owner = entities.Create(cell);
         var other = entities.Create();
         var data = CreateOutline();
         using var disc = PhysicsShape.CreateCylinder(0.5f, 0.65f);
@@ -26,7 +34,7 @@ public class FilamentPhysicsTests
         body.SetEntityReference(owner);
         var anchor = new Vector3(1.3f, 0, 5.2f);
         var orientation = new Quaternion(Vector3.Back, MathF.PI / 2);
-        var center = (anchor + Vector3.Right) * Constants.BACTERIA_CELL_SCALE;
+        var center = (anchor + Vector3.Right) * scale;
         var chain = world.Articulate(body, owner, data, 10000 + 2 * pilus.GetMass(), 1,
         [
             new FilamentPhysics.Pilus(pilus, -anchor, -center, orientation),
@@ -34,7 +42,7 @@ public class FilamentPhysicsTests
         ]);
         var contacts = new CollisionManagement { RecordingBody = body };
         contacts.ActiveCollisions = world.BodyStartCollisionRecording(body, 8, out contacts.ActiveCollisionCountPtr);
-        var rock = world.CreateStaticBody(obstacle, new Vector3(2.95f, 0, 2.6f), Quaternion.Identity);
+        var rock = world.CreateStaticBody(obstacle, new Vector3(2.95f, 0, center.Z), Quaternion.Identity);
         rock.SetEntityReference(other);
         var extra = new MicrobePhysicsExtraData { MicrobeShapesCount = 1, PilusCount = 2, PilusInjectisomeCount = 1 };
         bool hit = false;
@@ -64,8 +72,8 @@ public class FilamentPhysicsTests
                 int index = Math.Clamp(middle + (int)MathF.Round(offset), 0, chain.Bodies.Length - 1);
                 var link = world.ReadBodyPosition(chain.Bodies[index]);
                 var local = center - data.Hydrodynamics!.Axis * ((index - middle) *
-                    Constants.BACTERIA_CELL_SCALE / chain.LinkScale);
-                var visual = root.Position + root.Rotation * ((pose * Vector3.Right) * Constants.BACTERIA_CELL_SCALE);
+                    scale.Z / chain.LinkScale);
+                var visual = root.Position + root.Rotation * ((pose * Vector3.Right) * scale);
                 AssertThat(visual.DistanceTo(link.Position + link.Rotation * local)).IsLess(0.002f);
                 bend = Math.Max(bend, pose.Origin.DistanceTo(anchor));
             }

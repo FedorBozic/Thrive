@@ -96,6 +96,7 @@ public class MicrobeSavingTests
         species.ColonySize = 9;
         var clone = species.Clone(true);
         var properties = new CellProperties(clone);
+        properties.ApplyAppearanceSample(clone, 0x73154300);
         var manager = new ThriveArchiveManager();
         using var data = new MemoryStream();
         using var writer = new SArchiveMemoryWriter(data, manager, false);
@@ -113,6 +114,9 @@ public class MicrobeSavingTests
 
         AssertThat(loaded!.Morphology == species.Morphology).IsTrue();
         AssertThat(cell.Morphology == species.Morphology).IsTrue();
+        AssertThat(cell.AppearanceSample).IsEqual(properties.AppearanceSample);
+        AssertThat(cell.GetVisualScale()).IsEqual(properties.GetVisualScale());
+        AssertThat(cell.Colour).IsEqual(properties.Colour);
         AssertThat(loaded.ColonySize).IsEqual(9);
         AssertThat(loaded.History == species.History).IsTrue();
         AssertThat(loaded.Organelles[2].Upgrades!.Development).IsEqual(3);

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Threading;
 using Arch.Core;
 using Arch.Core.Extensions;
 using Components;
@@ -13,7 +14,9 @@ using World = Arch.Core.World;
 /// </summary>
 public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 {
-    public const ushort SERIALIZATION_VERSION = 5;
+    public const ushort SERIALIZATION_VERSION = 6;
+
+    private long appearanceSequence;
 
     // Base systems
     private AnimationControlSystem animationControlSystem = null!;
@@ -154,6 +157,8 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         instance.MicrobeTerrainSystem = reader.ReadObject<MicrobeTerrainSystem>();
         instance.SpawnSystem = reader.ReadObject<SpawnSystem>();
         reader.ReadObjectProperties(instance.FluidCurrentsSystem);
+        if (version >= 6)
+            instance.appearanceSequence = reader.ReadInt64();
 
         instance.DeactivateWorldOnReadContext(reader);
 
@@ -232,6 +237,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         writer.WriteObject(MicrobeTerrainSystem);
         writer.WriteObject(SpawnSystem);
         writer.WriteObjectProperties(FluidCurrentsSystem);
+        writer.Write(appearanceSequence);
     }
 
     /// <summary>
@@ -437,6 +443,15 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 
         soundEffectSystem.FreeNodeResources();
         spatialAttachSystem.FreeNodeResources();
+    }
+
+    /// <summary>
+    ///   Deferred entity IDs are temporary. Give each birth a separate draw without advancing gameplay RNGs.
+    /// </summary>
+    internal uint NextAppearanceSample(long worldSeed)
+    {
+        long index = Interlocked.Increment(ref appearanceSequence);
+        return unchecked((uint)WorldSeed.Derive(worldSeed, WorldSeed.Domain.MicrobeAppearance, index));
     }
 
     internal void OverrideMicrobeAIRandomSeed(int seed)

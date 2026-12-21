@@ -15,13 +15,16 @@ using Systems;
 /// </summary>
 public struct CellProperties : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 6;
+    public const ushort SERIALIZATION_VERSION = 7;
 
     /// <summary>
     ///   Base colour of the cell. This is used when initializing organelles as it would otherwise be difficult to
     ///   obtain the colour
     /// </summary>
     public Color Colour;
+
+    // Retain the birth sample when the clade is refreshed after division.
+    public uint AppearanceSample;
 
     public float UnadjustedRadius;
 
@@ -93,11 +96,15 @@ public struct CellProperties : IArchivableComponent
         writer.Write(IsBacteria);
         writer.Write(HeatInitialized);
         Morphology.Write(writer);
+        writer.Write(AppearanceSample);
     }
 }
 
 public static class CellPropertiesHelpers
 {
+    // Fraction of the 256 possible birth rolls that show visible variation (about 32%).
+    private const int VisibleVariationRolls = 82;
+
     /// <summary>
     ///   Exact direction to the middle for external organelles at the cell origin for each editor rotation. This is
     ///   <c>MathUtils.CreateRotationForOrganelle(rotation) * Vector3.Back</c> but without floating point error from
@@ -133,7 +140,56 @@ public static class CellPropertiesHelpers
             HeatInitialized = reader.ReadBool(),
             Morphology = version >= 2 ?
                 MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6) : default,
+            AppearanceSample = version >= 7 ? reader.ReadUInt32() : 0,
         };
+    }
+
+    /// <summary>
+    ///   Adult scale shared by rendering and collision geometry. The clade membrane and physiology stay
+    ///   unscaled. Transient animations such as ingestion only affect the spatial instance.
+    /// </summary>
+    public static Vector3 GetVisualScale(this ref CellProperties cell)
+    {
+        float scale = cell.IsBacteria ? Constants.BACTERIA_CELL_SCALE : 1;
+        uint sample = cell.AppearanceSample;
+        if (sample == 0)
+            return Vector3.One * scale;
+
+        // Keep overall linear size independent of elongation. Reciprocal factors change the aspect ratio
+        // without changing the projected area of the scaled cell.
+        float size = 1 + SignedOffset(sample >> 8, 0.10f, 0.35f);
+        float stretch = MathF.Sqrt(1 + 0.30f * ((sample >> 16) & 255) / 255);
+        float width = size / stretch;
+        float length = size * stretch;
+
+        var dimensions = cell.IsBacteria && cell.Morphology.Elongation < 0 ?
+            new Vector3(length, width, width) : new Vector3(width, width, length);
+
+        // At maximum size and stretch the long axis grows by 54%. Reduce that to just under 3% for
+        // colonial bacteria, whose fixed attachment sites leave little room for visual differences.
+        if ((sample & 1) != 0)
+            dimensions = Vector3.One.Lerp(dimensions, 0.055f);
+
+        return dimensions * scale;
+    }
+
+    /// <summary>
+    ///   Conservative radius for contact clearance. Keep Radius at clade scale for physiological calculations.
+    /// </summary>
+    public static float GetContactRadius(this ref CellProperties cell)
+    {
+        var scale = cell.GetVisualScale();
+        return (cell.CreatedMembrane?.EncompassingCircleRadius ?? cell.UnadjustedRadius) * Math.Max(scale.X, scale.Z);
+    }
+
+    /// <summary>
+    ///   Represent roughly the outer third of a size distribution with visible differences. The threshold
+    ///   selects the individual shape and tint. Zero denotes the reference morphotype.
+    /// </summary>
+    public static void ApplyAppearanceSample(this ref CellProperties cell, MicrobeSpecies species, uint sample)
+    {
+        cell.AppearanceSample = (sample & 255) < VisibleVariationRolls ? WithCurrentForm(sample, species) : 0;
+        cell.Colour = VariedColour(species.Colour, cell.AppearanceSample);
     }
 
     /// <summary>
@@ -255,7 +311,7 @@ public static class CellPropertiesHelpers
         var recorder = worldSimulation.StartRecordingEntityCommands();
         var weight = SpawnHelpers.SpawnMicrobeWithoutFinalizing(worldSimulation, spawnEnvironment, species,
             spawnPosition, true, (null, 0), recorder, out var copyEntity, out var copyEntityCompounds,
-            multicellularSpawnState, sex, false);
+            out var daughterScale, multicellularSpawnState, sex, false);
 
         if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, ColonySize: > 1 } bacteria &&
             !entity.Has<PlayerMarker>())
@@ -270,15 +326,14 @@ public static class CellPropertiesHelpers
             recorder.Set(copyEntity, PhysicsHelpers.CreatePhysicsForMicrobe(true));
             recorder.Add(copyEntity, new AttachedToEntity(entity, offset, Quaternion.Identity));
             recorder.Add(copyEntity, new DelayedMicrobeColony(entity, members?.Length ?? 1));
-            var scale = Vector3.One * Constants.BACTERIA_CELL_SCALE;
-            var initialScale = scale * 0.55f;
+            var initialScale = daughterScale * 0.55f;
             recorder.Set(copyEntity, new SpatialInstance { VisualScale = initialScale, ApplyVisualScale = true });
             recorder.Add(copyEntity, new SpatialAnimation
             {
                 InitialPosition = start,
                 FinalPosition = offset,
                 InitialScale = initialScale,
-                FinalScale = scale,
+                FinalScale = daughterScale,
                 AnimationTime = 0.7f,
             });
         }
@@ -581,7 +636,14 @@ public static class CellPropertiesHelpers
                 microbe.Physiology.UptakeFactor;
         }
 
-        cellProperties.Colour = newDefinition.Colour;
+        // The clade may have gained or lost a colonial form since this cell was born.
+        if (cellProperties.AppearanceSample != 0)
+        {
+            cellProperties.AppearanceSample = newDefinition is MicrobeSpecies resident && !entity.Has<PlayerMarker>() ?
+                WithCurrentForm(cellProperties.AppearanceSample, resident) : 0;
+        }
+
+        cellProperties.Colour = VariedColour(newDefinition.Colour, cellProperties.AppearanceSample);
         cellProperties.MembraneRigidity = newDefinition.MembraneRigidity;
 
         if (entity.Has<ReadableName>())
@@ -596,7 +658,7 @@ public static class CellPropertiesHelpers
 
         ref var spatial = ref entity.Get<SpatialInstance>();
 
-        spatial.VisualScale = cellProperties.IsBacteria ? Vector3.One * Constants.BACTERIA_CELL_SCALE : Vector3.One;
+        spatial.VisualScale = cellProperties.GetVisualScale();
         spatial.ApplyVisualScale = true;
 
         ref var organelleContainer = ref entity.Get<OrganelleContainer>();
@@ -615,7 +677,7 @@ public static class CellPropertiesHelpers
         if (entity.Has<ColourAnimation>())
         {
             ref var colourAnimation = ref entity.Get<ColourAnimation>();
-            colourAnimation.DefaultColour = Membrane.MembraneTintFromSpeciesColour(newDefinition.Colour);
+            colourAnimation.DefaultColour = Membrane.MembraneTintFromSpeciesColour(cellProperties.Colour);
 
             colourAnimation.UpdateAnimationForNewDefaultColour();
         }
@@ -648,6 +710,31 @@ public static class CellPropertiesHelpers
         }
 
         return cellProperties.UnadjustedRadius / hexCount;
+    }
+
+    private static uint WithCurrentForm(uint sample, MicrobeSpecies species)
+    {
+        // Keep the upper three bytes for size, shape and hue.
+        // Use a nonzero low byte even for the smallest offsets, with bit zero denoting a colonial form.
+        uint form = species is { IsBacteria: true, ColonySize: > 1 } ? 1u : 2u;
+        return (sample & 0xFFFFFF00) | form;
+    }
+
+    private static float SignedOffset(uint bits, float minimum, float maximum)
+    {
+        float amount = minimum + (maximum - minimum) * (bits & 127) / 127;
+        return (bits & 128) == 0 ? amount : -amount;
+    }
+
+    private static Color VariedColour(Color colour, uint sample)
+    {
+        // Half the visible variants also shift hue. Preserve saturation, brightness and transparency.
+        if ((sample & 0x01000000) == 0)
+            return colour;
+
+        colour.ToHsv(out float hue, out float saturation, out float brightness);
+        hue += SignedOffset(sample >> 24, 3, 28) / 360;
+        return Color.FromHsv(hue - MathF.Floor(hue), saturation, brightness, colour.A);
     }
 
     /// <summary>

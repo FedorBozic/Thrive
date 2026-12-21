@@ -57,8 +57,11 @@ public partial class MicrobeDivisionClippingSystem : BaseSystem<World, float>
             if (cellProperties.Radius == 0)
                 return;
 
-            // 2.2 = 2 (radii) * 1.1
-            var clipOutDistanceSquared = cellProperties.Radius * 2.2f;
+            // The daughter has its own independent size. Wait for the two hulls to clear each other.
+            float radius = cellProperties.GetContactRadius();
+            float otherRadius = otherEntity.Has<CellProperties>() ?
+                otherEntity.Get<CellProperties>().GetContactRadius() : 0;
+            var clipOutDistanceSquared = (radius + (otherRadius > 0 ? otherRadius : radius)) * 1.1f;
 
             // A partial fix for multicellular division
             if (otherEntity.Has<MicrobeColony>())

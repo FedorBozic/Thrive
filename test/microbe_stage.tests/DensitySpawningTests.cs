@@ -138,6 +138,220 @@ public class DensitySpawningTests
     }
 
     [TestCase]
+    public void WildCellsVaryWithoutChangingTheCladeOrEngulfSize()
+    {
+        using var world = new MicrobeWorldSimulation();
+        world.ResolveNodeReferences();
+        var environment = new DummyMicrobeSpawnEnvironment();
+        environment.WorldSettings.Seed = 101;
+        var species = new MicrobeSpecies(2, "Test", "resident");
+        GameWorld.SetInitialSpeciesProperties(species, new(), new());
+        var shape = new MorphologySettings(45, 12, 0);
+        var colour = new Color(0.8f, 0.2f, 0.3f, 0.7f);
+        species.Morphology = shape;
+        species.Colour = colour;
+        species.OnEdited();
+
+        SpawnHelpers.SpawnMicrobe(world, environment, species, Vector3.Zero, false, GameteType.All);
+        for (int i = 0; i < 64; ++i)
+            SpawnHelpers.SpawnMicrobe(world, environment, species, Vector3.Right * i, true, GameteType.All);
+
+        world.ProcessDelaySpawnedEntitiesImmediately();
+        var cells = new List<Entity>();
+        world.EntitySystem.Query(new QueryDescription().WithAll<CellProperties>(), cells.Add);
+        AssertThat(cells.Count).IsEqual(65);
+        var player = cells.Find(cell => cell.Has<PlayerMarker>());
+        AssertThat(player.Get<CellProperties>().AppearanceSample).IsEqual(0u);
+        int variants = 0;
+        int tints = 0;
+        foreach (var entity in cells)
+        {
+            ref var cell = ref entity.Get<CellProperties>();
+            AssertThat(cell.Morphology == shape).IsTrue();
+            AssertThat(entity.Get<Engulfable>().BaseEngulfSize).IsEqual(player.Get<Engulfable>().BaseEngulfSize);
+            AssertThat(entity.Get<CompoundAbsorber>().AbsorptionRate)
+                .IsEqual(player.Get<CompoundAbsorber>().AbsorptionRate);
+            AssertThat(entity.Get<SpatialInstance>().VisualScale).IsEqual(cell.GetVisualScale());
+            AssertThat(entity.Get<ColourAnimation>().DefaultColour)
+                .IsEqual(Membrane.MembraneTintFromSpeciesColour(cell.Colour));
+            if (cell.AppearanceSample != 0)
+                ++variants;
+            if (cell.Colour != colour)
+                ++tints;
+        }
+
+        AssertThat(variants).IsGreater(0);
+        AssertThat(variants).IsLess(64);
+        AssertThat(tints).IsGreater(0);
+        AssertThat(tints).IsLess(variants);
+        AssertThat(species.Colour).IsEqual(colour);
+        AssertThat(species.Morphology == shape).IsTrue();
+
+        // Parent cells refresh their clade definition before division, including any change in adhesion.
+        var parent = cells.Find(cell => cell.Get<CellProperties>().Colour != colour);
+        var original = parent.Get<CellProperties>();
+        foreach (int members in new[] { 5, 1 })
+        {
+            species.ColonySize = members;
+            ref var properties = ref parent.Get<CellProperties>();
+            properties.ReApplyCellTypeProperties(in parent.Get<MicrobeEnvironmentalEffects>(), parent, species,
+                species, species.CellTypeSpecializationBonus, world, new(), new());
+            AssertThat(properties.Colour).IsEqual(original.Colour);
+            var expected = Vector3.One * Constants.BACTERIA_CELL_SCALE;
+            expected = expected.Lerp(original.GetVisualScale(), members > 1 ? 0.055f : 1);
+            AssertThat(parent.Get<SpatialInstance>().VisualScale.IsEqualApprox(expected)).IsTrue();
+        }
+    }
+
+    [TestCase]
+    public void AppearanceRollsAreBoundedAndFollowTheLongAxis()
+    {
+        var species = new MicrobeSpecies(2, "Test", "rod");
+        GameWorld.SetInitialSpeciesProperties(species, new(), new());
+        species.Colour = Color.FromHsv(0.998f, 0.6f, 0.9f, 0.7f);
+        var cell = new CellProperties(species) { Morphology = new MorphologySettings(80, 0, 0) };
+        int variants = 0;
+        for (uint roll = 0; roll < 256; ++roll)
+        {
+            cell.ApplyAppearanceSample(species, 0x7F7F7F00 | roll);
+            if (cell.AppearanceSample != 0)
+                ++variants;
+        }
+
+        AssertThat(variants).IsEqual(82);
+        AssertThat(cell.GetVisualScale()).IsEqual(Vector3.One * Constants.BACTERIA_CELL_SCALE);
+        AssertThat(cell.Colour).IsEqual(species.Colour);
+        cell.ApplyAppearanceSample(species, 0x7FFF7F00);
+        var vertical = cell.GetVisualScale() / Constants.BACTERIA_CELL_SCALE;
+        AssertThat(vertical.Z / vertical.X).IsEqualApprox(1.30f, 0.00001f);
+        AssertThat(vertical.Z * vertical.X).IsEqualApprox(1.35f * 1.35f, 0.00001f);
+        AssertThat(cell.Colour.A).IsEqual(species.Colour.A);
+        AssertThat(cell.Colour.H).IsEqualApprox(0.998f + 28.0f / 360 - 1, 0.0001f);
+
+        cell.Morphology = new MorphologySettings(-80, 0, 0);
+        AssertThat(cell.GetVisualScale().X / Constants.BACTERIA_CELL_SCALE).IsEqual(vertical.Z);
+        species.ColonySize = 5;
+        cell.ApplyAppearanceSample(species, 0x7FFF7F00);
+        AssertThat(cell.GetVisualScale().X / Constants.BACTERIA_CELL_SCALE).IsLess(1.03f);
+
+        species.ColonySize = 1;
+        species.Colour = Color.FromHsv(0.002f, 0.6f, 0.9f, 0.7f);
+        cell.ApplyAppearanceSample(species, 0xFF00FF00);
+        var smallest = cell.GetVisualScale() / Constants.BACTERIA_CELL_SCALE;
+        AssertThat(smallest.IsEqualApprox(Vector3.One * 0.65f)).IsTrue();
+        AssertThat(cell.Colour.H).IsEqualApprox(1 + 0.002f - 28.0f / 360, 0.0001f);
+        cell.ApplyAppearanceSample(species, 0x00008000);
+        AssertThat(cell.GetVisualScale().X / Constants.BACTERIA_CELL_SCALE).IsEqualApprox(0.90f, 0.00001f);
+        cell.ApplyAppearanceSample(species, 0);
+        AssertThat(cell.GetVisualScale().X / Constants.BACTERIA_CELL_SCALE).IsEqualApprox(1.10f, 0.00001f);
+    }
+
+    [TestCase(35, true)]
+    [TestCase(-35, true)]
+    [TestCase(0, false)]
+    public void CollisionHullMatchesBothRenderedAxesWithoutChangingUptakeOrMass(int elongation, bool bacteria)
+    {
+        using var simulation = new MicrobeWorldSimulation();
+        simulation.ResolveNodeReferences();
+        var species = new MicrobeSpecies(2, "Test", "outline");
+        GameWorld.SetInitialSpeciesProperties(species, new(), new());
+        species.IsBacteria = bacteria;
+        species.Morphology = new MorphologySettings(elongation, 0, 0);
+        species.OnEdited();
+
+        SpawnHelpers.SpawnMicrobe(simulation, new DummyMicrobeSpawnEnvironment(), species,
+            Vector3.Zero, true, GameteType.All);
+        simulation.ProcessDelaySpawnedEntitiesImmediately();
+        var world = simulation.EntitySystem;
+        var cells = new List<Entity>();
+        world.Query(new QueryDescription().WithAll<CellProperties>(), cells.Add);
+        var entity = cells[0];
+        var data = MembraneComputationHelpers.GetOrComputeMembraneShape(species.Organelles.Organelles,
+            species.MembraneType, bacteria, species.Morphology);
+        var membrane = new Membrane { MembraneData = data };
+        using var components = new OrganelleComponentFetchSystem(world);
+        using var shapes = new MicrobePhysicsCreationAndSizeSystem(world);
+        using var physics = PhysicalWorld.Create();
+        var hits = new PhysicsRayWithUserData[4];
+        try
+        {
+            ref var cell = ref entity.Get<CellProperties>();
+            cell.CreatedMembrane = membrane;
+            components.Update(0.01f);
+            float referenceMass = 0;
+            float referenceUptake = 0;
+            PhysicsShape? original = null;
+            foreach (uint sample in new uint[] { 255, 0x00FF7F00, 0x00FFFF00, 255 })
+            {
+                cell.ApplyAppearanceSample(species, sample);
+                cell.ShapeCreated = false;
+                shapes.Update(0.01f);
+                AssertThat(cell.ShapeCreated).IsTrue();
+                var shape = entity.Get<PhysicsShapeHolder>().Shape!;
+                ref var absorber = ref entity.Get<CompoundAbsorber>();
+                if (original == null)
+                {
+                    original = shape;
+                    referenceMass = shape.GetMass();
+                    referenceUptake = absorber.AbsorbRadius;
+                }
+
+                AssertThat(ReferenceEquals(original, shape)).IsEqual(cell.AppearanceSample == 0);
+                AssertThat(shape.GetMass() / referenceMass).IsEqualApprox(1.0f, 0.005f);
+                AssertThat(absorber.AbsorbRadius).IsEqual(referenceUptake);
+                AssertThat(ReferenceEquals(absorber.Hydrodynamics, data.Hydrodynamics)).IsTrue();
+                var body = physics.CreateStaticBody(shape, Vector3.Zero, Quaternion.Identity);
+                try
+                {
+                    // Compare Jolt's first contact to the mesh projected onto each local axis.
+                    var scale = cell.GetVisualScale();
+                    foreach (var axis in new[] { Vector3.Right, Vector3.Back })
+                    {
+                        float extent = 0;
+                        foreach (var point in data.Vertices2D.AsSpan(0, data.VertexCount))
+                            extent = Math.Max(extent, point.X * scale.X * axis.X + point.Y * scale.Z * axis.Z);
+
+                        int count = physics.CastRayGetAllHits(axis * 10, -axis * 10, hits);
+                        AssertThat(count).IsEqual(1);
+                        AssertThat(10 * (1 - hits[0].HitFraction)).IsEqualApprox(extent, 0.02f);
+                    }
+                }
+                finally
+                {
+                    physics.DestroyBody(body);
+                }
+            }
+        }
+        finally
+        {
+            membrane.Free();
+        }
+    }
+
+    [TestCase]
+    public void VisualStretchRotatesWithTheCell()
+    {
+        using var world = ThriveWorld.Create();
+        using var system = new SpatialPositionSystem(world);
+        var node = new Node3D();
+        try
+        {
+            var rotation = new Quaternion(Vector3.Up, MathF.PI / 4);
+            var scale = new Vector3(0.96f, 1, 1.08f);
+            world.Create(new WorldPosition(Vector3.Right, rotation),
+                new SpatialInstance { GraphicalInstance = node, VisualScale = scale, ApplyVisualScale = true });
+            system.Update(0.01f);
+            var basis = node.Transform.Basis;
+            AssertThat(basis.X.IsEqualApprox(rotation * Vector3.Right * scale.X)).IsTrue();
+            AssertThat(basis.Z.IsEqualApprox(rotation * Vector3.Back * scale.Z)).IsTrue();
+        }
+        finally
+        {
+            node.Free();
+        }
+    }
+
+    [TestCase]
     public void EmptyWaterStaysSampledAcrossSavingAndLoading()
     {
         using var world = new MicrobeWorldSimulation();
@@ -147,6 +361,7 @@ public class DensitySpawningTests
         var environment = new DummyMicrobeSpawnEnvironment();
         world.SpawnSystem.AddSpawnType(new MicrobeSpawner(species, environment), 0, Constants.MICROBE_SPAWN_RADIUS);
         world.SpawnSystem.Update(1);
+        world.NextAppearanceSample(101);
 
         var manager = new ThriveArchiveManager();
         using var data = new MemoryStream();
@@ -161,6 +376,7 @@ public class DensitySpawningTests
         using var loaded = ((ISArchiveReader)reader).ReadObject<MicrobeWorldSimulation>();
         manager.OnFinishRead(reader);
 
+        AssertThat(loaded.NextAppearanceSample(101)).IsEqual(world.NextAppearanceSample(101));
         loaded.SpawnSystem.AddSpawnType(new MicrobeSpawner(species, environment), 5, Constants.MICROBE_SPAWN_RADIUS);
         loaded.SpawnSystem.Update(1);
         loaded.ProcessDelaySpawnedEntitiesImmediately();

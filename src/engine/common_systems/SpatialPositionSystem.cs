@@ -32,8 +32,12 @@ public partial class SpatialPositionSystem : BaseSystem<World, float>
 
         if (spatial.ApplyVisualScale)
         {
-            spatial.GraphicalInstance.Transform =
-                new Transform3D(new Basis(position.Rotation).Scaled(spatial.VisualScale), position.Position);
+            // Scale the local axes so an elongated cell keeps its shape as it turns.
+            var basis = new Basis(position.Rotation);
+            basis.X *= spatial.VisualScale.X;
+            basis.Y *= spatial.VisualScale.Y;
+            basis.Z *= spatial.VisualScale.Z;
+            spatial.GraphicalInstance.Transform = new Transform3D(basis, position.Position);
         }
         else
         {

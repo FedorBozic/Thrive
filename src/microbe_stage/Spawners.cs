@@ -669,7 +669,8 @@ public static class SpawnHelpers
         bool giveInitialCompounds = true, Random? random = null)
     {
         return SpawnMicrobeWithoutFinalizing(worldSimulation, spawnEnvironment, species, location, aiControlled,
-            multicellularData, recorder, out entity, out _, multicellularSpawnState, sex, giveInitialCompounds, random);
+            multicellularData, recorder, out entity, out _, out _, multicellularSpawnState, sex, giveInitialCompounds,
+            random);
     }
 
     /// <summary>
@@ -679,6 +680,22 @@ public static class SpawnHelpers
         IMicrobeSpawnEnvironment spawnEnvironment, Species species,
         Vector3 location, bool aiControlled, (CellType? MulticellularCellType, int CellBodyPlanIndex) multicellularData,
         CommandBuffer recorder, out Entity entity, out CompoundBag compoundBag,
+        MulticellularSpawnState multicellularSpawnState, GameteType sex,
+        bool giveInitialCompounds = true, Random? random = null)
+    {
+        return SpawnMicrobeWithoutFinalizing(worldSimulation, spawnEnvironment, species, location, aiControlled,
+            multicellularData, recorder, out entity, out compoundBag, out _, multicellularSpawnState, sex,
+            giveInitialCompounds, random);
+    }
+
+    /// <summary>
+    ///   Exposes the initialized compound bag and adult visual scale so division can fill the bag and animate
+    ///   growth before the daughter is finalized.
+    /// </summary>
+    public static float SpawnMicrobeWithoutFinalizing(IWorldSimulation worldSimulation,
+        IMicrobeSpawnEnvironment spawnEnvironment, Species species,
+        Vector3 location, bool aiControlled, (CellType? MulticellularCellType, int CellBodyPlanIndex) multicellularData,
+        CommandBuffer recorder, out Entity entity, out CompoundBag compoundBag, out Vector3 visualScale,
         MulticellularSpawnState multicellularSpawnState, GameteType sex,
         bool giveInitialCompounds = true, Random? random = null)
     {
@@ -746,7 +763,6 @@ public static class SpawnHelpers
 
         // Base species-based data initialization
         ICellDefinition usedCellDefinition;
-        MembraneType membraneType;
 
         MulticellularSpecies? multicellularSpecies = species as MulticellularSpecies;
 
@@ -821,10 +837,6 @@ public static class SpawnHelpers
                     GD.PrintErr("Could not read body plan for spawned cell, cavity status will be unknown: ", e);
                     usedCellDefinition = resolvedCellType;
                 }
-
-                var properties = new CellProperties(usedCellDefinition);
-                membraneType = properties.MembraneType;
-                recorder.Set(entity, properties);
 
                 if (isGameteSpawn)
                 {
@@ -911,9 +923,6 @@ public static class SpawnHelpers
                 setMulticellularGrowth = true;
 
                 usedCellDefinition = resolvedCellType;
-                var properties = new CellProperties(usedCellDefinition);
-                membraneType = properties.MembraneType;
-                recorder.Set(entity, properties);
 
                 if (multicellularGrowth.IsASpore)
                 {
@@ -962,9 +971,6 @@ public static class SpawnHelpers
             });
 
             usedCellDefinition = microbeSpecies;
-            var properties = new CellProperties(microbeSpecies);
-            membraneType = properties.MembraneType;
-            recorder.Set(entity, properties);
 
             // No cells to be adjacent to, so total specialization = cell type specialization
             totalSpecializationBonus = usedCellDefinition.CellTypeSpecializationBonus;
@@ -986,6 +992,16 @@ public static class SpawnHelpers
             throw new NotSupportedException("Unknown species type to spawn a microbe from");
         }
 
+        var properties = new CellProperties(usedCellDefinition);
+
+        // Preview worlds also request AI cells. Keep those and the controlled cell at the reference form.
+        if (aiControlled && species is MicrobeSpecies resident && worldSimulation is MicrobeWorldSimulation liveWorld)
+        {
+            var sample = liveWorld.NextAppearanceSample(spawnEnvironment.WorldSettings.Seed);
+            properties.ApplyAppearanceSample(resident, sample);
+        }
+
+        recorder.Set(entity, properties);
         int organelleCount;
 
         // Initialize organelles for the cell type
@@ -1017,7 +1033,8 @@ public static class SpawnHelpers
 
             var engulfable = new Engulfable(PhagocytosisPhase.None, Entity.Null)
             {
-                RequisiteEnzymeToDigest = SimulationParameters.Instance.GetEnzyme(membraneType.DissolverEnzyme),
+                RequisiteEnzymeToDigest =
+                    SimulationParameters.Instance.GetEnzyme(properties.MembraneType.DissolverEnzyme),
             };
 
             var engulfer = default(Engulfer);
@@ -1055,11 +1072,10 @@ public static class SpawnHelpers
         recorder.Set(entity, new ReproductionStatus(species.BaseReproductionCost));
 
         // Visuals
-        var scale = usedCellDefinition.IsBacteria ? Vector3.One * Constants.BACTERIA_CELL_SCALE : Vector3.One;
-
+        visualScale = properties.GetVisualScale();
         recorder.Set(entity, new SpatialInstance
         {
-            VisualScale = scale,
+            VisualScale = visualScale,
 
             // Microbes must always apply visual scale for them to work correctly
             ApplyVisualScale = true,
@@ -1069,7 +1085,7 @@ public static class SpawnHelpers
 
         recorder.Set<EntityMaterial>(entity);
 
-        recorder.Set(entity, new ColourAnimation(Membrane.MembraneTintFromSpeciesColour(usedCellDefinition.Colour))
+        recorder.Set(entity, new ColourAnimation(Membrane.MembraneTintFromSpeciesColour(properties.Colour))
         {
             AnimateOnlyFirstMaterial = true,
         });

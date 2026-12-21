@@ -11,7 +11,7 @@ The first presentation pass after Integration 1 treats each `MicrobeSpecies` as 
 related microbes. One cell design represents the group. **Clade Primum** has the editable
 name **Primum** and retains **Primum thrivium** as its internal representative. Its cells/µL
 already cover the whole clade. A count of clades in a vent says nothing about the number of
-species within each one. There is no extra abundance multiplier or simulated variation.
+species within each one. There is no extra abundance multiplier.
 
 Use `Species.GetDisplayName` for player-facing clade labels. Keep the representative name
 for identity, fossil lookup, and lab records, including links in predation source descriptions.
@@ -24,6 +24,29 @@ The four [master comparison worlds](../verification.md#merging-integration-1-int
 matched all 44 biological snapshots after the naming change. An offline check of their
 157 distinct binomials found 157 distinct clade names, including the founder. Of the other
 156 names, 142 ended in -a. Other worlds can have duplicate names, so use IDs for selection.
+
+### Visible variation within a clade
+
+Each AI microbe born in the play area, including a daughter cell, has an independent
+82/256 chance (about 32%) of looking different from the reference cell. This threshold
+illustrates the fraction outside one standard deviation of a normal distribution. It is a
+visual tuning choice. Actual variability depends on the organism and growth conditions.
+[Bacterial size measurements](https://jun.ucsd.edu/files/publications/Sizecontrol_CurrBiol.pdf#page=14)
+motivate allowing rods more variation in length than in width.
+
+[CellProperties](../../../src/microbe_stage/components/CellProperties.cs) scales variants
+10–35% larger or smaller, then increases their length-to-width ratio by up to 30%.
+Stretching one axis and compressing the other by reciprocal factors keeps the projected
+area fixed during the shape change. The combined effects can make a cell look up to 54%
+longer than the clade reference. Bacterial colonies stay within 3% to keep joints aligned.
+Half of the variants also shift hue by 3–28 degrees while keeping saturation and brightness.
+The controlled cell, editor previews and multicellular cell types keep their reference form.
+
+The world seed and a separate birth counter determine the sample. Saves retain the counter
+and each cell's appearance. Cells from older saves keep the reference form. Individual
+variation affects [physical contact](cellular_biology.md#individual-contact-shapes) in the
+play area. Inheritance, uptake, metabolism, population accounting and Auto-Evo continue
+to use the clade design.
 
 ## Resource flow
 

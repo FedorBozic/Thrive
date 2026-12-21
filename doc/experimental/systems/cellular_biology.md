@@ -15,6 +15,20 @@ organelle templates and coordinates. Adding a protein system must not enlarge th
   Rupture leaves a fading husk, escaping material and physical organelles that can be scavenged.
   Account for this material alongside [organic recycling](population_and_ecology.md).
 
+## Individual contact shapes
+
+For [variation within a clade](population_and_ecology.md#visible-variation-within-a-clade),
+rendering and Jolt share the cell's adult scale. Apply it to a private copy of the collision
+vertices in [shape creation](../../../src/microbe_stage/systems/MicrobePhysicsCreationAndSizeSystem.cs).
+Keep the cached membrane, absorption radius, hydrodynamics and resource costs at clade scale.
+The hull has fixed thickness, so dividing density by the footprint area multiplier preserves
+mass. Compound bodies use each member's scale. Flexible rods retain the existing overlapping
+discs, sized and spaced along the scaled outline.
+
+Contact distance, clearance after division and placement during engulfment can change.
+Engulfment eligibility and capacity use the clade's biological size. Membrane ripples,
+growth animations and the temporary shrinking of an ingested cell are visual effects.
+
 ## Groups
 
 Wild bacterial chains, segmented filaments and compact rosettes use living members joined by flexible

@@ -14,6 +14,7 @@ using World = Arch.Core.World;
 ///   Creates physics bodies for entities that have a shape defined for them. Also handles deleting unused bodies.
 /// </summary>
 [ReadsComponent(typeof(PhysicsShapeHolder))]
+[ReadsComponent(typeof(CellProperties))]
 [ReadsComponent(typeof(WorldPosition))]
 [RunsBefore(typeof(PhysicsUpdateAndPositionSystem))]
 [RuntimeCost(2)]

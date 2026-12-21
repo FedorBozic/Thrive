@@ -370,10 +370,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
                 "to do something wrong");
         }
 
-        float radius = engulferCellProperties.CreatedMembrane.EncompassingCircleRadius;
-
-        if (engulferCellProperties.IsBacteria)
-            radius *= Constants.BACTERIA_CELL_SCALE;
+        float radius = engulferCellProperties.GetContactRadius();
 
         // TODO: check that the positioning and animating make sense here, it should as this is only used for
         // recursively engulfed objects that should already be inside the engulfer, but re-checking this
@@ -450,10 +447,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
             if (targetCellProperties.CreatedMembrane == null)
                 return false;
 
-            targetRadius = targetCellProperties.CreatedMembrane.EncompassingCircleRadius;
-
-            if (targetCellProperties.IsBacteria)
-                targetRadius *= Constants.BACTERIA_CELL_SCALE;
+            targetRadius = targetCellProperties.GetContactRadius();
         }
         else if (targetEntity.Has<EntityRadiusInfo>())
         {
@@ -497,13 +491,10 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         relativePosition =
             engulferPosition.Rotation.Inverse() * (targetEntityPosition.Position - engulferPosition.Position);
 
-        var nearestPointOfMembraneToTarget =
-            engulferCellProperties.CreatedMembrane!.GetVectorTowardsNearestPointOfMembrane(relativePosition.X,
-                relativePosition.Z);
-
-        // The point nearest to the membrane calculation doesn't take being bacteria into account
-        if (engulferCellProperties.IsBacteria)
-            nearestPointOfMembraneToTarget *= Constants.BACTERIA_CELL_SCALE;
+        // Query the clade outline in mesh coordinates, then return to the individual cell's dimensions.
+        var scale = engulferCellProperties.GetVisualScale();
+        var nearestPointOfMembraneToTarget = scale * engulferCellProperties.CreatedMembrane!
+            .GetVectorTowardsNearestPointOfMembrane(relativePosition.X / scale.X, relativePosition.Z / scale.Z);
 
         // From the calculated nearest point of membrane above we then linearly interpolate it by the engulfed's
         // normalized radius to this cell's center in order to "shrink" the point relative to this cell's origin.
@@ -798,7 +789,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
 
             // TODO: should we precalculate the radii and relative vectors just once rather than doing so for
             // each point?
-            float radius = member.Get<CellProperties>().Radius;
+            float radius = member.Get<CellProperties>().GetContactRadius();
 
             // Membrane not ready yet
             if (radius <= 0)
@@ -1456,10 +1447,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
             return false;
         }
 
-        float radius = engulferCellProperties.CreatedMembrane.EncompassingCircleRadius;
-
-        if (engulferCellProperties.IsBacteria)
-            radius *= Constants.BACTERIA_CELL_SCALE;
+        float radius = engulferCellProperties.GetContactRadius();
 
         // Steal this cell from a colony if it is in a colony currently
         // Preserve the attached component so it can be retargeted below.
@@ -1653,7 +1641,8 @@ public partial class EngulfingSystem : BaseSystem<World, float>
 
         // TODO: being dead should probably override the following two if checks
         // Need to skip until the engulfer's membrane is ready
-        if (engulferCellProperties.CreatedMembrane == null)
+        var membrane = engulferCellProperties.CreatedMembrane;
+        if (membrane == null)
         {
             GD.PrintErr("Skipping ejecting engulfable as the engulfer doesn't have membrane ready yet");
             return;
@@ -1691,12 +1680,9 @@ public partial class EngulfingSystem : BaseSystem<World, float>
             exit = Hex.AxialToCartesian(new Hex(0, 1));
         }
 
+        var scale = engulferCellProperties.GetVisualScale();
         var nearestPointOfMembraneToTarget =
-            engulferCellProperties.CreatedMembrane.GetVectorTowardsNearestPointOfMembrane(exit.X, exit.Z);
-
-        // The point nearest to the membrane calculation doesn't take being bacteria into account
-        if (engulferCellProperties.IsBacteria)
-            nearestPointOfMembraneToTarget *= Constants.BACTERIA_CELL_SCALE;
+            scale * membrane.GetVectorTowardsNearestPointOfMembrane(exit.X / scale.X, exit.Z / scale.Z);
 
         // If the animation is missing then for simplicity we just eject immediately or if the attached to
         // component is missing even though it should be always there
@@ -1726,7 +1712,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         // immediately eject it without animation.
         // TODO: Asses performance cost in massive cells (of the membrane Contains)?
         if (engulferDead ||
-            !engulferCellProperties.CreatedMembrane.Contains(relativePosition.X, relativePosition.Z))
+            !membrane.Contains(relativePosition.X / scale.X, relativePosition.Z / scale.Z))
         {
             // TODO: this method is untested as I didn't find a way to trigger this when testing dead cells ejecting
             // things properly -hhyyrylainen

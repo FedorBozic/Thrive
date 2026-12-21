@@ -1,6 +1,7 @@
 ﻿namespace Systems;
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -45,8 +46,8 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
     private readonly ThreadLocal<List<(PhysicsShape Shape, Vector3 Position, Quaternion Rotation)>>
         temporaryCombinedShapeData = new(() => new List<(PhysicsShape Shape, Vector3 Position, Quaternion Rotation)>());
 
-    private readonly ThreadLocal<List<(Membrane Membrane, bool Bacteria)>> temporaryColonyMemberMembranes =
-        new(() => new List<(Membrane Membrane, bool Bacteria)>());
+    private readonly ThreadLocal<List<Membrane>> temporaryColonyMemberMembranes =
+        new(() => new List<Membrane>());
 
     private readonly
         ThreadLocal<List<(Entity Entity, OrganelleLayout<PlacedOrganelle> Organelles, Vector3 ExtraOffset,
@@ -89,6 +90,35 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         }
     }
 
+    /// <summary>
+    ///   Variants share the clade membrane mesh. Their individual hulls are rarely reused, so keep
+    ///   those out of the shared shape cache.
+    /// </summary>
+    private static PhysicsShape CreateCellShape(Vector2[] vertices, int count, float density,
+        ref CellProperties cell)
+    {
+        if (cell.AppearanceSample == 0)
+            return PhysicsShape.GetOrCreateMicrobeShape(vertices, count, density, cell.IsBacteria);
+
+        var scale = cell.GetVisualScale();
+        float baseScale = cell.IsBacteria ? Constants.BACTERIA_CELL_SCALE : 1;
+        var points = ArrayPool<JVecF3>.Shared.Rent(count);
+        try
+        {
+            for (int i = 0; i < count; ++i)
+                points[i] = new JVecF3(vertices[i].X * scale.X, 0, vertices[i].Y * scale.Z);
+
+            // Jolt extrudes the footprint to a fixed thickness. Preserve mass and hence acceleration
+            // by compensating for the change in area. The points already include bacterial scale.
+            float adjustedDensity = density * (baseScale * baseScale) / (scale.X * scale.Z);
+            return PhysicsShape.CreateMicrobeShape(points.AsSpan(0, count), adjustedDensity, false);
+        }
+        finally
+        {
+            ArrayPool<JVecF3>.Shared.Return(points);
+        }
+    }
+
     [Query]
     [None<AttachedToEntity>]
     [All<MicrobePhysicsExtraData, OrganelleContainer>]
@@ -118,7 +148,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         // This uses this fetch approach as it is very rare that microbes need shapes created
         ref var extraData = ref entity.Get<MicrobePhysicsExtraData>();
 
-        List<(Membrane Membrane, bool Bacteria)>? colonyMembranes = null;
+        List<Membrane>? colonyMembranes = null;
 
         // This catch is here in the very unlikely case that the membrane would throw an exception (due to being
         // disposed if a microbe was deleted before it got a physics body initialized for it)
@@ -174,7 +204,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                     UpdateNonPhysicsSizeData(member, memberProperties.CreatedMembrane!.MembraneData,
                         ref memberProperties);
 
-                    colonyMembranes.Add((memberProperties.CreatedMembrane!, memberProperties.IsBacteria));
+                    colonyMembranes.Add(memberProperties.CreatedMembrane!);
                 }
 
                 requiresCompoundShape = true;
@@ -274,9 +304,8 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
     {
         UpdateRotationRate(ref organelles, specializationFactor.TotalSpecializationBonus, ref cellProperties);
 
-        var shape = PhysicsShape.GetOrCreateMicrobeShape(membraneVertices, vertexCount,
-            MicrobeInternalCalculations.CalculateAverageDensity(organelles.Organelles!),
-            cellProperties.IsBacteria);
+        var shape = CreateCellShape(membraneVertices, vertexCount,
+            MicrobeInternalCalculations.CalculateAverageDensity(organelles.Organelles!), ref cellProperties);
 
         ++extraData.MicrobeShapesCount;
         ++extraData.TotalShapeCount;
@@ -287,12 +316,11 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
     }
 
     private PhysicsShape CreateColonyMemberBaseShape(ref MicrobePhysicsExtraData extraData,
-        ref OrganelleContainer organelles, Membrane membrane, bool isBacteria)
+        ref OrganelleContainer organelles, Membrane membrane, ref CellProperties cellProperties)
     {
         var data = membrane.MembraneData;
-        var shape = PhysicsShape.GetOrCreateMicrobeShape(data.Vertices2D, data.VertexCount,
-            MicrobeInternalCalculations.CalculateAverageDensity(organelles.Organelles!),
-            isBacteria);
+        var shape = CreateCellShape(data.Vertices2D, data.VertexCount,
+            MicrobeInternalCalculations.CalculateAverageDensity(organelles.Organelles!), ref cellProperties);
 
         // Rotation rate doesn't need to be updated as the microbe, if ever ejected, will create its own shape
         // Colony rotation calculation uses the organelles directly to calculate the rotation.
@@ -309,7 +337,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
             Quaternion Rotation)> combinedData,
         List<(Entity Entity, OrganelleLayout<PlacedOrganelle> Organelles, Vector3 ExtraOffset,
             Quaternion ExtraRotation)>? memberOrganelles, Vector2[] membraneVertices, int vertexCount,
-        List<(Membrane Membrane, bool Bacteria)>? colonyMembranes,
+        List<Membrane>? colonyMembranes,
         List<FilamentPhysics.Pilus>? filamentPili = null, FilamentPhysics.ColonyLayout? colonyLinks = null)
     {
         UpdateRotationRate(ref organelles, specializationFactor.TotalSpecializationBonus, ref cellProperties);
@@ -361,18 +389,17 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
 
                 // Rarely, it seems that colony leader is not first in the list of members
                 Membrane? membrane;
-                bool isBacteria;
                 if (i == 0)
                 {
                     GD.PrintErr("Colony leader not in first position as is assumed, using potentially wrong " +
                         "membrane");
-                    (membrane, isBacteria) = colonyMembranes[0];
+                    membrane = colonyMembranes[0];
                 }
                 else
                 {
                     // The -1 is here as the membrane list excludes the lead cell (which is in the first position in
                     // members)
-                    (membrane, isBacteria) = colonyMembranes[i - 1];
+                    membrane = colonyMembranes[i - 1];
                 }
 
                 ref var currentMemberOrganelles = ref member.Get<OrganelleContainer>();
@@ -396,7 +423,8 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                     attached.RelativeRotation));
 
                 combinedData.Add((
-                    CreateColonyMemberBaseShape(ref extraData, ref currentMemberOrganelles, membrane, isBacteria),
+                    CreateColonyMemberBaseShape(ref extraData, ref currentMemberOrganelles, membrane,
+                        ref member.Get<CellProperties>()),
                     relativePosition, attached.RelativeRotation));
             }
         }
@@ -517,12 +545,32 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         var (position, orientation) =
             placedOrganelle.CalculatePhysicsExternalTransform(externalPosition, rotation, physicsScale);
 
-        filamentPili?.Add(new FilamentPhysics.Pilus(prokaryoticPilus.Value, externalPosition, position, orientation));
+        PhysicsShape shape;
+        if (cellProperties.AppearanceSample == 0)
+        {
+            shape = cellProperties.IsBacteria ? prokaryoticPilus.Value : eukaryoticPilus.Value;
+        }
+        else
+        {
+            // A diagonal pilus changes direction under nonuniform scale. Fit the cylinder along the
+            // transformed shaft, with its radius measured perpendicular to it in the play plane.
+            var relative = cellProperties.GetVisualScale() / physicsScale;
+            var axis = orientation * Vector3.Up;
+            var scaledAxis = axis * relative;
+            float lengthScale = scaledAxis.Length();
+            float widthScale = relative.X * relative.Z / lengthScale;
+            position *= relative;
+            orientation = new Quaternion(axis.Normalized(), scaledAxis.Normalized()) * orientation;
+            float size = Constants.PILUS_PHYSICS_SIZE * physicsScale;
+            shape = PhysicsShape.CreateCylinder(size * 0.5f * lengthScale, size / 9 * widthScale,
+                pilusDensity / (lengthScale * widthScale * widthScale));
+        }
+
+        filamentPili?.Add(new FilamentPhysics.Pilus(shape, externalPosition, position, orientation));
         ++extraData.PilusCount;
         ++extraData.TotalShapeCount;
 
-        return (cellProperties.IsBacteria ? prokaryoticPilus.Value : eukaryoticPilus.Value,
-            extraRotation * position + extraOffset, extraRotation * orientation);
+        return (shape, extraRotation * position + extraOffset, extraRotation * orientation);
     }
 
     /// <summary>

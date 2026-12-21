@@ -171,30 +171,13 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
             // Check scale is applied properly (but only if not attached as being attached can mean engulfment and at
             // that time the scale can be modified)
-            if (!entity.Has<AttachedToEntity>())
+            if (!entity.Has<AttachedToEntity>() &&
+                (!spatialInstance.ApplyVisualScale || spatialInstance.VisualScale != cellProperties.GetVisualScale()))
             {
-                if (cellProperties.IsBacteria)
-                {
-                    if (!spatialInstance.ApplyVisualScale ||
-                        spatialInstance.VisualScale != Vector3.One * Constants.BACTERIA_CELL_SCALE)
-                    {
-                        GD.PrintErr("Microbe spatial component doesn't have scale correctly set for bacteria");
+                GD.PrintErr("Microbe spatial component doesn't match the cell's visual scale");
 
-                        if (Debugger.IsAttached)
-                            Debugger.Break();
-                    }
-                }
-                else
-                {
-                    if (spatialInstance.ApplyVisualScale &&
-                        spatialInstance.VisualScale != Vector3.One)
-                    {
-                        GD.PrintErr("Microbe spatial component doesn't have scale correctly set for eukaryote");
-
-                        if (Debugger.IsAttached)
-                            Debugger.Break();
-                    }
-                }
+                if (Debugger.IsAttached)
+                    Debugger.Break();
             }
 #endif
 

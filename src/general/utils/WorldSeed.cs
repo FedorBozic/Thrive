@@ -20,6 +20,7 @@ public static class WorldSeed
         OrganicFragments = 6,
         DissolvedOrganics = 7,
         SulfideSources = 8,
+        MicrobeAppearance = 9,
     }
 
     /// <summary>

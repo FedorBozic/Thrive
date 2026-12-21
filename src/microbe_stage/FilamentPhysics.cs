@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Arch.Core;
+using Arch.Core.Extensions;
+using Components;
 using Godot;
 
 /// <summary>
@@ -18,6 +20,7 @@ public sealed class FilamentPhysics
     private readonly BacterialHydrodynamics? shape;
     private readonly FilamentMotion? muscle;
     private readonly Vector3 axisLocal;
+    private readonly Vector3 cellScale = Vector3.One;
     private readonly Vector3[] positions;
     private readonly Vector3[] freePositions;
     private readonly Vector3[] velocities;
@@ -38,19 +41,22 @@ public sealed class FilamentPhysics
         this.root = root;
         this.flexibility = flexibility;
         shape = data.Hydrodynamics!;
-        axisLocal = shape.Axis;
+        cellScale = owner.Has<CellProperties>() ?
+            owner.Get<CellProperties>().GetVisualScale() : Vector3.One * Constants.BACTERIA_CELL_SCALE;
+        var scaledAxis = shape.Axis * cellScale;
+        axisLocal = scaledAxis.Normalized();
         muscle = new FilamentMotion(shape, owner.Id * 0.31f);
         PhysicalWorld.OnCollisionFilterCallback filter = AllowCollision;
         bool detached = root.IsDetached;
 
         // Fit a row of overlapping discs along the major axis. Preserve the original mass including
         // the overlap, so a change in link count does not change straight-line acceleration.
-        const float scale = Constants.BACTERIA_CELL_SCALE;
-        float halfLength = scale / shape.FilamentFrame.W;
+        float lengthScale = scaledAxis.Length();
+        float halfLength = lengthScale / shape.FilamentFrame.W;
         float halfWidth = 0;
-        var side = new Vector2(-axisLocal.Z, axisLocal.X);
+        var side = new Vector2(-axisLocal.Z * cellScale.X, axisLocal.X * cellScale.Z);
         foreach (var point in data.Vertices2D.AsSpan(0, data.VertexCount))
-            halfWidth = Math.Max(halfWidth, Math.Abs(point.Dot(side)) * scale);
+            halfWidth = Math.Max(halfWidth, Math.Abs(point.Dot(side)));
 
         float radius = Math.Max(halfWidth, halfLength / 11);
         middle = Math.Clamp((int)MathF.Ceiling((halfLength - radius) / (radius * 1.25f)), 2, MaxLinks / 2);
@@ -61,7 +67,7 @@ public sealed class FilamentPhysics
         freePositions = new Vector3[count];
         velocities = new Vector3[count];
         mobility = new float[count];
-        LinkScale = scale / spacing;
+        LinkScale = lengthScale / spacing;
         Offsets[0] = new Vector4(0, 0, LinkScale, middle);
 
         var (origin, rotation) = world.ReadBodyPosition(root);
@@ -163,7 +169,8 @@ public sealed class FilamentPhysics
 
     public Transform3D Deform(Transform3D rest)
     {
-        var axis = axisLocal;
+        // The shader bends the shared mesh before its parent applies the individual cell scale.
+        var axis = shape?.Axis ?? axisLocal;
         var side = new Vector3(-axis.Z, 0, axis.X);
         float along = rest.Origin.Dot(axis);
         float index = along * LinkScale + middle;
@@ -195,9 +202,12 @@ public sealed class FilamentPhysics
     {
         // Use exactly the rigid frame of the supporting link, including extrapolation past the poles.
         int index = NearestLink(rest.Origin);
-        var center = axisLocal * ((index - middle) / LinkScale);
+        var center = shape!.Axis * ((index - middle) / LinkScale);
         var frame = LinkFrame(index);
-        return new Transform3D(frame.Basis * rest.Basis, frame * (rest.Origin - center));
+
+        // Convert the rigid link rotation back into mesh coordinates under nonuniform parent scale.
+        var rotation = Basis.FromScale(Vector3.One / cellScale) * frame.Basis * Basis.FromScale(cellScale);
+        return new Transform3D(rotation * rest.Basis, frame.Origin + rotation * (rest.Origin - center));
     }
 
     internal uint[] MemberIndices(int index)
@@ -362,8 +372,8 @@ public sealed class FilamentPhysics
                 continue;
             }
 
-            var offset = inverse * (positions[i] - positions[middle]) / Constants.BACTERIA_CELL_SCALE -
-                axisLocal * ((i - middle) / LinkScale);
+            var offset = inverse * (positions[i] - positions[middle]) / cellScale -
+                shape!.Axis * ((i - middle) / LinkScale);
             Offsets[i] = new Vector4(offset.X, offset.Z, LinkScale, middle);
         }
 
@@ -417,7 +427,7 @@ public sealed class FilamentPhysics
 
     private int NearestLink(Vector3 anchor)
     {
-        return Math.Clamp(middle + (int)MathF.Round(anchor.Dot(axisLocal) * LinkScale), 0, Bodies.Length - 1);
+        return Math.Clamp(middle + (int)MathF.Round(anchor.Dot(shape!.Axis) * LinkScale), 0, Bodies.Length - 1);
     }
 
     private Transform3D LinkFrame(int index)
@@ -425,7 +435,9 @@ public sealed class FilamentPhysics
         if (index == middle)
             return Transform3D.Identity;
 
-        return Deform(new Transform3D(Basis.Identity, axisLocal * ((index - middle) / LinkScale)));
+        var frame = Deform(new Transform3D(Basis.Identity, shape!.Axis * ((index - middle) / LinkScale)));
+        var tangent = ((frame.Basis * shape.Axis) * cellScale).Normalized();
+        return new Transform3D(new Basis(new Quaternion(axisLocal, tangent)), frame.Origin);
     }
 
     private PhysicsShape? CreateLinkShape(int index, PhysicsShape disc, IReadOnlyList<Pilus> pili)
