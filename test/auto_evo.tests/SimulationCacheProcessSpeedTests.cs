@@ -120,7 +120,7 @@ public class SimulationCacheProcessSpeedTests
     }
 
     [TestCase]
-    public void IronPhotosystemDevelopmentChangesThroughputWithoutChangingLightYield()
+    public void IronPhotosystemExpressionChangesThroughputWithoutChangingLightYield()
     {
         var biome = SimulationParameters.Instance.GetBiome("default").Conditions;
         var light = SimulationParameters.GetCompound(Compound.Sunlight);
@@ -129,11 +129,11 @@ public class SimulationCacheProcessSpeedTests
         double efficiency = Photosynthesis.Efficiency(process.Pigment, biome);
         float expected = (float)(process.Outputs[glucose] * efficiency / process.Inputs[light]);
         float previousRate = 0;
-        for (int stage = 1; stage <= OrganelleDevelopment.Mature; ++stage)
+        foreach (float expression in new[] { 0.25f, 0.5f, 1.0f })
         {
             var species = SimulationCacheTestFixtures.CreateMicrobe(1084, "Iron", "single", "cytoplasm",
                 "photoferrotrophy");
-            species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades { Development = stage };
+            species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades { Expression = expression };
             species.OnEdited();
             var cache = SimulationCacheTestFixtures.CreateCache();
             float rate = cache.GetActiveProcessList(species).Single(p => p.Process == process).Rate;
@@ -152,7 +152,7 @@ public class SimulationCacheProcessSpeedTests
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var species = SimulationCacheTestFixtures.CreateMicrobe(1085, "Mixed", "single", "cytoplasm",
             "photoferrotrophy", "chromatophore");
-        species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades { Development = 1, Expression = 0.5f };
+        species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.5f };
         species.OnEdited();
         var cache = SimulationCacheTestFixtures.CreateCache();
         var processes = cache.GetActiveProcessList(species);

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 22:25+0100\n"
+"POT-Creation-Date: 2026-12-21 23:25+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Anelle Lisetter Viktoria Rodin <lisete.rodin@gmail.com>\n"
 "Language-Team: Estonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/et/>\n"
@@ -759,19 +759,7 @@ msgstr ""
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
 
-msgid "BIOCHEMISTRY_DUPLICATE"
-msgstr ""
-
 msgid "BIOCHEMISTRY_HELP"
-msgstr ""
-
-msgid "BIOCHEMISTRY_MATURE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_REFINE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_WAIT"
 msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
@@ -6549,12 +6537,6 @@ msgstr ""
 #, fuzzy
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Nii nagu 99% kõigist kunagi eksisteerinud liikidest, on ka teie liik välja surnud. Teised täidavad teie nišši ja arenevad hästi, kuid see pole teie. Teid unustatakse, ebaõnnestunud evolutsioonikatse."
-
-msgid "PATHWAY_DEVELOPMENT"
-msgstr ""
-
-msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
-msgstr ""
 
 #, fuzzy
 msgid "PATREON_TOOLTIP"

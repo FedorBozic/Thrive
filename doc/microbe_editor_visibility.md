@@ -16,18 +16,16 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   The red × removes the selected copy. It stays hidden for the bacterial cytoplasm
   anchor and the last remaining system.
 - [x] **Uninstalled systems** — **Add New** lists direct additions with their costs and
-  eligible precursor actions. Discovery requirements, nucleus acquisition and
-  endosymbiosis are available here when applicable.
-- [x] **Pathway requirements** — open **Biochemistry** to see the full development tree,
-  including precursors that cannot currently be developed. Each checklist uses the
+  **Develop** for eligible systems. One purchase supplies full activity immediately.
+- [x] **Pathway requirements** — open **Biochemistry** to see the gated systems,
+  including those with unmet requirements. Each checklist uses the
   conditions from the registry. A checked box marks a met condition. The palette
   and grouped tooltips show the same checklist, including alternative routes.
   Moving to a new patch updates the offer before the first acquisition.
-- [x] **Organelle palette** — after acquiring a nucleus, use **Structure → Add New** for
-  the original grouped palette and unlock information. Select an organelle and place
-  it on the grid. For condition-gated organelles, press **Develop** to start the first placement.
-  The icon then places more copies. The development button advances all copies of this type in the cell.
-  Back returns to the installed list without selecting a part.
+- [x] **Organelle palette** — the nucleus and its dependent structures are
+  [temporarily disabled](experimental/systems/cellular_biology.md#organelle-acquisition).
+  For placed parts in prototypes, **Develop** selects the first copy for placement.
+  The icon then places additional copies.
 - [x] **Individual organelles** — expand a grouped row and select the hex coordinates
   to open the original action menu. The grid context menu is still available.
 

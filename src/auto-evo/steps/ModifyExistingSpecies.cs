@@ -104,8 +104,8 @@ public class ModifyExistingSpecies : IRunStep
     private Species? minority;
     private double minoritySupport;
     private bool displacedPhotosystemParent;
-    private bool displacedPrecursorParent;
-    private PopulationAccounting.PhototrophyTrial? precursorTrial;
+    private bool displacedPhototrophParent;
+    private PopulationAccounting.PhototrophyTrial? phototrophyTrial;
     private Miche? miche;
 
     private Step step;
@@ -285,10 +285,10 @@ public class ModifyExistingSpecies : IRunStep
                 if (profile != null && phototroph.Candidate.MutatedSpecies is MicrobeSpecies candidate)
                 {
                     var parent = (MicrobeSpecies)phototroph.Candidate.ParentSpecies;
-                    int stage = Development(candidate, PhototrophicPathway.Iron);
-                    precursorTrial = new PopulationAccounting.PhototrophyTrial(patch.ID, parent, candidate,
-                        false, null, stage, Development(candidate, PhototrophicPathway.Pump), "Absent");
-                    if (stage == 0)
+                    bool iron = HasPathway(candidate, PhototrophicPathway.Iron);
+                    phototrophyTrial = new PopulationAccounting.PhototrophyTrial(patch.ID, parent, candidate,
+                        false, null, iron, HasPathway(candidate, PhototrophicPathway.Pump), "Absent");
+                    if (!iron)
                     {
                         foreach (var (leaf, _) in leafOccupantsBeforeMutations)
                         {
@@ -302,7 +302,7 @@ public class ModifyExistingSpecies : IRunStep
                 }
 
                 // Record the actual competitor at the loss. A later winner may never
-                // have competed directly against the reserved precursor.
+                // have competed directly against the reserved phototroph.
                 Species? opponent = null;
                 bool heldOrganic = false;
 
@@ -329,16 +329,16 @@ public class ModifyExistingSpecies : IRunStep
                         selectedPhotosystem.Inserted = inserted;
                     }
 
-                    if (precursorTrial != null)
+                    if (phototrophyTrial != null)
                     {
-                        if (ReferenceEquals(mutation.MutatedSpecies, precursorTrial.Candidate))
+                        if (ReferenceEquals(mutation.MutatedSpecies, phototrophyTrial.Candidate))
                         {
-                            precursorTrial.Tested = true;
-                            precursorTrial.Inserted = inserted;
-                            heldOrganic = ReferenceEquals(organic?.Occupant, precursorTrial.Candidate);
+                            phototrophyTrial.Tested = true;
+                            phototrophyTrial.Inserted = inserted;
+                            heldOrganic = ReferenceEquals(organic?.Occupant, phototrophyTrial.Candidate);
                         }
 
-                        if (precursorTrial.Tested && !ReferenceEquals(organic?.Occupant, precursorTrial.Candidate))
+                        if (phototrophyTrial.Tested && !ReferenceEquals(organic?.Occupant, phototrophyTrial.Candidate))
                             opponent ??= organic?.Occupant;
                     }
                 }
@@ -353,9 +353,9 @@ public class ModifyExistingSpecies : IRunStep
 
                 decision = minority == null ? ConsiderMinority(phototroph.Candidate, newOccupantsWorkMemory) :
                     "SlotTaken";
-                displacedPrecursorParent = decision == "ParentDisplaced";
-                if (precursorTrial != null)
-                    TracePrecursor(precursorTrial, decision, organic, opponent, heldOrganic);
+                displacedPhototrophParent = decision == "ParentDisplaced";
+                if (phototrophyTrial != null)
+                    TracePhototrophy(phototrophyTrial, decision, organic, opponent, heldOrganic);
 
                 step = Step.FinalApply;
                 break;
@@ -469,8 +469,8 @@ public class ModifyExistingSpecies : IRunStep
                 }
 
                 // Preserve the competition result separately from the admission decision.
-                if (precursorTrial?.Candidate is { } precursor)
-                    precursorTrial.Target = DiagnoseTrial(precursor);
+                if (phototrophyTrial?.Candidate is { } phototrophCandidate)
+                    phototrophyTrial.Target = DiagnoseTrial(phototrophCandidate);
 
                 if (selectedPhotosystem?.Candidate is { } system)
                     selectedPhotosystem.Target = DiagnoseTrial(system, true);
@@ -486,12 +486,12 @@ public class ModifyExistingSpecies : IRunStep
                 {
                     lock (accounting.ColonyTrials)
                     {
-                        if (precursorTrial?.Candidate is { } trial)
+                        if (phototrophyTrial?.Candidate is { } trial)
                         {
-                            precursorTrial.Won = newOccupantsWorkMemory.Contains(trial);
-                            precursorTrial.Estimate = estimate;
-                            precursorTrial.Minority = ReferenceEquals(minority, trial);
-                            accounting.PhototrophyTrials.Add(precursorTrial);
+                            phototrophyTrial.Won = newOccupantsWorkMemory.Contains(trial);
+                            phototrophyTrial.Estimate = estimate;
+                            phototrophyTrial.Minority = ReferenceEquals(minority, trial);
+                            accounting.PhototrophyTrials.Add(phototrophyTrial);
                         }
 
                         if (selectedPhotosystem?.Candidate is { } oxygenic)
@@ -580,18 +580,22 @@ public class ModifyExistingSpecies : IRunStep
         var parameters = SimulationParameters.Instance;
         var pathway = parameters.GetOrganelleType("photoferrotrophy");
         var pump = parameters.GetOrganelleType("rhodopsin");
-        bool iron = !pumpOnly && pathway.AutoEvoCanDevelop && pathway.MeetsPatchRequirements(patch.Biome);
-        if (!iron && (!pump.AutoEvoCanDevelop || !pump.MeetsPatchRequirements(patch.Biome)))
+        bool iron = !pumpOnly && CanAcquire(pathway);
+        if (!iron && !CanAcquire(pump))
             return null;
 
         var child = parent.Clone(true);
-        if (!Develop(iron ? pathway : pump))
+        var definition = iron ? pathway : pump;
+        var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        if (!BacterialSystemLayout.FindSpace(child.Organelles, addition))
             return null;
+
+        child.Organelles.AddFast(addition, new List<Hex>(), new List<Hex>());
+        mp -= definition.MPCost;
 
         if (iron)
         {
-            // Reallocate a portion of the detritivore investment as fixation develops.
-            // Leave transport in place so a weak first reaction can supplement feeding.
+            // Reallocate a portion of the detritivore investment while retaining some organic transport.
             var shape = child.Morphology;
             var next = shape with
             {
@@ -622,7 +626,7 @@ public class ModifyExistingSpecies : IRunStep
             }
 
             // Like the ordinary detritivore search, spend remaining MP on processing
-            // particulate material. This gives a precursor access to both organic pools.
+            // particulate material. This gives the candidate access to both organic pools.
             shape = child.Morphology;
             if (food.Particulate > 0 && shape.HydrolaseShare + 5 <= shape.HydrolaseLimit)
             {
@@ -649,70 +653,23 @@ public class ModifyExistingSpecies : IRunStep
         remaining = mp;
         return child;
 
-        bool Develop(OrganelleDefinition definition)
+        bool CanAcquire(OrganelleDefinition system)
         {
-            int existing = FindSystem(parent, definition);
-            if (existing >= 0)
-            {
-                int stage = parent.Organelles[existing].Upgrades?.Development ?? 0;
-                if (stage == 0 || stage >= OrganelleDevelopment.Mature || mp < OrganelleDevelopment.DevelopmentCost)
-                    return false;
-
-                mp -= OrganelleDevelopment.DevelopmentCost;
-                child.Organelles[existing].ModifiableUpgrades!.Development =
-                    OrganelleDevelopment.NextStage(stage, stage, false);
-
-                // A dedicated pump needs twice the machinery of its first side activity.
-                // Lower expression at this transition so it fits the old membrane budget.
-                // Higher specific activity still improves transport at half expression.
-                if (definition.Innovation == PhototrophicPathway.Pump && stage == 1)
-                {
-                    var upgrades = child.Organelles[existing].ModifiableUpgrades!;
-                    float reduced = BacterialExpression.Clamp(upgrades.Expression * 0.5f);
-                    double cost = BacterialExpression.Cost(upgrades.Expression, reduced);
-                    if (cost <= mp)
-                    {
-                        upgrades.Expression = reduced;
-                        mp -= cost;
-                    }
-                }
-
-                return true;
-            }
-
-            if (definition.MPCost > mp || (lawk && !definition.LAWK) ||
-                definition.IsIncompatibleWithMembrane(child.MembraneType))
-            {
-                return false;
-            }
-
-            var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0)
-            {
-                ModifiableUpgrades = new OrganelleUpgrades
-                {
-                    Development = 1,
-                    Expression = definition.Innovation == PhototrophicPathway.Pump ? 0.5f : 1,
-                },
-            };
-
-            if (!BacterialSystemLayout.FindSpace(child.Organelles, addition))
-                return false;
-
-            child.Organelles.AddFast(addition, new List<Hex>(), new List<Hex>());
-            mp -= definition.MPCost;
-            return true;
+            return system.AutoEvoCanDevelop && !system.DisabledForGameplay && system.MPCost <= mp &&
+                (!lawk || system.LAWK) && !system.IsIncompatibleWithMembrane(parent.MembraneType) &&
+                FindSystem(parent, system) < 0 && system.MeetsPatchRequirements(patch.Biome);
         }
     }
 
-    private static int Development(MicrobeSpecies cell, PhototrophicPathway pathway)
+    private static bool HasPathway(MicrobeSpecies cell, PhototrophicPathway pathway)
     {
         foreach (var system in cell.Organelles)
         {
             if (system.Definition.Innovation == pathway)
-                return system.Upgrades?.Development ?? 0;
+                return true;
         }
 
-        return 0;
+        return false;
     }
 
     private static void CaptureLeafOccupants(Miche node, List<(Miche Leaf, Species? Occupant)> snapshot)
@@ -739,8 +696,7 @@ public class ModifyExistingSpecies : IRunStep
             return;
 
         int index = FindSystem(parent, definition);
-        if (index >= 0 && (parent.Organelles[index].Upgrades?.Expression ?? 1) >= 1 &&
-            OrganelleDevelopment.StageOf(parent.Organelles[index]) == OrganelleDevelopment.Mature)
+        if (index >= 0 && (parent.Organelles[index].Upgrades?.Expression ?? 1) >= 1)
         {
             return;
         }
@@ -782,7 +738,7 @@ public class ModifyExistingSpecies : IRunStep
 
             photosystemTrials ??= new List<PopulationAccounting.PhototrophyTrial>();
             var row = new PopulationAccounting.PhototrophyTrial(patch.ID, parent, cell, false, null,
-                Development(parent, PhototrophicPathway.Iron), Development(parent, PhototrophicPathway.Pump), target)
+                HasPathway(parent, PhototrophicPathway.Iron), HasPathway(parent, PhototrophicPathway.Pump), target)
             {
                 Route = route,
                 First = index < 0,
@@ -823,7 +779,7 @@ public class ModifyExistingSpecies : IRunStep
         if (HasWinningSibling(parent, occupants))
             return "SiblingWon";
 
-        if (CheckInnovation(candidate) is { } rejection)
+        if (CheckInnovation(parent, candidate) is { } rejection)
             return rejection;
 
         double support = EvaluateTrial(parent, candidate);
@@ -846,37 +802,19 @@ public class ModifyExistingSpecies : IRunStep
         return false;
     }
 
-    private string? CheckInnovation(MicrobeSpecies candidate)
+    private string? CheckInnovation(MicrobeSpecies parent, MicrobeSpecies candidate)
     {
-        // The first weak fixation reaction may coexist with its heterotrophic ancestor.
         var parameters = SimulationParameters.Instance;
-        var oxygenic = parameters.GetOrganelleType("chromatophore");
-        int pump = Development(candidate, PhototrophicPathway.Pump);
-        int iron = Development(candidate, PhototrophicPathway.Iron);
-        bool recruiting = ReferenceEquals(candidate, photosystem.Candidate.MutatedSpecies);
-        if (!recruiting && (iron > 1 || (iron == 0 && pump == 0)))
-            return "IneligibleStage";
+        var target = ReferenceEquals(candidate, photosystem.Candidate.MutatedSpecies) ?
+            parameters.GetOrganelleType("chromatophore") :
+            parameters.GetOrganelleType(HasPathway(candidate, PhototrophicPathway.Iron) &&
+                !HasPathway(parent, PhototrophicPathway.Iron) ? "photoferrotrophy" : "rhodopsin");
 
         // Don't repeatedly introduce the same pathway after it has established locally.
         foreach (var (resident, count) in patch.SpeciesInPatch)
         {
-            if (count <= 0 || resident is not MicrobeSpecies cell)
-                continue;
-
-            if (recruiting)
-            {
-                if (FindSystem(cell, oxygenic) >= 0)
-                    return "AlreadyPresent";
-            }
-            else if (iron == 1)
-            {
-                if (FindSystem(cell, parameters.GetOrganelleType("photoferrotrophy")) >= 0)
-                    return "AlreadyPresent";
-            }
-            else if (Development(cell, PhototrophicPathway.Pump) >= pump)
-            {
+            if (count > 0 && resident is MicrobeSpecies cell && FindSystem(cell, target) >= 0)
                 return "AlreadyPresent";
-            }
         }
 
         return null;
@@ -899,12 +837,12 @@ public class ModifyExistingSpecies : IRunStep
                 continue;
             }
 
-            bool precursor = ReferenceEquals(phototroph.Candidate.MutatedSpecies, cell);
+            bool acquiring = ReferenceEquals(phototroph.Candidate.MutatedSpecies, cell);
             bool recruiting = ReferenceEquals(photosystem.Candidate.MutatedSpecies, cell);
-            if ((precursor || recruiting) && CheckInnovation(cell) != null)
+            if ((acquiring || recruiting) && CheckInnovation(parent, cell) != null)
                 continue;
 
-            var trace = precursor ? precursorTrial : recruiting ? selectedPhotosystem : null;
+            var trace = acquiring ? phototrophyTrial : recruiting ? selectedPhotosystem : null;
             results.DeferFounder(patch.ID, new RunResults.FounderAlternative(parent, cell, proposal.AddType,
                 random, trace));
         }
@@ -924,7 +862,7 @@ public class ModifyExistingSpecies : IRunStep
 
         // Only the preliminary loss of a parent's last niche is reversible here. Do not
         // reopen failed bids, take another minority slot, or displace a surviving sibling.
-        if (!ReconsiderFounders || minority != null || (!displacedPhotosystemParent && !displacedPrecursorParent))
+        if (!ReconsiderFounders || minority != null || (!displacedPhotosystemParent && !displacedPhototrophParent))
             return;
 
         speciesWorkMemory.Clear();
@@ -932,8 +870,8 @@ public class ModifyExistingSpecies : IRunStep
         if (displacedPhotosystemParent)
             Retry(photosystem.Candidate, selectedPhotosystem);
 
-        if (minority == null && displacedPrecursorParent)
-            Retry(phototroph.Candidate, precursorTrial);
+        if (minority == null && displacedPhototrophParent)
+            Retry(phototroph.Candidate, phototrophyTrial);
 
         void Retry(Mutation proposal, PopulationAccounting.PhototrophyTrial? trace)
         {
@@ -961,23 +899,23 @@ public class ModifyExistingSpecies : IRunStep
 
     // Laboratory only. Replay a small split even when an earlier admission rule
     // prevented the real test. Never change a niche, donor count or withdrawal.
-    private void TracePrecursor(PopulationAccounting.PhototrophyTrial trial, string decision,
+    private void TracePhototrophy(PopulationAccounting.PhototrophyTrial trial, string decision,
         Miche? organic, Species? opponent, bool heldOrganic)
     {
         var parent = (MicrobeSpecies)phototroph.Candidate.ParentSpecies;
         var candidate = trial.Candidate!;
         var redox = SimulationParameters.Instance.GetOrganelleType("rusticyanin");
-        var trace = new PopulationAccounting.PrecursorTrial
+        var trace = new PopulationAccounting.PhototrophyCompetition
         {
             ParentPopulation = patch.GetSpeciesSimulationPopulation(parent),
-            ParentPump = Development(parent, PhototrophicPathway.Pump),
+            ParentPump = HasPathway(parent, PhototrophicPathway.Pump),
             ParentRedox = FindSystem(parent, redox) >= 0,
             CandidateRedox = FindSystem(candidate, redox) >= 0,
         };
 
-        trial.Precursor = trace;
+        trial.Competition = trace;
         trial.MinorityDecision = decision;
-        if (trial.Development != 0)
+        if (trial.Fixation)
             return;
 
         var observationCache = new SimulationCache(worldSettings);
@@ -1033,7 +971,7 @@ public class ModifyExistingSpecies : IRunStep
 
     private string DiagnoseTrial(MicrobeSpecies trial, bool oxygenic = false)
     {
-        bool fixation = oxygenic || Development(trial, PhototrophicPathway.Iron) > 0;
+        bool fixation = oxygenic || HasPathway(trial, PhototrophicPathway.Iron);
         foreach (var (leaf, _) in leafOccupantsBeforeMutations)
         {
             bool target = fixation ?
@@ -1263,15 +1201,15 @@ public class ModifyExistingSpecies : IRunStep
             DevelopPhototrophy(parent, patch, totalMP, worldSettings.LAWK, out double remaining) is { } candidate)
         {
             // The regular search can combine proteins with local acclimation. Allow the
-            // precursor trial the same option using only the unspent mutation points.
+            // phototroph trial the same option using only the unspent mutation points.
             var adapted = new ModifyEnvironmentalTolerance().MutationsOf(candidate, remaining,
                 worldSettings.LAWK, random, patch.Biome, cache);
             if (adapted is { Count: > 0 })
                 candidate = (MicrobeSpecies)adapted[0].Species;
 
             // Ordinary metabolic trials can also reduce discretionary movement at no MP
-            // cost. A passively feeding precursor can trade activity for maintenance.
-            if (candidate.Morphology.OrganicShare > 0 && Development(candidate, PhototrophicPathway.Iron) == 0)
+            // cost. A passively feeding cell can trade activity for maintenance.
+            if (candidate.Morphology.OrganicShare > 0 && !HasPathway(candidate, PhototrophicPathway.Iron))
             {
                 var slower = new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Activity, -150)
                     .MutationsOf(candidate, remaining, worldSettings.LAWK, random, patch.Biome, cache);
@@ -1281,20 +1219,17 @@ public class ModifyExistingSpecies : IRunStep
 
             candidate.OnAttemptedInAutoEvo(true, false, specializationMemory);
 
-            // Prioritise more advanced trials, breaking ties by the size of the resident cohort.
-            int stage = Development(candidate, PhototrophicPathway.Iron);
-
             // A pump can evolve independently even in iron-rich water. The alternative
             // enters the ordinary shortlist and competes for the same food as every other cell.
-            if (stage == 1 &&
+            if (!HasPathway(parent, PhototrophicPathway.Iron) && HasPathway(candidate, PhototrophicPathway.Iron) &&
                 DevelopPhototrophy(parent, patch, totalMP, worldSettings.LAWK, out _, true) is { } alternative)
             {
                 alternative.OnAttemptedInAutoEvo(true, false, specializationMemory);
                 mutationsToTry.Add(new Mutation(parent, alternative, RunResults.NewSpeciesType.FillNiche));
             }
 
-            stage = stage > 0 ? stage + 2 : Development(candidate, PhototrophicPathway.Pump);
-            double value = stage + 1 - 1.0 / (1 + patch.GetSpeciesDensity(parent));
+            // Reserve one proposal from the largest resident cohort.
+            double value = patch.GetSpeciesDensity(parent);
             if (value > phototroph.Value)
                 phototroph = (new Mutation(parent, candidate, RunResults.NewSpeciesType.FillNiche), value);
         }

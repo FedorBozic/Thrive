@@ -28,7 +28,6 @@ public class ProcessModifierRegistryTests
     [InlineData("systemExpression.Parameters.HalfSaturation", "true")]
     [InlineData("substrateSpecialisation.Parameters.Binding", "1")]
     [InlineData("substrateSpecialisation.Parameters.Turnover", "0.8")]
-    [InlineData("pathwayDevelopment.Parameters.Second", "0.9")]
     [InlineData("environmentalSpecialisation.Parameters.PhWidth", null)]
     [InlineData("environmentalSpecialisation.Parameters.MatchBonus", "0.2")]
     [InlineData("temperatureSpeed.Parameters.Minimum", "1.1")]
@@ -76,24 +75,22 @@ public class ProcessModifierRegistryTests
         var json = JObject.Parse(Data);
         json["proteinCatalysis"]!["Parameters"]!["MaximumBonus"] = 1;
         json["systemExpression"]!["Parameters"]!["HalfSaturation"] = 2;
-        json["pathwayDevelopment"]!["Parameters"]!["Second"] = 0.5f;
         json["substrateSpecialisation"]!["Display"]!["ShowWhenNeutral"] = true;
         var modifiers = ProcessModifierRegistry.Load(json.ToString());
         var upgrades = new OrganelleUpgrades
         {
             Expression = 2,
-            Development = 2,
             Protein = new ProteinAdaptation(4, 0, 0, 0, 0),
         };
         var effects = new List<ProcessModifierEffect>();
         var biome = new BiomeConditions([], null, null, null, null);
         var result = modifiers.GetBreakdown(upgrades, new BioProcess(), biome, effects);
-        Assert.Equal(0.75f, result.Capacity);
+        Assert.Equal(1.5f, result.Capacity);
         Assert.Equal(1.5f, result.Speed);
-        Assert.Equal(modifiers.Catalysis(4), effects[2].Multiplier);
+        Assert.Equal(modifiers.Catalysis(4), effects[1].Multiplier);
         Assert.Equal(modifiers.ExpressionOutput(2), effects[0].Multiplier);
-        Assert.True(effects[3].Visible);
-        Assert.False(effects[4].Visible);
+        Assert.True(effects[2].Visible);
+        Assert.False(effects[3].Visible);
     }
 
     [Fact]
@@ -167,10 +164,6 @@ public class ProcessModifierRegistryTests
             float level = i / 100.0f;
             Assert.Equal(2 * level / (1 + level), modifiers.ExpressionOutput(level));
         }
-
-        float[] activity = [1, 0.2f, 0.45f, 0.75f, 1];
-        for (int stage = 0; stage < activity.Length; ++stage)
-            Assert.Equal(activity[stage], modifiers.PathwayActivity(stage));
 
         // Preserve the order of operations in the original single-precision model.
         float[] supplies = [0, 0.01f, 1, 8.0f / 7, 50];

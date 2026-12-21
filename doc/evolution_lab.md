@@ -25,7 +25,7 @@ Use the same seeds in different folders to compare scenarios.
 
 For mutation experiments, `-Treatment` selects two rules independently of
 the scenario. The default `combined` runs both current game rules. For
-example, run `./Simulate.ps1 -Scenario SunlitPump2 -Treatment founders
+example, run `./Simulate.ps1 -Scenario SunlitPump -Treatment founders
 -Generations 10 -Seed 108` to isolate the effect of a restored donor.
 
 | Treatment | Ammonia from fixation | Retry after parent regains a niche |
@@ -69,17 +69,17 @@ also starts with the iron level set to None. Later events and mixing
 can reintroduce iron, so inspect the opening stock for each step. These scenarios preserve the ordinary organelle registry, including
 [photoferrotrophy](auto_evo.md#iron-phototrophy-in-wild-lineages).
 
-Five additional heat-free surface controls transfer a quarter of the starting
+Four additional heat-free surface controls transfer a quarter of the starting
 population to a wild forager. Each receives five points each in organic
-transport and hydrolases and the ancestor's tolerances. `SunlitForager` has no pump. `SunlitPump` and
-`SunlitPump2` have a stage-one or stage-two pump. `SunlitRedox` has the
-second stage and rusticyanin at 0.10 expression. `SunlitRedoxHigh` starts
+transport and hydrolases and the ancestor's tolerances. `SunlitForager` has no pump.
+`SunlitPump` has a pump at 0.50 expression. `SunlitRedox` adds rusticyanin
+at 0.10 expression. `SunlitRedoxHigh` starts
 with the same equipment at 0.50 rusticyanin expression to vary the cost
 of carrying the protein. None starts with carbon fixation.
 These controls keep the ordinary registry unless run in an isolated
 experiment with separate restrictions.
 
-All five use current patch chemistry for eligibility. Compare these controls on
+All four use current patch chemistry for eligibility. Compare these controls on
 matched seeds to measure the effects of carrying and expressing existing machinery.
 
 In the compressed censuses, `PhototrophyTrials` follows the reserved
@@ -101,9 +101,10 @@ before later competitors. A `Minority` can receive up to a quarter of the donor 
 capped at one cell/µL, even when `Won` is false. The final pass may still reject it.
 Older samples omit these additional diagnostics.
 
-When precursor diagnostics are available, each world with reserved
-proposals also produces `precursor_trials.csv`. The `Precursor` record
-distinguishes a new redox partner from a pump upgrade. `Contest` follows
+When phototrophy diagnostics are available, each world with reserved
+proposals also produces `phototrophy_trials.csv`. The `Competition` record
+records whether the parent and candidate carry a pump and rusticyanin.
+`Pump` and `Fixation` report the presence of each pathway. `Contest` follows
 the dissolved organic matter niche only. A loss on insertion and a later
 displacement are separate events. `Competitor` describes the actual rival
 at the loss. The per-pressure scores and weighted differences are in
@@ -119,7 +120,7 @@ competition freed the donor. An empty field means that check did not run.
 Use `closing` for survival.
 A parent may be displaced, too small, or already funding a winning sibling.
 The slot can also be taken, the stage ineligible, the trait already present
-or support insufficient. In the lab a non-fixing precursor can also get a hypothetical
+or support insufficient. In the lab a non-fixing candidate can also get a hypothetical
 minority competition against opening residents, even if the actual split
 was forbidden. `trialDOM` and
 `trialParticles` are parts of `trialEnergy`, which includes other resources.

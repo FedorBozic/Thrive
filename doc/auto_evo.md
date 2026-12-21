@@ -87,7 +87,7 @@ mutation search.
 Light yield is glucose per unit of incident sunlight. Accumulate inputs and
 outputs adjusted for pigment efficiency in double precision before dividing.
 For a single photosystem, changing its rate changes throughput but leaves
-yield equal at every development stage. For a mixture, each pigment still
+yield unchanged. For a mixture, each pigment still
 contributes in proportion to its incident light.
 
 In crowded patches each parent explores up to six other prey branches per
@@ -139,25 +139,21 @@ placement filter stays closed for the specialised pump and iron pathways.
 `AutoEvoCanDevelop` enables their separate proposals for bacteria. The sulfur pathway
 has no dedicated wild proposal.
 
-Rhodopsin can start at half expression in water with at least 1% sunlight. Unspent MP
-can fund organic transport, hydrolases and local tolerance changes. The transition
-to stage two doubles investment per unit of expression. When MP permit, the proposal
-pays to halve expression to keep the previous membrane footprint while increasing
-pump activity. In a lit patch with dissolved iron, a cell can develop iron fixation
-directly. A separate pump proposal can compete alongside the first iron proposal.
-A fixation trial can redirect up to five points each from organic transport and
-hydrolases, keeping basal import if present, and raise weak glycolytic expression
-within the normal MP and generation limits. Development starts at one and advances
-at most one stage per generation, paying 15 MP per upgrade through stage four.
-The most advanced proposal has priority, breaking ties by abundance. It must found
-a viable population and compete for resources.
+Rhodopsin requires at least 1% sunlight. Unspent MP can fund organic transport,
+hydrolases and local tolerance changes. In a lit patch with dissolved iron, a cell
+can acquire iron fixation directly. A separate pump proposal can compete alongside
+a new iron proposal. A fixation trial can redirect up to five points each from organic
+transport and hydrolases, keeping basal import if present, and raise weak glycolytic
+expression within the normal MP and generation limits. Newly acquired systems start
+at normal expression and full activity. The largest eligible parent cohort gets the
+reserved proposal. Its descendants must compete for resources and establish a population.
 
 The first chromatophore requires at least 1% sunlight in the current patch.
 See [thylakoid access](organelle_review.md#thylakoid-access) for the evidence
 and the limits of that assumption.
 
-Eligible bacteria can add a chromatophore precursor at half expression for its full acquisition
-price, advance one stage for 15 MP, or increase expression by half a unit once mature if below one.
+Eligible bacteria can add a chromatophore at its full acquisition price.
+If inherited expression is below one, the search can increase it by half a unit.
 A second proposal can redirect up to half a unit of expression from inherited phototrophic machinery.
 This costs additional MP and leaves at least the minimum expression of the older systems.
 Both routes test a quarter of the same parent's local density, capped at one cell/µL, without
@@ -165,7 +161,7 @@ settling withdrawals. The proposal with greatest support gets one slot in the ex
 with the first proposal winning ties. Ordinary expression mutations remain available.
 
 For movement and osmoregulation, weight each system's hex contribution
-by expression times developmental investment, capped at one. Keep the
+by expression capped at one. Keep the
 equivalent of at least one hex per cell. Full-expression costs, physical
 layouts and collisions are unchanged. The stage and metabolic estimates
 use the same rule. Following observations of

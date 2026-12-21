@@ -153,16 +153,16 @@ internal sealed class PopulationAccounting
     // Candidate IDs can change during registration. Match by reference until the
     // population pass has recorded a definitive rejection or successful recruitment.
     internal sealed class PhototrophyTrial(int patch, MicrobeSpecies parent, MicrobeSpecies? candidate,
-        bool won, double? estimate, int development, int pump, string target)
+        bool won, double? estimate, bool fixation, bool pump, string target)
     {
         public int Patch => patch;
         public uint Parent { get; } = parent.ID;
         public bool Won { get; set; } = won;
         public double? Estimate { get; set; } = estimate;
-        public int Development => development;
-        public int Pump => pump;
+        public bool Fixation => fixation;
+        public bool Pump => pump;
         public string Target { get; set; } = target;
-        public string Route { get; init; } = "Precursor";
+        public string Route { get; init; } = "Acquisition";
         public bool First { get; init; }
         public double Spent { get; init; }
         public double TrialSize { get; set; }
@@ -173,7 +173,7 @@ internal sealed class PopulationAccounting
         public string? MinorityDecision { get; set; }
         public string? RetryDecision { get; set; }
         public string? FinalDecision { get; set; }
-        public PrecursorTrial? Precursor { get; set; }
+        public PhototrophyCompetition? Competition { get; set; }
         public double? Opening { get; set; }
         public float Energy { get; set; }
         public float Cost { get; set; }
@@ -184,10 +184,10 @@ internal sealed class PopulationAccounting
 
     // The minority challenge uses the opening residents, even when admission rules prevent
     // a split. Its energy and capacity must stay separate from the final, settled awards.
-    internal sealed class PrecursorTrial
+    internal sealed class PhototrophyCompetition
     {
         public double ParentPopulation { get; init; }
-        public int ParentPump { get; init; }
+        public bool ParentPump { get; init; }
         public bool ParentRedox { get; init; }
         public bool CandidateRedox { get; init; }
         public float UnitCost { get; set; }

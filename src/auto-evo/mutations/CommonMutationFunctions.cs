@@ -163,6 +163,9 @@ public static class CommonMutationFunctions
         Direction direction, MicrobeSpecies newSpecies, List<Hex> workMemory1, List<Hex> workMemory2,
         HashSet<Hex> workMemory3, Random random)
     {
+        if (organelle.DisabledForGameplay)
+            return false;
+
         OrganelleTemplate? position;
         if (newSpecies.IsBacteria)
         {
@@ -213,6 +216,9 @@ public static class CommonMutationFunctions
         Direction direction, CellType cellType, List<Hex> workMemory1, List<Hex> workMemory2,
         HashSet<Hex> workMemory3, Random random)
     {
+        if (organelle.DisabledForGameplay)
+            return false;
+
         var position = GetOrganellePosition(strategy, organelle, cellType.ModifiableOrganelles, direction,
             workMemory1, workMemory3, random);
 

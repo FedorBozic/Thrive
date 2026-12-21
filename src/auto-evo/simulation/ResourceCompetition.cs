@@ -371,7 +371,7 @@ internal sealed class ResourceCompetition
     // A dry run for a rare phenotype uses actual resident competitors. Split the
     // trial cells off their parent and never settle resource withdrawals here.
     internal double TrialCapacity(Species parent, Species candidate, Patch patch, Miche tree,
-        SimulationCache cache, bool strict, PopulationAccounting.PrecursorTrial? trace = null)
+        SimulationCache cache, bool strict, PopulationAccounting.PhototrophyCompetition? trace = null)
     {
         double density = patch.GetSpeciesDensity(parent);
         double split = PopulationDynamics.MinorityDensity(density);
@@ -408,7 +408,7 @@ internal sealed class ResourceCompetition
     }
 
     private double EvaluateCohort(Species migrant, Patch target, Miche tree, SimulationCache cache, bool strict,
-        PopulationAccounting.PrecursorTrial? trace)
+        PopulationAccounting.PhototrophyCompetition? trace)
     {
         leaves.Clear();
         tree.GetLeafNodes(leaves);

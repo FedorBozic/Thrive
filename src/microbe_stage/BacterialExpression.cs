@@ -71,14 +71,6 @@ public static class BacterialExpression
         return Output(upgrades?.Expression ?? 1);
     }
 
-    // Non-reaction functions use the same stage curve as expressed processes. Never apply this
-    // a second time to a process rate, or to the amount of physical pigment present.
-    public static float FunctionalOutput(IReadOnlyOrganelleUpgrades? upgrades)
-    {
-        return upgrades?.Development is > 0 and var stage ?
-            SimulationParameters.Instance.ProcessModifiers.Capacity(upgrades.Expression, stage) : Output(upgrades);
-    }
-
     public static double Cost(float previous, float next)
     {
         return Math.Round(15.0 * Math.Abs(previous - next), 2);
@@ -98,15 +90,14 @@ public static class BacterialExpression
         if (upgrades == null)
             return system.Definition.HexCount;
 
-        return system.Definition.HexCount *
-            Math.Min(1, upgrades.Expression * OrganelleDevelopment.Investment(upgrades));
+        return system.Definition.HexCount * Math.Min(1, upgrades.Expression);
     }
 
     public static float BacterialMaintenance(OrganelleDefinition definition, BacterialGeometry geometry,
         IReadOnlyOrganelleUpgrades? upgrades)
     {
         float envelope = definition.InternalName == "cytoplasm" ? 0.90f * geometry.Area : 0;
-        float investment = (upgrades?.Expression ?? 1) * OrganelleDevelopment.Investment(upgrades);
+        float investment = upgrades?.Expression ?? 1;
         return envelope + BacterialPhysiology.Demand(definition, geometry.Volume).Enzymes * investment;
     }
 
@@ -114,8 +105,7 @@ public static class BacterialExpression
     public static float Construction(IReadOnlyPositionedOrganelle system)
     {
         float scale = system.Definition.InternalName == "cytoplasm" ? system.BacterialGeometry?.Volume ?? 1 : 1;
-        return scale * 0.5f * (1 + (system.Upgrades?.Expression ?? 1)) *
-            OrganelleDevelopment.Investment(system.Upgrades);
+        return scale * 0.5f * (1 + (system.Upgrades?.Expression ?? 1));
     }
 
     public static void AddComposition(IReadOnlyPositionedOrganelle system, Dictionary<Compound, float> result)

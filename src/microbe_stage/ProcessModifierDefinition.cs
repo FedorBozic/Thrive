@@ -17,7 +17,6 @@ public enum ProcessModifierCategory
 public enum ProcessModifierSource
 {
     Expression,
-    Development,
     ProteinQuality,
     ProteinBias,
     ProteinLocal,
@@ -61,7 +60,6 @@ public enum ProcessModifierOperation
 public enum ProcessModifierFunction
 {
     NormalizedSaturation,
-    StageCurve,
     SaturatingBonus,
     SubstrateTradeoff,
     EnvironmentalOptimum,

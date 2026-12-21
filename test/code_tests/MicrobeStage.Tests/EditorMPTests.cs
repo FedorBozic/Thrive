@@ -103,43 +103,18 @@ public class EditorMPTests
         };
     }
 
-    [Fact]
-    public void DevelopmentRestoresInheritedStagesAndLimitsNewAdvances()
-    {
-        Assert.Equal(0, OrganelleDevelopment.StageOf(null));
-        Assert.Equal(OrganelleDevelopment.Mature, OrganelleDevelopment.StageOf(speciesTemplate2.Organelles
-            .GetByExactElementRootPosition(default)));
-        Assert.Equal(1, OrganelleDevelopment.NextStage(0, 0, false));
-        Assert.Equal(1, OrganelleDevelopment.NextStage(0, 1, false));
-        Assert.Equal(2, OrganelleDevelopment.NextStage(2, 0, false));
-        Assert.Equal(3, OrganelleDevelopment.NextStage(2, 2, false));
-        Assert.Equal(3, OrganelleDevelopment.NextStage(2, 3, false));
-        Assert.Equal(4, OrganelleDevelopment.NextStage(0, 3, true));
-        Assert.Equal(4, OrganelleDevelopment.NextStage(4, 4, true));
-    }
-
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void DevelopmentChargesOncePerDesignAndKeepsPlacementCosts(bool bacterial)
+    public void ConditionGatedSystemsCostOnlyTheNormalPlacementPrice(bool bacterial)
     {
         cheapOrganelle.UnlockConditions = [];
         var original = speciesTemplate2.Clone(true);
         original.IsBacteria = bacterial;
-        original.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Development = 2 };
         var changed = original.Clone(true);
-        changed.Organelles[0].ModifiableUpgrades!.Development = 3;
-        Assert.Equal(15, speciesComparer.Compare(original, changed, Constants.MAX_SINGLE_EDIT_MP_COST));
-        changed.Organelles.Add(new OrganelleTemplate(cheapOrganelle, new Hex(1, 0), 0)
-        {
-            ModifiableUpgrades = new OrganelleUpgrades { Development = 3 },
-        });
-        Assert.Equal(35, speciesComparer.Compare(original, changed, Constants.MAX_SINGLE_EDIT_MP_COST));
-        var refined = changed.Clone(true);
-        foreach (var copy in refined.Organelles)
-            copy.ModifiableUpgrades!.Development = 4;
-
-        Assert.Equal(7.5, speciesComparer.Compare(changed, refined, Constants.MAX_SINGLE_EDIT_MP_COST, 0.5));
+        changed.Organelles.Add(new OrganelleTemplate(cheapOrganelle, new Hex(1, 0), 0));
+        Assert.Equal(20, speciesComparer.Compare(original, changed, Constants.MAX_SINGLE_EDIT_MP_COST));
+        Assert.Equal(10, speciesComparer.Compare(original, changed, Constants.MAX_SINGLE_EDIT_MP_COST, 0.5));
         Assert.Equal(0, speciesComparer.Compare(changed, changed, Constants.MAX_SINGLE_EDIT_MP_COST));
     }
 

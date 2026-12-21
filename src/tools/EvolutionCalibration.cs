@@ -86,7 +86,7 @@ internal static class EvolutionCalibration
     }
 
     // Separate a common forager cohort from the starting census. Only the inherited
-    // precursor equipment varies. Even the redox treatment must evolve fixation itself.
+    // equipment varies. Even the redox treatment must evolve fixation itself.
     internal static void SeedForager(GameWorld current, string scenario)
     {
         var ancestor = (MicrobeSpecies)current.PlayerSpecies;
@@ -97,11 +97,11 @@ internal static class EvolutionCalibration
         cell.ApplyMutation(ancestor);
         cell.Morphology = cell.Morphology with { OrganicShare = 5, HydrolaseShare = 5 };
         if (scenario != "SunlitForager")
-            Add("rhodopsin", scenario == "SunlitPump" ? 1 : 2, 0.5f);
+            Add("rhodopsin", 0.5f);
 
-        // Vary the burden of carrying the precursor independently of its acquisition price.
+        // Vary the burden of carrying rusticyanin independently of its acquisition price.
         if (scenario is "SunlitRedox" or "SunlitRedoxHigh")
-            Add("rusticyanin", 0, scenario == "SunlitRedoxHigh" ? 0.5f : 0.1f);
+            Add("rusticyanin", scenario == "SunlitRedoxHigh" ? 0.5f : 0.1f);
 
         cell.OnEdited();
         patch.UpdateSpeciesSimulationPopulation(ancestor, opening - cohort);
@@ -111,15 +111,15 @@ internal static class EvolutionCalibration
         initial[ancestor.ID] = new SpeciesRecordLite(ancestor.Population, ancestor.Clone(true));
         initial.Add(cell.ID, new SpeciesRecordLite(cell.Population, cell.Clone(true)));
 
-        void Add(string name, int stage, float level)
+        void Add(string name, float level)
         {
             var definition = SimulationParameters.Instance.GetOrganelleType(name);
             var system = new OrganelleTemplate(definition, new Hex(0, 0), 0)
             {
-                ModifiableUpgrades = new OrganelleUpgrades { Development = stage, Expression = level },
+                ModifiableUpgrades = new OrganelleUpgrades { Expression = level },
             };
             if (!BacterialSystemLayout.FindSpace(cell.Organelles, system))
-                throw new InvalidOperationException("Cannot place the lab precursor");
+                throw new InvalidOperationException("Cannot place the lab system");
 
             cell.Organelles.Add(system);
         }

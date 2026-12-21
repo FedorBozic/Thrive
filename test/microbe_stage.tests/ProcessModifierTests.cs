@@ -19,24 +19,22 @@ public class ProcessModifierTests
         var process = parameters.GetBioProcess("glycolysis");
         var biome = parameters.GetBiome("aavolcanic_vent").Conditions;
         var protein = new ProteinAdaptation(4, -2, 3, 25, 7);
-        var first = new OrganelleUpgrades { Expression = 2.17f, Development = 2, Protein = protein };
+        var first = new OrganelleUpgrades { Expression = 2.17f, Protein = protein };
         var second = new OrganelleUpgrades { Expression = 0.45f, Protein = protein };
         var effects = new List<ProcessModifierEffect>();
         var breakdown = parameters.ProcessModifiers.GetBreakdown(first, process, biome, effects);
 
-        AssertThat(effects.Count).IsEqual(5);
+        AssertThat(effects.Count).IsEqual(4);
         AssertThat(effects[0].Input).IsEqual(first.Expression);
-        AssertThat(effects[1].Input).IsEqual((float)first.Development);
-        AssertThat(effects[2].Multiplier).IsEqual(protein.Catalysis);
-        AssertThat(effects[3].Input).IsEqual((float)protein.Bias);
-        AssertThat(effects[4].Input).IsEqual((float)protein.Local);
-        AssertThat(effects[0].Multiplier * effects[1].Multiplier).IsEqual(breakdown.Capacity);
-        AssertThat(effects[2].Multiplier * effects[3].Multiplier * effects[4].Multiplier).IsEqual(breakdown.Speed);
+        AssertThat(effects[1].Multiplier).IsEqual(protein.Catalysis);
+        AssertThat(effects[2].Input).IsEqual((float)protein.Bias);
+        AssertThat(effects[3].Input).IsEqual((float)protein.Local);
+        AssertThat(effects[0].Multiplier).IsEqual(breakdown.Capacity);
+        AssertThat(effects[1].Multiplier * effects[2].Multiplier * effects[3].Multiplier).IsEqual(breakdown.Speed);
         AssertThat(breakdown.Speed).IsEqual(protein.Factor(process, biome));
 
         var other = parameters.ProcessModifiers.GetBreakdown(second, process, biome, effects);
-        AssertThat(effects.Count).IsEqual(5);
-        AssertThat(effects[1].Visible).IsFalse();
+        AssertThat(effects.Count).IsEqual(4);
         const float baseRate = 1.31f;
         const float modifier = 0.73f;
         var merged = new List<TweakedProcess>();
@@ -61,7 +59,7 @@ public class ProcessModifierTests
         var result = parameters.ProcessModifiers.GetBreakdown(null, process, biome, effects);
         AssertThat(result.Capacity).IsEqual(1.0f);
         AssertThat(result.Speed).IsEqual(1.0f);
-        AssertThat(effects.Count).IsEqual(5);
+        AssertThat(effects.Count).IsEqual(4);
         foreach (var effect in effects)
         {
             AssertThat(effect.Visible).IsFalse();
@@ -141,7 +139,7 @@ public class ProcessModifierTests
         }, null, null, null, null) { Chunks = new Dictionary<string, ChunkConfiguration>() };
         var scores = new ToleranceResult { TemperatureScore = 0.6, PressureScore = 1.01, OxygenScore = 1, UVScore = 1 };
         var protein = new ProteinAdaptation(3, -2, 1, 20, 7);
-        var upgrades = new OrganelleUpgrades { Expression = 2, Development = 2, Protein = protein };
+        var upgrades = new OrganelleUpgrades { Expression = 2, Protein = protein };
         var effects = new List<ProcessModifierEffect>();
         var result = modifiers.GetBreakdown(upgrades, process, biome, scores, CompoundAmountType.Current, effects);
         var active = new TweakedProcess(process, result.System.Capacity) { Protein = protein };
@@ -197,7 +195,7 @@ public class ProcessModifierTests
         var process = parameters.GetBioProcess("bacterial_photoferrotrophy");
         var biome = parameters.GetBiome("default").Conditions;
         var protein = new ProteinAdaptation(4, 3, 2, 25, 8);
-        var upgrades = new OrganelleUpgrades { Expression = 2.4f, Development = 2, Protein = protein };
+        var upgrades = new OrganelleUpgrades { Expression = 2.4f, Protein = protein };
         var effects = new List<ProcessModifierEffect>(24);
         var scores = new ToleranceResult { TemperatureScore = 0.91, PressureScore = 1.1, OxygenScore = 1, UVScore = 1 };
         var modifiers = parameters.ProcessModifiers;

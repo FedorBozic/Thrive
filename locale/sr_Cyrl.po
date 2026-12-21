@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 22:25+0100\n"
+"POT-Creation-Date: 2026-12-21 23:25+0100\n"
 "PO-Revision-Date: 2026-11-13 17:46+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Serbian (Cyrillic script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Cyrl/>\n"
@@ -755,19 +755,7 @@ msgstr ""
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
 
-msgid "BIOCHEMISTRY_DUPLICATE"
-msgstr ""
-
 msgid "BIOCHEMISTRY_HELP"
-msgstr ""
-
-msgid "BIOCHEMISTRY_MATURE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_REFINE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_WAIT"
 msgstr ""
 
 msgid "BIOLUMINESCENT_VACUOLE"
@@ -6449,12 +6437,6 @@ msgstr ""
 #, fuzzy
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "Баш као и 99% свих врста које су икада постојале, и ваша врста је изумрла. Други ће наставити да попуњавају вашу нишу и просперирати, али то нећете бити ви. Бићете заборављени, неуспели експеримент у еволуцији."
-
-msgid "PATHWAY_DEVELOPMENT"
-msgstr ""
-
-msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
-msgstr ""
 
 #, fuzzy
 msgid "PATREON_TOOLTIP"

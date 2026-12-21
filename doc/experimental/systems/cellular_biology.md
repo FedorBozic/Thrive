@@ -10,37 +10,30 @@ organelle templates and coordinates. Adding a protein system must not enlarge th
   attachment sites, membrane rendering and the editor together after a shape change.
 - [Expression](../../../src/microbe_stage/BacterialExpression.cs) controls investment. Cytoplasmic,
   membrane and protein demand constrain allocation. The cytoplasm anchors basal metabolism.
-  A nucleated cell still uses placed structures. Keep the distinction through nucleus acquisition.
+  Nucleated cells in later-stage prototypes still use placed structures.
 - Check the living interiors, organelle shadows, bacterial nucleoids and dark-water effects in motion.
   Rupture leaves a fading husk, escaping material and physical organelles that can be scavenged.
   Account for this material alongside [organic recycling](population_and_ecology.md).
 
-## Organelle development
+## Organelle acquisition
 
-**After Integration 1.** In [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json)
-omit `UnlockConditions` for a direct addition. Each array entry offers one route. All requirements
-within that entry must hold. The editor checks the inherited cell and current destination. A player has to press **Develop**
-and keep the new system through the end of editing to acquire it permanently. Endosymbiosis remains
-a separate means of acquiring functional machinery.
+**IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**
+Normal play stays bacterial for now. [DisabledForGameplay](../../../src/microbe_stage/OrganelleDefinition.cs)
+excludes the nucleus and every nucleus-dependent organelle from acquisition, including freebuild,
+Auto-Evo and endosymbiosis. Keep the definitions available for later-stage prototypes. Review
+the transition, placement, unlocks, symbiosis and tutorials together before enabling them.
 
-For a bacterial system, the first press adds a precursor. For a placed structure it selects the
-precursor for placement. Successful placement pays the normal MP price. Each further stage costs
-15 base MP per design in a cell, regardless of copy count. Development advances by at most one
-stage per generation outside freebuild. Removing and replacing a system restores its inherited
-stage. Switching cell types does not start a new generation. A present copy with no development
-data is fully functional.
-
-Stages one through four supply 20%, 45%, 75% and 100% of process activity at normal expression.
-The precursor uses half the machinery and cannot independently evolve expression or protein traits.
-The same activity curve scales flagellar thrust and pilus damage in microbes. Binary features
-such as the ability to bind remain discrete. The cytoplasm anchor and heritable size are unchanged.
+In [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json), omit
+`UnlockConditions` for a direct addition. Each array entry offers one route. All requirements
+within that entry must hold. The editor checks the inherited cell and current destination.
 See [patch requirements](metabolism.md#patch-requirements) for the shared light rule.
 
-**Verification on the organelle unlock branch after `202ec9ced`.** The 327 code, 686 Godot
-and 128 Python lab tests passed. The editor and wild mutation tests cover the 1% boundary,
-dissolved donors, current-save persistence, MP across copies, Develop controls and combinations
-of requirements. The iron-free founder test separates pump competition from direct iron
-fixation. The longer-term effect on oxygenic and anoxygenic competition remains open.
+Press **Develop** once to add an eligible system at its normal MP price and full activity.
+For placed structures, the button selects the first copy for placement. Keeping the addition
+through the end of editing makes the unlock permanent. Expression and protein traits are
+available immediately under their ordinary limits. The cell still pays maintenance, material
+and allocation costs. The competition between oxygenic and anoxygenic pathways needs
+fresh measurements with these costs.
 
 ## Individual contact shapes
 

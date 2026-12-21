@@ -73,11 +73,6 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public float RelativeDensityVolume = 1;
 
     /// <summary>
-    ///   Controls if Auto-Evo can place this organelle as a mutation
-    /// </summary>
-    public bool AutoEvoCanPlace = true;
-
-    /// <summary>
     ///   Permit the separate pathway search without enabling unrestricted placement.
     /// </summary>
     public bool AutoEvoCanDevelop;
@@ -337,7 +332,21 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
 
     public bool HasActomyosinComponent { get; private set; }
 
+    /// <summary>
+    ///   Controls if Auto-Evo can place this organelle as a mutation
+    /// </summary>
+    public bool AutoEvoCanPlace
+    {
+        get => field && !DisabledForGameplay;
+        set;
+    } = true;
+
     public bool HasNucleusFeature { get; private set; }
+
+    // IMPORTANT TODO: Revisit the nucleus and eukaryotic organelles together before enabling them in gameplay.
+    // The definitions remain loaded for the later-stage prototypes.
+    [JsonIgnore]
+    public bool DisabledForGameplay => HasNucleusFeature || RequiresNucleus;
 
     public bool HasAxonFeature { get; private set; }
 

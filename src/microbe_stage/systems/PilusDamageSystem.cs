@@ -38,7 +38,7 @@ public partial class PilusDamageSystem : BaseSystem<World, float>
             if (!system.Definition.HasPilusComponent)
                 continue;
 
-            total += BacterialExpression.FunctionalOutput(system.Upgrades);
+            total += BacterialExpression.Output(system.Upgrades);
             ++count;
         }
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 22:25+0100\n"
+"POT-Creation-Date: 2026-12-21 23:25+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -700,20 +700,8 @@ msgstr "Biochemistry"
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr "Develop"
 
-msgid "BIOCHEMISTRY_DUPLICATE"
-msgstr "Duplicate and specialize"
-
 msgid "BIOCHEMISTRY_HELP"
-msgstr "Press Develop to acquire a precursor. For placed parts, choose a position to finish. Advance one stage per generation. Copies share a stage. Stage two allows independent expression and protein evolution in bacteria."
-
-msgid "BIOCHEMISTRY_MATURE"
-msgstr "Mature pathway"
-
-msgid "BIOCHEMISTRY_REFINE"
-msgstr "Refine pathway"
-
-msgid "BIOCHEMISTRY_WAIT"
-msgstr "Continue next generation"
+msgstr "Press Develop to add a system at full activity. For placed parts, choose a position to finish. You can adjust expression and proteins immediately."
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Bioluminescent Vacuole"
@@ -5633,7 +5621,7 @@ msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Multicellular"
 
 msgid "ORGANELLE_DEVELOPMENT_HELP"
-msgstr "Meet all the requirements for one route, then press Develop. Endosymbiosis can also supply certain organelles."
+msgstr "Meet all the requirements for one route, then press Develop."
 
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr "This tab allows setting the order organelles grow in. This can be important for cells that have unstable ATP production while in the progress of growing. Organelle order also has an impact on bio process run order. This is recommended to be edited only after finishing structure editing as structure edits can revert changes made here."
@@ -5853,12 +5841,6 @@ msgstr "Changes:"
 
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "View the full details of this release on [color=#3796e1][url={0}]GitHub[/url][/color]"
-
-msgid "PATHWAY_DEVELOPMENT"
-msgstr "Pathway development"
-
-msgid "PATHWAY_DEVELOPMENT_DESCRIPTION"
-msgstr "A newly evolved pathway runs at a fraction of its full rate. Further development raises its activity."
 
 msgid "PATREON_TOOLTIP"
 msgstr "Visit our Patreon page"
@@ -6243,7 +6225,7 @@ msgid "PROCESS_SHOW_NEUTRAL"
 msgstr "Show unchanged factors"
 
 msgid "PROCESS_SOURCE_HELP"
-msgstr "The first rate is this system’s base capacity. The second includes expression and pathway development."
+msgstr "The first rate is this system’s base capacity. The second includes the effect of expression."
 
 msgid "PROCESS_SPECIALISATION"
 msgstr "Cell specialisation"
@@ -7993,7 +7975,7 @@ msgstr ""
 "\n"
 "The cell in the centre represents your [b]clade[/b], a group of related microbes that can include many species. In [b]Systems[/b], watch how much cytoplasm, membrane and protein capacity it uses.\n"
 "\n"
-"To continue, press [b]+[/b] beside a new system. Use its slider to set how much protein the cell invests. The limit rises more slowly each generation as investment grows. Press [b]-[/b] to remove it. After evolving a nucleus, you can place parts on the grid.\n"
+"Open [b]Add New[/b] and press [b]+[/b] or [b]Develop[/b] beside a system. Use its slider to set how much protein the cell invests. The limit rises more slowly each generation as investment grows. Press [b]×[/b] to remove it.\n"
 "\n"
 "Try adding [b]hydrogenase[/b] and watch how it changes your ATP balance."
 
@@ -11376,7 +11358,7 @@ msgstr ""
 "Since [b]Thylakoids[/b] are suspended directly in the [b][color=#3796e1][url=thriveopedia:cytoplasm]Cytoplasm[/url][/color][/b], the surrounding fluid performs [b]Glycolysis[/b]."
 
 msgid "WIKI_THYLAKOIDS_REQUIREMENTS"
-msgstr "Check the current patch’s sunlight in the editor. When the sunlight requirement is met, press [b]Develop[/b] to acquire a precursor."
+msgstr "Check the current patch’s sunlight in the editor. When the sunlight requirement is met, press [b]Develop[/b] to add the system at full activity."
 
 msgid "WIKI_THYLAKOIDS_SCIENTIFIC_BACKGROUND"
 msgstr ""

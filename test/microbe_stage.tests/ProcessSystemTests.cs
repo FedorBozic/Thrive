@@ -11,16 +11,11 @@ using static GdUnit4.Assertions;
 public class ProcessSystemTests
 {
     [TestCase]
-    public void DevelopingAPumpIncreasesItsProcessRate()
+    public void NewlyAddedPumpRunsAtItsDeclaredRate()
     {
         var definition = SimulationParameters.Instance.GetOrganelleType("rhodopsin");
-        var pump = new OrganelleTemplate(definition, new Hex(0, 0), 0)
-        {
-            ModifiableUpgrades = new OrganelleUpgrades { Development = 1 },
-        };
-        var precursorRate = ProcessSystem.GetOrganelleProcesses(pump)[0].Rate;
-        pump.ModifiableUpgrades.Development = 2;
-        AssertThat(ProcessSystem.GetOrganelleProcesses(pump)[0].Rate > precursorRate).IsTrue();
+        var pump = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        AssertThat(ProcessSystem.GetOrganelleProcesses(pump)[0].Rate).IsEqual(definition.RunnableProcesses[0].Rate);
     }
 
     [TestCase]

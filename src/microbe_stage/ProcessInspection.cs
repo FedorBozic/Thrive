@@ -94,8 +94,8 @@ public sealed class ProcessInspection
                 if (contribution.Process != Process.Process || contribution.Protein != Process.Protein)
                     continue;
 
-                var effects = new List<ProcessModifierEffect>(2);
-                registry.Capacity(organelle.Upgrades?.Expression ?? 1, organelle.Upgrades?.Development ?? 0, effects);
+                var effects = new List<ProcessModifierEffect>(1);
+                registry.ExpressionOutput(organelle.Upgrades?.Expression ?? 1, effects);
                 float volume = contribution.Process.ScalesWithCytoplasm ? organelle.BacterialGeometry?.Volume ?? 1 : 1;
                 float capacity = ProcessSystem.GetUnexpressedProcesses(organelle)[j].Rate;
                 Sources.Add(new Source(organelle.Definition, capacity / volume, contribution.Rate, effects, volume));

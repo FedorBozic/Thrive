@@ -1081,7 +1081,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
     }
 
     /// <summary>
-    ///   Base rates for the selected reaction variants, before expression and development. Shared, read-only.
+    ///   Base rates for the selected reaction variants, before expression. Shared, read-only.
     /// </summary>
     internal static List<TweakedProcess> GetUnexpressedProcesses(IReadOnlyPositionedOrganelle organelle)
     {

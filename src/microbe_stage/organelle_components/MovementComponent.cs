@@ -156,7 +156,7 @@ public class MovementComponent : IOrganelleComponent
 
         var baseForce = Constants.FLAGELLA_BASE_FORCE + Constants.FLAGELLA_MAX_UPGRADE_FORCE * flagellumLength;
 
-        baseForce *= BacterialExpression.FunctionalOutput(parentOrganelle.Upgrades);
+        baseForce *= BacterialExpression.Output(parentOrganelle.Upgrades);
         if (isBacteria)
             return baseForce * forceMagnitude * totalSpecializationBonus;
 

@@ -17,16 +17,6 @@ internal static class ProcessModifierFunctions
             case ProcessModifierFunction.NormalizedSaturation:
                 curve = new NormalizedSaturation(definition, Read("HalfSaturation"));
                 break;
-            case ProcessModifierFunction.StageCurve:
-            {
-                var stages = new StageCurve(definition, Read("First"), Read("Second"), Read("Third"));
-                if (stages.First > stages.Second || stages.Second > stages.Third || stages.Third > 1)
-                    throw Invalid("Expected increasing activity up to the mature rate");
-
-                curve = stages;
-                break;
-            }
-
             case ProcessModifierFunction.SaturatingBonus:
                 curve = new SaturatingBonus(definition, Read("MaximumBonus"), Read("HalfSaturation"));
                 break;
@@ -195,21 +185,6 @@ internal static class ProcessModifierFunctions
         public float Evaluate(float level)
         {
             return (1 + HalfSaturation) * level / (HalfSaturation + level);
-        }
-    }
-
-    public readonly record struct StageCurve(ProcessModifierDefinition Definition,
-        float First, float Second, float Third)
-    {
-        public float Evaluate(int stage)
-        {
-            return stage switch
-            {
-                1 => First,
-                2 => Second,
-                3 => Third,
-                _ => 1,
-            };
         }
     }
 

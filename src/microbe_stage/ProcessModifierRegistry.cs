@@ -14,7 +14,6 @@ using static ProcessModifierFunctions;
 public sealed class ProcessModifierRegistry
 {
     private readonly NormalizedSaturation expression;
-    private readonly StageCurve development;
     private readonly SaturatingBonus catalysis;
     private readonly SubstrateTradeoff substrate;
     private readonly EnvironmentalOptimum environment;
@@ -25,8 +24,6 @@ public sealed class ProcessModifierRegistry
         var bindings = new Bindings(definitions);
 
         expression = bindings.Bind<NormalizedSaturation>("systemExpression", ProcessModifierSource.Expression,
-            ProcessModifierTarget.SystemOutput);
-        development = bindings.Bind<StageCurve>("pathwayDevelopment", ProcessModifierSource.Development,
             ProcessModifierTarget.SystemOutput);
         catalysis = bindings.Bind<SaturatingBonus>("proteinCatalysis", ProcessModifierSource.ProteinQuality,
             ProcessModifierTarget.ProcessSpeed);
@@ -92,28 +89,16 @@ public sealed class ProcessModifierRegistry
         }
     }
 
-    public float ExpressionOutput(float level)
+    public float ExpressionOutput(float level, List<ProcessModifierEffect>? effects = null)
     {
-        return expression.Evaluate(level);
-    }
-
-    public float PathwayActivity(int stage)
-    {
-        return development.Evaluate(stage);
+        float output = expression.Evaluate(level);
+        effects?.Add(new ProcessModifierEffect(expression.Definition, level, output));
+        return output;
     }
 
     public float Catalysis(int quality)
     {
         return catalysis.Evaluate(quality);
-    }
-
-    public float Capacity(float level, int stage, List<ProcessModifierEffect>? effects = null)
-    {
-        float output = ExpressionOutput(level);
-        float activity = PathwayActivity(stage);
-        effects?.Add(new ProcessModifierEffect(expression.Definition, level, output));
-        effects?.Add(new ProcessModifierEffect(development.Definition, stage, activity));
-        return output * activity;
     }
 
     public float Performance(in ProteinAdaptation protein, float supply, float temperature, float ph,
@@ -138,7 +123,7 @@ public sealed class ProcessModifierRegistry
         IBiomeConditions biome, List<ProcessModifierEffect> effects)
     {
         effects.Clear();
-        float capacity = Capacity(upgrades?.Expression ?? 1, upgrades?.Development ?? 0, effects);
+        float capacity = ExpressionOutput(upgrades?.Expression ?? 1, effects);
         float speed = ProteinFactor(upgrades?.Protein ?? default, process, biome, effects);
         return new ProcessModifierBreakdown(capacity, speed);
     }

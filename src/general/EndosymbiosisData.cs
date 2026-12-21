@@ -82,6 +82,9 @@ public class EndosymbiosisData : IArchiveUpdatable
 
     public bool StartEndosymbiosis(int targetSpecies, OrganelleDefinition organelle, int cost)
     {
+        if (organelle.DisabledForGameplay)
+            return false;
+
         if (StartedEndosymbiosis != null)
         {
             GD.PrintErr("Endosymbiosis is already in progress");

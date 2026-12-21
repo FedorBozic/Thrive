@@ -186,10 +186,9 @@ public partial class MicrobePartSelection : MarginContainer
     }
 
     /// <summary>
-    ///   The first development selects the precursor for placement. Once installed the icon places
-    ///   additional copies, while the separate button advances all copies, including unique parts.
+    ///   Develop selects the first copy for placement. The icon places subsequent copies.
     /// </summary>
-    public void UpdateDevelopment(int stage, int next, double cost, bool freebuild, Action advance)
+    public void UpdateDevelopment(bool required, Action select)
     {
         if (develop == null)
         {
@@ -200,20 +199,15 @@ public partial class MicrobePartSelection : MarginContainer
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
             };
             develop.AddThemeFontSizeOverride("font_size", 13);
-            develop.Pressed += advance;
+            develop.Pressed += select;
             contentContainer.AddChild(develop);
         }
 
-        needsDevelopment = stage == 0;
-        develop.Visible = stage < OrganelleDevelopment.Mature;
-        develop.Disabled = next <= stage || (needsDevelopment && Locked);
-        string verb = Localization.Translate("BIOCHEMISTRY_DIVERSIFY");
-        develop.Text = needsDevelopment ? verb : $"{verb}\n{stage}/{OrganelleDevelopment.Mature}";
-        if (!needsDevelopment && next > stage && !freebuild)
-            develop.Text += "\n" + Localization.Translate("MP_COST").FormatSafe(cost);
-
-        develop.TooltipText = next <= stage ? Localization.Translate("BIOCHEMISTRY_WAIT") :
-            Localization.Translate("BIOCHEMISTRY_HELP");
+        needsDevelopment = required;
+        develop.Visible = required;
+        develop.Disabled = Locked;
+        develop.Text = Localization.Translate("BIOCHEMISTRY_DIVERSIFY");
+        develop.TooltipText = Localization.Translate("BIOCHEMISTRY_HELP");
         UpdateButton();
     }
 

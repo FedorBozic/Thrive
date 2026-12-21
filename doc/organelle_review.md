@@ -51,7 +51,7 @@ also give no basis for treating 20% of surface light as a universal minimum. Mod
 cannot identify the illumination at which oxygenic photosynthesis first evolved.
 
 For both player and wild microbes, use at least 1% sunlight in the current patch as the
-opportunity to develop thylakoids. This threshold and the four stages are game parameters.
+opportunity to develop thylakoids. The threshold is a game parameter. Acquisition gives full activity.
 Actual production depends on local conditions. The older E9 trials below used different access rules.
 Revisit the opportunity cost after comparing early oxygenic establishment and the persistence of
 anoxygenic routes in matched low-light and iron-rich worlds.
@@ -196,17 +196,17 @@ The numerical cancellation illustrates the coupling. It does not establish the o
   to isolate surface access. Check stationary survival, swimming margin, division and glucose depletion.
 - Use the same capacity in live cells, the editor, the inspector and Auto-Evo. Check self-supply,
   [organic uptake](auto_evo.md#bacterial-uptake-of-dissolved-organics), predation and the existing
-  [phototrophy precursor proposal](../src/auto-evo/steps/ModifyExistingSpecies.cs) that raises cytoplasm
+  [phototrophy proposal](../src/auto-evo/steps/ModifyExistingSpecies.cs) that raises cytoplasm
   expression. Avoid granting ATP twice for the same carbon.
 - **Matched G1 trial.** At 500 Myr the median of density-weighted mean bacterial volumes fell from
   1.000 to 0.913 in vent starts. Relative volume stayed at 1 in occupied sunlit starts. All 24 vent
   starts survived. The unchanged player lineage had disappeared from every starting patch by 400 Myr.
   Every sampled G1 bacterium had one cytoplasmic pathway with the expected volume and expression scaling.
-- **Investigate sunlit establishment before tuning.** Six G1 worlds went extinct without a sunlight
-  award. Four of those tested and inserted a first-stage iron phototroph without establishing a resident.
-  In the 18 survivors, 13 had only stage-one iron phototrophy at 500 Myr. This stage already works at
-  reduced capacity. Compare the first two development steps at fixed volume, including competition
-  with the parent, uptake of organics and the cost of extra glycolytic enzymes.
+- **Historical G1 establishment results.** These G1 and G1.2 runs used the retired activity
+  stages. Six G1 worlds went extinct without a sunlight award. Four tested and inserted a
+  first-stage iron phototroph without establishing a resident. In the 18 survivors, 13 had only
+  stage-one iron phototrophy at 500 Myr. Repeat at full activity and fixed volume, including
+  competition with the parent, uptake of organics and the cost of extra glycolytic enzymes.
 - **G1.2 separated two remaining problems.** Seven sunlit worlds produced a first-stage iron
   phototroph that won sunlight but received no founders. Test replacement when a small parent
   cannot split. Separately, in 69 of 75 stage-two contests both competitors reached the ceilings
@@ -299,7 +299,7 @@ same target, operation, function and parameters while reading different inputs.
 | `oxygenResistanceCost`, `uvResistanceCost` | Same cost curve. Each investment is capped at 0.3 separately, then the costs add. |
 | `biomeSupply`, `selfSupply`, `storedInput`, `outputSpace` | Same availability operation. Predictions select one supply model. Live cells apply the tightest inventory or storage bound. |
 
-**Source and response.** Expression and development alter capacity before merging. Catalysis, substrate
+**Source and response.** Expression alters capacity before merging. Catalysis, substrate
 preference and local adaptation affect the resulting rate. Whole-cell temperature tolerance and local
 enzyme adaptation can both reward the same habitat. They act at different levels. A cold specialist may
 also be a cold-tolerant cell. Test the two effects independently and together.
@@ -320,7 +320,7 @@ Trace both carriers with a deliberately varied optimum before deciding whether t
 
 **Wild evolution.** [SimulationCache](../src/auto-evo/simulation/SimulationCache.cs) reads the protein factor.
 [Calibration](../src/tools/EvolutionCalibration.cs) supplies preset quality and bias. No ordinary mutation writing
-quality, bias or local protein optimum was found under `src/auto-evo`. Expression changes, staged innovations
+quality, bias or local protein optimum was found under `src/auto-evo`. Expression changes, pathway acquisition
 and pigment switching have separate routes. Confirm that the trait can arise before interpreting selection on a preset.
 
 ## Process modifiers
@@ -328,7 +328,6 @@ and pigment switching have separate routes. Confirm that the trait can arise bef
 | Registry ID | In game and target | Science | Auto-Evo | Evidence | Next decision |
 | --- | --- | --- | --- | --- | --- |
 | `systemExpression` | System expression · `SystemOutput` | Open | Trial | E5.1, E9H, Rates | Source capacity before merging. Compare low expression with removal while keeping tolerance bonuses and basal costs visible. |
-| `pathwayDevelopment` | Pathway development · `SystemOutput` | Context | Trial | E9G–I, Access | Stage multiplier on each innovation. Separate stage, expression and investment, especially the jump from stage one to two. |
 | `proteinCatalysis` | Catalytic efficiency · `ProcessSpeed` | Open | Trial | E5.1, Protein | Reaction speed. Recheck whether preset quality remains dominant after acquisition, protein cost and alternative uses of MP. |
 | `substrateSpecialisation` | Substrate specialisation · `ProcessSpeed` | Open | Trial | E5.1, Protein | Affinity versus turnover. Repeat the glucose crossover for iron and sulfide with actual donor limits. |
 | `environmentalSpecialisation` | Temperature and pH specialisation · `ProcessSpeed` | Open | Open | Protein | Local protein optimum. Compare residents and migrants with identical whole-cell tolerance across temperature and pH. |

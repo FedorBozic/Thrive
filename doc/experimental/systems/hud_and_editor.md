@@ -2,7 +2,8 @@
 
 The live HUD uses curved instrument surfaces, a status cluster, cursor inspection, chemical and
 species reports, compound flows, process factors and a detailed inspector. The editor has a systems
-accordion, membrane controls, protein allocation, a biochemistry tree and the nucleated structure palette.
+accordion, membrane controls, protein allocation, and a Biochemistry page. The nucleated structure
+palette is reserved for later-stage prototypes.
 
 The live cell preview follows the [selected patch's lighting](environmental_graphics.md#wireframe-mode).
 At zero maximum sunlight the membrane, organelles and background use Wireframe Mode. Selecting
@@ -13,7 +14,8 @@ Unlock checklists in **Biochemistry**, the grouped palette and selection tooltip
 the [same requirements](metabolism.md#patch-requirements). A checked box means that
 condition holds for the inherited cell in the current destination. Conditions on one
 route must all hold. Routes separated by “or” provide alternatives. A complete route
-offers **Develop**. It does not automatically add the organelle.
+offers **Develop**. One press buys the system at its normal MP cost and full activity.
+See [organelle acquisition](cellular_biology.md#organelle-acquisition).
 
 ## Reliable readings
 

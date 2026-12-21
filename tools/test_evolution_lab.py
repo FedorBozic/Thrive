@@ -21,7 +21,7 @@ from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, a
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
                            habitat_metrics, invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
-                           modifier_report, nutrient_metrics, precursor_rows, specialist_trials, summarise, uptake_trials,
+                           modifier_report, nutrient_metrics, phototrophy_rows, specialist_trials, summarise, uptake_trials,
                            predation_metrics, selected_cells, withdrawal_trials)
 
 
@@ -190,20 +190,20 @@ class ModifierTests(unittest.TestCase):
                 modifier_report(folder, 8, 1)
 
 
-class PrecursorTests(unittest.TestCase):
+class PhototrophyTests(unittest.TestCase):
     def test_older_censuses_have_no_replay(self):
-        self.assertEqual([], list(precursor_rows({"Accounting": None})))
-        self.assertEqual([], list(precursor_rows({"Accounting": {"PhototrophyTrials": [{"Pump": 1}]}})))
+        self.assertEqual([], list(phototrophy_rows({"Accounting": None})))
+        self.assertEqual([], list(phototrophy_rows({"Accounting": {"PhototrophyTrials": [{"Pump": True}]}})))
 
     def test_support_does_not_imply_establishment(self):
-        trace = dict(ParentPopulation=18, ParentPump=2, ParentRedox=False, CandidateRedox=True,
+        trace = dict(ParentPopulation=18, ParentPump=True, ParentRedox=False, CandidateRedox=True,
                      UnitCost=2, Energy=14, Dissolved=10, Particulate=4, Contest="Displaced", Competitor="Sibling",
                      Pressures=[dict(Pressure="Transport", Margin=1), dict(Pressure="Maintenance", Margin=-2)])
-        trial = dict(Precursor=trace, Patch=1, Parent=4, Pump=2, Development=0,
+        trial = dict(Competition=trace, Patch=1, Parent=4, Pump=True, Fixation=False,
                      Target="Competition", Won=False, MinorityDecision="SiblingWon", TrialSize=5, Supported=7,
                      Estimate=None, Opening=None, Capacity=0, Closing=0)
         census = dict(Seed=101, Generation=2, Accounting=dict(PhototrophyTrials=[trial]))
-        row, = precursor_rows(census)
+        row, = phototrophy_rows(census)
         self.assertEqual("Maintenance", row["largestPenalty"])
         self.assertEqual(-1, row["margin"])
         self.assertEqual(7, row["supported"])
@@ -211,12 +211,12 @@ class PrecursorTests(unittest.TestCase):
         self.assertEqual(0, row["closing"])
         self.assertIsNone(row["retry"])
         trial.update(MinorityDecision="ParentDisplaced", RetryDecision="Admitted", Opening=5)
-        retried, = precursor_rows(census)
+        retried, = phototrophy_rows(census)
         self.assertEqual("ParentDisplaced", retried["decision"])
         self.assertEqual("Admitted", retried["retry"])
         self.assertEqual(0, retried["closing"])
         trace.update(Contest="Blocked")
-        self.assertIsNone(next(precursor_rows(census))["margin"])
+        self.assertIsNone(next(phototrophy_rows(census))["margin"])
 
 
 class NutrientTests(unittest.TestCase):

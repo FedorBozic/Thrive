@@ -295,7 +295,7 @@ public static class MicrobeInternalCalculations
 
         float total = baseCapacity * totalSpecializationBonus;
         if (organelle.BacterialGeometry == null)
-            total *= BacterialExpression.FunctionalOutput(organelle.Upgrades);
+            total *= BacterialExpression.Output(organelle.Upgrades);
 
         if (breakdown != null)
         {
@@ -318,7 +318,7 @@ public static class MicrobeInternalCalculations
             storage.SpecializedFor != Compound.Invalid)
         {
             var specialization = storage.SpecializedFor;
-            var capacity = definition.Components.Storage!.Capacity * BacterialExpression.FunctionalOutput(upgrades);
+            var capacity = definition.Components.Storage!.Capacity * BacterialExpression.Output(upgrades);
             var extraCapacity = capacity * Constants.VACUOLE_SPECIALIZED_MULTIPLIER;
 
             breakdown?.Add(specialization, extraCapacity, totalSpecializationBonus);
@@ -965,7 +965,7 @@ public static class MicrobeInternalCalculations
 
             // Skip things that don't give anything from endosymbiosis or don't suit LAWK
             var resultType = organelle.Definition.EndosymbiosisUnlocks;
-            if (resultType == null)
+            if (resultType == null || resultType.DisabledForGameplay)
                 continue;
 
             if (!resultType.LAWK && lawk)
@@ -1278,7 +1278,7 @@ public static class MicrobeInternalCalculations
                 * configuration.LengthFraction :
                 0;
 
-            thrust *= BacterialExpression.FunctionalOutput(organelle.Upgrades);
+            thrust *= BacterialExpression.Output(organelle.Upgrades);
             if (!isBacteria)
                 thrust *= Constants.EUKARYOTIC_MOVEMENT_FORCE_MULTIPLIER;
 

@@ -1169,7 +1169,7 @@ public class SimulationCache
             }
 
             // Round only after dividing. With one pigment, its rate must cancel even when
-            // development or expression changes the amount of active protein.
+            // expression changes the amount of active protein.
             double rate = process.Rate;
             input += rate * consumed;
             output += rate * produced * Photosynthesis.Efficiency(process.Process.Pigment, biome);
@@ -1429,7 +1429,7 @@ public class SimulationCache
             {
                 // Make sure that pili are positioned at the front of the cell for offensive action,
                 // and the back of the cell for defensive action
-                float output = BacterialExpression.FunctionalOutput(organelle.Upgrades);
+                float output = BacterialExpression.Output(organelle.Upgrades);
                 var piliValue = CalculateAngleMultiplier(organelle, true) * output;
                 var defensivePiliValue = CalculateAngleMultiplier(organelle, false) * output;
                 if (organelle.Upgrades.HasInjectisomeUpgrade())
@@ -1475,7 +1475,7 @@ public class SimulationCache
                 if (process.Process.Outputs.TryGetValue(oxytoxy, out var toxinAmount))
                 {
                     toxinAccumulator.Record(organelle);
-                    totalToxinScore += toxinAmount * BacterialExpression.FunctionalOutput(organelle.Upgrades) *
+                    totalToxinScore += toxinAmount * BacterialExpression.Output(organelle.Upgrades) *
                         Constants.AUTO_EVO_TOXIN_PREDATION_SCORE;
                 }
             }

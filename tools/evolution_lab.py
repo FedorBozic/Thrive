@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch",
              "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis",
              "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "SunlitForager",
-             "SunlitPump", "SunlitPump2", "SunlitRedox", "SunlitRedoxHigh", "Calibration")
+             "SunlitPump", "SunlitRedox", "SunlitRedoxHigh", "Calibration")
 
 
 def publish(path, content):
@@ -2193,10 +2193,10 @@ def habitat_metrics(sample):
     return metrics, rows
 
 
-def precursor_rows(sample):
+def phototrophy_rows(sample):
     """Keep hypothetical support, niche competition and committed founder outcomes separate."""
     for trial in (sample.get("Accounting") or {}).get("PhototrophyTrials", []):
-        trace = trial.get("Precursor")
+        trace = trial.get("Competition")
         if not trace:
             continue
         pressures = trace.get("Pressures") or []
@@ -2207,7 +2207,7 @@ def precursor_rows(sample):
         yield dict(seed=sample["Seed"], generation=sample["Generation"], patch=trial["Patch"],
                    parent=trial["Parent"], population=trace["ParentPopulation"],
                    parentPump=trace["ParentPump"], pump=trial["Pump"], parentRedox=trace["ParentRedox"],
-                   redox=trace["CandidateRedox"], fixation=trial["Development"], contest=trace["Contest"],
+                   redox=trace["CandidateRedox"], fixation=trial["Fixation"], contest=trace["Contest"],
                    competitor=trace["Competitor"], margin=math.fsum(margins) if compared else None,
                    largestPenalty=worst["Pressure"] if worst else None, target=trial["Target"], won=trial["Won"],
                    decision=trial["MinorityDecision"], retry=trial.get("RetryDecision"),
@@ -2291,8 +2291,8 @@ def report(output, config):
         previous_stock = None
         organic_buffer = io.StringIO()
         organic_writer = None
-        precursor_buffer = io.StringIO()
-        precursor_writer = None
+        phototrophy_buffer = io.StringIO()
+        phototrophy_writer = None
         history = folder / "resumes.txt"
         resumes = [int(n) for n in history.read_text().splitlines()] if history.exists() else []
         for generation in range(progress(folder) + 1):
@@ -2309,11 +2309,11 @@ def report(output, config):
                     molecular = evolution_units.table(evolution_units.molecular_terms(units))
                     if molecular:
                         publish(folder / "stoichiometry.csv", molecular)
-            for entry in precursor_rows(sample):
-                if precursor_writer is None:
-                    precursor_writer = csv.DictWriter(precursor_buffer, fieldnames=entry, lineterminator="\n")
-                    precursor_writer.writeheader()
-                precursor_writer.writerow(entry)
+            for entry in phototrophy_rows(sample):
+                if phototrophy_writer is None:
+                    phototrophy_writer = csv.DictWriter(phototrophy_buffer, fieldnames=entry, lineterminator="\n")
+                    phototrophy_writer.writeheader()
+                phototrophy_writer.writerow(entry)
             patches = {}
             row, previous = summarise(sample, previous, lines, last_resources, previous_local, patches,
                                       previous_density)
@@ -2415,8 +2415,8 @@ def report(output, config):
             publish(folder / "reservoirs.csv", reservoir_buffer.getvalue())
         if organic_writer is not None:
             publish(folder / "organic.csv", organic_buffer.getvalue())
-        if precursor_writer is not None:
-            publish(folder / "precursor_trials.csv", precursor_buffer.getvalue())
+        if phototrophy_writer is not None:
+            publish(folder / "phototrophy_trials.csv", phototrophy_buffer.getvalue())
         living = [lines[key] for key in previous]
         ages = [rows[-1]["generation"] - line["first"] + 1 for line in living]
         stats = diagnose(rows)

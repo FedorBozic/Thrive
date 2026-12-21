@@ -73,7 +73,7 @@ public class MicrobeEditorTests
         var definition = SimulationParameters.Instance.GetOrganelleType("melanosome");
         source.CurrentPatch.Biome.ModifyLongTermCondition(Compound.Sunlight, default);
         world.StatisticsTracker.PlayerReceivedDamage.IncrementDamage("radiation", 1);
-        AssertThat(world.UnlockProgress.CanDevelop(definition, source, game)).IsTrue();
+        AssertThat(definition.UnlockConditions!.Any(set => set.Satisfied(source))).IsTrue();
         var checklist = new LocalizedStringBuilder();
         definition.GenerateUnlockRequirementsText(checklist, source);
         var rows = checklist.ToString().Split('\n');
@@ -82,35 +82,65 @@ public class MicrobeEditorTests
         AssertThat(rows[2].Contains("CheckA.svg")).IsTrue();
     }
 
+    [TestCase]
+    public void EukaryoticOrganellesStayUnavailableEvenWithAllUnlocksOrFreebuild()
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var world = game.GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var source = new WorldAndPlayerDataSource(world, patch, new UnlockData(), Stage.MicrobeStage);
+        var progress = world.UnlockProgress;
+        var parameters = SimulationParameters.Instance;
+        var disabled = parameters.GetAllOrganelles().Where(o => o.RequiresNucleus || o.InternalName == "nucleus");
+        foreach (var organelle in disabled)
+        {
+            AssertThat(organelle.AutoEvoCanPlace).IsFalse();
+            AssertThat(progress.CanDevelop(organelle, source, game)).IsFalse();
+            AssertThat(progress.UnlockOrganelle(organelle, game)).IsFalse();
+        }
+
+        progress.UnlockAll = true;
+        AssertThat(disabled.Any(o => progress.CanDevelop(o, source, game))).IsFalse();
+        AssertThat(progress.CanDevelop(parameters.GetOrganelleType("chromatophore"), source, game)).IsTrue();
+        progress.UnlockAll = false;
+        game.EnterFreeBuild();
+        AssertThat(disabled.Any(o => progress.CanDevelop(o, source, game))).IsFalse();
+
+        var donor = new MicrobeSpecies(1, "Test", "Donor");
+        donor.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("chromatophore"), default, 0));
+        var options = new List<(OrganelleDefinition, int)>();
+        MicrobeInternalCalculations.CalculatePossibleEndosymbiontsFromSpecies(donor, options, false);
+        AssertThat(options).IsEmpty();
+    }
+
     [TestCase("rhodopsin")]
     [TestCase("chromatophore")]
     [TestCase("flagellum")]
-    public void DevelopmentPageFollowsPaletteEligibilityAndInheritedLimits(string name)
+    public void DevelopIsOfferedOnlyForEligibleMissingSystems(string name)
     {
         var definition = SimulationParameters.Instance.GetOrganelleType(name);
-        var parent = new MicrobeSpecies(1, "Test", "Bacterium") { IsBacteria = true };
         var page = new BiochemistryEditor();
-        var selection = new MicrobePartSelection { Undiscovered = true };
+        var selection = new MicrobePartSelection { Undiscovered = true, MPCost = definition.MPCost };
         try
         {
             int presses = 0;
             page.Initialize([(definition, selection)], _ => ++presses, () => { });
-            page.Refresh([], parent, false, 1);
+            page.Refresh([], false);
             AssertThat(page.GetDevelopment(definition).Available).IsFalse();
             selection.Undiscovered = false;
-            page.Refresh([], parent, false, 1);
+            page.Refresh([], false);
             AssertThat(page.GetDevelopment(definition).Available).IsTrue();
+            var cost = Localization.Translate("MP_COST").FormatSafe(selection.MPCost);
+            AssertThat(page.GetDevelopment(definition).Action.Contains(cost)).IsTrue();
             AssertThat(presses).IsEqual(0);
             page.FindChild(name, true, false).EmitSignal(BaseButton.SignalName.Pressed);
             AssertThat(presses).IsEqual(1);
-            var precursor = new OrganelleTemplate(definition, default, 0)
-            {
-                ModifiableUpgrades = new OrganelleUpgrades { Development = 1 },
-            };
-            page.Refresh([precursor], parent, false, 1);
+            var system = new OrganelleTemplate(definition, default, 0);
+            page.Refresh([system], false);
             AssertThat(page.GetDevelopment(definition).Available).IsFalse();
-            parent.Organelles.Add(precursor);
-            page.Refresh([precursor], parent, false, 1);
+            page.Refresh([system], true);
+            AssertThat(page.GetDevelopment(definition).Available).IsFalse();
+            page.Refresh([], false);
             AssertThat(page.GetDevelopment(definition).Available).IsTrue();
         }
         finally
@@ -121,10 +151,8 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
-    public void PlacedPartsUseDevelopBeforePlacementAndShareTheCurrentStage()
+    public void PlacedPartsUseDevelopOnlyForTheFirstCopy()
     {
-        using var fixture = new MicrobeEditorTestFixture(false);
-        var definition = SimulationParameters.Instance.GetOrganelleType("mitochondrion");
         var selection = GD.Load<PackedScene>("res://src/microbe_stage/editor/MicrobePartSelection.tscn")
             .Instantiate<MicrobePartSelection>();
         try
@@ -132,7 +160,7 @@ public class MicrobeEditorTests
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(selection);
             var icon = selection.GetNode<Button>("VBoxContainer/Button");
             int presses = 0;
-            selection.UpdateDevelopment(0, 1, 15, false, () => ++presses);
+            selection.UpdateDevelopment(true, () => ++presses);
             var develop = selection.GetNode<Button>("VBoxContainer/Develop");
             AssertThat(icon.Disabled).IsTrue();
             AssertThat(develop.Disabled).IsFalse();
@@ -140,19 +168,8 @@ public class MicrobeEditorTests
             develop.EmitSignal(BaseButton.SignalName.Pressed);
             AssertThat(presses).IsEqual(1);
 
-            var first = (OrganelleTemplate)fixture.Invoke("CreatePlacementTemplate", definition, default(Hex), 0)!;
-            AssertThat(first.Upgrades!.Development).IsEqual(1);
-            fixture.Seed(first);
-            selection.UpdateDevelopment(1, 1, 15, false, () => ++presses);
+            selection.UpdateDevelopment(false, () => ++presses);
             AssertThat(icon.Disabled).IsFalse();
-            AssertThat(develop.Disabled).IsTrue();
-            first.ModifiableUpgrades!.Development = 2;
-            var copy = (OrganelleTemplate)fixture.Invoke("CreatePlacementTemplate", definition, new Hex(4, 0), 0)!;
-            AssertThat(copy.Upgrades!.Development).IsEqual(2);
-            AssertThat(BacterialExpression.FunctionalOutput(copy.Upgrades)).IsEqual(OrganelleDevelopment.Activity(2));
-            selection.UpdateDevelopment(2, 3, 15, false, () => ++presses);
-            AssertThat(develop.Disabled).IsFalse();
-            selection.UpdateDevelopment(4, 4, 15, false, () => ++presses);
             AssertThat(develop.Visible).IsFalse();
         }
         finally
@@ -162,13 +179,13 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
-    public void BacterialSystemsCanGainANucleusWithoutReplacingExistingSystems()
+    public void BacterialSystemsRetainTheirAnchorAndRejectTheNucleus()
     {
         using var fixture = new MicrobeEditorTestFixture(false);
         var ancestor = fixture.Template("cytoplasm", 0);
         fixture.Seed(ancestor);
         AssertThat(BacterialSystemLayout.CanRemove(fixture.Layout, ancestor)).IsFalse();
-        foreach (var name in new[] { "flagellum", "pilus", "chromatophore", "chromatophore", "nucleus" })
+        foreach (var name in new[] { "flagellum", "pilus", "chromatophore", "chromatophore" })
         {
             var addition = fixture.Template(name, 0);
             int previous = fixture.Layout.Count;
@@ -182,10 +199,11 @@ public class MicrobeEditorTests
         AssertThat(fixture.At(0).Definition.InternalName).IsEqual("cytoplasm");
         AssertThat(fixture.At(0, 1).Definition.InternalName).IsEqual("flagellum");
         AssertThat(fixture.At(0, -1).Definition.InternalName).IsEqual("pilus");
+        AssertThat(fixture.Invoke("CreateAddOrganelleAction", fixture.Template("nucleus", 2))).IsNull();
         fixture.Undo();
-        AssertThat(fixture.Layout.Any(o => o.Definition.InternalName == "nucleus")).IsFalse();
+        AssertThat(fixture.Layout.Count).IsEqual(4);
         fixture.Redo();
-        AssertThat(fixture.Layout.Count).IsEqual(6);
+        AssertThat(fixture.Layout.Count).IsEqual(5);
     }
 
     [TestCase]

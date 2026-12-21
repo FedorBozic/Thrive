@@ -111,24 +111,12 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                 return null;
 
             child = parent.Clone(true);
-            var system = new OrganelleTemplate(definition, new Hex(0, 0), 0)
-            {
-                ModifiableUpgrades = new OrganelleUpgrades { Expression = increment, Development = 1 },
-            };
+            var system = new OrganelleTemplate(definition, new Hex(0, 0), 0);
             if (!BacterialSystemLayout.FindSpace(child.Organelles, system))
                 return null;
 
             child.Organelles.AddFast(system, new List<Hex>(), new List<Hex>());
             spent = definition.MPCost;
-        }
-        else if (OrganelleDevelopment.StageOf(parent.Organelles[current]) < OrganelleDevelopment.Mature)
-        {
-            if (mp < OrganelleDevelopment.DevelopmentCost)
-                return null;
-
-            child = parent.Clone(true);
-            ++child.Organelles[current].ModifiableUpgrades!.Development;
-            spent = OrganelleDevelopment.DevelopmentCost;
         }
         else
         {
@@ -238,14 +226,6 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
             // is not any different
             if (AddOrganelle(organelle, direction, newSpecies, workMemory1, workMemory2, workMemory3, random))
             {
-                if (organelle.InternalName == "chromatophore")
-                {
-                    int existing = FindSystem(baseMicrobeSpecies, organelle);
-                    int stage = existing < 0 ? 1 :
-                        OrganelleDevelopment.StageOf(baseMicrobeSpecies.Organelles[existing]);
-                    newSpecies.Organelles[^1].ModifiableUpgrades = new OrganelleUpgrades { Development = stage };
-                }
-
                 mutated.Add(new Mutant(newSpecies, mp - organelle.MPCost));
             }
         }

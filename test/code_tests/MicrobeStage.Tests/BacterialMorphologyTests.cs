@@ -53,18 +53,6 @@ public class BacterialMorphologyTests
     }
 
     [Fact]
-    public void PathwayDevelopmentIsBoundedByTheInheritedStage()
-    {
-        Assert.Equal(1, OrganelleDevelopment.NextStage(0, 0, false));
-        Assert.Equal(1, OrganelleDevelopment.NextStage(0, 1, false));
-        Assert.Equal(2, OrganelleDevelopment.NextStage(1, 1, false));
-        Assert.Equal(2, OrganelleDevelopment.NextStage(2, 0, false));
-        Assert.Equal(3, OrganelleDevelopment.NextStage(2, 3, false));
-        Assert.Equal(4, OrganelleDevelopment.NextStage(0, 3, true));
-        Assert.Equal(4, OrganelleDevelopment.NextStage(4, 4, false));
-    }
-
-    [Fact]
     public void HigherInvestmentTakesMoreGenerations()
     {
         Assert.Equal(1.5f, BacterialExpression.NextMaximum(1));

@@ -62,7 +62,7 @@ the factor itself. The neutral values are one for multiplication and zero for ad
 
 | Stage | Effects | Where it applies |
 | --- | --- | --- |
-| `breakdown.Capacity` | System expression and pathway development | Multiplies the source rate before merging. Already included in `TweakedProcess.Rate`. |
+| `breakdown.Capacity` | System expression | Multiplies the source rate before merging. Already included in `TweakedProcess.Rate`. |
 | `breakdown.Speed` | Catalysis, substrate specialisation and local temperature/pH specialisation | Multiplies the expressed rate. Systems can share a merged rate only if their protein profiles match. |
 
 Multiplying an expressed rate by capacity again would count expression twice.
@@ -118,8 +118,7 @@ also checks the supported source, target, operation and function combinations, r
 duplicate and unused parameters, and checks curve constraints at load time. Restart
 the game after changing definitions.
 
-* Expression is normalised to one at a level of one. The development curve gives
-  activity at stages one through three. Ordinary systems and mature pathways use one.
+* Expression is normalised to one at a level of one. A newly acquired system starts at that level.
 * For substrate specialisation, turnover must be smaller than binding, and binding
   below one. If no external input can be sampled, the response uses the supply where
   the two strategies cross.
@@ -142,6 +141,8 @@ selects special responses by ID. Common responses follow from the inputs and
 | Link | Required reaction | Application |
 | --- | --- | --- |
 | `lightAntenna` | Uses sunlight | Replaces the linear light response with a saturating curve normalised at full light. |
+| `hydrogenSupply` | Uses hydrogen | Applies a saturating response to dissolved hydrogen. |
+| `oxygenInhibition` | Any linked reaction | Reduces the rate as ambient oxygen increases. |
 | `ferrousIronSupply` | Uses sunlight and iron to produce glucose | `Environment.PatchProductionFactor` limits Auto-Evo production using dissolved iron stock. Live cells already consume stored iron. |
 | `pumpTransport` | Uses sunlight to produce ATP | `Environment.PumpTransport` increases uptake of dissolved organic matter once for the combined activity of all linked pumps. |
 

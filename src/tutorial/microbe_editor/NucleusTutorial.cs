@@ -39,6 +39,9 @@ public class NucleusTutorial : EditorEntryCountingTutorial
     public override bool CheckEvent(TutorialState overallState, TutorialEventType eventType, EventArgs args,
         object sender)
     {
+        if (nucleus.DisabledForGameplay)
+            return false;
+
         if (base.CheckEvent(overallState, eventType, args, sender))
             return false;
 

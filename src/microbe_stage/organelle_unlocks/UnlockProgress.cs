@@ -16,7 +16,8 @@ public class UnlockProgress : IArchiveUpdatable
     ///   The default value is, by-default, unlocked organelles (ones without a condition)
     /// </summary>
     private readonly HashSet<OrganelleDefinition> unlockedOrganelles =
-        SimulationParameters.Instance.GetAllOrganelles().Where(o => o.UnlockConditions == null)
+        SimulationParameters.Instance.GetAllOrganelles()
+            .Where(o => !o.DisabledForGameplay && o.UnlockConditions == null)
             .ToHashSet();
 
     /// <summary>
@@ -42,7 +43,7 @@ public class UnlockProgress : IArchiveUpdatable
     /// </summary>
     public bool UnlockOrganelle(OrganelleDefinition organelle, GameProperties game)
     {
-        if (organelle.UnlockConditions == null || game.FreeBuild || UnlockAll)
+        if (!RequiresUnlock(organelle, game))
             return false;
 
         var firstTimeUnlocking = unlockedOrganelles.Add(organelle);
@@ -74,6 +75,9 @@ public class UnlockProgress : IArchiveUpdatable
     public bool CanDevelop(OrganelleDefinition organelle, WorldAndPlayerDataSource worldAndPlayerData,
         GameProperties game)
     {
+        if (organelle.DisabledForGameplay)
+            return false;
+
         // Stage-specific organelles remain unavailable until the player reaches their stage
         if (organelle.EditorButtonGroup == OrganelleDefinition.OrganelleGroup.Multicellular &&
             worldAndPlayerData.CurrentStage < Stage.MulticellularStage)
@@ -103,7 +107,7 @@ public class UnlockProgress : IArchiveUpdatable
 
     public bool RequiresUnlock(OrganelleDefinition organelle, GameProperties game)
     {
-        return organelle.UnlockConditions != null && !game.FreeBuild && !UnlockAll &&
+        return !organelle.DisabledForGameplay && organelle.UnlockConditions != null && !game.FreeBuild && !UnlockAll &&
             !unlockedOrganelles.Contains(organelle);
     }
 

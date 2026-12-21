@@ -6,7 +6,6 @@
   "additionalProperties": false,
   "required": [
     "systemExpression",
-    "pathwayDevelopment",
     "proteinCatalysis",
     "substrateSpecialisation",
     "environmentalSpecialisation",
@@ -26,6 +25,8 @@
     "ambientSupply",
     "thermalResponse",
     "lightAntenna",
+    "hydrogenSupply",
+    "oxygenInhibition",
     "ferrousIronSupply",
     "pumpTransport",
     "biomeSupply",
@@ -51,34 +52,6 @@
             "HalfSaturation"
           ],
           "maxProperties": 1
-        },
-        "Operation": {
-          "const": "Multiply"
-        }
-      }
-    },
-    "pathwayDevelopment": {
-      "$ref": "#/$defs/modifier",
-      "properties": {
-        "Source": {
-          "const": "Development"
-        },
-        "Target": {
-          "const": "SystemOutput"
-        },
-        "Function": {
-          "const": "StageCurve"
-        },
-        "Parameters": {
-          "required": [
-            "First",
-            "Second",
-            "Third"
-          ],
-          "maxProperties": 3,
-          "additionalProperties": {
-            "maximum": 1
-          }
         },
         "Operation": {
           "const": "Multiply"
@@ -617,6 +590,52 @@
         },
         "Function": {
           "const": "NormalizedSaturation"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "HalfSaturation"
+          ]
+        }
+      }
+    },
+    "hydrogenSupply": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "DissolvedHydrogen"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "SaturatingFraction"
+        },
+        "Parameters": {
+          "maxProperties": 1,
+          "required": [
+            "HalfSaturation"
+          ]
+        }
+      }
+    },
+    "oxygenInhibition": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "OxygenInhibition"
+        },
+        "Target": {
+          "const": "ProcessSpeed"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "Inhibition"
         },
         "Parameters": {
           "maxProperties": 1,

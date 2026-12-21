@@ -50,7 +50,7 @@ matching dissolved donor. Actual fixation still needs carbon. `Innovation` ident
 machinery for protein and membrane costs, pigment rendering and wild mutation strategies.
 Player statistics and cell measurements remain player-specific. See the
 [science review](../../organelle_review.md#thylakoid-access) and
-[development tests](cellular_biology.md#organelle-development).
+[acquisition rules](cellular_biology.md#organelle-acquisition).
 
 ## Pending scientific work
 

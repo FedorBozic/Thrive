@@ -125,7 +125,8 @@ public class RandomOrganelleSelectionTests
                 var mutants = strategy.MutationsOf(original, budget, false,
                     new XoShiRo256starstar(seed), biome, cache);
                 AssertThat(mutants).IsNotNull();
-                AssertThat(mutants!.Count).IsEqual(Math.Min(count, Constants.AUTO_EVO_ORGANELLE_ADD_ATTEMPTS));
+                AssertThat(mutants!.Count)
+                    .IsEqual(Math.Min(candidates.Count, Constants.AUTO_EVO_ORGANELLE_ADD_ATTEMPTS));
                 var added = new HashSet<OrganelleDefinition>();
                 foreach (var mutant in mutants)
                 {
@@ -158,7 +159,8 @@ public class RandomOrganelleSelectionTests
             {
                 var mutants = strategy.MutationsOf(original, 1000, false, new XoShiRo256starstar(seed), biome, cache);
                 AssertThat(mutants).IsNotNull();
-                AssertThat(mutants!.Count).IsEqual(Math.Min(count, Constants.AUTO_EVO_ORGANELLE_ADD_ATTEMPTS));
+                AssertThat(mutants!.Count)
+                    .IsEqual(Math.Min(candidates.Count, Constants.AUTO_EVO_ORGANELLE_ADD_ATTEMPTS));
                 var added = mutants.Select(m => ((MulticellularSpecies)m.Species)
                     .CellTypes[1].Organelles.Last().Definition).ToArray();
                 AssertThat(added.Distinct().Count()).IsEqual(added.Length);

@@ -539,11 +539,8 @@ public partial class CellEditorComponent :
             tolerancesEditor.Init(owningEditor, fresh);
         }
 
-        if (IsMacroscopicEditor)
-        {
-            // Endosymbiosis is no longer possible
-            endosymbiosisButton.Visible = false;
-        }
+        endosymbiosisButton.Visible = !IsMacroscopicEditor && SimulationParameters.Instance.GetAllOrganelles()
+            .Any(o => o.EndosymbiosisUnlocks is { DisabledForGameplay: false });
 
         // These tooltip updates are now here as they take current effective MP costs into account to write into them
         SetupMicrobePartSelections();
@@ -554,8 +551,9 @@ public partial class CellEditorComponent :
             systemsPanel = new BacterialSystemsPanel { Visible = false };
             structureTab.AddChild(systemsPanel);
             systemsPanel.Initialize(placeablePartSelectionElements, AddSystem, RemoveSystem, ModifyOrganelle,
-                SetSystemExpression, SystemExpressionLimit, ChangeProtein, InspectSystem, DevelopPathway,
-                morphologyPanel, () => ShowPartsPalette(true), OnEndosymbiosisButtonPressed,
+                SetSystemExpression, SystemExpressionLimit, ChangeProtein, InspectSystem,
+                morphologyPanel, () => ShowPartsPalette(true),
+                endosymbiosisButton.Visible ? OnEndosymbiosisButtonPressed : null,
                 undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
             systemsPanel.Membrane.Initialize(rigiditySlider, membraneTypeSelection, morphologyPanel);
             appearanceTabButton.Hide();
@@ -1747,7 +1745,7 @@ public partial class CellEditorComponent :
         var positions = MouseHoverPositions.ToList();
 
         var organelleTemplates = positions
-            .Select(h => CreatePlacementTemplate(organelleDefinition, h.Hex, h.Orientation)).ToList();
+            .Select(h => new OrganelleTemplate(organelleDefinition, h.Hex, h.Orientation)).ToList();
 
         CombinedEditorAction moveOccupancies;
 
@@ -2562,18 +2560,6 @@ public partial class CellEditorComponent :
         }
     }
 
-    private OrganelleTemplate CreatePlacementTemplate(OrganelleDefinition definition, Hex position, int rotation)
-    {
-        var result = new OrganelleTemplate(definition, position, rotation);
-        if (definition.UnlockConditions != null)
-        {
-            var (stage, next) = GetDevelopment(definition);
-            result.ModifiableUpgrades = new OrganelleUpgrades { Development = stage == 0 ? next : stage };
-        }
-
-        return result;
-    }
-
     /// <summary>
     ///   Places an organelle of the specified type under the cursor and also applies symmetry to
     ///   place multiple at once.
@@ -2601,7 +2587,7 @@ public partial class CellEditorComponent :
         RunWithSymmetry(q, r,
             (attemptQ, attemptR, rotation, _) =>
             {
-                var organelle = CreatePlacementTemplate(definition, new Hex(attemptQ, attemptR), rotation);
+                var organelle = new OrganelleTemplate(definition, new Hex(attemptQ, attemptR), rotation);
 
                 var hexes = organelle.RotatedHexes.Select(h => h + new Hex(attemptQ, attemptR)).ToList();
 
@@ -2673,9 +2659,8 @@ public partial class CellEditorComponent :
             return null;
         }
 
-        if (organelle.Definition.RequiresNucleus && !HasNucleus)
+        if (organelle.Definition.DisabledForGameplay || (organelle.Definition.RequiresNucleus && !HasNucleus))
         {
-            // You put an organelle that requires nucleus, but you don't have one
             return null;
         }
 
@@ -2878,8 +2863,7 @@ public partial class CellEditorComponent :
         {
             structureTabButton.Text = Localization.Translate("BACTERIAL_SYSTEMS_TAB");
             systemsPanel!.Refresh(editedMicrobeOrganelles.Organelles, morphology,
-                (MicrobeSpecies)Editor.EditedBaseSpecies, Editor.CurrentPatch.Biome, Editor.FreeBuilding,
-                CostMultiplier);
+                (MicrobeSpecies)Editor.EditedBaseSpecies, Editor.CurrentPatch.Biome, Editor.FreeBuilding);
         }
         else if (systemsPanel != null && HasNucleus && MovingPlacedHex == null)
         {
@@ -2913,7 +2897,7 @@ public partial class CellEditorComponent :
 
     private void ChangeProtein(OrganelleTemplate system, ProteinAdaptation requested)
     {
-        if (!EditingSystems || CanCancelAction || system.Upgrades?.Development == 1 ||
+        if (!EditingSystems || CanCancelAction ||
             !editedMicrobeOrganelles.Contains(system))
         {
             return;
@@ -2935,7 +2919,7 @@ public partial class CellEditorComponent :
         if (!preview)
             EndOrganelleUpgradeCostPreview();
 
-        if (!EditingSystems || CanCancelAction || system.Upgrades?.Development == 1 ||
+        if (!EditingSystems || CanCancelAction ||
             !editedMicrobeOrganelles.Contains(system))
         {
             return;
@@ -2961,93 +2945,31 @@ public partial class CellEditorComponent :
 
     private void AddSystem(OrganelleDefinition definition)
     {
-        if (!EditingSystems || CanCancelAction || definition.UnlockConditions != null ||
+        if (!EditingSystems || CanCancelAction ||
+            (!definition.LAWK && Editor.CurrentGame.GameWorld.WorldSettings.LAWK) ||
             !placeablePartSelectionElements.TryGetValue(definition, out var part) ||
             part.Locked || part.Undiscovered || !part.Visible || HasOrganelle(definition))
         {
             return;
         }
 
-        PlaceSystem(definition, 0);
-    }
-
-    private (int Stage, int Next) GetDevelopment(OrganelleDefinition definition)
-    {
-        var inherited = Editor.InheritedCellProperties?.ModifiableOrganelles.FirstOrDefault(o =>
-            o.Definition == definition);
-        var current = editedMicrobeOrganelles.Organelles.FirstOrDefault(o => o.Definition == definition);
-        int stage = OrganelleDevelopment.StageOf(current);
-        return (stage, OrganelleDevelopment.NextStage(OrganelleDevelopment.StageOf(inherited), stage,
-            Editor.FreeBuilding));
-    }
-
-    private void DevelopPathway(OrganelleDefinition definition)
-    {
-        if (CanCancelAction || definition.UnlockConditions == null || Editor.InheritedCellProperties == null ||
-            (Editor.CurrentGame.GameWorld.WorldSettings.LAWK && !definition.LAWK))
+        var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        var ancestor = (MicrobeSpecies)Editor.EditedBaseSpecies;
+        var inherited = BacterialExpression.InheritedSystem(ancestor, addition);
+        if (definition.UnlockConditions != null && inherited != null)
         {
-            return;
-        }
-
-        var (stage, next) = GetDevelopment(definition);
-        if (next <= stage)
-            return;
-
-        if (stage == 0)
-        {
-            if (!placeablePartSelectionElements.TryGetValue(definition, out var part) ||
-                part.Locked || part.Undiscovered)
-            {
-                return;
-            }
-
-            if (EditingSystems)
-            {
-                PlaceSystem(definition, next);
-            }
-            else
-            {
-                OnOrganelleToPlaceSelected(definition.InternalName);
-            }
+            // Removing and re-adding an inherited system must preserve its expression and upgrades.
+            addition.ModifiableUpgrades = inherited.ModifiableUpgrades?.Clone();
         }
         else
         {
-            var actions = new List<EditorAction>();
-            foreach (var system in editedMicrobeOrganelles)
-            {
-                if (system.Definition != definition)
-                    continue;
+            float limit = SystemExpressionLimit(addition);
+            if (limit < 1)
+                addition.ModifiableUpgrades = new OrganelleUpgrades { Expression = limit };
 
-                var previous = system.ModifiableUpgrades ?? new OrganelleUpgrades();
-                var developed = previous.Clone();
-                developed.Development = next;
-                actions.Add(new SingleEditorAction<OrganelleUpgradeActionData>(DoOrganelleUpgradeAction,
-                    UndoOrganelleUpgradeAction, new OrganelleUpgradeActionData(previous, developed, system)));
-            }
-
-            EnqueueAction(new CombinedEditorAction(actions));
-        }
-
-        RefreshSystems();
-    }
-
-    private void PlaceSystem(OrganelleDefinition definition, int development)
-    {
-        var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0);
-        float limit = SystemExpressionLimit(addition);
-        if (limit < 1)
-            addition.ModifiableUpgrades = new OrganelleUpgrades { Expression = limit };
-
-        var ancestor = (MicrobeSpecies)Editor.EditedBaseSpecies;
-        var inherited = BacterialExpression.InheritedSystem(ancestor, addition)?.Upgrades?.Protein ?? default;
-        if (inherited != default)
-            (addition.ModifiableUpgrades ??= new OrganelleUpgrades()).Protein = inherited;
-
-        if (development > 0)
-        {
-            var source = BacterialExpression.InheritedSystem(ancestor, addition);
-            addition.ModifiableUpgrades = source?.ModifiableUpgrades?.Clone() ?? new OrganelleUpgrades();
-            addition.ModifiableUpgrades.Development = development;
+            var protein = inherited?.Upgrades?.Protein ?? default;
+            if (protein != default)
+                (addition.ModifiableUpgrades ??= new OrganelleUpgrades()).Protein = protein;
         }
 
         if (!BacterialSystemLayout.FindSpace(editedMicrobeOrganelles, addition))
@@ -3358,11 +3280,10 @@ public partial class CellEditorComponent :
         }
 
         item.RecentlyUnlocked = Editor.CurrentGame.GameWorld.UnlockProgress.RecentlyUnlocked(organelle);
-        if (organelle.UnlockConditions != null && !EditingSystems && Editor.InheritedCellProperties != null)
+        if (organelle.UnlockConditions != null && !EditingSystems)
         {
-            var (stage, next) = GetDevelopment(organelle);
-            item.UpdateDevelopment(stage, next, OrganelleDevelopment.DevelopmentCost * CostMultiplier,
-                Editor.FreeBuilding, () => DevelopPathway(organelle));
+            item.UpdateDevelopment(!HasOrganelle(organelle),
+                () => OnOrganelleToPlaceSelected(organelle.InternalName));
         }
     }
 
@@ -3395,8 +3316,11 @@ public partial class CellEditorComponent :
     {
         foreach (var organelle in simulationParameters.GetAllOrganelles().OrderBy(o => o.EditorButtonOrder))
         {
-            if (organelle.EditorButtonGroup == OrganelleDefinition.OrganelleGroup.Hidden)
+            if (organelle.DisabledForGameplay ||
+                organelle.EditorButtonGroup == OrganelleDefinition.OrganelleGroup.Hidden)
+            {
                 continue;
+            }
 
             var group = partsSelectionContainer.GetNode<CollapsibleList>(organelle.EditorButtonGroup.ToString());
 

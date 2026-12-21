@@ -163,22 +163,17 @@ public class InitialCompoundsFinalizationTests
             microbe.Organelles.Add(new OrganelleTemplate(cytoplasm, new Hex(0, 0), 0));
             if (specializedStorage)
             {
-                var random = new Random(42);
-                AssertThat(AddOrganelleWithStrategy(OrganelleAddStrategy.Spiral, Nucleus, Direction.Neutral,
-                    microbe, [], [], [], random)).IsTrue();
+                // Construct a prototype directly. Eukaryotic organelles are disabled in mutation strategies.
+                microbe.IsBacteria = false;
+                microbe.Organelles.Add(new OrganelleTemplate(Nucleus, new Hex(2, 0), 0));
                 var vacuole = parameters.GetOrganelleType("vacuole");
-                AssertThat(AddOrganelleWithStrategy(OrganelleAddStrategy.Spiral, vacuole, Direction.Neutral,
-                    microbe, [], [], [], random)).IsTrue();
-                foreach (var organelle in microbe.Organelles)
+                microbe.Organelles.Add(new OrganelleTemplate(vacuole, new Hex(-1, 0), 0)
                 {
-                    if (organelle.Definition.InternalName == vacuole.InternalName)
+                    ModifiableUpgrades = new OrganelleUpgrades
                     {
-                        organelle.ModifiableUpgrades = new OrganelleUpgrades
-                        {
-                            CustomUpgradeData = new StorageComponentUpgrades(Compound.Glucose),
-                        };
-                    }
-                }
+                        CustomUpgradeData = new StorageComponentUpgrades(Compound.Glucose),
+                    },
+                });
             }
 
             microbe.OnEdited();

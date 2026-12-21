@@ -24,7 +24,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private readonly Button allocation = new();
     private readonly Button explore = new() { Text = "BIOCHEMISTRY" };
     private readonly Button addNew = new() { Name = "AddNew" };
-    private readonly VBoxContainer precursors = new();
+    private readonly VBoxContainer gatedSystems = new();
     private readonly Label help = new();
     private Control transport = null!;
     private Control organic = null!;
@@ -85,9 +85,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
         Action<OrganelleDefinition> add, Action<OrganelleTemplate> remove, Action<OrganelleTemplate> modify,
         Action<OrganelleTemplate, float, bool> change, Func<OrganelleTemplate, float> limit,
         Action<OrganelleTemplate, ProteinAdaptation> changeProtein, Action<OrganelleTemplate> inspect,
-        Action<OrganelleDefinition> develop,
         Control morphologyPanel, Action openPalette,
-        Action endosymbiosis, PackedScene lockedButton, PackedScene lockedTooltip)
+        Action? endosymbiosis, PackedScene lockedButton, PackedScene lockedTooltip)
     {
         expressionLimit = limit;
         Name = "BacterialSystems";
@@ -114,7 +113,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         AddPanel(list, "MembranePanel", Membrane);
         list.AddChild(organelles);
         var choices = AddPage(catalogue);
-        choices.AddChild(precursors);
+        choices.AddChild(gatedSystems);
         var shares = AddPage(budget);
         transport = morphologyPanel.GetNode<Control>("TransportRow");
         organic = morphologyPanel.GetNode<Control>("OrganicRow");
@@ -155,11 +154,11 @@ public partial class BacterialSystemsPanel : VBoxContainer
             .OrderBy(d => d.EditorButtonGroup).ToList();
         AddChild(chemistry);
         chemistry.Initialize(definitions.Where(d => d.UnlockConditions != null).Select(d => (d, selections[d])),
-            develop, () => ShowPage(scroll));
+            add, () => ShowPage(scroll));
         var pathways = new Button { Text = "BIOCHEMISTRY" };
         pathways.Pressed += () => ShowPage(chemistry);
 
-        // Keep the ordering stable when expression changes. The nucleus is the transition out of this editor.
+        // Keep the ordering stable when expression changes.
         foreach (var definition in definitions)
         {
             var row = new VBoxContainer { Name = "Contents" };
@@ -197,21 +196,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
             };
             plus.AddThemeConstantOverride("icon_max_width", 29);
             plus.AddThemeFontSizeOverride("font_size", 14);
-            if (definition.UnlockConditions != null)
-            {
-                precursors.AddChild(plus);
-                plus.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
-                plus.Pressed += () => develop(definition);
-                var advance = new Button { Name = "Develop" };
-                advance.Pressed += () => ShowPage(chemistry);
-                details.AddChild(advance);
-            }
-            else
-            {
-                choices.AddChild(plus);
-                plus.Pressed += () => add(definition);
-                plus.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
-            }
+            (definition.UnlockConditions != null ? gatedSystems : choices).AddChild(plus);
+            plus.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
+            plus.Pressed += () => add(definition);
 
             var slider = new HSlider
             {
@@ -272,9 +259,13 @@ public partial class BacterialSystemsPanel : VBoxContainer
         ToolTipManager.Instance.AddToolTip(requirements, "lockedBacterialSystems");
         undiscovered.RegisterToolTipForControl(requirements, true);
 
-        var integrate = new Button { Text = "ENDOSYMBIOSIS_BUTTON" };
-        integrate.Pressed += endosymbiosis;
-        choices.AddChild(integrate);
+        if (endosymbiosis != null)
+        {
+            var integrate = new Button { Text = "ENDOSYMBIOSIS_BUTTON" };
+            integrate.Pressed += endosymbiosis;
+            choices.AddChild(integrate);
+        }
+
         AddPanel(list, "Acquisition", addNew);
         addNew.CustomMinimumSize = new Vector2(0, 40);
         addNew.Text = "+   " + Localization.Translate("STRUCTURE_ADD_NEW");
@@ -313,7 +304,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
     }
 
     public void Refresh(IReadOnlyList<OrganelleTemplate> systems, MorphologySettings morphology,
-        MicrobeSpecies parent, IBiomeConditions biome, bool unlimited, double costMultiplier)
+        MicrobeSpecies parent, IBiomeConditions biome, bool unlimited)
     {
         if (HexMode)
         {
@@ -323,13 +314,13 @@ public partial class BacterialSystemsPanel : VBoxContainer
             ShowPage(scroll);
         }
 
-        chemistry.Refresh(systems, parent, unlimited, costMultiplier);
+        chemistry.Refresh(systems, unlimited);
         ancestor = parent;
         environment = biome;
         freebuild = unlimited;
         if (proteinEditor.System is { } target)
         {
-            if (systems.Contains(target) && target.Upgrades?.Development != 1)
+            if (systems.Contains(target))
             {
                 proteinEditor.Refresh(parent, biome, unlimited);
             }
@@ -373,8 +364,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
                 row.Plus.Visible = !active && development.Available;
                 row.Plus.Disabled = selection.Locked;
                 row.Plus.Text = definition.NameWithoutSpecialCharacters + "\n" + development.Action;
-                row.Container.GetNode<Button>("Contents/Reveal/Details/Develop").Text = development.Available ?
-                    development.Action + "  ›" : Localization.Translate("BIOCHEMISTRY") + "  ›";
             }
             else
             {
@@ -387,13 +376,12 @@ public partial class BacterialSystemsPanel : VBoxContainer
             row.Minus.Visible = active && systems.Count > 1 && definition.InternalName != "cytoplasm";
             row.Minus.Disabled = systems.Count <= 1;
             row.Count.Visible = active;
-            bool precursor = active && items[0].Upgrades?.Development == 1;
-            row.Slider.Visible = active && !precursor;
-            row.Ceiling.Visible = active && !precursor;
+            row.Slider.Visible = active;
+            row.Ceiling.Visible = active;
             row.Upgrade.Visible = !string.IsNullOrEmpty(definition.UpgradeGUI) ||
                 definition.AvailableUpgrades.Count > 0;
             row.Copies.Visible = items.Count > 1;
-            row.Proteins.Visible = !precursor && definition.RunnableProcesses.Count > 0;
+            row.Proteins.Visible = definition.RunnableProcesses.Count > 0;
             row.Options.Visible = active && (row.Upgrade.Visible || row.Copies.Visible || row.Proteins.Visible);
             if (!active)
                 continue;
@@ -496,9 +484,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
         row.Count.Text = Localization.Translate("BACTERIAL_OUTPUT").FormatSafe(
             ProteinEditor.Output(row.Selected, level, environment!));
         row.Count.Modulate = Colors.Aquamarine;
-        var investment = level * OrganelleDevelopment.Investment(row.Selected.Upgrades);
         row.Price.Text = Localization.Translate("BACTERIAL_INVESTMENT").FormatSafe(
-            investment.ToString("F2", CultureInfo.CurrentCulture));
+            level.ToString("F2", CultureInfo.CurrentCulture));
     }
 
     private void OnStackInput(InputEvent input)

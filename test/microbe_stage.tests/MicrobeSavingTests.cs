@@ -128,7 +128,7 @@ public class MicrobeSavingTests
         species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 1.73f, Protein = profile };
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0)
         {
-            ModifiableUpgrades = new OrganelleUpgrades { Development = 3 },
+            ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.75f },
         });
         species.ColonySize = 9;
         var clone = species.Clone(true);
@@ -155,7 +155,7 @@ public class MicrobeSavingTests
         AssertThat(cell.GetVisualScale()).IsEqual(properties.GetVisualScale());
         AssertThat(cell.Colour).IsEqual(properties.Colour);
         AssertThat(loaded.ColonySize).IsEqual(9);
-        AssertThat(loaded.Organelles[2].Upgrades!.Development).IsEqual(3);
+        AssertThat(loaded.Organelles[2].Upgrades!.Expression).IsEqual(0.75f);
         AssertThat(loaded.Organelles[0].Upgrades!.Expression).IsEqual(1.73f);
         AssertThat(loaded.Organelles[0].Upgrades!.Protein == profile).IsTrue();
     }
