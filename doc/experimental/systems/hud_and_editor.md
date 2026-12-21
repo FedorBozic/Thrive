@@ -9,6 +9,12 @@ At zero maximum sunlight the membrane, organelles and background use Wireframe M
 a lit patch restores ordinary rendering, including when previewing nighttime. Placement guides,
 editing controls and gallery thumbnails retain their usual materials.
 
+Unlock checklists in **Biochemistry**, the grouped palette and selection tooltips share
+the [same requirements](metabolism.md#patch-requirements). A checked box means that
+condition holds for the inherited cell in the current destination. Conditions on one
+route must all hold. Routes separated by “or” provide alternatives. A complete route
+offers **Develop**. It does not automatically add the organelle.
+
 ## Reliable readings
 
 - [CompoundFlowView](../../../src/microbe_stage/gui/CompoundFlowView.cs) draws reserves and

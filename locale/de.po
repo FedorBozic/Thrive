@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:44+0100\n"
+"POT-Creation-Date: 2026-12-21 22:25+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: KaeTuuN <KaeTuuN@mailbox.org>\n"
 "Language-Team: German <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/de/>\n"
@@ -723,40 +723,13 @@ msgstr ""
 msgid "BIOCHEMISTRY_DUPLICATE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_FAMILIES"
-msgstr ""
-
 msgid "BIOCHEMISTRY_HELP"
-msgstr ""
-
-msgid "BIOCHEMISTRY_IRON_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT_FAMILY"
 msgstr ""
 
 msgid "BIOCHEMISTRY_MATURE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_NEEDS"
-msgstr ""
-
-msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
-msgstr ""
-
 msgid "BIOCHEMISTRY_REFINE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SUN_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_UNSUITABLE"
 msgstr ""
 
 msgid "BIOCHEMISTRY_WAIT"
@@ -5768,9 +5741,6 @@ msgstr "Organellen"
 msgid "ORGANELLES_BUTTON"
 msgstr "Organellen"
 
-msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
-msgstr "Die Freischaltungsbedingungen werden nur einmal pro Generation bei Eintritt in den Editor überprüft. Einige Organellen können alternativ durch Endosymbiose freigeschaltet werden."
-
 msgid "ORGANELLE_AXON"
 msgstr "Axon"
 
@@ -5786,6 +5756,10 @@ msgstr "Makroskopisch"
 
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Mehrzellig"
+
+#, fuzzy
+msgid "ORGANELLE_DEVELOPMENT_HELP"
+msgstr "Axon"
 
 #, fuzzy
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
@@ -8764,11 +8738,13 @@ msgstr "Alle Organellen freischalten"
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound]-Produktion erreicht {0}"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_ABOVE"
-msgstr "[thrive:compound type=\"{0}\"][/thrive:compound]-Menge im Gebiet übersteigt {1}"
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_LEAST"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] im Gebiet liegt zwischen {1} und {2}"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
-msgstr "[thrive:compound type=\"{0}\"][/thrive:compound]-Menge im Gebiet unterschreitet {1}"
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_MOST"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound]-Menge im Gebiet übersteigt {1}"
 
 msgid "UNLOCK_CONDITION_COMPOUND_IS_BETWEEN"
 msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] im Gebiet liegt zwischen {1} und {2}"
@@ -8776,14 +8752,15 @@ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] im Gebiet liegt zwische
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} Mikroben werden verdaut  (derzeit bei {1})"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
+msgstr "{0} Mikroben werden verdaut  (derzeit bei {1})"
+
 msgid "UNLOCK_CONDITION_ENGULFED_MICROBES_ABOVE"
 msgstr "{0} werden verschlungen (derzeit bei {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound]-Überschuss erreicht {0}"
-
-msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-msgstr "erlittener Schaden erreicht {0} (derzeit {1})"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "erlittener Schaden durch {1} erreicht {0} (derzeit {2})"
@@ -8802,9 +8779,6 @@ msgstr "Reproduktion im {0} Biom"
 
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "Geschwindigkeit fällt unter {0}"
-
-msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
-msgstr "[b]{0}[/b] wird freigeschaltet wenn"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -11371,6 +11345,18 @@ msgstr "Hereinzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Herauszoomen"
+
+#~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
+#~ msgstr "Die Freischaltungsbedingungen werden nur einmal pro Generation bei Eintritt in den Editor überprüft. Einige Organellen können alternativ durch Endosymbiose freigeschaltet werden."
+
+#~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
+#~ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound]-Menge im Gebiet unterschreitet {1}"
+
+#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
+#~ msgstr "erlittener Schaden erreicht {0} (derzeit {1})"
+
+#~ msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
+#~ msgstr "[b]{0}[/b] wird freigeschaltet wenn"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

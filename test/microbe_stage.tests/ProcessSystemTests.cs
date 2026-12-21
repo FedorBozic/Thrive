@@ -11,46 +11,16 @@ using static GdUnit4.Assertions;
 public class ProcessSystemTests
 {
     [TestCase]
-    public void BiochemicalOpportunitiesCombinePastHabitatsAndInheritedFamilies()
+    public void DevelopingAPumpIncreasesItsProcessRate()
     {
-        var parameters = SimulationParameters.Instance;
-        var species = new MicrobeSpecies(1, "Test", "Phototroph") { IsBacteria = true };
-        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rusticyanin"), new Hex(0, 0), 0));
-        var vent = new BiomeConditions(new Dictionary<Compound, BiomeCompoundProperties>
-        {
-            [Compound.Iron] = new() { Amount = 1, Density = 1 },
-        }, null, null, null, null) { Chunks = new Dictionary<string, ChunkConfiguration>() };
-        var history = default(BiochemicalHistory).Observe(species, vent);
-        var pumpDefinition = parameters.GetOrganelleType("rhodopsin");
-        var iron = parameters.GetOrganelleType("photoferrotrophy");
-        var sulfur = parameters.GetOrganelleType("sulfidePhototrophy");
-        AssertThat(pumpDefinition.MeetsLineageRequirements(history)).IsFalse();
-        AssertThat(history.Iron).IsTrue();
-        var pool = new BiomeConditions(new Dictionary<Compound, BiomeCompoundProperties>
-        {
-            [Compound.Sunlight] = new() { Ambient = 0.8f },
-        }, null, null, null, null) { Chunks = new Dictionary<string, ChunkConfiguration>() };
-        species.Organelles.Clear();
-        var pump = new OrganelleTemplate(pumpDefinition, new Hex(0, 0), 0)
+        var definition = SimulationParameters.Instance.GetOrganelleType("rhodopsin");
+        var pump = new OrganelleTemplate(definition, new Hex(0, 0), 0)
         {
             ModifiableUpgrades = new OrganelleUpgrades { Development = 1 },
         };
-        species.Organelles.Add(pump);
-        history = history.Observe(species, pool);
-        AssertThat(pumpDefinition.MeetsLineageRequirements(history)).IsTrue();
-        AssertThat(iron.MeetsLineageRequirements(history.Observe(species, pool))).IsFalse();
         var precursorRate = ProcessSystem.GetOrganelleProcesses(pump)[0].Rate;
         pump.ModifiableUpgrades.Development = 2;
         AssertThat(ProcessSystem.GetOrganelleProcesses(pump)[0].Rate > precursorRate).IsTrue();
-        history = history.Observe(species, pool);
-        AssertThat(iron.MeetsLineageRequirements(history)).IsTrue();
-        AssertThat(sulfur.MeetsLineageRequirements(history)).IsFalse();
-        AssertThat(sulfur.MeetsLineageRequirements(history with
-        {
-            Sulfide = true,
-            Families = history.Families | ProteinFamilies.SulfurOxidation,
-        })).IsTrue();
-        AssertThat(BiochemicalHistory.Suitable(pool, PhototrophicPathway.Iron)).IsFalse();
     }
 
     [TestCase]

@@ -2,12 +2,86 @@
 using System.Linq;
 using GdUnit4;
 using Godot;
+using UnlockConstraints;
 using static GdUnit4.Assertions;
 
 [TestSuite]
 [RequireGodotRuntime]
 public class MicrobeEditorTests
 {
+    [TestCase("photoferrotrophy", Compound.Iron)]
+    [TestCase("sulfidePhototrophy", Compound.Hydrogensulfide)]
+    public void PatchChecklistMatchesBothUnlockEvaluators(string name, Compound donor)
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var world = game.GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var source = new WorldAndPlayerDataSource(world, patch, new UnlockData(), Stage.MicrobeStage);
+        var definition = SimulationParameters.Instance.GetOrganelleType(name);
+        AssertThat(definition.UnlockConditions!.Single().Requirements.Length).IsEqual(2);
+
+        patch.Biome.ModifyLongTermCondition(Compound.Sunlight, new BiomeCompoundProperties { Ambient = 0.01f });
+        patch.Biome.ModifyLongTermCondition(donor, default);
+        Check(true, false);
+        patch.Biome.ModifyLongTermCondition(donor, new BiomeCompoundProperties { Amount = 2, Density = 0.001f });
+        Check(true, true);
+        patch.Biome.ModifyLongTermCondition(Compound.Sunlight, new BiomeCompoundProperties { Ambient = 0.0099f });
+        Check(false, true);
+        patch.Biome.ModifyLongTermCondition(donor, new BiomeCompoundProperties { Amount = 2, Density = 0 });
+        Check(false, false);
+
+        void Check(bool light, bool supply)
+        {
+            AssertThat(world.UnlockProgress.CanDevelop(definition, source, game)).IsEqual(light && supply);
+            AssertThat(definition.MeetsPatchRequirements(patch.Biome)).IsEqual(light && supply);
+            var checklist = new LocalizedStringBuilder();
+            definition.GenerateUnlockRequirementsText(checklist, source);
+            var rows = checklist.ToString().Split('\n');
+            AssertThat(rows.Length).IsEqual(2);
+            AssertThat(rows[0].Contains(light ? "CheckB.svg" : "CheckA.svg")).IsTrue();
+            AssertThat(rows[1].Contains(supply ? "CheckB.svg" : "CheckA.svg")).IsTrue();
+            AssertThat(rows[0].Contains(new LocalizedString("PERCENTAGE_VALUE", 1).ToString())).IsTrue();
+            AssertThat(rows[1].Contains(SimulationParameters.GetCompound(donor).InternalName)).IsTrue();
+        }
+    }
+
+    [TestCase]
+    public void StatisticAlternativesShowEachResultIncludingUnmetRoutes()
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var world = game.GameWorld;
+        var source = new WorldAndPlayerDataSource(world, world.Map.CurrentPatch!, new UnlockData(), Stage.MicrobeStage);
+        var pilus = SimulationParameters.Instance.GetOrganelleType("pilus");
+        AssertThat(world.UnlockProgress.CanDevelop(pilus, source, game)).IsFalse();
+        world.StatisticsTracker.TotalPlayerDeaths.Increment(5);
+        AssertThat(world.UnlockProgress.CanDevelop(pilus, source, game)).IsTrue();
+        var checklist = new LocalizedStringBuilder();
+        pilus.GenerateUnlockRequirementsText(checklist, source);
+        var rows = checklist.ToString().Split('\n');
+        AssertThat(rows.Length).IsEqual(3);
+        AssertThat(rows[0].Contains("CheckA.svg")).IsTrue();
+        AssertThat(rows[1]).IsEqual(Localization.Translate("OR_UNLOCK_CONDITION"));
+        AssertThat(rows[2].Contains("CheckB.svg")).IsTrue();
+    }
+
+    [TestCase]
+    public void DamageAndPatchAlternativesUseTheConfiguredSource()
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var world = game.GameWorld;
+        var source = new WorldAndPlayerDataSource(world, world.Map.CurrentPatch!, new UnlockData(), Stage.MicrobeStage);
+        var definition = SimulationParameters.Instance.GetOrganelleType("melanosome");
+        source.CurrentPatch.Biome.ModifyLongTermCondition(Compound.Sunlight, default);
+        world.StatisticsTracker.PlayerReceivedDamage.IncrementDamage("radiation", 1);
+        AssertThat(world.UnlockProgress.CanDevelop(definition, source, game)).IsTrue();
+        var checklist = new LocalizedStringBuilder();
+        definition.GenerateUnlockRequirementsText(checklist, source);
+        var rows = checklist.ToString().Split('\n');
+        AssertThat(rows[0].Contains("CheckB.svg")).IsTrue();
+        AssertThat(rows[0].Contains(Localization.Translate("DAMAGE_SOURCE_RADIATION"))).IsTrue();
+        AssertThat(rows[2].Contains("CheckA.svg")).IsTrue();
+    }
+
     [TestCase("rhodopsin")]
     [TestCase("chromatophore")]
     [TestCase("flagellum")]
@@ -15,17 +89,16 @@ public class MicrobeEditorTests
     {
         var definition = SimulationParameters.Instance.GetOrganelleType(name);
         var parent = new MicrobeSpecies(1, "Test", "Bacterium") { IsBacteria = true };
-        var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
         var page = new BiochemistryEditor();
         var selection = new MicrobePartSelection { Undiscovered = true };
         try
         {
             int presses = 0;
             page.Initialize([(definition, selection)], _ => ++presses, () => { });
-            page.Refresh([], parent, biome, false, 1);
+            page.Refresh([], parent, false, 1);
             AssertThat(page.GetDevelopment(definition).Available).IsFalse();
             selection.Undiscovered = false;
-            page.Refresh([], parent, biome, false, 1);
+            page.Refresh([], parent, false, 1);
             AssertThat(page.GetDevelopment(definition).Available).IsTrue();
             AssertThat(presses).IsEqual(0);
             page.FindChild(name, true, false).EmitSignal(BaseButton.SignalName.Pressed);
@@ -34,10 +107,10 @@ public class MicrobeEditorTests
             {
                 ModifiableUpgrades = new OrganelleUpgrades { Development = 1 },
             };
-            page.Refresh([precursor], parent, biome, false, 1);
+            page.Refresh([precursor], parent, false, 1);
             AssertThat(page.GetDevelopment(definition).Available).IsFalse();
             parent.Organelles.Add(precursor);
-            page.Refresh([precursor], parent, biome, false, 1);
+            page.Refresh([precursor], parent, false, 1);
             AssertThat(page.GetDevelopment(definition).Available).IsTrue();
         }
         finally
@@ -76,7 +149,7 @@ public class MicrobeEditorTests
             first.ModifiableUpgrades!.Development = 2;
             var copy = (OrganelleTemplate)fixture.Invoke("CreatePlacementTemplate", definition, new Hex(4, 0), 0)!;
             AssertThat(copy.Upgrades!.Development).IsEqual(2);
-            AssertThat(BacterialExpression.FunctionalOutput(copy.Upgrades)).IsEqual(BiochemicalHistory.Activity(2));
+            AssertThat(BacterialExpression.FunctionalOutput(copy.Upgrades)).IsEqual(OrganelleDevelopment.Activity(2));
             selection.UpdateDevelopment(2, 3, 15, false, () => ++presses);
             AssertThat(develop.Disabled).IsFalse();
             selection.UpdateDevelopment(4, 4, 15, false, () => ++presses);
@@ -527,5 +600,11 @@ public class MicrobeEditorTests
         foreach (var organelle in oldOrganelles)
             AssertThat(fixture.History.HexPlacedThisSession<OrganelleTemplate, CellType>(organelle)).IsTrue();
         AssertThat(fixture.History.HexPlacedThisSession<OrganelleTemplate, CellType>(newOrganelle)).IsFalse();
+    }
+
+    private sealed class UnlockData : IPlayerDataSource
+    {
+        public EnergyBalanceInfoSimple? EnergyBalance => null;
+        public float Speed => 20;
     }
 }

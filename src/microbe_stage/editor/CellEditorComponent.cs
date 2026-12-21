@@ -985,7 +985,7 @@ public partial class CellEditorComponent :
             Editor.CurrentPatch.Biome);
 
         // Checking unlock conditions can happen safely only after the selection buttons are set up
-        UpdateOrganelleUnlockTooltips(true);
+        UpdateOrganelleUnlockTooltips();
 
         UpdateGUIAfterLoadingSpecies(Editor.EditedBaseSpecies);
 
@@ -1352,7 +1352,7 @@ public partial class CellEditorComponent :
         // Calculate and send energy balance and compound balance to the GUI
         CalculateEnergyAndCompoundBalance(editedMicrobeOrganelles.Organelles, Membrane);
 
-        UpdateOrganelleUnlockTooltips(false);
+        UpdateOrganelleUnlockTooltips();
     }
 
     /// <summary>
@@ -1469,7 +1469,7 @@ public partial class CellEditorComponent :
         UpdateMembraneButtons(Membrane.InternalName);
 
         UpdatePartsAvailability(PlacedUniqueOrganelles.ToList());
-        UpdateOrganelleUnlockTooltips(false);
+        UpdateOrganelleUnlockTooltips();
     }
 
     public void OnAcceptMembraneChange()
@@ -2976,8 +2976,9 @@ public partial class CellEditorComponent :
         var inherited = Editor.InheritedCellProperties?.ModifiableOrganelles.FirstOrDefault(o =>
             o.Definition == definition);
         var current = editedMicrobeOrganelles.Organelles.FirstOrDefault(o => o.Definition == definition);
-        int stage = BiochemicalHistory.StageOf(current);
-        return (stage, BiochemicalHistory.NextStage(BiochemicalHistory.StageOf(inherited), stage, Editor.FreeBuilding));
+        int stage = OrganelleDevelopment.StageOf(current);
+        return (stage, OrganelleDevelopment.NextStage(OrganelleDevelopment.StageOf(inherited), stage,
+            Editor.FreeBuilding));
     }
 
     private void DevelopPathway(OrganelleDefinition definition)
@@ -3187,7 +3188,7 @@ public partial class CellEditorComponent :
         UpdateFinishButtonWarningVisibility();
 
         // Updated here to make sure everything else has been updated first so tooltips are accurate
-        UpdateOrganelleUnlockTooltips(false);
+        UpdateOrganelleUnlockTooltips();
 
         UpdateGrowthOrderUI();
 
@@ -3360,7 +3361,7 @@ public partial class CellEditorComponent :
         if (organelle.UnlockConditions != null && !EditingSystems && Editor.InheritedCellProperties != null)
         {
             var (stage, next) = GetDevelopment(organelle);
-            item.UpdateDevelopment(stage, next, BiochemicalHistory.DevelopmentCost * CostMultiplier,
+            item.UpdateDevelopment(stage, next, OrganelleDevelopment.DevelopmentCost * CostMultiplier,
                 Editor.FreeBuilding, () => DevelopPathway(organelle));
         }
     }

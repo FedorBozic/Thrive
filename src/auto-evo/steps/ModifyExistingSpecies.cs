@@ -568,40 +568,28 @@ public class ModifyExistingSpecies : IRunStep
         return volume <= Math.Min(800, 2 * current) ? volume : 0;
     }
 
-    // A pump and an iron redox protein can be recruited before oxygenic photosynthesis.
-    // Only a descendant can recombine the two inherited families into a carbon fixation route.
+    // Iron fixation and light-driven transport are independent proposals. Neither requires
+    // inheriting the other or acquiring a separate iron oxidation protein.
     internal static MicrobeSpecies? DevelopPhototrophy(MicrobeSpecies parent, Patch patch, double mp, bool lawk,
         out double remaining, bool pumpOnly = false)
     {
         remaining = 0;
-        if (!parent.IsBacteria || parent.PlayerSpecies ||
-            !patch.Biome.TryGetCompound(Compound.Sunlight, CompoundAmountType.Biome, out var light) ||
-            light.Ambient < BiochemicalHistory.MinimumLight)
-        {
+        if (!parent.IsBacteria || parent.PlayerSpecies)
             return null;
-        }
 
         var parameters = SimulationParameters.Instance;
         var pathway = parameters.GetOrganelleType("photoferrotrophy");
         var pump = parameters.GetOrganelleType("rhodopsin");
-        bool iron = !pumpOnly && pathway.AutoEvoCanDevelop && MarineChemistry.Stock(patch, Compound.Iron) > 0 &&
-            BiochemicalHistory.Suitable(patch.Biome, PhototrophicPathway.Iron);
-        bool hasPump = FindSystem(parent, pump) >= 0;
-        bool pumpRoute = pump.AutoEvoCanDevelop && (hasPump || pump.MeetsLineageRequirements(parent.History));
-        if (!iron && !pumpRoute)
-            return null;
-
-        int index = FindSystem(parent, pathway);
-        bool ready = iron && (index >= 0 || pathway.MeetsLineageRequirements(parent.History));
-        if (index >= 0 && parent.Organelles[index].Upgrades?.Development is null or 0 or BiochemicalHistory.Mature)
+        bool iron = !pumpOnly && pathway.AutoEvoCanDevelop && pathway.MeetsPatchRequirements(patch.Biome);
+        if (!iron && (!pump.AutoEvoCanDevelop || !pump.MeetsPatchRequirements(patch.Biome)))
             return null;
 
         var child = parent.Clone(true);
-        if (ready)
-        {
-            if (!Develop(pathway))
-                return null;
+        if (!Develop(iron ? pathway : pump))
+            return null;
 
+        if (iron)
+        {
             // Reallocate a portion of the detritivore investment as fixation develops.
             // Leave transport in place so a weak first reaction can supplement feeding.
             var shape = child.Morphology;
@@ -619,25 +607,6 @@ public class ModifyExistingSpecies : IRunStep
         }
         else
         {
-            // These proteins cost MP and space even when respiration cannot run. A precursor
-            // must compete on its existing diet. No fixation energy is granted for a pump.
-            bool added = false;
-            if (pumpRoute && (!parent.History.Families.HasFlag(ProteinFamilies.LightHarvesting) || hasPump))
-            {
-                added = Develop(pump);
-            }
-
-            // Defer the inactive redox protein until the cell has an inherited light
-            // system. Otherwise the first pump competes with the transporters it needs.
-            if (iron && !parent.History.Families.HasFlag(ProteinFamilies.IronOxidation) &&
-                (hasPump || parent.History.Families.HasFlag(ProteinFamilies.LightHarvesting)))
-            {
-                added |= Develop(parameters.GetOrganelleType("rusticyanin"));
-            }
-
-            if (!added)
-                return null;
-
             // Try a photoheterotrophic intermediate with the usual cost of organic transport.
             var shape = child.Morphology;
             var food = patch.CurrentSnapshot.OrganicMatter;
@@ -670,7 +639,7 @@ public class ModifyExistingSpecies : IRunStep
         // Light-powered uptake cannot compensate for a processing bottleneck. Use the
         // regular expression increment and MP cost for the ancestral glycolytic machinery.
         int cytoplasm = FindSystem(parent, parameters.GetOrganelleType("cytoplasm"));
-        if (ready && cytoplasm >= 0 && (parent.Organelles[cytoplasm].Upgrades?.Expression ?? 1) <= 1 &&
+        if (iron && cytoplasm >= 0 && (parent.Organelles[cytoplasm].Upgrades?.Expression ?? 1) <= 1 &&
             TryAdjustExpression(child, cytoplasm, 0.5f, mp, out var variant))
         {
             child = (MicrobeSpecies)variant.Species;
@@ -686,12 +655,12 @@ public class ModifyExistingSpecies : IRunStep
             if (existing >= 0)
             {
                 int stage = parent.Organelles[existing].Upgrades?.Development ?? 0;
-                if (stage == 0 || stage >= BiochemicalHistory.Mature || mp < BiochemicalHistory.DevelopmentCost)
+                if (stage == 0 || stage >= OrganelleDevelopment.Mature || mp < OrganelleDevelopment.DevelopmentCost)
                     return false;
 
-                mp -= BiochemicalHistory.DevelopmentCost;
+                mp -= OrganelleDevelopment.DevelopmentCost;
                 child.Organelles[existing].ModifiableUpgrades!.Development =
-                    BiochemicalHistory.NextStage(stage, stage, false);
+                    OrganelleDevelopment.NextStage(stage, stage, false);
 
                 // A dedicated pump needs twice the machinery of its first side activity.
                 // Lower expression at this transition so it fits the old membrane budget.
@@ -717,21 +686,14 @@ public class ModifyExistingSpecies : IRunStep
                 return false;
             }
 
-            var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0);
-            if (definition.Innovation != PhototrophicPathway.None)
+            var addition = new OrganelleTemplate(definition, new Hex(0, 0), 0)
             {
-                addition.ModifiableUpgrades = new OrganelleUpgrades
+                ModifiableUpgrades = new OrganelleUpgrades
                 {
                     Development = 1,
                     Expression = definition.Innovation == PhototrophicPathway.Pump ? 0.5f : 1,
-                };
-            }
-            else
-            {
-                // Keep the redox precursor weakly expressed in anoxic water. It still
-                // pays its full acquisition cost and consumes membrane and protein space.
-                addition.ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.1f };
-            }
+                },
+            };
 
             if (!BacterialSystemLayout.FindSpace(child.Organelles, addition))
                 return false;
@@ -772,24 +734,18 @@ public class ModifyExistingSpecies : IRunStep
     // takes a place in the bounded shortlist. For the same parent a tie favours the cheaper addition.
     private void ConsiderPhotosystems(MicrobeSpecies parent, double mp)
     {
-        if (!patch.Biome.TryGetCompound(Compound.Sunlight, CompoundAmountType.Biome, out var light) ||
-            light.Ambient < BiochemicalHistory.MinimumLight)
-        {
-            return;
-        }
-
         var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
         if (!definition.AutoEvoCanPlace)
             return;
 
         int index = FindSystem(parent, definition);
         if (index >= 0 && (parent.Organelles[index].Upgrades?.Expression ?? 1) >= 1 &&
-            BiochemicalHistory.StageOf(parent.Organelles[index]) == BiochemicalHistory.Mature)
+            OrganelleDevelopment.StageOf(parent.Organelles[index]) == OrganelleDevelopment.Mature)
         {
             return;
         }
 
-        if (index < 0 && !definition.MeetsLineageRequirements(parent.History))
+        if (!definition.MeetsPatchRequirements(patch.Biome))
         {
             Record(null, "Blocked", "Prerequisites", 0);
             return;
@@ -800,8 +756,8 @@ public class ModifyExistingSpecies : IRunStep
 
         void Test(bool shift)
         {
-            var candidate = AddOrganelleAnywhere.RecruitPhotosystem(parent, mp, worldSettings.LAWK, shift,
-                out double spent);
+            var candidate = AddOrganelleAnywhere.RecruitPhotosystem(parent, mp, worldSettings.LAWK, patch.Biome,
+                shift, out double spent);
             var trace = Record(candidate, shift ? "Reallocate" : "Add", candidate == null ?
                 "Unavailable" : "Rank", spent);
             if (candidate == null)
@@ -892,11 +848,9 @@ public class ModifyExistingSpecies : IRunStep
 
     private string? CheckInnovation(MicrobeSpecies candidate)
     {
-        // Distinguish acquiring a redox partner from merely having a pump. The first
-        // weak fixation reaction may also coexist with its heterotrophic ancestor.
+        // The first weak fixation reaction may coexist with its heterotrophic ancestor.
         var parameters = SimulationParameters.Instance;
         var oxygenic = parameters.GetOrganelleType("chromatophore");
-        var redox = parameters.GetOrganelleType("rusticyanin");
         int pump = Development(candidate, PhototrophicPathway.Pump);
         int iron = Development(candidate, PhototrophicPathway.Iron);
         bool recruiting = ReferenceEquals(candidate, photosystem.Candidate.MutatedSpecies);
@@ -904,7 +858,6 @@ public class ModifyExistingSpecies : IRunStep
             return "IneligibleStage";
 
         // Don't repeatedly introduce the same pathway after it has established locally.
-        bool paired = FindSystem(candidate, redox) >= 0;
         foreach (var (resident, count) in patch.SpeciesInPatch)
         {
             if (count <= 0 || resident is not MicrobeSpecies cell)
@@ -920,7 +873,7 @@ public class ModifyExistingSpecies : IRunStep
                 if (FindSystem(cell, parameters.GetOrganelleType("photoferrotrophy")) >= 0)
                     return "AlreadyPresent";
             }
-            else if (Development(cell, PhototrophicPathway.Pump) >= pump && (!paired || FindSystem(cell, redox) >= 0))
+            else if (Development(cell, PhototrophicPathway.Pump) >= pump)
             {
                 return "AlreadyPresent";
             }
@@ -1331,9 +1284,9 @@ public class ModifyExistingSpecies : IRunStep
             // Prioritise more advanced trials, breaking ties by the size of the resident cohort.
             int stage = Development(candidate, PhototrophicPathway.Iron);
 
-            // A stage-two pump can specialise further even in iron-rich water. The alternative
+            // A pump can evolve independently even in iron-rich water. The alternative
             // enters the ordinary shortlist and competes for the same food as every other cell.
-            if (stage == 1 && Development(parent, PhototrophicPathway.Pump) == 2 &&
+            if (stage == 1 &&
                 DevelopPhototrophy(parent, patch, totalMP, worldSettings.LAWK, out _, true) is { } alternative)
             {
                 alternative.OnAttemptedInAutoEvo(true, false, specializationMemory);
@@ -1478,7 +1431,7 @@ public class ModifyExistingSpecies : IRunStep
                             GeneralAvoidPredationSelectionPressure.ChangeColonySize colony =>
                                 colony.Propose(speciesTuple.Species, speciesTuple.MP, patch),
                             AddOrganelleAnywhere add => add.GenerateOrganelleAdditionMutants(speciesTuple.Species,
-                                speciesTuple.MP, lawk, random, true),
+                                speciesTuple.MP, lawk, random, patch.Biome, true),
                             _ => mutationStrategy.MutationsOf(speciesTuple.Species, speciesTuple.MP, lawk, random,
                                 patch.Biome, cache),
                         };

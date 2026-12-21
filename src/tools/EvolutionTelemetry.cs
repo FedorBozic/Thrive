@@ -109,7 +109,6 @@ internal static class EvolutionTelemetry
                 s.FormattedName,
                 s.Population,
                 s.IsBacteria,
-                s.History,
                 s.BiomassPerCell,
                 Biomass = s.Population * (double)s.BiomassPerCell,
                 Groups = s.GetGroupEquivalents(s.Population),

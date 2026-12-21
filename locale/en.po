@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:44+0100\n"
+"POT-Creation-Date: 2026-12-21 22:25+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -703,41 +703,14 @@ msgstr "Develop"
 msgid "BIOCHEMISTRY_DUPLICATE"
 msgstr "Duplicate and specialize"
 
-msgid "BIOCHEMISTRY_FAMILIES"
-msgstr "Inherited families   {0}"
-
 msgid "BIOCHEMISTRY_HELP"
 msgstr "Press Develop to acquire a precursor. For placed parts, choose a position to finish. Advance one stage per generation. Copies share a stage. Stage two allows independent expression and protein evolution in bacteria."
-
-msgid "BIOCHEMISTRY_IRON_REQUIRED"
-msgstr "iron exposure"
-
-msgid "BIOCHEMISTRY_LIGHT"
-msgstr "Sunlit generations   {0} / 2"
-
-msgid "BIOCHEMISTRY_LIGHT_FAMILY"
-msgstr "Light harvesting"
 
 msgid "BIOCHEMISTRY_MATURE"
 msgstr "Mature pathway"
 
-msgid "BIOCHEMISTRY_NEEDS"
-msgstr "Requires {0}"
-
-msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
-msgstr "inherited light harvesting from a stage-two or more advanced light pathway"
-
 msgid "BIOCHEMISTRY_REFINE"
 msgstr "Refine pathway"
-
-msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
-msgstr "sulfide exposure"
-
-msgid "BIOCHEMISTRY_SUN_REQUIRED"
-msgstr "another sunlit generation"
-
-msgid "BIOCHEMISTRY_UNSUITABLE"
-msgstr "This patch lacks a required resource."
 
 msgid "BIOCHEMISTRY_WAIT"
 msgstr "Continue next generation"
@@ -5644,9 +5617,6 @@ msgstr "Organelles"
 msgid "ORGANELLES_BUTTON"
 msgstr "Organelles"
 
-msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
-msgstr "Conditions are checked when you enter the editor. Once eligible, press Develop to acquire a precursor. Endosymbiosis can also supply certain organelles."
-
 msgid "ORGANELLE_AXON"
 msgstr "Axon"
 
@@ -5661,6 +5631,9 @@ msgstr "Macroscopic"
 
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Multicellular"
+
+msgid "ORGANELLE_DEVELOPMENT_HELP"
+msgstr "Meet all the requirements for one route, then press Develop. Endosymbiosis can also supply certain organelles."
 
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr "This tab allows setting the order organelles grow in. This can be important for cells that have unstable ATP production while in the progress of growing. Organelle order also has an impact on bio process run order. This is recommended to be edited only after finishing structure editing as structure edits can revert changes made here."
@@ -8438,11 +8411,11 @@ msgstr "Unlock All Organelles"
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound] production reaches {0}"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_ABOVE"
-msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] in patch is more than {1}"
+msgid "UNLOCK_CONDITION_COMPOUND_AT_LEAST"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] in patch is at least {1}"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
-msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] in patch is less than {1}"
+msgid "UNLOCK_CONDITION_COMPOUND_AT_MOST"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] in patch is at most {1}"
 
 msgid "UNLOCK_CONDITION_COMPOUND_IS_BETWEEN"
 msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] in patch is between {1} and {2}"
@@ -8450,14 +8423,14 @@ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] in patch is between {1}
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} microbes are digested  (currently at {1})"
 
+msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
+msgstr "Dissolved [thrive:compound type=\"{0}\"][/thrive:compound] is present in this patch"
+
 msgid "UNLOCK_CONDITION_ENGULFED_MICROBES_ABOVE"
 msgstr "{0} microbes are engulfed (currently at {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "excess [thrive:compound type=\"atp\"][/thrive:compound] reaches {0}"
-
-msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-msgstr "damage received reaches {0} (currently at {1})"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "damage received from {1} reaches {0} (currently at {2})"
@@ -8476,9 +8449,6 @@ msgstr "reproducing in the {0} biome"
 
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "speed falls below {0}"
-
-msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
-msgstr "[b]{0}[/b] can be developed when"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -11406,10 +11376,7 @@ msgstr ""
 "Since [b]Thylakoids[/b] are suspended directly in the [b][color=#3796e1][url=thriveopedia:cytoplasm]Cytoplasm[/url][/color][/b], the surrounding fluid performs [b]Glycolysis[/b]."
 
 msgid "WIKI_THYLAKOIDS_REQUIREMENTS"
-msgstr ""
-"If organelle unlocks are enabled in game settings, the following condition must be true for the player clade:\n"
-"\n"
-"[ul]Is in a patch with at least [b]20%[/b] [thrive:compound type=\"sunlight\"][/thrive:compound].[/ul]"
+msgstr "Check the current patch’s sunlight in the editor. When the sunlight requirement is met, press [b]Develop[/b] to acquire a precursor."
 
 msgid "WIKI_THYLAKOIDS_SCIENTIFIC_BACKGROUND"
 msgstr ""

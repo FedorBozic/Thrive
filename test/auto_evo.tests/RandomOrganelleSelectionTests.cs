@@ -113,17 +113,13 @@ public class RandomOrganelleSelectionTests
     public void AddCandidatesRespectAttemptLimitWithoutDuplicates()
     {
         const int budget = 1000;
-        var definitions = GetAddableDefinitions();
+        var definitions = GetAddableDefinitions().Where(o => o.MeetsPatchRequirements(biome)).ToArray();
         foreach (int count in new[] { 0, 1, 2, 14, 15, 16, definitions.Length })
         {
             var candidates = definitions.Take(count).ToHashSet();
             var strategy = new AddOrganelleAnywhere(candidates.Contains);
             var original = CreateMicrobe();
             original.IsBacteria = false;
-
-            // The sampling count assumes every candidate, including thylakoids, is eligible.
-            original.History = original.History with { Sunlit = 1 };
-
             foreach (int seed in new[] { 1, 71, 431 })
             {
                 var mutants = strategy.MutationsOf(original, budget, false,
@@ -150,7 +146,8 @@ public class RandomOrganelleSelectionTests
     public void AddCellCandidatesRespectAttemptLimitWithoutDuplicates()
     {
         // Each candidate creates one new cell type, making selected candidates observable in the variants.
-        var definitions = GetAddableDefinitions().Where(o => !ReferenceEquals(o, cytoplasm)).ToArray();
+        var definitions = GetAddableDefinitions().Where(o => !ReferenceEquals(o, cytoplasm) &&
+            o.MeetsPatchRequirements(biome)).ToArray();
         foreach (int count in new[] { 0, 1, 2, 14, 15, 16, definitions.Length })
         {
             var candidates = definitions.Take(count).ToHashSet();

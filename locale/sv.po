@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:44+0100\n"
+"POT-Creation-Date: 2026-12-21 22:25+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: \"Georgi Georgiev (RacerBG)\" <g.georgiev.shumen@gmail.com>\n"
 "Language-Team: Swedish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sv/>\n"
@@ -739,40 +739,13 @@ msgstr ""
 msgid "BIOCHEMISTRY_DUPLICATE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_FAMILIES"
-msgstr ""
-
 msgid "BIOCHEMISTRY_HELP"
-msgstr ""
-
-msgid "BIOCHEMISTRY_IRON_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT_FAMILY"
 msgstr ""
 
 msgid "BIOCHEMISTRY_MATURE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_NEEDS"
-msgstr ""
-
-msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
-msgstr ""
-
 msgid "BIOCHEMISTRY_REFINE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SUN_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_UNSUITABLE"
 msgstr ""
 
 msgid "BIOCHEMISTRY_WAIT"
@@ -6213,14 +6186,6 @@ msgid "ORGANELLES_BUTTON"
 msgstr "Organeller"
 
 #, fuzzy
-msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
-msgstr ""
-"Aggressiva mikrober jagar byte över större avstånd\n"
-"och har större sannolikhet att kämpa emot när rovdjur attackerar.\n"
-"Fredliga mikrober attackerar inte andra över större avstånd\n"
-"och har lägre sannolikhet att använda gifter mot rovdjur."
-
-#, fuzzy
 msgid "ORGANELLE_AXON"
 msgstr "Organeller"
 
@@ -6239,6 +6204,10 @@ msgstr "Placera organell"
 #, fuzzy
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Placera organell"
+
+#, fuzzy
+msgid "ORGANELLE_DEVELOPMENT_HELP"
+msgstr "Organeller"
 
 #, fuzzy
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
@@ -9276,11 +9245,13 @@ msgstr "Placera organell"
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_ABOVE"
-msgstr ""
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_LEAST"
+msgstr "Hastighet:"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
-msgstr ""
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_MOST"
+msgstr "Hastighet:"
 
 msgid "UNLOCK_CONDITION_COMPOUND_IS_BETWEEN"
 msgstr ""
@@ -9288,15 +9259,15 @@ msgstr ""
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
+msgstr "Hastighet:"
+
 msgid "UNLOCK_CONDITION_ENGULFED_MICROBES_ABOVE"
 msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
-
-#, fuzzy
-msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-msgstr "Hastighet:"
 
 #, fuzzy
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
@@ -9317,9 +9288,6 @@ msgstr ""
 #, fuzzy
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "Hastighet:"
-
-msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
-msgstr ""
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -11660,6 +11628,18 @@ msgstr "Zooma in"
 
 msgid "ZOOM_OUT"
 msgstr "Zooma ut"
+
+#, fuzzy
+#~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
+#~ msgstr ""
+#~ "Aggressiva mikrober jagar byte över större avstånd\n"
+#~ "och har större sannolikhet att kämpa emot när rovdjur attackerar.\n"
+#~ "Fredliga mikrober attackerar inte andra över större avstånd\n"
+#~ "och har lägre sannolikhet att använda gifter mot rovdjur."
+
+#, fuzzy
+#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
+#~ msgstr "Hastighet:"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

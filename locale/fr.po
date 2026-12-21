@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:44+0100\n"
+"POT-Creation-Date: 2026-12-21 22:25+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: syl <syl@gresille.org>\n"
 "Language-Team: French <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fr/>\n"
@@ -729,40 +729,13 @@ msgstr ""
 msgid "BIOCHEMISTRY_DUPLICATE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_FAMILIES"
-msgstr ""
-
 msgid "BIOCHEMISTRY_HELP"
-msgstr ""
-
-msgid "BIOCHEMISTRY_IRON_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT_FAMILY"
 msgstr ""
 
 msgid "BIOCHEMISTRY_MATURE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_NEEDS"
-msgstr ""
-
-msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
-msgstr ""
-
 msgid "BIOCHEMISTRY_REFINE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SUN_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_UNSUITABLE"
 msgstr ""
 
 msgid "BIOCHEMISTRY_WAIT"
@@ -5966,10 +5939,6 @@ msgstr "Organites"
 msgid "ORGANELLES_BUTTON"
 msgstr "Axone"
 
-#, fuzzy
-msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
-msgstr "Les conditions de déverrouillage ne sont vérifiées qu'une fois par génération lors de l'entrée dans l'éditeur"
-
 msgid "ORGANELLE_AXON"
 msgstr "Axone"
 
@@ -5986,6 +5955,10 @@ msgstr "Multicellulaire"
 
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Multicellulaire"
+
+#, fuzzy
+msgid "ORGANELLE_DEVELOPMENT_HELP"
+msgstr "Axone"
 
 #, fuzzy
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
@@ -8987,11 +8960,13 @@ msgstr "Déverrouiller tous les organites"
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound] la production a atteint {0}"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_ABOVE"
-msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] dans le secteur est supérieur à {1}"
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_LEAST"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] dans le secteur est compris entre {1} et {2}"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
-msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] dans le secteur est inférieur à {1}"
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_MOST"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] dans le secteur est supérieur à {1}"
 
 msgid "UNLOCK_CONDITION_COMPOUND_IS_BETWEEN"
 msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] dans le secteur est compris entre {1} et {2}"
@@ -9000,15 +8975,15 @@ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] dans le secteur est com
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} les microbes sont en digestion  (actuellement au rythme de {1})"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
+msgstr "{0} les microbes sont en digestion  (actuellement au rythme de {1})"
+
 msgid "UNLOCK_CONDITION_ENGULFED_MICROBES_ABOVE"
 msgstr "{0} microbes ont été ingérés (actuellement à {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "la production [thrive:compound type=\"atp\"][/thrive:compound] en excès a atteint {0}"
-
-#, fuzzy
-msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-msgstr "dégâts reçus atteignent {0} (actuellement à {1})"
 
 #, fuzzy
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
@@ -9028,9 +9003,6 @@ msgstr "reproduction dans le biome {0}"
 
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "vitesse descend sous {0}"
-
-msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
-msgstr "[b]{0}[/b] débloqué quand"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -12001,6 +11973,20 @@ msgstr "Zoomer"
 
 msgid "ZOOM_OUT"
 msgstr "Dézoomer"
+
+#, fuzzy
+#~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
+#~ msgstr "Les conditions de déverrouillage ne sont vérifiées qu'une fois par génération lors de l'entrée dans l'éditeur"
+
+#~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
+#~ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] dans le secteur est inférieur à {1}"
+
+#, fuzzy
+#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
+#~ msgstr "dégâts reçus atteignent {0} (actuellement à {1})"
+
+#~ msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
+#~ msgstr "[b]{0}[/b] débloqué quand"
 
 #~ msgid "WIKI_ENVIRONMENTAL_CONDITIONS_THE_DAY/NIGHT_CYCLE"
 #~ msgstr ""

@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 10;
+    public const ushort SERIALIZATION_VERSION = 11;
 
     // One biomass unit is the construction budget of an ancestral sphere with one cytoplasm.
     private const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
@@ -51,7 +51,6 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         Morphology = (withCellDefinition as MicrobeSpecies)?.Morphology ?? default;
         if (withCellDefinition is MicrobeSpecies microbe)
         {
-            History = microbe.History;
             ColonySize = microbe.ColonySize;
             CompactColony = microbe.CompactColony;
         }
@@ -87,8 +86,6 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 Organelles.SetBacterialShape(value);
         }
     }
-
-    public BiochemicalHistory History { get; set; }
 
     public BacterialPhysiology Physiology => IsBacteria ?
         BacterialPhysiology.Calculate(Organelles.Organelles, Morphology) :
@@ -285,9 +282,6 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             instance.CellTypeSpecializationBonus = 1;
         }
 
-        if (version >= 7)
-            instance.History = BiochemicalHistory.Read(reader);
-
         return instance;
     }
 
@@ -305,7 +299,6 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         writer.WriteObject(Organelles);
         writer.Write(BaseRotationSpeed);
         writer.Write(CellTypeSpecializationBonus);
-        History.Write(writer);
     }
 
     public void UpdateIsBacteria()
@@ -515,7 +508,6 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         IsBacteria = casted.IsBacteria;
         Morphology = casted.Morphology;
-        History = casted.History;
 
         // The replacement retains the parent's identity but was selected at the
         // candidate's environmental tolerances, just like a separately registered child.
@@ -651,7 +643,6 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         result.IsBacteria = IsBacteria;
         result.Morphology = Morphology;
-        result.History = History;
         result.ColonySize = ColonySize;
         result.CompactColony = CompactColony;
         result.MembraneType = MembraneType;

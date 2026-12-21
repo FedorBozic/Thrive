@@ -67,12 +67,11 @@ The surface control starts the ancestor in the lowest-ID epipelagic
 patch, falling back to ice shelf water when necessary. `SunlitNoIron`
 also starts with the iron level set to None. Later events and mixing
 can reintroduce iron, so inspect the opening stock for each step. These scenarios preserve the ordinary organelle registry, including
-[inherited photoferrotrophy](auto_evo.md#iron-phototrophy-in-wild-lineages).
+[photoferrotrophy](auto_evo.md#iron-phototrophy-in-wild-lineages).
 
-Seven additional heat-free surface controls transfer a quarter of the starting
+Five additional heat-free surface controls transfer a quarter of the starting
 population to a wild forager. Each receives five points each in organic
-transport and hydrolases, the ancestor's tolerances and two prior exposures
-to the starting habitat. `SunlitForager` has no pump. `SunlitPump` and
+transport and hydrolases and the ancestor's tolerances. `SunlitForager` has no pump. `SunlitPump` and
 `SunlitPump2` have a stage-one or stage-two pump. `SunlitRedox` has the
 second stage and rusticyanin at 0.10 expression. `SunlitRedoxHigh` starts
 with the same equipment at 0.50 rusticyanin expression to vary the cost
@@ -80,25 +79,8 @@ of carrying the protein. None starts with carbon fixation.
 These controls keep the ordinary registry unless run in an isolated
 experiment with separate restrictions.
 
-Four of these controls separate the presence of rusticyanin from the
-inherited iron-oxidation family. Each forager has a stage-two pump at
-0.50 expression, the light family, and the same exposure to local iron
-and sunlight. Only the starting forager is manipulated.
-
-| Scenario | Rusticyanin expression | Iron family at the first mutation search |
-| --- | ---: | --- |
-| `SunlitPump2` | 0 | Absent |
-| `SunlitRedoxPending` | 0.10 | Absent |
-| `SunlitIronHistory` | 0 | Present |
-| `SunlitRedox` | 0.10 | Present |
-
-A pending carrier can record the family after surviving the first step.
-The history-only control models loss of an expressed protein after its
-family was acquired. Neither control forces an innovation, protects the
-forager or changes the subsequent observation rules. In particular, a
-pending carrier may lose the protein or die before recording the family.
-Run these conditions on the same seeds and registry. Compare the two
-rows at each expression level to isolate the effect of initial eligibility.
+All five use current patch chemistry for eligibility. Compare these controls on
+matched seeds to measure the effects of carrying and expressing existing machinery.
 
 In the compressed censuses, `PhototrophyTrials` follows the reserved
 proposal. `Target` describes the DOM or sunlight branch, while `Won`

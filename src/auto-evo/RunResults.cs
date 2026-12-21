@@ -488,17 +488,6 @@ public class RunResults : IArchivable
             ApplySpeciesSplit(world, entry.Key, entry.Value);
         }
 
-        // Observe only committed lineages. A species living in several lit patches still
-        // accumulates at most one generation of exposure. Players observe in the editor.
-        if (!skipMutations)
-        {
-            foreach (var species in world.Species.Values)
-            {
-                if (species is MicrobeSpecies { PlayerSpecies: false } cell)
-                    cell.History = cell.History.ObserveResidents(cell, world.Map);
-            }
-        }
-
 #if DEBUG
 
         // New species have their final IDs now. Include miche occupants that may be missing from the results,

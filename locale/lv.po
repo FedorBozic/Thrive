@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:44+0100\n"
+"POT-Creation-Date: 2026-12-21 22:25+0100\n"
 "PO-Revision-Date: 2026-02-18 15:13+0000\n"
 "Last-Translator: Deleted User <noreply+90@weblate.org>\n"
 "Language-Team: Latvian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lv/>\n"
@@ -738,40 +738,13 @@ msgstr ""
 msgid "BIOCHEMISTRY_DUPLICATE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_FAMILIES"
-msgstr ""
-
 msgid "BIOCHEMISTRY_HELP"
-msgstr ""
-
-msgid "BIOCHEMISTRY_IRON_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT_FAMILY"
 msgstr ""
 
 msgid "BIOCHEMISTRY_MATURE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_NEEDS"
-msgstr ""
-
-msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
-msgstr ""
-
 msgid "BIOCHEMISTRY_REFINE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SUN_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_UNSUITABLE"
 msgstr ""
 
 msgid "BIOCHEMISTRY_WAIT"
@@ -6171,13 +6144,6 @@ msgid "ORGANELLES_BUTTON"
 msgstr "Organoīdi"
 
 #, fuzzy
-msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
-msgstr ""
-"Koncentrēti mikrobi meklēs gabalus vai upurus tālas distances\n"
-"un visticamāk būs ambiciozāki par gabaliem.\n"
-"Atsaucīgi mikrobi ātrāk pāries uz jauniem mērķiem."
-
-#, fuzzy
 msgid "ORGANELLE_AXON"
 msgstr "Organoīdi"
 
@@ -6196,6 +6162,10 @@ msgstr "Novietot organoīdu"
 #, fuzzy
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Novietot organoīdu"
+
+#, fuzzy
+msgid "ORGANELLE_DEVELOPMENT_HELP"
+msgstr "Organoīdi"
 
 #, fuzzy
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
@@ -9249,11 +9219,13 @@ msgstr "Novietot organoīdu"
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_ABOVE"
-msgstr ""
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_LEAST"
+msgstr "Ātrums:"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
-msgstr ""
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_MOST"
+msgstr "Ātrums:"
 
 msgid "UNLOCK_CONDITION_COMPOUND_IS_BETWEEN"
 msgstr ""
@@ -9261,15 +9233,15 @@ msgstr ""
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
+msgstr "Ātrums:"
+
 msgid "UNLOCK_CONDITION_ENGULFED_MICROBES_ABOVE"
 msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
-
-#, fuzzy
-msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-msgstr "Ātrums:"
 
 #, fuzzy
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
@@ -9290,9 +9262,6 @@ msgstr ""
 #, fuzzy
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "Ātrums:"
-
-msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
-msgstr ""
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -11616,6 +11585,17 @@ msgstr "Pietuvināt"
 
 msgid "ZOOM_OUT"
 msgstr "Attālināt"
+
+#, fuzzy
+#~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
+#~ msgstr ""
+#~ "Koncentrēti mikrobi meklēs gabalus vai upurus tālas distances\n"
+#~ "un visticamāk būs ambiciozāki par gabaliem.\n"
+#~ "Atsaucīgi mikrobi ātrāk pāries uz jauniem mērķiem."
+
+#, fuzzy
+#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
+#~ msgstr "Ātrums:"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

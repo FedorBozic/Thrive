@@ -19,20 +19,20 @@ public class MicrobeSavingTests
     {
         var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
         var world = game.GameWorld;
-        var player = (MicrobeSpecies)world.PlayerSpecies;
         var source = new WorldAndPlayerDataSource(world, world.Map.CurrentPatch!, new UnlockData(), Stage.MicrobeStage);
         var progress = world.UnlockProgress;
         var pump = SimulationParameters.Instance.GetOrganelleType("rhodopsin");
         var thylakoids = SimulationParameters.Instance.GetOrganelleType("chromatophore");
-        player.History = default;
-        AssertThat(progress.CanDevelop(pump, source, game, true)).IsFalse();
-        AssertThat(progress.CanDevelop(thylakoids, source, game, true)).IsFalse();
-        player.History = player.History with { Sunlit = 1 };
-        AssertThat(progress.CanDevelop(pump, source, game, true)).IsTrue();
-        AssertThat(progress.CanDevelop(thylakoids, source, game, true)).IsTrue();
+        source.CurrentPatch.Biome.ModifyLongTermCondition(Compound.Sunlight, default);
+        AssertThat(progress.CanDevelop(pump, source, game)).IsFalse();
+        AssertThat(progress.CanDevelop(thylakoids, source, game)).IsFalse();
+        source.CurrentPatch.Biome.ModifyLongTermCondition(Compound.Sunlight,
+            new BiomeCompoundProperties { Ambient = 0.01f });
+        AssertThat(progress.CanDevelop(pump, source, game)).IsTrue();
+        AssertThat(progress.CanDevelop(thylakoids, source, game)).IsTrue();
         AssertThat(progress.RecentlyUnlocked(thylakoids)).IsFalse();
         AssertThat(progress.UnlockOrganelle(pump, game)).IsTrue();
-        AssertThat(progress.CanDevelop(thylakoids, source, game, false)).IsTrue();
+        AssertThat(progress.CanDevelop(thylakoids, source, game)).IsTrue();
 
         var manager = new ThriveArchiveManager();
         using var data = new MemoryStream();
@@ -46,10 +46,9 @@ public class MicrobeSavingTests
         progress.ReadPropertiesFromArchive(reader, progress.CurrentArchiveVersion);
         manager.OnFinishRead(reader);
 
-        player.History = default;
-        AssertThat(progress.CanDevelop(thylakoids, source, game, false)).IsFalse();
-        AssertThat(progress.CanDevelop(thylakoids, source, game, true)).IsFalse();
-        AssertThat(progress.CanDevelop(pump, source, game, true)).IsTrue();
+        source.CurrentPatch.Biome.ModifyLongTermCondition(Compound.Sunlight, default);
+        AssertThat(progress.CanDevelop(thylakoids, source, game)).IsFalse();
+        AssertThat(progress.CanDevelop(pump, source, game)).IsTrue();
     }
 
     [TestCase]
@@ -127,7 +126,6 @@ public class MicrobeSavingTests
         species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10);
         var profile = new ProteinAdaptation(4, -2, 3, 28, 6.5f);
         species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 1.73f, Protein = profile };
-        species.History = new BiochemicalHistory(2, true, false, ProteinFamilies.SulfurOxidation);
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0)
         {
             ModifiableUpgrades = new OrganelleUpgrades { Development = 3 },
@@ -157,7 +155,6 @@ public class MicrobeSavingTests
         AssertThat(cell.GetVisualScale()).IsEqual(properties.GetVisualScale());
         AssertThat(cell.Colour).IsEqual(properties.Colour);
         AssertThat(loaded.ColonySize).IsEqual(9);
-        AssertThat(loaded.History == species.History).IsTrue();
         AssertThat(loaded.Organelles[2].Upgrades!.Development).IsEqual(3);
         AssertThat(loaded.Organelles[0].Upgrades!.Expression).IsEqual(1.73f);
         AssertThat(loaded.Organelles[0].Upgrades!.Protein == profile).IsTrue();

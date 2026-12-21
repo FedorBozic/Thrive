@@ -199,7 +199,7 @@ class PrecursorTests(unittest.TestCase):
         trace = dict(ParentPopulation=18, ParentPump=2, ParentRedox=False, CandidateRedox=True,
                      UnitCost=2, Energy=14, Dissolved=10, Particulate=4, Contest="Displaced", Competitor="Sibling",
                      Pressures=[dict(Pressure="Transport", Margin=1), dict(Pressure="Maintenance", Margin=-2)])
-        trial = dict(Precursor=trace, Patch=1, Parent=4, History=dict(Families=1), Pump=2, Development=0,
+        trial = dict(Precursor=trace, Patch=1, Parent=4, Pump=2, Development=0,
                      Target="Competition", Won=False, MinorityDecision="SiblingWon", TrialSize=5, Supported=7,
                      Estimate=None, Opening=None, Capacity=0, Closing=0)
         census = dict(Seed=101, Generation=2, Accounting=dict(PhototrophyTrials=[trial]))

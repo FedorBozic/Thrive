@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:44+0100\n"
+"POT-Creation-Date: 2026-12-21 22:25+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Telegina Alexandra <teleginaaleksandra1@gmail.com>\n"
 "Language-Team: Esperanto <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/eo/>\n"
@@ -750,40 +750,13 @@ msgstr ""
 msgid "BIOCHEMISTRY_DUPLICATE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_FAMILIES"
-msgstr ""
-
 msgid "BIOCHEMISTRY_HELP"
-msgstr ""
-
-msgid "BIOCHEMISTRY_IRON_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT_FAMILY"
 msgstr ""
 
 msgid "BIOCHEMISTRY_MATURE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_NEEDS"
-msgstr ""
-
-msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
-msgstr ""
-
 msgid "BIOCHEMISTRY_REFINE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SUN_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_UNSUITABLE"
 msgstr ""
 
 msgid "BIOCHEMISTRY_WAIT"
@@ -6196,10 +6169,6 @@ msgid "ORGANELLES_BUTTON"
 msgstr "Organetoj"
 
 #, fuzzy
-msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
-msgstr "Piku aliajn ĉelojn per ĉi tio."
-
-#, fuzzy
 msgid "ORGANELLE_AXON"
 msgstr "Organetoj"
 
@@ -6218,6 +6187,10 @@ msgstr "Disloku organeton"
 #, fuzzy
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Disloku organeton"
+
+#, fuzzy
+msgid "ORGANELLE_DEVELOPMENT_HELP"
+msgstr "Organetoj"
 
 #, fuzzy
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
@@ -9330,11 +9303,13 @@ msgstr "Disloku organeton"
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_ABOVE"
-msgstr ""
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_LEAST"
+msgstr "Rapideco:"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
-msgstr ""
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_MOST"
+msgstr "Rapideco:"
 
 msgid "UNLOCK_CONDITION_COMPOUND_IS_BETWEEN"
 msgstr ""
@@ -9342,15 +9317,15 @@ msgstr ""
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
+msgstr "Rapideco:"
+
 msgid "UNLOCK_CONDITION_ENGULFED_MICROBES_ABOVE"
 msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
-
-#, fuzzy
-msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-msgstr "Rapideco:"
 
 #, fuzzy
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
@@ -9371,9 +9346,6 @@ msgstr ""
 #, fuzzy
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "Rapideco:"
-
-msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
-msgstr ""
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -11951,6 +11923,14 @@ msgstr "Zomu"
 
 msgid "ZOOM_OUT"
 msgstr "Malzomu"
+
+#, fuzzy
+#~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
+#~ msgstr "Piku aliajn ĉelojn per ĉi tio."
+
+#, fuzzy
+#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
+#~ msgstr "Rapideco:"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

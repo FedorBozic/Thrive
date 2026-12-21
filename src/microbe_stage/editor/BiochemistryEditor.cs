@@ -2,20 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using UnlockConstraints;
 
 /// <summary>
-///   Shows inherited opportunities alongside environmental constraints. The current patch
-///   affects production, while only completed generations count toward lineage history.
+///   Shows the same development offers and patch requirements as the organelle catalogue.
 /// </summary>
 public partial class BiochemistryEditor : ScrollContainer
 {
     private readonly List<PathwayRow> rows = new();
-
-#pragma warning disable CA2213 // Child controls belong to this node.
-    private readonly Label exposure = new();
-    private readonly Label families = new();
-#pragma warning restore CA2213
 
     public void Initialize(IEnumerable<(OrganelleDefinition Definition, MicrobePartSelection Selection)> systems,
         Action<OrganelleDefinition> develop, Action back)
@@ -34,8 +27,6 @@ public partial class BiochemistryEditor : ScrollContainer
         close.Pressed += back;
         header.AddChild(close);
         AddLabel(header, new Label { Text = Localization.Translate("BIOCHEMISTRY") }, 18);
-        AddLabel(list, exposure, 14);
-        AddLabel(list, families, 13);
         foreach (var (definition, selection) in systems)
         {
             var group = new VBoxContainer();
@@ -75,36 +66,23 @@ public partial class BiochemistryEditor : ScrollContainer
         AddLabel(list, new Label { Text = Localization.Translate("BIOCHEMISTRY_HELP") }, 13);
     }
 
-    public void Refresh(IReadOnlyList<OrganelleTemplate> systems, MicrobeSpecies parent, IBiomeConditions biome,
+    public void Refresh(IReadOnlyList<OrganelleTemplate> systems, MicrobeSpecies parent,
         bool freebuild, double costMultiplier)
     {
-        var history = parent.History;
-        exposure.Text = Localization.Translate("BIOCHEMISTRY_LIGHT").FormatSafe(history.Sunlit);
-        var known = new List<string>();
-        if (history.Families.HasFlag(ProteinFamilies.LightHarvesting))
-            known.Add(Localization.Translate("BIOCHEMISTRY_LIGHT_FAMILY"));
-        if (history.Families.HasFlag(ProteinFamilies.SulfurOxidation))
-            known.Add(Localization.Translate("CHEMO_SYNTHESIS"));
-        if (history.Families.HasFlag(ProteinFamilies.IronOxidation))
-            known.Add(Localization.Translate("IRON_OXIDATION"));
-
-        families.Text = Localization.Translate("BIOCHEMISTRY_FAMILIES").FormatSafe(
-            known.Count == 0 ? "\u2014" : string.Join(", ", known));
-
         foreach (var row in rows)
         {
             var definition = row.Definition;
             var current = systems.FirstOrDefault(o => o.Definition == definition);
             var inherited = parent.Organelles.FirstOrDefault(o => o.Definition == definition);
-            int stage = BiochemicalHistory.StageOf(current);
-            int next = BiochemicalHistory.NextStage(BiochemicalHistory.StageOf(inherited), stage, freebuild);
+            int stage = OrganelleDevelopment.StageOf(current);
+            int next = OrganelleDevelopment.NextStage(OrganelleDevelopment.StageOf(inherited), stage, freebuild);
             bool eligible = !row.Selection.Undiscovered || current != null;
-            row.Requirements.Visible = !eligible;
+            row.Requirements.Visible = current == null && row.Selection.UnlockRequirements != null;
             row.Progress.Text = stage == 0 ? string.Empty :
-                $"{stage}/{BiochemicalHistory.Mature}   \u00d7{BiochemicalHistory.Activity(stage):F2}";
+                $"{stage}/{OrganelleDevelopment.Mature}   \u00d7{OrganelleDevelopment.Activity(stage):F2}";
             row.Action.Visible = row.Group.Visible && eligible && next > stage;
             row.Action.Disabled = current == null && row.Selection.Locked;
-            var price = (stage == 0 ? definition.MPCost : BiochemicalHistory.DevelopmentCost) * costMultiplier;
+            var price = (stage == 0 ? definition.MPCost : OrganelleDevelopment.DevelopmentCost) * costMultiplier;
             var verb = stage switch
             {
                 0 => Localization.Translate("BIOCHEMISTRY_DIVERSIFY"),
@@ -117,13 +95,7 @@ public partial class BiochemistryEditor : ScrollContainer
             {
                 row.Status.Text = string.Empty;
             }
-            else if (definition.Innovation != PhototrophicPathway.None &&
-                !BiochemicalHistory.Suitable(biome, definition.Innovation))
-            {
-                row.Status.Text = Localization.Translate("BIOCHEMISTRY_UNSUITABLE");
-                row.Status.Modulate = Colors.Orange;
-            }
-            else if (stage == BiochemicalHistory.Mature)
+            else if (stage == OrganelleDevelopment.Mature)
             {
                 row.Status.Text = Localization.Translate("BIOCHEMISTRY_MATURE");
             }
@@ -137,24 +109,18 @@ public partial class BiochemistryEditor : ScrollContainer
     }
 
     // The catalogue mirrors these controls so eligibility, development limits and costs stay identical.
-    public (bool Available, string Action, string Hint) GetDevelopment(OrganelleDefinition definition)
+    public (bool Available, string Action) GetDevelopment(OrganelleDefinition definition)
     {
         var row = rows.First(item => item.Definition == definition);
-        return (row.Action.Visible, row.Action.Text, row.Status.Text);
+        return (row.Action.Visible, row.Action.Text);
     }
 
-    public void UpdateUnlocks(WorldAndPlayerDataSource source, bool lawk)
+    public void UpdateUnlocks(bool lawk)
     {
         foreach (var row in rows)
         {
-            var definition = row.Definition;
-            row.Group.Visible = definition.LAWK || !lawk;
-            if (!row.Selection.Undiscovered || !row.Group.Visible)
-                continue;
-
-            var text = new LocalizedStringBuilder();
-            definition.GenerateUnlockRequirementsText(text, source);
-            row.Requirements.ExtendedBbcode = text.ToString();
+            row.Group.Visible = row.Definition.LAWK || !lawk;
+            row.Requirements.ExtendedBbcode = row.Selection.UnlockRequirements?.ToString();
         }
     }
 

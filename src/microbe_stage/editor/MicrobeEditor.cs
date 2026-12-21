@@ -594,11 +594,6 @@ public partial class MicrobeEditor : EditorBase<EditorAction, MicrobeStage>, IEd
         var species = (MicrobeSpecies?)CurrentGame.GameWorld.PlayerSpecies;
         editedSpecies = species ?? throw new NullReferenceException("didn't find edited species");
 
-        // Fresh editor entry happens once per generation, before migration or editing.
-        // Loading an editor save and looking around the map must not grant extra exposure.
-        if (!CurrentGame.FreeBuild && CurrentGame.GameWorld.Map.CurrentPatch is { } patch)
-            editedSpecies.History = editedSpecies.History.Observe(editedSpecies, patch.Biome);
-
         base.SetupEditedSpecies();
     }
 

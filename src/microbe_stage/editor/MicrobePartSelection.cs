@@ -47,6 +47,8 @@ public partial class MicrobePartSelection : MarginContainer
 
     public bool Undiscovered { get; set; }
 
+    public LocalizedStringBuilder? UnlockRequirements { get; set; }
+
     [Export]
     public double MPCost
     {
@@ -203,10 +205,10 @@ public partial class MicrobePartSelection : MarginContainer
         }
 
         needsDevelopment = stage == 0;
-        develop.Visible = stage < BiochemicalHistory.Mature;
+        develop.Visible = stage < OrganelleDevelopment.Mature;
         develop.Disabled = next <= stage || (needsDevelopment && Locked);
         string verb = Localization.Translate("BIOCHEMISTRY_DIVERSIFY");
-        develop.Text = needsDevelopment ? verb : $"{verb}\n{stage}/{BiochemicalHistory.Mature}";
+        develop.Text = needsDevelopment ? verb : $"{verb}\n{stage}/{OrganelleDevelopment.Mature}";
         if (!needsDevelopment && next > stage && !freebuild)
             develop.Text += "\n" + Localization.Translate("MP_COST").FormatSafe(cost);
 

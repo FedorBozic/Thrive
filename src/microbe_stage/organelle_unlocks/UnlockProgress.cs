@@ -11,10 +11,6 @@ public class UnlockProgress : IArchiveUpdatable
 {
     public const ushort SERIALIZATION_VERSION = 2;
 
-    // Rebuilt on editor entry, including after loading an editor save. Undo and map previews must
-    // neither recompute these opportunities nor turn them into permanent discoveries.
-    private readonly HashSet<OrganelleDefinition> eligible = new();
-
     /// <summary>
     ///   The organelles that the player can use.
     ///   The default value is, by-default, unlocked organelles (ones without a condition)
@@ -24,7 +20,7 @@ public class UnlockProgress : IArchiveUpdatable
             .ToHashSet();
 
     /// <summary>
-    ///   Organelles unlocked singe the last time in the editor.
+    ///   Organelles unlocked since the last time in the editor.
     /// </summary>
     private readonly HashSet<OrganelleDefinition> recentlyUnlocked = new();
 
@@ -76,7 +72,7 @@ public class UnlockProgress : IArchiveUpdatable
     ///   or an endosymbiosis action grants a permanent unlock.
     /// </summary>
     public bool CanDevelop(OrganelleDefinition organelle, WorldAndPlayerDataSource worldAndPlayerData,
-        GameProperties game, bool checkConditions)
+        GameProperties game)
     {
         // Stage-specific organelles remain unavailable until the player reaches their stage
         if (organelle.EditorButtonGroup == OrganelleDefinition.OrganelleGroup.Multicellular &&
@@ -91,23 +87,24 @@ public class UnlockProgress : IArchiveUpdatable
             return false;
         }
 
-        if (organelle.UnlockConditions == null || game.FreeBuild || UnlockAll || unlockedOrganelles.Contains(organelle))
+        if (organelle.UnlockConditions == null || !RequiresUnlock(organelle, game))
             return true;
 
-        if (checkConditions)
+        // The source describes the inherited cell in the current patch. Changing destination
+        // can change the offer, but only acquiring the system makes it permanent.
+        foreach (var set in organelle.UnlockConditions)
         {
-            eligible.Remove(organelle);
-            foreach (var condition in organelle.UnlockConditions)
-            {
-                if (condition.Satisfied(worldAndPlayerData))
-                {
-                    eligible.Add(organelle);
-                    break;
-                }
-            }
+            if (set.Satisfied(worldAndPlayerData))
+                return true;
         }
 
-        return eligible.Contains(organelle);
+        return false;
+    }
+
+    public bool RequiresUnlock(OrganelleDefinition organelle, GameProperties game)
+    {
+        return organelle.UnlockConditions != null && !game.FreeBuild && !UnlockAll &&
+            !unlockedOrganelles.Contains(organelle);
     }
 
     /// <summary>
@@ -169,7 +166,6 @@ public class UnlockProgress : IArchiveUpdatable
             }
         }
 
-        eligible.Clear();
         recentlyUnlocked.Clear();
         foreach (var item in reader.ReadObject<HashSet<OrganelleDefinition>>())
         {

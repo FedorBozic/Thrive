@@ -149,7 +149,7 @@ public class MicrobeSpeciesComparer
         foreach (var originalOrganelle in cellTypeA.Organelles)
         {
             if (originalOrganelle.Definition.UnlockConditions != null)
-                inheritedStages[originalOrganelle.Definition] = BiochemicalHistory.StageOf(originalOrganelle);
+                inheritedStages[originalOrganelle.Definition] = OrganelleDevelopment.StageOf(originalOrganelle);
 
             // First match existing organelles that are still there
             var newOrganelle = cellTypeB.Organelles.GetByExactElementRootPosition(originalOrganelle.Position);
@@ -266,7 +266,7 @@ public class MicrobeSpeciesComparer
             if (newOrganelle.Upgrades?.Development is > 1 and var stage && chargedStages.Add(newOrganelle.Definition))
             {
                 int previous = inheritedStages.GetValueOrDefault(newOrganelle.Definition, 1);
-                cost += Math.Max(0, stage - previous) * BiochemicalHistory.DevelopmentCost * costMultiplier;
+                cost += Math.Max(0, stage - previous) * OrganelleDevelopment.DevelopmentCost * costMultiplier;
             }
 
             // If already processed, skip. As positions are checked from old to new, we know for sure that if something

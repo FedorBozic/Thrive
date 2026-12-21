@@ -354,8 +354,9 @@
     "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
     "UnlockConditions": [
       {
-        "Lineage": {
-          "SunlitGenerations": 1
+        "PatchCompound": {
+          "Compound": "sunlight",
+          "Min": 1
         }
       }
     ],
@@ -1540,6 +1541,7 @@
       {
         "DamageFromSource": {
           "SourceName": "radiation",
+          "DisplayName": "DAMAGE_SOURCE_RADIATION",
           "Amount": 1
         }
       },
@@ -1767,8 +1769,9 @@
     "Innovation": "Pump",
     "UnlockConditions": [
       {
-        "Lineage": {
-          "SunlitGenerations": 1
+        "PatchCompound": {
+          "Compound": "sunlight",
+          "Min": 1
         }
       }
     ],
@@ -1805,11 +1808,16 @@
     "Innovation": "Sulfur",
     "UnlockConditions": [
       {
-        "Lineage": {
-          "SunlitGenerations": 2,
-          "Exposure": "hydrogensulfide",
-          "Families": "LightHarvesting, SulfurOxidation"
-        }
+        "PatchCompound": [
+          {
+            "Compound": "sunlight",
+            "Min": 1
+          },
+          {
+            "Compound": "hydrogensulfide",
+            "DissolvedPresent": true
+          }
+        ]
       }
     ],
     "EditorButtonOrder": 10,
@@ -1846,11 +1854,16 @@
     "Innovation": "Iron",
     "UnlockConditions": [
       {
-        "Lineage": {
-          "SunlitGenerations": 2,
-          "Exposure": "iron",
-          "Families": "LightHarvesting, IronOxidation"
-        }
+        "PatchCompound": [
+          {
+            "Compound": "sunlight",
+            "Min": 1
+          },
+          {
+            "Compound": "iron",
+            "DissolvedPresent": true
+          }
+        ]
       }
     ],
     "EditorButtonOrder": 11,

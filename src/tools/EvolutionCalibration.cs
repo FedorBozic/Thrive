@@ -100,25 +100,10 @@ internal static class EvolutionCalibration
             Add("rhodopsin", scenario == "SunlitPump" ? 1 : 2, 0.5f);
 
         // Vary the burden of carrying the precursor independently of its acquisition price.
-        if (scenario is "SunlitRedox" or "SunlitRedoxHigh" or "SunlitRedoxPending")
+        if (scenario is "SunlitRedox" or "SunlitRedoxHigh")
             Add("rusticyanin", 0, scenario == "SunlitRedoxHigh" ? 0.5f : 0.1f);
 
         cell.OnEdited();
-        cell.History = cell.History.Observe(cell, patch.Biome).Observe(cell, patch.Biome);
-
-        // Cross current protein expression with prior family exposure only at initialisation.
-        // A surviving pending carrier can earn the flag normally after the first population pass.
-        // The history-only control models a lineage that previously lost its expressed protein.
-        var history = cell.History;
-        if (scenario == "SunlitRedoxPending")
-        {
-            cell.History = history with { Families = history.Families & ~ProteinFamilies.IronOxidation };
-        }
-        else if (scenario == "SunlitIronHistory")
-        {
-            cell.History = history with { Families = history.Families | ProteinFamilies.IronOxidation };
-        }
-
         patch.UpdateSpeciesSimulationPopulation(ancestor, opening - cohort);
         patch.AddSpecies(cell, cohort);
         current.Map.UpdateGlobalPopulations();

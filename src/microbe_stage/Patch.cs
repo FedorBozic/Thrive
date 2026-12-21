@@ -186,6 +186,45 @@ public class Patch : IArchivable
         }
     }
 
+    /// <summary>
+    ///   The patch map and both unlock evaluators use the same units. Long-term ambient conditions
+    ///   are independent of the time-of-day preview. Only the template lookup needs a second biome.
+    /// </summary>
+    public static float GetCompoundAmountForDisplay(IBiomeConditions biome, Compound compound,
+        CompoundAmountType amountType = CompoundAmountType.Biome, IBiomeConditions? template = null)
+    {
+        switch (compound)
+        {
+            case Compound.Sunlight:
+            case Compound.Temperature:
+            case Compound.Oxygen:
+            case Compound.Carbondioxide:
+            case Compound.Nitrogen:
+            {
+                return biome.TryGetCompound(compound, CompoundAmountType.Biome, out var value) ?
+                    value.Ambient * 100 : 0;
+            }
+
+            case Compound.Hydrogen:
+            {
+                // Dissolved concentration in µM. Local geology supplies it after template generation.
+                var source = amountType == CompoundAmountType.Template ? CompoundAmountType.Biome : amountType;
+                return biome.TryGetCompound(compound, source, out var hydrogen) ? hydrogen.Ambient : 0;
+            }
+
+            case Compound.Radiation:
+                return GetTotalChunkCompoundAmount(biome, compound);
+            default:
+            {
+                // Older patches may only have particulate iron.
+                var conditions = amountType == CompoundAmountType.Template ? template ?? biome : biome;
+                var source = amountType == CompoundAmountType.Template ? CompoundAmountType.Biome : amountType;
+                conditions.TryGetCompound(compound, source, out var dissolved);
+                return dissolved.Density * dissolved.Amount + GetTotalChunkCompoundAmount(biome, compound);
+            }
+        }
+    }
+
     public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)
     {
         if (type != (ArchiveObjectType)ThriveArchiveObjectType.Patch)
@@ -525,52 +564,7 @@ public class Patch : IArchivable
     public float GetCompoundAmountInSnapshotForDisplay(PatchSnapshot snapshot, Compound compound,
         CompoundAmountType amountType = CompoundAmountType.Current)
     {
-        switch (compound)
-        {
-            case Compound.Sunlight:
-            case Compound.Temperature:
-            case Compound.Oxygen:
-            case Compound.Carbondioxide:
-            case Compound.Nitrogen:
-            {
-                return GetAmbientCompoundInSnapshot(snapshot, compound, CompoundAmountType.Biome) * 100;
-            }
-
-            case Compound.Hydrogen:
-            {
-                // Dissolved concentration in µM. Local geology supplies it after template generation.
-                var source = amountType == CompoundAmountType.Template ? CompoundAmountType.Biome : amountType;
-                return snapshot.Biome.TryGetCompound(compound, source, out var hydrogen) ? hydrogen.Ambient : 0;
-            }
-
-            case Compound.Radiation:
-                return GetTotalChunkCompoundAmountInSnapshot(snapshot, compound);
-            case Compound.Iron:
-            {
-                // Older patches may only have particulate iron.
-                var conditions = amountType == CompoundAmountType.Template ? BiomeTemplate.Conditions : snapshot.Biome;
-                var source = amountType == CompoundAmountType.Template ? CompoundAmountType.Biome : amountType;
-                conditions.TryGetCompound(compound, source, out var dissolved);
-                return dissolved.Density * dissolved.Amount + GetTotalChunkCompoundAmountInSnapshot(snapshot, compound);
-            }
-
-            default:
-            {
-                BiomeCompoundProperties amount;
-                if (amountType == CompoundAmountType.Template)
-                {
-                    // TODO: chunk handling?
-                    amount = BiomeTemplate.Conditions.GetCompound(compound, CompoundAmountType.Biome);
-                }
-                else
-                {
-                    amount = snapshot.Biome.GetCompound(compound, amountType);
-                }
-
-                // TODO: passing amountType to GetTotalChunkCompoundAmount
-                return amount.Density * amount.Amount + GetTotalChunkCompoundAmountInSnapshot(snapshot, compound);
-            }
-        }
+        return GetCompoundAmountForDisplay(snapshot.Biome, compound, amountType, BiomeTemplate.Conditions);
     }
 
     public float GetTotalChunkCompoundAmount(Compound compound)
@@ -580,22 +574,7 @@ public class Patch : IArchivable
 
     public float GetTotalChunkCompoundAmountInSnapshot(PatchSnapshot snapshot, Compound compound)
     {
-        var result = 0.0f;
-
-        foreach (var chunkKey in snapshot.Biome.Chunks.Keys)
-        {
-            var chunk = snapshot.Biome.Chunks[chunkKey];
-
-            if (chunk.EasterEgg || chunk.Compounds == null)
-                continue;
-
-            if (chunk.Density > 0 && chunk.Compounds.TryGetValue(compound, out var chunkCompound))
-            {
-                result += chunk.Density * chunkCompound.Amount;
-            }
-        }
-
-        return result;
+        return GetTotalChunkCompoundAmount(snapshot.Biome, compound);
     }
 
     /// <summary>
@@ -832,6 +811,24 @@ public class Patch : IArchivable
     public override string ToString()
     {
         return $"Patch \"{Name}\"";
+    }
+
+    private static float GetTotalChunkCompoundAmount(IBiomeConditions biome, Compound compound)
+    {
+        var result = 0.0f;
+
+        foreach (var chunk in biome.Chunks.Values)
+        {
+            if (chunk.EasterEgg || chunk.Compounds == null)
+                continue;
+
+            if (chunk.Density > 0 && chunk.Compounds.TryGetValue(compound, out var chunkCompound))
+            {
+                result += chunk.Density * chunkCompound.Amount;
+            }
+        }
+
+        return result;
     }
 
     private float GetAmbientCompound(Compound compound, CompoundAmountType option)

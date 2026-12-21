@@ -85,14 +85,14 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
     public List<Mutant>? MutationsOf(Species baseSpecies, double mp, bool lawk,
         Random random, BiomeConditions biomeToConsider, SimulationCache cache)
     {
-        return GenerateOrganelleAdditionMutants(baseSpecies, mp, lawk, random);
+        return GenerateOrganelleAdditionMutants(baseSpecies, mp, lawk, random, biomeToConsider);
     }
 
     // Compare investing in extra machinery with gradually reallocating an inherited
     // photosystem. Both routes pay the full acquisition price. Reducing expression
     // also costs MP and leaves the ancestral protein available at low expression.
     internal static MicrobeSpecies? RecruitPhotosystem(MicrobeSpecies parent, double mp, bool lawk,
-        bool reallocate, out double spent)
+        IBiomeConditions biome, bool reallocate, out double spent)
     {
         spent = 0;
         var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
@@ -107,7 +107,7 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
         MicrobeSpecies child;
         if (current < 0)
         {
-            if (mp < definition.MPCost || !definition.MeetsLineageRequirements(parent.History))
+            if (mp < definition.MPCost || !definition.MeetsPatchRequirements(biome))
                 return null;
 
             child = parent.Clone(true);
@@ -121,14 +121,14 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
             child.Organelles.AddFast(system, new List<Hex>(), new List<Hex>());
             spent = definition.MPCost;
         }
-        else if (BiochemicalHistory.StageOf(parent.Organelles[current]) < BiochemicalHistory.Mature)
+        else if (OrganelleDevelopment.StageOf(parent.Organelles[current]) < OrganelleDevelopment.Mature)
         {
-            if (mp < BiochemicalHistory.DevelopmentCost)
+            if (mp < OrganelleDevelopment.DevelopmentCost)
                 return null;
 
             child = parent.Clone(true);
             ++child.Organelles[current].ModifiableUpgrades!.Development;
-            spent = BiochemicalHistory.DevelopmentCost;
+            spent = OrganelleDevelopment.DevelopmentCost;
         }
         else
         {
@@ -172,7 +172,7 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
     }
 
     internal List<Mutant>? GenerateOrganelleAdditionMutants(Species baseSpecies, double mp, bool lawk, Random random,
-        bool separatePhotosystems = false)
+        IBiomeConditions biome, bool separatePhotosystems = false)
     {
         if (baseSpecies is not MicrobeSpecies baseMicrobeSpecies)
             return null;
@@ -222,8 +222,11 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                     continue;
             }
 
-            if (organelle.MPCost > mp || !organelle.MeetsLineageRequirements(baseMicrobeSpecies.History))
+            if (organelle.MPCost > mp || (!organelle.MeetsPatchRequirements(biome) &&
+                    FindSystem(baseMicrobeSpecies, organelle) < 0))
+            {
                 continue;
+            }
 
             // Don't add duplicate unique organelles
             if (organelle.Unique && baseMicrobeSpecies.Organelles.Select(x => x.Definition).Contains(organelle))
@@ -238,7 +241,8 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                 if (organelle.InternalName == "chromatophore")
                 {
                     int existing = FindSystem(baseMicrobeSpecies, organelle);
-                    int stage = existing < 0 ? 1 : BiochemicalHistory.StageOf(baseMicrobeSpecies.Organelles[existing]);
+                    int stage = existing < 0 ? 1 :
+                        OrganelleDevelopment.StageOf(baseMicrobeSpecies.Organelles[existing]);
                     newSpecies.Organelles[^1].ModifiableUpgrades = new OrganelleUpgrades { Development = stage };
                 }
 

@@ -129,7 +129,7 @@ public class SimulationCacheProcessSpeedTests
         double efficiency = Photosynthesis.Efficiency(process.Pigment, biome);
         float expected = (float)(process.Outputs[glucose] * efficiency / process.Inputs[light]);
         float previousRate = 0;
-        for (int stage = 1; stage <= BiochemicalHistory.Mature; ++stage)
+        for (int stage = 1; stage <= OrganelleDevelopment.Mature; ++stage)
         {
             var species = SimulationCacheTestFixtures.CreateMicrobe(1084, "Iron", "single", "cytoplasm",
                 "photoferrotrophy");

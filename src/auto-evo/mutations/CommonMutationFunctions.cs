@@ -90,7 +90,8 @@ public static class CommonMutationFunctions
 
         while (mp > 0)
         {
-            var mutations = mutationStrategy.GenerateOrganelleAdditionMutants(mutated, mp, true, random);
+            var mutations = mutationStrategy.GenerateOrganelleAdditionMutants(mutated, mp, true, random,
+                forPatch.Biome);
 
             if (mutations == null || mutations.Count == 0)
                 break;

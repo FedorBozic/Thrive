@@ -106,16 +106,16 @@ public class EditorMPTests
     [Fact]
     public void DevelopmentRestoresInheritedStagesAndLimitsNewAdvances()
     {
-        Assert.Equal(0, BiochemicalHistory.StageOf(null));
-        Assert.Equal(BiochemicalHistory.Mature, BiochemicalHistory.StageOf(speciesTemplate2.Organelles
+        Assert.Equal(0, OrganelleDevelopment.StageOf(null));
+        Assert.Equal(OrganelleDevelopment.Mature, OrganelleDevelopment.StageOf(speciesTemplate2.Organelles
             .GetByExactElementRootPosition(default)));
-        Assert.Equal(1, BiochemicalHistory.NextStage(0, 0, false));
-        Assert.Equal(1, BiochemicalHistory.NextStage(0, 1, false));
-        Assert.Equal(2, BiochemicalHistory.NextStage(2, 0, false));
-        Assert.Equal(3, BiochemicalHistory.NextStage(2, 2, false));
-        Assert.Equal(3, BiochemicalHistory.NextStage(2, 3, false));
-        Assert.Equal(4, BiochemicalHistory.NextStage(0, 3, true));
-        Assert.Equal(4, BiochemicalHistory.NextStage(4, 4, true));
+        Assert.Equal(1, OrganelleDevelopment.NextStage(0, 0, false));
+        Assert.Equal(1, OrganelleDevelopment.NextStage(0, 1, false));
+        Assert.Equal(2, OrganelleDevelopment.NextStage(2, 0, false));
+        Assert.Equal(3, OrganelleDevelopment.NextStage(2, 2, false));
+        Assert.Equal(3, OrganelleDevelopment.NextStage(2, 3, false));
+        Assert.Equal(4, OrganelleDevelopment.NextStage(0, 3, true));
+        Assert.Equal(4, OrganelleDevelopment.NextStage(4, 4, true));
     }
 
     [Theory]

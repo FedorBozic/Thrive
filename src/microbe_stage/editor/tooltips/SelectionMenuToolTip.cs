@@ -125,6 +125,19 @@ public partial class SelectionMenuToolTip : ControlWithInput, ICustomToolTip
         }
     }
 
+    public LocalizedStringBuilder? UnlockRequirements
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            UpdateDescription();
+        }
+    }
+
     [Export]
     public double MutationPointCost
     {
@@ -479,7 +492,8 @@ public partial class SelectionMenuToolTip : ControlWithInput, ICustomToolTip
             return;
         }
 
-        descriptionLabel.ExtendedBbcode = Localization.Translate(Description);
+        var text = Localization.Translate(Description);
+        descriptionLabel.ExtendedBbcode = UnlockRequirements == null ? text : $"{text}\n\n{UnlockRequirements}";
     }
 
     private void UpdateProcessesDescription()

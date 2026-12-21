@@ -50,8 +50,8 @@ established as a necessary ancestor. The [low-light observations for Prochloroco
 also give no basis for treating 20% of surface light as a universal minimum. Modern growth data
 cannot identify the illumination at which oxygenic photosynthesis first evolved.
 
-For both player and wild microbes, use one recorded lit generation as an opportunity to develop
-thylakoids. The exposure threshold of 0.01 ambient light and the four stages are game parameters.
+For both player and wild microbes, use at least 1% sunlight in the current patch as the
+opportunity to develop thylakoids. This threshold and the four stages are game parameters.
 Actual production depends on local conditions. The older E9 trials below used different access rules.
 Revisit the opportunity cost after comparing early oxygenic establishment and the persistence of
 anoxygenic routes in matched low-light and iron-rich worlds.
@@ -424,13 +424,13 @@ Results from different eras are not directly comparable. The [lab guide](evoluti
 
 The test names describe coverage in the checkout. The G1 results above refer to a separate matched run.
 
-- **Access** — [BiochemicalHistory](../src/microbe_stage/BiochemicalHistory.cs) grants an inherited family
-  from rusticyanin or chemosynthesizing proteins. [Normal placement](../src/auto-evo/mutations/CommonMutationFunctions.cs)
+- **Access** — [Patch conditions](experimental/systems/metabolism.md#patch-requirements) check
+  local light and dissolved donors. [Normal placement](../src/auto-evo/mutations/CommonMutationFunctions.cs)
   excludes all three specialised pathways. [DevelopPhototrophy](../src/auto-evo/steps/ModifyExistingSpecies.cs)
   has special pump and iron proposals. [Thylakoids](../src/auto-evo/mutation_strategy/AddOrganelleAnywhere.cs)
   have an independent light requirement. No corresponding wild sulfur acquisition proposal was found.
 - **Marine** — [MarineChemistryTests](../test/auto_evo.tests/MarineChemistryTests.cs) cover iron and oxygen,
-  dim light, shared iron, inheritance, partial expression, surplus ATP and nitrogen fixation.
+  dim light, shared iron, patch eligibility, partial expression, surplus ATP and nitrogen fixation.
 - **Rates, Protein** — [Registry tests](../test/code_tests/MicrobeStage.Tests/ProcessModifierRegistryTests.cs),
   [modifier tests](../test/microbe_stage.tests/ProcessModifierTests.cs) and
   [competition tests](../test/auto_evo.tests/MichePopulationTests.cs) check curves and calculation order.

@@ -98,14 +98,15 @@ public static class BacterialExpression
         if (upgrades == null)
             return system.Definition.HexCount;
 
-        return system.Definition.HexCount * Math.Min(1, upgrades.Expression * BiochemicalHistory.Investment(upgrades));
+        return system.Definition.HexCount *
+            Math.Min(1, upgrades.Expression * OrganelleDevelopment.Investment(upgrades));
     }
 
     public static float BacterialMaintenance(OrganelleDefinition definition, BacterialGeometry geometry,
         IReadOnlyOrganelleUpgrades? upgrades)
     {
         float envelope = definition.InternalName == "cytoplasm" ? 0.90f * geometry.Area : 0;
-        float investment = (upgrades?.Expression ?? 1) * BiochemicalHistory.Investment(upgrades);
+        float investment = (upgrades?.Expression ?? 1) * OrganelleDevelopment.Investment(upgrades);
         return envelope + BacterialPhysiology.Demand(definition, geometry.Volume).Enzymes * investment;
     }
 
@@ -114,7 +115,7 @@ public static class BacterialExpression
     {
         float scale = system.Definition.InternalName == "cytoplasm" ? system.BacterialGeometry?.Volume ?? 1 : 1;
         return scale * 0.5f * (1 + (system.Upgrades?.Expression ?? 1)) *
-            BiochemicalHistory.Investment(system.Upgrades);
+            OrganelleDevelopment.Investment(system.Upgrades);
     }
 
     public static void AddComposition(IReadOnlyPositionedOrganelle system, Dictionary<Compound, float> result)

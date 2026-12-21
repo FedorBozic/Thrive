@@ -148,8 +148,11 @@ public class AddCellWithOrganelle : IMutationStrategy<Species>
             }
             else
             {
-                if (mp < organelle.MPCost * Constants.MULTICELLULAR_EDITOR_COST_FACTOR + Constants.CELL_ADD_COST)
+                if (!organelle.MeetsPatchRequirements(biomeToConsider) ||
+                    mp < organelle.MPCost * Constants.MULTICELLULAR_EDITOR_COST_FACTOR + Constants.CELL_ADD_COST)
+                {
                     continue;
+                }
 
                 // We take the smallest exising cell type as a template to add the new organelle to
                 var smallestCellSize = baseMulticellularSpecies.CellTypes[0].BaseHexSize;

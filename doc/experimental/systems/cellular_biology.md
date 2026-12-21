@@ -19,7 +19,7 @@ organelle templates and coordinates. Adding a protein system must not enlarge th
 
 **After Integration 1.** In [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json)
 omit `UnlockConditions` for a direct addition. Each array entry offers one route. All requirements
-within that entry must hold. The editor checks eligibility at entry. A player has to press **Develop**
+within that entry must hold. The editor checks the inherited cell and current destination. A player has to press **Develop**
 and keep the new system through the end of editing to acquire it permanently. Endosymbiosis remains
 a separate means of acquiring functional machinery.
 
@@ -34,14 +34,13 @@ Stages one through four supply 20%, 45%, 75% and 100% of process activity at nor
 The precursor uses half the machinery and cannot independently evolve expression or protein traits.
 The same activity curve scales flagellar thrust and pilus damage in microbes. Binary features
 such as the ability to bind remain discrete. The cytoplasm anchor and heritable size are unchanged.
-See [lineage requirements](metabolism.md#lineage-requirements) for the shared light rule.
+See [patch requirements](metabolism.md#patch-requirements) for the shared light rule.
 
-**Verification on the organelle unlock branch based on `77830fbbc4`.** The 322 code and 684
-Godot tests passed. Coverage includes MP across copies, the Develop controls, current-save
-unlock persistence and the two light acquisition routes. In the seed 113 founder test at
-100 cells/µL, the eligible thylakoid sibling won a niche. With the same supplied stage-two
-pump and no light history, the restored donor admitted a precursor instead. This one-step
-result leaves the longer-term effect on anoxygenic competitors open.
+**Verification on the organelle unlock branch after `202ec9ced`.** The 327 code, 686 Godot
+and 128 Python lab tests passed. The editor and wild mutation tests cover the 1% boundary,
+dissolved donors, current-save persistence, MP across copies, Develop controls and combinations
+of requirements. The iron-free founder test separates pump competition from direct iron
+fixation. The longer-term effect on oxygenic and anoxygenic competition remains open.
 
 ## Individual contact shapes
 

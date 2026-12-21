@@ -20,17 +20,37 @@ and the [modifier guide](../../process_modifiers.md) for the factors applied to 
    [measured account](../../../src/microbe_stage/CompoundFlowAccount.cs). A theoretical gas exchange
    does not prove an atmospheric flux. See the [lab reference](../../evolution_lab.md#cell-chemistry-and-physical-units).
 
-## Lineage requirements
+## Patch requirements
 
-**After Integration 1.** A `Lineage` condition in `UnlockConditions` reads completed sunlit
-generations, past exposure to a donor and inherited protein families. Rhodopsin and thylakoids
-each require one sunlit generation. The iron and sulfur routes still need two, past exposure to
-their donor, inherited light harvesting and the matching oxidation family. Changing the preview
-patch or acquiring a precursor in this editor cannot satisfy a lineage requirement.
-`Innovation` identifies the phototrophic machinery. It no longer selects an unlock rule.
-Player statistics remain player-specific. Wild lineages evaluate the lineage requirements
-against their own history. See the [science review](../../organelle_review.md#thylakoid-access)
-and [development tests](cellular_biology.md#organelle-development).
+**After Integration 1.** Players and wild mutations evaluate the same `PatchCompound` entries
+in [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json). Use an object
+for one condition or an array of objects for several conditions that must hold together.
+Separate objects in the outer `UnlockConditions` array are alternatives. For example,
+photoferrotrophy requires both light and dissolved iron in the same patch.
+
+```json
+"UnlockConditions": [
+  {
+    "PatchCompound": [
+      { "Compound": "sunlight", "Min": 1 },
+      { "Compound": "iron", "DissolvedPresent": true }
+    ]
+  }
+]
+```
+
+`Min` and `Max` include their endpoints. They use patch display amounts, including percent
+of surface sunlight, gas percentages and hundredths of a degree for temperature.
+`DissolvedPresent` instead requires positive cloud density and amount, excluding chunks.
+The editor uses the current destination's long-term biome values. Previewing a different
+time of day or inspecting another patch leaves those values unchanged.
+
+Rhodopsin and thylakoids require 1% sunlight. The iron and sulfur pathways also need their
+matching dissolved donor. Actual fixation still needs carbon. `Innovation` identifies the
+machinery for protein and membrane costs, pigment rendering and wild mutation strategies.
+Player statistics and cell measurements remain player-specific. See the
+[science review](../../organelle_review.md#thylakoid-access) and
+[development tests](cellular_biology.md#organelle-development).
 
 ## Pending scientific work
 

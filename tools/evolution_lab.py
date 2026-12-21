@@ -30,8 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch",
              "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis",
              "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "SunlitForager",
-             "SunlitPump", "SunlitPump2", "SunlitRedox", "SunlitRedoxHigh", "SunlitRedoxPending",
-             "SunlitIronHistory", "Calibration")
+             "SunlitPump", "SunlitPump2", "SunlitRedox", "SunlitRedoxHigh", "Calibration")
 
 
 def publish(path, content):
@@ -160,7 +159,7 @@ def main():
             parser.error("Seed range exceeds signed 64 bits")
         if args.scenario == "Calibration" and (args.no_heat or args.no_phototrophy or args.hydrogen is not None):
             parser.error("Calibration uses its own fixed energy conditions")
-        if args.no_phototrophy and args.scenario.startswith(("SunlitPump", "SunlitRedox", "SunlitIronHistory")):
+        if args.no_phototrophy and args.scenario.startswith(("SunlitPump", "SunlitRedox")):
             parser.error("This scenario requires an initial light pump")
         if args.scenario == "Calibration" and args.treatment is not None:
             parser.error("Calibration runs a fixed matrix without mutation search")
@@ -2206,7 +2205,7 @@ def precursor_rows(sample):
         margins = [p["Margin"] for p in pressures]
         compared = trace["Contest"] in ("Lost", "Displaced") and margins and None not in margins
         yield dict(seed=sample["Seed"], generation=sample["Generation"], patch=trial["Patch"],
-                   parent=trial["Parent"], population=trace["ParentPopulation"], families=trial["History"]["Families"],
+                   parent=trial["Parent"], population=trace["ParentPopulation"],
                    parentPump=trace["ParentPump"], pump=trial["Pump"], parentRedox=trace["ParentRedox"],
                    redox=trace["CandidateRedox"], fixation=trial["Development"], contest=trace["Contest"],
                    competitor=trace["Competitor"], margin=math.fsum(margins) if compared else None,

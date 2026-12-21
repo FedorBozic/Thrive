@@ -7,6 +7,14 @@ using SharedBase.Archive;
 using ThriveScriptsShared;
 using UnlockConstraints;
 
+public enum PhototrophicPathway
+{
+    None,
+    Pump,
+    Sulfur,
+    Iron,
+}
+
 /// <summary>
 ///   Definition for a type of organelle. This is not a placed organelle in a microbe
 /// </summary>
@@ -70,7 +78,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public bool AutoEvoCanPlace = true;
 
     /// <summary>
-    ///   Permit the separate inherited pathway search without enabling unrestricted placement.
+    ///   Permit the separate pathway search without enabling unrestricted placement.
     /// </summary>
     public bool AutoEvoCanDevelop;
 
@@ -191,7 +199,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public Dictionary<string, AvailableUpgrade> AvailableUpgrades = new();
 
     /// <summary>
-    ///   The possible conditions where a player can unlock this organelle.
+    ///   Each set is an alternative. All requirements in a set must hold to offer development.
     /// </summary>
     public List<ConditionSet>? UnlockConditions;
 
@@ -693,6 +701,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         // Check unlock conditions
         if (UnlockConditions != null)
         {
+            if (UnlockConditions.Count == 0)
+                throw new InvalidRegistryDataException(name, GetType().Name, "Empty unlock alternatives");
+
             foreach (var set in UnlockConditions)
                 set.Check(name);
         }
@@ -863,27 +874,17 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     }
 
     /// <summary>
-    ///   Wild species have their own exposure history but no player statistics. A set with no lineage
-    ///   requirements does not constrain wild acquisition.
+    ///   Wild species use the same environmental requirements as the editor. Player statistics
+    ///   and player cell measurements do not constrain wild mutations.
     /// </summary>
-    public bool MeetsLineageRequirements(BiochemicalHistory history)
+    public bool MeetsPatchRequirements(IBiomeConditions biome)
     {
         if (UnlockConditions == null)
             return true;
 
         foreach (var set in UnlockConditions)
         {
-            bool satisfied = true;
-            foreach (var condition in set.Requirements)
-            {
-                if (condition is Lineage lineage && !lineage.Satisfied(history))
-                {
-                    satisfied = false;
-                    break;
-                }
-            }
-
-            if (satisfied)
+            if (set.PatchRequirementsSatisfied(biome))
                 return true;
         }
 
@@ -903,9 +904,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
             {
                 if (!first)
                 {
-                    builder.Append(" ");
+                    builder.Append("\n");
                     builder.Append(new LocalizedString("OR_UNLOCK_CONDITION"));
-                    builder.Append(" ");
+                    builder.Append("\n");
                 }
 
                 unlockCondition.GenerateTooltip(builder, worldAndPlayerData);

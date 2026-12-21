@@ -19,7 +19,10 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   eligible precursor actions. Discovery requirements, nucleus acquisition and
   endosymbiosis are available here when applicable.
 - [x] **Pathway requirements** — open **Biochemistry** to see the full development tree,
-  including precursors that cannot currently be developed.
+  including precursors that cannot currently be developed. Each checklist uses the
+  conditions from the registry. A checked box marks a met condition. The palette
+  and grouped tooltips show the same checklist, including alternative routes.
+  Moving to a new patch updates the offer before the first acquisition.
 - [x] **Organelle palette** — after acquiring a nucleus, use **Structure → Add New** for
   the original grouped palette and unlock information. Select an organelle and place
   it on the grid. For condition-gated organelles, press **Develop** to start the first placement.

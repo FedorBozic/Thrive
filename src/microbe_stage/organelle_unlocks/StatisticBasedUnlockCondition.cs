@@ -264,6 +264,9 @@ public class DamageFromSource : StatisticBasedUnlockCondition
     [JsonProperty]
     public string SourceName { get; set; } = string.Empty;
 
+    [JsonProperty]
+    public string? DisplayName { get; set; }
+
     [JsonProperty("Amount")]
     public float RequiredAmount { get; set; }
 
@@ -284,18 +287,16 @@ public class DamageFromSource : StatisticBasedUnlockCondition
 
         var damage = Math.Round(tracker.PlayerReceivedDamage.GetDamageBySource(SourceName), 2);
 
-        switch (SourceName)
-        {
-            case "radiation":
-                builder.Append(new LocalizedString("UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE", RequiredAmount,
-                    new LocalizedString("DAMAGE_SOURCE_RADIATION"),
-                    damage));
-                break;
+        builder.Append(new LocalizedString("UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE", RequiredAmount,
+            new LocalizedString(DisplayName ?? SourceName), damage));
+    }
 
-            default:
-                builder.Append(new LocalizedString("UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED", RequiredAmount,
-                    damage));
-                break;
+    public override void Check(string name)
+    {
+        if (string.IsNullOrWhiteSpace(SourceName) || !float.IsFinite(RequiredAmount) || RequiredAmount <= 0)
+        {
+            throw new InvalidRegistryDataException(name, GetType().Name,
+                "Expected a damage source and positive amount");
         }
     }
 }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 01:44+0100\n"
+"POT-Creation-Date: 2026-12-21 22:25+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -724,40 +724,13 @@ msgstr ""
 msgid "BIOCHEMISTRY_DUPLICATE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_FAMILIES"
-msgstr ""
-
 msgid "BIOCHEMISTRY_HELP"
-msgstr ""
-
-msgid "BIOCHEMISTRY_IRON_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT"
-msgstr ""
-
-msgid "BIOCHEMISTRY_LIGHT_FAMILY"
 msgstr ""
 
 msgid "BIOCHEMISTRY_MATURE"
 msgstr ""
 
-msgid "BIOCHEMISTRY_NEEDS"
-msgstr ""
-
-msgid "BIOCHEMISTRY_PHOTON_REQUIRED"
-msgstr ""
-
 msgid "BIOCHEMISTRY_REFINE"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SULFIDE_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_SUN_REQUIRED"
-msgstr ""
-
-msgid "BIOCHEMISTRY_UNSUITABLE"
 msgstr ""
 
 msgid "BIOCHEMISTRY_WAIT"
@@ -5798,9 +5771,6 @@ msgstr "Organeller"
 msgid "ORGANELLES_BUTTON"
 msgstr "Organeller"
 
-msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
-msgstr "Aflåsningskravene tjekkes kun en gang per generation når editoren tilgås. Alternativt kan nogle organeller låse op for gennem endosymbiose."
-
 msgid "ORGANELLE_AXON"
 msgstr "Axon"
 
@@ -5816,6 +5786,10 @@ msgstr "Makroskopisk"
 
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Flercellet"
+
+#, fuzzy
+msgid "ORGANELLE_DEVELOPMENT_HELP"
+msgstr "Axon"
 
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr "I denne fane kan rækkefølgen organeller vokser i ændres. Det kan være vigtigt for celler der har en ustabil ATP produktion mens de er i gang med at vokse. Organelrækkefølgen har også en effekt på bioproces kørselsrækkefølgen. Det anbefales at rækkefølgen først ændres efter alle strukturelle ændringer er foretaget, da ændringer på strukturen kan omgøre de ændringer der laves her."
@@ -8692,11 +8666,13 @@ msgstr "Åben op for alle organeller"
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound] produktion når {0}"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_ABOVE"
-msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] i område er mere end {1}"
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_LEAST"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] i område er mellem {1} og {2}"
 
-msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
-msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] i område er mindre end {1}"
+#, fuzzy
+msgid "UNLOCK_CONDITION_COMPOUND_AT_MOST"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] i område er mere end {1}"
 
 msgid "UNLOCK_CONDITION_COMPOUND_IS_BETWEEN"
 msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] i område er mellem {1} og {2}"
@@ -8704,14 +8680,15 @@ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] i område er mellem {1}
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} mikrober er fordøjet (nuværende antal er {1})"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
+msgstr "{0} mikrober er fordøjet (nuværende antal er {1})"
+
 msgid "UNLOCK_CONDITION_ENGULFED_MICROBES_ABOVE"
 msgstr "{0} mikrober er opslugt (nuværende antal er {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "overskydende [thrive:compound type=\"atp\"][/thrive:compound] når {0}"
-
-msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-msgstr "skade modtaget når op på {0} (nuværende er der på {1})"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "skade modtaget fra {1} når {0} (nuværende er det på {2})"
@@ -8730,9 +8707,6 @@ msgstr "reproducerer i {0} biomen"
 
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "hastigheden falder ned under {0}"
-
-msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
-msgstr "[b]{0}[/b] tilgængelig når"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -10775,6 +10749,18 @@ msgstr "Zoom ind"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom ud"
+
+#~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
+#~ msgstr "Aflåsningskravene tjekkes kun en gang per generation når editoren tilgås. Alternativt kan nogle organeller låse op for gennem endosymbiose."
+
+#~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
+#~ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] i område er mindre end {1}"
+
+#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
+#~ msgstr "skade modtaget når op på {0} (nuværende er der på {1})"
+
+#~ msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
+#~ msgstr "[b]{0}[/b] tilgængelig når"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

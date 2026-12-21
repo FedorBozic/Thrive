@@ -49,6 +49,16 @@ public partial class UndiscoveredOrganellesTooltip : Control, ICustomToolTip
         }
     }
 
+    public static void AppendRequirements(LocalizedStringBuilder builder, OrganelleDefinition definition,
+        LocalizedStringBuilder requirements)
+    {
+        // Some translated organelle names include manual line breaks for palette buttons.
+        builder.Append("\n\n[b]");
+        builder.Append(definition.Name.Replace("\n", " "));
+        builder.Append("[/b]\n");
+        builder.Append(requirements);
+    }
+
     public override void _Ready()
     {
         UpdateName();

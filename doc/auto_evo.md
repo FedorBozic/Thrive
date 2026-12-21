@@ -132,39 +132,29 @@ require admission and must compete for food.
 
 ##### Iron phototrophy in wild lineages
 
-One trial can test an inherited innovation in lit, iron-bearing water.
-The normal placement filter stays closed for this system. Instead,
-the registry flag `AutoEvoCanDevelop` enables a separate proposal for
-bacteria. After applying results, observe the habitats of each surviving
-wild species. Combine exposure and protein families across patches.
-At most one lit generation counts per step. Descendants inherit this
-record. The player continues to observe habitats through the editor.
+For first acquisition, wild microbes read the same
+[patch requirements](experimental/systems/metabolism.md#patch-requirements) as the editor.
+Wild mutations ignore player-specific statistics and cell measurements. The normal
+placement filter stays closed for the specialised pump and iron pathways.
+`AutoEvoCanDevelop` enables their separate proposals for bacteria. The sulfur pathway
+has no dedicated wild proposal.
 
-The search can try rhodopsin at half expression, then weakly expressed
-rusticyanin (0.10) once light machinery is present. Each costs its full
-acquisition price. Unspent MP can fund organic transport, hydrolases
-and local tolerance changes. As in the ordinary metabolic search, a
-precursor can reduce activity. A fixation trial can redirect up to five
-points each from organic transport and hydrolases, keeping basal import
-if present, and raise weak glycolytic expression within the normal MP
-and generation limits. The pump can develop from the
-first lit exposure. The transition to stage two doubles investment per
-unit of expression. When MP permit, the proposal pays to halve expression
-to keep the previous membrane footprint while increasing pump activity.
-At stage two it qualifies as light-harvesting
-machinery, as does a stage-two chromatophore. The iron pathway requires two
-lit exposures, iron exposure and inherited light-harvesting and iron
-oxidation families. New machinery cannot satisfy the same trial's
-prerequisites. Development starts at one and advances at most one
-stage per generation, paying 15 MP per upgrade through stage four.
-The most advanced proposal has priority, breaking ties by abundance.
-It must found a viable population and compete for resources.
+Rhodopsin can start at half expression in water with at least 1% sunlight. Unspent MP
+can fund organic transport, hydrolases and local tolerance changes. The transition
+to stage two doubles investment per unit of expression. When MP permit, the proposal
+pays to halve expression to keep the previous membrane footprint while increasing
+pump activity. In a lit patch with dissolved iron, a cell can develop iron fixation
+directly. A separate pump proposal can compete alongside the first iron proposal.
+A fixation trial can redirect up to five points each from organic transport and
+hydrolases, keeping basal import if present, and raise weak glycolytic expression
+within the normal MP and generation limits. Development starts at one and advances
+at most one stage per generation, paying 15 MP per upgrade through stage four.
+The most advanced proposal has priority, breaking ties by abundance. It must found
+a viable population and compete for resources.
 
-The first chromatophore requires one sunlit generation for wild and player microbes.
-Both read the same `Lineage` condition. See [thylakoid access](organelle_review.md#thylakoid-access)
-for the evidence and the limits of that assumption. A pump can still evolve independently in
-iron-poor water. In iron-rich water a stage-two pump may also advance through the ordinary
-shortlist alongside the iron proposal.
+The first chromatophore requires at least 1% sunlight in the current patch.
+See [thylakoid access](organelle_review.md#thylakoid-access) for the evidence
+and the limits of that assumption.
 
 Eligible bacteria can add a chromatophore precursor at half expression for its full acquisition
 price, advance one stage for 15 MP, or increase expression by half a unit once mature if below one.
@@ -234,7 +224,7 @@ long-term coexistence.
 
 One locally novel light-dependent variant per patch may found a population
 without winning a niche. Try the first chromatophore proposal before the
-reserved pump, redox partner or first iron fixation proposal. The wild
+reserved pump or first iron fixation proposal. The wild
 parent must retain a niche and no sibling can have won one. The variant
 takes a quarter of the parent's density up to one cell/µL. It must
 cover that concentration with a surplus in both a trial against residents and the final

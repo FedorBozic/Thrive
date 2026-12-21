@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
-using UnlockConstraints;
 
 /// <summary>
 ///   Expression editor for bacterial machinery. Copy selection allows different upgrades on each instance.
@@ -201,6 +200,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             if (definition.UnlockConditions != null)
             {
                 precursors.AddChild(plus);
+                plus.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
                 plus.Pressed += () => develop(definition);
                 var advance = new Button { Name = "Develop" };
                 advance.Pressed += () => ShowPage(chemistry);
@@ -291,23 +291,20 @@ public partial class BacterialSystemsPanel : VBoxContainer
         ShowPage(scroll);
     }
 
-    public void UpdateUnlocks(WorldAndPlayerDataSource source, bool lawk)
+    public void UpdateUnlocks(bool lawk)
     {
-        chemistry.UpdateUnlocks(source, lawk);
+        chemistry.UpdateUnlocks(lawk);
         var text = new LocalizedStringBuilder();
-        text.Append(new LocalizedString("ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"));
+        text.Append(new LocalizedString("ORGANELLE_DEVELOPMENT_HELP"));
         int count = 0;
         foreach (var row in rows)
         {
             var definition = row.Definition;
-            if (!row.Selection.Undiscovered || (lawk && !definition.LAWK))
+            if (!row.Selection.Undiscovered || row.Selection.UnlockRequirements == null || (lawk && !definition.LAWK))
                 continue;
 
             ++count;
-            text.Append("\n\n");
-            text.Append(new LocalizedString("UNLOCK_WITH_ANY_OF_FOLLOWING", definition.Name.Replace("\n", " ")));
-            text.Append(" ");
-            definition.GenerateUnlockRequirementsText(text, source);
+            UndiscoveredOrganellesTooltip.AppendRequirements(text, definition, row.Selection.UnlockRequirements);
         }
 
         undiscovered.Count = count;
@@ -326,7 +323,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             ShowPage(scroll);
         }
 
-        chemistry.Refresh(systems, parent, biome, unlimited, costMultiplier);
+        chemistry.Refresh(systems, parent, unlimited, costMultiplier);
         ancestor = parent;
         environment = biome;
         freebuild = unlimited;
@@ -376,7 +373,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
                 row.Plus.Visible = !active && development.Available;
                 row.Plus.Disabled = selection.Locked;
                 row.Plus.Text = definition.NameWithoutSpecialCharacters + "\n" + development.Action;
-                row.Plus.TooltipText = development.Hint;
                 row.Container.GetNode<Button>("Contents/Reveal/Details/Develop").Text = development.Available ?
                     development.Action + "  ›" : Localization.Translate("BIOCHEMISTRY") + "  ›";
             }
@@ -500,8 +496,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
         row.Count.Text = Localization.Translate("BACTERIAL_OUTPUT").FormatSafe(
             ProteinEditor.Output(row.Selected, level, environment!));
         row.Count.Modulate = Colors.Aquamarine;
+        var investment = level * OrganelleDevelopment.Investment(row.Selected.Upgrades);
         row.Price.Text = Localization.Translate("BACTERIAL_INVESTMENT").FormatSafe(
-            (level * BiochemicalHistory.Investment(row.Selected.Upgrades)).ToString("F2", CultureInfo.CurrentCulture));
+            investment.ToString("F2", CultureInfo.CurrentCulture));
     }
 
     private void OnStackInput(InputEvent input)

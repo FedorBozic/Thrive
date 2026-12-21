@@ -36,7 +36,7 @@ public class ConditionSetConverter : JsonConverter
         return objectType == typeof(ConditionSet);
     }
 
-    private IEnumerable<IUnlockCondition> ReadConditionSet(JsonReader reader, JsonSerializer serializer)
+    private static IEnumerable<IUnlockCondition> ReadConditionSet(JsonReader reader, JsonSerializer serializer)
     {
         while (reader.TokenType != JsonToken.EndObject)
         {
@@ -56,21 +56,35 @@ public class ConditionSetConverter : JsonConverter
 
             reader.Read();
 
-            // Get the unlocking condition
-
-            if (reader.TokenType != JsonToken.StartObject)
-                throw new JsonException("Expected object start");
-
-            var condition = serializer.Deserialize(reader, type) as IUnlockCondition;
-
-            if (condition == null)
+            // A single condition or an array of the same type belongs to this AND group.
+            // Separate objects in UnlockConditions are alternatives.
+            if (reader.TokenType == JsonToken.StartArray)
             {
-                throw new JsonException("Expected object of type IUnlockCondition");
-            }
+                reader.Read();
+                if (reader.TokenType == JsonToken.EndArray)
+                    throw new JsonException($"Empty condition array for {className}");
 
-            yield return condition;
+                while (reader.TokenType != JsonToken.EndArray)
+                {
+                    yield return ReadCondition(reader, serializer, type);
+                    reader.Read();
+                }
+            }
+            else
+            {
+                yield return ReadCondition(reader, serializer, type);
+            }
 
             reader.Read();
         }
+    }
+
+    private static IUnlockCondition ReadCondition(JsonReader reader, JsonSerializer serializer, Type type)
+    {
+        if (reader.TokenType != JsonToken.StartObject)
+            throw new JsonException("Expected an unlock condition object");
+
+        return serializer.Deserialize(reader, type) as IUnlockCondition ??
+            throw new JsonException("Expected object of type IUnlockCondition");
     }
 }

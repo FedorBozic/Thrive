@@ -1,6 +1,5 @@
 ﻿namespace UnlockConstraints;
 
-using System.Collections.Generic;
 using System.Globalization;
 using Newtonsoft.Json;
 using ThriveScriptsShared;
@@ -20,76 +19,6 @@ public abstract class WorldBasedUnlockCondition : IUnlockCondition
 
     public virtual void Check(string name)
     {
-    }
-}
-
-/// <summary>
-///   Only completed generations contribute. Wild mutations use the same test on their own parent's history.
-/// </summary>
-public class Lineage : WorldBasedUnlockCondition
-{
-    [JsonProperty]
-    public int SunlitGenerations;
-
-    [JsonProperty]
-    public Compound Exposure;
-
-    [JsonProperty]
-    public ProteinFamilies Families;
-
-    public override bool Satisfied(IUnlockStateDataSource data)
-    {
-        return data is WorldAndPlayerDataSource { World.PlayerSpecies: MicrobeSpecies cell } &&
-            Satisfied(cell.History);
-    }
-
-    public bool Satisfied(BiochemicalHistory history)
-    {
-        return history.Sunlit >= SunlitGenerations && history.Families.HasFlag(Families) &&
-            (Exposure != Compound.Iron || history.Iron) &&
-            (Exposure != Compound.Hydrogensulfide || history.Sulfide);
-    }
-
-    public override void Check(string name)
-    {
-        if (SunlitGenerations is < 0 or > 2 ||
-            Exposure is not (Compound.Invalid or Compound.Iron or Compound.Hydrogensulfide) ||
-            (Families & ~(ProteinFamilies.LightHarvesting | ProteinFamilies.IronOxidation |
-                ProteinFamilies.SulfurOxidation)) != 0 ||
-            (SunlitGenerations == 0 && Exposure == Compound.Invalid && Families == ProteinFamilies.None))
-        {
-            throw new InvalidRegistryDataException(name, nameof(Lineage), "Invalid lineage requirements");
-        }
-    }
-
-    public override void GenerateTooltip(LocalizedStringBuilder builder, IUnlockStateDataSource data)
-    {
-        var history = data is WorldAndPlayerDataSource { World.PlayerSpecies: MicrobeSpecies cell } ?
-            cell.History : default;
-        var missing = new List<string>();
-        if (history.Sunlit < SunlitGenerations)
-            missing.Add(Localization.Translate("BIOCHEMISTRY_SUN_REQUIRED"));
-
-        var absent = Families & ~history.Families;
-        if (absent.HasFlag(ProteinFamilies.LightHarvesting))
-            missing.Add(Localization.Translate("BIOCHEMISTRY_PHOTON_REQUIRED"));
-        if (Exposure == Compound.Hydrogensulfide && !history.Sulfide)
-            missing.Add(Localization.Translate("BIOCHEMISTRY_SULFIDE_REQUIRED"));
-        if (absent.HasFlag(ProteinFamilies.SulfurOxidation))
-            missing.Add(SimulationParameters.Instance.GetOrganelleType("chemoSynthesizingProteins").Name);
-        if (Exposure == Compound.Iron && !history.Iron)
-            missing.Add(Localization.Translate("BIOCHEMISTRY_IRON_REQUIRED"));
-        if (absent.HasFlag(ProteinFamilies.IronOxidation))
-            missing.Add(SimulationParameters.Instance.GetOrganelleType("rusticyanin").Name);
-
-        if (missing.Count > 0)
-        {
-            builder.Append(new LocalizedString("BIOCHEMISTRY_NEEDS", string.Join(", ", missing)));
-        }
-        else
-        {
-            builder.Append("✓");
-        }
     }
 }
 
@@ -175,74 +104,47 @@ public class SpeedBelow : WorldBasedUnlockCondition
 public class PatchCompound : WorldBasedUnlockCondition
 {
     [JsonProperty]
-    public int? Min;
+    public float? Min;
 
     [JsonProperty]
-    public int? Max;
+    public float? Max;
 
     [JsonProperty]
     public Compound Compound;
 
+    // A dissolved donor can be scarce but must be accessible without breaking down chunks.
+    [JsonProperty]
+    public bool DissolvedPresent;
+
     public override bool Satisfied(IUnlockStateDataSource data)
     {
-        if (data is not WorldAndPlayerDataSource worldAndPlayerData)
-            return false;
+        return data is WorldAndPlayerDataSource source && Satisfied(source.CurrentPatch.Biome);
+    }
 
-        // TODO: is it correct that this uses display adjusted values?
-        var current = worldAndPlayerData.CurrentPatch.GetCompoundAmountForDisplay(Compound, CompoundAmountType.Biome);
+    public bool Satisfied(IBiomeConditions biome)
+    {
+        if (DissolvedPresent)
+        {
+            return biome.TryGetCompound(Compound, CompoundAmountType.Biome, out var supply) &&
+                supply.Density > 0 && supply.Amount > 0;
+        }
 
-        var minSatisfied = !Min.HasValue || current >= Min;
-        var maxSatisfied = !Max.HasValue || current <= Max;
-        return minSatisfied && maxSatisfied;
+        var current = Patch.GetCompoundAmountForDisplay(biome, Compound);
+        return (!Min.HasValue || current >= Min) && (!Max.HasValue || current <= Max);
     }
 
     public override void GenerateTooltip(LocalizedStringBuilder builder, IUnlockStateDataSource data)
     {
         var compoundDefinition = SimulationParameters.GetCompound(Compound);
-
-        // These are objects to allow LocalizedString and pure string parameters used in the final localized string
-        // which anyway takes plain objects as the format parameters
-        object? formattedMin;
-        object? formattedMax;
-
-        switch (Compound)
+        var compoundName = compoundDefinition.InternalName;
+        if (DissolvedPresent)
         {
-            case Compound.Sunlight:
-            {
-                formattedMin = Min.HasValue ?
-                    new LocalizedString("VALUE_WITH_UNIT", new LocalizedString("PERCENTAGE_VALUE", Min), "lx") :
-                    null;
-                formattedMax = Max.HasValue ?
-                    new LocalizedString("VALUE_WITH_UNIT", new LocalizedString("PERCENTAGE_VALUE", Max), "lx") :
-                    null;
-                break;
-            }
-
-            case Compound.Temperature:
-            {
-                // TODO: automatically handle any compounds with unit set?
-                var unit = compoundDefinition.Unit ?? "MISSING CONFIGURED UNIT";
-                formattedMin = Min.HasValue ? new LocalizedString("VALUE_WITH_UNIT", Min / 100, unit) : null;
-                formattedMax = Max.HasValue ? new LocalizedString("VALUE_WITH_UNIT", Max / 100, unit) : null;
-                break;
-            }
-
-            case Compound.Oxygen:
-            case Compound.Carbondioxide:
-            case Compound.Nitrogen:
-            {
-                formattedMin = Min.HasValue ? new LocalizedString("PERCENTAGE_VALUE", Min) : null;
-                formattedMax = Max.HasValue ? new LocalizedString("PERCENTAGE_VALUE", Max) : null;
-                break;
-            }
-
-            default:
-                formattedMin = Min?.ToString(CultureInfo.CurrentCulture);
-                formattedMax = Max?.ToString(CultureInfo.CurrentCulture);
-                break;
+            builder.Append(new LocalizedString("UNLOCK_CONDITION_DISSOLVED_PRESENT", compoundName));
+            return;
         }
 
-        var compoundName = compoundDefinition.InternalName;
+        var formattedMin = FormatAmount(Min, compoundDefinition);
+        var formattedMax = FormatAmount(Max, compoundDefinition);
 
         if (formattedMin != null && formattedMax != null)
         {
@@ -251,11 +153,11 @@ public class PatchCompound : WorldBasedUnlockCondition
         }
         else if (formattedMin != null)
         {
-            builder.Append(new LocalizedString("UNLOCK_CONDITION_COMPOUND_IS_ABOVE", compoundName, formattedMin));
+            builder.Append(new LocalizedString("UNLOCK_CONDITION_COMPOUND_AT_LEAST", compoundName, formattedMin));
         }
         else if (formattedMax != null)
         {
-            builder.Append(new LocalizedString("UNLOCK_CONDITION_COMPOUND_IS_BELOW", compoundName, formattedMax));
+            builder.Append(new LocalizedString("UNLOCK_CONDITION_COMPOUND_AT_MOST", compoundName, formattedMax));
         }
     }
 
@@ -267,10 +169,26 @@ public class PatchCompound : WorldBasedUnlockCondition
                 "Compound is not set");
         }
 
-        if (Min == null && Max == null)
+        if (DissolvedPresent == (Min.HasValue || Max.HasValue) || Min > Max ||
+            (Min.HasValue && !float.IsFinite(Min.Value)) || (Max.HasValue && !float.IsFinite(Max.Value)))
         {
             throw new InvalidRegistryDataException(name, GetType().Name,
-                "Min and Max are both null");
+                "Specify either DissolvedPresent or a valid Min/Max range");
         }
+    }
+
+    private object? FormatAmount(float? amount, CompoundDefinition definition)
+    {
+        if (amount == null)
+            return null;
+
+        return Compound switch
+        {
+            Compound.Sunlight or Compound.Oxygen or Compound.Carbondioxide or Compound.Nitrogen =>
+                new LocalizedString("PERCENTAGE_VALUE", amount),
+            Compound.Temperature =>
+                new LocalizedString("VALUE_WITH_UNIT", amount / 100, definition.Unit ?? string.Empty),
+            _ => amount.Value.ToString(CultureInfo.CurrentCulture),
+        };
     }
 }

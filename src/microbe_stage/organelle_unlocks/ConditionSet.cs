@@ -1,7 +1,7 @@
 ﻿namespace UnlockConstraints;
 
-using System.Linq;
 using Newtonsoft.Json;
+using ThriveScriptsShared;
 
 [JsonConverter(typeof(ConditionSetConverter))]
 public class ConditionSet
@@ -15,40 +15,57 @@ public class ConditionSet
 
     public bool Satisfied(WorldAndPlayerDataSource worldAndPlayerData)
     {
-        return Requirements.All(c =>
-            IsSatisfied(c, worldAndPlayerData, worldAndPlayerData.World.StatisticsTracker));
+        foreach (var condition in Requirements)
+        {
+            if (!condition.Satisfied(SourceFor(condition, worldAndPlayerData)))
+                return false;
+        }
+
+        return true;
     }
 
-    public void GenerateTooltip(LocalizedStringBuilder builder, WorldAndPlayerDataSource worldAndPlayerData)
+    public bool PatchRequirementsSatisfied(IBiomeConditions biome)
     {
-        var tracker = worldAndPlayerData.World.StatisticsTracker;
+        foreach (var condition in Requirements)
+        {
+            if (condition is PatchCompound requirement && !requirement.Satisfied(biome))
+                return false;
+        }
 
-        var first = true;
-        foreach (var entry in Requirements)
+        return true;
+    }
+
+    public void GenerateTooltip(LocalizedStringBuilder builder, WorldAndPlayerDataSource source)
+    {
+        bool first = true;
+        foreach (var condition in Requirements)
         {
             if (!first)
             {
                 builder.Append(" ");
                 builder.Append(new LocalizedString("AND_UNLOCK_CONDITION"));
-                builder.Append(" ");
+                builder.Append("\n");
             }
 
-            var colour = IsSatisfied(entry, worldAndPlayerData, tracker) ?
-                Constants.CONDITION_GREEN_COLOUR :
-                Constants.CONDITION_RED_COLOUR;
+            var data = SourceFor(condition, source);
+            bool satisfied = condition.Satisfied(data);
+
+            // Use the theme's checkbox textures so this also works with fonts lacking ballot box glyphs.
+            var icon = satisfied ? "CheckB" : "CheckA";
+            builder.Append($"[img center width=16 height=16]res://assets/textures/gui/bevel/{icon}.svg[/img] ");
+            var colour = satisfied ? Constants.CONDITION_GREEN_COLOUR : Constants.CONDITION_RED_COLOUR;
             builder.Append($"[color={colour}]");
-
-            entry.GenerateTooltip(builder,
-                entry is WorldBasedUnlockCondition ? worldAndPlayerData : tracker);
-
+            condition.GenerateTooltip(builder, data);
             builder.Append("[/color]");
-
             first = false;
         }
     }
 
     public void Check(string name)
     {
+        if (Requirements.Length == 0)
+            throw new InvalidRegistryDataException(name, nameof(ConditionSet), "Empty unlock condition set");
+
         foreach (var requirement in Requirements)
             requirement.Check(name);
     }
@@ -59,14 +76,8 @@ public class ConditionSet
             requirement.Resolve(parameters);
     }
 
-    private bool IsSatisfied(IUnlockCondition condition, WorldAndPlayerDataSource worldAndPlayerData,
-        WorldStatsTracker worldStatistics)
+    private static IUnlockStateDataSource SourceFor(IUnlockCondition condition, WorldAndPlayerDataSource source)
     {
-        if (condition is WorldBasedUnlockCondition)
-        {
-            return condition.Satisfied(worldAndPlayerData);
-        }
-
-        return condition.Satisfied(worldStatistics);
+        return condition is WorldBasedUnlockCondition ? source : source.World.StatisticsTracker;
     }
 }

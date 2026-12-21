@@ -77,10 +77,12 @@ public partial class CellEditorComponent
         foreach (var entry in allPartSelectionElements)
         {
             entry.Value.Undiscovered = false;
+            entry.Value.UnlockRequirements = null;
+            GetSelectionTooltip(entry.Key.InternalName, "organelleSelection")?.UnlockRequirements = null;
             entry.Value.Show();
         }
 
-        systemsPanel?.UpdateUnlocks(Editor.UnlocksDataSource, Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
+        systemsPanel?.UpdateUnlocks(Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
 
         UpdateOrganelleLAWKSettings();
 
@@ -349,7 +351,7 @@ public partial class CellEditorComponent
         }
     }
 
-    private void UpdateOrganelleUnlockTooltips(bool checkConditions)
+    private void UpdateOrganelleUnlockTooltips()
     {
         var organelles = SimulationParameters.Instance.GetAllOrganelles();
         foreach (var organelle in organelles)
@@ -370,7 +372,7 @@ public partial class CellEditorComponent
             }
         }
 
-        CreateUndiscoveredOrganellesButtons(true, checkConditions);
+        CreateUndiscoveredOrganellesButtons(true);
         RefreshSystems();
     }
 
@@ -383,27 +385,37 @@ public partial class CellEditorComponent
         }
     }
 
-    private void CreateUndiscoveredOrganellesButtons(bool refresh = false, bool checkConditions = true)
+    private void CreateUndiscoveredOrganellesButtons(bool refresh = false)
     {
         if (allPartSelectionElements.Count < 1)
             GD.PrintErr("Create undiscovered organelles buttons is called too early");
-
-        // Reuse entry eligibility during edits. Undoing endosymbiosis must restore the same opportunities.
 
         // Find groups with undiscovered organelles
         var groupsWithUndiscoveredOrganelles =
             new Dictionary<OrganelleDefinition.OrganelleGroup, (LocalizedStringBuilder UnlockText, int Count)>();
 
         var worldAndPlayerData = Editor.UnlocksDataSource;
+        var progress = Editor.CurrentGame.GameWorld.UnlockProgress;
 
         foreach (var entry in allPartSelectionElements)
         {
             var organelle = entry.Key;
             var control = entry.Value;
 
-            // Meeting conditions offers development. The first placement still requires a deliberate action.
-            if (Editor.CurrentGame.GameWorld.UnlockProgress.CanDevelop(organelle, worldAndPlayerData,
-                    Editor.CurrentGame, checkConditions))
+            // Build the checklist once for the selection tooltip, grouped tooltip and development page.
+            bool installed = organelle.UnlockConditions != null && HasOrganelle(organelle);
+            control.UnlockRequirements = null;
+            if (!installed && progress.RequiresUnlock(organelle, Editor.CurrentGame))
+            {
+                var text = new LocalizedStringBuilder();
+                organelle.GenerateUnlockRequirementsText(text, worldAndPlayerData);
+                control.UnlockRequirements = text;
+            }
+
+            GetSelectionTooltip(organelle.InternalName, "organelleSelection")?.UnlockRequirements =
+                control.UnlockRequirements;
+
+            if (installed || progress.CanDevelop(organelle, worldAndPlayerData, Editor.CurrentGame))
             {
                 control.Undiscovered = false;
 
@@ -418,42 +430,21 @@ public partial class CellEditorComponent
             control.Hide();
             control.Undiscovered = true;
 
-            // Skip adding unlock conditions for organelles prevented by LAWK setting
-            if (Editor.CurrentGame.GameWorld.WorldSettings.LAWK && !organelle.LAWK)
+            if (control.UnlockRequirements == null || (Editor.CurrentGame.GameWorld.WorldSettings.LAWK &&
+                    !organelle.LAWK))
             {
                 continue;
             }
 
             var buttonGroup = organelle.EditorButtonGroup;
-
-            // This needs to be done as some organelles like the Toxin Vacuole have newlines in the translations
-            var formattedName = organelle.Name.Replace("\n", " ");
-            var unlockTextString = new LocalizedString("UNLOCK_WITH_ANY_OF_FOLLOWING", formattedName);
-
-            // Create unlock text
-            if (groupsWithUndiscoveredOrganelles.TryGetValue(buttonGroup, out var group))
+            if (!groupsWithUndiscoveredOrganelles.TryGetValue(buttonGroup, out var group))
             {
-                // Add a new organelle to the group
-                group.Count += 1;
-                group.UnlockText.Append("\n\n");
-                group.UnlockText.Append(unlockTextString);
-                group.UnlockText.Append(" ");
-                organelle.GenerateUnlockRequirementsText(group.UnlockText, worldAndPlayerData);
-                groupsWithUndiscoveredOrganelles[buttonGroup] = group;
+                group = (new LocalizedStringBuilder(), 0);
+                group.UnlockText.Append(new LocalizedString("ORGANELLE_DEVELOPMENT_HELP"));
             }
-            else
-            {
-                // Add the first organelle to the group
-                var unlockText = new LocalizedStringBuilder();
 
-                unlockText.Append(new LocalizedString("ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"));
-                unlockText.Append("\n\n");
-
-                unlockText.Append(unlockTextString);
-                unlockText.Append(" ");
-                organelle.GenerateUnlockRequirementsText(unlockText, worldAndPlayerData);
-                groupsWithUndiscoveredOrganelles.Add(buttonGroup, (unlockText, 1));
-            }
+            UndiscoveredOrganellesTooltip.AppendRequirements(group.UnlockText, organelle, control.UnlockRequirements);
+            groupsWithUndiscoveredOrganelles[buttonGroup] = (group.UnlockText, group.Count + 1);
         }
 
         // Remove any buttons that might've been created before
@@ -477,7 +468,7 @@ public partial class CellEditorComponent
             button.RegisterToolTipForControl(tooltip, true);
         }
 
-        systemsPanel?.UpdateUnlocks(worldAndPlayerData, Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
+        systemsPanel?.UpdateUnlocks(Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
 
         // Apply LAWK settings so that no-unexpected organelles are shown
         UpdateOrganelleLAWKSettings();
@@ -497,7 +488,7 @@ public partial class CellEditorComponent
     private void OnUnlockedOrganellesChanged()
     {
         UpdateMicrobePartSelections();
-        CreateUndiscoveredOrganellesButtons(true, false);
+        CreateUndiscoveredOrganellesButtons(true);
         UpdateOrganelleButtons(activeActionName);
         RefreshSystems();
     }

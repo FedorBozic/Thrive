@@ -157,7 +157,6 @@ internal sealed class PopulationAccounting
     {
         public int Patch => patch;
         public uint Parent { get; } = parent.ID;
-        public BiochemicalHistory History { get; } = parent.History;
         public bool Won { get; set; } = won;
         public double? Estimate { get; set; } = estimate;
         public int Development => development;

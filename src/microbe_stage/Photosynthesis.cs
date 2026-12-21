@@ -91,7 +91,7 @@ public static class Photosynthesis
                 continue;
 
             float size = organelle.Definition.HexCount * BacterialExpression.Output(organelle.Upgrades) *
-                BiochemicalHistory.Investment(organelle.Upgrades);
+                OrganelleDevelopment.Investment(organelle.Upgrades);
             area += size;
             var pigment = GetPigment(organelle);
             if (pigment == Pigment.None)
@@ -168,7 +168,8 @@ public static class Photosynthesis
                     continue;
 
                 float area = population * organelle.Definition.HexCount *
-                    BacterialExpression.Output(organelle.Upgrades) * BiochemicalHistory.Investment(organelle.Upgrades);
+                    BacterialExpression.Output(organelle.Upgrades) *
+                    OrganelleDevelopment.Investment(organelle.Upgrades);
                 reflected += (Vector3.One - Absorption(pigment)) * area;
                 biomass += area;
             }

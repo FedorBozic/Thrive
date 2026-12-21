@@ -56,7 +56,7 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
             CustomUpgradeData = reader.ReadObjectOrNull<IComponentSpecificUpgrades>(),
             Expression = version >= 2 ? reader.ReadFloat() : 1,
             Protein = version >= 3 ? ProteinAdaptation.Read(reader) : default,
-            Development = version >= 4 ? Math.Clamp(reader.ReadInt32(), 0, BiochemicalHistory.Mature) : 0,
+            Development = version >= 4 ? Math.Clamp(reader.ReadInt32(), 0, OrganelleDevelopment.Mature) : 0,
         };
     }
 
