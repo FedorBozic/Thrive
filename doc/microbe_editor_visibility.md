@@ -11,8 +11,9 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   the contributor or unused capacity. Orange totals indicate overload.
 - [x] **Growth and transport allocations** and the remaining metabolic share are also
   under **Protein allocation**.
-- [x] **Installed systems** — expand a row for expression, cost, expression limit, copy
-  selection, pathway sliders, reaction factors and upgrades where applicable.
+- [x] **Installed systems** — the name, upgrade button where applicable, main reaction and
+  icon are always visible on the card. Select the reaction to inspect it. Hover a dial for
+  level and cost, or focus it and use the arrow keys. Use the copy selector for repeated systems.
   The red × removes the selected copy. It stays hidden for the bacterial cytoplasm
   anchor and the last remaining system.
 - [x] **Uninstalled systems** — **Add New** lists direct additions with their costs and
@@ -29,12 +30,12 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   [temporarily disabled](experimental/systems/cellular_biology.md#organelle-acquisition).
   For placed parts in prototypes, **Develop** selects the first copy for placement.
   The icon then places additional copies.
-- [x] **Individual organelles** — expand a grouped row and select the hex coordinates
-  to open the original action menu. The grid context menu is still available.
+- [x] **Individual organelles** — select the hex coordinates on the card and use the menu
+  button for the original action menu. The grid context menu is still available.
 
 ## What remains accessible
 
-- [x] **Membrane** opens expanded. White marks on osmoregulation and health show the
+- [x] **Membrane** starts collapsed. White marks on osmoregulation and health show the
   values on entry. Fluidity reverses the rigidity scale. Bacterial size uses relative
   cell volume, with 100% as the reference volume. Hex cells use their layout for size.
 - [x] **Membrane types** and the fluidity control are inside the expanded Membrane card.
@@ -42,7 +43,7 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   particle hydrolysis there. The separate Membrane tab is hidden in the microbe editor.
 - [x] **Behaviour, growth order and tolerance** retain their existing availability rules.
   Mutation points, the cell preview, statistics, undo, redo and hex symmetry stay
-  outside the accordion.
+  outside the card grid.
 
 ## Follow-up checks
 

@@ -8,21 +8,11 @@ using SharedBase.Archive;
 /// </summary>
 public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IReadOnlyOrganelleUpgrades
 {
-    public const ushort SERIALIZATION_VERSION = 6;
+    public const ushort SERIALIZATION_VERSION = 7;
 
-    private float expression = 1;
     private volatile ExpressedProcesses? cachedProcesses;
 
-    /// <summary>
-    ///   Relative investment in a bacterial system. Absence is represented by removing the system.
-    /// </summary>
-    public float Expression
-    {
-        get => expression;
-        set => expression = BacterialExpression.Clamp(value);
-    }
-
-    // Sparse, copy-on-write levels. Expression is already stored in its inherited field above.
+    // Sparse, copy-on-write levels for all sliders, including expression.
     public IReadOnlyDictionary<string, int>? SliderLevels { get; private set; }
 
     /// <summary>
@@ -53,7 +43,6 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
         {
             ModifiableUnlockedFeatures = reader.ReadObject<List<string>>(),
             CustomUpgradeData = reader.ReadObjectOrNull<IComponentSpecificUpgrades>(),
-            Expression = reader.ReadFloat(),
         };
 
         int count = reader.ReadInt32();
@@ -73,7 +62,6 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
     {
         writer.WriteObject(ModifiableUnlockedFeatures);
         writer.WriteObjectOrNull(CustomUpgradeData);
-        writer.Write(Expression);
         writer.Write(SliderLevels?.Count ?? 0);
         if (SliderLevels != null)
         {
@@ -88,12 +76,6 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
     public void SetSlider(OrganelleSlider slider, int level)
     {
         level = Math.Clamp(level, slider.Min, slider.Max);
-        if (slider.Effect == OrganelleSlider.Kind.Expression)
-        {
-            Expression = slider.Factor(level);
-            return;
-        }
-
         var levels = SliderLevels == null ? new Dictionary<string, int>() : new Dictionary<string, int>(SliderLevels);
         if (level == slider.Default)
         {
@@ -109,7 +91,6 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
 
     public void CopySliders(IReadOnlyOrganelleUpgrades? source)
     {
-        Expression = source?.Expression ?? 1;
         SliderLevels = source?.SliderLevels;
     }
 
@@ -117,12 +98,11 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
     // can read the same upgrade without mutating shared rates or allocating for every process query.
     public List<TweakedProcess> GetExpressedProcesses(List<TweakedProcess> source, OrganelleDefinition definition)
     {
-        float level = Expression;
-        if ((level == 1 && SliderLevels == null) || source.Count == 0)
+        if (SliderLevels == null || source.Count == 0)
             return source;
 
         var cached = cachedProcesses;
-        if (cached != null && ReferenceEquals(cached.Source, source) && cached.Level == level &&
+        if (cached != null && ReferenceEquals(cached.Source, source) &&
             cached.Levels == SliderLevels && cached.Definition == definition)
         {
             return cached.Result;
@@ -132,23 +112,20 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
         foreach (var item in source)
         {
             var process = item;
-            if (definition.ExpressionSlider == null)
-                process.Rate *= level;
-
             foreach (var slider in definition.Sliders.Values)
                 process = slider.Apply(process, slider.Level(this));
 
             result.Add(process);
         }
 
-        cachedProcesses = new ExpressedProcesses(source, level, SliderLevels, definition, result);
+        cachedProcesses = new ExpressedProcesses(source, SliderLevels, definition, result);
         return result;
     }
 
     public bool Equals(OrganelleUpgrades? other)
     {
         // TODO: allow default value to equal null, see: https://github.com/Revolutionary-Games/Thrive/issues/4091
-        if (other == null || Expression != other.Expression || !SameLevels(other))
+        if (other == null || !SameLevels(other))
         {
             return false;
         }
@@ -175,9 +152,8 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
         return new OrganelleUpgrades
         {
             // The published process snapshot is read-only. A change to either copy's source or
-            // expression settings replaces just that copy's snapshot on the next lookup.
+            // slider settings replaces just that copy's snapshot on the next lookup.
             cachedProcesses = cachedProcesses,
-            Expression = Expression,
             SliderLevels = SliderLevels,
             ModifiableUnlockedFeatures = new List<string>(UnlockedFeatures),
             CustomUpgradeData = (IComponentSpecificUpgrades?)CustomUpgradeData?.Clone(),
@@ -186,7 +162,7 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
 
     public override int GetHashCode()
     {
-        var unlockedFeaturesHash = 17 ^ (Expression == 1 ? 0 : Expression.GetHashCode());
+        var unlockedFeaturesHash = 17;
         if (SliderLevels != null)
         {
             foreach (var (id, level) in SliderLevels)
@@ -203,8 +179,7 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
     public ulong GetVisualHashCode()
     {
         // This assumes all unlocks affect the visuals, but that isn't really true
-        return (Expression == 1 ? 0 : (ulong)Expression.GetHashCode()) ^
-            ulong.RotateRight(PersistentStringHash.GetHash(UnlockedFeatures), 5) ^
+        return ulong.RotateRight(PersistentStringHash.GetHash(UnlockedFeatures), 5) ^
             (CustomUpgradeData != null ? CustomUpgradeData.GetVisualHashCode() : 1) * 1151;
     }
 
@@ -225,6 +200,6 @@ public class OrganelleUpgrades : IEquatable<OrganelleUpgrades>, IArchivable, IRe
         return true;
     }
 
-    private sealed record ExpressedProcesses(List<TweakedProcess> Source, float Level,
+    private sealed record ExpressedProcesses(List<TweakedProcess> Source,
         IReadOnlyDictionary<string, int>? Levels, OrganelleDefinition Definition, List<TweakedProcess> Result);
 }

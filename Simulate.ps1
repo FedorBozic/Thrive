@@ -3,7 +3,7 @@ param(
     [ValidateRange(1, 10000)][int]$Worlds = 1,
     [ValidateRange(1, 1000000)][int]$Generations = 50,
     [long]$Seed = 1,
-    [ValidateSet("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "SunlitForager", "SunlitPump", "SunlitRedox", "SunlitRedoxHigh", "Calibration")][string]$Scenario = "Default",
+    [ValidateSet("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch", "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis", "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "SunlitForager", "SunlitPump", "SunlitRedox", "Calibration")][string]$Scenario = "Default",
     [ValidateSet("reference", "ammonia", "founders", "combined")][string]$Treatment,
     [ValidateSet("p2a", "migration", "settling", "both")][string]$Dynamics,
     [ValidateRange(1, 64)][int]$Workers = 1,

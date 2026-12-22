@@ -106,13 +106,9 @@ public class OrganelleDiscoveryTests
         var cache = new SimulationCache(world.WorldSettings);
         var biome = world.Map.CurrentPatch!.Biome;
 
-        // Ordinary mutation can change inherited expression without creating a second origin.
+        // Neither the sole carrier nor the other lineage can invent a control for hydrogenase.
         AssertThat(strategy.MutationsOf(other, 100, true, new Random(1), biome, cache)!).IsEmpty();
-        var child = (MicrobeSpecies)strategy.MutationsOf(winner, 100, true, new Random(1), biome, cache)!
-            .Single().Species;
-        int index = CommonMutationFunctions.FindSystem(child, hydrogenase);
-        AssertThat(child.Organelles[index].Upgrades!.Expression).IsEqual(1.5f);
-        AssertThat(child.Morphology.RelativeVolume).IsEqual(winner.Morphology.RelativeVolume);
+        AssertThat(strategy.MutationsOf(winner, 100, true, new Random(1), biome, cache)!).IsEmpty();
     }
 
     [TestCase]
@@ -189,7 +185,7 @@ public class OrganelleDiscoveryTests
         AssertThat(child.Organelles[^1].Definition == definition).IsTrue();
         AssertThat(child.Organelles[^1].Upgrades).IsNull();
         AssertThat(child.Morphology.RelativeVolume).IsEqual(recipient.Morphology.RelativeVolume);
-        AssertThat(player.Organelles[^1].Upgrades!.Expression).IsEqual(0.5f);
+        AssertThat(player.Organelles[^1].Upgrades!.UnlockedFeatures).Contains("donor");
         AssertThat(CommonMutationFunctions.FindSystem(recipient, definition)).IsEqual(-1);
 
         var duplicate = AddCompetitor(world);
@@ -209,7 +205,7 @@ public class OrganelleDiscoveryTests
         {
             var addition = new OrganelleTemplate(definition, default, 0)
             {
-                ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.5f },
+                ModifiableUpgrades = new OrganelleUpgrades { ModifiableUnlockedFeatures = ["donor"] },
             };
             AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, addition)).IsTrue();
             cell.Organelles.Add(addition);

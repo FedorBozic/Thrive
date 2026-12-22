@@ -53,9 +53,9 @@ Each key identifies an inherited setting. Use acetogenesis as a working example.
 
 * `Expression` sets relative investment to 1 plus the difference from `Default` times `PerLevel`.
   It scales the named reaction's rate and the system's protein, membrane and cytoplasm use.
-  One system has one investment. Use a positive increment and stay within 0.05–4 times baseline.
-  The inherited ceiling rounds down to the last reachable level. Other systems retain their
-  ordinary expression control, which scales all their reactions linearly.
+  A system can have one expression slider. Use a positive increment and keep the factor
+  positive across the full range. Only the configured range and available MP constrain edits.
+  Without this slider, investment stays at baseline. All sliders use the same inherited level storage.
 * `Rate` uses the same factor on just the named process without changing investment.
 * `Yield` adds the level difference times `PerLevel` to the product's molecular coefficient.
   Inputs and turnover stay fixed. The remaining carbon goes to untracked products. Each level

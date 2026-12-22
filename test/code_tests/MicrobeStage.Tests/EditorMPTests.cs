@@ -129,14 +129,24 @@ public class EditorMPTests
     }
 
     [Fact]
-    public void BacterialExpressionChargesNetChangeEvenAfterRepacking()
+    public void ConfiguredSliderChargesNetChangeEvenAfterRepacking()
     {
         var original = speciesTemplate2.Clone(true);
         original.IsBacteria = true;
         var system = original.Organelles[0];
         var edits = new MicrobeEditsFacade(original, dummyNucleus);
         var history = new EditorActionHistory<EditorAction>();
-        var elevated = new OrganelleUpgrades { Expression = 2.5f };
+        var slider = new OrganelleSlider
+        {
+            InternalName = "test",
+            Min = 1,
+            Max = 40,
+            Default = 10,
+            IncreaseCost = 1.5,
+        };
+        system.Definition.Sliders.Add(slider.InternalName, slider);
+        var elevated = new OrganelleUpgrades();
+        elevated.SetSlider(slider, 25);
         history.AddAction(new SingleEditorAction<OrganelleUpgradeActionData>(_ => { }, _ => { },
             new OrganelleUpgradeActionData(new OrganelleUpgrades(), elevated, system)));
         ApplyFacadeEdits(edits, history);

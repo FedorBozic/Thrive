@@ -12,7 +12,7 @@ The quickest way to find a double conversion is to follow one cell and one compo
 | Group encounters | `MicrobeSpecies.GetGroupEquivalents` × sampled µL | Divide by adult colony size once when a spawn creates a connected wild bacterial group. Colony members still count individually in the census. |
 | Biomass | Density × the appropriate per-individual mass proxy | A second way to compare communities. A large species contributes more mass per cell. |
 | Community support | `Patch.CurrentSnapshot.Support` | Renewable capacity of the assessed habitat. Compare with standing density and check convergence separately. |
-| Reaction speed | `ProcessSystem`, effective per gameplay second | The rate already includes expression. Keep the system, cell, environmental and inventory factors separate. |
+| Reaction speed | `ProcessSystem`, effective per gameplay second | The rate includes expression where the system defines a slider. Keep the system, cell, environmental and inventory factors separate. |
 | Molecular exchange | Selected recipe ratio × turnover in amol/s × effective speed | The inspector and lab use `ReactionStoichiometry`. Include slider-dependent residual carbon. Use the recipe even when gas pressure is a separate speed constraint. |
 | Stored amount | `CompoundBag` and the compound's specific limit | Convert an amount once with `CompoundCalibration`. Use `BacterialStorageProfile` for the pool, reserve or surface buffer. |
 | Measured transfer | Accepted amount in `CompoundFlowAccount` over the sampled duration | Net change comes from successive inventories. Losses, unmet requests and production headroom have separate meanings. |
@@ -38,7 +38,7 @@ The live sample and the patch renewal ledger also advance on different clocks.
   patch temperature range and the local heated water fraction. Contour animation and Q input
   must preserve that sample. Keep the heat field separate from sulfide mass and patch-level
   Auto-Evo inputs.
-- Resize a bacterium, change expression, undo, and compare component demand, ring contributions,
+- Resize a bacterium, change acetogenesis expression, undo, and compare component demand, ring contributions,
   transport sites and maximum storage. Keep the cytoplasm anchor.
 - Check a fractional resident, a colony, temporary gameplay losses, an empty sector and a save/reload.
 - Compare the same reaction in the expanded flow view and inspector while running and paused.

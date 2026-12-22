@@ -11,6 +11,14 @@ using AutoEvo;
 /// </summary>
 internal static class EvolutionCalibration
 {
+    private enum MineralSystems
+    {
+        None,
+        Iron,
+        Sulphide,
+        Both,
+    }
+
     public static void Write(string directory, long seed, int rounds)
     {
         File.WriteAllText(Path.Combine(directory, "density.version"), "2");
@@ -97,11 +105,10 @@ internal static class EvolutionCalibration
         cell.ApplyMutation(ancestor);
         cell.Morphology = cell.Morphology with { OrganicShare = 5, HydrolaseShare = 5 };
         if (scenario != "SunlitForager")
-            Add("rhodopsin", 0.5f);
+            Add("rhodopsin");
 
-        // Vary the burden of carrying rusticyanin independently of its acquisition price.
-        if (scenario is "SunlitRedox" or "SunlitRedoxHigh")
-            Add("rusticyanin", scenario == "SunlitRedoxHigh" ? 0.5f : 0.1f);
+        if (scenario == "SunlitRedox")
+            Add("rusticyanin");
 
         cell.OnEdited();
         patch.UpdateSpeciesSimulationPopulation(ancestor, opening - cohort);
@@ -111,13 +118,10 @@ internal static class EvolutionCalibration
         initial[ancestor.ID] = new SpeciesRecordLite(ancestor.Population, ancestor.Clone(true));
         initial.Add(cell.ID, new SpeciesRecordLite(cell.Population, cell.Clone(true)));
 
-        void Add(string name, float level)
+        void Add(string name)
         {
             var definition = SimulationParameters.Instance.GetOrganelleType(name);
-            var system = new OrganelleTemplate(definition, new Hex(0, 0), 0)
-            {
-                ModifiableUpgrades = new OrganelleUpgrades { Expression = level },
-            };
+            var system = new OrganelleTemplate(definition, new Hex(0, 0), 0);
             if (!BacterialSystemLayout.FindSpace(cell.Organelles, system))
                 throw new InvalidOperationException("Cannot place the lab system");
 
@@ -186,15 +190,15 @@ internal static class EvolutionCalibration
         patch.Biome.ModifyLongTermCondition(Compound.Oxygen, new BiomeCompoundProperties { Ambient = oxygen });
         foreach (int opening in new[] { 100, 1000 })
         {
-            // The two systems have equal expression costs. Split a fixed investment between them
-            // while holding the sum of offered energy constant across all three environments.
+            // Compare specialists to a cell carrying both complete systems at the same total energy supply.
             foreach (float iron in new[] { 0, 0.5f, 1 })
             {
                 SetMinerals(patch, cache, global, iron);
-                Compare("Breadth", "Iron", opening, 0, new Design(IronShare: 1), iron: iron);
-                Compare("Breadth", "Sulphide", opening, 0, new Design(IronShare: 0), iron: iron);
-                Compare("Unrestricted", "Iron", opening, 0, new Design(IronShare: 1), iron: iron);
-                Compare("Unrestricted", "Sulphide", opening, 0, new Design(IronShare: 0), iron: iron);
+                Compare("Breadth", "Iron", opening, 0, new Design(Minerals: MineralSystems.Iron), iron: iron);
+                Compare("Breadth", "Sulphide", opening, 0, new Design(Minerals: MineralSystems.Sulphide), iron: iron);
+                Compare("Unrestricted", "Iron", opening, 0, new Design(Minerals: MineralSystems.Iron), iron: iron);
+                Compare("Unrestricted", "Sulphide", opening, 0, new Design(Minerals: MineralSystems.Sulphide),
+                    iron: iron);
             }
         }
 
@@ -204,7 +208,8 @@ internal static class EvolutionCalibration
             int density = 0, float iron = -1, int referenceVolume = 100)
         {
             var test = CreateCell(1, design ?? new Design());
-            var reference = CreateCell(2, new Design(Volume: referenceVolume, IronShare: iron >= 0 ? 0.5f : -1));
+            var reference = CreateCell(2, new Design(Volume: referenceVolume,
+                Minerals: iron >= 0 ? MineralSystems.Both : MineralSystems.None));
             if (iron >= 0)
             {
                 test.ModifiableTolerances.OxygenResistance = oxygen;
@@ -743,7 +748,7 @@ internal static class EvolutionCalibration
 
                     // Build potential leaves once, even for initially empty pools.
                     // Only the fixed producer can use the replenished sulfide in the exudate arm.
-                    var producer = CreateCell(3, new Design(IronShare: 0));
+                    var producer = CreateCell(3, new Design(Minerals: MineralSystems.Sulphide));
                     if (treatment == "Exudate")
                     {
                         // The positive control represents an established sulfide producer. Match its
@@ -970,29 +975,19 @@ internal static class EvolutionCalibration
             CompactColony = design.Compact,
             IsBacteria = true,
         };
-        Add("cytoplasm", 1);
-        if (design.IronShare >= 0)
-        {
-            Add("rusticyanin", design.IronShare);
-            Add("chemoSynthesizingProteins", 1 - design.IronShare);
-        }
+        Add("cytoplasm");
+        if (design.Minerals is MineralSystems.Iron or MineralSystems.Both)
+            Add("rusticyanin");
+        if (design.Minerals is MineralSystems.Sulphide or MineralSystems.Both)
+            Add("chemoSynthesizingProteins");
 
         cell.OnEdited();
         return cell;
 
-        void Add(string system, float level)
+        void Add(string system)
         {
-            if (level <= 0)
-                return;
-
             cell.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType(system),
-                new Hex(cell.Organelles.Count, 0), 0)
-            {
-                ModifiableUpgrades = new OrganelleUpgrades
-                {
-                    Expression = level,
-                },
-            });
+                new Hex(cell.Organelles.Count, 0), 0));
         }
     }
 
@@ -1057,5 +1052,6 @@ internal static class EvolutionCalibration
         double Selected);
 
     private sealed record Design(int Volume = 100, int Transport = 0, int Size = 1,
-        bool Compact = false, float IronShare = -1, int Organic = 0, int Hydrolases = 0);
+        bool Compact = false, MineralSystems Minerals = MineralSystems.None, int Organic = 0,
+        int Hydrolases = 0);
 }

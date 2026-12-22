@@ -645,16 +645,6 @@ public class ModifyExistingSpecies : IRunStep
             }
         }
 
-        // Light-powered uptake cannot compensate for a processing bottleneck. Use the
-        // regular expression increment and MP cost for the ancestral glycolytic machinery.
-        int cytoplasm = FindSystem(parent, parameters.GetOrganelleType("cytoplasm"));
-        if (iron && cytoplasm >= 0 && (parent.Organelles[cytoplasm].Upgrades?.Expression ?? 1) <= 1 &&
-            TryAdjustExpression(child, cytoplasm, 0.5f, mp, out var variant))
-        {
-            child = (MicrobeSpecies)variant.Species;
-            mp = variant.MP;
-        }
-
         remaining = mp;
         return child;
 
@@ -718,21 +708,17 @@ public class ModifyExistingSpecies : IRunStep
         }
     }
 
-    // Keep the two routes comparable. Test identical cohorts against the same
-    // residents before inserting any new species. Only the best local proposal
-    // takes a place in the bounded shortlist. For the same parent a tie favours the cheaper addition.
     private void ConsiderPhotosystems(MicrobeSpecies parent, double mp)
     {
         var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
         if (!definition.AutoEvoCanPlace)
             return;
 
-        int index = FindSystem(parent, definition);
-        if (index < 0 && worldSettings.Difficulty.OrganelleUnlocksEnabled && !definition.AvailableFromStart)
+        if (FindSystem(parent, definition) >= 0 ||
+            (worldSettings.Difficulty.OrganelleUnlocksEnabled && !definition.AvailableFromStart))
+        {
             return;
-
-        if (index >= 0 && (parent.Organelles[index].Upgrades?.Expression ?? 1) >= 1)
-            return;
+        }
 
         if (!definition.MeetsPatchRequirements(patch.Biome))
         {
@@ -740,29 +726,22 @@ public class ModifyExistingSpecies : IRunStep
             return;
         }
 
-        Test(false);
-        Test(true);
+        var candidate = AddOrganelleAnywhere.RecruitPhotosystem(parent, mp, worldSettings.LAWK, patch.Biome,
+            out double spent);
+        var trace = Record(candidate, "Add", candidate == null ? "Unavailable" : "Rank", spent);
+        if (candidate == null)
+            return;
 
-        void Test(bool shift)
-        {
-            var candidate = AddOrganelleAnywhere.RecruitPhotosystem(parent, mp, worldSettings.LAWK, patch.Biome,
-                shift, out double spent);
-            var trace = Record(candidate, shift ? "Reallocate" : "Add", candidate == null ?
-                "Unavailable" : "Rank", spent);
-            if (candidate == null)
-                return;
+        candidate.OnAttemptedInAutoEvo(true, false, specializationMemory);
+        double capacity = EvaluateTrial(parent, candidate);
+        if (trace != null)
+            trace.Supported = capacity;
 
-            candidate.OnAttemptedInAutoEvo(true, false, specializationMemory);
-            double capacity = EvaluateTrial(parent, candidate);
-            if (trace != null)
-                trace.Supported = capacity;
+        if (capacity <= photosystem.Value)
+            return;
 
-            if (capacity <= photosystem.Value)
-                return;
-
-            photosystem = (new Mutation(parent, candidate, RunResults.NewSpeciesType.FillNiche), capacity);
-            selectedPhotosystem = trace;
-        }
+        photosystem = (new Mutation(parent, candidate, RunResults.NewSpeciesType.FillNiche), capacity);
+        selectedPhotosystem = trace;
 
         PopulationAccounting.PhototrophyTrial? Record(MicrobeSpecies? cell, string route, string target, double cost)
         {
@@ -774,7 +753,7 @@ public class ModifyExistingSpecies : IRunStep
                 HasPathway(parent, PhototrophicPathway.Iron), HasPathway(parent, PhototrophicPathway.Pump), target)
             {
                 Route = route,
-                First = index < 0,
+                First = true,
                 Spent = cell == null ? 0 : cost,
                 TrialSize = cell == null ? 0 : PopulationDynamics.MinorityDensity(patch.GetSpeciesDensity(parent)),
             };
@@ -1416,23 +1395,6 @@ public class ModifyExistingSpecies : IRunStep
 
                     if (mutated != null)
                     {
-                        // Multiple pressures can modify one lineage in the same generation. Compare against
-                        // the unmodified ancestor before scoring, even if a strategy removed and reacquired a system.
-                        if (baseSpecies is MicrobeSpecies { IsBacteria: true } parent)
-                        {
-                            for (int j = mutated.Count - 1; j >= 0; --j)
-                            {
-                                if (mutated[j].Species is MicrobeSpecies { IsBacteria: true } child &&
-                                    !BacterialExpression.WithinGenerationLimit(parent, child))
-                                {
-                                    mutated.RemoveAt(j);
-                                }
-                            }
-
-                            if (mutated.Count == 0)
-                                continue;
-                        }
-
                         // Make sure the species stats are up to date as pruning will calculate scores etc.
                         foreach (var tuple in mutated)
                         {

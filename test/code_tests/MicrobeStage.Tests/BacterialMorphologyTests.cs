@@ -8,21 +8,12 @@ using Xunit;
 public class BacterialMorphologyTests
 {
     [Fact]
-    public void HigherInvestmentTakesMoreGenerations()
+    public void SystemWithoutConfiguredSlidersHasFixedInvestment()
     {
-        Assert.Equal(1.5f, BacterialExpression.NextMaximum(1));
-        Assert.Equal(2.25f, BacterialExpression.NextMaximum(2));
-        Assert.Equal(3.16f, BacterialExpression.NextMaximum(3));
-        Assert.Equal(BacterialExpression.Maximum, BacterialExpression.NextMaximum(3.99f));
-        Assert.Equal(BacterialExpression.Maximum, BacterialExpression.NextMaximum(BacterialExpression.Maximum));
-    }
-
-    [Fact]
-    public void ExpressionClampsAndHasLinearFallbackCost()
-    {
-        Assert.Equal(15, BacterialExpression.Cost(1, 2));
-        Assert.Equal(1, BacterialExpression.Clamp(float.NaN));
-        Assert.Equal(BacterialExpression.Maximum, BacterialExpression.Clamp(7));
+        var definition = new OrganelleDefinition();
+        var upgrades = new OrganelleUpgrades();
+        Assert.Equal(1, BacterialExpression.Investment(definition, upgrades));
+        Assert.Equal(0, BacterialExpression.SliderCost(definition, null, upgrades));
     }
 
     [Theory]

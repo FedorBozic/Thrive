@@ -9,7 +9,8 @@ system must not enlarge the cell as a side effect.
   [BacterialPhysiology](../../../src/microbe_stage/BacterialPhysiology.cs). Size denotes relative volume.
   Elongation, taper and curvature affect geometry. Check drag, turning, currents, transport, contact,
   attachment sites, membrane rendering and the editor together after a shape change.
-- [Expression](../../../src/microbe_stage/BacterialExpression.cs) controls investment. Cytoplasmic,
+- [Expression](../../../src/microbe_stage/BacterialExpression.cs) controls investment only where a
+  system defines that slider. Other systems use fixed baseline machinery. Cytoplasmic,
   membrane and protein demand constrain allocation. The cytoplasm anchors basal metabolism.
   Nucleated cells in later-stage prototypes still use placed structures.
 - Check the living interiors, organelle shadows, bacterial nucleoids and dark-water effects in motion.

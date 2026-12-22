@@ -66,10 +66,7 @@ public class AmmoniaProductionEffectTests
         };
 
         var fixer = parameters.GetOrganelleType("nitrogenase");
-        species.Organelles.Add(new OrganelleTemplate(fixer, new Hex(0, 0), 0)
-        {
-            ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 },
-        });
+        species.Organelles.Add(new OrganelleTemplate(fixer, new Hex(0, 0), 0));
 
         var chemoreceptor = new OrganelleTemplate(parameters.GetOrganelleType("chemoreceptor"), new Hex(2, 0), 0)
         {

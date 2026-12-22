@@ -166,22 +166,16 @@ Iron and sulfur phototrophy also need their respective dissolved donors. See
 With organelle unlocks disabled, the dedicated pump and iron proposals and the separate
 chromatophore search can still introduce a first copy. Unspent MP can fund organic transport,
 hydrolases and local tolerance changes. A fixation trial can redirect up to five points each
-from organic transport and hydrolases, keeping basal import if present, and raise weak
-glycolytic expression within the normal MP and generation limits. The largest eligible
+from organic transport and hydrolases, keeping basal import if present. The largest eligible
 parent cohort gets the reserved proposal. Its descendants compete for resources and founders.
 
-If inherited expression is below one, the search can increase it by half a unit.
-A second proposal can redirect up to half a unit of expression from inherited phototrophic machinery.
-This costs additional MP and leaves at least the minimum expression of the older systems.
-Both routes test a quarter of the same parent's local density, capped at one cell/µL, without
-settling withdrawals. The proposal with greatest support gets one slot in the existing shortlist,
-with the first proposal winning ties. Ordinary expression mutations remain available.
+Chromatophore acquisition now adds one complete system. The trial evaluates a quarter of the
+parent's local density, capped at one cell/µL, without settling withdrawals. The proposal with
+greatest support gets one slot in the existing shortlist. Expression mutations are available only
+for systems declaring an expression slider, at the configured price and within its range.
 
-For movement and osmoregulation, weight each system's hex contribution
-by expression capped at one. Keep the
-equivalent of at least one hex per cell. Full-expression costs, physical
-layouts and collisions are unchanged. The stage and metabolic estimates
-use the same rule. Following observations of
+Bacterial maintenance combines envelope area with enzyme demand. Physical organelles contribute
+their full hex count. The stage and metabolic estimates use the same rule. Following observations of
 [light-assisted nutrient uptake](https://pmc.ncbi.nlm.nih.gov/articles/PMC10284914/),
 the stage and Auto-Evo multiply the effective DOM concentration in the
 uptake response by 1 + A / (A + 0.25), where A is pump activity in local

@@ -212,7 +212,6 @@ public class MichePopulationTests
         // Supply enough enzyme capacity to make transport limiting. For equal cell counts, a compact colony exposes
         // less surface than a chain, and a chain less than independent cells.
         cell.Morphology = new MorphologySettings(0, 0, 0, 300, TransportChange: -15);
-        cell.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 3 };
         cell.OnAttemptedInAutoEvo(true, false);
         cache.Clear();
         double solitary = glucose.Uptake(cell, patch, cache, 1200);
@@ -225,15 +224,12 @@ public class MichePopulationTests
 
     [TestCase(false)]
     [TestCase(true)]
-    public void ProteinActivityIsIndependentOfWhichStrainIsScoredFirst(bool specialistFirst)
+    public void GlycolysisIsIndependentOfWhichStrainIsScoredFirst(bool specialistFirst)
     {
         var fixture = CreateFixture(2);
         var normal = fixture.Species[0];
         var enhanced = fixture.Species[1];
-        enhanced.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades
-        {
-            Expression = 1.3f,
-        };
+        enhanced.Morphology = new MorphologySettings(0, 0, 0, 30);
         enhanced.OnEdited();
 
         var cache = new SimulationCache(fixture.Settings);

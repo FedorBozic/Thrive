@@ -89,75 +89,26 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
             requireDiscovery: cache.WorldSettings.Difficulty.OrganelleUnlocksEnabled);
     }
 
-    // Compare investing in extra machinery with gradually reallocating an inherited
-    // photosystem. Both routes pay the full acquisition price. Reducing expression
-    // also costs MP and leaves the ancestral protein available at low expression.
     internal static MicrobeSpecies? RecruitPhotosystem(MicrobeSpecies parent, double mp, bool lawk,
-        IBiomeConditions biome, bool reallocate, out double spent)
+        IBiomeConditions biome, out double spent)
     {
         spent = 0;
         var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
         if (!parent.IsBacteria || parent.PlayerSpecies || !definition.AutoEvoCanPlace ||
-            (lawk && !definition.LAWK) || definition.IsIncompatibleWithMembrane(parent.MembraneType))
+            (lawk && !definition.LAWK) || definition.IsIncompatibleWithMembrane(parent.MembraneType) ||
+            FindSystem(parent, definition) >= 0 || mp < definition.MPCost || !definition.MeetsPatchRequirements(biome))
         {
             return null;
         }
 
-        const float increment = 0.5f;
-        int current = FindSystem(parent, definition);
-        MicrobeSpecies child;
-        if (current < 0)
-        {
-            if (mp < definition.MPCost || !definition.MeetsPatchRequirements(biome))
-                return null;
+        var child = parent.Clone(true);
+        var system = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        if (!BacterialSystemLayout.FindSpace(child.Organelles, system))
+            return null;
 
-            child = parent.Clone(true);
-            var system = new OrganelleTemplate(definition, new Hex(0, 0), 0);
-            if (!BacterialSystemLayout.FindSpace(child.Organelles, system))
-                return null;
-
-            child.Organelles.AddFast(system, new List<Hex>(), new List<Hex>());
-            spent = definition.MPCost;
-        }
-        else
-        {
-            // Once at normal expression, leave further specialisation to ordinary mutations.
-            if ((parent.Organelles[current].Upgrades?.Expression ?? 1) >= 1 ||
-                !TryAdjustExpression(parent, current, increment, mp, out var variant))
-            {
-                return null;
-            }
-
-            child = (MicrobeSpecies)variant.Species;
-            spent = mp - variant.MP;
-        }
-
-        if (!reallocate)
-            return child;
-
-        float remaining = increment;
-        foreach (var system in child.Organelles)
-        {
-            if (system.Definition.Innovation == PhototrophicPathway.None)
-                continue;
-
-            float before = system.Upgrades?.Expression ?? 1;
-            float after = BacterialExpression.Snap(system.Definition, before - remaining);
-            if (before <= after)
-                continue;
-
-            spent += BacterialExpression.Cost(before, after, system.Definition);
-            if (spent > mp)
-                return null;
-
-            var upgrades = system.ModifiableUpgrades ??= new OrganelleUpgrades();
-            upgrades.Expression = after;
-            remaining -= before - after;
-            if (remaining <= MathUtils.EPSILON)
-                break;
-        }
-
-        return remaining < increment ? child : null;
+        child.Organelles.AddFast(system, new List<Hex>(), new List<Hex>());
+        spent = definition.MPCost;
+        return child;
     }
 
     internal List<Mutant>? GenerateOrganelleAdditionMutants(Species baseSpecies, double mp, bool lawk, Random random,

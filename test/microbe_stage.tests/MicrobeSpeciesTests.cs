@@ -133,11 +133,10 @@ public class MicrobeSpeciesTests
         AssertBits(cell.BiomassPerCell, 1);
         AssertBits(cell.BaseReproductionCost[Compound.Ammonia], 16);
         mutant.Morphology = new MorphologySettings(50, 0, 0, 100);
-        mutant.Organelles.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 3 };
         mutant.OnEdited();
         cell.ApplyMutation(mutant);
         AssertThat(cell.BaseReproductionCost[Compound.Ammonia]).IsGreater(16.0f);
-        AssertBits(cell.TotalReproductionCost[Compound.Ammonia], cell.BaseReproductionCost[Compound.Ammonia] + 4);
+        AssertBits(cell.TotalReproductionCost[Compound.Ammonia], cell.BaseReproductionCost[Compound.Ammonia] + 2);
         AssertBits(cell.BiomassPerCell, mutant.BiomassPerCell);
     }
 

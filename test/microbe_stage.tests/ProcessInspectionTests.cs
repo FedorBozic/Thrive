@@ -15,18 +15,18 @@ public class ProcessInspectionTests
     [TestCase]
     public void SourcesSumExpressedRatesWithoutGlobalModifiers()
     {
-        var definition = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
-        var systems = new List<OrganelleTemplate>
+        var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
+        var systems = new List<OrganelleTemplate>();
+        foreach (int level in new[] { 20, 5 })
         {
-            new(definition, new Hex(0, 0), 0)
+            var upgrades = new OrganelleUpgrades();
+            upgrades.SetSlider(definition.ExpressionSlider!, level);
+            systems.Add(new OrganelleTemplate(definition, new Hex(systems.Count, 0), 0)
             {
-                ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 },
-            },
-            new(definition, new Hex(1, 0), 0)
-            {
-                ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.5f },
-            },
-        };
+                ModifiableUpgrades = upgrades,
+            });
+        }
+
         var active = new List<TweakedProcess>();
         ProcessSystem.ComputeActiveProcessList(systems, ref active);
         var data = new ProcessInspection(active[0], 1);
@@ -239,13 +239,7 @@ public class ProcessInspectionTests
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
         var species = (MicrobeSpecies)world.PlayerSpecies;
         var pathway = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("photoferrotrophy"),
-            new Hex(0, 0), 0)
-        {
-            ModifiableUpgrades = new OrganelleUpgrades
-            {
-                Expression = 1.3f,
-            },
-        };
+            new Hex(0, 0), 0);
         AssertThat(BacterialSystemLayout.FindSpace(species.Organelles, pathway)).IsTrue();
         species.Organelles.Add(pathway);
         species.OnEdited();

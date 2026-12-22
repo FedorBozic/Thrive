@@ -155,7 +155,7 @@ public class ProcessModifierRegistryTests
         Assert.Equal(2.5f, result[0].Rate);
         Assert.Equal(3, result[1].Rate);
         Assert.Equal(2, recipes[0].Rate);
-        Assert.Equal(1, upgrades.Expression);
+        Assert.Equal(1, BacterialExpression.Investment(definition, upgrades));
         Assert.Equal(6, BacterialExpression.SliderCost(definition, null, upgrades));
         Assert.Equal(4, BacterialExpression.SliderCost(definition, upgrades, null));
     }

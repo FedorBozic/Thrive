@@ -168,11 +168,11 @@ The numerical cancellation illustrates the coupling. It does not establish the o
    concentration. Removing the cytoplasm is disabled. [Recipes](../simulation_parameters/microbe_stage/bio_processes.json)
    mark bundled `glycolysis` as eukaryotic only, including after pigment and toxin overrides.
    Respiration and fermentation remain distinct.
-2. **Capacity and synthesis.** Relative volume `V` approximates active cytoplasm. At expression `e`,
-   `glycolysis_cytoplasm` runs at `V × e` before environmental and whole-cell effects.
-   Its enzyme demand is `0.10 × V × e`. The existing crowding, transport and self-supply limits still apply.
-   ATP per glucose stays constant. Cytoplasm supplies storage proportional to V, independent of e.
-   Cytoplasmic construction costs scale as `V × (1 + e) / 2`. Division pays for daughter machinery
+2. **Capacity and synthesis.** Relative volume `V` approximates active cytoplasm.
+   `glycolysis_cytoplasm` runs at `V` before environmental and whole-cell effects.
+   Its enzyme demand is `0.10 × V`. The existing crowding, transport and self-supply limits still apply.
+   ATP per glucose stays constant. Cytoplasmic storage and construction costs scale with V.
+   Division pays for daughter machinery
    without activating another copy in the mother.
 3. **Maintenance and movement.** Relative envelope area A sets UV exposure and the envelope share
    of stationary maintenance. The existing maintenance bill uses `0.90 × A + expressed enzyme demand`
@@ -192,7 +192,7 @@ The numerical cancellation illustrates the coupling. It does not establish the o
 #### G1 checks and ongoing balance questions
 
 - At fixed volume and glycolytic investment, adding thylakoids in darkness or switching a toxin payload
-  must add no glycolysis. Crowding can reduce the rate. Preserve the same-system expression limits.
+  must add no glycolysis. Crowding can reduce the rate.
 - Compare small, ancestral and large cells in scarce and abundant food. At equal volume, change shape
   to isolate surface access. Check stationary survival, swimming margin, division and glucose depletion.
 - Use the same capacity in live cells, the editor, the inspector and Auto-Evo. Check self-supply,
@@ -319,7 +319,7 @@ call the thermal branch of `InputRate` only for environmental inputs. The shippe
 to bypass `thermalResponse`. A direct formula test and a patch heat award cannot demonstrate a runtime curve effect.
 Trace both carriers with a deliberately varied optimum before deciding whether to retire or reconnect it.
 
-**Wild evolution.** Expression mutations use the configured bounds, inherited limit and MP
+**Wild evolution.** Only explicit expression sliders support mutations. They use the configured bounds and MP
 prices. Descendants inherit yield levels. Wild mutations do not yet search that axis.
 
 ## Process modifiers

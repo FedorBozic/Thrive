@@ -72,10 +72,9 @@ can reintroduce iron, so inspect the opening stock for each step. These scenario
 Four additional heat-free surface controls transfer a quarter of the starting
 population to a wild forager. Each receives five points each in organic
 transport and hydrolases and the ancestor's tolerances. `SunlitForager` has no pump.
-`SunlitPump` has a pump at 0.50 expression. `SunlitRedox` adds rusticyanin
-at 0.10 expression. `SunlitRedoxHigh` starts
-with the same equipment at 0.50 rusticyanin expression to vary the cost
-of carrying the protein. None starts with carbon fixation.
+`SunlitPump` carries a pump. `SunlitRedox` adds rusticyanin. Both systems run at their
+standard investment. The former `SunlitRedoxHigh` variant depended on an implicit expression
+setting and was retired with that setting. None starts with carbon fixation.
 These controls keep the ordinary registry unless run in an isolated
 experiment with separate restrictions.
 
@@ -98,8 +97,8 @@ A zero `Opening` indicates no contribution from the donor. Compare `Energy`, `Co
 `Closing` for funded trials. The last value precedes migration.
 
 `PhotosystemTrials` follows the separate chromatophore search in lit
-patches. `First` distinguishes initial recruitment from higher expression.
-`Route` separates unmet prerequisites, addition and reallocation.
+patches. All current photosystem proposals are first acquisitions.
+`Route` separates unmet prerequisites from addition.
 `Unavailable` means the route could not produce a valid proposal.
 `Spent` measures mutation points. Compare `Supported` at fixed
 `TrialSize` to the subsequent admission estimate. A proposal left at
@@ -236,12 +235,12 @@ are excluded. Pressure scores are recalculated after every population change.
 | Volume | 50%, 75%, 150%, 200% or 400% | Ancestral volume |
 | Chain | 3, 4, 5, 7, 8, 12 or 17 cells | Solitary cells |
 | Rosette | 4, 5 or 7 cells | Solitary cells |
-| Breadth | Full investment in iron or sulphide | Half expression of each |
+| Breadth | Full investment in iron or sulphide | Both complete systems |
 | Avoidance | Same chain sizes, also apply risk to food allocation | Solitary cells |
 | Small | Half-volume cells in a chain | Solitary cells of the same half volume |
 | Defence | 3, 4, 5 or 7 half-volume cells in a chain | Solitary cell the size of the group |
 | Matched | Same as Defence, with equal initial group counts | Same total volume |
-| Unrestricted | Breadth without the shared runoff cap | Half expression of each |
+| Unrestricted | Breadth without the shared runoff cap | Both complete systems |
 
 Only Breadth and Unrestricted use minerals. The iron fraction is 0, 0.5 or 1 of
 a fixed 3,000 energy units from small iron chunks and dissolved sulphide.

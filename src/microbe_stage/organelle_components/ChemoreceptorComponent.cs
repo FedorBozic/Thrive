@@ -33,8 +33,6 @@ public class ChemoreceptorComponent : IOrganelleComponent
             SetConfiguration((ChemoreceptorUpgrades)configuration);
         }
 
-        searchRange *= BacterialExpression.Output(organelle.Upgrades);
-
         if (targetCompound == Compound.Invalid && targetSpecies == null)
             GD.PrintErr("Chemoreceptor has no target compound or species, invalid configuration");
     }

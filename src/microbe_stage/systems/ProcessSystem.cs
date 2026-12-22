@@ -1333,7 +1333,6 @@ public partial class ProcessSystem : BaseSystem<World, float>
         if (!organelle.Definition.HasMovementComponent)
             return true;
 
-        flagellumCost *= organelle.Upgrades?.Expression ?? 1;
         var organelleDirection = MicrobeInternalCalculations.GetOrganelleDirection(organelle);
         if (organelleDirection.Dot(onlyMovementInDirection) > 0)
         {

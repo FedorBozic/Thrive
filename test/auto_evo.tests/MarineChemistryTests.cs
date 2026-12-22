@@ -292,18 +292,19 @@ public class MarineChemistryTests
         SetCytoplasmOnlyAncestor(world);
         var patch = world.Map.CurrentPatch!;
         var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
-        var pump = SimulationParameters.Instance.GetOrganelleType("rhodopsin");
-        var upgrades = new OrganelleUpgrades { Expression = 0.25f };
+        var pathway = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
+        var upgrades = new OrganelleUpgrades();
+        upgrades.SetSlider(pathway.ExpressionSlider!, 3);
         var location = new Hex(1, 0);
-        cell.Organelles.Add(new OrganelleTemplate(pump, location, 0) { ModifiableUpgrades = upgrades });
+        cell.Organelles.Add(new OrganelleTemplate(pathway, location, 0) { ModifiableUpgrades = upgrades });
         cell.OnEdited();
 
         var layout = new OrganelleLayout<PlacedOrganelle>();
         layout.SetBacterialShape(cell.Morphology);
         layout.Add(new PlacedOrganelle(cell.Organelles[0].Definition, new Hex(0, 0), 0, null));
-        layout.Add(new PlacedOrganelle(pump, location, 0, upgrades));
+        layout.Add(new PlacedOrganelle(pathway, location, 0, upgrades));
         float burden = Components.OrganelleContainerHelpers.CalculateMaintenance(layout);
-        AssertThat(burden).IsEqualApprox(1 + 0.20f * 0.25f, 0.00001f);
+        AssertThat(burden).IsEqualApprox(1 + BacterialPhysiology.Demand(pathway, 1).Enzymes * 0.3f, 0.00001f);
         var balance = new SimulationCache(world.WorldSettings).GetEnergyBalanceForSpecies(cell, patch.Biome);
         AssertThat(balance.BaseMovement).IsEqual(Constants.BASE_MOVEMENT_ATP_COST);
         var ancestor = new SimulationCache(world.WorldSettings).GetEnergyBalanceForSpecies(world.PlayerSpecies,
@@ -395,7 +396,7 @@ public class MarineChemistryTests
     [TestCase]
     public void LabForagersKeepTheOriginalCensusAndRequireNewFixation()
     {
-        var scenarios = new[] { "SunlitForager", "SunlitPump", "SunlitRedox", "SunlitRedoxHigh" };
+        var scenarios = new[] { "SunlitForager", "SunlitPump", "SunlitRedox" };
         foreach (var scenario in scenarios)
         {
             var world = CreateWorld();
@@ -406,14 +407,10 @@ public class MarineChemistryTests
             AssertThat(patch.GetSpeciesDensity(forager)).IsEqual(opening / 4);
             AssertThat(world.PlayerSpecies.Population + forager.Population).IsEqual(opening / world.Map.Patches.Count);
             AssertThat(forager.Organelles.Any(o => o.Definition.Innovation == PhototrophicPathway.Iron)).IsFalse();
-            bool redox = scenario is "SunlitRedox" or "SunlitRedoxHigh";
+            bool redox = scenario == "SunlitRedox";
             var pump = forager.Organelles.SingleOrDefault(o => o.Definition.InternalName == "rhodopsin");
-            AssertThat(pump?.Upgrades?.Expression ?? 0).IsEqual(scenario == "SunlitForager" ? 0 : 0.5f);
-            if (redox)
-            {
-                var protein = forager.Organelles.Single(o => o.Definition.InternalName == "rusticyanin");
-                AssertThat(protein.Upgrades!.Expression).IsEqual(scenario == "SunlitRedoxHigh" ? 0.5f : 0.1f);
-            }
+            AssertThat(pump != null).IsEqual(scenario != "SunlitForager");
+            AssertThat(forager.Organelles.Any(o => o.Definition.InternalName == "rusticyanin")).IsEqual(redox);
         }
     }
 
@@ -427,7 +424,7 @@ public class MarineChemistryTests
     }
 
     [TestCase]
-    public void NitrogenFixationDependsOnExpressionAndAvailableNitrogen()
+    public void NitrogenFixationDependsOnEquipmentAndAvailableNitrogen()
     {
         var world = CreateWorld();
         var patch = world.Map.CurrentPatch!;
@@ -435,16 +432,11 @@ public class MarineChemistryTests
         patch.Biome.ModifyLongTermCondition(Compound.Nitrogen, new BiomeCompoundProperties { Ambient = 1 });
         AssertThat(Rate()).IsEqual(0.0f);
         var definition = SimulationParameters.Instance.GetOrganelleType("nitrogenase");
-        var upgrades = new OrganelleUpgrades { Expression = 0.1f };
-        var system = new OrganelleTemplate(definition, new Hex(0, 0), 0) { ModifiableUpgrades = upgrades };
+        var system = new OrganelleTemplate(definition, new Hex(0, 0), 0);
         AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, system)).IsTrue();
         cell.Organelles.Add(system);
         cell.OnEdited();
-        float low = Rate();
-        AssertThat(low).IsGreater(0.0f);
-        upgrades.Expression = 0.5f;
-        cell.OnEdited();
-        AssertThat(Rate()).IsGreater(low);
+        AssertThat(Rate()).IsGreater(0.0f);
         patch.Biome.ModifyLongTermCondition(Compound.Nitrogen, default);
         AssertThat(Rate()).IsEqual(0.0f);
 
@@ -454,14 +446,12 @@ public class MarineChemistryTests
         }
     }
 
-    // Linear expression needs higher investment for comparable glycolysis. Seed 101 also needs a larger
-    // donor for the provisional winner to fall below its quarter-share threshold and trigger the retry.
-    [TestCase(113, 200, 0.59f, "reference", null)]
-    [TestCase(113, 200, 0.59f, "founders", "SiblingWon")]
-    [TestCase(122, 100, 0.59f, "founders", null)]
-    [TestCase(101, 150, 0.56f, "founders", "SiblingWon")]
-    [TestCase(102, 25, 0.59f, "founders", null)]
-    public void RestoredDonorCannotAlsoFundAPumpWhenItsSiblingWins(int worldSeed, int density, float expression,
+    [TestCase(113, 200, -41, "reference", null)]
+    [TestCase(113, 200, -41, "founders", "SiblingWon")]
+    [TestCase(122, 100, -41, "founders", null)]
+    [TestCase(101, 200, -47, "founders", "SiblingWon")]
+    [TestCase(102, 25, -41, "founders", null)]
+    public void RestoredDonorCannotAlsoFundAPumpWhenItsSiblingWins(int worldSeed, int density, int volumeChange,
         string treatment, string? decision)
     {
         var world = CreateUnrestrictedSunlitWorld(worldSeed);
@@ -480,11 +470,9 @@ public class MarineChemistryTests
         // Isolate pump admission. With dissolved iron the first fixation trial wins a niche directly.
         MarineChemistry.SetStock(patch, Compound.Iron, 0);
 
-        // Limit glycolysis so the photosystem sibling wins while the new pump loses its niche.
-        // At higher expression both proposals can win directly and no retry is needed.
+        // Limit glycolysis through cytoplasm volume so the pump has to retry admission.
         var carrier = patch.SpeciesInPatch.Keys.OfType<MicrobeSpecies>().Single(s => !s.PlayerSpecies);
-        var cytoplasm = carrier.Organelles.Single(o => o.Definition.InternalName == "cytoplasm");
-        cytoplasm.ModifiableUpgrades = new OrganelleUpgrades { Expression = expression };
+        carrier.Morphology = carrier.Morphology with { VolumeChange = volumeChange };
         carrier.OnEdited();
 
         // A larger donor raises the quarter-share threshold for the provisional winner.
@@ -518,12 +506,11 @@ public class MarineChemistryTests
         var patch = world.Map.CurrentPatch!;
         var cell = (MicrobeSpecies)patch.SpeciesInPatch.Keys.Single(s => !s.PlayerSpecies);
         var protein = cell.Organelles.SingleOrDefault(o => o.Definition.InternalName == "rusticyanin");
-        AssertThat(protein?.Upgrades?.Expression ?? 0).IsEqual(expressed ? 0.1f : 0);
+        AssertThat(protein != null).IsEqual(expressed);
         var iron = SimulationParameters.Instance.GetOrganelleType("photoferrotrophy");
         AssertThat(iron.MeetsPatchRequirements(patch.Biome)).IsTrue();
         var candidate = ModifyExistingSpecies.DevelopPhototrophy(cell, patch, 100, true, out _)!;
-        AssertThat(BacterialExpression.Output(candidate.Organelles.Single(o => o.Definition == iron).Upgrades))
-            .IsEqual(1.0f);
+        AssertThat(candidate.Organelles.Single(o => o.Definition == iron).Upgrades).IsNull();
         AssertThat(world.GenerationHistory[0].AllSpeciesData[cell.ID].Population).IsEqual(cell.Population);
         AssertThat(cell.Population + world.PlayerSpecies.Population)
             .IsEqual(Constants.INITIAL_SPECIES_POPULATION / world.Map.Patches.Count);
@@ -549,14 +536,14 @@ public class MarineChemistryTests
         dark.ModifyLongTermCondition(Compound.Sunlight, default);
         AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random, dark,
             requireDiscovery: false)!).IsEmpty();
-        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(cell, 50, true, dark, false, out _)).IsNull();
+        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(cell, 50, true, dark, out _)).IsNull();
         AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random, patch.Biome)!).IsEmpty();
         AssertThat(strategy.GenerateOrganelleAdditionMutants(cell, 100, true, random, patch.Biome,
             requireDiscovery: false)!.Count).IsEqual(1);
-        var candidate = AddOrganelleAnywhere.RecruitPhotosystem(cell, 50, true, patch.Biome, false, out var spent)!;
+        var candidate = AddOrganelleAnywhere.RecruitPhotosystem(cell, 50, true, patch.Biome, out var spent)!;
         AssertThat(spent).IsEqual(50.0);
-        AssertThat(BacterialExpression.Output(candidate.Organelles[^1].Upgrades)).IsEqual(1.0f);
-        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(candidate, 100, true, patch.Biome, false, out _)).IsNull();
+        AssertThat(candidate.Organelles[^1].Upgrades).IsNull();
+        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(candidate, 100, true, patch.Biome, out _)).IsNull();
     }
 
     [TestCase]
@@ -591,7 +578,7 @@ public class MarineChemistryTests
     }
 
     [TestCase]
-    public void PhotosystemAlternativesSpendPointsAndPreserveTheAncestor()
+    public void PhotosystemAcquisitionSpendsPointsAndPreservesTheAncestor()
     {
         var world = CreateWorld();
         var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
@@ -602,26 +589,12 @@ public class MarineChemistryTests
         var strategy = new AddOrganelleAnywhere(o => o == definition);
         AssertThat(strategy.GenerateOrganelleAdditionMutants(parent, 100, true, new Random(1), patch.Biome,
             true)!).IsEmpty();
-        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(parent, 49, true, patch.Biome, false, out _)).IsNull();
-        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(parent, 50, true, patch.Biome, true, out _)).IsNull();
-        var add = AddOrganelleAnywhere.RecruitPhotosystem(parent, 100, true, patch.Biome, false, out double addition)!;
-        var shift = AddOrganelleAnywhere.RecruitPhotosystem(parent, 100, true, patch.Biome, true, out double change)!;
+        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(parent, 49, true, patch.Biome, out _)).IsNull();
+        var add = AddOrganelleAnywhere.RecruitPhotosystem(parent, 100, true, patch.Biome, out double addition)!;
         AssertThat(addition).IsEqual(50.0);
-        AssertThat(change).IsEqual(57.5);
         AssertThat(parent.Organelles.Any(o => o.Definition == definition)).IsFalse();
         AssertThat(add.Organelles.Single(o => o.Definition == definition).Upgrades).IsNull();
-        AssertThat(shift.Organelles.Single(o => o.Definition == definition).Upgrades).IsNull();
-        AssertThat(LightExpression(add)).IsEqual(LightExpression(parent));
-        AssertThat(LightExpression(shift)).IsBetween(LightExpression(parent) - 0.501f,
-            LightExpression(parent) - 0.499f);
-        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(shift, 100, true, patch.Biome, true, out _)).IsNull();
-        AssertThat(BacterialExpression.WithinGenerationLimit(parent, shift)).IsTrue();
-
-        static float LightExpression(MicrobeSpecies cell)
-        {
-            return cell.Organelles.Where(o => o.Definition.Innovation != PhototrophicPathway.None)
-                .Sum(o => o.Upgrades?.Expression ?? 1);
-        }
+        AssertThat(AddOrganelleAnywhere.RecruitPhotosystem(add, 100, true, patch.Biome, out _)).IsNull();
     }
 
     [TestCase]
@@ -633,13 +606,13 @@ public class MarineChemistryTests
         var first = ModifyExistingSpecies.DevelopPhototrophy(parent, patch, 100, true, out _, true)!;
         var definition = SimulationParameters.Instance.GetOrganelleType("photoferrotrophy");
         var pump = first.Organelles.Single(o => o.Definition.Innovation == PhototrophicPathway.Pump);
-        AssertThat(BacterialExpression.Output(pump.Upgrades)).IsEqual(1.0f);
+        AssertThat(pump.Upgrades).IsNull();
         AssertThat(ModifyExistingSpecies.DevelopPhototrophy(first, patch, 100, true, out _, true)).IsNull();
         AssertThat(ModifyExistingSpecies.DevelopPhototrophy(first, patch, 1, true, out _)).IsNull();
         AssertThat(definition.AutoEvoCanPlace).IsFalse();
         var second = ModifyExistingSpecies.DevelopPhototrophy(first, patch, 100, true, out _)!;
         var iron = second.Organelles.Single(o => o.Definition == definition);
-        AssertThat(BacterialExpression.Output(iron.Upgrades)).IsEqual(1.0f);
+        AssertThat(iron.Upgrades).IsNull();
         AssertThat(ModifyExistingSpecies.DevelopPhototrophy(second, patch, 100, true, out _)).IsNull();
         AssertThat(first.Organelles.Any(o => o.Definition == definition)).IsFalse();
         AssertThat(parent.Organelles.Count).IsEqual(2);

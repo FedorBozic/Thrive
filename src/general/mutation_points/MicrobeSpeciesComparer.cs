@@ -151,7 +151,7 @@ public class MicrobeSpeciesComparer
             {
                 // Found a match. This organelle is still here in the exact same position.
                 // Add any cost from upgrades
-                cost += AddUpgradeCost(originalOrganelle, newOrganelle, bacterial,
+                cost += AddUpgradeCost(originalOrganelle, newOrganelle,
                     maxSingleActionCost, costMultiplier);
 
                 usedNewOrganelles.Add(newOrganelle);
@@ -172,7 +172,7 @@ public class MicrobeSpeciesComparer
                 {
                     // Rotated in-place, which is free, but upgrade changes will cost
 
-                    cost += AddUpgradeCost(originalOrganelle, newOrganelle, bacterial,
+                    cost += AddUpgradeCost(originalOrganelle, newOrganelle,
                         maxSingleActionCost, costMultiplier);
 
                     usedNewOrganelles.Add(newOrganelle);
@@ -202,7 +202,7 @@ public class MicrobeSpeciesComparer
 
                 if (ReferenceEquals(originalOrganelle.Definition, newOrganelle.Definition))
                 {
-                    var upgradePrice = AddUpgradeCost(originalOrganelle, newOrganelle, bacterial,
+                    var upgradePrice = AddUpgradeCost(originalOrganelle, newOrganelle,
                         maxSingleActionCost, costMultiplier);
                     if (upgradePrice < currentCheapestPrice)
                     {
@@ -262,11 +262,8 @@ public class MicrobeSpeciesComparer
             if (!newOrganelle.IsEndosymbiont)
                 cost += Math.Min(newOrganelle.Definition.MPCost * costMultiplier, maxSingleActionCost);
 
-            if (bacterial)
-            {
-                cost += BacterialExpression.SliderCost(newOrganelle.Definition, null, newOrganelle.Upgrades) *
-                    costMultiplier;
-            }
+            cost += BacterialExpression.SliderCost(newOrganelle.Definition, null, newOrganelle.Upgrades) *
+                costMultiplier;
 
             // If placed and upgraded at once, add that cost as well
             cost += CalculateUpgradeCost(newOrganelle.Definition.AvailableUpgrades,
@@ -316,12 +313,12 @@ public class MicrobeSpeciesComparer
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private double AddUpgradeCost(IReadOnlyOrganelleTemplate originalOrganelle, IReadOnlyOrganelleTemplate newOrganelle,
-        bool bacterial, double maxSingleActionCost, double costMultiplier)
+        double maxSingleActionCost, double costMultiplier)
     {
-        double expressionCost = bacterial ? BacterialExpression.SliderCost(originalOrganelle.Definition,
-            originalOrganelle.Upgrades, newOrganelle.Upgrades) * costMultiplier : 0;
+        double sliderCost = BacterialExpression.SliderCost(originalOrganelle.Definition,
+            originalOrganelle.Upgrades, newOrganelle.Upgrades) * costMultiplier;
 
-        return expressionCost + CalculateUpgradeCost(originalOrganelle.Definition.AvailableUpgrades,
+        return sliderCost + CalculateUpgradeCost(originalOrganelle.Definition.AvailableUpgrades,
             newOrganelle.Upgrades?.UnlockedFeatures ?? emptyList,
             originalOrganelle.Upgrades?.UnlockedFeatures ?? emptyList, maxSingleActionCost, costMultiplier);
     }

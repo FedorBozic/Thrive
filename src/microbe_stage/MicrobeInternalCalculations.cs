@@ -294,8 +294,6 @@ public static class MicrobeInternalCalculations
         }
 
         float total = baseCapacity * totalSpecializationBonus;
-        if (organelle.BacterialGeometry == null)
-            total *= BacterialExpression.Output(organelle.Upgrades);
 
         if (breakdown != null)
         {
@@ -318,7 +316,7 @@ public static class MicrobeInternalCalculations
             storage.SpecializedFor != Compound.Invalid)
         {
             var specialization = storage.SpecializedFor;
-            var capacity = definition.Components.Storage!.Capacity * BacterialExpression.Output(upgrades);
+            var capacity = definition.Components.Storage!.Capacity;
             var extraCapacity = capacity * Constants.VACUOLE_SPECIALIZED_MULTIPLIER;
 
             breakdown?.Add(specialization, extraCapacity, totalSpecializationBonus);
@@ -1278,7 +1276,6 @@ public static class MicrobeInternalCalculations
                 * configuration.LengthFraction :
                 0;
 
-            thrust *= BacterialExpression.Output(organelle.Upgrades);
             if (!isBacteria)
                 thrust *= Constants.EUKARYOTIC_MOVEMENT_FORCE_MULTIPLIER;
 

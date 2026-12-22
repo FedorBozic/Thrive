@@ -90,7 +90,7 @@ public static class Photosynthesis
             if (organelle is PlacedOrganelle { IsDuplicate: true })
                 continue;
 
-            float size = organelle.Definition.HexCount * BacterialExpression.Output(organelle.Upgrades);
+            float size = organelle.Definition.HexCount;
             area += size;
             var pigment = GetPigment(organelle);
             if (pigment == Pigment.None)
@@ -166,8 +166,7 @@ public static class Photosynthesis
                 if (pigment == Pigment.None)
                     continue;
 
-                float area = population * organelle.Definition.HexCount *
-                    BacterialExpression.Output(organelle.Upgrades);
+                float area = population * organelle.Definition.HexCount;
                 reflected += (Vector3.One - Absorption(pigment)) * area;
                 biomass += area;
             }

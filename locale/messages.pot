@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 02:51+0100\n"
+"POT-Creation-Date: 2026-12-22 03:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -635,28 +635,16 @@ msgstr ""
 msgid "BACK_TO_SETTINGS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:356
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:263
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:139
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:142
 msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:609
-msgid "BACTERIAL_GENERATION_LIMIT"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1022
 msgid "BACTERIAL_GROWTH"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:513
-msgid "BACTERIAL_INVESTMENT"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:609
-msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1130
@@ -667,10 +655,6 @@ msgstr ""
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:506
-msgid "BACTERIAL_OUTPUT"
-msgstr ""
-
 #: ../src/microbe_stage/OrganismStatisticsPanel.cs:517
 msgid "BACTERIAL_STORAGE_POOLS"
 msgstr ""
@@ -679,7 +663,7 @@ msgstr ""
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:357
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:264
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
@@ -691,7 +675,7 @@ msgstr ""
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:644
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:474
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1049
 msgid "BACTERIAL_UPTAKE"
 msgstr ""
@@ -2534,7 +2518,6 @@ msgid "DELETE_OLD_SAVES_PROMPT"
 msgstr ""
 
 #: ../simulation_parameters/common/input_options.json:199
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:169
 msgid "DELETE_ORGANELLE"
 msgstr ""
 
@@ -2734,7 +2717,7 @@ msgstr ""
 msgid "DISCORD_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:354
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:261
 msgid "DISCOVERY_ADD_NEW"
 msgstr ""
 
@@ -7050,7 +7033,7 @@ msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballPopupMenu.cs:94
 #: ../src/macroscopic_stage/editor/MetaballPopupMenu.cs:116
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:395
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:301
 #: ../src/microbe_stage/editor/BiochemistryEditor.cs:73
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:92
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:114
@@ -7768,7 +7751,7 @@ msgstr ""
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:324
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:230
 #: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:447
 msgid "ORGANELLE_DEVELOPMENT_HELP"
 msgstr ""
@@ -7824,7 +7807,7 @@ msgstr ""
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:646
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:476
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:1076
 msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
@@ -8090,7 +8073,7 @@ msgstr ""
 msgid "PATHWAY_EXPRESSION_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:586
+#: ../src/microbe_stage/editor/OrganelleCard.cs:261
 msgid "PATHWAY_SLIDER"
 msgstr ""
 
@@ -8365,8 +8348,8 @@ msgid "PLAYER_NAME_HAS_INVALID_NODE_CHARACTERS"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.cs:1361
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3406
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3412
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3381
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3387
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:2953
 msgid "PLAYER_NAME_REQUIREMENTS"
 msgstr ""
@@ -8601,7 +8584,7 @@ msgstr ""
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:219
+#: ../src/microbe_stage/editor/OrganelleCard.cs:181
 #: ../src/thriveopedia/pages/ThriveopediaSpeciesInfoPage.cs:124
 msgid "PROCESS_INSPECT"
 msgstr ""
@@ -10156,12 +10139,12 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:463
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:352
 msgid "STRUCTURE_ACTIONS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:306
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:355
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:212
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:262
 msgid "STRUCTURE_ADD_NEW"
 msgstr ""
 

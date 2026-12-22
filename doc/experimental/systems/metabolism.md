@@ -22,11 +22,12 @@ and the [modifier guide](../../process_modifiers.md) for the factors applied to 
 
 ## Acetogenesis slider experiment
 
-**Implemented after `9c260d810`.** Expand acetogenesis in Systems. The
+**Implemented after `9c260d810`.** Find the acetogenesis card in Systems. The
 [organelle settings](../../process_modifiers.md#organelle-sliders) replace the four shared
 expression and enzyme modifiers. The standard expression of 10 gives one unit of machinery.
 Levels 1–40 change throughput and all three capacity demands by 0.1 baseline units per step.
-Increasing costs 1 MP and decreasing costs 0.5 MP. The usual inherited ceiling applies.
+Increasing costs 1 MP and decreasing costs 0.5 MP. The JSON range replaces the previous per-generation ceiling.
+Only systems with an explicit expression slider can vary investment.
 
 Energy efficiency levels 0–10 cost 20 MP up or 15 MP down per step. Each reaction consumes
 12 H₂ and six CO₂. Level 5 recovers 0.95 glucose equivalents, 5% below the earlier recipe.

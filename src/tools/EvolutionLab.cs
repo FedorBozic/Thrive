@@ -314,7 +314,7 @@ public partial class EvolutionLab : Node
 
     private static bool IsForagerScenario(string name)
     {
-        return name is "SunlitForager" or "SunlitPump" or "SunlitRedox" or "SunlitRedoxHigh";
+        return name is "SunlitForager" or "SunlitPump" or "SunlitRedox";
     }
 
     private string SnapshotPath()

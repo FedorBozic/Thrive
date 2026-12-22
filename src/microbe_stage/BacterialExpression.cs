@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 /// <summary>
 ///   A level of one reproduces the ancestral rate. Protein demand grows linearly, but finite substrate
@@ -7,25 +6,10 @@ using System.Collections.Generic;
 /// </summary>
 public static class BacterialExpression
 {
-    public const float Minimum = 0.05f;
-    public const float Maximum = 4;
-
-    public static float Clamp(float level)
+    public static float Investment(OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? upgrades)
     {
-        return float.IsFinite(level) ? Math.Clamp(level, Minimum, Maximum) : 1;
-    }
-
-    // A generation can add half a standard complement of machinery at baseline. As investment
-    // rises, smaller increments remain available. Round to the editor's hundredth-unit steps.
-    public static float NextMaximum(float inherited)
-    {
-        float step = MathF.Floor(50 / Math.Max(1, inherited));
-        return Math.Min(Maximum, (MathF.Round(inherited * 100) + step) / 100);
-    }
-
-    public static float InheritedLevel(MicrobeSpecies parent, OrganelleTemplate system)
-    {
-        return InheritedSystem(parent, system)?.Upgrades?.Expression ?? 1;
+        var slider = definition.ExpressionSlider;
+        return slider?.Factor(slider.Level(upgrades)) ?? 1;
     }
 
     public static OrganelleTemplate? InheritedSystem(MicrobeSpecies parent, OrganelleTemplate system)
@@ -48,52 +32,14 @@ public static class BacterialExpression
         return fallback;
     }
 
-    public static bool WithinGenerationLimit(MicrobeSpecies parent, MicrobeSpecies candidate)
-    {
-        for (int i = 0; i < candidate.Organelles.Count; ++i)
-        {
-            var system = candidate.Organelles[i];
-            float level = system.Upgrades?.Expression ?? 1;
-            if (level > NextMaximum(InheritedLevel(parent, system)))
-                return false;
-        }
-
-        return true;
-    }
-
-    // Non-reaction components (storage, propulsion and sensing) retain their own saturating response.
-    public static float Output(float level)
-    {
-        return 2 * level / (1 + level);
-    }
-
-    public static float Output(IReadOnlyOrganelleUpgrades? upgrades)
-    {
-        return Output(upgrades?.Expression ?? 1);
-    }
-
-    public static float Snap(OrganelleDefinition definition, float level)
-    {
-        var slider = definition.ExpressionSlider;
-        return slider == null ? Clamp(level) : slider.Factor(slider.ExpressionLevel(level));
-    }
-
     public static double SliderCost(OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? before,
         IReadOnlyOrganelleUpgrades? after)
     {
-        double cost = definition.ExpressionSlider == null ? Cost(before?.Expression ?? 1, after?.Expression ?? 1) : 0;
+        double cost = 0;
         foreach (var slider in definition.Sliders.Values)
             cost += slider.Cost(slider.Level(before), slider.Level(after));
 
         return cost;
-    }
-
-    public static double Cost(float previous, float next, OrganelleDefinition? definition = null)
-    {
-        if (definition?.ExpressionSlider is { } slider)
-            return slider.Cost(slider.ExpressionLevel(previous), slider.ExpressionLevel(next));
-
-        return Math.Round(15.0 * Math.Abs(previous - next), 2);
     }
 
     // In the ancestral bacterium, envelope maintenance accounts for 0.90 units and enzyme upkeep
@@ -101,31 +47,23 @@ public static class BacterialExpression
     // These are balance weights. The live and predicted maintenance bills use the same modifier.
     public static float Maintenance(IReadOnlyPositionedOrganelle system)
     {
-        var upgrades = system.Upgrades;
-        if (system.BacterialGeometry is { } geometry)
-        {
-            return BacterialMaintenance(system.Definition, geometry, upgrades);
-        }
-
-        if (upgrades == null)
-            return system.Definition.HexCount;
-
-        return system.Definition.HexCount * Math.Min(1, upgrades.Expression);
+        return system.BacterialGeometry is { } geometry ?
+            BacterialMaintenance(system.Definition, geometry, system.Upgrades) : system.Definition.HexCount;
     }
 
     public static float BacterialMaintenance(OrganelleDefinition definition, BacterialGeometry geometry,
         IReadOnlyOrganelleUpgrades? upgrades)
     {
         float envelope = definition.InternalName == "cytoplasm" ? 0.90f * geometry.Area : 0;
-        float investment = upgrades?.Expression ?? 1;
-        return envelope + BacterialPhysiology.Demand(definition, geometry.Volume).Enzymes * investment;
+        return envelope + BacterialPhysiology.Demand(definition, geometry.Volume).Enzymes *
+            Investment(definition, upgrades);
     }
 
     // Half of the construction budget is fixed scaffolding, the rest scales with protein synthesis.
     public static float Construction(IReadOnlyPositionedOrganelle system)
     {
         float scale = system.Definition.InternalName == "cytoplasm" ? system.BacterialGeometry?.Volume ?? 1 : 1;
-        return scale * 0.5f * (1 + (system.Upgrades?.Expression ?? 1));
+        return scale * 0.5f * (1 + Investment(system.Definition, system.Upgrades));
     }
 
     public static void AddComposition(IReadOnlyPositionedOrganelle system, Dictionary<Compound, float> result)

@@ -46,46 +46,37 @@ public class RandomOrganelleSelectionTests
     }
 
     [TestCase]
-    public void ExistingSystemMutatesExpressionWithoutAddingHexes()
+    public void ExistingSystemWithoutSlidersCannotMutateExpression()
     {
         var parent = CreateMicrobe();
         var variants = new AddOrganelleAnywhere(o => o == cytoplasm)
             .MutationsOf(parent, 10, false, new Random(1), biome, cache);
-        var variant = variants!.Single();
-        var child = (MicrobeSpecies)variant.Species;
-        AssertThat(child.Organelles.Count).IsEqual(1);
-        AssertThat(child.Organelles[0].Upgrades!.Expression).IsEqual(1.5f);
-        AssertThat(child.Physiology.ProteinLoad > parent.Physiology.ProteinLoad).IsTrue();
-        AssertThat(variant.MP).IsEqual(2.5);
+        AssertThat(variants!).IsEmpty();
         AssertThat(parent.Organelles[0].Upgrades).IsNull();
     }
 
     [TestCase]
-    public void RepeatedMutationsCannotStackExpressionWithinOneGeneration()
+    public void ConfiguredExpressionMutatesWithinItsRangeAndChargesItsOwnPrice()
     {
         var parent = CreateMicrobe();
-        var strategy = new AddOrganelleAnywhere(o => o == cytoplasm);
-        var random = new Random(1);
-        var first = (MicrobeSpecies)strategy.MutationsOf(parent, 100, false, random, biome, cache)!.Single().Species;
-        var second = (MicrobeSpecies)strategy.MutationsOf(first, 100, false, random, biome, cache)!.Single().Species;
-
-        AssertThat(BacterialExpression.WithinGenerationLimit(parent, first)).IsTrue();
-        AssertThat(BacterialExpression.WithinGenerationLimit(parent, second)).IsFalse();
-        AssertThat(BacterialExpression.WithinGenerationLimit(first, second)).IsTrue();
-        AssertThat(second.Organelles[0].Upgrades!.Expression).IsEqual(1.83f);
-
-        // Removing and acquiring a weak system at its default level must respect its inherited limit too.
-        parent.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.1f };
-        var reacquired = CreateMicrobe();
-        reacquired.Organelles[0].Position = new Hex(0, 1);
-        AssertThat(BacterialExpression.WithinGenerationLimit(parent, reacquired)).IsFalse();
+        var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
+        parent.Organelles.Add(new OrganelleTemplate(definition, new Hex(1, 0), 0));
+        var slider = definition.ExpressionSlider!;
+        AssertThat(CommonMutationFunctions.TryAdjustExpression(parent, 1, 0.5f, 4, out _)).IsFalse();
+        AssertThat(CommonMutationFunctions.TryAdjustExpression(parent, 1, 0.5f, 10, out var variant)).IsTrue();
+        var child = (MicrobeSpecies)variant.Species;
+        AssertThat(slider.Level(child.Organelles[1].Upgrades)).IsEqual(15);
+        AssertThat(variant.MP).IsEqual(5.0);
+        AssertThat(parent.Organelles[1].Upgrades).IsNull();
+        AssertThat(CommonMutationFunctions.TryAdjustExpression(child, 1, 4, 50, out var maximum)).IsTrue();
+        AssertThat(slider.Level(((MicrobeSpecies)maximum.Species).Organelles[1].Upgrades)).IsEqual(slider.Max);
     }
 
     [TestCase]
     public void AddCandidatesCoverEveryOrderForThreeCandidates()
     {
         var strategy = new AddOrganelleAnywhere(o =>
-            o.InternalName is "cytoplasm" or "flagellum" or "rusticyanin");
+            o.InternalName is "acetogenesis" or "flagellum" or "rusticyanin");
         var orders = new HashSet<string>();
 
         for (int first = 0; first < 3; ++first)

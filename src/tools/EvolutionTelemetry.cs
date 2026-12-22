@@ -136,7 +136,7 @@ internal static class EvolutionTelemetry
                 Systems = s.Organelles.Organelles.Select(o => new
                 {
                     o.Definition.InternalName,
-                    Expression = o.Upgrades?.Expression ?? 1,
+                    Expression = BacterialExpression.Investment(o.Definition, o.Upgrades),
                     Sliders = o.Upgrades?.SliderLevels,
                     Pathways = ProcessSystem.GetOrganelleProcesses(o).Select(p => new
                     {

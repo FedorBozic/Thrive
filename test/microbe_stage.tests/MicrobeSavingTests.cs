@@ -132,15 +132,12 @@ public class MicrobeSavingTests
         var species = CreateSpecies(1, "Rod", parameters.GetMembrane("single"),
             parameters.GetOrganelleType("cytoplasm"), parameters.GetOrganelleType("chemoreceptor"));
         species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10);
-        species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 1.73f };
-        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0)
-        {
-            ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.75f },
-        });
+        species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0));
         var pathway = parameters.GetOrganelleType("acetogenesis");
         var slider = pathway.Sliders["energyEfficiency"];
         var settings = new OrganelleUpgrades();
         settings.SetSlider(slider, 8);
+        settings.SetSlider(pathway.ExpressionSlider!, 17);
         species.Organelles.Add(new OrganelleTemplate(pathway, new Hex(-2, 0), 0) { ModifiableUpgrades = settings });
         species.ColonySize = 9;
         var clone = species.Clone(true);
@@ -171,8 +168,7 @@ public class MicrobeSavingTests
         AssertThat(cell.GetVisualScale()).IsEqual(properties.GetVisualScale());
         AssertThat(cell.Colour).IsEqual(properties.Colour);
         AssertThat(loaded.ColonySize).IsEqual(9);
-        AssertThat(loaded.Organelles[2].Upgrades!.Expression).IsEqual(0.75f);
-        AssertThat(loaded.Organelles[0].Upgrades!.Expression).IsEqual(1.73f);
+        AssertThat(pathway.ExpressionSlider!.Level(loaded.Organelles[3].Upgrades)).IsEqual(17);
         AssertThat(slider.Level(loaded.Organelles[3].Upgrades)).IsEqual(8);
     }
 

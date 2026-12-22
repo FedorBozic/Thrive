@@ -127,7 +127,7 @@ public partial class MembraneCard : VBoxContainer
     public void Initialize(Slider rigidity, CollapsibleList types, Control morphology)
     {
         Name = "Membrane";
-        header = Header("MEMBRANE", null, true);
+        header = Header("MEMBRANE", null);
         AddChild(header);
         AddDetails(this, header, details);
         details.AddThemeConstantOverride("separation", 5);

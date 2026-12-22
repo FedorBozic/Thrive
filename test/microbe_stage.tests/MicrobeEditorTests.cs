@@ -9,6 +9,88 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeEditorTests
 {
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    public void SystemCardUsesOnlyConfiguredSliders(int count)
+    {
+        var original = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
+        var definition = new OrganelleDefinition { InternalName = "example", Name = original.Name };
+        if (count > 0)
+            definition.Sliders.Add("expression", original.ExpressionSlider!);
+        if (count > 1)
+            definition.Sliders.Add("energyEfficiency", original.Sliders["energyEfficiency"]);
+        if (count > 2)
+        {
+            definition.Sliders.Add("rate", new OrganelleSlider
+            {
+                InternalName = "rate",
+                Effect = OrganelleSlider.Kind.Rate,
+                Min = 1,
+                Max = 10,
+                Default = 5,
+                PerLevel = 0.1,
+            });
+        }
+
+        var card = new OrganelleCard();
+        var edits = new List<(string Name, int Level, bool Preview)>();
+        try
+        {
+            card.Initialize(definition, () => { }, () => { }, null,
+                (slider, level, preview) => edits.Add((slider.InternalName, level, preview)));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            card.ShowCopy(new OrganelleTemplate(original, default, 0));
+            var ranges = card.FindChildren("*", "Range", true, false);
+            var dials = ranges.OfType<OrganelleDial>().ToArray();
+            AssertThat(dials.Length).IsEqual(count <= 2 ? count : 0);
+            AssertThat(ranges.OfType<HSlider>().Count()).IsEqual(count >= 3 ? count : 0);
+            AssertThat(card.Upgrade.Visible).IsFalse();
+            AssertThat(edits).IsEmpty();
+            if (count == 0)
+                return;
+
+            if (count == 3)
+            {
+                ranges.OfType<HSlider>().First().Value = 12;
+                AssertThat(edits.Single() == ("expression", 12, false)).IsTrue();
+                return;
+            }
+
+            var dial = dials[0];
+            var atTop = new Vector2(49, 9);
+            using var press = new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left,
+                Pressed = true,
+                Position = atTop,
+            };
+            dial._GuiInput(press);
+            AssertThat(edits.Single().Preview).IsTrue();
+            AssertThat(dial.Value).IsEqual(count == 1 ? 21.0 : 40.0);
+            press.Pressed = false;
+            dial._GuiInput(press);
+            AssertThat(edits.Count).IsEqual(2);
+            AssertThat(edits.Last().Preview).IsFalse();
+            if (count == 2)
+            {
+                AssertThat(dials[1].Value).IsEqual(5.0);
+                press.Position = new Vector2(0, 9);
+                press.Pressed = true;
+                dials[1]._GuiInput(press);
+                press.Pressed = false;
+                dials[1]._GuiInput(press);
+                AssertThat(edits.Last() == ("energyEfficiency", 10, false)).IsTrue();
+                AssertThat(dial.Value).IsEqual(40.0);
+            }
+        }
+        finally
+        {
+            card.Free();
+        }
+    }
+
     [TestCase]
     public void UndoAndRedoKeepPathwaySliderCostsIndependent()
     {

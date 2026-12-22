@@ -151,7 +151,7 @@ public class SimulationCacheProcessSpeedTests
     }
 
     [TestCase]
-    public void IronPhotosystemExpressionChangesThroughputWithoutChangingLightYield()
+    public void IronPhotosystemUsesItsConfiguredLightYield()
     {
         var biome = SimulationParameters.Instance.GetBiome("default").Conditions;
         var light = SimulationParameters.GetCompound(Compound.Sunlight);
@@ -159,20 +159,14 @@ public class SimulationCacheProcessSpeedTests
         var process = SimulationParameters.Instance.GetBioProcess("bacterial_photoferrotrophy");
         double efficiency = Photosynthesis.Efficiency(process.Pigment, biome);
         float expected = (float)(process.Outputs[glucose] * efficiency / process.Inputs[light]);
-        float previousRate = 0;
-        foreach (float expression in new[] { 0.25f, 0.5f, 1.0f })
-        {
-            var species = SimulationCacheTestFixtures.CreateMicrobe(1084, "Iron", "single", "cytoplasm",
-                "photoferrotrophy");
-            species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades { Expression = expression };
-            species.OnEdited();
-            var cache = SimulationCacheTestFixtures.CreateCache();
-            float rate = cache.GetActiveProcessList(species).Single(p => p.Process == process).Rate;
-            AssertThat(rate).IsGreater(previousRate);
-            previousRate = rate;
-            SimulationCacheTestFixtures.AssertBits(
-                cache.GetCompoundConversionScoreForSpecies(light, glucose, species, biome), expected);
-        }
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1084, "Iron", "single", "cytoplasm",
+            "photoferrotrophy");
+        species.OnEdited();
+        var cache = SimulationCacheTestFixtures.CreateCache();
+        float rate = cache.GetActiveProcessList(species).Single(p => p.Process == process).Rate;
+        AssertThat(rate).IsGreater(0.0f);
+        SimulationCacheTestFixtures.AssertBits(
+            cache.GetCompoundConversionScoreForSpecies(light, glucose, species, biome), expected);
     }
 
     [TestCase]
@@ -183,13 +177,11 @@ public class SimulationCacheProcessSpeedTests
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var species = SimulationCacheTestFixtures.CreateMicrobe(1085, "Mixed", "single", "cytoplasm",
             "photoferrotrophy", "chromatophore");
-        species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.5f };
         species.OnEdited();
         var cache = SimulationCacheTestFixtures.CreateCache();
         var processes = cache.GetActiveProcessList(species);
         var iron = processes.Single(p => p.Process.InternalName == "bacterial_photoferrotrophy");
         var green = processes.Single(p => p.Process.InternalName == "chromatophore_photosynthesis");
-        AssertThat(iron.Rate).IsLess(green.Rate);
         double purpleYield = iron.Process.Outputs[glucose] *
             (double)Photosynthesis.Efficiency(iron.Process.Pigment, biome);
         double greenYield = green.Process.Outputs[glucose] *
@@ -207,16 +199,15 @@ public class SimulationCacheProcessSpeedTests
         AssertThat(species.Organelles.Count).IsEqual(1);
         species.Morphology = new MorphologySettings(0, 0, 0, 100);
         float storage = species.NominalStorageCapacity;
-        species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 };
         species.OnEdited();
-        AssertThat(species.Physiology.ProteinLoad).IsEqualApprox(0.20f, 0.00001f);
+        AssertThat(species.Physiology.ProteinLoad).IsEqualApprox(0.10f, 0.00001f);
         AssertThat(species.NominalStorageCapacity).IsEqual(storage);
-        VerifyThroughput(species, CytoplasmRate() * 2 * 2);
+        VerifyThroughput(species, CytoplasmRate() * 2);
         var rod = species.Clone(true);
         rod.Morphology = rod.Morphology with { Elongation = 100 };
         rod.Organelles[0].Position = new Hex(18, -7);
         rod.OnEdited();
-        VerifyThroughput(rod, CytoplasmRate() * 2 * 2);
+        VerifyThroughput(rod, CytoplasmRate() * 2);
         AssertThat(rod.Physiology.MembraneLoad).IsLess(species.Physiology.MembraneLoad);
         AssertThat(rod.BiomassPerCell).IsGreater(species.BiomassPerCell);
     }
@@ -224,19 +215,20 @@ public class SimulationCacheProcessSpeedTests
     [TestCase]
     public void ClonedUpgradesRecomputeExpressionIndependently()
     {
-        var definition = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
+        var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
         var source = definition.RunnableProcesses;
-        var original = new OrganelleUpgrades { Expression = 2 };
+        var original = new OrganelleUpgrades();
+        original.SetSlider(definition.ExpressionSlider!, 20);
         var rate = original.GetExpressedProcesses(source, definition)[0].Rate;
         var copy = original.Clone();
         AssertThat(copy.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(rate);
 
-        copy.Expression = 3;
+        copy.SetSlider(definition.ExpressionSlider!, 30);
         var changed = copy.GetExpressedProcesses(source, definition)[0].Rate;
         AssertThat(changed).IsGreater(rate);
         AssertThat(original.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(rate);
 
-        original.Expression = 1;
+        original.SetSlider(definition.ExpressionSlider!, 10);
         AssertThat(original.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(source[0].Rate);
         AssertThat(copy.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(changed);
     }

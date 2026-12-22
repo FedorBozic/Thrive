@@ -24,27 +24,6 @@ public partial class PilusDamageSystem : BaseSystem<World, float>
     {
     }
 
-    private static float PilusOutput(Species species)
-    {
-        if (species is not MicrobeSpecies microbe)
-            return 1;
-
-        // Older layouts may have several pili. Collisions identify the shape type, not its template.
-        float total = 0;
-        int count = 0;
-        for (int i = 0; i < microbe.Organelles.Count; ++i)
-        {
-            var system = microbe.Organelles[i];
-            if (!system.Definition.HasPilusComponent)
-                continue;
-
-            total += BacterialExpression.Output(system.Upgrades);
-            ++count;
-        }
-
-        return count > 0 ? total / count : 1;
-    }
-
     [Query]
     [All<MicrobePhysicsExtraData, SpeciesMember>]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -96,19 +75,17 @@ public partial class PilusDamageSystem : BaseSystem<World, float>
                 if (collision.SecondEntity.Get<MicrobeColony>().GetMicrobeFromSubShape(ref otherExtraData,
                         collision.SecondSubShapeData, out var hitEntity))
                 {
-                    DealPilusDamage(ref ourExtraData, ref collision, hitEntity, collision.SecondEntity, isPlayer,
-                        PilusOutput(ourSpecies.Species));
+                    DealPilusDamage(ref ourExtraData, ref collision, hitEntity, collision.SecondEntity, isPlayer);
                     continue;
                 }
             }
 
-            DealPilusDamage(ref ourExtraData, ref collision, collision.SecondEntity, collision.SecondEntity, isPlayer,
-                PilusOutput(ourSpecies.Species));
+            DealPilusDamage(ref ourExtraData, ref collision, collision.SecondEntity, collision.SecondEntity, isPlayer);
         }
     }
 
     private void DealPilusDamage(ref MicrobePhysicsExtraData ourExtraData, ref PhysicsCollision collision,
-        in Entity targetEntity, in Entity overallColony, bool playerDealsDamage, float output)
+        in Entity targetEntity, in Entity overallColony, bool playerDealsDamage)
     {
         // Skip applying damage while the previous damage cooldown is still active
         ref var cooldown = ref collision.SecondEntity.Get<DamageCooldown>();
@@ -121,7 +98,7 @@ public partial class PilusDamageSystem : BaseSystem<World, float>
         if (ourExtraData.IsSubShapeInjectisomeIfIsPilus(collision.FirstSubShapeData))
         {
             // Injectisome attack, which distributes damage as it is a toxin
-            HealthHelpers.DealDistributedMicrobeDamage(overallColony, Constants.INJECTISOME_BASE_DAMAGE * output,
+            HealthHelpers.DealDistributedMicrobeDamage(overallColony, Constants.INJECTISOME_BASE_DAMAGE,
                 "injectisome",
                 HealthHelpers.GetInstantKillProtectionThreshold(overallColony), targetEntity);
 
@@ -131,7 +108,7 @@ public partial class PilusDamageSystem : BaseSystem<World, float>
 
         float damage = Constants.PILUS_BASE_DAMAGE * collision.PenetrationAmount;
 
-        damage = Math.Clamp(damage, Constants.PILUS_MIN_DAMAGE, Constants.PILUS_MAX_DAMAGE) * output;
+        damage = Math.Clamp(damage, Constants.PILUS_MIN_DAMAGE, Constants.PILUS_MAX_DAMAGE);
 
         var previousHealth = targetHealth.CurrentHealth;
 

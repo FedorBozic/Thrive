@@ -64,8 +64,7 @@ public sealed class OrganelleSlider : IRegistryType
             throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid rate range");
         }
 
-        if (Effect == Kind.Expression && (PerLevel <= 0 || Factor(Min) < BacterialExpression.Minimum ||
-                Factor(Max) > BacterialExpression.Maximum))
+        if (Effect == Kind.Expression && PerLevel <= 0)
         {
             throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid investment range");
         }
@@ -98,9 +97,6 @@ public sealed class OrganelleSlider : IRegistryType
 
     public int Level(IReadOnlyOrganelleUpgrades? upgrades)
     {
-        if (Effect == Kind.Expression)
-            return ExpressionLevel(upgrades?.Expression ?? 1);
-
         return upgrades?.SliderLevels?.TryGetValue(InternalName, out int level) == true ?
             Math.Clamp(level, Min, Max) : Default;
     }
@@ -118,14 +114,6 @@ public sealed class OrganelleSlider : IRegistryType
     public float Factor(int level)
     {
         return (float)(1 + (level - Default) * PerLevel);
-    }
-
-    // Round down at the inherited ceiling so snapping never grants an extra step.
-    public int ExpressionLevel(float investment)
-    {
-        double nearest = Math.Round((investment - 1) / PerLevel) + Default;
-        int level = (int)Math.Clamp(nearest, Min, Max);
-        return level > Min && Factor(level) > investment ? level - 1 : level;
     }
 
     internal TweakedProcess Apply(TweakedProcess process, int level)

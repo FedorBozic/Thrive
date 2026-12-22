@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Godot;
 
 /// <summary>
-///   Expression editor for bacterial machinery. Copy selection allows different upgrades on each instance.
+///   Card grid for installed machinery. Copy selection allows different upgrades on each instance.
 ///   Keep the controls alive between edits so that focus, scroll position and tooltip bindings survive.
 /// </summary>
 public partial class BacterialSystemsPanel : VBoxContainer
@@ -19,7 +18,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private readonly ScrollContainer scroll = new() { Name = "Scroll" };
     private readonly ScrollContainer catalogue = new() { Name = "Catalogue" };
     private readonly ScrollContainer budget = new() { Name = "Budget" };
-    private readonly VBoxContainer organelles = new() { Name = "Organelles", UseParentMaterial = true };
+    private readonly GridContainer systemsGrid = new() { Name = "Systems", Columns = 2, UseParentMaterial = true };
+    private readonly GridContainer organelles = new() { Name = "Organelles", Columns = 2, UseParentMaterial = true };
     private readonly Button allocation = new();
     private readonly Button explore = new() { Text = "BIOCHEMISTRY" };
     private readonly Button addNew = new() { Name = "AddNew" };
@@ -38,7 +38,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private double scrollPosition;
     private double scrollVelocity;
     private bool settingScroll;
-    private Func<OrganelleTemplate, float> expressionLimit = null!;
 
 #pragma warning disable CA2213 // Owned by the list
     public MembraneCard Membrane { get; } = new();
@@ -79,11 +78,10 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
     public void Initialize(Dictionary<OrganelleDefinition, MicrobePartSelection> selections,
         Action<OrganelleDefinition> add, Action<OrganelleTemplate> remove, Action<OrganelleTemplate> modify,
-        Action<OrganelleTemplate, OrganelleSlider?, int, bool> change, Func<OrganelleTemplate, float> limit,
+        Action<OrganelleTemplate, OrganelleSlider, int, bool> change,
         Action<OrganelleTemplate> inspect, Control morphologyPanel, Action openPalette, Action? endosymbiosis,
         PackedScene lockedButton, PackedScene lockedTooltip)
     {
-        expressionLimit = limit;
         Name = "BacterialSystems";
         var list = AddPage(scroll);
 
@@ -103,9 +101,15 @@ public partial class BacterialSystemsPanel : VBoxContainer
         list.LayoutDirection = LayoutDirectionEnum.ApplicationLocale;
         list.UseParentMaterial = true;
         list.AddThemeConstantOverride("separation", PanelGap);
-        organelles.AddThemeConstantOverride("separation", PanelGap);
+        foreach (var grid in new[] { systemsGrid, organelles })
+        {
+            grid.AddThemeConstantOverride("h_separation", 8);
+            grid.AddThemeConstantOverride("v_separation", 8);
+        }
+
         organelles.Hide();
         AddPanel(list, "MembranePanel", Membrane);
+        list.AddChild(systemsGrid);
         list.AddChild(organelles);
         var choices = AddPage(catalogue);
         choices.AddChild(gatedSystems);
@@ -153,30 +157,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
         // Keep the ordering stable when expression changes.
         foreach (var definition in definitions)
         {
-            var row = new VBoxContainer { Name = "Contents" };
-            var panel = AddPanel(list, definition.InternalName, row);
-            var line = new HBoxContainer { Name = "Controls" };
-            row.AddChild(line);
-            var details = new VBoxContainer { Name = "Details" };
-            var header = MembraneCard.Header(definition.UntranslatedName, definition.LoadedIcon);
-            line.AddChild(header);
-            header.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
-            header.MouseEntered += () => ToolTipManager.Instance.ReserveLeftForHover(scroll.GetGlobalRect().End.X + 8,
-                0.85);
-            var minus = StepButton("Remove", "×");
-            minus.AddThemeColorOverride("font_color", new Color("ff8c82"));
-            minus.TooltipText = Localization.Translate("DELETE_ORGANELLE");
-            line.AddChild(minus);
-            MembraneCard.AddDetails(row, header, details);
-            var readings = new HBoxContainer();
-            details.AddChild(readings);
-            var price = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            price.AddThemeFontSizeOverride("font_size", 13);
-            readings.AddChild(price);
-            var count = new Label();
-            count.AddThemeFontSizeOverride("font_size", 14);
-            readings.AddChild(count);
-
             var plus = new Button
             {
                 Name = definition.InternalName,
@@ -192,93 +172,24 @@ public partial class BacterialSystemsPanel : VBoxContainer
             plus.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
             plus.Pressed += () => add(definition);
 
-            var slider = new HSlider
-            {
-                Name = "Expression",
-                MinValue = definition.ExpressionSlider?.Min ?? BacterialExpression.Minimum * 100,
-                MaxValue = definition.ExpressionSlider?.Max ?? BacterialExpression.Maximum * 100,
-                Step = 1,
-                Scrollable = false,
-                CustomMinimumSize = new Vector2(0, 22),
-            };
-
-            Label? expressionLabel = null;
-            if (definition.ExpressionSlider is { } expression)
-                expressionLabel = AddSliderLabel(details, slider, expression);
-
-            details.AddChild(slider);
-            var ceiling = new Label { Modulate = new Color("a6c9d5") };
-            ceiling.AddThemeFontSizeOverride("font_size", 13);
-            details.AddChild(ceiling);
-            var extra = new VBoxContainer();
-            details.AddChild(extra);
-            var options = new HBoxContainer();
-            details.AddChild(options);
-            var copies = new OptionButton { SizeFlagsHorizontal = SizeFlags.ExpandFill, FitToLongestItem = false };
-            options.AddChild(copies);
-            var inspectButton = new Button { Name = "InspectSystem", Text = Localization.Translate("PROCESS_INSPECT") };
-            inspectButton.AddThemeFontSizeOverride("font_size", 14);
-            options.AddChild(inspectButton);
-            var upgrade = new Button { Text = "MODIFY" };
-            options.AddChild(upgrade);
-
-            var entry = new SystemRow(definition, selections[definition], panel, minus, plus, count, price, options,
-                copies, slider, upgrade, ceiling, inspectButton, expressionLabel);
-            inspectButton.Pressed += () => inspect(entry.Selected);
-            foreach (var control in definition.Sliders.Values)
-            {
-                if (control == definition.ExpressionSlider)
-                    continue;
-
-                var range = new HSlider
+            var card = new OrganelleCard();
+            var entry = new SystemRow(definition, selections[definition], card, plus);
+            card.Initialize(definition, () => inspect(entry.Selected), () => modify(entry.Selected),
+                () => remove(entry.Selected), (slider, value, preview) =>
                 {
-                    Name = control.InternalName,
-                    MinValue = control.Min,
-                    MaxValue = control.Max,
-                    Step = 1,
-                    Scrollable = false,
-                    CustomMinimumSize = new Vector2(0, 22),
-                };
-                var label = AddSliderLabel(extra, range, control);
-                extra.AddChild(range);
-                entry.Additional.Add((control, range, label));
-                bool preview = false;
-                range.DragStarted += () => preview = true;
-                range.ValueChanged += value =>
-                {
-                    ShowSlider(label, control, (int)value);
-                    change(entry.Selected, control, (int)value, preview);
-                };
-                range.DragEnded += _ =>
-                {
-                    preview = false;
-                    change(entry.Selected, control, (int)range.Value, false);
-                };
-            }
+                    if (preview && slider.Effect == OrganelleSlider.Kind.Expression)
+                        UpdateBudget(entry.Selected, slider.Factor(value));
 
-            bool dragging = false;
-            slider.DragStarted += () => dragging = true;
-            slider.ValueChanged += value =>
-            {
-                if (dragging)
-                {
-                    float level = definition.ExpressionSlider?.Factor((int)value) ?? (float)value / 100;
-                    ShowLevel(entry, level);
-                    UpdateBudget(entry.Selected, level);
-                }
-
-                change(entry.Selected, definition.ExpressionSlider, (int)value, dragging);
-            };
-            slider.DragEnded += _ =>
-            {
-                dragging = false;
-                change(entry.Selected, definition.ExpressionSlider, (int)slider.Value, false);
-                UpdateBudget();
-            };
-            copies.ItemSelected += _ => ShowSelected(entry);
+                    change(entry.Selected, slider, value, preview);
+                    if (!preview)
+                        UpdateBudget();
+                });
+            systemsGrid.AddChild(card);
+            card.Title.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
+            card.Title.MouseEntered += () =>
+                ToolTipManager.Instance.ReserveLeftForHover(scroll.GetGlobalRect().End.X + 8, 0.85);
+            card.Copies.ItemSelected += _ => card.ShowCopy(entry.Selected);
             rows.Add(entry);
-            minus.Pressed += () => remove(entry.Selected);
-            upgrade.Pressed += () => modify(entry.Selected);
         }
 
         choices.AddChild(pathways);
@@ -339,6 +250,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         {
             HexMode = false;
             organelles.Hide();
+            systemsGrid.Show();
             management.Show();
             ShowPage(scroll);
         }
@@ -370,7 +282,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
             if (active && !row.Container.Visible && catalogue.Visible)
             {
                 ShowPage(scroll);
-                row.Container.GetNode<Button>("Contents/Controls/Expand").ButtonPressed = true;
                 scroll.CallDeferred(ScrollContainer.MethodName.EnsureControlVisible, row.Container);
             }
 
@@ -390,33 +301,27 @@ public partial class BacterialSystemsPanel : VBoxContainer
                     "   " + Localization.Translate("MP_COST").FormatSafe(selection.MPCost));
             }
 
-            row.Minus.Visible = active && systems.Count > 1 && definition.InternalName != "cytoplasm";
-            row.Minus.Disabled = systems.Count <= 1;
-            row.Count.Visible = active;
-            row.Slider.Visible = active;
-            row.Ceiling.Visible = active;
-            row.Upgrade.Visible = !string.IsNullOrEmpty(definition.UpgradeGUI) ||
-                definition.AvailableUpgrades.Count > 0;
-            row.Copies.Visible = items.Count > 1;
-            row.Inspect.Visible = definition.RunnableProcesses.Count > 0;
-            row.Options.Visible = active && (row.Upgrade.Visible || row.Copies.Visible || row.Inspect.Visible);
+            row.Container.Remove.Visible = systems.Count > 1 && definition.InternalName != "cytoplasm";
+            row.Container.Copies.Visible = items.Count > 1;
             if (!active)
                 continue;
 
-            int previous = row.Copies.Selected;
-            row.Copies.Clear();
+            int previous = row.Container.Copies.Selected;
+            row.Container.Copies.Clear();
             for (int i = 0; i < items.Count; ++i)
             {
                 var marker = items[i].Upgrades == null ? string.Empty : " *";
-                row.Copies.AddItem($"#{i + 1}{marker}");
+                row.Container.Copies.AddItem($"#{i + 1}{marker}");
             }
 
-            row.Copies.Select(Math.Clamp(previous, 0, items.Count - 1));
-            ShowSelected(row);
+            row.Container.Copies.Select(Math.Clamp(previous, 0, items.Count - 1));
+            row.Container.ShowCopy(row.Selected);
         }
     }
 
-    public void ShowOrganelles(IReadOnlyList<OrganelleTemplate> placed, Action<OrganelleTemplate> actions)
+    public void ShowOrganelles(IReadOnlyList<OrganelleTemplate> placed, Action<OrganelleTemplate> actions,
+        Action<OrganelleTemplate> inspect, Action<OrganelleTemplate> modify,
+        Action<OrganelleTemplate, OrganelleSlider, int, bool> change)
     {
         if (!HexMode)
         {
@@ -424,8 +329,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             Capacity.Hide();
             organelles.Show();
             management.Hide();
-            foreach (var row in rows)
-                row.Container.Hide();
+            systemsGrid.Hide();
 
             ShowPage(scroll);
         }
@@ -434,32 +338,26 @@ public partial class BacterialSystemsPanel : VBoxContainer
         foreach (var group in placed.GroupBy(o => o.Definition))
         {
             var definition = group.Key;
-            var body = new VBoxContainer();
-            string title = definition.NameWithoutSpecialCharacters;
-            if (group.Count() > 1)
-                title += $"  ×{group.Count()}";
-
-            var contents = new VBoxContainer();
-            AddPanel(organelles, definition.InternalName, contents);
-            var header = MembraneCard.Header(title, definition.LoadedIcon);
-            contents.AddChild(header);
-            MembraneCard.AddDetails(contents, header, body);
-            var description = new Label
+            var card = new OrganelleCard();
+            var copies = group.ToList();
+            var selected = copies[0];
+            card.Initialize(definition, () => inspect(selected), () => modify(selected), null,
+                (slider, level, preview) => change(selected, slider, level, preview), () => actions(selected));
+            organelles.AddChild(card);
+            card.Title.TooltipText = definition.Description;
+            card.ShowCopy(selected);
+            card.Copies.Visible = copies.Count > 1;
+            foreach (var item in copies)
             {
-                Text = definition.Description,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            };
-            description.AddThemeFontSizeOverride("font_size", 13);
-            body.AddChild(description);
-            foreach (var item in group)
-            {
-                var button = new Button
-                {
-                    Text = Localization.Translate("STRUCTURE_ACTIONS").FormatSafe(item.Position.Q, item.Position.R),
-                };
-                button.Pressed += () => actions(item);
-                body.AddChild(button);
+                card.Copies.AddItem(Localization.Translate("STRUCTURE_ACTIONS")
+                    .FormatSafe(item.Position.Q, item.Position.R));
             }
+
+            card.Copies.ItemSelected += index =>
+            {
+                selected = copies[(int)index];
+                card.ShowCopy(selected);
+            };
         }
     }
 
@@ -483,56 +381,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
         parent.AddChild(panel);
         panel.AddChild(content);
         return panel;
-    }
-
-    private static Button StepButton(string name, string text)
-    {
-        return new Button
-        {
-            Name = name,
-            Text = text,
-            CustomMinimumSize = new Vector2(34, 34),
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-        };
-    }
-
-    private static Label AddSliderLabel(VBoxContainer parent, HSlider range, OrganelleSlider slider)
-    {
-        var label = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        label.AddThemeFontSizeOverride("font_size", 14);
-        parent.AddChild(label);
-        range.TooltipText = slider.Description;
-        return label;
-    }
-
-    private static void ShowSlider(Label label, OrganelleSlider slider, int level)
-    {
-        string value = level.ToString(CultureInfo.CurrentCulture);
-        if (slider.Effect == OrganelleSlider.Kind.Yield)
-        {
-            var product = SimulationParameters.GetCompound(slider.Output);
-            value += $"  ({slider.YieldAt(level):0.###} {product.Name})";
-        }
-        else if (slider.Effect == OrganelleSlider.Kind.Rate)
-        {
-            value += $"  (×{slider.Factor(level):0.###})";
-        }
-
-        label.Text = Localization.Translate("PATHWAY_SLIDER").FormatSafe(slider.Name, value,
-            slider.IncreaseCost, slider.DecreaseCost);
-    }
-
-    private void ShowLevel(SystemRow row, float level)
-    {
-        row.Count.Text = Localization.Translate("BACTERIAL_OUTPUT").FormatSafe(
-            (row.Definition.RunnableProcesses.Count > 0 ? level : BacterialExpression.Output(level))
-                .ToString("F2", CultureInfo.CurrentCulture));
-        if (row.Definition.ExpressionSlider is { } expression)
-            ShowSlider(row.ExpressionLabel!, expression, expression.ExpressionLevel(level));
-
-        row.Count.Modulate = Colors.Aquamarine;
-        row.Price.Text = Localization.Translate("BACTERIAL_INVESTMENT").FormatSafe(
-            level.ToString("F2", CultureInfo.CurrentCulture));
     }
 
     private void OnStackInput(InputEvent input)
@@ -593,30 +441,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
             page.ScrollVertical = 0;
     }
 
-    private void ShowSelected(SystemRow row)
-    {
-        var level = row.Selected.Upgrades?.Expression ?? 1;
-        float limit = expressionLimit(row.Selected);
-
-        // Changing a Range maximum can otherwise emit a new edit while switching legacy copies.
-        row.Slider.SetValueNoSignal(row.Slider.MinValue);
-        var expression = row.Definition.ExpressionSlider;
-        row.Slider.MaxValue = expression?.ExpressionLevel(limit) ?? MathF.Round(limit * 100);
-        row.Slider.SetValueNoSignal(expression?.ExpressionLevel(level) ?? level * 100);
-        foreach (var (control, range, label) in row.Additional)
-        {
-            int value = control.Level(row.Selected.Upgrades);
-            range.SetValueNoSignal(value);
-            ShowSlider(label, control, value);
-        }
-
-        float maximum = expression == null ? BacterialExpression.Maximum : expression.Factor(expression.Max);
-        var caption = limit == maximum ?
-            Localization.Translate("BACTERIAL_MAXIMUM") : Localization.Translate("BACTERIAL_GENERATION_LIMIT");
-        row.Ceiling.Text = caption.FormatSafe(limit.ToString("F2", CultureInfo.CurrentCulture));
-        ShowLevel(row, level);
-    }
-
     private void UpdateBudget(OrganelleTemplate? preview = null, float level = 1,
         MorphologySettings? requested = null)
     {
@@ -655,12 +479,10 @@ public partial class BacterialSystemsPanel : VBoxContainer
     }
 
     private sealed record SystemRow(OrganelleDefinition Definition, MicrobePartSelection Selection,
-        PanelContainer Container, Button Minus, Button Plus, Label Count, Label Price, HBoxContainer Options,
-        OptionButton Copies, HSlider Slider, Button Upgrade, Label Ceiling, Button Inspect,
-        Label? ExpressionLabel)
+        OrganelleCard Container, Button Plus)
     {
-        public List<(OrganelleSlider Control, HSlider Range, Label Label)> Additional { get; } = new();
         public List<OrganelleTemplate> Items { get; } = new();
-        public OrganelleTemplate Selected => Items[Copies.Visible ? Copies.Selected : Items.Count - 1];
+        public OrganelleTemplate Selected =>
+            Container.Copies.Visible ? Items[Container.Copies.Selected] : Items[^1];
     }
 }

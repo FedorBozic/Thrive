@@ -551,7 +551,7 @@ public partial class CellEditorComponent :
             systemsPanel = new BacterialSystemsPanel { Visible = false };
             structureTab.AddChild(systemsPanel);
             systemsPanel.Initialize(placeablePartSelectionElements, AddSystem, RemoveSystem, ModifyOrganelle,
-                ChangeSlider, SystemExpressionLimit, InspectSystem,
+                ChangeSlider, InspectSystem,
                 morphologyPanel, () => ShowPartsPalette(true),
                 endosymbiosisButton.Visible ? OnEndosymbiosisButtonPressed : null,
                 undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
@@ -2869,7 +2869,7 @@ public partial class CellEditorComponent :
             {
                 if (!CanCancelAction && editedMicrobeOrganelles.Contains(item))
                     ShowOrganelleMenu(new[] { item });
-            });
+            }, InspectSystem, ModifyOrganelle, ChangeSlider);
         }
     }
 
@@ -2885,36 +2885,19 @@ public partial class CellEditorComponent :
             palette.ScrollVertical = 0;
     }
 
-    private float SystemExpressionLimit(OrganelleTemplate system)
-    {
-        float limit = BacterialExpression.Maximum;
-        if (!Editor.FreeBuilding && Editor.EditedBaseSpecies is MicrobeSpecies parent)
-            limit = BacterialExpression.NextMaximum(BacterialExpression.InheritedLevel(parent, system));
-
-        return BacterialExpression.Snap(system.Definition, limit);
-    }
-
-    private void ChangeSlider(OrganelleTemplate system, OrganelleSlider? slider, int level, bool preview)
+    private void ChangeSlider(OrganelleTemplate system, OrganelleSlider slider, int level, bool preview)
     {
         if (!preview)
             EndOrganelleUpgradeCostPreview();
 
-        if (!EditingSystems || CanCancelAction ||
-            !editedMicrobeOrganelles.Contains(system))
+        if (CanCancelAction || !editedMicrobeOrganelles.Contains(system))
         {
             return;
         }
 
         var previous = system.ModifiableUpgrades ?? new OrganelleUpgrades();
         var next = previous.Clone();
-        if (slider != null && slider.Effect != OrganelleSlider.Kind.Expression)
-        {
-            next.SetSlider(slider, level);
-        }
-        else
-        {
-            next.Expression = Math.Min(slider?.Factor(level) ?? level / 100.0f, SystemExpressionLimit(system));
-        }
+        next.SetSlider(slider, level);
 
         if (!preview && next.Equals(previous))
             return;
@@ -2957,24 +2940,12 @@ public partial class CellEditorComponent :
         if (action == null)
             return;
 
-        // Eukaryotes use physical organelles. Record normalization in the same edit so undo restores
-        // expression, upgrades and the bacterial preview together.
+        // Eukaryotes use physical organelles. Repack them in the same edit and retain their settings.
         if (ReferenceEquals(definition, nucleus))
         {
             var transition = new List<EditorAction> { action };
             foreach (var (system, position) in BacterialSystemLayout.NucleusMoves(editedMicrobeOrganelles, addition))
                 transition.Add(CreateOrganelleMoveAction(system, position, system.Orientation));
-
-            foreach (var system in editedMicrobeOrganelles)
-            {
-                if (system.ModifiableUpgrades is not { } old || (old.Expression == 1 && old.SliderLevels == null))
-                    continue;
-
-                var normalized = old.Clone();
-                normalized.CopySliders(null);
-                transition.Add(new SingleEditorAction<OrganelleUpgradeActionData>(DoOrganelleUpgradeAction,
-                    UndoOrganelleUpgradeAction, new OrganelleUpgradeActionData(old, normalized, system)));
-            }
 
             action = new CombinedEditorAction(transition);
         }

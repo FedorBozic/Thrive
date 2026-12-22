@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ("Default", "IronRich", "SulfurRich", "SulfurAdapted", "SulfurLate", "IronAdapted", "FullSearch",
              "NoUptake", "GlucoseFade", "FadeNoUptake", "NoHydrolysis", "FadeNoHydrolysis",
              "NoPlume", "NoThermosynthesis", "PondOrigin", "SunlitOrigin", "SunlitNoIron", "SunlitForager",
-             "SunlitPump", "SunlitRedox", "SunlitRedoxHigh", "Calibration")
+             "SunlitPump", "SunlitRedox", "Calibration")
 
 
 def publish(path, content):

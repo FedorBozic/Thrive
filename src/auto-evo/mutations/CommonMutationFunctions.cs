@@ -132,17 +132,19 @@ public static class CommonMutationFunctions
     public static bool TryAdjustExpression(MicrobeSpecies parent, int index, float delta, double mp, out Mutant mutant)
     {
         mutant = default;
-        float previous = parent.Organelles[index].Upgrades?.Expression ?? 1;
-        float level = Math.Min(BacterialExpression.Clamp(previous + delta), BacterialExpression.NextMaximum(previous));
-        var definition = parent.Organelles[index].Definition;
-        level = BacterialExpression.Snap(definition, level);
-        double cost = BacterialExpression.Cost(previous, level, definition);
-        if (level == previous || cost > mp)
+        var system = parent.Organelles[index];
+        if (system.Definition.ExpressionSlider is not { } slider)
+            return false;
+
+        int previous = slider.Level(system.Upgrades);
+        int next = (int)Math.Clamp(previous + Math.Round(delta / slider.PerLevel), slider.Min, slider.Max);
+        double cost = slider.Cost(previous, next);
+        if (next == previous || cost > mp)
             return false;
 
         var candidate = parent.Clone(true);
         var upgrades = candidate.Organelles[index].ModifiableUpgrades ??= new OrganelleUpgrades();
-        upgrades.Expression = level;
+        upgrades.SetSlider(slider, next);
         mutant = new Mutant(candidate, mp - cost);
         return true;
     }
@@ -198,17 +200,7 @@ public static class CommonMutationFunctions
 
         // If the new species is eukaryotic, mark this as such.
         if (ReferenceEquals(organelle, Nucleus))
-        {
-            foreach (var system in newSpecies.Organelles)
-            {
-                if (system.ModifiableUpgrades != null)
-                {
-                    system.ModifiableUpgrades.CopySliders(null);
-                }
-            }
-
             newSpecies.IsBacteria = false;
-        }
 
         return true;
     }

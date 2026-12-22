@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 02:51+0100\n"
+"POT-Creation-Date: 2026-12-22 03:28+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -503,26 +503,14 @@ msgstr "Protein allocation"
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr "These shares add up to 100%. Growth proteins help the cell divide sooner. Transporters collect compounds from the water. Both leave fewer proteins for metabolism. Multipliers show rates relative to a standard cell."
 
-msgid "BACTERIAL_GENERATION_LIMIT"
-msgstr "Protein limit this generation  ×{0}"
-
 msgid "BACTERIAL_GROWTH"
 msgstr "Cell growth"
-
-msgid "BACTERIAL_INVESTMENT"
-msgstr "Protein use  ×{0}"
-
-msgid "BACTERIAL_MAXIMUM"
-msgstr "Maximum protein use  ×{0}"
 
 msgid "BACTERIAL_METABOLISM"
 msgstr "Metabolism"
 
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr "Morphology"
-
-msgid "BACTERIAL_OUTPUT"
-msgstr "Activity  ×{0}"
 
 msgid "BACTERIAL_STORAGE_POOLS"
 msgstr "({0} amol dissolved + {1} amol in reserve)"
@@ -536,7 +524,7 @@ msgstr ""
 "Each limit applies when the cell can use or absorb the compound."
 
 msgid "BACTERIAL_SYSTEMS_HELP"
-msgstr "Slide right to build more machinery. At ×1, a system uses the standard amount of protein. Exceeding capacity slows the cell. Slider prices are per step."
+msgstr "Drag a ring to adjust a setting. Hover for the MP cost per step. More expression uses more protein, membrane and cytoplasm. Exceeding capacity slows the cell."
 
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr "Systems"
@@ -11602,6 +11590,18 @@ msgstr "Zoom in"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom out"
+
+#~ msgid "BACTERIAL_GENERATION_LIMIT"
+#~ msgstr "Protein limit this generation  ×{0}"
+
+#~ msgid "BACTERIAL_INVESTMENT"
+#~ msgstr "Protein use  ×{0}"
+
+#~ msgid "BACTERIAL_MAXIMUM"
+#~ msgstr "Maximum protein use  ×{0}"
+
+#~ msgid "BACTERIAL_OUTPUT"
+#~ msgstr "Activity  ×{0}"
 
 #~ msgid "BACTERIAL_AFFINITY"
 #~ msgstr "High affinity  {0}/4"

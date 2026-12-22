@@ -139,7 +139,7 @@ public class MovementComponent : IOrganelleComponent
         lastUsed = true;
 
         var requiredEnergy = (Constants.FLAGELLA_ENERGY_COST + Constants.FLAGELLA_MAX_UPGRADE_ATP_USAGE
-            * flagellumLength) * elapsed * energyCostMultiplier * (parentOrganelle.Upgrades?.Expression ?? 1);
+            * flagellumLength) * elapsed * energyCostMultiplier;
         var availableEnergy = compounds.TakeCompound(Compound.ATP, requiredEnergy, "MOVEMENT", true);
 
         if (availableEnergy < requiredEnergy)
@@ -156,7 +156,6 @@ public class MovementComponent : IOrganelleComponent
 
         var baseForce = Constants.FLAGELLA_BASE_FORCE + Constants.FLAGELLA_MAX_UPGRADE_FORCE * flagellumLength;
 
-        baseForce *= BacterialExpression.Output(parentOrganelle.Upgrades);
         if (isBacteria)
             return baseForce * forceMagnitude * totalSpecializationBonus;
 

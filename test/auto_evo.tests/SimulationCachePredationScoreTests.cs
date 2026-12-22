@@ -37,7 +37,6 @@ public class SimulationCachePredationScoreTests
     {
         var original = CreateMicrobe(64, "SharedID", "single", "cytoplasm");
         var variant = original.Clone(true);
-        variant.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 };
         variant.Morphology = new MorphologySettings(40, 0, 0, 100);
         variant.OnAttemptedInAutoEvo(true, false);
 
@@ -48,11 +47,10 @@ public class SimulationCachePredationScoreTests
         AssertBits(cache.GetNominalStorageCapacity(variant), variant.NominalStorageCapacity);
         AssertBits(cache.GetRotationSpeedForSpecies(variant), CreateCache().GetRotationSpeedForSpecies(variant));
 
-        variant.Organelles[0].ModifiableUpgrades!.Expression = 3;
+        variant.Morphology = variant.Morphology with { Elongation = 60 };
         variant.OnAttemptedInAutoEvo(true, false);
         AssertBits(cache.GetNominalStorageCapacity(variant), variant.NominalStorageCapacity);
 
-        variant.Organelles[0].ModifiableUpgrades!.Expression = 1;
         variant.Morphology = default;
         cache.Clear();
         AssertBits(cache.GetNominalStorageCapacity(variant), original.NominalStorageCapacity);

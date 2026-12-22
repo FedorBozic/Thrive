@@ -56,7 +56,8 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         IReadOnlyPositionedOrganelle system, float volume, OrganelleTemplate? preview, float previewLevel)
     {
         var demand = Demand(system.Definition, volume);
-        float expression = ReferenceEquals(system, preview) ? previewLevel : system.Upgrades?.Expression ?? 1;
+        float expression = ReferenceEquals(system, preview) ? previewLevel :
+            BacterialExpression.Investment(system.Definition, system.Upgrades);
         return (demand.Interior * expression, demand.Surface * expression, demand.Enzymes * expression);
     }
 
