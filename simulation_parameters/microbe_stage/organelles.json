@@ -434,6 +434,33 @@
     "Processes": {
       "acetogenesis": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 40,
+        "Default": 10,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "acetogenesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 0,
+        "Max": 10,
+        "Default": 5,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "acetogenesis",
+        "Effect": "Yield",
+        "Output": "glucose",
+        "PerLevel": 0.01
+      }
+    },
     "Components": {
       "Storage": {
         "Capacity": 0.25

@@ -137,7 +137,7 @@ internal static class EvolutionTelemetry
                 {
                     o.Definition.InternalName,
                     Expression = o.Upgrades?.Expression ?? 1,
-                    Protein = o.Upgrades?.Protein ?? default,
+                    Sliders = o.Upgrades?.SliderLevels,
                     Pathways = ProcessSystem.GetOrganelleProcesses(o).Select(p => new
                     {
                         p.Process.InternalName,

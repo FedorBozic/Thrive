@@ -134,8 +134,10 @@ public static class CommonMutationFunctions
         mutant = default;
         float previous = parent.Organelles[index].Upgrades?.Expression ?? 1;
         float level = Math.Min(BacterialExpression.Clamp(previous + delta), BacterialExpression.NextMaximum(previous));
-        double cost = BacterialExpression.Cost(previous, level);
-        if (cost <= 0 || cost > mp)
+        var definition = parent.Organelles[index].Definition;
+        level = BacterialExpression.Snap(definition, level);
+        double cost = BacterialExpression.Cost(previous, level, definition);
+        if (level == previous || cost > mp)
             return false;
 
         var candidate = parent.Clone(true);
@@ -201,8 +203,7 @@ public static class CommonMutationFunctions
             {
                 if (system.ModifiableUpgrades != null)
                 {
-                    system.ModifiableUpgrades.Expression = 1;
-                    system.ModifiableUpgrades.Protein = default;
+                    system.ModifiableUpgrades.CopySliders(null);
                 }
             }
 

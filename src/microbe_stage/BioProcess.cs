@@ -52,6 +52,10 @@ public class BioProcess : RegistryType
     private Dictionary<Compound, float>? outputsRaw;
 #pragma warning restore 169,649
 
+    // Yield levels are compiled once alongside the registered recipe. Each uses the same flow
+    // name but a distinct process ID, so caches and merged process lists keep the yields separate.
+    private List<BioProcess>? variants;
+
     [JsonIgnore]
     public override ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.BioProcess;
 
@@ -65,7 +69,10 @@ public class BioProcess : RegistryType
     ///   If present, supplies the stored material rates. Raw entries retain environmental controls
     ///   and non-molecular gameplay units. Both paths populate the same resolved inputs and outputs.
     /// </summary>
-    public ReactionStoichiometry? Stoichiometry { get; init; }
+    [JsonProperty]
+    public ReactionStoichiometry? Stoichiometry { get; private set; }
+
+    internal int VariantIndex { get; private set; }
 
     internal ProcessModifierLinks ModifierLinks { get; private set; }
 
@@ -134,10 +141,36 @@ public class BioProcess : RegistryType
     public override void ApplyTranslations()
     {
         TranslationHelper.ApplyTranslations(this);
+        if (variants != null)
+        {
+            foreach (var variant in variants)
+                variant.ApplyTranslations();
+        }
     }
 
     public override string ToString()
     {
         return Name;
+    }
+
+    internal BioProcess GetVariant(int index)
+    {
+        return index == 0 ? this : variants![index - 1];
+    }
+
+    internal BioProcess CreateYieldVariant(SimulationParameters parameters, Compound output, double delta)
+    {
+        if (delta == 0)
+            return this;
+
+        var variant = (BioProcess)MemberwiseClone();
+        variant.variants = null;
+        variant.Inputs = new();
+        variant.Outputs = new();
+        variant.Stoichiometry = Stoichiometry!.WithYield(InternalName, output, delta);
+        variant.Resolve(parameters);
+        (variants ??= new()).Add(variant);
+        variant.VariantIndex = variants.Count;
+        return variant;
     }
 }

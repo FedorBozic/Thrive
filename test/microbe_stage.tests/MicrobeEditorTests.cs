@@ -9,6 +9,43 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeEditorTests
 {
+    [TestCase]
+    public void UndoAndRedoKeepPathwaySliderCostsIndependent()
+    {
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1092, "Edit", "single", "cytoplasm", "acetogenesis");
+        var system = species.Organelles[1];
+        var expression = system.Definition.Sliders["expression"];
+        var efficiency = system.Definition.Sliders["energyEfficiency"];
+        var edits = new MicrobeEditsFacade(species);
+        var history = new EditorActionHistory<EditorAction>();
+        var comparer = new MicrobeSpeciesComparer();
+        var initial = new OrganelleUpgrades();
+        var expressed = initial.Clone();
+        expressed.SetSlider(expression, 12);
+        var improved = expressed.Clone();
+        improved.SetSlider(efficiency, 7);
+        history.AddAction(new SingleEditorAction<OrganelleUpgradeActionData>(_ => { }, _ => { },
+            new OrganelleUpgradeActionData(initial, expressed, system)));
+        history.AddAction(new SingleEditorAction<OrganelleUpgradeActionData>(_ => { }, _ => { },
+            new OrganelleUpgradeActionData(expressed, improved, system)));
+        AssertThat(Cost()).IsEqual(42.0);
+        AssertThat(history.Undo()).IsTrue();
+        AssertThat(Cost()).IsEqual(2.0);
+        AssertThat(history.Undo()).IsTrue();
+        AssertThat(Cost()).IsEqual(0.0);
+        AssertThat(history.Redo()).IsTrue();
+        AssertThat(history.Redo()).IsTrue();
+        AssertThat(Cost()).IsEqual(42.0);
+
+        double Cost()
+        {
+            var actions = new List<EditorCombinableActionData>();
+            history.GetPerformedActionData(actions);
+            edits.SetActiveActions(actions);
+            return comparer.Compare(species, edits, Constants.MAX_SINGLE_EDIT_MP_COST);
+        }
+    }
+
     [TestCase("photoferrotrophy", Compound.Iron)]
     [TestCase("sulfidePhototrophy", Compound.Hydrogensulfide)]
     public void PatchChecklistMatchesBothUnlockEvaluators(string name, Compound donor)

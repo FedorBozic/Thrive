@@ -454,11 +454,13 @@ public class MarineChemistryTests
         }
     }
 
-    [TestCase(113, 200, 0.42f, "reference", null)]
-    [TestCase(113, 200, 0.42f, "founders", "SiblingWon")]
-    [TestCase(122, 100, 0.42f, "founders", null)]
-    [TestCase(101, 100, 0.38f, "founders", "SiblingWon")]
-    [TestCase(102, 25, 0.42f, "founders", null)]
+    // Linear expression needs higher investment for comparable glycolysis. Seed 101 also needs a larger
+    // donor for the provisional winner to fall below its quarter-share threshold and trigger the retry.
+    [TestCase(113, 200, 0.59f, "reference", null)]
+    [TestCase(113, 200, 0.59f, "founders", "SiblingWon")]
+    [TestCase(122, 100, 0.59f, "founders", null)]
+    [TestCase(101, 150, 0.56f, "founders", "SiblingWon")]
+    [TestCase(102, 25, 0.59f, "founders", null)]
     public void RestoredDonorCannotAlsoFundAPumpWhenItsSiblingWins(int worldSeed, int density, float expression,
         string treatment, string? decision)
     {

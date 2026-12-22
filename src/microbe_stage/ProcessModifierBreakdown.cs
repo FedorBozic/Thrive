@@ -1,15 +1,7 @@
 ﻿/// <summary>
-///   Capacity is already included in an expressed TweakedProcess.Rate. Only Speed applies after merging.
-///   These factors exclude ambient resources, tolerance, regulation and inventory limits.
+///   Cell-wide tolerance responses and ambient input factor, before inventory constraints.
 /// </summary>
-public readonly record struct ProcessModifierBreakdown(float Capacity, float Speed);
-
-/// <summary>
-///   Unmerged system factors, the cell-wide tolerance response and the combined ambient input factor.
-///   Inventory and patch allocation are handled separately at the point where their supplies are known.
-/// </summary>
-public readonly record struct EnvironmentalProcessBreakdown(ProcessModifierBreakdown System,
-    ResolvedMicrobeTolerances Cell, float Ambient);
+public readonly record struct ProcessModifierBreakdown(ResolvedMicrobeTolerances Cell, float Ambient);
 
 /// <summary>
 ///   One evaluated effect. Input is the trait, score or available amount. For substrate effects the compound
@@ -29,8 +21,3 @@ public readonly record struct ProcessModifierEffect(ProcessModifierDefinition De
 /// </summary>
 internal readonly record struct ProcessModifierLinks(bool LightAntenna, bool DissolvedIron, bool PumpTransport,
     bool HydrogenSupply, bool OxygenInhibition);
-
-/// <summary>
-///   External conditions sampled by one protein profile during a simulation step.
-/// </summary>
-internal readonly record struct ProteinConditions(float Supply, float Temperature, float Ph);

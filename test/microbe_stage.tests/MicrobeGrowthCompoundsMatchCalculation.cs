@@ -29,7 +29,7 @@ public class MicrobeGrowthCompoundsMatchCalculation
         float baseline = ProcessSystem.GetOrganelleProcesses(system)[0].Rate;
         system.ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 };
         Assertions.AssertThat(ProcessSystem.GetOrganelleProcesses(system)[0].Rate)
-            .IsEqualApprox(baseline * 4 / 3, 0.0001f);
+            .IsEqualApprox(baseline * 2, 0.0001f);
         species.Morphology = new MorphologySettings(0, 0, 0, -50, 5, 10);
         species.OnEdited();
         var budget = species.Physiology;
@@ -41,7 +41,7 @@ public class MicrobeGrowthCompoundsMatchCalculation
         var processes = cell.Get<BioProcesses>().ActiveProcesses!;
         var glucose = processes.FindAll(p => p.Process.InternalName.StartsWith("glycolysis", StringComparison.Ordinal));
         Assertions.AssertThat(glucose.Count).IsEqual(1);
-        Assertions.AssertThat(glucose[0].Rate).IsEqualApprox(baseline * 0.5f * 4 / 3, 0.0001f);
+        Assertions.AssertThat(glucose[0].Rate).IsEqualApprox(baseline * 0.5f * 2, 0.0001f);
         Assertions.AssertThat(glucose[0].Rate).IsEqual(ProcessSystem.GetOrganelleProcesses(system)[0].Rate);
         Assertions.AssertThat(cell.Get<CompoundStorage>().Compounds.NominalCapacity)
             .IsEqualApprox(species.NominalStorageCapacity, 0.0001f);

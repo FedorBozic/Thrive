@@ -13,90 +13,42 @@ using static GdUnit4.Assertions;
 public class ProcessModifierTests
 {
     [TestCase]
-    public void CapacityAppliesBeforeMergingAndProteinSpeedAppliesOnce()
+    public void ExpressionAndEfficiencyHaveSeparateCostsAndEffects()
     {
-        var parameters = SimulationParameters.Instance;
-        var process = parameters.GetBioProcess("glycolysis");
-        var biome = parameters.GetBiome("aavolcanic_vent").Conditions;
-        var protein = new ProteinAdaptation(4, -2, 3, 25, 7);
-        var first = new OrganelleUpgrades { Expression = 2.17f, Protein = protein };
-        var second = new OrganelleUpgrades { Expression = 0.45f, Protein = protein };
-        var effects = new List<ProcessModifierEffect>();
-        var breakdown = parameters.ProcessModifiers.GetBreakdown(first, process, biome, effects);
-
-        AssertThat(effects.Count).IsEqual(4);
-        AssertThat(effects[0].Input).IsEqual(first.Expression);
-        AssertThat(effects[1].Multiplier).IsEqual(protein.Catalysis);
-        AssertThat(effects[2].Input).IsEqual((float)protein.Bias);
-        AssertThat(effects[3].Input).IsEqual((float)protein.Local);
-        AssertThat(effects[0].Multiplier).IsEqual(breakdown.Capacity);
-        AssertThat(effects[1].Multiplier * effects[2].Multiplier * effects[3].Multiplier).IsEqual(breakdown.Speed);
-        AssertThat(breakdown.Speed).IsEqual(protein.Factor(process, biome));
-
-        var other = parameters.ProcessModifiers.GetBreakdown(second, process, biome, effects);
-        AssertThat(effects.Count).IsEqual(4);
-        const float baseRate = 1.31f;
-        const float modifier = 0.73f;
-        var merged = new List<TweakedProcess>();
-        var source = new List<TweakedProcess> { new(process, baseRate) };
-        ProcessSystem.MergeProcessLists(merged, first.GetExpressedProcesses(source));
-        ProcessSystem.MergeProcessLists(merged, second.GetExpressedProcesses(source));
-        AssertThat(merged.Count).IsEqual(1);
-        float capacity = baseRate * breakdown.Capacity + baseRate * other.Capacity;
-        AssertThat(merged[0].Rate).IsEqual(capacity);
-        var speed = ProcessSystem.CalculateProcessMaximumSpeed(merged[0], modifier, biome,
-            CompoundAmountType.Current, false);
-        AssertThat(speed.CurrentSpeed).IsEqual(capacity * modifier * breakdown.Speed);
-    }
-
-    [TestCase]
-    public void NeutralRowsAreAvailableWithTranslatedMetadata()
-    {
-        var parameters = SimulationParameters.Instance;
-        var process = parameters.GetBioProcess("respiration");
-        var biome = parameters.GetBiome("default").Conditions;
-        var effects = new List<ProcessModifierEffect>();
-        var result = parameters.ProcessModifiers.GetBreakdown(null, process, biome, effects);
-        AssertThat(result.Capacity).IsEqual(1.0f);
-        AssertThat(result.Speed).IsEqual(1.0f);
-        AssertThat(effects.Count).IsEqual(4);
-        foreach (var effect in effects)
-        {
-            AssertThat(effect.Visible).IsFalse();
-            var definition = effect.Definition;
-            AssertThat(parameters.ProcessModifiers.Definitions[definition.InternalName] == definition).IsTrue();
-            AssertThat(definition.Name.Contains('_')).IsFalse();
-            AssertThat(definition.Description.Contains('_')).IsFalse();
-        }
-    }
-
-    [TestCase(0.1f, 5.0f, 0.1f)]
-    [TestCase(0.9f, 0.5f, 0.05f)]
-    [TestCase(0.9f, -1.0f, 0.0f)]
-    public void ProteinUsesLimitingAmbientOrCloudSupply(float oxygen, float glucose, float supply)
-    {
-        var process = SimulationParameters.Instance.GetBioProcess("respiration");
-        var compounds = new Dictionary<Compound, BiomeCompoundProperties>
-        {
-            [Compound.Oxygen] = new() { Ambient = oxygen },
-            [Compound.Glucose] = new() { Amount = glucose, Density = 0.5f },
-            [Compound.Temperature] = new() { Ambient = 14 },
-        };
-        var biome = new BiomeConditions(compounds, null, null, null, null) { Ph = 6.1f };
-        var protein = new ProteinAdaptation(3, -4, 2, 25, 8);
-        AssertThat(protein.Factor(process, biome)).IsEqual(protein.Performance(supply, 14, 6.1f));
-    }
-
-    [TestCase]
-    public void MissingExternalSubstratesUseTheCrossover()
-    {
-        var process = SimulationParameters.Instance.GetBioProcess("respiration");
-        var biome = new BiomeConditions([], null, null, null, null);
-        for (int bias = -4; bias <= 4; ++bias)
-        {
-            var protein = new ProteinAdaptation(3, bias, 2, 25, 8);
-            AssertThat(protein.Factor(process, biome)).IsEqual(protein.Performance(8.0f / 7, 20, 7));
-        }
+        var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
+        var system = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        var expression = definition.Sliders["expression"];
+        var efficiency = definition.Sliders["energyEfficiency"];
+        var initial = ProcessSystem.GetOrganelleProcesses(system)[0];
+        var demand = BacterialPhysiology.SystemDemand(system, 1, null, 1);
+        var upgrades = system.ModifiableUpgrades = new OrganelleUpgrades();
+        AssertThat(expression.Level(null)).IsEqual(10);
+        AssertThat(efficiency.Level(null)).IsEqual(5);
+        upgrades.SetSlider(expression, 15);
+        var expressed = BacterialPhysiology.SystemDemand(system, 1, null, 1);
+        AssertThat(expressed.Interior).IsEqual(demand.Interior * 1.5f);
+        AssertThat(expressed.Surface).IsEqual(demand.Surface * 1.5f);
+        AssertThat(expressed.Enzymes).IsEqual(demand.Enzymes * 1.5f);
+        AssertThat(BacterialExpression.SliderCost(definition, null, upgrades)).IsEqual(5.0);
+        AssertThat(BacterialExpression.SliderCost(definition, upgrades, null)).IsEqual(2.5);
+        var before = upgrades.Clone();
+        var active = ProcessSystem.GetOrganelleProcesses(system)[0];
+        AssertThat(active.Rate).IsEqual(initial.Rate * 1.5f);
+        upgrades.SetSlider(efficiency, 6);
+        var improved = ProcessSystem.GetOrganelleProcesses(system)[0];
+        AssertThat(improved.Rate).IsEqual(active.Rate);
+        AssertThat(BacterialPhysiology.SystemDemand(system, 1, null, 1) == expressed).IsTrue();
+        AssertThat(BacterialExpression.SliderCost(definition, before, upgrades)).IsEqual(20.0);
+        AssertThat(BacterialExpression.SliderCost(definition, upgrades, before)).IsEqual(15.0);
+        AssertThat(efficiency.Level(before)).IsEqual(5);
+        AssertThat(improved.Process.Stoichiometry!.Outputs[Compound.Glucose]).IsEqual(0.96);
+        AssertThat(initial.Process.Stoichiometry!.Outputs[Compound.Glucose]).IsEqual(0.95);
+        upgrades.SetSlider(efficiency, 100);
+        AssertThat(efficiency.Level(upgrades)).IsEqual(efficiency.Max);
+        upgrades.SetSlider(efficiency, -100);
+        AssertThat(efficiency.Level(upgrades)).IsEqual(efficiency.Min);
+        upgrades.SetSlider(efficiency, efficiency.Default);
+        AssertThat(upgrades.Equals(before)).IsTrue();
     }
 
     [TestCase]
@@ -138,16 +90,14 @@ public class ProcessModifierTests
             [Compound.Iron] = new() { Amount = 4, Density = 0.5f },
         }, null, null, null, null) { Chunks = new Dictionary<string, ChunkConfiguration>() };
         var scores = new ToleranceResult { TemperatureScore = 0.6, PressureScore = 1.01, OxygenScore = 1, UVScore = 1 };
-        var protein = new ProteinAdaptation(3, -2, 1, 20, 7);
-        var upgrades = new OrganelleUpgrades { Expression = 2, Protein = protein };
         var effects = new List<ProcessModifierEffect>();
-        var result = modifiers.GetBreakdown(upgrades, process, biome, scores, CompoundAmountType.Current, effects);
-        var active = new TweakedProcess(process, result.System.Capacity) { Protein = protein };
+        var result = modifiers.GetBreakdown(process, biome, scores, CompoundAmountType.Current, effects);
+        var active = new TweakedProcess(process, 2);
         var prediction = ProcessSystem.CalculateProcessMaximumSpeed(active, result.Cell.ProcessSpeedModifier, biome,
             CompoundAmountType.Current, false);
         AssertThat(prediction.CurrentSpeed > 0).IsTrue();
         AssertThat(prediction.CurrentSpeed).IsEqual(result.Ambient *
-            (active.Rate * result.Cell.ProcessSpeedModifier * result.System.Speed));
+            (active.Rate * result.Cell.ProcessSpeedModifier));
         AssertThat(effects.FindAll(e => e.Definition.InternalName == "pigmentEfficiency").Count).IsEqual(1);
         var light = effects.FindAll(e => e.Definition.InternalName == "lightAntenna");
         AssertThat(light.Count).IsEqual(1);
@@ -194,18 +144,15 @@ public class ProcessModifierTests
         var parameters = SimulationParameters.Instance;
         var process = parameters.GetBioProcess("bacterial_photoferrotrophy");
         var biome = parameters.GetBiome("default").Conditions;
-        var protein = new ProteinAdaptation(4, 3, 2, 25, 8);
-        var upgrades = new OrganelleUpgrades { Expression = 2.4f, Protein = protein };
         var effects = new List<ProcessModifierEffect>(24);
         var scores = new ToleranceResult { TemperatureScore = 0.91, PressureScore = 1.1, OxygenScore = 1, UVScore = 1 };
         var modifiers = parameters.ProcessModifiers;
         const CompoundAmountType point = CompoundAmountType.Current;
-        float total = modifiers.GetBreakdown(upgrades, process, biome, scores, point, effects).System.Speed;
+        float total = modifiers.GetBreakdown(process, biome, scores, point, effects).Cell.ProcessSpeedModifier;
         long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 1000; ++i)
         {
-            total += protein.Factor(process, biome);
-            total += modifiers.GetBreakdown(upgrades, process, biome, scores, point, effects).System.Speed;
+            total += modifiers.GetBreakdown(process, biome, scores, point, effects).Cell.ProcessSpeedModifier;
         }
 
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;

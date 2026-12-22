@@ -12,7 +12,7 @@ Checked items have a destination in the new layout. Open items need a follow-up 
 - [x] **Growth and transport allocations** and the remaining metabolic share are also
   under **Protein allocation**.
 - [x] **Installed systems** — expand a row for expression, cost, expression limit, copy
-  selection, protein changes, reaction factors and upgrades where applicable.
+  selection, pathway sliders, reaction factors and upgrades where applicable.
   The red × removes the selected copy. It stays hidden for the bacterial cytoplasm
   anchor and the last remaining system.
 - [x] **Uninstalled systems** — **Add New** lists direct additions with their costs and

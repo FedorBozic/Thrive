@@ -78,7 +78,6 @@ internal static class EvolutionModifierTelemetry
                             s.Definition.Name,
                             s.BaseRate,
                             s.Rate,
-                            Effects = Effects(s.Effects),
                         }),
                         Effects = Effects(p.Effects),
                     }),

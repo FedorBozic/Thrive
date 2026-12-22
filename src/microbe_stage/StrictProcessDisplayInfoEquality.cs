@@ -37,7 +37,7 @@ public class StrictProcessDisplayInfoEquality : IEquatable<StrictProcessDisplayI
         var our = DisplayInfo;
         var theirs = other.DisplayInfo;
 
-        // Different protein profiles can have identical displayed rates, especially at night.
+        // Different yields can have identical displayed rates, especially at night.
         if (Index != other.Index || our.Name != theirs.Name)
             return false;
 

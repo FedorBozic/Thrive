@@ -89,9 +89,7 @@ public class SingleProcessStatistics : IProcessDisplayInfo
     private readonly float keepSnapshotTime;
     private readonly Deque<SingleProcessStatisticsSnapshot> snapshots = new();
 
-    private ProteinConditions proteinConditions;
     private Vector3 lightSpectrum;
-    private bool hasInspectionInputs;
 
     private List<Compound>? limitingCompounds;
 
@@ -176,6 +174,7 @@ public class SingleProcessStatistics : IProcessDisplayInfo
     public IReadOnlyList<Compound>? LimitingCompounds => limitingCompounds;
 
     // Captured with ModifierEffects under the same lock, including steps stopped by an empty input.
+    internal bool HasInspectionInputs { get; private set; }
     internal float InspectedCellSpeed { get; set; }
     internal ProcessModifierEffect InspectedBottleneck { get; set; }
     internal float InspectedATPControl { get; set; }
@@ -186,7 +185,7 @@ public class SingleProcessStatistics : IProcessDisplayInfo
     public void BeginFrame(float delta)
     {
         ModifierEffects?.Clear();
-        hasInspectionInputs = false;
+        HasInspectionInputs = false;
         InspectedBottleneck = default;
 
         // Prepare the next snapshot object to fill
@@ -319,13 +318,12 @@ public class SingleProcessStatistics : IProcessDisplayInfo
         return $"Single process speed {CurrentSpeed} for {Process}";
     }
 
-    internal void SetInspectionInputs(ProteinConditions conditions, Vector3 spectrum, float cellSpeed)
+    internal void SetInspectionInputs(Vector3 spectrum, float cellSpeed)
     {
-        proteinConditions = conditions;
         lightSpectrum = spectrum;
         InspectedCellSpeed = cellSpeed;
         InspectedATPControl = 1;
-        hasInspectionInputs = true;
+        HasInspectionInputs = true;
     }
 
     /// <summary>
@@ -334,12 +332,11 @@ public class SingleProcessStatistics : IProcessDisplayInfo
     /// </summary>
     internal void DescribeLastStep(List<ProcessModifierEffect> effects)
     {
-        if (!hasInspectionInputs)
+        if (!HasInspectionInputs)
             return;
 
         var modifiers = SimulationParameters.Instance.ProcessModifiers;
         var reaction = Process.Process;
-        modifiers.ProteinFactor(Process.Protein, proteinConditions, effects);
         modifiers.Environment.Pigments.Efficiency(reaction.Pigment, lightSpectrum, effects);
         foreach (var (compound, amount) in reaction.Inputs)
         {

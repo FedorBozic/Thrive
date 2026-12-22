@@ -75,7 +75,7 @@ public class BiomeConditions : IBiomeConditions, ICloneable, IArchivable
     public float Pressure { get; set; } = 101325;
 
     /// <summary>
-    ///   Patch water pH used for bacterial protein adaptation. Older patches default to neutral.
+    ///   Patch water pH. Older patches default to neutral.
     /// </summary>
     public float Ph { get; set; } = 7;
 

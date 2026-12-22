@@ -55,6 +55,24 @@ public sealed class ReactionStoichiometry
         ResolveSide(process, parameters, Outputs, process.Outputs);
     }
 
+    // Recover more or less of the same substrate as product. The remainder stays in untracked
+    // products. Check each variant so a slider cannot create carbon or fixed nitrogen.
+    internal ReactionStoichiometry WithYield(string name, Compound output, double delta)
+    {
+        var products = new Dictionary<Compound, double>(Outputs);
+        products[output] += delta;
+        double residual = Carbon(Inputs) - Carbon(products);
+        var result = new ReactionStoichiometry
+        {
+            TurnoverAttomolesPerSecond = TurnoverAttomolesPerSecond,
+            Inputs = Inputs,
+            Outputs = products,
+            ResidualCarbon = Math.Abs(residual) < 1e-10 ? 0 : residual,
+        };
+        result.Check(name);
+        return result;
+    }
+
     private static double Carbon(Dictionary<Compound, double> side)
     {
         // ATP represents energy transfer through a recycled carrier, not a net carbon source.

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
@@ -8,39 +7,18 @@ using ThriveScriptsShared;
 using static ProcessModifierFunctions;
 
 /// <summary>
-///   Binds the shared biological modifiers once. Keep the capacity and speed stages separate so that
-///   cached process rates and predictions use the same arithmetic as live cells.
+///   Binds the shared tolerance and environmental responses once at load time.
 /// </summary>
 public sealed class ProcessModifierRegistry
 {
-    private readonly NormalizedSaturation expression;
-    private readonly SaturatingBonus catalysis;
-    private readonly SubstrateTradeoff substrate;
-    private readonly EnvironmentalOptimum environment;
-
     private ProcessModifierRegistry(Dictionary<string, ProcessModifierDefinition> definitions)
     {
         Definitions = new ReadOnlyDictionary<string, ProcessModifierDefinition>(definitions);
         var bindings = new Bindings(definitions);
 
-        expression = bindings.Bind<NormalizedSaturation>("systemExpression", ProcessModifierSource.Expression,
-            ProcessModifierTarget.SystemOutput);
-        catalysis = bindings.Bind<SaturatingBonus>("proteinCatalysis", ProcessModifierSource.ProteinQuality,
-            ProcessModifierTarget.ProcessSpeed);
-        substrate = bindings.Bind<SubstrateTradeoff>("substrateSpecialisation", ProcessModifierSource.ProteinBias,
-            ProcessModifierTarget.ProcessSpeed);
-        environment = bindings.Bind<EnvironmentalOptimum>("environmentalSpecialisation",
-            ProcessModifierSource.ProteinLocal, ProcessModifierTarget.ProcessSpeed);
-
         Tolerances = new ToleranceModifiers(bindings);
         Environment = new ProcessEnvironmentModifiers(bindings);
         bindings.CheckComplete();
-
-        // Individually finite coefficients can still overflow at an attainable trait level.
-        float maximumSpeed = Catalysis(ProteinAdaptation.MaxQuality) * (1 + substrate.Turnover) *
-            environment.Evaluate(1, 0, 0);
-        if (!float.IsFinite(ExpressionOutput(BacterialExpression.Maximum) * maximumSpeed))
-            throw Invalid("process_modifiers", "Combined modifiers overflow at maximum expression or specialisation");
     }
 
     public IReadOnlyDictionary<string, ProcessModifierDefinition> Definitions { get; }
@@ -89,109 +67,17 @@ public sealed class ProcessModifierRegistry
         }
     }
 
-    public float ExpressionOutput(float level, List<ProcessModifierEffect>? effects = null)
-    {
-        float output = expression.Evaluate(level);
-        effects?.Add(new ProcessModifierEffect(expression.Definition, level, output));
-        return output;
-    }
-
-    public float Catalysis(int quality)
-    {
-        return catalysis.Evaluate(quality);
-    }
-
-    public float Performance(in ProteinAdaptation protein, float supply, float temperature, float ph,
-        List<ProcessModifierEffect>? effects = null)
-    {
-        float quality = Catalysis(protein.Quality);
-        float rate = substrate.Evaluate(protein.Bias / (float)ProteinAdaptation.MaxFocus, supply);
-        float local = environment.Evaluate(protein.Local / (float)ProteinAdaptation.MaxFocus,
-            temperature - protein.Temperature, ph - protein.Ph);
-
-        effects?.Add(new ProcessModifierEffect(catalysis.Definition, protein.Quality, quality));
-        effects?.Add(new ProcessModifierEffect(substrate.Definition, protein.Bias, rate));
-        effects?.Add(new ProcessModifierEffect(environment.Definition, protein.Local, local));
-        return quality * rate * local;
-    }
-
     /// <summary>
-    ///   Replaces the contents of a caller-owned list with the contributions from one system.
-    ///   Use the original upgrades, before merging rates from systems with different expression levels.
+    ///   Replace the effect list with cell and environmental responses. The organelle's sliders
+    ///   are already reflected in the selected recipe and rate.
     /// </summary>
-    public ProcessModifierBreakdown GetBreakdown(IReadOnlyOrganelleUpgrades? upgrades, BioProcess process,
-        IBiomeConditions biome, List<ProcessModifierEffect> effects)
+    public ProcessModifierBreakdown GetBreakdown(BioProcess process, IBiomeConditions biome,
+        in ToleranceResult scores, CompoundAmountType amountType, List<ProcessModifierEffect> effects)
     {
         effects.Clear();
-        float capacity = ExpressionOutput(upgrades?.Expression ?? 1, effects);
-        float speed = ProteinFactor(upgrades?.Protein ?? default, process, biome, effects);
-        return new ProcessModifierBreakdown(capacity, speed);
-    }
-
-    /// <summary>
-    ///   Inspect one unmerged system including whole-cell tolerances, pigment and environmental substrates.
-    ///   The list is replaced. Group the contributions by target so upkeep and health stay separate from speed.
-    /// </summary>
-    public EnvironmentalProcessBreakdown GetBreakdown(IReadOnlyOrganelleUpgrades? upgrades, BioProcess process,
-        IBiomeConditions biome, in ToleranceResult scores, CompoundAmountType amountType,
-        List<ProcessModifierEffect> effects)
-    {
-        var system = GetBreakdown(upgrades, process, biome, effects);
         var cell = Tolerances.Resolve(scores, effects);
         float ambient = Environment.SpeedFactor(process, biome, amountType, effects);
-        return new EnvironmentalProcessBreakdown(system, cell, ambient);
-    }
-
-    internal float ProteinFactor(in ProteinAdaptation protein, BioProcess process, IBiomeConditions biome,
-        List<ProcessModifierEffect>? effects = null)
-    {
-        var conditions = SampleProteinConditions(protein, process, biome);
-        return ProteinFactor(protein, conditions, effects);
-    }
-
-    internal float ProteinFactor(in ProteinAdaptation protein, in ProteinConditions conditions,
-        List<ProcessModifierEffect>? effects)
-    {
-        if (protein.Local == 0 && protein.Bias == 0)
-        {
-            float quality = Catalysis(protein.Quality);
-            effects?.Add(new ProcessModifierEffect(catalysis.Definition, protein.Quality, quality));
-            effects?.Add(new ProcessModifierEffect(substrate.Definition, 0, 1));
-            effects?.Add(new ProcessModifierEffect(environment.Definition, 0, 1));
-            return quality;
-        }
-
-        return Performance(protein, conditions.Supply, conditions.Temperature, conditions.Ph, effects);
-    }
-
-    internal ProteinConditions SampleProteinConditions(in ProteinAdaptation protein, BioProcess process,
-        IBiomeConditions biome)
-    {
-        if (protein.Local == 0 && protein.Bias == 0)
-            return default;
-
-        // Use the limiting external substrate. Cloud amount times density estimates patch
-        // supply. Actual consumption is still constrained by the compounds the cell holds.
-        float supply = float.MaxValue;
-        if (protein.Bias != 0)
-        {
-            foreach (var (input, demand) in process.Inputs)
-            {
-                if (input.ID is Compound.ATP or Compound.Temperature ||
-                    !biome.TryGetCompound(input.ID, CompoundAmountType.Biome, out var available))
-                {
-                    continue;
-                }
-
-                float amount = input.IsEnvironmental ?
-                    available.Ambient / Math.Max(substrate.MinimumDemand, demand) :
-                    available.Density * available.Amount / substrate.CloudScale;
-                supply = Math.Min(supply, Math.Max(0, amount));
-            }
-        }
-
-        return new ProteinConditions(supply == float.MaxValue ? substrate.Crossover : supply,
-            ProteinAdaptation.PatchTemperature(biome), biome.Ph);
+        return new ProcessModifierBreakdown(cell, ambient);
     }
 
     internal ProcessModifierLinks ResolveLinks(BioProcess process)

@@ -60,20 +60,31 @@ public class ProcessSpeedTests
         AssertClose(bag.GetCompoundAmount(Compound.Glucose), 0);
     }
 
-    [TestCase("glycolysis")]
-    [TestCase("chromatophore_photosynthesis")]
-    public void SpecializedProteinAgreesWithLiveProcessSpeed(string name)
+    [TestCase(0, 0.90)]
+    [TestCase(5, 0.95)]
+    [TestCase(10, 1.0)]
+    public void EfficiencyChangesLiveAndPredictedYieldAtConstantInput(int level, double expected)
     {
-        var process = SimulationParameters.Instance.GetBioProcess(name);
+        var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
+        var system = new OrganelleTemplate(definition, new Hex(0, 0), 0);
+        var upgrades = system.ModifiableUpgrades = new OrganelleUpgrades();
+        upgrades.SetSlider(definition.Sliders["energyEfficiency"], level);
+        var active = ProcessSystem.GetOrganelleProcesses(system)[0];
+        var process = active.Process;
+        var recipe = process.Stoichiometry!;
+        AssertThat(recipe.Inputs[Compound.Hydrogen]).IsEqual(12.0);
+        AssertThat(recipe.Inputs[Compound.Carbondioxide]).IsEqual(6.0);
+        AssertThat(recipe.Outputs[Compound.Glucose]).IsEqualApprox(expected, 1e-8);
+        AssertThat(recipe.ResidualCarbon).IsEqualApprox(6 * (1 - expected), 1e-8);
         var biome = CreateBiome(process, 1);
-        var protein = new ProteinAdaptation(3, -2, 3, ProteinAdaptation.PatchTemperature(biome), biome.Ph);
-        var active = new TweakedProcess(process, 1) { Protein = protein };
         var predicted = ProcessSystem.CalculateProcessMaximumSpeed(active, 1, biome, CompoundAmountType.Current, false);
-        var baseline = Run(process, biome, 1, 1, 1);
-        var actual = Run(process, biome, 1, 1, 1, protein: protein);
-        AssertThat(actual.Speed > 0).IsTrue();
-        AssertClose(actual.Speed, baseline.Speed * protein.Factor(process, biome));
+        var actual = Run(process, biome, 1, 1, 1);
+        AssertClose(actual.Speed, 0.5f);
         AssertClose(predicted.CurrentSpeed, actual.Speed);
+        AssertClose(predicted.WritableOutputs[Compound.Glucose], actual.After[Compound.Glucose]);
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        AssertClose(actual.After[Compound.Glucose],
+            (float)glucose.Physical.FromAttomoles(0.5 * expected * recipe.TurnoverAttomolesPerSecond));
     }
 
     [TestCase("glycolysis")]
@@ -489,8 +500,7 @@ public class ProcessSpeedTests
     }
 
     private static RunResult Run(BioProcess process, BiomeConditions biome, float rate, float modifier, float delta,
-        float? glucose = null, float? atpCapacity = null, float manual = 1, float toxin = 0,
-        ProteinAdaptation protein = default)
+        float? glucose = null, float? atpCapacity = null, float manual = 1, float toxin = 0)
     {
         var bag = new CompoundBag(0);
         foreach (var compound in SimulationParameters.Instance.GetAllCompounds().Values)
@@ -506,7 +516,7 @@ public class ProcessSpeedTests
             bag.Compounds[Compound.Glucose] = glucose.Value;
 
         var before = new Dictionary<Compound, float>(bag.Compounds);
-        var tweaked = new TweakedProcess(process, rate) { SpeedMultiplier = manual, Protein = protein };
+        var tweaked = new TweakedProcess(process, rate) { SpeedMultiplier = manual };
         var statistics = RunProcesses(new List<TweakedProcess> { tweaked }, bag, biome, modifier, delta, toxin);
         var speed = statistics.Processes.TryGetValue(tweaked, out var processStatistics) ?
             processStatistics.CurrentSpeed :

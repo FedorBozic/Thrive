@@ -110,7 +110,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
     public static List<TweakedProcess> GetOrganelleProcesses(IReadOnlyPositionedOrganelle organelle)
     {
         var source = GetUnexpressedProcesses(organelle);
-        return organelle.Upgrades is OrganelleUpgrades expressed ? expressed.GetExpressedProcesses(source) : source;
+        return organelle.Upgrades is OrganelleUpgrades expressed ?
+            expressed.GetExpressedProcesses(source, organelle.Definition) : source;
     }
 
     /// <summary>
@@ -142,7 +143,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             int resultCount = result.Count;
             for (int j = 0; j < resultCount; ++j)
             {
-                if (result[j].Process == processKey && result[j].Protein == process.Protein)
+                if (result[j].Process == processKey)
                 {
                     var replacedEntry = result[j];
 
@@ -167,7 +168,6 @@ public partial class ProcessSystem : BaseSystem<World, float>
                         // Add without copying the base rate as that is outdated data we don't want to add to
                         result[j] = new TweakedProcess(processKey, process.Rate)
                         {
-                            Protein = process.Protein,
                             SpeedMultiplier = replacedEntry.SpeedMultiplier,
                             Marked = true,
                         };
@@ -177,7 +177,6 @@ public partial class ProcessSystem : BaseSystem<World, float>
                         // Add to the existing rate. As TweakedProcess is a struct, this doesn't allocate memory
                         result[j] = new TweakedProcess(processKey, process.Rate + replacedEntry.Rate)
                         {
-                            Protein = process.Protein,
                             SpeedMultiplier = replacedEntry.SpeedMultiplier,
                             Marked = true,
                         };
@@ -194,7 +193,6 @@ public partial class ProcessSystem : BaseSystem<World, float>
             // If not found, then create a new result
             result.Add(new TweakedProcess(processKey, process.Rate)
             {
-                Protein = process.Protein,
                 Marked = true,
             });
         }
@@ -713,7 +711,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
     /// <summary>
     ///   Calculates the maximum speed a process can run at in a biome based on the environmental compounds.
     ///   Can be switched between the average, maximum, etc. conditions that occur in the span of an in-game day.
-    ///   An optional effect list receives the protein and substrate factors, excluding the already expressed
+    ///   An optional effect list receives the environmental and substrate factors, excluding the already expressed
     ///   rate and any modifiers supplied by the caller.
     /// </summary>
     /// <remarks>
@@ -790,7 +788,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         result.Efficiency = efficiency;
 
         // Apply capacity and speed together so equal products give identical process information.
-        speedFactor *= process.Rate * speedModifier * process.Protein.Factor(process.Process, biome, effects);
+        speedFactor *= process.Rate * speedModifier;
 
         // Note that we don't consider storage constraints here, so we don't use spaceConstraintModifier calculations
 
@@ -1435,7 +1433,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             var data = process.Process;
             if (data.ModifierLinks.PumpTransport && process.SpeedMultiplier > 0)
             {
-                pumping += process.Rate * process.SpeedMultiplier * process.Protein.Factor(data, biome!) *
+                pumping += process.Rate * process.SpeedMultiplier *
                     CalculateEnvironmentalSpeedFactor(data, biome!, CompoundAmountType.Current);
             }
 
@@ -1445,7 +1443,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
                 continue;
             }
 
-            float rate = process.Rate * process.SpeedMultiplier * process.Protein.Factor(data, biome!);
+            float rate = process.Rate * process.SpeedMultiplier;
             catabolism += output * rate * CalculateEnvironmentalSpeedFactor(data, biome!, CompoundAmountType.Current);
         }
 
@@ -1561,19 +1559,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
         var effects = currentProcessStatistics?.ModifierEffects;
         var modifiers = SimulationParameters.Instance.ProcessModifiers;
         var environment = modifiers.Environment;
-        float proteinFactor;
-        if (currentProcessStatistics != null)
-        {
-            var conditions = modifiers.SampleProteinConditions(process.Protein, processData, biome!);
-            currentProcessStatistics.SetInspectionInputs(conditions, spectrum, overallSpeedModifier);
-            proteinFactor = modifiers.ProteinFactor(process.Protein, conditions, effects);
-        }
-        else
-        {
-            proteinFactor = process.Protein.Factor(processData, biome!);
-        }
-
-        float effectiveRate = process.Rate * overallSpeedModifier * proteinFactor;
+        currentProcessStatistics?.SetInspectionInputs(spectrum, overallSpeedModifier);
+        float effectiveRate = process.Rate * overallSpeedModifier;
 
         float environmentModifier = environment.Pigments.Efficiency(processData.Pigment, spectrum, effects);
         environmentModifier *= environment.InhibitionFactor(processData, biome!, CompoundAmountType.Current, effects);

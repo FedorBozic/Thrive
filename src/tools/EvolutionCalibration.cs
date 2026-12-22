@@ -146,10 +146,6 @@ internal static class EvolutionCalibration
                 foreach (int volume in new[] { 50, 75, 150, 200, 400 })
                     Compare("Volume", $"{volume}%", opening, stock, new Design(Volume: volume));
 
-                Compare("Protein", "Affinity", opening, stock, new Design(Bias: -4));
-                Compare("Protein", "Turnover", opening, stock, new Design(Bias: 4));
-                Compare("Protein", "Catalysis", opening, stock, new Design(Quality: 4));
-
                 foreach (int grazer in new[] { 0, 2, 5, 8 })
                 {
                     foreach (int density in grazer == 0 ? new[] { 0 } : new[] { 200, 5 })
@@ -995,7 +991,6 @@ internal static class EvolutionCalibration
                 ModifiableUpgrades = new OrganelleUpgrades
                 {
                     Expression = level,
-                    Protein = new ProteinAdaptation(design.Quality, design.Bias, 0, 0, 0),
                 },
             });
         }
@@ -1061,6 +1056,6 @@ internal static class EvolutionCalibration
         int Round, float Stock, double Opening, float Energy, float Cost, double Capacity, double Killed,
         double Selected);
 
-    private sealed record Design(int Volume = 100, int Transport = 0, int Quality = 0, int Bias = 0, int Size = 1,
+    private sealed record Design(int Volume = 100, int Transport = 0, int Size = 1,
         bool Compact = false, float IronShare = -1, int Organic = 0, int Hydrolases = 0);
 }

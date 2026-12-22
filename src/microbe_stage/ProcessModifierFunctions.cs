@@ -20,31 +20,6 @@ internal static class ProcessModifierFunctions
             case ProcessModifierFunction.SaturatingBonus:
                 curve = new SaturatingBonus(definition, Read("MaximumBonus"), Read("HalfSaturation"));
                 break;
-            case ProcessModifierFunction.SubstrateTradeoff:
-            {
-                var response = new SubstrateTradeoff(definition, Read("Turnover"), Read("Binding"),
-                    Read("CloudScale"), Read("MinimumDemand"));
-                if (response.Turnover >= response.Binding || response.Binding >= 1 ||
-                    !float.IsFinite(response.Crossover))
-                {
-                    throw Invalid("Expected Turnover < Binding < 1 and a finite crossover");
-                }
-
-                curve = response;
-                break;
-            }
-
-            case ProcessModifierFunction.EnvironmentalOptimum:
-            {
-                var local = new EnvironmentalOptimum(definition, Read("TemperatureWidth"), Read("PhWidth"),
-                    Read("MatchBonus"), Read("SpecialistCost"));
-                if (local.SpecialistCost >= 1 || local.MatchBonus <= local.SpecialistCost)
-                    throw Invalid("Specialist cost must be below one and below the optimum bonus");
-
-                curve = local;
-                break;
-            }
-
             case ProcessModifierFunction.ScoreFloor:
             case ProcessModifierFunction.ScoreWithBonus:
             {
@@ -191,43 +166,9 @@ internal static class ProcessModifierFunctions
     public readonly record struct SaturatingBonus(ProcessModifierDefinition Definition,
         float MaximumBonus, float HalfSaturation)
     {
-        public float Evaluate(float quality)
-        {
-            return 1 + MaximumBonus * quality / (quality + HalfSaturation);
-        }
-
         public double Evaluate(double activity)
         {
             return 1 + MaximumBonus * activity / (activity + HalfSaturation);
-        }
-    }
-
-    public readonly record struct SubstrateTradeoff(ProcessModifierDefinition Definition,
-        float Turnover, float Binding, float CloudScale, float MinimumDemand)
-    {
-        // With no external substrate the two strategies meet at this supply. Round once to float so the
-        // original parameters still give precisely 8.0f / 7.
-        public float Crossover { get; } = (float)((double)Binding / Turnover - 1);
-
-        // Saturating substrate response relative to a generalist. The affinity specialist
-        // reaches saturation earlier but its maximum turnover is lower.
-        public float Evaluate(float focus, float supply)
-        {
-            float turnover = 1 + Turnover * focus;
-            float binding = 1 + Binding * focus;
-            return turnover * (1 + supply) / (binding + supply);
-        }
-    }
-
-    public readonly record struct EnvironmentalOptimum(ProcessModifierDefinition Definition,
-        float TemperatureWidth, float PhWidth, float MatchBonus, float SpecialistCost)
-    {
-        public float Evaluate(float local, float temperatureDifference, float phDifference)
-        {
-            float heat = temperatureDifference / TemperatureWidth;
-            float acidity = phDifference / PhWidth;
-            float match = 1 / (1 + heat * heat + acidity * acidity);
-            return 1 + local * (MatchBonus * match - SpecialistCost);
         }
     }
 }

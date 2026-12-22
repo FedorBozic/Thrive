@@ -12,13 +12,11 @@ using SharedBase.Archive;
 /// </remarks>
 public struct TweakedProcess : IEquatable<TweakedProcess>, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     public readonly BioProcess Process;
 
     public float Rate;
-
-    public ProteinAdaptation Protein;
 
     public float SpeedMultiplier = 1;
 
@@ -62,13 +60,13 @@ public struct TweakedProcess : IEquatable<TweakedProcess>, IArchivable
 
     public static TweakedProcess ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
-        return new TweakedProcess(reader.ReadObject<BioProcess>(), reader.ReadFloat())
+        var process = reader.ReadObject<BioProcess>().GetVariant(reader.ReadInt32());
+        return new TweakedProcess(process, reader.ReadFloat())
         {
             SpeedMultiplier = reader.ReadFloat(),
-            Protein = version >= 2 ? ProteinAdaptation.Read(reader) : default,
         };
     }
 
@@ -80,9 +78,9 @@ public struct TweakedProcess : IEquatable<TweakedProcess>, IArchivable
     public void WriteToArchive(ISArchiveWriter writer)
     {
         writer.WriteObject(Process);
+        writer.Write(Process.VariantIndex);
         writer.Write(Rate);
         writer.Write(SpeedMultiplier);
-        Protein.Write(writer);
     }
 
     public override bool Equals(object? obj)
@@ -100,19 +98,19 @@ public struct TweakedProcess : IEquatable<TweakedProcess>, IArchivable
 
         // This equality check may not be very strict, because otherwise the ProcessPanel breaks! Specifically
         // ProcessStatistics.GetAndMarkUsed doesn't return the correct entry
-        return Protein == other.Protein && Rate == other.Rate && ReferenceEquals(Process, other.Process);
+        return Rate == other.Rate && ReferenceEquals(Process, other.Process);
     }
 
     public TweakedProcess Clone()
     {
-        return new TweakedProcess(Process, Rate) { Protein = Protein };
+        return new TweakedProcess(Process, Rate);
     }
 
     public override int GetHashCode()
     {
         unchecked
         {
-            return Rate.GetHashCode() * 397 ^ Process.GetHashCode() ^ Protein.GetHashCode();
+            return Rate.GetHashCode() * 397 ^ Process.GetHashCode();
         }
     }
 

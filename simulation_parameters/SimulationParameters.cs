@@ -905,6 +905,13 @@ public partial class SimulationParameters : Node
             entry.Value.Resolve(this);
         }
 
+        // Sliders need the resolved molecular inputs, outputs and environmental links.
+        foreach (var organelle in organelles.Values)
+        {
+            foreach (var slider in organelle.Sliders.Values)
+                slider.Resolve(this);
+        }
+
         foreach (var entry in backgrounds)
         {
             entry.Value.Resolve(this);

@@ -67,10 +67,8 @@ public class UpgradeOrganelle : ModifyOrganelleBase
 
         upgradedOrganelle = originalOrganelle.Clone(false);
 
-        upgradedOrganelle.ModifiableUpgrades = new OrganelleUpgrades
-        {
-            Expression = originalOrganelle.Upgrades?.Expression ?? 1,
-        };
+        upgradedOrganelle.ModifiableUpgrades = new OrganelleUpgrades();
+        upgradedOrganelle.ModifiableUpgrades.CopySliders(originalOrganelle.Upgrades);
 
         if (customUpgrade != null)
         {

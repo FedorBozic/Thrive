@@ -164,12 +164,12 @@ The numerical cancellation illustrates the coupling. It does not establish the o
 
 #### Implemented model
 
-1. **One cytoplasm per bacterium.** The systems editor and Auto-Evo can alter its enzyme concentration
-   and protein profile. Removing the cytoplasm is disabled. [Recipes](../simulation_parameters/microbe_stage/bio_processes.json)
+1. **One cytoplasm per bacterium.** The systems editor and Auto-Evo can alter its enzyme
+   concentration. Removing the cytoplasm is disabled. [Recipes](../simulation_parameters/microbe_stage/bio_processes.json)
    mark bundled `glycolysis` as eukaryotic only, including after pigment and toxin overrides.
    Respiration and fermentation remain distinct.
 2. **Capacity and synthesis.** Relative volume `V` approximates active cytoplasm. At expression `e`,
-   `glycolysis_cytoplasm` runs at `V × systemExpression(e)` before environmental and protein effects.
+   `glycolysis_cytoplasm` runs at `V × e` before environmental and whole-cell effects.
    Its enzyme demand is `0.10 × V × e`. The existing crowding, transport and self-supply limits still apply.
    ATP per glucose stays constant. Cytoplasm supplies storage proportional to V, independent of e.
    Cytoplasmic construction costs scale as `V × (1 + e) / 2`. Division pays for daughter machinery
@@ -182,8 +182,8 @@ The numerical cancellation illustrates the coupling. It does not establish the o
 4. **System identity.** [Bacterial systems](../src/microbe_stage/editor/BacterialSystemLayout.cs)
    use the shared organelle records for upgrades, history, rendering and saves. Internal addresses can
    have gaps and give no specialisation bonus. External structures retain attachment points. On acquiring
-   a nucleus, the editor and Auto-Evo connect the physical layout and normalise expression and protein
-   adaptations. The editor includes this in the reversible nucleus action.
+   a nucleus, the editor and Auto-Evo connect the physical layout and reset the pathway sliders
+   to their defaults. The editor includes this in the reversible nucleus action.
 5. **Defer new cytoplasmic upgrades.** A future comparison could trade ATP yield against protein cost.
    [Glycolytic pathway economics](https://pmc.ncbi.nlm.nih.gov/articles/PMC3683749/) supports that trade-off.
    [Bacterial resource allocation](https://pmc.ncbi.nlm.nih.gov/articles/PMC9016100/) motivates coupling
@@ -289,7 +289,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 
 ## Modifier overlap and reachability
 
-[The modifier registry](../simulation_parameters/microbe_stage/process_modifiers.json) contains **27** entries.
+[The modifier registry](../simulation_parameters/microbe_stage/process_modifiers.json) contains **23** entries after the [slider experiment](experimental/systems/metabolism.md#acetogenesis-slider-experiment).
 No two have the same source, target, operation, function and parameters together. Four groups share the
 same target, operation, function and parameters while reading different inputs.
 
@@ -300,10 +300,10 @@ same target, operation, function and parameters while reading different inputs.
 | `oxygenResistanceCost`, `uvResistanceCost` | Same cost curve. Each investment is capped at 0.3 separately, then the costs add. |
 | `biomeSupply`, `selfSupply`, `storedInput`, `outputSpace` | Same availability operation. Predictions select one supply model. Live cells apply the tightest inventory or storage bound. |
 
-**Source and response.** Expression alters capacity before merging. Catalysis, substrate
-preference and local adaptation affect the resulting rate. Whole-cell temperature tolerance and local
-enzyme adaptation can both reward the same habitat. They act at different levels. A cold specialist may
-also be a cold-tolerant cell. Test the two effects independently and together.
+**Source and response.** The original inventory above includes retired entries.
+Expression now sets the source rate directly. The [acetogenesis sliders](process_modifiers.md#organelle-sliders)
+separate the cost of machinery from carbon recovery. The previous catalysis, substrate bias
+and local temperature/pH traits have been retired. Whole-cell tolerance remains active.
 
 **Light.** Pigment yield uses spectrum. The ordinary ambient term uses available light.
 `lightAntenna` replaces the ordinary sunlight response only for photoferrotrophy.
@@ -319,19 +319,13 @@ call the thermal branch of `InputRate` only for environmental inputs. The shippe
 to bypass `thermalResponse`. A direct formula test and a patch heat award cannot demonstrate a runtime curve effect.
 Trace both carriers with a deliberately varied optimum before deciding whether to retire or reconnect it.
 
-**Wild evolution.** [SimulationCache](../src/auto-evo/simulation/SimulationCache.cs) reads the protein factor.
-[Calibration](../src/tools/EvolutionCalibration.cs) supplies preset quality and bias. No ordinary mutation writing
-quality, bias or local protein optimum was found under `src/auto-evo`. Expression changes, pathway acquisition
-and pigment switching have separate routes. Confirm that the trait can arise before interpreting selection on a preset.
+**Wild evolution.** Expression mutations use the configured bounds, inherited limit and MP
+prices. Descendants inherit yield levels. Wild mutations do not yet search that axis.
 
 ## Process modifiers
 
 | Registry ID | In game and target | Science | Auto-Evo | Evidence | Next decision |
 | --- | --- | --- | --- | --- | --- |
-| `systemExpression` | System expression · `SystemOutput` | Open | Trial | E5.1, E9H, Rates | Source capacity before merging. Compare low expression with removal while keeping tolerance bonuses and basal costs visible. |
-| `proteinCatalysis` | Catalytic efficiency · `ProcessSpeed` | Open | Trial | E5.1, Protein | Reaction speed. Recheck whether preset quality remains dominant after acquisition, protein cost and alternative uses of MP. |
-| `substrateSpecialisation` | Substrate specialisation · `ProcessSpeed` | Open | Trial | E5.1, Protein | Affinity versus turnover. Repeat the glucose crossover for iron and sulfide with actual donor limits. |
-| `environmentalSpecialisation` | Temperature and pH specialisation · `ProcessSpeed` | Open | Open | Protein | Local protein optimum. Compare residents and migrants with identical whole-cell tolerance across temperature and pH. |
 | `pigmentEfficiency` | Pigment efficiency · `ProcessSpeed` | Context | Check | Pigment | Spectral yield for every pigmented reaction. Compare coexistence across water colours at equal photon supply. |
 | `ambientSupply` | Ambient supply · `ProcessSpeed` | Context | Shared | E9F, Marine, Rates | Ordinary environmental input ratio. Vary light, CO₂, N₂ and oxygen separately, including excess above the reference. |
 | `thermalResponse` | Thermosynthesis · `ProcessSpeed` | Context | Blocked | Heat, Rates | Heat optimum. Trace a real reaction through the modifier before tuning its curve. Test separately from the patch heat budget. |
@@ -344,7 +338,7 @@ and pigment switching have separate routes. Confirm that the trait can arise bef
 | `selfSupply` | Internal production · `ProcessSpeed` | Open | Check | Supply | Solved internal supply replaces the fallback. Test a mixed producer through day and night without external glucose. |
 | `storedInput` | Stored substrate · `ProcessSpeed` | Open | Live | Live | Inventory limit. Compare time spent substrate-starved with predicted throughput using the same cell. |
 | `outputSpace` | Free storage space · `ProcessSpeed` | Open | Live | Live | Free storage limit. Compare product saturation under equal inputs with and without specialised storage. |
-| `temperatureSpeed` | Temperature tolerance · `ProcessSpeed` | Open | Open | Tolerance | Whole-cell rate. Separate optimal temperature benefits from protein adaptation and thermal work. |
+| `temperatureSpeed` | Temperature tolerance · `ProcessSpeed` | Open | Open | Tolerance | Whole-cell rate. Separate optimal temperature benefits from thermal work. |
 | `temperatureHealth` | Temperature and health · `Health` | Open | Open | Tolerance | Health penalty. Establish whether the health change independently affects selection or only live survival. |
 | `temperatureOsmoregulation` | Temperature and osmoregulation · `Osmoregulation` | Open | Open | Tolerance | Maintenance cost. Measure the added burden with speed and health held fixed. |
 | `pressureSpeed` | Pressure tolerance · `ProcessSpeed` | Open | Open | Tolerance | Whole-cell rate. Test changes across depth with equivalent resources and light. |
@@ -437,7 +431,7 @@ The test names describe coverage in the checkout. The G1 results above refer to 
 - **Live, Supply** — [Live process tests](../test/microbe_stage.tests/ProcessSpeedTests.cs) exercise all three
   innovations and storage. [Self-supply tests](../test/auto_evo.tests/SimulationCacheSelfSupplyTests.cs)
   exercise internal production. [Inspector tests](../test/microbe_stage.tests/ProcessInspectionTests.cs)
-  cover profiles, live capture and patch estimates.
+  cover individual contributions, live capture and patch estimates.
 - **Pigment** — [PhotosynthesisTests](../test/microbe_stage.tests/PhotosynthesisTests.cs) compare spectra
   and mutation back to green. [Mutation choices](../src/auto-evo/selection_pressure/CompoundConversionEfficiencyPressure.cs)
   include red, purple and the default. A pigment choice is different from a new carbon-fixation pathway.

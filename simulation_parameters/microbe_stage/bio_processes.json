@@ -336,8 +336,9 @@
         "hydrogen": 12
       },
       "Outputs": {
-        "glucose": 1
-      }
+        "glucose": 0.95
+      },
+      "ResidualCarbon": 0.3
     },
     "IsMetabolismProcess": true
   },

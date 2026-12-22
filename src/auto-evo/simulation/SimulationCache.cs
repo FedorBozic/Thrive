@@ -496,7 +496,7 @@ public class SimulationCache
                     continue;
                 }
 
-                double speed = process.Rate * process.Protein.Factor(reaction, biome) *
+                double speed = process.Rate *
                     ProcessSystem.CalculateEnvironmentalSpeedFactor(reaction, biome, CompoundAmountType.Average);
                 consumed += input * speed;
                 produced += output * speed;
@@ -554,14 +554,14 @@ public class SimulationCache
             var data = process.Process;
             if (data.ModifierLinks.PumpTransport)
             {
-                pumping += process.Rate * modifier * process.Protein.Factor(data, biome) *
+                pumping += process.Rate * modifier *
                     ProcessSystem.CalculateEnvironmentalSpeedFactor(data, biome, CompoundAmountType.Average);
             }
 
             if (!data.Inputs.ContainsKey(glucose) || !data.Outputs.TryGetValue(atp, out var output))
                 continue;
 
-            float rate = process.Rate * modifier * process.Protein.Factor(data, biome);
+            float rate = process.Rate * modifier;
             capacity += output * rate *
                 ProcessSystem.CalculateEnvironmentalSpeedFactor(data, biome, CompoundAmountType.Average);
         }
@@ -663,10 +663,8 @@ public class SimulationCache
             requireInputs = false;
         }
 
-        // Match the product in ProcessSystem.CalculateProcessMaximumSpeed. Two strains expressing
-        // the same amount of an enzyme can have different affinities in the same patch.
-        var effectiveMultiplier = process.Rate * speedModifier *
-            process.Protein.Factor(process.Process, biomeConditions);
+        // Yield variants have distinct process IDs even when their rates match.
+        var effectiveMultiplier = process.Rate * speedModifier;
 
         // 16 low bits of the key (as process amounts are limited, we save bits on them)
         ulong key = process.Process.ProcessId;

@@ -2,7 +2,7 @@
 
 public interface IReadOnlyOrganelleUpgrades
 {
-    public ProteinAdaptation Protein { get; }
+    public IReadOnlyDictionary<string, int>? SliderLevels { get; }
 
     public float Expression { get; }
 

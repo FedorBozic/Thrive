@@ -314,6 +314,12 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     [JsonIgnore]
     public List<IOrganelleComponentFactory> ComponentFactories => Components.Factories;
 
+    [JsonProperty(Required = Required.DisallowNull)]
+    public Dictionary<string, OrganelleSlider> Sliders { get; init; } = new();
+
+    [JsonIgnore]
+    public OrganelleSlider? ExpressionSlider { get; private set; }
+
     [JsonIgnore]
     public List<TweakedProcess> RunnableProcesses { get; private set; } = null!;
 
@@ -618,6 +624,27 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
             return;
 
         Components.Check(name);
+
+        var yields = new HashSet<string>();
+        foreach (var (id, slider) in Sliders)
+        {
+            if (slider?.Process == null || Processes == null || !Processes.ContainsKey(slider.Process))
+                throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Unknown slider process");
+
+            slider.Check(id);
+            if (slider.Effect == OrganelleSlider.Kind.Expression)
+            {
+                if (ExpressionSlider != null)
+                    throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Duplicate expression");
+
+                ExpressionSlider = slider;
+            }
+
+            if (slider.Effect == OrganelleSlider.Kind.Yield && !yields.Add(slider.Process))
+            {
+                throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Duplicate yield for process");
+            }
+        }
 
         // Components list is now allowed to be empty as some organelles do not need any components
 
@@ -957,6 +984,8 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public override void ApplyTranslations()
     {
         TranslationHelper.ApplyTranslations(this);
+        foreach (var slider in Sliders.Values)
+            slider.ApplyTranslations();
 
         foreach (var availableUpgrade in AvailableUpgrades.Values)
         {

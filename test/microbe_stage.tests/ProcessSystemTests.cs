@@ -19,21 +19,22 @@ public class ProcessSystemTests
     }
 
     [TestCase]
-    public void ActiveProcessesKeepDistinctEnzymeVariants()
+    public void ActiveProcessesKeepDistinctYields()
     {
-        var definition = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
+        var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
         var first = new OrganelleTemplate(definition, new Hex(0, 0), 0);
         var second = new OrganelleTemplate(definition, new Hex(1, 0), 0);
-        var profile = new ProteinAdaptation(2, 1, 0, 0, 0);
-        second.ModifiableUpgrades = new OrganelleUpgrades { Protein = profile };
+        var upgrades = second.ModifiableUpgrades = new OrganelleUpgrades();
+        var slider = definition.Sliders["energyEfficiency"];
+        upgrades.SetSlider(slider, 6);
         List<TweakedProcess>? active = null;
         ProcessSystem.ComputeActiveProcessList([first, second], ref active);
         AssertThat(active).HasSize(2);
-        AssertThat(active[1].Protein == profile).IsTrue();
-        second.ModifiableUpgrades.Protein = default;
+        AssertThat(active[1].Process.ProcessId).IsNotEqual(active[0].Process.ProcessId);
+        upgrades.SetSlider(slider, slider.Default);
         ProcessSystem.ComputeActiveProcessList([first, second], ref active);
         AssertThat(active).HasSize(1);
-        AssertThat(active[0].Protein == default).IsTrue();
+        AssertThat(active[0].Rate).IsEqual(2.0f);
     }
 
     [TestCase]

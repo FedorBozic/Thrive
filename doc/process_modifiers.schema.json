@@ -5,10 +5,6 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "systemExpression",
-    "proteinCatalysis",
-    "substrateSpecialisation",
-    "environmentalSpecialisation",
     "temperatureSpeed",
     "temperatureHealth",
     "temperatureOsmoregulation",
@@ -35,118 +31,6 @@
     "outputSpace"
   ],
   "properties": {
-    "systemExpression": {
-      "$ref": "#/$defs/modifier",
-      "properties": {
-        "Source": {
-          "const": "Expression"
-        },
-        "Target": {
-          "const": "SystemOutput"
-        },
-        "Function": {
-          "const": "NormalizedSaturation"
-        },
-        "Parameters": {
-          "required": [
-            "HalfSaturation"
-          ],
-          "maxProperties": 1
-        },
-        "Operation": {
-          "const": "Multiply"
-        }
-      }
-    },
-    "proteinCatalysis": {
-      "$ref": "#/$defs/modifier",
-      "properties": {
-        "Source": {
-          "const": "ProteinQuality"
-        },
-        "Target": {
-          "const": "ProcessSpeed"
-        },
-        "Function": {
-          "const": "SaturatingBonus"
-        },
-        "Parameters": {
-          "required": [
-            "MaximumBonus",
-            "HalfSaturation"
-          ],
-          "maxProperties": 2
-        },
-        "Operation": {
-          "const": "Multiply"
-        }
-      }
-    },
-    "substrateSpecialisation": {
-      "$ref": "#/$defs/modifier",
-      "properties": {
-        "Source": {
-          "const": "ProteinBias"
-        },
-        "Target": {
-          "const": "ProcessSpeed"
-        },
-        "Function": {
-          "const": "SubstrateTradeoff"
-        },
-        "Parameters": {
-          "required": [
-            "Turnover",
-            "Binding",
-            "CloudScale",
-            "MinimumDemand"
-          ],
-          "maxProperties": 4,
-          "properties": {
-            "Binding": {
-              "exclusiveMaximum": 1
-            },
-            "Turnover": {
-              "exclusiveMaximum": 1
-            }
-          }
-        },
-        "Operation": {
-          "const": "Multiply"
-        }
-      }
-    },
-    "environmentalSpecialisation": {
-      "$ref": "#/$defs/modifier",
-      "properties": {
-        "Source": {
-          "const": "ProteinLocal"
-        },
-        "Target": {
-          "const": "ProcessSpeed"
-        },
-        "Function": {
-          "const": "EnvironmentalOptimum"
-        },
-        "Parameters": {
-          "required": [
-            "TemperatureWidth",
-            "PhWidth",
-            "MatchBonus",
-            "SpecialistCost"
-          ],
-          "maxProperties": 4,
-          "properties": {
-            "SpecialistCost": {
-              "exclusiveMaximum": 1
-            }
-          }
-        },
-        "Operation": {
-          "const": "Multiply"
-        }
-      }
-    },
     "temperatureSpeed": {
       "$ref": "#/$defs/modifier",
       "properties": {

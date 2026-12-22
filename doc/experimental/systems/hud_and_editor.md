@@ -21,6 +21,10 @@ a [horizontal gene transfer](cellular_biology.md#horizontal-gene-transfer) donor
 **Develop** at the normal price. Changing destination refreshes the donors without a new draw.
 See [organelle acquisition](cellular_biology.md#organelle-acquisition).
 
+Expand an installed system to adjust its expression and any additional
+[pathway sliders](metabolism.md#acetogenesis-slider-experiment). Each labelled control shows
+its level and the MP cost in each direction. **Inspect metabolism** opens the reaction directly.
+
 ## Reliable readings
 
 - [CompoundFlowView](../../../src/microbe_stage/gui/CompoundFlowView.cs) draws reserves and

@@ -13,7 +13,7 @@ The quickest way to find a double conversion is to follow one cell and one compo
 | Biomass | Density × the appropriate per-individual mass proxy | A second way to compare communities. A large species contributes more mass per cell. |
 | Community support | `Patch.CurrentSnapshot.Support` | Renewable capacity of the assessed habitat. Compare with standing density and check convergence separately. |
 | Reaction speed | `ProcessSystem`, effective per gameplay second | The rate already includes expression. Keep the system, cell, environmental and inventory factors separate. |
-| Molecular exchange | Recipe ratio × turnover in amol/s × effective speed | The inspector and lab use `ReactionStoichiometry`. Use the recipe even when gas pressure is a separate speed constraint. |
+| Molecular exchange | Selected recipe ratio × turnover in amol/s × effective speed | The inspector and lab use `ReactionStoichiometry`. Include slider-dependent residual carbon. Use the recipe even when gas pressure is a separate speed constraint. |
 | Stored amount | `CompoundBag` and the compound's specific limit | Convert an amount once with `CompoundCalibration`. Use `BacterialStorageProfile` for the pool, reserve or surface buffer. |
 | Measured transfer | Accepted amount in `CompoundFlowAccount` over the sampled duration | Net change comes from successive inventories. Losses, unmet requests and production headroom have separate meanings. |
 | Environment | Marine stock, dissolved hydrogen, gas fraction, heat, light or a cloud channel | Respect the quantity type. Only calibrated molecular equivalents have an amol conversion. |

@@ -232,7 +232,7 @@ public class MichePopulationTests
         var enhanced = fixture.Species[1];
         enhanced.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades
         {
-            Protein = new ProteinAdaptation(4, 0, 0, 0, 0),
+            Expression = 1.3f,
         };
         enhanced.OnEdited();
 

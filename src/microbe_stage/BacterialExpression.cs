@@ -61,9 +61,10 @@ public static class BacterialExpression
         return true;
     }
 
+    // Non-reaction components (storage, propulsion and sensing) retain their own saturating response.
     public static float Output(float level)
     {
-        return level == 1 ? 1 : SimulationParameters.Instance.ProcessModifiers.ExpressionOutput(level);
+        return 2 * level / (1 + level);
     }
 
     public static float Output(IReadOnlyOrganelleUpgrades? upgrades)
@@ -71,8 +72,27 @@ public static class BacterialExpression
         return Output(upgrades?.Expression ?? 1);
     }
 
-    public static double Cost(float previous, float next)
+    public static float Snap(OrganelleDefinition definition, float level)
     {
+        var slider = definition.ExpressionSlider;
+        return slider == null ? Clamp(level) : slider.Factor(slider.ExpressionLevel(level));
+    }
+
+    public static double SliderCost(OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? before,
+        IReadOnlyOrganelleUpgrades? after)
+    {
+        double cost = definition.ExpressionSlider == null ? Cost(before?.Expression ?? 1, after?.Expression ?? 1) : 0;
+        foreach (var slider in definition.Sliders.Values)
+            cost += slider.Cost(slider.Level(before), slider.Level(after));
+
+        return cost;
+    }
+
+    public static double Cost(float previous, float next, OrganelleDefinition? definition = null)
+    {
+        if (definition?.ExpressionSlider is { } slider)
+            return slider.Cost(slider.ExpressionLevel(previous), slider.ExpressionLevel(next));
+
         return Math.Round(15.0 * Math.Abs(previous - next), 2);
     }
 

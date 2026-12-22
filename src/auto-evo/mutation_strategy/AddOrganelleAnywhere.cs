@@ -142,11 +142,11 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                 continue;
 
             float before = system.Upgrades?.Expression ?? 1;
-            float after = Math.Max(BacterialExpression.Minimum, before - remaining);
+            float after = BacterialExpression.Snap(system.Definition, before - remaining);
             if (before <= after)
                 continue;
 
-            spent += BacterialExpression.Cost(before, after);
+            spent += BacterialExpression.Cost(before, after, system.Definition);
             if (spent > mp)
                 return null;
 

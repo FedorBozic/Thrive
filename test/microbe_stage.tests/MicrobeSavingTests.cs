@@ -132,12 +132,16 @@ public class MicrobeSavingTests
         var species = CreateSpecies(1, "Rod", parameters.GetMembrane("single"),
             parameters.GetOrganelleType("cytoplasm"), parameters.GetOrganelleType("chemoreceptor"));
         species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10);
-        var profile = new ProteinAdaptation(4, -2, 3, 28, 6.5f);
-        species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 1.73f, Protein = profile };
+        species.Organelles[0].ModifiableUpgrades = new OrganelleUpgrades { Expression = 1.73f };
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0)
         {
             ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.75f },
         });
+        var pathway = parameters.GetOrganelleType("acetogenesis");
+        var slider = pathway.Sliders["energyEfficiency"];
+        var settings = new OrganelleUpgrades();
+        settings.SetSlider(slider, 8);
+        species.Organelles.Add(new OrganelleTemplate(pathway, new Hex(-2, 0), 0) { ModifiableUpgrades = settings });
         species.ColonySize = 9;
         var clone = species.Clone(true);
         var properties = new CellProperties(clone);
@@ -147,6 +151,8 @@ public class MicrobeSavingTests
         using var writer = new SArchiveMemoryWriter(data, manager, false);
         manager.OnStartNewWrite(writer);
         writer.WriteObject(clone);
+        var recipe = Systems.ProcessSystem.GetOrganelleProcesses(clone.Organelles[3])[0];
+        recipe.WriteToArchive(writer);
         properties.WriteToArchive(writer);
         manager.OnFinishWrite(writer);
 
@@ -154,6 +160,8 @@ public class MicrobeSavingTests
         data.Position = 0;
         manager.OnStartNewRead(reader);
         var loaded = reader.ReadObjectOrNull<MicrobeSpecies>();
+        var restored = TweakedProcess.ReadFromArchive(reader, recipe.CurrentArchiveVersion, 0);
+        AssertThat(restored == recipe).IsTrue();
         var cell = CellPropertiesHelpers.ReadFromArchive(reader, properties.CurrentArchiveVersion);
         manager.OnFinishRead(reader);
 
@@ -165,7 +173,7 @@ public class MicrobeSavingTests
         AssertThat(loaded.ColonySize).IsEqual(9);
         AssertThat(loaded.Organelles[2].Upgrades!.Expression).IsEqual(0.75f);
         AssertThat(loaded.Organelles[0].Upgrades!.Expression).IsEqual(1.73f);
-        AssertThat(loaded.Organelles[0].Upgrades!.Protein == profile).IsTrue();
+        AssertThat(slider.Level(loaded.Organelles[3].Upgrades)).IsEqual(8);
     }
 
     [TestCase]

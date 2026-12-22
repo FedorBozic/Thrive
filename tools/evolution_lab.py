@@ -1597,7 +1597,8 @@ def summarise(sample, previous, lines, last_resources, previous_local=None, orga
             pigments[pigment] = pigments.get(pigment, 0) + 1
         if s["IsBacteria"]:
             expression.extend(system["Expression"] for system in s["Systems"])
-            adaptations += any(any(system["Protein"][k] for k in ("Quality", "Bias", "Local"))
+            adaptations += any(system.get("Sliders") or
+                               any(system.get("Protein", {}).get(k) for k in ("Quality", "Bias", "Local"))
                                for system in s["Systems"])
         # Distinct sources actually awarded energy, merging prey IDs into one predation category.
         sources = set()
@@ -2251,7 +2252,7 @@ def modifier_report(folder, seed, last, units=None):
                     effects(process + [None] * 4, reaction["Effects"])
                     for j, system in enumerate(reaction["Sources"]):
                         effects(process + [j, system["InternalName"], system["BaseRate"], system["Rate"]],
-                                system["Effects"])
+                                system.get("Effects", []))
     temporary.replace(path)
     return sample
 

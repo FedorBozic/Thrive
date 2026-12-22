@@ -1486,7 +1486,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
             MicrobeEnvironmentalToleranceCalculations.CalculateTolerances((MicrobeSpecies)species, biome);
         var reactions = new List<ProcessInspection>();
 
-        // Storage, regulation and protein profiles can differ between contributors to the HUD total.
+        // Storage, regulation and reaction yields can differ between contributors to the HUD total.
         if (includeColony && player.TryGet<MicrobeColony>(out var colony))
         {
             foreach (var member in colony.ColonyMembers)

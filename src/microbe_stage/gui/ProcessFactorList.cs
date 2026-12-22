@@ -47,8 +47,6 @@ public partial class ProcessFactorList : VBoxContainer
                 Localization.Translate("PROCESS_SOURCE_HELP"));
             if (source.Volume != 1)
                 AddMultiplier(Localization.Translate("CELL_SIZE"), source.Volume);
-
-            ShowEffects(source.Effects, ProcessModifierTarget.SystemOutput);
         }
 
         if (showNeutral || data.Specialisation != 1)

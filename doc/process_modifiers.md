@@ -1,7 +1,7 @@
 # Biological process modifiers
 
 [Process modifiers](../simulation_parameters/microbe_stage/process_modifiers.json) describe
-how expression, protein adaptations, cell tolerances and environmental inputs affect
+how cell tolerances, environmental inputs and available storage affect
 biological processes. Each definition has a stable ID, translated text, display settings,
 a source, a target, an operation and a response function with its coefficients.
 
@@ -13,12 +13,12 @@ scientific support, Auto-Evo comparisons and outstanding balance questions.
 Open **Cell Processes** and select **Factors** on a reaction. The panel averages
 all contributors over time. The inspector shows the most recent simulation step
 for one contributor, including its own stores, free space and ATP controls. When
-several cells or protein profiles contribute, use the reaction selector to switch
+several cells or reaction yields contribute, use the reaction selector to switch
 between them. While paused, newly inspected reactions use the last completed simulation
 step. A cell that has yet to run its first step has no sample.
 
-In the cell editor, open **Factors** in the process list or choose **Evolve**
-on a bacterial system and then **Inspect metabolism**. These estimates follow
+In the cell editor, open **Factors** in the process list or choose **Inspect metabolism**
+on a bacterial system. These estimates follow
 the editor's light, resource and ATP demand settings. A living cell can run out
 of a substrate even when the editor predicts a high rate.
 
@@ -37,17 +37,43 @@ production and organic uptake have their own sections because they affect differ
 quantities. Hover over a factor to read its definition and select **Show unchanged
 factors** to include neutral responses.
 
-## Inspecting a system
+## Organelle sliders
 
-Use `SimulationParameters.Instance.ProcessModifiers.Definitions` to look up definitions
-by stable ID. For the actual effect of an upgrade, request a breakdown for each process
-on the original system, before rates from several systems are merged.
+Add a `Sliders` dictionary alongside `Processes` in [organelles.json](../simulation_parameters/microbe_stage/organelles.json).
+Each key identifies an inherited setting. Use acetogenesis as a working example.
+
+| Field | Meaning |
+| --- | --- |
+| `Name`, `Description` | Translation keys for the label and tooltip |
+| `Min`, `Max`, `Default` | Inclusive integer levels and the starting level. The default selects the original recipe. |
+| `IncreaseCost`, `DecreaseCost` | Non-negative MP per step in each direction, charged on the net change from the inherited level |
+| `Process` | A reaction ID in this organelle's `Processes` |
+| `Effect`, `PerLevel` | One of the effects below and its signed change per level |
+| `Output` | Required only for `Yield`. Names a stored molecular product. |
+
+* `Expression` sets relative investment to 1 plus the difference from `Default` times `PerLevel`.
+  It scales the named reaction's rate and the system's protein, membrane and cytoplasm use.
+  One system has one investment. Use a positive increment and stay within 0.05–4 times baseline.
+  The inherited ceiling rounds down to the last reachable level. Other systems retain their
+  ordinary expression control, which scales all their reactions linearly.
+* `Rate` uses the same factor on just the named process without changing investment.
+* `Yield` adds the level difference times `PerLevel` to the product's molecular coefficient.
+  Inputs and turnover stay fixed. The remaining carbon goes to untracked products. Each level
+  must pass the recipe balance checks. Use at most one yield control per reaction.
+
+`ProcessSystem.GetOrganelleProcesses` selects the recipe and rate before merging. Different
+yields stay separate through storage limits, self-supply and Auto-Evo. The inspector shows the
+resulting molecular transfers. Do not multiply an expressed rate by investment a second time.
+
+## Including the environment
+
+Use `SimulationParameters.Instance.ProcessModifiers.Definitions` to look up shared definitions
+by stable ID. For a prediction, reuse a list and choose the same time of day as the prediction.
 
 ```csharp
-// Keep the list on the inspector and reuse it on refresh.
-var effects = new List<ProcessModifierEffect>(5);
+var effects = new List<ProcessModifierEffect>(24);
 var modifiers = SimulationParameters.Instance.ProcessModifiers;
-var breakdown = modifiers.GetBreakdown(system.Upgrades, process.Process, biome, effects);
+var result = modifiers.GetBreakdown(process.Process, biome, scores, CompoundAmountType.Current, effects);
 ```
 
 Each `GetBreakdown` call replaces the list contents. A row gives the definition, source
@@ -60,26 +86,6 @@ Group rows by `Definition.Target`. For percentage display use `Multiplier - 1` o
 multiplicative effects and `Addend` on additive effects. For multiplier display use
 the factor itself. The neutral values are one for multiplication and zero for addition.
 
-| Stage | Effects | Where it applies |
-| --- | --- | --- |
-| `breakdown.Capacity` | System expression | Multiplies the source rate before merging. Already included in `TweakedProcess.Rate`. |
-| `breakdown.Speed` | Catalysis, substrate specialisation and local temperature/pH specialisation | Multiplies the expressed rate. Systems can share a merged rate only if their protein profiles match. |
-
-Multiplying an expressed rate by capacity again would count expression twice.
-
-## Including the environment
-
-For a full prediction with the cell's tolerance scores, reuse a list with room for
-the additional effects and choose the same time of day as the prediction.
-
-```csharp
-var effects = new List<ProcessModifierEffect>(24);
-var modifiers = SimulationParameters.Instance.ProcessModifiers;
-var result = modifiers.GetBreakdown(system.Upgrades, process.Process, biome, scores,
-    CompoundAmountType.Current, effects);
-```
-
-* `result.System` contains the two factors above.
 * `result.Cell` contains the separate speed, health and osmoregulation factors.
   The oxygen and UV resistance investments add to `SliderOsmoregulationAdditionalModifier`.
   Compute cell totals once even if the same cell contributes several processes.
@@ -92,7 +98,7 @@ var result = modifiers.GetBreakdown(system.Upgrades, process.Process, biome, sco
 For a merged process, pass a separate list to `ProcessSystem.CalculateProcessMaximumSpeed`
 to inspect the prediction including biome availability or `SelfSupplyLimits`. The
 self-supply limit replaces the biome availability check. This call appends rows for
-the factors it computes, including protein and ambient effects. The caller supplies
+the factors it computes, including ambient effects. The caller supplies
 the whole-cell speed factor. Avoid concatenating these rows with the unmerged
 breakdown, which would duplicate several effects. Lower-level methods such as
 `ResolveToleranceValues` and `CalculateEnvironmentalSpeedFactor` also append rows.
@@ -102,7 +108,7 @@ breakdown, which would duplicate several effects. Lower-level methods such as
 To inspect a running process, attach a reusable list to
 `SingleProcessStatistics.ModifierEffects`. Lock that statistics instance while
 attaching the list, copying the results or detaching it by assigning null. Each
-simulation step clears the list and records the protein, pigment and environmental
+simulation step clears the list and records the pigment and environmental
 responses. If inventory or storage constrains the reaction, the list includes only
 the tightest bound. For example, enough glucose for half a step and ATP space for
 a quarter step give a single storage multiplier of 0.25.
@@ -118,12 +124,6 @@ also checks the supported source, target, operation and function combinations, r
 duplicate and unused parameters, and checks curve constraints at load time. Restart
 the game after changing definitions.
 
-* Expression is normalised to one at a level of one. A newly acquired system starts at that level.
-* For substrate specialisation, turnover must be smaller than binding, and binding
-  below one. If no external input can be sampled, the response uses the supply where
-  the two strategies cross.
-* For temperature and pH, the optimum bonus must exceed the specialist cost.
-  The cost must be below one.
 * Tolerance score floors cap the penalty. A temperature score above one earns
   a speed bonus and a pressure score above one earns a health bonus. A score
   exactly equal to one earns neither bonus. Each resistance investment has its

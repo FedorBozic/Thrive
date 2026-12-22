@@ -14,6 +14,37 @@ using static GdUnit4.Assertions;
 public class SimulationCacheProcessSpeedTests
 {
     [TestCase]
+    public void YieldVariantsKeepSeparatePredictionsAndChargeNetMutationPoints()
+    {
+        var original = SimulationCacheTestFixtures.CreateMicrobe(1091, "Yield", "single", "cytoplasm", "acetogenesis");
+        var candidate = original.Clone(true);
+        var pathway = candidate.Organelles[1];
+        var settings = new OrganelleUpgrades();
+        pathway.ModifiableUpgrades = settings;
+        settings.SetSlider(pathway.Definition.Sliders["energyEfficiency"], 10);
+        candidate.OnEdited();
+
+        var comparer = new MicrobeSpeciesComparer();
+        AssertThat(comparer.Compare(original, candidate, Constants.MAX_SINGLE_EDIT_MP_COST)).IsEqual(100.0);
+        AssertThat(comparer.Compare(candidate, original, Constants.MAX_SINGLE_EDIT_MP_COST)).IsEqual(75.0);
+        var cache = SimulationCacheTestFixtures.CreateCache();
+        var biome = SimulationCacheTestFixtures.CreateBiome();
+        biome.ModifyLongTermCondition(Compound.Hydrogen, new BiomeCompoundProperties { Ambient = 0.025f });
+        biome.ModifyLongTermCondition(Compound.Carbondioxide, new BiomeCompoundProperties { Ambient = 0.1f });
+        var reference = Predict(original);
+        var improved = Predict(candidate);
+        AssertThat(improved.CurrentSpeed).IsGreater(0.0f).IsEqual(reference.CurrentSpeed);
+        AssertThat(reference.WritableOutputs[Compound.Glucose] / improved.WritableOutputs[Compound.Glucose])
+            .IsEqualApprox(0.95f, 0.00001f);
+
+        ProcessSpeedInformation Predict(MicrobeSpecies species)
+        {
+            var reaction = ProcessSystem.GetOrganelleProcesses(species.Organelles[1])[0];
+            return cache.GetProcessMaximumSpeed(reaction, 1, biome, null);
+        }
+    }
+
+    [TestCase]
     public void MixedGlucoseYieldDependsOnActiveRespiration()
     {
         var species = SimulationCacheTestFixtures.CreateMicrobe(1083, "Mixed", "single", "cytoplasm", "metabolosome");
@@ -180,12 +211,12 @@ public class SimulationCacheProcessSpeedTests
         species.OnEdited();
         AssertThat(species.Physiology.ProteinLoad).IsEqualApprox(0.20f, 0.00001f);
         AssertThat(species.NominalStorageCapacity).IsEqual(storage);
-        VerifyThroughput(species, CytoplasmRate() * 2 * 4 / 3);
+        VerifyThroughput(species, CytoplasmRate() * 2 * 2);
         var rod = species.Clone(true);
         rod.Morphology = rod.Morphology with { Elongation = 100 };
         rod.Organelles[0].Position = new Hex(18, -7);
         rod.OnEdited();
-        VerifyThroughput(rod, CytoplasmRate() * 2 * 4 / 3);
+        VerifyThroughput(rod, CytoplasmRate() * 2 * 2);
         AssertThat(rod.Physiology.MembraneLoad).IsLess(species.Physiology.MembraneLoad);
         AssertThat(rod.BiomassPerCell).IsGreater(species.BiomassPerCell);
     }
@@ -193,20 +224,21 @@ public class SimulationCacheProcessSpeedTests
     [TestCase]
     public void ClonedUpgradesRecomputeExpressionIndependently()
     {
-        var source = SimulationParameters.Instance.GetOrganelleType("cytoplasm").RunnableProcesses;
+        var definition = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
+        var source = definition.RunnableProcesses;
         var original = new OrganelleUpgrades { Expression = 2 };
-        var rate = original.GetExpressedProcesses(source)[0].Rate;
+        var rate = original.GetExpressedProcesses(source, definition)[0].Rate;
         var copy = original.Clone();
-        AssertThat(copy.GetExpressedProcesses(source)[0].Rate).IsEqual(rate);
+        AssertThat(copy.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(rate);
 
         copy.Expression = 3;
-        var changed = copy.GetExpressedProcesses(source)[0].Rate;
+        var changed = copy.GetExpressedProcesses(source, definition)[0].Rate;
         AssertThat(changed).IsGreater(rate);
-        AssertThat(original.GetExpressedProcesses(source)[0].Rate).IsEqual(rate);
+        AssertThat(original.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(rate);
 
         original.Expression = 1;
-        AssertThat(original.GetExpressedProcesses(source)[0].Rate).IsEqual(source[0].Rate);
-        AssertThat(copy.GetExpressedProcesses(source)[0].Rate).IsEqual(changed);
+        AssertThat(original.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(source[0].Rate);
+        AssertThat(copy.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(changed);
     }
 
     [TestCase]

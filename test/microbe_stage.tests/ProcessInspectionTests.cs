@@ -13,30 +13,26 @@ using static GdUnit4.Assertions;
 public class ProcessInspectionTests
 {
     [TestCase]
-    public void SourcesMatchBothTheReactionAndTheProteinProfile()
+    public void SourcesSumExpressedRatesWithoutGlobalModifiers()
     {
         var definition = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
-        var protein = new ProteinAdaptation(4, 0, 0, 0, 0);
         var systems = new List<OrganelleTemplate>
         {
             new(definition, new Hex(0, 0), 0)
             {
-                ModifiableUpgrades = new OrganelleUpgrades { Expression = 2, Protein = protein },
+                ModifiableUpgrades = new OrganelleUpgrades { Expression = 2 },
             },
             new(definition, new Hex(1, 0), 0)
             {
-                ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.5f, Protein = protein },
+                ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.5f },
             },
-            new(definition, new Hex(2, 0), 0),
         };
         var active = new List<TweakedProcess>();
         ProcessSystem.ComputeActiveProcessList(systems, ref active);
-        var data = new ProcessInspection(active.Find(p => p.Protein == protein), 1);
+        var data = new ProcessInspection(active[0], 1);
         data.DescribeCell(systems, default);
         AssertThat(data.Sources.Count).IsEqual(2);
         AssertThat(data.Sources[0].Rate + data.Sources[1].Rate).IsEqual(data.Process.Rate);
-        AssertThat(data.Sources[0].Effects[0].Input).IsEqual(2.0f);
-        AssertThat(data.Sources[1].Effects[0].Input).IsEqual(0.5f);
         AssertThat(data.CellEffects.Count).IsEqual(12);
     }
 
@@ -104,7 +100,7 @@ public class ProcessInspectionTests
         var process = SimulationParameters.Instance.GetBioProcess("glycolysis");
         var stats = new ProcessStatistics().GetAndMarkUsed(new TweakedProcess(process));
         stats.BeginFrame(0.1f);
-        stats.SetInspectionInputs(default, Godot.Vector3.One, 0.8f);
+        stats.SetInspectionInputs(Godot.Vector3.One, 0.8f);
         var limit = new ProcessModifierEffect(registry.Definitions["outputSpace"], 0, 0, Compound.ATP, 2);
         stats.InspectedBottleneck = limit;
         stats.CurrentSpeed = 0;
@@ -131,10 +127,10 @@ public class ProcessInspectionTests
         var data = new ProcessInspection(new TweakedProcess(parameters.GetBioProcess("glycolysis")), 1);
         data.CellEffects.Add(new ProcessModifierEffect(definitions["temperatureHealth"], 0, 0));
         data.Effects.Add(new ProcessModifierEffect(definitions["outputSpace"], 1, 0.5f, Compound.ATP));
-        data.Effects.Add(new ProcessModifierEffect(definitions["proteinCatalysis"], 2, 1.2f));
+        data.Effects.Add(new ProcessModifierEffect(definitions["hydrogenSupply"], 2, 1.2f));
         data.Effects.Add(new ProcessModifierEffect(definitions["storedInput"], 0, 0, Compound.Glucose));
 
-        data.Effects.Add(new ProcessModifierEffect(definitions["substrateSpecialisation"], 0, 1));
+        data.Effects.Add(new ProcessModifierEffect(definitions["oxygenInhibition"], 0, 1));
         var list = new ProcessFactorList { Compact = true };
         try
         {
@@ -143,11 +139,11 @@ public class ProcessInspectionTests
                 .Select(row => row.GetChild<Godot.HBoxContainer>(0).GetChild<Godot.Label>(1).Text).ToList();
             AssertThat(labels.Exists(name => name.StartsWith(definitions["storedInput"].Name,
                 System.StringComparison.Ordinal))).IsTrue();
-            AssertThat(labels.Contains(definitions["proteinCatalysis"].Name)).IsTrue();
+            AssertThat(labels.Contains(definitions["hydrogenSupply"].Name)).IsTrue();
             AssertThat(labels.Exists(name => name.StartsWith(definitions["outputSpace"].Name,
                 System.StringComparison.Ordinal))).IsTrue();
             AssertThat(labels.Contains(definitions["temperatureHealth"].Name)).IsFalse();
-            AssertThat(labels.Contains(definitions["substrateSpecialisation"].Name)).IsFalse();
+            AssertThat(labels.Contains(definitions["oxygenInhibition"].Name)).IsFalse();
             AssertThat(labels.Contains(SimulationParameters.GetCompound(Compound.Glucose).Name)).IsTrue();
             AssertThat(labels.Contains(SimulationParameters.GetCompound(Compound.ATP).Name)).IsTrue();
         }
@@ -164,31 +160,31 @@ public class ProcessInspectionTests
         var reaction = SimulationParameters.Instance.GetBioProcess("glycolysis");
         var data = new ProcessInspection(new TweakedProcess(reaction), 1);
         data.DescribeCell(new List<OrganelleTemplate>(), default);
-        data.Effects.Add(new ProcessModifierEffect(registry["proteinCatalysis"], 0, 1));
+        data.Effects.Add(new ProcessModifierEffect(registry["hydrogenSupply"], 0, 1));
         data.Effects.Add(new ProcessModifierEffect(registry["storedInput"], 0, 0, Compound.Glucose, 1));
         var list = new ProcessFactorList();
         try
         {
             list.Display(data, true);
             int count = list.GetChildCount();
-            AssertThat(HasCatalysis()).IsTrue();
+            AssertThat(HasHydrogenSupply()).IsTrue();
             list.Display(data, false);
-            AssertThat(HasCatalysis()).IsFalse();
+            AssertThat(HasHydrogenSupply()).IsFalse();
             AssertThat(list.GetChild<Godot.Control>(1).TooltipText
                 .StartsWith(registry["storedInput"].Description, System.StringComparison.Ordinal)).IsTrue();
             list.Display(data, true);
             AssertThat(list.GetChildCount()).IsEqual(count);
-            AssertThat(HasCatalysis()).IsTrue();
+            AssertThat(HasHydrogenSupply()).IsTrue();
         }
         finally
         {
             list.Free();
         }
 
-        bool HasCatalysis()
+        bool HasHydrogenSupply()
         {
             return list.GetChildren().OfType<Godot.Control>()
-                .Any(c => c.Visible && c.TooltipText == registry["proteinCatalysis"].Description);
+                .Any(c => c.Visible && c.TooltipText == registry["hydrogenSupply"].Description);
         }
     }
 
@@ -247,7 +243,6 @@ public class ProcessInspectionTests
         {
             ModifiableUpgrades = new OrganelleUpgrades
             {
-                Protein = new ProteinAdaptation(4, -2, 2, 20, 7.4f),
                 Expression = 1.3f,
             },
         };

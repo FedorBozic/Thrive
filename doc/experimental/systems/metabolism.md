@@ -10,7 +10,7 @@ and the [modifier guide](../../process_modifiers.md) for the factors applied to 
 
 1. Resolve the recipe once. A concentration used in an environmental response can differ from
    the molecules consumed. For example, the hydrogen response of acetogenesis depends on local H₂.
-2. Apply the phenotype's expression, adaptation, specialisation, protein allocation and environmental
+2. Apply the phenotype's expression, reaction yield, cell specialisation, protein allocation and environmental
    factors. The same pathway can have multiple contributing systems. Keep their rates distinct from
    repeated explanatory rows.
 3. Check [storage](../../../src/microbe_stage/BacterialStorageProfile.cs) and the live
@@ -19,6 +19,24 @@ and the [modifier guide](../../process_modifiers.md) for the factors applied to 
 4. Compare the [inspection](../../../src/microbe_stage/ProcessInspection.cs) with the
    [measured account](../../../src/microbe_stage/CompoundFlowAccount.cs). A theoretical gas exchange
    does not prove an atmospheric flux. See the [lab reference](../../evolution_lab.md#cell-chemistry-and-physical-units).
+
+## Acetogenesis slider experiment
+
+**Implemented after `9c260d810`.** Expand acetogenesis in Systems. The
+[organelle settings](../../process_modifiers.md#organelle-sliders) replace the four shared
+expression and enzyme modifiers. The standard expression of 10 gives one unit of machinery.
+Levels 1–40 change throughput and all three capacity demands by 0.1 baseline units per step.
+Increasing costs 1 MP and decreasing costs 0.5 MP. The usual inherited ceiling applies.
+
+Energy efficiency levels 0–10 cost 20 MP up or 15 MP down per step. Each reaction consumes
+12 H₂ and six CO₂. Level 5 recovers 0.95 glucose equivalents, 5% below the earlier recipe.
+Each step recovers another 0.01, up to one. Residual carbon closes the balance. The pathway
+still produces no direct ATP. Yield affects the glucose available to glycolysis. The independent
+patch conversion of hydrogen stock to population energy remains a calibration assumption.
+
+The modifier and speed tests compare demand, MP, molecular balance, live production and prediction.
+Compare the starting energy margin and persistence across vent and pond origins before treating the
+prices or default yield as balanced.
 
 ## Patch requirements
 

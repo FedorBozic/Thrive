@@ -1,8 +1,9 @@
 # Cellular biology
 
-**Implemented through Integration 1.** A prokaryote has heritable form, size, membrane, expressed systems,
-allocations and protein traits. The editor manages a collection of systems. Some infrastructure still uses
-organelle templates and coordinates. Adding a protein system must not enlarge the cell as a side effect.
+**Implemented.** A prokaryote has heritable form, size, membrane, expressed systems,
+allocations and [pathway settings](metabolism.md#acetogenesis-slider-experiment). The editor manages a collection
+of systems. Some infrastructure still uses organelle templates and coordinates. Adding a protein
+system must not enlarge the cell as a side effect.
 
 - Start in [BacterialMorphology](../../../src/microbe_stage/BacterialMorphology.cs) and
   [BacterialPhysiology](../../../src/microbe_stage/BacterialPhysiology.cs). Size denotes relative volume.
@@ -44,7 +45,7 @@ waits through any number of turns without a candidate and never needs a second d
 
 Acquisition closes the world draw even if the system is subsequently lost or its carriers die out.
 Set `AllowRepeatedExNovoDiscovery` to `true` to reset the clock after each acquisition instead.
-Descendants can inherit the equipment. Expression and protein traits remain subject to the usual
+Descendants can inherit the equipment. Expression and pathway settings remain subject to the usual
 maintenance, material and allocation costs. Disabling organelle unlocks bypasses the world draw.
 
 ### Horizontal gene transfer

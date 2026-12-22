@@ -187,7 +187,7 @@ public class SelfSupplySolver
     {
         RegisterGroup(group);
 
-        var baseSpeed = process.Rate * speedModifier * process.Protein.Factor(process.Process, biome!);
+        var baseSpeed = process.Rate * speedModifier;
 
         if (entryIndices.TryGetValue((process.Process, group), out var existingIndex))
         {

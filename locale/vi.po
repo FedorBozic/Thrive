@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 01:03+0100\n"
+"POT-Creation-Date: 2026-12-22 02:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: nam123depchai <amnickw@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/vi/>\n"
@@ -515,9 +515,6 @@ msgstr "Xóa lùi"
 msgid "BACK_TO_SETTINGS"
 msgstr "Quay lại Cài đặt"
 
-msgid "BACTERIAL_AFFINITY"
-msgstr ""
-
 #, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
@@ -526,21 +523,6 @@ msgstr ""
 "Lưu ý rằng lượng lưu trữ thấp có thể gây thiếu ATP ngay cả khi cân bằng ATP dương. Những vấn đề này có thể tệ hơn do độ trễ hoặc hiệu suất trò chơi kém. Thêm dung lượng lưu trữ sẽ giúp cải thiện."
 
 msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_BALANCED"
-msgstr ""
-
-msgid "BACTERIAL_BIAS_HELP"
-msgstr ""
-
-msgid "BACTERIAL_CATALYSIS"
-msgstr ""
-
-msgid "BACTERIAL_CATALYSIS_HELP"
-msgstr ""
-
-msgid "BACTERIAL_EVOLVE"
 msgstr ""
 
 msgid "BACTERIAL_GENERATION_LIMIT"
@@ -552,12 +534,6 @@ msgstr ""
 msgid "BACTERIAL_INVESTMENT"
 msgstr ""
 
-msgid "BACTERIAL_LOCAL"
-msgstr ""
-
-msgid "BACTERIAL_LOCAL_HELP"
-msgstr ""
-
 msgid "BACTERIAL_MAXIMUM"
 msgstr ""
 
@@ -567,16 +543,7 @@ msgstr ""
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
 
-msgid "BACTERIAL_OPTIMUM"
-msgstr ""
-
 msgid "BACTERIAL_OUTPUT"
-msgstr ""
-
-msgid "BACTERIAL_PATCH"
-msgstr ""
-
-msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
 
 #, fuzzy
@@ -601,9 +568,6 @@ msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Cú pháp Nhiệt vi khuẩn"
-
-msgid "BACTERIAL_TURNOVER"
-msgstr ""
 
 msgid "BACTERIAL_UPTAKE"
 msgstr ""
@@ -5762,6 +5726,21 @@ msgstr ""
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr ""
 
+msgid "PATHWAY_ENERGY_EFFICIENCY"
+msgstr ""
+
+msgid "PATHWAY_ENERGY_EFFICIENCY_HELP"
+msgstr ""
+
+msgid "PATHWAY_EXPRESSION"
+msgstr ""
+
+msgid "PATHWAY_EXPRESSION_HELP"
+msgstr ""
+
+msgid "PATHWAY_SLIDER"
+msgstr ""
+
 msgid "PATREON_TOOLTIP"
 msgstr ""
 
@@ -6180,24 +6159,6 @@ msgid "PROJECT_MANAGEMENT_TEAM"
 msgstr ""
 
 msgid "PROTEINS"
-msgstr ""
-
-msgid "PROTEIN_CATALYTIC_EFFICIENCY"
-msgstr ""
-
-msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
-msgstr ""
-
-msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
-msgstr ""
-
-msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
-msgstr ""
-
-msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
-msgstr ""
-
-msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
 msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
@@ -7388,12 +7349,6 @@ msgid "SWITCH_TO_TOP_CAMERA"
 msgstr ""
 
 msgid "SYSREQ"
-msgstr ""
-
-msgid "SYSTEM_EXPRESSION"
-msgstr ""
-
-msgid "SYSTEM_EXPRESSION_DESCRIPTION"
 msgstr ""
 
 #, fuzzy

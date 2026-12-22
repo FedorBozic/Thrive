@@ -13,23 +13,18 @@ public class ProcessModifierRegistryTests
         "process_modifiers.json"));
 
     [Theory]
-    [InlineData("proteinCatalysis", null)]
-    [InlineData("proteinCatalysis.Source", "'ProteinLocal'")]
-    [InlineData("proteinCatalysis.Operation", "'Add'")]
-    [InlineData("proteinCatalysis.Function", "'Unknown'")]
-    [InlineData("proteinCatalysis.Target", "'SystemOutput'")]
-    [InlineData("proteinCatalysis.Name", "''")]
-    [InlineData("proteinCatalysis.Description", "'Untranslated text'")]
-    [InlineData("proteinCatalysis.Display.Format", "'Unknown'")]
-    [InlineData("proteinCatalysis.Display.ShowWhenNeutral", null)]
-    [InlineData("proteinCatalysis.Parameters.MaximumBonus", "1e100")]
-    [InlineData("proteinCatalysis.Parameters.MaximumBonus", "1e38")]
-    [InlineData("systemExpression.Parameters.HalfSaturation", "0")]
-    [InlineData("systemExpression.Parameters.HalfSaturation", "true")]
-    [InlineData("substrateSpecialisation.Parameters.Binding", "1")]
-    [InlineData("substrateSpecialisation.Parameters.Turnover", "0.8")]
-    [InlineData("environmentalSpecialisation.Parameters.PhWidth", null)]
-    [InlineData("environmentalSpecialisation.Parameters.MatchBonus", "0.2")]
+    [InlineData("pumpTransport", null)]
+    [InlineData("pumpTransport.Source", "'Ambient'")]
+    [InlineData("pumpTransport.Operation", "'Add'")]
+    [InlineData("pumpTransport.Function", "'Unknown'")]
+    [InlineData("pumpTransport.Target", "'Health'")]
+    [InlineData("pumpTransport.Name", "''")]
+    [InlineData("pumpTransport.Description", "'Untranslated text'")]
+    [InlineData("pumpTransport.Display.Format", "'Unknown'")]
+    [InlineData("pumpTransport.Display.ShowWhenNeutral", null)]
+    [InlineData("pumpTransport.Parameters.MaximumBonus", "1e100")]
+    [InlineData("hydrogenSupply.Parameters.HalfSaturation", "0")]
+    [InlineData("hydrogenSupply.Parameters.HalfSaturation", "true")]
     [InlineData("temperatureSpeed.Parameters.Minimum", "1.1")]
     [InlineData("temperatureSpeed.Parameters.BonusFloor", "0.9")]
     [InlineData("pressureOsmoregulation.Parameters.Maximum", "0.9")]
@@ -63,34 +58,10 @@ public class ProcessModifierRegistryTests
     public void RejectsDuplicateAndUnconsumedData()
     {
         var json = JObject.Parse(Data);
-        json["proteinCatalysis"]!["Parameters"]!["Typo"] = 1;
+        json["pumpTransport"]!["Parameters"]!["Typo"] = 1;
         Assert.Throws<InvalidRegistryDataException>(() => ProcessModifierRegistry.Load(json.ToString()));
         Assert.Throws<InvalidRegistryDataException>(() =>
-            ProcessModifierRegistry.Load(Data.Insert(Data.IndexOf('{') + 1, "\"systemExpression\": {},")));
-    }
-
-    [Fact]
-    public void CustomDataDrivesCalculationAndBreakdownTogether()
-    {
-        var json = JObject.Parse(Data);
-        json["proteinCatalysis"]!["Parameters"]!["MaximumBonus"] = 1;
-        json["systemExpression"]!["Parameters"]!["HalfSaturation"] = 2;
-        json["substrateSpecialisation"]!["Display"]!["ShowWhenNeutral"] = true;
-        var modifiers = ProcessModifierRegistry.Load(json.ToString());
-        var upgrades = new OrganelleUpgrades
-        {
-            Expression = 2,
-            Protein = new ProteinAdaptation(4, 0, 0, 0, 0),
-        };
-        var effects = new List<ProcessModifierEffect>();
-        var biome = new BiomeConditions([], null, null, null, null);
-        var result = modifiers.GetBreakdown(upgrades, new BioProcess(), biome, effects);
-        Assert.Equal(1.5f, result.Capacity);
-        Assert.Equal(1.5f, result.Speed);
-        Assert.Equal(modifiers.Catalysis(4), effects[1].Multiplier);
-        Assert.Equal(modifiers.ExpressionOutput(2), effects[0].Multiplier);
-        Assert.True(effects[2].Visible);
-        Assert.False(effects[3].Visible);
+            ProcessModifierRegistry.Load(Data.Insert(Data.IndexOf('{') + 1, "\"hydrogenSupply\": {},")));
     }
 
     [Fact]
@@ -155,43 +126,65 @@ public class ProcessModifierRegistryTests
         }
     }
 
-    [Fact]
-    public void ShippedCurvesRetainExactPreMigrationRates()
+    [Theory]
+    [InlineData("Min", 5)]
+    [InlineData("Max", 3)]
+    [InlineData("Default", -1)]
+    [InlineData("PerLevel", -1)]
+    [InlineData("IncreaseCost", -1)]
+    [InlineData("DecreaseCost", -1)]
+    public void RejectsInvalidSliderSettings(string key, int value)
     {
-        var modifiers = ProcessModifierRegistry.Load(Data);
-        for (int i = 5; i <= 400; ++i)
-        {
-            float level = i / 100.0f;
-            Assert.Equal(2 * level / (1 + level), modifiers.ExpressionOutput(level));
-        }
+        var json = RateSlider();
+        json[key] = value;
+        Assert.Throws<InvalidRegistryDataException>(() => json.ToObject<OrganelleSlider>()!.Check("activity"));
+    }
 
-        // Preserve the order of operations in the original single-precision model.
-        float[] supplies = [0, 0.01f, 1, 8.0f / 7, 50];
-        (float Temperature, float Ph)[] patches = [(25, 8), (12, 6.3f), (90, 4)];
-        for (int quality = 0; quality <= 8; ++quality)
-        {
-            float catalysis = 1 + 0.6f * quality / (quality + 4);
-            for (int bias = -4; bias <= 4; ++bias)
+    [Fact]
+    public void RateSliderAffectsOnlyItsNamedReaction()
+    {
+        var slider = RateSlider().ToObject<OrganelleSlider>()!;
+        slider.Check("activity");
+        var definition = new OrganelleDefinition { Sliders = { ["activity"] = slider } };
+        var upgrades = new OrganelleUpgrades();
+        var target = new BioProcess { InternalName = "target" };
+        var other = new BioProcess { InternalName = "other" };
+        var recipes = new List<TweakedProcess> { new(target, 2), new(other, 3) };
+        upgrades.SetSlider(slider, 6);
+        var result = upgrades.GetExpressedProcesses(recipes, definition);
+        Assert.Equal(2.5f, result[0].Rate);
+        Assert.Equal(3, result[1].Rate);
+        Assert.Equal(2, recipes[0].Rate);
+        Assert.Equal(1, upgrades.Expression);
+        Assert.Equal(6, BacterialExpression.SliderCost(definition, null, upgrades));
+        Assert.Equal(4, BacterialExpression.SliderCost(definition, upgrades, null));
+    }
+
+    [Fact]
+    public void RetiredSystemFactorsAreNotGlobalModifiers()
+    {
+        var registry = ProcessModifierRegistry.Load(Data);
+        Assert.DoesNotContain("systemExpression", registry.Definitions.Keys);
+        Assert.DoesNotContain("proteinCatalysis", registry.Definitions.Keys);
+        Assert.DoesNotContain("substrateSpecialisation", registry.Definitions.Keys);
+        Assert.DoesNotContain("environmentalSpecialisation", registry.Definitions.Keys);
+    }
+
+    private static JObject RateSlider()
+    {
+        return JObject.Parse("""
             {
-                float turnover = 1 + 0.35f * (bias / 4.0f);
-                float binding = 1 + 0.75f * (bias / 4.0f);
-                for (int local = 0; local <= 4; ++local)
-                {
-                    var protein = new ProteinAdaptation(quality, bias, local, 25, 8);
-                    foreach (float supply in supplies)
-                    {
-                        float rate = turnover * (1 + supply) / (binding + supply);
-                        foreach (var (temperature, ph) in patches)
-                        {
-                            float heat = (temperature - 25) / 20;
-                            float acidity = (ph - 8) / 1.2f;
-                            float match = 1 / (1 + heat * heat + acidity * acidity);
-                            float expected = catalysis * rate * (1 + local / 4.0f * (0.65f * match - 0.4f));
-                            Assert.Equal(expected, modifiers.Performance(protein, supply, temperature, ph));
-                        }
-                    }
-                }
+                "Name": "ACTIVITY",
+                "Description": "ACTIVITY_HELP",
+                "Min": 0,
+                "Max": 8,
+                "Default": 4,
+                "IncreaseCost": 3,
+                "DecreaseCost": 2,
+                "Process": "target",
+                "Effect": "Rate",
+                "PerLevel": 0.125
             }
-        }
+            """);
     }
 }

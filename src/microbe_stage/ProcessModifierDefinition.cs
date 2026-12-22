@@ -16,10 +16,6 @@ public enum ProcessModifierCategory
 
 public enum ProcessModifierSource
 {
-    Expression,
-    ProteinQuality,
-    ProteinBias,
-    ProteinLocal,
     TemperatureScore,
     PressureScore,
     OxygenScore,
@@ -42,7 +38,6 @@ public enum ProcessModifierSource
 
 public enum ProcessModifierTarget
 {
-    SystemOutput,
     ProcessSpeed,
     Health,
     Osmoregulation,
@@ -61,8 +56,6 @@ public enum ProcessModifierFunction
 {
     NormalizedSaturation,
     SaturatingBonus,
-    SubstrateTradeoff,
-    EnvironmentalOptimum,
     ScoreWithBonus,
     ScoreFloor,
     InverseScore,

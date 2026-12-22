@@ -3,7 +3,7 @@ using AutoEvo;
 using Systems;
 
 /// <summary>
-///   One merged reaction with a single protein profile. Rate already includes the contributions of the
+///   One merged reaction with a single recipe. Rate already includes the contributions of the
 ///   sources. Keep those, whole-cell costs and patch-only limits separate from the reaction speed effects.
 /// </summary>
 public sealed class ProcessInspection
@@ -21,6 +21,7 @@ public sealed class ProcessInspection
     public ProcessInspection(SingleProcessStatistics live) : this(live.Process, 1)
     {
         statistics = live;
+        WaitingForSample = true;
     }
 
     public TweakedProcess Process { get; private set; }
@@ -29,7 +30,7 @@ public sealed class ProcessInspection
     public float Regulation { get; internal set; } = 1;
     public float Specialisation { get; private set; } = 1;
     public bool Live => statistics != null;
-    public bool WaitingForSample => Live && Effects.Count == 0;
+    public bool WaitingForSample { get; private set; }
     public List<Source> Sources { get; } = new();
     public List<ProcessModifierEffect> Effects { get; } = new(10);
     public List<ProcessModifierEffect> CellEffects { get; } = new();
@@ -76,7 +77,7 @@ public sealed class ProcessInspection
 
     /// <summary>
     ///   Collect contributions from the actual upgrades before merging. Only the same reaction and
-    ///   protein profile can contribute to this rate. Do not infer base rates by dividing by expression.
+    ///   yield can contribute to this rate. Do not infer base rates by dividing by expression.
     /// </summary>
     public void DescribeCell(IReadOnlyList<IReadOnlyPositionedOrganelle> organelles, in ToleranceResult scores)
     {
@@ -91,14 +92,12 @@ public sealed class ProcessInspection
             for (int j = 0; j < expressed.Count; ++j)
             {
                 var contribution = expressed[j];
-                if (contribution.Process != Process.Process || contribution.Protein != Process.Protein)
+                if (contribution.Process != Process.Process)
                     continue;
 
-                var effects = new List<ProcessModifierEffect>(1);
-                registry.ExpressionOutput(organelle.Upgrades?.Expression ?? 1, effects);
                 float volume = contribution.Process.ScalesWithCytoplasm ? organelle.BacterialGeometry?.Volume ?? 1 : 1;
                 float capacity = ProcessSystem.GetUnexpressedProcesses(organelle)[j].Rate;
-                Sources.Add(new Source(organelle.Definition, capacity / volume, contribution.Rate, effects, volume));
+                Sources.Add(new Source(organelle.Definition, capacity / volume, contribution.Rate, volume));
             }
         }
     }
@@ -128,7 +127,8 @@ public sealed class ProcessInspection
 
             Process = statistics.Process;
             Speed = statistics.LatestStepSpeed;
-            if (capture.Count > 0)
+            WaitingForSample = !statistics.HasInspectionInputs && capture.Count == 0;
+            if (!WaitingForSample)
             {
                 CellSpeed = statistics.InspectedCellSpeed;
                 Regulation = statistics.InspectedATPControl;
@@ -154,6 +154,5 @@ public sealed class ProcessInspection
         }
     }
 
-    public sealed record Source(OrganelleDefinition Definition, float BaseRate, float Rate,
-        List<ProcessModifierEffect> Effects, float Volume);
+    public sealed record Source(OrganelleDefinition Definition, float BaseRate, float Rate, float Volume);
 }

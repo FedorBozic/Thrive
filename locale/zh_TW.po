@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 01:03+0100\n"
+"POT-Creation-Date: 2026-12-22 02:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: xzihnago <xzihnago@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hant/>\n"
@@ -509,9 +509,6 @@ msgstr "Backspace"
 msgid "BACK_TO_SETTINGS"
 msgstr "返回設定"
 
-msgid "BACTERIAL_AFFINITY"
-msgstr ""
-
 #, fuzzy
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
@@ -523,21 +520,6 @@ msgstr ""
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
 
-msgid "BACTERIAL_BALANCED"
-msgstr ""
-
-msgid "BACTERIAL_BIAS_HELP"
-msgstr ""
-
-msgid "BACTERIAL_CATALYSIS"
-msgstr ""
-
-msgid "BACTERIAL_CATALYSIS_HELP"
-msgstr ""
-
-msgid "BACTERIAL_EVOLVE"
-msgstr ""
-
 msgid "BACTERIAL_GENERATION_LIMIT"
 msgstr ""
 
@@ -545,12 +527,6 @@ msgid "BACTERIAL_GROWTH"
 msgstr ""
 
 msgid "BACTERIAL_INVESTMENT"
-msgstr ""
-
-msgid "BACTERIAL_LOCAL"
-msgstr ""
-
-msgid "BACTERIAL_LOCAL_HELP"
 msgstr ""
 
 msgid "BACTERIAL_MAXIMUM"
@@ -562,16 +538,7 @@ msgstr ""
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
 
-msgid "BACTERIAL_OPTIMUM"
-msgstr ""
-
 msgid "BACTERIAL_OUTPUT"
-msgstr ""
-
-msgid "BACTERIAL_PATCH"
-msgstr ""
-
-msgid "BACTERIAL_PROTEIN_LIMIT"
 msgstr ""
 
 #, fuzzy
@@ -598,9 +565,6 @@ msgstr ""
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "細菌熱合成"
-
-msgid "BACTERIAL_TURNOVER"
-msgstr ""
 
 msgid "BACTERIAL_UPTAKE"
 msgstr ""
@@ -6056,6 +6020,21 @@ msgstr "變更："
 msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr "在 [color=#3796e1][url={0}]GitHub[/url][/color] 上查看此版本的完整詳細資訊"
 
+msgid "PATHWAY_ENERGY_EFFICIENCY"
+msgstr ""
+
+msgid "PATHWAY_ENERGY_EFFICIENCY_HELP"
+msgstr ""
+
+msgid "PATHWAY_EXPRESSION"
+msgstr ""
+
+msgid "PATHWAY_EXPRESSION_HELP"
+msgstr ""
+
+msgid "PATHWAY_SLIDER"
+msgstr ""
+
 msgid "PATREON_TOOLTIP"
 msgstr "造訪我們的 Patreon 頁面"
 
@@ -6479,24 +6458,6 @@ msgstr "專案管理團隊"
 
 msgid "PROTEINS"
 msgstr "蛋白質"
-
-msgid "PROTEIN_CATALYTIC_EFFICIENCY"
-msgstr ""
-
-msgid "PROTEIN_CATALYTIC_EFFICIENCY_DESCRIPTION"
-msgstr ""
-
-msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION"
-msgstr ""
-
-msgid "PROTEIN_ENVIRONMENTAL_SPECIALISATION_DESCRIPTION"
-msgstr ""
-
-msgid "PROTEIN_SUBSTRATE_SPECIALISATION"
-msgstr ""
-
-msgid "PROTEIN_SUBSTRATE_SPECIALISATION_DESCRIPTION"
-msgstr ""
 
 msgid "PULL_REQUESTS_PROGRAMMING"
 msgstr "PR／程式設計"
@@ -7715,12 +7676,6 @@ msgstr "切換至俯視圖"
 
 msgid "SYSREQ"
 msgstr "SysRq"
-
-msgid "SYSTEM_EXPRESSION"
-msgstr ""
-
-msgid "SYSTEM_EXPRESSION_DESCRIPTION"
-msgstr ""
 
 msgid "TAB_CHANGE_BLOCKED_WHILE_ACTION_IN_PROGRESS"
 msgstr "當操作正在進行時阻止分頁變更"

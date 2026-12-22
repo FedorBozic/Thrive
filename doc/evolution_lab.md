@@ -234,7 +234,6 @@ are excluded. Pressure scores are recalculated after every population change.
 | Supply | Glucose stock of 0.25, 1, 6 or 20 | Identical ancestral strain |
 | Transport | 5%, 15%, 25% or 35% of protein | 20% for transport |
 | Volume | 50%, 75%, 150%, 200% or 400% | Ancestral volume |
-| Protein | Maximum affinity or turnover bias, or quality 4 | Ancestral enzyme |
 | Chain | 3, 4, 5, 7, 8, 12 or 17 cells | Solitary cells |
 | Rosette | 4, 5 or 7 cells | Solitary cells |
 | Breadth | Full investment in iron or sulphide | Half expression of each |
@@ -501,8 +500,8 @@ The outer inputs still specify environmental requirements. Outer gas outputs
 carry the patch model's existing long-term response. Gas exchange in amol/s is
 diagnostic and never enters the bag or debits an environmental stock twice.
 For example, the starter's 0.025 µM hydrogen affinity coexists with an estimated
-18.51 amol H₂/s at speed one. That flux uses 12 H₂ and six CO₂ per glucose
-equivalent of fixed carbon, representing [acetate production](https://pmc.ncbi.nlm.nih.gov/articles/PMC4676187/).
+18.51 amol H₂/s at speed one. Each 12 H₂ and six CO₂ yield 0.90–1.00 glucose
+equivalents [depending on efficiency](experimental/systems/metabolism.md#acetogenesis-slider-experiment), representing [acetate production](https://pmc.ncbi.nlm.nih.gov/articles/PMC4676187/).
 The glucose pool combines metabolically usable carbon products.
 
 | Pathway | Net assumption per reaction |
