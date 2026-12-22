@@ -168,7 +168,10 @@ float rhodopsinRank(vec3 rest, float textureVariation)
     float spread = rhodopsinPattern.z;
     float skew = rhodopsinPattern.w;
     float aspect = bacterialFrame.y;
-    vec2 q = bacterialPatternAxis(bacterialCoordinates(rest.xz), aspect, phase);
+    bool ring = bacterialOutline.x == -3.0;
+    vec2 position = bacterialCoordinates(rest.xz);
+    // Use a continuous field for islands and ripples, even where the unrolled length wraps.
+    vec2 q = ring ? physicalRest.yx / bacterialFrame.x : bacterialPatternAxis(position, aspect, phase);
     vec3 p = vec3(q, rest.y * bacterialOutline.w / abs(bacterialFrame.x));
     vec3 ripple = sin(p.yzx * (9.5 + 1.9 * spread) + p.zxy * 4.7 + phase);
 
@@ -178,6 +181,8 @@ float rhodopsinRank(vec3 rest, float textureVariation)
         // A branched cell has several distal tips. Keep the polar patch near the ends
         // instead of saturating every arm beyond one core radius.
         float polePosition = bacterialOutline.x == -2.0 ? length(q) / bacterialOutline.y : q.x / aspect;
+        if (ring)
+            polePosition = abs(position.x) / aspect;
         float pole = abs(polePosition + 0.085 * skew + 0.056 * ripple.x);
         return (1.0 - pole) * (1.0 - 0.35 * pole * pole) + 0.038 * ripple.y + 0.19 * textureVariation;
     }
@@ -185,8 +190,12 @@ float rhodopsinRank(vec3 rest, float textureVariation)
     if (layoutType > 1.5 && layoutType < 2.5) {
         // Oblique belts wrap around the sides. Distance within a repeat gives the fraction
         // of the belt occupied as the separate patches join up.
-        float along = q.x + 0.36 * skew * q.y + 0.074 * ripple.x + 0.039 * sin(3.25 * p.x - 5.2 * p.z + phase);
-        float belt = along * (1.54 + 0.27 * spread) + phase / TAU;
+        float frequency = 1.54 + 0.27 * spread;
+        // A whole number of repeats around the circumference makes both ends of a belt meet.
+        float along = ring ? position.x * (round(2.0 * aspect * frequency) / (2.0 * aspect)) : q.x * frequency;
+        float offset = 0.36 * skew * (ring ? position.y : q.y) + 0.074 * ripple.x
+            + 0.039 * sin(3.25 * p.x - 5.2 * p.z + phase);
+        float belt = along + offset * frequency + phase / TAU;
         return 2.0 * abs(fract(belt) - 0.5) + 0.36 * textureVariation;
     }
 
@@ -205,8 +214,9 @@ float rhodopsinRank(vec3 rest, float textureVariation)
 vec3 rhodopsinPatches(vec3 rest)
 {
     float phase = rhodopsinPattern.y;
-    vec2 local = rest.xz + rest.y * vec2(0.37, -0.61);
-    float pixel = length(fwidth(rest));
+    vec2 surface = bacterialOutline.x == -3.0 ? physicalRest : rest.xz;
+    vec2 local = surface + rest.y * vec2(0.37, -0.61);
+    float pixel = length(fwidth(vec3(surface, rest.y)));
     // At a distance the membrane already carries the area-weighted mixture.
     if (pixel >= 0.30)
         return vec3(0.0);
@@ -264,17 +274,22 @@ vec3 ferricCrust(vec3 rest, float localRadius)
     float along = p.x / bacterialFrame.y;
     float halfSpan = bacterialFrame.y - 1.0;
     vec2 radial = p - vec2(clamp(p.x, -halfSpan, halfSpan), 0.0);
-    // Arm surfaces have their own equators, far from the central body.
-    float edge = bacterialOutline.x == -2.0 ? localRadius : length(radial);
-    float pixel = length(fwidth(rest)) / width;
+    // Arms and closed rings have their own equators. Rings have no end caps at the angle seam.
+    bool ring = bacterialOutline.x == -3.0;
+    vec2 surface = ring ? physicalRest : rest.xz;
+    float edge = bacterialOutline.x <= -2.0 ? localRadius : length(radial);
+    float pixel = length(fwidth(vec3(surface, rest.y))) / width;
     if (edge < 0.39 || pixel > 0.19)
         return vec3(0.0);
 
     float phase = ironPattern.y;
-    float angle = atan(p.y, along) - phase;
+    // BacterialShell.MapDeposit puts the first flake at cos(phase) half-turns.
+    float angle = ring ? PI * (along - cos(phase)) : atan(p.y, along) - phase;
     // Unroll the curved rim along its outward direction to avoid stretching the flakes on one side.
     vec2 outward = normalize(bacterialFrame.x < 0.0 ? vec2(radial.x, -radial.y) : radial.yx);
-    vec2 local = (rest.xz - 0.26 * rest.y * outward) / width;
+    if (ring)
+        outward = normalize(surface) * sign(p.y);
+    vec2 local = (surface - 0.26 * rest.y * outward) / width;
     float detail = 1.0 - smoothstep(0.021, 0.086, pixel);
     float grain = textureLod(dissolveTexture, local * 1.65 + phase, 0.0).r;
     float field = ferricGrowth(angle, edge) + 0.82 * (grain - 0.5) * detail;
@@ -381,6 +396,7 @@ void fragment(){
 
     vec3 sulfur = vec3(0.0);
     vec2 interiorPosition = cellPosition;
+    vec2 chromosomePosition = cellPosition;
     vec2 resting = UV2 / -0.07;
     if (bacterialOutline.x == -3.0) {
         // Invert the projection of a rotating ellipse. The two sides of a Möbius band
@@ -391,7 +407,10 @@ void fragment(){
         float span = sqrt(0.5 * (1.0 + thin * thin + (1.0 - thin * thin) * physicalRest.x / r));
         float middle = bacterialOutline.y * bacterialFrame.x;
         resting = vec2((r - middle) / span, along * middle);
-        interiorPosition = resting;
+        chromosomePosition = resting;
+        // Only anchored structures use the unrolled length. Fluid, vesicles and clusters must
+        // remain continuous across ±π. Centre the flow map on the broad section at positive X.
+        interiorPosition = physicalRest - vec2(middle, 0.0);
     }
 
     if (sulfurDeposit > 0.0 && bacterialFrame.x != 0.0 && cytoplasmStrength > 0.0) {
@@ -402,6 +421,7 @@ void fragment(){
             visible *= 1.0 - smoothstep(0.10, 0.43, dissolveValue);
         sulfur *= visible;
         interiorPosition += lensOffset * visible;
+        chromosomePosition += lensOffset * visible;
     }
 
     ALBEDO = final.rgb;
@@ -432,7 +452,7 @@ void fragment(){
             vec2 inertia;
             vec2 flow = currentOffset(interiorPosition, time, freeSpace, inertia);
             if (bacterialFrame.x != 0.0) {
-                vec3 dna = nucleoid(interiorPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
+                vec3 dna = nucleoid(chromosomePosition + 0.32 * flow + 0.23 * inertia, pixel, time);
                 threads = detail * (0.91 * dna.x + 0.042 * dna.z);
             }
             vec2 local = interiorPosition + flow + inertia + cytoplasmPhase;
@@ -514,7 +534,7 @@ void fragment(){
 
             if (visibility > 0.0) {
                 if (bacterialFrame.x != 0.0) {
-                    vec3 dna = nucleoid(interiorPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
+                    vec3 dna = nucleoid(chromosomePosition + 0.32 * flow + 0.23 * inertia, pixel, time);
                     float strength = visibility * (0.61 + 0.39 * freeSpace);
                     vec3 thread = mix(vec3(0.57, 0.85, 1.0), sqrt(bodyTint), 0.33);
                     ALBEDO *= 1.0 - strength * (0.64 * dna.y + 0.36 * dna.z);

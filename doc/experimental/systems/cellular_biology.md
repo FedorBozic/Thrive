@@ -214,7 +214,12 @@ finite thickness, with opposite points of the last and first sections joined.
 Both loops share one cytoplasm and retain the same expression and protein rules.
 Project the inner and outer contours with opposite winding so swimming cost and
 point tests exclude the central water. The uptake halo remains elliptical.
-Interior patterns follow the ring. Mesh-based organelles occupy the broad section.
+The chromosome and internal sheets follow the unrolled ring. Mesh-based organelles
+occupy the broad section. Sample moving cytoplasm, vesicles and pigment noise in
+continuous cell coordinates. Using the unrolled angle for those fields left a
+visible seam at ±π. Pigment belts complete a whole number of repeats per loop.
+The daylight and wireframe close-ups in `reports/lab/m5-seam/` compare the join
+before and after this correction, including the Möbius strip.
 
 Jolt uses one convex hull for a cube and 24 convex sectors in one rigid body for
 either loop. Correct density for the measured hull volume and individual scale.
