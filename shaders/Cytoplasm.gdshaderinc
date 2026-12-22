@@ -14,6 +14,8 @@ uniform vec4 bacterialFrame = vec4(0.0);
 
 // Retained elemental sulfur per cell volume, scaled for display.
 uniform float sulfurDeposit : hint_range(0.0, 1.0) = 0.0;
+// Inherited arrangement, phase and first grain in fractions of the capsule's half-length and half-width.
+uniform vec4 sulfurPattern = vec4(0.0, 0.0, 0.44, 0.0);
 
 // XY are sampling offsets in the membrane's XZ plane. Z is angular lag in radians.
 uniform vec3 cytoplasmMotion = vec3(0.0);
@@ -197,16 +199,19 @@ vec3 thylakoidSheets(vec2 rest, float pixel)
 // Compare projected spheres by distance in radii. Shade only the nearest surface.
 void sulfurGrain(vec2 offset, float size, float onset, inout vec4 nearest)
 {
-    if (sulfurDeposit <= onset)
+    // Reject pixels outside even the full-grown grain before evaluating the growth curve.
+    float distanceSquared = dot(offset, offset);
+    if (sulfurDeposit <= onset || distanceSquared >= nearest.w * size * size)
         return;
 
     size *= pow((sulfurDeposit - onset) / (1.0 - onset), 1.0 / 3.0);
-    float d2 = dot(offset, offset) / (size * size);
+    float d2 = distanceSquared / (size * size);
     if (d2 < nearest.w)
         nearest = vec4(offset, size, d2);
 }
 
-// Bend each pocket's anchor with the capsule but keep the inclusions round.
+// Bend the anchors with the capsule but keep the inclusions round. MineralShedding uses
+// the same transform for the first grain in each arrangement.
 vec2 sulfurAnchor(vec2 centre)
 {
     float along = centre.x / bacterialFrame.y;
@@ -233,25 +238,83 @@ void sulfurPocket(vec2 p, float size, float angle, float onset, inout vec4 neare
     sulfurGrain(p + 0.221 * axis - 0.086 * side * spread, 0.062 * size, onset + 0.86, nearest);
 }
 
-// Leave broad gaps between the main deposit, a smaller pocket and isolated grains.
+// A strand grows outwards from the first grain in both directions. Let it curve around
+// the chromosome in spheres and follow one flank in rods. Space the ends more loosely.
+void sulfurChainGrain(vec2 p, float stepAlong, float size, float onset, inout vec4 nearest)
+{
+    if (sulfurDeposit <= onset)
+        return;
+
+    vec2 centre = sulfurPattern.zw;
+    float along = stepAlong * (0.94 + 0.06 * cos(sulfurPattern.y + stepAlong * 8.0));
+    centre.x = (centre.x * (1.0 - abs(stepAlong)) + along) * bacterialFrame.y;
+    centre.y *= 1.0 - 1.36 * stepAlong * stepAlong;
+    centre.y += 0.046 * sin(stepAlong * 14.0) * cos(sulfurPattern.y + stepAlong * 5.0);
+    sulfurGrain(p - sulfurAnchor(centre), size, onset, nearest);
+}
+
 vec3 sulfurGranules(vec2 rest, float pixel, out vec2 lensOffset)
 {
     lensOffset = vec2(0.0);
     float width = abs(bacterialFrame.x);
-    float phase = cytoplasmPhase;
-    vec2 drift = 0.019 * sin(vec2(0.58, 0.42) * TIME + vec2(phase, -phase));
+    float phase = sulfurPattern.y;
+    // Individual motion only displaces the group slightly. The sites stay fixed as sulfur accumulates.
+    vec2 drift = 0.019 * sin(vec2(0.58, 0.42) * TIME + vec2(cytoplasmPhase, -cytoplasmPhase));
     vec2 p = (rest + 0.23 * cytoplasmMotion.xy) / width + drift;
-    vec2 axis = vec2(cos(phase), sin(phase));
-    vec2 side = vec2(-axis.y, axis.x);
-    float span = bacterialFrame.y - 1.0;
-    float size = 1.0 + 0.39 * min(1.0, span);
-    vec2 primary = 0.46 * axis + vec2(0.71 * span * sign(axis.x), 0.0);
-    vec2 secondary = -0.77 * primary + 0.29 * side;
+    float size = 1.0 + 0.39 * min(1.0, bacterialFrame.y - 1.0);
+    vec2 primary = sulfurPattern.zw * vec2(bacterialFrame.y, 1.0);
+    vec2 first = sulfurAnchor(primary);
+    vec2 offset = p - first;
     vec4 nearest = vec4(0.0, 0.0, 0.0, 2.0);
-    sulfurPocket(p - sulfurAnchor(primary), size, phase * 2.3, 0.0, nearest);
-    sulfurPocket(p - sulfurAnchor(secondary), size * 0.76, -phase * 3.7, 0.32, nearest);
-    sulfurGrain(p - sulfurAnchor(-0.59 * side + 0.14 * axis), 0.088 * size, 0.18, nearest);
-    sulfurGrain(p - sulfurAnchor(0.61 * side + 0.31 * primary), 0.062 * size, 0.68, nearest);
+
+    if (sulfurPattern.x < 0.5) {
+        // Leave broad gaps between the main deposit, a smaller pocket and isolated grains.
+        vec2 axis = vec2(cos(phase), sin(phase));
+        vec2 side = vec2(-axis.y, axis.x);
+        vec2 secondary = -0.77 * primary + 0.29 * side;
+        sulfurPocket(offset, size, phase * 2.3, 0.0, nearest);
+        sulfurPocket(p - sulfurAnchor(secondary), size * 0.76, -phase * 3.7, 0.32, nearest);
+        sulfurGrain(p - sulfurAnchor(-0.59 * side + 0.14 * axis), 0.088 * size, 0.18, nearest);
+        sulfurGrain(p - sulfurAnchor(0.61 * side + 0.31 * primary), 0.062 * size, 0.68, nearest);
+    } else if (sulfurPattern.x < 1.5) {
+        // Two early globules at opposite poles, each with its own small satellites.
+        vec2 other = p - sulfurAnchor(-primary);
+        vec2 axis = -normalize(first) * size;
+        vec2 side = vec2(-axis.y, axis.x);
+        float shift = 0.055 * cos(phase);
+        sulfurGrain(offset, 0.185 * size, 0.0, nearest);
+        sulfurGrain(other, 0.166 * size, 0.025, nearest);
+        sulfurGrain(other + (0.11 - shift) * axis + 0.23 * side, 0.081 * size, 0.27, nearest);
+        sulfurGrain(offset - (0.13 + shift) * axis + 0.247 * side, 0.086 * size, 0.38, nearest);
+        sulfurGrain(offset - 0.247 * axis + 0.064 * side, 0.054 * size, 0.61, nearest);
+        sulfurGrain(other + 0.095 * axis - 0.213 * side, 0.053 * size, 0.74, nearest);
+    } else if (sulfurPattern.x < 2.5) {
+        sulfurGrain(offset, 0.15 * size, 0.0, nearest);
+        sulfurChainGrain(p, 0.281, 0.123 * size, 0.04, nearest);
+        sulfurChainGrain(p, -0.263, 0.105 * size, 0.09, nearest);
+        sulfurChainGrain(p, -0.482, 0.113 * size, 0.17, nearest);
+        sulfurChainGrain(p, 0.482, 0.078 * size, 0.31, nearest);
+        sulfurChainGrain(p, 0.648, 0.105 * size, 0.43, nearest);
+        sulfurChainGrain(p, -0.659, 0.077 * size, 0.52, nearest);
+        sulfurChainGrain(p, 0.799, 0.074 * size, 0.68, nearest);
+        sulfurChainGrain(p, -0.802, 0.055 * size, 0.83, nearest);
+    } else {
+        // One dominant inclusion. Only a short fringe of fine beads forms around it.
+        vec2 axis = vec2(cos(phase * 2.0), sin(phase * 2.0)) * size;
+        vec2 side = vec2(-axis.y, axis.x);
+        // Keep the fringe on the side facing into the cell, away from the rim.
+        if (dot(axis - 0.4 * side, first) > 0.0) {
+            axis = -axis;
+            side = -side;
+        }
+        sulfurGrain(offset, 0.23 * size, 0.0, nearest);
+        sulfurGrain(offset - 0.291 * axis - 0.08 * side, 0.068 * size, 0.30, nearest);
+        sulfurGrain(offset - 0.26 * axis + 0.086 * side, 0.048 * size, 0.41, nearest);
+        sulfurGrain(offset - 0.187 * axis - 0.215 * side, 0.054 * size, 0.59, nearest);
+        sulfurGrain(offset - 0.324 * axis - 0.192 * side, 0.039 * size, 0.67, nearest);
+        sulfurGrain(offset - 0.151 * axis - 0.327 * side, 0.032 * size, 0.83, nearest);
+    }
+
     if (nearest.z == 0.0)
         return vec3(0.0);
 

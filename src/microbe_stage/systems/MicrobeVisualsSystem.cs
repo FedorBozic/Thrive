@@ -42,6 +42,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     private readonly StringName nucleoidParameter = new("nucleoidPattern");
     private readonly StringName thylakoidPatternParameter = new("thylakoidPattern");
     private readonly StringName rhodopsinPatternParameter = new("rhodopsinPattern");
+    private readonly StringName sulfurPatternParameter = new("sulfurPattern");
     private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
     private readonly StringName wireframeModeParameter = new("wireframeMode");
 
@@ -137,13 +138,34 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
     private static Vector4 InheritedSystemPattern(OrganelleLayout<OrganelleTemplate>? templates, string name)
     {
-        // Transfers carry the donor's layout. All copies share an origin, but each contributes
-        // its own expression and pigment to the coverage calculated from the live cell.
+        // Transfers carry the donor's layout. All copies share an origin. The live cell supplies
+        // the expressed pigment coverage or the amount of mineral retained.
         if (templates == null)
             return InheritedPattern(0);
 
         var definition = SimulationParameters.Instance.GetOrganelleType(name);
         return InheritedPattern(OrganelleTemplate.FindVisualOrigin(templates, definition));
+    }
+
+    private static Vector4 SulfurPattern(OrganelleLayout<OrganelleTemplate>? templates)
+    {
+        var pattern = InheritedSystemPattern(templates, "sulfidePhototrophy");
+
+        // Share the first grain with MineralShedding. The centre is a fraction of the capsule's
+        // half-length and half-width, so changing shape doesn't require a new pattern.
+        float phase = pattern.Y;
+        float spread = pattern.Z;
+        float skew = pattern.W;
+        float side = phase < MathF.PI ? 1 : -1;
+        var centre = (int)pattern.X switch
+        {
+            0 => Vector2.FromAngle(phase) * (0.44f + 0.05f * spread),
+            1 => new Vector2(side * (0.61f + 0.04f * spread), 0.19f * skew),
+            2 => new Vector2(0.14f * spread, side * (0.54f + 0.06f * skew)),
+            _ => Vector2.FromAngle(phase) * (0.49f + 0.06f * spread),
+        };
+
+        return new Vector4(pattern.X, phase + 0.35f * skew, centre.X, centre.Y);
     }
 
     [Query]
@@ -411,6 +433,9 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             }
 
             membraneMaterial.SetShaderParameter(nucleoidParameter, InheritedPattern(traits.NucleoidSeed));
+
+            // A cell can begin accumulating sulfur long after the material is created.
+            membraneMaterial.SetShaderParameter(sulfurPatternParameter, SulfurPattern(templates));
 
             if (appearance.ThylakoidPacking > 0)
             {
@@ -888,6 +913,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             nucleoidParameter.Dispose();
             thylakoidPatternParameter.Dispose();
             rhodopsinPatternParameter.Dispose();
+            sulfurPatternParameter.Dispose();
             flowPhaseParameter.Dispose();
             wireframeModeParameter.Dispose();
         }

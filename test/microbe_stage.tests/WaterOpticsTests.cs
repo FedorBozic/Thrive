@@ -327,6 +327,7 @@ public class WaterOpticsTests
 
     [TestCase(1, "thylakoidPattern", "rhodopsinPattern")]
     [TestCase(2, "rhodopsinPattern", "thylakoidPattern")]
+    [TestCase(3, "sulfurPattern", "rhodopsinPattern")]
     public async Task InheritedPatternsStayIndependentAcrossShapesAndPreviewChanges(int index, string parameter,
         string unchangedParameter)
     {
@@ -338,7 +339,7 @@ public class WaterOpticsTests
             using var simulation = new MicrobeVisualOnlySimulation();
             simulation.Init(root);
             var founder = SimulationCacheTestFixtures.CreateMicrobe(1, "founder", "single", "cytoplasm",
-                "chromatophore", "rhodopsin");
+                "chromatophore", "rhodopsin", "sulfidePhototrophy");
             founder.VisualTraits = ConservedVisualTraits.ForFounder(101, founder.ID);
             for (int i = 1; i < founder.Organelles.Count; ++i)
             {
@@ -375,6 +376,16 @@ public class WaterOpticsTests
             AssertThat(ReadPattern(elongated, parameter)).IsEqual(pattern);
             AssertThat(ReadPattern(other, "nucleoidPattern")).IsNotEqual(nucleoid);
             AssertThat(ReadPattern(other, parameter)).IsEqual(pattern);
+
+            // The first mineral appears after the material has been initialised. Changing the stored
+            // amount must leave the seed and the first grain's position intact.
+            var sulfur = ReadPattern(sphere, "sulfurPattern");
+            var bag = sphere.Get<CompoundStorage>().Compounds;
+            bag.ElementalSulfurAttomoles = 150;
+            await RefreshVisuals();
+            var material = sphere.Get<CellProperties>().CreatedMembrane!.MembraneShaderMaterial!;
+            AssertThat(material.GetShaderParameter("sulfurDeposit").AsSingle()).IsEqual(0.5f);
+            AssertThat(ReadPattern(sphere, "sulfurPattern")).IsEqual(sulfur);
 
             // Reusing a preview must update both patterns even with an identical mesh.
             simulation.WireframeMode = true;
@@ -648,6 +659,15 @@ public class WaterOpticsTests
 
             membrane.Show();
             bag.ElementalSulfurAttomoles = 300;
+            membrane.MembraneShaderMaterial!.SetShaderParameter("sulfurPattern", new Vector4(2, 1, 0.1f, -0.5f));
+
+            // The first bead starts at the inherited site. The rod runs along X, so the transverse
+            // offset points along negative Z and follows the taper and bow of the resting membrane.
+            var direction = shaders.Minerals.ChooseReleaseDirection(membrane, true);
+            const float pole = 0.1f * 0.1f;
+            float side = -0.5f * (1 - rod.Taper * BacterialMorphology.TaperPerStep * pole) +
+                rod.Curvature * BacterialMorphology.BowPerStep * (pole - 0.35f);
+            AssertThat(direction.IsEqualApprox(new Vector2(0.1f * rod.AspectRatio, -side))).IsTrue();
             Frame(1);
             AssertThat(beads.VisibleInstanceCount).IsGreater(0);
             shaders.Minerals.BeginFrame(false);

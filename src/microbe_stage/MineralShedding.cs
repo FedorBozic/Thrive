@@ -15,6 +15,7 @@ internal sealed class MineralShedding : IDisposable
     private readonly FluidCurrentsSystem currents;
     private readonly Random random = new();
     private readonly StringName phaseParameter = new("cytoplasmPhase");
+    private readonly StringName sulfurPatternParameter = new("sulfurPattern");
 
     private Batch? iron;
     private Batch? sulfur;
@@ -74,8 +75,36 @@ internal sealed class MineralShedding : IDisposable
     public void Dispose()
     {
         phaseParameter.Dispose();
+        sulfurPatternParameter.Dispose();
         iron?.Dispose();
         sulfur?.Dispose();
+    }
+
+    internal Vector2 ChooseReleaseDirection(Membrane membrane, bool bead)
+    {
+        // Start beads at the first inherited grain, even before secondary deposits have appeared.
+        // Iron follows the two lobes of ferricCrust in Membrane.gdshader.
+        var shape = membrane.MembraneData.Morphology;
+        var material = membrane.MembraneShaderMaterial!;
+        Vector2 anchor;
+        if (bead)
+        {
+            var pattern = material.GetShaderParameter(sulfurPatternParameter).AsVector4();
+            anchor = new Vector2(pattern.Z, pattern.W);
+        }
+        else
+        {
+            float phase = material.GetShaderParameter(phaseParameter).AsSingle();
+            float angle = -phase + (random.Next(4) == 0 ? 2.56f : 0) + Range(-0.47f, 0.47f);
+            anchor = Vector2.FromAngle(angle);
+        }
+
+        // Map the deposit back into the tapered, curved rest shape as in sulfurAnchor.
+        float pole = anchor.X * anchor.X;
+        anchor.X *= shape.AspectRatio;
+        anchor.Y = anchor.Y * (1 - shape.Taper * BacterialMorphology.TaperPerStep * pole) +
+            shape.Curvature * BacterialMorphology.BowPerStep * (pole - 0.35f);
+        return shape.Elongation < 0 ? new Vector2(anchor.X, -anchor.Y) : new Vector2(anchor.Y, anchor.X);
     }
 
     private static ArrayMesh CreateFlake()
@@ -112,30 +141,10 @@ internal sealed class MineralShedding : IDisposable
         if (batch.Count == batch.Particles.Length)
             return;
 
-        // Match the primary sulfur pocket in Cytoplasm.gdshaderinc and the two lobes of ferricCrust in
-        // Membrane.gdshader. Map their long-axis coordinates back into the tapered, curved rest shape.
-        var shape = membrane.MembraneData.Morphology;
-        float phase = membrane.MembraneShaderMaterial!.GetShaderParameter(phaseParameter).AsSingle();
-        float angle = bead ? phase : -phase + (random.Next(4) == 0 ? 2.56f : 0) + Range(-0.47f, 0.47f);
-        var anchor = Vector2.FromAngle(angle);
-        if (bead)
-        {
-            anchor *= 0.46f;
-            anchor.X += 0.71f * (shape.AspectRatio - 1) * MathF.Sign(anchor.X);
-        }
-        else
-        {
-            anchor.X *= shape.AspectRatio;
-        }
-
-        float along = anchor.X / shape.AspectRatio;
-        float pole = along * along;
-        anchor.Y = anchor.Y * (1 - shape.Taper * BacterialMorphology.TaperPerStep * pole) +
-            shape.Curvature * BacterialMorphology.BowPerStep * (pole - 0.35f);
-        var direction = shape.Elongation < 0 ? new Vector2(anchor.X, -anchor.Y) : new Vector2(anchor.Y, anchor.X);
+        var direction = ChooseReleaseDirection(membrane, bead);
         var rim = membrane.GetVectorTowardsNearestPointOfMembrane(direction.X, direction.Y);
         var site = new Vector2(rim.X, rim.Z);
-        float width = shape.HalfWidth;
+        float width = membrane.MembraneData.Morphology.HalfWidth;
         var outward = site.Normalized();
         var tangent = outward.Orthogonal();
         float radius = width * membrane.GlobalTransform.Basis.X.Length();

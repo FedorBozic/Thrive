@@ -157,10 +157,11 @@ amount on each living cell. At 300 amol of S atoms per reference cell volume the
 saturates. This is a display choice, roughly one full reference sulfide buffer. The full
 amount remains available for partitioning at division.
 
-The [cytoplasm shader](../../../shaders/Cytoplasm.gdshaderinc) places an off-centre pocket,
-a smaller pocket that appears later and a few isolated grains in the bacterial rest shape.
-Each grain grows from its own onset and magnifies the detail beneath it. Bending the pocket
-anchors with the cell keeps the grains round. The pattern can vary between individuals.
+The original [cytoplasm shader](../../../shaders/Cytoplasm.gdshaderinc) arrangement uses
+an off-centre pocket, a smaller pocket that appears later and a few isolated grains in the
+bacterial rest shape. Each grain grows from its own onset and magnifies the detail beneath
+it. Bending the pocket anchors with the cell keeps the grains round. The [inherited sulfur
+pattern](#inherited-sulfur-deposits) now determines where the grains appear.
 
 The Godot 4.8 captures in `reports/lab/sulfur-granules/` compare reference-volume spheres
 and rods with elongation −40, all with 2× sulfide phototrophy. The columns use 0, 75 and 300
@@ -200,7 +201,7 @@ should remain attached to the envelope over the lifetime of a cell?
 
 **After `75bee6f61`.** In the live stage, [mineral shedding](../../../src/microbe_stage/MineralShedding.cs)
 shows the retained amounts even after the visible deposits saturate. Ferric iron flakes
-break away near the crust lobes. Amber sulfur beads emerge from the main granule pocket.
+break away near the crust lobes. Amber sulfur beads emerge from the first granule.
 Each mineral has its own clock. A cell with 260 amol of Fe or 300 amol of S releases one
 burst per second of that mineral. Twice the amount gives twice the rate. Above that, the
 rate approaches three bursts per second. These are visual tuning values.
@@ -347,6 +348,39 @@ on cells with both pumps and sheets. It also checks preview reuse, expression ch
 morphology and both views. All 44 biological snapshots from the four seeded worlds above
 matched `ef80823c1`. How much does strong taper or curvature affect the agreement
 between rendered patch area and membrane demand?
+
+### Inherited sulfur deposits
+
+**After `1e02944e7`.** The `sulfidePhototrophy` template's `VisualOrigin` selects uneven
+pockets, two polar globules, a chain along one flank or one large pearl with a fringe
+of smaller grains. Independent discoveries can differ. Horizontal transfer carries the
+donor's pattern, with the usual 1 in 24 chance of change at a later clade split.
+
+The pattern fixes the sites before the cell stores any sulfur. Only [retained sulfur
+per cell volume](metabolism.md#elemental-sulfur) controls when each grain appears and
+how far it grows. A cell with none has no visible deposit. The chain curves around the
+nucleoid in a sphere and extends along a rod. The granule sizes and positions are visual
+choices. The layouts add no save data and do not affect production, storage or division.
+
+[MicrobeVisualsSystem](../../../src/microbe_stage/systems/MicrobeVisualsSystem.cs) sets
+one material vector with the arrangement, phase and first grain's position as fractions
+of half-length and half-width. [MineralShedding](../../../src/microbe_stage/MineralShedding.cs)
+uses that same site in the resting cell, including taper and curvature. Small individual
+motions still move the grains slightly. The full store still determines the shedding rate.
+
+The Godot 4.8 captures in `reports/lab/sulfur-variants/` use world seed 101, time 250000000,
+recipient IDs 1, 10, 2 and 3 in column order and founder 1's nucleoid throughout. Spheres
+and rods (elongation −40) have reference volume, the cytoplasm anchor and 2× sulfide
+phototrophy. Under controlled light and donor supply the live reaction produced 60, 150
+and 300 amol of S atoms, or 20%, 50% and 100% of the display range. The same 24 cells
+appear in epipelagic daylight and dark vent Wireframe Mode. In a separate check after
+capture, the first bead in each of the 24 rendered particle batches started at its
+expected resting site.
+
+`WaterOpticsTests` checks system inheritance across hosts and shapes, accumulation after
+material setup and the release direction on a tapered, curved rod. All 44 biological
+snapshots from the four seeded worlds above matched `1e02944e7`. How easy is it to
+recognise the different patterns at low sulfur loads at ordinary gameplay zoom?
 
 ## Organelle acquisition
 
