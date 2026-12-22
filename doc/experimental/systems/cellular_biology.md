@@ -107,8 +107,10 @@ flow obstacles or debris. Wireframe Mode draws the same contours in the dark.
 Each copy contributes its expressed interior demand and its own green, red or purple pigment.
 The sheets occupy a share of the space left after basal cytoplasm. Above capacity they retain
 their fraction of total non-basal demand. Other systems still colour the body and outer membrane.
-Increasing expression extends short arcs and adds layers towards the centre. The limit of six
-visible layers and the fade at small screen sizes are rendering choices.
+In the original concentric arrangement, increasing expression extends short arcs and adds
+layers towards the centre. The limit of six concentric layers and the fade at small screen
+sizes are rendering choices. See [inherited arrangements](#inherited-thylakoid-arrangements)
+for other ways the sheets fill the cell.
 
 The Godot 4.8 captures under `reports/lab/thylakoids/` compare spheres and rods (elongation −40)
 at relative volume 2 and nutrient transport share 10%. At 1×, 2× and 4× expression, thylakoids
@@ -280,6 +282,35 @@ founders 3, 1, 9 and 2 with rhodopsin and thylakoids, elongation −60, taper 35
 curvature 78. `WaterOpticsTests` checks the material across shapes, lineages, views
 and reuse of a preview. All 44 biological snapshots from the four seeded worlds
 above matched `866dbec79`. Readability at ordinary play zoom remains to be assessed.
+
+### Inherited thylakoid arrangements
+
+**After `c4c5e415d`.** The `chromatophore` template's `VisualOrigin` selects concentric
+sheets, two parallel banks, radial fans or paired spiral whorls. The remaining bits vary
+phase, spacing and skew within each arrangement. Independent discoveries can look different.
+A horizontal transfer carries the donor's sheets while the host keeps its own nucleoid.
+The usual 1 in 24 chance of a change at a later clade split applies to each pattern.
+
+All copies share one arrangement. Each contributes its own expressed demand and pigment.
+`CellAppearance.ThylakoidPacking` controls how far the sheets grow. Parallel banks extend
+along the cell and add layers inwards, fans reach in from the perimeter and whorls gain
+turns around two centres. The shader follows the resting capsule's elongation, taper and
+curvature. These arrangements illustrate the same system and have identical gameplay costs.
+The material receives one extra vector at setup. The shader evaluates only the nearest
+sheet at each pixel. This needs no additional save data or per-frame CPU work.
+
+Godot 4.8 captures in `reports/lab/thylakoid-variants/` use world seed 101 and founder 1's
+nucleoid throughout. The four system origins use time 250000000 and recipient IDs 5, 1, 6
+and 8 respectively. Each cell has the cytoplasm anchor and green thylakoids. Spheres and
+rods (elongation −40) have relative volume 2 and nutrient transport share 10%. Slider values
+1, 11 and 31 give 1×, 2× and 4× expression. The sheets use 10%, 20% and 40% of the available
+cytoplasm, bringing total use to 28%, 36% and 52% with the anchor. Both shapes appear in
+epipelagic daylight and in dark hydrothermal vents with Wireframe Mode enabled.
+
+`WaterOpticsTests` checks that system and host patterns remain independent across changes
+in morphology, expression, view and preview species. All 44 biological snapshots from
+the four seeded worlds above matched `c4c5e415d`. How well can the four arrangements be
+distinguished at ordinary play zoom?
 
 ## Organelle acquisition
 

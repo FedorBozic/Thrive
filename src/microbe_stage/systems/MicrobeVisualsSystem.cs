@@ -40,6 +40,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     private readonly StringName flowMapParameter = new("organelleMap");
     private readonly StringName flowScaleParameter = new("organelleMapScale");
     private readonly StringName nucleoidParameter = new("nucleoidPattern");
+    private readonly StringName thylakoidPatternParameter = new("thylakoidPattern");
     private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
     private readonly StringName wireframeModeParameter = new("wireframeMode");
 
@@ -125,10 +126,10 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         base.Dispose();
     }
 
-    private static Vector4 NucleoidPattern(uint seed)
+    private static Vector4 InheritedPattern(uint seed)
     {
-        // Two bits select the fold, then ten each for phase, spread and skew. Leave the independent
-        // material phase to drive motion so a new instance or a reload preserves the same structure.
+        // Two bits select the arrangement, then ten each for phase, spread and skew.
+        // Leave the individual material phase to drive motion independently of inheritance.
         return new Vector4(seed & 3, ((seed >> 2) & 1023) * (MathF.Tau / 1024),
             ((seed >> 12) & 1023) * (2.0f / 1023) - 1, (seed >> 22) * (2.0f / 1023) - 1);
     }
@@ -376,26 +377,39 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             throw new Exception("Membrane didn't set material to edit");
         tempMaterialsList.Add(membraneMaterial);
 
-        if (cellProperties.IsBacteria)
-        {
-            // The mesh cache is shared across lineages. Apply the chromosome to this material only.
-            ConservedVisualTraits traits = default;
-            if (entity.TryGet<MicrobeSpeciesMember>(out var member))
-            {
-                traits = member.Species.VisualTraits;
-            }
-            else if (entity.TryGet<MulticellularSpeciesMember>(out var multicellular))
-            {
-                traits = multicellular.MulticellularCellType.VisualTraits;
-            }
-
-            membraneMaterial.SetShaderParameter(nucleoidParameter, NucleoidPattern(traits.NucleoidSeed));
-        }
-
         // Refresh from the actual layout when loading old saves or previewing a change in cell volume.
         var appearance = CellAppearance.Calculate(organelleContainer.Organelles!.Organelles,
             cellProperties.IsBacteria ? cellProperties.Morphology : null)
             .WithHueVariation(cellProperties.AppearanceSample);
+
+        if (cellProperties.IsBacteria)
+        {
+            // The mesh cache is shared across lineages. Apply inherited patterns to this material only.
+            ConservedVisualTraits traits = default;
+            OrganelleLayout<OrganelleTemplate>? templates = null;
+            if (entity.TryGet<MicrobeSpeciesMember>(out var member))
+            {
+                traits = member.Species.VisualTraits;
+                templates = member.Species.Organelles;
+            }
+            else if (entity.TryGet<MulticellularSpeciesMember>(out var multicellular))
+            {
+                traits = multicellular.MulticellularCellType.VisualTraits;
+                templates = multicellular.MulticellularCellType.ModifiableOrganelles;
+            }
+
+            membraneMaterial.SetShaderParameter(nucleoidParameter, InheritedPattern(traits.NucleoidSeed));
+
+            if (appearance.ThylakoidPacking > 0)
+            {
+                // Transfers carry the donor's layout. All copies share an origin, but each contributes
+                // its own expression and pigment to the packing calculated from the live cell above.
+                var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
+                uint origin = templates == null ? 0 : OrganelleTemplate.FindVisualOrigin(templates, definition);
+                membraneMaterial.SetShaderParameter(thylakoidPatternParameter, InheritedPattern(origin));
+            }
+        }
+
         cellProperties.Colour = appearance.Colour;
         cellProperties.CreatedMembrane.SetAppearance(appearance, ref entity.Get<ColourAnimation>());
 
@@ -857,6 +871,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             flowMapParameter.Dispose();
             flowScaleParameter.Dispose();
             nucleoidParameter.Dispose();
+            thylakoidPatternParameter.Dispose();
             flowPhaseParameter.Dispose();
             wireframeModeParameter.Dispose();
         }

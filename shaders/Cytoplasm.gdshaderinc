@@ -6,8 +6,10 @@ uniform float compactCytoplasm : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 nucleoidPattern = vec4(0.0);
 
 // RGB is the pigment of the internal sheets, A their share of available cytoplasm.
-// Signed half-width (negative along X), aspect ratio, taper and bow of the resting capsule.
 uniform vec4 thylakoids : source_color = vec4(0.0);
+// Arrangement, phase, spacing variation and skew from the system's inherited origin.
+uniform vec4 thylakoidPattern = vec4(0.0);
+// Signed half-width (negative along X), aspect ratio, taper and bow of the resting capsule.
 uniform vec4 bacterialFrame = vec4(0.0);
 
 // Retained elemental sulfur per cell volume, scaled for display.
@@ -69,45 +71,126 @@ vec2 bacterialCoordinates(vec2 rest)
     return p;
 }
 
-// The distance to the centre line gives parallel sheets even around the ends of a rod.
+// A sphere has no preferred direction. Elongation aligns stacks and spirals to the long axis.
+vec2 thylakoidAxis(vec2 p, float aspect, float phase)
+{
+    float tilt = (phase < PI ? phase : phase - TAU) * (1.0 - smoothstep(1.0, 1.55, aspect));
+    vec2 axis = vec2(cos(tilt), sin(tilt));
+    return vec2(dot(p, axis), dot(p, vec2(-axis.y, axis.x)));
+}
+
+// Only evaluate the nearest sheet, even at full expression. Depth counts repeat intervals
+// across the stack. The ends taper as the use of available cytoplasm extends each sheet.
 // Return the pigmented band, the two illuminated faces and the shadow underneath.
 vec3 thylakoidSheets(vec2 rest, float pixel)
 {
     float size = abs(bacterialFrame.x);
     vec2 p = bacterialCoordinates(rest);
     float aspect = bacterialFrame.y;
-    float along = p.x / aspect;
-    float distanceToAxis = length(vec2(max(0.0, abs(p.x) - (aspect - 1.0)), p.y));
-    if (distanceToAxis < 0.15 || distanceToAxis > 0.91)
+    float span = aspect - 1.0;
+    float centre = clamp(p.x, -span, span);
+    vec2 radial = p - vec2(centre, 0.0);
+    float radius = length(radial);
+    if (radius > 0.91)
         return vec3(0.0);
 
-    // Nearby sheets share the same folds. Only evaluate the nearest layer, regardless of expression.
-    float angle = atan(p.y, along);
-    float phase = cytoplasmPhase;
-    float fold = 0.019 * sin(4.0 * angle + phase) + 0.009 * sin(9.0 * angle - phase)
-        + 0.006 * sin(15.0 * angle + phase + 0.35 * sin(TIME * 0.62));
-    float spacing = 0.108;
-    float depth = (0.793 + fold - distanceToAxis) / spacing;
-    depth += 0.09 * sin(6.0 * angle - depth * 1.27 + phase);
+    float layoutType = thylakoidPattern.x;
+    float phase = thylakoidPattern.y;
+    float spread = thylakoidPattern.z;
+    float skew = thylakoidPattern.w;
+    float packing = thylakoids.a;
+    float spacing = 0.108 + 0.009 * spread;
+    float wave = 0.35 * sin(TIME * 0.62 + cytoplasmPhase);
+    float angle;
+    float depth;
+    float tip;
+
+    if (layoutType < 0.5) {
+        // Concentric sheets trace the capsule, including the rounded ends. Stagger the gaps.
+        if (radius < 0.12)
+            return vec3(0.0);
+
+        angle = atan(p.y, p.x / aspect);
+        float fold = (0.021 + 0.012 * skew) * sin(4.0 * angle + phase) + 0.009 * sin(9.0 * angle - phase)
+            + 0.006 * sin(15.0 * angle + phase + wave);
+        depth = (0.793 + fold - radius) / spacing;
+        depth += 0.09 * sin(6.0 * angle - depth * 1.27 + phase);
+        float index = floor(depth + 0.5);
+        float growth = 6.0 * packing * (2.0 - packing);
+        float maturity = clamp(growth - index, 0.0, 1.0);
+        float arc = sin(3.0 * angle + phase + 0.52 * index) + 0.41 * sin(5.0 * angle - phase + 1.35 * index);
+        tip = smoothstep(0.0, 0.32, arc + 1.37 * maturity + 0.87 * packing - 1.04) * maturity;
+    } else if (layoutType < 1.5) {
+        // Two banks of parallel lamellae with staggered lengths and gently rippling edges.
+        vec2 q = thylakoidAxis(p, aspect, phase);
+        float along = q.x / aspect;
+        float across = q.y;
+        across += 0.14 * skew * along + 0.041 * sin(5.0 * along + phase) + 0.011 * sin(13.0 * along + wave);
+        angle = along + sign(across) * phase;
+        depth = (0.645 - abs(across)) / spacing + 0.08 * sin(7.0 * angle + 11.0 * across);
+        float index = floor(depth + 0.5);
+        float maturity = clamp(6.0 * sqrt(packing) - index, 0.0, 1.0);
+        float offset = 0.145 * sin(phase + index * 1.73 + sign(across));
+        float reach = 0.13 + 0.40 * maturity + 0.45 * packing + 0.09 * cos(phase + index * 2.2);
+        tip = (1.0 - smoothstep(reach - 0.11, reach, abs(along - offset))) * maturity;
+    } else if (layoutType < 2.5) {
+        // Unroll the perimeter in half-widths. Equal intervals give the straight sides of a long
+        // rod extra fans without stretching the ones at its poles. Each fan folds inwards.
+        if (radius < 0.15)
+            return vec3(0.0);
+
+        float perimeter = TAU + 4.0 * span;
+        float arc = atan(radial.y, radial.x) + (p.y < 0.0 ? -1.0 : 1.0) * (span - centre);
+        angle = arc * TAU / perimeter;
+        float count = round(perimeter * (3.9 + 0.52 * spread));
+        float inward = 0.808 - radius + 0.018 * sin(6.0 * angle + phase + wave);
+        float fan = sin(5.0 * angle + phase) + 0.34 * cos(9.0 * angle - phase);
+        // Grow each blade from a fixed site. The longest stop short of the chromosome while the
+        // smaller folds continue to lengthen, even when approaching full occupancy.
+        float extent = min(0.62, sqrt(packing) * max(0.0, 0.54 + 0.46 * fan) + 0.18 * packing);
+        depth = count * angle / TAU + phase + inward * (2.65 * skew + 1.4 * cos(5.0 * angle + phase));
+        depth += 0.11 * sin(9.0 * inward + 7.0 * angle + phase);
+        spacing = perimeter / count * mix(1.0, radius, smoothstep(span - 0.14, span + 0.14, abs(p.x)));
+        tip = smoothstep(0.045, 0.13, extent) * smoothstep(-0.04, 0.035, inward)
+            * (1.0 - smoothstep(extent - 0.12, extent, inward));
+    } else {
+        // Each pole carries a spiral. Extra investment adds turns around the same two centres.
+        vec2 q = thylakoidAxis(p, aspect, phase);
+        float side = q.x < 0.0 ? -1.0 : 1.0;
+        q *= side;
+        q -= vec2(0.50 * aspect, 0.125 * skew);
+        float width = min(1.0, span);
+        q.x /= 1.0 + max(0.0, span - 0.5) * 0.68;
+        float distanceToCore = length(q);
+        if (distanceToCore < 0.013)
+            return vec3(0.0);
+
+        angle = atan(q.y, q.x);
+        distanceToCore += 0.014 * sin(3.0 * angle + phase) + 0.008 * sin(7.0 * angle + wave);
+        float winding = skew < 0.0 ? -1.0 : 1.0;
+        spacing *= 0.88 + 0.13 * width;
+        depth = (distanceToCore - 0.10) / spacing + winding * (angle + side * phase) / TAU;
+        float reach = (0.44 + 0.14 * width) * sqrt(packing * (2.0 - packing)) + 0.062 + 0.028 * side * skew;
+        tip = smoothstep(0.035, 0.10, distanceToCore)
+            * (1.0 - smoothstep(reach - 0.083, reach, distanceToCore));
+    }
+
     float layer = floor(depth + 0.5);
-    // Up to six layers fit around the chromosome. As space fills, invest more in wrapping each one.
-    float growth = 6.0 * thylakoids.a * (2.0 - thylakoids.a);
-    if (layer < 0.0 || layer >= growth)
+    if (tip <= 0.0 || (layoutType < 1.5 && layer < 0.0))
         return vec3(0.0);
 
-    // New sheets grow as short arcs before wrapping around the cell. Stagger the gaps.
-    float maturity = min(1.0, growth - layer);
-    float arc = sin(3.0 * angle + phase + 0.52 * layer) + 0.41 * sin(5.0 * angle - phase + 1.35 * layer);
-    float tip = smoothstep(0.0, 0.32, arc + 1.37 * maturity + 0.87 * thylakoids.a - 1.04);
     float aa = pixel / (spacing * size);
-    float fade = maturity * tip * (1.0 - smoothstep(0.25, 0.90, aa));
+    float fade = tip * (1.0 - smoothstep(0.25, 0.90, aa)) * (1.0 - smoothstep(0.84, 0.91, radius));
     float grain = textureLod(dissolveTexture, 0.61 * rest + phase, 0.0).r - 0.5;
     float d = depth - layer + 0.055 * grain;
-    float halfBand = (0.205 + 0.083 * thylakoids.a + 0.045 * sin(7.0 * angle - layer) + 0.043 * grain) * tip;
+    // Fan and spiral indices wrap at the angular seam. Keep highlights continuous across it.
+    float variation = layoutType < 1.5 ? layer : 0.0;
+    float thickness = 0.205 + 0.083 * packing + 0.045 * sin(7.0 * angle - variation) + 0.043 * grain;
+    float halfBand = thickness * tip * min(1.0, 0.118 / spacing);
     float band = 1.0 - smoothstep(halfBand - aa, halfBand + aa, abs(d));
     float lip = 1.0 - smoothstep(0.0, 0.096 + aa, abs(abs(d) - halfBand));
     float shade = 1.0 - smoothstep(0.18, 0.49, abs(d - 0.025));
-    float glint = (0.74 + 0.24 * sin(6.0 * angle + layer + phase)) * (1.0 + 0.88 * grain);
+    float glint = (0.74 + 0.24 * sin(6.0 * angle + variation + phase)) * (1.0 + 0.88 * grain);
     return fade * vec3(band * (0.85 + 0.29 * grain), lip * glint, shade);
 }
 
