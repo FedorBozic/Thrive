@@ -67,6 +67,9 @@ void vertex(){
     vec2 restPosition = VERTEX.xz;
     physicalRest = restPosition;
     restHeight = VERTEX.y;
+    // On a helix the entire cross-section rises and falls. Sample pigments in the uncoiled tube.
+    if (bacterialOutline.x == -1.0 && bacterialOutline.y > 0.0)
+        restHeight = (2.0 * COLOR.r - 1.0) * bacterialOutline.y;
     float t = dissolveValue;
     float width = length(ruptureSite.zw);
     if (width > 0.0 && t > 0.0) {
@@ -101,7 +104,7 @@ void vertex(){
     float scaledModelHeight = modelHeight * length(MODEL_MATRIX[1].xyz);
 
     // Concave meshes supply a straight capsule frame or coordinates relative to the central body.
-    bool concave = bacterialOutline.x < 0.0;
+    bool concave = bacterialOutline.x == -1.0 || bacterialOutline.x == -2.0;
     vec2 interior = concave ? UV2 : restPosition;
     UV2 = interior * -0.07f;
 
@@ -174,7 +177,7 @@ float rhodopsinRank(vec3 rest, float textureVariation)
         // its top and bottom, so compensate for the smaller area near the ends.
         // A branched cell has several distal tips. Keep the polar patch near the ends
         // instead of saturating every arm beyond one core radius.
-        float polePosition = bacterialOutline.x < -1.5 ? length(q) / bacterialOutline.y : q.x / aspect;
+        float polePosition = bacterialOutline.x == -2.0 ? length(q) / bacterialOutline.y : q.x / aspect;
         float pole = abs(polePosition + 0.085 * skew + 0.056 * ripple.x);
         return (1.0 - pole) * (1.0 - 0.35 * pole * pole) + 0.038 * ripple.y + 0.19 * textureVariation;
     }
@@ -262,7 +265,7 @@ vec3 ferricCrust(vec3 rest, float localRadius)
     float halfSpan = bacterialFrame.y - 1.0;
     vec2 radial = p - vec2(clamp(p.x, -halfSpan, halfSpan), 0.0);
     // Arm surfaces have their own equators, far from the central body.
-    float edge = bacterialOutline.x < -1.5 ? localRadius : length(radial);
+    float edge = bacterialOutline.x == -2.0 ? localRadius : length(radial);
     float pixel = length(fwidth(rest)) / width;
     if (edge < 0.39 || pixel > 0.19)
         return vec3(0.0);
@@ -378,10 +381,22 @@ void fragment(){
 
     vec3 sulfur = vec3(0.0);
     vec2 interiorPosition = cellPosition;
+    vec2 resting = UV2 / -0.07;
+    if (bacterialOutline.x == -3.0) {
+        // Invert the projection of a rotating ellipse. The two sides of a Möbius band
+        // exchange places after one revolution. Keep the chromosome at the broad section.
+        float r = length(physicalRest);
+        float along = atan(physicalRest.y, physicalRest.x);
+        float thin = bacterialOutline.z;
+        float span = sqrt(0.5 * (1.0 + thin * thin + (1.0 - thin * thin) * physicalRest.x / r));
+        float middle = bacterialOutline.y * bacterialFrame.x;
+        resting = vec2((r - middle) / span, along * middle);
+        interiorPosition = resting;
+    }
+
     if (sulfurDeposit > 0.0 && bacterialFrame.x != 0.0 && cytoplasmStrength > 0.0) {
-        vec2 rest = UV2 / -0.07;
         vec2 lensOffset;
-        sulfur = sulfurGranules(rest, length(fwidth(rest)), lensOffset);
+        sulfur = sulfurGranules(resting, length(fwidth(resting)), lensOffset);
         float visible = (1.0 - smoothstep(0.53, 0.74, radius)) * (1.0 - flash) * min(1.0, 1.5 * cytoplasmStrength);
         if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0)
             visible *= 1.0 - smoothstep(0.10, 0.43, dissolveValue);
@@ -542,8 +557,7 @@ void fragment(){
 
     // Anchor sheets to the flexing envelope, independent of cytoplasmic drift.
     if (thylakoids.a > 0.0 && bacterialFrame.x != 0.0 && cytoplasmStrength > 0.0) {
-        vec2 rest = UV2 / -0.07;
-        vec3 sheets = thylakoidSheets(rest, length(fwidth(rest)));
+        vec3 sheets = thylakoidSheets(resting, length(fwidth(resting)));
         sheets *= (1.0 - smoothstep(0.59, 0.79, radius)) * (1.0 - flash) * min(1.0, 1.5 * cytoplasmStrength);
         if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0)
             sheets *= 1.0 - smoothstep(0.10, 0.43, dissolveValue);
@@ -572,7 +586,7 @@ void fragment(){
     // The longer light path at the edge brings out surface patches. Keep the chromosome
     // and the internal sheets visible through the upper face of the cell.
     if (rhodopsin.a > 0.0 && bacterialFrame.x != 0.0) {
-        vec3 patches = rhodopsinPatches(vec3(UV2.x / -0.07, restHeight, UV2.y / -0.07));
+        vec3 patches = rhodopsinPatches(vec3(resting.x, restHeight, resting.y));
         float grazing = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
         float side = smoothstep(0.4, 0.82, radius + 0.28 * grazing);
         patches *= (0.26 + 0.74 * side) * (1.0 - flash);
@@ -590,7 +604,7 @@ void fragment(){
     }
 
     if (ironDeposit > 0.0 && bacterialFrame.x != 0.0) {
-        vec3 crust = ferricCrust(vec3(UV2.x / -0.07, restHeight, UV2.y / -0.07), radius);
+        vec3 crust = ferricCrust(vec3(resting.x, restHeight, resting.y), radius);
         float cover = 0.93 * crust.x * (1.0 - flash);
         vec3 rust = mix(vec3(0.076, 0.007, 0.004), vec3(0.96, 0.134, 0.021), crust.y);
         if (!wireframeMode) {

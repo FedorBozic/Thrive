@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: zynskeywolf <istvanszabo314@protonmail.com>\n"
 "Language-Team: Hungarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hu/>\n"
@@ -5509,6 +5509,10 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "Gőzenergia"
 
 #, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "Gőzenergia"
+
+#, fuzzy
 msgid "MORPHOLOGY_BRANCH"
 msgstr "Gőzenergia"
 
@@ -5518,6 +5522,10 @@ msgstr "Gőzenergia"
 
 #, fuzzy
 msgid "MORPHOLOGY_COIL_SPACING"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
 msgstr "Gőzenergia"
 
 msgid "MORPHOLOGY_CURVATURE"
@@ -5535,7 +5543,19 @@ msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
 #, fuzzy
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "Gőzenergia"
+
+#, fuzzy
 msgid "MORPHOLOGY_FLATTENING"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_FLEXIBILITY"
 msgstr "Gőzenergia"
 
 #, fuzzy
@@ -5567,7 +5587,15 @@ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "Gőzenergia"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "Gőzenergia"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
 msgstr "Gőzenergia"
 
 #, fuzzy
@@ -5579,11 +5607,35 @@ msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "Gőzenergia"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "Gőzenergia"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr "Gőzenergia"
 
 #, fuzzy
+msgid "MORPHOLOGY_HELIX"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX_RADIUS"
+msgstr "Gőzenergia"
+
+#, fuzzy
 msgid "MORPHOLOGY_HORSESHOE"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
 msgstr "Gőzenergia"
 
 #, fuzzy
@@ -5599,6 +5651,10 @@ msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Gőzenergia"
 
 #, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "Gőzenergia"
+
+#, fuzzy
 msgid "MORPHOLOGY_ROD"
 msgstr "Gőzenergia"
 
@@ -5608,6 +5664,10 @@ msgstr "Gőzenergia"
 
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Gőzenergia"
 
 #, fuzzy
@@ -5631,6 +5691,10 @@ msgid "MORPHOLOGY_TAPER"
 msgstr "Gőzenergia"
 
 #, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "Gőzenergia"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Gőzenergia"
 
@@ -5647,6 +5711,14 @@ msgid "MORPHOLOGY_T_FORK"
 msgstr "Gőzenergia"
 
 #, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "Gőzenergia"
+
+#, fuzzy
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "Gőzenergia"
 
@@ -5660,6 +5732,18 @@ msgstr "Gőzenergia"
 
 #, fuzzy
 msgid "MORPHOLOGY_VIA_ROD"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "Gőzenergia"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Gőzenergia"
 
 #, fuzzy

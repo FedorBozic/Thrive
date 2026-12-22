@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -5043,6 +5043,9 @@ msgstr "Arm length"
 msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "Arm width"
 
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "Band thickness"
+
 msgid "MORPHOLOGY_BRANCH"
 msgstr "Branch"
 
@@ -5051,6 +5054,9 @@ msgstr "Coccus"
 
 msgid "MORPHOLOGY_COIL_SPACING"
 msgstr "Coil spacing"
+
+msgid "MORPHOLOGY_CUBE"
+msgstr "Cube"
 
 msgid "MORPHOLOGY_CURVATURE"
 msgstr "Curvature"
@@ -5064,8 +5070,17 @@ msgstr "Disc"
 msgid "MORPHOLOGY_ELONGATION"
 msgstr "Elongation"
 
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "Filament"
+
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "Length"
+
 msgid "MORPHOLOGY_FLATTENING"
 msgstr "Flattening"
+
+msgid "MORPHOLOGY_FLEXIBILITY"
+msgstr "Flexibility"
 
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "Fork angle"
@@ -5080,16 +5095,22 @@ msgid "MORPHOLOGY_FROM_DISC"
 msgstr "Changing form costs {0} MP. A disc can evolve into a coccus, triangle or square."
 
 msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "Changing form costs {0} MP. A horseshoe can open into a simple rod or coil into a spiral."
+msgstr "Changing form costs {0} MP. A horseshoe can evolve into a simple rod, open spiral or torus."
 
 msgid "MORPHOLOGY_FROM_ROD"
-msgstr "Changing form costs {0} MP. Choose a coccus, horseshoe, wave or Y fork. A horseshoe leads to a spiral."
+msgstr "Changing form costs {0} MP. Choose a coccus, horseshoe, wave, filament or Y fork."
 
 msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "Changing form costs {0} MP. Grow a second stalk or return to a coccus."
 
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "Changing form costs {0} MP. Thicken a square into a cube or return to a disc."
+
 msgid "MORPHOLOGY_FROM_STAR"
 msgstr "Changing form costs {0} MP. Split the arms into forks or return to two stalks."
+
+msgid "MORPHOLOGY_FROM_TORUS"
+msgstr "Changing form costs {0} MP. Twist the ring into a Möbius strip or open it into a horseshoe."
 
 msgid "MORPHOLOGY_FROM_TWIN_STALKS"
 msgstr "Changing form costs {0} MP. Evolve a star or return to one stalk."
@@ -5097,11 +5118,29 @@ msgstr "Changing form costs {0} MP. Evolve a star or return to one stalk."
 msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "Return to a Y fork for {0} MP to access other forms next generation."
 
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "Changing form costs {0} MP. Evolve a helix or return to a simple rod."
+
 msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr "Changing form costs {0} MP. Choose a T fork, a dendritic cell or a simple rod."
 
+msgid "MORPHOLOGY_HELIX"
+msgstr "Helix"
+
+msgid "MORPHOLOGY_HELIX_RADIUS"
+msgstr "Coil radius"
+
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr "Horseshoe"
+
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "Left-handed helix"
+
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "Left-handed twist"
+
+msgid "MORPHOLOGY_MOBIUS"
+msgstr "Möbius strip"
 
 msgid "MORPHOLOGY_PEAR"
 msgstr "Pear"
@@ -5112,6 +5151,9 @@ msgstr "Plate"
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Polar asymmetry"
 
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "Ring radius"
+
 msgid "MORPHOLOGY_ROD"
 msgstr "Rod"
 
@@ -5120,6 +5162,9 @@ msgstr "Simple rod"
 
 msgid "MORPHOLOGY_SINGLE_STALK"
 msgstr "One stalk"
+
+msgid "MORPHOLOGY_SPECULATIVE"
+msgstr "Speculative"
 
 msgid "MORPHOLOGY_SPIRAL"
 msgstr "Open spiral"
@@ -5136,6 +5181,9 @@ msgstr "Bend angle"
 msgid "MORPHOLOGY_TAPER"
 msgstr "Taper"
 
+msgid "MORPHOLOGY_TORUS"
+msgstr "Torus"
+
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Triangle"
 
@@ -5148,6 +5196,12 @@ msgstr "Two stalks"
 msgid "MORPHOLOGY_T_FORK"
 msgstr "T fork"
 
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "Undulation"
+
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "Stronger strokes give more thrust along the cell’s length. They require proteins and use ATP while swimming. At 0%, the body bends passively."
+
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "Evolve back to a coccus for {0} MP to access other families next generation."
 
@@ -5159,6 +5213,15 @@ msgstr "Evolve back to a horseshoe for {0} MP to open the spiral."
 
 msgid "MORPHOLOGY_VIA_ROD"
 msgstr "Evolve back to a simple rod for {0} MP to access other forms next generation."
+
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "Return to a square for {0} MP to access other forms next generation."
+
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "Return to a torus for {0} MP to access other forms next generation."
+
+msgid "MORPHOLOGY_VIA_WAVE"
+msgstr "Return to a wave for {0} MP to access other forms next generation."
 
 msgid "MORPHOLOGY_WAVE"
 msgstr "Wave"

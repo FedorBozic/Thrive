@@ -12,6 +12,68 @@ using static GdUnit4.Assertions;
 public class MicrobeEditorTests
 {
     [TestCase]
+    public void SpeculativeFamilyUsesTheCorrectAncestorAndControls()
+    {
+        var selector = new BacterialFormSelector();
+        var template = new HSlider { Step = 5 };
+        try
+        {
+            var original = default(MorphologySettings).ChangeForm(BacterialForm.Square) with { Angularity = 95 };
+            var current = original;
+            selector.Initialize(template, next =>
+            {
+                current = next;
+                selector.Refresh(original, current, false, 1);
+            });
+            var exotic = selector.GetNode<Button>("Families/Speculative");
+            var ring = selector.GetNode<Button>("Speculative/Torus");
+            var strip = selector.GetNode<Button>("Speculative/Mobius");
+            var twist = selector.GetNode<CheckButton>("LeftHanded");
+            selector.Refresh(original, original, false, 1);
+            exotic.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Cube);
+            AssertThat(selector.Angularity.Value).IsEqual(95.0);
+            AssertThat(selector.Flattening.GetParent<Control>().Visible).IsFalse();
+            AssertThat(ring.Disabled).IsTrue();
+            original = current;
+            selector.Refresh(original, original, false, 1);
+            selector.GetNode<Button>("Families/Plate").EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Square);
+
+            original = current.ChangeForm(BacterialForm.Horseshoe);
+            selector.Refresh(original, original, false, 1);
+            exotic.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Torus);
+            AssertThat(selector.RingRadius.GetParent<Control>().Visible).IsTrue();
+            AssertThat(selector.BandThickness.GetParent<Control>().Visible).IsFalse();
+            AssertThat(twist.Visible).IsFalse();
+            AssertThat(strip.Disabled).IsTrue();
+            original = current with { RingRadius = 75 };
+            selector.Refresh(original, original, false, 1);
+            strip.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Mobius);
+            AssertThat(selector.RingRadius.Value).IsEqual(75.0);
+            AssertThat(selector.BandThickness.GetParent<Control>().Visible).IsTrue();
+            AssertThat(twist.Visible).IsTrue();
+            twist.ButtonPressed = true;
+            AssertThat(current.LeftHanded).IsTrue();
+            ring.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current == original).IsTrue();
+            selector.GetNode<Button>("Families/Rod").EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Horseshoe);
+            selector.Refresh(default, default, false, 1);
+            AssertThat(exotic.Disabled).IsTrue();
+            selector.Refresh(default, default, true, 1);
+            AssertThat(exotic.Disabled).IsFalse();
+        }
+        finally
+        {
+            template.Free();
+            selector.Free();
+        }
+    }
+
+    [TestCase]
     public void BacterialFormPickerUsesOpeningFormAndRestoresHiddenControls()
     {
         var selector = new BacterialFormSelector();
@@ -58,8 +120,31 @@ public class MicrobeEditorTests
             var horseshoe = selector.GetNode<Button>("Rods/Horseshoe");
             var wave = selector.GetNode<Button>("Rods/Wave");
             var spiral = selector.GetNode<Button>("Rods/Spiral");
+            var filament = selector.GetNode<Button>("Rods/Filament");
+            var helix = selector.GetNode<Button>("Rods/Helix");
+            var handedness = selector.GetNode<CheckButton>("LeftHanded");
+            filament.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Filament);
+            AssertThat(selector.Flexibility.GetParent<Control>().Visible).IsTrue();
+            AssertThat(selector.Undulation.MinValue).IsEqual(0.0);
+            AssertThat(handedness.Visible).IsFalse();
             wave.EmitSignal(BaseButton.SignalName.Pressed);
             AssertThat(current.Form).IsEqual(BacterialForm.Wave);
+            AssertThat(helix.Disabled).IsTrue();
+            AssertThat(selector.Undulation.GetParent<Control>().Visible).IsFalse();
+            var rod = original;
+            original = current with { QuarterTurns = 9, WaveAmplitude = 60 };
+            selector.Refresh(original, original, false, 1);
+            helix.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Helix);
+            AssertThat(handedness.Visible).IsTrue();
+            handedness.ButtonPressed = true;
+            AssertThat(current.LeftHanded).IsTrue();
+            AssertThat(current.QuarterTurns).IsEqual(9);
+            AssertThat(current.WaveAmplitude).IsEqual(60);
+            original = rod;
+            selector.Refresh(original, original, false, 1);
+            wave.EmitSignal(BaseButton.SignalName.Pressed);
             AssertThat(selector.Amplitude.GetParent<Control>().Visible).IsTrue();
             AssertThat(selector.Turns.MaxValue).IsEqual(9.0);
             horseshoe.EmitSignal(BaseButton.SignalName.Pressed);

@@ -265,6 +265,11 @@ public class DensitySpawningTests
     [TestCase(0, true, BacterialForm.TFork)]
     [TestCase(0, true, BacterialForm.Star)]
     [TestCase(0, true, BacterialForm.Dendritic)]
+    [TestCase(0, true, BacterialForm.Filament)]
+    [TestCase(0, true, BacterialForm.Helix)]
+    [TestCase(0, true, BacterialForm.Cube)]
+    [TestCase(0, true, BacterialForm.Torus)]
+    [TestCase(0, true, BacterialForm.Mobius)]
     public void CollisionHullMatchesBothRenderedAxesWithoutChangingUptakeOrMass(int elongation, bool bacteria,
         BacterialForm form)
     {
@@ -326,7 +331,8 @@ public class DensitySpawningTests
                 var body = physics.CreateStaticBody(shape, Vector3.Zero, Quaternion.Identity);
                 try
                 {
-                    if (species.Morphology.IsConcave)
+                    // The equator of a tilted cube is narrower than the full silhouette.
+                    if (species.Morphology.IsConcave || form == BacterialForm.Cube)
                     {
                         CheckOpenWater(physics, membrane, cell.GetVisualScale(), hits);
                         continue;
@@ -413,7 +419,199 @@ public class DensitySpawningTests
             }
 
             AssertThat(tissue).IsGreater(0);
-            AssertThat(water).IsGreater(0);
+            if (data.Morphology.IsConcave)
+                AssertThat(water).IsGreater(0);
+        }
+    }
+
+    [TestCase(BacterialForm.Cube)]
+    [TestCase(BacterialForm.Torus)]
+    [TestCase(BacterialForm.Mobius)]
+    public void ShellCollidersKeepCladeMassAtSizeAndShapeLimits(BacterialForm form)
+    {
+        foreach (int size in new[] { -65, 700 })
+        {
+            var ancestor = new MorphologySettings(0, 0, 0, size);
+            var initial = ancestor.ChangeForm(form);
+            float scale = Constants.BACTERIA_CELL_SCALE;
+            float reference = 1000 * ancestor.ProjectedArea * scale * scale;
+            foreach (int amount in new[] { 20, 100 })
+            {
+                var shape = initial with
+                {
+                    Angularity = initial.HasCorners ? amount : 0,
+                    RingRadius = initial.IsRing ? amount : 0,
+                    BandThickness = form == BacterialForm.Mobius ? 120 - amount : 0,
+                };
+                var shell = BacterialShell.For(shape);
+                float density = 1000 * shape.CollisionDensityFactor;
+                using var clade = shell.BuildCollider(shape, Vector3.One * scale, density);
+                using var individual = shell.BuildCollider(shape, new Vector3(0.8f, 0.8f, 1.2f) * scale, density);
+                AssertThat(clade.GetMass() / reference).IsEqualApprox(1.0f, 0.005f);
+                AssertThat(individual.GetMass() / reference).IsEqualApprox(1.0f, 0.005f);
+            }
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void MobiusColliderFollowsTheTwistAndLeavesTheMiddleOpen(bool leftHanded)
+    {
+        var ribbon = new MorphologySettings(0, 0, 0, -65).ChangeForm(BacterialForm.Mobius) with
+        {
+            BandThickness = 20,
+            RingRadius = 100,
+            LeftHanded = leftHanded,
+        };
+        var membrane = SimulationParameters.Instance.GetMembrane("single");
+        var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true, ribbon);
+        var shape = PhysicsShape.GetOrCreateMicrobeShape(data.Vertices2D, data.VertexCount,
+            1000 * ribbon.CollisionDensityFactor, true, ribbon);
+        var mirrored = PhysicsShape.GetOrCreateMicrobeShape(data.Vertices2D, data.VertexCount,
+            1000 * ribbon.CollisionDensityFactor, true, ribbon with { LeftHanded = !leftHanded });
+        AssertThat(ReferenceEquals(shape, mirrored)).IsFalse();
+        AssertThat(shape.GetMass() / mirrored.GetMass()).IsEqualApprox(1.0f, 0.001f);
+        using var world = PhysicalWorld.Create();
+        var body = world.CreateStaticBody(shape, Vector3.Zero, Quaternion.Identity);
+        try
+        {
+            var hits = new PhysicsRayWithUserData[8];
+            var start = Vector3.Up * 4;
+            var ray = Vector3.Down * 8;
+            AssertThat(world.CastRayGetAllHits(start, ray, hits)).IsEqual(0);
+            float width = ribbon.HalfWidth * Constants.BACTERIA_CELL_SCALE;
+            float radius = BacterialShell.For(ribbon).RingRadius * width;
+
+            // At a quarter turn the two edges lie on opposite sides of the swimming plane.
+            // Reflecting the band must exchange their heights without changing the projected outline.
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                var origin = start + Vector3.Forward * (radius + sign * 0.5f * width);
+                int count = world.CastRayGetAllHits(origin, ray, hits);
+                AssertThat(count).IsGreater(0);
+                for (int i = 0; i < count; ++i)
+                    AssertThat(hits[i].HitFraction < 0.5f).IsEqual((sign > 0) != leftHanded);
+            }
+        }
+        finally
+        {
+            world.DestroyBody(body);
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void SmallCoccusCanSwimThroughTheHelixBoreButHitsTheStrandFromTheSide(bool leftHanded)
+    {
+        // The largest two-turn helix and the smallest coccus in the editor. An integral turn count
+        // centres the helix on Z. Check the actual opening before testing the stage colliders.
+        var helix = new MorphologySettings(0, 0, 0, 700).ChangeForm(BacterialForm.Helix) with
+        {
+            WaveAmplitude = 100,
+            QuarterTurns = 8,
+            LeftHanded = leftHanded,
+        };
+        var coccus = new MorphologySettings(0, 0, 0, -65);
+        var membrane = SimulationParameters.Instance.GetMembrane("single");
+        var coil = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true, helix);
+        var sphere = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true, coccus);
+        var opposite = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true,
+            helix with { LeftHanded = !leftHanded });
+        var collider = Collider(coil);
+        AssertThat(ReferenceEquals(collider, Collider(opposite))).IsFalse();
+        AssertThat(ReferenceEquals(collider, Collider(coil))).IsTrue();
+        using var mesh = BacterialTube.For(helix).BuildMesh(helix.HalfWidth, helix.HalfHeight);
+        using var arrays = mesh.SurfaceGetArrays(0);
+        var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        float clearance = float.MaxValue;
+        for (int i = 0; i < indices.Length; i += 3)
+        {
+            var a = vertices[indices[i]];
+            var b = vertices[indices[i + 1]];
+            var c = vertices[indices[i + 2]];
+
+            // A separating plane parallel to the axis bounds the entire triangle, including its interior.
+            var radial = ((a + b + c) * new Vector3(1, 1, 0)).Normalized();
+            clearance = Math.Min(clearance, Math.Min(a.Dot(radial), Math.Min(b.Dot(radial), c.Dot(radial))));
+        }
+
+        AssertThat(clearance).IsGreater(sphere.Radius);
+        const float scale = Constants.BACTERIA_CELL_SCALE;
+        float strand = helix.HalfWidth * scale;
+        float pole = 11 * strand + sphere.Radius * scale;
+        var end = new Vector3(0, 0, -pole - 4);
+        var side = new Vector3(-3.36f, 0, 2.5f * strand);
+        using var entities = ThriveWorld.Create();
+        using var world = PhysicalWorld.Create();
+        var target = world.CreateStaticBody(collider, Vector3.Zero, Quaternion.Identity);
+        target.SetEntityReference(entities.Create());
+        try
+        {
+            // At the middle of a two-turn helix the strand is entirely above or below the stage.
+            var hits = new PhysicsRayWithUserData[16];
+            int count = world.CastRayGetAllHits(Vector3.Up * 4, Vector3.Down * 8, hits);
+            AssertThat(count).IsGreater(0);
+            for (int i = 0; i < count; ++i)
+                AssertThat(hits[i].HitFraction < 0.5f).IsEqual(leftHanded);
+
+            // The unit-thickness coccus can brush the wall. Require actual passage along the axis,
+            // so sliding around the outside of the coil cannot pass this test.
+            var small = Collider(sphere);
+            var axial = Swim(small, end, Vector3.Back);
+            AssertThat(axial.End.Z).IsGreater(pole);
+            AssertThat(axial.MaxDeviation).IsLess(0.1f);
+            var lateral = Swim(small, side, Vector3.Right);
+            AssertThat(lateral.Contacts).IsGreater(0);
+            AssertThat(Math.Abs(lateral.End.X)).IsLess(0.4f * strand);
+
+            // Shift the lateral approach to a high or low point of the helix. Small particles can
+            // pass over or under the strand there, and a larger particle still makes contact.
+            using var particle = PhysicsShape.CreateSphere(0.25f);
+            var crossing = Swim(particle, Vector3.Left * 3.36f, Vector3.Right);
+            AssertThat(crossing.Contacts).IsEqual(0);
+            AssertThat(crossing.End.X).IsGreater(3.36f);
+            using var large = PhysicsShape.CreateSphere(1);
+            AssertThat(Swim(large, Vector3.Left * 3.36f, Vector3.Right).Contacts).IsGreater(0);
+
+            GD.Print($"Helix bore radius at least {clearance * scale}, coccus radius {sphere.Radius * scale}, " +
+                $"axial exit {axial.End}, maximum deviation {axial.MaxDeviation}, side stop {lateral.End}");
+        }
+        finally
+        {
+            world.DestroyBody(target);
+        }
+
+        (Vector3 End, float MaxDeviation, int Contacts) Swim(PhysicsShape shape, Vector3 start, Vector3 direction)
+        {
+            var body = world.CreateMovingBodyWithAxisLock(shape, start, Quaternion.Identity, Vector3.Up, true);
+            body.SetEntityReference(entities.Create());
+            world.BodyStartCollisionRecording(body, 8, out _);
+            try
+            {
+                float maxDeviation = 0;
+                int contacts = 0;
+                for (int step = 0; step < 420; ++step)
+                {
+                    world.SetOnlyBodyVelocity(body, direction * 3);
+                    world.ProcessPhysics(1 / 60.0f);
+                    var point = world.ReadBodyPosition(body).Position;
+                    maxDeviation = Math.Max(maxDeviation, (point - start).Cross(direction).Length());
+                    contacts += FilamentPhysics.ContactCount(body);
+                }
+
+                return (world.ReadBodyPosition(body).Position, maxDeviation, contacts);
+            }
+            finally
+            {
+                world.DestroyBody(body);
+            }
+        }
+
+        static PhysicsShape Collider(MembranePointData data)
+        {
+            return PhysicsShape.GetOrCreateMicrobeShape(data.Vertices2D, data.VertexCount,
+                1000 * data.Morphology.CollisionDensityFactor, true, data.Morphology);
         }
     }
 

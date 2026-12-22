@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -5129,6 +5129,10 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "Garo galia"
 
 #, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_BRANCH"
 msgstr "Garo galia"
 
@@ -5138,6 +5142,10 @@ msgstr "Garo galia"
 
 #, fuzzy
 msgid "MORPHOLOGY_COIL_SPACING"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
 msgstr "Garo galia"
 
 msgid "MORPHOLOGY_CURVATURE"
@@ -5155,7 +5163,19 @@ msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
 #, fuzzy
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_FLATTENING"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_FLEXIBILITY"
 msgstr "Garo galia"
 
 #, fuzzy
@@ -5187,7 +5207,15 @@ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "Garo galia"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
 msgstr "Garo galia"
 
 #, fuzzy
@@ -5199,11 +5227,35 @@ msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "Garo galia"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr "Garo galia"
 
 #, fuzzy
+msgid "MORPHOLOGY_HELIX"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX_RADIUS"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_HORSESHOE"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
 msgstr "Garo galia"
 
 #, fuzzy
@@ -5219,6 +5271,10 @@ msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Garo galia"
 
 #, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_ROD"
 msgstr "Garo galia"
 
@@ -5228,6 +5284,10 @@ msgstr "Garo galia"
 
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Garo galia"
 
 #, fuzzy
@@ -5251,6 +5311,10 @@ msgid "MORPHOLOGY_TAPER"
 msgstr "Garo galia"
 
 #, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Garo galia"
 
@@ -5267,6 +5331,14 @@ msgid "MORPHOLOGY_T_FORK"
 msgstr "Garo galia"
 
 #, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "Garo galia"
 
@@ -5280,6 +5352,18 @@ msgstr "Garo galia"
 
 #, fuzzy
 msgid "MORPHOLOGY_VIA_ROD"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "Garo galia"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Garo galia"
 
 #, fuzzy

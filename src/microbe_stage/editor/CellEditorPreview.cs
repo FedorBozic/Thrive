@@ -182,6 +182,13 @@ public sealed class CellEditorPreview : IDisposable
         {
             previewSimulation!.WireframeMode = wireframeMode;
             previewSimulation.ProcessAll((float)delta);
+
+            // The visual simulation has no Jolt body or ATP pool. Preview a full forward stroke.
+            if (previewMicrobe.IsAliveAndNotNull())
+            {
+                ref var cell = ref previewMicrobe.Get<CellProperties>();
+                cell.CreatedMembrane?.PreviewStroke = (cell.Morphology.Compliance, cell.Morphology.StrokeStrength);
+            }
         }
     }
 

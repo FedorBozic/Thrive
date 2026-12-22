@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-11-14 12:20+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Catalan <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ca/>\n"
@@ -5453,6 +5453,10 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "També transforma"
 
 #, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "També transforma"
+
+#, fuzzy
 msgid "MORPHOLOGY_BRANCH"
 msgstr "També transforma"
 
@@ -5461,6 +5465,10 @@ msgstr ""
 
 msgid "MORPHOLOGY_COIL_SPACING"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
+msgstr "També transforma"
 
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
@@ -5475,8 +5483,20 @@ msgstr ""
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "També transforma"
+
 msgid "MORPHOLOGY_FLATTENING"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_FLEXIBILITY"
+msgstr "També transforma"
 
 #, fuzzy
 msgid "MORPHOLOGY_FORK_ANGLE"
@@ -5503,7 +5523,15 @@ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "També transforma"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "També transforma"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_STAR"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
 msgstr "També transforma"
 
 #, fuzzy
@@ -5515,11 +5543,35 @@ msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "També transforma"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "També transforma"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_Y_FORK"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX_RADIUS"
 msgstr "També transforma"
 
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
+msgstr "També transforma"
 
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
@@ -5530,6 +5582,10 @@ msgstr ""
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "També transforma"
+
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
@@ -5538,6 +5594,10 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "També transforma"
 
 msgid "MORPHOLOGY_SPIRAL"
@@ -5556,6 +5616,10 @@ msgstr ""
 msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "També transforma"
+
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
@@ -5571,6 +5635,14 @@ msgstr "També transforma"
 msgid "MORPHOLOGY_T_FORK"
 msgstr "També transforma"
 
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "També transforma"
+
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr ""
 
@@ -5582,6 +5654,18 @@ msgstr ""
 
 msgid "MORPHOLOGY_VIA_ROD"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_WAVE"
+msgstr "També transforma"
 
 msgid "MORPHOLOGY_WAVE"
 msgstr ""

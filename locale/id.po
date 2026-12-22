@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Nozt <alib.athq@gmail.com>\n"
 "Language-Team: Indonesian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/id/>\n"
@@ -5511,6 +5511,10 @@ msgstr ""
 msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "Osmoregulasi"
+
 msgid "MORPHOLOGY_BRANCH"
 msgstr ""
 
@@ -5519,6 +5523,10 @@ msgstr ""
 
 msgid "MORPHOLOGY_COIL_SPACING"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
+msgstr "Osmoregulasi"
 
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
@@ -5532,7 +5540,16 @@ msgstr ""
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
+msgid "MORPHOLOGY_FILAMENT"
+msgstr ""
+
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr ""
+
 msgid "MORPHOLOGY_FLATTENING"
+msgstr ""
+
+msgid "MORPHOLOGY_FLEXIBILITY"
 msgstr ""
 
 msgid "MORPHOLOGY_FORK_ANGLE"
@@ -5556,8 +5573,16 @@ msgstr ""
 msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "Osmoregulasi"
+
 msgid "MORPHOLOGY_FROM_STAR"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
+msgstr "Osmoregulasi"
 
 msgid "MORPHOLOGY_FROM_TWIN_STALKS"
 msgstr ""
@@ -5565,11 +5590,31 @@ msgstr ""
 msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr ""
 
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr ""
+
 msgid "MORPHOLOGY_FROM_Y_FORK"
+msgstr ""
+
+msgid "MORPHOLOGY_HELIX"
+msgstr ""
+
+msgid "MORPHOLOGY_HELIX_RADIUS"
 msgstr ""
 
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr ""
+
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "Osmoregulasi"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
+msgstr "Osmoregulasi"
 
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
@@ -5580,6 +5625,10 @@ msgstr ""
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "Osmoregulasi"
+
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
@@ -5588,6 +5637,10 @@ msgstr ""
 
 msgid "MORPHOLOGY_SINGLE_STALK"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
+msgstr "Osmoregulasi"
 
 msgid "MORPHOLOGY_SPIRAL"
 msgstr ""
@@ -5604,6 +5657,10 @@ msgstr ""
 msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "Osmoregulasi"
+
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
@@ -5616,6 +5673,13 @@ msgstr ""
 msgid "MORPHOLOGY_T_FORK"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "Osmoregulasi"
+
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr ""
+
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr ""
 
@@ -5626,6 +5690,17 @@ msgid "MORPHOLOGY_VIA_HORSESHOE"
 msgstr ""
 
 msgid "MORPHOLOGY_VIA_ROD"
+msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "Osmoregulasi"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "Osmoregulasi"
+
+msgid "MORPHOLOGY_VIA_WAVE"
 msgstr ""
 
 msgid "MORPHOLOGY_WAVE"

@@ -83,11 +83,16 @@ layouts. Check controller navigation and long translations in a full session.
 - [BacterialFormSelector](../../../src/microbe_stage/editor/BacterialFormSelector.cs) sits in
   the membrane card. Only the active [form's controls](cellular_biology.md#bacterial-forms)
   appear. Check that selecting a disc from a coccus leaves triangle and square locked this
-  visit, even after undo. A simple rod unlocks horseshoe and wave. A horseshoe must be
-  inherited to unlock open spiral. Check that switching between wave and spiral in freebuild
+  visit, even after undo. A simple rod unlocks horseshoe, wave and filament. A horseshoe
+  unlocks open spiral and a wave unlocks helix on the next visit. Check that a helix keeps
+  the wave count and shows the handedness toggle. On a filament, check the moving preview,
+  speed and protein ring at 0% and 100% undulation. Switching between wave and spiral in freebuild
   changes the count label and its upper limit. Branch opens One stalk from a coccus and
   Y fork from a simple rod. Only Star shows an arm count. Y fork and Dendritic show
-  the fork angle. The default camera backs out to fit long curved rods and branches.
+  the fork angle. Speculative opens Cube from Square and Torus from Horseshoe.
+  Check the return paths through Plate and Rod. The ring radius carries over to
+  a Möbius strip, which adds thickness and a twist toggle. Check undo and redo
+  after reversing the twist. The default camera backs out to fit long tubes, branches and loops.
   Manual zoom and pan take priority. Reset returns the chosen form to its
   default dimensions and volume.
 

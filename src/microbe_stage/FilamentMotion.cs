@@ -26,12 +26,14 @@ public sealed class FilamentMotion
     }
 
     public void Advance(float delta, float swimSpeed, float lateralSpeed, float turnRate, float crossFlow,
-        float shear, float flexibility)
+        float shear, float flexibility, float? stroke = null)
     {
-        // Signed speed reverses the wave when the cell backs up. Phase advances towards the trailing end.
-        float drive = MathF.Tanh(swimSpeed * 0.45f);
-        phase = MathF.IEEERemainder(phase + delta * 6.5f * drive, MathF.Tau);
-        float wave = Math.Abs(drive) * 0.56f;
+        // Ordinary elongated cells retain their speed response. A filament uses only its paid stroke,
+        // even when drifting rapidly or swimming against a current. Reversing sends the wave the other way.
+        float drive = stroke ?? MathF.Tanh(swimSpeed * 0.45f);
+        float rate = stroke.HasValue ? MathF.CopySign(MathF.Sqrt(Math.Abs(drive)), drive) : drive;
+        phase = MathF.IEEERemainder(phase + delta * 6.5f * rate, MathF.Tau);
+        float wave = Math.Abs(drive) * (stroke.HasValue ? 1 : 0.56f);
         float bow = MathF.Tanh(crossFlow * 1.7f - lateralSpeed * 0.48f);
         float lag = MathF.Tanh(shear - turnRate * 0.8f);
         var target = new Vector4(bow, lag * 0.8f, wave * MathF.Cos(phase), wave * MathF.Sin(phase));

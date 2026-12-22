@@ -178,6 +178,11 @@ public class MicrobeSavingTests
     [TestCase(BacterialForm.TFork)]
     [TestCase(BacterialForm.Star)]
     [TestCase(BacterialForm.Dendritic)]
+    [TestCase(BacterialForm.Filament)]
+    [TestCase(BacterialForm.Helix)]
+    [TestCase(BacterialForm.Cube)]
+    [TestCase(BacterialForm.Torus)]
+    [TestCase(BacterialForm.Mobius)]
     public void BacterialShapeSurvivesCloningAndSaving(BacterialForm form)
     {
         var parameters = SimulationParameters.Instance;
@@ -189,6 +194,21 @@ public class MicrobeSavingTests
 
         if (form == BacterialForm.Spiral)
             species.Morphology = species.Morphology with { CoilSpacing = 85, QuarterTurns = 7 };
+
+        if (form == BacterialForm.Helix)
+            species.Morphology = species.Morphology with { WaveAmplitude = 45, QuarterTurns = 9, LeftHanded = true };
+
+        if (form == BacterialForm.Cube)
+            species.Morphology = species.Morphology with { Angularity = 95 };
+
+        if (species.Morphology.IsRing)
+            species.Morphology = species.Morphology with { RingRadius = 90 };
+
+        if (form == BacterialForm.Mobius)
+            species.Morphology = species.Morphology with { BandThickness = 55, LeftHanded = true };
+
+        if (form == BacterialForm.Filament)
+            species.Morphology = species.Morphology with { FilamentLength = 95, Flexibility = 35, Undulation = 0 };
 
         if (species.Morphology.IsBranched)
         {

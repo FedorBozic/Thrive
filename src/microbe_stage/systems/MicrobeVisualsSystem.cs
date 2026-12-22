@@ -691,6 +691,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         // Only physical structures take up space in the visual layout. Dispersed proteins
         // contribute to the cloudy interior. External appendages anchor directly on the membrane.
         float layoutScale = 1;
+        var layoutOffset = Vector3.Zero;
         if (cellProperties.IsBacteria)
         {
             float extent = 0;
@@ -708,6 +709,14 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
             var shape = cellProperties.Morphology;
             float clearance = shape.HalfWidth * BacterialMorphology.GetProfile(shape).InnerRadius;
+            if (shape.IsRing)
+            {
+                // The centre of a closed loop is water. Put mesh-based interiors in the broad section.
+                var shell = BacterialShell.For(shape);
+                layoutOffset = Vector3.Right * (shape.HalfWidth * shell.RingRadius);
+                clearance *= shell.Thickness;
+            }
+
             layoutScale = Math.Min(1, Math.Min(clearance, shape.HalfHeight) /
                 (extent + Constants.MEMBRANE_ROOM_FOR_ORGANELLES));
         }
@@ -725,7 +734,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             if (!placedOrganelle.Definition.PositionedExternally)
             {
                 // Get the transform with right scale (growth) and position
-                transform = placedOrganelle.CalculateVisualsTransform(layoutScale);
+                transform = placedOrganelle.CalculateVisualsTransform(layoutScale, layoutOffset);
 
                 if (!hasObstacles)
                 {

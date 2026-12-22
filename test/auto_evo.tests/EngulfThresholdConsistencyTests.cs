@@ -99,8 +99,9 @@ public class EngulfThresholdConsistencyTests
                     v.MP == 0)).IsEqual(shape.CanEvolveTo(target));
             }
 
+            // Returning from a cube to its square ancestor also restores plate flattening.
             AssertThat(offered.Exists(v => ((MicrobeSpecies)v.Species).Morphology.Flattening > shape.Flattening))
-                .IsEqual(form == BacterialForm.Coccus || shape.IsPlate);
+                .IsEqual(form is BacterialForm.Coccus or BacterialForm.Cube || shape.IsPlate);
             bool moreAsymmetry = offered.Exists(v =>
                 ((MicrobeSpecies)v.Species).Morphology.PolarAsymmetry > shape.PolarAsymmetry);
             AssertThat(moreAsymmetry).IsEqual(form is BacterialForm.Coccus or BacterialForm.Pear);

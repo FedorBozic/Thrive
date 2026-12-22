@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: doomlightning <tamirt500@gmail.com>\n"
 "Language-Team: Hebrew <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/he/>\n"
@@ -5452,6 +5452,10 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "גם הפך ל"
 
 #, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "גם הפך ל"
+
+#, fuzzy
 msgid "MORPHOLOGY_BRANCH"
 msgstr "גם הפך ל"
 
@@ -5460,6 +5464,10 @@ msgstr ""
 
 msgid "MORPHOLOGY_COIL_SPACING"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
+msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
@@ -5474,8 +5482,20 @@ msgstr ""
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "גם הפך ל"
+
 msgid "MORPHOLOGY_FLATTENING"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_FLEXIBILITY"
+msgstr "גם הפך ל"
 
 #, fuzzy
 msgid "MORPHOLOGY_FORK_ANGLE"
@@ -5502,7 +5522,15 @@ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "גם הפך ל"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "גם הפך ל"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_STAR"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
 msgstr "גם הפך ל"
 
 #, fuzzy
@@ -5514,11 +5542,35 @@ msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "גם הפך ל"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "גם הפך ל"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_Y_FORK"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX_RADIUS"
 msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
+msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
@@ -5529,6 +5581,10 @@ msgstr ""
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "גם הפך ל"
+
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
@@ -5537,6 +5593,10 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_SPIRAL"
@@ -5555,6 +5615,10 @@ msgstr ""
 msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "גם הפך ל"
+
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
@@ -5570,6 +5634,14 @@ msgstr "גם הפך ל"
 msgid "MORPHOLOGY_T_FORK"
 msgstr "גם הפך ל"
 
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "גם הפך ל"
+
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr ""
 
@@ -5581,6 +5653,18 @@ msgstr ""
 
 msgid "MORPHOLOGY_VIA_ROD"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_WAVE"
+msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_WAVE"
 msgstr ""

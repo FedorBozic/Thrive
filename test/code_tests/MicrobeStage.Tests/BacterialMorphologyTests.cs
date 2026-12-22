@@ -8,6 +8,104 @@ using Xunit;
 public class BacterialMorphologyTests
 {
     [Fact]
+    public void SpeculativeFormsUseAdjacentTransitionsAndKeepSharedControls()
+    {
+        var original = new MorphologySettings(0, 0, 0, 100, 5, -5, 10, 5);
+        var square = original.ChangeForm(BacterialForm.Square) with { Angularity = 95 };
+        var cube = square.ChangeForm(BacterialForm.Cube);
+        Assert.True(square.CanEvolveTo(cube.Form));
+        Assert.False(cube.CanEvolveTo(BacterialForm.Disc));
+        Assert.Equal(95, cube.Angularity);
+        Assert.Equal(0, cube.Flattening);
+        Assert.Equal(15, square.MutationCostTo(cube));
+        Assert.Equal(3, cube.MutationCostTo(cube with { Angularity = 80 }));
+
+        var horseshoe = original.ChangeForm(BacterialForm.Horseshoe);
+        Assert.False(horseshoe.CanEvolveTo(BacterialForm.Mobius));
+        Assert.True(horseshoe.CanEvolveTo(BacterialForm.Torus));
+        var torus = horseshoe.ChangeForm(BacterialForm.Torus) with { RingRadius = 85 };
+        var ribbon = torus.ChangeForm(BacterialForm.Mobius);
+        Assert.True(torus.CanEvolveTo(ribbon.Form));
+        Assert.Equal(85, ribbon.RingRadius);
+        Assert.Equal(15, torus.MutationCostTo(ribbon));
+        var changed = ribbon with { RingRadius = 75, BandThickness = 65, LeftHanded = true };
+        Assert.Equal(11, ribbon.MutationCostTo(changed));
+        Assert.Equal(torus, changed.RestoreForm(torus));
+        Assert.Equal(original, changed.ChangeForm(BacterialForm.Coccus));
+        Assert.Equal(original.Volume, changed.Volume);
+        Assert.Equal(original.MetabolismShare, changed.MetabolismShare);
+    }
+
+    [Fact]
+    public void ShellProjectionExcludesWaterAtEverySliderSetting()
+    {
+        var original = new MorphologySettings(0, 0, 0, 100);
+        var points = new List<Vector2>();
+        for (int amount = 20; amount <= 100; amount += 5)
+        {
+            Check(original.ChangeForm(BacterialForm.Cube) with { Angularity = amount });
+            var ring = original.ChangeForm(BacterialForm.Torus) with { RingRadius = amount };
+            Check(ring);
+            for (int thickness = 20; thickness <= 100; thickness += 5)
+                Check(ring.ChangeForm(BacterialForm.Mobius) with { BandThickness = thickness });
+        }
+
+        void Check(MorphologySettings shape)
+        {
+            BacterialMorphology.Generate(points, shape);
+            float area = 0;
+            var previous = points[^1];
+            foreach (var point in points)
+            {
+                Assert.True(point.IsFinite());
+                area += point.Cross(previous) * 0.5f;
+                previous = point;
+            }
+
+            Assert.True(shape.SurfaceArea > original.SurfaceArea);
+            Assert.True(area > 0);
+            Assert.Equal(1, area / shape.ProjectedArea, 4);
+            Assert.Equal(1, area * shape.CollisionDensityFactor / original.ProjectedArea, 4);
+            if (shape.IsRing)
+            {
+                float outer = 0;
+                float inner = float.MaxValue;
+                foreach (var point in points)
+                {
+                    outer = Math.Max(outer, point.Length());
+                    inner = Math.Min(inner, point.Length());
+                }
+
+                Assert.True(area < MathF.PI * outer * outer * 0.9f);
+                Assert.True(inner > shape.HalfWidth);
+            }
+        }
+    }
+
+    [Fact]
+    public void FilamentMotorsCompeteForProteinWithoutChangingTheRestingBody()
+    {
+        var rod = new MorphologySettings(90, 0, 0, -65, 10, 5);
+        var flexible = rod.ChangeForm(BacterialForm.Filament);
+        Assert.True(rod.CanEvolveTo(flexible.Form));
+        Assert.False(rod.CanEvolveTo(BacterialForm.Helix));
+        Assert.True(rod.ChangeForm(BacterialForm.Wave).CanEvolveTo(BacterialForm.Helix));
+        Assert.Equal(MorphologySettings.FormCost, rod.MutationCostTo(flexible));
+        Assert.Equal(5, flexible.MutationCostTo(flexible with { Flexibility = 100 }));
+        Assert.Equal(rod, flexible.RestoreForm(rod));
+
+        var passive = flexible with { Undulation = 0 };
+        Assert.Equal(passive.Geometry, flexible.Geometry);
+        Assert.Equal(rod.Volume, flexible.Volume);
+        Assert.Equal(0, passive.StrokeCost);
+        Assert.Equal(0, passive.StrokeThrust);
+        Assert.True(flexible.StrokeThrust > 0);
+        Assert.True(flexible.StrokeCost > 0);
+        Assert.True(BacterialPhysiology.Calculate([], flexible).ProteinLoad >
+            BacterialPhysiology.Calculate([], passive).ProteinLoad);
+    }
+
+    [Fact]
     public void SystemWithoutConfiguredSlidersHasFixedInvestment()
     {
         var definition = new OrganelleDefinition();
@@ -72,6 +170,9 @@ public class BacterialMorphologyTests
             for (int turns = 4; turns <= 9; ++turns)
             {
                 Check(sphere.ChangeForm(BacterialForm.Wave) with { WaveAmplitude = value, QuarterTurns = turns });
+                var helix = sphere.ChangeForm(BacterialForm.Helix) with { WaveAmplitude = value, QuarterTurns = turns };
+                Check(helix);
+                Check(helix with { LeftHanded = true });
                 if (turns <= 8)
                     Check(sphere.ChangeForm(BacterialForm.Spiral) with { CoilSpacing = value, QuarterTurns = turns });
             }

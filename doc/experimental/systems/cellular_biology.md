@@ -114,6 +114,123 @@ The editor study went from two stalks to a five-armed star and then to eight arm
 grid still samples an elliptical footprint. How much would local uptake along separate
 arms change the benefit of branching in a patchy nutrient field?
 
+### Flexible filaments and helices
+
+**M4.** Two more reversible rod transitions cost 15 MP each. A simple rod can become
+a filament. A wave can become a helix and carries its amplitude and number of turns
+in either direction. Both forms use the same cytoplasm, expression and volume rules
+as other bacteria. Each percentage point costs 0.2 MP.
+
+- **Filament.** Length and flexibility range from 20% to 100%, initially 60% and 75%.
+  A capped filament spans 5 to 10 diameters. Undulation ranges from 0% (passive)
+  to 100%, initially 65%. The editor shows a forward stroke at full input.
+- **Helix.** Coil radius ranges from 20% to 100%, initially 75%. In strand radii,
+  the helix radius is 0.5 + 0.018 per percentage point and pitch is 10. Choose
+  1–2.25 turns, initially 1.5, at 3 MP per quarter turn. Handedness costs 5 MP
+  to reverse. The helix is rigid and has no motor.
+
+[FilamentMotion](../../../src/microbe_stage/FilamentMotion.cs) and
+[FilamentPhysics](../../../src/microbe_stage/FilamentPhysics.cs) already gave long
+rods a swimming wave and articulated collisions. Ordinary rods keep that speed
+response. For a filament, movement input along the long axis drives the same wave
+and activates the joint springs. Backing up reverses the stroke. Cross-flow, contact
+and turning can still bend the cell without a stroke. Colonies use their own joints.
+
+Let U and F be undulation and flexibility as fractions. The motors claim
+`0.2 × U × relative volume` units of protein even at rest. A full axial stroke adds
+`0.75 × U` times base swimming ATP demand and `0.8 × U × F` times base thrust.
+Both scale with axial input. Take ATP after ordinary swimming and reduce the stroke
+and extra thrust together when supplies run short. The movement account includes
+the cost. Sideways swimming uses no stroke. These are provisional gameplay factors.
+
+[BacterialTube](../../../src/microbe_stage/BacterialTube.cs) tilts each circular helix
+section to follow its 3D tangent. Use the full length for volume and membrane area,
+and the horizontal length for the projected footprint and collision density.
+The Godot captures in `reports/lab/m4-morphology/` show filaments at 0%, 65% and
+100% undulation alongside a wave and both helix orientations. At equal volume and
+density the sampled hull masses differed by less than 0.001%.
+
+**3D contacts.** A helix uses one rigid Jolt body with 20 capsules per turn. Each
+capsule joins every second mesh ring. The centreline error at maximum coil radius
+is below 0.029 strand radii. Divide shaft mass between the capsules and add the
+two projected end caps' masses to the outermost pieces. This compensates for
+overlapping hemispheres. Individual width scales the strand radius and the coil
+radius together. Length scales pitch. Cache the two windings separately even
+when their projected outlines agree. Motion remains confined to the stage plane.
+
+**Helix passage.** In `reports/lab/m4-helix/helix-passage.webp` a 35% coccus
+approaches an anchored 800% helix with two turns and maximum coil radius. The
+mesh test bounds the clear radius from below at 0.807 stage units. The coccus
+radius is 0.671. Drive it at 3 stage units per second with 60 physics steps per
+second. Previously the extruded footprint deflected it around the outside, as
+shown in `reports/lab/m4-morphology/helix-passage.webp`. It now brushes the inside
+and clears the far pole with at most 0.035 lateral drift in the recorded run.
+From the side it enters the space between turns and stops against the strand.
+At a raised crossing a sphere of radius 0.25 passes underneath. The second view
+looks down the axis at the same poses.
+
+**Collision benchmark.** Local Godot 4.8 headless debug build, 16 logical CPUs.
+Compare the original projected prisms with capsules at two settings. The default
+helix uses 100% volume, 75% coil radius and 1.5 turns. The wide helix uses the
+passage settings. Each value is a median over 11 paired runs after two warm-ups,
+alternating run order. Times are milliseconds per uncached shape construction
+and disposal (batches of 48), or per `PhysicalWorld.ProcessPhysics` step (240
+steps at 60 Hz). The physics cases reuse shapes, prescribe velocities outside
+the timed section and record contacts. There is no rendering or metabolic work.
+
+| Workload | Default, prisms | Default, capsules | Wide, prisms | Wide, capsules |
+| --- | ---: | ---: | ---: | ---: |
+| Build one collider | 2.954 | 0.034 | 3.790 | 0.050 |
+| 128 freely moving helices | 0.496 | 0.493 | 0.493 | 0.494 |
+| 64 helices and 64 small cocci | 3.133 | 2.559 | 3.308 | 2.505 |
+| 64 colliding helix pairs | 0.934 | 0.898 | 2.261 | 3.103 |
+
+The mixed scene alternates axial and side approaches. Passage reduces the number
+of contacts, especially for wide coils. Wide helix pairs cost 37% more per step.
+Using every mesh ring in the first trial cost 67% more even for default pairs.
+The final sampled masses agree within 0.001%. The Y-axis torque response changed
+by 6.4% for the default and 1.6% for the wide helix. See `bench20.log` and
+`Benchmark.cs.txt` in the capture directory. How frequent are sustained contacts
+between wide coils in ordinary gameplay?
+
+### Speculative cells
+
+**M5.** The Speculative family has two reversible routes. Start a generation as
+a square to grow a cube, or as a horseshoe to close a torus. Start as a torus
+to twist a Möbius strip. The editor charges 15 MP per step, 0.2 MP per shaping
+percentage point and 5 MP to reverse a twist. Only one step from the inherited
+form is available per visit outside freebuild. These are speculative body plans.
+
+| Form | Controls | Geometry |
+| --- | --- | --- |
+| Cube | Angularity 20–100%, shared with the square, initially 80% | Six rounded faces. The inner cube spans 0.95 times the angularity fraction of the total width. Three faces are visible from above. |
+| Torus | Ring radius 20–100%, initially 60% | Circular section. Centreline radius in section radii is 1.75 + 0.025 per percentage point. |
+| Möbius strip | Inherits ring radius. Band thickness 20–100%, initially 45%. Choose either twist direction. | Elliptical section. The minor to major radius ratio is 0.08 + 0.0035 per thickness point. Rotate the section half a turn around the ring. |
+
+[BacterialShell](../../../src/microbe_stage/BacterialShell.cs) integrates signed
+volume and area from closed triangles. Scale the shell to the inherited volume.
+The Möbius strip's **middle surface** has one side. Its membrane encloses a
+finite thickness, with opposite points of the last and first sections joined.
+Both loops share one cytoplasm and retain the same expression and protein rules.
+Project the inner and outer contours with opposite winding so swimming cost and
+point tests exclude the central water. The uptake halo remains elliptical.
+Interior patterns follow the ring. Mesh-based organelles occupy the broad section.
+
+Jolt uses one convex hull for a cube and 24 convex sectors in one rigid body for
+either loop. Correct density for the measured hull volume and individual scale.
+The two twists have different heights at the same horizontal position and need
+separate collision cache entries. The editor and the stage share the same mesh.
+
+The geometry sweep covers 17 cubes, 17 tori and 289 combinations of radius and
+thickness. Tests check closed edges, volume, water in the aperture, contact on
+opposite sides of the stage plane for the two twists, editor controls and saves.
+In the Godot 4.8 captures under `reports/lab/m5-morphology/`, the three default
+shapes at relative volume 2 differ in collision mass by less than 0.001% at
+equal density. The lower row rotates for inspection only. Starting from a torus,
+the editor charged 15 MP for the strip, then 17 MP for 85% radius, 80% thickness
+and reversing the twist. Undo restored the torus and the original MP balance.
+How should local uptake change when nutrient-rich water occupies the opening?
+
 ## Cell appearance
 
 **After `401e01f0c9`.** [CellAppearance](../../../src/microbe_stage/CellAppearance.cs) mixes colours by
@@ -561,8 +678,9 @@ For [variation within a clade](population_and_ecology.md#visible-variation-withi
 rendering and Jolt share the cell's adult scale. Apply it to a private copy of the collision
 vertices in [shape creation](../../../src/microbe_stage/systems/MicrobePhysicsCreationAndSizeSystem.cs).
 Keep the cached membrane, absorption radius, hydrodynamics and resource costs at clade scale.
-The hull has fixed thickness, so dividing density by the footprint area multiplier preserves
-mass. Compound bodies use each member's scale. Flexible rods retain the existing overlapping
+For fixed-thickness hulls, dividing density by the footprint area multiplier preserves
+mass. Helices preserve clade mass across their 3D capsules. Compound bodies use each member's
+scale. Flexible rods retain the existing overlapping
 discs, sized and spaced along the scaled outline.
 
 Contact distance, clearance after division and placement during engulfment can change.

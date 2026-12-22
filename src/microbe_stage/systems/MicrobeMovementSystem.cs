@@ -113,6 +113,8 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         ref MicrobeTemporaryEffects microbeTemporaryEffects, ref SpecializationFactor specializationFactor,
         in SpeciesMember speciesMember, Entity entity)
     {
+        // A stroke lasts one control step. Never carry it over death, idling or a disabled body.
+        physics.Body?.Filament?.Stroke = 0;
         if (!physics.IsBodyEffectivelyEnabled())
             return;
 
@@ -199,7 +201,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         var movementImpulse =
             CalculateMovementForce(entity, ref control, ref cellProperties, ref position, ref organelles,
                 ref microbeTemporaryEffects, ref strainAffected, compoundStorage.Compounds,
-                specializationFactor.TotalSpecializationBonus, energyCostMultiplier, delta);
+                specializationFactor.TotalSpecializationBonus, energyCostMultiplier, delta, physics.Body!.Filament);
 
         if (control.State == MicrobeState.MucocystShield)
         {
@@ -227,7 +229,8 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
     private Vector3 CalculateMovementForce(in Entity entity, ref MicrobeControl control,
         ref CellProperties cellProperties, ref WorldPosition position,
         ref OrganelleContainer organelles, ref MicrobeTemporaryEffects temporaryEffects, ref StrainAffected strain,
-        CompoundBag compounds, float totalSpecializationBonus, float energyCostMultiplier, float delta)
+        CompoundBag compounds, float totalSpecializationBonus, float energyCostMultiplier, float delta,
+        FilamentPhysics? filament)
     {
         float strainMultiplier;
 
@@ -290,8 +293,9 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
 
         // Length is multiplied here so that cells that set very slow movement speed don't need to pay the entire
         // movement cost
-        var cost = Constants.BASE_MOVEMENT_ATP_COST * organelles.SwimmingCost() * length * delta * strainMultiplier *
+        var fullCost = Constants.BASE_MOVEMENT_ATP_COST * organelles.SwimmingCost() * delta * strainMultiplier *
             energyCostMultiplier;
+        var cost = fullCost * length;
 
         if (length is > 0 and < 1 && compounds.FlowAccount is { } account)
         {
@@ -312,6 +316,13 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
             {
                 control.Sprinting = false;
             }
+        }
+
+        if (filament != null && cellProperties.Morphology.StrokeStrength > 0 && length > 0)
+        {
+            float thrust = filament.PowerStroke(cellProperties.Morphology, control.MovementDirection.Z, fullCost,
+                compounds);
+            force *= 1 + thrust / length;
         }
 
         // Apply base movement debuff if the cell is currently affected by one

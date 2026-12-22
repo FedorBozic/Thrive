@@ -26,6 +26,7 @@ public sealed class FilamentPhysics
     private readonly Vector3[] velocities;
     private readonly float[] mobility;
     private readonly float flexibility;
+    private readonly bool activeFilament;
     private readonly int middle;
     private readonly float spacing;
 
@@ -39,7 +40,8 @@ public sealed class FilamentPhysics
     {
         this.world = world;
         this.root = root;
-        this.flexibility = flexibility;
+        activeFilament = data.Morphology.Form == BacterialForm.Filament;
+        this.flexibility = activeFilament ? owner.Get<CellProperties>().Morphology.Compliance : flexibility;
         shape = data.Hydrodynamics!;
         cellScale = owner.Has<CellProperties>() ?
             owner.Get<CellProperties>().GetVisualScale() : Vector3.One * Constants.BACTERIA_CELL_SCALE;
@@ -147,6 +149,7 @@ public sealed class FilamentPhysics
     public float LinkScale { get; }
     public int ExtraContacts { get; private set; }
     public bool Removed { get; private set; }
+    internal float Stroke { get; set; }
     internal ColonyLayout? Colony { get; }
     internal PhysicsCollision[]? MergedContacts { get; private set; }
 
@@ -198,6 +201,18 @@ public sealed class FilamentPhysics
         return Math.Min(body.ActiveCollisions.Length, Marshal.ReadInt32(body.ContactCountPointer));
     }
 
+    /// <summary>
+    ///   Spend the extra ATP after ordinary swimming. Both the moving joints and the thrust
+    ///   receive the same fraction of the requested stroke, even when the cell stalls against a wall.
+    /// </summary>
+    internal float PowerStroke(in MorphologySettings form, float axialInput, float fullStepCost, CompoundBag compounds)
+    {
+        float cost = fullStepCost * Math.Abs(axialInput) * form.StrokeCost;
+        float paid = cost > 0 ? compounds.TakeCompound(Compound.ATP, cost, "MOVEMENT", true) / cost : 1;
+        Stroke = axialInput * form.StrokeStrength * paid;
+        return Math.Abs(axialInput) * form.StrokeThrust * paid;
+    }
+
     internal Transform3D DeformPilus(Transform3D rest)
     {
         // Use exactly the rigid frame of the supporting link, including extrapolation past the poles.
@@ -230,6 +245,7 @@ public sealed class FilamentPhysics
         Array.Clear(Offsets);
         Offsets[0] = new Vector4(0, 0, LinkScale, middle);
         muscle?.Reset();
+        Stroke = 0;
         wavePhase = 0;
         var velocity = world.ReadBodyVelocity(root).Velocity;
         for (int i = 0; i < Bodies.Length; ++i)
@@ -289,7 +305,8 @@ public sealed class FilamentPhysics
         ExtraContacts = total - rootCount;
 
         var speed = velocities[middle];
-        muscle?.Advance(delta, speed.Dot(axis), 0, 0, 0, 0, flexibility);
+        muscle?.Advance(delta, speed.Dot(axis), 0, 0, 0, 0, flexibility,
+            activeFilament ? Stroke * shape!.Axis.Z : null);
 
         // Passive drift bends the joints through differential drag without driving a swimming stroke.
         float drive = Colony is { Swimming: true } ? MathF.Tanh(speed.Length() * 0.36f) : 0;
@@ -299,6 +316,9 @@ public sealed class FilamentPhysics
         // Use implicit spring coefficients. A position correction also changes next step's velocity,
         // so stiffness must scale with the square of the timestep.
         float frequency = Colony == null ? 12 - 7 * flexibility : 8;
+
+        // Engaged motors pull the joints towards the travelling wave. Release them for passive drift.
+        frequency += 20 * Math.Abs(Stroke);
         float stiffness = frequency * frequency * delta * delta;
         float damping = 1.6f * frequency * delta;
         float denominator = 1 + stiffness + damping;

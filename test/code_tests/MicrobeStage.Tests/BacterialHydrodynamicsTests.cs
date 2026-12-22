@@ -140,6 +140,26 @@ public class BacterialHydrodynamicsTests
         Assert.True(positive && negative);
     }
 
+    [Fact]
+    public void ActiveFilamentCanStartFromRestAndReverseWithoutASecondSpeedDrivenWave()
+    {
+        var shape = LongFilament();
+        var forward = new FilamentMotion(shape, 0);
+        var reverse = new FilamentMotion(shape, 0);
+        var drifting = new FilamentMotion(shape, 0);
+        for (int i = 0; i < 16; ++i)
+        {
+            forward.Advance(1 / 60.0f, 0, 0, 0, 0, 0, 1, 1);
+            reverse.Advance(1 / 60.0f, 0, 0, 0, 0, 0, 1, -1);
+            drifting.Advance(1 / 60.0f, 10, 0, 0, 0, 0, 1, 0);
+        }
+
+        Assert.Equal(Vector4.Zero, drifting.Bend);
+        Assert.True(Math.Abs(forward.Bend.W) > 0.1f);
+        Assert.Equal(forward.Bend.Z, reverse.Bend.Z, 5);
+        Assert.Equal(forward.Bend.W, -reverse.Bend.W, 5);
+    }
+
     private static BacterialHydrodynamics LongFilament()
     {
         var points = new List<Vector2>();

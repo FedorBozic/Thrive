@@ -520,6 +520,12 @@ public partial class BacterialSystemsPanel : VBoxContainer
             transport, Vector3.Up * sites.Nutrients * morphology.RelativeVolume, allocation);
         Capacity.AddSource("organic", Localization.Translate("ORGANIC_TRANSPORTERS"), OrganicTransportColour,
             organic, Vector3.Up * sites.Organics * morphology.RelativeVolume, Membrane);
+        if (morphology.StrokeProteins > 0)
+        {
+            Capacity.AddSource("undulation", Localization.Translate("MORPHOLOGY_UNDULATION"), new Color("64d8bc"),
+                Membrane, Vector3.Back * morphology.StrokeProteins);
+        }
+
         Capacity.FinishUpdate(scroll, budget);
     }
 

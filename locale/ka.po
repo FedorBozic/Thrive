@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -4983,6 +4983,10 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_BRANCH"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -4992,6 +4996,10 @@ msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
 msgid "MORPHOLOGY_COIL_SPACING"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
 msgstr "ორთქლის ტექნოლოგიები"
 
 msgid "MORPHOLOGY_CURVATURE"
@@ -5009,7 +5017,19 @@ msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
 #, fuzzy
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_FLATTENING"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_FLEXIBILITY"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
@@ -5041,7 +5061,15 @@ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_STAR"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
@@ -5053,11 +5081,35 @@ msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_HELIX"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX_RADIUS"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_HORSESHOE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
@@ -5073,6 +5125,10 @@ msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_ROD"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -5082,6 +5138,10 @@ msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
@@ -5105,6 +5165,10 @@ msgid "MORPHOLOGY_TAPER"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -5121,6 +5185,14 @@ msgid "MORPHOLOGY_T_FORK"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -5134,6 +5206,18 @@ msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
 msgid "MORPHOLOGY_VIA_ROD"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy

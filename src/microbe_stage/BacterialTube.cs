@@ -18,13 +18,18 @@ internal sealed class BacterialTube
 
     private readonly Section[] sections;
     private readonly float areaScale;
+    private readonly bool helical;
 
-    private BacterialTube(BacterialForm form, int amount, int turns)
+    private BacterialTube(BacterialForm form, int amount, int signedTurns)
     {
+        helical = form == BacterialForm.Helix;
+        int turns = Math.Abs(signedTurns);
+        float amplitude = 0.5f + amount * 0.018f;
         int intervals = form switch
         {
             BacterialForm.Horseshoe => (amount + 9) / 10,
             BacterialForm.Wave => 7 * turns,
+            BacterialForm.Filament => 32,
             _ => 10 * turns,
         };
 
@@ -32,25 +37,32 @@ internal sealed class BacterialTube
         var previous = Point(0);
         var direction = (Point(1) - previous).Normalized();
         float length = 0;
+        float projectedLength = 0;
+        float previousHeight = Elevation(0);
         for (int i = 0; i <= intervals; ++i)
         {
             var point = Point(i);
             var next = i == intervals ? direction : (Point(i + 1) - point).Normalized();
-            length += previous.DistanceTo(point);
+            float elevation = Elevation(i);
+            var step = new Vector2(previous.DistanceTo(point), elevation - previousHeight);
+            projectedLength += step.X;
+            length += step.Length();
+            previousHeight = elevation;
 
             // Intersect the two parallel offsets at each corner. The neighbouring prisms then
             // have exactly the same end face, without overlapping masses or cracks.
             var normal = -(direction + next).Normalized().Orthogonal();
             var side = normal / normal.Dot(-direction.Orthogonal());
-            sections[i] = new Section(point, side, length);
+            sections[i] = new Section(point, side, length, elevation);
             previous = point;
             direction = next;
         }
 
         Length = length;
+        ProjectedArea = MathF.PI + 2 * projectedLength;
 
         // The outline runs along one flank, around the end cap and back down the other flank.
-        // Each Jolt prism shares its two end vertices with the next section.
+        // Each planar Jolt prism shares its two end vertices with the next section.
         int opposite = 2 * intervals + CapSegments;
         ConvexParts = new int[intervals + 2][];
         for (int i = 0; i < intervals; ++i)
@@ -81,13 +93,25 @@ internal sealed class BacterialTube
         }
 
         centroid /= 3 * twiceArea;
-        areaScale = MathF.Sqrt(2 * (MathF.PI + 2 * length) / twiceArea);
+        areaScale = MathF.Sqrt(2 * ProjectedArea / twiceArea);
         for (int i = 0; i < sections.Length; ++i)
             sections[i] = sections[i] with { Center = sections[i].Center - centroid };
+
+        // The mesh and capsules share this elevation. Reversing handedness leaves the footprint intact.
+        float Elevation(int index)
+        {
+            return helical ? -Math.Sign(signedTurns) * amplitude *
+                MathF.Cos(index / (float)intervals * turns * (MathF.Tau / 4)) : 0;
+        }
 
         Vector2 Point(int index)
         {
             float t = index / (float)intervals;
+
+            // Let the capped filament span 5 to 10 diameters within the existing 17-link limit.
+            if (form == BacterialForm.Filament)
+                return new Vector2(0, t * (5.5f + amount * 0.125f));
+
             if (form == BacterialForm.Horseshoe)
             {
                 // At 300 degrees the tips are still more than a diameter apart.
@@ -97,10 +121,10 @@ internal sealed class BacterialTube
 
             float cycles = t * turns / 4;
             float phase = cycles * MathF.Tau;
-            if (form == BacterialForm.Wave)
+            if (form == BacterialForm.Wave || helical)
             {
                 // Even at full amplitude the bend radius exceeds the tube radius.
-                return new Vector2((0.5f + amount * 0.018f) * MathF.Sin(phase), cycles * 12);
+                return new Vector2(amplitude * MathF.Sin(phase), cycles * (helical ? 10 : 12));
             }
 
             // Archimedean spiral. Leave water between adjacent turns and around the inner pole.
@@ -109,6 +133,7 @@ internal sealed class BacterialTube
     }
 
     public float Length { get; }
+    public float ProjectedArea { get; }
     public int[][] ConvexParts { get; }
 
     public static BacterialTube For(MorphologySettings shape)
@@ -118,14 +143,63 @@ internal sealed class BacterialTube
         var key = shape.Form switch
         {
             BacterialForm.Horseshoe => (shape.Form, Math.Clamp(shape.SweepDegrees, 150, 300), 0),
-            BacterialForm.Wave => (shape.Form, Math.Clamp(shape.WaveAmplitude, MorphologySettings.MinimumShaping, 100),
-                Math.Clamp(shape.QuarterTurns, 4, 9)),
+            BacterialForm.Filament => (shape.Form,
+                Math.Clamp(shape.FilamentLength, MorphologySettings.MinimumShaping, 100), 0),
+            BacterialForm.Wave or BacterialForm.Helix => (shape.Form,
+                Math.Clamp(shape.WaveAmplitude, MorphologySettings.MinimumShaping, 100),
+                Math.Clamp(shape.QuarterTurns, 4, 9) * (shape.LeftHanded ? -1 : 1)),
             BacterialForm.Spiral => (shape.Form, Math.Clamp(shape.CoilSpacing, MorphologySettings.MinimumShaping, 100),
                 Math.Clamp(shape.QuarterTurns, 4, 8)),
-            _ => throw new ArgumentException("Expected a curved rod", nameof(shape)),
+            _ => throw new ArgumentException("Expected a swept rod", nameof(shape)),
         };
 
         return Cache.GetOrAdd(key, static k => new BacterialTube(k.Form, k.Amount, k.Turns));
+    }
+
+    /// <summary>
+    ///   Follow the same centreline as the membrane while leaving the bore and vertical gaps open.
+    ///   Individual size variation scales X and Y together and stretches the pitch along Z.
+    /// </summary>
+    public PhysicsShape BuildHelixCollider(float width, Vector3 scale, float projectedDensity)
+    {
+        if (!helical)
+            throw new InvalidOperationException("Capsule sweep requires a helix");
+
+        // Twenty chords per turn miss the widest centreline by at most 0.029 strand radii.
+        // Using every mesh ring doubles the number of overlapping caps tested at a contact.
+        const int stride = 2;
+        int count = (sections.Length - 1) / stride;
+        var dimensions = scale * (width * areaScale);
+        var start = Center(0);
+        float length = start.DistanceTo(Center(stride));
+        float radius = dimensions.X;
+
+        // Jolt sums the full capsule masses including the overlap at every joint. Spread the
+        // projected shaft mass over equal chords, keeping the two end caps' mass at the poles
+        // for yaw inertia. Use clade mass even on a stretched individual.
+        float cladeWidth = width * Constants.BACTERIA_CELL_SCALE;
+        float unitMass = projectedDensity * cladeWidth * cladeWidth;
+        float shaftMass = unitMass * (ProjectedArea - MathF.PI) / count;
+        float tipMass = shaftMass + unitMass * MathF.PI * 0.5f;
+        float volume = MathF.PI * radius * radius * (length + 4 * radius / 3);
+        using var shaft = PhysicsShape.CreateCapsule(length / 2, radius, shaftMass / volume);
+        using var tip = PhysicsShape.CreateCapsule(length / 2, radius, tipMass / volume);
+        var pieces = new (PhysicsShape, Vector3, Quaternion)[count];
+        for (int i = 0; i < count; ++i)
+        {
+            var end = Center((i + 1) * stride);
+            var rotation = new Quaternion(Vector3.Up, (end - start).Normalized());
+            pieces[i] = (i == 0 || i == count - 1 ? tip : shaft, (start + end) * 0.5f, rotation);
+            start = end;
+        }
+
+        return PhysicsShape.CreateCombinedShapeStatic(pieces);
+
+        Vector3 Center(int index)
+        {
+            var section = sections[index];
+            return new Vector3(section.Center.X, section.Elevation, section.Center.Y) * dimensions;
+        }
     }
 
     public void GenerateOutline(List<Vector2> outline, float width)
@@ -184,6 +258,7 @@ internal sealed class BacterialTube
         var normals = new Vector3[count];
         var uvs = new Vector2[count];
         var rest = new Vector2[count];
+        var localHeight = helical ? new Color[count] : null;
         var indices = new int[6 * rings * RingSegments];
         int written = 0;
         float scale = width * areaScale;
@@ -194,17 +269,37 @@ internal sealed class BacterialTube
             var section = sections[slice];
             var (axial, radius) = MathF.SinCos((index - slice) * MathF.PI / CapSegments);
             var along = section.Side.Orthogonal().Normalized();
+            var forward = new Vector3(along.X, 0, along.Y);
+            var up = Vector3.Up;
+            if (helical)
+            {
+                // Tilt the circular section into the plane normal to the 3D tangent. Its horizontal
+                // diameter still spans both edges of the projected outline.
+                var a = sections[Math.Max(0, slice - 1)];
+                var b = sections[Math.Min(sections.Length - 1, slice + 1)];
+                var slope = new Vector2(a.Center.DistanceTo(b.Center), b.Elevation - a.Elevation).Normalized();
+                up = Vector3.Up * slope.X - forward * slope.Y;
+                forward = forward * slope.X + Vector3.Up * slope.Y;
+            }
+
+            var center = new Vector3(section.Center.X, section.Elevation, section.Center.Y);
+            var side = new Vector3(section.Side.X, 0, section.Side.Y);
+            float verticalRadius = helical ? scale : height;
             bool pole = ring == -1 || ring == rings;
             int first = pole ? count - (ring < 0 ? 2 : 1) : ring * RingSegments;
             for (int j = 0; j < (pole ? 1 : RingSegments); ++j)
             {
                 var (sin, cos) = MathF.SinCos(j * MathF.Tau / RingSegments);
                 float across = radius * cos;
-                var p = (section.Center + along * axial + section.Side * across) * scale;
-                var n = along * axial + section.Side.Normalized() * across;
+                float vertical = radius * sin;
+                var p = (center + forward * axial + side * across) * scale;
+                var n = forward * axial + side.Normalized() * across;
                 int id = first + j;
-                vertices[id] = new Vector3(p.X, height * radius * sin, p.Y);
-                normals[id] = new Vector3(n.X, radius * sin * scale / height, n.Y).Normalized();
+                vertices[id] = p + up * (verticalRadius * vertical);
+                normals[id] = (n + up * (vertical * scale / verticalRadius)).Normalized();
+                if (localHeight != null)
+                    localHeight[id] = new Color(0.5f + 0.5f * vertical, 0, 0);
+
                 uvs[id] = new Vector2(0.5f, 0.5f) + new Vector2(across, axial) * 0.49f;
                 rest[id] = new Vector2(across, section.Distance - 0.5f * Length + axial) * width;
             }
@@ -237,6 +332,9 @@ internal sealed class BacterialTube
         arrays[(int)Mesh.ArrayType.Normal] = normals;
         arrays[(int)Mesh.ArrayType.TexUV] = uvs;
         arrays[(int)Mesh.ArrayType.TexUV2] = rest;
+        if (localHeight != null)
+            arrays[(int)Mesh.ArrayType.Color] = localHeight;
+
         arrays[(int)Mesh.ArrayType.Index] = indices;
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArraysWithKeepAlive(Mesh.PrimitiveType.Triangles, arrays);
@@ -250,5 +348,5 @@ internal sealed class BacterialTube
         }
     }
 
-    private readonly record struct Section(Vector2 Center, Vector2 Side, float Distance);
+    private readonly record struct Section(Vector2 Center, Vector2 Side, float Distance, float Elevation);
 }

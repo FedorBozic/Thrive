@@ -11,7 +11,8 @@ public sealed class BacterialHydrodynamics
     private readonly float stretch;
     private readonly float uptake;
 
-    public BacterialHydrodynamics(ReadOnlySpan<Vector2> outline, bool allowFilamentBending = true)
+    public BacterialHydrodynamics(ReadOnlySpan<Vector2> outline, bool allowFilamentBending = true,
+        bool articulated = false, bool ring = false)
     {
         Axis = Vector3.Forward;
         TurnTimeMultiplier = 1;
@@ -28,7 +29,10 @@ public sealed class BacterialHydrodynamics
         double xx = 0;
         double zz = 0;
         double xz = 0;
-        float perimeter = 0;
+
+        // Both contours are closed. The two coincident cuts cancel in signed moments, but
+        // their length would be counted twice in the uptake perimeter.
+        float perimeter = ring ? -2 * outline[^1].DistanceTo(outline[0]) : 0;
         var a = outline[^1];
         foreach (var b in outline)
         {
@@ -88,7 +92,10 @@ public sealed class BacterialHydrodynamics
             // Ramp in with both length and slenderness. Keep the visible tips close to the rigid hull.
             float halfLength = (high - low) * 0.5f;
             float slenderness = Math.Clamp((aspect - 2) / 2, 0, 1);
-            BendLimit = slenderness * Math.Clamp((halfLength - 2.5f) * 0.22f, 0, 1.1f);
+
+            // A dedicated filament has moving colliders even at the smallest selectable volume.
+            BendLimit = articulated ? halfLength * 0.21f :
+                slenderness * Math.Clamp((halfLength - 2.5f) * 0.22f, 0, 1.1f);
             if (BendLimit > 0)
                 FilamentFrame = new Vector4(axis.X, axis.Y, (low + high) * 0.5f, 1 / halfLength);
         }

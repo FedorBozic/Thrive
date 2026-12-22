@@ -12,6 +12,7 @@ uniform vec4 thylakoidPattern = vec4(0.0);
 // Signed half-width (negative along X), aspect ratio, taper and bow of the resting capsule.
 uniform vec4 bacterialFrame = vec4(0.0);
 // Equal-area scale (-1 for tubes, -2 for branches), pear asymmetry or tip distance, angularity and width / height.
+// Closed loops use -3, centreline radius and section thickness in units of the half-width.
 uniform vec4 bacterialOutline = vec4(0.0, 0.0, 0.0, 1.0);
 
 // Retained elemental sulfur per cell volume, scaled for display.

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -5133,6 +5133,10 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_BRANCH"
 msgstr "Сила пару"
 
@@ -5142,6 +5146,10 @@ msgstr "Сила пару"
 
 #, fuzzy
 msgid "MORPHOLOGY_COIL_SPACING"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
 msgstr "Сила пару"
 
 msgid "MORPHOLOGY_CURVATURE"
@@ -5159,7 +5167,19 @@ msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
 #, fuzzy
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_FLATTENING"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FLEXIBILITY"
 msgstr "Сила пару"
 
 #, fuzzy
@@ -5191,7 +5211,15 @@ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
 msgstr "Сила пару"
 
 #, fuzzy
@@ -5203,11 +5231,35 @@ msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_HELIX"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX_RADIUS"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_HORSESHOE"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
 msgstr "Сила пару"
 
 #, fuzzy
@@ -5223,6 +5275,10 @@ msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_ROD"
 msgstr "Сила пару"
 
@@ -5232,6 +5288,10 @@ msgstr "Сила пару"
 
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Сила пару"
 
 #, fuzzy
@@ -5255,6 +5315,10 @@ msgid "MORPHOLOGY_TAPER"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Сила пару"
 
@@ -5271,6 +5335,14 @@ msgid "MORPHOLOGY_T_FORK"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "Сила пару"
 
@@ -5284,6 +5356,18 @@ msgstr "Сила пару"
 
 #, fuzzy
 msgid "MORPHOLOGY_VIA_ROD"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Сила пару"
 
 #, fuzzy

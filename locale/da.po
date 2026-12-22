@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -5176,6 +5176,10 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "Dampkræft"
 
 #, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "Dampkræft"
+
+#, fuzzy
 msgid "MORPHOLOGY_BRANCH"
 msgstr "Dampkræft"
 
@@ -5185,6 +5189,10 @@ msgstr "Dampkræft"
 
 #, fuzzy
 msgid "MORPHOLOGY_COIL_SPACING"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
 msgstr "Dampkræft"
 
 msgid "MORPHOLOGY_CURVATURE"
@@ -5202,7 +5210,19 @@ msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
 #, fuzzy
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "Dampkræft"
+
+#, fuzzy
 msgid "MORPHOLOGY_FLATTENING"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_FLEXIBILITY"
 msgstr "Dampkræft"
 
 #, fuzzy
@@ -5234,7 +5254,15 @@ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "Dampkræft"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "Dampkræft"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
 msgstr "Dampkræft"
 
 #, fuzzy
@@ -5246,11 +5274,35 @@ msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "Dampkræft"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "Dampkræft"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr "Dampkræft"
 
 #, fuzzy
+msgid "MORPHOLOGY_HELIX"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX_RADIUS"
+msgstr "Dampkræft"
+
+#, fuzzy
 msgid "MORPHOLOGY_HORSESHOE"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
 msgstr "Dampkræft"
 
 #, fuzzy
@@ -5266,6 +5318,10 @@ msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Dampkræft"
 
 #, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "Dampkræft"
+
+#, fuzzy
 msgid "MORPHOLOGY_ROD"
 msgstr "Dampkræft"
 
@@ -5275,6 +5331,10 @@ msgstr "Dampkræft"
 
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Dampkræft"
 
 #, fuzzy
@@ -5298,6 +5358,10 @@ msgid "MORPHOLOGY_TAPER"
 msgstr "Dampkræft"
 
 #, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "Dampkræft"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Dampkræft"
 
@@ -5314,6 +5378,14 @@ msgid "MORPHOLOGY_T_FORK"
 msgstr "Dampkræft"
 
 #, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "Dampkræft"
+
+#, fuzzy
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "Dampkræft"
 
@@ -5327,6 +5399,18 @@ msgstr "Dampkræft"
 
 #, fuzzy
 msgid "MORPHOLOGY_VIA_ROD"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Dampkræft"
 
 #, fuzzy

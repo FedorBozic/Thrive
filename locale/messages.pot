@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -667,7 +667,7 @@ msgstr ""
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2922
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2930
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -5275,7 +5275,7 @@ msgstr ""
 msgid "LARGE_SULFUR_CHUNK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2223
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2231
 msgid "LAST_ORGANELLE_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -6914,47 +6914,56 @@ msgstr ""
 msgid "MORE_INFO_PROMPT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:91
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:116
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:232
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:86
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:107
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:100
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:136
 msgid "MORPHOLOGY_ARM_COUNT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:98
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:134
 msgid "MORPHOLOGY_ARM_LENGTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:99
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:135
 msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:61
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:111
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:74
 msgid "MORPHOLOGY_BRANCH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:56
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:69
 msgid "MORPHOLOGY_COCCUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:97
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:133
 msgid "MORPHOLOGY_COIL_SPACING"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:79
+msgid "MORPHOLOGY_CUBE"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:955
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:78
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:99
 msgid "MORPHOLOGY_DENDRITIC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:69
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:90
 msgid "MORPHOLOGY_DISC"
 msgstr ""
 
@@ -6962,95 +6971,147 @@ msgstr ""
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:84
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:87
+msgid "MORPHOLOGY_FILAMENT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:125
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:105
 msgid "MORPHOLOGY_FLATTENING"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:104
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:127
+msgid "MORPHOLOGY_FLEXIBILITY"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:140
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:162
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:200
 msgid "MORPHOLOGY_FROM_COCCUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:174
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:218
 msgid "MORPHOLOGY_FROM_DENDRITIC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:163
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:201
 msgid "MORPHOLOGY_FROM_DISC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:166
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:208
 msgid "MORPHOLOGY_FROM_HORSESHOE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:165
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:207
 msgid "MORPHOLOGY_FROM_ROD"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:169
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:213
 msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:173
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:202
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:217
 msgid "MORPHOLOGY_FROM_STAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:170
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:204
+msgid "MORPHOLOGY_FROM_TORUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:214
 msgid "MORPHOLOGY_FROM_TWIN_STALKS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:172
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:216
 msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:171
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:210
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:215
 msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:65
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:88
+msgid "MORPHOLOGY_HELIX"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:232
+msgid "MORPHOLOGY_HELIX_RADIUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:84
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:58
-msgid "MORPHOLOGY_PEAR"
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:238
+msgid "MORPHOLOGY_LEFT_HANDED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:59
-msgid "MORPHOLOGY_PLATE"
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:237
+msgid "MORPHOLOGY_LEFT_TWIST"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:82
-msgid "MORPHOLOGY_POLAR_ASYMMETRY"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:57
-msgid "MORPHOLOGY_ROD"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:64
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:73
-msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:67
-msgid "MORPHOLOGY_SPIRAL"
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:81
+msgid "MORPHOLOGY_MOBIUS"
 msgstr ""
 
 #: ../src/microbe_stage/editor/BacterialFormSelector.cs:71
+msgid "MORPHOLOGY_PEAR"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:72
+msgid "MORPHOLOGY_PLATE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:103
+msgid "MORPHOLOGY_POLAR_ASYMMETRY"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:109
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:70
+msgid "MORPHOLOGY_ROD"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:83
+msgid "MORPHOLOGY_SIMPLE_ROD"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:94
+msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:76
+msgid "MORPHOLOGY_SPECULATIVE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:86
+msgid "MORPHOLOGY_SPIRAL"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:92
 msgid "MORPHOLOGY_SQUARE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:77
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:98
 msgid "MORPHOLOGY_STAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:88
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:113
 msgid "MORPHOLOGY_SWEEP"
 msgstr ""
 
@@ -7058,48 +7119,73 @@ msgstr ""
 msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:70
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:80
+msgid "MORPHOLOGY_TORUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:91
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:93
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:193
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:118
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:251
 msgid "MORPHOLOGY_TURNS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:74
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:95
 msgid "MORPHOLOGY_TWIN_STALKS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:76
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:97
 msgid "MORPHOLOGY_T_FORK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:164
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:129
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:525
+msgid "MORPHOLOGY_UNDULATION"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:132
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:206
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:175
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:219
 msgid "MORPHOLOGY_VIA_DISC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:168
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:212
 msgid "MORPHOLOGY_VIA_HORSESHOE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:167
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:209
 msgid "MORPHOLOGY_VIA_ROD"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:66
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:203
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:205
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:211
+msgid "MORPHOLOGY_VIA_WAVE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:85
 msgid "MORPHOLOGY_WAVE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:192
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:250
 msgid "MORPHOLOGY_WAVES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:75
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:96
 msgid "MORPHOLOGY_Y_FORK"
 msgstr ""
 
@@ -7727,7 +7813,7 @@ msgstr ""
 msgid "NUCLEUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2222
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2230
 msgid "NUCLEUS_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -8526,7 +8612,7 @@ msgstr ""
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2724
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2732
 msgid "PLACEMENT_BLOCKED_BECAUSE_INCOMPATIBLE_MEMBRANE"
 msgstr ""
 
@@ -8591,8 +8677,8 @@ msgid "PLAYER_NAME_HAS_INVALID_NODE_CHARACTERS"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.cs:1361
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3437
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3443
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3445
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3451
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:2953
 msgid "PLAYER_NAME_REQUIREMENTS"
 msgstr ""

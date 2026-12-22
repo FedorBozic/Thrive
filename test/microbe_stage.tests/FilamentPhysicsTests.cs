@@ -11,6 +11,54 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class FilamentPhysicsTests
 {
+    [TestCase(-65, 20)]
+    [TestCase(0, 60)]
+    [TestCase(700, 100)]
+    public void PoweredFilamentBendsItsCollidersFromRestAndSpendsOnlyAvailableATP(int volume, int length)
+    {
+        using var entities = ThriveWorld.Create();
+        using var world = PhysicalWorld.Create();
+        var shape = new MorphologySettings(0, 0, 0, volume).ChangeForm(BacterialForm.Filament) with
+        {
+            FilamentLength = length,
+            Undulation = 100,
+        };
+        var data = MembraneShapeGenerator.GetThreadSpecificGenerator().GenerateMicrobeShape(
+            ArrayPool<Vector2>.Shared.Rent(1), 0, SimulationParameters.Instance.GetMembrane("single"),
+            isBacteria: true, morphology: shape);
+        AssertThat(data.Hydrodynamics!.BendLimit).IsGreater(0.15f);
+        var owner = entities.Create(new CellProperties { IsBacteria = true, Morphology = shape });
+        using var initial = PhysicsShape.CreateCylinder(0.5f, 1);
+        var body = world.CreateMovingBodyWithAxisLock(initial, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
+        body.SetEntityReference(owner);
+        try
+        {
+            var chain = world.Articulate(body, owner, data, 10000, 1);
+            var bag = new CompoundBag(10);
+            bag.AddCompound(Compound.ATP, 1.5f * shape.StrokeCost, true);
+            AssertThat(chain.PowerStroke(shape, 0, 1, bag)).IsEqual(0.0f);
+            AssertThat(chain.PowerStroke(shape, -1, 1, bag)).IsEqualApprox(shape.StrokeThrust, 0.0001f);
+            AssertThat(chain.Stroke).IsEqual(-1.0f);
+            float peak = 0;
+            for (int i = 0; i < 120; ++i)
+            {
+                world.ProcessPhysics(1 / 60.0f);
+                peak = Math.Max(peak, Math.Abs(chain.Offsets[0].X));
+            }
+
+            GD.Print($"Active filament length {length} peak offset {peak / shape.HalfWidth} radii");
+            AssertThat(peak).IsGreater(0.1f * shape.HalfWidth);
+            AssertThat(chain.PowerStroke(shape, 1, 1, bag)).IsEqualApprox(0.5f * shape.StrokeThrust, 0.0001f);
+            AssertThat(chain.Stroke).IsEqualApprox(0.5f, 0.0001f);
+            AssertThat(chain.PowerStroke(shape, 1, 1, bag)).IsEqual(0.0f);
+            AssertThat(chain.Stroke).IsEqual(0.0f);
+        }
+        finally
+        {
+            world.DestroyBody(body);
+        }
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public void PiliOnOppositeLinksFollowTheBendAndKeepTheirContactIndices(bool varied)

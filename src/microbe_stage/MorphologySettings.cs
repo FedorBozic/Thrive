@@ -21,6 +21,11 @@ public enum BacterialForm : byte
     TFork,
     Star,
     Dendritic,
+    Filament,
+    Helix,
+    Cube,
+    Torus,
+    Mobius,
 }
 
 /// <summary>
@@ -33,7 +38,9 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     int GrowthChange = 0, int TransportChange = 0, int OrganicShare = 0, int HydrolaseShare = 0,
     BacterialForm Form = BacterialForm.Coccus, int PolarAsymmetry = 0, int Flattening = 0, int Angularity = 0,
     int SweepDegrees = 0, int WaveAmplitude = 0, int QuarterTurns = 0, int CoilSpacing = 0,
-    int ArmLength = 0, int ArmWidth = 0, int ArmCount = 0, int ForkAngle = 0)
+    int ArmLength = 0, int ArmWidth = 0, int ArmCount = 0, int ForkAngle = 0,
+    int FilamentLength = 0, int Flexibility = 0, int Undulation = 0, bool LeftHanded = false,
+    int RingRadius = 0, int BandThickness = 0)
 {
     public const int FormCost = 15;
     public const int MinimumShaping = 20;
@@ -43,12 +50,24 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         (Elongation != 0 || Taper != 0 || Curvature != 0) ? BacterialForm.Rod : Form;
 
     public bool IsPlate => Form is BacterialForm.Disc or BacterialForm.Triangle or BacterialForm.Square;
-    public bool HasCorners => Form is BacterialForm.Triangle or BacterialForm.Square;
-    public bool IsCurvedRod => Form is BacterialForm.Horseshoe or BacterialForm.Wave or BacterialForm.Spiral;
-    public bool IsRod => Form == BacterialForm.Rod || IsCurvedRod;
+    public bool HasCorners => Form is BacterialForm.Triangle or BacterialForm.Square or BacterialForm.Cube;
+    public bool IsRing => Form is BacterialForm.Torus or BacterialForm.Mobius;
+    public bool IsSpeculative => IsRing || Form == BacterialForm.Cube;
+    public bool IsCurvedRod => Form is BacterialForm.Horseshoe or BacterialForm.Wave or BacterialForm.Spiral or
+        BacterialForm.Helix;
+    public bool IsTube => IsCurvedRod || Form == BacterialForm.Filament;
+    public bool IsRod => Form == BacterialForm.Rod || IsTube;
     public bool IsBranched => HasBranches(Form);
     public bool HasForkAngle => Form is BacterialForm.YFork or BacterialForm.Dendritic;
-    public bool IsConcave => IsCurvedRod || IsBranched;
+    public bool IsConcave => IsCurvedRod || IsBranched || IsRing;
+
+    // Stroke machinery competes with enzymes even at rest. A stiffer body transmits less of the
+    // stroke, but still pays for the motors. These factors are relative to base swimming at full input.
+    public float Compliance => Math.Clamp(Flexibility, MinimumShaping, 100) * 0.01f;
+    public float StrokeStrength => Form == BacterialForm.Filament ? Math.Clamp(Undulation, 0, 100) * 0.01f : 0;
+    public float StrokeProteins => 0.2f * StrokeStrength * RelativeVolume;
+    public float StrokeCost => 0.75f * StrokeStrength;
+    public float StrokeThrust => 0.8f * StrokeStrength * Compliance;
 
     // Percentage points relative to ancestral expression. Older genomes have zero changes.
     public int GrowthShare => 25 + Math.Clamp(GrowthChange, -15, 15);
@@ -61,6 +80,8 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         TransportChange = 0,
         OrganicShare = 0,
         HydrolaseShare = 0,
+        Flexibility = 0,
+        Undulation = 0,
     };
 
     // Hydrolysis needs a way to import the products. Keep at least one metabolic increment.
@@ -71,19 +92,25 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     public float RelativeVolume => (100 + Math.Clamp(VolumeChange, -65, 700)) / 100.0f;
     public float Scale => MathF.Cbrt(RelativeVolume);
     public float Radius => Constants.MEMBRANE_ROOM_FOR_ORGANELLES * Scale;
-    public float AspectRatio => IsCurvedRod ? 1 + BacterialTube.For(this).Length * 0.5f :
+    public float AspectRatio => IsTube ? 1 + BacterialTube.For(this).Length * 0.5f :
         1 + Math.Abs((float)Elongation) * (0.02f + Math.Abs((float)Elongation) * 0.0004f);
-    public float HalfWidth => IsBranched ? Radius * BacterialBranches.For(this).CoreScale :
+    public float HalfWidth => IsSpeculative ? Radius * BacterialShell.For(this).WidthScale :
+        IsBranched ? Radius * BacterialBranches.For(this).CoreScale :
         IsPlate ? Radius * MathF.Cbrt(Flatness) :
         Radius / MathF.Cbrt(1 + 1.5f * (AspectRatio - 1));
-    public float HalfHeight => IsPlate ? HalfWidth / Flatness : HalfWidth;
+    public float HalfHeight => IsSpeculative ? HalfWidth * BacterialShell.For(this).Height :
+        IsPlate ? HalfWidth / Flatness : HalfWidth;
     public float HalfLength => HalfWidth * AspectRatio;
-    public float ProjectedArea => HalfWidth * HalfWidth * (IsBranched ?
-        BacterialBranches.For(this).ProjectedArea : MathF.PI + 4 * (AspectRatio - 1));
+    public float ProjectedArea => HalfWidth * HalfWidth * (
+        IsSpeculative ? BacterialShell.For(this).ProjectedArea :
+        IsBranched ? BacterialBranches.For(this).ProjectedArea :
+        IsTube ? BacterialTube.For(this).ProjectedArea :
+        MathF.PI + 4 * (AspectRatio - 1));
 
-    // Jolt extrudes every outline to the same thickness. Cancel extra projected area on plates
-    // and concave cells. Keep the existing capsule calibration for simple rods.
-    public float CollisionDensityFactor => IsConcave ? MathF.PI * Radius * Radius / ProjectedArea :
+    // Use the same target mass for 3D colliders as for a unit-thickness projected sphere.
+    // Keep the existing capsule calibration for simple rods.
+    public float CollisionDensityFactor => IsTube || IsBranched || IsSpeculative ?
+        MathF.PI * Radius * Radius / ProjectedArea :
         IsPlate ? HalfHeight / Radius : 1;
 
     // Physical dimensions use stage units. The membrane mesh is scaled by its parent node.
@@ -95,6 +122,9 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         get
         {
             float width = HalfWidth * Constants.BACTERIA_CELL_SCALE;
+            if (IsSpeculative)
+                return BacterialShell.For(this).SurfaceArea * width * width;
+
             if (IsBranched)
                 return BacterialBranches.For(this).SurfaceArea * width * width;
 
@@ -113,7 +143,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     }
 
     internal int[][]? ConvexParts => IsBranched ? BacterialBranches.For(this).ConvexParts :
-        IsCurvedRod ? BacterialTube.For(this).ConvexParts : null;
+        IsCurvedRod && Form != BacterialForm.Helix ? BacterialTube.For(this).ConvexParts : null;
 
     private float Flatness => 1 + 0.04f * Flattening;
 
@@ -141,6 +171,27 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         var result = shape.ChangeForm(Enum.IsDefined(form) ? form : BacterialForm.Coccus);
 
         // Only the new forms have additional data. The form byte identifies the payload.
+        if (result.IsRing)
+        {
+            return result with
+            {
+                RingRadius = Math.Clamp((int)reader.ReadInt8(), MinimumShaping, 100),
+                BandThickness = form == BacterialForm.Mobius ?
+                    Math.Clamp((int)reader.ReadInt8(), MinimumShaping, 100) : 0,
+                LeftHanded = form == BacterialForm.Mobius && reader.ReadInt8() != 0,
+            };
+        }
+
+        if (form == BacterialForm.Filament)
+        {
+            return result with
+            {
+                FilamentLength = Math.Clamp((int)reader.ReadInt8(), MinimumShaping, 100),
+                Flexibility = Math.Clamp((int)reader.ReadInt8(), MinimumShaping, 100),
+                Undulation = Math.Clamp((int)reader.ReadInt8(), 0, 100),
+            };
+        }
+
         if (result.IsBranched)
         {
             return result with
@@ -157,10 +208,11 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
             return form switch
             {
                 BacterialForm.Horseshoe => result with { SweepDegrees = Math.Clamp(reader.ReadInt32(), 150, 300) },
-                BacterialForm.Wave => result with
+                BacterialForm.Wave or BacterialForm.Helix => result with
                 {
                     WaveAmplitude = Math.Clamp((int)reader.ReadInt8(), MinimumShaping, 100),
                     QuarterTurns = Math.Clamp((int)reader.ReadInt8(), 4, 9),
+                    LeftHanded = form == BacterialForm.Helix && reader.ReadInt8() != 0,
                 },
                 _ => result with
                 {
@@ -188,15 +240,21 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
             BacterialForm.Coccus => target is BacterialForm.Rod or BacterialForm.Pear or BacterialForm.Disc or
                 BacterialForm.SingleStalk,
             BacterialForm.Rod => target is BacterialForm.Coccus or BacterialForm.Horseshoe or BacterialForm.Wave or
-                BacterialForm.YFork,
+                BacterialForm.YFork or BacterialForm.Filament,
+            BacterialForm.Filament => target == BacterialForm.Rod,
             BacterialForm.SingleStalk => target is BacterialForm.Coccus or BacterialForm.TwinStalks,
             BacterialForm.TwinStalks => target is BacterialForm.SingleStalk or BacterialForm.Star,
             BacterialForm.Star => target is BacterialForm.TwinStalks or BacterialForm.Dendritic,
             BacterialForm.Dendritic => target is BacterialForm.Star or BacterialForm.YFork,
             BacterialForm.YFork => target is BacterialForm.Rod or BacterialForm.TFork or BacterialForm.Dendritic,
             BacterialForm.TFork => target == BacterialForm.YFork,
-            BacterialForm.Horseshoe => target is BacterialForm.Rod or BacterialForm.Spiral,
-            BacterialForm.Wave => target == BacterialForm.Rod,
+            BacterialForm.Horseshoe => target is BacterialForm.Rod or BacterialForm.Spiral or BacterialForm.Torus,
+            BacterialForm.Torus => target is BacterialForm.Horseshoe or BacterialForm.Mobius,
+            BacterialForm.Mobius => target == BacterialForm.Torus,
+            BacterialForm.Square => target is BacterialForm.Disc or BacterialForm.Cube,
+            BacterialForm.Cube => target == BacterialForm.Square,
+            BacterialForm.Wave => target is BacterialForm.Rod or BacterialForm.Helix,
+            BacterialForm.Helix => target == BacterialForm.Wave,
             BacterialForm.Spiral => target == BacterialForm.Horseshoe,
             BacterialForm.Pear => target == BacterialForm.Coccus,
             BacterialForm.Disc => target is BacterialForm.Coccus or BacterialForm.Triangle or BacterialForm.Square,
@@ -210,6 +268,10 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     public MorphologySettings ChangeForm(BacterialForm target)
     {
         bool branched = HasBranches(target);
+        bool filament = target == BacterialForm.Filament;
+        bool ring = target is BacterialForm.Torus or BacterialForm.Mobius;
+        bool wave = target is BacterialForm.Wave or BacterialForm.Helix;
+        bool keepWave = wave && Form is BacterialForm.Wave or BacterialForm.Helix;
         return this with
         {
             Form = target,
@@ -219,11 +281,19 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
             PolarAsymmetry = target == BacterialForm.Pear ? 70 : 0,
             Flattening = target is BacterialForm.Disc or BacterialForm.Triangle or BacterialForm.Square ?
                 IsPlate ? Flattening : 40 : 0,
-            Angularity = target is BacterialForm.Triangle or BacterialForm.Square ? 80 : 0,
+            Angularity = target is BacterialForm.Cube or BacterialForm.Square ?
+                Form is BacterialForm.Cube or BacterialForm.Square ? Angularity : 80 :
+                target == BacterialForm.Triangle ? 80 : 0,
+            RingRadius = ring ? IsRing ? RingRadius : 60 : 0,
+            BandThickness = target == BacterialForm.Mobius ? 45 : 0,
             SweepDegrees = target == BacterialForm.Horseshoe ? 245 : 0,
-            WaveAmplitude = target == BacterialForm.Wave ? 75 : 0,
-            QuarterTurns = target is BacterialForm.Wave or BacterialForm.Spiral ? 6 : 0,
+            WaveAmplitude = keepWave ? WaveAmplitude : wave ? 75 : 0,
+            QuarterTurns = keepWave ? QuarterTurns : wave || target == BacterialForm.Spiral ? 6 : 0,
             CoilSpacing = target == BacterialForm.Spiral ? 55 : 0,
+            LeftHanded = false,
+            FilamentLength = filament ? 60 : 0,
+            Flexibility = filament ? 75 : 0,
+            Undulation = filament ? 65 : 0,
             ArmLength = branched ? IsBranched ? ArmLength : 60 : 0,
             ArmWidth = branched ? IsBranched ? ArmWidth : 60 : 0,
             ArmCount = target == BacterialForm.Star ? 5 : 0,
@@ -280,8 +350,14 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
                 Math.Abs(baseline.PolarAsymmetry - target.PolarAsymmetry) +
                 Math.Abs(baseline.Flattening - target.Flattening) + Math.Abs(baseline.Angularity - target.Angularity) +
                 Math.Abs(baseline.WaveAmplitude - target.WaveAmplitude) +
+                Math.Abs(baseline.RingRadius - target.RingRadius) +
+                Math.Abs(baseline.BandThickness - target.BandThickness) +
                 Math.Abs(baseline.CoilSpacing - target.CoilSpacing)) +
             0.2 * (Math.Abs(baseline.ArmLength - target.ArmLength) + Math.Abs(baseline.ArmWidth - target.ArmWidth)) +
+            0.2 * (Math.Abs(baseline.FilamentLength - target.FilamentLength) +
+                Math.Abs(baseline.Flexibility - target.Flexibility) +
+                Math.Abs(baseline.Undulation - target.Undulation)) +
+            (baseline.LeftHanded == target.LeftHanded ? 0 : 5) +
             3 * Math.Abs(baseline.ArmCount - target.ArmCount) +
             0.1 * (Math.Abs(baseline.SweepDegrees - target.SweepDegrees) +
                 Math.Abs(baseline.ForkAngle - target.ForkAngle)) +
@@ -302,14 +378,31 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         writer.Write((byte)PolarAsymmetry);
         writer.Write((byte)Flattening);
         writer.Write((byte)Angularity);
-        if (Form == BacterialForm.Horseshoe)
+        if (IsRing)
+        {
+            writer.Write((byte)RingRadius);
+            if (Form == BacterialForm.Mobius)
+            {
+                writer.Write((byte)BandThickness);
+                writer.Write((byte)(LeftHanded ? 1 : 0));
+            }
+        }
+        else if (Form == BacterialForm.Horseshoe)
         {
             writer.Write(SweepDegrees);
         }
-        else if (Form is BacterialForm.Wave or BacterialForm.Spiral)
+        else if (Form == BacterialForm.Filament)
         {
-            writer.Write((byte)(Form == BacterialForm.Wave ? WaveAmplitude : CoilSpacing));
+            writer.Write((byte)FilamentLength);
+            writer.Write((byte)Flexibility);
+            writer.Write((byte)Undulation);
+        }
+        else if (Form is BacterialForm.Wave or BacterialForm.Spiral or BacterialForm.Helix)
+        {
+            writer.Write((byte)(Form == BacterialForm.Spiral ? CoilSpacing : WaveAmplitude));
             writer.Write((byte)QuarterTurns);
+            if (Form == BacterialForm.Helix)
+                writer.Write((byte)(LeftHanded ? 1 : 0));
         }
         else if (IsBranched)
         {
@@ -329,7 +422,9 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         return $"{Form} (volume {RelativeVolume}, elongation {Elongation}, taper {Taper}, curvature {Curvature}, " +
             $"asymmetry {PolarAsymmetry}, flattening {Flattening}, angularity {Angularity}, sweep {SweepDegrees}, " +
             $"amplitude {WaveAmplitude}, quarter turns {QuarterTurns}, spacing {CoilSpacing}, " +
-            $"arm length {ArmLength}, width {ArmWidth}, count {ArmCount}, fork angle {ForkAngle})";
+            $"arm length {ArmLength}, width {ArmWidth}, count {ArmCount}, fork angle {ForkAngle}, " +
+            $"filament length {FilamentLength}, flexibility {Flexibility}, undulation {Undulation}, " +
+            $"left-handed {LeftHanded}, ring radius {RingRadius}, band thickness {BandThickness})";
     }
 
     private static bool HasBranches(BacterialForm form)

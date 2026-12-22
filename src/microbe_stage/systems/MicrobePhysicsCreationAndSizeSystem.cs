@@ -100,11 +100,18 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         if (cell.IsBacteria)
             density *= cell.Morphology.CollisionDensityFactor;
 
-        var parts = cell.IsBacteria ? cell.Morphology.ConvexParts : null;
+        var morphology = cell.IsBacteria ? cell.Morphology : default;
         if (cell.AppearanceSample == 0)
-            return PhysicsShape.GetOrCreateMicrobeShape(vertices, count, density, cell.IsBacteria, parts);
+            return PhysicsShape.GetOrCreateMicrobeShape(vertices, count, density, cell.IsBacteria, morphology);
 
         var scale = cell.GetVisualScale();
+        if (morphology.IsSpeculative)
+            return BacterialShell.For(morphology).BuildCollider(morphology, scale, density);
+
+        if (morphology.Form == BacterialForm.Helix)
+            return BacterialTube.For(morphology).BuildHelixCollider(morphology.HalfWidth, scale, density);
+
+        var parts = morphology.ConvexParts;
         float baseScale = cell.IsBacteria ? Constants.BACTERIA_CELL_SCALE : 1;
         var points = ArrayPool<JVecF3>.Shared.Rent(count);
         try

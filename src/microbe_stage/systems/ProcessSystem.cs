@@ -1151,7 +1151,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         FinalizeSimplePartOfEnergyBalance(environmentTolerances, membrane, includeMovementCost, isPlayerSpecies,
             worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption,
-            organelleCount > 0 ? organelles[0].BacterialGeometry : null);
+            organelleCount > 0 ? organelles[0].BacterialGeometry : null, onlyMovementInDirection);
     }
 
     private static void CalculateSimplePartOfEnergyBalance(IReadOnlyCollection<IReadOnlyOrganelleTemplate> organelles,
@@ -1182,7 +1182,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         FinalizeSimplePartOfEnergyBalance(environmentTolerances, membrane, includeMovementCost, isPlayerSpecies,
             worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption,
-            geometry);
+            geometry, onlyMovementInDirection);
     }
 
     private static void AddOrganelleATPBalance(IBiomeConditions biome, Vector3 onlyMovementInDirection,
@@ -1221,12 +1221,20 @@ public partial class ProcessSystem : BaseSystem<World, float>
     private static void FinalizeSimplePartOfEnergyBalance(ResolvedMicrobeTolerances environmentTolerances,
         MembraneType membrane, bool includeMovementCost, bool isPlayerSpecies, WorldGenerationSettings worldSettings,
         EnergyBalanceInfoSimple result, float maintenance, float movementATPConsumption, float processATPProduction,
-        float processATPConsumption, BacterialGeometry? geometry)
+        float processATPConsumption, BacterialGeometry? geometry, Vector3 onlyMovementInDirection)
     {
         if (geometry == null)
             maintenance = Math.Max(1, maintenance);
 
         var baseMovement = Constants.BASE_MOVEMENT_ATP_COST * (geometry?.Swimming ?? maintenance);
+        if (geometry is { Shape.StrokeCost: > 0 })
+        {
+            // The unrestricted estimate includes full strokes. Strafing alone uses ordinary swimming.
+            float axial = onlyMovementInDirection == Vector3.Zero ?
+                1 : Math.Abs(onlyMovementInDirection.Normalized().Z);
+            baseMovement *= 1 + geometry.Shape.StrokeCost * axial;
+        }
+
         result.BaseMovement += baseMovement;
 
         if (includeMovementCost)

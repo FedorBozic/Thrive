@@ -216,6 +216,8 @@ public partial class Membrane : MeshInstance3D
     /// </summary>
     public float EncompassingCircleRadius => membraneData.Radius;
 
+    internal (float Compliance, float Strength) PreviewStroke { get; set; }
+
     public static Color MembraneTintFromSpeciesColour(Color color)
     {
         // Desaturate it here so it looks nicer (could implement as method that
@@ -441,7 +443,8 @@ public partial class Membrane : MeshInstance3D
 
     internal static (Vector2 Site, Vector2 Normal) CalculateRupture(MembranePointData data, float location)
     {
-        var points = data.Vertices2D.AsSpan(0, data.VertexCount);
+        int count = data.Morphology.IsRing ? BacterialShell.Sections : data.VertexCount;
+        var points = data.Vertices2D.AsSpan(0, count);
         if (points.Length < 3)
             return default;
 
@@ -457,6 +460,9 @@ public partial class Membrane : MeshInstance3D
 
         float remaining = perimeter * location;
         float width = Math.Clamp(Math.Abs(twiceArea) / Math.Max(perimeter, 0.001f), 0.6f, 4);
+        if (data.Morphology.IsRing)
+            width = data.Morphology.HalfWidth;
+
         for (int i = 0; i < points.Length; ++i)
         {
             var a = points[i];
@@ -684,8 +690,10 @@ public partial class Membrane : MeshInstance3D
         }
 
         var previous = motion.Bend;
+        bool flexible = membraneData.Morphology.Form == BacterialForm.Filament;
         motion.Advance(delta, axis.Dot(speed), axis.Cross(speed), recentVelocity.Z, crossFlow, shear,
-            MathF.Sqrt(wigglyNess));
+            flexible ? PreviewStroke.Compliance : MathF.Sqrt(wigglyNess),
+            flexible ? -frame.Y * PreviewStroke.Strength : null);
         if (motion.Bend != previous)
             ApplyBend(motion);
     }
@@ -769,7 +777,16 @@ public partial class Membrane : MeshInstance3D
             bacterialFrame = new Vector4(morphology.Elongation < 0 ? -width : width, morphology.AspectRatio,
                 morphology.Taper * BacterialMorphology.TaperPerStep,
                 morphology.Curvature * BacterialMorphology.BowPerStep);
-            if (morphology.IsBranched)
+            if (morphology.IsRing)
+            {
+                // Unroll after interpolation so no triangle interpolates across the angle seam.
+                var shell = BacterialShell.For(morphology);
+                bacterialFrame.Y = MathF.PI * shell.RingRadius;
+                outline.X = -3;
+                outline.Y = shell.RingRadius;
+                outline.Z = shell.Thickness;
+            }
+            else if (morphology.IsBranched)
             {
                 // UV2 is relative to the actual core, independent of its offset from the area centroid.
                 outline.X = -2;
@@ -779,6 +796,8 @@ public partial class Membrane : MeshInstance3D
             {
                 // Negative X selects the unbent tube coordinates in the second UV channel.
                 outline.X = -1;
+                if (morphology.Form == BacterialForm.Helix)
+                    outline.Y = width;
             }
             else if (morphology.IsPlate || morphology.Form == BacterialForm.Pear)
             {
@@ -839,10 +858,13 @@ public partial class Membrane : MeshInstance3D
 
         float finalWiggly = MathF.Min(WigglyNess, wigglyNessToApply);
 
-        // Limit displacement at distant arm tips and at the far end of a spiral.
+        // Limit displacement at distant arm tips and along thin tubes.
         // All three effects need to follow the same moving boundary.
-        if (membraneData.Morphology.IsConcave)
+        if (membraneData.Morphology.IsTube || membraneData.Morphology.IsConcave)
             finalWiggly *= membraneData.Morphology.HalfWidth / EncompassingCircleRadius;
+
+        if (membraneData.Morphology.IsSpeculative)
+            finalWiggly *= 0.25f;
 
         MembraneShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
         EngulfShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);

@@ -17,7 +17,7 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         float volume = shape.RelativeVolume;
         float cytoplasm = 0;
         float membrane = 0;
-        float proteins = 0;
+        float proteins = shape.StrokeProteins;
 
         for (int i = 0; i < systems.Count; ++i)
         {

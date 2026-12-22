@@ -111,6 +111,11 @@ public class ThriveArchiveTests
     [InlineData(BacterialForm.TFork)]
     [InlineData(BacterialForm.Star)]
     [InlineData(BacterialForm.Dendritic)]
+    [InlineData(BacterialForm.Filament)]
+    [InlineData(BacterialForm.Helix)]
+    [InlineData(BacterialForm.Cube)]
+    [InlineData(BacterialForm.Torus)]
+    [InlineData(BacterialForm.Mobius)]
     public void MorphologyActionPreservesBothShapes(BacterialForm form)
     {
         var next = new MorphologySettings(95, 0, 60, 120, -5, 15);

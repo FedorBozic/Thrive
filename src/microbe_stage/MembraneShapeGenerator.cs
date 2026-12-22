@@ -183,13 +183,16 @@ public class MembraneShapeGenerator
     /// </summary>
     public (ArrayMesh Mesh, int SurfaceIndex) GenerateMesh(MembranePointData shapeData)
     {
+        if (shapeData.Morphology.IsSpeculative)
+            return (BacterialShell.For(shapeData.Morphology).BuildMesh(shapeData.Morphology), 0);
+
         if (shapeData.Morphology.IsBranched)
         {
             var branches = BacterialBranches.For(shapeData.Morphology);
             return (branches.BuildMesh(shapeData.Morphology.HalfWidth, shapeData.Height), 0);
         }
 
-        if (shapeData.Morphology.IsCurvedRod)
+        if (shapeData.Morphology.IsTube)
         {
             var tube = BacterialTube.For(shapeData.Morphology);
             return (tube.BuildMesh(shapeData.Morphology.HalfWidth, shapeData.Height), 0);
@@ -209,7 +212,9 @@ public class MembraneShapeGenerator
     /// </summary>
     public (ArrayMesh Mesh, int SurfaceIndex) GenerateEngulfMesh(MembranePointData shapeData)
     {
-        var mesh = BuildEngulfMesh(shapeData.Vertices2D, shapeData.VertexCount, out var surfaceIndex,
+        // A ring engulfs at the outer rim. Never extrude a line across the cut between contours.
+        int count = shapeData.Morphology.IsRing ? BacterialShell.Sections : shapeData.VertexCount;
+        var mesh = BuildEngulfMesh(shapeData.Vertices2D, count, out var surfaceIndex,
             shapeData.Morphology.IsConcave ? shapeData.Morphology.HalfWidth : 0);
 
         return (mesh, surfaceIndex);

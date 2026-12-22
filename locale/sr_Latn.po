@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Deleted User <noreply+56@weblate.org>\n"
 "Language-Team: Serbian (Latin script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Latn/>\n"
@@ -5244,6 +5244,10 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "Takođe pretvara"
 
 #, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "Takođe pretvara"
+
+#, fuzzy
 msgid "MORPHOLOGY_BRANCH"
 msgstr "Takođe pretvara"
 
@@ -5252,6 +5256,10 @@ msgstr ""
 
 msgid "MORPHOLOGY_COIL_SPACING"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
+msgstr "Takođe pretvara"
 
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
@@ -5266,8 +5274,20 @@ msgstr ""
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "Takođe pretvara"
+
 msgid "MORPHOLOGY_FLATTENING"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_FLEXIBILITY"
+msgstr "Takođe pretvara"
 
 #, fuzzy
 msgid "MORPHOLOGY_FORK_ANGLE"
@@ -5294,7 +5314,15 @@ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "Takođe pretvara"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "Takođe pretvara"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
 msgstr "Takođe pretvara"
 
 #, fuzzy
@@ -5306,11 +5334,35 @@ msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "Takođe pretvara"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "Takođe pretvara"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_Y_FORK"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX_RADIUS"
 msgstr "Takođe pretvara"
 
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
+msgstr "Takođe pretvara"
 
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
@@ -5321,6 +5373,10 @@ msgstr ""
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "Takođe pretvara"
+
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
@@ -5329,6 +5385,10 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Takođe pretvara"
 
 msgid "MORPHOLOGY_SPIRAL"
@@ -5347,6 +5407,10 @@ msgstr ""
 msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "Takođe pretvara"
+
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
@@ -5362,6 +5426,14 @@ msgstr "Takođe pretvara"
 msgid "MORPHOLOGY_T_FORK"
 msgstr "Takođe pretvara"
 
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "Takođe pretvara"
+
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr ""
 
@@ -5373,6 +5445,18 @@ msgstr ""
 
 msgid "MORPHOLOGY_VIA_ROD"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "Takođe pretvara"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_WAVE"
+msgstr "Takođe pretvara"
 
 msgid "MORPHOLOGY_WAVE"
 msgstr ""

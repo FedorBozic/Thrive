@@ -68,23 +68,44 @@ public class PhysicsShape : IDisposable
     }
 
     /// <summary>
-    ///   Creates a microbe shape or returns from one from the cache
+    ///   The cylinder extends along local Y. The hemispheres extend beyond its ends.
     /// </summary>
-    /// <returns>A single hull, or a compound of convex sections for a concave membrane</returns>
+    public static PhysicsShape CreateCapsule(float halfCylinderHeight, float radius, float density = 1000)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(halfCylinderHeight);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(radius);
+        return new PhysicsShape(NativeMethods.CreateCapsuleShape(halfCylinderHeight, radius, density));
+    }
+
+    /// <summary>
+    ///   Creates a microbe shape or returns one from the cache. The density includes the cell's
+    ///   correction for projected area, including when the collider follows a 3D helix.
+    /// </summary>
+    /// <returns>A single hull, a compound of extruded sections or a helical sweep of capsules</returns>
     public static PhysicsShape GetOrCreateMicrobeShape(IReadOnlyList<Vector2> membranePoints, int pointCount,
-        float overallDensity, bool scaleAsBacteria, int[][]? convexParts = null)
+        float overallDensity, bool scaleAsBacteria, in MorphologySettings morphology = default)
     {
         var cache = ProceduralDataCache.Instance;
+        var convexParts = morphology.ConvexParts;
+        var type = morphology.Form switch
+        {
+            BacterialForm.Helix when morphology.LeftHanded => MembraneCollisionType.LeftHelix,
+            BacterialForm.Helix => MembraneCollisionType.RightHelix,
+            BacterialForm.Cube => MembraneCollisionType.Cube,
+            BacterialForm.Torus => MembraneCollisionType.Torus,
+            BacterialForm.Mobius when morphology.LeftHanded => MembraneCollisionType.LeftMobius,
+            BacterialForm.Mobius => MembraneCollisionType.RightMobius,
+            _ => convexParts != null ? MembraneCollisionType.ExtrudedParts : MembraneCollisionType.Hull,
+        };
 
         var hash = MembraneCollisionShape.ComputeMicrobeShapeCacheHash(membranePoints, pointCount,
-            overallDensity, scaleAsBacteria) ^ (convexParts != null ? 1 : 0);
+            overallDensity, scaleAsBacteria) ^ (long)type;
 
         var result = cache.ReadMembraneCollisionShape(hash);
 
         if (result != null)
         {
-            if (result.MatchesCacheParameters(membranePoints, pointCount, overallDensity, scaleAsBacteria,
-                    convexParts != null))
+            if (result.MatchesCacheParameters(membranePoints, pointCount, overallDensity, scaleAsBacteria, type))
             {
                 return result.Shape;
             }
@@ -104,11 +125,19 @@ public class PhysicsShape : IDisposable
 
         // The rented array from the pool will be returned when the cache entry is disposed
         var points = convertedData.AsSpan(0, pointCount);
-        var shape = convexParts != null ?
-            CreateConcaveShape(points, overallDensity, scaleAsBacteria, convexParts) :
-            CreateMicrobeShape(points, overallDensity, scaleAsBacteria);
-        result = new MembraneCollisionShape(shape, convertedData, pointCount, overallDensity, scaleAsBacteria,
-            convexParts != null);
+        var shape = type switch
+        {
+            MembraneCollisionType.Cube or MembraneCollisionType.Torus or MembraneCollisionType.LeftMobius or
+                MembraneCollisionType.RightMobius => BacterialShell.For(morphology).BuildCollider(morphology,
+                    Vector3.One * Constants.BACTERIA_CELL_SCALE, overallDensity),
+            MembraneCollisionType.LeftHelix or MembraneCollisionType.RightHelix =>
+                BacterialTube.For(morphology).BuildHelixCollider(morphology.HalfWidth,
+                    Vector3.One * Constants.BACTERIA_CELL_SCALE, overallDensity),
+            MembraneCollisionType.ExtrudedParts =>
+                CreateConcaveShape(points, overallDensity, scaleAsBacteria, convexParts!),
+            _ => CreateMicrobeShape(points, overallDensity, scaleAsBacteria),
+        };
+        result = new MembraneCollisionShape(shape, convertedData, pointCount, overallDensity, scaleAsBacteria, type);
 
         cache.WriteMembraneCollisionShape(ref result);
 

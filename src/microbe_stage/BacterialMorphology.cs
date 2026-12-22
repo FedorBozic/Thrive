@@ -84,13 +84,19 @@ public static class BacterialMorphology
     public static void Generate(List<Vector2> outline, MorphologySettings morphology = default)
     {
         outline.Clear();
+        if (morphology.IsSpeculative)
+        {
+            BacterialShell.For(morphology).GenerateOutline(outline, morphology.HalfWidth);
+            return;
+        }
+
         if (morphology.IsBranched)
         {
             BacterialBranches.For(morphology).GenerateOutline(outline, morphology.HalfWidth);
             return;
         }
 
-        if (morphology.IsCurvedRod)
+        if (morphology.IsTube)
         {
             BacterialTube.For(morphology).GenerateOutline(outline, morphology.HalfWidth);
             return;

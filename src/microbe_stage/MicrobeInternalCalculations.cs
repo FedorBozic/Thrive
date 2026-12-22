@@ -359,6 +359,12 @@ public static class MicrobeInternalCalculations
     {
         var force = CalculateMovementForce(organelles, membraneType, membraneRigidity, isBacteria,
             totalSpecializationBonus, out int hexCount, out var direction);
+        if (isBacteria && morphology.StrokeStrength > 0)
+        {
+            force += CalculateBaseMovement(membraneType, membraneRigidity, hexCount, true) *
+                morphology.StrokeThrust * Math.Abs(direction.Z);
+        }
+
         if (useEstimate)
             return force / EstimateShapeMass(organelles, hexCount, isBacteria, morphology);
 
@@ -1320,7 +1326,7 @@ public static class MicrobeInternalCalculations
             isBacteria, morphology);
         response = membraneShape.Hydrodynamics;
         var shape = PhysicsShape.GetOrCreateMicrobeShape(membraneShape.Vertices2D, membraneShape.VertexCount,
-            averageDensity, isBacteria, membraneShape.Morphology.ConvexParts);
+            averageDensity, isBacteria, membraneShape.Morphology);
 
         return shape.GetMass();
     }

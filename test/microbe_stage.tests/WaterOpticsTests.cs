@@ -553,28 +553,43 @@ public class WaterOpticsTests
                 BacterialForm.Horseshoe, BacterialForm.Wave, BacterialForm.Spiral,
                 BacterialForm.SingleStalk, BacterialForm.TwinStalks, BacterialForm.YFork, BacterialForm.TFork,
                 BacterialForm.Star, BacterialForm.Dendritic,
+                BacterialForm.Helix, BacterialForm.Filament,
+                BacterialForm.Cube, BacterialForm.Torus, BacterialForm.Mobius,
                 BacterialForm.Coccus,
             ];
             foreach (var form in forms)
             {
                 var shape = default(MorphologySettings).ChangeForm(form);
                 preview.ApplyMorphology(shape);
-                for (int i = 0; i < 60 && membrane.MembraneData.Morphology != shape; ++i)
+                for (int i = 0; i < 60 && membrane.MembraneData.Morphology != shape.Geometry; ++i)
                 {
                     preview.ProcessIfVisible(0.05, true);
                     await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
                 }
 
-                AssertThat(membrane.MembraneData.Morphology == shape).IsTrue();
+                AssertThat(membrane.MembraneData.Morphology == shape.Geometry).IsTrue();
                 AssertThat(material.GetShaderParameter(patternName).AsVector4()).IsEqual(pattern);
                 var outline = material.GetShaderParameter("bacterialOutline").AsVector4();
                 AssertThat(outline.X > 0).IsEqual(shape.IsPlate || form == BacterialForm.Pear);
                 AssertThat(outline.X < 0).IsEqual(shape.IsConcave);
-                AssertThat(outline.X < -1.5f).IsEqual(shape.IsBranched);
-                AssertThat(outline.Y > 0).IsEqual(form == BacterialForm.Pear || shape.IsBranched);
-                AssertThat(outline.Z > 0).IsEqual(form == BacterialForm.Triangle);
+                AssertThat(outline.X == -2).IsEqual(shape.IsBranched);
+                AssertThat(outline.X == -3).IsEqual(shape.IsRing);
+                bool hasRadius = form is BacterialForm.Pear or BacterialForm.Helix || shape.IsBranched || shape.IsRing;
+                AssertThat(outline.Y > 0).IsEqual(hasRadius);
+                AssertThat(outline.Z > 0).IsEqual(form == BacterialForm.Triangle || shape.IsRing);
                 AssertThat(outline.Z < 0).IsEqual(form == BacterialForm.Square);
-                AssertThat(outline.W).IsEqualApprox(shape.HalfWidth / shape.HalfHeight, 0.00001f);
+                AssertThat(outline.W).IsEqualApprox(shape.IsPlate ? shape.HalfWidth / shape.HalfHeight : 1, 0.00001f);
+                if (shape.IsRing)
+                {
+                    var shell = BacterialShell.For(shape);
+                    AssertThat(membrane.Contains(0, 0)).IsFalse();
+                    var grain = shell.MapDeposit(new Vector2(0.25f, 0.3f), out var site, out var normal);
+                    var start = grain * shape.HalfWidth;
+                    var exit = (site + normal * 0.05f) * shape.HalfWidth;
+                    AssertThat(membrane.Contains(start.X, start.Y)).IsTrue();
+                    AssertThat(membrane.Contains(exit.X, exit.Y)).IsFalse();
+                }
+
                 if (shape.IsBranched)
                 {
                     var branches = BacterialBranches.For(shape);
@@ -608,6 +623,67 @@ public class WaterOpticsTests
     }
 
     [TestCase]
+    public void HelixHandednessReversesHeightWithoutChangingTheFootprint()
+    {
+        var shape = default(MorphologySettings).ChangeForm(BacterialForm.Helix) with
+        {
+            WaveAmplitude = 100,
+            QuarterTurns = 9,
+        };
+        var opposite = shape with { LeftHanded = true };
+        var points = new List<Vector2>();
+        var mirrored = new List<Vector2>();
+        BacterialMorphology.Generate(points, shape);
+        BacterialMorphology.Generate(mirrored, opposite);
+        AssertThat(points.SequenceEqual(mirrored)).IsTrue();
+        AssertThat(shape.SurfaceArea).IsEqual(opposite.SurfaceArea);
+        var tube = BacterialTube.For(shape);
+        AssertThat(tube.ProjectedArea).IsLess(MathF.PI + 2 * tube.Length);
+        using var mesh = tube.BuildMesh(shape.HalfWidth, shape.HalfHeight);
+        using var other = BacterialTube.For(opposite).BuildMesh(shape.HalfWidth, shape.HalfHeight);
+        var bounds = mesh.GetAabb();
+        AssertThat(bounds.Size.Y).IsGreater(5 * shape.HalfWidth);
+        using var arrays = mesh.SurfaceGetArrays(0);
+        using var flipped = other.SurfaceGetArrays(0);
+        var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var second = flipped[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        double volume = 0;
+        for (int i = 0; i < indices.Length; i += 3)
+        {
+            var a = vertices[indices[i]];
+            var b = vertices[indices[i + 1]];
+            var c = vertices[indices[i + 2]];
+            volume -= a.Dot(b.Cross(c)) / 6;
+        }
+
+        AssertThat(volume / (4 * Math.PI / 3 * Math.Pow(shape.Radius, 3))).IsEqualApprox(1.0, 0.04);
+        AssertThat(vertices[^2].Y).IsEqualApprox(-second[^2].Y, 0.0001f);
+        AssertThat(Math.Abs(vertices[^2].Y)).IsGreater(shape.HalfWidth);
+    }
+
+    [TestCase]
+    public void SpeculativeMeshesEncloseTheInheritedVolumeWithNoOpenEdges()
+    {
+        foreach (var form in new[] { BacterialForm.Cube, BacterialForm.Torus, BacterialForm.Mobius })
+        {
+            var initial = default(MorphologySettings).ChangeForm(form);
+            foreach (int amount in new[] { 20, 60, 100 })
+            {
+                var shape = initial with
+                {
+                    Angularity = initial.HasCorners ? amount : 0,
+                    RingRadius = initial.IsRing ? amount : 0,
+                    BandThickness = form == BacterialForm.Mobius ? 120 - amount : 0,
+                    LeftHanded = form == BacterialForm.Mobius && amount == 60,
+                };
+                using var mesh = BacterialShell.For(shape).BuildMesh(shape);
+                CheckClosedMesh(mesh, shape, 0.0001);
+            }
+        }
+    }
+
+    [TestCase]
     public void BranchShouldersMakeOneClosedSurfaceAtFixedVolume()
     {
         foreach (var form in Enum.GetValues<BacterialForm>())
@@ -628,26 +704,7 @@ public class WaterOpticsTests
 
                 // Use equal vertical and horizontal scales here, before the stage's visual height adjustment.
                 using var mesh = BacterialBranches.For(shape).BuildMesh(shape.HalfWidth, shape.HalfWidth);
-                using var arrays = mesh.SurfaceGetArrays(0);
-                var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-                var edges = new HashSet<(int From, int To)>();
-                double volume = 0;
-                for (int i = 0; i < indices.Length; i += 3)
-                {
-                    int a = indices[i];
-                    int b = indices[i + 1];
-                    int c = indices[i + 2];
-                    if (!edges.Add((a, b)) || !edges.Add((b, c)) || !edges.Add((c, a)))
-                        throw new InvalidOperationException($"Inconsistent winding on {shape} at triangle {i / 3}");
-
-                    volume -= vertices[a].Dot(vertices[b].Cross(vertices[c])) / 6;
-                }
-
-                AssertThat(edges.All(edge => edges.Contains((edge.To, edge.From)))).IsTrue();
-                AssertThat(vertices.Length - edges.Count / 2 + indices.Length / 3).IsEqual(2);
-                double sphere = 4 * Math.PI / 3 * Math.Pow(shape.Radius, 3);
-                AssertThat(volume / sphere).IsEqualApprox(1.0, 0.04);
+                CheckClosedMesh(mesh, shape, 0.04);
             }
         }
     }
@@ -1776,6 +1833,29 @@ public class WaterOpticsTests
         {
             physics.DestroyBody(body);
         }
+    }
+
+    private static void CheckClosedMesh(ArrayMesh mesh, MorphologySettings shape, double tolerance)
+    {
+        using var arrays = mesh.SurfaceGetArrays(0);
+        var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        var edges = new HashSet<(int From, int To)>();
+        double volume = 0;
+        for (int i = 0; i < indices.Length; i += 3)
+        {
+            int a = indices[i];
+            int b = indices[i + 1];
+            int c = indices[i + 2];
+            if (!edges.Add((a, b)) || !edges.Add((b, c)) || !edges.Add((c, a)))
+                throw new InvalidOperationException($"Inconsistent winding on {shape} at triangle {i / 3}");
+
+            volume -= vertices[a].Dot(vertices[b].Cross(vertices[c])) / 6;
+        }
+
+        AssertThat(edges.All(edge => edges.Contains((edge.To, edge.From)))).IsTrue();
+        AssertThat(vertices.Length - edges.Count / 2 + indices.Length / 3).IsEqual(shape.IsRing ? 0 : 2);
+        AssertThat(volume / (4 * Math.PI / 3 * Math.Pow(shape.Radius, 3))).IsEqualApprox(1.0, tolerance);
     }
 
     private static async Task RefreshVisuals(MicrobeVisualOnlySimulation simulation, SceneTree tree)

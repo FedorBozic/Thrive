@@ -102,7 +102,7 @@ internal sealed class MineralShedding : IDisposable
         if (shape.IsBranched)
             return new Vector2(anchor.Y, anchor.X);
 
-        if (shape.IsCurvedRod)
+        if (shape.IsCurvedRod || shape.IsRing)
             return anchor;
 
         if (shape.IsPlate || shape.Form == BacterialForm.Pear)
@@ -158,7 +158,12 @@ internal sealed class MineralShedding : IDisposable
         float width = shape.HalfWidth;
         Vector2 site;
         Vector2 outward;
-        if (shape.IsBranched)
+        if (shape.IsRing)
+        {
+            direction = BacterialShell.For(shape).MapDeposit(direction, out site, out outward);
+            site *= width;
+        }
+        else if (shape.IsBranched)
         {
             direction = BacterialBranches.For(shape).MapDeposit(direction, out site, out outward);
             site *= width;

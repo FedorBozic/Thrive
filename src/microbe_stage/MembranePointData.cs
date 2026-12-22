@@ -4,6 +4,21 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
+///   The same horizontal outline can have different heights, including opposite windings of a 3D form.
+/// </summary>
+public enum MembraneCollisionType
+{
+    Hull,
+    ExtrudedParts,
+    RightHelix,
+    LeftHelix,
+    Cube,
+    Torus,
+    RightMobius,
+    LeftMobius,
+}
+
+/// <summary>
 ///   Final, computed point data for a membrane. This is a separate class from <see cref="Membrane"/> to support
 ///   caching this. The mesh is only initialized the first time it is accessed from the main thread. See
 ///   <see cref="MembraneComputationHelpers"/> for easily using this.
@@ -56,8 +71,9 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
         if (isBacteria)
         {
             // The articulated filament solver assumes a straight spine with a single transverse interval.
-            var response = new BacterialHydrodynamics(copyTarget.AsSpan(0, count), !Morphology.IsConcave);
-            if (response.IsDirectional || Morphology.IsBranched)
+            var response = new BacterialHydrodynamics(copyTarget.AsSpan(0, count), !Morphology.IsConcave,
+                Morphology.Form == BacterialForm.Filament, Morphology.IsRing);
+            if (response.IsDirectional || Morphology.IsBranched || Morphology.IsSpeculative)
                 Hydrodynamics = response;
         }
 
@@ -237,10 +253,10 @@ public sealed class MembraneCollisionShape : ICacheableData
     private bool disposed;
 
     public MembraneCollisionShape(PhysicsShape shape, JVecF3[] membranePoints, int pointCount, float density,
-        bool isBacteria, bool compound = false)
+        bool isBacteria, MembraneCollisionType type = MembraneCollisionType.Hull)
     {
         Shape = shape;
-        Compound = compound;
+        Type = type;
         this.membranePoints = membranePoints;
         PointCount = pointCount;
         Density = density;
@@ -248,7 +264,7 @@ public sealed class MembraneCollisionShape : ICacheableData
     }
 
     public PhysicsShape Shape { get; }
-    public bool Compound { get; }
+    public MembraneCollisionType Type { get; }
 
     public int PointCount { get; }
     public float Density { get; }
@@ -334,7 +350,7 @@ public sealed class MembraneCollisionShape : ICacheableData
             return false;
 
         var count = PointCount;
-        if (data.PointCount != count || data.Compound != Compound)
+        if (data.PointCount != count || data.Type != Type)
             return false;
 
         if (!MatchesParameters(data.Density, data.IsBacteria))
@@ -353,9 +369,9 @@ public sealed class MembraneCollisionShape : ICacheableData
     }
 
     public bool MatchesCacheParameters(IReadOnlyList<Vector2> otherMembranePoints, int pointCount, float density,
-        bool isBacteria, bool compound = false)
+        bool isBacteria, MembraneCollisionType type = MembraneCollisionType.Hull)
     {
-        if (compound != Compound || !MatchesParameters(density, isBacteria))
+        if (type != Type || !MatchesParameters(density, isBacteria))
             return false;
 
         var count = PointCount;
@@ -389,7 +405,7 @@ public sealed class MembraneCollisionShape : ICacheableData
 
     public long ComputeCacheHash()
     {
-        return ComputeMicrobeShapeCacheHash(MembranePoints, PointCount, Density, IsBacteria) ^ (Compound ? 1 : 0);
+        return ComputeMicrobeShapeCacheHash(MembranePoints, PointCount, Density, IsBacteria) ^ (long)Type;
     }
 
     public void Dispose()

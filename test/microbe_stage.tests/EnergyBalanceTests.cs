@@ -12,6 +12,41 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class EnergyBalanceTests
 {
+    [TestCase(0)]
+    [TestCase(65)]
+    [TestCase(100)]
+    public void FilamentStrokeChangesForwardSpeedAndMovementCostButNotIdleCost(int strength)
+    {
+        var shape = default(MorphologySettings).ChangeForm(BacterialForm.Filament) with { Undulation = strength };
+        var geometry = new BacterialGeometry(shape);
+        var parameters = SimulationParameters.Instance;
+        var organelles = new OrganelleTemplate[]
+        {
+            new(parameters.GetOrganelleType("cytoplasm"), default, 0) { BacterialGeometry = geometry },
+        };
+        var membrane = parameters.GetMembrane("single");
+        var biome = CreateBiome(1);
+        var tolerances = new ResolvedMicrobeTolerances { ProcessSpeedModifier = 1, OsmoregulationModifier = 1 };
+        var forward = Balance(Vector3.Forward);
+        var sideways = Balance(Vector3.Right);
+        float baseCost = Constants.BASE_MOVEMENT_ATP_COST * geometry.Swimming;
+        AssertThat(sideways.BaseMovement).IsEqualApprox(baseCost, 0.0001f);
+        AssertThat(forward.BaseMovement).IsEqualApprox(baseCost * (1 + shape.StrokeCost), 0.0001f);
+        AssertThat(forward.TotalConsumptionStationary).IsEqual(sideways.TotalConsumptionStationary);
+        var speed = MicrobeInternalCalculations.CalculateSpeed(organelles, membrane, 0, true, 1, morphology: shape);
+        var passive = MicrobeInternalCalculations.CalculateSpeed(organelles, membrane, 0, true, 1,
+            morphology: shape with { Undulation = 0 });
+        AssertThat(speed / passive).IsEqualApprox(1 + shape.StrokeThrust, 0.0001f);
+
+        EnergyBalanceInfoSimple Balance(Vector3 direction)
+        {
+            var result = new EnergyBalanceInfoSimple();
+            ProcessSystem.ComputeEnergyBalanceSimple(organelles, biome, tolerances, 1, membrane, direction,
+                true, false, new WorldGenerationSettings(), CompoundAmountType.Current, null, null, result);
+            return result;
+        }
+    }
+
     [TestCase(true, true)]
     [TestCase(true, false)]
     [TestCase(false, true)]

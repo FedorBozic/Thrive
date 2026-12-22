@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
+"POT-Creation-Date: 2026-12-22 19:21+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -5136,6 +5136,10 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
+msgid "MORPHOLOGY_BAND_THICKNESS"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_BRANCH"
 msgstr "Энергия на основе пара"
 
@@ -5145,6 +5149,10 @@ msgstr "Энергия на основе пара"
 
 #, fuzzy
 msgid "MORPHOLOGY_COIL_SPACING"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_CUBE"
 msgstr "Энергия на основе пара"
 
 msgid "MORPHOLOGY_CURVATURE"
@@ -5162,7 +5170,19 @@ msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
 #, fuzzy
+msgid "MORPHOLOGY_FILAMENT"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_FILAMENT_LENGTH"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_FLATTENING"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_FLEXIBILITY"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
@@ -5194,7 +5214,15 @@ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_SQUARE"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TORUS"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
@@ -5206,11 +5234,35 @@ msgid "MORPHOLOGY_FROM_T_FORK"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_WAVE"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
+msgid "MORPHOLOGY_HELIX"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_HELIX_RADIUS"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_HORSESHOE"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_HANDED"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_LEFT_TWIST"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_MOBIUS"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
@@ -5226,6 +5278,10 @@ msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
+msgid "MORPHOLOGY_RING_RADIUS"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_ROD"
 msgstr "Энергия на основе пара"
 
@@ -5235,6 +5291,10 @@ msgstr "Энергия на основе пара"
 
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
@@ -5258,6 +5318,10 @@ msgid "MORPHOLOGY_TAPER"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
+msgid "MORPHOLOGY_TORUS"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Энергия на основе пара"
 
@@ -5274,6 +5338,14 @@ msgid "MORPHOLOGY_T_FORK"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
+msgid "MORPHOLOGY_UNDULATION"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_UNDULATION_HINT"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "Энергия на основе пара"
 
@@ -5287,6 +5359,18 @@ msgstr "Энергия на основе пара"
 
 #, fuzzy
 msgid "MORPHOLOGY_VIA_ROD"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_SQUARE"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_TORUS"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
