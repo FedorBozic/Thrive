@@ -9,7 +9,7 @@ using UnlockConstraints;
 /// </summary>
 public class UnlockProgress : IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     /// <summary>
     ///   The organelles that the player can use.
@@ -24,6 +24,9 @@ public class UnlockProgress : IArchiveUpdatable
     ///   Organelles unlocked since the last time in the editor.
     /// </summary>
     private readonly HashSet<OrganelleDefinition> recentlyUnlocked = new();
+
+    // A developed system remains known even when the player removes its last installed copy.
+    private readonly Dictionary<OrganelleDefinition, uint> knownVisualOrigins = new();
 
     /// <summary>
     ///   If true, <see cref="CanDevelop"/> ignores conditions but still requires reaching the organelle's stage
@@ -43,7 +46,8 @@ public class UnlockProgress : IArchiveUpdatable
     /// <summary>
     ///   Unlock an organelle, returning true if this is the first time it has been unlocked.
     /// </summary>
-    public bool UnlockOrganelle(OrganelleDefinition organelle, GameProperties game, bool endosymbiosis = false)
+    public bool UnlockOrganelle(OrganelleDefinition organelle, GameProperties game, bool endosymbiosis = false,
+        uint visualOrigin = 0)
     {
         if (!RequiresUnlock(organelle, game))
             return false;
@@ -62,11 +66,21 @@ public class UnlockProgress : IArchiveUpdatable
             }
         }
 
+        if (visualOrigin == 0 && game.GameWorld.PlayerSpecies is MicrobeSpecies player &&
+            game.GameWorld.Map.CurrentPatch is { } patch)
+        {
+            visualOrigin = OrganelleTemplate.FindVisualOrigin(player.Organelles, organelle);
+            if (visualOrigin == 0)
+                visualOrigin = VisualOriginFor(game.GameWorld, patch, player, organelle);
+        }
+
         var firstTimeUnlocking = unlockedOrganelles.Add(organelle);
 
         if (firstTimeUnlocking)
         {
             recentlyUnlocked.Add(organelle);
+            if (visualOrigin != 0)
+                knownVisualOrigins[organelle] = visualOrigin;
 
             // A transfer leaves the independent discovery clock of a repeatable system alone.
             if (offered || !organelle.AllowRepeatedExNovoDiscovery)
@@ -87,6 +101,7 @@ public class UnlockProgress : IArchiveUpdatable
             return false;
 
         recentlyUnlocked.Remove(organelle);
+        knownVisualOrigins.Remove(organelle);
         return true;
     }
 
@@ -153,6 +168,12 @@ public class UnlockProgress : IArchiveUpdatable
         writer.WriteObject(recentlyUnlocked);
         writer.Write(UnlockAll);
         Discoveries.Write(writer);
+        writer.Write(knownVisualOrigins.Count);
+        foreach (var (definition, origin) in knownVisualOrigins)
+        {
+            writer.WriteObject(definition);
+            writer.Write(origin);
+        }
     }
 
     public void ReadPropertiesFromArchive(ISArchiveReader reader, ushort version)
@@ -200,6 +221,23 @@ public class UnlockProgress : IArchiveUpdatable
         UnlockAll = reader.ReadBool();
         if (version >= 3)
             Discoveries.Read(reader);
+
+        knownVisualOrigins.Clear();
+        if (version >= 4)
+        {
+            int count = reader.ReadInt32();
+            for (int i = 0; i < count; ++i)
+                knownVisualOrigins.Add(reader.ReadObject<OrganelleDefinition>(), reader.ReadUInt32());
+        }
+        else
+        {
+            // Match the shared legacy pattern on templates, including systems currently uninstalled.
+            foreach (var definition in unlockedOrganelles)
+            {
+                if (definition.RequiresDevelopment)
+                    knownVisualOrigins[definition] = ConservedVisualTraits.SystemOrigin(0, 0, 0, definition);
+            }
+        }
     }
 
     internal void InheritStartingEquipment(Species species)
@@ -210,6 +248,7 @@ public class UnlockProgress : IArchiveUpdatable
         // Offers and acquired equipment belong to the previous clade when switching after extinction.
         unlockedOrganelles.RemoveWhere(definition => definition.RequiresDevelopment);
         recentlyUnlocked.Clear();
+        knownVisualOrigins.Clear();
         Discoveries.ReservePlayerOffers();
 
         // A fossil or replacement clade can start with equipment already present.
@@ -219,9 +258,31 @@ public class UnlockProgress : IArchiveUpdatable
             if (!definition.DisabledForGameplay && !definition.AvailableFromStart)
             {
                 unlockedOrganelles.Add(definition);
+                if (system.VisualOrigin != 0)
+                    knownVisualOrigins.TryAdd(definition, system.VisualOrigin);
+
                 Discoveries.Acquired(definition);
             }
         }
+    }
+
+    /// <summary>
+    ///   Resolve a new editor addition when it is placed. A later patch change must not substitute another donor.
+    ///   Only a committed unlock remembers this origin outside the edited layout.
+    /// </summary>
+    internal uint VisualOriginFor(GameWorld world, Patch patch, MicrobeSpecies cell, OrganelleDefinition definition)
+    {
+        if (knownVisualOrigins.TryGetValue(definition, out var known))
+            return known;
+
+        if (!definition.AvailableFromStart && cell.IsBacteria && !PlayerKnows(definition) &&
+            patch.GetGeneDonors(cell).TryGetValue(definition, out var donor))
+        {
+            return donor.VisualOrigin;
+        }
+
+        return ConservedVisualTraits.SystemOrigin(world.WorldSettings.Seed, world.TotalPassedTime, cell.ID,
+            definition);
     }
 
     internal bool PlayerKnows(OrganelleDefinition organelle)

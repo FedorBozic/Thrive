@@ -6,6 +6,7 @@ The quickest way to find a double conversion is to follow one cell and one compo
 | Quantity | Authoritative value | Consumers and checks |
 | --- | --- | --- |
 | Eligible discovery time | Change in `GameWorld.TotalPassedTime` in years divided by 1,000,000 | Add once per system on a completed turn with at least one eligible clade. Multiple patches and clades share one clock. |
+| [Visual ancestry](systems/cellular_biology.md#conserved-visual-traits) | `MicrobeSpecies.VisualTraits` and `OrganelleTemplate.VisualOrigin` | Every independent discovery establishes a pattern. Transfer copies the donor's current pattern intact. Only inherited patterns can change at a split. Keep seeds out of gameplay comparisons, costs and random streams. |
 | Confirmed local density | `Patch.GetSpeciesSimulationPopulation` or snapshot | Auto-Evo and census comparisons. Microbes count cells/µL, multicellular lineages count organisms/µL. |
 | Immediate local density | `Patch.GetSpeciesGameplayPopulation` | Stage spawning, population HUD, species inspection and editor comparison curves. The returned double already includes gameplay changes. |
 | Global density | Mean over all patches including empty patches | Global summaries. Equal samples avoid an unknown planetary volume. A pooled trait distribution weights residents by their densities. |

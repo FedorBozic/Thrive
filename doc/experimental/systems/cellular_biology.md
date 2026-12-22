@@ -215,6 +215,49 @@ vent wireframe mode. All three retained their starting amounts throughout both v
 active current field. All 44 biological snapshots from the four seeded worlds above
 matched the iron deposit build.
 
+### Conserved visual traits
+
+**After `f256a2081`.** [ConservedVisualTraits](../../../src/microbe_stage/ConservedVisualTraits.cs)
+records the ancestry of visual patterns separately from the cell's physical traits, expression
+and pigments. This phase supplies seeds for future renderers. Existing cell images stay the same.
+
+The nucleoid, envelope and cytoplasm inherit the founder's patterns from the start.
+Every ex novo discovery immediately establishes a conserved pattern for the acquired
+system. Its seed comes from the world seed, time, recipient ID and system name, so
+independent discoveries can differ even in the same clade.
+
+When a new clade receives its permanent world ID, each pattern inherited from its
+parent has an independent 1 in 24 chance of changing. A changed pattern passes to
+descendants under the same rule and can change again at a later split. All copies
+of a system with the same origin share one outcome regardless of expression or copy
+count. The frequency is a visual convention. Mutation trials, replacement in place
+and individual births leave the patterns alone.
+
+A horizontal transfer copies the donor's current system pattern intact. Only later
+splits can change that pattern in the recipient lineage. The recipient's cellular
+patterns follow their usual inheritance rules. Expression and protein upgrades still
+start at their normal defaults. The editor records the origin on placement, so a
+change of destination before committing cannot change the source. A player who
+removes and later reinstalls a known system retains its pattern. A completed
+endosymbiosis takes the origin of the donor system that unlocked the organelle.
+
+The save payload adds 16 bytes per clade or cell type and four per template. The player's
+unlock history also remembers origins for developed systems. Earlier archives cannot
+recover individual discovery events and use a common starting pattern per definition.
+Only visual cache keys include these seeds. No simulation random stream, per-cell state
+or ancestry traversal is needed.
+
+`OrganelleDiscoveryTests` covers inheritance, independent origins, transfers and save
+round trips. `MicrobeEditorTests` checks placement, duplication and undo. Compared with
+`f256a2081`, all 44 biological snapshots from the four seeded worlds above matched.
+At generation ten, `world.bin` grew by 0.15% to 0.75% across those worlds. A copy of the
+old SunlitOrigin 101 checkpoint advanced to generation eleven and, after another reload,
+to twelve. The local results are in `reports/lab/conserved-traits/`.
+
+With the chance moved to inherited patterns, the same 44 snapshots matched the
+initial trait implementation. Its generation ten checkpoint also advanced through
+two reloads to generation twelve. See `reports/lab/conserved-changes/`.
+
 ## Organelle acquisition
 
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**

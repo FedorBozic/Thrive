@@ -9,7 +9,7 @@ using SharedBase.Archive;
 /// </summary>
 public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     public CellType(OrganelleLayout<OrganelleTemplate> organelles, MembraneType membraneType)
     {
@@ -39,6 +39,7 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
             ModifiableOrganelles.AddFast(organelle.Clone(), workMemory1, workMemory2);
         }
 
+        VisualTraits = microbeSpecies.VisualTraits;
         MembraneRigidity = microbeSpecies.MembraneRigidity;
         IsBacteria = microbeSpecies.IsBacteria;
         CanEngulf = microbeSpecies.CanEngulf;
@@ -87,6 +88,8 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.CellType;
     public bool CanBeReferencedInArchive => true;
 
+    internal ConservedVisualTraits VisualTraits { get; private set; }
+
     public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)
     {
         if (type != (ArchiveObjectType)ThriveArchiveObjectType.CellType)
@@ -126,6 +129,9 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
             // Just like microbes, older cell types will get eventually updated by something to have a valid value
             result.CellTypeSpecializationBonus = 1;
         }
+
+        if (version >= 4)
+            result.VisualTraits = ConservedVisualTraits.Read(reader);
 
         return result;
     }
@@ -226,6 +232,7 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
         writer.Write(SplitFromTypeName);
 
         writer.Write(CellTypeSpecializationBonus);
+        VisualTraits.Write(writer);
     }
 
     public bool RepositionToOrigin()
@@ -328,6 +335,7 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
 
         // Update bacteria status
         IsBacteria = otherType.IsBacteria;
+        VisualTraits = otherType.VisualTraits;
 
         UpdateNameIfValid(otherType.CellTypeName);
 
@@ -366,6 +374,7 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
     {
         var result = new CellType(MembraneType)
         {
+            VisualTraits = VisualTraits,
             CellTypeName = CellTypeName,
             MPCost = MPCost,
             MembraneRigidity = MembraneRigidity,
@@ -393,6 +402,7 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
         var count = Organelles.Count;
 
         var hash = PersistentStringHash.GetHash(MembraneType.InternalName) * 5743;
+        hash ^= VisualTraits.GetVisualHashCode();
         hash ^= (ulong)MembraneRigidity.GetHashCode() * 5749;
         hash ^= (IsBacteria ? 1UL : 0UL) * 5779UL;
         hash ^= (ulong)count * 131;

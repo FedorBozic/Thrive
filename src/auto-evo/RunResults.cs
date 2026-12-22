@@ -799,7 +799,7 @@ public class RunResults : IArchivable
                      .OrderBy(r => r.RegistrationOrder).ThenBy(r => r.Species.ID))
         {
             if (!world.TryGetSpecies(entry.Species.ID, out var existing) || !ReferenceEquals(existing, entry.Species))
-                world.RegisterAutoEvoCreatedSpeciesIfNotAlready(entry.Species);
+                world.RegisterAutoEvoCreatedSpeciesIfNotAlready(entry.Species, entry.SplitFrom);
         }
     }
 

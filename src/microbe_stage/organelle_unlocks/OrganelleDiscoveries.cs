@@ -188,6 +188,8 @@ public sealed class OrganelleDiscoveries
             }
 
             // The choice is final. A second niche contest here could silently discard a guaranteed award.
+            winner.Addition.VisualOrigin = ConservedVisualTraits.SystemOrigin(world.WorldSettings.Seed,
+                lastTurnTime, winner.Cell.ID, definition);
             winner.Cell.Organelles.Add(winner.Addition);
             winner.Cell.OnEdited();
             results?.RecordDiscovery(winner.Cell);

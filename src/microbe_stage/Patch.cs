@@ -817,9 +817,10 @@ public class Patch : IArchivable
     ///   One living donor per transferable system in the current census. A fractional population counts.
     ///   This snapshot belongs to one editor refresh or one patch's mutation search.
     /// </summary>
-    internal Dictionary<OrganelleDefinition, MicrobeSpecies> GetGeneDonors(Species? exclude = null)
+    internal Dictionary<OrganelleDefinition, (MicrobeSpecies Cell, uint VisualOrigin)> GetGeneDonors(
+        Species? exclude = null)
     {
-        var donors = new Dictionary<OrganelleDefinition, MicrobeSpecies>(ReferenceEqualityComparer.Instance);
+        var donors = new Dictionary<OrganelleDefinition, (MicrobeSpecies, uint)>(ReferenceEqualityComparer.Instance);
         foreach (var (species, density) in SpeciesInPatch)
         {
             if (density <= 0 || species.Obsolete || species.ID == exclude?.ID ||
@@ -832,7 +833,7 @@ public class Patch : IArchivable
             {
                 var definition = system.Definition;
                 if (!definition.AvailableFromStart && !definition.DisabledForGameplay && !definition.Unimplemented)
-                    donors.TryAdd(definition, cell);
+                    donors.TryAdd(definition, (cell, system.VisualOrigin));
             }
         }
 

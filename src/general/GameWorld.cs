@@ -135,6 +135,12 @@ public class GameWorld : IArchivable
 
             // Need to update the species ID in case it was different in a previous game
             startingSpecies.OnBecomePartOfWorld(GetNextSpeciesID());
+            if (startingSpecies is MicrobeSpecies microbe && microbe.VisualTraits == default)
+            {
+                microbe.VisualTraits = ConservedVisualTraits.ForFounder(WorldSettings.Seed, microbe.ID);
+                microbe.AssignMissingVisualOrigins();
+            }
+
             worldSpecies[startingSpecies.ID] = startingSpecies;
 
             PlayerSpecies = startingSpecies;
@@ -413,6 +419,7 @@ public class GameWorld : IArchivable
     public MicrobeSpecies NewMicrobeSpecies(string genus, string epithet)
     {
         var species = new MicrobeSpecies(GetNextSpeciesID(), genus, epithet);
+        species.VisualTraits = ConservedVisualTraits.ForFounder(WorldSettings.Seed, species.ID);
 
         worldSpecies[species.ID] = species;
         return species;
@@ -578,12 +585,12 @@ public class GameWorld : IArchivable
     }
 
     /// <inheritdoc cref="RegisterAutoEvoCreatedSpecies"/>
-    public void RegisterAutoEvoCreatedSpeciesIfNotAlready(Species species)
+    public void RegisterAutoEvoCreatedSpeciesIfNotAlready(Species species, Species? parent)
     {
         if (worldSpecies.Any(p => p.Value == species))
             return;
 
-        RegisterAutoEvoCreatedSpecies(species);
+        RegisterAutoEvoCreatedSpecies(species, parent);
     }
 
     /// <summary>
@@ -591,12 +598,20 @@ public class GameWorld : IArchivable
     ///   this world.
     /// </summary>
     /// <param name="species">The species to register</param>
-    public void RegisterAutoEvoCreatedSpecies(Species species)
+    /// <param name="parent">The species this branch split from, if any</param>
+    public void RegisterAutoEvoCreatedSpecies(Species species, Species? parent = null)
     {
         if (worldSpecies.Any(p => p.Value == species))
             throw new ArgumentException("Species is already in this world");
 
         species.OnBecomePartOfWorld(GetNextSpeciesID());
+        if (species is MicrobeSpecies microbe)
+        {
+            if (parent is MicrobeSpecies ancestor)
+                ConservedVisualTraits.Branch(WorldSettings.Seed, ancestor, microbe);
+
+            microbe.AssignMissingVisualOrigins();
+        }
 
 #if DEBUG
         foreach (var existingSpecies in worldSpecies.Values)

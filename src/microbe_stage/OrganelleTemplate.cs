@@ -10,7 +10,7 @@ using SharedBase.Archive;
 public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganelle, IActionHex, IPlayerReadableName,
     ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     /// <summary>
     ///   Rotation that matches how external organelles at the cell origin were oriented before their rotation was
@@ -71,6 +71,9 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
     OrganelleDefinition IReadOnlyPositionedOrganelle.Definition => Definition;
 #pragma warning restore CA1033
 
+    // Shared by duplicates and transfers. Exclude from gameplay equality, upgrades and mutation costs.
+    internal uint VisualOrigin { get; set; }
+
     public static OrganelleTemplate ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         if (version is > SERIALIZATION_VERSION or <= 0)
@@ -94,6 +97,10 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
         // Especially the chemoreceptor upgrades can be troublesome!
         instance.ModifiableUpgrades = reader.ReadObjectOrNull<OrganelleUpgrades>();
         instance.IsEndosymbiont = version > 1 && reader.ReadBool();
+
+        // Older saves have no origin history. Give all copies of the same definition a shared legacy pattern.
+        instance.VisualOrigin = version >= 4 ? reader.ReadUInt32() :
+            ConservedVisualTraits.SystemOrigin(0, 0, 0, definition);
         return instance;
     }
 
@@ -104,6 +111,7 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
         writer.Write(Orientation);
         writer.WriteObjectOrNull(ModifiableUpgrades);
         writer.Write(IsEndosymbiont);
+        writer.Write(VisualOrigin);
     }
 
     public bool MatchesDefinition(IActionHex other)
@@ -209,6 +217,7 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
             ModifiableUpgrades = deepClone ? ModifiableUpgrades?.Clone() : ModifiableUpgrades,
             BacterialGeometry = BacterialGeometry,
             IsEndosymbiont = IsEndosymbiont,
+            VisualOrigin = VisualOrigin,
         };
     }
 
@@ -224,7 +233,8 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
         var slider = Definition.ExpressionSlider;
         int investment = slider == null ? 0 : slider.Level(Upgrades) - slider.Default;
         return (ulong)Position.GetHashCode() * 131 ^ (ulong)Orientation * 2909 ^ Definition.GetVisualHashCode() * 947 ^
-            (ModifiableUpgrades?.GetVisualHashCode() ?? 1) * 1063 ^ (ulong)investment * 1069;
+            (ModifiableUpgrades?.GetVisualHashCode() ?? 1) * 1063 ^ (ulong)investment * 1069 ^
+            VisualOrigin * 1087UL;
     }
 
     public override string ToString()
@@ -235,5 +245,16 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
     object ICloneable.Clone()
     {
         return Clone();
+    }
+
+    internal static uint FindVisualOrigin(OrganelleLayout<OrganelleTemplate> layout, OrganelleDefinition definition)
+    {
+        for (int i = 0; i < layout.Count; ++i)
+        {
+            if (layout[i].Definition == definition && layout[i].VisualOrigin != 0)
+                return layout[i].VisualOrigin;
+        }
+
+        return 0;
     }
 }

@@ -14,6 +14,174 @@ public class OrganelleDiscoveryTests
     private readonly OrganelleDefinition hydrogenase = SimulationParameters.Instance.GetOrganelleType("hydrogenase");
 
     [TestCase]
+    public void RegisteredBranchesCanChangeAnAlreadyConservedPatternAgain()
+    {
+        var world = CreateWorld();
+        PassMillionYears(world, 250);
+        var founder = AddCompetitor(world);
+        PassMillionYears(world, 0.01);
+        var original = founder.VisualTraits;
+        AssertThat(original == ConservedVisualTraits.ForFounder(101, world.PlayerSpecies.ID)).IsTrue();
+        AssertThat(original == ConservedVisualTraits.ForFounder(102, world.PlayerSpecies.ID)).IsFalse();
+
+        int index = CommonMutationFunctions.FindSystem(founder, hydrogenase);
+        var discovery = founder.Organelles[index];
+        uint first = discovery.VisualOrigin;
+        AssertThat(first).IsEqual(ConservedVisualTraits.SystemOrigin(101, world.TotalPassedTime, founder.ID,
+            hydrogenase));
+
+        var copy = discovery.Clone();
+        AssertThat(BacterialSystemLayout.FindSpace(founder.Organelles, copy)).IsTrue();
+        founder.Organelles.Add(copy);
+
+        int nucleoidChanges = 0;
+        int envelopeChanges = 0;
+        int cytoplasmChanges = 0;
+        int systemChanges = 0;
+        var parent = founder;
+        for (int i = 0; i < 256; ++i)
+        {
+            var inherited = parent.VisualTraits;
+            var origin = parent.Organelles[index].VisualOrigin;
+            var child = parent.Clone(true);
+            AssertThat(child.GetVisualHashCode()).IsEqual(parent.GetVisualHashCode());
+
+            var results = new RunResults();
+            results.AddNewSpecies(child, new(world.Map.CurrentPatch!, 1.0),
+                RunResults.NewSpeciesType.SplitDueToMutation, parent, false);
+            results.RegisterNewSpeciesForSummary(world);
+            var branched = child.VisualTraits;
+            AssertThat(parent.VisualTraits == inherited).IsTrue();
+            AssertThat(parent.Organelles[index].VisualOrigin).IsEqual(origin);
+            AssertThat(child.Organelles[index].VisualOrigin).IsNotEqual(0U);
+            AssertThat(child.Organelles[^1].VisualOrigin).IsEqual(child.Organelles[index].VisualOrigin);
+
+            if (branched.NucleoidSeed != inherited.NucleoidSeed)
+                ++nucleoidChanges;
+            if (branched.EnvelopeSeed != inherited.EnvelopeSeed)
+                ++envelopeChanges;
+            if (branched.CytoplasmSeed != inherited.CytoplasmSeed)
+                ++cytoplasmChanges;
+            if (child.Organelles[index].VisualOrigin != origin)
+                ++systemChanges;
+
+            var hash = child.GetVisualHashCode();
+            results.RegisterNewSpeciesForSummary(world);
+            AssertThat(child.GetVisualHashCode()).IsEqual(hash);
+            parent = child;
+        }
+
+        AssertThat(nucleoidChanges).IsGreater(1);
+        AssertThat(envelopeChanges).IsGreater(1);
+        AssertThat(cytoplasmChanges).IsGreater(1);
+        AssertThat(systemChanges).IsGreater(1);
+        AssertThat(founder.VisualTraits == original).IsTrue();
+        AssertThat(discovery.VisualOrigin).IsEqual(first);
+        var loaded = Reload(world);
+        AssertThat(loaded.TryGetSpecies(parent.ID, out var saved)).IsTrue();
+        AssertThat(((MicrobeSpecies)saved!).VisualTraits == parent.VisualTraits).IsTrue();
+        AssertThat(saved.GetVisualHashCode()).IsEqual(parent.GetVisualHashCode());
+    }
+
+    [TestCase]
+    public void OnlyInheritedPatternsCanChangeOnTheTransferBranch()
+    {
+        var world = CreateWorld();
+        var recipient = AddCompetitor(world);
+        var donor = (MicrobeSpecies)world.PlayerSpecies;
+        var system = new OrganelleTemplate(hydrogenase, default, 0);
+        AssertThat(BacterialSystemLayout.FindSpace(donor.Organelles, system)).IsTrue();
+        donor.Organelles.Add(system);
+        donor.OnEdited();
+        var search = new ModifyExistingSpecies(world.Map.CurrentPatch!, new SimulationCache(world.WorldSettings),
+            world.WorldSettings, 1);
+        var transfer = search.HorizontalTransfers(recipient, hydrogenase.MPCost).Single();
+        var inherited = donor.Clone(true);
+
+        // Compare the same pattern and branch ID with and without prior ownership. The fixed sample
+        // should produce about 1,000 changes in the inherited pattern and none on arrival.
+        int changes = 0;
+        for (uint id = 1; id <= 24000; ++id)
+        {
+            inherited.OnBecomePartOfWorld(id);
+            inherited.Organelles[^1].VisualOrigin = system.VisualOrigin;
+            ConservedVisualTraits.Branch(101, donor, inherited);
+            if (inherited.Organelles[^1].VisualOrigin == system.VisualOrigin)
+                continue;
+
+            ++changes;
+            transfer.OnBecomePartOfWorld(id);
+            ConservedVisualTraits.Branch(101, recipient, transfer);
+            AssertThat(transfer.Organelles[^1].VisualOrigin).IsEqual(system.VisualOrigin);
+        }
+
+        AssertThat(changes).IsBetween(850, 1150);
+    }
+
+    [TestCase]
+    public void ConservedPatternsSurviveCellTypeConversionAndEditorCopies()
+    {
+        var world = CreateWorld();
+        var founder = (MicrobeSpecies)world.PlayerSpecies;
+        var type = new CellType(founder, new(), new());
+        var copy = (CellType)type.Clone();
+        var preview = new MicrobeSpecies(founder, copy, new(), new());
+        AssertThat(preview.VisualTraits == founder.VisualTraits).IsTrue();
+        AssertThat(preview.Organelles[0].VisualOrigin).IsEqual(founder.Organelles[0].VisualOrigin);
+        AssertThat(preview.Organelles[0].VisualOrigin).IsNotEqual(0U);
+        var original = founder.Organelles[0];
+        var other = original.Clone();
+        other.VisualOrigin ^= 1;
+        AssertThat(other.Equals(original)).IsTrue();
+        AssertThat(other.GetHashCode()).IsEqual(original.GetHashCode());
+        AssertThat(other.GetVisualHashCode()).IsNotEqual(original.GetVisualHashCode());
+    }
+
+    [TestCase]
+    public void EndosymbiosisKeepsTheVisualOriginOfTheDonorSystem()
+    {
+        var world = CreateWorld();
+        var donor = AddCompetitor(world);
+        var photosystem = SimulationParameters.Instance.GetOrganelleType("chromatophore");
+        var system = new OrganelleTemplate(photosystem, default, 0) { VisualOrigin = 456 };
+        AssertThat(BacterialSystemLayout.FindSpace(donor.Organelles, system)).IsTrue();
+        donor.Organelles.Add(system);
+        var target = SimulationParameters.Instance.GetOrganelleType("chloroplast");
+        var action = new EndosymbiontPlaceActionData(new EndosymbiosisData.InProgressEndosymbiosis(donor, 1, target));
+        AssertThat(action.PlacedOrganelle.Definition == target).IsTrue();
+        AssertThat(action.PlacedOrganelle.VisualOrigin).IsEqual(system.VisualOrigin);
+    }
+
+    [TestCase]
+    public void IndependentOriginsAreStableWithinAnOfferAndDifferentAcrossAcquisitions()
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var world = game.GameWorld;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        PassMillionYears(world, 250);
+        var progress = world.UnlockProgress;
+        AssertThat(progress.Discoveries.IsOffered(hydrogenase)).IsTrue();
+        var first = progress.VisualOriginFor(world, world.Map.CurrentPatch!, player, hydrogenase);
+        AssertThat(first).IsNotEqual(0U);
+        AssertThat(progress.PlayerKnows(hydrogenase)).IsFalse();
+        var reload = Reload(world);
+        AssertThat(reload.UnlockProgress.VisualOriginFor(reload, reload.Map.CurrentPatch!,
+            (MicrobeSpecies)reload.PlayerSpecies, hydrogenase)).IsEqual(first);
+        AssertThat(ConservedVisualTraits.SystemOrigin(102, world.TotalPassedTime, player.ID, hydrogenase))
+            .IsNotEqual(first);
+        AssertThat(ConservedVisualTraits.SystemOrigin(101, world.TotalPassedTime, player.ID + 1, hydrogenase))
+            .IsNotEqual(first);
+        AssertThat(ConservedVisualTraits.SystemOrigin(101, world.TotalPassedTime + 1, player.ID, hydrogenase))
+            .IsNotEqual(first);
+
+        AssertThat(progress.UnlockOrganelle(hydrogenase, game, visualOrigin: first)).IsTrue();
+        PassMillionYears(world, 1);
+        var known = Reload(world);
+        AssertThat(known.UnlockProgress.VisualOriginFor(known, known.Map.CurrentPatch!,
+            (MicrobeSpecies)known.PlayerSpecies, hydrogenase)).IsEqual(first);
+    }
+
+    [TestCase]
     public void OnlyStartingEquipmentIsFreelyAvailable()
     {
         var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
@@ -112,6 +280,9 @@ public class OrganelleDiscoveryTests
         var child = (MicrobeSpecies)mutation.Species;
         var inherited = winner.Organelles.Single(o => o.Definition == hydrogenase);
         var changed = child.Organelles.Single(o => o.Definition == hydrogenase);
+        AssertThat(inherited.VisualOrigin).IsEqual(ConservedVisualTraits.SystemOrigin(world.WorldSettings.Seed,
+            world.TotalPassedTime, winner.ID, hydrogenase));
+        AssertThat(changed.VisualOrigin).IsEqual(inherited.VisualOrigin);
         var expression = hydrogenase.ExpressionSlider!;
         AssertThat(expression.Level(inherited.Upgrades)).IsEqual(1);
         AssertThat(expression.Level(changed.Upgrades)).IsGreater(1);
@@ -157,10 +328,23 @@ public class OrganelleDiscoveryTests
         AssertThat(available.ToString().Contains(carrier.GetDisplayName())).IsTrue();
         AssertThat(available.ToString().Contains("CheckA.svg")).IsFalse();
 
-        AssertThat(progress.UnlockOrganelle(pump, game)).IsTrue();
+        var origin = progress.VisualOriginFor(world, here, player, pump);
+        AssertThat(origin).IsNotEqual(0U);
+        AssertThat(origin).IsEqual(OrganelleTemplate.FindVisualOrigin(((MicrobeSpecies)carrier).Organelles, pump));
+        AssertThat(progress.PlayerKnows(pump)).IsFalse();
+
+        // The player can move away after placing the transferred system and before committing the editor.
         here.RemoveSpecies(carrier);
+        var addition = new OrganelleTemplate(pump, default, 0) { VisualOrigin = origin };
+        AssertThat(BacterialSystemLayout.FindSpace(player.Organelles, addition)).IsTrue();
+        player.Organelles.Add(addition);
+        AssertThat(progress.UnlockOrganelle(pump, game, visualOrigin: addition.VisualOrigin)).IsTrue();
+        player.Organelles.Remove(addition);
         AssertThat(progress.CanDevelop(pump, Source(here), game)).IsTrue();
-        AssertThat(Reload(world).UnlockProgress.PlayerKnows(pump)).IsTrue();
+        var reloaded = Reload(world);
+        AssertThat(reloaded.UnlockProgress.PlayerKnows(pump)).IsTrue();
+        AssertThat(reloaded.UnlockProgress.VisualOriginFor(reloaded, reloaded.Map.CurrentPatch!,
+            (MicrobeSpecies)reloaded.PlayerSpecies, pump)).IsEqual(origin);
 
         WorldAndPlayerDataSource Source(Patch patch)
         {
@@ -174,24 +358,36 @@ public class OrganelleDiscoveryTests
     [TestCase("sulfidePhototrophy")]
     [TestCase("chromatophore")]
     [TestCase("flagellum")]
-    public void WildTransferUsesOneLocalDefinitionAtNormalCostWithoutCopyingDonorTraits(string name)
+    public void WildTransferKeepsTheSystemOriginWithoutCopyingDonorUpgrades(string name)
     {
         var world = CreateWorld();
         var patch = world.Map.CurrentPatch!;
         var definition = SimulationParameters.Instance.GetOrganelleType(name);
         var recipient = AddCompetitor(world);
+        recipient.VisualTraits = recipient.VisualTraits with { NucleoidOrigin = 417 };
         var player = (MicrobeSpecies)world.PlayerSpecies;
         var original = Search();
         GiveSystem(player);
         AssertThat(original.HorizontalTransfers(recipient, 100)).IsEmpty();
         AssertThat(patch.GetGeneDonors(player).ContainsKey(definition)).IsFalse();
         var search = Search();
+        var transferredOrigin = player.Organelles[^1].VisualOrigin;
+
+        // A search uses its original donor snapshot even if the source changes before candidate evaluation.
+        player.Organelles[^1].VisualOrigin ^= 1;
         AssertThat(search.HorizontalTransfers(player, 100)).IsEmpty();
         AssertThat(search.HorizontalTransfers(recipient, definition.MPCost - 1)).IsEmpty();
         var child = search.HorizontalTransfers(recipient, definition.MPCost).Single();
         AssertThat(child.Organelles.Count).IsEqual(recipient.Organelles.Count + 1);
         AssertThat(child.Organelles[^1].Definition == definition).IsTrue();
         AssertThat(child.Organelles[^1].Upgrades).IsNull();
+        AssertThat(child.VisualTraits == recipient.VisualTraits).IsTrue();
+        AssertThat(child.Organelles[^1].VisualOrigin).IsNotEqual(0U);
+        AssertThat(child.Organelles[^1].VisualOrigin).IsEqual(transferredOrigin);
+        var successor = recipient.Clone(true);
+        successor.ApplyMutation(child);
+        AssertThat(successor.VisualTraits == recipient.VisualTraits).IsTrue();
+        AssertThat(successor.Organelles[^1].VisualOrigin).IsEqual(transferredOrigin);
         AssertThat(child.Morphology.RelativeVolume).IsEqual(recipient.Morphology.RelativeVolume);
         AssertThat(player.Organelles[^1].Upgrades!.UnlockedFeatures).Contains("donor");
         AssertThat(CommonMutationFunctions.FindSystem(recipient, definition)).IsEqual(-1);
@@ -200,7 +396,8 @@ public class OrganelleDiscoveryTests
         patch.UpdateSpeciesSimulationPopulation(duplicate, 0.25);
         AssertThat(Search().HorizontalTransfers(recipient, 100).Count()).IsEqual(1);
         patch.UpdateSpeciesSimulationPopulation(player, 0);
-        AssertThat(Search().HorizontalTransfers(recipient, 100).Count()).IsEqual(1);
+        var nextTransfer = Search().HorizontalTransfers(recipient, 100).Single();
+        AssertThat(nextTransfer.Organelles[^1].VisualOrigin).IsEqual(duplicate.Organelles[^1].VisualOrigin);
         duplicate.Obsolete = true;
         AssertThat(Search().HorizontalTransfers(recipient, 100)).IsEmpty();
 

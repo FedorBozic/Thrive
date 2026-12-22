@@ -40,6 +40,7 @@ internal class MoveOrganelleBack : IMutationStrategy<Species>
             if (AddOrganelle(organelle.Definition, Direction.Rear, newSpecies, workMemory.WorkingMemory1,
                     workMemory.WorkingMemory2, workMemory.WorkingMemory3, random))
             {
+                newSpecies.Organelles[^1].VisualOrigin = organelle.VisualOrigin;
                 if (newSpecies.IsBacteria)
                     newSpecies.Organelles[^1].ModifiableUpgrades = organelle.ModifiableUpgrades?.Clone();
 

@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 11;
+    public const ushort SERIALIZATION_VERSION = 12;
 
     // One biomass unit is the construction budget of an ancestral sphere with one cytoplasm.
     private const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
@@ -51,8 +51,13 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         Morphology = (withCellDefinition as MicrobeSpecies)?.Morphology ?? default;
         if (withCellDefinition is MicrobeSpecies microbe)
         {
+            VisualTraits = microbe.VisualTraits;
             ColonySize = microbe.ColonySize;
             CompactColony = microbe.CompactColony;
+        }
+        else if (withCellDefinition is CellType type)
+        {
+            VisualTraits = type.VisualTraits;
         }
 
         IsBacteria = withCellDefinition.IsBacteria;
@@ -230,6 +235,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         field ??=
             new ReadonlyOrganelleLayoutAdapter<IReadOnlyOrganelleTemplate, OrganelleTemplate>(Organelles);
 
+    internal ConservedVisualTraits VisualTraits { get; set; }
+
     public static bool StateHasStabilizedImpl(IWorldSimulation worldSimulation)
     {
         // This is stabilised as long as the default no background operations check passes.
@@ -239,7 +246,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public static MicrobeSpecies ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version != SERIALIZATION_VERSION)
+        if (version is < 11 or > SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         var instance = new MicrobeSpecies(reader.ReadUInt32(),
@@ -280,6 +287,9 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             instance.CellTypeSpecializationBonus = 1;
         }
 
+        instance.VisualTraits = version >= 12 ? ConservedVisualTraits.Read(reader) :
+            ConservedVisualTraits.ForFounder(0, 0);
+
         return instance;
     }
 
@@ -297,6 +307,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         writer.WriteObject(Organelles);
         writer.Write(BaseRotationSpeed);
         writer.Write(CellTypeSpecializationBonus);
+        VisualTraits.Write(writer);
     }
 
     public void UpdateIsBacteria()
@@ -351,6 +362,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     public override void OnEdited()
     {
         base.OnEdited();
+        AssignMissingVisualOrigins();
 
         // TODO: do we need to reposition for auto-evo?
         RepositionToOrigin();
@@ -506,6 +518,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         IsBacteria = casted.IsBacteria;
         Morphology = casted.Morphology;
+        VisualTraits = casted.VisualTraits;
+        AssignMissingVisualOrigins();
 
         // The replacement retains the parent's identity but was selected at the
         // candidate's environmental tolerances, just like a separately registered child.
@@ -641,6 +655,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         result.IsBacteria = IsBacteria;
         result.Morphology = Morphology;
+        result.VisualTraits = VisualTraits;
         result.ColonySize = ColonySize;
         result.CompactColony = CompactColony;
         result.MembraneType = MembraneType;
@@ -657,7 +672,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public override ulong GetVisualHashCode()
     {
-        var hash = base.GetVisualHashCode();
+        var hash = base.GetVisualHashCode() ^ VisualTraits.GetVisualHashCode();
 
         // This code also exists in CellType visual calculation
         var count = Organelles.Count;
@@ -703,6 +718,27 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 Tolerances.PressureMinimum + Tolerances.PressureTolerance,
                 Math.Round(Tolerances.OxygenResistance * 100, 2),
                 Math.Round((Tolerances.UVResistance + Constants.TOLERANCE_UV_DEFAULT_VALUE) * 100, 2));
+    }
+
+    /// <summary>
+    ///   Fill in starting equipment and additions made outside discovery (e.g. free build). Explicit origins
+    ///   from discoveries and transfers always win. Skip standalone templates with no world ancestry.
+    /// </summary>
+    internal void AssignMissingVisualOrigins()
+    {
+        if (VisualTraits.Founder == 0)
+            return;
+
+        for (int i = 0; i < Organelles.Count; ++i)
+        {
+            var item = Organelles[i];
+            if (item.VisualOrigin != 0)
+                continue;
+
+            uint copy = OrganelleTemplate.FindVisualOrigin(Organelles, item.Definition);
+            item.VisualOrigin = copy != 0 ? copy :
+                ConservedVisualTraits.SystemOrigin(VisualTraits.Founder, Generation, ID, item.Definition);
+        }
     }
 
     internal void OnAttemptedInAutoEvo(bool refreshCache, bool updateInitialCompounds,

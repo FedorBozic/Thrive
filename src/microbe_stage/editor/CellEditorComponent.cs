@@ -1030,7 +1030,10 @@ public partial class CellEditorComponent :
             var organelleToAdd = organelle.Clone();
             editedProperties.ModifiableOrganelles.AddFast(organelleToAdd, hexTemporaryMemory, hexTemporaryMemory2);
             if (!IsMulticellularEditor && !IsMacroscopicEditor)
-                Editor.CurrentGame.GameWorld.UnlockProgress.UnlockOrganelle(organelle.Definition, Editor.CurrentGame);
+            {
+                Editor.CurrentGame.GameWorld.UnlockProgress.UnlockOrganelle(organelle.Definition, Editor.CurrentGame,
+                    visualOrigin: organelle.VisualOrigin);
+            }
         }
 
         editedProperties.IsBacteria = !HasNucleus;
@@ -2656,6 +2659,16 @@ public partial class CellEditorComponent :
 
         // This used to deselect things if we created an action for a unique organelle, however, that could trigger
         // on placement fail so that code is now on action success callback
+
+        // Duplicates and removal followed by re-addition in the same edit keep their original pattern.
+        var definition = organelle.Definition;
+        organelle.VisualOrigin = OrganelleTemplate.FindVisualOrigin(editedMicrobeOrganelles, definition);
+        if (organelle.VisualOrigin == 0 && Editor.EditedCellProperties is MicrobeSpecies cell)
+        {
+            var world = Editor.CurrentGame.GameWorld;
+            organelle.VisualOrigin = BacterialExpression.InheritedSystem(cell, organelle)?.VisualOrigin ??
+                world.UnlockProgress.VisualOriginFor(world, Editor.CurrentPatch, cell, definition);
+        }
 
         var replacedCytoplasmActions = GetReplacedCytoplasmRemoveAction([organelle]).Cast<EditorAction>().ToList();
 

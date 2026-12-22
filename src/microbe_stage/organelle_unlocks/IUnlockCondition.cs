@@ -57,7 +57,7 @@ public class WorldAndPlayerDataSource : IUnlockStateDataSource
     public readonly IPlayerDataSource PlayerDataSource;
     public readonly Stage CurrentStage;
 
-    private Dictionary<OrganelleDefinition, MicrobeSpecies>? geneDonors;
+    private Dictionary<OrganelleDefinition, (MicrobeSpecies Cell, uint VisualOrigin)>? geneDonors;
 
     public WorldAndPlayerDataSource(GameWorld world, Patch currentPatch, IPlayerDataSource playerDataSource,
         Stage currentStage)
@@ -99,7 +99,7 @@ public class WorldAndPlayerDataSource : IUnlockStateDataSource
             return null;
 
         geneDonors ??= CurrentPatch.GetGeneDonors(World.PlayerSpecies);
-        return geneDonors.GetValueOrDefault(definition);
+        return geneDonors.GetValueOrDefault(definition).Cell;
     }
 
     private sealed class MicrobeUnlocksData(MicrobeSpecies cell, EnergyBalanceInfoSimple energyBalance)

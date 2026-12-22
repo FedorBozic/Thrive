@@ -510,6 +510,30 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
+    public void UndoAndRedoKeepTheChosenVisualOriginWithoutUnlockingTheSystem()
+    {
+        using var fixture = new MicrobeEditorTestFixture(false);
+        var world = fixture.Game.GameWorld;
+        var donor = world.NewMicrobeSpecies("Test", "donor");
+        donor.ApplyMutation(world.PlayerSpecies);
+        var system = fixture.Template("chromatophore", 0);
+        AssertThat(BacterialSystemLayout.FindSpace(donor.Organelles, system)).IsTrue();
+        system.VisualOrigin = 356;
+        donor.Organelles.Add(system);
+        donor.OnEdited();
+        fixture.Patch.AddSpecies(donor, 1);
+
+        fixture.Seed(fixture.Template("cytoplasm", 0));
+        fixture.Perform(fixture.PlayerPlacement("chromatophore", 1));
+        AssertThat(fixture.At(1).VisualOrigin).IsEqual(system.VisualOrigin);
+        fixture.Undo();
+        fixture.Patch.RemoveSpecies(donor);
+        fixture.Redo();
+        AssertThat(fixture.At(1).VisualOrigin).IsEqual(system.VisualOrigin);
+        AssertThat(world.UnlockProgress.PlayerKnows(system.Definition)).IsFalse();
+    }
+
+    [TestCase]
     public void BacterialSystemsRetainTheirAnchorAndRejectTheNucleus()
     {
         using var fixture = new MicrobeEditorTestFixture(false);
@@ -535,6 +559,9 @@ public class MicrobeEditorTests
         AssertThat(fixture.Layout.Count).IsEqual(4);
         fixture.Redo();
         AssertThat(fixture.Layout.Count).IsEqual(5);
+        var copies = fixture.Layout.Where(o => o.Definition.InternalName == "chromatophore").ToArray();
+        AssertThat(copies[0].VisualOrigin).IsNotEqual(0U);
+        AssertThat(copies[1].VisualOrigin).IsEqual(copies[0].VisualOrigin);
     }
 
     [TestCase]

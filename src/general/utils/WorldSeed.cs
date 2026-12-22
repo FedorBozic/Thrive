@@ -22,6 +22,9 @@ public static class WorldSeed
         SulfideSources = 8,
         MicrobeAppearance = 9,
         OrganelleDiscovery = 10,
+        VisualFounder = 11,
+        VisualBranch = 12,
+        VisualSystemOrigin = 13,
     }
 
     /// <summary>

@@ -196,6 +196,9 @@ public static class CommonMutationFunctions
         if (position == null)
             return false;
 
+        if (!newSpecies.IsBacteria)
+            position.VisualOrigin = OrganelleTemplate.FindVisualOrigin(newSpecies.Organelles, organelle);
+
         newSpecies.Organelles.AddFast(position, workMemory1, workMemory2);
 
         // If the new species is eukaryotic, mark this as such.
@@ -219,6 +222,7 @@ public static class CommonMutationFunctions
         if (position == null)
             return false;
 
+        position.VisualOrigin = OrganelleTemplate.FindVisualOrigin(cellType.ModifiableOrganelles, organelle);
         cellType.ModifiableOrganelles.AddFast(position, workMemory1, workMemory2);
 
         // This should not be possible in the current state, but I am leaving it for now just in case

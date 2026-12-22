@@ -42,7 +42,7 @@ public class ModifyExistingSpecies : IRunStep
     private readonly SimulationCache cache;
 
     private readonly WorldGenerationSettings worldSettings;
-    private readonly Dictionary<OrganelleDefinition, MicrobeSpecies> geneDonors;
+    private readonly Dictionary<OrganelleDefinition, (MicrobeSpecies Cell, uint VisualOrigin)> geneDonors;
 
     private readonly HashSet<Species> speciesWorkMemory = new();
     private readonly HashSet<Species> newOccupantsWorkMemory = new();
@@ -643,7 +643,7 @@ public class ModifyExistingSpecies : IRunStep
     }
 
     // Each distinct local system can enter the ordinary mutation shortlist once per recipient.
-    // Only the definition transfers. Expression, protein changes and upgrades stay with the donor.
+    // The system carries its visual origin. Expression, protein changes and upgrades stay with the donor.
     internal IEnumerable<MicrobeSpecies> HorizontalTransfers(MicrobeSpecies parent, double mp)
     {
         if (!parent.IsBacteria || parent.PlayerSpecies || parent.Obsolete || patch.GetSpeciesDensity(parent) <= 0)
@@ -651,7 +651,7 @@ public class ModifyExistingSpecies : IRunStep
 
         foreach (var (definition, donor) in geneDonors)
         {
-            if (donor.ID == parent.ID || definition.MPCost > mp || (worldSettings.LAWK && !definition.LAWK) ||
+            if (donor.Cell.ID == parent.ID || definition.MPCost > mp || (worldSettings.LAWK && !definition.LAWK) ||
                 (!definition.AutoEvoCanPlace && !definition.AutoEvoCanDevelop) ||
                 (DisableThermosynthesis && definition.InternalName == "thermosynthase") ||
                 definition.IsIncompatibleWithMembrane(parent.MembraneType) || FindSystem(parent, definition) >= 0)
@@ -659,7 +659,11 @@ public class ModifyExistingSpecies : IRunStep
                 continue;
             }
 
-            var addition = new OrganelleTemplate(definition, default, 0);
+            var addition = new OrganelleTemplate(definition, default, 0)
+            {
+                VisualOrigin = donor.VisualOrigin,
+            };
+
             if (!BacterialSystemLayout.FindSpace(parent.Organelles, addition))
                 continue;
 

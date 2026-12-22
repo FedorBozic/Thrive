@@ -18,13 +18,10 @@ public sealed class MicrobeEditorTestFixture : IDisposable
 #pragma warning restore CA2213
 
     private readonly bool reopenBetweenActions;
-    private readonly Patch patch;
     private readonly Dictionary<string, CellType> cellTypes = new();
 
     private readonly Dictionary<CellType, OrganelleLayout<OrganelleTemplate>> cellLayouts =
         new(ReferenceEqualityComparer.Instance);
-
-    private readonly MicrobeSpecies baseSpecies = new(1, "Test", "species");
 
 #pragma warning disable CA2213 // Owned by the editor scene, which is freed in Dispose.
     private readonly BehaviourEditorSubComponent? behaviourEditor;
@@ -37,7 +34,7 @@ public sealed class MicrobeEditorTestFixture : IDisposable
     {
         this.reopenBetweenActions = reopenBetweenActions;
         var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent");
-        patch = new Patch(new LocalizedString("Editor test"), 1, biome, BiomeType.Vents,
+        Patch = new Patch(new LocalizedString("Editor test"), 1, biome, BiomeType.Vents,
             new PatchSnapshot((BiomeConditions)biome.Conditions.Clone(), biome.Background), 1);
         editor = GD.Load<PackedScene>("res://src/microbe_stage/editor/CellEditorComponent.tscn")
             .Instantiate<CellEditorComponent>();
@@ -90,6 +87,11 @@ public sealed class MicrobeEditorTestFixture : IDisposable
     public EditorActionHistory<EditorAction> History { get; } = new();
 
     public OrganelleLayout<OrganelleTemplate> Layout { get; private set; } = null!;
+
+    public Patch Patch { get; }
+
+    public GameProperties Game =>
+        field ??= GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
 
     public string? SelectedCellTypeName => selectedCellType?.CellTypeName;
 
@@ -302,8 +304,11 @@ public sealed class MicrobeEditorTestFixture : IDisposable
             return targetMethod.Name switch
             {
                 "get_RootOfDynamicallySpawned" => Fixture.visuals,
-                "get_CurrentPatch" => Fixture.patch,
-                "get_EditedBaseSpecies" => Fixture.baseSpecies,
+                "get_CurrentPatch" => Fixture.Patch,
+                "get_CurrentGame" => Fixture.Game,
+                "get_EditedBaseSpecies" => Fixture.Game.GameWorld.PlayerSpecies,
+                "get_EditedCellProperties" => (ICellDefinition?)Fixture.selectedCellType ??
+                    (MicrobeSpecies)Fixture.Game.GameWorld.PlayerSpecies,
                 "get_FreeBuilding" => false,
                 "HexPlacedThisSession" => Fixture.History.HexPlacedThisSession<OrganelleTemplate, CellType>(
                     (OrganelleTemplate)args![0]!),

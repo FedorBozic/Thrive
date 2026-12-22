@@ -35,6 +35,17 @@ public class EndosymbiontPlaceActionData : EditorCombinableActionData<CellType>
         new OrganelleTemplate(fromEndosymbiosisData.TargetOrganelle, new Hex(0, 0), 0, true),
         new Hex(0, 0), 0, fromEndosymbiosisData)
     {
+        if (fromEndosymbiosisData.Species is MicrobeSpecies donor)
+        {
+            foreach (var system in donor.Organelles)
+            {
+                if (system.Definition.EndosymbiosisUnlocks == PlacedOrganelle.Definition)
+                {
+                    PlacedOrganelle.VisualOrigin = system.VisualOrigin;
+                    break;
+                }
+            }
+        }
     }
 
     public override ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
