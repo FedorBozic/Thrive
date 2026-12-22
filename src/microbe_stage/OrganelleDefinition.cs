@@ -267,12 +267,19 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     private SceneWithModelInfo graphics;
 
     /// <summary>
+    ///   Optional alternative for a shared organelle with a distinct bacterial structure.
+    /// </summary>
+    [JsonProperty]
+    private SceneWithModelInfo bacterialGraphics;
+
+    /// <summary>
     ///   How to display this organelle as a corpse chunk. Not needed if it is the same as <see cref="graphics"/>.
     /// </summary>
     [JsonProperty]
     private SceneWithModelInfo corpseChunkGraphics;
 
     private LoadedSceneWithModelInfo loadedSceneData;
+    private LoadedSceneWithModelInfo loadedBacterialScene;
     private LoadedSceneWithModelInfo loadedCorpseScene;
 
     [JsonProperty]
@@ -436,11 +443,19 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     ///   The model info returned like this (as it may be a struct type, this can't return a nullable reference without
     ///   boxing)
     /// </param>
+    /// <param name="isBacteria">Use the bacterial model when one is defined.</param>
     /// <returns>True when this has a scene</returns>
-    public bool TryGetGraphicsScene(IReadOnlyOrganelleUpgrades? upgrades, out LoadedSceneWithModelInfo modelInfo)
+    public bool TryGetGraphicsScene(IReadOnlyOrganelleUpgrades? upgrades, out LoadedSceneWithModelInfo modelInfo,
+        bool isBacteria = false)
     {
         if (TryGetGraphicsForUpgrade(upgrades, out modelInfo))
         {
+            return true;
+        }
+
+        if (isBacteria && loadedBacterialScene.LoadedScene != null)
+        {
+            modelInfo = loadedBacterialScene;
             return true;
         }
 
@@ -493,12 +508,15 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         return false;
     }
 
-    public Vector3 GetUpgradesSizeModification(IReadOnlyOrganelleUpgrades? upgrades)
+    public Vector3 GetUpgradesSizeModification(IReadOnlyOrganelleUpgrades? upgrades, bool isBacteria = false)
     {
         var scale = Constants.DEFAULT_HEX_SIZE;
         var scaleZ = scale;
 
-        if (upgrades?.CustomUpgradeData is FlagellumUpgrades flagellumUpgrades)
+        // The rotary model changes length along its own axis in the shader. The animated
+        // eukaryotic model still scales its skeleton.
+        if ((!isBacteria || loadedBacterialScene.LoadedScene == null) &&
+            upgrades?.CustomUpgradeData is FlagellumUpgrades flagellumUpgrades)
         {
             var flagellumLength = flagellumUpgrades.LengthFraction;
 
@@ -833,6 +851,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         {
             loadedSceneData.LoadFrom(graphics);
         }
+
+        if (!string.IsNullOrEmpty(bacterialGraphics.ScenePath))
+            loadedBacterialScene.LoadFrom(bacterialGraphics);
 
         if (!string.IsNullOrEmpty(corpseChunkGraphics.ScenePath))
         {

@@ -438,11 +438,11 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             cellProperties.IsBacteria ? cellProperties.Morphology : null)
             .WithHueVariation(cellProperties.AppearanceSample);
 
+        OrganelleLayout<OrganelleTemplate>? templates = null;
         if (cellProperties.IsBacteria)
         {
             // The mesh cache is shared across lineages. Apply inherited patterns to this material only.
             ConservedVisualTraits traits = default;
-            OrganelleLayout<OrganelleTemplate>? templates = null;
             if (entity.TryGet<MicrobeSpeciesMember>(out var member))
             {
                 traits = member.Species.VisualTraits;
@@ -480,7 +480,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
         // The calling method ensures graphical instance is not null
         CreateOrganelleVisuals(spatialInstance.GraphicalInstance!, ref organelleContainer, ref cellProperties,
-            membraneMaterial);
+            membraneMaterial, templates);
 
         materialStorage.Materials = tempMaterialsList.ToArray();
         if (WireframeMode)
@@ -674,7 +674,8 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     ///   </para>
     /// </remarks>
     private void CreateOrganelleVisuals(Node3D parentNode, ref OrganelleContainer organelleContainer,
-        ref CellProperties cellProperties, ShaderMaterial membraneMaterial)
+        ref CellProperties cellProperties, ShaderMaterial membraneMaterial,
+        OrganelleLayout<OrganelleTemplate>? templates)
     {
         organelleContainer.CreatedOrganelleVisuals ??= new Dictionary<PlacedOrganelle, Node3D>();
 
@@ -724,8 +725,11 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         foreach (var placedOrganelle in organelleContainer.Organelles!)
         {
             // Only handle organelles that have graphics
-            if (!placedOrganelle.Definition.TryGetGraphicsScene(placedOrganelle.Upgrades, out var graphicsInfo))
+            if (!placedOrganelle.Definition.TryGetGraphicsScene(placedOrganelle.Upgrades, out var graphicsInfo,
+                    cellProperties.IsBacteria))
+            {
                 continue;
+            }
 
             inUseOrganelles.Add(placedOrganelle);
 
@@ -793,6 +797,13 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
             if (graphics == null)
                 throw new Exception("Organelle graphics should not get reset to null");
+
+            if (graphics is BacterialFlagellum flagellum)
+            {
+                uint origin = templates == null ? 0 :
+                    OrganelleTemplate.FindVisualOrigin(templates, placedOrganelle.Definition);
+                flagellum.Configure(origin, placedOrganelle.Position, placedOrganelle.Upgrades);
+            }
 
             if (graphics is OrganelleMeshWithChildren { HasFluidInterior: true, MaterialOverride: ShaderMaterial mat })
                 membrane.RegisterFluidInterior(mat, transform * graphics.Transform);

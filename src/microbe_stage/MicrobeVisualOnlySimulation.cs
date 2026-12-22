@@ -306,8 +306,6 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
         // Calculate cell center graphics position for more accurate photographing
         if (organelles.CreatedOrganelleVisuals is { Count: > 0 })
         {
-            float squaredRadius = radius * radius;
-
             foreach (var pair in organelles.CreatedOrganelleVisuals)
             {
                 var organelle = pair.Key;
@@ -324,22 +322,31 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
 
                 var position = visual.GlobalPosition;
 
-                // Assume that the organelle's radius is 1
-                const float organelleRadius = 1.0f;
-                float organelleRadiusSquared = organelleRadius * organelleRadius;
-                float squaredDistance = (position - center).LengthSquared();
+                // Include the entire rotating filament. Its centre is far from its membrane anchor.
+                float organelleRadius = 1;
+                if (visual is BacterialFlagellum flagellum)
+                {
+                    var bounds = flagellum.CustomAabb;
+                    position = flagellum.ToGlobal(bounds.GetCenter());
+                    organelleRadius = (bounds.Size * flagellum.GlobalBasis.Scale.Abs()).Length() * 0.5f;
+                }
 
-                if (squaredDistance < squaredRadius - 2 * organelleRadius * radius + organelleRadiusSquared)
+                float distance = position.DistanceTo(center);
+                if (distance + organelleRadius <= radius)
                     continue;
 
-                float distance = MathF.Sqrt(squaredDistance);
+                if (distance + radius <= organelleRadius)
+                {
+                    center = position;
+                    radius = organelleRadius;
+                    continue;
+                }
 
                 var normalized = (position - center) / distance;
                 var newRadius = (radius + organelleRadius + distance) * 0.5f;
 
                 center += normalized * (newRadius - radius);
                 radius = newRadius;
-                squaredRadius = radius * radius;
             }
         }
         else if (organelles.CreatedOrganelleVisuals != null)

@@ -325,6 +325,72 @@ public class WaterOpticsTests
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
+    [TestCase]
+    public async Task BacterialFlagellaInheritTheirCoilButKeepIndependentLengthsAndPhases()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        try
+        {
+            using var simulation = new MicrobeVisualOnlySimulation();
+            simulation.Init(root);
+            var parent = SimulationCacheTestFixtures.CreateMicrobe(1, "swimmer", "single", "cytoplasm",
+                "flagellum", "flagellum");
+            parent.Organelles[2].ModifiableUpgrades = new OrganelleUpgrades
+            {
+                CustomUpgradeData = new FlagellumUpgrades(3),
+            };
+
+            var entity = simulation.CreateVisualisationMicrobe(parent);
+            var profiles = new Vector4[4];
+            for (int i = 0; i < profiles.Length; ++i)
+            {
+                parent.Organelles[1].VisualOrigin = parent.Organelles[2].VisualOrigin = 0x12345678U + (uint)i;
+                var descendant = parent.Clone(true);
+                descendant.Morphology = new MorphologySettings(-65, 40, 65);
+                simulation.WireframeMode = i % 2 == 0;
+                simulation.ApplyNewVisualisationMicrobeSpecies(entity, descendant);
+                await RefreshVisuals(simulation, tree);
+
+                var copies = entity.Get<OrganelleContainer>().Organelles!;
+                var first = (BacterialFlagellum)copies[1].OrganelleGraphics!;
+                var second = (BacterialFlagellum)copies[2].OrganelleGraphics!;
+                var a = (ShaderMaterial)first.MaterialOverride;
+                var b = (ShaderMaterial)second.MaterialOverride;
+                AssertThat(first.Mesh == second.Mesh).IsTrue();
+                AssertThat(copies[1].OrganelleAnimation!.IsPlaying()).IsTrue();
+                profiles[i] = a.GetShaderParameter("coil").AsVector4();
+                AssertThat(b.GetShaderParameter("coil").AsVector4()).IsEqual(profiles[i]);
+                AssertThat(a.GetShaderParameter("initialPhase").AsSingle())
+                    .IsNotEqual(b.GetShaderParameter("initialPhase").AsSingle());
+                AssertThat(a.GetShaderParameter("filamentLength").AsSingle()).IsEqual(BacterialFlagellum.DefaultLength);
+                AssertThat(b.GetShaderParameter("filamentLength").AsSingle()).IsEqual(12.0f);
+                AssertThat(b.GetShaderParameter("wireframeMode").AsBool()).IsEqual(simulation.WireframeMode);
+                AssertThat(second.CustomAabb.Size.Z).IsGreater(first.CustomAabb.Size.Z);
+                AssertThat(first.GetParent<Node3D>().Scale.IsEqualApprox(second.GetParent<Node3D>().Scale)).IsTrue();
+            }
+
+            AssertThat(profiles[0].X).IsEqual(profiles[0].Y);
+            AssertThat(profiles[1].X).IsEqual(profiles[1].Y);
+            AssertThat(profiles[0].Z).IsGreater(profiles[1].Z);
+            AssertThat(profiles[2].X).IsGreater(profiles[2].Y);
+            AssertThat(profiles[3].X).IsLess(profiles[3].Y);
+
+            var longView = simulation.CalculateMicrobePhotographDistance();
+            var shorter = parent.Clone(true);
+            shorter.Morphology = new MorphologySettings(-65, 40, 65);
+            shorter.Organelles[2].ModifiableUpgrades = null;
+            simulation.ApplyNewVisualisationMicrobeSpecies(entity, shorter);
+            await RefreshVisuals(simulation, tree);
+            AssertThat(simulation.CalculateMicrobePhotographDistance().Y).IsLess(longView.Y);
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
+
     [TestCase(1, "thylakoidPattern", "rhodopsinPattern")]
     [TestCase(2, "rhodopsinPattern", "thylakoidPattern")]
     [TestCase(3, "sulfurPattern", "ironPattern")]

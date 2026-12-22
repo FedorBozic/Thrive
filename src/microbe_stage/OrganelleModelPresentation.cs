@@ -11,19 +11,25 @@ using Godot;
 /// </remarks>
 public static class OrganelleModelPresentation
 {
-    public static void ApplyTransform(SceneDisplayer organelleModel, OrganelleTemplate organelle)
+    public static void ApplyPlacedModel(SceneDisplayer organelleModel, OrganelleTemplate organelle,
+        LoadedSceneWithModelInfo displayScene, List<ShaderMaterial> temporaryDataHolder)
     {
         ApplyTransform(organelleModel, organelle.Definition, organelle.Position, organelle.Orientation,
-            organelle.Upgrades);
+            organelle.Upgrades, organelle.BacterialGeometry != null);
+        ApplySceneAndMaterialPriority(organelleModel, displayScene, Hex.GetRenderPriority(organelle.Position),
+            temporaryDataHolder, organelle.Definition, organelle.Upgrades);
+
+        if (organelleModel.InstancedNode is BacterialFlagellum flagellum)
+            flagellum.Configure(organelle.VisualOrigin, organelle.Position, organelle.Upgrades);
     }
 
     public static void ApplyTransform(SceneDisplayer organelleModel, OrganelleDefinition definition, Hex position,
-        int orientation, IReadOnlyOrganelleUpgrades? upgrades)
+        int orientation, IReadOnlyOrganelleUpgrades? upgrades, bool isBacteria = false)
     {
         organelleModel.Transform = new Transform3D(new Basis(MathUtils.CreateRotationForOrganelle(orientation)),
             Hex.AxialToCartesian(position) + definition.ModelOffset);
 
-        organelleModel.Scale = definition.GetUpgradesSizeModification(upgrades);
+        organelleModel.Scale = definition.GetUpgradesSizeModification(upgrades, isBacteria);
     }
 
     /// <summary>

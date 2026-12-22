@@ -61,6 +61,45 @@ public class OrganelleUpgradeTreeTests
     }
 
     [TestCase]
+    public void BacterialFlagellumLengthPreviewsWithoutChangingTheInstalledCopy()
+    {
+        const string Path = "Inspector/Body/Scroll/Content/Settings/FlagellumUpgradeGUI";
+        using var session = new Session();
+        var definition = SimulationParameters.Instance.GetOrganelleType("flagellum");
+        var copy = new OrganelleTemplate(definition, default, 0)
+        {
+            BacterialGeometry = new BacterialGeometry(default),
+            VisualOrigin = 0x1234567A,
+        };
+
+        session.Open(copy);
+        var controls = session.Tree.GetNode<FlagellumUpgradeGUI>(Path);
+        var model = controls.GetNode<BacterialFlagellum>("Preview/Viewport/BacterialFlagellum");
+        var material = (ShaderMaterial)model.MaterialOverride;
+        var coil = material.GetShaderParameter("coil").AsVector4();
+        AssertThat(coil.X).IsGreater(coil.Y);
+        controls.GetNode<Slider>("HSlider").Value = -1;
+        AssertThat(material.GetShaderParameter("filamentLength").AsSingle()).IsEqual(2.4f);
+        AssertThat(material.GetShaderParameter("coil").AsVector4()).IsEqual(coil);
+        session.Close();
+        AssertThat(copy.Upgrades == null).IsTrue();
+
+        session.Open(copy);
+        session.Tree.GetNode<Slider>(Path + "/HSlider").Value = 1.5;
+        AssertThat(copy.Upgrades == null).IsTrue();
+        session.Confirm();
+        AssertThat(((FlagellumUpgrades)copy.Upgrades!.CustomUpgradeData!).LengthFraction).IsEqual(1.5f);
+        AssertThat(session.Component.Edits).IsEqual(1);
+
+        // Nucleated cells retain the animated skeleton and its original scale upgrade.
+        session.Open("flagellum");
+        AssertThat(session.Tree.GetNode<Control>(Path + "/Preview").Visible).IsFalse();
+        AssertThat(definition.TryGetGraphicsScene(copy.Upgrades, out var standard)).IsTrue();
+        AssertThat(standard.LoadedScene.ResourcePath).IsEqual("res://assets/models/organelles/Flagellum.tscn");
+        AssertThat(definition.GetUpgradesSizeModification(copy.Upgrades).Z).IsGreater(Constants.DEFAULT_HEX_SIZE);
+    }
+
+    [TestCase]
     public void PigmentChangesKeepExpressionAndRespectTheBudget()
     {
         using var session = new Session();

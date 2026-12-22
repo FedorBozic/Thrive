@@ -489,7 +489,8 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
 
         // TODO: organelle scale used to be 1 + GrowthValue before the refactor, and now this is probably *more*
         // intended way, but might be worse looking than before
-        var scale = Definition.GetUpgradesSizeModification(Upgrades) + new Vector3(growth, growth, growth);
+        var scale = Definition.GetUpgradesSizeModification(Upgrades, BacterialGeometry != null) +
+            new Vector3(growth, growth, growth);
 
         return scale;
     }

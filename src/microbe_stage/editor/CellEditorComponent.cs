@@ -2127,17 +2127,27 @@ public partial class CellEditorComponent :
 
     private void FitMorphologyPreview(MorphologySettings value)
     {
-        // Fit long waves in the default view. Respect manual panning and zooming.
+        // Fit long waves and flagella in the default view. Respect manual panning and zooming.
         if (camera == null || CameraPosition != Vector3.Zero || CameraHeight != fittedCameraHeight)
             return;
 
         float height = Constants.EDITOR_DEFAULT_CAMERA_HEIGHT;
-        if (value.IsTube || value.IsBranched || value.IsSpeculative)
+        float reach = 0;
+        if (!HasNucleus)
+        {
+            foreach (var organelle in editedMicrobeOrganelles)
+            {
+                if (organelle.Definition.HasMovementComponent)
+                    reach = MathF.Max(reach, BacterialFlagellum.EditorReach(organelle.Upgrades));
+            }
+        }
+
+        if (value.IsTube || value.IsBranched || value.IsSpeculative || reach > 0)
         {
             // The editor displays bacteria at full membrane scale. Leave room for both tips.
             var data = MembraneComputationHelpers.GetOrComputeMembraneShape(editedMicrobeOrganelles.Organelles,
                 Membrane, true, value);
-            float required = 1.15f * data.Radius / MathF.Tan(camera.Fov * (MathF.PI / 360));
+            float required = 1.15f * (data.Radius + reach) / MathF.Tan(camera.Fov * (MathF.PI / 360));
             height = Math.Clamp(required, height, camera.MaxCameraHeight);
         }
 
@@ -3101,7 +3111,8 @@ public partial class CellEditorComponent :
             // Hexes are handled by UpdateAlreadyPlacedHexes
 
             // Model of the organelle
-            if (organelle.Definition.TryGetGraphicsScene(organelle.Upgrades, out var modelInfo))
+            if (organelle.Definition.TryGetGraphicsScene(organelle.Upgrades, out var modelInfo,
+                    organelle.BacterialGeometry != null))
             {
                 if (nextFreeOrganelle >= PlacedModels.Count)
                 {
@@ -3111,12 +3122,9 @@ public partial class CellEditorComponent :
 
                 var organelleModel = PlacedModels[nextFreeOrganelle++];
 
-                OrganelleModelPresentation.ApplyTransform(organelleModel, organelle);
-
                 organelleModel.Visible = !MicrobePreviewMode;
-
-                UpdateOrganellePlaceHolderScene(organelleModel, modelInfo, Hex.GetRenderPriority(organelle.Position),
-                    organelle.Definition, organelle.Upgrades);
+                OrganelleModelPresentation.ApplyPlacedModel(organelleModel, organelle, modelInfo,
+                    temporaryDisplayerFetchList);
             }
         }
 

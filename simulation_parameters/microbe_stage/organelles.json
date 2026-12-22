@@ -973,6 +973,10 @@
       "ModelPath": "Armature_001/Skeleton3D/FlagellumMesh",
       "AnimationPlayerPath": "AnimationPlayer"
     },
+    "BacterialGraphics": {
+      "ScenePath": "res://assets/models/organelles/BacterialFlagellum.tscn",
+      "AnimationPlayerPath": "AnimationPlayer"
+    },
     "PositionedExternally": true,
     "Name": "FLAGELLUM",
     "Description": "FLAGELLUM_DESCRIPTION",

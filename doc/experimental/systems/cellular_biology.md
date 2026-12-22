@@ -534,6 +534,30 @@ in morphology, expression, view and preview species. All 44 biological snapshots
 the four seeded worlds above matched `c4c5e415d`. How well can the four arrangements be
 distinguished at ordinary play zoom?
 
+### Inherited bacterial flagella
+
+The [bacterial model](../../../src/microbe_stage/BacterialFlagellum.cs) uses the flagellum
+template's `VisualOrigin`. Its low two bits select an open coil, tight coil, tapered coil
+or flared coil. The remaining bits vary pitch, coil radius and filament thickness. Copies
+share the inherited dimensions. Each copy has its own length upgrade and a rotation offset
+derived from its position. Horizontal transfer and clade splits follow the same inheritance
+rules as thylakoids.
+
+The [shader](../../../shaders/BacterialFlagellum.gdshader) shapes a shared mesh into a motor,
+bent hook and rotating helical filament. The existing upgrade range of −1 to 3 gives an axial
+filament length of 0.5× to 2.5×. Longer filaments gain turns at a fixed pitch. The motor and
+hook keep their dimensions. These are visual proportions. All profiles use the existing
+attachment positions, ATP costs, thrust and animation speed controls. Nucleated cells retain
+their original animated model.
+
+Godot 4.8 captures in `reports/lab/bacterial-flagellum/` use world seed 101, founder 3 and
+system origins acquired at time 250000000 by recipients 8, 3, 2 and 1 respectively. The four
+cells have the same cytoplasm anchor and thylakoids. The daylight and vent comparisons use
+1.75× length and the same full swimming animation speed. The tight coil also appears at
+0.5×, 1×, 1.75× and 2.5× length. In the Microbe Stage, a rod at 2.6× volume with
+the open coil accelerated from 0.25 to 2.3 animation speed on forward input. The
+motor slowed again as the cell depleted its ATP.
+
 ### Inherited rhodopsin patches
 
 **After `ef80823c1`.** The `rhodopsin` template's `VisualOrigin` selects scattered islands,

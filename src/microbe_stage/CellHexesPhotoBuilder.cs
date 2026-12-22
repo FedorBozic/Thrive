@@ -91,17 +91,16 @@ public partial class CellHexesPhotoBuilder : Node3D, IScenePhotographable
         foreach (var organelle in organelleLayout)
         {
             // Model of the organelle
-            if (!organelle.Definition.TryGetGraphicsScene(organelle.Upgrades, out var sceneWithModelInfo))
+            if (!organelle.Definition.TryGetGraphicsScene(organelle.Upgrades, out var sceneWithModelInfo,
+                    Species.IsBacteria))
+            {
                 continue;
+            }
 
             var organelleModel = modelScene.Instantiate<SceneDisplayer>();
             AddChild(organelleModel);
 
-            OrganelleModelPresentation.ApplyTransform(organelleModel, organelle);
-
-            OrganelleModelPresentation.ApplySceneAndMaterialPriority(organelleModel,
-                sceneWithModelInfo, Hex.GetRenderPriority(organelle.Position), usedMaterials, organelle.Definition,
-                organelle.Upgrades);
+            OrganelleModelPresentation.ApplyPlacedModel(organelleModel, organelle, sceneWithModelInfo, usedMaterials);
         }
     }
 
@@ -118,6 +117,13 @@ public partial class CellHexesPhotoBuilder : Node3D, IScenePhotographable
         foreach (var organelle in species.Organelles)
         {
             var position = organelle.Position;
+            if (species.IsBacteria && organelle.Definition.HasMovementComponent)
+            {
+                var tip = Hex.AxialToCartesian(position) + MathUtils.CreateRotationForOrganelle(organelle.Orientation) *
+                    Vector3.Forward * BacterialFlagellum.EditorReach(organelle.Upgrades);
+                farthest = MathF.Max(farthest, tip.Length());
+            }
+
             foreach (var hex in organelle.RotatedHexes)
             {
                 var pos = Hex.AxialToCartesian(hex + position);
