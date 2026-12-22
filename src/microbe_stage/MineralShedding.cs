@@ -14,7 +14,7 @@ internal sealed class MineralShedding : IDisposable
     private readonly Node parent;
     private readonly FluidCurrentsSystem currents;
     private readonly Random random = new();
-    private readonly StringName phaseParameter = new("cytoplasmPhase");
+    private readonly StringName ironPatternParameter = new("ironPattern");
     private readonly StringName sulfurPatternParameter = new("sulfurPattern");
 
     private Batch? iron;
@@ -74,7 +74,7 @@ internal sealed class MineralShedding : IDisposable
 
     public void Dispose()
     {
-        phaseParameter.Dispose();
+        ironPatternParameter.Dispose();
         sulfurPatternParameter.Dispose();
         iron?.Dispose();
         sulfur?.Dispose();
@@ -83,7 +83,7 @@ internal sealed class MineralShedding : IDisposable
     internal Vector2 ChooseReleaseDirection(Membrane membrane, bool bead)
     {
         // Start beads at the first inherited grain, even before secondary deposits have appeared.
-        // Iron follows the two lobes of ferricCrust in Membrane.gdshader.
+        // Flakes leave near the first growth site of ferricCrust in Membrane.gdshader.
         var shape = membrane.MembraneData.Morphology;
         var material = membrane.MembraneShaderMaterial!;
         Vector2 anchor;
@@ -94,12 +94,11 @@ internal sealed class MineralShedding : IDisposable
         }
         else
         {
-            float phase = material.GetShaderParameter(phaseParameter).AsSingle();
-            float angle = -phase + (random.Next(4) == 0 ? 2.56f : 0) + Range(-0.47f, 0.47f);
-            anchor = Vector2.FromAngle(angle);
+            var pattern = material.GetShaderParameter(ironPatternParameter).AsVector4();
+            anchor = Vector2.FromAngle(pattern.Y);
         }
 
-        // Map the deposit back into the tapered, curved rest shape as in sulfurAnchor.
+        // Map the deposit back into the tapered, curved rest shape.
         float pole = anchor.X * anchor.X;
         anchor.X *= shape.AspectRatio;
         anchor.Y = anchor.Y * (1 - shape.Taper * BacterialMorphology.TaperPerStep * pole) +
@@ -148,6 +147,9 @@ internal sealed class MineralShedding : IDisposable
         var outward = site.Normalized();
         var tangent = outward.Orthogonal();
         float radius = width * membrane.GlobalTransform.Basis.X.Length();
+
+        // Fan branches can be narrower than a burst. Spread flakes on the way out from a common site.
+        var start = bead ? direction * width : site - outward * (0.14f * width);
         int count = bead ? random.Next(2, 5) : random.Next(14, 22);
         for (int i = 0; i < count && batch.Count < batch.Particles.Length; ++i)
         {
@@ -156,7 +158,7 @@ internal sealed class MineralShedding : IDisposable
             batch.Particles[batch.Count++] = new Particle
             {
                 Source = membrane,
-                Start = bead ? direction * width : exit - outward * (0.14f * width),
+                Start = start,
                 Exit = exit,
                 Slip = (outward * Range(0.55f, 1.32f) + tangent * Range(-0.57f, 0.57f)) * width,
                 Age = -(bead ? SulfurLead : IronLead) - (i == 0 ? 0 : Range(0, bead || large ? 0.35f : 0.95f)),

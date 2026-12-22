@@ -182,7 +182,8 @@ retained iron by the same relative area used for substrate buffers. The display 
 more area than a sphere of the same volume, so an equal amount gives a lighter coating.
 
 The [shader](../../../shaders/Membrane.gdshader) anchors irregular patches to the resting
-envelope. Angular flakes grow together as the cell oxidises iron. The facets fade with
+envelope. The [inherited pattern](#inherited-iron-deposits) fixes the growth sites.
+Angular flakes grow together as the cell oxidises iron. The facets fade with
 distance. Yellow sulfur granules remain inside and still scale with volume.
 
 The Godot 4.8 captures in `reports/lab/iron-deposits/` show reference-volume spheres and rods
@@ -201,7 +202,7 @@ should remain attached to the envelope over the lifetime of a cell?
 
 **After `75bee6f61`.** In the live stage, [mineral shedding](../../../src/microbe_stage/MineralShedding.cs)
 shows the retained amounts even after the visible deposits saturate. Ferric iron flakes
-break away near the crust lobes. Amber sulfur beads emerge from the first granule.
+break away near the main growth site. Amber sulfur beads emerge from the first granule.
 Each mineral has its own clock. A cell with 260 amol of Fe or 300 amol of S releases one
 burst per second of that mineral. Twice the amount gives twice the rate. Above that, the
 rate approaches three bursts per second. These are visual tuning values.
@@ -381,6 +382,40 @@ expected resting site.
 material setup and the release direction on a tapered, curved rod. All 44 biological
 snapshots from the four seeded worlds above matched `1e02944e7`. How easy is it to
 recognise the different patterns at low sulfur loads at ordinary gameplay zoom?
+
+### Inherited iron deposits
+
+**After `faec662e3`.** The `VisualOrigin` of `photoferrotrophy` or `rusticyanin` selects
+two unequal polar caps, a crescent along one flank, fans of inward-pointing flakes or
+two winding seams. Independent discoveries can differ. Horizontal transfer carries
+the donor's origin. Each inherited system retains its 1 in 24 chance of changing at
+a later split.
+
+Both systems feed [one ferric iron store](metabolism.md#ferric-iron). When both are
+present, [MicrobeVisualsSystem](../../../src/microbe_stage/systems/MicrobeVisualsSystem.cs)
+combines their origins in a fixed order. Copy count, expression and the last reaction
+to run have no bearing on the layout. One material vector supplies the arrangement,
+direction, spread and skew. There is no extra save data.
+
+The [shader](../../../shaders/Membrane.gdshader) grows the crust over fixed facets
+as retained iron per surface area increases. Each layout leaves different gaps in
+the coating. With no retained iron the crust disappears. Flakes start near the same
+inherited direction and spread as they cross the rim. Their rate still follows the
+full store and the water current still carries them away.
+
+The Godot 4.8 captures in `reports/lab/iron-variants/` use world seed 101, time 250000000,
+recipient IDs 5, 3, 1 and 10 in column order and founder 1's nucleoid. All cells have
+reference volume, the cytoplasm anchor and 1× photoferrotrophy. With controlled light
+and donor supply the live reaction produced 52, 130 and 260 amol of Fe. This gives
+20%, 50% and 100% of the display range on spheres and about 18%, 44% and 88% on
+rods (elongation −40). Each column showed increasing rust-coloured area in both
+epipelagic daylight and dark vent Wireframe Mode. The first flake in each of the
+24 particle batches started at its expected position inside the rim.
+
+`WaterOpticsTests` checks inheritance, both iron systems together, independence from
+sulfur, accumulation after material setup and flake release on a curved rod.
+All 44 biological snapshots from the four seeded worlds above matched `faec662e3`.
+How distinct are the two seams at ordinary gameplay zoom?
 
 ## Organelle acquisition
 

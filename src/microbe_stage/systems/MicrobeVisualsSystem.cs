@@ -42,6 +42,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     private readonly StringName nucleoidParameter = new("nucleoidPattern");
     private readonly StringName thylakoidPatternParameter = new("thylakoidPattern");
     private readonly StringName rhodopsinPatternParameter = new("rhodopsinPattern");
+    private readonly StringName ironPatternParameter = new("ironPattern");
     private readonly StringName sulfurPatternParameter = new("sulfurPattern");
     private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
     private readonly StringName wireframeModeParameter = new("wireframeMode");
@@ -136,20 +137,41 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             ((seed >> 12) & 1023) * (2.0f / 1023) - 1, (seed >> 22) * (2.0f / 1023) - 1);
     }
 
-    private static Vector4 InheritedSystemPattern(OrganelleLayout<OrganelleTemplate>? templates, string name)
+    private static uint SystemOrigin(OrganelleLayout<OrganelleTemplate>? templates, string name)
     {
         // Transfers carry the donor's layout. All copies share an origin. The live cell supplies
         // the expressed pigment coverage or the amount of mineral retained.
         if (templates == null)
-            return InheritedPattern(0);
+            return 0;
 
         var definition = SimulationParameters.Instance.GetOrganelleType(name);
-        return InheritedPattern(OrganelleTemplate.FindVisualOrigin(templates, definition));
+        return OrganelleTemplate.FindVisualOrigin(templates, definition);
+    }
+
+    private static Vector4 IronPattern(OrganelleLayout<OrganelleTemplate>? templates)
+    {
+        // Both pathways feed one store. Combine their origins in definition order, independent of the
+        // number of copies, their positions and which reaction last oxidised iron.
+        uint photo = SystemOrigin(templates, "photoferrotrophy");
+        uint rust = SystemOrigin(templates, "rusticyanin");
+        uint origin = photo == 0 || rust == 0 ? photo | rust :
+            unchecked((uint)WorldSeed.Derive(photo, WorldSeed.Domain.VisualSystemOrigin, rust));
+        var pattern = InheritedPattern(origin);
+
+        // Aim caps at a pole and crescents at a flank, with a slight inherited tilt. The other two
+        // arrangements can start anywhere. MineralShedding uses the same angle as the shader.
+        if (pattern.X < 2)
+        {
+            float pole = pattern.Y < MathF.PI ? 0 : MathF.PI;
+            pattern.Y = pole + pattern.X * (MathF.PI / 2) + 0.14f * MathF.Cos(pattern.Y);
+        }
+
+        return pattern;
     }
 
     private static Vector4 SulfurPattern(OrganelleLayout<OrganelleTemplate>? templates)
     {
-        var pattern = InheritedSystemPattern(templates, "sulfidePhototrophy");
+        var pattern = InheritedPattern(SystemOrigin(templates, "sulfidePhototrophy"));
 
         // Share the first grain with MineralShedding. The centre is a fraction of the capsule's
         // half-length and half-width, so changing shape doesn't require a new pattern.
@@ -434,19 +456,20 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
             membraneMaterial.SetShaderParameter(nucleoidParameter, InheritedPattern(traits.NucleoidSeed));
 
-            // A cell can begin accumulating sulfur long after the material is created.
+            // A cell can begin accumulating either mineral long after the material is created.
+            membraneMaterial.SetShaderParameter(ironPatternParameter, IronPattern(templates));
             membraneMaterial.SetShaderParameter(sulfurPatternParameter, SulfurPattern(templates));
 
             if (appearance.ThylakoidPacking > 0)
             {
                 membraneMaterial.SetShaderParameter(thylakoidPatternParameter,
-                    InheritedSystemPattern(templates, "chromatophore"));
+                    InheritedPattern(SystemOrigin(templates, "chromatophore")));
             }
 
             if (appearance.RhodopsinCoverage > 0)
             {
                 membraneMaterial.SetShaderParameter(rhodopsinPatternParameter,
-                    InheritedSystemPattern(templates, "rhodopsin"));
+                    InheritedPattern(SystemOrigin(templates, "rhodopsin")));
             }
         }
 
@@ -913,6 +936,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             nucleoidParameter.Dispose();
             thylakoidPatternParameter.Dispose();
             rhodopsinPatternParameter.Dispose();
+            ironPatternParameter.Dispose();
             sulfurPatternParameter.Dispose();
             flowPhaseParameter.Dispose();
             wireframeModeParameter.Dispose();

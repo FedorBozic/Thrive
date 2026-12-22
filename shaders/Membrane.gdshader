@@ -33,6 +33,8 @@ uniform vec4 rhodopsinPattern = vec4(0.0);
 
 // Retained ferric iron per unit of envelope area, scaled for display.
 uniform float ironDeposit : hint_range(0.0, 1.0) = 0.0;
+// Arrangement, angle of the first growth site, spread and skew from the iron pathways.
+uniform vec4 ironPattern = vec4(0.0);
 
 // Keep a reference for damage and signalling flashes across both pigment layers.
 uniform vec4 restingTint : source_color = vec4(1.0);
@@ -212,8 +214,39 @@ vec3 rhodopsinPatches(vec3 rest)
     return visibility * vec3(mask * density, border * detail, mask * detail * (grain * grain * 0.78 + flecks));
 }
 
-// Oxidised iron forms an uneven crust on the resting envelope. Growth advances from a few
-// separated sites around its perimeter. The same facets remain in place as their edges meet.
+// Growth advances over a fixed field on the resting envelope. The angle is measured from
+// the inherited site where flakes also come loose. Distance from the rim is in half-widths.
+float ferricGrowth(float angle, float edge)
+{
+    float spread = ironPattern.z;
+    float skew = ironPattern.w;
+    float facing = cos(angle);
+    float ripple = sin(5.0 * angle + skew) + 0.58 * sin(9.0 * angle - spread);
+    if (ironPattern.x < 0.5) {
+        // Two broad polar plates. The smaller cap fills in later.
+        float cap = max(facing, -facing - 0.09 - 0.04 * skew);
+        return 0.94 - (2.26 + 0.32 * spread) * (1.0 - cap) - 2.16 * abs(edge - 0.80) + 0.12 * ripple;
+    }
+    if (ironPattern.x < 1.5) {
+        // A single scaly crescent that thins towards both ends along the flank.
+        float ridge = 0.82 + 0.05 * sin(3.0 * angle + skew);
+        return 0.85 - (0.65 + 0.09 * spread) * (1.0 - facing) - 2.66 * abs(edge - ridge) + 0.17 * ripple;
+    }
+    if (ironPattern.x < 2.5) {
+        // Raked fans of inward-facing teeth. Whole turns keep the wrap around the cell seamless.
+        float rays = floor(11.5 + 2.0 * spread) * angle + 1.78 * sin(3.0 * angle);
+        float tooth = cos(rays + (3.5 + 2.1 * skew) * (edge - 0.86));
+        return 0.13 + 0.26 * facing + 0.57 * tooth + 0.13 * ripple - 1.79 * abs(edge - 0.79);
+    }
+
+    // Two narrow, winding seams. Gaps in the inner seam expose the membrane between them.
+    float outer = 0.89 + 0.047 * ripple;
+    float inner = outer - 0.27 - 0.032 * spread + 0.04 * sin(4.0 * angle + skew);
+    float ridge = max(0.73 - 7.55 * abs(edge - outer),
+        0.48 + 0.19 * cos(4.0 * angle + skew) - 7.15 * abs(edge - inner));
+    return ridge + 0.25 * facing + 0.14 * sin(3.0 * angle + spread);
+}
+
 vec3 ferricCrust(vec3 rest)
 {
     float width = abs(bacterialFrame.x);
@@ -226,18 +259,16 @@ vec3 ferricCrust(vec3 rest)
     if (edge < 0.39 || pixel > 0.19)
         return vec3(0.0);
 
-    float phase = cytoplasmPhase;
-    float angle = atan(p.y, along) + phase;
-    float lobes = max(cos(angle), 0.66 * cos(angle - 2.56));
-    float ridge = abs(edge - 0.84) * 2.72;
-    float spread = 0.29 * cos(5.0 * angle + phase) + 0.14 * cos(9.0 * angle - phase);
+    float phase = ironPattern.y;
+    float angle = atan(p.y, along) - phase;
     // Unroll the curved rim along its outward direction to avoid stretching the flakes on one side.
     vec2 outward = (bacterialFrame.x < 0.0 ? vec2(radial.x, -radial.y) : radial.yx) / edge;
     vec2 local = (rest.xz - 0.26 * rest.y * outward) / width;
     float detail = 1.0 - smoothstep(0.021, 0.086, pixel);
     float grain = textureLod(dissolveTexture, local * 1.65 + phase, 0.0).r;
-    float field = 0.61 * lobes + spread - ridge + 0.82 * (grain - 0.5) * detail;
-    float threshold = 0.89 - 0.91 * sqrt(ironDeposit);
+    float field = ferricGrowth(angle, edge) + 0.82 * (grain - 0.5) * detail;
+    field -= 0.85 * (1.0 - smoothstep(0.39, 0.54, edge));
+    float threshold = 1.12 - 1.14 * sqrt(ironDeposit);
     float aa = 0.063 + 2.15 * pixel;
     float visibility = smoothstep(0.0, 0.065, ironDeposit) * (1.0 - smoothstep(0.08, 0.19, pixel));
     if (detail == 0.0)
@@ -247,7 +278,8 @@ vec3 ferricCrust(vec3 rest)
 
     // Two nearest centres give an angular face and a recessed seam between neighbours.
     float flecks = textureLod(dissolveTexture, local * 3.65 - phase, 0.0).r;
-    vec2 samplePoint = local * 15.0 + phase + 0.32 * sin(local.yx * 17.0 + phase);
+    float scale = ironPattern.x < 0.5 ? 11.0 : (ironPattern.x < 1.5 ? 15.0 : 19.0);
+    vec2 samplePoint = local * scale + phase + 0.32 * sin(local.yx * 17.0 + phase);
     samplePoint += 0.41 * vec2(grain, flecks);
     vec2 tile = floor(samplePoint);
     vec2 offset = fract(samplePoint);

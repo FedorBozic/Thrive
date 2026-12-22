@@ -327,7 +327,8 @@ public class WaterOpticsTests
 
     [TestCase(1, "thylakoidPattern", "rhodopsinPattern")]
     [TestCase(2, "rhodopsinPattern", "thylakoidPattern")]
-    [TestCase(3, "sulfurPattern", "rhodopsinPattern")]
+    [TestCase(3, "sulfurPattern", "ironPattern")]
+    [TestCase(4, "ironPattern", "sulfurPattern")]
     public async Task InheritedPatternsStayIndependentAcrossShapesAndPreviewChanges(int index, string parameter,
         string unchangedParameter)
     {
@@ -339,7 +340,7 @@ public class WaterOpticsTests
             using var simulation = new MicrobeVisualOnlySimulation();
             simulation.Init(root);
             var founder = SimulationCacheTestFixtures.CreateMicrobe(1, "founder", "single", "cytoplasm",
-                "chromatophore", "rhodopsin", "sulfidePhototrophy");
+                "chromatophore", "rhodopsin", "sulfidePhototrophy", "photoferrotrophy");
             founder.VisualTraits = ConservedVisualTraits.ForFounder(101, founder.ID);
             for (int i = 1; i < founder.Organelles.Count; ++i)
             {
@@ -364,7 +365,7 @@ public class WaterOpticsTests
             var sphere = simulation.CreateVisualisationMicrobe(founder);
             var elongated = simulation.CreateVisualisationMicrobe(rod);
             var other = simulation.CreateVisualisationMicrobe(recipient);
-            await RefreshVisuals();
+            await RefreshVisuals(simulation, tree);
 
             var nucleoid = ReadPattern(sphere, "nucleoidPattern");
             var pattern = ReadPattern(sphere, parameter);
@@ -377,20 +378,24 @@ public class WaterOpticsTests
             AssertThat(ReadPattern(other, "nucleoidPattern")).IsNotEqual(nucleoid);
             AssertThat(ReadPattern(other, parameter)).IsEqual(pattern);
 
-            // The first mineral appears after the material has been initialised. Changing the stored
-            // amount must leave the seed and the first grain's position intact.
+            // Both minerals appear after the material has been initialised. The stored amounts
+            // determine coverage while the inherited patterns keep the growth sites fixed.
             var sulfur = ReadPattern(sphere, "sulfurPattern");
+            var iron = ReadPattern(sphere, "ironPattern");
             var bag = sphere.Get<CompoundStorage>().Compounds;
             bag.ElementalSulfurAttomoles = 150;
-            await RefreshVisuals();
+            bag.FerricIronAttomoles = 130;
+            await RefreshVisuals(simulation, tree);
             var material = sphere.Get<CellProperties>().CreatedMembrane!.MembraneShaderMaterial!;
             AssertThat(material.GetShaderParameter("sulfurDeposit").AsSingle()).IsEqual(0.5f);
+            AssertThat(material.GetShaderParameter("ironDeposit").AsSingle()).IsEqual(0.5f);
             AssertThat(ReadPattern(sphere, "sulfurPattern")).IsEqual(sulfur);
+            AssertThat(ReadPattern(sphere, "ironPattern")).IsEqual(iron);
 
             // Reusing a preview must update both patterns even with an identical mesh.
             simulation.WireframeMode = true;
             simulation.ApplyNewVisualisationMicrobeSpecies(other, independent);
-            await RefreshVisuals();
+            await RefreshVisuals(simulation, tree);
             AssertThat(ReadPattern(other, "nucleoidPattern")).IsEqual(nucleoid);
             AssertThat(ReadPattern(other, parameter)).IsNotEqual(pattern);
             AssertThat(ReadPattern(other, unchangedParameter)).IsEqual(unchanged);
@@ -398,25 +403,51 @@ public class WaterOpticsTests
             AssertThat(ReadPattern(sphere, parameter)).IsEqual(pattern);
             AssertThat(ReadPattern(elongated, "nucleoidPattern")).IsEqual(nucleoid);
             AssertThat(ReadPattern(elongated, parameter)).IsEqual(pattern);
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
 
-            async Task RefreshVisuals()
-            {
-                for (int i = 0; i < 60; ++i)
-                {
-                    simulation.ProcessAll(0.05f);
-                    await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-                    if (!simulation.HasSystemsWithPendingOperations())
-                        return;
-                }
+    [TestCase]
+    public async Task SharedIronCrustUsesBothPathwayOriginsRegardlessOfOrderAndCopies()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        try
+        {
+            using var simulation = new MicrobeVisualOnlySimulation();
+            simulation.Init(root);
+            var rust = SimulationCacheTestFixtures.CreateMicrobe(1, "rust", "single", "cytoplasm", "rusticyanin");
+            rust.Organelles[1].VisualOrigin = 123;
+            var pair = SimulationCacheTestFixtures.CreateMicrobe(2, "pair", "single", "cytoplasm",
+                "rusticyanin", "photoferrotrophy");
+            pair.Organelles[1].VisualOrigin = 123;
+            pair.Organelles[2].VisualOrigin = 456;
+            var copies = SimulationCacheTestFixtures.CreateMicrobe(3, "copies", "single", "cytoplasm",
+                "photoferrotrophy", "rusticyanin", "rusticyanin");
+            copies.Organelles[1].VisualOrigin = 456;
+            copies.Organelles[2].VisualOrigin = 123;
+            copies.Organelles[3].VisualOrigin = 123;
+            var changedRust = pair.Clone(true);
+            changedRust.Organelles[1].VisualOrigin++;
+            var changedPhoto = pair.Clone(true);
+            changedPhoto.Organelles[2].VisualOrigin++;
 
-                throw new TimeoutException("Preview membranes were not ready");
-            }
+            var single = simulation.CreateVisualisationMicrobe(rust);
+            var both = simulation.CreateVisualisationMicrobe(pair);
+            var repeated = simulation.CreateVisualisationMicrobe(copies);
+            var otherRust = simulation.CreateVisualisationMicrobe(changedRust);
+            var otherPhoto = simulation.CreateVisualisationMicrobe(changedPhoto);
+            await RefreshVisuals(simulation, tree);
 
-            static Vector4 ReadPattern(Entity cell, string parameter)
-            {
-                var membrane = cell.Get<CellProperties>().CreatedMembrane!;
-                return membrane.MembraneShaderMaterial!.GetShaderParameter(parameter).AsVector4();
-            }
+            var pattern = ReadPattern(both, "ironPattern");
+            AssertThat(ReadPattern(single, "ironPattern").X).IsEqual(3.0f);
+            AssertThat(ReadPattern(repeated, "ironPattern")).IsEqual(pattern);
+            AssertThat(ReadPattern(otherRust, "ironPattern")).IsNotEqual(pattern);
+            AssertThat(ReadPattern(otherPhoto, "ironPattern")).IsNotEqual(pattern);
         }
         finally
         {
@@ -634,6 +665,12 @@ public class WaterOpticsTests
                 shaders.Update(delta);
                 shaders.AfterUpdate(delta);
             }
+
+            // The main cap lies along the negative long axis of this bent, tapered rod.
+            membrane.MembraneShaderMaterial!.SetShaderParameter("ironPattern", new Vector4(0, MathF.PI, 0, 0));
+            var cap = shaders.Minerals.ChooseReleaseDirection(membrane, false);
+            float bend = rod.Curvature * BacterialMorphology.BowPerStep * 0.65f;
+            AssertThat(cap.IsEqualApprox(new Vector2(-rod.AspectRatio, -bend))).IsTrue();
 
             // Iron reaches its first burst in half a second. Sulfur needs two seconds, even in a mixed cell.
             Frame(0.5f);
@@ -1640,6 +1677,25 @@ public class WaterOpticsTests
         {
             physics.DestroyBody(body);
         }
+    }
+
+    private static async Task RefreshVisuals(MicrobeVisualOnlySimulation simulation, SceneTree tree)
+    {
+        for (int i = 0; i < 60; ++i)
+        {
+            simulation.ProcessAll(0.05f);
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            if (!simulation.HasSystemsWithPendingOperations())
+                return;
+        }
+
+        throw new TimeoutException("Preview membranes were not ready");
+    }
+
+    private static Vector4 ReadPattern(Entity cell, string parameter)
+    {
+        var membrane = cell.Get<CellProperties>().CreatedMembrane!;
+        return membrane.MembraneShaderMaterial!.GetShaderParameter(parameter).AsVector4();
     }
 
     private static Patch CreatePatch(string name, BiomeType type, int id)
