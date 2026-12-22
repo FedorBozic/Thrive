@@ -21,6 +21,7 @@ using World = Arch.Core.World;
 /// </summary>
 [WritesToComponent(typeof(MulticellularGrowth))]
 [WritesToComponent(typeof(IntercellularMatrix))]
+[WritesToComponent(typeof(ColourAnimation))]
 [RunsBefore(typeof(SpatialAttachSystem))]
 [RunsBefore(typeof(EntityMaterialFetchSystem))]
 [RunsBefore(typeof(SpatialPositionSystem))]
@@ -34,8 +35,6 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         new(() => GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn"));
 
     private readonly StringName tintParameterName = new("tint");
-    private readonly StringName cellPigmentParameter = new("cellPigment");
-    private readonly StringName restingTintParameter = new("restingTint");
     private readonly StringName flowMapParameter = new("organelleMap");
     private readonly StringName flowScaleParameter = new("organelleMapScale");
     private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
@@ -366,6 +365,13 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             throw new Exception("Membrane didn't set material to edit");
         tempMaterialsList.Add(membraneMaterial);
 
+        // Refresh from the actual layout when loading old saves or previewing a change in cell volume.
+        var appearance = CellAppearance.Calculate(organelleContainer.Organelles!.Organelles,
+            cellProperties.IsBacteria ? cellProperties.Morphology : null);
+        cellProperties.Colour = CellPropertiesHelpers.VariedColour(appearance.Colour, cellProperties.AppearanceSample);
+        cellProperties.CreatedMembrane.SetAppearance(cellProperties.Colour, appearance.Packing,
+            ref entity.Get<ColourAnimation>());
+
         // Keep the original models available during death so the rupture can release them into the water.
 
         // The calling method ensures graphical instance is not null
@@ -574,14 +580,6 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         bool hasObstacles = false;
         membrane.ClearOrganelleMotion();
 
-        // Refresh even when the last photosynthetic organelle was removed in the editor.
-        var pigment = Photosynthesis.CellPigment(organelleContainer.Organelles!.Organelles);
-        membraneMaterial.SetShaderParameter(cellPigmentParameter, pigment);
-
-        // Wireframe Mode also needs the resting tint to preserve flashes on non-photosynthetic cells.
-        membraneMaterial.SetShaderParameter(restingTintParameter,
-            Membrane.MembraneTintFromSpeciesColour(cellProperties.Colour));
-
         var organelleColour = PlacedOrganelle.CalculateHSVForOrganelle(cellProperties.Colour)
             * Constants.ORGANELLE_TINT_STRENGTH
             + Colors.White * (1.0f - Constants.ORGANELLE_TINT_STRENGTH);
@@ -591,10 +589,6 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         float layoutScale = 1;
         if (cellProperties.IsBacteria)
         {
-            var physiology = BacterialPhysiology.Calculate(organelleContainer.Organelles.Organelles,
-                cellProperties.Morphology);
-            membrane.SetCytoplasmLoad(physiology.CytoplasmLoad);
-
             float extent = 0;
             foreach (var organelle in organelleContainer.Organelles!)
             {
@@ -830,8 +824,6 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         if (disposing)
         {
             tintParameterName.Dispose();
-            cellPigmentParameter.Dispose();
-            restingTintParameter.Dispose();
             flowMapParameter.Dispose();
             flowScaleParameter.Dispose();
             flowPhaseParameter.Dispose();

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 public class CellTypeEditsFacade : EditsFacadeBase, IReadOnlyCellTypeDefinition,
@@ -27,8 +28,6 @@ public class CellTypeEditsFacade : EditsFacadeBase, IReadOnlyCellTypeDefinition,
 
     private float newMembraneRigidity;
     private bool overrideMembraneRigidity;
-
-    private bool overrideColour;
 
     public CellTypeEditsFacade(IReadOnlyCellTypeDefinition originalCell,
         OrganelleDefinition? nucleusDefinition = null)
@@ -57,15 +56,7 @@ public class CellTypeEditsFacade : EditsFacadeBase, IReadOnlyCellTypeDefinition,
         }
     }
 
-    public Color Colour
-    {
-        get => overrideColour ? field : originalCell.Colour;
-        set
-        {
-            overrideColour = true;
-            field = value;
-        }
-    }
+    public Color Colour => CalculateColour(default);
 
     /// <summary>
     ///   Checks if this has a nucleus. Note that this is pretty inefficient as this needs to loop all the
@@ -166,6 +157,12 @@ public class CellTypeEditsFacade : EditsFacadeBase, IReadOnlyCellTypeDefinition,
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
+    }
+
+    internal Color CalculateColour(MorphologySettings morphology)
+    {
+        // Enumerate the pending edits. Count is only an estimate until the history has been replayed.
+        return CellAppearance.Calculate(Organelles.ToArray(), IsBacteria ? morphology : null).Colour;
     }
 
     internal override void OnStartApplyChanges()
@@ -435,17 +432,11 @@ public class CellTypeEditsFacade : EditsFacadeBase, IReadOnlyCellTypeDefinition,
             overrideMembraneRigidity = true;
             newMembraneRigidity = 0;
 
-            // Colour needs to be applied by our caller as well if it is a microbe species
-            Colour = Colors.White;
-
             return true;
         }
 
-        if (actionData is ColourActionData colourActionData)
-        {
-            Colour = colourActionData.NewColour;
+        if (actionData is ColourActionData)
             return true;
-        }
 
         throw new NotSupportedException($"Base cell type facade doesn't know how to handle: {actionData.GetType()}");
     }

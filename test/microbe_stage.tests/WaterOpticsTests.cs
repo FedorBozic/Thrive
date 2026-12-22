@@ -326,6 +326,55 @@ public class WaterOpticsTests
     }
 
     [TestCase]
+    public async Task EditorCellPreviewsExpressionInBothViewsAndRestoresTheInheritedMixture()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        try
+        {
+            var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Test", "single", "cytoplasm", "acetogenesis");
+            var systems = cell.Organelles.Organelles;
+            using var preview = new CellEditorPreview();
+            preview.Initialize(root, () => cell, _ => { });
+            preview.EnsureCreated(true);
+            preview.UpdateLayoutIfNeeded(true);
+
+            Membrane? membrane = null;
+            for (int i = 0; i < 60 && membrane == null; ++i)
+            {
+                preview.ProcessIfVisible(0.05, false);
+                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                membrane = root.FindChild("Membrane", true, false) as Membrane;
+            }
+
+            AssertThat(membrane).IsNotNull();
+            var material = membrane!.MembraneShaderMaterial!;
+            var resting = Membrane.MembraneTintFromSpeciesColour(cell.Colour);
+            foreach (bool wireframe in new[] { false, true })
+            {
+                preview.ProcessIfVisible(0.05, wireframe);
+                AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsEqual(wireframe);
+                AssertThat(material.GetShaderParameter("compactCytoplasm").AsSingle()).IsEqualApprox(0.375f, 0.00001f);
+                preview.PreviewExpression(systems, cell.Morphology, systems[1], 2);
+                preview.ProcessIfVisible(0.05, wireframe);
+                AssertThat(material.GetShaderParameter("compactCytoplasm").AsSingle()).IsEqualApprox(0.75f, 0.00001f);
+                AssertThat(material.GetShaderParameter("tint").AsColor()).IsNotEqual(resting);
+
+                preview.PreviewExpression(systems, cell.Morphology, null, 1);
+                preview.ProcessIfVisible(0.05, wireframe);
+                AssertThat(material.GetShaderParameter("tint").AsColor()).IsEqual(resting);
+                AssertThat(material.GetShaderParameter("restingTint").AsColor()).IsEqual(resting);
+                AssertThat(systems[1].Upgrades).IsNull();
+            }
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
+
+    [TestCase]
     public void WireframeModeSwitchesCellMaterialsWithoutReplacingTextures()
     {
         using var world = ThriveWorld.Create();
@@ -1093,14 +1142,12 @@ public class WaterOpticsTests
     public void VentMatsUseOnlySessileCellsWeightedByLocalGameplayPopulation()
     {
         var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
-        var round = SimulationCacheTestFixtures.CreateMicrobe(3, "Round", "single", "cytoplasm");
-        var rod = SimulationCacheTestFixtures.CreateMicrobe(7, "Rod", "single", "cytoplasm");
+        var round = SimulationCacheTestFixtures.CreateMicrobe(3, "Round", "single", "cytoplasm", "chromatophore");
+        var rod = SimulationCacheTestFixtures.CreateMicrobe(7, "Rod", "single", "cytoplasm", "rusticyanin");
         var swimmer = SimulationCacheTestFixtures.CreateMicrobe(1, "Swimmer", "single", "cytoplasm");
         round.ModifiableBehaviour.Activity = 0;
         rod.ModifiableBehaviour.Activity = Constants.SESSILE_ACTIVITY_THRESHOLD - 1;
         swimmer.ModifiableBehaviour.Activity = Constants.SESSILE_ACTIVITY_THRESHOLD;
-        round.Colour = new Color(0.43f, 0.84f, 0.52f);
-        rod.Colour = new Color(0.96f, 0.49f, 0.24f);
         rod.Morphology = new MorphologySettings(54, 18, -26);
 
         patch.AddSpecies(swimmer, 100000);
@@ -1127,10 +1174,9 @@ public class WaterOpticsTests
     public void VentTowersUseTheResidentMorphologyAndLeaveThePaintedMatUnchanged()
     {
         var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
-        var resident = SimulationCacheTestFixtures.CreateMicrobe(2, "Resident", "single", "cytoplasm");
+        var resident = SimulationCacheTestFixtures.CreateMicrobe(2, "Resident", "single", "cytoplasm", "acetogenesis");
         resident.ModifiableBehaviour.Activity = 0;
         resident.Morphology = new MorphologySettings(54, 18, -26);
-        resident.Colour = new Color(0.91f, 0.24f, 0.13f);
         patch.AddSpecies(resident, 20);
 
         var mats = new VentMicrobialMats(patch);
@@ -1163,11 +1209,10 @@ public class WaterOpticsTests
     public void VentStreamersStayAttachedToResidentBacteria()
     {
         var patch = CreatePatch("aavolcanic_vent", BiomeType.Vents, 1);
-        var settler = SimulationCacheTestFixtures.CreateMicrobe(2, "Settler", "single", "cytoplasm");
+        var settler = SimulationCacheTestFixtures.CreateMicrobe(2, "Settler", "single", "cytoplasm", "chromatophore");
         var swimmer = SimulationCacheTestFixtures.CreateMicrobe(3, "Swimmer", "single", "cytoplasm");
         settler.ModifiableBehaviour.Activity = 0;
         swimmer.ModifiableBehaviour.Activity = Constants.SESSILE_ACTIVITY_THRESHOLD;
-        settler.Colour = new Color(0.16f, 0.9f, 0.52f);
         settler.Morphology = new MorphologySettings(45, 12, -17);
         patch.AddSpecies(settler, 30);
         patch.AddSpecies(swimmer, 100000);

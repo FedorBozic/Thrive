@@ -16,7 +16,6 @@ public interface ICellDefinition : IReadOnlyCellDefinition, ISimulationPhotograp
     public OrganelleLayout<OrganelleTemplate> ModifiableOrganelles { get; }
     public new MembraneType MembraneType { get; set; }
     public new float MembraneRigidity { get; set; }
-    public new Color Colour { get; set; }
     public new bool IsBacteria { get; set; }
 
     public float BaseRotationSpeed { get; set; }

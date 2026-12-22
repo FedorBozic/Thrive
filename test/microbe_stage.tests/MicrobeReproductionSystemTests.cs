@@ -342,7 +342,6 @@ public class MicrobeReproductionSystemTests
         {
             IsBacteria = true,
             MembraneType = simulationParameters.GetMembrane("single"),
-            Colour = new Color(1, 1, 1),
         };
 
         bacterialSpecies.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"),
@@ -359,7 +358,6 @@ public class MicrobeReproductionSystemTests
         {
             IsBacteria = false,
             MembraneType = bacterialSpecies.MembraneType,
-            Colour = bacterialSpecies.Colour,
         };
 
         var organellePlacementWorkMemory1 = new List<Hex>();

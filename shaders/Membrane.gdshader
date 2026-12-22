@@ -22,8 +22,7 @@ uniform vec2 ruptureCenter = vec2(0.0);
 uniform float healthFraction : hint_range(0, 1) = 0.5f;
 uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
-// RGB is reflected light in linear space, W is photosynthetic area / total cell area.
-uniform vec4 cellPigment = vec4(0.0);
+// Keep a reference for damage and signalling flashes in Wireframe Mode.
 uniform vec4 restingTint : source_color = vec4(1.0);
 
 uniform bool opticalSurface = true;
@@ -161,18 +160,6 @@ void fragment(){
     vec4 albedo = texture(albedoTexture, pigmentUV);
     vec4 damaged = texture(damagedTexture, pigmentUV);
     vec3 bodyTint = tint.rgb;
-    float bloom = 0.0;
-    if (cellPigment.w > 0.0) {
-        // Keep damage and signalling flashes visible as the animated tint leaves its resting value.
-        float flash = smoothstep(0.01, 0.45, distance(tint.rgb, restingTint.rgb));
-        bloom = (0.38 + 0.62 * sqrt(cellPigment.w)) * (1.0 - flash);
-        vec3 reflected = cellPigment.rgb;
-        reflected /= max(max(reflected.r, reflected.g), reflected.b);
-        // Emphasise the dominant bands after mixing, as on the photosynthetic organelles.
-        reflected = mix(reflected, reflected * reflected, 0.58);
-        bodyTint = mix(bodyTint, reflected, (0.72 + 0.25 * bloom) * (1.0 - flash));
-    }
-
     vec4 final = ((albedo * healthFraction) +
         (damaged * (1.0f - healthFraction))) * vec4(bodyTint, tint.a);
 
@@ -208,6 +195,7 @@ void fragment(){
             * (1.0 - smoothstep(0.035, 0.13, aa));
         float halo = smoothstep(0.47, 1.0, radius);
         vec3 colour = wireframeTint(bodyTint);
+        float packing = compactCytoplasm * (0.56 + 0.44 * healthFraction);
         float flash = smoothstep(0.01, 0.39, distance(tint.rgb, restingTint.rgb));
         colour = mix(colour, tint.rgb, flash);
         float grain = 0.81 + 0.19 * scaledNormal2.x;
@@ -226,13 +214,18 @@ void fragment(){
             }
             vec2 local = cellPosition + flow + inertia + cytoplasmPhase;
             float points = granules(local * 3.5 + time * vec2(0.07, -0.11), pixel * 3.5);
-            signal += detail * freeSpace * (1.71 * points + 0.08 * dissolveTex.r);
+            signal += detail * freeSpace * (0.12 + 0.88 * packing) * (1.71 * points + 0.08 * dissolveTex.r);
+            if (packing > 0.0) {
+                vec2 body = cellPosition + cytoplasmPhase * vec2(2.71, -1.49) + 0.36 * flow + 0.44 * inertia;
+                vec3 content = packedInterior(body, pixel, radius, vec3(1.0), packing);
+                signal += detail * packing * mix(0.25, 1.0, freeSpace) * (0.08 + 0.68 * content.g);
+            }
         }
         ALBEDO = vec3(0.0);
         SPECULAR = 0.0;
         ROUGHNESS = 1.0;
         EMISSION = colour * signal + mix(colour, vec3(1.0), 0.62) * threads;
-        ALPHA = min(0.97, 0.42 + 0.22 * halo + 0.72 * (signal + threads));
+        ALPHA = min(0.97, 0.16 + 0.45 * packing + 0.22 * halo + 0.72 * (signal + threads));
     } else if (opticalSurface) {
         // Grazing rays travel through more material. Keep fine ripples out of the silhouette.
         float grazing = 1.0f - clamp(dot(adjustedNormals, adjustedView), 0.0f, 1.0f);
@@ -247,7 +240,7 @@ void fragment(){
         ALBEDO *= 1.0f - 0.24f * thickness + 0.35f * grain;
         ALBEDO = mix(ALBEDO, scatter, 0.65f * rim);
         EMISSION = scatter * (0.045f * innerBand + 0.22f * rim * rim) * (1.0f + grain * 0.8f);
-        ALPHA = mix(0.24f, 0.88f, thickness) + 0.11f * rim + 0.14f * innerBand;
+        ALPHA = mix(0.12f, 0.88f, thickness) + 0.11f * rim + 0.14f * innerBand;
         NORMAL_MAP.xy += 0.19f * detail;
         NORMAL_MAP_DEPTH = 0.46f - 0.12f * rim;
         ROUGHNESS = 0.41f - 0.12f * rim + 0.10f * grain + 0.13f * (1.0f - healthFraction);
@@ -265,7 +258,7 @@ void fragment(){
         float pixel = length(fwidth(cellPosition));
         float visibility = cytoplasmStrength * (1.0 - smoothstep(0.11, 0.29, pixel))
             * (1.0 - smoothstep(0.52, 0.81, radius)) * (1.0 - smoothstep(0.28, 0.82, grazing));
-        float packing = max(compactCytoplasm, 0.88 * bloom) * min(1.0, 1.5 * cytoplasmStrength)
+        float packing = compactCytoplasm * min(1.0, 1.5 * cytoplasmStrength)
             * (0.56 + 0.44 * healthFraction)
             * (1.0 - smoothstep(0.20, 0.42, pixel));
         if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0) {
@@ -274,7 +267,8 @@ void fragment(){
             packing *= remaining;
         }
         EMISSION += packing * scatter * smoothstep(0.63, 0.83, radius) * (0.48 + 0.16 * grain);
-        packing *= (1.0 - smoothstep(0.47, 0.67, radius - 0.065 * bloom)) * (1.0 - smoothstep(0.38, 0.86, grazing));
+        packing *= (1.0 - smoothstep(0.47, 0.67, radius - 0.065 * compactCytoplasm))
+            * (1.0 - smoothstep(0.38, 0.86, grazing));
         if (visibility > 0.0 || packing > 0.0) {
             float time = TIME + cytoplasmPhase;
             float freeSpace;
@@ -284,9 +278,9 @@ void fragment(){
             vec2 local = cellPosition + cytoplasmPhase * vec2(2.71, -1.49);
             // Leave a narrow clear zone between the packed material and the reflective edge.
             if (packing > 0.0) {
-                float amount = packing * mix(0.22 + 0.18 * bloom, 1.0, freeSpace);
+                float amount = packing * mix(0.30, 1.0, freeSpace);
                 vec2 body = local + 0.36 * flow + 0.44 * inertia;
-                vec3 content = packedInterior(body, pixel, radius, bodyTint, bloom);
+                vec3 content = packedInterior(body, pixel, radius, bodyTint, compactCytoplasm);
                 ALBEDO = mix(ALBEDO, content, amount);
                 EMISSION += amount * (0.16 * content + 0.009 * scatter);
                 ALPHA += (1.0 - ALPHA) * amount * 0.86;
@@ -302,6 +296,8 @@ void fragment(){
                     ALPHA += (1.0 - ALPHA) * strength * min(1.0, dna.x + 0.3 * dna.z);
                 }
 
+                // The chromosome is present even before the cell invests in other systems.
+                visibility *= 0.12 + 0.88 * compactCytoplasm;
                 vec2 current = (local + flow + 0.74 * inertia) * 5.18;
                 float footprint = pixel * 5.18;
                 float nearLayer = granules(current + TIME * vec2(0.22f, -0.14f), footprint);
@@ -328,6 +324,7 @@ void fragment(){
         }
     } else {
         ALPHA = fresnel(2.0f + clamp(1.5f * wigglyNess, 0.0f, 1.0f), adjustedNormals, adjustedView);
+        ALPHA += (1.0 - ALPHA) * 0.70 * compactCytoplasm;
         ROUGHNESS = 0.5f;
         SPECULAR = 1.0f;
     }

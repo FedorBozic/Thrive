@@ -121,8 +121,7 @@ internal sealed class VentMicrobialMats
 
     internal static Color Pigment(MicrobeSpecies species)
     {
-        var pigment = Photosynthesis.CellPigment(species.Organelles.Organelles);
-        return species.Colour.Lerp(new Color(pigment.X, pigment.Y, pigment.Z), pigment.W * 0.8f);
+        return species.Colour;
     }
 
     internal Random GardenRandom(long site)

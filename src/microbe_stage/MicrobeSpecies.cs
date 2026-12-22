@@ -55,7 +55,6 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             CompactColony = microbe.CompactColony;
         }
 
-        SpeciesColour = withCellDefinition.Colour;
         IsBacteria = withCellDefinition.IsBacteria;
     }
 
@@ -129,11 +128,10 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public OrganelleLayout<OrganelleTemplate> ModifiableOrganelles => Organelles;
 
-    public Color Colour
-    {
-        get => SpeciesColour;
-        set => SpeciesColour = value;
-    }
+    public override Color SpeciesColour =>
+        CellAppearance.Calculate(Organelles.Organelles, IsBacteria ? Morphology : null).Colour;
+
+    public Color Colour => SpeciesColour;
 
     // Even though these properties say "base", it includes the specialized organelle factors.
     // Base refers here to the fact that these are the values when a cell is freshly spawned and has no

@@ -289,7 +289,6 @@ public class MicrobeDeathSystemTests
         {
             IsBacteria = false,
             MembraneType = parameters.GetMembrane("single"),
-            Colour = Colors.White,
         };
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("mitochondrion"),
             new Hex(0, 0), 0));
@@ -399,7 +398,6 @@ public class MicrobeDeathSystemTests
         {
             IsBacteria = true,
             MembraneType = simulationParameters.GetMembrane("single"),
-            Colour = Colors.White,
         };
         species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"),
             new Hex(0, 0), 0));
@@ -493,7 +491,6 @@ public class MicrobeDeathSystemTests
         {
             IsBacteria = true,
             MembraneType = simulationParameters.GetMembrane("single"),
-            Colour = Colors.White,
         };
         species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"),
             new Hex(0, 0), 0));
@@ -544,7 +541,6 @@ public class MicrobeDeathSystemTests
         {
             IsBacteria = true,
             MembraneType = simulationParameters.GetMembrane("single"),
-            Colour = Colors.White,
         };
         species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"),
             new Hex(0, 0), 0));

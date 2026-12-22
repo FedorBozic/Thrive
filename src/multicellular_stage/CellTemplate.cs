@@ -66,13 +66,9 @@ public class CellTemplate : IPositionedCell, ICloneable, IReadOnlyHexWithData<IR
         set => ModifiableCellType.MembraneRigidity = value;
     }
 
-    public Color Colour
-    {
-        get => IsCavity ?
-            ModifiableCellType.Colour.Darkened(Constants.CAVITY_CELL_COLOUR_DARKENING) :
-            ModifiableCellType.Colour;
-        set => ModifiableCellType.Colour = value;
-    }
+    public Color Colour => IsCavity ?
+        ModifiableCellType.Colour.Darkened(Constants.CAVITY_CELL_COLOUR_DARKENING) :
+        ModifiableCellType.Colour;
 
     public bool IsBacteria { get => ModifiableCellType.IsBacteria; set => ModifiableCellType.IsBacteria = value; }
 

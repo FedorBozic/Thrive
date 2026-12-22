@@ -17,6 +17,38 @@ system must not enlarge the cell as a side effect.
   Rupture leaves a fading husk, escaping material and physical organelles that can be scavenged.
   Account for this material alongside [organic recycling](population_and_ecology.md).
 
+## Cell appearance
+
+**After `401e01f0c9`.** [CellAppearance](../../../src/microbe_stage/CellAppearance.cs) mixes colours by
+the cytoplasmic space each installed system demands, including inherited expression. Most systems
+use the colour on their card. Light harvesters use the reflected bands of their selected pigment,
+normalised to the strongest band. Pigment upgrades therefore change the mixture even in darkness.
+The palette and optical weights are visual choices. Changing yield, available substrates or
+illumination does not change the amount of installed machinery.
+
+The pale blue cytoplasm anchor contributes one quarter as much tint per unit as other systems.
+Its basal 20% of volume is clear. The cloudy texture fills the remaining space in proportion to
+demand, saturating at 100% total load. At reference volume, acetogenesis raises total use to 50%
+and doubling its expression raises it to 80%. Increasing cell volume dilutes the same investment.
+Placed structures in nucleated prototypes use expressed hex area instead. Temporary copies during
+division contribute neither tint nor cloudiness.
+
+The editor previews expression during a drag. Saved manual colours and old colour actions no longer
+override the layout. Auto-Evo skips the former RGB draws to preserve seeded outcomes. Wild individuals
+retain [small hue shifts](population_and_ecology.md#visible-variation-within-a-clade). Wireframe Mode
+keeps the cool outline, DNA and organelle contours visible through the same moving clusters.
+
+The Godot 4.8 comparison in `reports/lab/cell-pigmentation/` shows eight equal-volume cells in
+epipelagic daylight and dark vent water. The three-pathway cell combines acetogenesis, nitrogenase
+and rusticyanin at 96% total load. The three thylakoid cells differ only in pigment at 68% load.
+Wireframe Mode makes warm mixtures harder to distinguish. `PhotosynthesisTests` covers the mixture
+and dilution. `WaterOpticsTests` checks the expression preview and restoration in both views.
+
+All 44 biological snapshots matched the pre-change build over ten 50 Myr intervals, including
+generation zero. The [comparison](../verification.md#biological-comparison) used NoThermosynthesis
+101 with phototrophy disabled, PondOrigin 2404 and SunlitOrigin 101 and 51015 with phototrophy enabled.
+How well can players distinguish closely related mixtures when zoomed out in a crowded vent patch?
+
 ## Organelle acquisition
 
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**

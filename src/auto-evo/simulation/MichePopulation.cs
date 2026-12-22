@@ -573,7 +573,6 @@ public static class MichePopulation
 
             cell.OnEdited();
             MutationLogicFunctions.NameNewSpecies(random, cell, parent);
-            MutationLogicFunctions.ColourNewMicrobeSpecies(random, cell, parent);
             results.AddPossibleMutation(cell, new KeyValuePair<Patch, double>(patch, support), addType, parent, true);
             memory.Founders.Add(cell);
             memory.Species.Add(cell);

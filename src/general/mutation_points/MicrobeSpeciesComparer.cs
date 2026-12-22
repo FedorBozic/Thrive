@@ -104,22 +104,16 @@ public class MicrobeSpeciesComparer
             SpeciesComparer.GetRequiredMutationPoints(speciesA, speciesB, maxSingleActionCost, costMultiplier);
 
         // Microbe species specific costs
-        // Colour comparison would be a double cost here, so avoid it
-        cost += CompareCellType(speciesA, speciesB, false, maxSingleActionCost, costMultiplier);
+        cost += CompareCellType(speciesA, speciesB, maxSingleActionCost, costMultiplier);
         if (speciesA.Morphology != speciesB.Morphology && speciesB.IsBacteria)
             cost += speciesA.Morphology.MutationCostTo(speciesB.Morphology) * costMultiplier;
 
         return cost;
     }
 
-    public double CompareCellType(IReadOnlyCellDefinition cellTypeA, IReadOnlyCellDefinition cellTypeB, bool colour,
+    public double CompareCellType(IReadOnlyCellDefinition cellTypeA, IReadOnlyCellDefinition cellTypeB,
         double maxSingleActionCost, double costMultiplier = 1)
     {
-        if (colour)
-        {
-            // TODO: calculate colour cost once that costs something
-        }
-
         double cost = 0;
 
         // First, check the changed easy properties

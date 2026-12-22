@@ -101,6 +101,8 @@ public class MulticellularSpecies : Species, IReadOnlyMulticellularSpecies, ISim
 
     public IReadOnlyList<IReadOnlyCellTypeDefinition> CellTypes => ModifiableCellTypes;
 
+    public override Color SpeciesColour => CellTypes.Count > 0 ? CellTypes[0].Colour : Colors.White;
+
     public MulticellularReproductionMethod ReproductionMethod { get; set; }
 
     public CellType? ModifiableSporeCellType { get; set; }

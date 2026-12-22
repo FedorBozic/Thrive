@@ -64,7 +64,6 @@ public class MicrobeGrowthCompoundsMatchCalculation
         var species = new MicrobeSpecies(1, "Test", "microbe")
         {
             MembraneType = simulationParameters.GetMembrane("single"),
-            Colour = new Color(1, 1, 1),
         };
 
         var work1 = new List<Hex>();

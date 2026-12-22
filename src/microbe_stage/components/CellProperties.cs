@@ -712,6 +712,17 @@ public static class CellPropertiesHelpers
         return cellProperties.UnadjustedRadius / hexCount;
     }
 
+    internal static Color VariedColour(Color colour, uint sample)
+    {
+        // Half the visible variants also shift hue. Preserve saturation, brightness and transparency.
+        if ((sample & 0x01000000) == 0)
+            return colour;
+
+        colour.ToHsv(out float hue, out float saturation, out float brightness);
+        hue += SignedOffset(sample >> 24, 3, 12) / 360;
+        return Color.FromHsv(hue - MathF.Floor(hue), saturation, brightness, colour.A);
+    }
+
     private static uint WithCurrentForm(uint sample, MicrobeSpecies species)
     {
         // Keep the upper three bytes for size, shape and hue.
@@ -724,17 +735,6 @@ public static class CellPropertiesHelpers
     {
         float amount = minimum + (maximum - minimum) * (bits & 127) / 127;
         return (bits & 128) == 0 ? amount : -amount;
-    }
-
-    private static Color VariedColour(Color colour, uint sample)
-    {
-        // Half the visible variants also shift hue. Preserve saturation, brightness and transparency.
-        if ((sample & 0x01000000) == 0)
-            return colour;
-
-        colour.ToHsv(out float hue, out float saturation, out float brightness);
-        hue += SignedOffset(sample >> 24, 3, 28) / 360;
-        return Color.FromHsv(hue - MathF.Floor(hue), saturation, brightness, colour.A);
     }
 
     /// <summary>

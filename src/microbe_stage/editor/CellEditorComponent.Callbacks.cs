@@ -219,7 +219,6 @@ public partial class CellEditorComponent
         Rigidity = 0;
         morphology = default;
         UpdateBacterialGeometry();
-        Colour = Colors.White;
 
         if (!IsMulticellularEditor)
         {
@@ -238,7 +237,6 @@ public partial class CellEditorComponent
         Rigidity = data.OldMembraneRigidity;
         morphology = data.OldMorphology;
         UpdateBacterialGeometry();
-        Colour = data.OldMembraneColour;
 
         foreach (var organelle in data.OldEditedMicrobeOrganelles)
         {
@@ -336,18 +334,15 @@ public partial class CellEditorComponent
         OnRigidityChanged();
     }
 
+    // Older editor saves can reference these callbacks in their undo history. The layout now owns colour.
     [ArchiveAllowedMethod]
     private void DoColourChangeAction(ColourActionData data)
     {
-        Colour = data.NewColour;
-        OnColourChanged();
     }
 
     [ArchiveAllowedMethod]
     private void UndoColourChangeAction(ColourActionData data)
     {
-        Colour = data.PreviousColour;
-        OnColourChanged();
     }
 
     [ArchiveAllowedMethod]

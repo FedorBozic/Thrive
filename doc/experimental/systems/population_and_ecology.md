@@ -39,7 +39,8 @@ motivate allowing rods more variation in length than in width.
 Stretching one axis and compressing the other by reciprocal factors keeps the projected
 area fixed during the shape change. The combined effects can make a cell look up to 54%
 longer than the clade reference. Bacterial colonies stay within 3% to keep joints aligned.
-Half of the variants also shift hue by 3–28 degrees while keeping saturation and brightness.
+Half of the variants shift the [system-derived hue](cellular_biology.md#cell-appearance) by 3–12 degrees
+while keeping saturation and brightness.
 The controlled cell, editor previews and multicellular cell types keep their reference form.
 
 The world seed and a separate birth counter determine the sample. Saves retain the counter

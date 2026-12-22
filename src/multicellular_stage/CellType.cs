@@ -40,7 +40,6 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
         }
 
         MembraneRigidity = microbeSpecies.MembraneRigidity;
-        Colour = microbeSpecies.SpeciesColour;
         IsBacteria = microbeSpecies.IsBacteria;
         CanEngulf = microbeSpecies.CanEngulf;
         CellTypeName = Localization.Translate("STEM_CELL_NAME");
@@ -72,7 +71,8 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
 
     public MembraneType MembraneType { get; set; }
     public float MembraneRigidity { get; set; }
-    public Color Colour { get; set; }
+    public Color Colour => CellAppearance.Calculate(ModifiableOrganelles.Organelles,
+        IsBacteria ? default(MorphologySettings) : null).Colour;
     public bool IsBacteria { get; set; }
     public float BaseRotationSpeed { get; set; }
     public bool CanEngulf { get; private set; }
@@ -110,7 +110,7 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
         result.CellTypeName = reader.ReadString() ?? throw new NullArchiveObjectException();
         result.MPCost = reader.ReadInt32();
         result.MembraneRigidity = reader.ReadFloat();
-        result.Colour = reader.ReadColor();
+        _ = reader.ReadColor(); // Legacy colour slot
         result.IsBacteria = reader.ReadBool();
         result.BaseRotationSpeed = reader.ReadFloat();
 
@@ -333,7 +333,6 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
 
         // Update membrane
         MembraneType = otherType.MembraneType;
-        Colour = otherType.Colour;
         MembraneRigidity = otherType.MembraneRigidity;
 
         CellTypeSpecializationBonus = otherType.CellTypeSpecializationBonus;
@@ -370,7 +369,6 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
             CellTypeName = CellTypeName,
             MPCost = MPCost,
             MembraneRigidity = MembraneRigidity,
-            Colour = Colour,
             IsBacteria = IsBacteria,
             CellTypeSpecializationBonus = CellTypeSpecializationBonus,
         };

@@ -100,7 +100,7 @@ public static class CommonMutationFunctions
             mutated = mutation.Species as MicrobeSpecies ?? throw new InvalidOperationException();
             mp = mutation.MP;
 
-            MutationLogicFunctions.ColourNewMicrobeSpecies(random, mutated);
+            MutationLogicFunctions.SkipLegacyColourRolls(random);
         }
 
         mutated.ModifiableTolerances.CopyFrom(forPatch.GenerateTolerancesForMicrobe(mutated.Organelles,

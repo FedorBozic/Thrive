@@ -24,6 +24,8 @@ public class MacroscopicSpecies : Species, IReadOnlyMacroscopicSpecies
 
     public IReadOnlyList<IReadOnlyCellTypeDefinition> CellTypes => ModifiableCellTypes;
 
+    public override Color SpeciesColour => CellTypes.Count > 0 ? CellTypes[0].Colour : Colors.White;
+
     /// <summary>
     ///   The scale in meters of the species
     /// </summary>

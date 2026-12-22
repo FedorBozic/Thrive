@@ -30,6 +30,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName filamentBendParameter = new("filamentBend");
     private readonly StringName nucleoidParameter = new("nucleoidFrame");
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
+    private readonly StringName restingTintParameter = new("restingTint");
     private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
     [Export]
@@ -401,13 +402,6 @@ public partial class Membrane : MeshInstance3D
         MembraneShaderMaterial.SetShaderParameter("ruptureCenter", membraneData.AverageVertex);
     }
 
-    public void SetCytoplasmLoad(float load)
-    {
-        // Leave a background of unresolved macromolecules even in a sparsely equipped bacterium.
-        float packing = 0.68f + 0.32f * MathUtils.SmoothStep(Math.Min(load, 1));
-        MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, packing);
-    }
-
     public void ClearOrganelleMotion()
     {
         fluidInteriors?.Clear();
@@ -468,6 +462,19 @@ public partial class Membrane : MeshInstance3D
         return default;
     }
 
+    internal void SetAppearance(Color colour, float packing, ref ColourAnimation animation)
+    {
+        var tint = MembraneTintFromSpeciesColour(colour);
+        if (animation.DefaultColour != tint)
+        {
+            animation.DefaultColour = tint;
+            animation.UpdateAnimationForNewDefaultColour();
+        }
+
+        MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, packing);
+        MembraneShaderMaterial.SetShaderParameter(restingTintParameter, tint);
+    }
+
     internal void UpdateCytoplasmSpill(float progress, Dictionary<PlacedOrganelle, Node3D>? visuals,
         StringName dissolve, OrganelleRelease? release)
     {
@@ -525,6 +532,7 @@ public partial class Membrane : MeshInstance3D
             filamentBendParameter.Dispose();
             nucleoidParameter.Dispose();
             compactCytoplasmParameter.Dispose();
+            restingTintParameter.Dispose();
             cytoplasmMotionParameter.Dispose();
         }
 
@@ -682,12 +690,7 @@ public partial class Membrane : MeshInstance3D
         Mesh = membraneData.GeneratedMesh;
         MaterialOverride = MembraneShaderMaterial;
 
-        // Fade out the packed interior as the cell grows and individual organelles take over.
         float radius = membraneData.Radius;
-        float packing = membraneData.IsBacteria ?
-            1 - MathUtils.SmoothStep((radius - 3.4f) / 3.0f) :
-            0.45f * (1 - MathUtils.SmoothStep((radius - 2.0f) / 2.0f));
-        MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, packing);
 
         // The DNA follows the long axis in the unbent membrane. A zero axis disables it for eukaryotes.
         var nucleoid = Vector4.Zero;
@@ -699,7 +702,7 @@ public partial class Membrane : MeshInstance3D
             nucleoid = new Vector4(centre.X, centre.Y, axis.X * length, axis.Z * length);
         }
 
-        MembraneShaderMaterial.SetShaderParameter(nucleoidParameter, nucleoid);
+        MembraneShaderMaterial!.SetShaderParameter(nucleoidParameter, nucleoid);
 
         engulfAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         engulfAnimationMeshInstance.MaterialOverride = EngulfShaderMaterial;

@@ -225,34 +225,6 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
         // TODO: update species member component if species changed?
     }
 
-    /// <summary>
-    ///   Applies just a colour value as the species colour to a microbe
-    /// </summary>
-    /// <param name="microbe">Microbe entity</param>
-    /// <param name="colour">Colour to apply to it (overrides any previously applied species colour)</param>
-    public void ApplyMicrobeColour(Entity microbe, Color colour)
-    {
-        if (!microbe.IsAliveAndHas<CellProperties>())
-        {
-            GD.PrintErr("Can't apply new rigidity to visualization entity as it is missing a component");
-            return;
-        }
-
-        ref var cellProperties = ref microbe.Get<CellProperties>();
-
-        // Reset the initially used colour
-        cellProperties.Colour = colour;
-
-        // Reset the colour used when updating (should be fine to cancel the animation here)
-        ref var colourComponent = ref microbe.Get<ColourAnimation>();
-        colourComponent.DefaultColour = Membrane.MembraneTintFromSpeciesColour(colour);
-        colourComponent.ResetColour();
-
-        // We have to update all organelle visuals to get them to apply the new colour
-        ref var organelleContainer = ref microbe.Get<OrganelleContainer>();
-        organelleContainer.OrganelleVisualsCreated = false;
-    }
-
     public void ApplyMicrobeMorphology(Entity microbe, MorphologySettings morphology)
     {
         ref var properties = ref microbe.Get<CellProperties>();

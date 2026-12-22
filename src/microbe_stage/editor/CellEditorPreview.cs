@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Arch.Core;
+using Arch.Core.Extensions;
+using Components;
 using Godot;
 
 /// <summary>
@@ -144,15 +147,19 @@ public sealed class CellEditorPreview : IDisposable
             previewSimulation!.ApplyMicrobeRigidity(previewMicrobe, previewMicrobeSpecies.MembraneRigidity);
     }
 
-    public void ApplyColour(Color value)
+    public void PreviewExpression(IReadOnlyList<OrganelleTemplate> systems, MorphologySettings morphology,
+        OrganelleTemplate? preview, float level)
     {
-        if (previewMicrobeSpecies == null)
+        if (!previewMicrobe.IsAliveAndNotNull())
             return;
 
-        previewMicrobeSpecies.SpeciesColour = value;
+        var membrane = previewMicrobe.Get<CellProperties>().CreatedMembrane;
+        if (membrane == null)
+            return;
 
-        if (previewMicrobe.IsAliveAndNotNull())
-            previewSimulation!.ApplyMicrobeColour(previewMicrobe, previewMicrobeSpecies.SpeciesColour);
+        // The budget rings also preview the requested investment without changing the inherited layout.
+        var appearance = CellAppearance.Calculate(systems, morphology, preview, level);
+        membrane.SetAppearance(appearance.Colour, appearance.Packing, ref previewMicrobe.Get<ColourAnimation>());
     }
 
     public void ApplyMembrane(MembraneType membrane)

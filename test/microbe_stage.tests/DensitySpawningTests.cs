@@ -147,10 +147,9 @@ public class DensitySpawningTests
         var species = new MicrobeSpecies(2, "Test", "resident");
         GameWorld.SetInitialSpeciesProperties(species, new(), new());
         var shape = new MorphologySettings(45, 12, 0);
-        var colour = new Color(0.8f, 0.2f, 0.3f, 0.7f);
         species.Morphology = shape;
-        species.Colour = colour;
         species.OnEdited();
+        var colour = species.Colour;
 
         SpawnHelpers.SpawnMicrobe(world, environment, species, Vector3.Zero, false, GameteType.All);
         for (int i = 0; i < 64; ++i)
@@ -208,7 +207,6 @@ public class DensitySpawningTests
     {
         var species = new MicrobeSpecies(2, "Test", "rod");
         GameWorld.SetInitialSpeciesProperties(species, new(), new());
-        species.Colour = Color.FromHsv(0.998f, 0.6f, 0.9f, 0.7f);
         var cell = new CellProperties(species) { Morphology = new MorphologySettings(80, 0, 0) };
         int variants = 0;
         for (uint roll = 0; roll < 256; ++roll)
@@ -226,7 +224,10 @@ public class DensitySpawningTests
         AssertThat(vertical.Z / vertical.X).IsEqualApprox(1.30f, 0.00001f);
         AssertThat(vertical.Z * vertical.X).IsEqualApprox(1.35f * 1.35f, 0.00001f);
         AssertThat(cell.Colour.A).IsEqual(species.Colour.A);
-        AssertThat(cell.Colour.H).IsEqualApprox(0.998f + 28.0f / 360 - 1, 0.0001f);
+        AssertThat(cell.Colour.H).IsEqualApprox(species.Colour.H + 12.0f / 360, 0.0001f);
+        var nearRed = Color.FromHsv(0.998f, 0.6f, 0.9f);
+        AssertThat(CellPropertiesHelpers.VariedColour(nearRed, cell.AppearanceSample).H)
+            .IsEqualApprox(0.998f + 12.0f / 360 - 1, 0.0001f);
 
         cell.Morphology = new MorphologySettings(-80, 0, 0);
         AssertThat(cell.GetVisualScale().X / Constants.BACTERIA_CELL_SCALE).IsEqual(vertical.Z);
@@ -235,11 +236,13 @@ public class DensitySpawningTests
         AssertThat(cell.GetVisualScale().X / Constants.BACTERIA_CELL_SCALE).IsLess(1.03f);
 
         species.ColonySize = 1;
-        species.Colour = Color.FromHsv(0.002f, 0.6f, 0.9f, 0.7f);
         cell.ApplyAppearanceSample(species, 0xFF00FF00);
         var smallest = cell.GetVisualScale() / Constants.BACTERIA_CELL_SCALE;
         AssertThat(smallest.IsEqualApprox(Vector3.One * 0.65f)).IsTrue();
-        AssertThat(cell.Colour.H).IsEqualApprox(1 + 0.002f - 28.0f / 360, 0.0001f);
+        AssertThat(cell.Colour.H).IsEqualApprox(species.Colour.H - 12.0f / 360, 0.0001f);
+        nearRed = Color.FromHsv(0.002f, 0.6f, 0.9f);
+        AssertThat(CellPropertiesHelpers.VariedColour(nearRed, cell.AppearanceSample).H)
+            .IsEqualApprox(1 + 0.002f - 12.0f / 360, 0.0001f);
         cell.ApplyAppearanceSample(species, 0x00008000);
         AssertThat(cell.GetVisualScale().X / Constants.BACTERIA_CELL_SCALE).IsEqualApprox(0.90f, 0.00001f);
         cell.ApplyAppearanceSample(species, 0);

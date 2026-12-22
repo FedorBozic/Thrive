@@ -446,22 +446,8 @@ public class ModifyExistingSpecies : IRunStep
                                 hexTemporaryMemory1, hexTemporaryMemory2, hexTemporaryMemory3);
                         }
 
-                        // Only apply a new name and colour to results that are actually kept
+                        // Only apply a new name to results that are actually kept
                         MutationLogicFunctions.NameNewSpecies(random, mutation.MutatedSpecies, mutation.ParentSpecies);
-
-                        if (mutation.MutatedSpecies is MicrobeSpecies microbeSpecies &&
-                            mutation.ParentSpecies is MicrobeSpecies parentMicrobeSpecies)
-                        {
-                            MutationLogicFunctions.ColourNewMicrobeSpecies(random, microbeSpecies,
-                                parentMicrobeSpecies);
-                        }
-
-                        if (mutation.MutatedSpecies is MulticellularSpecies multicellularSpecies &&
-                            mutation.ParentSpecies is MulticellularSpecies parentMulticellularSpecies)
-                        {
-                            MutationLogicFunctions.ColourNewMulticellularSpecies(random, multicellularSpecies,
-                                parentMulticellularSpecies);
-                        }
 
                         results.AddPossibleMutation(mutation.MutatedSpecies,
                             new KeyValuePair<Patch, double>(patch, newPopulation), mutation.AddType,
@@ -901,7 +887,6 @@ public class ModifyExistingSpecies : IRunStep
             var parent = (MicrobeSpecies)proposal.ParentSpecies;
             cell.OnEdited();
             MutationLogicFunctions.NameNewSpecies(random, cell, parent);
-            MutationLogicFunctions.ColourNewMicrobeSpecies(random, cell, parent);
             results.AddPossibleMutation(cell, new KeyValuePair<Patch, double>(patch, minoritySupport),
                 proposal.AddType, parent, true);
             if (trace != null)

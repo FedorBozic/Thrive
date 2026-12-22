@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using GdUnit4;
-using Godot;
 using Saving.Serializers;
 using SharedBase.Archive;
 using static GdUnit4.Assertions;
@@ -25,7 +24,6 @@ public class MicrobeSpeciesTests
             IsBacteria = true,
             MembraneType = SimulationParameters.Instance.GetMembrane("double"),
             MembraneRigidity = 0.125f,
-            SpeciesColour = new Color(1, 1, 0, 1),
             Population = 120,
             Generation = 2,
         };
@@ -55,7 +53,6 @@ public class MicrobeSpeciesTests
             IsBacteria = true,
             MembraneType = SimulationParameters.Instance.GetMembrane("single"),
             MembraneRigidity = 0,
-            SpeciesColour = new Color(0, 1, 0, 1),
             Population = 1044,
         };
 
@@ -284,8 +281,8 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void DeserializedHashIsConsistent()
     {
-        const ulong desiredHash = 5200147138365025639;
-        const ulong wantedHexesHash = 2043672795574332397;
+        const ulong desiredHash = 5195701265905038034;
+        const ulong wantedHexesHash = 2048259409817482328;
 
         AssertThat(desiredHash).IsNotEqual(wantedHexesHash);
 
@@ -319,8 +316,8 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void SpecificSpeciesHashIsConsistent()
     {
-        const ulong desiredHash1 = 5200147138365025639;
-        const ulong desiredHash2 = 3786447046140225937;
+        const ulong desiredHash1 = 5195701265905038034;
+        const ulong desiredHash2 = 3818464379512203232;
 
         var memoryStream = new MemoryStream();
         var writer = new SArchiveMemoryWriter(memoryStream, archiveManager);

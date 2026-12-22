@@ -58,14 +58,9 @@ public class MicrobeEditsFacade : SpeciesEditsFacade, IReadOnlyMicrobeSpecies,
         }
     }
 
-    public Color Colour
-    {
-        get
-        {
-            ResolveDataIfDirty();
-            return SpeciesColour;
-        }
-    }
+    public override Color SpeciesColour => organelleEditsFacade.CalculateColour(Morphology);
+
+    public Color Colour => SpeciesColour;
 
     /// <summary>
     ///   Note that this is a very inefficient check
@@ -148,7 +143,6 @@ public class MicrobeEditsFacade : SpeciesEditsFacade, IReadOnlyMicrobeSpecies,
         result.IsBacteria = IsBacteria;
         result.MembraneType = MembraneType;
         result.MembraneRigidity = MembraneRigidity;
-        result.Colour = SpeciesColour;
         result.Morphology = morphology ?? result.Morphology;
 
         CopyBaseEdits(result);
@@ -172,21 +166,10 @@ public class MicrobeEditsFacade : SpeciesEditsFacade, IReadOnlyMicrobeSpecies,
         }
 
         if (actionData is NewMicrobeActionData)
-        {
             morphology = default(MorphologySettings);
 
-            // We separately apply just the colour change portion, the internal facade does everything else
-            SetNewColour(Colors.White);
-        }
-
-        // Forward some actions to the base
-        if (actionData is BehaviourActionData or ToleranceActionData)
-        {
+        if (actionData is BehaviourActionData or ToleranceActionData or ColourActionData)
             return base.ApplyAction(actionData);
-        }
-
-        if (actionData is ColourActionData)
-            base.ApplyAction(actionData);
 
         // And everything else should be handled by the organelle facade
         return organelleEditsFacade.ApplyAction(actionData);

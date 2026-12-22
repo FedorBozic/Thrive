@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using Godot;
-using Systems;
 
 /// <summary>
 ///   A three-band light budget in red, green, blue order. Sunlight already tracks intensity,
@@ -74,37 +72,18 @@ public static class Photosynthesis
     }
 
     /// <summary>
-    ///   Average reflected light over photosynthetic hexes. W is their fraction of the whole cell.
-    ///   Use the same area weighting as plankton blooms, independent of current light or process speed.
+    ///   Use the selected reaction's reflected bands even in darkness. Non-pigmented systems use
+    ///   their visual identity from the editor and its capacity charts.
     /// </summary>
-    internal static Vector4 CellPigment(IReadOnlyList<IReadOnlyPositionedOrganelle> organelles)
+    internal static Color SystemColour(IReadOnlyPositionedOrganelle organelle)
     {
-        float area = 0;
-        float pigmentedArea = 0;
-        var reflected = Vector3.Zero;
-        for (int i = 0; i < organelles.Count; ++i)
-        {
-            var organelle = organelles[i];
+        var pigment = GetPigment(organelle);
+        if (pigment == Pigment.None)
+            return organelle.Definition.IconTint;
 
-            // Temporary copies during reproduction should not change the parent's colour.
-            if (organelle is PlacedOrganelle { IsDuplicate: true })
-                continue;
-
-            float size = organelle.Definition.HexCount;
-            area += size;
-            var pigment = GetPigment(organelle);
-            if (pigment == Pigment.None)
-                continue;
-
-            reflected += (Vector3.One - Absorption(pigment)) * size;
-            pigmentedArea += size;
-        }
-
-        if (pigmentedArea == 0)
-            return default;
-
-        var colour = reflected / pigmentedArea;
-        return new Vector4(colour.X, colour.Y, colour.Z, pigmentedArea / area);
+        var reflected = Vector3.One - Absorption(pigment);
+        reflected /= Math.Max(0.001f, Math.Max(reflected.X, Math.Max(reflected.Y, reflected.Z)));
+        return new Color(reflected.X, reflected.Y, reflected.Z);
     }
 
     /// <summary>
@@ -175,7 +154,10 @@ public static class Photosynthesis
 
     private static Pigment GetPigment(IReadOnlyPositionedOrganelle organelle)
     {
-        foreach (var process in ProcessSystem.GetOrganelleProcesses(organelle))
+        // Only a recipe override can change a pigment. Avoid generating scaled reaction lists for rendering.
+        var definition = organelle.Definition;
+        var processes = organelle.Upgrades is { } upgrades ? definition.GetUpgradeProcesses(upgrades) : null;
+        foreach (var process in processes ?? definition.RunnableProcesses)
         {
             if (process.Process.Pigment != Pigment.None)
                 return process.Process.Pigment;

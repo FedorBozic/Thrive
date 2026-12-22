@@ -41,7 +41,7 @@ public partial class MetaballTest : Node
                     break;
                 case DisplayLayout.Simple:
                 {
-                    var cellType = CreateDummyCellType(Colors.Azure);
+                    var cellType = CreateDummyCellType("cytoplasm");
                     var root = new MacroscopicMetaball(cellType)
                     {
                         ModifiableParent = null,
@@ -62,8 +62,8 @@ public partial class MetaballTest : Node
 
                 case DisplayLayout.PerformanceTest:
                 {
-                    var cellType1 = CreateDummyCellType(Colors.Azure);
-                    var cellType2 = CreateDummyCellType(Colors.Chocolate);
+                    var cellType1 = CreateDummyCellType("cytoplasm");
+                    var cellType2 = CreateDummyCellType("rusticyanin");
 
                     var root = new MacroscopicMetaball(cellType1)
                     {
@@ -106,15 +106,14 @@ public partial class MetaballTest : Node
         }
     }
 
-    private CellType CreateDummyCellType(Color colour)
+    private CellType CreateDummyCellType(string organelle)
     {
         var simulationParameters = SimulationParameters.Instance;
 
         return new CellType(simulationParameters.GetMembrane("single"))
         {
-            Colour = colour,
             ModifiableOrganelles =
-                { new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"), new Hex(0, 0), 0) },
+                { new OrganelleTemplate(simulationParameters.GetOrganelleType(organelle), new Hex(0, 0), 0) },
         };
     }
 }

@@ -6,9 +6,6 @@ using Godot;
 /// </summary>
 public abstract class SpeciesEditsFacade : EditsFacadeBase, IReadOnlySpecies
 {
-    protected bool overrideColour;
-    protected Color newColour;
-
     private readonly IReadOnlySpecies baseSpecies;
 
     private BehaviourDictionary? newBehaviour;
@@ -22,14 +19,7 @@ public abstract class SpeciesEditsFacade : EditsFacadeBase, IReadOnlySpecies
         this.baseSpecies = baseSpecies;
     }
 
-    public Color SpeciesColour
-    {
-        get
-        {
-            ResolveDataIfDirty();
-            return overrideColour ? newColour : baseSpecies.SpeciesColour;
-        }
-    }
+    public virtual Color SpeciesColour => baseSpecies.SpeciesColour;
 
     public IReadOnlyBehaviourDictionary Behaviour
     {
@@ -89,11 +79,9 @@ public abstract class SpeciesEditsFacade : EditsFacadeBase, IReadOnlySpecies
             return true;
         }
 
-        if (actionData is ColourActionData colourActionData)
-        {
-            SetNewColour(colourActionData.NewColour);
+        // An undo history from before colours were derived can still contain these actions.
+        if (actionData is ColourActionData)
             return true;
-        }
 
         throw new NotSupportedException($"Base species facade doesn't know how to handle: {actionData.GetType()}");
     }
@@ -105,13 +93,6 @@ public abstract class SpeciesEditsFacade : EditsFacadeBase, IReadOnlySpecies
     {
         overrideBehaviour = false;
         overrideTolerances = false;
-        overrideColour = false;
-    }
-
-    protected void SetNewColour(Color color)
-    {
-        overrideColour = true;
-        newColour = color;
     }
 
     protected void CopyBaseEdits(Species target)

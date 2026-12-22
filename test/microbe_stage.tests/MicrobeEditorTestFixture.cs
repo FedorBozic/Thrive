@@ -58,8 +58,6 @@ public sealed class MicrobeEditorTestFixture : IDisposable
         typeof(CellEditorComponent).GetProperty(nameof(CellEditorComponent.Membrane))!
             .SetValue(editor, SimulationParameters.Instance.GetMembrane("single"));
 
-        editor.Colour = Colors.White;
-
         // Normally set in _Ready, which isn't ran as the editor isn't added to the scene tree
         foreach (var definition in new[] { "nucleus", "bindingAgent", "cytoplasm" })
         {

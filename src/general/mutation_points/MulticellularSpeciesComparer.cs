@@ -92,7 +92,7 @@ public class MulticellularSpeciesComparer
                 original = newCellTypes.FirstOrDefault(c => !ReferenceEquals(c, temp)) ?? newCellType;
             }
 
-            cost += typeComparer.CompareCellType(original, newCellType, true, maxSingleActionCost, costMultiplier);
+            cost += typeComparer.CompareCellType(original, newCellType, maxSingleActionCost, costMultiplier);
         }
 
         // We don't need to process removed cell types as they are free to remove

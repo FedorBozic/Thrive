@@ -74,7 +74,7 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
     /// </summary>
     public int AutoEvoAttemptCache { get; private set; }
 
-    public Color SpeciesColour { get; set; } = new(1, 1, 1);
+    public abstract Color SpeciesColour { get; }
 
     /// <summary>
     ///   The colour value for GUI Components that want to show this species' colour.
@@ -307,8 +307,6 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
         foreach (var entry in mutation.Behaviour)
             ModifiableBehaviour[entry.Key] = entry.Value;
 
-        SpeciesColour = mutation.SpeciesColour;
-
         cachedBaseReproductionCost = null;
         cachedTotalReproductionCost = null;
 
@@ -527,7 +525,6 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
             species.ModifiableBehaviour[entry.Key] = entry.Value;
 
         // Genus and epithet aren't copied as they are required constructor parameters
-        species.SpeciesColour = SpeciesColour;
         species.Population = Population;
         species.Generation = Generation;
         species.PlayerSpecies = PlayerSpecies;
@@ -555,7 +552,6 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
         species.ModifiableTolerances = ModifiableTolerances.Clone();
 
         // Genus and epithet aren't copied as they are required constructor parameters
-        species.SpeciesColour = SpeciesColour;
         species.Population = Population;
         species.Generation = Generation;
         species.ID = ID;
@@ -589,7 +585,7 @@ public abstract class Species : ICloneable, IArchivable, IReadOnlySpecies
             throw new InvalidArchiveVersionException(version, 1);
 
         InitialCompounds = reader.ReadObject<Dictionary<Compound, float>>();
-        SpeciesColour = reader.ReadColor();
+        _ = reader.ReadColor(); // Legacy colour slot. The loaded cells determine their own colours.
         Obsolete = reader.ReadBool();
         ModifiableBehaviour = reader.ReadObject<BehaviourDictionary>();
         Population = reader.ReadDouble();

@@ -138,7 +138,7 @@ public partial class CellEditorComponent :
     private Label curvatureValue = null!;
 
     [Export]
-    private TweakedColourPicker membraneColorPicker = null!;
+    private ColorRect membraneColour = null!;
 
     [Export]
     private CustomConfirmationDialog negativeAtpPopup = null!;
@@ -226,8 +226,6 @@ public partial class CellEditorComponent :
     /// </remarks>
     private string newName = "unset";
 
-    private Color colour;
-
     private float rigidity;
     private MorphologySettings morphology;
     private bool draggingMorphology;
@@ -300,19 +298,8 @@ public partial class CellEditorComponent :
     /// </summary>
     public MembraneType Membrane { get; private set; } = null!;
 
-    /// <summary>
-    ///   Current selected colour for the species.
-    /// </summary>
-    public Color Colour
-    {
-        get => colour;
-        set
-        {
-            colour = value;
-
-            cellPreview.ApplyColour(value);
-        }
-    }
+    public Color Colour => CellAppearance.Calculate(editedMicrobeOrganelles.Organelles,
+        editedMicrobeOrganelles.BacterialGeometry?.Shape).Colour;
 
     /// <summary>
     ///   The name of the organelle type that is selected to be placed
@@ -815,7 +802,7 @@ public partial class CellEditorComponent :
         writer.WriteObjectProperties(tolerancesEditor);
         writer.Write((int)selectedSelectionMenuTab);
         writer.Write(newName);
-        writer.Write(colour);
+        writer.Write(Colour);
         writer.Write(rigidity);
         morphology.Write(writer);
         writer.WriteObject(editedMicrobeOrganelles);
@@ -860,7 +847,7 @@ public partial class CellEditorComponent :
         if (!multicellular && !IsMacroscopicEditor && newName.Contains(' '))
             newName = NameGenerator.CladeNameFromBinomial(newName);
 
-        colour = reader.ReadColor();
+        _ = reader.ReadColor(); // Legacy colour slot
         rigidity = reader.ReadFloat();
         morphology = version >= 2 ?
             MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6) : default;
@@ -960,7 +947,6 @@ public partial class CellEditorComponent :
         Rigidity = properties.MembraneRigidity;
         morphology = (properties as MicrobeSpecies)?.Morphology ?? default;
         editedMicrobeOrganelles.SetBacterialShape(properties.IsBacteria ? morphology : null);
-        Colour = properties.Colour;
 
         if (!IsMulticellularEditor)
         {
@@ -1080,7 +1066,6 @@ public partial class CellEditorComponent :
 
         // Update membrane
         editedProperties.MembraneType = Membrane;
-        editedProperties.Colour = Colour;
         editedProperties.MembraneRigidity = Rigidity;
         if (editedProperties is MicrobeSpecies microbe)
             microbe.Morphology = morphology;
@@ -2729,7 +2714,6 @@ public partial class CellEditorComponent :
             UpdateMorphologyControls(morphology);
 
         OnRigidityChanged();
-        OnColourChanged();
 
         autoEvoPrediction.MarkDirty();
         suggestionDirty = true;
@@ -2752,11 +2736,6 @@ public partial class CellEditorComponent :
         // Osmoregulation efficiency may play a role in the suggestion, so queue a new one
         suggestionDirty = true;
         autoEvoPrediction.MarkDirty();
-    }
-
-    private void OnColourChanged()
-    {
-        membraneColorPicker.SetColour(Colour);
     }
 
     private void UpdateStats()
@@ -2896,6 +2875,13 @@ public partial class CellEditorComponent :
         var next = previous.Clone();
         next.SetSlider(slider, level);
 
+        // Restore the committed appearance on release, including cancelled and unaffordable edits.
+        if (EditingSystems && slider.Effect == OrganelleSlider.Kind.Expression)
+        {
+            cellPreview.PreviewExpression(editedMicrobeOrganelles.Organelles, morphology,
+                preview ? system : null, slider.Factor(level));
+        }
+
         if (!preview && next.Equals(previous))
             return;
 
@@ -3019,6 +3005,7 @@ public partial class CellEditorComponent :
             ApplySelectionMenuTab();
 
         UpdateAlreadyPlacedVisuals();
+        membraneColour.Color = Colour;
 
         if (MicrobePreviewMode)
         {
@@ -3113,7 +3100,7 @@ public partial class CellEditorComponent :
     {
         componentBottomLeftButtons.SetNewName(name);
 
-        membraneColorPicker.Color = colour;
+        membraneColour.Color = colour;
 
         UpdateMembraneButtons(membrane.InternalName);
         SetMembraneTooltips(membrane);
@@ -3375,24 +3362,6 @@ public partial class CellEditorComponent :
         }
     }
 
-    private void OnColorChanged(Color color)
-    {
-        if (MovingPlacedHex != null)
-        {
-            Editor.OnActionBlockedWhileMoving();
-            membraneColorPicker.SetColour(Colour);
-            return;
-        }
-
-        if (Colour == color)
-            return;
-
-        var action = new SingleEditorAction<ColourActionData>(DoColourChangeAction, UndoColourChangeAction,
-            new ColourActionData(color, Colour));
-
-        Editor.EnqueueAction(action);
-    }
-
     /// <summary>
     ///   "Searches" an organelle selection button by hiding the ones whose name doesn't include the input substring
     /// </summary>
@@ -3441,7 +3410,6 @@ public partial class CellEditorComponent :
     /// </remarks>
     private void CopyEditedPropertiesToSpecies(MicrobeSpecies target)
     {
-        target.SpeciesColour = Colour;
         target.MembraneType = Membrane;
         target.MembraneRigidity = Rigidity;
         target.Morphology = morphology;
@@ -3922,7 +3890,6 @@ public partial class CellEditorComponent :
             try
             {
                 // TODO: there is duplication between this and CopyEditedPropertiesToSpecies
-                calculationSpecies.SpeciesColour = pristineSpeciesCopy.SpeciesColour;
                 calculationSpecies.MembraneType = pristineSpeciesCopy.MembraneType;
                 calculationSpecies.MembraneRigidity = pristineSpeciesCopy.MembraneRigidity;
                 calculationSpecies.Morphology = pristineSpeciesCopy.Morphology;

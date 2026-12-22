@@ -48,7 +48,7 @@ public class PhotosynthesisTests
     }
 
     [TestCase]
-    public void CellPigmentWeightsReflectedLightByArea()
+    public void CellAppearanceUsesExpressedAreaAndIgnoresDaughterCopies()
     {
         var cytoplasm = SimulationCacheTestFixtures.CreateOrganelle("cytoplasm", new Hex(0, 0));
         var green = SimulationCacheTestFixtures.CreateOrganelle("chloroplast", new Hex(1, 0));
@@ -56,14 +56,67 @@ public class PhotosynthesisTests
         var purple = SimulationCacheTestFixtures.CreateOrganelle("chromatophore", new Hex(0, 1), "pigmentPurple");
 
         var duplicate = new PlacedOrganelle(green.Definition, new Hex(3, 0), 0, null) { IsDuplicate = true };
-        AssertThat(Photosynthesis.CellPigment([cytoplasm])).IsEqual(Vector4.Zero);
-        AssertThat(Photosynthesis.CellPigment([red, duplicate]).IsEqualApprox(new Vector4(0.93f, 0.22f, 0.04f, 1)))
-            .IsTrue();
+        var single = CellAppearance.Calculate([red], null);
+        AssertThat(CellAppearance.Calculate([red, duplicate], null) == single).IsTrue();
+        AssertThat(single.Colour.R).IsGreater(single.Colour.G);
+        AssertThat(Photosynthesis.SystemColour(purple).B).IsGreater(Photosynthesis.SystemColour(purple).G);
 
-        var mixed = Photosynthesis.CellPigment([green, red, purple, cytoplasm]);
-        var expected = new Vector4(0.332f, 0.496f, 0.20f, 5.0f / 6);
-        AssertThat(mixed.IsEqualApprox(expected)).IsTrue();
-        AssertThat(Photosynthesis.CellPigment([purple, red, green, cytoplasm]).IsEqualApprox(mixed)).IsTrue();
+        var mixed = CellAppearance.Calculate([green, red, purple, cytoplasm], null);
+        AssertThat(mixed.Packing).IsEqualApprox(5.0f / 6, 0.00001f);
+        AssertThat(mixed.Colour.G).IsGreater(mixed.Colour.R);
+        var reordered = CellAppearance.Calculate([purple, red, green, cytoplasm], null);
+        AssertThat(reordered.Colour.IsEqualApprox(mixed.Colour)).IsTrue();
+    }
+
+    [TestCase]
+    public void PendingSystemsMixByInteriorDemandAndIgnoreOldColourActions()
+    {
+        var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Test", "single", "cytoplasm", "acetogenesis");
+        var edits = new CellTypeEditsFacade(cell);
+        var green = SimulationCacheTestFixtures.CreateOrganelle("chromatophore", new Hex(0, 1));
+        edits.AppendAction(new OrganellePlacementActionData(green, green.Position, 0));
+        edits.AppendAction(new ColourActionData(Colors.Black, cell.Colour));
+
+        var solvent = CellAppearance.Calculate([cell.Organelles[0]], cell.Morphology).Colour;
+        var amber = cell.Organelles[1].Definition.IconTint;
+        var pigment = Photosynthesis.SystemColour(green);
+        var expected = (solvent * 0.05f + amber * 0.30f + pigment * 0.16f) / 0.51f;
+        AssertThat(edits.Colour.IsEqualApprox(expected)).IsTrue();
+        edits.ClearActiveActions();
+        AssertThat(edits.Colour).IsEqual(cell.Colour);
+    }
+
+    [TestCase]
+    public void CytoplasmFillsWithInvestmentAndDilutesWithVolume()
+    {
+        var cell = new MicrobeSpecies(1, "Test", "solvent");
+        GameWorld.SetInitialSpeciesProperties(cell, new(), new());
+        var layout = cell.Organelles.Organelles;
+        var clear = CellAppearance.Calculate(layout, cell.Morphology);
+        AssertThat(clear.Packing).IsEqual(0.0f);
+        AssertThat(clear.Colour.B).IsGreater(clear.Colour.G);
+        AssertThat(clear.Colour.G).IsGreater(clear.Colour.R);
+
+        var pathway = SimulationCacheTestFixtures.CreateOrganelle("acetogenesis", new Hex(1, 0));
+        cell.Organelles.Add(pathway);
+        var starter = CellAppearance.Calculate(layout, cell.Morphology);
+        AssertThat(starter.Colour).IsEqual(cell.SpeciesColour);
+        AssertThat(starter.Colour.R).IsGreater(starter.Colour.B);
+        AssertThat(starter.Packing).IsEqualApprox((cell.Physiology.CytoplasmLoad - 0.2f) / 0.8f, 0.00001f);
+        var preview = CellAppearance.Calculate(layout, cell.Morphology, pathway, 2);
+        AssertThat(preview.Packing).IsEqualApprox(starter.Packing * 2, 0.00001f);
+        AssertThat(cell.Colour).IsEqual(starter.Colour);
+
+        pathway.ModifiableUpgrades = new OrganelleUpgrades();
+        var originalHash = pathway.GetVisualHashCode();
+        pathway.ModifiableUpgrades.SetSlider(pathway.Definition.ExpressionSlider!, 11);
+        AssertThat(pathway.GetVisualHashCode()).IsNotEqual(originalHash);
+        AssertThat(CellAppearance.Calculate(layout, cell.Morphology) == preview).IsTrue();
+        AssertThat(cell.Morphology.RelativeVolume).IsEqual(1.0f);
+        cell.Morphology = new MorphologySettings(0, 0, 0, 100);
+        AssertThat(CellAppearance.Calculate(layout, cell.Morphology) == starter).IsTrue();
+        cell.Morphology = new MorphologySettings(0, 0, 0, -65);
+        AssertThat(CellAppearance.Calculate(layout, cell.Morphology).Packing).IsEqual(1.0f);
     }
 
     [TestCase]
