@@ -8,17 +8,6 @@ using Godot;
 /// </summary>
 public partial class CapacityRings : Control
 {
-    private static readonly Color[] Palette =
-    {
-        new("55dec7"), new("83bfff"), new("ed8aa0"), new("99d677"), new("6ad5ee"), new("ffd981"),
-    };
-
-    private readonly Dictionary<string, Color> colours = new()
-    {
-        { "transport", new Color("f5ad68") },
-        { "organic", new Color("c69aff") },
-    };
-
     private readonly List<Source> sources = new();
     private readonly List<Slice> slices = new();
     private readonly string[] names = new string[3];
@@ -74,7 +63,8 @@ public partial class CapacityRings : Control
         names[2] = Localization.Translate("PROTEINS");
     }
 
-    public void AddSource(string key, string title, Control? target, Vector3 weight, Control? fallback = null)
+    public void AddSource(string key, string title, Color colour, Control? target, Vector3 weight,
+        Control? fallback = null)
     {
         demand += weight;
         for (int i = 0; i < sources.Count; ++i)
@@ -85,13 +75,6 @@ public partial class CapacityRings : Control
 
             sources[i] = source with { Weight = source.Weight + weight };
             return;
-        }
-
-        if (!colours.TryGetValue(key, out var colour))
-        {
-            int index = colours.Count - 2;
-            colour = index < Palette.Length ? Palette[index] : Color.FromHsv(index * 0.618034f % 1, 0.56f, 0.95f);
-            colours.Add(key, colour);
         }
 
         sources.Add(new Source(key, title.Replace('\n', ' '), colour, target, fallback, weight));

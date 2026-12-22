@@ -8,7 +8,8 @@ using Godot;
 /// </summary>
 public partial class OrganelleDial : Godot.Range
 {
-    private const float Diameter = 98;
+    public const float Diameter = 98;
+
     private const float Radius = 40;
     private const float Gap = 0.14f;
 

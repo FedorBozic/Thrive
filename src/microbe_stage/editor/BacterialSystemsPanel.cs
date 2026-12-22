@@ -11,6 +11,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
 {
     private const int PanelGap = 12;
 
+    private static readonly Color TransportColour = new("f5ad68");
+    private static readonly Color OrganicTransportColour = new("c69aff");
+
     private readonly List<SystemRow> rows = new();
 
 #pragma warning disable CA2213 // Children are owned and freed by the panel.
@@ -461,25 +464,26 @@ public partial class BacterialSystemsPanel : VBoxContainer
         Capacity.BeginUpdate(totals);
         foreach (var system in currentSystems)
         {
+            var definition = system.Definition;
             var demand = BacterialPhysiology.SystemDemand(system, morphology.RelativeVolume, preview, level);
             Control? source = null;
             foreach (var row in rows)
             {
-                if (row.Definition != system.Definition)
+                if (row.Definition != definition)
                     continue;
 
                 source = row.Container;
                 break;
             }
 
-            Capacity.AddSource(system.Definition.InternalName, system.Definition.Name, source,
+            Capacity.AddSource(definition.InternalName, definition.Name, definition.IconTint, source,
                 new Vector3(demand.Interior, demand.Surface, demand.Enzymes));
         }
 
         var sites = BacterialPhysiology.TransportSites(morphology);
-        Capacity.AddSource("transport", Localization.Translate("BACTERIAL_UPTAKE"),
+        Capacity.AddSource("transport", Localization.Translate("BACTERIAL_UPTAKE"), TransportColour,
             transport, Vector3.Up * sites.Nutrients * morphology.RelativeVolume, allocation);
-        Capacity.AddSource("organic", Localization.Translate("ORGANIC_TRANSPORTERS"),
+        Capacity.AddSource("organic", Localization.Translate("ORGANIC_TRANSPORTERS"), OrganicTransportColour,
             organic, Vector3.Up * sites.Organics * morphology.RelativeVolume, Membrane);
         Capacity.FinishUpdate(scroll, budget);
     }

@@ -23,11 +23,10 @@ public partial class OrganelleCard : PanelContainer
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
         SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
         SizeFlagsVertical = SizeFlags.ShrinkCenter,
-        CustomMinimumSize = new Vector2(46, 46),
+        CustomMinimumSize = new Vector2(66, 66),
         MouseFilter = MouseFilterEnum.Ignore,
     };
 
-    private readonly PanelContainer reaction = new() { CustomMinimumSize = new Vector2(0, 27) };
     private readonly Button inspectProcess = new() { Name = "InspectSystem", Flat = true };
     private readonly HFlowContainer equation = new()
     {
@@ -40,6 +39,8 @@ public partial class OrganelleCard : PanelContainer
     private readonly List<(HBoxContainer Group, Label Operator, Label Amount, TextureRect Icon)> terms = new();
     private BioProcess? mainProcess;
     private BioProcess? displayedProcess;
+    private float iconProgress;
+    private bool iconHovered;
 
     public Label Title { get; } = new()
     {
@@ -96,6 +97,7 @@ public partial class OrganelleCard : PanelContainer
             CustomMinimumSize = new Vector2(0, 1),
             MouseFilter = MouseFilterEnum.Ignore,
         });
+        var reaction = new PanelContainer { CustomMinimumSize = new Vector2(0, 27) };
         body.AddChild(reaction);
         reaction.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
         reaction.AddChild(inspectProcess);
@@ -105,15 +107,24 @@ public partial class OrganelleCard : PanelContainer
         equation.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         reaction.AddChild(equation);
 
-        var face = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        // Reserve the same space as a dial on every card so icons line up across rows.
+        var face = new PanelContainer
+        {
+            CustomMinimumSize = new Vector2(0, OrganelleDial.Diameter),
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+        };
         face.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
         body.AddChild(face);
         icon.Texture = definition.LoadedIcon;
         icon.SelfModulate = definition.IconTint;
         if (definition.IconColour != null)
         {
-            // Leave space for the glow in the transparent margin of the artwork.
-            icon.CustomMinimumSize = new Vector2(66, 66);
+            if (definition.Sliders.Count == 0)
+            {
+                face.MouseEntered += () => SetIconHover(true);
+                face.MouseExited += () => SetIconHover(false);
+            }
+
             icon.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
             var projection = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/OrganelleIcon.gdshader") };
             var lighting = Settings.Instance.GUILightEffectsEnabled;
@@ -144,10 +155,28 @@ public partial class OrganelleCard : PanelContainer
         }
     }
 
+    public override void _Ready()
+    {
+        SetProcess(false);
+    }
+
+    public override void _Process(double delta)
+    {
+        // Dials drive the two sides independently. A standalone icon lights up as a whole.
+        float target = iconHovered ? 1 : 0;
+        iconProgress = EditorReadoutStyle.AdvanceRingHighlight(iconProgress, target, delta);
+        icon.SetInstanceShaderParameter(Activity, Vector2.One * MathUtils.SmoothStep(iconProgress));
+        if (iconProgress == target)
+            SetProcess(false);
+    }
+
     public void ShowCopy(OrganelleTemplate copy)
     {
         var processes = ProcessSystem.GetOrganelleProcesses(copy);
-        reaction.Visible = processes.Count > 0;
+
+        // Keep the equation row's minimum height for systems without a reaction.
+        inspectProcess.Visible = processes.Count > 0;
+        equation.Visible = processes.Count > 0;
         mainProcess = processes.Count > 0 ? processes[0].Process : null;
         if (mainProcess != null)
             ShowProcess(mainProcess);
@@ -359,6 +388,12 @@ public partial class OrganelleCard : PanelContainer
                 dial.DragEnded += EndDrag;
             }
         }
+    }
+
+    private void SetIconHover(bool hovered)
+    {
+        iconHovered = hovered;
+        SetProcess(true);
     }
 
     private void UpdateProjection()

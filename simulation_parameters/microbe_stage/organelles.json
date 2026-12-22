@@ -26,6 +26,7 @@
     "Name": "ORGANELLE_PILUS",
     "Description": "ORGANELLE_PILUS_DESCRIPTION",
     "ProcessesDescription": "ORGANELLE_PILUS_PROCESSES_DESCRIPTION",
+    "IconColour": "#ff927c",
     "IconPath": "res://assets/textures/gui/bevel/parts/PilusIcon.png",
     "UnlockConditions": [
       {
@@ -94,6 +95,7 @@
     "ProcessesDescription": "RUSTICYANIN_PROCESSES_DESCRIPTION",
     "ProductionColour": "#3293f7",
     "ConsumptionColour": "#f04681",
+    "IconColour": "#ff8159",
     "IconPath": "res://assets/textures/gui/bevel/parts/RusticyaninIcon.png",
     "EditorButtonGroup": "Protein",
     "EditorButtonOrder": 4,
@@ -134,6 +136,7 @@
     "ProcessesDescription": "NITROGENASE_PROCESSES_DESCRIPTION",
     "ProductionColour": "#3feb67",
     "ConsumptionColour": "#ff8425",
+    "IconColour": "#84aaff",
     "IconPath": "res://assets/textures/gui/bevel/parts/NitrogenaseIcon.png",
     "UnlockConditions": [
       {
@@ -182,6 +185,7 @@
     "ProcessesDescription": "CHEMOSYNTHESIZING_PROTEINS_PROCESSES_DESCRIPTION",
     "ProductionColour": "#64f995",
     "ConsumptionColour": "#ff7248",
+    "IconColour": "#e1dc68",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChemoproteinsIcon.png",
     "EditorButtonGroup": "Protein",
     "EditorButtonOrder": 3,
@@ -226,6 +230,7 @@
     "ProcessesDescription": "OXYTOXISOME_PROCESSES_DESCRIPTION",
     "ProductionColour": "#834acb",
     "ConsumptionColour": "#c4303d",
+    "IconColour": "#c889ff",
     "IconPath": "res://assets/textures/gui/bevel/parts/OxytoxisomeIcon.png",
     "UnlockConditions": [
       {
@@ -357,6 +362,7 @@
     "ProcessesDescription": "CHROMATOPHORE_PROCESSES_DESCRIPTION",
     "ProductionColour": "#40f0ac",
     "ConsumptionColour": "#fbae3a",
+    "IconColour": "#85e580",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
     "UnlockConditions": [
       {
@@ -404,6 +410,7 @@
     "ProcessesDescription": "METABOLOSOMES_PROCESSES_DESCRIPTION",
     "ProductionColour": "#26e0ff",
     "ConsumptionColour": "#ff5649",
+    "IconColour": "#47e8d6",
     "IconPath": "res://assets/textures/gui/bevel/parts/MetabolosomeIcon.png",
     "UnlockConditions": [
       {
@@ -513,6 +520,7 @@
     "ProcessesDescription": "HYDROGENASE_PROCESSES_DESCRIPTION",
     "ProductionColour": "#aa291f",
     "ConsumptionColour": "#ff5649",
+    "IconColour": "#ff6861",
     "IconPath": "res://assets/textures/gui/bevel/parts/HydrogenaseIcon.svg",
     "EditorButtonGroup": "Protein",
     "EditorButtonOrder": 0,
@@ -555,6 +563,7 @@
     "ProcessesDescription": "HYDROGENOSOME_PROCESSES_DESCRIPTION",
     "ProductionColour": "#aa291f",
     "ConsumptionColour": "#ff5649",
+    "IconColour": "#ff8978",
     "IconPath": "res://assets/textures/gui/bevel/parts/HydrogenosomeIcon.svg",
     "UnlockConditions": [
       {
@@ -609,6 +618,7 @@
     "ProcessesDescription": "NITROPLAST_PROCESSES_DESCRIPTION",
     "ProductionColour": "#4fc9ff",
     "ConsumptionColour": "#ffb74f",
+    "IconColour": "#65baff",
     "IconPath": "res://assets/textures/gui/bevel/parts/NitroplastidIcon.png",
     "RequiresNucleus": true,
     "EditorButtonGroup": "Organelle",
@@ -651,6 +661,7 @@
     "ProcessesDescription": "THERMOSYNTHASE_PROCESSES_DESCRIPTION",
     "ProductionColour": "#6a5cc6",
     "ConsumptionColour": "#ad5161",
+    "IconColour": "#ff716a",
     "IconPath": "res://assets/textures/gui/bevel/parts/ThermosynthaseIcon.png",
     "UnlockConditions": [
       {
@@ -700,6 +711,7 @@
     "Name": "CHEMOPLAST",
     "Description": "CHEMOPLAST_DESCRIPTION",
     "ProcessesDescription": "CHEMOPLAST_PROCESSES_DESCRIPTION",
+    "IconColour": "#cedd61",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChemoplastIcon.png",
     "RequiresNucleus": true,
     "EditorButtonGroup": "Organelle",
@@ -737,6 +749,7 @@
     "ProcessesDescription": "FLAGELLUM_PROCESSES_DESCRIPTION",
     "ProductionColour": "#ff9721",
     "ConsumptionColour": "#ff9721",
+    "IconColour": "#46dfb5",
     "IconPath": "res://assets/textures/gui/bevel/parts/FlagellumIcon.png",
     "UnlockConditions": [
       {
@@ -784,6 +797,7 @@
     "Name": "VACUOLE",
     "Description": "VACUOLE_DESCRIPTION",
     "ProcessesDescription": "VACUOLE_PROCESSES_DESCRIPTION",
+    "IconColour": "#7aaeff",
     "IconPath": "res://assets/textures/gui/bevel/parts/VacuoleIcon.png",
     "UpgradeGUI": "res://src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.tscn",
     "RequiresNucleus": true,
@@ -826,6 +840,7 @@
     "ProcessesDescription": "MITOCHONDRION_PROCESSES_DESCRIPTION",
     "ProductionColour": "#26ffce",
     "ConsumptionColour": "#ff2653",
+    "IconColour": "#43e7c1",
     "IconPath": "res://assets/textures/gui/bevel/parts/MitochondrionIcon.png",
     "UnlockConditions": [
       {
@@ -880,6 +895,7 @@
     "ProcessesDescription": "TOXIN_VACUOLE_PROCESSES_DESCRIPTION",
     "ProductionColour": "#624acb",
     "ConsumptionColour": "#c4307b",
+    "IconColour": "#bd86ff",
     "IconPath": "res://assets/textures/gui/bevel/parts/ToxinVacuoleIcon.png",
     "UnlockConditions": [
       {
@@ -972,6 +988,7 @@
     "Name": "BINDING_AGENT",
     "Description": "BINDING_AGENT_DESCRIPTION",
     "ProcessesDescription": "BINDING_AGENT_PROCESSES_DESCRIPTION",
+    "IconColour": "#6be5ec",
     "IconPath": "res://assets/textures/gui/bevel/parts/BindingAgentIcon.png",
     "UnlockConditions": [
       {
@@ -1054,6 +1071,7 @@
     "Name": "CHLOROPLAST",
     "Description": "CHLOROPLAST_DESCRIPTION",
     "ProcessesDescription": "CHLOROPLAST_PROCESSES_DESCRIPTION",
+    "IconColour": "#68db72",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChloroplastIcon.png",
     "UnlockConditions": [
       {
@@ -1102,6 +1120,7 @@
     "ProcessesDescription": "CYTOPLASM_PROCESSES_DESCRIPTION",
     "ProductionColour": "#1db7c5",
     "ConsumptionColour": "#c51d38",
+    "IconColour": "#5acbfa",
     "IconPath": "res://assets/textures/gui/bevel/parts/CytoplasmIcon.png",
     "EditorButtonGroup": "Structural",
     "EditorButtonOrder": 1
@@ -1172,6 +1191,7 @@
     "Name": "NUCLEUS",
     "Description": "NUCLEUS_DESCRIPTION",
     "ProcessesDescription": "NUCLEUS_SMALL_DESCRIPTION",
+    "IconColour": "#ab9bff",
     "IconPath": "res://assets/textures/gui/bevel/parts/NucleusIcon.png",
     "Unique": true,
     "EditorButtonGroup": "Organelle",
@@ -1202,6 +1222,7 @@
     "Name": "CHEMORECEPTOR",
     "Description": "CHEMORECEPTOR_DESCRIPTION",
     "ProcessesDescription": "CHEMORECEPTOR_PROCESSES_DESCRIPTION",
+    "IconColour": "#f8d17c",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChemoreceptorIcon.png",
     "UpgradeGUI": "res://src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn",
     "EditorButtonGroup": "External",
@@ -1243,6 +1264,7 @@
     "Description": "SLIME_JET_DESCRIPTION",
     "ProcessesDescription": "SLIME_JET_PROCESSES_DESCRIPTION",
     "ConsumptionColour": "#00ffcc",
+    "IconColour": "#81e08a",
     "IconPath": "res://assets/textures/gui/bevel/parts/SlimeJetIcon.png",
     "EditorButtonGroup": "External",
     "EditorButtonOrder": 4,
@@ -1288,6 +1310,7 @@
     "Name": "SIGNALING_AGENT",
     "Description": "SIGNALING_AGENT_DESCRIPTION",
     "ProcessesDescription": "SIGNALING_AGENT_PROCESSES_DESCRIPTION",
+    "IconColour": "#ffa3d3",
     "IconPath": "res://assets/textures/gui/bevel/parts/SignalingAgentIcon.png",
     "RequiresNucleus": true,
     "Unique": true,
@@ -1333,6 +1356,7 @@
     "ProcessesDescription": "BIOLUMINESCENT_VACUOLE_PROCESSES_DESCRIPTION",
     "ProductionColour": "#45f0ff",
     "ConsumptionColour": "#2fa2ac",
+    "IconColour": "#53eeff",
     "IconPath": "res://assets/textures/gui/bevel/parts/BioluminescentIcon.png",
     "RequiresNucleus": true,
     "EditorButtonGroup": "Organelle",
@@ -1377,6 +1401,7 @@
     "ProcessesDescription": "THERMOPLAST_PROCESSES_DESCRIPTION",
     "ProductionColour": "#9168b5",
     "ConsumptionColour": "#d15378",
+    "IconColour": "#ff895c",
     "IconPath": "res://assets/textures/gui/bevel/parts/ThermoplastIcon.png",
     "UnlockConditions": [
       {
@@ -1422,6 +1447,7 @@
     "ProcessesDescription": "CILIA_PROCESSES_DESCRIPTION",
     "ProductionColour": "#ffae21",
     "ConsumptionColour": "#ffae21",
+    "IconColour": "#57d8ba",
     "IconPath": "res://assets/textures/gui/bevel/parts/CiliaIcon.png",
     "RequiresNucleus": true,
     "EditorButtonGroup": "External",
@@ -1469,6 +1495,7 @@
     "Name": "LYSOSOME",
     "Description": "LYSOSOME_DESCRIPTION",
     "ProcessesDescription": "LYSOSOME_PROCESSES_DESCRIPTION",
+    "IconColour": "#ff80a3",
     "IconPath": "res://assets/textures/gui/bevel/parts/LysosomeIcon.png",
     "UnlockConditions": [
       {
@@ -1524,6 +1551,7 @@
     "ProcessesDescription": "FERROPLAST_PROCESSES_DESCRIPTION",
     "ProductionColour": "#3d9eff",
     "ConsumptionColour": "#f04681",
+    "IconColour": "#ef9467",
     "IconPath": "res://assets/textures/gui/bevel/parts/FerroplastIcon.png",
     "UnlockConditions": [
       {
@@ -1578,6 +1606,7 @@
     "ProcessesDescription": "MELANOSOME_PROCESSES_DESCRIPTION",
     "ProductionColour": "#9158c5",
     "ConsumptionColour": "#d15378",
+    "IconColour": "#c99dfc",
     "IconPath": "res://assets/textures/gui/bevel/parts/MelanosomeIcon.png",
     "UnlockConditions": [
       {
@@ -1652,6 +1681,7 @@
     "ProcessesDescription": "ACTOMYOSIN_PROCESSES_DESCRIPTION",
     "ProductionColour": "#ff9721",
     "ConsumptionColour": "#ff9721",
+    "IconColour": "#fb8492",
     "IconPath": "res://assets/textures/gui/bevel/parts/ActomyosinIcon.svg",
     "UnlockConditions": [
       {
@@ -1726,6 +1756,7 @@
     "ProcessesDescription": "ORGANELLE_AXON_PROCESSES_DESCRIPTION",
     "ProductionColour": "#ff9721",
     "ConsumptionColour": "#ff9721",
+    "IconColour": "#ffdb85",
     "IconPath": "res://assets/textures/gui/bevel/parts/AxonIcon.png",
     "UnlockConditions": [
       {
@@ -1793,6 +1824,7 @@
     },
     "Name": "ORGANELLE_MYOFIBRIL",
     "Description": "ORGANELLE_MYOFIBRIL_DESCRIPTION",
+    "IconColour": "#f69bbb",
     "IconPath": "res://assets/textures/gui/bevel/parts/MyofibrilIcon.png",
     "RequiresNucleus": true,
     "EditorButtonGroup": "Macroscopic",
@@ -1842,6 +1874,7 @@
     "ProcessesDescription": "RHODOPSIN_DESCRIPTION",
     "ProductionColour": "#bc8bd9",
     "ConsumptionColour": "#e5b06a",
+    "IconColour": "#da83ed",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChromatophoreIcon.png",
     "EditorButtonGroup": "Protein"
   },
@@ -1889,6 +1922,7 @@
     "ProcessesDescription": "SULFIDE_PHOTOTROPHY_DESCRIPTION",
     "ProductionColour": "#bf6446",
     "ConsumptionColour": "#e5b06a",
+    "IconColour": "#f6c659",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChemoproteinsIcon.png",
     "EditorButtonGroup": "Protein"
   },
@@ -1940,6 +1974,7 @@
     "ProcessesDescription": "PHOTOFERROTROPHY_DESCRIPTION",
     "ProductionColour": "#8d699e",
     "ConsumptionColour": "#e5b06a",
+    "IconColour": "#ed81af",
     "IconPath": "res://assets/textures/gui/bevel/parts/RusticyaninIcon.png",
     "EditorButtonGroup": "Protein"
   }

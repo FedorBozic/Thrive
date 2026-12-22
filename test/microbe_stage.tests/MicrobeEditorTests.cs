@@ -11,6 +11,43 @@ using static GdUnit4.Assertions;
 public class MicrobeEditorTests
 {
     [TestCase]
+    public void StandaloneIconLightsBothSidesOnHover()
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
+        var card = new OrganelleCard();
+        try
+        {
+            card.Initialize(definition, () => { }, () => { }, null, (_, _, _) => { });
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            card.ShowCopy(new OrganelleTemplate(definition, default, 0));
+            var icon = card.FindChildren("*", "TextureRect", true, false).Cast<TextureRect>()
+                .Single(item => item.Texture == definition.LoadedIcon);
+            AssertThat(icon.SelfModulate).IsEqual(new Color(definition.IconColour!));
+            AssertThat(icon.Material is ShaderMaterial).IsEqual(Settings.Instance.GUILightEffectsEnabled.Value);
+            AssertThat(card.IsProcessing()).IsFalse();
+
+            icon.GetParent().EmitSignal(Control.SignalName.MouseEntered);
+            AssertThat(card.IsProcessing()).IsTrue();
+            card._Process(0.08);
+            var glow = icon.GetInstanceShaderParameter("activity").AsVector2();
+            AssertThat(glow.X > 0 && glow.X < 1).IsTrue();
+            AssertThat(glow.X).IsEqual(glow.Y);
+            card._Process(0.25);
+            AssertThat(icon.GetInstanceShaderParameter("activity").AsVector2()).IsEqual(Vector2.One);
+            AssertThat(card.IsProcessing()).IsFalse();
+
+            icon.GetParent().EmitSignal(Control.SignalName.MouseExited);
+            card._Process(0.25);
+            AssertThat(icon.GetInstanceShaderParameter("activity").AsVector2()).IsEqual(Vector2.Zero);
+            AssertThat(card.IsProcessing()).IsFalse();
+        }
+        finally
+        {
+            card.Free();
+        }
+    }
+
+    [TestCase]
     public void AcetogenesisCardUsesCompoundTexturesAndUpdatesYield()
     {
         var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");

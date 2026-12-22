@@ -32,9 +32,12 @@ show ambient conditions as icons alone. A coefficient of one is implicit.
 
 **After `f0345d32b`.** The optional `IconColour` in `organelles.json` tints a white icon,
 its glow and the two dial shades independently of the ATP graph colours. Use a transparent
-margin and mipmaps on tinted artwork. With GUI light effects enabled, a scan passes across
-the icon and its glow brightens on the side being adjusted. Acetogenesis has a dedicated
-molecule icon. The flame remains the hydrogen compound icon.
+margin and mipmaps on tinted artwork. All built-in organelles specify a tint, including
+systems that share artwork. Each icon uses the same 66 × 66 canvas, with the same space
+reserved for a dial even when there are no sliders. With GUI light effects enabled, a
+scan passes across each card icon. Hovering brightens the whole icon on cards without
+dials and the corresponding side on split dials. Acetogenesis has a dedicated molecule
+icon. The flame remains the hydrogen compound icon.
 
 Cards use only the [sliders in the definition](../../process_modifiers.md#organelle-sliders).
 Zero leaves the icon alone. One uses a single ring starting at the bottom. Two use separate
@@ -67,7 +70,9 @@ layouts. Check controller navigation and long translations in a full session.
   densities. Curves compare HP or estimated speed. Percentiles are weighted by residents.
   Compare the candidate marker with the local and equal-sample global distributions.
 - [BacterialSystemsPanel](../../../src/microbe_stage/editor/BacterialSystemsPanel.cs) shares
-  size-dependent demand with the simulation. Hover cards and capacity segments in both directions.
+  size-dependent demand with the simulation. The cytoplasm, membrane and protein charts use
+  each organelle's `IconColour` for its segments, independent of installation order. Transport
+  and unused capacity retain their own colours. Hover cards and capacity segments in both directions.
   The cytoplasm anchor stays in place. Verify MP costs, limits and undo after changing volume.
 
 ## Integration follow-up
