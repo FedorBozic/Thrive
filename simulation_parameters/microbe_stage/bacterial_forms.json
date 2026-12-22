@@ -1,0 +1,44 @@
+﻿{
+  "Coccus": [
+    "Rod",
+    "Pear",
+    "Disc",
+    "SingleStalk"
+  ],
+  "Rod": [
+    "Horseshoe",
+    "Wave",
+    "YFork",
+    "Filament"
+  ],
+  "Horseshoe": [
+    "Spiral",
+    "Torus"
+  ],
+  "Wave": [
+    "Helix"
+  ],
+  "Torus": [
+    "Mobius"
+  ],
+  "Disc": [
+    "Triangle",
+    "Square"
+  ],
+  "Square": [
+    "Cube"
+  ],
+  "SingleStalk": [
+    "TwinStalks"
+  ],
+  "TwinStalks": [
+    "Star"
+  ],
+  "Star": [
+    "Dendritic"
+  ],
+  "YFork": [
+    "TFork",
+    "Dendritic"
+  ]
+}

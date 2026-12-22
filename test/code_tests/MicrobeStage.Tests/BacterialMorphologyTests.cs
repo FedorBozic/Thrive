@@ -2,30 +2,35 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Godot;
 using Xunit;
 
 public class BacterialMorphologyTests
 {
+    private static readonly UpgradeGraph<BacterialForm> Transitions = UpgradeGraph<BacterialForm>.Load(
+        "bacterial_forms", Enum.GetValues<BacterialForm>(),
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "bacterial_forms.json")));
+
     [Fact]
     public void SpeculativeFormsUseAdjacentTransitionsAndKeepSharedControls()
     {
         var original = new MorphologySettings(0, 0, 0, 100, 5, -5, 10, 5);
         var square = original.ChangeForm(BacterialForm.Square) with { Angularity = 95 };
         var cube = square.ChangeForm(BacterialForm.Cube);
-        Assert.True(square.CanEvolveTo(cube.Form));
-        Assert.False(cube.CanEvolveTo(BacterialForm.Disc));
+        Assert.True(square.CanEvolveTo(cube.Form, Transitions));
+        Assert.False(cube.CanEvolveTo(BacterialForm.Disc, Transitions));
         Assert.Equal(95, cube.Angularity);
         Assert.Equal(0, cube.Flattening);
         Assert.Equal(15, square.MutationCostTo(cube));
         Assert.Equal(3, cube.MutationCostTo(cube with { Angularity = 80 }));
 
         var horseshoe = original.ChangeForm(BacterialForm.Horseshoe);
-        Assert.False(horseshoe.CanEvolveTo(BacterialForm.Mobius));
-        Assert.True(horseshoe.CanEvolveTo(BacterialForm.Torus));
+        Assert.False(horseshoe.CanEvolveTo(BacterialForm.Mobius, Transitions));
+        Assert.True(horseshoe.CanEvolveTo(BacterialForm.Torus, Transitions));
         var torus = horseshoe.ChangeForm(BacterialForm.Torus) with { RingRadius = 85 };
         var ribbon = torus.ChangeForm(BacterialForm.Mobius);
-        Assert.True(torus.CanEvolveTo(ribbon.Form));
+        Assert.True(torus.CanEvolveTo(ribbon.Form, Transitions));
         Assert.Equal(85, ribbon.RingRadius);
         Assert.Equal(15, torus.MutationCostTo(ribbon));
         var changed = ribbon with { RingRadius = 75, BandThickness = 65, LeftHanded = true };
@@ -87,9 +92,9 @@ public class BacterialMorphologyTests
     {
         var rod = new MorphologySettings(90, 0, 0, -65, 10, 5);
         var flexible = rod.ChangeForm(BacterialForm.Filament);
-        Assert.True(rod.CanEvolveTo(flexible.Form));
-        Assert.False(rod.CanEvolveTo(BacterialForm.Helix));
-        Assert.True(rod.ChangeForm(BacterialForm.Wave).CanEvolveTo(BacterialForm.Helix));
+        Assert.True(rod.CanEvolveTo(flexible.Form, Transitions));
+        Assert.False(rod.CanEvolveTo(BacterialForm.Helix, Transitions));
+        Assert.True(rod.ChangeForm(BacterialForm.Wave).CanEvolveTo(BacterialForm.Helix, Transitions));
         Assert.Equal(MorphologySettings.FormCost, rod.MutationCostTo(flexible));
         Assert.Equal(5, flexible.MutationCostTo(flexible with { Flexibility = 100 }));
         Assert.Equal(rod, flexible.RestoreForm(rod));
@@ -147,11 +152,11 @@ public class BacterialMorphologyTests
     {
         var rod = default(MorphologySettings).ChangeForm(BacterialForm.Rod);
         var shoe = rod.ChangeForm(BacterialForm.Horseshoe);
-        Assert.True(rod.CanEvolveTo(BacterialForm.Horseshoe));
-        Assert.True(rod.CanEvolveTo(BacterialForm.Wave));
-        Assert.False(rod.CanEvolveTo(BacterialForm.Spiral));
-        Assert.True(shoe.CanEvolveTo(BacterialForm.Spiral));
-        Assert.False(shoe.CanEvolveTo(BacterialForm.Wave));
+        Assert.True(rod.CanEvolveTo(BacterialForm.Horseshoe, Transitions));
+        Assert.True(rod.CanEvolveTo(BacterialForm.Wave, Transitions));
+        Assert.False(rod.CanEvolveTo(BacterialForm.Spiral, Transitions));
+        Assert.True(shoe.CanEvolveTo(BacterialForm.Spiral, Transitions));
+        Assert.False(shoe.CanEvolveTo(BacterialForm.Wave, Transitions));
         Assert.Equal(2.5, shoe.MutationCostTo(shoe with { SweepDegrees = 270 }));
         var spiral = shoe.ChangeForm(BacterialForm.Spiral);
         Assert.Equal(3, spiral.MutationCostTo(spiral with { QuarterTurns = 7 }));
@@ -270,23 +275,23 @@ public class BacterialMorphologyTests
     public void BranchingUsesReversibleStepsAndKeepsSharedDimensions()
     {
         var sphere = new MorphologySettings(0, 0, 0, 100, 5, -5);
-        Assert.True(sphere.CanEvolveTo(BacterialForm.SingleStalk));
-        Assert.False(sphere.CanEvolveTo(BacterialForm.TwinStalks));
-        Assert.False(sphere.CanEvolveTo(BacterialForm.Star));
+        Assert.True(sphere.CanEvolveTo(BacterialForm.SingleStalk, Transitions));
+        Assert.False(sphere.CanEvolveTo(BacterialForm.TwinStalks, Transitions));
+        Assert.False(sphere.CanEvolveTo(BacterialForm.Star, Transitions));
         var stalk = sphere.ChangeForm(BacterialForm.SingleStalk) with { ArmLength = 90, ArmWidth = 75 };
-        Assert.True(stalk.CanEvolveTo(BacterialForm.TwinStalks));
+        Assert.True(stalk.CanEvolveTo(BacterialForm.TwinStalks, Transitions));
         var pair = stalk.ChangeForm(BacterialForm.TwinStalks);
-        Assert.True(pair.CanEvolveTo(BacterialForm.Star));
+        Assert.True(pair.CanEvolveTo(BacterialForm.Star, Transitions));
         Assert.Equal(MorphologySettings.FormCost, stalk.MutationCostTo(pair));
         var star = pair.ChangeForm(BacterialForm.Star);
         Assert.Equal(90, star.ArmLength);
         Assert.Equal(75, star.ArmWidth);
         Assert.Equal(9, star.MutationCostTo(star with { ArmCount = 8 }));
-        Assert.True(star.CanEvolveTo(BacterialForm.Dendritic));
-        Assert.True(sphere.ChangeForm(BacterialForm.Rod).CanEvolveTo(BacterialForm.YFork));
+        Assert.True(star.CanEvolveTo(BacterialForm.Dendritic, Transitions));
+        Assert.True(sphere.ChangeForm(BacterialForm.Rod).CanEvolveTo(BacterialForm.YFork, Transitions));
         var fork = sphere.ChangeForm(BacterialForm.YFork);
-        Assert.True(fork.CanEvolveTo(BacterialForm.TFork));
-        Assert.True(fork.CanEvolveTo(BacterialForm.Dendritic));
+        Assert.True(fork.CanEvolveTo(BacterialForm.TFork, Transitions));
+        Assert.True(fork.CanEvolveTo(BacterialForm.Dendritic, Transitions));
         Assert.Equal(3, fork.MutationCostTo(fork with { ForkAngle = 120 }));
         Assert.Equal(0, fork.ChangeForm(BacterialForm.TFork).ForkAngle);
         Assert.Equal(sphere, fork.ChangeForm(BacterialForm.Coccus));
@@ -319,18 +324,18 @@ public class BacterialMorphologyTests
             foreach (var target in Enum.GetValues<BacterialForm>())
             {
                 var next = current.ChangeForm(target);
-                Assert.Equal(current.CanEvolveTo(target), next.CanEvolveTo(form));
+                Assert.Equal(current.CanEvolveTo(target, Transitions), next.CanEvolveTo(form, Transitions));
                 Assert.Equal(ancestor, next.RestoreForm(ancestor));
                 Assert.Equal(form == target ? 0 : MorphologySettings.FormCost, current.MutationCostTo(next));
             }
         }
 
         var disc = ancestor.ChangeForm(BacterialForm.Disc) with { Flattening = 65 };
-        Assert.True(ancestor.CanEvolveTo(BacterialForm.Disc));
-        Assert.False(ancestor.CanEvolveTo(BacterialForm.Triangle));
-        Assert.True(disc.CanEvolveTo(BacterialForm.Triangle));
+        Assert.True(ancestor.CanEvolveTo(BacterialForm.Disc, Transitions));
+        Assert.False(ancestor.CanEvolveTo(BacterialForm.Triangle, Transitions));
+        Assert.True(disc.CanEvolveTo(BacterialForm.Triangle, Transitions));
         Assert.Equal(65, disc.ChangeForm(BacterialForm.Triangle).Flattening);
-        Assert.False(disc.ChangeForm(BacterialForm.Triangle).CanEvolveTo(BacterialForm.Square));
+        Assert.False(disc.ChangeForm(BacterialForm.Triangle).CanEvolveTo(BacterialForm.Square, Transitions));
         Assert.Equal(4, disc.MutationCostTo(disc with { Flattening = 85 }));
     }
 

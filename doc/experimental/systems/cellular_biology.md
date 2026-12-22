@@ -550,14 +550,11 @@ original animated model and individual flagella.
 **F1.** A bacterium can inherit one flagellar system. Its arrangement and length travel
 together in `FlagellumUpgrades`. All its motors share the coil profile and swimming speed
 with a different rotation phase at each site. The system has one protein investment and
-one length-dependent forward thrust and ATP cost. Arrangement currently affects appearance
-only. Swimming torque, independent motor control and Auto-Evo selection are outside F1.
+originally had a single length-dependent forward thrust and ATP cost.
 
 **F2.** [FlagellarDistribution](../../../src/microbe_stage/FlagellarDistribution.cs)
 stores the arrangement, total motor count, spread and inclination. The F1 counts are the
-defaults. The new controls change the rendering only. The system still draws on the
-same protein, thrust and ATP budgets. A future propulsion model will need to account
-for the directions and lever arms of these motors.
+defaults. These controls initially changed the rendering only.
 
 | Arrangement | Motor sites | Default | Allowed total |
 | --- | --- | --- | --- |
@@ -574,6 +571,37 @@ widens the latitude range of dispersed sites or distributes a rear cluster aroun
 equator. Inclination adds −45° to +45° of elevation relative to each resting shaft.
 Local clearance can limit or redirect a tilt. Crowded sites on a narrow tip move to
 nearby free mesh vertices. The cache key includes distribution and excludes length.
+
+**F3.** [FlagellarDrive](../../../src/microbe_stage/FlagellarDrive.cs) uses the
+`flagellum.Components.Movement.Propulsion` profiles in
+[organelles.json](../../../simulation_parameters/microbe_stage/organelles.json).
+The coefficients are game balance assumptions. Each bundle has axial, reverse and
+transverse thrust and a signed steering moment. The local longitudinal axis follows
+the placement convention, including transverse rods. A rear tuft favours forward
+swimming, opposing tufts can reverse, flank rows can strafe, dispersed motors provide
+all-round propulsion and a belt gives the strongest steering at the reference settings.
+
+At neutral length, unit thrust is the original single motor and unit running cost is
+6 ATP/s. Relative to the pattern's default count, thrust grows with the square root
+of abundance and ATP draw grows linearly. Inclination projects thrust onto the swimming
+plane. Wider spacing trades axial thrust for lateral thrust and a longer effective
+steering arm. The torque model approximates coordinated motors with an effective
+couple scaled by body radius. It does not resolve each filament's flow or mesh contacts.
+The native controller sets angular velocity each step, so the moment augments the
+commanded turn rate before body drag. An aligned run has no steering demand.
+
+Running load uses the magnitude of supported movement input. Turning adds a separate
+load proportional to yaw demand, including when stationary. A single ATP withdrawal
+scales both outputs by the funded fraction. Passive movement and turning remain
+available when the motor stalls. Protein allocation, inherited coil variants and
+Auto-Evo strategies are unchanged.
+
+In `reports/lab/f3-flagella/`, `poses.csv` records eight live Microbe Stage rods at
+60 frames/s, volume 2.6, default length and counts. Each trial starts at rest with
+currents off and ATP replenished. The Godot replay uses recorded positions and headings.
+Over 0.90 s the rear tuft travelled 2.59 times as far forward as the unflagellated rod,
+paired tufts 2.38 times as far in reverse and lateral rows 2.23 times as far sideways.
+The belt crossed 90° in 6 frames, compared with 15 for the reference rod.
 
 The [layout](../../../src/microbe_stage/BacterialFlagellarLayout.cs) caches roots and
 directions on the resting 3D membrane. Tube ends supply poles even inside a spiral.

@@ -79,6 +79,8 @@ public partial class SimulationParameters : Node
 
     public ProcessModifierRegistry ProcessModifiers { get; private set; } = null!;
 
+    public UpgradeGraph<BacterialForm> BacterialForms { get; private set; } = null!;
+
     public NameGenerator NameGenerator { get; private set; } = null!;
     public PatchMapNameGenerator PatchMapNameGenerator { get; private set; } = null!;
 
@@ -149,6 +151,8 @@ public partial class SimulationParameters : Node
         }
 
         membranes = LoadRegistry<MembraneType>("res://simulation_parameters/microbe_stage/membranes.json");
+        BacterialForms = UpgradeGraph<BacterialForm>.Load("bacterial_forms", Enum.GetValues<BacterialForm>(),
+            ReadJSONFile("res://simulation_parameters/microbe_stage/bacterial_forms.json"));
         backgrounds = LoadRegistry<Background>("res://simulation_parameters/microbe_stage/backgrounds.json");
         bioProcesses = LoadRegistry<BioProcess>("res://simulation_parameters/microbe_stage/bio_processes.json");
         ProcessModifiers = ProcessModifierRegistry.Load(

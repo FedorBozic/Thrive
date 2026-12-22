@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:26+0100\n"
+"POT-Creation-Date: 2026-12-22 23:02+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Capivaresco <deepohsix@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_BR/>\n"
@@ -2946,6 +2946,10 @@ msgid "FLAGELLA_PERITRICHOUS"
 msgstr "O flagelo é um apêndice de fibras proteicas semelhante a um chicote, estendendo-se da membrana da célula que pode usar [thrive:compound type=\"atp\"][/thrive:compound] para ondular e impulsionar a célula em uma direção. A posição do flagelo determina a direção na qual ele impulsiona a célula. A direção do impulso é oposta à direção que o flagelo aponta, por exemplo, um flagelo que está no lado esquerdo da célula só dá impulso quando ela se move para a direita."
 
 #, fuzzy
+msgid "FLAGELLA_POWER_PREVIEW"
+msgstr "O flagelo é um apêndice de fibras proteicas semelhante a um chicote, estendendo-se da membrana da célula que pode usar [thrive:compound type=\"atp\"][/thrive:compound] para ondular e impulsionar a célula em uma direção. A posição do flagelo determina a direção na qual ele impulsiona a célula. A direção do impulso é oposta à direção que o flagelo aponta, por exemplo, um flagelo que está no lado esquerdo da célula só dá impulso quando ela se move para a direita."
+
+#, fuzzy
 msgid "FLAGELLA_ROWS_HINT"
 msgstr "O flagelo é um apêndice de fibras proteicas semelhante a um chicote, estendendo-se da membrana da célula que pode usar [thrive:compound type=\"atp\"][/thrive:compound] para ondular e impulsionar a célula em uma direção. A posição do flagelo determina a direção na qual ele impulsiona a célula. A direção do impulso é oposta à direção que o flagelo aponta, por exemplo, um flagelo que está no lado esquerdo da célula só dá impulso quando ela se move para a direita."
 
@@ -2955,6 +2959,10 @@ msgstr "Fossilizar essa espécie"
 
 #, fuzzy
 msgid "FLAGELLA_SPREAD"
+msgstr "Sem melhoras."
+
+#, fuzzy
+msgid "FLAGELLA_THRUST_PREVIEW"
 msgstr "Sem melhoras."
 
 #, fuzzy
@@ -8977,6 +8985,10 @@ msgstr ""
 msgid "UNUSED_CELL_TYPE_IN_BODY_PLAN_ERROR_TITLE"
 msgstr "Criar novo tipo de célula"
 
+#, fuzzy
+msgid "UPGRADE_CHANGE_FIRST"
+msgstr "{0} ({1} PM)"
+
 msgid "UPGRADE_CILIA_PULL"
 msgstr "Cílios Atrativos"
 
@@ -8986,6 +8998,10 @@ msgstr "Ao tentar fagocitar algo ([thrive:input]g_toggle_engulf[/thrive:input]),
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "A variante padrão não atualizada"
 
+#, fuzzy
+msgid "UPGRADE_EXCLUDES_FORM"
+msgstr "Pilus Injectissômico"
+
 msgid "UPGRADE_NAME_NONE"
 msgstr "Variante Padrão"
 
@@ -8994,6 +9010,18 @@ msgstr "Pilus Injectissômico"
 
 msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
 msgstr "Transforma o pilus em um injectissomo, infligindo dano de toxina quando impala outras células"
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_FORM"
+msgstr "Pilus Injectissômico"
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_PARENT"
+msgstr "Precisa receber dano por radiação estando próxima a um pedaço radioativo"
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_SPECIES"
+msgstr "Pilus Injectissômico"
 
 msgid "UPGRADE_SLIME_JET_MUCOCYST"
 msgstr "Mucocisto"
@@ -11358,9 +11386,6 @@ msgstr "Diminuir o zoom"
 
 #~ msgid "TOXIN_TYPE_COLON"
 #~ msgstr "Tipo de Toxina:"
-
-#~ msgid "UPGRADE_COST"
-#~ msgstr "{0} ({1} PM)"
 
 #~ msgid "VACUOLE_IS_SPECIALIZED"
 #~ msgstr "Vacúolo Especializado"

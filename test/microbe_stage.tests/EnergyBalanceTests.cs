@@ -12,6 +12,48 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class EnergyBalanceTests
 {
+    [TestCase]
+    public void DirectionalMotorBudgetMatchesTheDriveAndDoesNotChargeForIdleSteering()
+    {
+        var shape = default(MorphologySettings).ChangeForm(BacterialForm.Rod);
+        var geometry = new BacterialGeometry(shape);
+        var parameters = SimulationParameters.Instance;
+        var system = new OrganelleTemplate(parameters.GetOrganelleType("flagellum"), default, 0)
+        {
+            BacterialGeometry = geometry,
+            ModifiableUpgrades = new OrganelleUpgrades
+            {
+                CustomUpgradeData = new FlagellumUpgrades(0.5f,
+                    new FlagellarDistribution(FlagellarArrangement.Lophotrichous, 5, 75, 30)),
+            },
+        };
+        var organelles = new OrganelleTemplate[]
+        {
+            new(parameters.GetOrganelleType("cytoplasm"), default, 0) { BacterialGeometry = geometry },
+            system,
+        };
+        var drive = FlagellarDrive.From(system);
+        var biome = CreateBiome(1);
+        var tolerances = new ResolvedMicrobeTolerances { ProcessSpeedModifier = 1, OsmoregulationModifier = 1 };
+        var settings = new WorldGenerationSettings
+        {
+            Difficulty = new CustomDifficulty { EnergyCostMultiplier = 0.8f },
+        };
+        var forward = Balance(Vector3.Forward);
+        var reverse = Balance(Vector3.Back);
+        AssertThat(forward.Flagella).IsEqualApprox(drive.RunCost * settings.EnergyCostMultiplier, 0.0001f);
+        AssertThat(reverse.Flagella).IsEqual(0.0f);
+        AssertThat(forward.TotalConsumptionStationary).IsEqual(reverse.TotalConsumptionStationary);
+
+        EnergyBalanceInfoSimple Balance(Vector3 direction)
+        {
+            var result = new EnergyBalanceInfoSimple();
+            ProcessSystem.ComputeEnergyBalanceSimple(organelles, biome, tolerances, 1, parameters.GetMembrane("single"),
+                direction, true, true, settings, CompoundAmountType.Current, null, null, result);
+            return result;
+        }
+    }
+
     [TestCase(0)]
     [TestCase(65)]
     [TestCase(100)]

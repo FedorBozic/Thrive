@@ -17,7 +17,24 @@ public partial class UpgradeTree : TopLevelContainer
     private readonly Label hint = new();
     private readonly Button close = new() { Text = "CLOSE" };
     private readonly Control graph = new() { Name = "Graph", MouseFilter = MouseFilterEnum.Ignore };
+    private readonly PanelContainer requirements = new()
+    {
+        Name = "Requirements",
+        MouseFilter = MouseFilterEnum.Ignore,
+        ZIndex = 2,
+        Visible = false,
+    };
+
+    private readonly CustomRichTextLabel reason = new()
+    {
+        CustomMinimumSize = new Vector2(332, 0),
+        FitContent = true,
+        ScrollActive = false,
+        MouseFilter = MouseFilterEnum.Ignore,
+    };
+
     private Control? inspector;
+    private UpgradeIconButton? hovered;
 #pragma warning restore CA2213
 
     private int rows;
@@ -52,6 +69,22 @@ public partial class UpgradeTree : TopLevelContainer
         AddChild(heading);
         AddChild(hint);
         AddChild(close);
+        AddChild(requirements);
+        requirements.AddChild(reason);
+        requirements.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color("0d283b"),
+            BorderColor = new Color("efb567"),
+            BorderWidthLeft = 3,
+            ContentMarginLeft = 14,
+            ContentMarginRight = 14,
+            ContentMarginTop = 10,
+            ContentMarginBottom = 10,
+        });
+        reason.AddThemeFontSizeOverride("normal_font_size", 16);
+        requirements.Resized += FitRequirements;
+        Closed += ClearRequirements;
+        MouseExited += ClearRequirements;
         close.Pressed += Close;
         heading.AddThemeFontSizeOverride("font_size", 26);
         heading.AddThemeColorOverride("font_color", new Color("bceaff"));
@@ -74,6 +107,7 @@ public partial class UpgradeTree : TopLevelContainer
         heading.Text = title;
         hint.Text = description;
         graph.FreeChildren();
+        ClearRequirements();
         levels.Clear();
         links.Clear();
         rows = 1;
@@ -118,6 +152,11 @@ public partial class UpgradeTree : TopLevelContainer
                 TooltipText = option.Tooltip ?? option.Title,
                 AccessibilityName = option.Title + " " + option.Caption,
             };
+
+            // Disabled choices pass motion to the graph's modal, which also handles their captions.
+            if (button.Disabled)
+                button.MouseFilter = MouseFilterEnum.Ignore;
+
             button.Pressed += () =>
             {
                 if (button.Disabled || button.Selected)
@@ -159,6 +198,26 @@ public partial class UpgradeTree : TopLevelContainer
 
     public override void _GuiInput(InputEvent input)
     {
+        if (input is InputEventMouse mouse)
+        {
+            foreach (var level in levels)
+            {
+                foreach (var button in level)
+                {
+                    if (!button.Disabled || !button._HasPoint(mouse.Position - graph.Position - button.Position))
+                        continue;
+
+                    if (hovered != button)
+                        ShowRequirements(button);
+
+                    AcceptEvent();
+                    return;
+                }
+            }
+
+            ClearRequirements();
+        }
+
         if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right })
         {
             AcceptEvent();
@@ -235,6 +294,36 @@ public partial class UpgradeTree : TopLevelContainer
         var siblings = upper.Parent!.Children;
         siblings.Remove(lower);
         siblings.Insert(siblings.IndexOf(upper) + 1, lower);
+    }
+
+    private void ClearRequirements()
+    {
+        hovered = null;
+        requirements.Hide();
+    }
+
+    private void ShowRequirements(UpgradeIconButton button)
+    {
+        hovered = button;
+        var text = button.TooltipText;
+        var end = text.IndexOf('\n');
+        reason.ExtendedBbcode = end < 0 ? text : "[color=#ffd089][b]" + text[..end] + "[/b][/color]" + text[end..];
+        var rect = button.GetRect();
+        float width = requirements.GetCombinedMinimumSize().X;
+        float x = graph.Position.X + rect.End.X + 14;
+        if (x + width > (inspector?.Position.X ?? Size.X) - 8 && rect.Position.X > width + 22)
+            x = graph.Position.X + rect.Position.X - width - 14;
+
+        requirements.Position = new Vector2(x, graph.Position.Y + rect.Position.Y);
+        requirements.Show();
+        requirements.ResetSize();
+        FitRequirements();
+    }
+
+    private void FitRequirements()
+    {
+        requirements.Position = requirements.Position.Clamp(Vector2.One * 8,
+            (Size - requirements.Size - Vector2.One * 8).Max(Vector2.One * 8));
     }
 
     private void AddToLayout(Branch branch)

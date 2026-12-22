@@ -65,11 +65,10 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
         bool species = organelle.Upgrades?.CustomUpgradeData is ChemoreceptorUpgrades { TargetSpecies: not null };
         yield return new OrganelleUpgradeChoice(nameof(TargetType.Compound), Localization.Translate("COMPOUNDS"),
             string.Empty, !species, _ => { }, Select: () => TypeChanged(TargetType.Compound));
-        if (shownSpeciesChoices?.Count > 0)
-        {
-            yield return new OrganelleUpgradeChoice(nameof(TargetType.Species), Localization.Translate("SPECIES"),
-                string.Empty, species, _ => { }, Select: () => TypeChanged(TargetType.Species));
-        }
+        yield return new OrganelleUpgradeChoice(nameof(TargetType.Species), Localization.Translate("SPECIES"),
+            string.Empty, species, _ => { }, Select: () => TypeChanged(TargetType.Species),
+            UnavailableReason: shownSpeciesChoices?.Count > 0 ? null :
+                Localization.Translate("UPGRADE_REQUIRES_SPECIES"));
     }
 
     public void OnStartFor(OrganelleTemplate organelle, GameProperties currentGame, float costMultiplier)

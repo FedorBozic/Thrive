@@ -1,4 +1,5 @@
 ﻿using System;
+using Godot;
 
 /// <summary>
 ///   Inherited motor positions, independent of filament length and coil origin. Abundance counts motors
@@ -43,22 +44,8 @@ public readonly record struct FlagellarDistribution
         };
     }
 
-    public static bool Neighbours(FlagellarArrangement first, FlagellarArrangement second)
+    public static Vector3 PoleAxis(MorphologySettings shape)
     {
-        // Every transition is reversible. Order the arguments to describe each edge once.
-        if (first > second)
-            (first, second) = (second, first);
-
-        return first switch
-        {
-            FlagellarArrangement.Monotrichous => second is FlagellarArrangement.Lophotrichous or
-                FlagellarArrangement.Amphitrichous or FlagellarArrangement.Lateral,
-            FlagellarArrangement.Lophotrichous or FlagellarArrangement.Amphitrichous =>
-                second == FlagellarArrangement.Amphilophotrichous,
-            FlagellarArrangement.Lateral => second is FlagellarArrangement.Equatorial or
-                FlagellarArrangement.Peritrichous,
-            FlagellarArrangement.Peritrichous => second == FlagellarArrangement.Equatorial,
-            _ => false,
-        };
+        return shape.Elongation < 0 || shape.Form == BacterialForm.TwinStalks ? Vector3.Right : Vector3.Back;
     }
 }

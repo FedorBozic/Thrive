@@ -25,6 +25,8 @@ public partial class OrganelleUpgradeGUI : Control
     private IOrganelleUpgrader? upgrader;
     private OrganelleTemplate? openedForOrganelle;
     private OrganelleUpgradeChoice? selection;
+    private UpgradeGraph<string>? transitions;
+    private string rootId = string.Empty;
 
     [Signal]
     public delegate void AcceptedEventHandler();
@@ -113,16 +115,25 @@ public partial class OrganelleUpgradeGUI : Control
         editor = editorData;
         storedEditor = editorComponent;
         var installed = choices.FirstOrDefault(choice => choice.Installed) ?? choices[0];
-        var root = choices.FirstOrDefault(choice => choice.Inherited) ?? installed;
         var byId = choices.ToDictionary(choice => choice.Id);
 
         // Ordinary mutually exclusive features have no ancestry requirements. A custom graph
         // stays rooted in the inherited option even if the player reopens it after an edit.
-        var hint = root.Neighbours == null || editor.FreeBuilding ? Localization.Translate("ORGANELLE_UPGRADE_HINT") :
+        rootId = installed.Id;
+        transitions = choices.Count == 1 ? null : definition.UpgradeTransitions;
+        if (transitions != null && currentGame.GameWorld.PlayerSpecies is MicrobeSpecies parent)
+        {
+            var original = BacterialExpression.InheritedSystem(parent, organelle);
+            var inherited = OrganelleUpgradeChoice.ActiveId(definition, original?.Upgrades);
+            if (byId.ContainsKey(inherited))
+                rootId = inherited;
+        }
+
+        var hint = transitions == null || editor.FreeBuilding ? Localization.Translate("ORGANELLE_UPGRADE_HINT") :
             Localization.Translate("ORGANELLE_UPGRADE_BRANCH_HINT");
-        tree.Populate(definition.NameWithoutSpecialCharacters, hint, root.Id, byId.Keys.ToList(),
-            (from, to) => byId[from].Neighbours?.Contains(to) ?? from == root.Id,
-            id => Describe(byId[id], editor.FreeBuilding || id == root.Id || root.Neighbours?.Contains(id) != false),
+        tree.Populate(definition.NameWithoutSpecialCharacters, hint, rootId, byId.Keys.ToList(),
+            (from, to) => transitions?.Adjacent(from, to) ?? from == rootId,
+            id => Describe(byId[id], byId),
             id => Select(byId[id]));
         Select(installed);
         tree.OpenFrom(source);
@@ -155,8 +166,53 @@ public partial class OrganelleUpgradeGUI : Control
         return Localization.Translate("MP_COST").FormatSafe((-cost).ToString("+0.##;-0.##;0"));
     }
 
-    private UpgradeTree.Option Describe(OrganelleUpgradeChoice choice, bool reachable)
+    private string? Restriction(OrganelleUpgradeChoice choice,
+        IReadOnlyDictionary<string, OrganelleUpgradeChoice>? choices = null)
     {
+        var organelle = openedForOrganelle!;
+        string? reason = choice.UnavailableReason;
+        if (transitions != null && !editor!.FreeBuilding && choice.Id != rootId &&
+            !transitions.Adjacent(rootId, choice.Id))
+        {
+            var names = transitions.Neighbours(choice.Id).Select(id => choices?[id].Name ?? id);
+            Add(Localization.Translate("UPGRADE_REQUIRES_PARENT").FormatSafe(string.Join(", ", names)));
+        }
+
+        if (!organelle.Definition.UpgradeRules.TryGetValue(choice.Id, out var rule))
+            return reason;
+
+        if (!rule.Allows(organelle.BacterialGeometry?.Shape.Form))
+        {
+            var forms = rule.AllowedForms ?? rule.ExcludedForms!;
+            var hint = rule.AllowedForms != null ? Localization.Translate("UPGRADE_REQUIRES_FORM") :
+                Localization.Translate("UPGRADE_EXCLUDES_FORM");
+            Add(hint.FormatSafe(string.Join(", ", forms.Select(BacterialFormSelector.Title))));
+        }
+
+        if (!choice.Installed && !editor!.FreeBuilding && rule.UnlockConditions is { } sets &&
+            !sets.Any(set => set.Satisfied(editor.UnlocksDataSource)))
+        {
+            var alternatives = sets.Select(set =>
+            {
+                var builder = new LocalizedStringBuilder();
+                set.GenerateTooltip(builder, editor.UnlocksDataSource);
+                return builder.ToString();
+            });
+            Add(string.Join("\n" + Localization.Translate("OR_UNLOCK_CONDITION") + "\n", alternatives));
+        }
+
+        return reason;
+
+        void Add(string text)
+        {
+            reason = reason == null ? text : reason + "\n" + text;
+        }
+    }
+
+    private UpgradeTree.Option Describe(OrganelleUpgradeChoice choice,
+        IReadOnlyDictionary<string, OrganelleUpgradeChoice> choices)
+    {
+        var reason = Restriction(choice, choices);
         var organelle = openedForOrganelle!;
         var preview = organelle.Clone();
         preview.ModifiableUpgrades ??= new OrganelleUpgrades();
@@ -165,18 +221,20 @@ public partial class OrganelleUpgradeGUI : Control
         var tint = choice.Icon == null || choice.Icon == organelle.Definition.LoadedIcon ?
             Photosynthesis.SystemColour(preview).Lightened(0.15f) : Colors.White;
         double cost = 0;
-        if (reachable && !choice.Installed && TryCreateUpgradeAction(choice, out var action) && action != null)
+        if (reason == null && !choice.Installed && TryCreateUpgradeAction(choice, out var action) && action != null)
             cost = editor!.WhatWouldActionsCost([action]);
 
         bool affordable = editor!.CheckEnoughMPForAction(cost, false);
         var caption = choice.Installed ? Localization.Translate("ORGANELLE_UPGRADE_INSTALLED") :
             editor.FreeBuilding || cost == 0 ? null : Price(cost);
-        var tooltip = !reachable ? Localization.Translate("ORGANELLE_UPGRADE_BRANCH_HINT") :
-            affordable ? choice.Name : Localization.Translate("NOT_ENOUGH_MUTATION_POINTS");
-        if (choice.Inherited && !choice.Installed)
+        if (!affordable)
+            reason = Price(cost) + " · " + Localization.Translate("NOT_ENOUGH_MUTATION_POINTS");
+
+        var tooltip = reason == null ? choice.Name : choice.Name + "\n" + reason;
+        if (choice.Id == rootId && !choice.Installed)
             caption = Localization.Translate("ORGANELLE_UPGRADE_INHERITED");
 
-        return new UpgradeTree.Option(choice.Name, choice.Draw ?? DrawIcon, reachable && affordable,
+        return new UpgradeTree.Option(choice.Name, choice.Draw ?? DrawIcon, reason == null,
             choice.Installed, caption, tooltip);
 
         void DrawIcon(CanvasItem canvas, Vector2 centre, float radius, Color colour)
@@ -230,7 +288,7 @@ public partial class OrganelleUpgradeGUI : Control
     private bool TryCreateUpgradeAction(OrganelleUpgradeChoice choice, out OrganelleUpgradeActionData? action)
     {
         action = null;
-        if (storedEditor == null || openedForOrganelle == null)
+        if (storedEditor == null || openedForOrganelle == null || Restriction(choice) != null)
             return false;
 
         var oldUpgrades = openedForOrganelle.ModifiableUpgrades ?? new OrganelleUpgrades();

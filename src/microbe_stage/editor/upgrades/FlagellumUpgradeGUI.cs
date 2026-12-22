@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 /// <summary>
@@ -25,8 +24,9 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
 #pragma warning restore CA2213
 
     private FlagellarDistribution installed;
-    private FlagellarArrangement inherited;
     private FlagellarArrangement selected;
+    private MovementComponentFactory motor = null!;
+    private float energyCostMultiplier;
     private bool changingPattern;
 
     /// <inheritdoc/>
@@ -56,8 +56,8 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
         }
 
         var parent = (MicrobeSpecies)currentGame.GameWorld.PlayerSpecies;
-        var original = BacterialExpression.InheritedSystem(parent, organelle);
-        inherited = (original?.Upgrades?.CustomUpgradeData as FlagellumUpgrades)?.Arrangement ?? default;
+        motor = organelle.Definition.Components.Movement!;
+        energyCostMultiplier = currentGame.GameWorld.WorldSettings.EnergyCostMultiplier;
         installed = upgrade?.Distribution ?? default;
         drafts[installed.Arrangement] = installed;
 
@@ -90,13 +90,10 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
         foreach (var pattern in patterns)
         {
             drafts.TryAdd(pattern, new FlagellarDistribution(pattern, inclination: installed.Inclination));
-            var neighbours = patterns.Where(other => FlagellarDistribution.Neighbours(pattern, other))
-                .Select(other => other.ToString()).ToArray();
             yield return new OrganelleUpgradeChoice(pattern.ToString(), NameOf(pattern), Summary(pattern),
                 installed.Arrangement == pattern,
                 candidate => candidate.CustomUpgradeData = new FlagellumUpgrades((float)lengthSlider.Value,
-                    drafts[pattern]), Select: () => SelectPattern(pattern), Neighbours: neighbours,
-                Inherited: pattern == inherited, Draw: FlagellarIcon.For(pattern));
+                    drafts[pattern]), Select: () => SelectPattern(pattern), Draw: FlagellarIcon.For(pattern));
         }
     }
 
@@ -119,7 +116,7 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
             MathUtils.IsEqualApproximately((float)lengthSlider.Value, 0, MathUtils.EPSILON);
     }
 
-    private static string NameOf(FlagellarArrangement pattern)
+    internal static string NameOf(FlagellarArrangement pattern)
     {
         return pattern switch
         {
@@ -208,6 +205,16 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
 
     private void FitPreview()
     {
+        var drive = FlagellarDrive.Create(motor, surface!.Morphology, drafts[selected], (float)lengthSlider.Value);
+        var stats = GetNode<Label>("Performance");
+        stats.Show();
+        stats.Text = Localization.Translate("FLAGELLA_THRUST_PREVIEW").FormatSafe(
+            drive.Forward / Constants.FLAGELLA_FORCE_DISPLAY_DIVISOR,
+            drive.Reverse / Constants.FLAGELLA_FORCE_DISPLAY_DIVISOR,
+            drive.Side / Constants.FLAGELLA_FORCE_DISPLAY_DIVISOR) + "\n" +
+            Localization.Translate("FLAGELLA_POWER_PREVIEW").FormatSafe(drive.Steering * 100,
+                drive.RunCost * energyCostMultiplier, drive.TurnCost * energyCostMultiplier);
+
         // A slightly oblique view makes positive and negative elevations distinguishable.
         var camera = GetNode<Camera3D>("Preview/Viewport/Camera");
         var view = new Transform3D(camera.Basis.Inverse(), Vector3.Zero);

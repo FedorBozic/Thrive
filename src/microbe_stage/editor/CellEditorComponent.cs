@@ -1614,7 +1614,14 @@ public partial class CellEditorComponent :
             return turnTime;
 
         var data = MembraneComputationHelpers.GetOrComputeMembraneShape(organelles, Membrane, true, morphology);
-        return turnTime * (data.Hydrodynamics?.TurnTimeMultiplier ?? 1);
+        float assist = 0;
+        foreach (var organelle in organelles)
+        {
+            if (organelle.Definition.HasMovementComponent)
+                assist += FlagellarDrive.From(organelle).Steering * specialization;
+        }
+
+        return turnTime * (data.Hydrodynamics?.TurnTimeMultiplier ?? 1) / (1 + assist);
     }
 
     public float CalculateHitpoints()
@@ -1671,6 +1678,13 @@ public partial class CellEditorComponent :
 
     public bool ApplyOrganelleUpgrade(OrganelleUpgradeActionData actionData)
     {
+        if (editedMicrobeOrganelles.BacterialGeometry != null &&
+            OrganelleUpgradeChoice.FormConflict(actionData.UpgradedOrganelle.Definition, actionData.NewUpgrades,
+                morphology.Form) != null)
+        {
+            return false;
+        }
+
         return EnqueueAction(new CombinedEditorAction(new SingleEditorAction<OrganelleUpgradeActionData>(
             DoOrganelleUpgradeAction, UndoOrganelleUpgradeAction,
             actionData)));
@@ -1899,7 +1913,7 @@ public partial class CellEditorComponent :
         formSelector = new BacterialFormSelector();
         morphologyPanel.AddChild(formSelector);
         morphologyPanel.RemoveChild(sizeSlider);
-        formSelector.Initialize(sizeSlider, CommitMorphology, PreviewMorphology, GetFormPrice);
+        formSelector.Initialize(sizeSlider, CommitMorphology, PreviewMorphology, GetFormPrice, FormConflict);
 
         var sliders = new[] { sizeSlider, growthSlider, transportSlider, organicSlider, hydrolaseSlider };
 
@@ -2054,10 +2068,28 @@ public partial class CellEditorComponent :
         return shape.LimitHydrolases();
     }
 
+    private string? FormConflict(BacterialForm target)
+    {
+        foreach (var system in editedMicrobeOrganelles.Organelles)
+        {
+            var conflict = OrganelleUpgradeChoice.FormConflict(system.Definition, system.Upgrades, target);
+            if (conflict != null)
+                return conflict;
+        }
+
+        return null;
+    }
+
     private void CommitMorphology(MorphologySettings requested)
     {
         if (requested == morphology)
             return;
+
+        if (requested.Form != morphology.Form && FormConflict(requested.Form) != null)
+        {
+            ApplyMorphology(morphology);
+            return;
+        }
 
         var action = new SingleEditorAction<MorphologyActionData>(DoMorphologyChange, UndoMorphologyChange,
             new MorphologyActionData(morphology, requested));
@@ -2676,6 +2708,14 @@ public partial class CellEditorComponent :
 
         if (definition.DisabledForGameplay || (definition.RequiresNucleus && !HasNucleus))
         {
+            return null;
+        }
+
+        // Reacquiring a system restores its inherited upgrades, even after a change of form.
+        if (editedMicrobeOrganelles.BacterialGeometry != null &&
+            OrganelleUpgradeChoice.FormConflict(definition, organelle.Upgrades, morphology.Form) is { } conflict)
+        {
+            ToolTipManager.Instance.ShowPopup(conflict, 2.5f);
             return null;
         }
 

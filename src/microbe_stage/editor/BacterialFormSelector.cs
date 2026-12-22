@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -22,6 +23,7 @@ public partial class BacterialFormSelector : VBoxContainer
 
     private Action<MorphologySettings> commit = null!;
     private Func<MorphologySettings, (double Cost, bool Affordable)> price = null!;
+    private Func<BacterialForm, string?>? conflict;
     private MorphologySettings inherited;
     private MorphologySettings current;
     private bool unrestricted;
@@ -29,11 +31,13 @@ public partial class BacterialFormSelector : VBoxContainer
     private int visibleDials = -1;
 
     public void Initialize(Slider volume, Action<MorphologySettings> apply, Action<MorphologySettings> preview,
-        Func<MorphologySettings, (double Cost, bool Affordable)> getPrice)
+        Func<MorphologySettings, (double Cost, bool Affordable)> getPrice,
+        Func<BacterialForm, string?>? blockedBy = null)
     {
         Name = "Form";
         commit = apply;
         price = getPrice;
+        conflict = blockedBy;
         var upper = new HBoxContainer();
         var wheel = new Control
         {
@@ -283,12 +287,12 @@ public partial class BacterialFormSelector : VBoxContainer
         tree.Populate(Localization.Translate("BACTERIAL_MORPHOLOGY"), unrestricted ?
                 Localization.Translate("FREEBUILDING") : Localization.Translate("MORPHOLOGY_TREE_HINT"),
             inherited.Form, Enum.GetValues<BacterialForm>(),
-            (from, to) => (default(MorphologySettings) with { Form = from }).CanEvolveTo(to),
+            SimulationParameters.Instance.BacterialForms.Adjacent,
             Describe, target => commit(ChangeTo(target)));
         return tree;
     }
 
-    private static string Title(BacterialForm form)
+    internal static string Title(BacterialForm form)
     {
         return form switch
         {
@@ -360,19 +364,25 @@ public partial class BacterialFormSelector : VBoxContainer
         if (form == current.Form)
             return new UpgradeTree.Option(title, glyph, false, true, Localization.Translate("SELECTED"));
 
+        var reason = conflict?.Invoke(form);
+        if (!unrestricted && !inherited.CanEvolveTo(form))
+        {
+            var neighbours = SimulationParameters.Instance.BacterialForms.Neighbours(form).Select(Title);
+            reason = (reason == null ? string.Empty : reason + "\n") +
+                Localization.Translate("UPGRADE_REQUIRES_PARENT").FormatSafe(string.Join(", ", neighbours));
+        }
+
+        if (reason != null)
+            return new UpgradeTree.Option(title, glyph, false, Tooltip: title + "\n" + reason);
+
         if (unrestricted)
             return new UpgradeTree.Option(title, glyph, true);
-
-        if (!inherited.CanEvolveTo(form))
-        {
-            var hint = Localization.Translate("MORPHOLOGY_TREE_HINT");
-            return new UpgradeTree.Option(title, glyph, false, Tooltip: title + "\n" + hint);
-        }
 
         var (cost, affordable) = price(ChangeTo(form));
         string caption = Localization.Translate("MP_COST").FormatSafe((-cost).ToString("+0.##;-0.##;0"));
         return new UpgradeTree.Option(title, glyph, affordable, Caption: caption,
-            Tooltip: affordable ? title : Localization.Translate("NOT_ENOUGH_MUTATION_POINTS"));
+            Tooltip: affordable ? title : title + "\n" + caption + " · " +
+                Localization.Translate("NOT_ENOUGH_MUTATION_POINTS"));
     }
 
     private sealed record Setting(OrganelleDial Dial, HBoxContainer Row, Label Label, Label Value)

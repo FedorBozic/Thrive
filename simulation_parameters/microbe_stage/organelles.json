@@ -963,8 +963,115 @@
     "Processes": {},
     "Components": {
       "Movement": {
-        "Momentum": 50
+        "Momentum": 50,
+        "Propulsion": {
+          "Monotrichous": {
+            "Forward": 1,
+            "Reverse": 0,
+            "Side": 0,
+            "Steering": 0.12,
+            "RunCost": 1,
+            "TurnCost": 0.28
+          },
+          "Lophotrichous": {
+            "Forward": 1.58,
+            "Reverse": 0,
+            "Side": 0.15,
+            "Steering": 0.32,
+            "RunCost": 1.66,
+            "TurnCost": 0.36
+          },
+          "Amphitrichous": {
+            "Forward": 0.92,
+            "Reverse": 0.92,
+            "Side": 0,
+            "Steering": 0.51,
+            "RunCost": 1.08,
+            "TurnCost": 0.53
+          },
+          "Amphilophotrichous": {
+            "Forward": 1.37,
+            "Reverse": 1.37,
+            "Side": 0.22,
+            "Steering": 0.71,
+            "RunCost": 1.86,
+            "TurnCost": 0.64
+          },
+          "Lateral": {
+            "Forward": 0.68,
+            "Reverse": 0.68,
+            "Side": 1.23,
+            "Steering": 0.96,
+            "RunCost": 1.43,
+            "TurnCost": 0.49
+          },
+          "Peritrichous": {
+            "Forward": 0.96,
+            "Reverse": 0.83,
+            "Side": 0.9,
+            "Steering": 0.64,
+            "RunCost": 1.32,
+            "TurnCost": 0.4
+          },
+          "Equatorial": {
+            "Forward": 0.61,
+            "Reverse": 0.61,
+            "Side": 0.61,
+            "Steering": 1.45,
+            "RunCost": 1.14,
+            "TurnCost": 0.71
+          }
+        }
       }
+    },
+    "UpgradeRules": {
+      "Monotrichous": {
+        "Neighbours": [
+          "Lophotrichous",
+          "Amphitrichous",
+          "Lateral"
+        ]
+      },
+      "Lophotrichous": {
+        "Neighbours": [
+          "Amphilophotrichous"
+        ]
+      },
+      "Amphitrichous": {
+        "Neighbours": [
+          "Amphilophotrichous"
+        ],
+        "ExcludedForms": [
+          "Torus",
+          "Mobius"
+        ]
+      },
+      "Amphilophotrichous": {
+        "ExcludedForms": [
+          "Torus",
+          "Mobius"
+        ]
+      },
+      "Lateral": {
+        "Neighbours": [
+          "Peritrichous",
+          "Equatorial"
+        ],
+        "AllowedForms": [
+          "Rod",
+          "Horseshoe",
+          "Wave",
+          "Spiral",
+          "Filament",
+          "Helix"
+        ]
+      },
+      "Peritrichous": {
+        "Neighbours": [
+          "Equatorial"
+        ]
+      },
+      "Equatorial": {}
     },
     "Density": 1100,
     "RelativeDensityVolume": 1,

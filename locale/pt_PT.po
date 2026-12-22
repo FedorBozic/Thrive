@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:26+0100\n"
+"POT-Creation-Date: 2026-12-22 23:02+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: SylvaGX <tomascsilvapro@gmail.com>\n"
 "Language-Team: Portuguese (Portugal) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_PT/>\n"
@@ -2914,6 +2914,10 @@ msgid "FLAGELLA_PERITRICHOUS"
 msgstr "O Flagelo (plural: Flagelos) é um feixe de fibras proteicas em forma de chicote que se estende da membrana da célula e que utiliza [thrive:compound type=\"atp\"][/thrive:compound] para ondular e impulsionar a célula numa direção. A posição do flagelo determina a direção na qual ele fornece impulso para movimentar a célula. A direção do impulso é oposta à direção para a qual o flagelo está direcionado, por exemplo, um flagelo posicionado no lado esquerdo de uma célula fornece impulso quando se move para a direita."
 
 #, fuzzy
+msgid "FLAGELLA_POWER_PREVIEW"
+msgstr "O Flagelo (plural: Flagelos) é um feixe de fibras proteicas em forma de chicote que se estende da membrana da célula e que utiliza [thrive:compound type=\"atp\"][/thrive:compound] para ondular e impulsionar a célula numa direção. A posição do flagelo determina a direção na qual ele fornece impulso para movimentar a célula. A direção do impulso é oposta à direção para a qual o flagelo está direcionado, por exemplo, um flagelo posicionado no lado esquerdo de uma célula fornece impulso quando se move para a direita."
+
+#, fuzzy
 msgid "FLAGELLA_ROWS_HINT"
 msgstr "O Flagelo (plural: Flagelos) é um feixe de fibras proteicas em forma de chicote que se estende da membrana da célula e que utiliza [thrive:compound type=\"atp\"][/thrive:compound] para ondular e impulsionar a célula numa direção. A posição do flagelo determina a direção na qual ele fornece impulso para movimentar a célula. A direção do impulso é oposta à direção para a qual o flagelo está direcionado, por exemplo, um flagelo posicionado no lado esquerdo de uma célula fornece impulso quando se move para a direita."
 
@@ -2923,6 +2927,10 @@ msgstr "Fossilizar esta espécie"
 
 #, fuzzy
 msgid "FLAGELLA_SPREAD"
+msgstr "O Flagelo (plural: Flagelos) é um feixe de fibras proteicas em forma de chicote que se estende da membrana da célula e que utiliza [thrive:compound type=\"atp\"][/thrive:compound] para ondular e impulsionar a célula numa direção. A posição do flagelo determina a direção na qual ele fornece impulso para movimentar a célula. A direção do impulso é oposta à direção para a qual o flagelo está direcionado, por exemplo, um flagelo posicionado no lado esquerdo de uma célula fornece impulso quando se move para a direita."
+
+#, fuzzy
+msgid "FLAGELLA_THRUST_PREVIEW"
 msgstr "O Flagelo (plural: Flagelos) é um feixe de fibras proteicas em forma de chicote que se estende da membrana da célula e que utiliza [thrive:compound type=\"atp\"][/thrive:compound] para ondular e impulsionar a célula numa direção. A posição do flagelo determina a direção na qual ele fornece impulso para movimentar a célula. A direção do impulso é oposta à direção para a qual o flagelo está direcionado, por exemplo, um flagelo posicionado no lado esquerdo de uma célula fornece impulso quando se move para a direita."
 
 #, fuzzy
@@ -9208,6 +9216,10 @@ msgstr ""
 msgid "UNUSED_CELL_TYPE_IN_BODY_PLAN_ERROR_TITLE"
 msgstr "Criar um novo tipo de célula"
 
+#, fuzzy
+msgid "UPGRADE_CHANGE_FIRST"
+msgstr "{0} PM"
+
 msgid "UPGRADE_CILIA_PULL"
 msgstr ""
 
@@ -9218,6 +9230,10 @@ msgstr "As entranhas pegajosas de uma célula. O citoplasma é a mistura básica
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "O estado não melhorado padrão"
 
+#, fuzzy
+msgid "UPGRADE_EXCLUDES_FORM"
+msgstr "As entranhas pegajosas de uma célula. O citoplasma é a mistura básica de iões, proteínas e outras substâncias dissolvidas na água que preenchem o interior da célula. Uma das funções que desempenha é a glicólise, a conversão de glicose em energia ATP. Para que células onde faltam organelos tenham metabolismos mais avançados, esta é a sua dependência para obter energia. O citoplasma é também usado para armazenar moléculas na célula e aumentar o seu tamanho."
+
 msgid "UPGRADE_NAME_NONE"
 msgstr "Sem Melhoria"
 
@@ -9227,6 +9243,18 @@ msgstr "As entranhas pegajosas de uma célula. O citoplasma é a mistura básica
 
 #, fuzzy
 msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+msgstr "As entranhas pegajosas de uma célula. O citoplasma é a mistura básica de iões, proteínas e outras substâncias dissolvidas na água que preenchem o interior da célula. Uma das funções que desempenha é a glicólise, a conversão de glicose em energia ATP. Para que células onde faltam organelos tenham metabolismos mais avançados, esta é a sua dependência para obter energia. O citoplasma é também usado para armazenar moléculas na célula e aumentar o seu tamanho."
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_FORM"
+msgstr "As entranhas pegajosas de uma célula. O citoplasma é a mistura básica de iões, proteínas e outras substâncias dissolvidas na água que preenchem o interior da célula. Uma das funções que desempenha é a glicólise, a conversão de glicose em energia ATP. Para que células onde faltam organelos tenham metabolismos mais avançados, esta é a sua dependência para obter energia. O citoplasma é também usado para armazenar moléculas na célula e aumentar o seu tamanho."
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_PARENT"
+msgstr "Uma célula requer um núcleo para desenvolver lisossomas."
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_SPECIES"
 msgstr "As entranhas pegajosas de uma célula. O citoplasma é a mistura básica de iões, proteínas e outras substâncias dissolvidas na água que preenchem o interior da célula. Uma das funções que desempenha é a glicólise, a conversão de glicose em energia ATP. Para que células onde faltam organelos tenham metabolismos mais avançados, esta é a sua dependência para obter energia. O citoplasma é também usado para armazenar moléculas na célula e aumentar o seu tamanho."
 
 #, fuzzy
@@ -11568,10 +11596,6 @@ msgstr "Reduzir"
 #, fuzzy
 #~ msgid "TOXIN_TYPE_COLON"
 #~ msgstr "Tipo:"
-
-#, fuzzy
-#~ msgid "UPGRADE_COST"
-#~ msgstr "{0} PM"
 
 #~ msgid "VACUOLE_IS_SPECIALIZED"
 #~ msgstr "Vacúolo Especializado"

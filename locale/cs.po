@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:26+0100\n"
+"POT-Creation-Date: 2026-12-22 23:02+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ProtoDevGames <noreply+280@revolutionarygamesstudio.com>\n"
 "Language-Team: Czech <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/cs/>\n"
@@ -2913,6 +2913,10 @@ msgid "FLAGELLA_PERITRICHOUS"
 msgstr "Bičík (množné číslo bičíky) je svazek proteinových vláken, který vychází z buněčné membrány a může se pomocí [thrive:compound type=\"atp\"][/thrive:compound] vlnit a pohánět buňku v určitém směru. Pozice bičíku určuje směr, ve kterém je rychlost buňky ovlivněna. Například bičík umístěný na levé straně buňky zvýší její rychlost pohybu doprava."
 
 #, fuzzy
+msgid "FLAGELLA_POWER_PREVIEW"
+msgstr "Bičík (množné číslo bičíky) je svazek proteinových vláken, který vychází z buněčné membrány a může se pomocí [thrive:compound type=\"atp\"][/thrive:compound] vlnit a pohánět buňku v určitém směru. Pozice bičíku určuje směr, ve kterém je rychlost buňky ovlivněna. Například bičík umístěný na levé straně buňky zvýší její rychlost pohybu doprava."
+
+#, fuzzy
 msgid "FLAGELLA_ROWS_HINT"
 msgstr "Bičík (množné číslo bičíky) je svazek proteinových vláken, který vychází z buněčné membrány a může se pomocí [thrive:compound type=\"atp\"][/thrive:compound] vlnit a pohánět buňku v určitém směru. Pozice bičíku určuje směr, ve kterém je rychlost buňky ovlivněna. Například bičík umístěný na levé straně buňky zvýší její rychlost pohybu doprava."
 
@@ -2922,6 +2926,10 @@ msgstr "Zkamenění tohoto druhu"
 
 #, fuzzy
 msgid "FLAGELLA_SPREAD"
+msgstr "Bičík (množné číslo bičíky) je svazek proteinových vláken, který vychází z buněčné membrány a může se pomocí [thrive:compound type=\"atp\"][/thrive:compound] vlnit a pohánět buňku v určitém směru. Pozice bičíku určuje směr, ve kterém je rychlost buňky ovlivněna. Například bičík umístěný na levé straně buňky zvýší její rychlost pohybu doprava."
+
+#, fuzzy
+msgid "FLAGELLA_THRUST_PREVIEW"
 msgstr "Bičík (množné číslo bičíky) je svazek proteinových vláken, který vychází z buněčné membrány a může se pomocí [thrive:compound type=\"atp\"][/thrive:compound] vlnit a pohánět buňku v určitém směru. Pozice bičíku určuje směr, ve kterém je rychlost buňky ovlivněna. Například bičík umístěný na levé straně buňky zvýší její rychlost pohybu doprava."
 
 #, fuzzy
@@ -9127,6 +9135,10 @@ msgstr ""
 msgid "UNUSED_CELL_TYPE_IN_BODY_PLAN_ERROR_TITLE"
 msgstr "Vytvořit nový typ buňky"
 
+#, fuzzy
+msgid "UPGRADE_CHANGE_FIRST"
+msgstr "{0} ({1} MB)"
+
 msgid "UPGRADE_CILIA_PULL"
 msgstr ""
 
@@ -9138,6 +9150,10 @@ msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síl
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
 
+#, fuzzy
+msgid "UPGRADE_EXCLUDES_FORM"
+msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síly poskytují sílu rotační, která pomáhá buňkám se otáčet."
+
 msgid "UPGRADE_NAME_NONE"
 msgstr "Žádné vylepšení"
 
@@ -9147,6 +9163,18 @@ msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síl
 
 #, fuzzy
 msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síly poskytují sílu rotační, která pomáhá buňkám se otáčet."
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_FORM"
+msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síly poskytují sílu rotační, která pomáhá buňkám se otáčet."
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_PARENT"
+msgstr "Metabolosomy jsou shluky proteinů zabalené v proteinovém plášti. Mají schopnost změnit [thrive:compound type=\"glucose\"][/thrive:compound] na [thrive:compound type=\"atp\"][/thrive:compound] daleko rychleji než cytoplasma skrze proces nazývaný [b]Buněčné dýchání[/b]. Potřebuje na to ale [thrive:compound type=\"oxygen\"][/thrive:compound] aby fungovalo, a nízký objem [thrive:compound type=\"oxygen\"][/thrive:compound] v prostředí zpomalí schopnost produkovat [thrive:compound type=\"atp\"][/thrive:compound]. Jelikož jsou metabolosomy obaleny cytoplazmou, tato okolní tekutina stále provádí nějakou [b]glykolýzu[/b]."
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_SPECIES"
 msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síly poskytují sílu rotační, která pomáhá buňkám se otáčet."
 
 msgid "UPGRADE_SLIME_JET_MUCOCYST"
@@ -11454,9 +11482,6 @@ msgstr "Oddálit"
 
 #~ msgid "TOXIN_TYPE_COLON"
 #~ msgstr "Typ toxinu:"
-
-#~ msgid "UPGRADE_COST"
-#~ msgstr "{0} ({1} MB)"
 
 #~ msgid "VACUOLE_IS_SPECIALIZED"
 #~ msgstr "Specializovaná vakuola"

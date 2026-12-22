@@ -87,6 +87,7 @@
     <Content Include="simulation_parameters\common\wiki.json" />
     <Content Include="simulation_parameters\industrial_stage\units.json" />
     <Content Include="simulation_parameters\microbe_stage\backgrounds.json" />
+    <Content Include="simulation_parameters\microbe_stage\bacterial_forms.json" />
     <Content Include="simulation_parameters\microbe_stage\biomes.json" />
     <Content Include="simulation_parameters\microbe_stage\bio_processes.json" />
     <Content Include="simulation_parameters\microbe_stage\compounds.json" />

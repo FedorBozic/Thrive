@@ -79,7 +79,7 @@ public static class MicrobeInternalCalculations
     public static Vector3 GetOrganelleDirection(IReadOnlyOrganelleTemplate organelle)
     {
         if (organelle.BacterialGeometry != null && organelle.Definition.HasMovementComponent)
-            return Vector3.Forward;
+            return FlagellarDrive.From(organelle).FastestDirection;
 
         return CellPropertiesHelpers.CalculateExternalOrganelleDirectionToMiddle(organelle.Position,
             organelle.Orientation).Normalized();
@@ -1269,6 +1269,13 @@ public static class MicrobeInternalCalculations
             if (!organelle.Definition.HasMovementComponent)
                 continue;
 
+            if (isBacteria)
+            {
+                var drive = FlagellarDrive.From(organelle);
+                organelleThrust += drive.Evaluate(drive.FastestDirection, 0).Force.Length();
+                continue;
+            }
+
             Vector3 organelleDirection = GetOrganelleDirection(organelle);
 
             // Project the same thrust direction used by the live movement component.
@@ -1285,8 +1292,7 @@ public static class MicrobeInternalCalculations
                 * configuration.LengthFraction :
                 0;
 
-            if (!isBacteria)
-                thrust *= Constants.EUKARYOTIC_MOVEMENT_FORCE_MULTIPLIER;
+            thrust *= Constants.EUKARYOTIC_MOVEMENT_FORCE_MULTIPLIER;
 
             forwardThrust += MovementForce(thrust, forwardProjection);
             backwardThrust += MovementForce(thrust, backwardProjection);

@@ -233,33 +233,9 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     /// <summary>
     ///   Compare with the inherited form once per generation. The editor can always restore that form.
     /// </summary>
-    public bool CanEvolveTo(BacterialForm target)
+    public bool CanEvolveTo(BacterialForm target, UpgradeGraph<BacterialForm>? transitions = null)
     {
-        return target == Form || Form switch
-        {
-            BacterialForm.Coccus => target is BacterialForm.Rod or BacterialForm.Pear or BacterialForm.Disc or
-                BacterialForm.SingleStalk,
-            BacterialForm.Rod => target is BacterialForm.Coccus or BacterialForm.Horseshoe or BacterialForm.Wave or
-                BacterialForm.YFork or BacterialForm.Filament,
-            BacterialForm.Filament => target == BacterialForm.Rod,
-            BacterialForm.SingleStalk => target is BacterialForm.Coccus or BacterialForm.TwinStalks,
-            BacterialForm.TwinStalks => target is BacterialForm.SingleStalk or BacterialForm.Star,
-            BacterialForm.Star => target is BacterialForm.TwinStalks or BacterialForm.Dendritic,
-            BacterialForm.Dendritic => target is BacterialForm.Star or BacterialForm.YFork,
-            BacterialForm.YFork => target is BacterialForm.Rod or BacterialForm.TFork or BacterialForm.Dendritic,
-            BacterialForm.TFork => target == BacterialForm.YFork,
-            BacterialForm.Horseshoe => target is BacterialForm.Rod or BacterialForm.Spiral or BacterialForm.Torus,
-            BacterialForm.Torus => target is BacterialForm.Horseshoe or BacterialForm.Mobius,
-            BacterialForm.Mobius => target == BacterialForm.Torus,
-            BacterialForm.Square => target is BacterialForm.Disc or BacterialForm.Cube,
-            BacterialForm.Cube => target == BacterialForm.Square,
-            BacterialForm.Wave => target is BacterialForm.Rod or BacterialForm.Helix,
-            BacterialForm.Helix => target == BacterialForm.Wave,
-            BacterialForm.Spiral => target == BacterialForm.Horseshoe,
-            BacterialForm.Pear => target == BacterialForm.Coccus,
-            BacterialForm.Disc => target is BacterialForm.Coccus or BacterialForm.Triangle or BacterialForm.Square,
-            _ => target == BacterialForm.Disc,
-        };
+        return target == Form || (transitions ?? SimulationParameters.Instance.BacterialForms).Adjacent(Form, target);
     }
 
     /// <summary>

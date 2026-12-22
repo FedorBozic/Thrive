@@ -27,7 +27,7 @@ internal sealed class BacterialFlagellarLayout : IDisposable
         vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
         indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-        axis = shape.Elongation < 0 || shape.Form == BacterialForm.TwinStalks ? Vector3.Right : Vector3.Back;
+        axis = FlagellarDistribution.PoleAxis(shape);
     }
 
     public void Dispose()

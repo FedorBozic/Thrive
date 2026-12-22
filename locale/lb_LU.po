@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:26+0100\n"
+"POT-Creation-Date: 2026-12-22 23:02+0100\n"
 "PO-Revision-Date: 2026-04-22 18:35+0000\n"
 "Last-Translator: bionick7 <nickfelten@yahoo.com>\n"
 "Language-Team: Luxembourgish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lb/>\n"
@@ -2749,6 +2749,10 @@ msgid "FLAGELLA_PERITRICHOUS"
 msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
 
 #, fuzzy
+msgid "FLAGELLA_POWER_PREVIEW"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+#, fuzzy
 msgid "FLAGELLA_ROWS_HINT"
 msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
 
@@ -2757,6 +2761,10 @@ msgstr ""
 
 #, fuzzy
 msgid "FLAGELLA_SPREAD"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+#, fuzzy
+msgid "FLAGELLA_THRUST_PREVIEW"
 msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
 
 #, fuzzy
@@ -8667,6 +8675,9 @@ msgstr ""
 msgid "UNUSED_CELL_TYPE_IN_BODY_PLAN_ERROR_TITLE"
 msgstr "Numm vun der Zellen Zort"
 
+msgid "UPGRADE_CHANGE_FIRST"
+msgstr ""
+
 msgid "UPGRADE_CILIA_PULL"
 msgstr ""
 
@@ -8676,6 +8687,9 @@ msgstr ""
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr ""
 
+msgid "UPGRADE_EXCLUDES_FORM"
+msgstr ""
+
 msgid "UPGRADE_NAME_NONE"
 msgstr ""
 
@@ -8683,6 +8697,16 @@ msgid "UPGRADE_PILUS_INJECTISOME"
 msgstr ""
 
 msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+msgstr ""
+
+msgid "UPGRADE_REQUIRES_FORM"
+msgstr ""
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_PARENT"
+msgstr "3D Editor"
+
+msgid "UPGRADE_REQUIRES_SPECIES"
 msgstr ""
 
 msgid "UPGRADE_SLIME_JET_MUCOCYST"

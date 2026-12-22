@@ -1,4 +1,6 @@
-﻿using Arch.Core;
+﻿using System;
+using System.Collections.Generic;
+using Arch.Core;
 using Arch.Core.Extensions;
 using Components;
 using Godot;
@@ -33,6 +35,8 @@ public class MovementComponent : IOrganelleComponent
     private bool animationDirty = true;
 
     private float flagellumLength;
+    private FlagellarDrive drive;
+    private BacterialGeometry? driveGeometry;
 
     private bool lastUsed;
 
@@ -62,6 +66,8 @@ public class MovementComponent : IOrganelleComponent
         // Also, the force direction is not cached here as the organelle position can still change after this (for
         // example, duplicated organelles are first created at the origin and only then moved to a free position)
         parentOrganelle = organelle;
+        driveGeometry = null;
+        drive = default;
     }
 
     public void UpdateAsync(ref OrganelleContainer organelleContainer, ref SpecializationFactor specializationFactor,
@@ -93,11 +99,60 @@ public class MovementComponent : IOrganelleComponent
         }
     }
 
-    public float UseForMovement(Vector3 wantedMovementDirection, CompoundBag compounds, Quaternion extraColonyRotation,
-        bool isBacteria, float totalSpecializationBonus, float energyCostMultiplier, float delta)
+    public (Vector3 Force, float Torque) UseBacterialMotors(Vector3 input, float turn, CompoundBag compounds,
+        float specialization, float energyCostMultiplier, float delta)
     {
-        return CalculateMovementForce(compounds, wantedMovementDirection, extraColonyRotation, isBacteria,
-            totalSpecializationBonus, energyCostMultiplier, delta);
+        if (drive.Axis == Vector3.Zero || driveGeometry != parentOrganelle.BacterialGeometry)
+        {
+            driveGeometry = parentOrganelle.BacterialGeometry;
+            drive = FlagellarDrive.From(parentOrganelle);
+        }
+
+        var (force, torque, atp) = drive.Evaluate(input, turn);
+        if (atp <= MathUtils.EPSILON)
+        {
+            SetSpeedFactor(0.25f);
+            return default;
+        }
+
+        // Pay once for the complete system. Both parts of a manoeuvre stall together.
+        var power = PowerMotors(atp * delta * energyCostMultiplier, compounds) * specialization;
+        return (force * power, torque * power);
+    }
+
+    /// <summary>
+    ///   The final calculated force is multiplied by elapsed before applying. So we don't have to do that.
+    ///   But we need to take the right amount of atp.
+    /// </summary>
+    /// <remarks>
+    ///   <para>
+    ///     The movementDirection is the player or AI input. It is in non-rotated cell oriented coordinates
+    ///   </para>
+    /// </remarks>
+    public float UseForMovement(Vector3 wantedMovementDirection, CompoundBag compounds,
+        Quaternion extraColonyRotation, float totalSpecializationBonus, float energyCostMultiplier,
+        float elapsed)
+    {
+        var force = CalculateForce(parentOrganelle.Position, parentOrganelle.Orientation, momentum);
+
+        // Real force the flagella applied to the colony (considering rotation)
+        var realForce = extraColonyRotation * force;
+
+        // TODO: does the direction need to be rotated for the colony member offset here to make sense?
+        var forceMagnitude = realForce.Dot(extraColonyRotation * wantedMovementDirection);
+
+        if (forceMagnitude <= 0 || wantedMovementDirection.LengthSquared() < MathUtils.EPSILON ||
+            realForce.LengthSquared() < MathUtils.EPSILON)
+        {
+            SetSpeedFactor(0.25f);
+            return 0;
+        }
+
+        var requiredEnergy = (Constants.FLAGELLA_ENERGY_COST + Constants.FLAGELLA_MAX_UPGRADE_ATP_USAGE
+            * flagellumLength) * elapsed * energyCostMultiplier;
+        forceMagnitude *= PowerMotors(requiredEnergy, compounds);
+        var baseForce = Constants.FLAGELLA_BASE_FORCE + Constants.FLAGELLA_MAX_UPGRADE_FORCE * flagellumLength;
+        return baseForce * Constants.EUKARYOTIC_MOVEMENT_FORCE_MULTIPLIER * forceMagnitude * totalSpecializationBonus;
     }
 
     /// <summary>
@@ -121,67 +176,20 @@ public class MovementComponent : IOrganelleComponent
         animationDirty = true;
     }
 
-    /// <summary>
-    ///   The final calculated force is multiplied by elapsed before applying. So we don't have to do that.
-    ///   But we need to take the right amount of atp.
-    /// </summary>
-    /// <remarks>
-    ///   <para>
-    ///     The movementDirection is the player or AI input. It is in non-rotated cell oriented coordinates
-    ///   </para>
-    /// </remarks>
-    private float CalculateMovementForce(CompoundBag compounds, Vector3 wantedMovementDirection,
-        Quaternion extraColonyRotation, bool isBacteria, float totalSpecializationBonus, float energyCostMultiplier,
-        float elapsed)
+    private float PowerMotors(float requiredEnergy, CompoundBag compounds)
     {
-        // The bacterial system has one propulsion budget regardless of the number of visible motors.
-        var force = isBacteria ? Vector3.Forward * momentum :
-            CalculateForce(parentOrganelle.Position, parentOrganelle.Orientation, momentum);
-
-        // Real force the flagella applied to the colony (considering rotation)
-        var realForce = extraColonyRotation * force;
-
-        // TODO: does the direction need to be rotated for the colony member offset here to make sense?
-        var forceMagnitude = realForce.Dot(extraColonyRotation * wantedMovementDirection);
-
-        if (forceMagnitude <= 0 || wantedMovementDirection.LengthSquared() < MathUtils.EPSILON ||
-            realForce.LengthSquared() < MathUtils.EPSILON)
-        {
-            SetSpeedFactor(0.25f);
-            return 0;
-        }
-
-        var newAnimationSpeed = 2.3f;
         lastUsed = true;
-
-        var requiredEnergy = (Constants.FLAGELLA_ENERGY_COST + Constants.FLAGELLA_MAX_UPGRADE_ATP_USAGE
-            * flagellumLength) * elapsed * energyCostMultiplier;
-        var availableEnergy = compounds.TakeCompound(Compound.ATP, requiredEnergy, "MOVEMENT", true);
-
-        if (availableEnergy < requiredEnergy)
-        {
-            // Not enough energy, scale the force down
-            var fraction = availableEnergy / requiredEnergy;
-
-            forceMagnitude *= fraction;
-
-            newAnimationSpeed = 0.25f + (newAnimationSpeed - 0.25f) * fraction;
-        }
-
-        SetSpeedFactor(newAnimationSpeed);
-
-        var baseForce = Constants.FLAGELLA_BASE_FORCE + Constants.FLAGELLA_MAX_UPGRADE_FORCE * flagellumLength;
-
-        if (isBacteria)
-            return baseForce * forceMagnitude * totalSpecializationBonus;
-
-        return baseForce * Constants.EUKARYOTIC_MOVEMENT_FORCE_MULTIPLIER * forceMagnitude * totalSpecializationBonus;
+        float fraction = requiredEnergy > 0 ?
+            compounds.TakeCompound(Compound.ATP, requiredEnergy, "MOVEMENT", true) / requiredEnergy : 1;
+        SetSpeedFactor(float.Lerp(0.25f, 2.3f, fraction));
+        return fraction;
     }
 }
 
 public class MovementComponentFactory : IOrganelleComponentFactory
 {
     public float Momentum;
+    public Dictionary<FlagellarArrangement, FlagellarPropulsion> Propulsion = new();
 
     public IOrganelleComponent Create()
     {
@@ -194,6 +202,12 @@ public class MovementComponentFactory : IOrganelleComponentFactory
         {
             throw new InvalidRegistryDataException(name, GetType().Name,
                 "Momentum needs to be > 0.0f");
+        }
+
+        foreach (var pattern in Enum.GetValues<FlagellarArrangement>())
+        {
+            if (!Propulsion.TryGetValue(pattern, out var profile) || !profile.IsValid())
+                throw new InvalidRegistryDataException(name, GetType().Name, $"Invalid propulsion for {pattern}");
         }
     }
 }

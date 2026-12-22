@@ -205,6 +205,8 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     /// </summary>
     public Dictionary<string, AvailableUpgrade> AvailableUpgrades = new();
 
+    public Dictionary<string, OrganelleUpgradeRule> UpgradeRules = new();
+
     /// <summary>
     ///   Starting equipment can be added without a world discovery.
     /// </summary>
@@ -323,6 +325,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
 
     [JsonIgnore]
     public Color IconTint { get; private set; } = Colors.White;
+
+    [JsonIgnore]
+    public UpgradeGraph<string>? UpgradeTransitions { get; private set; }
 
     [JsonIgnore]
     public string ReadableName => Name;
@@ -783,6 +788,25 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
             }
         }
 
+        foreach (var (id, rule) in UpgradeRules)
+            rule.Check(name + "." + id);
+
+        if (Components.Movement != null || UpgradeRules.Values.Any(rule => rule.Neighbours.Length > 0))
+        {
+            IEnumerable<string> choices = UpgradeRules.Keys;
+            if (Components.Movement != null)
+            {
+                choices = Enum.GetNames<FlagellarArrangement>();
+            }
+            else if (AvailableUpgrades.Count > 0 && !UpgraderSkipDefaultControls)
+            {
+                choices = AvailableUpgrades.Keys.Append(Constants.ORGANELLE_UPGRADE_SPECIAL_NONE).Distinct();
+            }
+
+            UpgradeTransitions = new UpgradeGraph<string>(name, choices,
+                UpgradeRules.ToDictionary(pair => pair.Key, pair => pair.Value.Neighbours));
+        }
+
         // Fail with multiple default upgrades
         if (AvailableUpgrades.Values.Count(u => u.IsDefault) > 1)
         {
@@ -909,6 +933,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         }
 
         // Resolve unlock conditions
+        foreach (var rule in UpgradeRules.Values)
+            rule.Resolve(parameters);
+
         if (UnlockConditions != null)
         {
             foreach (var set in UnlockConditions)

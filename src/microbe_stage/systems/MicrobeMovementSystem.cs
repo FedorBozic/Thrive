@@ -198,10 +198,12 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         if (speciesMember.Species.PlayerSpecies)
             energyCostMultiplier *= gameWorld!.WorldSettings.EnergyCostMultiplier;
 
+        float turn = Math.Clamp(turnAngle / Constants.CELL_TURN_INFLECTION_RADIANS, -1, 1);
         var movementImpulse =
             CalculateMovementForce(entity, ref control, ref cellProperties, ref position, ref organelles,
                 ref microbeTemporaryEffects, ref strainAffected, compoundStorage.Compounds,
-                specializationFactor.TotalSpecializationBonus, energyCostMultiplier, delta, physics.Body!.Filament);
+                specializationFactor.TotalSpecializationBonus, energyCostMultiplier, delta, physics.Body!.Filament,
+                turn, out float torque);
 
         if (control.State == MicrobeState.MucocystShield)
         {
@@ -223,6 +225,11 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
             rotationSpeed /= MathF.Sqrt(efficiency);
         }
 
+        // Jolt sets angular velocity from the blended target error divided by turn time. That error
+        // already contains signed demand. Limit a powerful motor to the angle still left to turn.
+        if (torque != 0 && Math.Abs(turn) > MathUtils.EPSILON)
+            rotationSpeed = Math.Max(rotationSpeed / (1 + torque / turn), delta * blendFactor / unsignedTurnAngle);
+
         physicalWorld.ApplyBodyMicrobeControl(physics.Body!, movementImpulse, wantedRotation, rotationSpeed);
     }
 
@@ -230,9 +237,10 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         ref CellProperties cellProperties, ref WorldPosition position,
         ref OrganelleContainer organelles, ref MicrobeTemporaryEffects temporaryEffects, ref StrainAffected strain,
         CompoundBag compounds, float totalSpecializationBonus, float energyCostMultiplier, float delta,
-        FilamentPhysics? filament)
+        FilamentPhysics? filament, float turn, out float torque)
     {
         float strainMultiplier;
+        torque = 0;
 
         if (control.MovementDirection == Vector3.Zero)
         {
@@ -251,6 +259,12 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
                     * energyCostMultiplier;
 
                 compounds.TakeCompound(Compound.ATP, strainCost, "MOVEMENT", true);
+            }
+
+            if (cellProperties.IsBacteria && Math.Abs(turn) > MathUtils.EPSILON)
+            {
+                CalculateBacterialThrust(entity, ref organelles, compounds, Vector3.Zero, turn,
+                    totalSpecializationBonus, energyCostMultiplier, delta, out torque);
             }
 
             // Slime jets work even when not holding down any movement keys
@@ -334,12 +348,18 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         // Speed from organelles (right now primarily flagella) (these also take ATP otherwise they won't work)
         var organelleForce = 0.0f;
 
-        if (organelles.ThrustComponents != null && control.MovementDirection != Vector3.Zero)
+        var bacterialThrust = Vector3.Zero;
+        if (cellProperties.IsBacteria)
+        {
+            bacterialThrust = CalculateBacterialThrust(entity, ref organelles, compounds, control.MovementDirection,
+                turn, totalSpecializationBonus, energyCostMultiplier, delta, out torque);
+        }
+        else if (organelles.ThrustComponents != null && control.MovementDirection != Vector3.Zero)
         {
             foreach (var flagellum in organelles.ThrustComponents)
             {
                 organelleForce += flagellum.UseForMovement(control.MovementDirection, compounds, Quaternion.Identity,
-                    cellProperties.IsBacteria, totalSpecializationBonus, energyCostMultiplier, delta);
+                    totalSpecializationBonus, energyCostMultiplier, delta);
             }
         }
 
@@ -370,13 +390,13 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         }
 
         // force from organelles is merged into the main force from here on.
-        force += organelleForce;
+        var movementVector = control.MovementDirection * (force + organelleForce) + bacterialThrust;
 
         // The sprinting force multiplier is applied here so that it modifies the total force from all cells.
         // (if a colony is involved)
         if (usesSprintingForce && control.Sprinting)
         {
-            force *= Constants.SPRINTING_FORCE_MULTIPLIER;
+            movementVector *= Constants.SPRINTING_FORCE_MULTIPLIER;
 
             strain.IsUnderStrain = true;
         }
@@ -386,20 +406,18 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         }
 
         if (control.SlowedBySlime)
-            force /= Constants.MUCILAGE_IMPEDE_FACTOR;
+            movementVector /= Constants.MUCILAGE_IMPEDE_FACTOR;
 
         // Movement modifier from engulf (this used to be handled in the engulfing code, now it's here)
         // TODO: should colony member engulf states be separately calculated for movement? Right now this makes it
         // very powerful to not have the primary cell type able to engulf but having other engulfing cells.
         if (control.State == MicrobeState.Engulf)
-            force *= Constants.ENGULFING_MOVEMENT_MULTIPLIER;
+            movementVector *= Constants.ENGULFING_MOVEMENT_MULTIPLIER;
 
         if (CheatManager.Speed > 1 && entity.Has<PlayerMarker>())
         {
-            force *= CheatManager.Speed;
+            movementVector *= CheatManager.Speed;
         }
-
-        var movementVector = control.MovementDirection * force;
 
         // Speed from jets (these are related to a non-rotated state of the cell so this is done before rotating
         // by the transform)
@@ -412,6 +430,51 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         // MovementDirection is proportional to the current cell rotation, so we need to rotate the movement
         // vector to work correctly
         return position.Rotation * movementVector;
+    }
+
+    private Vector3 CalculateBacterialThrust(in Entity entity, ref OrganelleContainer organelles,
+        CompoundBag compounds, Vector3 input, float turn, float specialization, float energyCostMultiplier,
+        float delta, out float torque)
+    {
+        var result = Vector3.Zero;
+        torque = 0;
+        if (organelles.ThrustComponents != null)
+        {
+            foreach (var motor in organelles.ThrustComponents)
+            {
+                var output = motor.UseBacterialMotors(input, turn, compounds, specialization, energyCostMultiplier,
+                    delta);
+                result += output.Force;
+                torque += output.Torque;
+            }
+        }
+
+        if (!entity.Has<MicrobeColony>())
+            return result;
+
+        ref var colony = ref entity.Get<MicrobeColony>();
+        foreach (var member in colony.ColonyMembers)
+        {
+            if (member == entity || !member.IsAliveAndHas<OrganelleContainer>() || !member.Has<AttachedToEntity>() ||
+                member.Get<OrganelleContainer>().ThrustComponents is not { } motors)
+            {
+                continue;
+            }
+
+            var rotation = member.Get<AttachedToEntity>().RelativeRotation;
+            var local = rotation.Inverse() * input;
+            foreach (var motor in motors)
+            {
+                var output = motor.UseBacterialMotors(local, turn, member.Get<CompoundStorage>().Compounds,
+                    member.Get<SpecializationFactor>().TotalSpecializationBonus, energyCostMultiplier, delta);
+                result += rotation * output.Force * Constants.CELL_COLONY_MOVEMENT_FORCE_MULTIPLIER;
+                torque += output.Torque * Constants.CELL_COLONY_MOVEMENT_FORCE_MULTIPLIER;
+            }
+        }
+
+        // The body controller acts on the whole colony. Scale the steering moment by its inertia.
+        torque /= colony.ColonyMembers.Length;
+        return result;
     }
 
     private float GetStrainAtpMultiplier(ref StrainAffected strain)
@@ -537,7 +600,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
             var memberCompounds = colonyMember.Get<CompoundStorage>().Compounds;
             var memberTotalSpecializationBonus = colonyMember.Get<SpecializationFactor>().TotalSpecializationBonus;
 
-            if (organelles.ThrustComponents != null)
+            if (!isBacteria && organelles.ThrustComponents != null)
             {
                 if (!colonyMember.IsAliveAndHas<AttachedToEntity>())
                 {
@@ -553,7 +616,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
                 foreach (var flagellum in organelles.ThrustComponents)
                 {
                     organelleForce += flagellum.UseForMovement(movementDirection, memberCompounds,
-                        relativeRotation, isBacteria, memberTotalSpecializationBonus,
+                        relativeRotation, memberTotalSpecializationBonus,
                         energyCostMultiplier, delta) * Constants.CELL_COLONY_MOVEMENT_FORCE_MULTIPLIER;
                 }
             }

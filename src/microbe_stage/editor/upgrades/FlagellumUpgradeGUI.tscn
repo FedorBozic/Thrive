@@ -49,6 +49,13 @@ material_override = SubResource("BodyMaterial")
 rotation = Vector3(-1.06, -0.39, 0)
 light_energy = 1.4
 
+[node name="Performance" type="Label" parent="."]
+visible = false
+layout_mode = 2
+label_settings = ExtResource("3_pr3nu")
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Controls" type="GridContainer" parent="."]
 layout_mode = 2
 theme_override_constants/h_separation = 12

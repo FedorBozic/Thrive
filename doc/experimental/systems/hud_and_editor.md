@@ -63,7 +63,7 @@ The single rear motor connects to a rear tuft, one motor at each pole and latera
 Both polar variants connect to paired tufts. Lateral, dispersed and equatorial patterns
 each connect to the other two. The inherited arrangement stays at the root across edits.
 A newly acquired system starts at the single rear motor. Normal play allows the root and
-its immediate neighbours. Freebuild allows any node. There is no additional MP charge.
+its immediate neighbours. Freebuild bypasses ancestry. There is no additional MP charge.
 
 The oblique preview fits the edited body and its rotating filaments. Length and inclination
 are always available. Variable-count arrangements also expose abundance and spread.
@@ -72,6 +72,25 @@ one action. Closing without applying discards the drafts. Godot 4.8 captures in
 `reports/lab/f2-flagella/` show a lateral parent, a ten-motor dispersed edit and its undo and redo.
 The default editor camera respects manual zoom and pan. The chemoreceptor keeps the target list,
 range, threshold and colour with the relevant compound or species option.
+
+**F3.** [Bacterial form transitions](../../../simulation_parameters/microbe_stage/bacterial_forms.json)
+and the `UpgradeRules` of an [organelle definition](../../../simulation_parameters/microbe_stage/organelles.json)
+use reversible edges. List each edge once. Keep every option in the tree, including
+unaffordable choices and later generations. Hovering a dimmed node explains the missing
+parent, required form, conflicting installed upgrade, discovery condition or MP cost.
+The flagellum preview reports directional thrust, steering assistance and separate
+ATP rates for running and turning at full power.
+
+Use the choice ID as the key, including for custom upgrades. `Neighbours` defines
+adjacency. Without a graph all choices are alternatives. Optional `UnlockConditions`
+use the organelle discovery syntax, with alternatives between sets and all requirements
+within a set. They gate acquisition. Use either `AllowedForms` or `ExcludedForms` for
+ongoing compatibility. These constraints apply in both directions, including in
+freebuild and when restoring an inherited system. Lateral rows require a rod or
+one of its elongated derivatives. Two-pole patterns exclude the torus and Möbius strip.
+Change the arrangement or remove the system before adopting a conflicting body.
+The editor reads the draft body and installed upgrades, keeping the cytoplasm anchor
+and cell volume independent of the upgrade graph.
 
 The Godot 4.8 previews in `reports/lab/organelle-upgrade-ui/` cover all 11 upgradeable
 organelles. Switching thylakoids to purple pigment, undoing and redoing kept expression at

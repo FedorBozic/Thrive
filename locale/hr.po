@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:26+0100\n"
+"POT-Creation-Date: 2026-12-22 23:02+0100\n"
 "PO-Revision-Date: 2025-09-24 02:53+0000\n"
 "Last-Translator: Emanuel Gossain <thisisfor33@gmail.com>\n"
 "Language-Team: Croatian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hr/>\n"
@@ -2800,6 +2800,9 @@ msgstr ""
 msgid "FLAGELLA_PERITRICHOUS"
 msgstr ""
 
+msgid "FLAGELLA_POWER_PREVIEW"
+msgstr ""
+
 msgid "FLAGELLA_ROWS_HINT"
 msgstr ""
 
@@ -2807,6 +2810,9 @@ msgid "FLAGELLA_SINGLE_HINT"
 msgstr ""
 
 msgid "FLAGELLA_SPREAD"
+msgstr ""
+
+msgid "FLAGELLA_THRUST_PREVIEW"
 msgstr ""
 
 msgid "FLAGELLA_TUFT_HINT"
@@ -8776,6 +8782,9 @@ msgstr ""
 msgid "UNUSED_CELL_TYPE_IN_BODY_PLAN_ERROR_TITLE"
 msgstr ""
 
+msgid "UPGRADE_CHANGE_FIRST"
+msgstr ""
+
 msgid "UPGRADE_CILIA_PULL"
 msgstr ""
 
@@ -8785,6 +8794,9 @@ msgstr ""
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr ""
 
+msgid "UPGRADE_EXCLUDES_FORM"
+msgstr ""
+
 msgid "UPGRADE_NAME_NONE"
 msgstr ""
 
@@ -8792,6 +8804,28 @@ msgid "UPGRADE_PILUS_INJECTISOME"
 msgstr ""
 
 msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+msgstr ""
+
+msgid "UPGRADE_REQUIRES_FORM"
+msgstr ""
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_PARENT"
+msgstr ""
+"[b]Stadij[/b]\n"
+"  Mikrob\n"
+"[b]Tip membrane[/b]\n"
+"  {0}\n"
+"[b]Krutost membrane[/b]\n"
+"  {1}\n"
+"[b]Osnovna brzina[/b]\n"
+"  {2}\n"
+"[b]Osnovna brzina rotacije[/b]\n"
+"  {3}\n"
+"[b]Osnova veličina, u ćelijama[/b]\n"
+"  {4}"
+
+msgid "UPGRADE_REQUIRES_SPECIES"
 msgstr ""
 
 msgid "UPGRADE_SLIME_JET_MUCOCYST"

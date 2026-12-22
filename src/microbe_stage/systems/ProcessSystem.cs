@@ -1310,6 +1310,17 @@ public partial class ProcessSystem : BaseSystem<World, float>
             return false;
         }
 
+        if (organelle.BacterialGeometry != null && organelle.Definition.HasMovementComponent)
+        {
+            var drive = FlagellarDrive.From(organelle);
+            var direction = onlyMovementInDirection == Vector3.Zero ? drive.FastestDirection :
+                onlyMovementInDirection.Normalized();
+            flagellumCost = drive.Evaluate(direction, 0).ATP;
+            actomyosinCost = 0;
+            axonCost = 0;
+            return flagellumCost > 0;
+        }
+
         if (organelle.Definition.HasActomyosinComponent)
         {
             actomyosinCost = Constants.ACTOMYOSIN_ENERGY_COST;

@@ -3,6 +3,8 @@ using System.Linq;
 using System.Reflection;
 using GdUnit4;
 using Godot;
+using Newtonsoft.Json;
+using UnlockConstraints;
 using static GdUnit4.Assertions;
 
 [TestSuite]
@@ -68,7 +70,7 @@ public class OrganelleUpgradeTreeTests
         var definition = SimulationParameters.Instance.GetOrganelleType("flagellum");
         var copy = new OrganelleTemplate(definition, default, 0)
         {
-            BacterialGeometry = new BacterialGeometry(default),
+            BacterialGeometry = new BacterialGeometry(default(MorphologySettings).ChangeForm(BacterialForm.Rod)),
             VisualOrigin = 0x1234567A,
         };
 
@@ -137,6 +139,7 @@ public class OrganelleUpgradeTreeTests
         var definition = SimulationParameters.Instance.GetOrganelleType("flagellum");
         var ancestor = new OrganelleTemplate(definition, default, 0);
         var species = (MicrobeSpecies)session.Game.GameWorld.PlayerSpecies;
+        species.Morphology = species.Morphology.ChangeForm(BacterialForm.Rod);
         AssertThat(BacterialSystemLayout.FindSpace(species.Organelles, ancestor)).IsTrue();
         species.Organelles.Add(ancestor);
         species.OnEdited();
@@ -154,7 +157,7 @@ public class OrganelleUpgradeTreeTests
             {
                 var node = session.Choice(target.ToString());
                 AssertThat(node.Disabled).IsEqual(pattern != target &&
-                    !FlagellarDistribution.Neighbours(pattern, target));
+                    !definition.UpgradeTransitions!.Adjacent(pattern.ToString(), target.ToString()));
                 AssertThat(node.Selected).IsEqual(target == pattern);
             }
 
@@ -165,6 +168,65 @@ public class OrganelleUpgradeTreeTests
         session.Open(ancestor.Clone());
         foreach (var target in Enum.GetValues<FlagellarArrangement>())
             AssertThat(session.Choice(target.ToString()).Disabled).IsFalse();
+    }
+
+    [TestCase]
+    public void LockedChoicesExplainTheRequiredFormAndBlockIncompatibleBodyChanges()
+    {
+        using var session = new Session();
+        var definition = SimulationParameters.Instance.GetOrganelleType("flagellum");
+        var copy = new OrganelleTemplate(definition, default, 0) { BacterialGeometry = new BacterialGeometry(default) };
+        session.Open(copy);
+        var lateral = session.Choice("Lateral");
+        AssertThat(lateral.Disabled).IsTrue();
+        AssertThat(lateral.TooltipText.Contains(Localization.Translate("MORPHOLOGY_ROD"))).IsTrue();
+        var future = session.Choice("Amphilophotrichous");
+        AssertThat(future.Disabled).IsTrue();
+        AssertThat(future.TooltipText.Contains(Localization.Translate("FLAGELLA_LOPHOTRICHOUS"))).IsTrue();
+        session.Select("Lateral");
+        AssertThat(session.Component.Preview == null).IsTrue();
+        session.Close();
+
+        session.Owner.FreeBuild = true;
+        session.Open(copy);
+        AssertThat(session.Choice("Lateral").Disabled).IsTrue();
+        AssertThat(session.Choice("Equatorial").Disabled).IsFalse();
+        session.Close();
+        copy.BacterialGeometry = new BacterialGeometry(default(MorphologySettings).ChangeForm(BacterialForm.Rod));
+        session.Open(copy);
+        session.Select("Lateral");
+        session.Confirm();
+        AssertThat(OrganelleUpgradeChoice.FormConflict(definition, copy.Upgrades, BacterialForm.Coccus) != null)
+            .IsTrue();
+        AssertThat(OrganelleUpgradeChoice.FormConflict(definition, copy.Upgrades, BacterialForm.Wave) == null)
+            .IsTrue();
+    }
+
+    [TestCase]
+    public void FeatureRulesReadTheSameConditionSetsAsOrganelleDiscovery()
+    {
+        using var session = new Session();
+        var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
+        var rule = JsonConvert.DeserializeObject<OrganelleUpgradeRule>(
+            """{"UnlockConditions":[{"SpeedBelow":{"Threshold":-123}}]}""")!;
+        definition.UpgradeRules.Add("pigmentRed", rule);
+        try
+        {
+            var world = session.Game.GameWorld;
+            session.Owner.Source = WorldAndPlayerDataSource.ForMicrobe(world, world.Map.CurrentPatch!,
+                (MicrobeSpecies)world.PlayerSpecies, new());
+            session.Open("chromatophore");
+            var red = session.Choice("pigmentRed");
+            AssertThat(red.Disabled).IsTrue();
+            AssertThat(red.TooltipText.Contains("123")).IsTrue();
+            AssertThat(session.Choice("pigmentPurple").Disabled).IsFalse();
+            session.Select("pigmentRed");
+            AssertThat(session.Component.Preview == null).IsTrue();
+        }
+        finally
+        {
+            definition.UpgradeRules.Remove("pigmentRed");
+        }
     }
 
     [TestCase]
@@ -245,6 +307,7 @@ public class OrganelleUpgradeTreeTests
     public class EditorProxy : DispatchProxy
     {
         public bool FreeBuild { get; set; }
+        public WorldAndPlayerDataSource? Source { get; set; }
         public bool Affordable { get; set; } = true;
         public OrganelleUpgradeActionData? Preview { get; private set; }
         public int Edits { get; private set; }
@@ -255,6 +318,8 @@ public class OrganelleUpgradeTreeTests
             {
                 case "get_FreeBuilding":
                     return FreeBuild;
+                case "get_UnlocksDataSource":
+                    return Source;
                 case "WhatWouldActionsCost":
                     return 10.0;
                 case "CheckEnoughMPForAction":

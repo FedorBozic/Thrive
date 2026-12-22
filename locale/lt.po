@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:26+0100\n"
+"POT-Creation-Date: 2026-12-22 23:02+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -2850,6 +2850,10 @@ msgstr ""
 msgid "FLAGELLA_PERITRICHOUS"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_POWER_PREVIEW"
+msgstr "Chemoplastas yra dvigubos membranos struktūra, kurioje yra baltymų, galinčių paversti [thrive:compound type=\"hydrogensulfide\"][/thrive:compound], dujinį [thrive:compound type=\"carbondioxide\"][/thrive:compound] ir vandenį į [thrive:compound type=\"glucose\"][/thrive:compound], vykstant procesui, vadinamam [b]vandenilio sulfido chemosinteze[/b]. Jo [thrive:compound type=\"glucose\"][/thrive:compound] gamybos greitis priklauso nuo [thrive:compound type=\"carbondioxide\"][/thrive:compound] koncentracijos."
+
 msgid "FLAGELLA_ROWS_HINT"
 msgstr ""
 
@@ -2858,6 +2862,10 @@ msgstr ""
 
 #, fuzzy
 msgid "FLAGELLA_SPREAD"
+msgstr "Chemoplastas yra dvigubos membranos struktūra, kurioje yra baltymų, galinčių paversti [thrive:compound type=\"hydrogensulfide\"][/thrive:compound], dujinį [thrive:compound type=\"carbondioxide\"][/thrive:compound] ir vandenį į [thrive:compound type=\"glucose\"][/thrive:compound], vykstant procesui, vadinamam [b]vandenilio sulfido chemosinteze[/b]. Jo [thrive:compound type=\"glucose\"][/thrive:compound] gamybos greitis priklauso nuo [thrive:compound type=\"carbondioxide\"][/thrive:compound] koncentracijos."
+
+#, fuzzy
+msgid "FLAGELLA_THRUST_PREVIEW"
 msgstr "Chemoplastas yra dvigubos membranos struktūra, kurioje yra baltymų, galinčių paversti [thrive:compound type=\"hydrogensulfide\"][/thrive:compound], dujinį [thrive:compound type=\"carbondioxide\"][/thrive:compound] ir vandenį į [thrive:compound type=\"glucose\"][/thrive:compound], vykstant procesui, vadinamam [b]vandenilio sulfido chemosinteze[/b]. Jo [thrive:compound type=\"glucose\"][/thrive:compound] gamybos greitis priklauso nuo [thrive:compound type=\"carbondioxide\"][/thrive:compound] koncentracijos."
 
 #, fuzzy
@@ -8644,6 +8652,9 @@ msgstr ""
 msgid "UNUSED_CELL_TYPE_IN_BODY_PLAN_ERROR_TITLE"
 msgstr "Ląstelės Tipo Pavadinimas"
 
+msgid "UPGRADE_CHANGE_FIRST"
+msgstr ""
+
 msgid "UPGRADE_CILIA_PULL"
 msgstr ""
 
@@ -8655,6 +8666,10 @@ msgstr "Elemento aprašymas:"
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "Aprašymas:"
 
+#, fuzzy
+msgid "UPGRADE_EXCLUDES_FORM"
+msgstr "Elemento aprašymas:"
+
 msgid "UPGRADE_NAME_NONE"
 msgstr ""
 
@@ -8664,6 +8679,18 @@ msgstr "Elemento aprašymas:"
 
 #, fuzzy
 msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+msgstr "Elemento aprašymas:"
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_FORM"
+msgstr "Elemento aprašymas:"
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_PARENT"
+msgstr "Visos ląstelės \"mato\" tik per chemorecepciją. Taip ląstelės gauna informaciją apie jas supančią aplinką. Šios organelės pridėjimas reiškia, kad chemorecepcija tobulėja. Kadangi žaidėjui suteikiamas regėjimas net ląstelių etape, tai vaizduojama linija, nukreipta už matomos ekrano srities ribų ir rodanti netoliese esančius junginius, kurių žaidėjas dar nematė."
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_SPECIES"
 msgstr "Elemento aprašymas:"
 
 msgid "UPGRADE_SLIME_JET_MUCOCYST"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:26+0100\n"
+"POT-Creation-Date: 2026-12-22 23:02+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -2936,6 +2936,10 @@ msgid "FLAGELLA_PERITRICHOUS"
 msgstr "Flagellen er en piskelignende bundt af proteinfibre der udløber af cellens membran, der bruger [thrive:compound type=\"atp\"][/thrive:compound] til at drive cellen frem i en bestemt retning. Positionen af flagellen bestemmer retningen hvori den leverer fremdrift til cellens bevægelse. Fremdriftsretningen er den modsatte af den vej den peger. F.eks vil en flagel placeret i venstre side skabe fremdrift når der bevæges mod højre."
 
 #, fuzzy
+msgid "FLAGELLA_POWER_PREVIEW"
+msgstr "Flagellen er en piskelignende bundt af proteinfibre der udløber af cellens membran, der bruger [thrive:compound type=\"atp\"][/thrive:compound] til at drive cellen frem i en bestemt retning. Positionen af flagellen bestemmer retningen hvori den leverer fremdrift til cellens bevægelse. Fremdriftsretningen er den modsatte af den vej den peger. F.eks vil en flagel placeret i venstre side skabe fremdrift når der bevæges mod højre."
+
+#, fuzzy
 msgid "FLAGELLA_ROWS_HINT"
 msgstr "Flagellen er en piskelignende bundt af proteinfibre der udløber af cellens membran, der bruger [thrive:compound type=\"atp\"][/thrive:compound] til at drive cellen frem i en bestemt retning. Positionen af flagellen bestemmer retningen hvori den leverer fremdrift til cellens bevægelse. Fremdriftsretningen er den modsatte af den vej den peger. F.eks vil en flagel placeret i venstre side skabe fremdrift når der bevæges mod højre."
 
@@ -2945,6 +2949,10 @@ msgstr "Fossiliser denne art"
 
 #, fuzzy
 msgid "FLAGELLA_SPREAD"
+msgstr "Ingen opgraderinger."
+
+#, fuzzy
+msgid "FLAGELLA_THRUST_PREVIEW"
 msgstr "Ingen opgraderinger."
 
 msgid "FLAGELLA_TUFT_HINT"
@@ -8929,6 +8937,10 @@ msgstr ""
 msgid "UNUSED_CELL_TYPE_IN_BODY_PLAN_ERROR_TITLE"
 msgstr "Skab en ny celle type"
 
+#, fuzzy
+msgid "UPGRADE_CHANGE_FIRST"
+msgstr "{0} ({1} MP)"
+
 msgid "UPGRADE_CILIA_PULL"
 msgstr "Trækkende cillie"
 
@@ -8938,6 +8950,10 @@ msgstr "Når opslugningstilstand ([thrive:input]g_toggle_engulf[/thrive:input]) 
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "Den standarde, ikke-opgraderet tilstand"
 
+#, fuzzy
+msgid "UPGRADE_EXCLUDES_FORM"
+msgstr "Injectisome pilus"
+
 msgid "UPGRADE_NAME_NONE"
 msgstr "Ingen opgradering"
 
@@ -8946,6 +8962,18 @@ msgstr "Injectisome pilus"
 
 msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
 msgstr "Laver pilusen om til en injectisome, der gør toksinskade når den spider ander celler"
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_FORM"
+msgstr "Injectisome pilus"
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_PARENT"
+msgstr "Skal modtage strålingsskade ved at være tæt på en radioaktiv klump."
+
+#, fuzzy
+msgid "UPGRADE_REQUIRES_SPECIES"
+msgstr "Injectisome pilus"
 
 msgid "UPGRADE_SLIME_JET_MUCOCYST"
 msgstr "Slimcyste"
@@ -10961,9 +10989,6 @@ msgstr "Zoom ud"
 
 #~ msgid "TOXIN_TYPE_COLON"
 #~ msgstr "Toksintype:"
-
-#~ msgid "UPGRADE_COST"
-#~ msgstr "{0} ({1} MP)"
 
 #~ msgid "VACUOLE_IS_SPECIALIZED"
 #~ msgstr "Specialiseret vakuole"
