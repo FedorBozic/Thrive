@@ -320,26 +320,32 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
                 var visual = organelle.OrganelleGraphics ?? throw new InvalidOperationException(
                     "Created organelle visual cache should only contain organelles with graphics");
 
-                var position = visual.GlobalPosition;
-
-                // Include the entire rotating filament. Its centre is far from its membrane anchor.
-                float organelleRadius = 1;
                 if (visual is BacterialFlagellum flagellum)
                 {
-                    var bounds = flagellum.CustomAabb;
-                    position = flagellum.ToGlobal(bounds.GetCenter());
-                    organelleRadius = (bounds.Size * flagellum.GlobalBasis.Scale.Abs()).Length() * 0.5f;
+                    foreach (var motor in flagellum.Motors)
+                    {
+                        var bounds = motor.CustomAabb;
+                        Include(motor.ToGlobal(bounds.GetCenter()),
+                            (bounds.Size * motor.GlobalBasis.Scale.Abs()).Length() * 0.5f);
+                    }
                 }
+                else
+                {
+                    Include(visual.GlobalPosition, 1);
+                }
+            }
 
+            void Include(Vector3 position, float organelleRadius)
+            {
                 float distance = position.DistanceTo(center);
                 if (distance + organelleRadius <= radius)
-                    continue;
+                    return;
 
                 if (distance + radius <= organelleRadius)
                 {
                     center = position;
                     radius = organelleRadius;
-                    continue;
+                    return;
                 }
 
                 var normalized = (position - center) / distance;

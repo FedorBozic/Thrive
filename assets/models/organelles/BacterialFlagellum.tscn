@@ -23,7 +23,7 @@ resource_name = "spin"
 length = 1.5
 loop_mode = 1
 tracks/0/type = "value"
-tracks/0/path = NodePath(".:material_override:shader_parameter/turn")
+tracks/0/path = NodePath("Motor:material_override:shader_parameter/turn")
 tracks/0/interp = 1
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 1.5),
@@ -37,11 +37,14 @@ _data = {
 &"spin": SubResource("Spin")
 }
 
-[node name="BacterialFlagellum" type="MeshInstance3D"]
+[node name="BacterialFlagellum" type="Node3D" node_paths=PackedStringArray("motor")]
+script = ExtResource("3")
+motor = NodePath("Motor")
+
+[node name="Motor" type="MeshInstance3D" parent="."]
 material_override = SubResource("Material")
 cast_shadow = 0
 mesh = SubResource("Tube")
-script = ExtResource("3")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

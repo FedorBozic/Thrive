@@ -1,21 +1,30 @@
 ﻿using System.Collections.Generic;
 
 /// <summary>
-///   Internal systems use stable inventory addresses for existing save and undo operations. Gaps are
-///   allowed. Only external structures use their position as a direction on the bacterial membrane.
+///   Internal systems and flagella use stable inventory addresses for save and undo operations.
+///   Gaps are allowed. Inventory order has no bearing on flagellar attachment sites.
 /// </summary>
 public static class BacterialSystemLayout
 {
     public static bool FindSpace(OrganelleLayout<OrganelleTemplate> layout, OrganelleTemplate addition)
     {
+        bool flagella = addition.Definition.HasMovementComponent;
+        if (flagella)
+        {
+            foreach (var system in layout)
+            {
+                if (system.Definition.HasMovementComponent)
+                    return false;
+            }
+        }
+
         // Reserve the forward and rear directions independently of the inventory. Other appendages
         // can share a pole by taking a neighbouring attachment point.
-        if (addition.Definition.PositionedExternally && addition.Definition.HexCount == 1)
+        if (!flagella && addition.Definition.PositionedExternally && addition.Definition.HexCount == 1)
         {
             var anchor = addition.Definition.InternalName switch
             {
                 "pilus" => new Hex(0, -1),
-                "flagellum" => new Hex(0, 1),
                 "slimeJet" => new Hex(-1, 1),
                 _ => new Hex(1, -1),
             };
@@ -27,7 +36,7 @@ public static class BacterialSystemLayout
             }
         }
 
-        if (!addition.Definition.PositionedExternally && !addition.Definition.HasNucleusFeature &&
+        if ((flagella || !addition.Definition.PositionedExternally) && !addition.Definition.HasNucleusFeature &&
             addition.Definition.HexCount == 1)
         {
             // A free key never depends on neighbours, connectivity, or the cell's size.
@@ -62,10 +71,10 @@ public static class BacterialSystemLayout
         var ordered = new List<Hex>(candidates);
         ordered.Sort();
 
-        // The player no longer steers placement. Give thrust and attack systems useful default directions.
+        // Other external systems still use their position to determine direction.
         int direction = addition.Definition.InternalName switch
         {
-            "flagellum" or "slimeJet" => 1,
+            "slimeJet" => 1,
             "pilus" => -1,
             _ => 0,
         };

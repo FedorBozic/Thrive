@@ -75,7 +75,11 @@ public class OrganelleUpgradeTreeTests
         session.Open(copy);
         var controls = session.Tree.GetNode<FlagellumUpgradeGUI>(Path);
         var model = controls.GetNode<BacterialFlagellum>("Preview/Viewport/BacterialFlagellum");
-        var material = (ShaderMaterial)model.MaterialOverride;
+        var material = (ShaderMaterial)model.Motors[0].MaterialOverride;
+        var patterns = controls.GetNode<OptionButton>("Arrangement");
+        patterns.Select((int)FlagellarArrangement.Lateral);
+        patterns.EmitSignal(OptionButton.SignalName.ItemSelected, patterns.Selected);
+        AssertThat(model.Motors.Count).IsEqual(4);
         var coil = material.GetShaderParameter("coil").AsVector4();
         AssertThat(coil.X).IsGreater(coil.Y);
         controls.GetNode<Slider>("HSlider").Value = -1;
@@ -85,10 +89,15 @@ public class OrganelleUpgradeTreeTests
         AssertThat(copy.Upgrades == null).IsTrue();
 
         session.Open(copy);
+        patterns = session.Tree.GetNode<OptionButton>(Path + "/Arrangement");
+        patterns.Select((int)FlagellarArrangement.Amphitrichous);
+        patterns.EmitSignal(OptionButton.SignalName.ItemSelected, patterns.Selected);
         session.Tree.GetNode<Slider>(Path + "/HSlider").Value = 1.5;
         AssertThat(copy.Upgrades == null).IsTrue();
         session.Confirm();
-        AssertThat(((FlagellumUpgrades)copy.Upgrades!.CustomUpgradeData!).LengthFraction).IsEqual(1.5f);
+        var installed = (FlagellumUpgrades)copy.Upgrades!.CustomUpgradeData!;
+        AssertThat(installed.LengthFraction).IsEqual(1.5f);
+        AssertThat(installed.Arrangement).IsEqual(FlagellarArrangement.Amphitrichous);
         AssertThat(session.Component.Edits).IsEqual(1);
 
         // Nucleated cells retain the animated skeleton and its original scale upgrade.

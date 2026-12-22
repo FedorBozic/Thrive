@@ -315,6 +315,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         var organelles = Organelles.Organelles;
         var count = organelles.Count;
         int cytoplasm = -1;
+        int flagella = -1;
         bool repeated = false;
 
         for (int i = 0; i < count; ++i)
@@ -326,7 +327,18 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 return;
             }
 
-            if (organelle.Definition.InternalName == "cytoplasm")
+            if (organelle.Definition.HasMovementComponent)
+            {
+                if (flagella < 0)
+                {
+                    flagella = i;
+                }
+                else
+                {
+                    repeated = true;
+                }
+            }
+            else if (organelle.Definition.InternalName == "cytoplasm")
             {
                 if (cytoplasm < 0)
                 {
@@ -342,20 +354,25 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         IsBacteria = true;
 
         // Imported and manually assembled designs can bypass the systems editor. Keep the first
-        // inherited enzyme profile and ensure exactly one cytoplasm before calculating any costs.
+        // inherited profile for each of the two single systems before calculating any costs.
+        if (repeated)
+        {
+            for (int i = count - 1; i > 0; --i)
+            {
+                var definition = organelles[i].Definition;
+                if ((definition.HasMovementComponent && i != flagella) ||
+                    (definition.InternalName == "cytoplasm" && i != cytoplasm))
+                {
+                    Organelles.Remove(organelles[i]);
+                }
+            }
+        }
+
         if (cytoplasm < 0 && count > 0)
         {
             var system = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("cytoplasm"), default, 0);
             if (BacterialSystemLayout.FindSpace(Organelles, system))
                 Organelles.Add(system);
-        }
-        else if (repeated)
-        {
-            for (int i = count - 1; i > cytoplasm; --i)
-            {
-                if (organelles[i].Definition.InternalName == "cytoplasm")
-                    Organelles.Remove(organelles[i]);
-            }
         }
     }
 

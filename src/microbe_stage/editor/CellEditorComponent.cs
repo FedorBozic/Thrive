@@ -2666,18 +2666,20 @@ public partial class CellEditorComponent :
 
     private CombinedEditorAction? CreateAddOrganelleAction(OrganelleTemplate organelle)
     {
-        if (organelle.Definition.Unique && HasOrganelle(organelle.Definition))
+        var definition = organelle.Definition;
+        bool bacterialMotor = editedMicrobeOrganelles.BacterialGeometry != null && definition.HasMovementComponent;
+        if ((definition.Unique || bacterialMotor) && HasOrganelle(definition))
         {
-            // You put a unique organelle (means only one instance allowed), but you already have it
+            // A unique organelle or the single bacterial flagellar system is already installed.
             return null;
         }
 
-        if (organelle.Definition.DisabledForGameplay || (organelle.Definition.RequiresNucleus && !HasNucleus))
+        if (definition.DisabledForGameplay || (definition.RequiresNucleus && !HasNucleus))
         {
             return null;
         }
 
-        if (organelle.Definition.IsIncompatibleWithMembrane(Membrane))
+        if (definition.IsIncompatibleWithMembrane(Membrane))
         {
             // You put an organelle incompatible with the current membrane
             ToolTipManager.Instance.ShowPopup(Localization.Translate("PLACEMENT_BLOCKED_BECAUSE_INCOMPATIBLE_MEMBRANE"),
@@ -2690,7 +2692,6 @@ public partial class CellEditorComponent :
         // on placement fail so that code is now on action success callback
 
         // Duplicates and removal followed by re-addition in the same edit keep their original pattern.
-        var definition = organelle.Definition;
         organelle.VisualOrigin = OrganelleTemplate.FindVisualOrigin(editedMicrobeOrganelles, definition);
         if (organelle.VisualOrigin == 0 && Editor.EditedCellProperties is MicrobeSpecies cell)
         {
@@ -3124,7 +3125,7 @@ public partial class CellEditorComponent :
 
                 organelleModel.Visible = !MicrobePreviewMode;
                 OrganelleModelPresentation.ApplyPlacedModel(organelleModel, organelle, modelInfo,
-                    temporaryDisplayerFetchList);
+                    temporaryDisplayerFetchList, Membrane);
             }
         }
 

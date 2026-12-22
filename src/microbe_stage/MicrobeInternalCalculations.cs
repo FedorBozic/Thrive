@@ -78,6 +78,9 @@ public static class MicrobeInternalCalculations
 
     public static Vector3 GetOrganelleDirection(IReadOnlyOrganelleTemplate organelle)
     {
+        if (organelle.BacterialGeometry != null && organelle.Definition.HasMovementComponent)
+            return Vector3.Forward;
+
         return CellPropertiesHelpers.CalculateExternalOrganelleDirectionToMiddle(organelle.Position,
             organelle.Orientation).Normalized();
     }
@@ -1268,7 +1271,7 @@ public static class MicrobeInternalCalculations
 
             Vector3 organelleDirection = GetOrganelleDirection(organelle);
 
-            // An organelle's position determines the direction of its thrust.
+            // Project the same thrust direction used by the live movement component.
             forwardProjection = organelleDirection.Dot(Vector3.Forward);
             backwardProjection = -forwardProjection;
             rightProjection = organelleDirection.Dot(Vector3.Right);

@@ -314,6 +314,41 @@ public class MicrobeSpeciesTests
     }
 
     [TestCase]
+    public void FlagellarArrangementSurvivesSerializationWithoutMultiplyingSystemCosts()
+    {
+        var parent = testSpecies1.Clone(true);
+        var original = parent.GetVisualHashCode();
+        var physiology = parent.Physiology;
+        var setting = new FlagellumUpgrades(0.5f, FlagellarArrangement.Lateral);
+        parent.Organelles[4].ModifiableUpgrades!.CustomUpgradeData = setting;
+        AssertThat(parent.GetVisualHashCode()).IsNotEqual(original);
+        AssertThat(parent.Physiology == physiology).IsTrue();
+
+        using var stream = new MemoryStream();
+        var writer = new SArchiveMemoryWriter(stream, archiveManager);
+        var reader = new SArchiveMemoryReader(stream, archiveManager);
+        archiveManager.OnStartNewWrite(writer);
+        writer.WriteObject(parent);
+        archiveManager.OnFinishWrite(writer);
+        archiveManager.OnStartNewRead(reader);
+        stream.Seek(0, SeekOrigin.Begin);
+        var restored = reader.ReadObjectOrNull<MicrobeSpecies>();
+        archiveManager.OnFinishRead(reader);
+
+        AssertThat(restored!.GetVisualHashCode()).IsEqual(parent.GetVisualHashCode());
+        AssertThat(setting.Equals(restored.Organelles[4].Upgrades!.CustomUpgradeData)).IsTrue();
+        AssertThat(setting.Equals(testSpecies1.Organelles[4].Upgrades!.CustomUpgradeData)).IsFalse();
+    }
+
+    [TestCase]
+    public void NucleatedCellsKeepIndividualFlagella()
+    {
+        var cell = CreateMicrobe(1, "swimmer", "single", "cytoplasm", "nucleus", "flagellum", "flagellum");
+        AssertThat(cell.IsBacteria).IsFalse();
+        AssertThat(cell.Organelles.Count).IsEqual(4);
+    }
+
+    [TestCase]
     public void SpecificSpeciesHashIsConsistent()
     {
         const ulong desiredHash1 = 7275722774112646372;

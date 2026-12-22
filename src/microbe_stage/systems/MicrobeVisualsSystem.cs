@@ -753,6 +753,11 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                     MarkFlowObstacle(center * layoutScale, scale * FlowMapSize);
                 }
             }
+            else if (cellProperties.IsBacteria && placedOrganelle.Definition.HasMovementComponent)
+            {
+                // Each motor gets its own attachment in membrane space.
+                transform = Transform3D.Identity;
+            }
             else
             {
                 // Positioned externally
@@ -790,8 +795,6 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                 organelleContainer.CreatedOrganelleVisuals.Add(placedOrganelle, wrapper);
             }
 
-            membrane.RegisterFilamentAttachment(wrapper, transform, placedOrganelle.Definition.HasPilusComponent);
-
             // Visuals already exist
             var graphics = placedOrganelle.OrganelleGraphics;
 
@@ -802,7 +805,13 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             {
                 uint origin = templates == null ? 0 :
                     OrganelleTemplate.FindVisualOrigin(templates, placedOrganelle.Definition);
-                flagellum.Configure(origin, placedOrganelle.Position, placedOrganelle.Upgrades);
+                flagellum.Configure(origin, placedOrganelle.Upgrades);
+                var setting = placedOrganelle.Upgrades?.CustomUpgradeData as FlagellumUpgrades;
+                flagellum.Arrange(membrane.MembraneData, setting?.Arrangement ?? default, membrane);
+            }
+            else
+            {
+                membrane.RegisterFilamentAttachment(wrapper, transform, placedOrganelle.Definition.HasPilusComponent);
             }
 
             if (graphics is OrganelleMeshWithChildren { HasFluidInterior: true, MaterialOverride: ShaderMaterial mat })

@@ -12,15 +12,29 @@ using Godot;
 public static class OrganelleModelPresentation
 {
     public static void ApplyPlacedModel(SceneDisplayer organelleModel, OrganelleTemplate organelle,
-        LoadedSceneWithModelInfo displayScene, List<ShaderMaterial> temporaryDataHolder)
+        LoadedSceneWithModelInfo displayScene, List<ShaderMaterial> temporaryDataHolder, MembraneType membrane)
     {
-        ApplyTransform(organelleModel, organelle.Definition, organelle.Position, organelle.Orientation,
-            organelle.Upgrades, organelle.BacterialGeometry != null);
+        if (organelle.BacterialGeometry != null && organelle.Definition.HasMovementComponent)
+        {
+            organelleModel.Transform = Transform3D.Identity;
+        }
+        else
+        {
+            ApplyTransform(organelleModel, organelle.Definition, organelle.Position, organelle.Orientation,
+                organelle.Upgrades, organelle.BacterialGeometry != null);
+        }
+
         ApplySceneAndMaterialPriority(organelleModel, displayScene, Hex.GetRenderPriority(organelle.Position),
             temporaryDataHolder, organelle.Definition, organelle.Upgrades);
 
         if (organelleModel.InstancedNode is BacterialFlagellum flagellum)
-            flagellum.Configure(organelle.VisualOrigin, organelle.Position, organelle.Upgrades);
+        {
+            var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true,
+                organelle.BacterialGeometry!.Shape);
+            flagellum.Configure(organelle.VisualOrigin, organelle.Upgrades);
+            var setting = organelle.Upgrades?.CustomUpgradeData as FlagellumUpgrades;
+            flagellum.Arrange(data, setting?.Arrangement ?? default);
+        }
     }
 
     public static void ApplyTransform(SceneDisplayer organelleModel, OrganelleDefinition definition, Hex position,

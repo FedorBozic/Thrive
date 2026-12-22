@@ -10,8 +10,16 @@ uniform vec4 tint : source_color = vec4(1.0);
 // Initial and final coil radii, axial distance per turn and tube radius.
 uniform vec4 coil = vec4(0.39, 0.39, 2.68, 0.058);
 uniform float filamentLength = 4.8;
-uniform float initialPhase = 0.0;
 uniform float turn = 0.0;
+
+// The inspector has a static body. Live cells supply the membrane motion and motor frame.
+uniform float wigglyNess = 0.0;
+uniform float movementWigglyNess = 0.0;
+instance uniform vec4 cellX;
+instance uniform vec4 cellY;
+instance uniform vec4 cellZ;
+
+#include "res://shaders/MembraneMotion.gdshaderinc"
 
 varying vec3 pigment;
 varying float depth;
@@ -30,7 +38,7 @@ void vertex() {
     // The shared open cylinder has 176 intervals. Map its axis to local -Z (outward).
     int ring = int(round((1.0 - VERTEX.y) * 88.0));
     vec2 radial = vec2(VERTEX.x, -VERTEX.z);
-    float angle = initialPhase - TAU * turn;
+    float angle = -TAU * turn;
     depth = 0.0;
     if (ring < 16) {
         vec2 profile = motor[ring];
@@ -83,6 +91,15 @@ void vertex() {
     }
 
     along = -VERTEX.z;
+
+    if (wigglyNess > 0.0) {
+        // Move the whole assembly by the displacement of its root, independent of shaft length.
+        mat3 toMotor = mat3(cellX.xyz, cellY.xyz, cellZ.xyz);
+        vec3 root = vec3(cellX.w, cellY.w, cellZ.w);
+        vec3 centre = NODE_POSITION_WORLD - mat3(MODEL_MATRIX) * (toMotor * root);
+        vec2 angles;
+        VERTEX += toMotor * membraneDisplacement(root, NODE_POSITION_WORLD, centre, angles);
+    }
 }
 
 void fragment() {

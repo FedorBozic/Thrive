@@ -792,6 +792,7 @@ public class MicrobeEditorTests
         using var fixture = new MicrobeEditorTestFixture(false);
         var ancestor = fixture.Template("cytoplasm", 0);
         fixture.Seed(ancestor);
+        fixture.Invoke("UpdateBacterialGeometry");
         AssertThat(BacterialSystemLayout.CanRemove(fixture.Layout, ancestor)).IsFalse();
         foreach (var name in new[] { "flagellum", "pilus", "chromatophore", "chromatophore" })
         {
@@ -805,7 +806,10 @@ public class MicrobeEditorTests
         }
 
         AssertThat(fixture.At(0).Definition.InternalName).IsEqual("cytoplasm");
-        AssertThat(fixture.At(0, 1).Definition.InternalName).IsEqual("flagellum");
+        var flagella = fixture.Layout.Single(o => o.Definition.HasMovementComponent);
+        AssertThat(BacterialSystemLayout.FindSpace(fixture.Layout, fixture.Template("flagellum", 0))).IsFalse();
+        AssertThat(fixture.Invoke("CreateAddOrganelleAction", fixture.Template("flagellum", 3))).IsNull();
+        AssertThat(MicrobeInternalCalculations.GetOrganelleDirection(flagella)).IsEqual(Vector3.Forward);
         AssertThat(fixture.At(0, -1).Definition.InternalName).IsEqual("pilus");
         AssertThat(fixture.Invoke("CreateAddOrganelleAction", fixture.Template("nucleus", 2))).IsNull();
         fixture.Undo();

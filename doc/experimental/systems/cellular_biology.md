@@ -538,17 +538,45 @@ distinguished at ordinary play zoom?
 
 The [bacterial model](../../../src/microbe_stage/BacterialFlagellum.cs) uses the flagellum
 template's `VisualOrigin`. Its low two bits select an open coil, tight coil, tapered coil
-or flared coil. The remaining bits vary pitch, coil radius and filament thickness. Copies
-share the inherited dimensions. Each copy has its own length upgrade and a rotation offset
-derived from its position. Horizontal transfer and clade splits follow the same inheritance
-rules as thylakoids.
+or flared coil. The remaining bits vary pitch, coil radius and filament thickness.
+Horizontal transfer and clade splits follow the same visual inheritance rules as thylakoids.
 
 The [shader](../../../shaders/BacterialFlagellum.gdshader) shapes a shared mesh into a motor,
 bent hook and rotating helical filament. The existing upgrade range of −1 to 3 gives an axial
 filament length of 0.5× to 2.5×. Longer filaments gain turns at a fixed pitch. The motor and
-hook keep their dimensions. These are visual proportions. All profiles use the existing
-attachment positions, ATP costs, thrust and animation speed controls. Nucleated cells retain
-their original animated model.
+hook keep their dimensions. These are visual proportions. Nucleated cells retain their
+original animated model and individual flagella.
+
+**F1.** A bacterium can inherit one flagellar system. Its arrangement and length travel
+together in `FlagellumUpgrades`. All its motors share the coil profile and swimming speed
+with a different rotation phase at each site. The system has one protein investment and
+one length-dependent forward thrust and ATP cost. Arrangement currently affects appearance
+only. Swimming torque, independent motor control and Auto-Evo selection are outside F1.
+
+| Arrangement | Motor sites |
+| --- | --- |
+| Monotrichous | One at the rear pole |
+| Lophotrichous | Three at the rear pole |
+| Amphitrichous | One at each pole |
+| Amphilophotrichous | Three at each pole |
+| Lateral | Two pairs along the flanks |
+| Peritrichous | Six dispersed above and below the midplane |
+| Equatorial | Six around the midplane |
+
+The [layout](../../../src/microbe_stage/BacterialFlagellarLayout.cs) caches roots and
+directions on the resting 3D membrane. Tube ends supply poles even inside a spiral.
+For other forms the long axis or the cell's forward axis defines the poles. A belt on a
+ring starts its searches within the band. On concave cells the motor tests inclinations
+for clearance past nearby tissue. The shaft and coil have no individual collision bodies.
+Each root follows the local bend and the same [surface motion](../../../shaders/MembraneMotion.gdshaderinc)
+as the membrane. Scaling the cell also scales the attached assembly.
+
+The [placement tests](../../../test/microbe_stage.tests/FlagellarLayoutTests.cs) cover
+20 forms at 0.35×, 1× and 8× volume. Across 420 layouts, all 1,680 roots touched the
+rendered triangles, occupied distinct sites within their layout and had an unobstructed
+resting shaft axis. The Godot 4.8 comparisons in `reports/lab/f1-flagella/` use a
+1.5× volume rod and an open coil at 1× length. The Microbe Stage swimming capture uses
+a 2.6× volume rod with two tufts and 1.225× length.
 
 Godot 4.8 captures in `reports/lab/bacterial-flagellum/` use world seed 101, founder 3 and
 system origins acquired at time 250000000 by recipients 8, 3, 2 and 1 respectively. The four

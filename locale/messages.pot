@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 21:04+0100\n"
+"POT-Creation-Date: 2026-12-22 22:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -144,15 +144,15 @@ msgstr ""
 msgid "ACTIVITY_EXPLANATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2084
+#: ../simulation_parameters/microbe_stage/organelles.json:2089
 msgid "ACTOMYOSIN"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2085
+#: ../simulation_parameters/microbe_stage/organelles.json:2090
 msgid "ACTOMYOSIN_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2086
+#: ../simulation_parameters/microbe_stage/organelles.json:2091
 msgid "ACTOMYOSIN_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -668,7 +668,7 @@ msgstr ""
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2871
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2882
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -847,15 +847,15 @@ msgstr ""
 msgid "BILLION_ABBREVIATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1265
+#: ../simulation_parameters/microbe_stage/organelles.json:1270
 msgid "BINDING_AGENT"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1266
+#: ../simulation_parameters/microbe_stage/organelles.json:1271
 msgid "BINDING_AGENT_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1267
+#: ../simulation_parameters/microbe_stage/organelles.json:1272
 msgid "BINDING_AGENT_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -878,15 +878,15 @@ msgstr ""
 msgid "BIOCHEMISTRY_HELP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1678
+#: ../simulation_parameters/microbe_stage/organelles.json:1683
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1679
+#: ../simulation_parameters/microbe_stage/organelles.json:1684
 msgid "BIOLUMINESCENT_VACUOLE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1680
+#: ../simulation_parameters/microbe_stage/organelles.json:1685
 msgid "BIOLUMINESCENT_VACUOLE_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -1327,11 +1327,11 @@ msgstr ""
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1518
+#: ../simulation_parameters/microbe_stage/organelles.json:1523
 msgid "CHEMORECEPTOR"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1519
+#: ../simulation_parameters/microbe_stage/organelles.json:1524
 msgid "CHEMORECEPTOR_DESCRIPTION"
 msgstr ""
 
@@ -1340,7 +1340,7 @@ msgstr ""
 msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1520
+#: ../simulation_parameters/microbe_stage/organelles.json:1525
 msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -1387,15 +1387,15 @@ msgstr ""
 msgid "CHITIN_MEMBRANE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1366
+#: ../simulation_parameters/microbe_stage/organelles.json:1371
 msgid "CHLOROPLAST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1367
+#: ../simulation_parameters/microbe_stage/organelles.json:1372
 msgid "CHLOROPLAST_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1368
+#: ../simulation_parameters/microbe_stage/organelles.json:1373
 msgid "CHLOROPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -1420,15 +1420,15 @@ msgstr ""
 msgid "CHUNK_FOOD_SOURCE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1796
+#: ../simulation_parameters/microbe_stage/organelles.json:1801
 msgid "CILIA"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1797
+#: ../simulation_parameters/microbe_stage/organelles.json:1802
 msgid "CILIA_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1798
+#: ../simulation_parameters/microbe_stage/organelles.json:1803
 msgid "CILIA_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -2389,13 +2389,13 @@ msgstr ""
 msgid "CUSTOM_USERNAME"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1414
+#: ../simulation_parameters/microbe_stage/organelles.json:1419
 #: ../src/microbe_stage/editor/CapacityRings.cs:61
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:870
 msgid "CYTOPLASM"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1415
+#: ../simulation_parameters/microbe_stage/organelles.json:1420
 msgid "CYTOPLASM_DESCRIPTION"
 msgstr ""
 
@@ -2404,7 +2404,7 @@ msgstr ""
 msgid "CYTOPLASM_GLYCOLYSIS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1416
+#: ../simulation_parameters/microbe_stage/organelles.json:1421
 msgid "CYTOPLASM_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -2413,7 +2413,7 @@ msgstr ""
 msgid "CYTOTOXIN_SYNTHESIS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2020
+#: ../simulation_parameters/microbe_stage/organelles.json:2025
 msgid "DAMAGE_SOURCE_RADIATION"
 msgstr ""
 
@@ -3510,15 +3510,15 @@ msgstr ""
 msgid "FEED_ITEM_TRUNCATED_NOTICE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1927
+#: ../simulation_parameters/microbe_stage/organelles.json:1932
 msgid "FERROPLAST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1928
+#: ../simulation_parameters/microbe_stage/organelles.json:1933
 msgid "FERROPLAST_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1929
+#: ../simulation_parameters/microbe_stage/organelles.json:1934
 msgid "FERROPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -3562,19 +3562,47 @@ msgstr ""
 msgid "FIRST_CELL_CANNOT_BE_CAVITY"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:977
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:92
+msgid "FLAGELLA_AMPHILOPHOTRICHOUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:91
+msgid "FLAGELLA_AMPHITRICHOUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:95
+msgid "FLAGELLA_EQUATORIAL"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:93
+msgid "FLAGELLA_LATERAL"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:90
+msgid "FLAGELLA_LOPHOTRICHOUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:89
+msgid "FLAGELLA_MONOTRICHOUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:94
+msgid "FLAGELLA_PERITRICHOUS"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/organelles.json:982
 msgid "FLAGELLUM"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:978
+#: ../simulation_parameters/microbe_stage/organelles.json:983
 msgid "FLAGELLUM_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:22
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:24
 msgid "FLAGELLUM_LENGTH_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:979
+#: ../simulation_parameters/microbe_stage/organelles.json:984
 msgid "FLAGELLUM_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -5277,7 +5305,7 @@ msgstr ""
 msgid "LARGE_SULFUR_CHUNK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2184
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2194
 msgid "LAST_ORGANELLE_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -5707,15 +5735,15 @@ msgstr ""
 msgid "LUCIFERASE_SYNTHESIS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1846
+#: ../simulation_parameters/microbe_stage/organelles.json:1851
 msgid "LYSOSOME"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1847
+#: ../simulation_parameters/microbe_stage/organelles.json:1852
 msgid "LYSOSOME_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1848
+#: ../simulation_parameters/microbe_stage/organelles.json:1853
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -5911,20 +5939,20 @@ msgstr ""
 
 #: ../src/auto-evo/EvolutionaryTree.cs:413
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:237
-#: ../src/microbe_stage/editor/OrganelleCard.cs:249
+#: ../src/microbe_stage/editor/OrganelleCard.cs:243
 #: ../src/microbe_stage/editor/TimelineTab.cs:226
 msgid "MEGA_YEARS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2009
+#: ../simulation_parameters/microbe_stage/organelles.json:2014
 msgid "MELANOSOME"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2010
+#: ../simulation_parameters/microbe_stage/organelles.json:2015
 msgid "MELANOSOME_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2011
+#: ../simulation_parameters/microbe_stage/organelles.json:2016
 msgid "MELANOSOME_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -6274,7 +6302,7 @@ msgstr ""
 msgid "MICROBE_SAMPLE_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeSpecies.cs:710
+#: ../src/microbe_stage/MicrobeSpecies.cs:727
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
 
@@ -6438,15 +6466,15 @@ msgstr ""
 msgid "MISSING_TITLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1095
+#: ../simulation_parameters/microbe_stage/organelles.json:1100
 msgid "MITOCHONDRION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1096
+#: ../simulation_parameters/microbe_stage/organelles.json:1101
 msgid "MITOCHONDRION_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1097
+#: ../simulation_parameters/microbe_stage/organelles.json:1102
 msgid "MITOCHONDRION_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -6662,7 +6690,7 @@ msgstr ""
 msgid "MODIFY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/OrganelleCard.cs:132
+#: ../src/microbe_stage/editor/OrganelleCard.cs:120
 msgid "MODIFY_ORGANELLE"
 msgstr ""
 
@@ -7731,19 +7759,19 @@ msgstr ""
 msgid "NO_UNBLOCKED_POSITION_FOUND_FOR_MATE_SPAWNED_ANYWAY"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1487
+#: ../simulation_parameters/microbe_stage/organelles.json:1492
 msgid "NUCLEUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2183
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2193
 msgid "NUCLEUS_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1488
+#: ../simulation_parameters/microbe_stage/organelles.json:1493
 msgid "NUCLEUS_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1489
+#: ../simulation_parameters/microbe_stage/organelles.json:1494
 msgid "NUCLEUS_SMALL_DESCRIPTION"
 msgstr ""
 
@@ -7917,15 +7945,15 @@ msgstr ""
 msgid "ORGANELLES_BUTTON"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2159
+#: ../simulation_parameters/microbe_stage/organelles.json:2164
 msgid "ORGANELLE_AXON"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2160
+#: ../simulation_parameters/microbe_stage/organelles.json:2165
 msgid "ORGANELLE_AXON_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2161
+#: ../simulation_parameters/microbe_stage/organelles.json:2166
 msgid "ORGANELLE_AXON_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -7946,11 +7974,11 @@ msgstr ""
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2230
+#: ../simulation_parameters/microbe_stage/organelles.json:2235
 msgid "ORGANELLE_MYOFIBRIL"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2231
+#: ../simulation_parameters/microbe_stage/organelles.json:2236
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr ""
 
@@ -8033,7 +8061,7 @@ msgstr ""
 msgid "ORGANISM_STATISTICS_MICROBE"
 msgstr ""
 
-#: ../src/microbe_stage/OrganelleDefinition.cs:1012
+#: ../src/microbe_stage/OrganelleDefinition.cs:1033
 msgid "OR_UNLOCK_CONDITION"
 msgstr ""
 
@@ -8117,7 +8145,7 @@ msgid "OXYTOXISOME_PROCESSES_DESCRIPTION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:333
-#: ../simulation_parameters/microbe_stage/organelles.json:1201
+#: ../simulation_parameters/microbe_stage/organelles.json:1206
 msgid "OXYTOXY_NT"
 msgstr ""
 
@@ -8257,11 +8285,11 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/organelles.json:640
 #: ../simulation_parameters/microbe_stage/organelles.json:710
 #: ../simulation_parameters/microbe_stage/organelles.json:847
-#: ../simulation_parameters/microbe_stage/organelles.json:1070
-#: ../simulation_parameters/microbe_stage/organelles.json:1722
-#: ../simulation_parameters/microbe_stage/organelles.json:1901
-#: ../simulation_parameters/microbe_stage/organelles.json:1980
-#: ../simulation_parameters/microbe_stage/organelles.json:2286
+#: ../simulation_parameters/microbe_stage/organelles.json:1075
+#: ../simulation_parameters/microbe_stage/organelles.json:1727
+#: ../simulation_parameters/microbe_stage/organelles.json:1906
+#: ../simulation_parameters/microbe_stage/organelles.json:1985
+#: ../simulation_parameters/microbe_stage/organelles.json:2291
 msgid "PATHWAY_ENERGY_EFFICIENCY"
 msgstr ""
 
@@ -8271,11 +8299,11 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/organelles.json:641
 #: ../simulation_parameters/microbe_stage/organelles.json:711
 #: ../simulation_parameters/microbe_stage/organelles.json:848
-#: ../simulation_parameters/microbe_stage/organelles.json:1071
-#: ../simulation_parameters/microbe_stage/organelles.json:1723
-#: ../simulation_parameters/microbe_stage/organelles.json:1902
-#: ../simulation_parameters/microbe_stage/organelles.json:1981
-#: ../simulation_parameters/microbe_stage/organelles.json:2287
+#: ../simulation_parameters/microbe_stage/organelles.json:1076
+#: ../simulation_parameters/microbe_stage/organelles.json:1728
+#: ../simulation_parameters/microbe_stage/organelles.json:1907
+#: ../simulation_parameters/microbe_stage/organelles.json:1986
+#: ../simulation_parameters/microbe_stage/organelles.json:2292
 msgid "PATHWAY_ENERGY_EFFICIENCY_HELP"
 msgstr ""
 
@@ -8291,17 +8319,17 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/organelles.json:780
 #: ../simulation_parameters/microbe_stage/organelles.json:835
 #: ../simulation_parameters/microbe_stage/organelles.json:917
-#: ../simulation_parameters/microbe_stage/organelles.json:1058
-#: ../simulation_parameters/microbe_stage/organelles.json:1136
-#: ../simulation_parameters/microbe_stage/organelles.json:1337
-#: ../simulation_parameters/microbe_stage/organelles.json:1545
-#: ../simulation_parameters/microbe_stage/organelles.json:1647
-#: ../simulation_parameters/microbe_stage/organelles.json:1710
-#: ../simulation_parameters/microbe_stage/organelles.json:1889
-#: ../simulation_parameters/microbe_stage/organelles.json:1968
-#: ../simulation_parameters/microbe_stage/organelles.json:2274
-#: ../simulation_parameters/microbe_stage/organelles.json:2349
-#: ../simulation_parameters/microbe_stage/organelles.json:2411
+#: ../simulation_parameters/microbe_stage/organelles.json:1063
+#: ../simulation_parameters/microbe_stage/organelles.json:1141
+#: ../simulation_parameters/microbe_stage/organelles.json:1342
+#: ../simulation_parameters/microbe_stage/organelles.json:1550
+#: ../simulation_parameters/microbe_stage/organelles.json:1652
+#: ../simulation_parameters/microbe_stage/organelles.json:1715
+#: ../simulation_parameters/microbe_stage/organelles.json:1894
+#: ../simulation_parameters/microbe_stage/organelles.json:1973
+#: ../simulation_parameters/microbe_stage/organelles.json:2279
+#: ../simulation_parameters/microbe_stage/organelles.json:2354
+#: ../simulation_parameters/microbe_stage/organelles.json:2416
 msgid "PATHWAY_EXPRESSION"
 msgstr ""
 
@@ -8317,21 +8345,21 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/organelles.json:781
 #: ../simulation_parameters/microbe_stage/organelles.json:836
 #: ../simulation_parameters/microbe_stage/organelles.json:918
-#: ../simulation_parameters/microbe_stage/organelles.json:1059
-#: ../simulation_parameters/microbe_stage/organelles.json:1137
-#: ../simulation_parameters/microbe_stage/organelles.json:1338
-#: ../simulation_parameters/microbe_stage/organelles.json:1546
-#: ../simulation_parameters/microbe_stage/organelles.json:1648
-#: ../simulation_parameters/microbe_stage/organelles.json:1711
-#: ../simulation_parameters/microbe_stage/organelles.json:1890
-#: ../simulation_parameters/microbe_stage/organelles.json:1969
-#: ../simulation_parameters/microbe_stage/organelles.json:2275
-#: ../simulation_parameters/microbe_stage/organelles.json:2350
-#: ../simulation_parameters/microbe_stage/organelles.json:2412
+#: ../simulation_parameters/microbe_stage/organelles.json:1064
+#: ../simulation_parameters/microbe_stage/organelles.json:1142
+#: ../simulation_parameters/microbe_stage/organelles.json:1343
+#: ../simulation_parameters/microbe_stage/organelles.json:1551
+#: ../simulation_parameters/microbe_stage/organelles.json:1653
+#: ../simulation_parameters/microbe_stage/organelles.json:1716
+#: ../simulation_parameters/microbe_stage/organelles.json:1895
+#: ../simulation_parameters/microbe_stage/organelles.json:1974
+#: ../simulation_parameters/microbe_stage/organelles.json:2280
+#: ../simulation_parameters/microbe_stage/organelles.json:2355
+#: ../simulation_parameters/microbe_stage/organelles.json:2417
 msgid "PATHWAY_EXPRESSION_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/OrganelleCard.cs:270
+#: ../src/microbe_stage/editor/OrganelleCard.cs:264
 msgid "PATHWAY_SLIDER"
 msgstr ""
 
@@ -8402,7 +8430,7 @@ msgstr ""
 #: ../src/gui_common/tooltip/ToolTipManager.cs:900
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:593
 #: ../src/microbe_stage/editor/MutationPointsBar.cs:101
-#: ../src/microbe_stage/editor/OrganelleCard.cs:244
+#: ../src/microbe_stage/editor/OrganelleCard.cs:238
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.cs:813
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:62
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:74
@@ -8474,12 +8502,12 @@ msgid "PHOSPHATES_LEVELS"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:552
-#: ../simulation_parameters/microbe_stage/organelles.json:2432
+#: ../simulation_parameters/microbe_stage/organelles.json:2437
 msgid "PHOTOFERROTROPHY"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2433
-#: ../simulation_parameters/microbe_stage/organelles.json:2434
+#: ../simulation_parameters/microbe_stage/organelles.json:2438
+#: ../simulation_parameters/microbe_stage/organelles.json:2439
 msgid "PHOTOFERROTROPHY_DESCRIPTION"
 msgstr ""
 
@@ -8509,32 +8537,32 @@ msgid "PHYSICAL_RESISTANCE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:382
-#: ../simulation_parameters/microbe_stage/organelles.json:1290
+#: ../simulation_parameters/microbe_stage/organelles.json:1295
 msgid "PIGMENT_GREEN"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:383
-#: ../simulation_parameters/microbe_stage/organelles.json:1291
+#: ../simulation_parameters/microbe_stage/organelles.json:1296
 msgid "PIGMENT_GREEN_DESCRIPTION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:398
-#: ../simulation_parameters/microbe_stage/organelles.json:1305
+#: ../simulation_parameters/microbe_stage/organelles.json:1310
 msgid "PIGMENT_PURPLE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:399
-#: ../simulation_parameters/microbe_stage/organelles.json:1306
+#: ../simulation_parameters/microbe_stage/organelles.json:1311
 msgid "PIGMENT_PURPLE_DESCRIPTION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:388
-#: ../simulation_parameters/microbe_stage/organelles.json:1296
+#: ../simulation_parameters/microbe_stage/organelles.json:1301
 msgid "PIGMENT_RED"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:389
-#: ../simulation_parameters/microbe_stage/organelles.json:1297
+#: ../simulation_parameters/microbe_stage/organelles.json:1302
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr ""
 
@@ -8542,7 +8570,7 @@ msgstr ""
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2673
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2685
 msgid "PLACEMENT_BLOCKED_BECAUSE_INCOMPATIBLE_MEMBRANE"
 msgstr ""
 
@@ -8607,8 +8635,8 @@ msgid "PLAYER_NAME_HAS_INVALID_NODE_CHARACTERS"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.cs:1361
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3383
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3389
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3392
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3398
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:2953
 msgid "PLAYER_NAME_REQUIREMENTS"
 msgstr ""
@@ -8843,7 +8871,7 @@ msgstr ""
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/OrganelleCard.cs:372
+#: ../src/microbe_stage/editor/OrganelleCard.cs:365
 #: ../src/thriveopedia/pages/ThriveopediaSpeciesInfoPage.cs:124
 msgid "PROCESS_INSPECT"
 msgstr ""
@@ -9111,8 +9139,8 @@ msgstr ""
 msgid "REPRODUCE"
 msgstr ""
 
-#: ../src/microbe_stage/systems/MicrobeReproductionSystem.cs:662
-#: ../src/microbe_stage/systems/MicrobeReproductionSystem.cs:672
+#: ../src/microbe_stage/systems/MicrobeReproductionSystem.cs:663
+#: ../src/microbe_stage/systems/MicrobeReproductionSystem.cs:673
 #: ../src/multicellular_stage/systems/GameteSystem.cs:400
 #: ../src/multicellular_stage/systems/MulticellularGrowthSystem.cs:402
 msgid "REPRODUCED"
@@ -9327,12 +9355,12 @@ msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:519
-#: ../simulation_parameters/microbe_stage/organelles.json:2304
+#: ../simulation_parameters/microbe_stage/organelles.json:2309
 msgid "RHODOPSIN"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2305
-#: ../simulation_parameters/microbe_stage/organelles.json:2306
+#: ../simulation_parameters/microbe_stage/organelles.json:2310
+#: ../simulation_parameters/microbe_stage/organelles.json:2311
 msgid "RHODOPSIN_DESCRIPTION"
 msgstr ""
 
@@ -9859,7 +9887,7 @@ msgstr ""
 msgid "SIDEROPHORE_ACTION_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1620
+#: ../simulation_parameters/microbe_stage/organelles.json:1625
 msgid "SIGNALING_AGENT"
 msgstr ""
 
@@ -9867,11 +9895,11 @@ msgstr ""
 msgid "SIGNALING_AGENTS_ACTION_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1621
+#: ../simulation_parameters/microbe_stage/organelles.json:1626
 msgid "SIGNALING_AGENT_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1622
+#: ../simulation_parameters/microbe_stage/organelles.json:1627
 msgid "SIGNALING_AGENT_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -9950,15 +9978,15 @@ msgstr ""
 msgid "SLIDESHOW"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1573
+#: ../simulation_parameters/microbe_stage/organelles.json:1578
 msgid "SLIME_JET"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1574
+#: ../simulation_parameters/microbe_stage/organelles.json:1579
 msgid "SLIME_JET_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1575
+#: ../simulation_parameters/microbe_stage/organelles.json:1580
 msgid "SLIME_JET_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -10479,12 +10507,12 @@ msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:532
-#: ../simulation_parameters/microbe_stage/organelles.json:2366
+#: ../simulation_parameters/microbe_stage/organelles.json:2371
 msgid "SULFIDE_PHOTOTROPHY"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2367
-#: ../simulation_parameters/microbe_stage/organelles.json:2368
+#: ../simulation_parameters/microbe_stage/organelles.json:2372
+#: ../simulation_parameters/microbe_stage/organelles.json:2373
 msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
 msgstr ""
 
@@ -10697,15 +10725,15 @@ msgstr ""
 msgid "THEORY_TEAM"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1750
+#: ../simulation_parameters/microbe_stage/organelles.json:1755
 msgid "THERMOPLAST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1751
+#: ../simulation_parameters/microbe_stage/organelles.json:1756
 msgid "THERMOPLAST_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1752
+#: ../simulation_parameters/microbe_stage/organelles.json:1757
 msgid "THERMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -11042,7 +11070,7 @@ msgstr ""
 msgid "TOLERANCES_TOO_LOW_UV_PROTECTION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeSpecies.cs:715
+#: ../src/microbe_stage/MicrobeSpecies.cs:732
 #: ../src/multicellular_stage/MulticellularSpecies.cs:1311
 msgid "TOLERANCE_DETAIL_TEXT"
 msgstr ""
@@ -11081,12 +11109,12 @@ msgid "TOTAL_SAVES"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:353
-#: ../simulation_parameters/microbe_stage/organelles.json:1219
+#: ../simulation_parameters/microbe_stage/organelles.json:1224
 msgid "TOXIN_CHANNEL_INHIBITOR"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:354
-#: ../simulation_parameters/microbe_stage/organelles.json:1220
+#: ../simulation_parameters/microbe_stage/organelles.json:1225
 #: ../src/microbe_stage/ToxinType.cs:39
 msgid "TOXIN_CHANNEL_INHIBITOR_DESCRIPTION"
 msgstr ""
@@ -11096,12 +11124,12 @@ msgid "TOXIN_COMPOUND"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:328
-#: ../simulation_parameters/microbe_stage/organelles.json:1195
+#: ../simulation_parameters/microbe_stage/organelles.json:1200
 msgid "TOXIN_CYTOTOXIN"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:329
-#: ../simulation_parameters/microbe_stage/organelles.json:1196
+#: ../simulation_parameters/microbe_stage/organelles.json:1201
 #: ../src/microbe_stage/ToxinType.cs:27
 msgid "TOXIN_CYTOTOXIN_DESCRIPTION"
 msgstr ""
@@ -11111,29 +11139,29 @@ msgid "TOXIN_FIRE_RATE_TOXICITY_COLON"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:343
-#: ../simulation_parameters/microbe_stage/organelles.json:1210
+#: ../simulation_parameters/microbe_stage/organelles.json:1215
 msgid "TOXIN_MACROLIDE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:344
-#: ../simulation_parameters/microbe_stage/organelles.json:1211
+#: ../simulation_parameters/microbe_stage/organelles.json:1216
 #: ../src/microbe_stage/ToxinType.cs:33
 msgid "TOXIN_MACROLIDE_DESCRIPTION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:363
-#: ../simulation_parameters/microbe_stage/organelles.json:1228
+#: ../simulation_parameters/microbe_stage/organelles.json:1233
 msgid "TOXIN_OXYGEN_METABOLISM_INHIBITOR"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:364
-#: ../simulation_parameters/microbe_stage/organelles.json:1229
+#: ../simulation_parameters/microbe_stage/organelles.json:1234
 #: ../src/microbe_stage/ToxinType.cs:45
 msgid "TOXIN_OXYGEN_METABOLISM_INHIBITOR_DESCRIPTION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:334
-#: ../simulation_parameters/microbe_stage/organelles.json:1202
+#: ../simulation_parameters/microbe_stage/organelles.json:1207
 #: ../src/microbe_stage/ToxinType.cs:21
 msgid "TOXIN_OXYTOXY_DESCRIPTION"
 msgstr ""
@@ -11170,15 +11198,15 @@ msgstr ""
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1170
+#: ../simulation_parameters/microbe_stage/organelles.json:1175
 msgid "TOXIN_VACUOLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1171
+#: ../simulation_parameters/microbe_stage/organelles.json:1176
 msgid "TOXIN_VACUOLE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1172
+#: ../simulation_parameters/microbe_stage/organelles.json:1177
 msgid "TOXIN_VACUOLE_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -11611,24 +11639,24 @@ msgstr ""
 msgid "UNUSED_CELL_TYPE_IN_BODY_PLAN_ERROR_TITLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1813
+#: ../simulation_parameters/microbe_stage/organelles.json:1818
 msgid "UPGRADE_CILIA_PULL"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1814
+#: ../simulation_parameters/microbe_stage/organelles.json:1819
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:49
-#: ../simulation_parameters/microbe_stage/organelles.json:1585
-#: ../simulation_parameters/microbe_stage/organelles.json:1810
+#: ../simulation_parameters/microbe_stage/organelles.json:1590
+#: ../simulation_parameters/microbe_stage/organelles.json:1815
 #: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:23
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:48
-#: ../simulation_parameters/microbe_stage/organelles.json:1584
-#: ../simulation_parameters/microbe_stage/organelles.json:1809
+#: ../simulation_parameters/microbe_stage/organelles.json:1589
+#: ../simulation_parameters/microbe_stage/organelles.json:1814
 #: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:23
 #: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.cs:26
 msgid "UPGRADE_NAME_NONE"
@@ -11642,11 +11670,11 @@ msgstr ""
 msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1589
+#: ../simulation_parameters/microbe_stage/organelles.json:1594
 msgid "UPGRADE_SLIME_JET_MUCOCYST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1590
+#: ../simulation_parameters/microbe_stage/organelles.json:1595
 msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
 msgstr ""
 
@@ -11736,11 +11764,11 @@ msgstr ""
 msgid "UV_TOLERANCE_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1027
+#: ../simulation_parameters/microbe_stage/organelles.json:1032
 msgid "VACUOLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1028
+#: ../simulation_parameters/microbe_stage/organelles.json:1033
 msgid "VACUOLE_DESCRIPTION"
 msgstr ""
 
@@ -11748,7 +11776,7 @@ msgstr ""
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1029
+#: ../simulation_parameters/microbe_stage/organelles.json:1034
 msgid "VACUOLE_PROCESSES_DESCRIPTION"
 msgstr ""
 

@@ -348,5 +348,12 @@ internal sealed class BacterialTube
         }
     }
 
+    internal (Vector3 Centre, Vector3 Side) FlagellarSection(float fraction, float width)
+    {
+        var section = sections[(int)MathF.Round((sections.Length - 1) * fraction)];
+        var centre = new Vector3(section.Center.X, section.Elevation, section.Center.Y);
+        return (centre * (width * areaScale), new Vector3(section.Side.X, 0, section.Side.Y).Normalized());
+    }
+
     private readonly record struct Section(Vector2 Center, Vector2 Side, float Distance, float Elevation);
 }

@@ -56,10 +56,11 @@ builds the choices from `AvailableUpgrades`, including the return to the default
 `UpgradeGUI` can implement `IOrganelleUpgradeChoices` to supply choices from simulation data
 such as hydrolytic enzymes or eligible storage compounds. `IOrganelleUpgrader` supplies
 additional controls in the details panel. Continuous upgrades such as flagellum length
-use a single node. The bacterial flagellum slider previews the inherited rotating coil
-at a fixed magnification and shows the filament length relative to its default. Applying
-the upgrade changes only the selected copy. The default camera view fits the longest
-filament and respects manual zoom and pan. The chemoreceptor keeps the target list,
+use a single node. For bacterial flagella, the arrangement selector lists the seven
+patterns and their motor counts. The live preview fits the current body and every rotating
+filament as length or arrangement changes. The slider shows length relative to the default.
+Apply updates the single inherited system. Undo and redo restore both settings together.
+The default editor camera respects manual zoom and pan. The chemoreceptor keeps the target list,
 range, threshold and colour with the relevant compound or species option.
 
 The Godot 4.8 previews in `reports/lab/organelle-upgrade-ui/` cover all 11 upgradeable

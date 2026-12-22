@@ -975,6 +975,7 @@
     },
     "BacterialGraphics": {
       "ScenePath": "res://assets/models/organelles/BacterialFlagellum.tscn",
+      "ModelPath": "Motor",
       "AnimationPlayerPath": "AnimationPlayer"
     },
     "PositionedExternally": true,

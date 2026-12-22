@@ -6,6 +6,20 @@ using SharedBase.Archive;
 using ThriveScriptsShared;
 
 /// <summary>
+///   The inherited bacterial pattern. Values are persisted in saves.
+/// </summary>
+public enum FlagellarArrangement : byte
+{
+    Monotrichous,
+    Lophotrichous,
+    Amphitrichous,
+    Amphilophotrichous,
+    Lateral,
+    Peritrichous,
+    Equatorial,
+}
+
+/// <summary>
 ///   Flagellum for making cells move faster. TODO: rename this to FlagellumComponent (this is named like this due to
 ///   only it being initially being named like this)
 /// </summary>
@@ -120,7 +134,9 @@ public class MovementComponent : IOrganelleComponent
         Quaternion extraColonyRotation, bool isBacteria, float totalSpecializationBonus, float energyCostMultiplier,
         float elapsed)
     {
-        var force = CalculateForce(parentOrganelle.Position, parentOrganelle.Orientation, momentum);
+        // The bacterial system has one propulsion budget regardless of the number of visible motors.
+        var force = isBacteria ? Vector3.Forward * momentum :
+            CalculateForce(parentOrganelle.Position, parentOrganelle.Orientation, momentum);
 
         // Real force the flagella applied to the colony (considering rotation)
         var realForce = extraColonyRotation * force;
@@ -184,14 +200,17 @@ public class MovementComponentFactory : IOrganelleComponentFactory
 
 public class FlagellumUpgrades : IComponentSpecificUpgrades
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     public float LengthFraction;
 
-    public FlagellumUpgrades(float lengthFraction)
+    public FlagellumUpgrades(float lengthFraction, FlagellarArrangement arrangement = default)
     {
         LengthFraction = lengthFraction;
+        Arrangement = arrangement;
     }
+
+    public FlagellarArrangement Arrangement { get; }
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
 
@@ -204,12 +223,15 @@ public class FlagellumUpgrades : IComponentSpecificUpgrades
         if (version is > SERIALIZATION_VERSION or <= 0)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
-        return new FlagellumUpgrades(reader.ReadFloat());
+        var length = reader.ReadFloat();
+        var arrangement = version >= 2 ? (FlagellarArrangement)reader.ReadInt8() : default;
+        return new FlagellumUpgrades(length, System.Enum.IsDefined(arrangement) ? arrangement : default);
     }
 
     public void WriteToArchive(ISArchiveWriter writer)
     {
         writer.Write(LengthFraction);
+        writer.Write((byte)Arrangement);
     }
 
     public double CalculateCost(IComponentSpecificUpgrades? previousUpgrades)
@@ -223,7 +245,7 @@ public class FlagellumUpgrades : IComponentSpecificUpgrades
         if (other is not FlagellumUpgrades otherFlagellum)
             return false;
 
-        return otherFlagellum.LengthFraction == LengthFraction;
+        return otherFlagellum.LengthFraction == LengthFraction && otherFlagellum.Arrangement == Arrangement;
     }
 
     public override bool Equals(object? obj)
@@ -233,17 +255,16 @@ public class FlagellumUpgrades : IComponentSpecificUpgrades
 
     public object Clone()
     {
-        return new FlagellumUpgrades(LengthFraction);
+        return new FlagellumUpgrades(LengthFraction, Arrangement);
     }
 
     public override int GetHashCode()
     {
-        return int.RotateRight(LengthFraction.GetHashCode(), 1);
+        return int.RotateRight(LengthFraction.GetHashCode(), 1) ^ (int)Arrangement * 397;
     }
 
     public ulong GetVisualHashCode()
     {
-        // Could maybe round the value a tiny bit as it wouldn't impact the visuals...
-        return (ulong)int.RotateRight(LengthFraction.GetHashCode(), 1);
+        return (ulong)GetHashCode();
     }
 }

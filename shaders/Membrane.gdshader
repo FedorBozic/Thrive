@@ -1,10 +1,11 @@
 shader_type spatial;
 render_mode depth_prepass_alpha;
 
-// Any changes to these two must be matched in EngulfEffect.gdshader
 // Set to 0 to disable wiggle
 uniform float wigglyNess = 1.0f;
 uniform float movementWigglyNess = 1.0f;
+
+#include "res://shaders/MembraneMotion.gdshaderinc"
 
 uniform sampler2D albedoTexture : source_color;
 uniform sampler2D damagedTexture : source_color;
@@ -99,7 +100,6 @@ void vertex(){
     NORMAL.xz -= axis * (slope * dot(NORMAL.xz, side));
     TANGENT.xz += side * (slope * dot(TANGENT.xz, axis));
     vec3 worldVertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-    float size = length(VERTEX);
     float modelHeight = abs(VERTEX.y);
     float scaledModelHeight = modelHeight * length(MODEL_MATRIX[1].xyz);
 
@@ -108,23 +108,13 @@ void vertex(){
     vec2 interior = concave ? UV2 : restPosition;
     UV2 = interior * -0.07f;
 
-    // Any changes to this must be matched in EngulfEffect.gdshader
-    VERTEX.x += sin(worldVertex.z * movementWigglyNess + TIME / 4.0f) / 10.f
-        * wigglyNess * size;
-    VERTEX.z += sin(worldVertex.x * movementWigglyNess - TIME / 4.0f) / 10.f
-        * wigglyNess * size;
+    vec2 angles;
+    VERTEX += membraneDisplacement(VERTEX, worldVertex, NODE_POSITION_WORLD, angles);
 
     cellPosition = (concave || filamentFrame.w > 0.0) ? interior : VERTEX.xz;
 
-    float verticalAngle = NODE_POSITION_WORLD.z * movementWigglyNess * 0.25f
-        + wigglyNess * worldVertex.z * 1.5f + TIME / 4.0f;
-    float horizontalAngle = NODE_POSITION_WORLD.x * movementWigglyNess * 0.25f
-        + wigglyNess * worldVertex.x * 1.5f + TIME / 4.0f;
-    VERTEX.y += (sin(verticalAngle) + sin(horizontalAngle) + 2.0f)
-        * 0.20f * wigglyNess * modelHeight;
-
-    vec2 verticalDerivative = vec2(cos(verticalAngle), 1.0f);
-    vec2 horizontalDerivative = vec2(cos(horizontalAngle), 1.0f);
+    vec2 verticalDerivative = vec2(cos(angles.x), 1.0f);
+    vec2 horizontalDerivative = vec2(cos(angles.y), 1.0f);
 
     vec3 worldspaceNormal = normalize(vec3(-horizontalDerivative.x, (horizontalDerivative.y + verticalDerivative.y) * 0.5f, -verticalDerivative.x))
         * 0.1f * wigglyNess * scaledModelHeight;

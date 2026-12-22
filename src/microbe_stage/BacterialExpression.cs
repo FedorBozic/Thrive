@@ -14,8 +14,8 @@ public static class BacterialExpression
 
     public static OrganelleTemplate? InheritedSystem(MicrobeSpecies parent, OrganelleTemplate system)
     {
-        // Only external attachments use a physical location. An internal system inherits its
-        // enzyme investment even after removal and reacquisition at a different inventory address.
+        // Bacterial flagella and internal systems retain their upgrades after removal and
+        // reacquisition at a different inventory address.
         OrganelleTemplate? fallback = null;
         for (int i = 0; i < parent.Organelles.Count; ++i)
         {
@@ -23,8 +23,11 @@ public static class BacterialExpression
             if (original.Definition != system.Definition)
                 continue;
 
-            if ((parent.IsBacteria && !system.Definition.PositionedExternally) || original.Position == system.Position)
+            if (original.Position == system.Position || (parent.IsBacteria &&
+                    (!system.Definition.PositionedExternally || system.Definition.HasMovementComponent)))
+            {
                 return original;
+            }
 
             fallback ??= original;
         }

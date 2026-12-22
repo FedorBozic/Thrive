@@ -326,7 +326,7 @@ public class WaterOpticsTests
     }
 
     [TestCase]
-    public async Task BacterialFlagellaInheritTheirCoilButKeepIndependentLengthsAndPhases()
+    public async Task BacterialFlagellaShareOneInheritedCoilAndLengthAcrossEveryMotor()
     {
         var tree = (SceneTree)Engine.GetMainLoop();
         var root = new Node3D();
@@ -337,38 +337,38 @@ public class WaterOpticsTests
             simulation.Init(root);
             var parent = SimulationCacheTestFixtures.CreateMicrobe(1, "swimmer", "single", "cytoplasm",
                 "flagellum", "flagellum");
-            parent.Organelles[2].ModifiableUpgrades = new OrganelleUpgrades
+            AssertThat(parent.Organelles.Count).IsEqual(2);
+            parent.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades
             {
-                CustomUpgradeData = new FlagellumUpgrades(3),
+                CustomUpgradeData = new FlagellumUpgrades(3, FlagellarArrangement.Amphilophotrichous),
             };
 
             var entity = simulation.CreateVisualisationMicrobe(parent);
             var profiles = new Vector4[4];
             for (int i = 0; i < profiles.Length; ++i)
             {
-                parent.Organelles[1].VisualOrigin = parent.Organelles[2].VisualOrigin = 0x12345678U + (uint)i;
+                parent.Organelles[1].VisualOrigin = 0x12345678U + (uint)i;
                 var descendant = parent.Clone(true);
                 descendant.Morphology = new MorphologySettings(-65, 40, 65);
                 simulation.WireframeMode = i % 2 == 0;
                 simulation.ApplyNewVisualisationMicrobeSpecies(entity, descendant);
                 await RefreshVisuals(simulation, tree);
 
-                var copies = entity.Get<OrganelleContainer>().Organelles!;
-                var first = (BacterialFlagellum)copies[1].OrganelleGraphics!;
-                var second = (BacterialFlagellum)copies[2].OrganelleGraphics!;
-                var a = (ShaderMaterial)first.MaterialOverride;
-                var b = (ShaderMaterial)second.MaterialOverride;
-                AssertThat(first.Mesh == second.Mesh).IsTrue();
-                AssertThat(copies[1].OrganelleAnimation!.IsPlaying()).IsTrue();
-                profiles[i] = a.GetShaderParameter("coil").AsVector4();
-                AssertThat(b.GetShaderParameter("coil").AsVector4()).IsEqual(profiles[i]);
-                AssertThat(a.GetShaderParameter("initialPhase").AsSingle())
-                    .IsNotEqual(b.GetShaderParameter("initialPhase").AsSingle());
-                AssertThat(a.GetShaderParameter("filamentLength").AsSingle()).IsEqual(BacterialFlagellum.DefaultLength);
-                AssertThat(b.GetShaderParameter("filamentLength").AsSingle()).IsEqual(12.0f);
-                AssertThat(b.GetShaderParameter("wireframeMode").AsBool()).IsEqual(simulation.WireframeMode);
-                AssertThat(second.CustomAabb.Size.Z).IsGreater(first.CustomAabb.Size.Z);
-                AssertThat(first.GetParent<Node3D>().Scale.IsEqualApprox(second.GetParent<Node3D>().Scale)).IsTrue();
+                var system = entity.Get<OrganelleContainer>().Organelles![1];
+                var motors = ((BacterialFlagellum)system.OrganelleGraphics!).Motors;
+                AssertThat(motors.Count).IsEqual(6);
+                AssertThat(system.OrganelleAnimation!.IsPlaying()).IsTrue();
+                var material = (ShaderMaterial)motors[0].MaterialOverride;
+                profiles[i] = material.GetShaderParameter("coil").AsVector4();
+                AssertThat(material.GetShaderParameter("filamentLength").AsSingle()).IsEqual(12.0f);
+                AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsEqual(simulation.WireframeMode);
+                foreach (var motor in motors.Skip(1))
+                {
+                    AssertThat(motor.Mesh == motors[0].Mesh).IsTrue();
+                    AssertThat(motor.MaterialOverride == material).IsTrue();
+                    AssertThat(motor.Position).IsNotEqual(motors[0].Position);
+                    AssertThat(motor.Basis.X).IsNotEqual(motors[0].Basis.X);
+                }
             }
 
             AssertThat(profiles[0].X).IsEqual(profiles[0].Y);
@@ -380,10 +380,82 @@ public class WaterOpticsTests
             var longView = simulation.CalculateMicrobePhotographDistance();
             var shorter = parent.Clone(true);
             shorter.Morphology = new MorphologySettings(-65, 40, 65);
-            shorter.Organelles[2].ModifiableUpgrades = null;
+            shorter.Organelles[1].ModifiableUpgrades = null;
             simulation.ApplyNewVisualisationMicrobeSpecies(entity, shorter);
             await RefreshVisuals(simulation, tree);
             AssertThat(simulation.CalculateMicrobePhotographDistance().Y).IsLess(longView.Y);
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
+
+    [TestCase]
+    public async Task MotorsFollowTheMembraneThroughBendingAndShapeChanges()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        try
+        {
+            using var simulation = new MicrobeVisualOnlySimulation();
+            simulation.Init(root);
+            var species = SimulationCacheTestFixtures.CreateMicrobe(1, "swimmer", "single", "cytoplasm", "flagellum");
+            const FlagellarArrangement pattern = FlagellarArrangement.Peritrichous;
+            species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades
+            {
+                CustomUpgradeData = new FlagellumUpgrades(0, pattern),
+            };
+
+            var cell = simulation.CreateVisualisationMicrobe(species);
+            var forms = new[] { BacterialForm.Rod, BacterialForm.Filament, BacterialForm.Helix, BacterialForm.Mobius };
+            foreach (var form in forms)
+            {
+                var next = species.Clone(true);
+                next.Morphology = form == BacterialForm.Rod ? new MorphologySettings(-85, 30, 25, 260) :
+                    species.Morphology.ChangeForm(form);
+                simulation.ApplyNewVisualisationMicrobeSpecies(cell, next);
+                await RefreshVisuals(simulation, tree);
+                var membrane = cell.Get<CellProperties>().CreatedMembrane!;
+                var system = cell.Get<OrganelleContainer>().Organelles![1];
+                var motors = ((BacterialFlagellum)system.OrganelleGraphics!).Motors;
+                var material = (ShaderMaterial)motors[0].MaterialOverride;
+                var poses = membrane.MembraneData.FlagellarLayout(pattern).ToArray();
+                membrane.PreviewStroke = (1, 1);
+                membrane.WigglyNess = 1;
+                membrane.MovementWigglyNess = 0.7f;
+                bool bent = false;
+                for (int frame = 0; frame < 12; ++frame)
+                {
+                    membrane._Process(0.05f);
+                    for (int i = 0; i < motors.Count; ++i)
+                    {
+                        var rest = poses[i].Origin;
+                        var point = membrane.GetDeformedFrame(new Vector2(rest.X, rest.Z)).Origin;
+                        point.Y = rest.Y;
+                        bent |= !point.IsEqualApprox(rest);
+                        var motor = motors[i];
+                        AssertThat(motor.GlobalPosition.IsEqualApprox(membrane.ToGlobal(point))).IsTrue();
+                        var x = motor.GetInstanceShaderParameter("cellX").AsVector4();
+                        var y = motor.GetInstanceShaderParameter("cellY").AsVector4();
+                        var z = motor.GetInstanceShaderParameter("cellZ").AsVector4();
+                        AssertThat(new Vector3(x.W, y.W, z.W).IsEqualApprox(point)).IsTrue();
+                        var frameBasis = new Basis(new Vector3(x.X, x.Y, x.Z), new Vector3(y.X, y.Y, y.Z),
+                            new Vector3(z.X, z.Y, z.Z));
+                        AssertThat((motor.GlobalBasis * frameBasis).IsEqualApprox(membrane.GlobalBasis)).IsTrue();
+                    }
+                }
+
+                if (form == BacterialForm.Filament)
+                    AssertThat(bent).IsTrue();
+
+                foreach (var name in new[] { "wigglyNess", "movementWigglyNess" })
+                {
+                    var value = membrane.MembraneShaderMaterial!.GetShaderParameter(name).AsSingle();
+                    AssertThat(material.GetShaderParameter(name).AsSingle()).IsEqual(value).IsGreater(0.0f);
+                }
+            }
         }
         finally
         {

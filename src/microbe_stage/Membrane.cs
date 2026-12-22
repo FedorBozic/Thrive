@@ -54,6 +54,8 @@ public partial class Membrane : MeshInstance3D
 #pragma warning disable CA2213
     private Texture2D? albedoTexture;
 
+    private ShaderMaterial? flagellarMaterial;
+
     /// <summary>
     ///   Shared cache data about the calculated points for this membrane. This is not disposed as the cache manager
     ///   handles doing that.
@@ -271,7 +273,7 @@ public partial class Membrane : MeshInstance3D
             if (filamentAttachments != null)
             {
                 foreach (var (wrapper, rest, pilus) in filamentAttachments)
-                    wrapper.Transform = pilus ? chain.DeformPilus(rest) : chain.Deform(rest);
+                    MoveAttachment(wrapper, pilus ? chain.DeformPilus(rest) : chain.Deform(rest));
             }
         }
         else if (Articulation != null)
@@ -419,6 +421,7 @@ public partial class Membrane : MeshInstance3D
 
     public void ClearOrganelleMotion()
     {
+        flagellarMaterial = null;
         fluidInteriors?.Clear();
         filamentAttachments?.Clear();
     }
@@ -430,7 +433,7 @@ public partial class Membrane : MeshInstance3D
 
         filamentAttachments ??= new List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus)>();
         filamentAttachments.Add((wrapper, rest, pilus));
-        wrapper.Transform = filament.Deform(rest);
+        MoveAttachment(wrapper, filament.Deform(rest));
     }
 
     public void RegisterFluidInterior(ShaderMaterial material, Transform3D transform)
@@ -479,6 +482,27 @@ public partial class Membrane : MeshInstance3D
         }
 
         return default;
+    }
+
+    internal void RegisterFlagellarMaterial(ShaderMaterial material)
+    {
+        flagellarMaterial = material;
+        material.SetShaderParameter(wigglynessParameterName,
+            MembraneShaderMaterial!.GetShaderParameter(wigglynessParameterName));
+        material.SetShaderParameter(movementWigglynessParameterName,
+            MembraneShaderMaterial.GetShaderParameter(movementWigglynessParameterName));
+    }
+
+    internal void RegisterFlagellarMotor(MeshInstance3D motor, Transform3D rest)
+    {
+        if (filament == null)
+        {
+            BacterialFlagellum.SetMotorFrame(motor, rest);
+        }
+        else
+        {
+            RegisterFilamentAttachment(motor, rest, false);
+        }
     }
 
     internal void SetIronDeposit(double attomoles)
@@ -611,6 +635,19 @@ public partial class Membrane : MeshInstance3D
         base.Dispose(disposing);
     }
 
+    private static void MoveAttachment(Node3D wrapper, Transform3D frame)
+    {
+        // Only flagellar motors attach directly. Other organelles use a plain Node3D wrapper.
+        if (wrapper is MeshInstance3D motor)
+        {
+            BacterialFlagellum.SetMotorFrame(motor, frame);
+        }
+        else
+        {
+            wrapper.Transform = frame;
+        }
+    }
+
     private void UpdateCytoplasmMotion(float delta)
     {
         if (delta <= 0)
@@ -719,7 +756,7 @@ public partial class Membrane : MeshInstance3D
             return;
 
         foreach (var (wrapper, rest, _) in filamentAttachments)
-            wrapper.Transform = motion.Deform(rest);
+            MoveAttachment(wrapper, motion.Deform(rest));
     }
 
     private void SetFilamentParameter(StringName parameter, Vector4 value)
@@ -869,6 +906,7 @@ public partial class Membrane : MeshInstance3D
         MembraneShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
         EngulfShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
         MucocystShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
+        flagellarMaterial?.SetShaderParameter(wigglynessParameterName, finalWiggly);
     }
 
     private void ApplyMovementWiggly()
@@ -884,6 +922,7 @@ public partial class Membrane : MeshInstance3D
         MembraneShaderMaterial.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
         EngulfShaderMaterial.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
         MucocystShaderMaterial.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
+        flagellarMaterial?.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
     }
 
     private void ApplyHealth()
