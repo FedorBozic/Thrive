@@ -23,21 +23,18 @@ public class OrganelleUpgradeTreeTests
             var card = new OrganelleCard();
             try
             {
-                int presses = 0;
-                card.Initialize(definition, () => { }, () => ++presses, null, (_, _, _) => { });
+                card.Initialize(definition, () => { }, icon => session.Open(copy, icon), null, (_, _, _) => { });
                 ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
                 card.ShowCopy(copy);
-                AssertThat(card.Upgrade.Visible).IsEqual(available);
+                AssertThat(card.FindChild("Upgrade", owned: false) == null).IsTrue();
+                var button = card.FindChild("UpgradeIcon", owned: false) as UpgradeIconButton;
+                AssertThat(button != null).IsEqual(available);
                 if (!available)
-                {
-                    AssertThat(card.FindChild("UpgradeIcon", owned: false) == null).IsTrue();
                     continue;
-                }
 
-                card.UpgradeOrigin.EmitSignal(BaseButton.SignalName.Pressed);
-                card.Upgrade.EmitSignal(BaseButton.SignalName.Pressed);
-                AssertThat(presses).IsEqual(2);
-                session.Open(copy);
+                AssertThat(button!.FocusMode).IsEqual(Control.FocusModeEnum.All);
+                button.EmitSignal(BaseButton.SignalName.Pressed);
+                AssertThat(session.Tree.Visible).IsTrue();
                 var nodes = session.Tree.GetNode("Graph").GetChildren().Cast<UpgradeIconButton>().ToList();
                 AssertThat(nodes.Count(node => node.Selected)).IsEqual(1);
                 AssertThat(session.Tree.ConnectionCount).IsEqual(nodes.Count - 1);
@@ -206,9 +203,9 @@ public class OrganelleUpgradeTreeTests
             return copy;
         }
 
-        public void Open(OrganelleTemplate copy)
+        public void Open(OrganelleTemplate copy, Control? origin = null)
         {
-            gui.OpenForOrganelle(copy, component, owner, 1, game, null);
+            gui.OpenForOrganelle(copy, component, owner, 1, game, origin);
             ModalManager.Instance._Process(0);
             AssertThat(Tree.Visible).IsTrue();
         }

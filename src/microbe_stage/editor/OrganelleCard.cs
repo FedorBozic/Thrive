@@ -54,8 +54,6 @@ public partial class OrganelleCard : PanelContainer
     };
 
     public Button Remove { get; } = ActionButton("Remove", "×", "DELETE_ORGANELLE");
-    public Button Upgrade { get; } = ActionButton("Upgrade", "↑", "MODIFY");
-    public Control UpgradeOrigin { get; private set; } = null!;
     public OptionButton Copies { get; } = new() { FitToLongestItem = false, Visible = false };
 #pragma warning restore CA2213
 
@@ -75,14 +73,10 @@ public partial class OrganelleCard : PanelContainer
         return processes.Count > 0 ? processes[0].Process : null;
     }
 
-    public void Initialize(OrganelleDefinition definition, Action inspect, Action modify, Action? remove,
+    public void Initialize(OrganelleDefinition definition, Action inspect, Action<Control> modify, Action? remove,
         Action<OrganelleSlider, int, bool> change, Action? actions = null)
     {
         var (header, face) = CreateLayout(definition);
-        Upgrade.Visible = OrganelleUpgradeGUI.IsAvailable(definition);
-        Upgrade.Flat = false;
-        Upgrade.AddThemeColorOverride("font_color", new Color("75e1fb"));
-        Upgrade.Pressed += modify;
         Remove.AddThemeColorOverride("font_color", new Color("ff948d"));
         Remove.Visible = remove != null;
         if (remove != null)
@@ -114,14 +108,16 @@ public partial class OrganelleCard : PanelContainer
             }
         }
 
-        face.Visible = Upgrade.Visible || definition.Sliders.Count <= 2;
+        bool canUpgrade = OrganelleUpgradeGUI.IsAvailable(definition);
+        face.Visible = canUpgrade || definition.Sliders.Count <= 2;
         if (definition.Sliders.Count > 0)
             AddSettings(face, definition, change);
 
-        if (Upgrade.Visible)
+        if (canUpgrade)
         {
             // Put a circular target above the middle of the dials. The surrounding track and
             // both halves keep their own mouse capture for the duration of each gesture.
+            var tooltip = Localization.Translate("MODIFY_ORGANELLE");
             var button = new UpgradeIconButton
             {
                 Name = "UpgradeIcon",
@@ -129,12 +125,11 @@ public partial class OrganelleCard : PanelContainer
                 CustomMinimumSize = Vector2.One * (definition.Sliders.Count is 1 or 2 ? 58 : 66),
                 SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
                 SizeFlagsVertical = SizeFlags.ShrinkCenter,
-                TooltipText = Localization.Translate("MODIFY_ORGANELLE"),
-                AccessibilityName = definition.NameWithoutSpecialCharacters + " " + Upgrade.TooltipText,
+                TooltipText = tooltip,
+                AccessibilityName = definition.NameWithoutSpecialCharacters + " " + tooltip,
             };
-            button.Pressed += modify;
+            button.Pressed += () => modify(button);
             face.AddChild(button);
-            UpgradeOrigin = button;
         }
 
         body.AddChild(Copies);
@@ -150,7 +145,6 @@ public partial class OrganelleCard : PanelContainer
     {
         var (_, face) = CreateLayout(definition);
         body.AddChild(Copies);
-        Upgrade.Hide();
         Remove.Hide();
         inspectProcess.Hide();
 
@@ -203,7 +197,7 @@ public partial class OrganelleCard : PanelContainer
     public void ShowCopy(OrganelleTemplate copy)
     {
         mainProcess = GetMainProcess(copy);
-        if (Upgrade.Visible)
+        if (OrganelleUpgradeGUI.IsAvailable(copy.Definition))
         {
             var definition = copy.Definition;
             var texture = definition.LoadedIcon;
@@ -303,7 +297,6 @@ public partial class OrganelleCard : PanelContainer
         Title.AddThemeFontSizeOverride("font_size", 15);
         Title.AddThemeColorOverride("font_color", new Color("e1f5ff"));
         header.AddChild(Title);
-        header.AddChild(Upgrade);
         header.AddChild(Remove);
 
         body.AddChild(new ColorRect

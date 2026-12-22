@@ -193,7 +193,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
             var card = new OrganelleCard();
             var entry = new SystemRow(definition, selections[definition], card, plus);
-            card.Initialize(definition, () => inspect(entry.Selected), () => modify(entry.Selected, card.UpgradeOrigin),
+            card.Initialize(definition, () => inspect(entry.Selected), icon => modify(entry.Selected, icon),
                 () => remove(entry.Selected), (slider, value, preview) =>
                 {
                     if (preview && slider.Effect == OrganelleSlider.Kind.Expression)
@@ -385,7 +385,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             var card = new OrganelleCard();
             var copies = group.ToList();
             var selected = copies[0];
-            card.Initialize(definition, () => inspect(selected), () => modify(selected, card.UpgradeOrigin), null,
+            card.Initialize(definition, () => inspect(selected), icon => modify(selected, icon), null,
                 (slider, level, preview) => change(selected, slider, level, preview), () => actions(selected));
             organelles.AddChild(card);
             card.Title.TooltipText = definition.Description;

@@ -44,7 +44,7 @@ Godot 4.8 previews at 1280 × 720 covered all 20 inherited forms. Each tree cont
 20 connections. The captures in `reports/lab/morphology-ui/` also show the rod's three
 controls and a change to a horseshoe at 1920 × 1080.
 
-For an installed organelle, select its icon, the up arrow or **Modify** in the hex menu
+For an installed organelle, select its icon or **Modify** in the hex menu
 to open the same tree. The root shows the option installed on the selected copy. Each
 alternative is a direct change because the current organelle definitions have no ancestry
 requirements. The tree shows net MP costs and disables unaffordable choices. **Apply** records

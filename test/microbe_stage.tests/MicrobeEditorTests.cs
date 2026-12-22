@@ -349,7 +349,7 @@ public class MicrobeEditorTests
         var card = new OrganelleCard();
         try
         {
-            card.Initialize(definition, () => { }, () => { }, null, (_, _, _) => { });
+            card.Initialize(definition, () => { }, _ => { }, null, (_, _, _) => { });
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
             card.ShowCopy(new OrganelleTemplate(definition, default, 0));
             var icon = card.FindChildren("*", "TextureRect", true, false).Cast<TextureRect>()
@@ -388,7 +388,7 @@ public class MicrobeEditorTests
         var card = new OrganelleCard();
         try
         {
-            card.Initialize(definition, () => { }, () => { }, null, (_, _, _) => { });
+            card.Initialize(definition, () => { }, _ => { }, null, (_, _, _) => { });
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
             card.ShowCopy(new OrganelleTemplate(definition, default, 0));
             var equation = card.FindChildren("*", "HFlowContainer", true, false).Single();
@@ -465,7 +465,7 @@ public class MicrobeEditorTests
         var edits = new List<(string Name, int Level, bool Preview)>();
         try
         {
-            card.Initialize(definition, () => { }, () => { }, null,
+            card.Initialize(definition, () => { }, _ => { }, null,
                 (slider, level, preview) => edits.Add((slider.InternalName, level, preview)));
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
             card.ShowCopy(new OrganelleTemplate(original, default, 0));
@@ -473,7 +473,7 @@ public class MicrobeEditorTests
             var dials = ranges.OfType<OrganelleDial>().ToArray();
             AssertThat(dials.Length).IsEqual(count <= 2 ? count : 0);
             AssertThat(ranges.OfType<HSlider>().Count()).IsEqual(count >= 3 ? count : 0);
-            AssertThat(card.Upgrade.Visible).IsFalse();
+            AssertThat(card.FindChild("UpgradeIcon", owned: false) == null).IsTrue();
             AssertThat(edits).IsEmpty();
             if (count == 0)
                 return;

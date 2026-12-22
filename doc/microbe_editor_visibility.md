@@ -11,8 +11,7 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   the contributor or unused capacity. Orange totals indicate overload.
 - [x] **Growth and transport allocations** and the remaining metabolic share are also
   under **Protein allocation**.
-- [x] **Installed systems** — the name, upgrade button where applicable, main reaction and
-  icon are always visible on the card. Select the icon or up arrow to preview upgrades for
+- [x] **Installed systems** — select the organelle icon to preview available upgrades for
   the selected copy. **Apply** confirms the change. Select the reaction to inspect it. Hover a dial for
   level and cost, or focus it and use the arrow keys. Use the copy selector for repeated systems.
   The red × removes the selected copy. It stays hidden for the bacterial cytoplasm
