@@ -83,7 +83,7 @@ public partial class CellEditorComponent
             entry.Value.Show();
         }
 
-        systemsPanel?.UpdateUnlocks(Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
+        systemsPanel?.UpdateUnlocks(Editor.UnlocksDataSource);
 
         UpdateOrganelleLAWKSettings();
 
@@ -472,7 +472,7 @@ public partial class CellEditorComponent
             button.RegisterToolTipForControl(tooltip, true);
         }
 
-        systemsPanel?.UpdateUnlocks(Editor.CurrentGame.GameWorld.WorldSettings.LAWK);
+        systemsPanel?.UpdateUnlocks(worldAndPlayerData);
 
         // Apply LAWK settings so that no-unexpected organelles are shown
         UpdateOrganelleLAWKSettings();

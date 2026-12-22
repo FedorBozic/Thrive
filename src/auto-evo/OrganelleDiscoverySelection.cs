@@ -6,7 +6,7 @@ using System.Linq;
 using UnlockConstraints;
 
 /// <summary>
-///   Searches the settled census once per world turn. A clade gets one entry regardless of its range.
+///   Searches the settled census for a world turn or editor preview. A clade gets one entry regardless of its range.
 ///   Fitness comparisons are only needed on a successful draw with more than one eligible clade.
 /// </summary>
 internal sealed class OrganelleDiscoverySelection
@@ -17,7 +17,8 @@ internal sealed class OrganelleDiscoverySelection
     private readonly List<Candidate> candidates = new();
     private readonly WorldAndPlayerDataSource? playerData;
 
-    public OrganelleDiscoverySelection(GameWorld world, AutoEvoGlobalCache global)
+    public OrganelleDiscoverySelection(GameWorld world, AutoEvoGlobalCache global,
+        WorldAndPlayerDataSource? editorPreview = null)
     {
         this.world = world;
         this.global = global;
@@ -43,12 +44,32 @@ internal sealed class OrganelleDiscoverySelection
         foreach (var (cell, patches) in habitats.OrderBy(pair => pair.Key.ID))
         {
             residents.Add((cell, patches));
+
+            // Preview the destination without moving the player or making another discovery draw.
             if (cell.PlayerSpecies)
-                playerData = WorldAndPlayerDataSource.ForMicrobe(world, patches[0], cell, new());
+                playerData = editorPreview ?? WorldAndPlayerDataSource.ForMicrobe(world, patches[0], cell, new());
         }
     }
 
+    public enum Eligibility
+    {
+        None,
+        WildOnly,
+        Player,
+    }
+
     internal int Count => candidates.Count;
+
+    public Eligibility PreviewEligibility(OrganelleDefinition definition)
+    {
+        if (!world.WorldSettings.Difficulty.OrganelleUnlocksEnabled ||
+            definition.ExNovoDiscoveryChancePerMillionYears == 0 || !FindEligibleClades(definition, false))
+        {
+            return Eligibility.None;
+        }
+
+        return candidates.Any(c => c.Cell.PlayerSpecies) ? Eligibility.Player : Eligibility.WildOnly;
+    }
 
     public bool HasCarrier(OrganelleDefinition definition)
     {

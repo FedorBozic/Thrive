@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using AutoEvo;
 using GdUnit4;
 using Godot;
 using UnlockConstraints;
@@ -10,6 +11,84 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeEditorTests
 {
+    [TestCase]
+    public void DiscoveryCardTracksWildAndPlayerEligibilityWithoutLosingProgress()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
+        var here = world.Map.CurrentPatch!;
+        var away = world.Map.Patches.Values.First(p => p != here);
+        var wild = world.NewMicrobeSpecies("Test", "competitor");
+        wild.ApplyMutation(world.PlayerSpecies);
+        wild.OnEdited();
+        away.AddSpecies(wild, 1.25);
+        foreach (var patch in world.Map.Patches.Values)
+            SetLight(patch, 0);
+
+        var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
+        var card = new OrganelleCard();
+        try
+        {
+            card.InitializeDiscovery(definition);
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            var chance = (Label)card.FindChild("Chance", true, false);
+            var rate = (Label)card.FindChild("Rate", true, false);
+            var icons = card.FindChildren("*", "TextureRect", true, false).Cast<TextureRect>().ToArray();
+            var tint = icons.Single(i => i.Texture == definition.LoadedIcon).SelfModulate;
+            AssertThat(tint.R == tint.G && tint.G == tint.B && tint.R < 1).IsTrue();
+            AssertThat(icons.Any(i => i.Texture == SimulationParameters.GetCompound(Compound.Carbondioxide).LoadedIcon))
+                .IsTrue();
+            var controls = card.FindChildren("*", "Control", true, false).Cast<Control>();
+            AssertThat(controls.Any(c => c is Godot.Range or BaseButton && c.IsVisibleInTree())).IsFalse();
+
+            SetLight(away, 0.5f);
+            Refresh(here);
+            AssertThat(chance.Text).IsEqual(Localization.Translate("PERCENTAGE_VALUE").FormatSafe(0));
+            AssertThat(chance.GetThemeColor("font_color")).IsEqual(Colors.White);
+            AssertThat(rate.Visible).IsTrue();
+            AssertThat(rate.Text).Contains(Localization.Translate("PERCENTAGE_VALUE").FormatSafe(0.1));
+
+            // Previewing a move changes eligibility without moving the player or advancing time.
+            Refresh(away);
+            var green = chance.GetThemeColor("font_color");
+            AssertThat(green.G > green.R && green.G > green.B).IsTrue();
+            AssertThat(world.Map.CurrentPatch).IsSame(here);
+            world.OnTimePassed(12.5 / Constants.EDITOR_TIME_JUMP_MILLION_YEARS);
+            SetLight(away, 0);
+            Refresh(here);
+            AssertThat(chance.Text).IsEqual("/");
+            AssertThat(rate.Visible).IsFalse();
+
+            world.OnTimePassed(20.0 / Constants.EDITOR_TIME_JUMP_MILLION_YEARS);
+            SetLight(here, 0.5f);
+            Refresh(here);
+            AssertThat(chance.Text).IsEqual(Localization.Translate("PERCENTAGE_VALUE").FormatSafe(1.25));
+            AssertThat(chance.GetThemeColor("font_color")).IsEqual(green);
+            AssertThat(rate.Visible).IsTrue();
+        }
+        finally
+        {
+            card.Free();
+        }
+
+        static void SetLight(Patch patch, float light)
+        {
+            // Set both the current conditions and the baseline restored by patch events next turn.
+            patch.Biome.StartingSunlightValue = light;
+            patch.Biome.Compounds.TryGetValue(Compound.Sunlight, out var sunlight);
+            sunlight.Ambient = light;
+            patch.Biome.ModifyLongTermCondition(Compound.Sunlight, sunlight);
+        }
+
+        void Refresh(Patch destination)
+        {
+            var source = WorldAndPlayerDataSource.ForMicrobe(world, destination, (MicrobeSpecies)world.PlayerSpecies,
+                new());
+            var selection = new OrganelleDiscoverySelection(world, world.AutoEvoGlobalCache, source);
+            card.ShowDiscovery(world.UnlockProgress.Discoveries.GetChance(definition),
+                definition.ExNovoDiscoveryChancePerMillionYears, selection.PreviewEligibility(definition));
+        }
+    }
+
     [TestCase]
     public void StandaloneIconLightsBothSidesOnHover()
     {

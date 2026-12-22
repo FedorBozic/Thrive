@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using AutoEvo;
 using Godot;
+using UnlockConstraints;
 
 /// <summary>
 ///   Card grid for installed machinery. Copy selection allows different upgrades on each instance.
@@ -23,6 +25,12 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private readonly ScrollContainer budget = new() { Name = "Budget" };
     private readonly GridContainer systemsGrid = new() { Name = "Systems", Columns = 2, UseParentMaterial = true };
     private readonly GridContainer organelles = new() { Name = "Organelles", Columns = 2, UseParentMaterial = true };
+    private readonly GridContainer discoveryGrid = new()
+    {
+        Name = "Discoveries",
+        Columns = 2,
+        UseParentMaterial = true,
+    };
     private readonly Button allocation = new();
     private readonly Button explore = new() { Text = "BIOCHEMISTRY" };
     private readonly Button addNew = new() { Name = "AddNew" };
@@ -104,7 +112,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         list.LayoutDirection = LayoutDirectionEnum.ApplicationLocale;
         list.UseParentMaterial = true;
         list.AddThemeConstantOverride("separation", PanelGap);
-        foreach (var grid in new[] { systemsGrid, organelles })
+        foreach (var grid in new[] { systemsGrid, organelles, discoveryGrid })
         {
             grid.AddThemeConstantOverride("h_separation", 8);
             grid.AddThemeConstantOverride("v_separation", 8);
@@ -115,6 +123,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
         list.AddChild(systemsGrid);
         list.AddChild(organelles);
         var choices = AddPage(catalogue);
+        catalogue.UseParentMaterial = true;
+        choices.UseParentMaterial = true;
         choices.AddChild(gatedSystems);
         var shares = AddPage(budget);
         transport = morphologyPanel.GetNode<Control>("TransportRow");
@@ -229,11 +239,15 @@ public partial class BacterialSystemsPanel : VBoxContainer
             tools.AddChild(button);
         }
 
+        choices.AddChild(discoveryGrid);
         ShowPage(scroll);
     }
 
-    public void UpdateUnlocks(bool lawk)
+    public void UpdateUnlocks(WorldAndPlayerDataSource source)
     {
+        var lawk = source.World.WorldSettings.LAWK;
+        var discoveries = source.World.UnlockProgress.Discoveries;
+        OrganelleDiscoverySelection? selection = null;
         chemistry.UpdateUnlocks(lawk);
         var text = new LocalizedStringBuilder();
         text.Append(new LocalizedString("ORGANELLE_DEVELOPMENT_HELP"));
@@ -241,8 +255,29 @@ public partial class BacterialSystemsPanel : VBoxContainer
         foreach (var row in rows)
         {
             var definition = row.Definition;
+            row.DiscoveryCard?.Hide();
             if (!row.Selection.Undiscovered || row.Selection.UnlockRequirements == null || (lawk && !definition.LAWK))
                 continue;
+
+            // A completed or reserved discovery has no active clock. Keep its status in the grouped tooltip.
+            if (!definition.AvailableFromStart && discoveries.GetStatus(definition) ==
+                OrganelleDiscoveries.Status.Undiscovered)
+            {
+                if (row.DiscoveryCard == null)
+                {
+                    var card = new OrganelleCard();
+                    card.InitializeDiscovery(definition);
+                    discoveryGrid.AddChild(card);
+                    card.Title.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
+                    row.DiscoveryCard = card;
+                }
+
+                selection ??= new OrganelleDiscoverySelection(source.World, source.World.AutoEvoGlobalCache, source);
+                row.DiscoveryCard.ShowDiscovery(discoveries.GetChance(definition),
+                    definition.ExNovoDiscoveryChancePerMillionYears, selection.PreviewEligibility(definition));
+                row.DiscoveryCard.Show();
+                continue;
+            }
 
             ++count;
             UndiscoveredOrganellesTooltip.AppendRequirements(text, definition, row.Selection.UnlockRequirements);
@@ -491,6 +526,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private sealed record SystemRow(OrganelleDefinition Definition, MicrobePartSelection Selection,
         OrganelleCard Container, Button Plus)
     {
+        public OrganelleCard? DiscoveryCard { get; set; }
         public List<OrganelleTemplate> Items { get; } = new();
         public OrganelleTemplate Selected =>
             Container.Copies.Visible ? Items[Container.Copies.Selected] : Items[^1];

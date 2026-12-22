@@ -24,8 +24,10 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   and grouped tooltips show the same checklist, including alternative routes.
   The checklist names a local gene donor when available. Otherwise it shows the
   current discovery chance, an offer or a previous discovery.
-  **Add New** counts one-turn offers. Moving to a new patch can change which conditions
-  are met. The winner stays fixed.
+  **Add New** counts one-turn offers. Gray cards show the base reaction, world chance
+  and increase per million years. Green means the player qualifies, white means only wild
+  clades qualify and a slash means discovery is paused. Moving to a new patch can change
+  which conditions are met. The winner stays fixed.
 - [x] **Organelle palette** — the nucleus and its dependent structures are
   [temporarily disabled](experimental/systems/cellular_biology.md#organelle-acquisition).
   For placed parts in prototypes, **Develop** selects the first copy for placement.

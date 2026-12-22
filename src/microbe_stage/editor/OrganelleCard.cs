@@ -2,12 +2,13 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using AutoEvo;
 using Godot;
 using Systems;
 
 /// <summary>
-///   One installed system or a group of physical copies. The equation is per reaction, so only
-///   yield changes the displayed quantities. Selecting it opens the detailed process inspector.
+///   A discovery preview, installed system or group of physical copies. Installed cards open
+///   the process inspector. Discovery cards always show the base reaction.
 /// </summary>
 public partial class OrganelleCard : PanelContainer
 {
@@ -37,6 +38,8 @@ public partial class OrganelleCard : PanelContainer
 
     // Reuse the compound controls while dragging a yield slider.
     private readonly List<(HBoxContainer Group, Label Operator, Label Amount, TextureRect Icon)> terms = new();
+    private Label? discoveryChance;
+    private Label? discoveryRate;
     private BioProcess? mainProcess;
     private BioProcess? displayedProcess;
     private float iconProgress;
@@ -74,64 +77,17 @@ public partial class OrganelleCard : PanelContainer
     public void Initialize(OrganelleDefinition definition, Action inspect, Action modify, Action? remove,
         Action<OrganelleSlider, int, bool> change, Action? actions = null)
     {
-        Name = definition.InternalName;
-        UseParentMaterial = true;
-        SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var style = new StyleBoxFlat
-        {
-            BgColor = new Color("06151da8"),
-            ContentMarginLeft = 6,
-            ContentMarginRight = 6,
-            ContentMarginTop = 4,
-            ContentMarginBottom = 7,
-        };
-        AddThemeStyleboxOverride("panel", style);
-        AddChild(body);
-        body.AddThemeConstantOverride("separation", 2);
-        var header = new HBoxContainer { CustomMinimumSize = new Vector2(0, 34) };
-        header.AddThemeConstantOverride("separation", 1);
-        body.AddChild(header);
-        Title.Text = definition.NameWithoutSpecialCharacters;
-        Title.AddThemeFontOverride("font", GD.Load<Font>("res://assets/fonts/Lato-Bold.ttf"));
-        Title.AddThemeFontSizeOverride("font_size", 15);
-        Title.AddThemeColorOverride("font_color", new Color("e1f5ff"));
-        header.AddChild(Title);
-        header.AddChild(Upgrade);
+        var (header, face) = CreateLayout(definition);
         Upgrade.Visible = !string.IsNullOrEmpty(definition.UpgradeGUI) || definition.AvailableUpgrades.Count > 0;
         Upgrade.Flat = false;
         Upgrade.AddThemeColorOverride("font_color", new Color("75e1fb"));
         Upgrade.Pressed += modify;
         Remove.AddThemeColorOverride("font_color", new Color("ff948d"));
-        header.AddChild(Remove);
         Remove.Visible = remove != null;
         if (remove != null)
             Remove.Pressed += remove;
 
-        body.AddChild(new ColorRect
-        {
-            Color = new Color("65c3e575"),
-            CustomMinimumSize = new Vector2(0, 1),
-            MouseFilter = MouseFilterEnum.Ignore,
-        });
-        var reaction = new PanelContainer { CustomMinimumSize = new Vector2(0, 27) };
-        body.AddChild(reaction);
-        reaction.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
-        reaction.AddChild(inspectProcess);
         inspectProcess.Pressed += inspect;
-        equation.AddThemeConstantOverride("h_separation", 2);
-        equation.AddThemeConstantOverride("v_separation", 1);
-        equation.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        reaction.AddChild(equation);
-
-        // Reserve the same space as a dial on every card so icons line up across rows.
-        var face = new PanelContainer
-        {
-            CustomMinimumSize = new Vector2(0, OrganelleDial.Diameter),
-            SizeFlagsVertical = SizeFlags.ExpandFill,
-        };
-        face.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
-        body.AddChild(face);
-        icon.Texture = definition.LoadedIcon;
         icon.SelfModulate = definition.IconTint;
         if (definition.IconColour != null)
         {
@@ -157,7 +113,6 @@ public partial class OrganelleCard : PanelContainer
             }
         }
 
-        face.AddChild(icon);
         face.Visible = definition.Sliders.Count <= 2;
         if (definition.Sliders.Count > 0)
             AddSettings(face, definition, change);
@@ -169,6 +124,45 @@ public partial class OrganelleCard : PanelContainer
             menu.Pressed += actions;
             header.AddChild(menu);
         }
+    }
+
+    public void InitializeDiscovery(OrganelleDefinition definition)
+    {
+        var (_, face) = CreateLayout(definition);
+        body.AddChild(Copies);
+        Upgrade.Hide();
+        Remove.Hide();
+        inspectProcess.Hide();
+
+        // Exclude incidental glycolysis and use the unmodified recipe, even for an upgraded relative.
+        var processes = ProcessSystem.GetBacterialProcesses(definition.RunnableProcesses);
+        if (processes.Count > 0)
+            ShowProcess(processes[0].Process);
+
+        icon.SelfModulate = new Color("aaaaaa91");
+        discoveryChance = new Label
+        {
+            Name = "Chance",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        discoveryChance.AddThemeFontOverride("font", Title.GetThemeFont("font"));
+        discoveryChance.AddThemeFontSizeOverride("font_size", 23);
+        discoveryChance.AddThemeColorOverride("font_outline_color", new Color("04141df0"));
+        discoveryChance.AddThemeConstantOverride("outline_size", 5);
+        face.AddChild(discoveryChance);
+
+        discoveryRate = new Label
+        {
+            Name = "Rate",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            SizeFlagsVertical = SizeFlags.ShrinkEnd,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        discoveryRate.AddThemeFontSizeOverride("font_size", 13);
+        discoveryRate.AddThemeColorOverride("font_color", new Color("bed6e2"));
+        face.AddChild(discoveryRate);
     }
 
     public override void _Ready()
@@ -204,6 +198,18 @@ public partial class OrganelleCard : PanelContainer
         }
     }
 
+    internal void ShowDiscovery(double chance, double rate, OrganelleDiscoverySelection.Eligibility eligibility)
+    {
+        bool active = eligibility != OrganelleDiscoverySelection.Eligibility.None;
+        bool playerEligible = eligibility == OrganelleDiscoverySelection.Eligibility.Player;
+        string percentage = Localization.Translate("PERCENTAGE_VALUE");
+        discoveryChance!.Text = active ? percentage.FormatSafe(Math.Round(chance * 100, 3)) : "/";
+        discoveryChance.AddThemeColorOverride("font_color", playerEligible ? new Color("82f5ae") : Colors.White);
+        discoveryRate!.Visible = active;
+        discoveryRate.Text = "+" + percentage.FormatSafe(Math.Round(rate * 100, 3)) +
+            " / " + Localization.Translate("MEGA_YEARS");
+    }
+
     private static Button ActionButton(string name, string text, string tooltip)
     {
         var button = new Button
@@ -232,6 +238,61 @@ public partial class OrganelleCard : PanelContainer
         var value = changesYield ? $"{slider.YieldAt(level):0.######} {product}" : $"×{slider.Factor(level):0.##}";
         range.TooltipText = $"{reading}  ({value})\n" +
             slider.Description?.FormatSafe(slider.Default, slider.PerLevel, product);
+    }
+
+    private (HBoxContainer Header, PanelContainer Face) CreateLayout(OrganelleDefinition definition)
+    {
+        Name = definition.InternalName;
+        UseParentMaterial = true;
+        SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var style = new StyleBoxFlat
+        {
+            BgColor = new Color("06151da8"),
+            ContentMarginLeft = 6,
+            ContentMarginRight = 6,
+            ContentMarginTop = 4,
+            ContentMarginBottom = 7,
+        };
+        AddThemeStyleboxOverride("panel", style);
+        AddChild(body);
+        body.AddThemeConstantOverride("separation", 2);
+        var header = new HBoxContainer { CustomMinimumSize = new Vector2(0, 34) };
+        header.AddThemeConstantOverride("separation", 1);
+        body.AddChild(header);
+        Title.Text = definition.NameWithoutSpecialCharacters;
+        Title.AddThemeFontOverride("font", GD.Load<Font>("res://assets/fonts/Lato-Bold.ttf"));
+        Title.AddThemeFontSizeOverride("font_size", 15);
+        Title.AddThemeColorOverride("font_color", new Color("e1f5ff"));
+        header.AddChild(Title);
+        header.AddChild(Upgrade);
+        header.AddChild(Remove);
+
+        body.AddChild(new ColorRect
+        {
+            Color = new Color("65c3e575"),
+            CustomMinimumSize = new Vector2(0, 1),
+            MouseFilter = MouseFilterEnum.Ignore,
+        });
+        var reaction = new PanelContainer { CustomMinimumSize = new Vector2(0, 27) };
+        body.AddChild(reaction);
+        reaction.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        reaction.AddChild(inspectProcess);
+        equation.AddThemeConstantOverride("h_separation", 2);
+        equation.AddThemeConstantOverride("v_separation", 1);
+        equation.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        reaction.AddChild(equation);
+
+        // Reserve the same space as a dial on every card so icons line up across rows.
+        var face = new PanelContainer
+        {
+            CustomMinimumSize = new Vector2(0, OrganelleDial.Diameter),
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+        };
+        face.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        body.AddChild(face);
+        icon.Texture = definition.LoadedIcon;
+        face.AddChild(icon);
+        return (header, face);
     }
 
     private void ShowProcess(BioProcess process)

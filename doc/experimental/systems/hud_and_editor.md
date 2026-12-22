@@ -15,6 +15,11 @@ the [same requirements](metabolism.md#patch-requirements). A checked box means t
 condition holds for the inherited cell in the current destination. Conditions on one
 route must all hold. Routes separated by “or” provide alternatives. A separate box shows
 the world discovery chance or the outcome. **Add New** counts available one-turn offers.
+Its gray cards show each undiscovered system's base reaction, cumulative world chance
+and increase per eligible million years. Green means the inherited player cell qualifies
+at the selected destination. White means only other clades qualify. When no clade qualifies,
+a slash replaces both numbers until discovery resumes. The world retains prior progress.
+
 **Develop this turn** buys the system at its normal MP cost and full activity.
 When another clade in the current destination carries the system, the checklist names
 a [horizontal gene transfer](cellular_biology.md#horizontal-gene-transfer) donor and offers
