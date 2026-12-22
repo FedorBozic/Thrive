@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -105,7 +105,7 @@ msgstr ""
 msgid "ACTION_AWAKEN_TOOLTIP"
 msgstr ""
 
-#: ../src/general/base_stage/EditorBase.cs:976
+#: ../src/general/base_stage/EditorBase.cs:978
 #: ../src/macroscopic_stage/editor/MacroscopicEditor.cs:593
 #: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:71
 #: ../src/multicellular_stage/editor/MulticellularEditor.cs:836
@@ -315,6 +315,7 @@ msgid "APPEARANCE"
 msgstr ""
 
 #: ../src/engine/input/ControllerDeadzoneConfiguration.tscn:99
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.tscn:57
 #: ../src/modding/ModUploader.tscn:129
 msgid "APPLY"
 msgstr ""
@@ -643,15 +644,15 @@ msgstr ""
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1021
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:909
 msgid "BACTERIAL_GROWTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1129
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1017
 msgid "BACTERIAL_METABOLISM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:855
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:283
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
 
@@ -667,7 +668,7 @@ msgstr ""
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2930
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2871
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -676,7 +677,7 @@ msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr ""
 
 #: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:519
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1048
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:936
 msgid "BACTERIAL_UPTAKE"
 msgstr ""
 
@@ -991,7 +992,7 @@ msgid "CANCEL"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.tscn:789
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1349
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1237
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1140
 msgid "CANCEL_ACTION_CAPITAL"
 msgstr ""
@@ -1179,7 +1180,6 @@ msgstr ""
 msgid "CELL_LAYOUT_IS_BEING_CALCULATED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:874
 #: ../src/microbe_stage/gui/ProcessFactorList.cs:49
 #: ../src/microbe_stage/MicrobeEnvironmentalToleranceCalculations.cs:218
 msgid "CELL_SIZE"
@@ -1230,7 +1230,7 @@ msgstr ""
 msgid "CELL_STAT_TIED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:612
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:605
 msgid "CELL_TYPE_NAME"
 msgstr ""
 
@@ -1248,15 +1248,15 @@ msgstr ""
 msgid "CHANGE_GPU_IN_LAUNCHER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1503
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1391
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1502
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1390
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:1433
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:1426
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE_EXPLANATION_NOT_ENOUGH_MP"
 msgstr ""
 
@@ -1335,8 +1335,8 @@ msgstr ""
 msgid "CHEMORECEPTOR_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:77
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:84
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:63
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:70
 msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 msgstr ""
 
@@ -1344,8 +1344,8 @@ msgstr ""
 msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:58
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:65
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:44
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:51
 msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
 msgstr ""
 
@@ -1439,7 +1439,7 @@ msgstr ""
 msgid "CITY_SHORT_STATISTICS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:516
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:509
 msgid "CLADE_NAME_PLACEHOLDER"
 msgstr ""
 
@@ -1558,7 +1558,7 @@ msgstr ""
 msgid "COLONY_ORGANELLE_SPEED_INCREASE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1195
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1083
 msgid "COLOUR"
 msgstr ""
 
@@ -1655,7 +1655,7 @@ msgstr ""
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:640
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:487
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:491
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:33
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.cs:66
 #: ../src/microbe_stage/gui/CompoundPanels.tscn:664
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:339
 msgid "COMPOUNDS"
@@ -1838,7 +1838,7 @@ msgstr ""
 msgid "COMPOUND_STORAGE_STATS_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:40
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:26
 msgid "COMPOUND_TO_FIND"
 msgstr ""
 
@@ -2391,7 +2391,7 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:1414
 #: ../src/microbe_stage/editor/CapacityRings.cs:61
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:982
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:870
 msgid "CYTOPLASM"
 msgstr ""
 
@@ -2705,11 +2705,11 @@ msgstr ""
 msgid "DISCONNECTED_METABALLS_TEXT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1413
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1301
 msgid "DISCONNECTED_ORGANELLES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1412
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1300
 msgid "DISCONNECTED_ORGANELLES_TEXT"
 msgstr ""
 
@@ -3378,7 +3378,7 @@ msgstr ""
 msgid "EXIT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1403
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1291
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1365
 msgid "EXIT_EDITOR"
 msgstr ""
@@ -3685,11 +3685,11 @@ msgstr ""
 msgid "FLOW_USE_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1159
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1047
 msgid "FLUID"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1145
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1033
 msgid "FLUIDITY_RIGIDITY"
 msgstr ""
 
@@ -3819,6 +3819,7 @@ msgstr ""
 msgid "FRAME_DURATION"
 msgstr ""
 
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:284
 #: ../src/microbe_stage/editor/MutationPointsBar.cs:38
 msgid "FREEBUILDING"
 msgstr ""
@@ -4373,6 +4374,7 @@ msgid "INFINITE_COMPOUNDS"
 msgstr ""
 
 #: ../src/microbe_stage/editor/MicrobeEditorCheatMenu.tscn:23
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:255
 msgid "INFINITE_MP"
 msgstr ""
 
@@ -5275,7 +5277,7 @@ msgstr ""
 msgid "LARGE_SULFUR_CHUNK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2231
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2184
 msgid "LAST_ORGANELLE_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -5542,7 +5544,7 @@ msgstr ""
 msgid "LIMIT_VERY_SMALL"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:95
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:81
 msgid "LINE_COLOUR"
 msgstr ""
 
@@ -5726,7 +5728,7 @@ msgstr ""
 msgid "MACROSCOPIC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:1415
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:1408
 msgid "MACROSCOPIC_CANNOT_CHANGE_MEMBRANE_TYPE"
 msgstr ""
 
@@ -5909,7 +5911,7 @@ msgstr ""
 
 #: ../src/auto-evo/EvolutionaryTree.cs:413
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:237
-#: ../src/microbe_stage/editor/OrganelleCard.cs:210
+#: ../src/microbe_stage/editor/OrganelleCard.cs:249
 #: ../src/microbe_stage/editor/TimelineTab.cs:226
 msgid "MEGA_YEARS"
 msgstr ""
@@ -5928,7 +5930,7 @@ msgstr ""
 
 #: ../src/microbe_stage/editor/CapacityRings.cs:62
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:693
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:995
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:883
 msgid "MEMBRANE"
 msgstr ""
 
@@ -6100,7 +6102,7 @@ msgstr ""
 msgid "MICROBE_CLADE_NAME"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:517
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:510
 #: ../src/microbe_stage/editor/EditorComponentBottomLeftButtons.cs:288
 #: ../src/thriveopedia/fossilisation/FossilisationDialog.cs:140
 msgid "MICROBE_CLADE_NAME_HINT"
@@ -6385,7 +6387,7 @@ msgstr ""
 msgid "MILLION_ABBREVIATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:79
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:65
 msgid "MINIMUM_AMOUNT_TO_FIND"
 msgstr ""
 
@@ -6660,7 +6662,7 @@ msgstr ""
 msgid "MODIFY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.tscn:26
+#: ../src/microbe_stage/editor/OrganelleCard.cs:132
 msgid "MODIFY_ORGANELLE"
 msgstr ""
 
@@ -6914,278 +6916,194 @@ msgstr ""
 msgid "MORE_INFO_PROMPT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:116
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:232
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:224
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:107
+#: ../src/microbe_stage/editor/MembraneCard.cs:173
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:194
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:136
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:247
 msgid "MORPHOLOGY_ARM_COUNT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:134
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:243
 msgid "MORPHOLOGY_ARM_LENGTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:135
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:244
 msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:111
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:204
 msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:74
-msgid "MORPHOLOGY_BRANCH"
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:50
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:124
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:69
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:295
 msgid "MORPHOLOGY_COCCUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:133
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:218
 msgid "MORPHOLOGY_COIL_SPACING"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:79
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:312
 msgid "MORPHOLOGY_CUBE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:955
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:176
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:99
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:306
 msgid "MORPHOLOGY_DENDRITIC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:90
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:298
 msgid "MORPHOLOGY_DISC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:901
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:172
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:87
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:311
 msgid "MORPHOLOGY_FILAMENT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:125
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:234
 msgid "MORPHOLOGY_FILAMENT_LENGTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:105
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:188
 msgid "MORPHOLOGY_FLATTENING"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:127
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:236
 msgid "MORPHOLOGY_FLEXIBILITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:140
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:252
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:200
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:218
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:201
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:208
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:207
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:213
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:202
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:217
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:204
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:214
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:216
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:210
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:215
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:88
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:310
 msgid "MORPHOLOGY_HELIX"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:232
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:223
 msgid "MORPHOLOGY_HELIX_RADIUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:84
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:307
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:238
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:163
 msgid "MORPHOLOGY_LEFT_HANDED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:237
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:162
 msgid "MORPHOLOGY_LEFT_TWIST"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:81
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:314
 msgid "MORPHOLOGY_MOBIUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:71
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:297
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:72
-msgid "MORPHOLOGY_PLATE"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:103
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:181
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:109
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:200
 msgid "MORPHOLOGY_RING_RADIUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:70
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:296
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:83
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:94
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:301
 msgid "MORPHOLOGY_SINGLE_STALK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:76
-msgid "MORPHOLOGY_SPECULATIVE"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:86
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:309
 msgid "MORPHOLOGY_SPIRAL"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:92
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:300
 msgid "MORPHOLOGY_SQUARE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:98
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:305
 msgid "MORPHOLOGY_STAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:113
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:210
 msgid "MORPHOLOGY_SWEEP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:928
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:174
 msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:80
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:313
 msgid "MORPHOLOGY_TORUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:91
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:284
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:368
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:299
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:118
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:251
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:229
 msgid "MORPHOLOGY_TURNS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:95
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:302
 msgid "MORPHOLOGY_TWIN_STALKS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:97
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:304
 msgid "MORPHOLOGY_T_FORK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:129
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:238
 #: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:525
 msgid "MORPHOLOGY_UNDULATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:132
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:239
 msgid "MORPHOLOGY_UNDULATION_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:206
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:219
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:212
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:209
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:203
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:205
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:211
-msgid "MORPHOLOGY_VIA_WAVE"
-msgstr ""
-
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:85
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:308
 msgid "MORPHOLOGY_WAVE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:250
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:228
 msgid "MORPHOLOGY_WAVES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:96
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:303
 msgid "MORPHOLOGY_Y_FORK"
 msgstr ""
 
@@ -7297,10 +7215,12 @@ msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballPopupMenu.cs:94
 #: ../src/macroscopic_stage/editor/MetaballPopupMenu.cs:116
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:373
 #: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:345
 #: ../src/microbe_stage/editor/BiochemistryEditor.cs:74
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:92
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:114
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:151
 #: ../src/multicellular_stage/editor/CellPopupMenu.cs:103
 #: ../src/multicellular_stage/editor/CellPopupMenu.cs:124
 msgid "MP_COST"
@@ -7460,12 +7380,12 @@ msgstr ""
 msgid "NATIVE_THREAD_ADVICE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1393
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1281
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1193
 msgid "NEGATIVE_ATP_BALANCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1392
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1280
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1192
 msgid "NEGATIVE_ATP_BALANCE_TEXT"
 msgstr ""
@@ -7513,7 +7433,7 @@ msgid "NEW_NAME_COLON"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.tscn:799
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1359
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1247
 #: ../src/microbe_stage/editor/MicrobeEditorPatchMap.tscn:177
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:570
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1150
@@ -7719,6 +7639,8 @@ msgstr ""
 msgid "NOT_ADAPTED_TO_CURRENT_PATCH"
 msgstr ""
 
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:375
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:170
 #: ../src/multicellular_stage/editor/MulticellularEditor.cs:353
 msgid "NOT_ENOUGH_MUTATION_POINTS"
 msgstr ""
@@ -7813,7 +7735,7 @@ msgstr ""
 msgid "NUCLEUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2230
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2183
 msgid "NUCLEUS_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -8020,7 +7942,7 @@ msgstr ""
 msgid "ORGANELLE_DEVELOPMENT_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1250
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1138
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr ""
 
@@ -8071,12 +7993,20 @@ msgstr ""
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:120
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:168
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr ""
+
 #: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:521
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1075
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:963
 msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1088
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:976
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
 msgstr ""
 
@@ -8103,7 +8033,7 @@ msgstr ""
 msgid "ORGANISM_STATISTICS_MICROBE"
 msgstr ""
 
-#: ../src/microbe_stage/OrganelleDefinition.cs:1011
+#: ../src/microbe_stage/OrganelleDefinition.cs:1012
 msgid "OR_UNLOCK_CONDITION"
 msgstr ""
 
@@ -8241,11 +8171,11 @@ msgstr ""
 msgid "PAN_CAMERA_UP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1102
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:990
 msgid "PARTICLE_HYDROLASES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1115
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1003
 msgid "PARTICLE_HYDROLASES_TOOLTIP"
 msgstr ""
 
@@ -8401,7 +8331,7 @@ msgstr ""
 msgid "PATHWAY_EXPRESSION_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/OrganelleCard.cs:231
+#: ../src/microbe_stage/editor/OrganelleCard.cs:270
 msgid "PATHWAY_SLIDER"
 msgstr ""
 
@@ -8441,7 +8371,7 @@ msgstr ""
 msgid "PEACEFUL"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1401
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1289
 msgid "PENDING_ENDOSYMBIOSIS_EXPLANATION"
 msgstr ""
 
@@ -8449,7 +8379,7 @@ msgstr ""
 msgid "PENDING_ENDOSYMBIOSIS_EXPLANATION_MULTICELLULAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1404
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1292
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1366
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
@@ -8472,7 +8402,7 @@ msgstr ""
 #: ../src/gui_common/tooltip/ToolTipManager.cs:900
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:593
 #: ../src/microbe_stage/editor/MutationPointsBar.cs:101
-#: ../src/microbe_stage/editor/OrganelleCard.cs:205
+#: ../src/microbe_stage/editor/OrganelleCard.cs:244
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.cs:813
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:62
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:74
@@ -8480,7 +8410,7 @@ msgstr ""
 #: ../src/microbe_stage/editor/tooltips/EnvironmentalToleranceToolTip.cs:110
 #: ../src/microbe_stage/editor/tooltips/StatModifierToolTip.cs:172
 #: ../src/microbe_stage/editor/tooltips/StatModifierToolTip.cs:259
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.cs:57
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.cs:38
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:547
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:641
 #: ../src/microbe_stage/gui/PatchDetailsPanel.cs:379
@@ -8612,7 +8542,7 @@ msgstr ""
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2732
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2673
 msgid "PLACEMENT_BLOCKED_BECAUSE_INCOMPATIBLE_MEMBRANE"
 msgstr ""
 
@@ -8677,8 +8607,8 @@ msgid "PLAYER_NAME_HAS_INVALID_NODE_CHARACTERS"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.cs:1361
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3445
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3451
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3383
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3389
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:2953
 msgid "PLAYER_NAME_REQUIREMENTS"
 msgstr ""
@@ -8913,7 +8843,7 @@ msgstr ""
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/OrganelleCard.cs:333
+#: ../src/microbe_stage/editor/OrganelleCard.cs:372
 #: ../src/thriveopedia/pages/ThriveopediaSpeciesInfoPage.cs:124
 msgid "PROCESS_INSPECT"
 msgstr ""
@@ -8946,13 +8876,13 @@ msgstr ""
 msgid "PROCESS_OUTPUTS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1495
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1383
 #: ../src/microbe_stage/ProcessPanel.tscn:141
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1337
 msgid "PROCESS_PANEL_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1482
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1370
 #: ../src/microbe_stage/ProcessPanel.tscn:128
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1324
 msgid "PROCESS_PANEL_EXPLANATION_TITLE"
@@ -8964,7 +8894,7 @@ msgstr ""
 msgid "PROCESS_PANEL_TITLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1445
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1333
 #: ../src/microbe_stage/MicrobeHUD.tscn:472
 #: ../src/microbe_stage/ProcessPanel.cs:113
 msgid "PROCESS_PANEL_TITLE_MICROBE"
@@ -9026,7 +8956,7 @@ msgstr ""
 
 #: ../src/microbe_stage/editor/CapacityRings.cs:63
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:793
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1008
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:896
 msgid "PROTEINS"
 msgstr ""
 
@@ -9254,7 +9184,6 @@ msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:1671
 #: ../src/gui_common/menus/OptionsMenu.tscn:3459
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:865
 #: ../src/microbe_stage/editor/GrowthOrderPicker.tscn:27
 msgid "RESET"
 msgstr ""
@@ -9415,7 +9344,7 @@ msgstr ""
 msgid "RIGHT_MOUSE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1168
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1056
 msgid "RIGID"
 msgstr ""
 
@@ -9684,7 +9613,7 @@ msgstr ""
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:60
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:46
 msgid "SEARCH_RADIUS"
 msgstr ""
 
@@ -9708,6 +9637,7 @@ msgstr ""
 msgid "SEED_LABEL"
 msgstr ""
 
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:361
 #: ../src/microbe_stage/gui/MovementModeSelectionPopup.tscn:74
 #: ../src/microbe_stage/gui/MovementModeSelectionPopup.tscn:112
 msgid "SELECTED"
@@ -9755,10 +9685,6 @@ msgstr ""
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/LysosomeUpgradeGUI.tscn:21
-msgid "SELECT_ENZYME"
-msgstr ""
-
 #: ../src/microbe_stage/gui/MovementModeSelectionPopup.tscn:28
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr ""
@@ -9781,10 +9707,6 @@ msgstr ""
 
 #: ../src/macroscopic_stage/editor/MacroscopicEditor.tscn:119
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
-msgstr ""
-
-#: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.tscn:35
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
 msgstr ""
 
 #: ../src/gui_common/CreditsScroll.cs:565
@@ -9881,7 +9803,7 @@ msgstr ""
 msgid "SHOW_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1241
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1129
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:948
 msgid "SHOW_ITEM_COORDINATES"
 msgstr ""
@@ -10204,7 +10126,7 @@ msgid "SPECIAL_MOUSE_2"
 msgstr ""
 
 #: ../src/auto-evo/AutoEvoExploringTool.tscn:453
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:35
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.cs:70
 msgid "SPECIES"
 msgstr ""
 
@@ -10258,7 +10180,7 @@ msgstr ""
 msgid "SPECIES_PRESENT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:47
+#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:33
 msgid "SPECIES_TO_FIND"
 msgstr ""
 
@@ -10326,19 +10248,19 @@ msgstr ""
 msgid "STATISTICS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:113
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:92
 msgid "STAT_ATP_PRODUCTION_REDUCTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:117
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:96
 msgid "STAT_BASE_MOVEMENT_REDUCTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:105
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:84
 msgid "STAT_DAMAGE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:109
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:88
 msgid "STAT_DAMAGE_PER_OXYGEN"
 msgstr ""
 
@@ -10485,7 +10407,7 @@ msgstr ""
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MembraneCard.cs:137
+#: ../src/microbe_stage/editor/MembraneCard.cs:140
 msgid "STRUCTURE_FLUIDITY"
 msgstr ""
 
@@ -10502,7 +10424,7 @@ msgstr ""
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MembraneCard.cs:215
+#: ../src/microbe_stage/editor/MembraneCard.cs:222
 msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
@@ -10532,7 +10454,7 @@ msgstr ""
 msgid "STRUCTURE_UNUSED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MembraneCard.cs:146
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:135
 msgid "STRUCTURE_VOLUME"
 msgstr ""
 
@@ -10660,10 +10582,6 @@ msgstr ""
 
 #: ../simulation_parameters/common/input_options.json:402
 msgid "TAKE_SCREENSHOT"
-msgstr ""
-
-#: ../src/microbe_stage/editor/upgrades/ChemoreceptorUpgradeGUI.tscn:27
-msgid "TARGET_TYPE_COLON"
 msgstr ""
 
 #: ../simulation_parameters/common/achievements.json:43
@@ -11188,7 +11106,7 @@ msgstr ""
 msgid "TOXIN_CYTOTOXIN_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:57
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:36
 msgid "TOXIN_FIRE_RATE_TOXICITY_COLON"
 msgstr ""
 
@@ -11220,15 +11138,15 @@ msgstr ""
 msgid "TOXIN_OXYTOXY_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:77
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:56
 msgid "TOXIN_PREFER_FIRE_RATE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:91
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:70
 msgid "TOXIN_PREFER_TOXICITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:97
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:76
 msgid "TOXIN_PROPERTIES_HEADING"
 msgstr ""
 
@@ -11241,18 +11159,14 @@ msgstr ""
 msgid "TOXIN_RESISTANCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:62
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:75
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:84
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:89
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:41
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:54
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:63
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:68
 msgid "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:34
-msgid "TOXIN_TYPE_COLON"
-msgstr ""
-
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:29
+#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.tscn:27
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr ""
 
@@ -11705,19 +11619,18 @@ msgstr ""
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.cs:67
-msgid "UPGRADE_COST"
-msgstr ""
-
 #: ../simulation_parameters/microbe_stage/organelles.json:49
 #: ../simulation_parameters/microbe_stage/organelles.json:1585
 #: ../simulation_parameters/microbe_stage/organelles.json:1810
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:23
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:48
 #: ../simulation_parameters/microbe_stage/organelles.json:1584
 #: ../simulation_parameters/microbe_stage/organelles.json:1809
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:23
+#: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.cs:26
 msgid "UPGRADE_NAME_NONE"
 msgstr ""
 
@@ -11831,11 +11744,7 @@ msgstr ""
 msgid "VACUOLE_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.tscn:24
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr ""
-
-#: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.cs:132
+#: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.cs:27
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr ""
 
@@ -11843,7 +11752,7 @@ msgstr ""
 msgid "VACUOLE_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.cs:137
+#: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.cs:31
 msgid "VACUOLE_SPECIALIZED_DESCRIPTION"
 msgstr ""
 
@@ -11943,7 +11852,7 @@ msgstr ""
 msgid "VIEW_PATCH_NOTES_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1402
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:1290
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1364
 msgid "VIEW_PENDING_ACTIONS"
 msgstr ""

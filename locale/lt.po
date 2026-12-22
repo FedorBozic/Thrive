@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -5113,6 +5113,10 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Garo galia"
 
 #, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Garo galia"
 
@@ -5133,7 +5137,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "Garo galia"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Garo galia"
 
 #, fuzzy
@@ -5183,58 +5187,6 @@ msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "Garo galia"
 
 #, fuzzy
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "Garo galia"
-
-#, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "Garo galia"
 
@@ -5263,10 +5215,6 @@ msgid "MORPHOLOGY_PEAR"
 msgstr "Garo galia"
 
 #, fuzzy
-msgid "MORPHOLOGY_PLATE"
-msgstr "Garo galia"
-
-#, fuzzy
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Garo galia"
 
@@ -5279,15 +5227,7 @@ msgid "MORPHOLOGY_ROD"
 msgstr "Garo galia"
 
 #, fuzzy
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr "Garo galia"
-
-#, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Garo galia"
 
 #, fuzzy
@@ -5315,6 +5255,10 @@ msgid "MORPHOLOGY_TORUS"
 msgstr "Garo galia"
 
 #, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "Garo galia"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Garo galia"
 
@@ -5336,34 +5280,6 @@ msgstr "Garo galia"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "Garo galia"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Garo galia"
 
 #, fuzzy
@@ -5983,6 +5899,14 @@ msgstr ""
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "Elemento aprašymas:"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "Tam, kad atrakinti redaktorių ir dauginimąsi tau reikės surinkti [thrive:compound type=\"ammonia\"][/thrive:compound] (Oranžinis Debesis) ir [thrive:compound type=\"phosphates\"][/thrive:compound] (Purpurinis Debesis)."
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "Tam, kad atrakinti redaktorių ir dauginimąsi tau reikės surinkti [thrive:compound type=\"ammonia\"][/thrive:compound] (Oranžinis Debesis) ir [thrive:compound type=\"phosphates\"][/thrive:compound] (Purpurinis Debesis)."
 
 msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
@@ -7164,9 +7088,6 @@ msgstr ""
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr ""
 
-msgid "SELECT_ENZYME"
-msgstr ""
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr ""
 
@@ -7183,9 +7104,6 @@ msgid "SELECT_STRUCTURE_POPUP_TITLE"
 msgstr ""
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
-msgstr ""
-
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
 msgstr ""
 
 msgid "SEPTEMBER"
@@ -7849,10 +7767,6 @@ msgid "TAKE_SCREENSHOT"
 msgstr ""
 
 #, fuzzy
-msgid "TARGET_TYPE_COLON"
-msgstr "Dailininkas:"
-
-#, fuzzy
 msgid "TASTE_THE_SUN"
 msgstr "Gijų skaičius:"
 
@@ -8296,10 +8210,6 @@ msgstr ""
 "Kai patvirtinsite nusileidimą, galėsite redaguoti žaidimo nustatymus ir pasirinkti naują pasaulio sėklą, kad galėtumėte žaisti kitame žemėlapyje arba, pavyzdžiui, išjungti LAWK."
 
 #, fuzzy
-msgid "TOXIN_TYPE_COLON"
-msgstr "Pavadinimas:"
-
-#, fuzzy
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr ""
 "Nusileidimas panaikins jūsų pakilusio statusą ir grąžins jus į Mikrobų Etapą. Iš ten galėsite vėl pereiti žaidimą, išsaugoję dabartinį išsaugojimą.\n"
@@ -8666,9 +8576,6 @@ msgstr ""
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "Elemento aprašymas:"
 
-msgid "UPGRADE_COST"
-msgstr ""
-
 #, fuzzy
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "Aprašymas:"
@@ -8762,9 +8669,6 @@ msgid "VACUOLE"
 msgstr ""
 
 msgid "VACUOLE_DESCRIPTION"
-msgstr ""
-
-msgid "VACUOLE_IS_SPECIALIZED"
 msgstr ""
 
 #, fuzzy
@@ -11028,6 +10932,106 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr ""
+
+#, fuzzy
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "Dailininkas:"
+
+#, fuzzy
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "Pavadinimas:"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_COCCUS"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DISC"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_HORSESHOE"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_ROD"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_PLATE"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SIMPLE_ROD"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_COCCUS"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_DISC"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_HORSESHOE"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_ROD"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "Garo galia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "Garo galia"
 
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"

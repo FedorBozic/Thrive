@@ -189,7 +189,8 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public bool LAWK = true;
 
     /// <summary>
-    ///   Path to a scene that is used to modify / upgrade the organelle. If not set the organelle is not modifiable.
+    ///   Optional scene supplying custom choices or controls for the upgrade tree. Definitions with
+    ///   <see cref="AvailableUpgrades"/> get the standard choices automatically.
     /// </summary>
     public string? UpgradeGUI;
 

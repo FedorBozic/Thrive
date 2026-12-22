@@ -88,7 +88,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
     }
 
     public void Initialize(Dictionary<OrganelleDefinition, MicrobePartSelection> selections,
-        Action<OrganelleDefinition> add, Action<OrganelleTemplate> remove, Action<OrganelleTemplate> modify,
+        Action<OrganelleDefinition> add, Action<OrganelleTemplate> remove, Action<OrganelleTemplate, Control> modify,
         Action<OrganelleTemplate, OrganelleSlider, int, bool> change,
         Action<OrganelleTemplate> inspect, Control morphologyPanel, Action openPalette, Action? endosymbiosis,
         PackedScene lockedButton, PackedScene lockedTooltip)
@@ -193,7 +193,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
             var card = new OrganelleCard();
             var entry = new SystemRow(definition, selections[definition], card, plus);
-            card.Initialize(definition, () => inspect(entry.Selected), () => modify(entry.Selected),
+            card.Initialize(definition, () => inspect(entry.Selected), () => modify(entry.Selected, card.UpgradeOrigin),
                 () => remove(entry.Selected), (slider, value, preview) =>
                 {
                     if (preview && slider.Effect == OrganelleSlider.Kind.Expression)
@@ -364,7 +364,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
     }
 
     public void ShowOrganelles(IReadOnlyList<OrganelleTemplate> placed, Action<OrganelleTemplate> actions,
-        Action<OrganelleTemplate> inspect, Action<OrganelleTemplate> modify,
+        Action<OrganelleTemplate> inspect, Action<OrganelleTemplate, Control> modify,
         Action<OrganelleTemplate, OrganelleSlider, int, bool> change)
     {
         if (!HexMode)
@@ -385,7 +385,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             var card = new OrganelleCard();
             var copies = group.ToList();
             var selected = copies[0];
-            card.Initialize(definition, () => inspect(selected), () => modify(selected), null,
+            card.Initialize(definition, () => inspect(selected), () => modify(selected, card.UpgradeOrigin), null,
                 (slider, level, preview) => change(selected, slider, level, preview), () => actions(selected));
             organelles.AddChild(card);
             card.Title.TooltipText = definition.Description;

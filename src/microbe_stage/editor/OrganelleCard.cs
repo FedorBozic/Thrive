@@ -55,6 +55,7 @@ public partial class OrganelleCard : PanelContainer
 
     public Button Remove { get; } = ActionButton("Remove", "×", "DELETE_ORGANELLE");
     public Button Upgrade { get; } = ActionButton("Upgrade", "↑", "MODIFY");
+    public Control UpgradeOrigin { get; private set; } = null!;
     public OptionButton Copies { get; } = new() { FitToLongestItem = false, Visible = false };
 #pragma warning restore CA2213
 
@@ -78,7 +79,7 @@ public partial class OrganelleCard : PanelContainer
         Action<OrganelleSlider, int, bool> change, Action? actions = null)
     {
         var (header, face) = CreateLayout(definition);
-        Upgrade.Visible = !string.IsNullOrEmpty(definition.UpgradeGUI) || definition.AvailableUpgrades.Count > 0;
+        Upgrade.Visible = OrganelleUpgradeGUI.IsAvailable(definition);
         Upgrade.Flat = false;
         Upgrade.AddThemeColorOverride("font_color", new Color("75e1fb"));
         Upgrade.Pressed += modify;
@@ -113,9 +114,28 @@ public partial class OrganelleCard : PanelContainer
             }
         }
 
-        face.Visible = definition.Sliders.Count <= 2;
+        face.Visible = Upgrade.Visible || definition.Sliders.Count <= 2;
         if (definition.Sliders.Count > 0)
             AddSettings(face, definition, change);
+
+        if (Upgrade.Visible)
+        {
+            // Put a circular target above the middle of the dials. The surrounding track and
+            // both halves keep their own mouse capture for the duration of each gesture.
+            var button = new UpgradeIconButton
+            {
+                Name = "UpgradeIcon",
+                Overlay = true,
+                CustomMinimumSize = Vector2.One * (definition.Sliders.Count is 1 or 2 ? 58 : 66),
+                SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                TooltipText = Localization.Translate("MODIFY_ORGANELLE"),
+                AccessibilityName = definition.NameWithoutSpecialCharacters + " " + Upgrade.TooltipText,
+            };
+            button.Pressed += modify;
+            face.AddChild(button);
+            UpgradeOrigin = button;
+        }
 
         body.AddChild(Copies);
         if (actions != null)
@@ -183,6 +203,25 @@ public partial class OrganelleCard : PanelContainer
     public void ShowCopy(OrganelleTemplate copy)
     {
         mainProcess = GetMainProcess(copy);
+        if (Upgrade.Visible)
+        {
+            var definition = copy.Definition;
+            var texture = definition.LoadedIcon;
+            if (copy.Upgrades != null)
+            {
+                foreach (var id in copy.Upgrades.UnlockedFeatures)
+                {
+                    if (definition.AvailableUpgrades.TryGetValue(id, out var feature) && feature.LoadedIcon != null)
+                    {
+                        texture = feature.LoadedIcon;
+                        break;
+                    }
+                }
+            }
+
+            icon.Texture = texture;
+            icon.SelfModulate = texture == definition.LoadedIcon ? Photosynthesis.SystemColour(copy) : Colors.White;
+        }
 
         // Keep the equation row's minimum height for systems without a reaction.
         inspectProcess.Visible = mainProcess != null;

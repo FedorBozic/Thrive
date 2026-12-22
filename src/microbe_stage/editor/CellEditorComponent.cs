@@ -130,13 +130,6 @@ public partial class CellEditorComponent :
     private Label surfaceValue = null!;
     private Label enzymeValue = null!;
     private Slider sizeSlider = null!;
-    private Label sizeValue = null!;
-    private Slider elongationSlider = null!;
-    private Slider taperSlider = null!;
-    private Slider curvatureSlider = null!;
-    private Label elongationValue = null!;
-    private Label taperValue = null!;
-    private Label curvatureValue = null!;
 
     [Export]
     private ColorRect membraneColour = null!;
@@ -544,7 +537,7 @@ public partial class CellEditorComponent :
                 morphologyPanel, () => ShowPartsPalette(true),
                 endosymbiosisButton.Visible ? OnEndosymbiosisButtonPressed : null,
                 undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
-            systemsPanel.Membrane.Initialize(rigiditySlider, membraneTypeSelection, morphologyPanel);
+            systemsPanel.Membrane.Initialize(rigiditySlider, membraneTypeSelection, morphologyPanel, formSelector);
             appearanceTabButton.Hide();
             var back = new Button { Name = "BackToStructure", Text = "BACK" };
             var parts = partsSelectionContainer.GetParent<Control>();
@@ -1903,28 +1896,12 @@ public partial class CellEditorComponent :
         surfaceValue = morphologyPanel.GetNode<Label>("SurfaceRow/Value");
         enzymeValue = morphologyPanel.GetNode<Label>("EnzymesRow/Value");
         sizeSlider = morphologyPanel.GetNode<Slider>("CellSize");
-        sizeValue = morphologyPanel.GetNode<Label>("CellSizeRow/Value");
-        elongationSlider = morphologyPanel.GetNode<Slider>("Elongation");
-        taperSlider = morphologyPanel.GetNode<Slider>("Taper");
-        curvatureSlider = morphologyPanel.GetNode<Slider>("Curvature");
-        elongationValue = morphologyPanel.GetNode<Label>("ElongationRow/Value");
-        taperValue = morphologyPanel.GetNode<Label>("TaperRow/Value");
-        curvatureValue = morphologyPanel.GetNode<Label>("CurvatureRow/Value");
-
         formSelector = new BacterialFormSelector();
-        formSelector.Initialize(taperSlider, CommitMorphology);
         morphologyPanel.AddChild(formSelector);
-        morphologyPanel.MoveChild(formSelector, 1);
+        morphologyPanel.RemoveChild(sizeSlider);
+        formSelector.Initialize(sizeSlider, CommitMorphology, PreviewMorphology, GetFormPrice);
 
-        var sliders = new[]
-        {
-            sizeSlider, elongationSlider, taperSlider, curvatureSlider, growthSlider, transportSlider,
-            organicSlider, hydrolaseSlider, formSelector.Asymmetry, formSelector.Flattening, formSelector.Angularity,
-            formSelector.Sweep, formSelector.Amplitude, formSelector.Turns, formSelector.Spacing,
-            formSelector.ArmLength, formSelector.ArmWidth, formSelector.ArmCount, formSelector.ForkAngle,
-            formSelector.FilamentLength, formSelector.Flexibility, formSelector.Undulation,
-            formSelector.RingRadius, formSelector.BandThickness,
-        };
+        var sliders = new[] { sizeSlider, growthSlider, transportSlider, organicSlider, hydrolaseSlider };
 
         foreach (var slider in sliders)
         {
@@ -1940,9 +1917,7 @@ public partial class CellEditorComponent :
                 var requested = GetSliderMorphology();
                 if (draggingMorphology)
                 {
-                    UpdateMorphologyControls(requested);
-                    systemsPanel?.PreviewAllocation(requested);
-                    cellPreview.ApplyMorphology(requested);
+                    PreviewMorphology(requested);
                 }
                 else
                 {
@@ -1950,12 +1925,19 @@ public partial class CellEditorComponent :
                 }
             };
         }
+    }
 
-        morphologyPanel.GetNode<Button>("Header/Reset").Pressed += () =>
-            CommitMorphology(morphology.RestoreForm(default(MorphologySettings).ChangeForm(morphology.Form)) with
-            {
-                VolumeChange = 0,
-            });
+    private (double Cost, bool Affordable) GetFormPrice(MorphologySettings requested)
+    {
+        var cost = Editor.WhatWouldActionsCost([new MorphologyActionData(morphology, requested)]);
+        return (cost, Editor.CheckEnoughMPForAction(cost, false));
+    }
+
+    private void PreviewMorphology(MorphologySettings requested)
+    {
+        UpdateMorphologyControls(requested);
+        systemsPanel?.PreviewAllocation(requested);
+        cellPreview.ApplyMorphology(requested);
     }
 
     /// <summary>
@@ -2063,32 +2045,11 @@ public partial class CellEditorComponent :
     {
         var shape = morphology with
         {
-            Elongation = (int)elongationSlider.Value,
-            Taper = (int)taperSlider.Value,
-            Curvature = (int)curvatureSlider.Value,
             VolumeChange = (int)sizeSlider.Value,
             GrowthChange = (int)growthSlider.Value,
             TransportChange = (int)transportSlider.Value,
             OrganicShare = (int)organicSlider.Value,
             HydrolaseShare = (int)hydrolaseSlider.Value,
-            PolarAsymmetry = morphology.Form == BacterialForm.Pear ? (int)formSelector.Asymmetry.Value : 0,
-            Flattening = morphology.IsPlate ? (int)formSelector.Flattening.Value : 0,
-            Angularity = morphology.HasCorners ? (int)formSelector.Angularity.Value : 0,
-            RingRadius = morphology.IsRing ? (int)formSelector.RingRadius.Value : 0,
-            BandThickness = morphology.Form == BacterialForm.Mobius ? (int)formSelector.BandThickness.Value : 0,
-            SweepDegrees = morphology.Form == BacterialForm.Horseshoe ? (int)formSelector.Sweep.Value : 0,
-            WaveAmplitude = morphology.Form is BacterialForm.Wave or BacterialForm.Helix ?
-                (int)formSelector.Amplitude.Value : 0,
-            CoilSpacing = morphology.Form == BacterialForm.Spiral ? (int)formSelector.Spacing.Value : 0,
-            QuarterTurns = morphology.Form is BacterialForm.Wave or BacterialForm.Spiral or BacterialForm.Helix ?
-                (int)formSelector.Turns.Value : 0,
-            FilamentLength = morphology.Form == BacterialForm.Filament ? (int)formSelector.FilamentLength.Value : 0,
-            Flexibility = morphology.Form == BacterialForm.Filament ? (int)formSelector.Flexibility.Value : 0,
-            Undulation = morphology.Form == BacterialForm.Filament ? (int)formSelector.Undulation.Value : 0,
-            ArmLength = morphology.IsBranched ? (int)formSelector.ArmLength.Value : 0,
-            ArmWidth = morphology.IsBranched ? (int)formSelector.ArmWidth.Value : 0,
-            ArmCount = morphology.Form == BacterialForm.Star ? (int)formSelector.ArmCount.Value : 0,
-            ForkAngle = morphology.HasForkAngle ? (int)formSelector.ForkAngle.Value : 0,
         };
         return shape.LimitHydrolases();
     }
@@ -2123,6 +2084,13 @@ public partial class CellEditorComponent :
         autoEvoPrediction.MarkDirty();
     }
 
+    private void UpdateMorphologyVisibility()
+    {
+        bool visible = !IsMulticellularEditor && !IsMacroscopicEditor && !HasNucleus;
+        morphologyPanel.Visible = visible;
+        formSelector.Visible = visible;
+    }
+
     private void UpdateMorphologyControls(MorphologySettings value)
     {
         static void ShowLoad(Label label, float load)
@@ -2147,29 +2115,14 @@ public partial class CellEditorComponent :
         metabolismValue.Text = $"{value.MetabolismShare}%  ×{budget.MetabolismFactor:F2}";
 
         sizeSlider.SetValueNoSignal(value.VolumeChange);
-        sizeValue.Text = value.RelativeVolume.ToString("P0", CultureInfo.CurrentCulture);
         if (!HasNucleus)
             organismStatisticsPanel.UpdateSize(MathF.Round(value.RelativeVolume, 2));
 
         if (!IsMulticellularEditor && !IsMacroscopicEditor && Editor.EditedBaseSpecies is MicrobeSpecies parent)
         {
-            formSelector.Refresh(parent.Morphology, value, Editor.FreeBuilding, CostMultiplier);
+            formSelector.Refresh(parent.Morphology, value, Editor.FreeBuilding);
             FitMorphologyPreview(value);
         }
-
-        bool rod = value.Form == BacterialForm.Rod;
-        elongationValue.GetParent<Control>().Visible = rod;
-        taperValue.GetParent<Control>().Visible = rod;
-        curvatureValue.GetParent<Control>().Visible = rod;
-        elongationSlider.Visible = rod;
-        taperSlider.Visible = rod;
-        curvatureSlider.Visible = rod;
-        elongationSlider.SetValueNoSignal(value.Elongation);
-        taperSlider.SetValueNoSignal(value.Taper);
-        curvatureSlider.SetValueNoSignal(value.Curvature);
-        elongationValue.Text = value.Elongation.ToString(CultureInfo.CurrentCulture);
-        taperValue.Text = value.Taper.ToString(CultureInfo.CurrentCulture);
-        curvatureValue.Text = value.Curvature.ToString(CultureInfo.CurrentCulture);
     }
 
     private void FitMorphologyPreview(MorphologySettings value)
@@ -2249,19 +2202,7 @@ public partial class CellEditorComponent :
         organelleMenu.EnableMoveOption = MicrobeSize > 1;
 
         // Modify / upgrade possible when defined on the primary organelle definition
-        if (count > 0 && IsUpgradingPossibleFor(organelles.First().Definition))
-        {
-            organelleMenu.EnableModifyOption = true;
-        }
-        else
-        {
-            organelleMenu.EnableModifyOption = false;
-        }
-    }
-
-    private bool IsUpgradingPossibleFor(OrganelleDefinition organelleDefinition)
-    {
-        return !string.IsNullOrEmpty(organelleDefinition.UpgradeGUI) || organelleDefinition.AvailableUpgrades.Count > 0;
+        organelleMenu.EnableModifyOption = count > 0 && OrganelleUpgradeGUI.IsAvailable(organelles.First().Definition);
     }
 
     /// <summary>
@@ -3100,7 +3041,7 @@ public partial class CellEditorComponent :
 
         if (MicrobePreviewMode)
         {
-            morphologyPanel.Visible = !IsMulticellularEditor && !IsMacroscopicEditor && !HasNucleus;
+            UpdateMorphologyVisibility();
             if (morphologyPanel.Visible)
                 UpdateMorphologyControls(morphology);
         }
@@ -3251,14 +3192,12 @@ public partial class CellEditorComponent :
         ModifyOrganelle(targetOrganelle);
     }
 
-    private void ModifyOrganelle(OrganelleTemplate targetOrganelle)
+    private void ModifyOrganelle(OrganelleTemplate targetOrganelle, Control? origin = null)
     {
         if (CanCancelAction || !editedMicrobeOrganelles.Contains(targetOrganelle))
             return;
 
-        var upgradeGUI = targetOrganelle.Definition.UpgradeGUI;
-
-        if (!IsUpgradingPossibleFor(targetOrganelle.Definition))
+        if (!OrganelleUpgradeGUI.IsAvailable(targetOrganelle.Definition))
         {
             GD.PrintErr("Attempted to modify an organelle that can't be upgraded");
             return;
@@ -3269,8 +3208,7 @@ public partial class CellEditorComponent :
             TutorialState.SendEvent(TutorialEventType.MicrobeEditorOrganelleModified, EventArgs.Empty, this);
         }
 
-        organelleUpgradeGUI.OpenForOrganelle(targetOrganelle, upgradeGUI ?? string.Empty, this, Editor, CostMultiplier,
-            Editor.CurrentGame);
+        organelleUpgradeGUI.OpenForOrganelle(targetOrganelle, this, Editor, CostMultiplier, Editor.CurrentGame, origin);
     }
 
     /// <summary>
@@ -3611,7 +3549,7 @@ public partial class CellEditorComponent :
             if (selectedSelectionMenuTab == SelectionMenuTab.Membrane)
                 selectedSelectionMenuTab = SelectionMenuTab.Structure;
 
-            morphologyPanel.Visible = !HasNucleus;
+            UpdateMorphologyVisibility();
             ShowPartsPalette(false);
             if (!systems)
                 structureTabButton.Text = "STRUCTURE";
@@ -3645,7 +3583,7 @@ public partial class CellEditorComponent :
 
             case SelectionMenuTab.Membrane:
             {
-                morphologyPanel.Visible = !IsMulticellularEditor && !IsMacroscopicEditor && !HasNucleus;
+                UpdateMorphologyVisibility();
                 UpdateMorphologyControls(morphology);
                 appearanceTab.Show();
                 appearanceTabButton.ButtonPressed = true;

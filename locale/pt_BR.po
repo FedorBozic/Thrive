@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Capivaresco <deepohsix@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_BR/>\n"
@@ -5194,6 +5194,10 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Energia a Vapor"
 
 #, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "Energia a Vapor"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Energia a Vapor"
 
@@ -5214,7 +5218,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "Energia a Vapor"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Energia a Vapor"
 
 #, fuzzy
@@ -5264,58 +5268,6 @@ msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "Energia a Vapor"
 
 #, fuzzy
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "Energia a Vapor"
-
-#, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "Energia a Vapor"
 
@@ -5344,10 +5296,6 @@ msgid "MORPHOLOGY_PEAR"
 msgstr "Energia a Vapor"
 
 #, fuzzy
-msgid "MORPHOLOGY_PLATE"
-msgstr "Energia a Vapor"
-
-#, fuzzy
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Energia a Vapor"
 
@@ -5360,15 +5308,7 @@ msgid "MORPHOLOGY_ROD"
 msgstr "Energia a Vapor"
 
 #, fuzzy
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr "Energia a Vapor"
-
-#, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Energia a Vapor"
 
 #, fuzzy
@@ -5396,6 +5336,10 @@ msgid "MORPHOLOGY_TORUS"
 msgstr "Energia a Vapor"
 
 #, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "Energia a Vapor"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Energia a Vapor"
 
@@ -5417,34 +5361,6 @@ msgstr "Energia a Vapor"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Energia a Vapor"
 
 #, fuzzy
@@ -6090,6 +6006,14 @@ msgstr "Desbloqueio de organelas ativado"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(algumas organelas terão condições de desbloqueio para poderem ser colocadas)"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "[b]Dados de Melhorias de Organelas:[/b]"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "[b]Dados de Melhorias de Organelas:[/b]"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7282,9 +7206,6 @@ msgstr "Selecione uma tecnologia da Rede de Tecnologias"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "Selecione um tipo de célula para editá-lo aqui"
 
-msgid "SELECT_ENZYME"
-msgstr "Selecione a Enzima:"
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "Selecionar Modo de Movimento"
 
@@ -7302,9 +7223,6 @@ msgstr "Selecione uma Estrutura para Colocar"
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "Selecione um tipo de tecido para editá-lo aqui"
-
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "Selecione o composto que o vacúolo armazenará:"
 
 msgid "SEPTEMBER"
 msgstr "Setembro"
@@ -7971,9 +7889,6 @@ msgstr "Etiquetas contém somente espaços em branco"
 msgid "TAKE_SCREENSHOT"
 msgstr "Capturar tela"
 
-msgid "TARGET_TYPE_COLON"
-msgstr "Tipo do Alvo:"
-
 msgid "TASTE_THE_SUN"
 msgstr "Saboreie o Sol"
 
@@ -8444,9 +8359,6 @@ msgstr ""
 "A toxicidade média de todas as organelas de toxina é o que determina a velocidade total de tiro e o modificador de dano.\n"
 "O valor de dano mostrado aqui só é totalmente correto se esta é a única organela tóxica.\n"
 "Ou todas as organelas foram modificadas para terem o mesmo valor de toxicidade."
-
-msgid "TOXIN_TYPE_COLON"
-msgstr "Tipo de Toxina:"
 
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr "Diferentes tipos de toxina têm efeitos variados que são mais efetivos contra certos tipos de células. Células que têm muitos tipos diferentes de toxina os disparam em sequência ao invés de todos ao mesmo tempo."
@@ -8990,9 +8902,6 @@ msgstr "Cílios Atrativos"
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "Ao tentar fagocitar algo ([thrive:input]g_toggle_engulf[/thrive:input]), esse tipo de cílios causa vórtices na água que puxam objetos próximos para si. É útil para capturar presas."
 
-msgid "UPGRADE_COST"
-msgstr "{0} ({1} PM)"
-
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "A variante padrão não atualizada"
 
@@ -9082,9 +8991,6 @@ msgstr "Vacúolo"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "O vacúolo é uma organela membranosa interna usada para o armazenamento da célula. Composta de várias vesículas, estruturas membranosas menores amplamente usadas nas células para o armazenamento que se fundiram. É preenchida com água usada para conter moléculas, enzimas, sólidos, e outras substâncias. Sua forma é fluida e pode variar em cada célula."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr "Vacúolo Especializado"
 
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr "O vacúolo guardará {0} unidades de quaisquer compostos"
@@ -11359,6 +11265,116 @@ msgstr "Aumentar o zoom"
 
 msgid "ZOOM_OUT"
 msgstr "Diminuir o zoom"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "Selecione a Enzima:"
+
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "Selecione o composto que o vacúolo armazenará:"
+
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "Tipo do Alvo:"
+
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "Tipo de Toxina:"
+
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} ({1} PM)"
+
+#~ msgid "VACUOLE_IS_SPECIALIZED"
+#~ msgstr "Vacúolo Especializado"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_COCCUS"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DISC"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_HORSESHOE"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_ROD"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_PLATE"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SIMPLE_ROD"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_COCCUS"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_DISC"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_HORSESHOE"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_ROD"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "Energia a Vapor"
 
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 #~ msgstr "As condições de desbloqueio são verificadas apenas uma vez a cada geração ao entrar no editor. Algumas organelas podem ser alternativamente desbloqueadas por endossimbiose."

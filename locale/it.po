@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Checo09 <noreply+291@revolutionarygamesstudio.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -5435,6 +5435,10 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "potenza Vapore"
 
 #, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "potenza Vapore"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "potenza Vapore"
 
@@ -5455,7 +5459,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "potenza Vapore"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "potenza Vapore"
 
 #, fuzzy
@@ -5505,58 +5509,6 @@ msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "potenza Vapore"
 
 #, fuzzy
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "potenza Vapore"
-
-#, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "potenza Vapore"
 
@@ -5585,10 +5537,6 @@ msgid "MORPHOLOGY_PEAR"
 msgstr "potenza Vapore"
 
 #, fuzzy
-msgid "MORPHOLOGY_PLATE"
-msgstr "potenza Vapore"
-
-#, fuzzy
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "potenza Vapore"
 
@@ -5601,15 +5549,7 @@ msgid "MORPHOLOGY_ROD"
 msgstr "potenza Vapore"
 
 #, fuzzy
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr "potenza Vapore"
-
-#, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "potenza Vapore"
 
 #, fuzzy
@@ -5637,6 +5577,10 @@ msgid "MORPHOLOGY_TORUS"
 msgstr "potenza Vapore"
 
 #, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "potenza Vapore"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "potenza Vapore"
 
@@ -5658,34 +5602,6 @@ msgstr "potenza Vapore"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "potenza Vapore"
 
 #, fuzzy
@@ -6399,6 +6315,14 @@ msgstr "Organuli"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(comincia ogni generazione vicino a una nuvola di glucosio)"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "Statistiche dell'organismo"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "Statistiche dell'organismo"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7655,9 +7579,6 @@ msgstr "Seleziona una zona per visualizzarne i dettagli qui"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "Seleziona un tipo di cellula dal pannello Editor per modificarla qui"
 
-msgid "SELECT_ENZYME"
-msgstr "Seleziona l'enzima:"
-
 #, fuzzy
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "Rimuovi Dati Locali"
@@ -7677,10 +7598,6 @@ msgstr "Seleziona Struttura da posizionare"
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "Seleziona un tipo di tessuto dal pannello Editor"
-
-#, fuzzy
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "Selezionati:"
 
 msgid "SEPTEMBER"
 msgstr "Settembre"
@@ -8382,10 +8299,6 @@ msgid "TAKE_SCREENSHOT"
 msgstr "Cattura la schermata "
 
 #, fuzzy
-msgid "TARGET_TYPE_COLON"
-msgstr "Tipo:"
-
-#, fuzzy
 msgid "TASTE_THE_SUN"
 msgstr "Thread attuali:"
 
@@ -8905,10 +8818,6 @@ msgstr ""
 "e sono più propensi a combattere quando aggrediti.\n"
 "I microbi pacifici, invece, ignorano i soggetti lontani\n"
 "e sono meno inclini a sparare tossine ai propri predatori."
-
-#, fuzzy
-msgid "TOXIN_TYPE_COLON"
-msgstr "Tipo:"
 
 #, fuzzy
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
@@ -9490,10 +9399,6 @@ msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "Le cilia, come strutture, sono simili ai flagelli. Tuttavia, invece che fornire una spinta direzionale, aiutano le cellule a roteare meglio."
 
 #, fuzzy
-msgid "UPGRADE_COST"
-msgstr "{0} PM"
-
-#, fuzzy
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
 
@@ -9592,9 +9497,6 @@ msgstr "Vacuolo"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "Il vacuolo è un organulo membranoso interno, utilizzato per lo stoccaggio di sostanze. È composto di diverse vesciche (cioè strutture membranose più piccole, usate comunemente nelle cellule per lo stoccaggio) che si sono fuse insieme. Il vacuolo è colmo d'acqua, usata per contenere molecole, enzimi, solidi e altre sostanze. La sua forma è fluida e può variare da cellula a cellula."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr ""
 
 #, fuzzy
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
@@ -11863,6 +11765,117 @@ msgstr "Zoom avanti"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom indietro"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "Seleziona l'enzima:"
+
+#, fuzzy
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "Selezionati:"
+
+#, fuzzy
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "Tipo:"
+
+#, fuzzy
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "Tipo:"
+
+#, fuzzy
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} PM"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_COCCUS"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DISC"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_HORSESHOE"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_ROD"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_PLATE"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SIMPLE_ROD"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_COCCUS"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_DISC"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_HORSESHOE"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_ROD"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "potenza Vapore"
 
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"

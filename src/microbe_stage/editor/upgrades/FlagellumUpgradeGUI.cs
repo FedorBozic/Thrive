@@ -45,11 +45,6 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader
         return MathUtils.IsEqualApproximately((float)lengthSlider.Value, 0, MathUtils.EPSILON);
     }
 
-    public Vector2 GetMinDialogSize()
-    {
-        return new Vector2(420, 135);
-    }
-
     private void OnLengthChanged(float value)
     {
         _ = value;

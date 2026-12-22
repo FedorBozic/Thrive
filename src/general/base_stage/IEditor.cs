@@ -94,7 +94,7 @@ public interface IEditor : ISaveLoadedTracked
 
     public void NotifyUndoRedoStateChanged();
 
-    public bool CheckEnoughMPForAction(double cost);
+    public bool CheckEnoughMPForAction(double cost, bool notify = true);
 
     public void OnInsufficientMP(bool playSound = true);
 

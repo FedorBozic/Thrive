@@ -28,8 +28,42 @@ See [organelle acquisition](cellular_biology.md#organelle-acquisition).
 
 ## System cards
 
-**After `13bdeb3de`.** The membrane section starts collapsed above a two-column grid.
-The name opens the existing tooltip on hover. The up arrow opens upgrades where available.
+The bacterial **Morphology & Membrane** card sits above the two-column grid.
+The shape and independent volume bar remain visible when the membrane details are collapsed.
+The icon opens a tree rooted in the inherited form. Choose a neighbour or return to the
+inherited form. Prices show the net change in MP, including refunds. The entire tree stays
+visible, with later branches dimmed. Freebuild allows every form. Escape or clicking the background
+closes it without an edit.
+
+[UpgradeTree](../../../src/gui_common/UpgradeTree.cs) takes a set of choices, a transition
+predicate, a description for each choice and a selection callback. It shows each reachable
+choice once at its shortest distance from the root and keeps connections between branches
+that meet again. Callers supply the icons, captions and eligibility rules.
+
+Godot 4.8 previews at 1280 × 720 covered all 20 inherited forms. Each tree contained
+20 connections. The captures in `reports/lab/morphology-ui/` also show the rod's three
+controls and a change to a horseshoe at 1920 × 1080.
+
+For an installed organelle, select its icon, the up arrow or **Modify** in the hex menu
+to open the same tree. The root shows the option installed on the selected copy. Each
+alternative is a direct change because the current organelle definitions have no ancestry
+requirements. The tree shows net MP costs and disables unaffordable choices. **Apply** records
+the selected option and its settings as one edit, retaining expression and other sliders.
+Closing the tree discards the preview.
+
+[OrganelleUpgradeGUI](../../../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs)
+builds the choices from `AvailableUpgrades`, including the return to the default. A custom
+`UpgradeGUI` can implement `IOrganelleUpgradeChoices` to supply choices from simulation data
+such as hydrolytic enzymes or eligible storage compounds. `IOrganelleUpgrader` supplies
+additional controls in the details panel. Continuous upgrades such as flagellum length
+use a single node. The chemoreceptor keeps the target list, range, threshold and colour
+with the relevant compound or species option.
+
+The Godot 4.8 previews in `reports/lab/organelle-upgrade-ui/` cover all 11 upgradeable
+organelles. Switching thylakoids to purple pigment, undoing and redoing kept expression at
+level 6 and changed the MP balance from 100 to 90, back to 100 and then to 90.
+
+Hover over a system name for its tooltip.
 Select the main reaction to inspect it. The card pairs each amount with the compound's icon.
 Hover for full names. Molecular reactions use the selected recipe's input and output coefficients,
 including the current glucose yield. Other processes use their configured gameplay amounts and
@@ -80,17 +114,18 @@ layouts. Check controller navigation and long translations in a full session.
   each organelle's `IconColour` for its segments, independent of installation order. Transport
   and unused capacity retain their own colours. Hover cards and capacity segments in both directions.
   The cytoplasm anchor stays in place. Verify MP costs, limits and undo after changing volume.
-- [BacterialFormSelector](../../../src/microbe_stage/editor/BacterialFormSelector.cs) sits in
-  the membrane card. Only the active [form's controls](cellular_biology.md#bacterial-forms)
-  appear. Check that selecting a disc from a coccus leaves triangle and square locked this
+- [BacterialFormSelector](../../../src/microbe_stage/editor/BacterialFormSelector.cs) shows
+  up to three colour-matched arcs around the [form](cellular_biology.md#bacterial-forms).
+  Each arc uses the same drag and keyboard controls as the organelle dials. A coccus has no
+  shape controls. Check that selecting a disc from a coccus leaves triangle and square locked this
   visit, even after undo. A simple rod unlocks horseshoe, wave and filament. A horseshoe
   unlocks open spiral and a wave unlocks helix on the next visit. Check that a helix keeps
   the wave count and shows the handedness toggle. On a filament, check the moving preview,
   speed and protein ring at 0% and 100% undulation. Switching between wave and spiral in freebuild
-  changes the count label and its upper limit. Branch opens One stalk from a coccus and
-  Y fork from a simple rod. Only Star shows an arm count. Y fork and Dendritic show
-  the fork angle. Speculative opens Cube from Square and Torus from Horseshoe.
-  Check the return paths through Plate and Rod. The ring radius carries over to
+  changes the count label and its upper limit. One stalk branches from a coccus and
+  Y fork from a rod. Only Star shows an arm count. Y fork and Dendritic show
+  the fork angle. Cube branches from Square and Torus from Horseshoe.
+  Check the reverse transitions too. The ring radius carries over to
   a Möbius strip, which adds thickness and a twist toggle. Check undo and redo
   after reversing the twist. The default camera backs out to fit long tubes, branches and loops.
   Manual zoom and pan take priority. Reset returns the chosen form to its

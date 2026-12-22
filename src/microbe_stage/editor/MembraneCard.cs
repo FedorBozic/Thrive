@@ -124,11 +124,14 @@ public partial class MembraneCard : VBoxContainer
         }
     }
 
-    public void Initialize(Slider rigidity, CollapsibleList types, Control morphology)
+    public void Initialize(Slider rigidity, CollapsibleList types, Control morphology, BacterialFormSelector form)
     {
         Name = "Membrane";
         header = Header("MEMBRANE", null);
         AddChild(header);
+        form.Reparent(this, false);
+        form.VisibilityChanged += UpdateTitle;
+        UpdateTitle();
         AddDetails(this, header, details);
         details.AddThemeConstantOverride("separation", 5);
         AddReading("OSMOREGULATION", cost, costGauge, SimulationParameters.GetCompound(Compound.ATP).LoadedIcon);
@@ -138,13 +141,12 @@ public partial class MembraneCard : VBoxContainer
             -rigidity.MinValue, rigidity.Step);
         fluiditySlider.RegisterToolTipForControl("rigiditySlider", "editor");
 
-        // Keep the original sliders and reset action with their existing bindings.
+        // Keep the original sliders with their existing bindings.
         morphology.Reparent(details, false);
         foreach (var row in new[] { "InteriorRow", "SurfaceRow", "EnzymesRow" })
             morphology.GetNode<Control>(row).Hide();
 
-        morphology.GetNode<Label>("CellSizeRow/Name").Text = Localization.Translate("STRUCTURE_VOLUME");
-        foreach (var name in new[] { "CellSize", "Elongation", "Taper", "Curvature", "Organic", "Hydrolase" })
+        foreach (var name in new[] { "Organic", "Hydrolase" })
         {
             var row = morphology.GetNode<HBoxContainer>(name + "Row");
             var slider = morphology.GetNode<Slider>(name);
@@ -165,6 +167,11 @@ public partial class MembraneCard : VBoxContainer
             rigidity.Value = -value;
             SetRigidity(rigidity.Value);
         };
+
+        void UpdateTitle()
+        {
+            header.Text = form.Visible ? Localization.Translate("MORPHOLOGY_AND_MEMBRANE") : "MEMBRANE";
+        }
     }
 
     public void ApplyReadingStyle(LabelSettings reading)

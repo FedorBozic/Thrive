@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: KaeTuuN <KaeTuuN@mailbox.org>\n"
 "Language-Team: German <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/de/>\n"
@@ -5126,6 +5126,10 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Dampfmaschine"
 
 #, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "Dampfmaschine"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Dampfmaschine"
 
@@ -5146,7 +5150,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "Dampfmaschine"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Dampfmaschine"
 
 #, fuzzy
@@ -5196,58 +5200,6 @@ msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "Dampfmaschine"
 
 #, fuzzy
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "Dampfmaschine"
-
-#, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "Dampfmaschine"
 
@@ -5276,10 +5228,6 @@ msgid "MORPHOLOGY_PEAR"
 msgstr "Dampfmaschine"
 
 #, fuzzy
-msgid "MORPHOLOGY_PLATE"
-msgstr "Dampfmaschine"
-
-#, fuzzy
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Dampfmaschine"
 
@@ -5292,15 +5240,7 @@ msgid "MORPHOLOGY_ROD"
 msgstr "Dampfmaschine"
 
 #, fuzzy
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr "Dampfmaschine"
-
-#, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Dampfmaschine"
 
 #, fuzzy
@@ -5328,6 +5268,10 @@ msgid "MORPHOLOGY_TORUS"
 msgstr "Dampfmaschine"
 
 #, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "Dampfmaschine"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Dampfmaschine"
 
@@ -5349,34 +5293,6 @@ msgstr "Dampfmaschine"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "Dampfmaschine"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Dampfmaschine"
 
 #, fuzzy
@@ -6037,6 +5953,14 @@ msgstr ""
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(WARNUNG: Photosynthese wird wesentlich weniger effizient)"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "[b]Daten zu Organellen-Upgrades:[/b]"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "[b]Daten zu Organellen-Upgrades:[/b]"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7259,9 +7183,6 @@ msgstr "Wähle ein Gebiet aus, um hier Details anzuzeigen"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "Wähle im Editor-Tab eine Zelle aus um sie hier zu editieren"
 
-msgid "SELECT_ENZYME"
-msgstr "Wähle Enzyme aus:"
-
 #, fuzzy
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "Thrive im abgesicherten Modus gestartet"
@@ -7280,9 +7201,6 @@ msgstr "Struktur zum Platzieren auswählen"
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "Wähle einen Zellentyp aus dem Editor Tab aus, um ihn hier zu bearbeiten"
-
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "Substanz auswählen, die von der Vakuole gespeichert wird:"
 
 msgid "SEPTEMBER"
 msgstr "September"
@@ -7961,9 +7879,6 @@ msgstr "Tags enthalten nur Leerzeichen"
 msgid "TAKE_SCREENSHOT"
 msgstr "Screenshot aufnehmen"
 
-msgid "TARGET_TYPE_COLON"
-msgstr "Suchziel:"
-
 #, fuzzy
 msgid "TASTE_THE_SUN"
 msgstr "Aktuelle Threads:"
@@ -8454,10 +8369,6 @@ msgstr "Toxin-Resistenz"
 #, fuzzy
 msgid "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
 msgstr "Mache diese Spezies zu einem Fossil um sie im Museum zu speichern. Du kannst von der Thriveopedia auf das Museum zugreifen, oder Fossile im Sandboxeditor laden."
-
-#, fuzzy
-msgid "TOXIN_TYPE_COLON"
-msgstr "Typ:"
 
 #, fuzzy
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
@@ -9015,9 +8926,6 @@ msgstr "Strudelzilien"
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "Im Verschlingmodus ([thrive:input]g_toggle_engulf[/thrive:input]) erzeugt dieser Zilientyp Strudel im Wasser, die Objekte in der Umgebung herbeiziehen. Nützlich um Beute zu fangen."
 
-msgid "UPGRADE_COST"
-msgstr "{0} ({1} MP)"
-
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "Grundzustand ohne Erweiterungen"
 
@@ -9108,9 +9016,6 @@ msgstr "Vakuole"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "Die Vakuole ist eine interne membranöse Organelle, die zur Speicherung in der Zelle dient. Sie bestehen aus mehreren Vesikeln, kleineren membranösen Strukturen, die häufig in Zellen zur Lagerung verwendet werden und die miteinander verschmolzen sind. Die Vakuole ist mit Wasser gefüllt, das zur Aufnahme von Molekülen, Enzymen, Feststoffen und anderen Substanzen verwendet wird. Ihre Form ist flüssig und kann zwischen den Zellen variieren."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr "Spezialisierte Vakuole"
 
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr "Die Vakuole speichert {0} Einheiten aller Substanzen"
@@ -11559,6 +11464,117 @@ msgstr "Hereinzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Herauszoomen"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "Wähle Enzyme aus:"
+
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "Substanz auswählen, die von der Vakuole gespeichert wird:"
+
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "Suchziel:"
+
+#, fuzzy
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "Typ:"
+
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} ({1} MP)"
+
+#~ msgid "VACUOLE_IS_SPECIALIZED"
+#~ msgstr "Spezialisierte Vakuole"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_COCCUS"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DISC"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_HORSESHOE"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_ROD"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_PLATE"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SIMPLE_ROD"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_COCCUS"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_DISC"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_HORSESHOE"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_ROD"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "Dampfmaschine"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "Dampfmaschine"
 
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 #~ msgstr "Die Freischaltungsbedingungen werden nur einmal pro Generation bei Eintritt in den Editor überprüft. Einige Organellen können alternativ durch Endosymbiose freigeschaltet werden."

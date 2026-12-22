@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2025-05-25 15:00+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -4714,6 +4714,9 @@ msgstr ""
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr ""
+
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -4729,7 +4732,7 @@ msgstr ""
 msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr ""
 
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr ""
 
 msgid "MORPHOLOGY_COCCUS"
@@ -4768,45 +4771,6 @@ msgstr ""
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr ""
 
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr ""
-
 msgid "MORPHOLOGY_HELIX"
 msgstr ""
 
@@ -4828,9 +4792,6 @@ msgstr ""
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
 
-msgid "MORPHOLOGY_PLATE"
-msgstr ""
-
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
@@ -4840,13 +4801,7 @@ msgstr ""
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr ""
-
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr ""
-
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr ""
 
 msgid "MORPHOLOGY_SPIRAL"
@@ -4867,6 +4822,9 @@ msgstr ""
 msgid "MORPHOLOGY_TORUS"
 msgstr ""
 
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr ""
+
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
@@ -4883,27 +4841,6 @@ msgid "MORPHOLOGY_UNDULATION"
 msgstr ""
 
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr ""
 
 msgid "MORPHOLOGY_WAVE"
@@ -5489,6 +5426,14 @@ msgstr ""
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
 msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
@@ -6613,9 +6558,6 @@ msgstr ""
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr ""
 
-msgid "SELECT_ENZYME"
-msgstr ""
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr ""
 
@@ -6632,9 +6574,6 @@ msgid "SELECT_STRUCTURE_POPUP_TITLE"
 msgstr ""
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
-msgstr ""
-
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
 msgstr ""
 
 msgid "SEPTEMBER"
@@ -7264,9 +7203,6 @@ msgstr ""
 msgid "TAKE_SCREENSHOT"
 msgstr ""
 
-msgid "TARGET_TYPE_COLON"
-msgstr ""
-
 msgid "TASTE_THE_SUN"
 msgstr ""
 
@@ -7681,9 +7617,6 @@ msgstr ""
 msgid "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
 msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
-msgid "TOXIN_TYPE_COLON"
-msgstr ""
-
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr ""
 
@@ -8031,9 +7964,6 @@ msgstr ""
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr ""
 
-msgid "UPGRADE_COST"
-msgstr ""
-
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr ""
 
@@ -8121,9 +8051,6 @@ msgid "VACUOLE"
 msgstr ""
 
 msgid "VACUOLE_DESCRIPTION"
-msgstr ""
-
-msgid "VACUOLE_IS_SPECIALIZED"
 msgstr ""
 
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"

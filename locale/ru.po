@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -5120,6 +5120,10 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Энергия на основе пара"
 
@@ -5140,7 +5144,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
@@ -5190,58 +5194,6 @@ msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "Энергия на основе пара"
 
@@ -5270,10 +5222,6 @@ msgid "MORPHOLOGY_PEAR"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
-msgid "MORPHOLOGY_PLATE"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Энергия на основе пара"
 
@@ -5286,15 +5234,7 @@ msgid "MORPHOLOGY_ROD"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
@@ -5322,6 +5262,10 @@ msgid "MORPHOLOGY_TORUS"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "Энергия на основе пара"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Энергия на основе пара"
 
@@ -5343,34 +5287,6 @@ msgstr "Энергия на основе пара"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
@@ -5992,6 +5908,14 @@ msgstr "Разблокировка органелл включена"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(Некоторые органеллы будут обладать определёнными требованиями для возможности ставить их)"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "[b]Данные об улучшениях органелл:[/b]"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "[b]Данные об улучшениях органелл:[/b]"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7154,9 +7078,6 @@ msgstr "Выберите технологию из сети технологий
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "Выберите тип клетки в лаборатории редактора для изменения"
 
-msgid "SELECT_ENZYME"
-msgstr "Выберите фермент:"
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "Выберите Режим Перемещения"
 
@@ -7174,9 +7095,6 @@ msgstr "Выбор структуры"
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "Выберите тип ткани во вкладке редактора для изменения"
-
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "Выберите соединение, что вакуоль будет в себе хранить:"
 
 msgid "SEPTEMBER"
 msgstr "Сентябрь"
@@ -7834,9 +7752,6 @@ msgstr "Теги содержат только пробелы"
 msgid "TAKE_SCREENSHOT"
 msgstr "Сделать снимок экрана"
 
-msgid "TARGET_TYPE_COLON"
-msgstr "Тип цели:"
-
 msgid "TASTE_THE_SUN"
 msgstr "Почувствуй вкус солнца"
 
@@ -8292,9 +8207,6 @@ msgstr ""
 "Средняя токсичность всех токсичных органелл -- вот что определяет общую скорострельность и модификатор урона\n"
 "Значение урона, показываемое здесь, полностью точно только в том случае, если это единственная токсичная органелла.\n"
 "Или все модифицированные органеллы имеют одинаковое значение токсичности."
-
-msgid "TOXIN_TYPE_COLON"
-msgstr "Тип Токсина:"
 
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr "Разные типы токсинов оказывают различные эффекты, которые более эффективны против определенных типов клеток. Для клеток с несколькими различными типами токсинов они используются последовательно, а не стреляют все сразу."
@@ -8847,9 +8759,6 @@ msgstr "Вытягивание ресничек"
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "Когда вы находитесь в режиме поглощения ([thrive:input]g_toggle_engulf[/thrive:input]) этот тип ресничек будет притягивать посторонние клетки к себе, т.е клетке игрока. Крайне полезно для захвата добычи."
 
-msgid "UPGRADE_COST"
-msgstr "{0} ({1} ОМ)"
-
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "Обычное, не улучшенное состояние"
 
@@ -8938,9 +8847,6 @@ msgstr "Вакуоль"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "Вакуоль - это внутренняя одномембранная органелла, используемая для хранения соединений в клетке. Она состоит из нескольких пузырьков, более мелких мембранных структур, широко используемых в клетках для хранения, которые слились вместе. Она заполнен водой, которая используется для содержания молекул, ферментов, твердых и других веществ. Форма вакуоли подвижна и может варьироваться в зависимости от клетки."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr "Специализированная Вакуоль"
 
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr "Эта вакуоль будет хранить {0} единиц всех соединений"
@@ -11872,6 +11778,116 @@ msgstr "Увеличить масштаб"
 
 msgid "ZOOM_OUT"
 msgstr "Уменьшить масштаб"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "Выберите фермент:"
+
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "Выберите соединение, что вакуоль будет в себе хранить:"
+
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "Тип цели:"
+
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "Тип Токсина:"
+
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} ({1} ОМ)"
+
+#~ msgid "VACUOLE_IS_SPECIALIZED"
+#~ msgstr "Специализированная Вакуоль"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_COCCUS"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DISC"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_HORSESHOE"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_ROD"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_PLATE"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SIMPLE_ROD"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_COCCUS"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_DISC"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_HORSESHOE"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_ROD"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "Энергия на основе пара"
 
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 #~ msgstr "Условия разблокировки проверяются только один раз за поколение при входе в редактор. Некоторые органеллы могут альтернативно быть разблокированы при помощи Эндосимбиоза."

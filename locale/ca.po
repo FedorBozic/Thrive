@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-11-14 12:20+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Catalan <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ca/>\n"
@@ -5437,6 +5437,10 @@ msgstr "Mostrar Més Informació"
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "També transforma"
+
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5457,7 +5461,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "També transforma"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "També transforma"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -5502,54 +5506,6 @@ msgstr "També transforma"
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "També transforma"
 
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "També transforma"
-
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "També transforma"
-
 #, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "També transforma"
@@ -5576,9 +5532,6 @@ msgstr "També transforma"
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
 
-msgid "MORPHOLOGY_PLATE"
-msgstr ""
-
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
@@ -5589,15 +5542,8 @@ msgstr "També transforma"
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr ""
-
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "També transforma"
 
 msgid "MORPHOLOGY_SPIRAL"
@@ -5618,6 +5564,10 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_TORUS"
+msgstr "També transforma"
+
+#, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
 msgstr "També transforma"
 
 msgid "MORPHOLOGY_TRIANGLE"
@@ -5641,30 +5591,6 @@ msgstr "També transforma"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "També transforma"
-
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "També transforma"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "També transforma"
 
 msgid "MORPHOLOGY_WAVE"
@@ -6373,6 +6299,14 @@ msgstr "Orgànuls"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(comença cada generació amb un núvol de glucosa gratuït proper)"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "Estadístiques de la Cèl·lula"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "Estadístiques de la Cèl·lula"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7626,9 +7560,6 @@ msgstr "Selecciona un Indret per a veure'n els detalls"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "Selecciona un tipus de cèl·lula per editar aquí des de la pestanya Editor"
 
-msgid "SELECT_ENZYME"
-msgstr "Seleccionar Enzim:"
-
 #, fuzzy
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "Eliminar Dades Locals"
@@ -7648,10 +7579,6 @@ msgstr ""
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "Seleccionar un tipus de teixit per a editar aquí des de la pestanya de l'editor"
-
-#, fuzzy
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "Seleccionat:"
 
 msgid "SEPTEMBER"
 msgstr "Setembre"
@@ -8354,10 +8281,6 @@ msgid "TAKE_SCREENSHOT"
 msgstr "Fer una captura de pantalla"
 
 #, fuzzy
-msgid "TARGET_TYPE_COLON"
-msgstr "Tipus:"
-
-#, fuzzy
 msgid "TASTE_THE_SUN"
 msgstr "Fils actuals:"
 
@@ -8875,10 +8798,6 @@ msgstr ""
 "i és més probable que s'enfrontin a depredadors quan siguin atacats.\n"
 "Els microbis pacífics desistiran de perseguir les seves preses abans\n"
 "i és menys probable que facin servir toxines contra depredadors."
-
-#, fuzzy
-msgid "TOXIN_TYPE_COLON"
-msgstr "Tipus:"
 
 #, fuzzy
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
@@ -9459,10 +9378,6 @@ msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "Els filaments de cilis són similars als flagels, però en comptes de proporcional una força d'impuls direccional, proporcional una força rotacional per ajudar les cèl·lules a rotar."
 
 #, fuzzy
-msgid "UPGRADE_COST"
-msgstr "{0} MP"
-
-#, fuzzy
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "La lipasa permet a la cèl·lula digerir la major part de membranes. La teva cèl·lula ja produeix una certa quantitat d'aquest enzim sense lisosoma, però seleccionant aquest tipus n'augmentaràs l'efectivitat."
 
@@ -9558,9 +9473,6 @@ msgstr "Vacúol"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "El Vacúol és un orgànul intern que consisteix en una membrana capaç d'emmagatzemar una certa quantitat de nutrients. Està format per un cert nombre de vesícules, que són unes petites estructures membranoses que han estat fusionades. El Vacúol està farcit d'Aigua, on hi ha, suspeses, tota mena de mol·lècules, enzimes, partícules sòlides i altres substàncies. No són estructures rígides, sinò que la seva forma pot canviar amb el temps."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr ""
 
 #, fuzzy
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
@@ -11841,6 +11753,77 @@ msgstr "Enfocar la visió de la càmera"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom enfora"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "Seleccionar Enzim:"
+
+#, fuzzy
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "Seleccionat:"
+
+#, fuzzy
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "Tipus:"
+
+#, fuzzy
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "Tipus:"
+
+#, fuzzy
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} MP"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "També transforma"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "També transforma"
 
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"

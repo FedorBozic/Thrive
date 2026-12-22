@@ -12,189 +12,254 @@ using static GdUnit4.Assertions;
 public class MicrobeEditorTests
 {
     [TestCase]
-    public void SpeculativeFamilyUsesTheCorrectAncestorAndControls()
+    public void FormTreeUsesInheritedNeighboursAndCurrentPrices()
     {
         var selector = new BacterialFormSelector();
-        var template = new HSlider { Step = 5 };
+        var original = new MorphologySettings(0, 0, 0, 50, 5, -5);
+        var current = original;
         try
         {
-            var original = default(MorphologySettings).ChangeForm(BacterialForm.Square) with { Angularity = 95 };
-            var current = original;
-            selector.Initialize(template, next =>
-            {
-                current = next;
-                selector.Refresh(original, current, false, 1);
-            });
-            var exotic = selector.GetNode<Button>("Families/Speculative");
-            var ring = selector.GetNode<Button>("Speculative/Torus");
-            var strip = selector.GetNode<Button>("Speculative/Mobius");
-            var twist = selector.GetNode<CheckButton>("LeftHanded");
-            selector.Refresh(original, original, false, 1);
-            exotic.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Cube);
-            AssertThat(selector.Angularity.Value).IsEqual(95.0);
-            AssertThat(selector.Flattening.GetParent<Control>().Visible).IsFalse();
-            AssertThat(ring.Disabled).IsTrue();
-            original = current;
-            selector.Refresh(original, original, false, 1);
-            selector.GetNode<Button>("Families/Plate").EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Square);
+            selector.Initialize(new HSlider(), Apply, _ => { }, next => (15, next.Form != BacterialForm.Rod));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(selector);
+            Apply(original);
+            var tree = selector.BuildTree();
+            tree.Open();
+            foreach (Control button in tree.GetNode("Graph").GetChildren())
+                AssertThat(tree.GetRect().Encloses(button.GetRect())).IsTrue();
 
-            original = current.ChangeForm(BacterialForm.Horseshoe);
-            selector.Refresh(original, original, false, 1);
-            exotic.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Torus);
-            AssertThat(selector.RingRadius.GetParent<Control>().Visible).IsTrue();
-            AssertThat(selector.BandThickness.GetParent<Control>().Visible).IsFalse();
-            AssertThat(twist.Visible).IsFalse();
-            AssertThat(strip.Disabled).IsTrue();
-            original = current with { RingRadius = 75 };
-            selector.Refresh(original, original, false, 1);
-            strip.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Mobius);
-            AssertThat(selector.RingRadius.Value).IsEqual(75.0);
-            AssertThat(selector.BandThickness.GetParent<Control>().Visible).IsTrue();
-            AssertThat(twist.Visible).IsTrue();
-            twist.ButtonPressed = true;
-            AssertThat(current.LeftHanded).IsTrue();
-            ring.EmitSignal(BaseButton.SignalName.Pressed);
+            tree.Close();
+            AssertThat(Choice(BacterialForm.Coccus).Selected).IsTrue();
+            AssertThat(Choice(BacterialForm.Rod).Disabled).IsTrue();
+            AssertThat(Choice(BacterialForm.Disc).Disabled).IsFalse();
+            AssertThat(Choice(BacterialForm.Triangle).Disabled).IsTrue();
+            AssertThat(Choice(BacterialForm.Mobius).Disabled).IsTrue();
+            Press(BacterialForm.Rod);
             AssertThat(current == original).IsTrue();
-            selector.GetNode<Button>("Families/Rod").EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Horseshoe);
-            selector.Refresh(default, default, false, 1);
-            AssertThat(exotic.Disabled).IsTrue();
-            selector.Refresh(default, default, true, 1);
-            AssertThat(exotic.Disabled).IsFalse();
+            Press(BacterialForm.Pear);
+            AssertThat(current.Form).IsEqual(BacterialForm.Pear);
+            selector.BuildTree();
+            Press(BacterialForm.Disc);
+            AssertThat(current.Form).IsEqual(BacterialForm.Disc);
+            selector.BuildTree();
+            Press(BacterialForm.Triangle);
+            AssertThat(current.Form).IsEqual(BacterialForm.Disc);
+            Press(BacterialForm.Coccus);
+            AssertThat(current == original).IsTrue();
+
+            original = original.ChangeForm(BacterialForm.Disc) with { Flattening = 65 };
+            Apply(original);
+            selector.BuildTree();
+            Press(BacterialForm.Triangle);
+            AssertThat(current.Flattening).IsEqual(65);
+            AssertThat(current.RelativeVolume).IsEqual(1.5f);
+            selector.Refresh(original, current, true);
+            selector.BuildTree();
+            var all = tree.GetNode("Graph").GetChildren().Cast<UpgradeIconButton>().ToList();
+            AssertThat(all.Count).IsEqual(System.Enum.GetValues<BacterialForm>().Length);
+            AssertThat(all.Count(button => button.Disabled)).IsEqual(1);
+            Press(BacterialForm.Mobius);
+            AssertThat(current.Form).IsEqual(BacterialForm.Mobius);
+
+            UpgradeIconButton Choice(BacterialForm form) => tree.GetNode<UpgradeIconButton>("Graph/" + form);
+            void Press(BacterialForm form) => Choice(form).EmitSignal(BaseButton.SignalName.Pressed);
         }
         finally
         {
-            template.Free();
+            selector.Free();
+        }
+
+        void Apply(MorphologySettings requested)
+        {
+            current = requested;
+            selector.Refresh(original, current, false);
+        }
+    }
+
+    [TestCase]
+    public void AllFormsExposeTheirSettingsAndOnlyTheirValidTransitions()
+    {
+        var selector = new BacterialFormSelector();
+        var current = default(MorphologySettings);
+        var original = current;
+        int commits = 0;
+        try
+        {
+            selector.Initialize(new HSlider(), next =>
+            {
+                ++commits;
+                current = next;
+                selector.Refresh(original, current, false);
+            }, _ => { }, _ => (15, true));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(selector);
+            var dials = selector.FindChildren("*", "Range", true, false).OfType<OrganelleDial>().ToArray();
+            var toggle = (CheckButton)selector.FindChild("LeftHanded", true, false);
+            var forms = System.Enum.GetValues<BacterialForm>();
+            int edges = forms.Sum(from => forms.Count(to => from != to &&
+                (default(MorphologySettings) with { Form = from }).CanEvolveTo(to))) / 2;
+            foreach (var form in forms)
+            {
+                original = default(MorphologySettings).ChangeForm(form) with { VolumeChange = 35 };
+                current = original;
+                selector.Refresh(original, current, false);
+                var tree = selector.BuildTree();
+                AssertThat(tree.GetNode("Graph").GetChildCount()).IsEqual(forms.Length);
+                AssertThat(tree.ConnectionCount).IsEqual(edges);
+                int count = form switch
+                {
+                    BacterialForm.Coccus => 0,
+                    BacterialForm.Pear or BacterialForm.Horseshoe or BacterialForm.Cube or BacterialForm.Torus or
+                        BacterialForm.Disc => 1,
+                    BacterialForm.Star or BacterialForm.YFork or BacterialForm.Dendritic or BacterialForm.Rod or
+                        BacterialForm.Filament => 3,
+                    _ => 2,
+                };
+                AssertThat(dials.Count(d => d.Visible)).IsEqual(count);
+                Control focus = (Control)selector.FindChild("Shape", true, false);
+                foreach (var dial in dials.Where(d => d.Visible))
+                {
+                    AssertThat(focus.GetNode(focus.FocusNeighborBottom) == dial).IsTrue();
+                    focus = dial;
+                }
+
+                AssertThat(focus.GetNode(focus.FocusNeighborBottom) is HSlider).IsTrue();
+                AssertThat(toggle.Visible).IsEqual(form is BacterialForm.Mobius or BacterialForm.Helix);
+                if (toggle.Visible)
+                {
+                    toggle.ButtonPressed = true;
+                    AssertThat(current.LeftHanded).IsTrue();
+                }
+
+                foreach (var dial in dials.Where(d => d.Visible))
+                {
+                    int before = commits;
+                    var previous = current;
+                    dial.Value = dial.Value < dial.MaxValue ? dial.Value + dial.Step : dial.Value - dial.Step;
+                    AssertThat(commits).IsEqual(before + 1);
+                    AssertThat(current != previous).IsTrue();
+                    AssertThat(current.VolumeChange).IsEqual(35);
+                }
+
+                foreach (var target in forms)
+                {
+                    var choice = tree.GetNode<UpgradeIconButton>("Graph/" + target);
+                    bool allowed = target != form && original.CanEvolveTo(target);
+                    AssertThat(!choice.Disabled).IsEqual(allowed);
+                }
+            }
+        }
+        finally
+        {
             selector.Free();
         }
     }
 
     [TestCase]
-    public void BacterialFormPickerUsesOpeningFormAndRestoresHiddenControls()
+    public void FormTreePreservesSharedSettingsAndRestoresInheritedDimensions()
     {
         var selector = new BacterialFormSelector();
-        var template = new HSlider { Step = 5 };
+        var original = default(MorphologySettings);
+        var current = original;
         try
         {
-            var original = new MorphologySettings(0, 0, 0, 50, 5, -5);
-            var current = original;
-            selector.Initialize(template, next =>
+            selector.Initialize(new HSlider(), next =>
             {
                 current = next;
-                selector.Refresh(original, current, false, 1);
-            });
-            selector.Refresh(original, current, false, 1);
-            var plate = selector.GetNode<Button>("Families/Plate");
-            var triangle = selector.GetNode<Button>("Variants/Triangle");
-            var pear = selector.GetNode<Button>("Families/Pear");
-            pear.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Pear);
-            AssertThat(selector.Asymmetry.GetParent<Control>().Visible).IsTrue();
-            plate.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Disc);
-            AssertThat(triangle.Disabled).IsTrue();
-            AssertThat(selector.Asymmetry.GetParent<Control>().Visible).IsFalse();
-            AssertThat(selector.Flattening.GetParent<Control>().Visible).IsTrue();
-            AssertThat(selector.Angularity.GetParent<Control>().Visible).IsFalse();
-            triangle.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Disc);
-
-            original = current with { Flattening = 65 };
-            selector.Refresh(original, original, false, 1);
-            triangle.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Triangle);
-            AssertThat(selector.Angularity.GetParent<Control>().Visible).IsTrue();
-            AssertThat(selector.Flattening.Value).IsEqual(65.0);
-            AssertThat(current.RelativeVolume).IsEqual(1.5f);
-            AssertThat(pear.Disabled).IsTrue();
-            selector.Refresh(original, original, false, 1);
-            AssertThat(selector.Angularity.GetParent<Control>().Visible).IsFalse();
-            AssertThat(plate.ButtonPressed).IsTrue();
-
-            original = original.ChangeForm(BacterialForm.Rod);
-            selector.Refresh(original, original, false, 1);
-            var horseshoe = selector.GetNode<Button>("Rods/Horseshoe");
-            var wave = selector.GetNode<Button>("Rods/Wave");
-            var spiral = selector.GetNode<Button>("Rods/Spiral");
-            var filament = selector.GetNode<Button>("Rods/Filament");
-            var helix = selector.GetNode<Button>("Rods/Helix");
-            var handedness = selector.GetNode<CheckButton>("LeftHanded");
-            filament.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Filament);
-            AssertThat(selector.Flexibility.GetParent<Control>().Visible).IsTrue();
-            AssertThat(selector.Undulation.MinValue).IsEqual(0.0);
-            AssertThat(handedness.Visible).IsFalse();
-            wave.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Wave);
-            AssertThat(helix.Disabled).IsTrue();
-            AssertThat(selector.Undulation.GetParent<Control>().Visible).IsFalse();
-            var rod = original;
-            original = current with { QuarterTurns = 9, WaveAmplitude = 60 };
-            selector.Refresh(original, original, false, 1);
-            helix.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Helix);
-            AssertThat(handedness.Visible).IsTrue();
-            handedness.ButtonPressed = true;
-            AssertThat(current.LeftHanded).IsTrue();
+                selector.Refresh(original, current, false);
+            }, _ => { }, _ => (15, true));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(selector);
+            Choose(BacterialForm.Square, BacterialForm.Cube, new MorphologySettings { Angularity = 95 });
+            AssertThat(current.Angularity).IsEqual(95);
+            Choose(BacterialForm.Torus, BacterialForm.Mobius, new MorphologySettings { RingRadius = 75 });
+            AssertThat(current.RingRadius).IsEqual(75);
+            Choose(BacterialForm.Wave, BacterialForm.Helix,
+                new MorphologySettings { QuarterTurns = 9, WaveAmplitude = 60 });
             AssertThat(current.QuarterTurns).IsEqual(9);
             AssertThat(current.WaveAmplitude).IsEqual(60);
-            original = rod;
-            selector.Refresh(original, original, false, 1);
-            wave.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(selector.Amplitude.GetParent<Control>().Visible).IsTrue();
-            AssertThat(selector.Turns.MaxValue).IsEqual(9.0);
-            horseshoe.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Horseshoe);
-            AssertThat(selector.Sweep.GetParent<Control>().Visible).IsTrue();
-            AssertThat(selector.Amplitude.GetParent<Control>().Visible).IsFalse();
-            AssertThat(spiral.Disabled).IsTrue();
-            original = current with { SweepDegrees = 270 };
-            selector.Refresh(original, original, false, 1);
-            spiral.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Spiral);
-            AssertThat(selector.Spacing.GetParent<Control>().Visible).IsTrue();
-            AssertThat(selector.Turns.MaxValue).IsEqual(8.0);
-            AssertThat(wave.Disabled).IsTrue();
-            horseshoe.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.SweepDegrees).IsEqual(270);
-
-            var branch = selector.GetNode<Button>("Families/Branch");
-            var twin = selector.GetNode<Button>("Branches/TwinStalks");
-            var star = selector.GetNode<Button>("Branches/Star");
-            var tree = selector.GetNode<Button>("Branches/Dendritic");
-            original = original.ChangeForm(BacterialForm.Coccus);
-            selector.Refresh(original, original, false, 1);
-            branch.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.SingleStalk);
-            AssertThat(twin.Disabled).IsTrue();
-            AssertThat(selector.ArmLength.GetParent<Control>().Visible).IsTrue();
-            AssertThat(selector.ArmCount.GetParent<Control>().Visible).IsFalse();
-            original = current.ChangeForm(BacterialForm.TwinStalks) with { ArmLength = 85 };
-            selector.Refresh(original, original, false, 1);
-            star.EmitSignal(BaseButton.SignalName.Pressed);
+            Choose(BacterialForm.YFork, BacterialForm.Dendritic,
+                new MorphologySettings { ArmLength = 85, ArmWidth = 65, ForkAngle = 105 });
             AssertThat(current.ArmLength).IsEqual(85);
-            AssertThat(selector.ArmCount.GetParent<Control>().Visible).IsTrue();
-            AssertThat(tree.Disabled).IsTrue();
-            original = current.ChangeForm(BacterialForm.Rod);
-            selector.Refresh(original, original, false, 1);
-            branch.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.YFork);
-            AssertThat(selector.ForkAngle.GetParent<Control>().Visible).IsTrue();
-            AssertThat(selector.ArmCount.GetParent<Control>().Visible).IsFalse();
-            original = current with { ForkAngle = 105 };
-            selector.Refresh(original, original, false, 1);
-            tree.EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(current.Form).IsEqual(BacterialForm.Dendritic);
             AssertThat(current.ForkAngle).IsEqual(105);
-            AssertThat(star.Disabled).IsTrue();
+            Choose(BacterialForm.Horseshoe, BacterialForm.Spiral, new MorphologySettings { SweepDegrees = 270 });
+            var dials = selector.FindChildren("*", "Range", true, false).OfType<OrganelleDial>().ToArray();
+            AssertThat(dials[1].MaxValue).IsEqual(8.0);
+            selector.Refresh(original, current with { VolumeChange = 50 }, false);
+            selector.BuildTree().GetNode<UpgradeIconButton>("Graph/Horseshoe")
+                .EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.SweepDegrees).IsEqual(270);
+            AssertThat(current.VolumeChange).IsEqual(50);
+
+            void Choose(BacterialForm from, BacterialForm to, MorphologySettings settings)
+            {
+                original = settings with { Form = from };
+                selector.Refresh(original, original, false);
+                selector.BuildTree().GetNode<UpgradeIconButton>("Graph/" + to)
+                    .EmitSignal(BaseButton.SignalName.Pressed);
+                AssertThat(current.Form).IsEqual(to);
+            }
         }
         finally
         {
-            template.Free();
+            selector.Free();
+        }
+    }
+
+    [TestCase]
+    public void MorphologyDragKeepsItsOwnSectorAndCommitsOnce()
+    {
+        var selector = new BacterialFormSelector();
+        var rod = default(MorphologySettings).ChangeForm(BacterialForm.Rod);
+        int commits = 0;
+        var preview = rod;
+        var final = rod;
+        try
+        {
+            selector.Initialize(new HSlider(), next =>
+            {
+                ++commits;
+                final = next;
+            }, next =>
+            {
+                preview = next;
+                selector.Refresh(rod, next, false);
+            }, _ => (0, true));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(selector);
+            selector.Refresh(rod, rod, false);
+            var dials = selector.FindChildren("*", "Range", true, false).OfType<OrganelleDial>().ToArray();
+            var centre = dials[0].Size / 2;
+            var left = centre + Vector2.Left * (centre.X - 10);
+            AssertThat(dials.Any(d => d._HasPoint(centre))).IsFalse();
+            AssertThat(dials.Count(d => d._HasPoint(left))).IsEqual(1);
+            for (int i = 0; i < dials.Length; ++i)
+            {
+                var direction = Vector2.Down.Rotated((i + 0.5f) * System.MathF.Tau / dials.Length);
+                var point = centre + direction * (centre.X - 10);
+                AssertThat(dials.Single(d => d._HasPoint(point)) == dials[i]).IsTrue();
+            }
+
+            using var press = new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left,
+                Position = left,
+                Pressed = true,
+            };
+            dials[0]._GuiInput(press);
+            AssertThat(preview.Elongation > rod.Elongation).IsTrue();
+            using var motion = new InputEventMouseMotion
+            {
+                ButtonMask = MouseButtonMask.Left,
+                Position = centre + Vector2.Up * (centre.X - 10),
+            };
+            dials[0]._GuiInput(motion);
+            AssertThat(commits).IsEqual(0);
+            AssertThat(preview.Elongation).IsEqual(100);
+            AssertThat(preview.Taper).IsEqual(0);
+            press.Pressed = false;
+            dials[0]._GuiInput(press);
+            AssertThat(commits).IsEqual(1);
+            AssertThat(final == preview).IsTrue();
+        }
+        finally
+        {
             selector.Free();
         }
     }

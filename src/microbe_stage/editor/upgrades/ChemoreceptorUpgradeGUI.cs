@@ -6,12 +6,9 @@ using Godot;
 /// <summary>
 ///   Upgrade GUI for the chemoreceptor to configure what it detects
 /// </summary>
-public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
+public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOrganelleUpgradeChoices
 {
 #pragma warning disable CA2213
-    [Export]
-    private OptionButton targetTypeSelector = null!;
-
     [Export]
     private OptionButton compoundsSelector = null!;
 
@@ -39,13 +36,13 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
 
     private IReadOnlyList<CompoundDefinition>? shownCompoundChoices;
     private IReadOnlyList<Species>? shownSpeciesChoices;
+    private TargetType target;
 
     /// <inheritdoc/>
     public event Action? OnSettingsChanged;
 
     private enum TargetType
     {
-        // Values here must match what is set in the Godot editor
         Compound = 0,
         Species = 1,
     }
@@ -60,7 +57,19 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
         minimumAmountSlider.MinValue = Constants.CHEMORECEPTOR_AMOUNT_MIN;
         minimumAmountSlider.MaxValue = Constants.CHEMORECEPTOR_AMOUNT_MAX;
 
-        TypeChanged((int)TargetType.Compound);
+        TypeChanged(TargetType.Compound);
+    }
+
+    public IEnumerable<OrganelleUpgradeChoice> GetChoices(OrganelleTemplate organelle)
+    {
+        bool species = organelle.Upgrades?.CustomUpgradeData is ChemoreceptorUpgrades { TargetSpecies: not null };
+        yield return new OrganelleUpgradeChoice(nameof(TargetType.Compound), Localization.Translate("COMPOUNDS"),
+            string.Empty, !species, _ => { }, Select: () => TypeChanged(TargetType.Compound));
+        if (shownSpeciesChoices?.Count > 0)
+        {
+            yield return new OrganelleUpgradeChoice(nameof(TargetType.Species), Localization.Translate("SPECIES"),
+                string.Empty, species, _ => { }, Select: () => TypeChanged(TargetType.Species));
+        }
     }
 
     public void OnStartFor(OrganelleTemplate organelle, GameProperties currentGame, float costMultiplier)
@@ -105,23 +114,27 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
         }
 
         // Force some type/compound/species to be selected
-        if (targetTypeSelector.Selected == -1)
-            targetTypeSelector.Selected = (int)TargetType.Compound;
-        if (compoundsSelector.Selected == -1)
+        if (compoundsSelector.Selected == -1 && compoundsSelector.ItemCount > 0)
             compoundsSelector.Selected = 0;
-        if (speciesSelector.Selected == -1)
+        if (speciesSelector.Selected == -1 && speciesSelector.ItemCount > 0)
             speciesSelector.Selected = 0;
 
         // Only one type of object can be detected
         Compound compoundChoice = Compound.Invalid;
         Species? speciesChoice = null;
 
-        if (targetTypeSelector.Selected == (int)TargetType.Compound)
+        if (target == TargetType.Compound)
         {
+            if (compoundsSelector.Selected < 0)
+                return false;
+
             compoundChoice = shownCompoundChoices[compoundsSelector.Selected].ID;
         }
-        else if (targetTypeSelector.Selected == (int)TargetType.Species)
+        else
         {
+            if (speciesSelector.Selected < 0)
+                return false;
+
             speciesChoice = shownSpeciesChoices[speciesSelector.Selected];
         }
 
@@ -132,7 +145,7 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
 
     public bool IsCurrentStateDefault()
     {
-        if (shownCompoundChoices == null || targetTypeSelector.Selected != (int)TargetType.Compound ||
+        if (shownCompoundChoices == null || target != TargetType.Compound ||
             compoundsSelector.Selected < 0)
         {
             return false;
@@ -154,8 +167,13 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
         OnSettingsChanged?.Invoke();
     }
 
-    public void TypeChanged(int index)
+    private void TypeChanged(TargetType type)
     {
+        if (target == type && shownCompoundChoices != null)
+            return;
+
+        target = type;
+
         // Make either species or compound menu visible
         speciesSelector.Visible = false;
         speciesLabel.Visible = false;
@@ -164,7 +182,7 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
         minimumAmountSlider.Visible = false;
         minimumAmountLabel.Visible = false;
 
-        switch ((TargetType)index)
+        switch (type)
         {
             case TargetType.Compound:
             {
@@ -180,17 +198,11 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
                 speciesLabel.Visible = true;
                 break;
             default:
-                GD.PrintErr("Unknown type to show in chemoreceptor upgrade GUI");
-                break;
+                throw new ArgumentOutOfRangeException(nameof(type));
         }
 
         ApplySelectionColour();
         OnSettingsChanged?.Invoke();
-    }
-
-    public Vector2 GetMinDialogSize()
-    {
-        return new Vector2(400, 320);
     }
 
     private void OnSliderValueChanged(float value)
@@ -213,14 +225,12 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
     {
         if (configuration.TargetCompound != Compound.Invalid)
         {
-            TypeChanged((int)TargetType.Compound);
-            targetTypeSelector.Selected = (int)TargetType.Compound;
+            TypeChanged(TargetType.Compound);
             compoundsSelector.Selected = shownCompoundChoices.FindIndex(c => c.ID == configuration.TargetCompound);
         }
         else if (configuration.TargetSpecies != null)
         {
-            TypeChanged((int)TargetType.Species);
-            targetTypeSelector.Selected = (int)TargetType.Species;
+            TypeChanged(TargetType.Species);
             speciesSelector.Selected = shownSpeciesChoices.FindIndex(c => c == configuration.TargetSpecies);
         }
 
@@ -234,13 +244,13 @@ public partial class ChemoreceptorUpgradeGUI : VBoxContainer, IOrganelleUpgrader
     /// </summary>
     private void ApplySelectionColour()
     {
-        if (targetTypeSelector.Selected == (int)TargetType.Compound && shownCompoundChoices != null
+        if (target == TargetType.Compound && shownCompoundChoices != null
             && compoundsSelector.Selected >= 0)
         {
             colourSelector.Color = shownCompoundChoices[compoundsSelector.Selected].Colour;
         }
 
-        if (targetTypeSelector.Selected == (int)TargetType.Species && shownSpeciesChoices != null
+        if (target == TargetType.Species && shownSpeciesChoices != null
             && speciesSelector.Selected >= 0)
         {
             colourSelector.Color = shownSpeciesChoices[speciesSelector.Selected].SpeciesColour;

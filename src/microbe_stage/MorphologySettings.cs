@@ -2,7 +2,7 @@
 using SharedBase.Archive;
 
 /// <summary>
-///   Variants share a family button in the editor. Store just the selected form. Values are persisted in saves.
+///   Each form is a node in the editor's upgrade tree. Values are persisted in saves.
 /// </summary>
 public enum BacterialForm : byte
 {

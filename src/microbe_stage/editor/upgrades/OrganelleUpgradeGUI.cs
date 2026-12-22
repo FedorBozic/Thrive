@@ -1,346 +1,280 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 /// <summary>
-///   Upgrade GUI that can be opened for organelle. This manages loading custom elements for different organelle types
-///   and provides the base upgrade selection.
+///   All organelle upgrade entry points share one tree. The installed option stays at the root while
+///   the player previews alternatives and adjusts any extra settings. Apply creates a single edit.
 /// </summary>
 public partial class OrganelleUpgradeGUI : Control
 {
-    private readonly Dictionary<string, MicrobePartSelection> generalUpgradeSelectorButtons = new();
-
-#pragma warning disable CA2213
-    [Export]
-    private CustomConfirmationDialog popup = null!;
-
-    [Export]
-    private Container organelleSpecificContent = null!;
-
-    [Export]
-    private ScrollContainer scrollContainer = null!;
-
-    [Export]
-    private Control generalUpgradesContainer = null!;
-
-    [Export]
-    private Container upgradeSelectorButtonsContainer = null!;
-
-    private PackedScene upgradeSelectionButtonScene = null!;
-    private ButtonGroup generalUpgradeButtonGroup = null!;
-
-    private PackedScene upgradeTooltipScene = null!;
+#pragma warning disable CA2213 // Owned controls and the source card
+    private UpgradeTree tree = null!;
+    private CustomRichTextLabel description = null!;
+    private Container settings = null!;
+    private ScrollContainer scroll = null!;
+    private Label title = null!;
+    private Label costLabel = null!;
+    private Button apply = null!;
+    private Control? source;
 #pragma warning restore CA2213
 
     private ICellEditorComponent? storedEditor;
+    private ICellEditorData? editor;
     private IOrganelleUpgrader? upgrader;
     private OrganelleTemplate? openedForOrganelle;
-
-    private bool registeredTooltips;
-    private List<string>? currentlySelectedGeneralUpgrades;
+    private OrganelleUpgradeChoice? selection;
 
     [Signal]
     public delegate void AcceptedEventHandler();
 
-    public override void _Ready()
+    public static bool IsAvailable(OrganelleDefinition definition)
     {
-        upgradeSelectionButtonScene = GD.Load<PackedScene>("res://src/microbe_stage/editor/MicrobePartSelection.tscn");
-        generalUpgradeButtonGroup = new ButtonGroup();
-
-        upgradeTooltipScene = GD.Load<PackedScene>("res://src/microbe_stage/editor/tooltips/SelectionMenuToolTip.tscn");
+        return !string.IsNullOrEmpty(definition.UpgradeGUI) || definition.AvailableUpgrades.Count > 0;
     }
 
-    public void OpenForOrganelle(OrganelleTemplate organelle, string upgraderScene,
-        ICellEditorComponent editorComponent, ICellEditorData editorData,
-        float costMultiplier, GameProperties currentGame)
+    public override void _Ready()
     {
-        // Clear the previous editor to not send cost previews for it while setting up
-        storedEditor?.EndOrganelleUpgradeCostPreview();
-        storedEditor = null;
-
-        openedForOrganelle = organelle;
-
-        // Organelles that have no special upgrades, specify no scene, but they must have general upgrades in that case
-        var availableGeneralUpgrades = organelle.Definition.AvailableUpgrades;
-
-        bool somethingAdded = false;
-
-        if (!string.IsNullOrEmpty(upgraderScene))
+        var inspector = GetNode<PanelContainer>("Inspector");
+        title = inspector.GetNode<Label>("Body/Title");
+        scroll = inspector.GetNode<ScrollContainer>("Body/Scroll");
+        settings = scroll.GetNode<Container>("Content/Settings");
+        costLabel = inspector.GetNode<Label>("Body/Buttons/Cost");
+        apply = inspector.GetNode<Button>("Body/Buttons/Apply");
+        apply.Pressed += OnAccept;
+        inspector.AddThemeStyleboxOverride("panel", new StyleBoxFlat
         {
-            var scene = GD.Load<PackedScene>(upgraderScene);
+            BgColor = new Color("0c2436f5"),
+            BorderColor = new Color("4286a9"),
+            BorderWidthTop = 2,
+            ContentMarginLeft = 18,
+            ContentMarginRight = 18,
+            ContentMarginTop = 16,
+            ContentMarginBottom = 16,
+        });
+        description = new CustomRichTextLabel { FitContent = true, ScrollActive = false };
+        description.AddThemeFontSizeOverride("normal_font_size", 16);
+        var content = settings.GetParent<Container>();
+        content.AddChild(description);
+        content.MoveChild(description, 0);
 
+        RemoveChild(inspector);
+        tree = new UpgradeTree { Name = "UpgradeTree" };
+        AddChild(tree);
+        tree.AttachInspector(inspector);
+        content.MinimumSizeChanged += ResizeInspector;
+        title.MinimumSizeChanged += ResizeInspector;
+        tree.Closed += OnClosed;
+
+        void ResizeInspector()
+        {
+            // The scroll container can shrink even when the contents cannot.
+            tree.SetInspectorHeight(inspector.GetCombinedMinimumSize().Y + content.GetCombinedMinimumSize().Y + 12);
+        }
+    }
+
+    public void OpenForOrganelle(OrganelleTemplate organelle, ICellEditorComponent editorComponent,
+        ICellEditorData editorData, float costMultiplier, GameProperties currentGame, Control? origin)
+    {
+        // Clear the previous editor to avoid sending previews while initializing the custom controls.
+        ClearPreview();
+        source = origin;
+        openedForOrganelle = organelle;
+        var definition = organelle.Definition;
+        Node? instance = null;
+        settings.FreeChildren();
+        if (!string.IsNullOrEmpty(definition.UpgradeGUI))
+        {
+            var scene = GD.Load<PackedScene>(definition.UpgradeGUI);
             if (scene == null)
             {
-                GD.PrintErr($"Failed to load upgrader scene for organelle of type {organelle.Definition.InternalName}");
+                GD.PrintErr($"Failed to load upgrader scene for organelle of type {definition.InternalName}");
                 return;
             }
 
-            var instance = scene.Instantiate();
-            upgrader = (IOrganelleUpgrader)instance;
-            upgrader.OnSettingsChanged += UpdateCostPreview;
-
-            organelleSpecificContent.FreeChildren();
-            organelleSpecificContent.AddChild(instance);
-
-            scrollContainer.CustomMinimumSize = upgrader.GetMinDialogSize();
-
-            somethingAdded = true;
-        }
-        else
-        {
-            organelleSpecificContent.FreeChildren();
-            upgrader = null;
-        }
-
-        upgradeSelectorButtonsContainer.FreeChildren();
-        generalUpgradeSelectorButtons.Clear();
-        ReleaseTooltips();
-
-        if (availableGeneralUpgrades.Count > 0 && !organelle.Definition.UpgraderSkipDefaultControls)
-        {
-            var tooltipGroup = GetTooltipGroup();
-
-            var oldUpgrade = organelle.ModifiableUpgrades ?? new OrganelleUpgrades();
-
-            // Set up the buttons for each of the available upgrades
-            foreach (var availableUpgrade in availableGeneralUpgrades)
+            instance = scene.Instantiate();
+            settings.AddChild(instance);
+            upgrader = instance as IOrganelleUpgrader;
+            if (upgrader != null)
             {
-                var upgrade = availableUpgrade.Value;
-
-                var selectionButton = upgradeSelectionButtonScene.Instantiate<MicrobePartSelection>();
-
-                var newUpgrade = oldUpgrade.Clone();
-                newUpgrade.ModifiableUnlockedFeatures.Clear();
-                newUpgrade.ModifiableUnlockedFeatures.Add(availableUpgrade.Key);
-
-                var data = new OrganelleUpgradeActionData(oldUpgrade, newUpgrade, organelle);
-
-                var cost = editorData.WhatWouldActionsCost([data]);
-
-                selectionButton.Name = availableUpgrade.Key;
-                selectionButton.SelectionGroup = generalUpgradeButtonGroup;
-                selectionButton.PartName = upgrade.Name;
-                selectionButton.MPCost = cost;
-                selectionButton.PartIcon = upgrade.LoadedIcon;
-
-                selectionButton.Connect(MicrobePartSelection.SignalName.OnPartSelected, new Callable(this,
-                    nameof(OnGeneralUpgradeSelected)));
-
-                // Tooltip
-                var tooltip = upgradeTooltipScene.Instantiate<SelectionMenuToolTip>();
-                tooltip.DisplayName = upgrade.Name;
-                tooltip.Description = upgrade.Description;
-                tooltip.MutationPointCost = cost;
-                tooltip.ShowOsmoregulation = false;
-
-                // TODO: add support for flavour text
-                // tooltip.ProcessesDescription = upgrade.Description;
-                // tooltip.Description = ...
-
-                selectionButton.RegisterToolTipForControl(tooltip, false);
-                ToolTipManager.Instance.AddToolTip(tooltip, tooltipGroup);
-                registeredTooltips = true;
-
-                upgradeSelectorButtonsContainer.AddChild(selectionButton);
-                generalUpgradeSelectorButtons[availableUpgrade.Key] = selectionButton;
+                upgrader.OnStartFor(organelle, currentGame, costMultiplier);
+                upgrader.OnSettingsChanged += UpdateCostPreview;
             }
-
-            // Intentionally not using collection expression to avoid temporary memory allocation
-            currentlySelectedGeneralUpgrades = organelle.Upgrades != null ?
-                new List<string>(organelle.Upgrades.UnlockedFeatures) :
-                [];
-
-            UpdateSelectedUpgradeButton();
-
-            generalUpgradesContainer.Visible = true;
-            somethingAdded = true;
-        }
-        else
-        {
-            generalUpgradesContainer.Visible = false;
-            currentlySelectedGeneralUpgrades = null;
         }
 
-        if (!somethingAdded)
+        var choices = GetChoices(organelle, instance);
+        if (choices.Count == 0)
         {
-            GD.PrintErr("Organelle must have at least an upgrader scene or general upgrades, " +
-                $"type: {organelle.Definition.InternalName}");
+            GD.PrintErr($"No upgrade options for {definition.InternalName}");
             return;
         }
 
-        popup.PopupCenteredShrink();
-
-        scrollContainer.ScrollVertical = 0;
-        upgrader?.OnStartFor(organelle, currentGame, costMultiplier);
+        editor = editorData;
         storedEditor = editorComponent;
+        var root = choices.FirstOrDefault(choice => choice.Installed) ?? choices[0];
+        var byId = choices.ToDictionary(choice => choice.Id);
 
-        UpdateCostPreview();
+        // AvailableUpgrades lists mutually exclusive alternatives. Every option is a direct
+        // change from the installed one, including returning to the default.
+        tree.Populate(definition.NameWithoutSpecialCharacters, Localization.Translate("ORGANELLE_UPGRADE_HINT"),
+            root.Id, byId.Keys.ToList(), (from, _) => from == root.Id, id => Describe(byId[id]),
+            id => Select(byId[id]));
+        Select(root);
+        tree.OpenFrom(source);
     }
 
-    protected override void Dispose(bool disposing)
+    private static List<OrganelleUpgradeChoice> GetChoices(OrganelleTemplate organelle, Node? custom)
     {
-        if (disposing)
+        var definition = organelle.Definition;
+        if (custom is IOrganelleUpgradeChoices provider)
+            return provider.GetChoices(organelle).ToList();
+
+        if (definition.AvailableUpgrades.Count > 0 && !definition.UpgraderSkipDefaultControls)
+            return OrganelleUpgradeChoice.Features(organelle).ToList();
+
+        // Continuous upgrades such as flagellum length use one node and the original controls.
+        if (custom is IOrganelleUpgrader)
         {
-            ReleaseTooltips();
+            return
+            [
+                new OrganelleUpgradeChoice(definition.InternalName, definition.NameWithoutSpecialCharacters,
+                    string.Empty, true, _ => { }),
+            ];
         }
 
-        base.Dispose(disposing);
+        return [];
     }
 
-    private void OnGeneralUpgradeSelected(string upgradeName)
+    private static string Price(double cost)
     {
-        GUICommon.Instance.PlayButtonPressSound();
+        return Localization.Translate("MP_COST").FormatSafe((-cost).ToString("+0.##;-0.##;0"));
+    }
 
-        // Remove all options that are not selected
-        currentlySelectedGeneralUpgrades = currentlySelectedGeneralUpgrades!.Where(u => u == upgradeName).ToList();
+    private UpgradeTree.Option Describe(OrganelleUpgradeChoice choice)
+    {
+        var organelle = openedForOrganelle!;
+        var preview = organelle.Clone();
+        preview.ModifiableUpgrades ??= new OrganelleUpgrades();
+        choice.Configure(preview.ModifiableUpgrades);
+        var texture = choice.Icon ?? organelle.Definition.LoadedIcon;
+        var tint = choice.Icon == null || choice.Icon == organelle.Definition.LoadedIcon ?
+            Photosynthesis.SystemColour(preview).Lightened(0.15f) : Colors.White;
+        double cost = 0;
+        if (!choice.Installed && TryCreateUpgradeAction(choice, out var action) && action != null)
+            cost = editor!.WhatWouldActionsCost([action]);
 
-        // Add the new upgrade to the list to be selected (except if it is the special none value)
-        if (upgradeName != Constants.ORGANELLE_UPGRADE_SPECIAL_NONE)
-            currentlySelectedGeneralUpgrades.Add(upgradeName);
+        bool affordable = editor!.CheckEnoughMPForAction(cost, false);
+        var caption = choice.Installed ? Localization.Translate("ORGANELLE_UPGRADE_INSTALLED") :
+            editor.FreeBuilding || cost == 0 ? null : Price(cost);
+        var tooltip = affordable ? choice.Name : Localization.Translate("NOT_ENOUGH_MUTATION_POINTS");
+        return new UpgradeTree.Option(choice.Name, DrawIcon, affordable, choice.Installed, caption, tooltip);
 
-        UpdateSelectedUpgradeButton();
+        void DrawIcon(CanvasItem canvas, Vector2 centre, float radius, Color colour)
+        {
+            if (texture == null)
+                return;
+
+            var size = texture.GetSize();
+            size *= radius * 2 / Math.Max(size.X, size.Y);
+            canvas.DrawTextureRect(texture, new Rect2(centre - size / 2, size), false, tint);
+        }
+    }
+
+    private void Select(OrganelleUpgradeChoice choice)
+    {
+        selection = choice;
+        title.Text = choice.Name;
+        description.Visible = !string.IsNullOrEmpty(choice.Description);
+        description.ExtendedBbcode = choice.Description;
+        scroll.ScrollVertical = 0;
+        choice.Select?.Invoke();
         UpdateCostPreview();
     }
 
     private void OnAccept()
     {
-        if (storedEditor == null || openedForOrganelle == null)
+        if (storedEditor == null || selection == null || apply.Disabled ||
+            !TryCreateUpgradeAction(selection, out var action) || action == null)
         {
-            GD.PrintErr("Can't apply organelle upgrades as this upgrade GUI was not opened properly");
             return;
         }
 
         GUICommon.Instance.PlayButtonPressSound();
 
-        if (!TryCreateUpgradeAction(out var action))
-        {
-            GD.Print("Upgrader can't apply changes, not closing upgrade GUI");
-            return;
-        }
-
-        // The preview must not be included in the cost calculations once the real action is applied
+        // The preview must not be included in the cost calculations once the real action is applied.
         storedEditor.EndOrganelleUpgradeCostPreview();
-
-        // Only create an action and apply changes if changes were actually made
-        if (action != null && !storedEditor.ApplyOrganelleUpgrade(action))
+        if (!storedEditor.ApplyOrganelleUpgrade(action))
         {
-            GD.Print("Can't apply organelle upgrade action");
+            UpdateCostPreview();
             return;
         }
 
+        tree.Close();
         EmitSignal(SignalName.Accepted);
     }
 
     /// <summary>
-    ///   Creates the upgrade action matching the current GUI state
+    ///   Clone the installed state so changing a variant retains expression, yield and unrelated features.
+    ///   No history action is needed for an unchanged implicit default.
     /// </summary>
-    /// <param name="action">
-    ///   The created action, null if there is nothing to change compared to the current organelle state
-    /// </param>
-    /// <returns>False if the current settings can't be applied</returns>
-    private bool TryCreateUpgradeAction(out OrganelleUpgradeActionData? action)
+    private bool TryCreateUpgradeAction(OrganelleUpgradeChoice choice, out OrganelleUpgradeActionData? action)
     {
         action = null;
-
         if (storedEditor == null || openedForOrganelle == null)
             return false;
 
-        // Use the existing data as the old data or create new data if the organelle didn't have upgrades data yet
         var oldUpgrades = openedForOrganelle.ModifiableUpgrades ?? new OrganelleUpgrades();
-        var newUpgrades = oldUpgrades.Clone();
-
-        if (currentlySelectedGeneralUpgrades != null)
-        {
-            // Apply the general upgrades. A copy is used so that the action doesn't share the list with this GUI.
-            newUpgrades.ModifiableUnlockedFeatures = new List<string>(currentlySelectedGeneralUpgrades);
-        }
-
-        if (upgrader != null)
-        {
-            if (!upgrader.ApplyChanges(storedEditor, newUpgrades))
-                return false;
-        }
-
-        // If there was no previous upgrade, we want to skip creating an upgrade if the GUI was left in the default
-        // state (i.e. the user didn't actually change anything).
-        // So this check prevents creating an action if the current state is the default state.
-        if (openedForOrganelle.ModifiableUpgrades == null && newUpgrades.UnlockedFeatures.Count < 1 &&
-            (upgrader == null || upgrader.IsCurrentStateDefault()))
+        if (choice.Installed && (upgrader == null ||
+                (oldUpgrades.CustomUpgradeData == null && upgrader.IsCurrentStateDefault())))
         {
             return true;
         }
 
-        // Only create an action if changes were actually made
-        if (!newUpgrades.Equals(oldUpgrades))
-            action = new OrganelleUpgradeActionData(oldUpgrades, newUpgrades, openedForOrganelle);
+        var candidate = oldUpgrades.Clone();
+        choice.Configure(candidate);
+        if (upgrader != null && !upgrader.ApplyChanges(storedEditor, candidate))
+            return false;
+
+        if (!candidate.Equals(oldUpgrades))
+            action = new OrganelleUpgradeActionData(oldUpgrades, candidate, openedForOrganelle);
 
         return true;
     }
 
-    /// <summary>
-    ///   Shows the cost of the currently selected upgrades in the editor's MP bar
-    /// </summary>
     private void UpdateCostPreview()
     {
-        if (storedEditor == null || openedForOrganelle == null)
+        if (storedEditor == null || editor == null || selection == null)
             return;
 
-        // Failure to create the action just means no cost can be shown (usually due to invalid settings that are
-        // currenly picked by the player)
-        TryCreateUpgradeAction(out var action);
-
+        bool valid = TryCreateUpgradeAction(selection, out var action);
         storedEditor.ShowOrganelleUpgradeCostPreview(action);
+        var cost = action == null ? 0 : editor.WhatWouldActionsCost([action]);
+        bool affordable = editor.CheckEnoughMPForAction(cost, false);
+        apply.Disabled = !valid || action == null || !affordable;
+        costLabel.Text = editor.FreeBuilding ? Localization.Translate("INFINITE_MP") : Price(cost);
+        costLabel.Modulate = affordable ? new Color("91ddff") : new Color("ff948d");
     }
 
-    /// <summary>
-    ///   Called whenever the popup is hidden, also after accepting
-    /// </summary>
-    private void OnCancel()
+    private void ClearPreview()
     {
-        GUICommon.Instance.PlayButtonPressSound();
-
         storedEditor?.EndOrganelleUpgradeCostPreview();
+        if (upgrader != null)
+            upgrader.OnSettingsChanged -= UpdateCostPreview;
+
+        storedEditor = null;
+        editor = null;
+        openedForOrganelle = null;
+        selection = null;
+        upgrader = null;
     }
 
-    private void UpdateSelectedUpgradeButton()
+    private void OnClosed()
     {
-        bool selectedAButton = false;
-        MicrobePartSelection? defaultOption = null;
+        ClearPreview();
+        if (source != null && IsInstanceValid(source) && !source.IsQueuedForDeletion() && source.IsVisibleInTree())
+            source.GrabFocus();
 
-        foreach (var selectorButton in generalUpgradeSelectorButtons)
-        {
-            // Select the upgrade button that is currently in the organelle data
-            if (currentlySelectedGeneralUpgrades!.Contains(selectorButton.Key))
-            {
-                selectorButton.Value.Selected = true;
-                selectedAButton = true;
-            }
-            else
-            {
-                selectorButton.Value.Selected = false;
-            }
-
-            if (selectorButton.Key == Constants.ORGANELLE_UPGRADE_SPECIAL_NONE)
-                defaultOption = selectorButton.Value;
-        }
-
-        // Select the default button if nothing else is selected
-        if (!selectedAButton && defaultOption != null)
-        {
-            defaultOption.Selected = true;
-        }
-    }
-
-    private void ReleaseTooltips()
-    {
-        if (registeredTooltips)
-            ToolTipManager.Instance.ClearToolTips(GetTooltipGroup());
-
-        registeredTooltips = false;
-    }
-
-    private string GetTooltipGroup()
-    {
-        return $"organelleUpgradeGUI_{GetInstanceId()}";
+        source = null;
     }
 }

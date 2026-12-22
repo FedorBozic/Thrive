@@ -1,5 +1,5 @@
 ﻿using System;
-using Godot;
+using System.Collections.Generic;
 
 public interface IOrganelleUpgrader
 {
@@ -32,6 +32,12 @@ public interface IOrganelleUpgrader
     ///   </para>
     /// </remarks>
     public bool IsCurrentStateDefault();
+}
 
-    public Vector2 GetMinDialogSize();
+/// <summary>
+///   An upgrader scene can derive its alternatives from simulation data in place of the standard features.
+/// </summary>
+public interface IOrganelleUpgradeChoices
+{
+    public IEnumerable<OrganelleUpgradeChoice> GetChoices(OrganelleTemplate organelle);
 }

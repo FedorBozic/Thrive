@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: monkey <monkeygorun@gmail.com>\n"
 "Language-Team: Thai <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/th/>\n"
@@ -5430,6 +5430,10 @@ msgstr ""
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "ยังเปลี่ยน"
+
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5450,7 +5454,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "ยังเปลี่ยน"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "ยังเปลี่ยน"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -5495,54 +5499,6 @@ msgstr "ยังเปลี่ยน"
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "ยังเปลี่ยน"
 
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "ยังเปลี่ยน"
-
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "ยังเปลี่ยน"
-
 #, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "ยังเปลี่ยน"
@@ -5569,9 +5525,6 @@ msgstr "ยังเปลี่ยน"
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
 
-msgid "MORPHOLOGY_PLATE"
-msgstr ""
-
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
@@ -5582,15 +5535,8 @@ msgstr "ยังเปลี่ยน"
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr ""
-
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "ยังเปลี่ยน"
 
 msgid "MORPHOLOGY_SPIRAL"
@@ -5611,6 +5557,10 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_TORUS"
+msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
 msgstr "ยังเปลี่ยน"
 
 msgid "MORPHOLOGY_TRIANGLE"
@@ -5634,30 +5584,6 @@ msgstr "ยังเปลี่ยน"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "ยังเปลี่ยน"
-
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "ยังเปลี่ยน"
 
 msgid "MORPHOLOGY_WAVE"
@@ -6330,6 +6256,14 @@ msgstr "สัตว์นักล่า"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "แทงเซลล์อื่นด้วยสิ่งนี้"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "เอาออร์แกเนลล์ออก"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "เอาออร์แกเนลล์ออก"
 
 msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
@@ -7561,10 +7495,6 @@ msgstr "ปิดตัวเลือกไหม"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr ""
 
-#, fuzzy
-msgid "SELECT_ENZYME"
-msgstr "ปิดตัวเลือกไหม"
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr ""
 
@@ -7584,10 +7514,6 @@ msgstr ""
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr ""
-
-#, fuzzy
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "ปิดตัวเลือกไหม"
 
 msgid "SEPTEMBER"
 msgstr ""
@@ -8297,10 +8223,6 @@ msgid "TAKE_SCREENSHOT"
 msgstr "จับภาพหน้าจอ"
 
 #, fuzzy
-msgid "TARGET_TYPE_COLON"
-msgstr "ก่อนหน้า:"
-
-#, fuzzy
 msgid "TASTE_THE_SUN"
 msgstr "บันทึกและดำเนินการต่อ"
 
@@ -8804,10 +8726,6 @@ msgid "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
 msgstr "{0} ประชากรเปลี่ยนแปลงโดย {1} เนื่องจาก: {2}"
 
 #, fuzzy
-msgid "TOXIN_TYPE_COLON"
-msgstr "การจัดเก็บ"
-
-#, fuzzy
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr "{0} ประชากรเปลี่ยนแปลงโดย {1} เนื่องจาก: {2}"
 
@@ -9293,9 +9211,6 @@ msgstr ""
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "ภายในที่เหนอะหนะของเซลล์ ไซโทพลาสซึมเป็นส่วนผสมพื้นฐานของไอออนโปรตีนและสารอื่น ๆ ที่ละลายในน้ำที่เติมภายในเซลล์ หนึ่งในฟังก์ชั่นที่ทำคือไกลโคไลซิสการเปลี่ยนกลูโคสเป็นพลังงาน ATP สำหรับเซลล์ที่ขาดออร์แกเนลล์เพื่อให้มีการเผาผลาญขั้นสูงมากขึ้นนี่คือสิ่งที่พวกเขาต้องพึ่งพาเพื่อเป็นพลังงาน นอกจากนี้ยังใช้เพื่อเก็บโมเลกุลในเซลล์และเพื่อขยายขนาดของเซลล์"
 
-msgid "UPGRADE_COST"
-msgstr ""
-
 #, fuzzy
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "ภายในที่เหนอะหนะของเซลล์ ไซโทพลาสซึมเป็นส่วนผสมพื้นฐานของไอออนโปรตีนและสารอื่น ๆ ที่ละลายในน้ำที่เติมภายในเซลล์ หนึ่งในฟังก์ชั่นที่ทำคือไกลโคไลซิสการเปลี่ยนกลูโคสเป็นพลังงาน ATP สำหรับเซลล์ที่ขาดออร์แกเนลล์เพื่อให้มีการเผาผลาญขั้นสูงมากขึ้นนี่คือสิ่งที่พวกเขาต้องพึ่งพาเพื่อเป็นพลังงาน นอกจากนี้ยังใช้เพื่อเก็บโมเลกุลในเซลล์และเพื่อขยายขนาดของเซลล์"
@@ -9393,9 +9308,6 @@ msgstr "แวคิวโอล"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "แวคิวโอลเป็นออร์แกเนลล์เยื่อภายในที่ใช้สำหรับเก็บในเซลล์ ประกอบด้วยถุงหลายอันโครงสร้างของเยื่อขนาดเล็กที่ใช้กันอย่างแพร่หลายในเซลล์เพื่อการจัดเก็บที่หลอมรวมเข้าด้วยกัน เต็มไปด้วยน้ำซึ่งใช้บรรจุโมเลกุลเอนไซม์ของแข็งและสารอื่น ๆ รูปร่างของพวกมันเป็นของเหลวและอาจแตกต่างกันไประหว่างเซลล์"
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr ""
 
 #, fuzzy
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
@@ -11613,6 +11525,74 @@ msgstr "ซูมเข้า"
 
 msgid "ZOOM_OUT"
 msgstr "ซูมออก"
+
+#, fuzzy
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "ปิดตัวเลือกไหม"
+
+#, fuzzy
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "ปิดตัวเลือกไหม"
+
+#, fuzzy
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "ก่อนหน้า:"
+
+#, fuzzy
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "การจัดเก็บ"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "ยังเปลี่ยน"
 
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: doomlightning <tamirt500@gmail.com>\n"
 "Language-Team: Hebrew <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/he/>\n"
@@ -5436,6 +5436,10 @@ msgstr "הראה עוד מידע"
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "גם הפך ל"
+
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5456,7 +5460,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "גם הפך ל"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -5501,54 +5505,6 @@ msgstr "גם הפך ל"
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "גם הפך ל"
 
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "גם הפך ל"
-
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "גם הפך ל"
-
 #, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "גם הפך ל"
@@ -5575,9 +5531,6 @@ msgstr "גם הפך ל"
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
 
-msgid "MORPHOLOGY_PLATE"
-msgstr ""
-
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
@@ -5588,15 +5541,8 @@ msgstr "גם הפך ל"
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr ""
-
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_SPIRAL"
@@ -5617,6 +5563,10 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_TORUS"
+msgstr "גם הפך ל"
+
+#, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
 msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_TRIANGLE"
@@ -5640,30 +5590,6 @@ msgstr "גם הפך ל"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "גם הפך ל"
-
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_WAVE"
@@ -6346,6 +6272,14 @@ msgstr ""
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(מתחיל עם ענן גלוקוז חופשי קרוב בכל דור)"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "סטטיסטיקת האורגניזם"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "סטטיסטיקת האורגניזם"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7587,9 +7521,6 @@ msgstr "בחר אזור להצגת פרטים כאן"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "בחר סוג תא בשביל לערוך אותו בתגית העורך"
 
-msgid "SELECT_ENZYME"
-msgstr "בחר אנזים:"
-
 #, fuzzy
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "Thrive הופעל במצב בטוח"
@@ -7609,10 +7540,6 @@ msgstr ""
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "בחר סוג רקמה בשביל לערוך אותו כאן מהתג"
-
-#, fuzzy
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "נבחרו:"
 
 msgid "SEPTEMBER"
 msgstr "ספטמבר"
@@ -8310,10 +8237,6 @@ msgid "TAKE_SCREENSHOT"
 msgstr "צלם מסך"
 
 #, fuzzy
-msgid "TARGET_TYPE_COLON"
-msgstr "סוג:"
-
-#, fuzzy
 msgid "TASTE_THE_SUN"
 msgstr "נושאים נוכחים:"
 
@@ -8830,10 +8753,6 @@ msgstr ""
 "והם לרוב נוטים להילחם בטורפים כשהם מותקפים.\n"
 "מיקרובים שלווים לא יתקפו אחרים למרחקים\n"
 "ופחות נוטים להשתמש ברעלנים כנגד טורפים."
-
-#, fuzzy
-msgid "TOXIN_TYPE_COLON"
-msgstr "סוג:"
 
 #, fuzzy
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
@@ -9422,10 +9341,6 @@ msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "ריסונים דומים לשוטונים אבל במקום שהם מספקים דחף לכיוון מסוים הם עוזרים לתא להסתובב ולפנות."
 
 #, fuzzy
-msgid "UPGRADE_COST"
-msgstr "{0} נקמ\"ו"
-
-#, fuzzy
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "ליפאז מאפשרים לתא לפרק את רוב סוגי הממברנות. התא שלך כבר מייצר את האנזים הזה ללא הליזוזום, אבל על ידי בחירה בסוג זה מאפשר לך להגביר את יעילותו."
 
@@ -9521,9 +9436,6 @@ msgstr "חלולית"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "החלולית היא אברון קרום פנימי המשמש לאחסון בתא. הם מורכבים מכמה שלפוחיות, מבנים קרומים קטנים יותר שנמצאים בשימוש נרחב בתאים לאחסון, שהתמזגו יחד. היא מלאה במים המסוגלים להכיל מולקולות, אנזימים, מוצקים וחומרים אחרים. צורתם נוזלית ויכולה להשתנות בין התאים."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr ""
 
 #, fuzzy
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
@@ -11793,6 +11705,77 @@ msgstr "להתמקד"
 
 msgid "ZOOM_OUT"
 msgstr "זום החוצה"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "בחר אנזים:"
+
+#, fuzzy
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "נבחרו:"
+
+#, fuzzy
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "סוג:"
+
+#, fuzzy
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "סוג:"
+
+#, fuzzy
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} נקמ\"ו"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "גם הפך ל"
 
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"

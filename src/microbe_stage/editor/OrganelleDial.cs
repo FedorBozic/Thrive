@@ -3,8 +3,8 @@ using System.Globalization;
 using Godot;
 
 /// <summary>
-///   A complete dial, or one independent half. Each half owns its focus and the mouse capture
-///   for a drag, even when the pointer crosses to the opposite side.
+///   A complete dial, one independent half, or a sector around a central button.
+///   Each owns its focus and mouse capture, even when dragging across another sector.
 /// </summary>
 public partial class OrganelleDial : Godot.Range
 {
@@ -22,6 +22,8 @@ public partial class OrganelleDial : Godot.Range
     private float progress;
     private double startValue;
     private float lastAngle;
+    private int sectorCount;
+    private int sector;
 
     public event Action? DragStarted;
     public event Action<bool>? DragEnded;
@@ -35,14 +37,19 @@ public partial class OrganelleDial : Godot.Range
 
     private bool Hovered { get; set; }
     private float Target => Hovered || Dragging || HasFocus(true) ? 1 : 0;
-    private bool Split => GetParent().GetChildCount() == 2;
+    private bool Split => sectorCount == 0 && GetParent().GetChildCount() == 2;
     private bool Left => Split && GetIndex() == 0;
-    private Vector2 Centre => new(Split && !Left ? 0 : Diameter / 2, Diameter / 2);
+    private Vector2 Centre => sectorCount > 0 ? Size / 2 :
+        new Vector2(Split && !Left ? 0 : Diameter / 2, Diameter / 2);
+    private float TrackRadius => sectorCount > 0 ? Size.X / 2 - 10 : Radius;
+    private float SectorAngle => MathF.Tau / sectorCount;
 
     public override void _Ready()
     {
         SetProcess(false);
-        CustomMinimumSize = new Vector2(Split ? Diameter / 2 : Diameter, Diameter);
+        if (sectorCount == 0)
+            CustomMinimumSize = new Vector2(Split ? Diameter / 2 : Diameter, Diameter);
+
         FocusMode = FocusModeEnum.All;
         MouseDefaultCursorShape = CursorShape.PointingHand;
         MouseEntered += () =>
@@ -87,41 +94,70 @@ public partial class OrganelleDial : Godot.Range
             FinishDrag();
     }
 
+    /// <summary>
+    ///   Stack the controls over the same square. Leave the centre free for the icon button.
+    /// </summary>
+    public void SetSector(int index, int count)
+    {
+        sector = index;
+        sectorCount = count;
+        QueueRedraw();
+    }
+
+    public override bool _HasPoint(Vector2 point)
+    {
+        if (sectorCount == 0)
+            return new Rect2(Vector2.Zero, Size).HasPoint(point);
+
+        var offset = point - Centre;
+        return MathF.Abs(offset.Length() - TrackRadius) <= 10 && SectorPosition(offset) < SectorAngle;
+    }
+
     public override void _Draw()
     {
         float highlight = Highlight;
         var colour = Colour;
         var centre = Centre;
+        float radius = TrackRadius;
         float start = MathF.PI / 2 + (Split && !Left ? -Gap : Gap);
         float sweep = (Split ? MathF.PI : MathF.Tau) - 2 * Gap;
+        if (sectorCount > 0)
+        {
+            start += sector * SectorAngle;
+            sweep = SectorAngle - 2 * Gap;
+        }
+
         if (Split && !Left)
             sweep = -sweep;
 
         float end = start + sweep * (float)Ratio;
 
-        // Both halves share the continuous outer guide and track.
-        if (!Split || Left)
-            EditorReadoutStyle.DrawRingTrack(this, centre, Radius);
+        // Draw the shared guide only once, behind all the segments.
+        if ((!Split || Left) && sector == 0)
+            EditorReadoutStyle.DrawRingTrack(this, centre, radius);
 
         if (Ratio < 1)
         {
-            EditorReadoutStyle.DrawRingSegment(this, centre, Radius, end, start + sweep,
-                EditorReadoutStyle.UnusedCapacity, 0);
+            EditorReadoutStyle.DrawRingSegment(this, centre, radius, end, start + sweep,
+                sectorCount > 0 ? colour.Darkened(0.62f) : EditorReadoutStyle.UnusedCapacity, 0);
         }
 
         if (Ratio > 0)
-            EditorReadoutStyle.DrawRingSegment(this, centre, Radius, start, end, colour, highlight);
+            EditorReadoutStyle.DrawRingSegment(this, centre, radius, start, end, colour, highlight);
 
-        var handle = centre + Vector2.FromAngle(end) * Radius;
+        var handle = centre + Vector2.FromAngle(end) * radius;
         DrawCircle(handle, 7 + highlight, new Color("071c2a"), true, -1, true);
         DrawCircle(handle, 5 + highlight, colour, true, -1, true);
         DrawCircle(handle, 2.5f, Colors.White, true, -1, true);
-        var origin = new Vector2(Left ? -16 : Size.X - 5, Size.Y - 5);
-        DrawString(digits, origin, Value.ToString("0", CultureInfo.CurrentCulture),
-            HorizontalAlignment.Center, 22, 13, colour.Lightened(0.2f + 0.3f * highlight));
+        if (sectorCount == 0)
+        {
+            var origin = new Vector2(Left ? -16 : Size.X - 5, Size.Y - 5);
+            DrawString(digits, origin, Value.ToString("0", CultureInfo.CurrentCulture),
+                HorizontalAlignment.Center, 22, 13, colour.Lightened(0.2f + 0.3f * highlight));
+        }
 
         if (HasFocus(true))
-            DrawArc(centre, Radius + 8, start, start + sweep, 96, Colors.White, 1, true);
+            DrawArc(centre, radius + 8, start, start + sweep, 96, Colors.White, 1, true);
     }
 
     public override void _GuiInput(InputEvent input)
@@ -175,13 +211,29 @@ public partial class OrganelleDial : Godot.Range
         QueueRedraw();
     }
 
+    private float SectorPosition(Vector2 offset)
+    {
+        float angle = (Vector2.Down.AngleTo(offset) - sector * SectorAngle) % MathF.Tau;
+        return angle < 0 ? angle + MathF.Tau : angle;
+    }
+
     private void Adjust(Vector2 point)
     {
         var offset = point - Centre;
-        if (offset.Length() < Radius / 2)
+        if (offset.Length() < TrackRadius / 2)
             return;
 
         float angle = Vector2.Down.AngleTo(offset);
+        if (sectorCount > 1)
+        {
+            angle = SectorPosition(offset);
+            if (angle > (MathF.Tau + SectorAngle) / 2)
+                angle = 0;
+
+            Ratio = Math.Clamp((angle - Gap) / (SectorAngle - 2 * Gap), 0, 1);
+            return;
+        }
+
         if (Split)
         {
             // Clamp to the nearest endpoint if dragged across the dividing line.

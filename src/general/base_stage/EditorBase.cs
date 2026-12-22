@@ -592,7 +592,7 @@ public partial class EditorBase<TAction, TStage> : NodeWithInput, IEditor, ILoad
         throw new GodotAbstractMethodNotOverriddenException();
     }
 
-    public bool CheckEnoughMPForAction(double cost)
+    public bool CheckEnoughMPForAction(double cost, bool notify = true)
     {
         // Freebuilding check is here because in freebuild we are allowed to make edits that consume more than the max.
         // MP in a single go, and those wouldn't work without this freebuilding check here.
@@ -602,8 +602,10 @@ public partial class EditorBase<TAction, TStage> : NodeWithInput, IEditor, ILoad
         if ((MutationPoints < cost + Constants.ALLOWED_MP_OVERSHOOT ||
                 (MutationPoints < cost && cost < Constants.SMALL_MP_COST)) && !FreeBuilding)
         {
-            // Flash the MP bar and play sound
-            OnInsufficientMP();
+            // Only actual attempts should flash the MP bar and play sound. Menus also query prices.
+            if (notify)
+                OnInsufficientMP();
+
             return false;
         }
 

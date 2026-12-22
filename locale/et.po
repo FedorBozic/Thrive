@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Anelle Lisetter Viktoria Rodin <lisete.rodin@gmail.com>\n"
 "Language-Team: Estonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/et/>\n"
@@ -5603,6 +5603,10 @@ msgstr "Näita rohkem teavet"
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "osmoregulatsioon"
+
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5619,8 +5623,9 @@ msgstr ""
 msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "osmoregulatsioon"
 
-msgid "MORPHOLOGY_BRANCH"
-msgstr ""
+#, fuzzy
+msgid "MORPHOLOGY_CHOOSE_FORM"
+msgstr "osmoregulatsioon"
 
 msgid "MORPHOLOGY_COCCUS"
 msgstr ""
@@ -5659,47 +5664,6 @@ msgstr ""
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr ""
 
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "osmoregulatsioon"
-
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "osmoregulatsioon"
-
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr ""
-
 msgid "MORPHOLOGY_HELIX"
 msgstr ""
 
@@ -5723,9 +5687,6 @@ msgstr "osmoregulatsioon"
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
 
-msgid "MORPHOLOGY_PLATE"
-msgstr ""
-
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
@@ -5736,15 +5697,8 @@ msgstr "osmoregulatsioon"
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr ""
-
 msgid "MORPHOLOGY_SINGLE_STALK"
 msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
-msgstr "osmoregulatsioon"
 
 msgid "MORPHOLOGY_SPIRAL"
 msgstr ""
@@ -5765,6 +5719,10 @@ msgstr ""
 msgid "MORPHOLOGY_TORUS"
 msgstr "osmoregulatsioon"
 
+#, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "osmoregulatsioon"
+
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
@@ -5782,29 +5740,6 @@ msgid "MORPHOLOGY_UNDULATION"
 msgstr "osmoregulatsioon"
 
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "osmoregulatsioon"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "osmoregulatsioon"
-
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr ""
 
 msgid "MORPHOLOGY_WAVE"
@@ -6515,6 +6450,14 @@ msgstr ""
 "Keskendunud mikroobid otsivad tükke või saaki suuremate vahemaade tagant\n"
 "ja võib olla tükkide osas palju ambitsioonikam.\n"
 "Reageerivad mikroobid lülituvad varem uutele sihtmärkidele."
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "Organismi statistika"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "Organismi statistika"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7792,10 +7735,6 @@ msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "Valige redigeerija vahekaardil lahtri tüüp, mida siin redigeerida"
 
 #, fuzzy
-msgid "SELECT_ENZYME"
-msgstr "Valitud mod:"
-
-#, fuzzy
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "Eemaldage kohalikud andmed"
 
@@ -7815,10 +7754,6 @@ msgstr ""
 #, fuzzy
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "Valige redigeerija vahekaardil lahtri tüüp, mida siin redigeerida"
-
-#, fuzzy
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "Valitud:"
 
 msgid "SEPTEMBER"
 msgstr "september"
@@ -8542,10 +8477,6 @@ msgid "TAKE_SCREENSHOT"
 msgstr "Tehke ekraanipilt"
 
 #, fuzzy
-msgid "TARGET_TYPE_COLON"
-msgstr "Tüüp:"
-
-#, fuzzy
 msgid "TASTE_THE_SUN"
 msgstr "Praegused lõimed:"
 
@@ -9041,10 +8972,6 @@ msgstr ""
 "ja nad võitlevad rünnaku korral tõenäolisemalt kiskjatega.\n"
 "Rahumeelsed mikroobid ei haara teisi kaugemal\n"
 "ja kasutavad vähem tõenäoliselt toksiine röövloomade vastu."
-
-#, fuzzy
-msgid "TOXIN_TYPE_COLON"
-msgstr "Tüüp:"
 
 #, fuzzy
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
@@ -9625,10 +9552,6 @@ msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "Raku kleepuv sisemus. Tsütoplasma on põhiline segu ioonidest, valkudest ja muudest vees lahustunud ainetest, mis täidavad raku sisemuse. Üks selle ülesandeid on glükolüüs, glükoosi muundamine ATP energiaks. Et rakkudel, millel puuduvad organellid, on arenenum ainevahetus, loodavad nad energiat just sellele. Seda kasutatakse ka molekulide säilitamiseks rakus ja raku suuruse suurendamiseks."
 
 #, fuzzy
-msgid "UPGRADE_COST"
-msgstr "{0} mp"
-
-#, fuzzy
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "Raku kleepuv sisemus. Tsütoplasma on põhiline segu ioonidest, valkudest ja muudest vees lahustunud ainetest, mis täidavad raku sisemuse. Üks selle ülesandeid on glükolüüs, glükoosi muundamine ATP energiaks. Et rakkudel, millel puuduvad organellid, on arenenum ainevahetus, loodavad nad energiat just sellele. Seda kasutatakse ka molekulide säilitamiseks rakus ja raku suuruse suurendamiseks."
 
@@ -9725,9 +9648,6 @@ msgstr "Vacuool"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "Vakuool on sisemine membraanne organell, mida kasutatakse rakus säilitamiseks. Need koosnevad mitmest vesiikulist, väiksematest membraanistruktuuridest, mida kasutatakse laialdaselt säilitamiseks rakkudes ja mis on kokku sulanud. See on täidetud veega, mida kasutatakse molekulide, ensüümide, tahkete ainete ja muude ainete sisaldamiseks. Nende kuju on vedel ja võib rakkude vahel varieeruda."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr ""
 
 #, fuzzy
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
@@ -12146,6 +12066,46 @@ msgstr "Suurenda"
 
 msgid "ZOOM_OUT"
 msgstr "Suumi välja"
+
+#, fuzzy
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "Valitud mod:"
+
+#, fuzzy
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "Valitud:"
+
+#, fuzzy
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "Tüüp:"
+
+#, fuzzy
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "Tüüp:"
+
+#, fuzzy
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} mp"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "osmoregulatsioon"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "osmoregulatsioon"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "osmoregulatsioon"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "osmoregulatsioon"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "osmoregulatsioon"
 
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"

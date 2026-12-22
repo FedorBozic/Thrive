@@ -12,7 +12,8 @@ Checked items have a destination in the new layout. Open items need a follow-up 
 - [x] **Growth and transport allocations** and the remaining metabolic share are also
   under **Protein allocation**.
 - [x] **Installed systems** — the name, upgrade button where applicable, main reaction and
-  icon are always visible on the card. Select the reaction to inspect it. Hover a dial for
+  icon are always visible on the card. Select the icon or up arrow to preview upgrades for
+  the selected copy. **Apply** confirms the change. Select the reaction to inspect it. Hover a dial for
   level and cost, or focus it and use the arrow keys. Use the copy selector for repeated systems.
   The red × removes the selected copy. It stays hidden for the bacterial cytoplasm
   anchor and the last remaining system.
@@ -37,12 +38,13 @@ Checked items have a destination in the new layout. Open items need a follow-up 
 
 ## What remains accessible
 
-- [x] **Membrane** starts collapsed. White marks on osmoregulation and health show the
-  values on entry. Fluidity reverses the rigidity scale. Bacterial size uses relative
-  cell volume, with 100% as the reference volume. Hex cells use their layout for size.
-- [x] **Membrane types** and the fluidity control are inside the expanded Membrane card.
-  Bacteria also have shape sliders, reset, organic transport and
-  particle hydrolysis there. The separate Membrane tab is hidden in the microbe editor.
+- [x] **Morphology & Membrane** keeps the shape icon, arc controls, reset and volume bar
+  visible for bacteria. Select the icon to see neighbouring forms and their MP costs.
+  Volume uses 100% as the reference. Hex cells use their layout for size.
+- [x] **Membrane details** start collapsed. Expand the header for membrane types, fluidity,
+  organic transport and particle hydrolysis. White marks on osmoregulation and health show
+  the values on entry. Fluidity reverses the rigidity scale. The separate Membrane tab
+  is hidden in the microbe editor.
 - [x] **Behaviour, growth order and tolerance** retain their existing availability rules.
   Mutation points, the cell preview, statistics, undo, redo and hex symmetry stay
   outside the card grid.

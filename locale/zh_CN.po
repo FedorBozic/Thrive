@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -5105,6 +5105,10 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "蒸汽动力"
 
 #, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "蒸汽动力"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "蒸汽动力"
 
@@ -5125,7 +5129,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "蒸汽动力"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "蒸汽动力"
 
 #, fuzzy
@@ -5175,58 +5179,6 @@ msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "蒸汽动力"
 
 #, fuzzy
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "蒸汽动力"
-
-#, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "蒸汽动力"
 
@@ -5255,10 +5207,6 @@ msgid "MORPHOLOGY_PEAR"
 msgstr "蒸汽动力"
 
 #, fuzzy
-msgid "MORPHOLOGY_PLATE"
-msgstr "蒸汽动力"
-
-#, fuzzy
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "蒸汽动力"
 
@@ -5271,15 +5219,7 @@ msgid "MORPHOLOGY_ROD"
 msgstr "蒸汽动力"
 
 #, fuzzy
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr "蒸汽动力"
-
-#, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "蒸汽动力"
 
 #, fuzzy
@@ -5307,6 +5247,10 @@ msgid "MORPHOLOGY_TORUS"
 msgstr "蒸汽动力"
 
 #, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "蒸汽动力"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "蒸汽动力"
 
@@ -5328,34 +5272,6 @@ msgstr "蒸汽动力"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "蒸汽动力"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "蒸汽动力"
 
 #, fuzzy
@@ -5976,6 +5892,14 @@ msgstr "已启用细胞器解锁"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "（一些细胞器需要前置解锁条件来放置）"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "[b]细胞器升级数据：[/b]"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "[b]细胞器升级数据：[/b]"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7129,9 +7053,6 @@ msgstr "从科技网上选择一项科技"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "从编辑器选项卡中选择要在此处编辑的细胞类型"
 
-msgid "SELECT_ENZYME"
-msgstr "选中的酶："
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "选择移动模式"
 
@@ -7149,9 +7070,6 @@ msgstr "选择要放置的结构"
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "从编辑器选项卡中选择要在此处编辑的组织类型"
-
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "选择该液泡存储的化合物："
 
 msgid "SEPTEMBER"
 msgstr "九月"
@@ -7788,9 +7706,6 @@ msgstr "标签里只有空格"
 msgid "TAKE_SCREENSHOT"
 msgstr "截图"
 
-msgid "TARGET_TYPE_COLON"
-msgstr "目标类型："
-
 msgid "TASTE_THE_SUN"
 msgstr "品尝阳光"
 
@@ -8238,9 +8153,6 @@ msgstr ""
 "所有毒素细胞器的平均毒性决定了总发射速度和伤害修正值。\n"
 "只有毒素细胞器唯一时，此处显示的伤害值才是完全准确的。\n"
 "或者所有细胞器都被修改为具有相同的毒性值。"
-
-msgid "TOXIN_TYPE_COLON"
-msgstr "毒素类型："
 
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr "不同种类的毒素的效果不同，有些对特定种类的细胞会有奇效。当一个细胞有多种毒素时，它们会被依序发射而不是被同时发射。"
@@ -8786,9 +8698,6 @@ msgstr "捕食纤毛"
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "当处于胞吞模式时（[thrive:input]g_toggle_engulf[/thrive:input]），这种类型的纤毛会在水中产生涡流，将附近的物体拉近来捕猎。"
 
-msgid "UPGRADE_COST"
-msgstr "{0} ({1} 变异点)"
-
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "默认状态"
 
@@ -8877,9 +8786,6 @@ msgstr "液泡"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "液泡是一个内部膜质细胞器，用于在细胞内储存。它们由几个囊泡组成，囊泡是在细胞中广泛用于储存的较小的膜结构，它们融合在一起。它充满了水，用来容纳分子、酶、固体和其他物质。它们的形状是不固定的，在不同的细胞之间可以有所不同。"
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr "特化型液泡"
 
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr "液泡将存储总共{0}个单位的任何化合物"
@@ -11910,6 +11816,116 @@ msgstr "放大"
 
 msgid "ZOOM_OUT"
 msgstr "缩小"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "选中的酶："
+
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "选择该液泡存储的化合物："
+
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "目标类型："
+
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "毒素类型："
+
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} ({1} 变异点)"
+
+#~ msgid "VACUOLE_IS_SPECIALIZED"
+#~ msgstr "特化型液泡"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_COCCUS"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DISC"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_HORSESHOE"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_ROD"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_PLATE"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SIMPLE_ROD"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_COCCUS"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_DISC"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_HORSESHOE"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_ROD"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "蒸汽动力"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "蒸汽动力"
 
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 #~ msgstr "解锁条件仅在每代进入编辑器时检查一次。某些细胞器也可通过内共生途径解锁。"

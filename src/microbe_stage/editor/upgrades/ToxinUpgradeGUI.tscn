@@ -5,7 +5,7 @@
 [ext_resource type="LabelSettings" uid="uid://brgbuduvjby6a" path="res://src/gui_common/fonts/Title-SemiBold-Smaller.tres" id="2_ysgr0"]
 [ext_resource type="PackedScene" uid="uid://c027xyogk08vx" path="res://src/microbe_stage/editor/CellStatsIndicator.tscn" id="4_dj6ma"]
 
-[node name="ToxinUpgradeGUI" type="VBoxContainer" unique_id=1367500006 node_paths=PackedStringArray("toxinTypeSelection", "toxinTypeDescription", "damageIndicator", "damagePerOxygenIndicator", "baseMovementIndicator", "atpIndicator", "toxicitySlider")]
+[node name="ToxinUpgradeGUI" type="VBoxContainer" unique_id=1367500006 node_paths=PackedStringArray("damageIndicator", "damagePerOxygenIndicator", "baseMovementIndicator", "atpIndicator", "toxicitySlider")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -14,8 +14,6 @@ grow_vertical = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_cq84u")
 script = ExtResource("2_w0q76")
-toxinTypeSelection = NodePath("ToxinType")
-toxinTypeDescription = NodePath("TypeExplanation")
 damageIndicator = NodePath("StatsContainer/Damage")
 damagePerOxygenIndicator = NodePath("StatsContainer/DamagPerOxygen")
 baseMovementIndicator = NodePath("StatsContainer/BaseMovementReduction")
@@ -28,25 +26,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 autowrap_mode = 3
-
-[node name="Label" type="Label" parent="." unique_id=810078887]
-layout_mode = 2
-text = "TOXIN_TYPE_COLON"
-
-[node name="ToxinType" type="OptionButton" parent="." unique_id=934265447]
-layout_mode = 2
-
-[node name="TypeExplanation" type="Label" parent="." unique_id=398709904]
-editor_description = "PLACEHOLDER"
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Selected toxin type explanation goes here"
-autowrap_mode = 3
-
-[node name="Spacer" type="Control" parent="." unique_id=348800572]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
 
 [node name="HSeparator" type="HSeparator" parent="." unique_id=51245783]
 layout_mode = 2
@@ -116,5 +95,4 @@ Description = "STAT_ATP_PRODUCTION_REDUCTION"
 layout_mode = 2
 Description = "STAT_BASE_MOVEMENT_REDUCTION"
 
-[connection signal="item_selected" from="ToxinType" to="." method="OnToxinTypeSelected"]
 [connection signal="value_changed" from="HSlider" to="." method="OnToxicityChanged"]

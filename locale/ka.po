@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -4967,6 +4967,10 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -4987,7 +4991,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
@@ -5037,58 +5041,6 @@ msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -5117,10 +5069,6 @@ msgid "MORPHOLOGY_PEAR"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
-msgid "MORPHOLOGY_PLATE"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -5133,15 +5081,7 @@ msgid "MORPHOLOGY_ROD"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
@@ -5169,6 +5109,10 @@ msgid "MORPHOLOGY_TORUS"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -5190,34 +5134,6 @@ msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
@@ -5819,6 +5735,14 @@ msgstr "ორგანელების განბლოკვა ჩარ�
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(ზოგიერთი ორგანელა განბლოკავს პირობებს, რომელიც მათ დასასმელადაა საჭირო)"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "[b]ორგანელების განახლების მონაცემები:[/b]"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "[b]ორგანელების განახლების მონაცემები:[/b]"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -6956,9 +6880,6 @@ msgstr "აირჩიეთ ტექნოლოგია TechWeb-დან"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "აირჩიეთ უჯრედის ტიპი რედაქტორში ჩასასწორებლად რედაქტორის ჩანართიდან"
 
-msgid "SELECT_ENZYME"
-msgstr "აირჩიეთ ფერმენტი:"
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "აირჩიეთ გადაადგილების რეჟიმი"
 
@@ -6976,9 +6897,6 @@ msgstr "აირჩიეთ მოსათავსებელი სტრ�
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "აირჩიეთ რედაქტორის ჩანართში ჩასასწორებელი ქსოვილის ტიპი"
-
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "აირჩიეთ ნაერთი, რომელსაც ვაკუოლა შეინახავს:"
 
 msgid "SEPTEMBER"
 msgstr "სექტემბერი"
@@ -7620,9 +7538,6 @@ msgstr "ჭდეები, მხოლოდ, გამოტოვებე�
 msgid "TAKE_SCREENSHOT"
 msgstr "ეკრანის ანაბეჭდის აღება"
 
-msgid "TARGET_TYPE_COLON"
-msgstr "სამიზნის ტიპი:"
-
 msgid "TASTE_THE_SUN"
 msgstr "გაუსინჯეთ გემო მზეს"
 
@@ -8067,9 +7982,6 @@ msgstr ""
 "აქ ნაჩვენები ზიანის მნიშვნელობა, მხოლოდ, მაშინაა სწორი, თუ ეს ერთად-ერთი ტოქსიკური ორგანელაა,\n"
 "ან ყველა ორგანელა შეცვლება ისე, რომ იგივე ტოქსიკურობის მნიშვნელობა ჰქონდეს."
 
-msgid "TOXIN_TYPE_COLON"
-msgstr "ტოქსინის ტიპი:"
-
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr ""
 
@@ -8443,9 +8355,6 @@ msgstr "წამწამის გამოქაჩვა"
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "შთანთქმის რეჟიმში ([thrive:input]g_toggle_engulf[/thrive:input]) ამ ტიპის წამწამი გამოიწვევს მორევებს წყალში, რომელიც ახლოს მყოფ ობიექტებს ითრევს. სასარგებლოა მსხვედპლის შეპყრობისას."
 
-msgid "UPGRADE_COST"
-msgstr "{0} ({1} მქ)"
-
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "ნაგულისხმევი მდგომარეობა გაუმჯობესების გარეშე"
 
@@ -8534,9 +8443,6 @@ msgstr "ვაკუოლა"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr ""
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr "სპეციალიზებული ვაკუოლა"
 
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr "ვაკუოლა {0} ერთეულ ყველა ნაერთს შეინახავს"
@@ -10390,6 +10296,116 @@ msgstr "გადიდება"
 
 msgid "ZOOM_OUT"
 msgstr "დაპატარავება"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "აირჩიეთ ფერმენტი:"
+
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "აირჩიეთ ნაერთი, რომელსაც ვაკუოლა შეინახავს:"
+
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "სამიზნის ტიპი:"
+
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "ტოქსინის ტიპი:"
+
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} ({1} მქ)"
+
+#~ msgid "VACUOLE_IS_SPECIALIZED"
+#~ msgstr "სპეციალიზებული ვაკუოლა"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_COCCUS"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DISC"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_HORSESHOE"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_ROD"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_PLATE"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SIMPLE_ROD"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_COCCUS"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_DISC"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_HORSESHOE"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_ROD"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "ორთქლის ტექნოლოგიები"
 
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 #~ msgstr "განბლოკვის პირობები მოწმდება, მხოლოდ, ერთხელ თითოეული თაობისთვის, როცა რედაქტორში შედიხართ. ზოგიერთი ორგანელა შეიძლება, ენდოსიმბიოზით განიბლოკოს."

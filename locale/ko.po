@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Yuchan An <chanyz1402@gmail.com>\n"
 "Language-Team: Korean <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ko/>\n"
@@ -5497,6 +5497,10 @@ msgstr ""
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "또 턴"
+
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5517,7 +5521,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "또 턴"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "또 턴"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -5562,54 +5566,6 @@ msgstr "또 턴"
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "또 턴"
 
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "또 턴"
-
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "또 턴"
-
 #, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "또 턴"
@@ -5636,9 +5592,6 @@ msgstr "또 턴"
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
 
-msgid "MORPHOLOGY_PLATE"
-msgstr ""
-
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
@@ -5649,15 +5602,8 @@ msgstr "또 턴"
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr ""
-
 #, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "또 턴"
 
 msgid "MORPHOLOGY_SPIRAL"
@@ -5678,6 +5624,10 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_TORUS"
+msgstr "또 턴"
+
+#, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
 msgstr "또 턴"
 
 msgid "MORPHOLOGY_TRIANGLE"
@@ -5701,30 +5651,6 @@ msgstr "또 턴"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "또 턴"
-
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr ""
-
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr ""
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "또 턴"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "또 턴"
 
 msgid "MORPHOLOGY_WAVE"
@@ -6397,6 +6323,14 @@ msgstr "세포 기관"
 #, fuzzy
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "이것으로 다른 세포를 찌르세요."
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "생체 상태창"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "생체 상태창"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7674,10 +7608,6 @@ msgstr "세부 사항을 표시하려면 지역을 선택하세요"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr ""
 
-#, fuzzy
-msgid "SELECT_ENZYME"
-msgstr "선택됨:"
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr ""
 
@@ -7697,10 +7627,6 @@ msgstr ""
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr ""
-
-#, fuzzy
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "선택됨:"
 
 msgid "SEPTEMBER"
 msgstr ""
@@ -8419,10 +8345,6 @@ msgid "TAKE_SCREENSHOT"
 msgstr "스크린샷 촬영"
 
 #, fuzzy
-msgid "TARGET_TYPE_COLON"
-msgstr "생명력:"
-
-#, fuzzy
 msgid "TASTE_THE_SUN"
 msgstr "저장 및 계속"
 
@@ -8893,10 +8815,6 @@ msgstr "독소 저항"
 #, fuzzy
 msgid "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
 msgstr "다음으로 인하여 개체 수가 {0} 에서 {1} 로 변화됨: {2}"
-
-#, fuzzy
-msgid "TOXIN_TYPE_COLON"
-msgstr "생명력:"
 
 #, fuzzy
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
@@ -9475,9 +9393,6 @@ msgstr ""
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "끈적끈적한 세포 내부. 세포질은 이온, 단백질 및 세포 내부를 채우는 물에 용해된 기타 물질의 기본 혼합물입니다. 이것의 기능 중 하나는 발효를 통해 포도당을 ATP 에너지로 전환시키는 것 입니다. 세포 소 기관이 부족하고 세포가 더 발전된 신진 대사를 하는 경우, 에너지에 더욱 의존하게 됩니다. 또한 분자를 세포에 저장하고 세포의 크기를 성장시키는 데 사용됩니다."
 
-msgid "UPGRADE_COST"
-msgstr ""
-
 #, fuzzy
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "끈적끈적한 세포 내부. 세포질은 이온, 단백질 및 세포 내부를 채우는 물에 용해된 기타 물질의 기본 혼합물입니다. 이것의 기능 중 하나는 발효를 통해 포도당을 ATP 에너지로 전환시키는 것 입니다. 세포 소 기관이 부족하고 세포가 더 발전된 신진 대사를 하는 경우, 에너지에 더욱 의존하게 됩니다. 또한 분자를 세포에 저장하고 세포의 크기를 성장시키는 데 사용됩니다."
@@ -9576,9 +9491,6 @@ msgstr "액포"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "액포는 세포 내부 공간 저장에 사용되는 내부 막질 소기관입니다. 그들은 여러 개의 소낭, 저장을 위해 세포에서 널리 사용되는 작은 막 구조로 구성되어 합쳐졌습니다. 이 물질은 분자, 효소, 고체 및 기타 물질을 포함하는 데 사용되는 물로 채워져 있습니다. 액포의 모양은 유동적이며 세포마다 다를 수 있습니다."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr ""
 
 #, fuzzy
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
@@ -11849,6 +11761,74 @@ msgstr "확대"
 
 msgid "ZOOM_OUT"
 msgstr "축소"
+
+#, fuzzy
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "선택됨:"
+
+#, fuzzy
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "선택됨:"
+
+#, fuzzy
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "생명력:"
+
+#, fuzzy
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "생명력:"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "또 턴"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "또 턴"
 
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Pedri17 <pedrojalda@gmail.com>\n"
 "Language-Team: Spanish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es/>\n"
@@ -5091,6 +5091,10 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Construyendo centro de sociedad"
 
@@ -5111,7 +5115,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
@@ -5161,58 +5165,6 @@ msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "Construyendo centro de sociedad"
 
@@ -5241,10 +5193,6 @@ msgid "MORPHOLOGY_PEAR"
 msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
-msgid "MORPHOLOGY_PLATE"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Construyendo centro de sociedad"
 
@@ -5257,15 +5205,7 @@ msgid "MORPHOLOGY_ROD"
 msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
@@ -5293,6 +5233,10 @@ msgid "MORPHOLOGY_TORUS"
 msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Construyendo centro de sociedad"
 
@@ -5314,34 +5258,6 @@ msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "Construyendo centro de sociedad"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Construyendo centro de sociedad"
 
 #, fuzzy
@@ -5961,6 +5877,14 @@ msgstr "Desbloqueo de orgánulos activado"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(algunos orgánulos tendrán condiciones de desbloqueo que deberás cumplir para poder colocarlos)"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "[b]Información de mejoras de orgánulos:[/b]"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "[b]Información de mejoras de orgánulos:[/b]"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7116,9 +7040,6 @@ msgstr "Selecciona una tecnología del árbol tecnológico"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "Selecciona un tipo de célula en la pestaña de edición para modificar aquí"
 
-msgid "SELECT_ENZYME"
-msgstr "Seleciona Enzima:"
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "Selecciona tipo de movimiento"
 
@@ -7136,9 +7057,6 @@ msgstr "Selecciona la estructura que deseas colocar"
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "Selecciona un tipo de tejido en la pestaña de edición para modificar aquí"
-
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "Selecciona el compuesto que almacenará la vacuola:"
 
 msgid "SEPTEMBER"
 msgstr "Septiembre"
@@ -7772,9 +7690,6 @@ msgstr "No se ha indicado ninguna etiqueta"
 msgid "TAKE_SCREENSHOT"
 msgstr "Tomar una captura de pantalla"
 
-msgid "TARGET_TYPE_COLON"
-msgstr "Tipo de objetivo:"
-
 msgid "TASTE_THE_SUN"
 msgstr "Saborea el sol"
 
@@ -8217,9 +8132,6 @@ msgstr ""
 "Las toxinas se pueden personalizar para infligir más daño a costa de disparar con menor frecuencia o para disparar mucho más rápido, pero ejerciendo menos daño.\n"
 "La toxicidad media de todos los orgánulos tóxicos determina la velocidad total de disparo y el modificador de daño.\n"
 "El valor de daño que se muestra aquí solo es completamente preciso si este es el único orgánulo tóxico o si todos los orgánulos están modificados para tener el mismo valor de toxicidad."
-
-msgid "TOXIN_TYPE_COLON"
-msgstr "Tipo de toxina:"
 
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr ""
@@ -8772,9 +8684,6 @@ msgstr "Cilios de tracción"
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "En modo engullir ([thrive:input]g_toggle_engulf[/thrive:input]), este tipo de cilios genera remolinos en el agua que atraen a los objetos cercanos. Son útiles para capturar presas."
 
-msgid "UPGRADE_COST"
-msgstr "{0} ({1} PM)"
-
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "El estado predeterminado sin mejoras"
 
@@ -8861,9 +8770,6 @@ msgstr "Vacuola"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "La vacuola es un orgánulo membranoso interno utilizado para el almacenamiento en la célula. Está compuesta por varias vesículas, estructuras membranosas más pequeñas ampliamente utilizadas en las células para el almacenamiento, que se han fusionado entre sí. Está llena de agua que se utiliza para contener moléculas, enzimas, sólidos y otras sustancias. Su forma es fluida y puede variar entre células."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr "Vacuola especializada"
 
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr "La vacuola almacenará {0} unidades de cada compuesto"
@@ -11201,6 +11107,116 @@ msgstr "Hacer zoom"
 
 msgid "ZOOM_OUT"
 msgstr "Alejar el zoom"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "Seleciona Enzima:"
+
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "Selecciona el compuesto que almacenará la vacuola:"
+
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "Tipo de objetivo:"
+
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "Tipo de toxina:"
+
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} ({1} PM)"
+
+#~ msgid "VACUOLE_IS_SPECIALIZED"
+#~ msgstr "Vacuola especializada"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_COCCUS"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DISC"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_HORSESHOE"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_ROD"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_PLATE"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SIMPLE_ROD"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_COCCUS"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_DISC"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_HORSESHOE"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_ROD"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "Construyendo centro de sociedad"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "Construyendo centro de sociedad"
 
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 #~ msgstr "Las condiciones de desbloqueo solo se comprueban una vez por generación al entrar en el editor. Algunos orgánulos también se pueden desbloquear mediante endosimbiosis."

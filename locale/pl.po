@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 19:21+0100\n"
+"POT-Creation-Date: 2026-12-22 21:04+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -5135,6 +5135,10 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
+msgid "MORPHOLOGY_AND_MEMBRANE"
+msgstr "Zasilanie Parowe"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Zasilanie Parowe"
 
@@ -5155,7 +5159,7 @@ msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
-msgid "MORPHOLOGY_BRANCH"
+msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
@@ -5205,58 +5209,6 @@ msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
-msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DENDRITIC"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_DISC"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_HORSESHOE"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_ROD"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SINGLE_STALK"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_SQUARE"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_STAR"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TORUS"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_TWIN_STALKS"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_T_FORK"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_WAVE"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_FROM_Y_FORK"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
 msgid "MORPHOLOGY_HELIX"
 msgstr "Zasilanie Parowe"
 
@@ -5285,10 +5237,6 @@ msgid "MORPHOLOGY_PEAR"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
-msgid "MORPHOLOGY_PLATE"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr "Zasilanie Parowe"
 
@@ -5301,15 +5249,7 @@ msgid "MORPHOLOGY_ROD"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
-msgid "MORPHOLOGY_SIMPLE_ROD"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
 msgid "MORPHOLOGY_SINGLE_STALK"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_SPECULATIVE"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
@@ -5337,6 +5277,10 @@ msgid "MORPHOLOGY_TORUS"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
+msgid "MORPHOLOGY_TREE_HINT"
+msgstr "Zasilanie Parowe"
+
+#, fuzzy
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Zasilanie Parowe"
 
@@ -5358,34 +5302,6 @@ msgstr "Zasilanie Parowe"
 
 #, fuzzy
 msgid "MORPHOLOGY_UNDULATION_HINT"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_COCCUS"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_DISC"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_HORSESHOE"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_ROD"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_SQUARE"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_TORUS"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_VIA_WAVE"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
@@ -6013,6 +5929,14 @@ msgstr "Włączono odblokowywanie organelli"
 
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(niektóre organelle będą mieć warunki odblokowania wymagane dla ich umieszczenia)"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "[b]Informacje o ulepszeniach organelli:[/b]"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INSTALLED"
+msgstr "[b]Informacje o ulepszeniach organelli:[/b]"
 
 #, fuzzy
 msgid "ORGANIC_TRANSPORTERS"
@@ -7185,9 +7109,6 @@ msgstr "Wybierz technologię z TechWeb"
 msgid "SELECT_CELL_TYPE_FROM_EDITOR"
 msgstr "Wybierz typ komórki do edytowania"
 
-msgid "SELECT_ENZYME"
-msgstr "Wybież Enzym:"
-
 msgid "SELECT_MOVEMENT_MODE_TITLE"
 msgstr "Wybież Tryb Ruchu"
 
@@ -7205,9 +7126,6 @@ msgstr "Wybierz Strukturę do Umieszczenia"
 
 msgid "SELECT_TISSUE_TYPE_FROM_EDITOR"
 msgstr "Wybierz typ tkanki do edytowania"
-
-msgid "SELECT_VACUOLE_COMPOUND_COLON"
-msgstr "Wybierz związek, który wakuola będzie przechowywać:"
 
 msgid "SEPTEMBER"
 msgstr "Wrzesień"
@@ -7854,9 +7772,6 @@ msgstr "Tagi zawierają tylko znaki białe"
 msgid "TAKE_SCREENSHOT"
 msgstr "Zrzut ekranu"
 
-msgid "TARGET_TYPE_COLON"
-msgstr "Typ Docelowy:"
-
 msgid "TASTE_THE_SUN"
 msgstr "Posmakuj Słońca"
 
@@ -8324,9 +8239,6 @@ msgstr ""
 "Całkowitą prędkość strzelania i modyfikator obrażeń określa średnia toksyczność wszystkich organelli toksynogennych. \n"
 "Pokazana tu wartość zadawanych obrażeń jest w pełni poprawna jedynie w wypadku, gdy to jest jedyna toksynogenna organella, \n"
 "lub gdy wszystkie organelle zostały tak zmodyfikowane, by mieć jednakową wartość toksyczności."
-
-msgid "TOXIN_TYPE_COLON"
-msgstr "Typ Toksyny:"
 
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr "Poszczególne typy toksyn różnią się efektami, mechanizmem działania i rodzajami komórek, przeciw którym są najskuteczniejsze. Komórki produkujące wiele różnych typów toksyn nie wystrzeliwują wszystkich toksyn jednocześnie, tylko w sekwencji, jedna po drugiej."
@@ -8864,9 +8776,6 @@ msgstr "Rzęski ciągnące"
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr "Kiedy w trybie wchłaniania ([thrive:input]g_toggle_engulf[/thrive:input]) ten typ rzęsek wywołuje wiry w wodzie które wsysają pobliskie obiekty. Przydatne przy łapaniu ofiar."
 
-msgid "UPGRADE_COST"
-msgstr "{0} ({1} PM)"
-
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr "Domyślny nie-ulepszony stan"
 
@@ -8960,9 +8869,6 @@ msgstr "Wakuola"
 
 msgid "VACUOLE_DESCRIPTION"
 msgstr "Wakuola to wewnętrzna organella membranowa używana w komórce jako magazyn. Zbudowane są z kilku pęcherzyków, małych membranowych struktur szeroko używanych w komórkach do magazynowania, które są ze sobą połączone. Wypełniona jest wodą która przechowuje molokuły, enzymy, ciała stałe i inne substancje. Ich kształt jest płynny i może się różnić między komórkami."
-
-msgid "VACUOLE_IS_SPECIALIZED"
-msgstr "Specjalistyczne Wakuole"
 
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr "Wakuola przechowuje {0} jednostek wszystkich zasobów"
@@ -11559,6 +11465,116 @@ msgstr "Przybliż"
 
 msgid "ZOOM_OUT"
 msgstr "Oddal"
+
+#~ msgid "SELECT_ENZYME"
+#~ msgstr "Wybież Enzym:"
+
+#~ msgid "SELECT_VACUOLE_COMPOUND_COLON"
+#~ msgstr "Wybierz związek, który wakuola będzie przechowywać:"
+
+#~ msgid "TARGET_TYPE_COLON"
+#~ msgstr "Typ Docelowy:"
+
+#~ msgid "TOXIN_TYPE_COLON"
+#~ msgstr "Typ Toksyny:"
+
+#~ msgid "UPGRADE_COST"
+#~ msgstr "{0} ({1} PM)"
+
+#~ msgid "VACUOLE_IS_SPECIALIZED"
+#~ msgstr "Specjalistyczne Wakuole"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_COCCUS"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DENDRITIC"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_DISC"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_HORSESHOE"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_ROD"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_SQUARE"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_STAR"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TORUS"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_T_FORK"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_WAVE"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_FROM_Y_FORK"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_PLATE"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SIMPLE_ROD"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_SPECULATIVE"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_COCCUS"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_DISC"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_HORSESHOE"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_ROD"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_SQUARE"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_TORUS"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_VIA_WAVE"
+#~ msgstr "Zasilanie Parowe"
 
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
