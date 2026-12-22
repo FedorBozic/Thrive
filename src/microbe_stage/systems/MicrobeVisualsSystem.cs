@@ -19,6 +19,8 @@ using World = Arch.Core.World;
 ///   Generates the visuals needed for microbes. Handles the membrane and organelle graphics. Attaching to the
 ///   Godot scene tree is handled by <see cref="SpatialAttachSystem"/>
 /// </summary>
+[ReadsComponent(typeof(MicrobeSpeciesMember))]
+[ReadsComponent(typeof(MulticellularSpeciesMember))]
 [WritesToComponent(typeof(MulticellularGrowth))]
 [WritesToComponent(typeof(IntercellularMatrix))]
 [WritesToComponent(typeof(ColourAnimation))]
@@ -37,6 +39,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     private readonly StringName tintParameterName = new("tint");
     private readonly StringName flowMapParameter = new("organelleMap");
     private readonly StringName flowScaleParameter = new("organelleMapScale");
+    private readonly StringName nucleoidParameter = new("nucleoidPattern");
     private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
     private readonly StringName wireframeModeParameter = new("wireframeMode");
 
@@ -120,6 +123,14 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     {
         Dispose(true);
         base.Dispose();
+    }
+
+    private static Vector4 NucleoidPattern(uint seed)
+    {
+        // Two bits select the fold, then ten each for phase, spread and skew. Leave the independent
+        // material phase to drive motion so a new instance or a reload preserves the same structure.
+        return new Vector4(seed & 3, ((seed >> 2) & 1023) * (MathF.Tau / 1024),
+            ((seed >> 12) & 1023) * (2.0f / 1023) - 1, (seed >> 22) * (2.0f / 1023) - 1);
     }
 
     [Query]
@@ -364,6 +375,22 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         var membraneMaterial = cellProperties.CreatedMembrane!.MembraneShaderMaterial ??
             throw new Exception("Membrane didn't set material to edit");
         tempMaterialsList.Add(membraneMaterial);
+
+        if (cellProperties.IsBacteria)
+        {
+            // The mesh cache is shared across lineages. Apply the chromosome to this material only.
+            ConservedVisualTraits traits = default;
+            if (entity.TryGet<MicrobeSpeciesMember>(out var member))
+            {
+                traits = member.Species.VisualTraits;
+            }
+            else if (entity.TryGet<MulticellularSpeciesMember>(out var multicellular))
+            {
+                traits = multicellular.MulticellularCellType.VisualTraits;
+            }
+
+            membraneMaterial.SetShaderParameter(nucleoidParameter, NucleoidPattern(traits.NucleoidSeed));
+        }
 
         // Refresh from the actual layout when loading old saves or previewing a change in cell volume.
         var appearance = CellAppearance.Calculate(organelleContainer.Organelles!.Organelles,
@@ -829,6 +856,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             tintParameterName.Dispose();
             flowMapParameter.Dispose();
             flowScaleParameter.Dispose();
+            nucleoidParameter.Dispose();
             flowPhaseParameter.Dispose();
             wireframeModeParameter.Dispose();
         }

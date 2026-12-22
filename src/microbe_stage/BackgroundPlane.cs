@@ -551,7 +551,6 @@ public partial class BackgroundPlane : Node3D
         waterMaterials.Add(gardenMaterial);
         matMaterial.SetShaderParameter("dissolveTexture",
             GD.Load<Texture2D>("res://assets/textures/dissolve_noise.tres"));
-        matMaterial.SetShaderParameter("nucleoidFrame", new Vector4(0, 0, 1, 0));
         waterMaterials.Add(matMaterial);
         var models = new MultiMeshInstance3D
         {

@@ -325,6 +325,67 @@ public class WaterOpticsTests
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
+    [TestCase]
+    public async Task NucleoidFollowsTheLineageAcrossShapesAndPreviewChanges()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        try
+        {
+            using var simulation = new MicrobeVisualOnlySimulation();
+            simulation.Init(root);
+            var founder = SimulationCacheTestFixtures.CreateMicrobe(1, "founder", "single", "cytoplasm");
+            founder.VisualTraits = ConservedVisualTraits.ForFounder(101, founder.ID);
+            var rod = founder.Clone(true);
+            rod.Morphology = new MorphologySettings(-65, 40, 65);
+            var variant = founder.Clone(true);
+            var traits = founder.VisualTraits;
+            variant.VisualTraits = traits with { NucleoidOrigin = traits.NucleoidSeed ^ 1 };
+
+            var sphere = simulation.CreateVisualisationMicrobe(founder);
+            var elongated = simulation.CreateVisualisationMicrobe(rod);
+            var other = simulation.CreateVisualisationMicrobe(variant);
+            await RefreshVisuals();
+
+            var pattern = ReadPattern(sphere);
+            AssertThat(pattern.X).IsEqual((float)(founder.VisualTraits.NucleoidSeed & 3));
+            AssertThat(ReadPattern(elongated)).IsEqual(pattern);
+            AssertThat(ReadPattern(other)).IsNotEqual(pattern);
+
+            // Reusing a preview for a new species must update its fold even with an identical mesh.
+            simulation.WireframeMode = true;
+            simulation.ApplyNewVisualisationMicrobeSpecies(other, founder);
+            await RefreshVisuals();
+            AssertThat(ReadPattern(other)).IsEqual(pattern);
+            AssertThat(ReadPattern(sphere)).IsEqual(pattern);
+            AssertThat(ReadPattern(elongated)).IsEqual(pattern);
+
+            async Task RefreshVisuals()
+            {
+                for (int i = 0; i < 60; ++i)
+                {
+                    simulation.ProcessAll(0.05f);
+                    await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                    if (!simulation.HasSystemsWithPendingOperations())
+                        return;
+                }
+
+                throw new TimeoutException("Nucleoid preview membranes were not ready");
+            }
+
+            static Vector4 ReadPattern(Entity cell)
+            {
+                var membrane = cell.Get<CellProperties>().CreatedMembrane!;
+                return membrane.MembraneShaderMaterial!.GetShaderParameter("nucleoidPattern").AsVector4();
+            }
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
+
     [TestCase("acetogenesis", 0.375f, 0.06f, 0.0f, 0.0f)]
     [TestCase("chromatophore", 0.20f, 0.35f, 0.20f, 0.0f)]
     [TestCase("rhodopsin", 0.15f, 0.28f, 0.0f, 0.28f)]

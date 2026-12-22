@@ -31,7 +31,6 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName fadeParameterName = new("fade");
     private readonly StringName filamentLinksParameter = new("filamentLinks");
     private readonly StringName filamentBendParameter = new("filamentBend");
-    private readonly StringName nucleoidParameter = new("nucleoidFrame");
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
     private readonly StringName membranePigmentParameter = new("membranePigment");
     private readonly StringName ironParameter = new("ironDeposit");
@@ -590,7 +589,6 @@ public partial class Membrane : MeshInstance3D
             fadeParameterName.Dispose();
             filamentLinksParameter.Dispose();
             filamentBendParameter.Dispose();
-            nucleoidParameter.Dispose();
             compactCytoplasmParameter.Dispose();
             membranePigmentParameter.Dispose();
             ironParameter.Dispose();
@@ -758,16 +756,10 @@ public partial class Membrane : MeshInstance3D
 
         float radius = membraneData.Radius;
 
-        // The DNA follows the long axis in the unbent membrane. A zero axis disables it for eukaryotes.
-        var nucleoid = Vector4.Zero;
+        // The nucleoid, sheets and deposits share the capsule frame. Zero disables them for eukaryotes.
         var bacterialFrame = Vector4.Zero;
         if (membraneData.IsBacteria)
         {
-            var centre = membraneData.AverageVertex;
-            var axis = membraneData.Hydrodynamics?.Axis ?? Vector3.Right;
-            float length = Math.Clamp(radius * 0.57f, 0.7f, 3.6f);
-            nucleoid = new Vector4(centre.X, centre.Y, axis.X * length, axis.Z * length);
-
             // Match BacterialMorphology.Generate in the rest pose. The sign selects the long axis.
             var morphology = membraneData.Morphology;
             float width = morphology.HalfWidth;
@@ -776,8 +768,7 @@ public partial class Membrane : MeshInstance3D
                 morphology.Curvature * BacterialMorphology.BowPerStep);
         }
 
-        MembraneShaderMaterial!.SetShaderParameter(nucleoidParameter, nucleoid);
-        MembraneShaderMaterial.SetShaderParameter(bacterialFrameParameter, bacterialFrame);
+        MembraneShaderMaterial!.SetShaderParameter(bacterialFrameParameter, bacterialFrame);
 
         engulfAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         engulfAnimationMeshInstance.MaterialOverride = EngulfShaderMaterial;

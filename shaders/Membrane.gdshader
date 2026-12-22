@@ -184,10 +184,8 @@ vec3 rhodopsinPatches(vec3 rest)
 vec3 ferricCrust(vec3 rest)
 {
     float width = abs(bacterialFrame.x);
-    vec2 p = (bacterialFrame.x < 0.0 ? vec2(rest.x, -rest.z) : rest.zx) / width;
+    vec2 p = bacterialCoordinates(rest.xz);
     float along = p.x / bacterialFrame.y;
-    float pole = min(1.0, along * along);
-    p.y = (p.y - bacterialFrame.w * (pole - 0.35)) / (1.0 - bacterialFrame.z * pole);
     float halfSpan = bacterialFrame.y - 1.0;
     vec2 radial = p - vec2(clamp(p.x, -halfSpan, halfSpan), 0.0);
     float edge = length(radial);
@@ -345,7 +343,7 @@ void fragment(){
             float freeSpace;
             vec2 inertia;
             vec2 flow = currentOffset(interiorPosition, time, freeSpace, inertia);
-            if (dot(nucleoidFrame.zw, nucleoidFrame.zw) > 0.0) {
+            if (bacterialFrame.x != 0.0) {
                 vec3 dna = nucleoid(interiorPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
                 threads = detail * (0.91 * dna.x + 0.042 * dna.z);
             }
@@ -427,7 +425,7 @@ void fragment(){
             }
 
             if (visibility > 0.0) {
-                if (dot(nucleoidFrame.zw, nucleoidFrame.zw) > 0.0) {
+                if (bacterialFrame.x != 0.0) {
                     vec3 dna = nucleoid(interiorPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
                     float strength = visibility * (0.61 + 0.39 * freeSpace);
                     vec3 thread = mix(vec3(0.57, 0.85, 1.0), sqrt(bodyTint), 0.33);

@@ -222,7 +222,12 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
         cellProperties.ReApplyCellTypeProperties(ref dummyEffects, microbe, species,
             species, dummySpecializationBonus, this, hexWorkData1, hexWorkData2);
 
-        // TODO: update species member component if species changed?
+        // Visuals read the inherited nucleoid from the current species when the membrane is refreshed.
+        if (microbe.Has<MicrobeSpeciesMember>())
+        {
+            microbe.Get<MicrobeSpeciesMember>().Species = species;
+            microbe.Get<SpeciesMember>() = new SpeciesMember(species);
+        }
     }
 
     public void ApplyMicrobeMorphology(Entity microbe, MorphologySettings morphology)

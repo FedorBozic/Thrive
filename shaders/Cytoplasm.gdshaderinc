@@ -2,8 +2,8 @@ uniform sampler2D organelleMap : filter_linear, repeat_disable, hint_default_bla
 uniform float organelleMapScale = 0.0;
 uniform float cytoplasmPhase = 0.0;
 uniform float compactCytoplasm : hint_range(0.0, 1.0) = 0.0;
-// XY is the membrane centre, ZW the scaled long axis in rest coordinates.
-uniform vec4 nucleoidFrame = vec4(0.0);
+// Inherited fold, phase, spread and skew. Motion uses the individual cytoplasm phase instead.
+uniform vec4 nucleoidPattern = vec4(0.0);
 
 // RGB is the pigment of the internal sheets, A their share of available cytoplasm.
 // Signed half-width (negative along X), aspect ratio, taper and bow of the resting capsule.
@@ -59,16 +59,24 @@ vec2 currentOffset(vec2 p, float time, out float freeSpace, out vec2 inertia)
 }
 
 // Unbend and untaper the capsule in the same frame as BacterialMorphology.Generate.
-// The distance to its centre line gives parallel sheets even around the ends of a rod.
+// X follows its long axis. Both coordinates are in units of the resting half-width.
+vec2 bacterialCoordinates(vec2 rest)
+{
+    vec2 p = (bacterialFrame.x < 0.0 ? vec2(rest.x, -rest.y) : rest.yx) / abs(bacterialFrame.x);
+    float along = p.x / bacterialFrame.y;
+    float pole = min(1.0, along * along);
+    p.y = (p.y - bacterialFrame.w * (pole - 0.35)) / (1.0 - bacterialFrame.z * pole);
+    return p;
+}
+
+// The distance to the centre line gives parallel sheets even around the ends of a rod.
 // Return the pigmented band, the two illuminated faces and the shadow underneath.
 vec3 thylakoidSheets(vec2 rest, float pixel)
 {
     float size = abs(bacterialFrame.x);
-    vec2 p = (bacterialFrame.x < 0.0 ? vec2(rest.x, -rest.y) : rest.yx) / size;
+    vec2 p = bacterialCoordinates(rest);
     float aspect = bacterialFrame.y;
     float along = p.x / aspect;
-    float pole = min(1.0, along * along);
-    p.y = (p.y - bacterialFrame.w * (pole - 0.35)) / (1.0 - bacterialFrame.z * pole);
     float distanceToAxis = length(vec2(max(0.0, abs(p.x) - (aspect - 1.0)), p.y));
     if (distanceToAxis < 0.15 || distanceToAxis > 0.91)
         return vec3(0.0);
@@ -180,47 +188,99 @@ vec3 sulfurGranules(vec2 rest, float pixel, out vec2 lensOffset)
     return vec3(body, light, shadow) * fade;
 }
 
-// Overlapping turns of chromosomal DNA, with softer strands behind the focal plane.
+// Four overlapping turns of one chromosome. Each fold arranges the same strands differently.
 // Return the strand highlight, its shadow and the diffuse region around the coil.
 vec3 nucleoid(vec2 position, float pixel, float time)
 {
-    float size = length(nucleoidFrame.zw);
-    vec2 axis = nucleoidFrame.zw / size;
-    vec2 offset = position - nucleoidFrame.xy;
-    vec2 p = vec2(dot(offset, axis), dot(offset, vec2(-axis.y, axis.x)));
-    p /= vec2(size, min(size, 1.28));
-    if (abs(p.x) > 1.55 || abs(p.y) > 1.2)
+    float fold = nucleoidPattern.x;
+    float phase = nucleoidPattern.y;
+    float spread = nucleoidPattern.z;
+    float skew = nucleoidPattern.w;
+
+    // Background mat cells already sample in local coordinates. Living cells follow their capsule,
+    // including the bow of a bent rod. Keep the same transverse clearance as it elongates.
+    vec2 p = position;
+    float aspect = max(1.0, bacterialFrame.y);
+    if (bacterialFrame.x != 0.0) {
+        p = bacterialCoordinates(position) / (0.61 * vec2(aspect, 1.0));
+        pixel /= 0.61 * abs(bacterialFrame.x);
+    }
+    float radiusSquared = dot(p, p);
+    if (radiusSquared > 1.82)
         return vec3(0.0);
 
-    float phase = cytoplasmPhase;
-    // Round cells have no preferred orientation.
-    float rotation = phase * (1.0 - smoothstep(1.1, 1.55, size));
-    p = mat2(vec2(cos(rotation), sin(rotation)), vec2(-sin(rotation), cos(rotation))) * p;
-    p.y += 0.095 * sin(4.5 * p.x + phase) + 0.04 * sin(6.0 * p.x + time * 0.52);
-    p += 0.055 * sin(p.yx * 9.0 + phase) + 0.025 * sin(p.yx * 17.0 + time * 0.37);
-
-    float light = 0.0;
-    float shadow = 0.0;
-    float aa = pixel * 0.51;
-    float grain = textureLod(dissolveTexture, position * 0.65, 0.0).r - 0.5;
-    for (int i = 0; i < 4; ++i) {
-        float turn = float(i) - 1.5;
-        float angle = phase + turn * 2.4;
-        vec2 q = p - vec2(0.34 * turn, 0.15 * sin(angle + 0.16 * sin(time * 0.59)));
-        q.x += q.y * (0.57 * sin(angle) + 0.12 * sin(time * 0.38 + turn));
-        q.y += 0.115 * sin(q.x * 8.5 - angle + 0.3 * sin(time * 0.4));
-        float turnDistance = length(q * vec2(0.86, 1.06)) - 0.33 - 0.06 * cos(angle);
-        float d = abs(turnDistance + 0.012 * grain);
-        float focus = 0.5 + 0.5 * sin(5.0 * q.y + angle + 0.4 * sin(0.46 * time));
-        float width = 0.02 + 0.014 * (1.0 - focus) + aa;
-        float line = 1.0 - smoothstep(0.0, width, d);
-        float filament = 1.0 - smoothstep(0.0, width, abs(turnDistance - 0.052 - 0.026 * sin(q.y * 14.0)));
-        light = max(light, (line + 0.28 * filament) * (0.18 + 0.82 * focus));
-        shadow = max(shadow, 1.0 - smoothstep(0.02, 0.095 + aa, d));
+    // Round cells can carry the same coil at different angles. Rods align it with the long axis.
+    if (aspect < 1.5) {
+        float rotation = skew * (1.0 - smoothstep(1.0, 1.5, aspect));
+        p = mat2(vec2(cos(rotation), sin(rotation)), vec2(-sin(rotation), cos(rotation))) * p;
     }
 
-    float haze = 1.0 - smoothstep(0.27, 1.0, length(p * vec2(0.94, 1.48)));
-    return vec3(light * (1.0 + 0.52 * grain), shadow, haze);
+    // A little slack between the strands keeps motion local to the inherited folds.
+    p.y += (0.08 + 0.035 * skew) * sin(4.5 * p.x + phase) + 0.025 * sin(6.0 * p.x + time * 0.52);
+    p += 0.042 * sin(p.yx * 8.0 + phase) + 0.019 * sin(p.yx * 16.0 + time * 0.37);
+    float light = 0.0;
+    float shadow = 0.0;
+    float haze = 0.0;
+    float grain = textureLod(dissolveTexture, position * 0.65, 0.0).r - 0.5;
+    float aa = pixel * 0.54;
+    for (int i = 0; i < 4; ++i) {
+        float turn = float(i) - 1.5;
+        float angle = phase + turn * (2.4 + 0.29 * skew);
+        vec2 axis = vec2(cos(angle), sin(angle));
+        vec2 q = p;
+        vec2 spoke = vec2(1.0, 0.0);
+        vec2 radii;
+        if (fold < 0.5) {
+            // A loose run of overlapping coils winding along the cell's long axis.
+            q.x -= (0.368 + 0.035 * spread) * turn;
+            q.y -= 0.10 * axis.y;
+            q.x += q.y * (0.29 * skew + 0.34 * axis.x);
+            radii = vec2(0.25 + 0.04 * axis.y, 0.51 + 0.09 * axis.x);
+        } else if (fold < 1.5) {
+            // The strands wind around an open centre, passing above and below one another.
+            q -= 0.087 * axis;
+            q.x += q.y * (0.19 * axis.y + 0.12 * skew);
+            radii = vec2(0.72, 0.61) + 0.084 * spread + 0.049 * turn;
+        } else if (fold < 2.5) {
+            // Long loops radiate from a common knot, each folding back towards the centre.
+            float direction = phase + turn * 1.57 + 0.27 * axis.y;
+            spoke = vec2(cos(direction), sin(direction));
+            q = vec2(dot(p, spoke), dot(p, vec2(-spoke.y, spoke.x)));
+            q.x -= 0.353 + 0.053 * spread;
+            q.y += 0.16 * axis.x * q.x;
+            radii = vec2(0.46 + 0.063 * axis.x, 0.236 + 0.043 * axis.y);
+        } else {
+            // Two dense bundles meet at a narrow waist. Offset the inner and outer turns.
+            float side = sign(turn);
+            q -= vec2(side * (0.404 + 0.044 * spread), 0.115 * side * skew + 0.082 * axis.y);
+            q.y += q.x * (0.4 * axis.x - 0.23 * side);
+            radii = vec2(0.368, 0.445) + 0.12 * (abs(turn) - 1.0) + 0.058 * skew * side;
+        }
+
+        q.y += 0.064 * sin(q.x * 9.5 - angle + 0.28 * sin(time * 0.4));
+        q.x += 0.037 * cos(q.y * 12.0 + angle);
+
+        // Convert the ellipse field back to transverse cell units using its local gradient.
+        // This keeps the threads thin at the tips of long loops as well as along their sides.
+        vec2 ellipse = q / radii;
+        vec2 gradient = ellipse / radii;
+        gradient = gradient.x * spoke + gradient.y * vec2(-spoke.y, spoke.x);
+        // Cap the correction where the small ripples across a long rod could break up a strand.
+        gradient.x /= min(aspect, 2.1);
+        float distanceToTurn = (length(ellipse) - 1.0) * inversesqrt(max(0.5, dot(gradient, gradient)));
+        float d = abs(distanceToTurn + 0.012 * grain);
+        float focus = 0.5 + 0.5 * sin(6.0 * q.y + angle + 0.4 * sin(0.46 * time));
+        float width = 0.024 + 0.021 * (1.0 - focus) + aa;
+        float line = 1.0 - smoothstep(0.0, width, d);
+        float split = distanceToTurn - 0.052 - 0.035 * sin(q.y * 14.0 + angle);
+        float filament = 1.0 - smoothstep(0.0, 0.72 * width, abs(split));
+        light = max(light, (line + 0.48 * filament) * (0.35 + 0.65 * focus));
+        shadow = max(shadow, 1.0 - smoothstep(0.02, 0.093 + aa, d));
+        haze = max(haze, 1.0 - smoothstep(0.0, 0.24, d));
+    }
+
+    float fade = 1.0 - smoothstep(1.18, 1.82, radiusSquared);
+    return fade * vec3(light * (1.0 + 0.52 * grain), shadow, haze);
 }
 
 // Broad clusters stay readable after individual vesicles become too small to resolve.

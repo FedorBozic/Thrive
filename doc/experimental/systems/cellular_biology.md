@@ -219,7 +219,7 @@ matched the iron deposit build.
 
 **After `f256a2081`.** [ConservedVisualTraits](../../../src/microbe_stage/ConservedVisualTraits.cs)
 records the ancestry of visual patterns separately from the cell's physical traits, expression
-and pigments. This phase supplies seeds for future renderers. Existing cell images stay the same.
+and pigments. The first renderer to use these seeds is the [nucleoid](#nucleoid-folding).
 
 The nucleoid, envelope and cytoplasm inherit the founder's patterns from the start.
 Every ex novo discovery immediately establishes a conserved pattern for the acquired
@@ -257,6 +257,29 @@ to twelve. The local results are in `reports/lab/conserved-traits/`.
 With the chance moved to inherited patterns, the same 44 snapshots matched the
 initial trait implementation. Its generation ten checkpoint also advanced through
 two reloads to generation twelve. See `reports/lab/conserved-changes/`.
+
+### Nucleoid folding
+
+**After `866dbec79`.** [MicrobeVisualsSystem](../../../src/microbe_stage/systems/MicrobeVisualsSystem.cs)
+uses the inherited nucleoid seed when setting up a bacterial membrane. Two bits select
+an axial coil, open ring, rosette or paired folds. The other bits vary the phase, spread
+and skew of the turns. These shapes are visual conventions. Paired folds do not indicate
+replication, and changing the pattern has no effect on the cell's metabolism or growth.
+
+[The cytoplasm shader](../../../shaders/Cytoplasm.gdshaderinc) projects the folds into
+the same capsule coordinates as thylakoids and iron deposits. They follow elongation,
+taper and curvature. Individual motion shifts the strands slightly. It leaves the
+inherited geometry recognizable across cells, daylight and Wireframe Mode. The pattern
+replaces the previous axis uniform and needs no extra save data. Background vent mat
+cells have no species ancestry and use the default coil.
+
+Godot 4.8 captures in `reports/lab/nucleoid-variants/` pair each sphere with an
+equal-volume rod in epipelagic daylight and dark vents. World seed 101 uses founders
+7, 2, 1 and 5 with acetogenesis and rod elongation −32. The `curved-` set uses seed 102,
+founders 3, 1, 9 and 2 with rhodopsin and thylakoids, elongation −60, taper 35 and
+curvature 78. `WaterOpticsTests` checks the material across shapes, lineages, views
+and reuse of a preview. All 44 biological snapshots from the four seeded worlds
+above matched `866dbec79`. Readability at ordinary play zoom remains to be assessed.
 
 ## Organelle acquisition
 
