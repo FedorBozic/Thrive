@@ -200,17 +200,23 @@ public class MovementComponentFactory : IOrganelleComponentFactory
 
 public class FlagellumUpgrades : IComponentSpecificUpgrades
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     public float LengthFraction;
 
     public FlagellumUpgrades(float lengthFraction, FlagellarArrangement arrangement = default)
+        : this(lengthFraction, new FlagellarDistribution(arrangement))
     {
-        LengthFraction = lengthFraction;
-        Arrangement = arrangement;
     }
 
-    public FlagellarArrangement Arrangement { get; }
+    public FlagellumUpgrades(float lengthFraction, FlagellarDistribution distribution)
+    {
+        LengthFraction = lengthFraction;
+        Distribution = distribution;
+    }
+
+    public FlagellarDistribution Distribution { get; }
+    public FlagellarArrangement Arrangement => Distribution.Arrangement;
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
 
@@ -225,13 +231,21 @@ public class FlagellumUpgrades : IComponentSpecificUpgrades
 
         var length = reader.ReadFloat();
         var arrangement = version >= 2 ? (FlagellarArrangement)reader.ReadInt8() : default;
-        return new FlagellumUpgrades(length, System.Enum.IsDefined(arrangement) ? arrangement : default);
+        if (!System.Enum.IsDefined(arrangement))
+            arrangement = default;
+
+        return version < 3 ? new FlagellumUpgrades(length, arrangement) :
+            new FlagellumUpgrades(length, new FlagellarDistribution(arrangement, reader.ReadInt32(),
+                reader.ReadInt32(), reader.ReadInt32()));
     }
 
     public void WriteToArchive(ISArchiveWriter writer)
     {
         writer.Write(LengthFraction);
         writer.Write((byte)Arrangement);
+        writer.Write(Distribution.Abundance);
+        writer.Write(Distribution.Spread);
+        writer.Write(Distribution.Inclination);
     }
 
     public double CalculateCost(IComponentSpecificUpgrades? previousUpgrades)
@@ -245,7 +259,7 @@ public class FlagellumUpgrades : IComponentSpecificUpgrades
         if (other is not FlagellumUpgrades otherFlagellum)
             return false;
 
-        return otherFlagellum.LengthFraction == LengthFraction && otherFlagellum.Arrangement == Arrangement;
+        return otherFlagellum.LengthFraction == LengthFraction && otherFlagellum.Distribution == Distribution;
     }
 
     public override bool Equals(object? obj)
@@ -255,12 +269,15 @@ public class FlagellumUpgrades : IComponentSpecificUpgrades
 
     public object Clone()
     {
-        return new FlagellumUpgrades(LengthFraction, Arrangement);
+        return new FlagellumUpgrades(LengthFraction, Distribution);
     }
 
     public override int GetHashCode()
     {
-        return int.RotateRight(LengthFraction.GetHashCode(), 1) ^ (int)Arrangement * 397;
+        // Preserve the visual hash of the original presets. Custom controls occupy separate bits.
+        int extra = (Distribution.Abundance ^ FlagellarDistribution.Range(Arrangement).Default) << 10 |
+            (Distribution.Spread ^ Distribution.DefaultSpread) << 14 | (Distribution.Inclination & 127) << 21;
+        return int.RotateRight(LengthFraction.GetHashCode(), 1) ^ (int)Arrangement * 397 ^ extra;
     }
 
     public ulong GetVisualHashCode()

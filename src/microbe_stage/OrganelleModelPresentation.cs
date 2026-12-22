@@ -33,7 +33,7 @@ public static class OrganelleModelPresentation
                 organelle.BacterialGeometry!.Shape);
             flagellum.Configure(organelle.VisualOrigin, organelle.Upgrades);
             var setting = organelle.Upgrades?.CustomUpgradeData as FlagellumUpgrades;
-            flagellum.Arrange(data, setting?.Arrangement ?? default);
+            flagellum.Arrange(data, setting?.Distribution ?? default);
         }
     }
 

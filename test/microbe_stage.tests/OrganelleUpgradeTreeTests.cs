@@ -76,29 +76,51 @@ public class OrganelleUpgradeTreeTests
         var controls = session.Tree.GetNode<FlagellumUpgradeGUI>(Path);
         var model = controls.GetNode<BacterialFlagellum>("Preview/Viewport/BacterialFlagellum");
         var material = (ShaderMaterial)model.Motors[0].MaterialOverride;
-        var patterns = controls.GetNode<OptionButton>("Arrangement");
-        patterns.Select((int)FlagellarArrangement.Lateral);
-        patterns.EmitSignal(OptionButton.SignalName.ItemSelected, patterns.Selected);
+        AssertThat(session.Tree.GetNode("Graph").GetChildCount()).IsEqual(7);
+        AssertThat(session.Tree.ConnectionCount).IsEqual(8);
+        AssertThat(session.Choice("Peritrichous").Disabled).IsTrue();
+        session.Select("Peritrichous");
+        AssertThat(session.Component.Preview == null).IsTrue();
+        session.Select("Lateral");
         AssertThat(model.Motors.Count).IsEqual(4);
+        controls.GetNode<Slider>("Controls/Abundance").Value = 8;
+        AssertThat(model.Motors.Count).IsEqual(8);
+        var original = model.Motors[0].Transform;
+        controls.GetNode<Slider>("Controls/Spread").Value = 85;
+        AssertThat(model.Motors[0].Position).IsNotEqual(original.Origin);
+        controls.GetNode<Slider>("Controls/Inclination").Value = 25;
+        AssertThat(model.Motors[0].Basis.Z.Y).IsLess(0.0f);
         var coil = material.GetShaderParameter("coil").AsVector4();
         AssertThat(coil.X).IsGreater(coil.Y);
-        controls.GetNode<Slider>("HSlider").Value = -1;
+        controls.GetNode<Slider>("Controls/HSlider").Value = -1;
         AssertThat(material.GetShaderParameter("filamentLength").AsSingle()).IsEqual(2.4f);
         AssertThat(material.GetShaderParameter("coil").AsVector4()).IsEqual(coil);
         session.Close();
         AssertThat(copy.Upgrades == null).IsTrue();
 
         session.Open(copy);
-        patterns = session.Tree.GetNode<OptionButton>(Path + "/Arrangement");
-        patterns.Select((int)FlagellarArrangement.Amphitrichous);
-        patterns.EmitSignal(OptionButton.SignalName.ItemSelected, patterns.Selected);
-        session.Tree.GetNode<Slider>(Path + "/HSlider").Value = 1.5;
+        session.Select("Lophotrichous");
+        session.Tree.GetNode<Slider>(Path + "/Controls/Abundance").Value = 5;
+        session.Tree.GetNode<Slider>(Path + "/Controls/Spread").Value = 70;
+        session.Tree.GetNode<Slider>(Path + "/Controls/Inclination").Value = -35;
+        session.Select("Amphitrichous");
+        AssertThat(session.Tree.GetNode<Slider>(Path + "/Controls/Abundance").Visible).IsFalse();
+        session.Select("Lophotrichous");
+        session.Tree.GetNode<Slider>(Path + "/Controls/HSlider").Value = 1.5;
         AssertThat(copy.Upgrades == null).IsTrue();
         session.Confirm();
         var installed = (FlagellumUpgrades)copy.Upgrades!.CustomUpgradeData!;
         AssertThat(installed.LengthFraction).IsEqual(1.5f);
-        AssertThat(installed.Arrangement).IsEqual(FlagellarArrangement.Amphitrichous);
+        AssertThat(installed.Distribution == new FlagellarDistribution(
+            FlagellarArrangement.Lophotrichous, 5, 70, -35)).IsTrue();
         AssertThat(session.Component.Edits).IsEqual(1);
+
+        session.Open(copy);
+        AssertThat(session.Choice("Lophotrichous").Selected).IsTrue();
+        AssertThat(session.Choice("Amphilophotrichous").Disabled).IsTrue();
+        AssertThat(session.Tree.GetNode<Slider>(Path + "/Controls/Abundance").Value).IsEqual(5.0);
+        AssertThat(session.Apply.Disabled).IsTrue();
+        session.Close();
 
         // Nucleated cells retain the animated skeleton and its original scale upgrade.
         session.Open("flagellum");
@@ -106,6 +128,43 @@ public class OrganelleUpgradeTreeTests
         AssertThat(definition.TryGetGraphicsScene(copy.Upgrades, out var standard)).IsTrue();
         AssertThat(standard.LoadedScene.ResourcePath).IsEqual("res://assets/models/organelles/Flagellum.tscn");
         AssertThat(definition.GetUpgradesSizeModification(copy.Upgrades).Z).IsGreater(Constants.DEFAULT_HEX_SIZE);
+    }
+
+    [TestCase]
+    public void FlagellarTreeKeepsAllBranchesAndLimitsSelectionToInheritedNeighbours()
+    {
+        using var session = new Session();
+        var definition = SimulationParameters.Instance.GetOrganelleType("flagellum");
+        var ancestor = new OrganelleTemplate(definition, default, 0);
+        var species = (MicrobeSpecies)session.Game.GameWorld.PlayerSpecies;
+        AssertThat(BacterialSystemLayout.FindSpace(species.Organelles, ancestor)).IsTrue();
+        species.Organelles.Add(ancestor);
+        species.OnEdited();
+        foreach (var pattern in Enum.GetValues<FlagellarArrangement>())
+        {
+            ancestor.ModifiableUpgrades = new OrganelleUpgrades
+            {
+                CustomUpgradeData = new FlagellumUpgrades(0.3f, pattern),
+            };
+            var edited = ancestor.Clone();
+            session.Open(edited);
+            AssertThat(session.Tree.ConnectionCount).IsEqual(8);
+            AssertThat(session.Tree.GetNode("Graph").GetChild(0).Name.ToString()).IsEqual(pattern.ToString());
+            foreach (var target in Enum.GetValues<FlagellarArrangement>())
+            {
+                var node = session.Choice(target.ToString());
+                AssertThat(node.Disabled).IsEqual(pattern != target &&
+                    !FlagellarDistribution.Neighbours(pattern, target));
+                AssertThat(node.Selected).IsEqual(target == pattern);
+            }
+
+            session.Close();
+        }
+
+        session.Owner.FreeBuild = true;
+        session.Open(ancestor.Clone());
+        foreach (var target in Enum.GetValues<FlagellarArrangement>())
+            AssertThat(session.Choice(target.ToString()).Disabled).IsFalse();
     }
 
     [TestCase]
@@ -185,6 +244,7 @@ public class OrganelleUpgradeTreeTests
 
     public class EditorProxy : DispatchProxy
     {
+        public bool FreeBuild { get; set; }
         public bool Affordable { get; set; } = true;
         public OrganelleUpgradeActionData? Preview { get; private set; }
         public int Edits { get; private set; }
@@ -194,7 +254,7 @@ public class OrganelleUpgradeTreeTests
             switch (targetMethod!.Name)
             {
                 case "get_FreeBuilding":
-                    return false;
+                    return FreeBuild;
                 case "WhatWouldActionsCost":
                     return 10.0;
                 case "CheckEnoughMPForAction":
@@ -243,6 +303,7 @@ public class OrganelleUpgradeTreeTests
 
         public EditorProxy Owner => (EditorProxy)owner;
         public EditorProxy Component => (EditorProxy)component;
+        public GameProperties Game => game;
 
         public OrganelleTemplate Open(string name)
         {

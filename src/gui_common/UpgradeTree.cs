@@ -274,7 +274,17 @@ public partial class UpgradeTree : TopLevelContainer
                 top + (height - inspector.Size.Y) / 2).Round();
             right = inspector.Position.X - Math.Min(rowHeight < 95 ? 245 : 185, Size.X * 0.2f);
             if (levels.Count == 1)
+            {
                 left = inspector.Position.X / 2;
+            }
+            else if (levels.Count > 2 && rowHeight >= 95)
+            {
+                // Leave room for names below the icons on deep trees. At small resolutions
+                // the card's original position can otherwise consume a whole column.
+                float inset = Math.Clamp(inspector.Position.X / (2 * levels.Count), 86, 185);
+                right = inspector.Position.X - inset;
+                left = Math.Min(left, Math.Max(inset, right - 190 * (levels.Count - 1)));
+            }
         }
 
         float columnWidth = levels.Count == 1 ? 300 : (right - left) / (levels.Count - 1);
@@ -285,7 +295,7 @@ public partial class UpgradeTree : TopLevelContainer
 
             // In a long final column (e.g. all vacuole compounds), use the space beside the icons.
             bool beside = inspector != null && i == levels.Count - 1 && spacing < 95;
-            int fontSize = spacing < 108 ? 14 : 16;
+            int fontSize = spacing < 108 || (inspector != null && columnWidth < 180) ? 14 : 16;
             bool captions = level.Exists(button => button.GetChildCount() > 1);
             float textHeight = beside ? 0 : fontSize * (captions ? 2.8f : 1.5f);
             float diameter = Math.Clamp(Math.Min(spacing - textHeight - 6, columnWidth * 0.6f), 34, 104);

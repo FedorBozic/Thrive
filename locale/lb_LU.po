@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:11+0100\n"
+"POT-Creation-Date: 2026-12-22 22:26+0100\n"
 "PO-Revision-Date: 2026-04-22 18:35+0000\n"
 "Last-Translator: bionick7 <nickfelten@yahoo.com>\n"
 "Language-Team: Luxembourgish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lb/>\n"
@@ -2694,17 +2694,49 @@ msgstr ""
 msgid "FIRST_CELL_CANNOT_BE_CAVITY"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_ABUNDANCE"
+msgstr "En Iwwerfloss"
+
+#, fuzzy
+msgid "FLAGELLA_ABUNDANCE_HINT"
+msgstr "En Iwwerfloss"
+
 msgid "FLAGELLA_AMPHILOPHOTRICHOUS"
 msgstr ""
 
 msgid "FLAGELLA_AMPHITRICHOUS"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_BELT_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+#, fuzzy
+msgid "FLAGELLA_BIPOLAR_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+#, fuzzy
+msgid "FLAGELLA_DISPERSED_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
 msgid "FLAGELLA_EQUATORIAL"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_INCLINATION"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+#, fuzzy
+msgid "FLAGELLA_INCLINATION_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
 msgid "FLAGELLA_LATERAL"
 msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_LENGTH"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
 
 msgid "FLAGELLA_LOPHOTRICHOUS"
 msgstr ""
@@ -2715,6 +2747,24 @@ msgstr ""
 #, fuzzy
 msgid "FLAGELLA_PERITRICHOUS"
 msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+#, fuzzy
+msgid "FLAGELLA_ROWS_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+msgid "FLAGELLA_SINGLE_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_SPREAD"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+#, fuzzy
+msgid "FLAGELLA_TUFT_HINT"
+msgstr "ATP PRODUKTIOUN ZE NIEDREG!"
+
+msgid "FLAGELLA_TWO_TUFTS_HINT"
+msgstr ""
 
 #, fuzzy
 msgid "FLAGELLUM"
@@ -5862,7 +5912,41 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
 #, fuzzy
+msgid "ORGANELLE_UPGRADE_BRANCH_HINT"
+msgstr ""
+"[b]Generatiounen[/b]\n"
+"  {0}\n"
+"[b]All Aarten:[/b]\n"
+"  Duerchschnëtt {1}; Standard Deviatioun {2}\n"
+"[b]Nach liewend Aarten:[/b]\n"
+"  Duerchschnëtt {3}; Standard Deviatioun {4}\n"
+"[b]Pro-Gebitt Aarten Unzuel:[/b]\n"
+"  Duerchschnëtt {5}; Standard Deviatioun {6}\n"
+"[b]Pro-Gebitt Total Populatioun:[/b]\n"
+"  Duerchschnëtt {7}; Standard Deviatioun {8}\n"
+"[b]Duerchschnëttlëch Hex Gréisst Mikroben Aarten:[/b]\n"
+"  Duerchschnëtt {9}; Standard Deviatioun {10}\n"
+"[b]Algeméng Organellen Daten:[/b]"
+
+#, fuzzy
 msgid "ORGANELLE_UPGRADE_HINT"
+msgstr ""
+"[b]Generatiounen[/b]\n"
+"  {0}\n"
+"[b]All Aarten:[/b]\n"
+"  Duerchschnëtt {1}; Standard Deviatioun {2}\n"
+"[b]Nach liewend Aarten:[/b]\n"
+"  Duerchschnëtt {3}; Standard Deviatioun {4}\n"
+"[b]Pro-Gebitt Aarten Unzuel:[/b]\n"
+"  Duerchschnëtt {5}; Standard Deviatioun {6}\n"
+"[b]Pro-Gebitt Total Populatioun:[/b]\n"
+"  Duerchschnëtt {7}; Standard Deviatioun {8}\n"
+"[b]Duerchschnëttlëch Hex Gréisst Mikroben Aarten:[/b]\n"
+"  Duerchschnëtt {9}; Standard Deviatioun {10}\n"
+"[b]Algeméng Organellen Daten:[/b]"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INHERITED"
 msgstr ""
 "[b]Generatiounen[/b]\n"
 "  {0}\n"

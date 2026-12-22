@@ -45,9 +45,9 @@ Godot 4.8 previews at 1280 × 720 covered all 20 inherited forms. Each tree cont
 controls and a change to a horseshoe at 1920 × 1080.
 
 For an installed organelle, select its icon or **Modify** in the hex menu
-to open the same tree. The root shows the option installed on the selected copy. Each
-alternative is a direct change because the current organelle definitions have no ancestry
-requirements. The tree shows net MP costs and disables unaffordable choices. **Apply** records
+to open the same tree. By default the root shows the installed option and each alternative
+is a direct change. A custom graph can mark an inherited root and supply reversible
+neighbours and distinct icons. The tree shows net MP costs and disables unaffordable choices. **Apply** records
 the selected option and its settings as one edit, retaining expression and other sliders.
 Closing the tree discards the preview.
 
@@ -56,10 +56,20 @@ builds the choices from `AvailableUpgrades`, including the return to the default
 `UpgradeGUI` can implement `IOrganelleUpgradeChoices` to supply choices from simulation data
 such as hydrolytic enzymes or eligible storage compounds. `IOrganelleUpgrader` supplies
 additional controls in the details panel. Continuous upgrades such as flagellum length
-use a single node. For bacterial flagella, the arrangement selector lists the seven
-patterns and their motor counts. The live preview fits the current body and every rotating
-filament as length or arrangement changes. The slider shows length relative to the default.
-Apply updates the single inherited system. Undo and redo restore both settings together.
+in nucleated cells use a single node.
+
+**F2.** The [bacterial flagellum](cellular_biology.md#inherited-bacterial-flagella) tree shows all seven arrangements.
+The single rear motor connects to a rear tuft, one motor at each pole and lateral rows.
+Both polar variants connect to paired tufts. Lateral, dispersed and equatorial patterns
+each connect to the other two. The inherited arrangement stays at the root across edits.
+A newly acquired system starts at the single rear motor. Normal play allows the root and
+its immediate neighbours. Freebuild allows any node. There is no additional MP charge.
+
+The oblique preview fits the edited body and its rotating filaments. Length and inclination
+are always available. Variable-count arrangements also expose abundance and spread.
+Each node remembers its draft while the tree is open. Applying records all settings in
+one action. Closing without applying discards the drafts. Godot 4.8 captures in
+`reports/lab/f2-flagella/` show a lateral parent, a ten-motor dispersed edit and its undo and redo.
 The default editor camera respects manual zoom and pan. The chemoreceptor keeps the target list,
 range, threshold and colour with the relevant compound or species option.
 

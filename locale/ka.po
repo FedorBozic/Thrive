@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:11+0100\n"
+"POT-Creation-Date: 2026-12-22 22:26+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -2771,17 +2771,46 @@ msgstr "უჯრედის დამაზიანებელი ტოქ�
 msgid "FIRST_CELL_CANNOT_BE_CAVITY"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_ABUNDANCE"
+msgstr "სიუხვე"
+
+#, fuzzy
+msgid "FLAGELLA_ABUNDANCE_HINT"
+msgstr "სიუხვე"
+
 msgid "FLAGELLA_AMPHILOPHOTRICHOUS"
 msgstr ""
 
 msgid "FLAGELLA_AMPHITRICHOUS"
 msgstr ""
 
+msgid "FLAGELLA_BELT_HINT"
+msgstr ""
+
+msgid "FLAGELLA_BIPOLAR_HINT"
+msgstr ""
+
+msgid "FLAGELLA_DISPERSED_HINT"
+msgstr ""
+
 msgid "FLAGELLA_EQUATORIAL"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_INCLINATION"
+msgstr "ცვლილებების გარეშე."
+
+#, fuzzy
+msgid "FLAGELLA_INCLINATION_HINT"
+msgstr "ცვლილებების გარეშე."
+
 msgid "FLAGELLA_LATERAL"
 msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_LENGTH"
+msgstr "წამწამის სიგრძე. რაც გრძელია წამწამი, მით მეტი გაწევა აქვს, მაგრამ მეტ ატფ-საც ხარჯავს."
 
 msgid "FLAGELLA_LOPHOTRICHOUS"
 msgstr ""
@@ -2790,6 +2819,23 @@ msgid "FLAGELLA_MONOTRICHOUS"
 msgstr ""
 
 msgid "FLAGELLA_PERITRICHOUS"
+msgstr ""
+
+msgid "FLAGELLA_ROWS_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_SINGLE_HINT"
+msgstr "ამ სახეობების გაქვავება"
+
+#, fuzzy
+msgid "FLAGELLA_SPREAD"
+msgstr "გაუმჯობესებების გარეშე."
+
+msgid "FLAGELLA_TUFT_HINT"
+msgstr ""
+
+msgid "FLAGELLA_TWO_TUFTS_HINT"
 msgstr ""
 
 msgid "FLAGELLUM"
@@ -5758,7 +5804,15 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(ზოგიერთი ორგანელა განბლოკავს პირობებს, რომელიც მათ დასასმელადაა საჭირო)"
 
 #, fuzzy
+msgid "ORGANELLE_UPGRADE_BRANCH_HINT"
+msgstr "[b]ორგანელების განახლების მონაცემები:[/b]"
+
+#, fuzzy
 msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "[b]ორგანელების განახლების მონაცემები:[/b]"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INHERITED"
 msgstr "[b]ორგანელების განახლების მონაცემები:[/b]"
 
 #, fuzzy

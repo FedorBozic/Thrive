@@ -421,7 +421,7 @@ public class WaterOpticsTests
                 var system = cell.Get<OrganelleContainer>().Organelles![1];
                 var motors = ((BacterialFlagellum)system.OrganelleGraphics!).Motors;
                 var material = (ShaderMaterial)motors[0].MaterialOverride;
-                var poses = membrane.MembraneData.FlagellarLayout(pattern).ToArray();
+                var poses = membrane.MembraneData.FlagellarLayout(new FlagellarDistribution(pattern)).ToArray();
                 membrane.PreviewStroke = (1, 1);
                 membrane.WigglyNess = 1;
                 membrane.MovementWigglyNess = 0.7f;

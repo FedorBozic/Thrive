@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:11+0100\n"
+"POT-Creation-Date: 2026-12-22 22:26+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: monkey <monkeygorun@gmail.com>\n"
 "Language-Team: Thai <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/th/>\n"
@@ -2977,17 +2977,49 @@ msgstr "ดำเนินการต่อ"
 msgid "FIRST_CELL_CANNOT_BE_CAVITY"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_ABUNDANCE"
+msgstr "ความอุดมสมบูรณ์"
+
+#, fuzzy
+msgid "FLAGELLA_ABUNDANCE_HINT"
+msgstr "ความอุดมสมบูรณ์"
+
 msgid "FLAGELLA_AMPHILOPHOTRICHOUS"
 msgstr ""
 
 msgid "FLAGELLA_AMPHITRICHOUS"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_BELT_HINT"
+msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
+
+#, fuzzy
+msgid "FLAGELLA_BIPOLAR_HINT"
+msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
+
+#, fuzzy
+msgid "FLAGELLA_DISPERSED_HINT"
+msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
+
 msgid "FLAGELLA_EQUATORIAL"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_INCLINATION"
+msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
+
+#, fuzzy
+msgid "FLAGELLA_INCLINATION_HINT"
+msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
+
 msgid "FLAGELLA_LATERAL"
 msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_LENGTH"
+msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
 
 msgid "FLAGELLA_LOPHOTRICHOUS"
 msgstr ""
@@ -2998,6 +3030,24 @@ msgstr ""
 #, fuzzy
 msgid "FLAGELLA_PERITRICHOUS"
 msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
+
+#, fuzzy
+msgid "FLAGELLA_ROWS_HINT"
+msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
+
+msgid "FLAGELLA_SINGLE_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_SPREAD"
+msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
+
+#, fuzzy
+msgid "FLAGELLA_TUFT_HINT"
+msgstr "แฟลกเจลลัม (พหูพจน์: แฟลกเจลลา) เป็นกลุ่มเส้นใยโปรตีนคล้ายแส้ที่ยื่นออกมาจากเยื่อหุ้มเซลล์ซึ่งสามารถใช้ ATP เพื่อทำให้เป็นคลื่นและขับเคลื่อนเซลล์ไปในทิศทาง"
+
+msgid "FLAGELLA_TWO_TUFTS_HINT"
+msgstr ""
 
 msgid "FLAGELLUM"
 msgstr "แฟลเจลลัม"
@@ -6280,7 +6330,15 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "แทงเซลล์อื่นด้วยสิ่งนี้"
 
 #, fuzzy
+msgid "ORGANELLE_UPGRADE_BRANCH_HINT"
+msgstr "เอาออร์แกเนลล์ออก"
+
+#, fuzzy
 msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "เอาออร์แกเนลล์ออก"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INHERITED"
 msgstr "เอาออร์แกเนลล์ออก"
 
 #, fuzzy

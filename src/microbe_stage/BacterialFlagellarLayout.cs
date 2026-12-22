@@ -15,6 +15,9 @@ internal sealed class BacterialFlagellarLayout : IDisposable
     private readonly TriangleMesh surface;
     private readonly float diameter;
 
+    private float spread;
+    private float inclination;
+
     public BacterialFlagellarLayout(MembranePointData membrane)
     {
         shape = membrane.Morphology;
@@ -27,28 +30,17 @@ internal sealed class BacterialFlagellarLayout : IDisposable
         axis = shape.Elongation < 0 || shape.Form == BacterialForm.TwinStalks ? Vector3.Right : Vector3.Back;
     }
 
-    public static int MotorCount(FlagellarArrangement arrangement)
-    {
-        return arrangement switch
-        {
-            FlagellarArrangement.Monotrichous => 1,
-            FlagellarArrangement.Lophotrichous => 3,
-            FlagellarArrangement.Amphitrichous => 2,
-            FlagellarArrangement.Lateral => 4,
-            FlagellarArrangement.Amphilophotrichous or FlagellarArrangement.Peritrichous or
-                FlagellarArrangement.Equatorial => 6,
-            _ => throw new ArgumentOutOfRangeException(nameof(arrangement)),
-        };
-    }
-
     public void Dispose()
     {
         surface.Dispose();
     }
 
-    public Transform3D[] Create(FlagellarArrangement arrangement)
+    public Transform3D[] Create(FlagellarDistribution distribution)
     {
-        var poses = new Transform3D[MotorCount(arrangement)];
+        var arrangement = distribution.Arrangement;
+        spread = distribution.Spread * 0.01f;
+        inclination = float.DegreesToRadians(distribution.Inclination);
+        var poses = new Transform3D[distribution.Abundance];
         switch (arrangement)
         {
             case FlagellarArrangement.Lateral:
@@ -72,6 +64,12 @@ internal sealed class BacterialFlagellarLayout : IDisposable
 
         for (int i = 0; i < poses.Length; ++i)
         {
+            // Several rays can pass through the same opening and fall back to a common tip.
+            // Slide crowded motors to the nearest free point on the same side of the mesh.
+            var occupied = poses.AsSpan(0, i);
+            if (Crowded(poses[i].Origin, occupied))
+                poses[i] = Separate(poses[i], occupied);
+
             // Rotate the local cross section to stagger motor phases while sharing one material.
             poses[i].Basis = poses[i].Basis.Rotated(-poses[i].Basis.Z, i * 2.4f).Scaled(
                 Vector3.One * Constants.DEFAULT_HEX_SIZE);
@@ -83,6 +81,39 @@ internal sealed class BacterialFlagellarLayout : IDisposable
     private static Vector3 Side(Vector3 axis)
     {
         return (Math.Abs(axis.Y) > 0.95f ? Vector3.Right : Vector3.Up).Cross(axis).Normalized();
+    }
+
+    private static bool Crowded(Vector3 point, ReadOnlySpan<Transform3D> occupied)
+    {
+        foreach (ref readonly var other in occupied)
+        {
+            if (other.Origin.DistanceSquaredTo(point) < 0.12f * 0.12f)
+                return true;
+        }
+
+        return false;
+    }
+
+    private Transform3D Separate(Transform3D pose, ReadOnlySpan<Transform3D> occupied)
+    {
+        float best = float.PositiveInfinity;
+        var direction = -pose.Basis.Z;
+        int closest = -1;
+        for (int i = 0; i < vertices.Length; ++i)
+        {
+            float facing = direction.Dot(normals[i]);
+            float score = vertices[i].DistanceSquaredTo(pose.Origin) + 0.2f * (1 - facing);
+            if (facing < 0 || score >= best || Crowded(vertices[i], occupied))
+                continue;
+
+            closest = i;
+            best = score;
+        }
+
+        if (closest < 0)
+            return pose;
+
+        return Pose(new Site(vertices[closest], normals[closest]), normals[closest]);
     }
 
     private void AddPole(Span<Transform3D> poses, bool rear)
@@ -99,19 +130,23 @@ internal sealed class BacterialFlagellarLayout : IDisposable
             pole = Extreme(rear ? axis : -axis);
         }
 
-        poses[0] = Pose(pole, pole.Normal);
-        if (poses.Length == 1)
-            return;
-
+        // Two motors straddle the pole. Larger tufts grow on a ring with a central motor
+        // for odd counts. The inherited three-motor tuft keeps its flat fan.
         var side = Side(pole.Normal);
-        for (int i = 1; i < poses.Length; ++i)
+        var up = pole.Normal.Cross(side);
+        int centre = poses.Length % 2;
+        if (centre == 1)
+            poses[0] = Pose(pole, pole.Normal);
+
+        for (int i = centre; i < poses.Length; ++i)
         {
-            var offset = i == 1 ? side : -side;
-            float spacing = Math.Min(0.4f, shape.HalfWidth * 0.55f);
+            float angle = MathF.Tau * (i - centre) / (poses.Length - centre);
+            var offset = side * MathF.Cos(angle) + up * MathF.Sin(angle);
+            float spacing = Math.Min(0.4f, shape.HalfWidth * 0.55f) * (0.6f + spread * 0.8f);
 
             // Stay on this cap even if another arm lies across the gap. Narrow tips need closer roots.
             Site? neighbour = null;
-            for (int attempt = 0; attempt < 6 && neighbour == null; ++attempt)
+            for (int attempt = 0; attempt < 9 && neighbour == null; ++attempt)
             {
                 var start = pole.Point + offset * spacing + pole.Normal * 0.01f;
                 neighbour = Intersect(start, -pole.Normal, false, Math.Min(0.55f, spacing * 1.5f));
@@ -120,27 +155,32 @@ internal sealed class BacterialFlagellarLayout : IDisposable
 
             var site = neighbour is { } hit ? new Site(hit.Point, -hit.Normal) :
                 Extreme((pole.Normal + offset * 0.4f).Normalized());
-            poses[i] = Pose(site, (pole.Normal + offset * 0.44f).Normalized());
+            poses[i] = Pose(site, (pole.Normal + offset * (0.08f + 0.72f * spread)).Normalized());
         }
     }
 
     private void AddFlanks(Transform3D[] poses)
     {
-        for (int row = 0; row < 2; ++row)
+        int pairs = poses.Length / 2;
+        float low = Extreme(-axis).Point.Dot(axis);
+        float high = Extreme(axis).Point.Dot(axis);
+        for (int row = 0; row < pairs; ++row)
         {
-            float sign = row == 0 ? -1 : 1;
-            var centre = axis * (Extreme(axis * sign).Point.Dot(axis) * 0.38f);
+            float position = 2.0f * row / (pairs - 1) - 1;
+            float fraction = 0.5f + position * (0.075f + 0.23f * spread);
+            var centre = axis * float.Lerp(low, high, fraction);
             var side = Side(axis);
             if (shape.IsTube)
             {
-                (centre, side) = BacterialTube.For(shape).FlagellarSection(0.5f + sign * 0.18f, shape.HalfWidth);
+                (centre, side) = BacterialTube.For(shape).FlagellarSection(
+                    0.5f + position * (0.06f + 0.24f * spread), shape.HalfWidth);
             }
 
             for (int i = 0; i < 2; ++i)
             {
                 var direction = i == 0 ? side : -side;
                 var site = Intersect(centre, direction, !shape.IsTube) ??
-                    Extreme((direction + axis * (sign * 0.5f)).Normalized());
+                    Extreme((direction + axis * (position * 0.5f)).Normalized());
                 poses[2 * row + i] = Pose(site, direction);
             }
         }
@@ -151,8 +191,13 @@ internal sealed class BacterialFlagellarLayout : IDisposable
         for (int i = 0; i < poses.Length; ++i)
         {
             float angle = (i + (dispersed ? 0.28f : 0)) * MathF.Tau / poses.Length;
+
+            // Full spread is an evenly spaced belt. Narrowing it gathers the motors towards the rear.
+            if (!dispersed)
+                angle -= (1 - spread) * 0.85f * MathF.Sin(angle);
+
             var horizontal = axis.Rotated(Vector3.Up, angle);
-            float latitude = dispersed ? (i % 2 == 0 ? 0.68f : -0.48f) : 0;
+            float latitude = dispersed ? (i % 2 == 0 ? 0.68f : -0.48f) * (0.25f + 1.5f * spread) : 0;
             var direction = (horizontal + Vector3.Up * latitude).Normalized();
 
             // Stagger the two rows on a loop relative to the tube, never across the central aperture.
@@ -166,14 +211,15 @@ internal sealed class BacterialFlagellarLayout : IDisposable
     private Transform3D Pose(Site site, Vector3 aim)
     {
         var direction = (site.Normal + aim * 1.5f).Normalized();
-        if (shape.IsConcave)
+        if (shape.IsConcave || inclination != 0)
         {
-            // A helix or an inner spiral cap can point straight at the next turn. Try the
-            // nearest clear inclination above or below the body without relocating the motor.
+            // Try the requested elevation first. Reduce it where the shaft would enter the cell,
+            // then try the other side of the plane for a spiral or a neighbouring branch.
             var lift = direction.Cross(Side(direction));
-            for (int i = 0; i <= 8; ++i)
+            for (int i = inclination == 0 ? 4 : 0; i <= 12; ++i)
             {
-                float angle = ((i + 1) / 2) * 0.34f * (i % 2 == 0 ? 1 : -1);
+                float angle = i < 4 ? inclination * (1 - i * 0.25f) :
+                    ((i - 3) / 2) * 0.34f * (i % 2 == 0 ? 1 : -1);
                 var candidate = direction * MathF.Cos(angle) + lift * MathF.Sin(angle);
                 if (site.Normal.Dot(candidate) < 0.12f || Blocked(site.Point, candidate))
                     continue;

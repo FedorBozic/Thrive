@@ -6,9 +6,12 @@ using Godot;
 /// <summary>
 ///   An alternative for one organelle. Configure writes only to a candidate clone. Select updates
 ///   any additional controls, such as the toxin statistics, when the player previews this option.
+///   For staged upgrades, supply the IDs of reversible neighbours on each node and mark the
+///   inherited root. Installed always indicates the current editor state.
 /// </summary>
 public sealed record OrganelleUpgradeChoice(string Id, string Name, string Description, bool Installed,
-    Action<OrganelleUpgrades> Configure, Texture2D? Icon = null, Action? Select = null)
+    Action<OrganelleUpgrades> Configure, Texture2D? Icon = null, Action? Select = null,
+    IReadOnlyCollection<string>? Neighbours = null, bool Inherited = false, UpgradeIconButton.DrawIcon? Draw = null)
 {
     public static IEnumerable<OrganelleUpgradeChoice> Features(OrganelleTemplate organelle)
     {

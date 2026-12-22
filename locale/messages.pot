@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:11+0100\n"
+"POT-Creation-Date: 2026-12-22 22:26+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3562,32 +3562,84 @@ msgstr ""
 msgid "FIRST_CELL_CANNOT_BE_CAVITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:92
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:81
+msgid "FLAGELLA_ABUNDANCE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:88
+msgid "FLAGELLA_ABUNDANCE_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:129
 msgid "FLAGELLA_AMPHILOPHOTRICHOUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:91
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:128
 msgid "FLAGELLA_AMPHITRICHOUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:95
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:146
+msgid "FLAGELLA_BELT_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:142
+msgid "FLAGELLA_BIPOLAR_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:147
+msgid "FLAGELLA_DISPERSED_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:132
 msgid "FLAGELLA_EQUATORIAL"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:93
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:123
+msgid "FLAGELLA_INCLINATION"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:130
+msgid "FLAGELLA_INCLINATION_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:130
 msgid "FLAGELLA_LATERAL"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:90
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:60
+msgid "FLAGELLA_LENGTH"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:127
 msgid "FLAGELLA_LOPHOTRICHOUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:89
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:126
 msgid "FLAGELLA_MONOTRICHOUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:94
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:131
 msgid "FLAGELLA_PERITRICHOUS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:145
+msgid "FLAGELLA_ROWS_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:141
+msgid "FLAGELLA_SINGLE_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:103
+msgid "FLAGELLA_SPREAD"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:143
+msgid "FLAGELLA_TUFT_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs:144
+msgid "FLAGELLA_TWO_TUFTS_HINT"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:982
@@ -3599,6 +3651,7 @@ msgid "FLAGELLUM_DESCRIPTION"
 msgstr ""
 
 #: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:24
+#: ../src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn:66
 msgid "FLAGELLUM_LENGTH_DESCRIPTION"
 msgstr ""
 
@@ -4402,7 +4455,7 @@ msgid "INFINITE_COMPOUNDS"
 msgstr ""
 
 #: ../src/microbe_stage/editor/MicrobeEditorCheatMenu.tscn:23
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:255
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:264
 msgid "INFINITE_MP"
 msgstr ""
 
@@ -7248,7 +7301,7 @@ msgstr ""
 #: ../src/microbe_stage/editor/BiochemistryEditor.cs:74
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:92
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:114
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:151
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:155
 #: ../src/multicellular_stage/editor/CellPopupMenu.cs:103
 #: ../src/multicellular_stage/editor/CellPopupMenu.cs:124
 msgid "MP_COST"
@@ -7668,7 +7721,7 @@ msgid "NOT_ADAPTED_TO_CURRENT_PATCH"
 msgstr ""
 
 #: ../src/microbe_stage/editor/BacterialFormSelector.cs:375
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:170
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:175
 #: ../src/multicellular_stage/editor/MulticellularEditor.cs:353
 msgid "NOT_ENOUGH_MUTATION_POINTS"
 msgstr ""
@@ -8021,11 +8074,20 @@ msgstr ""
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:120
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:122
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:174
+msgid "ORGANELLE_UPGRADE_BRANCH_HINT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:121
 msgid "ORGANELLE_UPGRADE_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:168
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:177
+msgid "ORGANELLE_UPGRADE_INHERITED"
+msgstr ""
+
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:172
 msgid "ORGANELLE_UPGRADE_INSTALLED"
 msgstr ""
 
@@ -11650,14 +11712,14 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/organelles.json:49
 #: ../simulation_parameters/microbe_stage/organelles.json:1590
 #: ../simulation_parameters/microbe_stage/organelles.json:1815
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:23
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:26
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:48
 #: ../simulation_parameters/microbe_stage/organelles.json:1589
 #: ../simulation_parameters/microbe_stage/organelles.json:1814
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:23
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:26
 #: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.cs:26
 msgid "UPGRADE_NAME_NONE"
 msgstr ""

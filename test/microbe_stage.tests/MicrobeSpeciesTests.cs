@@ -319,7 +319,7 @@ public class MicrobeSpeciesTests
         var parent = testSpecies1.Clone(true);
         var original = parent.GetVisualHashCode();
         var physiology = parent.Physiology;
-        var setting = new FlagellumUpgrades(0.5f, FlagellarArrangement.Lateral);
+        var setting = new FlagellumUpgrades(0.5f, new FlagellarDistribution(FlagellarArrangement.Lateral, 8, 70, -25));
         parent.Organelles[4].ModifiableUpgrades!.CustomUpgradeData = setting;
         AssertThat(parent.GetVisualHashCode()).IsNotEqual(original);
         AssertThat(parent.Physiology == physiology).IsTrue();

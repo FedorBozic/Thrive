@@ -807,7 +807,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                     OrganelleTemplate.FindVisualOrigin(templates, placedOrganelle.Definition);
                 flagellum.Configure(origin, placedOrganelle.Upgrades);
                 var setting = placedOrganelle.Upgrades?.CustomUpgradeData as FlagellumUpgrades;
-                flagellum.Arrange(membrane.MembraneData, setting?.Arrangement ?? default, membrane);
+                flagellum.Arrange(membrane.MembraneData, setting?.Distribution ?? default, membrane);
             }
             else
             {

@@ -29,7 +29,7 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
 
     private readonly Lazy<(ArrayMesh Mesh, int SurfaceIndex)> finalEngulfMesh;
 
-    private Dictionary<FlagellarArrangement, Transform3D[]>? flagellarLayouts;
+    private Dictionary<FlagellarDistribution, Transform3D[]>? flagellarLayouts;
 
     private float radius;
 
@@ -202,14 +202,18 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     /// <summary>
     ///   Main thread only, like GeneratedMesh. Share rest poses but keep animation and bending per cell.
     /// </summary>
-    internal ReadOnlySpan<Transform3D> FlagellarLayout(FlagellarArrangement arrangement)
+    internal ReadOnlySpan<Transform3D> FlagellarLayout(FlagellarDistribution distribution)
     {
-        flagellarLayouts ??= new Dictionary<FlagellarArrangement, Transform3D[]>();
-        if (!flagellarLayouts.TryGetValue(arrangement, out var layout))
+        flagellarLayouts ??= new Dictionary<FlagellarDistribution, Transform3D[]>();
+        if (!flagellarLayouts.TryGetValue(distribution, out var layout))
         {
+            // Slider previews can visit many combinations on one membrane.
+            if (flagellarLayouts.Count >= 32)
+                flagellarLayouts.Clear();
+
             using var generator = new BacterialFlagellarLayout(this);
-            layout = generator.Create(arrangement);
-            flagellarLayouts.Add(arrangement, layout);
+            layout = generator.Create(distribution);
+            flagellarLayouts.Add(distribution, layout);
         }
 
         return layout;

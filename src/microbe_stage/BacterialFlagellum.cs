@@ -64,9 +64,9 @@ public partial class BacterialFlagellum : Node3D
         SetLength((upgrades?.CustomUpgradeData as FlagellumUpgrades)?.LengthFraction ?? 0);
     }
 
-    public void Arrange(MembranePointData data, FlagellarArrangement arrangement, Membrane? membrane = null)
+    public void Arrange(MembranePointData data, FlagellarDistribution distribution, Membrane? membrane = null)
     {
-        var poses = data.FlagellarLayout(arrangement);
+        var poses = data.FlagellarLayout(distribution);
         while (motors.Count < poses.Length)
         {
             var extra = new MeshInstance3D

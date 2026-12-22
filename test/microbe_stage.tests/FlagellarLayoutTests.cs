@@ -7,10 +7,36 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class FlagellarLayoutTests
 {
-    [TestCase(-65)]
-    [TestCase(0)]
-    [TestCase(700)]
-    public void EveryMotorTouchesTheMembraneAndPointsIntoWater(int volumeChange)
+    [TestCase]
+    public void AbundanceRespectsPairsAndTheDefaultPreservesTheOriginalMotor()
+    {
+        AssertThat(default(FlagellarDistribution).Abundance).IsEqual(1);
+        AssertThat(new FlagellarDistribution(FlagellarArrangement.Amphitrichous, 10).Abundance).IsEqual(2);
+        AssertThat(new FlagellarDistribution(FlagellarArrangement.Lateral, 9).Abundance).IsEqual(8);
+        AssertThat(new FlagellarDistribution(FlagellarArrangement.Amphilophotrichous, 13).Abundance).IsEqual(12);
+        AssertThat(new FlagellarDistribution(FlagellarArrangement.Equatorial).Spread).IsEqual(100);
+        var distribution = new FlagellarDistribution(FlagellarArrangement.Peritrichous, 7, 102, -55);
+        AssertThat(distribution.Abundance).IsEqual(7);
+        AssertThat(distribution.Spread).IsEqual(100);
+        AssertThat(distribution.Inclination).IsEqual(-45);
+    }
+
+    [TestCase(-65, 50, 0)]
+    [TestCase(0, 50, 0)]
+    [TestCase(700, 50, 0)]
+    [TestCase(-65, 0, -45)]
+    [TestCase(-65, 0, 45)]
+    [TestCase(-65, 100, -45)]
+    [TestCase(-65, 100, 45)]
+    [TestCase(0, 0, -45)]
+    [TestCase(0, 0, 45)]
+    [TestCase(0, 100, -45)]
+    [TestCase(0, 100, 45)]
+    [TestCase(700, 0, -45)]
+    [TestCase(700, 0, 45)]
+    [TestCase(700, 100, -45)]
+    [TestCase(700, 100, 45)]
+    public void EveryMotorTouchesTheMembraneAndPointsIntoWater(int volumeChange, int spread, int inclination)
     {
         var membrane = SimulationParameters.Instance.GetMembrane("single");
         foreach (var form in Enum.GetValues<BacterialForm>())
@@ -23,8 +49,12 @@ public class FlagellarLayoutTests
 
             foreach (var pattern in Enum.GetValues<FlagellarArrangement>())
             {
-                var poses = data.FlagellarLayout(pattern);
-                AssertThat(poses.Length).IsEqual(BacterialFlagellarLayout.MotorCount(pattern));
+                var range = FlagellarDistribution.Range(pattern);
+                var count = inclination == 0 ? range.Default : range.Maximum;
+                var settings = inclination == 0 ? new FlagellarDistribution(pattern) :
+                    new FlagellarDistribution(pattern, count, spread, inclination);
+                var poses = data.FlagellarLayout(settings);
+                AssertThat(poses.Length).IsEqual(count);
                 for (int i = 0; i < poses.Length; ++i)
                 {
                     var pose = poses[i];
@@ -37,7 +67,10 @@ public class FlagellarLayoutTests
                     AssertThat(hit.Count).OverrideFailureMessage($"Blocked {context}").IsEqual(0);
 
                     for (int j = 0; j < i; ++j)
-                        AssertThat(root.DistanceTo(poses[j].Origin)).OverrideFailureMessage(context).IsGreater(0.01f);
+                    {
+                        AssertThat(root.DistanceTo(poses[j].Origin)).OverrideFailureMessage(
+                            $"Overlapping {context} and {j} at {root}").IsGreater(0.01f);
+                    }
                 }
             }
         }

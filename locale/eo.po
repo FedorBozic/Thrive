@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:11+0100\n"
+"POT-Creation-Date: 2026-12-22 22:26+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Telegina Alexandra <teleginaaleksandra1@gmail.com>\n"
 "Language-Team: Esperanto <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/eo/>\n"
@@ -2994,17 +2994,48 @@ msgstr "Aldonunovan funkcion por klavo"
 msgid "FIRST_CELL_CANNOT_BE_CAVITY"
 msgstr ""
 
+msgid "FLAGELLA_ABUNDANCE"
+msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_ABUNDANCE_HINT"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
 msgid "FLAGELLA_AMPHILOPHOTRICHOUS"
 msgstr ""
 
 msgid "FLAGELLA_AMPHITRICHOUS"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_BELT_HINT"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
+#, fuzzy
+msgid "FLAGELLA_BIPOLAR_HINT"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
+#, fuzzy
+msgid "FLAGELLA_DISPERSED_HINT"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
 msgid "FLAGELLA_EQUATORIAL"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_INCLINATION"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
+#, fuzzy
+msgid "FLAGELLA_INCLINATION_HINT"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
 msgid "FLAGELLA_LATERAL"
 msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_LENGTH"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
 
 msgid "FLAGELLA_LOPHOTRICHOUS"
 msgstr ""
@@ -3015,6 +3046,24 @@ msgstr ""
 #, fuzzy
 msgid "FLAGELLA_PERITRICHOUS"
 msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
+#, fuzzy
+msgid "FLAGELLA_ROWS_HINT"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
+msgid "FLAGELLA_SINGLE_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_SPREAD"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
+#, fuzzy
+msgid "FLAGELLA_TUFT_HINT"
+msgstr "La flagelo estas vip-simila fasko de proteinaj fibroj etendiĝantaj de la membrano de la ĉelo, kiu povas uzi ATP por ondigi kaj peli la ĉelon en direkto."
+
+msgid "FLAGELLA_TWO_TUFTS_HINT"
+msgstr ""
 
 msgid "FLAGELLUM"
 msgstr "Flagelo"
@@ -6390,7 +6439,15 @@ msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "Piku aliajn ĉelojn per ĉi tio."
 
 #, fuzzy
+msgid "ORGANELLE_UPGRADE_BRANCH_HINT"
+msgstr "Organisma Statistiko"
+
+#, fuzzy
 msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "Organisma Statistiko"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INHERITED"
 msgstr "Organisma Statistiko"
 
 #, fuzzy

@@ -4,8 +4,8 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-///   All organelle upgrade entry points share one tree. The installed option stays at the root while
-///   the player previews alternatives and adjusts any extra settings. Apply creates a single edit.
+///   All organelle upgrade entry points share one tree. An inherited option can anchor the tree
+///   independently of the currently installed choice. Apply creates a single edit.
 /// </summary>
 public partial class OrganelleUpgradeGUI : Control
 {
@@ -112,15 +112,19 @@ public partial class OrganelleUpgradeGUI : Control
 
         editor = editorData;
         storedEditor = editorComponent;
-        var root = choices.FirstOrDefault(choice => choice.Installed) ?? choices[0];
+        var installed = choices.FirstOrDefault(choice => choice.Installed) ?? choices[0];
+        var root = choices.FirstOrDefault(choice => choice.Inherited) ?? installed;
         var byId = choices.ToDictionary(choice => choice.Id);
 
-        // AvailableUpgrades lists mutually exclusive alternatives. Every option is a direct
-        // change from the installed one, including returning to the default.
-        tree.Populate(definition.NameWithoutSpecialCharacters, Localization.Translate("ORGANELLE_UPGRADE_HINT"),
-            root.Id, byId.Keys.ToList(), (from, _) => from == root.Id, id => Describe(byId[id]),
+        // Ordinary mutually exclusive features have no ancestry requirements. A custom graph
+        // stays rooted in the inherited option even if the player reopens it after an edit.
+        var hint = root.Neighbours == null || editor.FreeBuilding ? Localization.Translate("ORGANELLE_UPGRADE_HINT") :
+            Localization.Translate("ORGANELLE_UPGRADE_BRANCH_HINT");
+        tree.Populate(definition.NameWithoutSpecialCharacters, hint, root.Id, byId.Keys.ToList(),
+            (from, to) => byId[from].Neighbours?.Contains(to) ?? from == root.Id,
+            id => Describe(byId[id], editor.FreeBuilding || id == root.Id || root.Neighbours?.Contains(id) != false),
             id => Select(byId[id]));
-        Select(root);
+        Select(installed);
         tree.OpenFrom(source);
     }
 
@@ -133,7 +137,7 @@ public partial class OrganelleUpgradeGUI : Control
         if (definition.AvailableUpgrades.Count > 0 && !definition.UpgraderSkipDefaultControls)
             return OrganelleUpgradeChoice.Features(organelle).ToList();
 
-        // Continuous upgrades such as flagellum length use one node and the original controls.
+        // Continuous upgrades without their own choice provider use one node and the original controls.
         if (custom is IOrganelleUpgrader)
         {
             return
@@ -151,7 +155,7 @@ public partial class OrganelleUpgradeGUI : Control
         return Localization.Translate("MP_COST").FormatSafe((-cost).ToString("+0.##;-0.##;0"));
     }
 
-    private UpgradeTree.Option Describe(OrganelleUpgradeChoice choice)
+    private UpgradeTree.Option Describe(OrganelleUpgradeChoice choice, bool reachable)
     {
         var organelle = openedForOrganelle!;
         var preview = organelle.Clone();
@@ -161,14 +165,19 @@ public partial class OrganelleUpgradeGUI : Control
         var tint = choice.Icon == null || choice.Icon == organelle.Definition.LoadedIcon ?
             Photosynthesis.SystemColour(preview).Lightened(0.15f) : Colors.White;
         double cost = 0;
-        if (!choice.Installed && TryCreateUpgradeAction(choice, out var action) && action != null)
+        if (reachable && !choice.Installed && TryCreateUpgradeAction(choice, out var action) && action != null)
             cost = editor!.WhatWouldActionsCost([action]);
 
         bool affordable = editor!.CheckEnoughMPForAction(cost, false);
         var caption = choice.Installed ? Localization.Translate("ORGANELLE_UPGRADE_INSTALLED") :
             editor.FreeBuilding || cost == 0 ? null : Price(cost);
-        var tooltip = affordable ? choice.Name : Localization.Translate("NOT_ENOUGH_MUTATION_POINTS");
-        return new UpgradeTree.Option(choice.Name, DrawIcon, affordable, choice.Installed, caption, tooltip);
+        var tooltip = !reachable ? Localization.Translate("ORGANELLE_UPGRADE_BRANCH_HINT") :
+            affordable ? choice.Name : Localization.Translate("NOT_ENOUGH_MUTATION_POINTS");
+        if (choice.Inherited && !choice.Installed)
+            caption = Localization.Translate("ORGANELLE_UPGRADE_INHERITED");
+
+        return new UpgradeTree.Option(choice.Name, choice.Draw ?? DrawIcon, reachable && affordable,
+            choice.Installed, caption, tooltip);
 
         void DrawIcon(CanvasItem canvas, Vector2 centre, float radius, Color colour)
         {

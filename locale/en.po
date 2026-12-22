@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:11+0100\n"
+"POT-Creation-Date: 2026-12-22 22:26+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -2808,26 +2808,65 @@ msgstr "Fire toxin projectile causing damage to hit cells"
 msgid "FIRST_CELL_CANNOT_BE_CAVITY"
 msgstr "First cell cannot be a cavity"
 
+msgid "FLAGELLA_ABUNDANCE"
+msgstr "Abundance"
+
+msgid "FLAGELLA_ABUNDANCE_HINT"
+msgstr "Total number of flagella. All motors share the same thrust and ATP budget."
+
 msgid "FLAGELLA_AMPHILOPHOTRICHOUS"
-msgstr "Amphilophotrichous · Tufts at both poles"
+msgstr "Amphilophotrichous"
 
 msgid "FLAGELLA_AMPHITRICHOUS"
-msgstr "Amphitrichous · Both poles"
+msgstr "Amphitrichous"
+
+msgid "FLAGELLA_BELT_HINT"
+msgstr "A belt around the cell. Lower spread gathers the motors towards the rear."
+
+msgid "FLAGELLA_BIPOLAR_HINT"
+msgstr "One flagellum at each pole. Inclination tilts both up or down."
+
+msgid "FLAGELLA_DISPERSED_HINT"
+msgstr "Flagella across the surface. Spread moves the roots above and below the midplane."
 
 msgid "FLAGELLA_EQUATORIAL"
-msgstr "Equatorial · Belt"
+msgstr "Equatorial"
+
+msgid "FLAGELLA_INCLINATION"
+msgstr "Inclination"
+
+msgid "FLAGELLA_INCLINATION_HINT"
+msgstr "Tilt the flagella up (+) or down (−). Motors adjust their angle to clear nearby tissue."
 
 msgid "FLAGELLA_LATERAL"
-msgstr "Lateral · Paired rows"
+msgstr "Lateral"
+
+msgid "FLAGELLA_LENGTH"
+msgstr "Length"
 
 msgid "FLAGELLA_LOPHOTRICHOUS"
-msgstr "Lophotrichous · One tuft"
+msgstr "Lophotrichous"
 
 msgid "FLAGELLA_MONOTRICHOUS"
-msgstr "Monotrichous · One pole"
+msgstr "Monotrichous"
 
 msgid "FLAGELLA_PERITRICHOUS"
-msgstr "Peritrichous · Dispersed"
+msgstr "Peritrichous"
+
+msgid "FLAGELLA_ROWS_HINT"
+msgstr "Paired rows along the sides. Spread moves the outer pairs towards the poles."
+
+msgid "FLAGELLA_SINGLE_HINT"
+msgstr "One flagellum at the rear pole. Inclination tilts it up or down."
+
+msgid "FLAGELLA_SPREAD"
+msgstr "Spread"
+
+msgid "FLAGELLA_TUFT_HINT"
+msgstr "A tuft at the rear pole. Spread opens the fan of flagella."
+
+msgid "FLAGELLA_TWO_TUFTS_HINT"
+msgstr "A tuft at each pole. Abundance is split evenly between the two tufts."
 
 msgid "FLAGELLUM"
 msgstr "Flagellum"
@@ -5795,8 +5834,14 @@ msgstr "Organelle unlocks enabled"
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr "(some organelles will have unlock conditions needed to place them)"
 
+msgid "ORGANELLE_UPGRADE_BRANCH_HINT"
+msgstr "Choose the inherited arrangement or one of its neighbours. Dimmed arrangements take another generation."
+
 msgid "ORGANELLE_UPGRADE_HINT"
 msgstr "Preview the options and apply your changes to the selected copy."
+
+msgid "ORGANELLE_UPGRADE_INHERITED"
+msgstr "Inherited"
 
 msgid "ORGANELLE_UPGRADE_INSTALLED"
 msgstr "Installed"

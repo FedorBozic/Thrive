@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:11+0100\n"
+"POT-Creation-Date: 2026-12-22 22:26+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Anelle Lisetter Viktoria Rodin <lisete.rodin@gmail.com>\n"
 "Language-Team: Estonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/et/>\n"
@@ -3022,17 +3022,49 @@ msgstr "vabasurm"
 msgid "FIRST_CELL_CANNOT_BE_CAVITY"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_ABUNDANCE"
+msgstr "küllus"
+
+#, fuzzy
+msgid "FLAGELLA_ABUNDANCE_HINT"
+msgstr "küllus"
+
 msgid "FLAGELLA_AMPHILOPHOTRICHOUS"
 msgstr ""
 
 msgid "FLAGELLA_AMPHITRICHOUS"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_BELT_HINT"
+msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
+
+#, fuzzy
+msgid "FLAGELLA_BIPOLAR_HINT"
+msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
+
+#, fuzzy
+msgid "FLAGELLA_DISPERSED_HINT"
+msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
+
 msgid "FLAGELLA_EQUATORIAL"
 msgstr ""
 
+#, fuzzy
+msgid "FLAGELLA_INCLINATION"
+msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
+
+#, fuzzy
+msgid "FLAGELLA_INCLINATION_HINT"
+msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
+
 msgid "FLAGELLA_LATERAL"
 msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_LENGTH"
+msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
 
 msgid "FLAGELLA_LOPHOTRICHOUS"
 msgstr ""
@@ -3043,6 +3075,24 @@ msgstr ""
 #, fuzzy
 msgid "FLAGELLA_PERITRICHOUS"
 msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
+
+#, fuzzy
+msgid "FLAGELLA_ROWS_HINT"
+msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
+
+msgid "FLAGELLA_SINGLE_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "FLAGELLA_SPREAD"
+msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
+
+#, fuzzy
+msgid "FLAGELLA_TUFT_HINT"
+msgstr "Lipu (mitmuses: flagella) on piitsataoline valgukiudude kimp, mis ulatub välja rakumembraanist, mis kasutab ATP-d raku lainetamiseks ja liikumiseks teatud suunas. Lipu asend määrab suuna, milles see raku liikumiseks tõukejõu annab. Tõukejõu suund on vastupidine suunale, kuhu lipp on suunatud, näiteks raku vasakule küljele asetatud lipp annab paremale liikumisel tõukejõu."
+
+msgid "FLAGELLA_TWO_TUFTS_HINT"
+msgstr ""
 
 msgid "FLAGELLUM"
 msgstr "Vibur"
@@ -6474,7 +6524,15 @@ msgstr ""
 "Reageerivad mikroobid lülituvad varem uutele sihtmärkidele."
 
 #, fuzzy
+msgid "ORGANELLE_UPGRADE_BRANCH_HINT"
+msgstr "Organismi statistika"
+
+#, fuzzy
 msgid "ORGANELLE_UPGRADE_HINT"
+msgstr "Organismi statistika"
+
+#, fuzzy
+msgid "ORGANELLE_UPGRADE_INHERITED"
 msgstr "Organismi statistika"
 
 #, fuzzy

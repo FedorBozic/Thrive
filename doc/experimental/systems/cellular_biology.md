@@ -553,15 +553,27 @@ with a different rotation phase at each site. The system has one protein investm
 one length-dependent forward thrust and ATP cost. Arrangement currently affects appearance
 only. Swimming torque, independent motor control and Auto-Evo selection are outside F1.
 
-| Arrangement | Motor sites |
-| --- | --- |
-| Monotrichous | One at the rear pole |
-| Lophotrichous | Three at the rear pole |
-| Amphitrichous | One at each pole |
-| Amphilophotrichous | Three at each pole |
-| Lateral | Two pairs along the flanks |
-| Peritrichous | Six dispersed above and below the midplane |
-| Equatorial | Six around the midplane |
+**F2.** [FlagellarDistribution](../../../src/microbe_stage/FlagellarDistribution.cs)
+stores the arrangement, total motor count, spread and inclination. The F1 counts are the
+defaults. The new controls change the rendering only. The system still draws on the
+same protein, thrust and ATP budgets. A future propulsion model will need to account
+for the directions and lever arms of these motors.
+
+| Arrangement | Motor sites | Default | Allowed total |
+| --- | --- | --- | --- |
+| Monotrichous | Rear pole | 1 | 1 |
+| Lophotrichous | Rear tuft | 3 | 2–6 |
+| Amphitrichous | One at each pole | 2 | 2 |
+| Amphilophotrichous | Equal tufts at both poles | 6 | 4–12, even |
+| Lateral | Pairs along the flanks | 4 | 4–10, even |
+| Peritrichous | Above and below the midplane | 6 | 4–12 |
+| Equatorial | Around the midplane | 6 | 4–12 |
+
+Spread runs from 0 to 100%. It opens a tuft, separates lateral rows along the body,
+widens the latitude range of dispersed sites or distributes a rear cluster around the
+equator. Inclination adds −45° to +45° of elevation relative to each resting shaft.
+Local clearance can limit or redirect a tilt. Crowded sites on a narrow tip move to
+nearby free mesh vertices. The cache key includes distribution and excludes length.
 
 The [layout](../../../src/microbe_stage/BacterialFlagellarLayout.cs) caches roots and
 directions on the resting 3D membrane. Tube ends supply poles even inside a spiral.
@@ -577,6 +589,13 @@ rendered triangles, occupied distinct sites within their layout and had an unobs
 resting shaft axis. The Godot 4.8 comparisons in `reports/lab/f1-flagella/` use a
 1.5× volume rod and an open coil at 1× length. The Microbe Stage swimming capture uses
 a 2.6× volume rod with two tufts and 1.225× length.
+
+The F2 sweep adds maximum abundance at all four combinations of spread and inclination
+limits for each size and form. All 14,880 roots across 2,100 layouts passed the same
+attachment, separation and shaft checks. These checks do not simulate contact between
+rotating filaments. The Godot comparisons in `reports/lab/f2-flagella/` hold the coil
+and length constant. The Microbe Stage capture shows eight lateral motors at 85% spread,
++20° inclination and 1.275× length.
 
 Godot 4.8 captures in `reports/lab/bacterial-flagellum/` use world seed 101, founder 3 and
 system origins acquired at time 250000000 by recipients 8, 3, 2 and 1 respectively. The four
