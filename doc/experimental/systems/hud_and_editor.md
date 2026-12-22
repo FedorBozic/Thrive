@@ -83,7 +83,11 @@ layouts. Check controller navigation and long translations in a full session.
 - [BacterialFormSelector](../../../src/microbe_stage/editor/BacterialFormSelector.cs) sits in
   the membrane card. Only the active [form's controls](cellular_biology.md#bacterial-forms)
   appear. Check that selecting a disc from a coccus leaves triangle and square locked this
-  visit, even after undo. Reset returns the chosen form to its default dimensions and volume.
+  visit, even after undo. A simple rod unlocks horseshoe and wave. A horseshoe must be
+  inherited to unlock open spiral. Check that switching between wave and spiral in freebuild
+  changes the count label and its upper limit. The default camera backs out to fit long
+  curved rods. Manual zoom and pan take priority. Reset returns the chosen form to its
+  default dimensions and volume.
 
 ## Integration follow-up
 

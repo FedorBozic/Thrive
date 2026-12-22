@@ -169,6 +169,9 @@ public class MicrobeSavingTests
     [TestCase(BacterialForm.Rod)]
     [TestCase(BacterialForm.Pear)]
     [TestCase(BacterialForm.Triangle)]
+    [TestCase(BacterialForm.Horseshoe)]
+    [TestCase(BacterialForm.Wave)]
+    [TestCase(BacterialForm.Spiral)]
     public void BacterialShapeSurvivesCloningAndSaving(BacterialForm form)
     {
         var parameters = SimulationParameters.Instance;
@@ -177,6 +180,10 @@ public class MicrobeSavingTests
         species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10);
         if (form != BacterialForm.Rod)
             species.Morphology = species.Morphology.ChangeForm(form);
+
+        if (form == BacterialForm.Spiral)
+            species.Morphology = species.Morphology with { CoilSpacing = 85, QuarterTurns = 7 };
+
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0));
         var pathway = parameters.GetOrganelleType("acetogenesis");
         var slider = pathway.Sliders["energyEfficiency"];

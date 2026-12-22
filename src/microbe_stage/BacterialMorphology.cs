@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-///   Builds a convex envelope from inherited dimensions so rendering and the single-body collision hull agree.
+///   Builds the resting outline shared by the membrane and the collision body.
 /// </summary>
 public static class BacterialMorphology
 {
@@ -77,13 +77,19 @@ public static class BacterialMorphology
     }
 
     /// <summary>
-    ///   Generate a clockwise outline of the requested projected area. Rods use a capsule sampled along
-    ///   its spine, then intersect supporting planes to keep the membrane convex for the physics hull.
-    ///   Curvature is a bow, independent of the direction of elongation.
+    ///   Generate a clockwise outline of the requested projected area. Simple rods intersect supporting
+    ///   planes along the spine for a convex hull. Their curvature is a bow independent of elongation.
+    ///   Swept rods retain both flanks of the tube so that the water between bends stays open.
     /// </summary>
     public static void Generate(List<Vector2> outline, MorphologySettings morphology = default)
     {
         outline.Clear();
+        if (morphology.IsCurvedRod)
+        {
+            BacterialTube.For(morphology).GenerateOutline(outline, morphology.HalfWidth);
+            return;
+        }
+
         if (morphology.IsPlate || morphology.Form == BacterialForm.Pear)
         {
             float radius = morphology.HalfWidth * GetProfile(morphology).Scale;

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:12+0100\n"
+"POT-Creation-Date: 2026-12-22 17:49+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -4963,11 +4963,19 @@ msgid "MORE_INFO_PROMPT"
 msgstr "დააწექით [thrive:input]დახმარებას[/thrive:input] მეტი ინფორმაციის Thriveopedia-ზე სანახავად."
 
 #, fuzzy
+msgid "MORPHOLOGY_AMPLITUDE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
 msgid "MORPHOLOGY_COCCUS"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_COIL_SPACING"
 msgstr "ორთქლის ტექნოლოგიები"
 
 msgid "MORPHOLOGY_CURVATURE"
@@ -4993,6 +5001,18 @@ msgid "MORPHOLOGY_FROM_DISC"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_HORSESHOE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_ROD"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_HORSESHOE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_PEAR"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -5009,7 +5029,19 @@ msgid "MORPHOLOGY_ROD"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_SIMPLE_ROD"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPIRAL"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_SQUARE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_SWEEP"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
@@ -5021,11 +5053,31 @@ msgid "MORPHOLOGY_TRIANGLE"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
+msgid "MORPHOLOGY_TURNS"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
 msgid "MORPHOLOGY_VIA_DISC"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_HORSESHOE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_ROD"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_WAVE"
+msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+msgid "MORPHOLOGY_WAVES"
 msgstr "ორთქლის ტექნოლოგიები"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"

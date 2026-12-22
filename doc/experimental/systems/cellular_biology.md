@@ -51,6 +51,34 @@ At equal density the sampled collision masses differed by less than 0.04%. Exter
 remain separate work. How often does extra membrane capacity repay a plate's swimming and
 maintenance costs in a growing wild population?
 
+### Curved rods
+
+**M2.** A simple rod can become a horseshoe or a wave. A horseshoe can also become an
+open spiral. Each step is reversible and uses the same 15 MP and ancestry rules as M1.
+The editor charges 0.1 MP per degree, 0.2 MP per percentage point and 3 MP per quarter
+turn or quarter wave. The defaults apply when switching to a new variant.
+
+| Variant | Controls | Centreline in units of tube radius |
+| --- | --- | --- |
+| Horseshoe | Bend angle 150–300°, initially 245° | Circular arc of radius 3.2 |
+| Wave | Amplitude 20–100%, initially 75%. Choose 1–2.25 waves, initially 1.5. | Sine with wavelength 12 and amplitude 0.5 + 0.018 per percentage point |
+| Open spiral | Coil spacing 20–100%, initially 55%. Choose 1–2 turns, initially 1.5. | Archimedean spiral from radius 2, growing by 2.7 + 0.018 per percentage point each turn |
+
+[BacterialTube](../../../src/microbe_stage/BacterialTube.cs) measures the sampled centreline
+length `L` in tube radii. For a sphere of equal volume and radius `R`, the tube radius is
+`r = R / cbrt(1 + 0.75 L)`. The projected area is `(π + 2 L) r²` and the surface area is
+`(4π + 2π L) r²` in the same length units. The footprint is centred on its area centroid,
+which may lie in water. Each segment and end cap contributes one convex part to the same
+Jolt body. Density compensates for the extruded area. The membrane mesh follows the same
+sections, with unbent coordinates for the nucleoid, pigments and deposits. These are
+fixed planar bends. The straight filament solver is disabled for these variants.
+
+The geometry test checks all 218 editor settings for crossings, area and volume. Godot
+raycasts sample tissue and open water with and without individual size variation.
+The nine equal-volume cells in `reports/lab/m2-morphology/` differ in collision mass by
+less than 0.001% at equal density. Cloud uptake still uses the coarse elliptical footprint.
+How much does this approximation affect feeding between the turns of a spiral?
+
 ## Cell appearance
 
 **After `401e01f0c9`.** [CellAppearance](../../../src/microbe_stage/CellAppearance.cs) mixes colours by

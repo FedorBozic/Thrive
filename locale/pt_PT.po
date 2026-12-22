@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:12+0100\n"
+"POT-Creation-Date: 2026-12-22 17:49+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: SylvaGX <tomascsilvapro@gmail.com>\n"
 "Language-Team: Portuguese (Portugal) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_PT/>\n"
@@ -5287,11 +5287,19 @@ msgid "MORE_INFO_PROMPT"
 msgstr "Pressione [thrive:input]help[/thrive:input] para ver mais informações na Thrivepédia."
 
 #, fuzzy
+msgid "MORPHOLOGY_AMPLITUDE"
+msgstr "Energia a vapor"
+
+#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Energia a vapor"
 
 #, fuzzy
 msgid "MORPHOLOGY_COCCUS"
+msgstr "Energia a vapor"
+
+#, fuzzy
+msgid "MORPHOLOGY_COIL_SPACING"
 msgstr "Energia a vapor"
 
 msgid "MORPHOLOGY_CURVATURE"
@@ -5317,6 +5325,18 @@ msgid "MORPHOLOGY_FROM_DISC"
 msgstr "Energia a vapor"
 
 #, fuzzy
+msgid "MORPHOLOGY_FROM_HORSESHOE"
+msgstr "Energia a vapor"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_ROD"
+msgstr "Energia a vapor"
+
+#, fuzzy
+msgid "MORPHOLOGY_HORSESHOE"
+msgstr "Energia a vapor"
+
+#, fuzzy
 msgid "MORPHOLOGY_PEAR"
 msgstr "Energia a vapor"
 
@@ -5333,7 +5353,19 @@ msgid "MORPHOLOGY_ROD"
 msgstr "Energia a vapor"
 
 #, fuzzy
+msgid "MORPHOLOGY_SIMPLE_ROD"
+msgstr "Energia a vapor"
+
+#, fuzzy
+msgid "MORPHOLOGY_SPIRAL"
+msgstr "Energia a vapor"
+
+#, fuzzy
 msgid "MORPHOLOGY_SQUARE"
+msgstr "Energia a vapor"
+
+#, fuzzy
+msgid "MORPHOLOGY_SWEEP"
 msgstr "Energia a vapor"
 
 #, fuzzy
@@ -5345,11 +5377,31 @@ msgid "MORPHOLOGY_TRIANGLE"
 msgstr "Energia a vapor"
 
 #, fuzzy
+msgid "MORPHOLOGY_TURNS"
+msgstr "Energia a vapor"
+
+#, fuzzy
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "Energia a vapor"
 
 #, fuzzy
 msgid "MORPHOLOGY_VIA_DISC"
+msgstr "Energia a vapor"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_HORSESHOE"
+msgstr "Energia a vapor"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_ROD"
+msgstr "Energia a vapor"
+
+#, fuzzy
+msgid "MORPHOLOGY_WAVE"
+msgstr "Energia a vapor"
+
+#, fuzzy
+msgid "MORPHOLOGY_WAVES"
 msgstr "Energia a vapor"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"

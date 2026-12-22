@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:12+0100\n"
+"POT-Creation-Date: 2026-12-22 17:49+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Anelle Lisetter Viktoria Rodin <lisete.rodin@gmail.com>\n"
 "Language-Team: Estonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/et/>\n"
@@ -5600,10 +5600,16 @@ msgstr "Näita rohkem teavet"
 msgid "MORE_INFO_PROMPT"
 msgstr "Näita rohkem teavet"
 
+msgid "MORPHOLOGY_AMPLITUDE"
+msgstr ""
+
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
 msgid "MORPHOLOGY_COCCUS"
+msgstr ""
+
+msgid "MORPHOLOGY_COIL_SPACING"
 msgstr ""
 
 msgid "MORPHOLOGY_CURVATURE"
@@ -5624,6 +5630,15 @@ msgstr ""
 msgid "MORPHOLOGY_FROM_DISC"
 msgstr ""
 
+msgid "MORPHOLOGY_FROM_HORSESHOE"
+msgstr ""
+
+msgid "MORPHOLOGY_FROM_ROD"
+msgstr ""
+
+msgid "MORPHOLOGY_HORSESHOE"
+msgstr ""
+
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
 
@@ -5636,7 +5651,16 @@ msgstr ""
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
+msgid "MORPHOLOGY_SIMPLE_ROD"
+msgstr ""
+
+msgid "MORPHOLOGY_SPIRAL"
+msgstr ""
+
 msgid "MORPHOLOGY_SQUARE"
+msgstr ""
+
+msgid "MORPHOLOGY_SWEEP"
 msgstr ""
 
 msgid "MORPHOLOGY_TAPER"
@@ -5645,10 +5669,25 @@ msgstr ""
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
+msgid "MORPHOLOGY_TURNS"
+msgstr ""
+
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr ""
 
 msgid "MORPHOLOGY_VIA_DISC"
+msgstr ""
+
+msgid "MORPHOLOGY_VIA_HORSESHOE"
+msgstr ""
+
+msgid "MORPHOLOGY_VIA_ROD"
+msgstr ""
+
+msgid "MORPHOLOGY_WAVE"
+msgstr ""
+
+msgid "MORPHOLOGY_WAVES"
 msgstr ""
 
 msgid "MOUSE_EDGE_PANNING_OPTION"

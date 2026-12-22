@@ -183,6 +183,12 @@ public class MembraneShapeGenerator
     /// </summary>
     public (ArrayMesh Mesh, int SurfaceIndex) GenerateMesh(MembranePointData shapeData)
     {
+        if (shapeData.Morphology.IsCurvedRod)
+        {
+            var tube = BacterialTube.For(shapeData.Morphology);
+            return (tube.BuildMesh(shapeData.Morphology.HalfWidth, shapeData.Height), 0);
+        }
+
         // TODO: should the 3D membrane generation already happen when GenerateMembranePoints is called?
         // That would reduce the load on the main thread when generating the final visual mesh, though the membrane
         // properties are also used in non-graphical context (species speed) so that'd result in quite a bit of
@@ -197,7 +203,8 @@ public class MembraneShapeGenerator
     /// </summary>
     public (ArrayMesh Mesh, int SurfaceIndex) GenerateEngulfMesh(MembranePointData shapeData)
     {
-        var mesh = BuildEngulfMesh(shapeData.Vertices2D, shapeData.VertexCount, out var surfaceIndex);
+        var mesh = BuildEngulfMesh(shapeData.Vertices2D, shapeData.VertexCount, out var surfaceIndex,
+            shapeData.Morphology.IsCurvedRod ? shapeData.Morphology.HalfWidth : 0);
 
         return (mesh, surfaceIndex);
     }
@@ -488,7 +495,8 @@ public class MembraneShapeGenerator
     /// <summary>
     ///   Creates the engulf mesh object.
     /// </summary>
-    private static ArrayMesh BuildEngulfMesh(Vector2[] vertices2D, int vertexCount, out int surfaceIndex)
+    private static ArrayMesh BuildEngulfMesh(Vector2[] vertices2D, int vertexCount, out int surfaceIndex,
+        float tubeWidth)
     {
         // common variables
         const float height = 0.1f;
@@ -517,6 +525,13 @@ public class MembraneShapeGenerator
             // Otherwise it will get culled
             var sourceVertex = vertices2D[vertexCount - i - 1];
             var extrudeDir = sourceVertex - center;
+            if (tubeWidth > 0)
+            {
+                // The centre of a horseshoe may lie in water. Extrude along each local outward normal.
+                var edge = vertices2D[(vertexCount - i) % vertexCount] -
+                    vertices2D[(2 * vertexCount - i - 2) % vertexCount];
+                extrudeDir = -edge.Orthogonal().Normalized() * (tubeWidth * 0.25f);
+            }
 
             Vector2 extrudedVertex = sourceVertex + extrudeDir *
                 Constants.MEMBRANE_ENGULF_ANIMATION_DISTANCE;

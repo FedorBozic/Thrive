@@ -52,6 +52,30 @@ public class MicrobeEditorTests
             selector.Refresh(original, original, false, 1);
             AssertThat(selector.Angularity.GetParent<Control>().Visible).IsFalse();
             AssertThat(plate.ButtonPressed).IsTrue();
+
+            original = original.ChangeForm(BacterialForm.Rod);
+            selector.Refresh(original, original, false, 1);
+            var horseshoe = selector.GetNode<Button>("Rods/Horseshoe");
+            var wave = selector.GetNode<Button>("Rods/Wave");
+            var spiral = selector.GetNode<Button>("Rods/Spiral");
+            wave.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Wave);
+            AssertThat(selector.Amplitude.GetParent<Control>().Visible).IsTrue();
+            AssertThat(selector.Turns.MaxValue).IsEqual(9.0);
+            horseshoe.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Horseshoe);
+            AssertThat(selector.Sweep.GetParent<Control>().Visible).IsTrue();
+            AssertThat(selector.Amplitude.GetParent<Control>().Visible).IsFalse();
+            AssertThat(spiral.Disabled).IsTrue();
+            original = current with { SweepDegrees = 270 };
+            selector.Refresh(original, original, false, 1);
+            spiral.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Spiral);
+            AssertThat(selector.Spacing.GetParent<Control>().Visible).IsTrue();
+            AssertThat(selector.Turns.MaxValue).IsEqual(8.0);
+            AssertThat(wave.Disabled).IsTrue();
+            horseshoe.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.SweepDegrees).IsEqual(270);
         }
         finally
         {

@@ -550,6 +550,7 @@ public class WaterOpticsTests
             BacterialForm[] forms =
             [
                 BacterialForm.Pear, BacterialForm.Disc, BacterialForm.Triangle, BacterialForm.Square,
+                BacterialForm.Horseshoe, BacterialForm.Wave, BacterialForm.Spiral,
                 BacterialForm.Coccus,
             ];
             foreach (var form in forms)
@@ -565,11 +566,23 @@ public class WaterOpticsTests
                 AssertThat(membrane.MembraneData.Morphology == shape).IsTrue();
                 AssertThat(material.GetShaderParameter(patternName).AsVector4()).IsEqual(pattern);
                 var outline = material.GetShaderParameter("bacterialOutline").AsVector4();
-                AssertThat(outline.X > 0).IsEqual(form != BacterialForm.Coccus);
+                AssertThat(outline.X > 0).IsEqual(shape.IsPlate || form == BacterialForm.Pear);
+                AssertThat(outline.X < 0).IsEqual(shape.IsCurvedRod);
                 AssertThat(outline.Y > 0).IsEqual(form == BacterialForm.Pear);
                 AssertThat(outline.Z > 0).IsEqual(form == BacterialForm.Triangle);
                 AssertThat(outline.Z < 0).IsEqual(form == BacterialForm.Square);
                 AssertThat(outline.W).IsEqualApprox(shape.HalfWidth / shape.HalfHeight, 0.00001f);
+                if (shape.IsCurvedRod)
+                {
+                    // The grain and its exit must be on the same bend, even if another turn is closer to the origin.
+                    var tube = BacterialTube.For(shape);
+                    var grain = tube.MapDeposit(new Vector2(0.4f, -0.5f), out var rim, out var outward);
+                    var inside = grain * shape.HalfWidth;
+                    var outside = (rim + 0.05f * outward) * shape.HalfWidth;
+                    AssertThat(membrane.Contains(inside.X, inside.Y)).IsTrue();
+                    AssertThat(membrane.Contains(outside.X, outside.Y)).IsFalse();
+                    AssertThat(grain.DistanceTo(rim)).IsLess(0.6f);
+                }
             }
         }
         finally

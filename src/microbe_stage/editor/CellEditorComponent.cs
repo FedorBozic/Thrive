@@ -230,6 +230,7 @@ public partial class CellEditorComponent :
     private float rigidity;
     private MorphologySettings morphology;
     private bool draggingMorphology;
+    private float fittedCameraHeight = Constants.EDITOR_DEFAULT_CAMERA_HEIGHT;
 
     /// <summary>
     ///   This is the container that has the edited organelles in
@@ -1919,6 +1920,7 @@ public partial class CellEditorComponent :
         {
             sizeSlider, elongationSlider, taperSlider, curvatureSlider, growthSlider, transportSlider,
             organicSlider, hydrolaseSlider, formSelector.Asymmetry, formSelector.Flattening, formSelector.Angularity,
+            formSelector.Sweep, formSelector.Amplitude, formSelector.Turns, formSelector.Spacing,
         };
 
         foreach (var slider in sliders)
@@ -2069,6 +2071,11 @@ public partial class CellEditorComponent :
             PolarAsymmetry = morphology.Form == BacterialForm.Pear ? (int)formSelector.Asymmetry.Value : 0,
             Flattening = morphology.IsPlate ? (int)formSelector.Flattening.Value : 0,
             Angularity = morphology.HasCorners ? (int)formSelector.Angularity.Value : 0,
+            SweepDegrees = morphology.Form == BacterialForm.Horseshoe ? (int)formSelector.Sweep.Value : 0,
+            WaveAmplitude = morphology.Form == BacterialForm.Wave ? (int)formSelector.Amplitude.Value : 0,
+            CoilSpacing = morphology.Form == BacterialForm.Spiral ? (int)formSelector.Spacing.Value : 0,
+            QuarterTurns = morphology.Form is BacterialForm.Wave or BacterialForm.Spiral ?
+                (int)formSelector.Turns.Value : 0,
         };
         return shape.LimitHydrolases();
     }
@@ -2132,7 +2139,10 @@ public partial class CellEditorComponent :
             organismStatisticsPanel.UpdateSize(MathF.Round(value.RelativeVolume, 2));
 
         if (!IsMulticellularEditor && !IsMacroscopicEditor && Editor.EditedBaseSpecies is MicrobeSpecies parent)
+        {
             formSelector.Refresh(parent.Morphology, value, Editor.FreeBuilding, CostMultiplier);
+            FitCurvedRodPreview(value);
+        }
 
         bool rod = value.Form == BacterialForm.Rod;
         elongationValue.GetParent<Control>().Visible = rod;
@@ -2147,6 +2157,31 @@ public partial class CellEditorComponent :
         elongationValue.Text = value.Elongation.ToString(CultureInfo.CurrentCulture);
         taperValue.Text = value.Taper.ToString(CultureInfo.CurrentCulture);
         curvatureValue.Text = value.Curvature.ToString(CultureInfo.CurrentCulture);
+    }
+
+    private void FitCurvedRodPreview(MorphologySettings value)
+    {
+        // Fit long waves in the default view. Respect manual panning and zooming.
+        if (camera == null || CameraPosition != Vector3.Zero || CameraHeight != fittedCameraHeight)
+            return;
+
+        float height = Constants.EDITOR_DEFAULT_CAMERA_HEIGHT;
+        if (value.IsCurvedRod)
+        {
+            // The editor displays bacteria at full membrane scale. Leave room for both tips.
+            var data = MembraneComputationHelpers.GetOrComputeMembraneShape(editedMicrobeOrganelles.Organelles,
+                Membrane, true, value);
+            float required = 1.15f * data.Radius / MathF.Tan(camera.Fov * (MathF.PI / 360));
+            height = Math.Clamp(required, height, camera.MaxCameraHeight);
+        }
+
+        if (height == fittedCameraHeight)
+            return;
+
+        fittedCameraHeight = height;
+        CameraHeight = height;
+        if (Visible)
+            UpdateCamera();
     }
 
     private BacterialPhysiology CalculatePhysiology(MorphologySettings value)

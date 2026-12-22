@@ -5,7 +5,8 @@ The quickest way to find a double conversion is to follow one cell and one compo
 
 | Quantity | Authoritative value | Consumers and checks |
 | --- | --- | --- |
-| [Bacterial form](systems/cellular_biology.md#bacterial-forms) | `MorphologySettings` at generation entry | Editor and Auto-Evo charge MP for one adjacent change. Polar asymmetry, flattening and angularity are percentages of the shaping scale. Keep relative volume independent of outline, surface area and projected area. |
+| [Bacterial form](systems/cellular_biology.md#bacterial-forms) | `MorphologySettings` at generation entry | Editor and Auto-Evo charge MP for one adjacent change. Polar asymmetry, flattening, angularity, amplitude and coil spacing are percentages of their shaping scales. Keep relative volume independent of outline, surface area and projected area. |
+| [Curved rod](systems/cellular_biology.md#curved-rods) | `SweepDegrees` in degrees and `QuarterTurns` in quarters of a wave or turn | Divide the count by four for display. Use measured centreline length for capsule dimensions and the swept outline for inertia and collisions. Keep the water between turns open. |
 | Eligible discovery time | Change in `GameWorld.TotalPassedTime` in years divided by 1,000,000 | Add once per system on a completed turn with at least one eligible clade. Multiple patches and clades share one clock. |
 | [Visual ancestry](systems/cellular_biology.md#conserved-visual-traits) | `MicrobeSpecies.VisualTraits` and `OrganelleTemplate.VisualOrigin` | Every independent discovery establishes a pattern. Transfer copies the donor's current pattern intact. Only inherited patterns can change at a split. Keep seeds out of gameplay comparisons, costs and random streams. |
 | Confirmed local density | `Patch.GetSpeciesSimulationPopulation` or snapshot | Auto-Evo and census comparisons. Microbes count cells/µL, multicellular lineages count organisms/µL. |

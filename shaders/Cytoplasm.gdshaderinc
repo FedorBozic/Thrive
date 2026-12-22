@@ -11,7 +11,7 @@ uniform vec4 thylakoids : source_color = vec4(0.0);
 uniform vec4 thylakoidPattern = vec4(0.0);
 // Signed half-width (negative along X), aspect ratio, taper and bow of the resting capsule.
 uniform vec4 bacterialFrame = vec4(0.0);
-// Equal-area scale, pear asymmetry, signed angularity (negative for squares) and width / height.
+// Equal-area scale (negative for swept tubes), pear asymmetry, signed angularity and width / height.
 uniform vec4 bacterialOutline = vec4(0.0, 0.0, 0.0, 1.0);
 
 // Retained elemental sulfur per cell volume, scaled for display.

@@ -45,6 +45,79 @@ public class BacterialMorphologyTests
     }
 
     [Fact]
+    public void CurvedRodsAreReversibleWithoutSkippingTheHorseshoe()
+    {
+        var rod = default(MorphologySettings).ChangeForm(BacterialForm.Rod);
+        var shoe = rod.ChangeForm(BacterialForm.Horseshoe);
+        Assert.True(rod.CanEvolveTo(BacterialForm.Horseshoe));
+        Assert.True(rod.CanEvolveTo(BacterialForm.Wave));
+        Assert.False(rod.CanEvolveTo(BacterialForm.Spiral));
+        Assert.True(shoe.CanEvolveTo(BacterialForm.Spiral));
+        Assert.False(shoe.CanEvolveTo(BacterialForm.Wave));
+        Assert.Equal(2.5, shoe.MutationCostTo(shoe with { SweepDegrees = 270 }));
+        var spiral = shoe.ChangeForm(BacterialForm.Spiral);
+        Assert.Equal(3, spiral.MutationCostTo(spiral with { QuarterTurns = 7 }));
+    }
+
+    [Fact]
+    public void SweptCapsulesStaySimpleAndConserveVolumeAcrossTheEditorRange()
+    {
+        var points = new List<Vector2>();
+        var sphere = new MorphologySettings(0, 0, 0, 100);
+        for (int degrees = 150; degrees <= 300; degrees += 5)
+            Check(sphere.ChangeForm(BacterialForm.Horseshoe) with { SweepDegrees = degrees });
+
+        for (int value = 20; value <= 100; value += 5)
+        {
+            for (int turns = 4; turns <= 9; ++turns)
+            {
+                Check(sphere.ChangeForm(BacterialForm.Wave) with { WaveAmplitude = value, QuarterTurns = turns });
+                if (turns <= 8)
+                    Check(sphere.ChangeForm(BacterialForm.Spiral) with { CoilSpacing = value, QuarterTurns = turns });
+            }
+        }
+
+        void Check(MorphologySettings shape)
+        {
+            BacterialMorphology.Generate(points, shape);
+            float width = shape.HalfWidth;
+            float length = 2 * (shape.HalfLength - width);
+            float volume = MathF.PI * width * width * (length + 4 * width / 3);
+            Assert.Equal(1, volume / (4 * MathF.PI / 3 * MathF.Pow(sphere.Radius, 3)), 4);
+            Assert.True(shape.SurfaceArea > sphere.SurfaceArea);
+            Assert.Equal(1, shape.CollisionDensityFactor * shape.ProjectedArea / sphere.ProjectedArea, 4);
+            float area = 0;
+            bool concave = false;
+            var centroid = Vector2.Zero;
+            for (int i = 0; i < points.Count; ++i)
+            {
+                var a = points[i];
+                var b = points[(i + 1) % points.Count];
+                area -= a.Cross(b) / 2;
+                centroid += a.Cross(b) * (a + b);
+                concave |= (b - a).Cross(points[(i + 2) % points.Count] - b) > 0.00001f;
+                for (int j = i + 2; j < points.Count; ++j)
+                {
+                    if (i == 0 && j == points.Count - 1)
+                        continue;
+
+                    var c = points[j];
+                    var d = points[(j + 1) % points.Count];
+                    if ((b - a).Cross(c - a) * (b - a).Cross(d - a) < 0 &&
+                        (d - c).Cross(a - c) * (d - c).Cross(b - c) < 0)
+                    {
+                        Assert.Fail($"Self-intersection at edges {i} and {j} of {shape}");
+                    }
+                }
+            }
+
+            Assert.True(concave);
+            Assert.True(centroid.Length() / (6 * area) < 0.0001f);
+            Assert.Equal(1, area / shape.ProjectedArea, 4);
+        }
+    }
+
+    [Fact]
     public void FormTransitionsUseOneReversibleStepAndPreserveAllocation()
     {
         var ancestor = new MorphologySettings(0, 0, 0, 150, 5, -5, 10, 5);

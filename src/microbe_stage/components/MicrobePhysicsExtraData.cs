@@ -98,8 +98,10 @@ public static class MicrobePhysicsExtraDataHelpers
             return true;
         }
 
-        // When there's one subs-shape it gets mapped to uint.max so handle that
-        if (subShape == PhysicsCollision.COLLISION_UNKNOWN_SUB_SHAPE && physicsExtraData.MicrobeShapesCount == 1)
+        // A solitary curved cell can have many convex sections in a single logical body.
+        // A lone hull can also report an unknown sub-shape.
+        if (physicsExtraData.MicrobeShapesCount == 1 && (physicsExtraData.TotalShapeCount == 1 ||
+                subShape == PhysicsCollision.COLLISION_UNKNOWN_SUB_SHAPE))
         {
             index = 0;
             return true;

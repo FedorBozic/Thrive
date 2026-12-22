@@ -11,7 +11,7 @@ public sealed class BacterialHydrodynamics
     private readonly float stretch;
     private readonly float uptake;
 
-    public BacterialHydrodynamics(ReadOnlySpan<Vector2> outline)
+    public BacterialHydrodynamics(ReadOnlySpan<Vector2> outline, bool allowFilamentBending = true)
     {
         Axis = Vector3.Forward;
         TurnTimeMultiplier = 1;
@@ -63,7 +63,7 @@ public sealed class BacterialHydrodynamics
         float aspect = (float)Math.Sqrt((trace + difference) / (trace - difference));
         anisotropy = (aspect - 1) / (aspect + 1);
 
-        if (aspect > 2)
+        if (allowFilamentBending && aspect > 2)
         {
             float low = float.MaxValue;
             float high = float.MinValue;

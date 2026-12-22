@@ -70,20 +70,20 @@ public class PhysicsShape : IDisposable
     /// <summary>
     ///   Creates a microbe shape or returns from one from the cache
     /// </summary>
-    /// <returns>The shape made from a convex body for the microbe</returns>
+    /// <returns>A single hull, or a compound of convex sections for a swept tube</returns>
     public static PhysicsShape GetOrCreateMicrobeShape(IReadOnlyList<Vector2> membranePoints, int pointCount,
-        float overallDensity, bool scaleAsBacteria)
+        float overallDensity, bool scaleAsBacteria, int capSegments = 0)
     {
         var cache = ProceduralDataCache.Instance;
 
         var hash = MembraneCollisionShape.ComputeMicrobeShapeCacheHash(membranePoints, pointCount,
-            overallDensity, scaleAsBacteria);
+            overallDensity, scaleAsBacteria) ^ capSegments;
 
         var result = cache.ReadMembraneCollisionShape(hash);
 
         if (result != null)
         {
-            if (result.MatchesCacheParameters(membranePoints, pointCount, overallDensity, scaleAsBacteria))
+            if (result.MatchesCacheParameters(membranePoints, pointCount, overallDensity, scaleAsBacteria, capSegments))
             {
                 return result.Shape;
             }
@@ -102,9 +102,12 @@ public class PhysicsShape : IDisposable
         }
 
         // The rented array from the pool will be returned when the cache entry is disposed
-        result = new MembraneCollisionShape(
-            CreateMicrobeShape(new ReadOnlySpan<JVecF3>(convertedData, 0, pointCount), overallDensity, scaleAsBacteria),
-            convertedData, pointCount, overallDensity, scaleAsBacteria);
+        var points = convertedData.AsSpan(0, pointCount);
+        var shape = capSegments > 0 ?
+            CreateTubeShape(points, overallDensity, scaleAsBacteria, capSegments) :
+            CreateMicrobeShape(points, overallDensity, scaleAsBacteria);
+        result = new MembraneCollisionShape(shape, convertedData, pointCount, overallDensity, scaleAsBacteria,
+            capSegments);
 
         cache.WriteMembraneCollisionShape(ref result);
 
@@ -265,6 +268,53 @@ public class PhysicsShape : IDisposable
     {
         Dispose(true);
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    ///   The outline runs along one flank, around the end cap and back down the other flank.
+    ///   Adjacent prisms share one cross-section. A hull of the whole outline would fill the gaps.
+    /// </summary>
+    internal static PhysicsShape CreateTubeShape(ReadOnlySpan<JVecF3> points, float density, bool scaleAsBacteria,
+        int capSegments)
+    {
+        if (capSegments is < 3 or > 128)
+            throw new ArgumentOutOfRangeException(nameof(capSegments));
+
+        int intervals = points.Length / 2 - capSegments;
+        if (intervals < 1 || points.Length % 2 != 0)
+            throw new ArgumentException("Tube requires two equal flanks and two caps", nameof(points));
+
+        int opposite = points.Length - capSegments;
+        var pieces = new List<(PhysicsShape Shape, Vector3 Position, Quaternion Rotation)>(intervals + 2);
+        try
+        {
+            Span<JVecF3> section = stackalloc JVecF3[capSegments + 1];
+            for (int i = 0; i < intervals; ++i)
+            {
+                section[0] = points[i];
+                section[1] = points[i + 1];
+                section[2] = points[opposite - i - 1];
+                section[3] = points[opposite - i];
+                Add(section[..4]);
+            }
+
+            Add(points.Slice(intervals, capSegments + 1));
+            points[opposite..].CopyTo(section);
+            section[capSegments] = points[0];
+            Add(section);
+            return CreateCombinedShapeStatic(pieces);
+        }
+        finally
+        {
+            // Jolt retains the children of the compound by reference.
+            foreach (var piece in pieces)
+                piece.Shape.Dispose();
+        }
+
+        void Add(ReadOnlySpan<JVecF3> vertices)
+        {
+            pieces.Add((CreateMicrobeShape(vertices, density, scaleAsBacteria), Vector3.Zero, Quaternion.Identity));
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

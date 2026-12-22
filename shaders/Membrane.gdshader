@@ -50,6 +50,7 @@ global uniform float microbeFluorescence;
 
 // UV2 carries the other two coordinates of the resting surface.
 varying float restHeight;
+varying vec2 physicalRest;
 
 // Rest coordinates keep the lips and the opening together on moving, articulated cells.
 vec2 woundCoordinates(vec2 p, float width) {
@@ -64,6 +65,7 @@ float pressurePulse(float t) {
 
 void vertex(){
     vec2 restPosition = VERTEX.xz;
+    physicalRest = restPosition;
     restHeight = VERTEX.y;
     float t = dissolveValue;
     float width = length(ruptureSite.zw);
@@ -98,8 +100,10 @@ void vertex(){
     float modelHeight = abs(VERTEX.y);
     float scaledModelHeight = modelHeight * length(MODEL_MATRIX[1].xyz);
 
-    // Copy non-distorted vertex for normal map
-    UV2 = restPosition * -0.07f;
+    // The swept mesh supplies a straight capsule frame for the normal map and interior through bends.
+    bool tube = bacterialOutline.x < 0.0;
+    vec2 interior = tube ? UV2 : restPosition;
+    UV2 = interior * -0.07f;
 
     // Any changes to this must be matched in EngulfEffect.gdshader
     VERTEX.x += sin(worldVertex.z * movementWigglyNess + TIME / 4.0f) / 10.f
@@ -107,7 +111,7 @@ void vertex(){
     VERTEX.z += sin(worldVertex.x * movementWigglyNess - TIME / 4.0f) / 10.f
         * wigglyNess * size;
 
-    cellPosition = filamentFrame.w > 0.0 ? restPosition : VERTEX.xz;
+    cellPosition = (tube || filamentFrame.w > 0.0) ? interior : VERTEX.xz;
 
     float verticalAngle = NODE_POSITION_WORLD.z * movementWigglyNess * 0.25f
         + wigglyNess * worldVertex.z * 1.5f + TIME / 4.0f;
@@ -598,7 +602,7 @@ void fragment(){
     float width = length(ruptureSite.zw);
     if (width > 0.0) {
         float t = dissolveValue;
-        vec2 wound = woundCoordinates(UV2 / -0.07, width);
+        vec2 wound = woundCoordinates(physicalRest, width);
         float bulge = pressurePulse(t) * exp(-dot(wound, wound) * 5.8);
         float opening = smoothstep(0.085, 0.18, t);
         float collapse = smoothstep(0.115, 0.64, t);
@@ -613,7 +617,7 @@ void fragment(){
         float curl = opening * exp(-140.0 * gap * gap);
         float glint = 0.62 + 0.38 * sin(13.0 * wound.y + 4.0 * seam + 2.5 * normalmap2.x);
         float rim = smoothstep(0.68, 0.99, radius);
-        vec2 p = (UV2 / -0.07 - ruptureCenter) / width;
+        vec2 p = (physicalRest - ruptureCenter) / width;
         float fold = 8.0 * p.x + 2.0 * p.y + 1.2 * collapse + 1.3 * sin(4.0 * p.y);
         float ridge = smoothstep(0.86, 1.0, sin(fold + 0.45 * normalmap2.x));
         float crease = smoothstep(0.92, 1.0, sin(fold - 0.65 + 0.36 * normalmap2.x));

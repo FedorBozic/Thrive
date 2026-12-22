@@ -300,14 +300,14 @@ public partial class Membrane : MeshInstance3D
         int n = membraneData.VertexCount;
         var vertices = membraneData.Vertices2D;
 
-        for (int i = 0; i < n - 1; ++i)
+        for (int i = n - 1, next = 0; next < n; i = next++)
         {
-            if ((vertices[i].Y <= y && y < vertices[i + 1].Y) ||
-                (vertices[i + 1].Y <= y && y < vertices[i].Y))
+            if ((vertices[i].Y <= y && y < vertices[next].Y) ||
+                (vertices[next].Y <= y && y < vertices[i].Y))
             {
-                if (x < (vertices[i + 1].X - vertices[i].X) *
+                if (x < (vertices[next].X - vertices[i].X) *
                     (y - vertices[i].Y) /
-                    (vertices[i + 1].Y - vertices[i].Y) +
+                    (vertices[next].Y - vertices[i].Y) +
                     vertices[i].X)
                 {
                     crosses = !crosses;
@@ -769,7 +769,12 @@ public partial class Membrane : MeshInstance3D
             bacterialFrame = new Vector4(morphology.Elongation < 0 ? -width : width, morphology.AspectRatio,
                 morphology.Taper * BacterialMorphology.TaperPerStep,
                 morphology.Curvature * BacterialMorphology.BowPerStep);
-            if (morphology.IsPlate || morphology.Form == BacterialForm.Pear)
+            if (morphology.IsCurvedRod)
+            {
+                // Negative X selects the unbent tube coordinates in the second UV channel.
+                outline.X = -1;
+            }
+            else if (morphology.IsPlate || morphology.Form == BacterialForm.Pear)
             {
                 float angularity = morphology.Angularity * BacterialMorphology.AngularityPerStep;
                 outline = new Vector4(BacterialMorphology.GetProfile(morphology).Scale,
@@ -827,6 +832,11 @@ public partial class Membrane : MeshInstance3D
             WigglyNess / (EncompassingCircleRadius * sizeWigglyNessDampeningFactor);
 
         float finalWiggly = MathF.Min(WigglyNess, wigglyNessToApply);
+
+        // Keep displacement proportional to the tube width even at the far end of a spiral.
+        // All three effects need to follow the same moving boundary.
+        if (membraneData.Morphology.IsCurvedRod)
+            finalWiggly *= membraneData.Morphology.HalfWidth / EncompassingCircleRadius;
 
         MembraneShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
         EngulfShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);

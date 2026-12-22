@@ -55,7 +55,8 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
 
         if (isBacteria)
         {
-            var response = new BacterialHydrodynamics(copyTarget.AsSpan(0, count));
+            // The articulated filament solver assumes a straight spine with a single transverse interval.
+            var response = new BacterialHydrodynamics(copyTarget.AsSpan(0, count), !Morphology.IsCurvedRod);
             if (response.IsDirectional)
                 Hydrodynamics = response;
         }
@@ -236,9 +237,10 @@ public sealed class MembraneCollisionShape : ICacheableData
     private bool disposed;
 
     public MembraneCollisionShape(PhysicsShape shape, JVecF3[] membranePoints, int pointCount, float density,
-        bool isBacteria)
+        bool isBacteria, int capSegments = 0)
     {
         Shape = shape;
+        CapSegments = capSegments;
         this.membranePoints = membranePoints;
         PointCount = pointCount;
         Density = density;
@@ -246,6 +248,7 @@ public sealed class MembraneCollisionShape : ICacheableData
     }
 
     public PhysicsShape Shape { get; }
+    public int CapSegments { get; }
 
     public int PointCount { get; }
     public float Density { get; }
@@ -331,7 +334,7 @@ public sealed class MembraneCollisionShape : ICacheableData
             return false;
 
         var count = PointCount;
-        if (data.PointCount != count)
+        if (data.PointCount != count || data.CapSegments != CapSegments)
             return false;
 
         if (!MatchesParameters(data.Density, data.IsBacteria))
@@ -350,9 +353,9 @@ public sealed class MembraneCollisionShape : ICacheableData
     }
 
     public bool MatchesCacheParameters(IReadOnlyList<Vector2> otherMembranePoints, int pointCount, float density,
-        bool isBacteria)
+        bool isBacteria, int capSegments = 0)
     {
-        if (!MatchesParameters(density, isBacteria))
+        if (capSegments != CapSegments || !MatchesParameters(density, isBacteria))
             return false;
 
         var count = PointCount;
@@ -386,7 +389,7 @@ public sealed class MembraneCollisionShape : ICacheableData
 
     public long ComputeCacheHash()
     {
-        return ComputeMicrobeShapeCacheHash(MembranePoints, PointCount, Density, IsBacteria);
+        return ComputeMicrobeShapeCacheHash(MembranePoints, PointCount, Density, IsBacteria) ^ CapSegments;
     }
 
     public void Dispose()

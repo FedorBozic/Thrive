@@ -98,6 +98,10 @@ internal sealed class MineralShedding : IDisposable
             anchor = Vector2.FromAngle(pattern.Y);
         }
 
+        // Swept tubes map this anchor to the local flank and exit normal together in Release.
+        if (shape.IsCurvedRod)
+            return anchor;
+
         if (shape.IsPlate || shape.Form == BacterialForm.Pear)
         {
             var point = BacterialMorphology.MapToOutline(shape, anchor);
@@ -147,10 +151,23 @@ internal sealed class MineralShedding : IDisposable
             return;
 
         var direction = ChooseReleaseDirection(membrane, bead);
-        var rim = membrane.GetVectorTowardsNearestPointOfMembrane(direction.X, direction.Y);
-        var site = new Vector2(rim.X, rim.Z);
-        float width = membrane.MembraneData.Morphology.HalfWidth;
-        var outward = site.Normalized();
+        var shape = membrane.MembraneData.Morphology;
+        float width = shape.HalfWidth;
+        Vector2 site;
+        Vector2 outward;
+        if (shape.IsCurvedRod)
+        {
+            // The polar direction from the centroid could select a different turn of a spiral.
+            direction = BacterialTube.For(shape).MapDeposit(direction, out site, out outward);
+            site *= width;
+        }
+        else
+        {
+            var rim = membrane.GetVectorTowardsNearestPointOfMembrane(direction.X, direction.Y);
+            site = new Vector2(rim.X, rim.Z);
+            outward = site.Normalized();
+        }
+
         var tangent = outward.Orthogonal();
         float radius = width * membrane.GlobalTransform.Basis.X.Length();
 

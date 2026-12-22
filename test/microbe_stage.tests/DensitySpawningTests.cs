@@ -256,6 +256,9 @@ public class DensitySpawningTests
     [TestCase(0, true, BacterialForm.Disc)]
     [TestCase(0, true, BacterialForm.Triangle)]
     [TestCase(0, true, BacterialForm.Square)]
+    [TestCase(0, true, BacterialForm.Horseshoe)]
+    [TestCase(0, true, BacterialForm.Wave)]
+    [TestCase(0, true, BacterialForm.Spiral)]
     public void CollisionHullMatchesBothRenderedAxesWithoutChangingUptakeOrMass(int elongation, bool bacteria,
         BacterialForm form)
     {
@@ -317,6 +320,12 @@ public class DensitySpawningTests
                 var body = physics.CreateStaticBody(shape, Vector3.Zero, Quaternion.Identity);
                 try
                 {
+                    if (species.Morphology.IsCurvedRod)
+                    {
+                        CheckOpenWater(physics, membrane, cell.GetVisualScale(), hits);
+                        continue;
+                    }
+
                     // A ray through the origin crosses an asymmetric outline away from its widest point.
                     // Compare Jolt's first contact to that crossing on both sides of each local axis.
                     var scale = cell.GetVisualScale();
@@ -354,6 +363,51 @@ public class DensitySpawningTests
         finally
         {
             membrane.Free();
+        }
+
+        static void CheckOpenWater(PhysicalWorld physics, Membrane membrane, Vector3 scale,
+            PhysicsRayWithUserData[] hits)
+        {
+            // Probe through the body and through water inside the convex hull. Skip points near
+            // edges as Jolt rounds the corners of the individual convex prisms.
+            var data = membrane.MembraneData;
+            var points = data.Vertices2D.AsSpan(0, data.VertexCount);
+            int water = 0;
+            int tissue = 0;
+            for (int i = 0; i < points.Length; i += 5)
+            {
+                for (int j = i + 3; j < points.Length; j += 7)
+                {
+                    var p = (points[i] + points[j]) * 0.5f;
+                    float nearest = float.MaxValue;
+                    var previous = points[^1];
+                    foreach (var point in points)
+                    {
+                        var closest = Geometry2D.GetClosestPointToSegment(p, previous, point);
+                        nearest = Math.Min(nearest, p.DistanceTo(closest));
+                        previous = point;
+                    }
+
+                    if (nearest < 0.16f)
+                        continue;
+
+                    var origin = new Vector3(p.X * scale.X, 2, p.Y * scale.Z);
+                    bool hit = physics.CastRayGetAllHits(origin, Vector3.Down * 4, hits) > 0;
+                    bool inside = membrane.Contains(p.X, p.Y);
+                    AssertThat(hit).IsEqual(inside);
+                    if (inside)
+                    {
+                        ++tissue;
+                    }
+                    else
+                    {
+                        ++water;
+                    }
+                }
+            }
+
+            AssertThat(tissue).IsGreater(0);
+            AssertThat(water).IsGreater(0);
         }
     }
 

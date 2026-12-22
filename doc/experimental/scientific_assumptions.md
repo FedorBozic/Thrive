@@ -7,6 +7,7 @@ The experimental branch aims to make hypotheses testable while preserving playab
 | --- | --- |
 | Reference bacterium | The one-micrometre diameter sphere has a volume of π/6 fL. At 70% water this is about 0.367 fL. Shape, area and relative volume then vary by phenotype. |
 | [Bacterial forms](systems/cellular_biology.md#bacterial-forms) | Pears and plates use convex outlines, ellipsoid-like sections and an approximate surface area at fixed volume. The family transitions, control ranges and MP prices are gameplay assumptions. |
+| [Curved rods](systems/cellular_biology.md#curved-rods) | Horseshoes, waves and open spirals are rigid planar capsules with circular sections. Bending preserves volume. An equivalent straight capsule gives the membrane area. This model omits active undulation and flow between turns. |
 | Cellular concentration | One amol per fL gives one mM. Apply this conversion to the dissolved pool only. ATP has a reference limit of 0.75 amol. |
 | Stored carbon | Glucose equivalents represent several kinds of fixed or stored carbon. A polymer reserve contributes to capacity without all of it being freely dissolved. |
 | Growth material | Ammonia and phosphates include assimilated nitrogen and phosphorus. Their compound definitions specify the elemental basis. |
