@@ -193,6 +193,28 @@ archives, partitioning and the different effects of area and volume. The four se
 above matched the sulfur build at all 44 biological snapshots. How much oxidised iron
 should remain attached to the envelope over the lifetime of a cell?
 
+### Mineral shedding
+
+**After `75bee6f61`.** In the live stage, [mineral shedding](../../../src/microbe_stage/MineralShedding.cs)
+shows the retained amounts even after the visible deposits saturate. Ferric iron flakes
+break away near the crust lobes. Amber sulfur beads emerge from the main granule pocket.
+Each mineral has its own clock. A cell with 260 amol of Fe or 300 amol of S releases one
+burst per second of that mineral. Twice the amount gives twice the rate. Above that, the
+rate approaches three bursts per second. These are visual tuning values.
+
+Particles follow the moving envelope until release. A brief outward impulse decays as the
+[local water current](../../../src/microbe_stage/systems/FluidCurrentsSystem.cs) carries each
+particle away. The stage draws up to 768 flakes and 192 beads, which fade after about
+three to five seconds. Turning off background particles clears both batches. The effect
+leaves the cell's stores and surrounding chemistry unchanged.
+
+The Godot 4.8 capture in `reports/lab/live-shedding/` shows an iron-coated sphere,
+a sulfur-bearing sphere and a rod with both deposits in epipelagic daylight and dark
+vent wireframe mode. All three retained their starting amounts throughout both views.
+`WaterOpticsTests` checks emission rates, persistence after detachment and drift in the
+active current field. All 44 biological snapshots from the four seeded worlds above
+matched the iron deposit build.
+
 ## Organelle acquisition
 
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**

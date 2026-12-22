@@ -34,6 +34,19 @@ public partial class MicrobeShaderSystem : BaseSystem<World, float>
     {
     }
 
+    // Only the live stage has a body of water in which particles can persist after a cell moves away.
+    internal MineralShedding? Minerals { get; init; }
+
+    public override void BeforeUpdate(in float delta)
+    {
+        Minerals?.BeginFrame(Settings.Instance.DisplayBackgroundParticles.Value);
+    }
+
+    public override void AfterUpdate(in float delta)
+    {
+        Minerals?.Advance(delta);
+    }
+
     public override void Dispose()
     {
         Dispose(true);
@@ -56,6 +69,12 @@ public partial class MicrobeShaderSystem : BaseSystem<World, float>
                 var bag = entity.Get<CompoundStorage>().Compounds;
                 membrane.SetIronDeposit(cell.IsBacteria ? bag.FerricIronAttomoles : 0);
                 membrane.SetSulfurDeposit(cell.IsBacteria ? bag.ElementalSulfurAttomoles : 0, cell.Morphology);
+
+                if (cell.IsBacteria && !shaderParameters.PlayAnimations && shaderParameters.DissolveValue == 0 &&
+                    shaderParameters.RuptureLocation == 0)
+                {
+                    Minerals?.Emit(membrane, bag.FerricIronAttomoles, bag.ElementalSulfurAttomoles, delta);
+                }
             }
         }
 
@@ -140,6 +159,7 @@ public partial class MicrobeShaderSystem : BaseSystem<World, float>
     {
         if (disposing)
         {
+            Minerals?.Dispose();
             dissolveValueName.Dispose();
         }
     }

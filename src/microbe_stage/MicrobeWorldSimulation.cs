@@ -329,7 +329,11 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         microbeFlashingSystem = new MicrobeFlashingSystem(EntitySystem);
         microbeHeatAccumulationSystem = new MicrobeHeatAccumulationSystem(EntitySystem);
         microbeMovementSoundSystem = new MicrobeMovementSoundSystem(EntitySystem);
-        microbeShaderSystem = new MicrobeShaderSystem(EntitySystem);
+        microbeShaderSystem = new MicrobeShaderSystem(EntitySystem)
+        {
+            Minerals = new MineralShedding(visualsParent, FluidCurrentsSystem),
+        };
+
         microbeTemporaryEffectsSystem = new MicrobeTemporaryEffectsSystem(EntitySystem);
 
         microbeVisualsSystem = new MicrobeVisualsSystem(EntitySystem, FluidCurrentsSystem);
@@ -424,6 +428,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     public void ClearPlayerLocationDependentCaches()
     {
         SpawnSystem.ClearSpawnCoordinates();
+        microbeShaderSystem.Minerals?.Clear();
     }
 
     public override bool HasSystemsWithPendingOperations()

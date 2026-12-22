@@ -1998,6 +1998,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         // going back to the stage
         if (patchManager.ApplyChangedPatchSettingsIfNeeded(currentPatch, this))
         {
+            WorldSimulation.ClearPlayerLocationDependentCaches();
+
             if (promptPatchNameChange)
                 HUD.ShowPatchName(CurrentPatchName.ToString());
 

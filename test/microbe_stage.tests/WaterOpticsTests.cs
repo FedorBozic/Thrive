@@ -468,6 +468,127 @@ public class WaterOpticsTests
     }
 
     [TestCase]
+    public void MineralBurstFrequencyFollowsStoredAmountAcrossFrameRates()
+    {
+        foreach (int fps in new[] { 20, 30, 60, 120 })
+        {
+            AssertThat(Bursts(0, fps)).IsEqual(0);
+            AssertThat(Bursts(0.5, fps)).IsEqual(5);
+            AssertThat(Bursts(1, fps)).IsEqual(10);
+            AssertThat(Bursts(2, fps)).IsEqual(20);
+            AssertThat(Bursts(3, fps)).IsEqual(25);
+            AssertThat(Bursts(1000, fps)).IsLessEqual(30);
+        }
+
+        static int Bursts(double load, int fps)
+        {
+            var clock = default(MineralShedding.Clock);
+            int bursts = 0;
+            for (int frame = 0; frame < 10 * fps; ++frame)
+            {
+                if (clock.Tick(load, 1.0f / fps))
+                    ++bursts;
+            }
+
+            return bursts;
+        }
+    }
+
+    [TestCase]
+    public void ShedMineralsLeaveStoresIntactAndOutliveTheSource()
+    {
+        var game = new GameWorld(new WorldGenerationSettings { Seed = 101 });
+        game.Map.CurrentPatch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Vents);
+        using var world = ThriveWorld.Create();
+        using var currents = new FluidCurrentsSystem(world, 0);
+        currents.SetWorld(game);
+        currents.BeforeUpdate(0.1f);
+
+        var root = new Node3D();
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
+        try
+        {
+            using var shaders = new MicrobeShaderSystem(world) { Minerals = new MineralShedding(root, currents) };
+            using var scene = GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn");
+            var membrane = scene.Instantiate<Membrane>();
+            var type = SimulationParameters.Instance.GetMembrane("single");
+            var rod = new MorphologySettings(-40, 2, 3);
+            membrane.MembraneData = MembraneComputationHelpers.GetOrComputeMembraneShape([], type, true, rod);
+            membrane.Scale = Vector3.One * Constants.BACTERIA_CELL_SCALE;
+            root.AddChild(membrane);
+            var bag = new CompoundBag(1) { FerricIronAttomoles = 520, ElementalSulfurAttomoles = 150 };
+            world.Create(new CellProperties { CreatedMembrane = membrane, IsBacteria = true, Morphology = rod },
+                new CompoundStorage { Compounds = bag }, default(EntityMaterial),
+                new MicrobeShaderParameters { ParametersApplied = true });
+
+            void Frame(float delta)
+            {
+                shaders.Minerals.BeginFrame(true);
+                shaders.Update(delta);
+                shaders.AfterUpdate(delta);
+            }
+
+            // Iron reaches its first burst in half a second. Sulfur needs two seconds, even in a mixed cell.
+            Frame(0.5f);
+            var flakes = root.GetChildren().OfType<MultiMeshInstance3D>().Single().Multimesh;
+            AssertThat(flakes.Mesh is ArrayMesh).IsTrue();
+            AssertThat(flakes.VisibleInstanceCount).IsGreater(0);
+            AssertThat(bag.FerricIronAttomoles).IsEqual(520.0);
+            bag.FerricIronAttomoles = 0;
+            Frame(1.5f);
+            var beads = root.GetChildren().OfType<MultiMeshInstance3D>().Single(n => n.Multimesh != flakes).Multimesh;
+            AssertThat(beads.Mesh is SphereMesh).IsTrue();
+            AssertThat(beads.VisibleInstanceCount).IsGreater(0);
+            AssertThat(bag.ElementalSulfurAttomoles).IsEqual(150.0);
+
+            bag.ClearCompounds();
+            membrane.Hide();
+            Frame(1.2f);
+            AssertThat(flakes.VisibleInstanceCount).IsGreater(0);
+            AssertThat(beads.VisibleInstanceCount).IsGreater(0);
+            Frame(6);
+            AssertThat(flakes.VisibleInstanceCount).IsEqual(0);
+            AssertThat(beads.VisibleInstanceCount).IsEqual(0);
+
+            membrane.Show();
+            bag.ElementalSulfurAttomoles = 300;
+            Frame(1);
+            AssertThat(beads.VisibleInstanceCount).IsGreater(0);
+            shaders.Minerals.BeginFrame(false);
+            AssertThat(beads.VisibleInstanceCount).IsEqual(0);
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
+
+    [TestCase]
+    public void DetachedMineralSamplesTheCurrentAtItsOwnPosition()
+    {
+        var game = new GameWorld(new WorldGenerationSettings { Seed = 101 });
+        game.Map.CurrentPatch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Vents);
+        using var world = ThriveWorld.Create();
+        using var currents = new FluidCurrentsSystem(world, 0);
+        currents.SetWorld(game);
+
+        // Follow the particle directly, as the headless renderer doesn't retain individual mesh transforms.
+        var particle = new MineralShedding.Particle { Life = 5 };
+        particle.Motion.Position = new Vector2(-12, 9);
+        var expected = particle.Motion.Position;
+        var initial = expected;
+        for (int i = 0; i < 30; ++i)
+        {
+            currents.BeforeUpdate(0.1f);
+            expected += currents.VelocityAt(expected) * 0.1f;
+            AssertThat(particle.Move(0.1f, currents, 0.26f)).IsTrue();
+            AssertThat(particle.Motion.Position.DistanceTo(expected)).IsLess(0.00001f);
+        }
+
+        AssertThat(expected.DistanceTo(initial)).IsGreater(0.01f);
+    }
+
+    [TestCase]
     public void WireframeModeSwitchesCellMaterialsWithoutReplacingTextures()
     {
         using var world = ThriveWorld.Create();

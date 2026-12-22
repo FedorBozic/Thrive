@@ -22,6 +22,9 @@ public partial class Membrane : MeshInstance3D
     [Export]
     public ShaderMaterial? MucocystShaderMaterial;
 
+    internal MineralShedding.Clock IronShedding;
+    internal MineralShedding.Clock SulfurShedding;
+
     private readonly StringName healthParameterName = new("healthFraction");
     private readonly StringName wigglynessParameterName = new("wigglyNess");
     private readonly StringName movementWigglynessParameterName = new("movementWigglyNess");
@@ -483,6 +486,9 @@ public partial class Membrane : MeshInstance3D
         if (load == ironDeposit)
             return;
 
+        if (load == 0)
+            IronShedding = default;
+
         ironDeposit = load;
         MembraneShaderMaterial!.SetShaderParameter(ironParameter, load);
     }
@@ -497,6 +503,9 @@ public partial class Membrane : MeshInstance3D
         float load = (float)Math.Clamp(attomoles / (saturationPerVolume * morphology.RelativeVolume), 0, 1);
         if (load == sulfurDeposit)
             return;
+
+        if (load == 0)
+            SulfurShedding = default;
 
         sulfurDeposit = load;
         MembraneShaderMaterial!.SetShaderParameter(sulfurParameter, load);
@@ -561,7 +570,12 @@ public partial class Membrane : MeshInstance3D
         float collapse = MathUtils.SmoothStep((progress - 0.115f) / 0.525f);
         var mouth = site + normal * (0.34f * pressure - 0.09f * opening - 0.08f - 0.13f * collapse)
             - (site - membraneData.AverageVertex) * (0.11f * collapse);
-        var rest = new Transform3D(Basis.Identity, new Vector3(mouth.X, 0, mouth.Y));
+        return GetDeformedFrame(mouth);
+    }
+
+    internal Transform3D GetDeformedFrame(Vector2 point)
+    {
+        var rest = new Transform3D(Basis.Identity, new Vector3(point.X, 0, point.Y));
         return Articulation is { Removed: false } chain ? chain.Deform(rest) : filament?.Deform(rest) ?? rest;
     }
 
