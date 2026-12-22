@@ -30,6 +30,11 @@ public sealed class ReactionStoichiometry
     /// </summary>
     public bool DepositsElementalSulfur { get; init; }
 
+    /// <summary>
+    ///   Retain oxidised iron on the cell surface, separately from its ferrous substrate buffer.
+    /// </summary>
+    public bool DepositsFerricIron { get; init; }
+
     public void Check(string name)
     {
         if (!double.IsFinite(TurnoverAttomolesPerSecond) || TurnoverAttomolesPerSecond <= 0 ||
@@ -46,6 +51,12 @@ public sealed class ReactionStoichiometry
         {
             throw new InvalidRegistryDataException(name, nameof(ReactionStoichiometry),
                 "Elemental sulfur deposition requires a sulfide input and no sulfide output");
+        }
+
+        if (DepositsFerricIron && (!Inputs.ContainsKey(Compound.Iron) || Outputs.ContainsKey(Compound.Iron)))
+        {
+            throw new InvalidRegistryDataException(name, nameof(ReactionStoichiometry),
+                "Ferric deposition requires a ferrous input and no ferrous output");
         }
 
         double carbonBalance = Carbon(Inputs) - Carbon(Outputs) - ResidualCarbon;
@@ -81,6 +92,7 @@ public sealed class ReactionStoichiometry
             Outputs = products,
             ResidualCarbon = Math.Abs(residual) < 1e-10 ? 0 : residual,
             DepositsElementalSulfur = DepositsElementalSulfur,
+            DepositsFerricIron = DepositsFerricIron,
         };
         result.Check(name);
         return result;

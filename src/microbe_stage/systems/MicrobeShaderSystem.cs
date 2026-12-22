@@ -54,6 +54,7 @@ public partial class MicrobeShaderSystem : BaseSystem<World, float>
             if (membrane != null && entity.Has<CompoundStorage>())
             {
                 var bag = entity.Get<CompoundStorage>().Compounds;
+                membrane.SetIronDeposit(cell.IsBacteria ? bag.FerricIronAttomoles : 0);
                 membrane.SetSulfurDeposit(cell.IsBacteria ? bag.ElementalSulfurAttomoles : 0, cell.Morphology);
             }
         }

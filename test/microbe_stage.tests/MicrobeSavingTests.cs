@@ -14,10 +14,12 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeSavingTests
 {
-    [TestCase]
-    public void SolidSulfurSurvivesSavingAndOlderBagsStartEmpty()
+    [TestCase(1)]
+    [TestCase(2)]
+    public void MineralDepositsSurviveSavingAndOlderBagsKeepExistingContents(int version)
     {
-        var bag = new CompoundBag(2) { ElementalSulfurAttomoles = 871.25 };
+        var bag = new CompoundBag(2) { ElementalSulfurAttomoles = 871.25, FerricIronAttomoles = 413.5 };
+        bag.Compounds[Compound.Iron] = 0.05f;
         bag.Compounds[Compound.Hydrogensulfide] = 0.03f;
         var manager = new ThriveArchiveManager();
         using var data = new MemoryStream();
@@ -25,21 +27,29 @@ public class MicrobeSavingTests
         manager.OnStartNewWrite(writer);
         writer.WriteObject(bag);
 
-        // Version 1 ended with nominal capacity.
+        // Version 1 ended with nominal capacity. Version 2 appended elemental sulfur.
         writer.WriteObject(bag.Compounds);
         ((ISArchiveWriter)writer).WriteNullObject();
         writer.Write(bag.NominalCapacity);
+        if (version == 2)
+            writer.Write(bag.ElementalSulfurAttomoles);
+
         manager.OnFinishWrite(writer);
 
         using var reader = new SArchiveMemoryReader(data, manager);
         data.Position = 0;
         manager.OnStartNewRead(reader);
         var loaded = reader.ReadObjectOrNull<CompoundBag>()!;
-        var legacy = CompoundBag.ReadFromArchive(reader, 1, 0);
+        var legacy = CompoundBag.ReadFromArchive(reader, (ushort)version, 0);
         manager.OnFinishRead(reader);
 
         AssertThat(loaded.ElementalSulfurAttomoles).IsEqual(bag.ElementalSulfurAttomoles);
-        AssertThat(legacy.ElementalSulfurAttomoles).IsEqual(0.0);
+        AssertThat(loaded.FerricIronAttomoles).IsEqual(bag.FerricIronAttomoles);
+        AssertThat(legacy.ElementalSulfurAttomoles).IsEqual(version == 2 ? bag.ElementalSulfurAttomoles : 0.0);
+        AssertThat(legacy.FerricIronAttomoles).IsEqual(0.0);
+        AssertThat(legacy.GetCompoundAmount(Compound.Iron)).IsEqual(0.05f);
+        AssertThat(loaded.TakeCompound(Compound.Iron, 1)).IsEqual(0.05f);
+        AssertThat(loaded.FerricIronAttomoles).IsEqual(bag.FerricIronAttomoles);
         AssertThat(legacy.GetCompoundAmount(Compound.Hydrogensulfide)).IsEqual(0.03f);
         AssertThat(loaded.TakeCompound(Compound.Hydrogensulfide, 1)).IsEqual(0.03f);
         AssertThat(loaded.ElementalSulfurAttomoles).IsEqual(bag.ElementalSulfurAttomoles);

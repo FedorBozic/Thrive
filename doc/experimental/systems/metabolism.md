@@ -34,6 +34,20 @@ Version 1 bags load with zero sulfur. The [granules](cellular_biology.md#sulfur-
 provide a visual record without changing energy, protein budgets or Auto-Evo. The dark
 chemosynthesis reactions still have unresolved products and receive no deposition flag.
 
+## Ferric iron
+
+`bacterial_photoferrotrophy` uses 24 Fe(II) per glucose. The rusticyanin reaction
+`iron_chemolithoautotrophy` uses Fe(II) and oxygen to supply ATP. Both recipes set
+`DepositsFerricIron`, including their yield variants. Each amol of Fe(II) actually withdrawn
+by either reaction adds one amol of Fe atoms to [the surface deposit](cellular_biology.md#iron-deposits).
+Uptake, chunk breakdown and unused substrate add nothing to that deposit. The eukaryotic
+ferroplast stays outside this bacterial model.
+
+`CompoundBag` version 3 stores ferric iron separately from the exchangeable ferrous buffer
+and elemental sulfur. Earlier versions start with zero ferric iron and retain any saved sulfur.
+Both deposits persist when reactions stop and split equally at division. The current model
+leaves reaction rates, protein costs, environmental iron supply and Auto-Evo unchanged.
+
 ## Acetogenesis slider experiment
 
 **Expanded after `9075f7d4f`.** Both [organelle sliders](../../process_modifiers.md#organelle-sliders)

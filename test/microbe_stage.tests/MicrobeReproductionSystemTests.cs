@@ -63,7 +63,7 @@ public class MicrobeReproductionSystemTests
     }
 
     [TestCase]
-    public void DivisionSplitsSolidSulfurEquallyEvenAboveVisualSaturation()
+    public void DivisionSplitsMineralDepositsEquallyEvenAboveVisualSaturation()
     {
         using var simulation = new TestWorldSimulation();
         var environment = new DummyMicrobeSpawnEnvironment();
@@ -71,13 +71,17 @@ public class MicrobeReproductionSystemTests
         var parent = SpawnAIMicrobe(simulation, environment, species);
         var bag = parent.Get<CompoundStorage>().Compounds;
         bag.ElementalSulfurAttomoles = 825;
+        bag.FerricIronAttomoles = 741;
 
         parent.Get<CellProperties>().Divide(ref parent.Get<OrganelleContainer>(), parent, species, simulation,
             environment, new DummySpawnSystem(), null);
         simulation.ProcessAll(SimulationStep);
         var daughter = FindOffspring(simulation, parent);
+        var offspringBag = daughter.Get<CompoundStorage>().Compounds;
         Assertions.AssertThat(bag.ElementalSulfurAttomoles).IsEqual(412.5);
-        Assertions.AssertThat(daughter.Get<CompoundStorage>().Compounds.ElementalSulfurAttomoles).IsEqual(412.5);
+        Assertions.AssertThat(offspringBag.ElementalSulfurAttomoles).IsEqual(412.5);
+        Assertions.AssertThat(bag.FerricIronAttomoles).IsEqual(370.5);
+        Assertions.AssertThat(offspringBag.FerricIronAttomoles).IsEqual(370.5);
     }
 
     [TestCase(3, false)]

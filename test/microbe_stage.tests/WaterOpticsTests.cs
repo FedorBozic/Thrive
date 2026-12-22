@@ -416,7 +416,7 @@ public class WaterOpticsTests
     }
 
     [TestCase]
-    public void SulfurGranulesRespondToAmountAndCellVolumeWithoutAnAnimation()
+    public void MineralDepositsRespondToSurfaceAreaAndVolumeWithoutAnAnimation()
     {
         using var world = ThriveWorld.Create();
         using var shaders = new MicrobeShaderSystem(world);
@@ -430,22 +430,36 @@ public class WaterOpticsTests
                 new CompoundStorage { Compounds = bag }, new EntityMaterial { Materials = [material] },
                 new MicrobeShaderParameters { ParametersApplied = true });
 
-            float DisplayedAmount()
+            void CheckDeposits(float iron, float sulfur)
             {
                 shaders.Update(0.05f);
-                return material.GetShaderParameter("sulfurDeposit").AsSingle();
+                AssertThat(material.GetShaderParameter("ironDeposit").AsSingle()).IsEqualApprox(iron, 0.00001f);
+                AssertThat(material.GetShaderParameter("sulfurDeposit").AsSingle()).IsEqualApprox(sulfur, 0.00001f);
             }
 
-            AssertThat(DisplayedAmount()).IsEqual(0.0f);
+            CheckDeposits(0, 0);
+            bag.FerricIronAttomoles = 130;
+            CheckDeposits(0.5f, 0);
             bag.ElementalSulfurAttomoles = 150;
-            AssertThat(DisplayedAmount()).IsEqual(0.5f);
-            entity.Get<CellProperties>().Morphology = new MorphologySettings(-40, 0, 0, 100);
-            AssertThat(DisplayedAmount()).IsEqual(0.25f);
+            CheckDeposits(0.5f, 0.5f);
+
+            var type = SimulationParameters.Instance.GetMembrane("single");
+            foreach (int volumeChange in new[] { 0, 100 })
+            {
+                var rod = new MorphologySettings(-40, 0, 0, volumeChange);
+                entity.Get<CellProperties>().Morphology = rod;
+                membrane.MembraneData = MembraneComputationHelpers.GetOrComputeMembraneShape([], type, true, rod);
+                var geometry = new BacterialGeometry(rod);
+                CheckDeposits(0.5f / geometry.Area, 0.5f / geometry.Volume);
+            }
+
             bag.ElementalSulfurAttomoles = 1000;
-            AssertThat(DisplayedAmount()).IsEqual(1.0f);
+            bag.FerricIronAttomoles = 1500;
+            CheckDeposits(1, 1);
             AssertThat(bag.ElementalSulfurAttomoles).IsEqual(1000.0);
+            AssertThat(bag.FerricIronAttomoles).IsEqual(1500.0);
             bag.ClearCompounds();
-            AssertThat(DisplayedAmount()).IsEqual(0.0f);
+            CheckDeposits(0, 0);
         }
         finally
         {

@@ -169,6 +169,30 @@ The same six cells appear in daylight and dark vent wireframe mode.
 and dilution with cell volume. All 44 biological snapshots in the four seeded worlds above
 matched the rhodopsin build.
 
+### Iron deposits
+
+**After `42248166f`.** [Iron oxidation](metabolism.md#ferric-iron) leaves a rust-coloured
+crust on the bacterial membrane. [Membrane](../../../src/microbe_stage/Membrane.cs) scales
+retained iron by the same relative area used for substrate buffers. The display saturates at
+260 amol of Fe per reference surface area, close to one full ferrous buffer. A rod presents
+more area than a sphere of the same volume, so an equal amount gives a lighter coating.
+
+The [shader](../../../shaders/Membrane.gdshader) anchors irregular patches to the resting
+envelope. Angular flakes grow together as the cell oxidises iron. The facets fade with
+distance. Yellow sulfur granules remain inside and still scale with volume.
+
+The Godot 4.8 captures in `reports/lab/iron-deposits/` show reference-volume spheres and rods
+with elongation −40 in epipelagic daylight and dark vent wireframe mode. All have 1×
+photoferrotrophy. The columns compare 65 and 260 amol of Fe, then 260 amol of Fe alongside
+225 amol of S from 1× sulfide phototrophy. The study used the live reactions with controlled
+donor and light supply, then displayed the retained amounts on the same cells in both views.
+
+`ProcessSpeedTests` covers both iron pathways and simultaneous sulfur deposition.
+`MicrobeSavingTests`, `MicrobeReproductionSystemTests` and `WaterOpticsTests` cover earlier
+archives, partitioning and the different effects of area and volume. The four seeded worlds
+above matched the sulfur build at all 44 biological snapshots. How much oxidised iron
+should remain attached to the envelope over the lifetime of a cell?
+
 ## Organelle acquisition
 
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**

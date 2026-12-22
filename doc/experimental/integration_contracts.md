@@ -16,6 +16,7 @@ The quickest way to find a double conversion is to follow one cell and one compo
 | Molecular exchange | Selected recipe ratio × turnover in amol/s × effective speed | The inspector and lab use `ReactionStoichiometry`. Include slider-dependent residual carbon. Use the recipe even when gas pressure is a separate speed constraint. |
 | Stored amount | `CompoundBag` and the compound's specific limit | Convert an amount once with `CompoundCalibration`. Use `BacterialStorageProfile` for the pool, reserve or surface buffer. |
 | Retained sulfur | `CompoundBag.ElementalSulfurAttomoles` in amol of S atoms | Convert sulfide withdrawn by [sulfide phototrophy](systems/metabolism.md#elemental-sulfur) once. Save and divide the full amount. Only the display divides by relative volume and saturates. |
+| Retained iron | `CompoundBag.FerricIronAttomoles` in amol of Fe atoms | [Bacterial iron oxidation](systems/metabolism.md#ferric-iron) credits only Fe(II) withdrawn by the active reaction. Save and divide the full deposit. Scale the visual crust by relative surface area. |
 | Measured transfer | Accepted amount in `CompoundFlowAccount` over the sampled duration | Net change comes from successive inventories. Losses, unmet requests and production headroom have separate meanings. |
 | Environment | Marine stock, dissolved hydrogen, gas fraction, heat, light or a cloud channel | Respect the quantity type. Only calibrated molecular equivalents have an amol conversion. |
 

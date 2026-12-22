@@ -29,6 +29,9 @@ uniform vec4 membranePigment : source_color = vec4(0.0);
 // Pump pigment and the fraction of the entire membrane occupied by rhodopsin.
 uniform vec4 rhodopsin : source_color = vec4(0.0);
 
+// Retained ferric iron per unit of envelope area, scaled for display.
+uniform float ironDeposit : hint_range(0.0, 1.0) = 0.0;
+
 // Keep a reference for damage and signalling flashes across both pigment layers.
 uniform vec4 restingTint : source_color = vec4(1.0);
 
@@ -174,6 +177,76 @@ vec3 rhodopsinPatches(vec3 rest)
     float density = 0.74 + 0.42 * grain - 0.31 * rank;
     float visibility = 1.0 - smoothstep(0.10, 0.30, pixel);
     return visibility * vec3(mask * density, border * detail, mask * detail * (grain * grain * 0.78 + flecks));
+}
+
+// Oxidised iron forms an uneven crust on the resting envelope. Growth advances from a few
+// separated sites around its perimeter. The same facets remain in place as their edges meet.
+vec3 ferricCrust(vec3 rest)
+{
+    float width = abs(bacterialFrame.x);
+    vec2 p = (bacterialFrame.x < 0.0 ? vec2(rest.x, -rest.z) : rest.zx) / width;
+    float along = p.x / bacterialFrame.y;
+    float pole = min(1.0, along * along);
+    p.y = (p.y - bacterialFrame.w * (pole - 0.35)) / (1.0 - bacterialFrame.z * pole);
+    float halfSpan = bacterialFrame.y - 1.0;
+    vec2 radial = p - vec2(clamp(p.x, -halfSpan, halfSpan), 0.0);
+    float edge = length(radial);
+    float pixel = length(fwidth(rest)) / width;
+    if (edge < 0.39 || pixel > 0.19)
+        return vec3(0.0);
+
+    float phase = cytoplasmPhase;
+    float angle = atan(p.y, along) + phase;
+    float lobes = max(cos(angle), 0.66 * cos(angle - 2.56));
+    float ridge = abs(edge - 0.84) * 2.72;
+    float spread = 0.29 * cos(5.0 * angle + phase) + 0.14 * cos(9.0 * angle - phase);
+    // Unroll the curved rim along its outward direction to avoid stretching the flakes on one side.
+    vec2 outward = (bacterialFrame.x < 0.0 ? vec2(radial.x, -radial.y) : radial.yx) / edge;
+    vec2 local = (rest.xz - 0.26 * rest.y * outward) / width;
+    float detail = 1.0 - smoothstep(0.021, 0.086, pixel);
+    float grain = textureLod(dissolveTexture, local * 1.65 + phase, 0.0).r;
+    float field = 0.61 * lobes + spread - ridge + 0.82 * (grain - 0.5) * detail;
+    float threshold = 0.89 - 0.91 * sqrt(ironDeposit);
+    float aa = 0.063 + 2.15 * pixel;
+    float visibility = smoothstep(0.0, 0.065, ironDeposit) * (1.0 - smoothstep(0.08, 0.19, pixel));
+    if (detail == 0.0)
+        return vec3(visibility * smoothstep(threshold - aa, threshold + aa, field), 0.40, 0.0);
+    if (field + 0.5 * detail < threshold - aa)
+        return vec3(0.0);
+
+    // Two nearest centres give an angular face and a recessed seam between neighbours.
+    float flecks = textureLod(dissolveTexture, local * 3.65 - phase, 0.0).r;
+    vec2 samplePoint = local * 15.0 + phase + 0.32 * sin(local.yx * 17.0 + phase);
+    samplePoint += 0.41 * vec2(grain, flecks);
+    vec2 tile = floor(samplePoint);
+    vec2 offset = fract(samplePoint);
+    vec2 closest = vec2(0.0);
+    vec2 distances = vec2(4.0);
+    float tone = 0.0;
+    for (int y = -1; y <= 1; ++y) {
+        for (int x = -1; x <= 1; ++x) {
+            vec2 stepToTile = vec2(float(x), float(y));
+            vec3 seed = tileRandom(tile + stepToTile + vec2(17.0, 31.0));
+            vec2 delta = offset - stepToTile - (0.08 + 0.84 * seed.xy);
+            float d = dot(delta, delta);
+            if (d < distances.x) {
+                distances = vec2(d, distances.x);
+                closest = delta;
+                tone = seed.z;
+            } else {
+                distances.y = min(distances.y, d);
+            }
+        }
+    }
+
+    float seam = sqrt(distances.y) - sqrt(distances.x);
+    float gap = 0.13 * (1.0 - smoothstep(0.0, 0.19, seam));
+    float height = field + detail * (0.53 * (tone - 0.5) + 0.47 * (flecks - 0.5) - gap);
+    float mask = visibility * smoothstep(threshold - aa, threshold + aa, height);
+    float face = 0.40 + detail * (0.77 * (tone - 0.5) - 1.9 * gap - dot(closest, vec2(0.25, 0.38))
+        + 0.98 * (flecks - 0.5));
+    float lip = (1.0 - smoothstep(0.03, 0.19, abs(seam - 0.16))) * max(0.0, -closest.x - closest.y);
+    return vec3(mask, clamp(face, 0.0, 1.0), lip * detail);
 }
 
 void fragment(){
@@ -443,6 +516,20 @@ void fragment(){
         }
         EMISSION += mix(pigment, vec3(1.0), 0.27) * (0.16 * patches.y + 0.94 * patches.z);
         ALPHA += (1.0 - ALPHA) * min(1.0, 0.78 * patches.x + 0.45 * patches.y + 0.84 * patches.z);
+    }
+
+    if (ironDeposit > 0.0 && bacterialFrame.x != 0.0) {
+        vec3 crust = ferricCrust(vec3(UV2.x / -0.07, restHeight, UV2.y / -0.07));
+        float cover = 0.93 * crust.x * (1.0 - flash);
+        vec3 rust = mix(vec3(0.076, 0.007, 0.004), vec3(0.96, 0.134, 0.021), crust.y);
+        if (!wireframeMode) {
+            ALBEDO = mix(ALBEDO, rust * 0.76, cover);
+            ROUGHNESS = mix(ROUGHNESS, 0.87, cover);
+            SPECULAR = mix(SPECULAR, 0.21, cover);
+        }
+        vec3 light = rust * (wireframeMode ? 0.94 : 0.35) + vec3(0.78, 0.35, 0.16) * crust.z;
+        EMISSION = mix(EMISSION, light, cover);
+        ALPHA += (1.0 - ALPHA) * cover;
     }
 
     float width = length(ruptureSite.zw);

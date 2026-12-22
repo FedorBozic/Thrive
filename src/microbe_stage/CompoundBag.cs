@@ -10,7 +10,7 @@ using SharedBase.Archive;
 /// </summary>
 public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, float>>, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     // This is not saved as this is re-set by the process system very quickly
     private readonly HashSet<Compound> usefulCompounds = new();
@@ -72,6 +72,11 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
     /// </summary>
     internal double ElementalSulfurAttomoles { get; set; }
 
+    /// <summary>
+    ///   Ferric deposits on the envelope in amol of Fe atoms. Only the ferrous buffer is exchangeable.
+    /// </summary>
+    internal double FerricIronAttomoles { get; set; }
+
     public static CompoundBag ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         if (version is > SERIALIZATION_VERSION or <= 0)
@@ -81,6 +86,7 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
             reader.ReadObjectOrNull<Dictionary<Compound, float>>(), reader.ReadFloat())
         {
             ElementalSulfurAttomoles = version >= 2 ? reader.ReadDouble() : 0,
+            FerricIronAttomoles = version >= 3 ? reader.ReadDouble() : 0,
         };
     }
 
@@ -99,6 +105,7 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
 
         writer.Write(NominalCapacity);
         writer.Write(ElementalSulfurAttomoles);
+        writer.Write(FerricIronAttomoles);
     }
 
     /// <summary>
@@ -262,6 +269,7 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
     public void ClearCompounds()
     {
         ElementalSulfurAttomoles = 0;
+        FerricIronAttomoles = 0;
         Compounds.Clear();
     }
 

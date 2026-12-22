@@ -35,6 +35,63 @@ public class ProcessSpeedTests
         AssertThat(made / used).IsEqualApprox(yieldPerInput, yieldPerInput * 0.0001);
     }
 
+    [TestCase("bacterial_photoferrotrophy", Compound.Glucose)]
+    [TestCase("iron_chemolithoautotrophy", Compound.ATP)]
+    public void FerricDepositsTrackOnlyIronActuallyOxidised(string name, Compound product)
+    {
+        var process = SimulationParameters.Instance.GetBioProcess(name);
+        var active = new TweakedProcess(process, 1);
+        var bag = new CompoundBag(100);
+        var enabled = CreateBiome(process);
+        var disabled = CreateBiome(process, 0);
+        const float initial = 0.1f;
+        bag.Compounds[Compound.Iron] = initial;
+
+        RunProcesses([active], bag, disabled, 1, 1);
+        AssertThat(bag.FerricIronAttomoles).IsEqual(0.0);
+        RunProcesses([active], bag, enabled, 1, 0.5f);
+        double retained = bag.FerricIronAttomoles;
+        float used = initial - bag.GetCompoundAmount(Compound.Iron);
+        var calibration = SimulationParameters.GetCompound(Compound.Iron).Physical;
+        AssertThat(retained).IsGreater(0.0);
+        AssertThat(retained).IsEqualApprox(calibration.ToAttomoles(used), 0.0001);
+
+        RunProcesses([active], bag, disabled, 1, 1);
+        AssertThat(bag.FerricIronAttomoles).IsEqual(retained);
+        bag.Compounds[product] = bag.NominalCapacity;
+        RunProcesses([active], bag, enabled, 1, 1);
+        AssertThat(bag.FerricIronAttomoles).IsEqual(retained);
+
+        bag.Compounds[product] = 0;
+        bag.Compounds[Compound.Iron] = used * 0.5f;
+        RunProcesses([active], bag, enabled, 1, 0.5f);
+        AssertClose(bag.GetCompoundAmount(Compound.Iron), 0);
+        AssertThat(bag.FerricIronAttomoles).IsEqualApprox(retained * 1.5, 0.0001);
+        AssertThat(bag.ElementalSulfurAttomoles).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void DualPhototrophRetainsEachMineralIndependently()
+    {
+        var iron = SimulationParameters.Instance.GetBioProcess("bacterial_photoferrotrophy");
+        var sulfur = SimulationParameters.Instance.GetBioProcess("bacterial_sulfidePhototrophy");
+        var bag = new CompoundBag(100);
+        bag.Compounds[Compound.Iron] = 0.1f;
+        bag.Compounds[Compound.Hydrogensulfide] = 0.1f;
+        var light = CreateBiome(iron);
+        List<TweakedProcess> processes = [new(iron, 1), new(sulfur, 2)];
+        RunProcesses(processes, bag, light, 1, 0.5f);
+        double retained = bag.FerricIronAttomoles;
+        double granules = bag.ElementalSulfurAttomoles;
+        AssertThat(retained).IsGreater(0.0);
+        AssertThat(granules).IsGreater(0.0);
+
+        bag.TakeCompound(Compound.Iron, 1);
+        RunProcesses(processes, bag, light, 1, 0.5f);
+        AssertThat(bag.FerricIronAttomoles).IsEqual(retained);
+        AssertThat(bag.ElementalSulfurAttomoles).IsGreater(granules);
+    }
+
     [TestCase]
     public void SulfurGranulesTrackOnlySulfideConsumedByPhototrophy()
     {

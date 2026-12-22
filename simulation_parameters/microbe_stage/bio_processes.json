@@ -449,6 +449,7 @@
     "Outputs": {},
     "Stoichiometry": {
       "TurnoverAttomolesPerSecond": 137.5,
+      "DepositsFerricIron": true,
       "Inputs": {
         "iron": 1,
         "oxygen": 0.25
@@ -561,6 +562,7 @@
     "Outputs": {},
     "Stoichiometry": {
       "TurnoverAttomolesPerSecond": 3.771428571428571,
+      "DepositsFerricIron": true,
       "Inputs": {
         "carbondioxide": 6,
         "iron": 24

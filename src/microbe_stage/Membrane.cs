@@ -31,6 +31,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName nucleoidParameter = new("nucleoidFrame");
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
     private readonly StringName membranePigmentParameter = new("membranePigment");
+    private readonly StringName ironParameter = new("ironDeposit");
     private readonly StringName sulfurParameter = new("sulfurDeposit");
     private readonly StringName rhodopsinParameter = new("rhodopsin");
     private readonly StringName thylakoidParameter = new("thylakoids");
@@ -66,6 +67,8 @@ public partial class Membrane : MeshInstance3D
     private Vector2 ruptureNormal;
     private CytoplasmSpill? spill;
     private float sulfurDeposit;
+    private float ironDeposit;
+    private float relativeSurfaceArea = 1;
     private float healthFraction = 1.0f;
     private float wigglyNess = 1.0f;
     private float sizeWigglyNessDampeningFactor = 0.22f;
@@ -134,6 +137,7 @@ public partial class Membrane : MeshInstance3D
             bool reapply = membraneData != null!;
 
             membraneData = value;
+            relativeSurfaceArea = value.Morphology.SurfaceArea / default(MorphologySettings).SurfaceArea;
             if (ruptureLocation > 0)
             {
                 float location = ruptureLocation;
@@ -468,6 +472,21 @@ public partial class Membrane : MeshInstance3D
         return default;
     }
 
+    internal void SetIronDeposit(double attomoles)
+    {
+        if (attomoles <= 0 && ironDeposit == 0)
+            return;
+
+        // About one reference surface buffer of Fe(II) oxidised per unit area fills the visible crust.
+        const double saturationPerArea = 260;
+        float load = (float)Math.Clamp(attomoles / (saturationPerArea * relativeSurfaceArea), 0, 1);
+        if (load == ironDeposit)
+            return;
+
+        ironDeposit = load;
+        MembraneShaderMaterial!.SetShaderParameter(ironParameter, load);
+    }
+
     internal void SetSulfurDeposit(double attomoles, MorphologySettings morphology)
     {
         if (attomoles <= 0 && sulfurDeposit == 0)
@@ -560,6 +579,7 @@ public partial class Membrane : MeshInstance3D
             nucleoidParameter.Dispose();
             compactCytoplasmParameter.Dispose();
             membranePigmentParameter.Dispose();
+            ironParameter.Dispose();
             sulfurParameter.Dispose();
             rhodopsinParameter.Dispose();
             thylakoidParameter.Dispose();

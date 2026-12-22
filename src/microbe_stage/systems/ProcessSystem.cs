@@ -1790,12 +1790,17 @@ public partial class ProcessSystem : BaseSystem<World, float>
             var inputRemoved = entry.Value * totalModifier;
 
             // The earlier checks normally guarantee the requested amount, except for the ATP speed override.
-            // Only the sulfide actually withdrawn by the depositing reaction can form solid sulfur.
+            // Only donor actually withdrawn by a depositing reaction can form a solid product.
             float taken = bag.TakeCompound(inputCompound, inputRemoved, processData.InternalName);
             if (inputCompound == Compound.Hydrogensulfide && taken > 0 &&
                 processData.Stoichiometry?.DepositsElementalSulfur == true)
             {
                 bag.ElementalSulfurAttomoles += entry.Key.Physical.ToAttomoles(taken);
+            }
+            else if (inputCompound == Compound.Iron && taken > 0 &&
+                processData.Stoichiometry?.DepositsFerricIron == true)
+            {
+                bag.FerricIronAttomoles += entry.Key.Physical.ToAttomoles(taken);
             }
         }
 
