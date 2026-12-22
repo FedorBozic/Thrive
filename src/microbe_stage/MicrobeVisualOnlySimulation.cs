@@ -339,7 +339,7 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
         }
         else if (organelles.CreatedOrganelleVisuals != null)
         {
-            // Cell with just cytoplasm in it
+            // Cytoplasm and dispersed proteins have no individual models.
 
 #if DEBUG
 

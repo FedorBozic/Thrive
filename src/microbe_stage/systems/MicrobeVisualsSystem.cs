@@ -584,16 +584,19 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             * Constants.ORGANELLE_TINT_STRENGTH
             + Colors.White * (1.0f - Constants.ORGANELLE_TINT_STRENGTH);
 
-        // Fit legacy internal models inside the new envelope. External appendages still anchor
-        // directly on the membrane. The layout affects the contents only, never the hull.
+        // Only physical structures take up space in the visual layout. Dispersed proteins
+        // contribute to the cloudy interior. External appendages anchor directly on the membrane.
         float layoutScale = 1;
         if (cellProperties.IsBacteria)
         {
             float extent = 0;
             foreach (var organelle in organelleContainer.Organelles!)
             {
-                if (organelle.Definition.PositionedExternally)
+                if (organelle.Definition.PositionedExternally ||
+                    !organelle.Definition.TryGetGraphicsScene(organelle.Upgrades, out _))
+                {
                     continue;
+                }
 
                 foreach (var offset in organelle.Definition.GetRotatedHexes(organelle.Orientation))
                     extent = Math.Max(extent, Hex.AxialToCartesian(organelle.Position + offset).Length());

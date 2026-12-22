@@ -114,8 +114,8 @@
     },
     "Density": 1100,
     "IronBreakdownEfficiency": 1,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Rusticyanin.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "RUSTICYANIN",
     "Description": "RUSTICYANIN_DESCRIPTION",
@@ -169,8 +169,8 @@
       "Oxygen": -0.01
     },
     "Density": 1100,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Nitrogenase.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "NITROGENASE",
     "Description": "NITROGENASE_DESCRIPTION",
@@ -232,8 +232,8 @@
       "HydrogenSulfideProtection"
     ],
     "Density": 1100,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/ChemoSynthesizingProteins.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "CHEMOSYNTHESIZING_PROTEINS",
     "Description": "CHEMOSYNTHESIZING_PROTEINS_DESCRIPTION",
@@ -297,8 +297,8 @@
       "Oxygen": 0.005
     },
     "Density": 1100,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/OxytoxyProteins.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "TOXISOME",
     "Description": "TOXISOME_DESCRIPTION",
@@ -447,8 +447,8 @@
       "Oxygen": 0.015
     },
     "Density": 1600,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "THYLAKOIDS",
     "Description": "THYLAKOIDS_DESCRIPTION",
@@ -522,8 +522,8 @@
       "Oxygen": 0.035
     },
     "Density": 1000,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Metabolosome.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "METABOLOSOMES",
     "Description": "METABOLOSOMES_DESCRIPTION",
@@ -594,8 +594,8 @@
       }
     },
     "Density": 1100,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Hydrogenase.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "ACETOGENESIS",
     "Description": "ACETOGENESIS_DESCRIPTION",
@@ -659,8 +659,8 @@
       "Oxygen": -0.04
     },
     "Density": 1000,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Hydrogenase.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "HYDROGENASE",
     "Description": "HYDROGENASE_DESCRIPTION",
@@ -813,6 +813,7 @@
     "EditorButtonOrder": 11
   },
   "thermosynthase": {
+    "ExcludeFromMarineSnow": true,
     "MPCost": 50,
     "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "InitialComposition": {
@@ -868,8 +869,8 @@
       "TemperatureRange": 2
     },
     "Density": 1200,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Thermosynthase.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "THERMOSYNTHASE",
     "Description": "THERMOSYNTHASE_DESCRIPTION",
@@ -1382,6 +1383,7 @@
     "EditorButtonOrder": 7
   },
   "cytoplasm": {
+    "ExcludeFromMarineSnow": true,
     "MPCost": 22,
     "AvailableFromStart": true,
     "InitialComposition": {
@@ -2296,8 +2298,8 @@
     },
     "Components": {},
     "Density": 1200,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "RHODOPSIN",
     "Description": "RHODOPSIN_DESCRIPTION",
@@ -2358,8 +2360,8 @@
     },
     "Components": {},
     "Density": 1200,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "SULFIDE_PHOTOTROPHY",
     "Description": "SULFIDE_PHOTOTROPHY_DESCRIPTION",
@@ -2424,8 +2426,8 @@
       "rusticyanin": 1
     },
     "IronBreakdownEfficiency": 1,
-    "Graphics": {
-      "ScenePath": "res://assets/models/organelles/Chromatophore.tscn"
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
     },
     "Name": "PHOTOFERROTROPHY",
     "Description": "PHOTOFERROTROPHY_DESCRIPTION",

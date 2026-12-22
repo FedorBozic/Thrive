@@ -53,6 +53,12 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public bool PositionedExternally;
 
     /// <summary>
+    ///   A shared corpse mesh can represent several sources. Some only contribute to local debris
+    ///   and must not enable marine snow in a patch just because another source shares that mesh.
+    /// </summary>
+    public bool ExcludeFromMarineSnow;
+
+    /// <summary>
     ///   Loaded icon for display in GUIs
     /// </summary>
     [JsonIgnore]
@@ -473,6 +479,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     /// </remarks>
     public bool MatchesMarineSnow(ChunkConfiguration.ChunkScene chunk)
     {
+        if (ExcludeFromMarineSnow)
+            return false;
+
         if (graphics.ScenePath == chunk.ScenePath)
             return true;
 
@@ -1033,7 +1042,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
 
     public ulong GetVisualHashCode()
     {
-        return PersistentStringHash.GetHash(InternalName);
+        // A protein losing its model must also lose its old cached cell and layout thumbnails.
+        ulong hash = PersistentStringHash.GetHash(InternalName);
+        return string.IsNullOrEmpty(graphics.ScenePath) ? ~hash : hash;
     }
 
     public override string ToString()

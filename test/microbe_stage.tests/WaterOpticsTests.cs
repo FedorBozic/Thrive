@@ -355,6 +355,7 @@ public class WaterOpticsTests
             {
                 preview.ProcessIfVisible(0.05, wireframe);
                 AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsEqual(wireframe);
+                AssertThat(material.GetShaderParameter("organelleMapScale").AsSingle()).IsEqual(0.0f);
                 AssertThat(material.GetShaderParameter("compactCytoplasm").AsSingle()).IsEqualApprox(0.375f, 0.00001f);
                 preview.PreviewExpression(systems, cell.Morphology, systems[1], 2);
                 preview.ProcessIfVisible(0.05, wireframe);

@@ -1444,8 +1444,8 @@
           "Name": "MARINE_SNOW",
           "Meshes": [
             {
-              "ScenePath": "res://assets/models/organelles/Hydrogenase.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/Hydrogenase.shape"
+              "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn",
+              "ConvexShapePath": "res://assets/models/organelles/Cytoplasm.shape"
             }
           ],
           "Density": 0,
@@ -1727,8 +1727,8 @@
           "Name": "MARINE_SNOW",
           "Meshes": [
             {
-              "ScenePath": "res://assets/models/organelles/Hydrogenase.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/Hydrogenase.shape"
+              "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn",
+              "ConvexShapePath": "res://assets/models/organelles/Cytoplasm.shape"
             }
           ],
           "Density": 0,
@@ -2229,8 +2229,8 @@
               "ConvexShapePath": "res://assets/models/organelles/Chloroplast.shape"
             },
             {
-              "ScenePath": "res://assets/models/organelles/OxytoxyProteins.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/OxytoxyProteins.shape"
+              "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn",
+              "ConvexShapePath": "res://assets/models/organelles/Cytoplasm.shape"
             },
             {
               "ScenePath": "res://assets/models/organelles/Flagellum.tscn",
@@ -2260,36 +2260,12 @@
               "ConvexShapePath": "res://assets/models/organelles/NitrogenFixingPlastid.shape"
             },
             {
-              "ScenePath": "res://assets/models/organelles/Metabolosome.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/Metabolosome.shape"
-            },
-            {
-              "ScenePath": "res://assets/models/organelles/Hydrogenase.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/Hydrogenase.shape"
-            },
-            {
-              "ScenePath": "res://assets/models/organelles/Chromatophore.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/Chromatophore.shape"
-            },
-            {
               "ScenePath": "res://assets/models/organelles/Vacuole.tscn",
               "ConvexShapePath": "res://assets/models/organelles/Vacuole.shape"
             },
             {
               "ScenePath": "res://assets/models/organelles/Mitochondrion.tscn",
               "ConvexShapePath": "res://assets/models/organelles/Mitochondrion.shape"
-            },
-            {
-              "ScenePath": "res://assets/models/organelles/ChemoSynthesizingProteins.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/ChemoSynthesizingProteins.shape"
-            },
-            {
-              "ScenePath": "res://assets/models/organelles/Nitrogenase.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/Nitrogenase.shape"
-            },
-            {
-              "ScenePath": "res://assets/models/organelles/Rusticyanin.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/Rusticyanin.shape"
             },
             {
               "ScenePath": "res://assets/models/organelles/Ferroplast.tscn",
@@ -4588,8 +4564,8 @@
           "Name": "MARINE_SNOW",
           "Meshes": [
             {
-              "ScenePath": "res://assets/models/organelles/Hydrogenase.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/Hydrogenase.shape"
+              "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn",
+              "ConvexShapePath": "res://assets/models/organelles/Cytoplasm.shape"
             }
           ],
           "Density": 0,

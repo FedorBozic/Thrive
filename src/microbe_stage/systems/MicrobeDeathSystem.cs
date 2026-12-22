@@ -334,8 +334,14 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
                 break;
 
             var organelle = release.Models[index];
-            if (!organelle.Definition.TryGetGraphicsScene(organelle.Upgrades, out var graphics))
+
+            // A save made during rupture can still have a dispersed protein queued for release.
+            // Give its reserved share to an ordinary fragment without replaying earlier releases.
+            if (!organelle.Definition.TryGetGraphicsScene(organelle.Upgrades, out var graphics) &&
+                !organelle.Definition.TryGetCorpseChunkGraphics(organelle.Upgrades, out graphics))
+            {
                 throw new InvalidOperationException("Missing graphics for released organelle");
+            }
 
             ref var position = ref entity.Get<WorldPosition>();
             float scale = cell.IsBacteria ? Constants.BACTERIA_CELL_SCALE : 1;

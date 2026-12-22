@@ -2,6 +2,7 @@
 using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Arch.Core;
 using Arch.Core.Extensions;
 using Components;
@@ -221,6 +222,74 @@ public class MicrobeDeathSystemTests
     }
 
     [TestCase]
+    public void DispersedProteinsShareDebrisAndKeepMarineSnowSources()
+    {
+        var parameters = SimulationParameters.Instance;
+        var snow = parameters.GetBiome("mesopelagic").Conditions.Chunks["marineSnow"];
+        var cytoplasm = parameters.GetOrganelleType("cytoplasm");
+        AssertThat(cytoplasm.TryGetCorpseChunkGraphics(null, out var fragment)).IsTrue();
+
+        var debris = snow.Meshes.Single(mesh => mesh.ScenePath == fragment.LoadedScene.ResourcePath);
+        AssertThat(cytoplasm.MatchesMarineSnow(debris)).IsFalse();
+        foreach (var definition in parameters.GetAllOrganelles())
+        {
+            if (definition.EditorButtonGroup != OrganelleDefinition.OrganelleGroup.Protein)
+                continue;
+
+            AssertThat(definition.TryGetGraphicsScene(null, out _)).IsFalse();
+            AssertThat(definition.TryGetCorpseChunkGraphics(null, out var chunk)).IsTrue();
+            AssertThat(chunk.LoadedScene.ResourcePath).IsEqual(debris.ScenePath);
+            AssertThat(definition.MatchesMarineSnow(debris)).IsEqual(definition.InternalName != "thermosynthase");
+        }
+
+        AssertThat(parameters.GetOrganelleType("flagellum").TryGetGraphicsScene(null, out _)).IsTrue();
+        AssertThat(parameters.GetOrganelleType("chloroplast").TryGetGraphicsScene(null, out _)).IsTrue();
+    }
+
+    [TestCase]
+    public void PreviouslyQueuedProteinReleasesOnlyItsRemainingFoodShare()
+    {
+        using var world = new TestWorldSimulation();
+        using var death = new MicrobeDeathSystem(world, new DummySpawnSystem(), world.EntitySystem);
+        death.SetWorld(new GameWorld(new WorldGenerationSettings()));
+        var species = SimulationCacheTestFixtures.CreateMicrobe(2, "Test", "single", "cytoplasm", "hydrogenase",
+            "chromatophore");
+        SpawnHelpers.SpawnMicrobe(world, new DummyMicrobeSpawnEnvironment(), species, Vector3.Zero, false,
+            GameteType.All);
+        world.ProcessAll(0.1f);
+
+        // Reproduce the saved state after one of two legacy models has already left the cell.
+        var cell = new FirstEntityGrabber(new QueryDescription().WithAll<MicrobeSpeciesMember>(),
+            world.EntitySystem).Found;
+        cell.Get<Health>().DeathProcessed = true;
+        ref var container = ref cell.Get<OrganelleContainer>();
+        var release = new OrganelleRelease
+        {
+            Compounds = new Dictionary<Compound, float> { [Compound.Glucose] = 10 },
+            Site = Vector2.Right,
+            Normal = Vector2.Right,
+            Spawned = 1,
+            Progress = 0.5f,
+        };
+        release.Models.Add(container.Organelles![1]);
+        release.Models.Add(container.Organelles[2]);
+        container.Release = release;
+
+        for (int i = 0; i < 2; ++i)
+        {
+            death.Update(0.5f);
+            world.ProcessAll(0.5f);
+        }
+
+        var chunks = new List<Entity>();
+        world.EntitySystem.Query(new QueryDescription().WithAll<CompoundVenter, CompoundStorage>(), chunks.Add);
+        AssertThat(chunks.Count).IsEqual(1);
+        AssertThat(chunks[0].Get<PathLoadedSceneVisuals>().ScenePath)
+            .IsEqual("res://assets/models/organelles/Cytoplasm.tscn");
+        AssertThat(chunks[0].Get<CompoundStorage>().Compounds.GetCompoundAmount(Compound.Glucose)).IsEqual(5.0f);
+    }
+
+    [TestCase]
     public void SpilledOrganelleHullsAreCachedAtTheCorrectScale()
     {
         foreach (var definition in SimulationParameters.Instance.GetAllOrganelles())
@@ -401,6 +470,14 @@ public class MicrobeDeathSystemTests
         };
         species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("cytoplasm"),
             new Hex(0, 0), 0));
+        if (bacterial)
+        {
+            species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("acetogenesis"),
+                new Hex(1, 0), 0));
+            species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("nitrogenase"),
+                new Hex(0, 1), 0));
+        }
+
         species.OnEdited();
 
         SpawnHelpers.SpawnMicrobe(world, spawnEnvironment, species, Vector3.Zero, false, GameteType.All);

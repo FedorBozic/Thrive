@@ -49,6 +49,26 @@ generation zero. The [comparison](../verification.md#biological-comparison) used
 101 with phototrophy disabled, PondOrigin 2404 and SunlitOrigin 101 and 51015 with phototrophy enabled.
 How well can players distinguish closely related mixtures when zoomed out in a crowded vent patch?
 
+### Dispersed bacterial proteins
+
+**After `5ee0da4127`.** The twelve protein systems in
+[the registry](../../../simulation_parameters/microbe_stage/organelles.json) contribute pigmentation
+and packing without a separate model or a flow obstacle. This includes
+thylakoids and rhodopsin. External appendages and distinct organelles such as chloroplasts retain
+their models. The same eight cells appear in both views under `reports/lab/dispersed-proteins/`.
+
+Rupture includes the proteins' construction costs in the shared food budget. A bacterium with only
+dispersed systems leaves ordinary cytoplasmic fragments according to its volume. Older saves with a
+protein queued for release give that portion to a fragment once. Marine snow uses the same fragment
+mesh. Basal cytoplasm and thermosynthase stay excluded as sources, preserving the previous 25 eligible
+definitions. `MicrobeDeathSystemTests` checks the fragments, remaining food and eligibility.
+`WaterOpticsTests` checks that acetogenesis leaves the flow map clear in both views.
+
+The four seeded comparisons above matched the pigmentation build at all 44 biological snapshots.
+The lab checks population history. It does not measure which sizes of scavenger reach each fragment.
+
+Should increasing thylakoid expression produce visible membrane sheets along the cell's contours?
+
 ## Organelle acquisition
 
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**
