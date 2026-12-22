@@ -487,6 +487,7 @@ public class AutoEvoRun
             {
                 ExhaustivePreySearch = ExhaustivePreySearch,
                 ReconsiderFounders = !GlobalCache.DisableFounderReconsideration,
+                DisableThermosynthesis = GlobalCache.DisableThermosynthesis,
             });
         }
 

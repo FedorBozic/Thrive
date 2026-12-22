@@ -133,7 +133,7 @@ require admission and must compete for food.
 ##### World discoveries
 
 With organelle unlocks enabled, the [world draw](experimental/systems/cellular_biology.md#organelle-acquisition)
-controls first acquisition. Ordinary mutation searches can use starting equipment and modify
+controls independent origins. Ordinary mutation searches can use starting equipment and modify
 inherited systems. After migrations, [selection](../src/auto-evo/OrganelleDiscoverySelection.cs)
 considers each living clade once, including fractional residents. Wild clades need an eligible
 patch and a system enabled by `AutoEvoCanPlace` or `AutoEvoCanDevelop`. Wild eligibility uses
@@ -148,9 +148,18 @@ a positive chance even at a disadvantage and limits the influence of tiny denomi
 A wild winner acquires the system in place. The trials leave the settled census and withdrawals
 intact. The next competition measures the cost of the equipment.
 
+##### Horizontal gene transfer
+
+[Patch residents](../src/microbe_stage/Patch.cs) with positive density supply one entry per
+system at the start of a mutation search. This includes the player. For each wild recipient,
+[ModifyExistingSpecies](../src/auto-evo/steps/ModifyExistingSpecies.cs) proposes each missing,
+compatible system within its MP budget once, including specialised phototrophic systems.
+These proposals compete for the same shortlist and niches as other mutations. A proposal
+can supply other clades only after it establishes a population. The discovery clock is unchanged.
+
 ##### Iron phototrophy in wild lineages
 
-Rhodopsin and thylakoids require at least 1% sunlight in the current patch.
+Independent discovery of rhodopsin and thylakoids requires at least 1% sunlight in the current patch.
 Iron and sulfur phototrophy also need their respective dissolved donors. See
 [thylakoid access](organelle_review.md#thylakoid-access) for the evidence and limits of the light rule.
 

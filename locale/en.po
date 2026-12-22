@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 23:46+0100\n"
+"POT-Creation-Date: 2026-12-22 01:03+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -701,7 +701,7 @@ msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr "Develop"
 
 msgid "BIOCHEMISTRY_HELP"
-msgstr "A discovery gives your clade one turn to press Develop. Keep the system when you finish editing to unlock it permanently. It starts at full activity."
+msgstr "Press Develop to acquire a system from another clade in this patch through horizontal gene transfer. You can also develop a new discovery on the turn it appears. Keep the system when you finish editing to unlock it permanently."
 
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr "Bioluminescent Vacuole"
@@ -2119,7 +2119,7 @@ msgid "DISCOVERY_DEVELOP_NOW"
 msgstr "Develop this turn"
 
 msgid "DISCOVERY_OTHER_CLADE"
-msgstr "Another clade has already discovered this system."
+msgstr "Already discovered. To acquire this system, move to a patch where another clade carries it."
 
 msgid "DISCOVERY_PLAYER_OFFER"
 msgstr "Your clade discovered {0}. Choose Develop this turn to keep it."
@@ -3309,6 +3309,9 @@ msgstr "Home"
 
 msgid "HORIZONTAL_COLON"
 msgstr "Horizontal:"
+
+msgid "HORIZONTAL_GENE_TRANSFER_FROM"
+msgstr "Horizontal gene transfer available from {0} in this patch."
 
 msgid "HORIZONTAL_WITH_AXIS_NAME_COLON"
 msgstr "Horizontal (Axis: {0})"
@@ -5645,7 +5648,7 @@ msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr "Multicellular"
 
 msgid "ORGANELLE_DEVELOPMENT_HELP"
-msgstr "Meet one route to enter the world discovery draw. If your clade is chosen, press Develop this turn."
+msgstr "Develop a system carried by another clade in this patch, or meet its requirements for a chance to discover it."
 
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr "This tab allows setting the order organelles grow in. This can be important for cells that have unstable ATP production while in the progress of growing. Organelle order also has an impact on bio process run order. This is recommended to be edited only after finishing structure editing as structure edits can revert changes made here."
@@ -8001,7 +8004,7 @@ msgstr ""
 "\n"
 "Open [b]Add New[/b] and press [b]+[/b] or [b]Develop[/b] beside a system. Use its slider to set how much protein the cell invests. The limit rises more slowly each generation as investment grows. Press [b]×[/b] to remove it.\n"
 "\n"
-"Check [b]Biochemistry[/b] for discovery chances. If your clade gets an offer, use [b]Develop[/b] this turn or another clade will get it."
+"Check [b]Biochemistry[/b] for systems you can acquire from other clades in this patch. If your clade discovers a new system, use [b]Develop[/b] this turn or another clade will get it."
 
 msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
@@ -11382,7 +11385,7 @@ msgstr ""
 "Since [b]Thylakoids[/b] are suspended directly in the [b][color=#3796e1][url=thriveopedia:cytoplasm]Cytoplasm[/url][/color][/b], the surrounding fluid performs [b]Glycolysis[/b]."
 
 msgid "WIKI_THYLAKOIDS_REQUIREMENTS"
-msgstr "Check the current patch’s sunlight in the editor. If your clade discovers thylakoids, press [b]Develop[/b] that turn to add them at full activity."
+msgstr "Press [b]Develop[/b] when another clade in your patch carries thylakoids, or on the turn your clade discovers them in sunlit water."
 
 msgid "WIKI_THYLAKOIDS_SCIENTIFIC_BACKGROUND"
 msgstr ""

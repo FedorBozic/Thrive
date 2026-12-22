@@ -45,10 +45,21 @@ public class UnlockProgress : IArchiveUpdatable
     /// </summary>
     public bool UnlockOrganelle(OrganelleDefinition organelle, GameProperties game, bool endosymbiosis = false)
     {
-        if (!RequiresUnlock(organelle, game) ||
-            (!endosymbiosis && !organelle.AvailableFromStart && !Discoveries.IsOffered(organelle)))
-        {
+        if (!RequiresUnlock(organelle, game))
             return false;
+
+        bool offered = Discoveries.IsOffered(organelle);
+        if (!endosymbiosis && !organelle.AvailableFromStart && !offered)
+        {
+            // Develop checks the donor at purchase time. A retained system also counts if the player
+            // picked another destination before finishing the edit. Undo removes it from this layout.
+            var world = game.GameWorld;
+            if (world.PlayerSpecies is not MicrobeSpecies { IsBacteria: true } cell ||
+                (!cell.Organelles.Any(o => o.Definition == organelle) &&
+                    world.Map.CurrentPatch?.GetGeneDonors(cell).ContainsKey(organelle) != true))
+            {
+                return false;
+            }
         }
 
         var firstTimeUnlocking = unlockedOrganelles.Add(organelle);
@@ -56,7 +67,10 @@ public class UnlockProgress : IArchiveUpdatable
         if (firstTimeUnlocking)
         {
             recentlyUnlocked.Add(organelle);
-            Discoveries.Acquired(organelle);
+
+            // A transfer leaves the independent discovery clock of a repeatable system alone.
+            if (offered || !organelle.AllowRepeatedExNovoDiscovery)
+                Discoveries.Acquired(organelle);
         }
 
         return firstTimeUnlocking;
@@ -100,6 +114,10 @@ public class UnlockProgress : IArchiveUpdatable
         }
 
         if (!RequiresUnlock(organelle, game))
+            return true;
+
+        // A local donor supplies the system independently of the requirements for a new origin.
+        if (worldAndPlayerData.GeneDonorFor(organelle) != null)
             return true;
 
         // The offer lasts through this editor visit. Moving to a new patch can still change eligibility.

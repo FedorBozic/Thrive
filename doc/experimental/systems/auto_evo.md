@@ -22,6 +22,13 @@ resources and persist under a common set of rules.
 - Separate absolute density, wild density, occupied patches, functional shares and accepted innovations.
   A fully populated wild biosphere need not retain an unedited player lineage.
 
+**Horizontal gene transfer.** In an eight-turn `SunlitForager` run with seed 101 on the
+transfer changes following `b9ff8354f9`, four new carriers acquired a system absent from
+their parent and already discovered in an earlier turn. Each parent shared a patch with
+a carrier in the previous census. The systems were iron phototrophy, rhodopsin twice and
+sulfur phototrophy. This checks the [transfer route](../../auto_evo.md#horizontal-gene-transfer)
+in one run. Its effect on diversity and the rate of spread across seeds remain open.
+
 **Next experiment.** The U3.1 decline intervention was diagnostic. Compare a short competition interval
 for all partially supported variants against the existing growth gate. Count false persistence of
 deliberately weak variants as well as rescues. Preserve resource conservation. See

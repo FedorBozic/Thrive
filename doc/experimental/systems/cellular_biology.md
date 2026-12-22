@@ -24,8 +24,8 @@ Auto-Evo and endosymbiosis. Keep the definitions available for later-stage proto
 the transition, placement, unlocks, symbiosis and tutorials together before enabling them.
 
 [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json) marks cytoplasm
-and acetogenesis with `AvailableFromStart`. Every other enabled system needs a world discovery,
-even when it has no `UnlockConditions`. Each entry in that array gives one route. All requirements
+and acetogenesis with `AvailableFromStart`. Every other enabled system can originate through
+world discovery, even when it has no `UnlockConditions`. Each entry gives one route. All requirements
 within an entry must hold. See [patch requirements](metabolism.md#patch-requirements).
 
 [World discoveries](../../../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs) track
@@ -46,6 +46,15 @@ Acquisition closes the world draw even if the system is subsequently lost or its
 Set `AllowRepeatedExNovoDiscovery` to `true` to reset the clock after each acquisition instead.
 Descendants can inherit the equipment. Expression and protein traits remain subject to the usual
 maintenance, material and allocation costs. Disabling organelle unlocks bypasses the world draw.
+
+### Horizontal gene transfer
+
+A bacterial clade can also acquire any compatible system carried by another living clade in
+the same patch. Any positive census density counts. Presence alone makes the system available
+without a new world roll or the conditions for an independent origin. The player can press
+**Develop** at the usual MP price. Wild clades try the transfer in ordinary Auto-Evo competition.
+The new system starts at normal expression with default traits. The donor keeps its own copy.
+Production still depends on local chemistry. If all carriers disappear, transfer is unavailable.
 
 ## Individual contact shapes
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 23:46+0100\n"
+"POT-Creation-Date: 2026-12-22 01:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2788,7 +2788,7 @@ msgstr ""
 msgid "DISCOVERY_ADD_NEW"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:66
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:82
 msgid "DISCOVERY_CHANCE"
 msgstr ""
 
@@ -2796,23 +2796,23 @@ msgstr ""
 msgid "DISCOVERY_DEVELOP_NOW"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:60
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:75
 msgid "DISCOVERY_OTHER_CLADE"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:138
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:186
 msgid "DISCOVERY_PLAYER_OFFER"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:57
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:72
 msgid "DISCOVERY_RESERVED"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:54
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:69
 msgid "DISCOVERY_THIS_TURN"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:147
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:195
 msgid "DISCOVERY_WILD_ACQUIRED"
 msgstr ""
 
@@ -4302,6 +4302,10 @@ msgstr ""
 #: ../src/gui_common/menus/OptionsMenu.tscn:2515
 #: ../src/gui_common/menus/OptionsMenu.tscn:2675
 msgid "HORIZONTAL_COLON"
+msgstr ""
+
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:62
+msgid "HORIZONTAL_GENE_TRANSFER_FROM"
 msgstr ""
 
 #: ../src/engine/input/ControllerAxisVisualizer.cs:147
@@ -8198,8 +8202,8 @@ msgstr ""
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:547
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:641
 #: ../src/microbe_stage/gui/PatchDetailsPanel.cs:379
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:63
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:64
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:79
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:80
 #: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:188
 #: ../src/microbe_stage/OrganismStatisticsPanel.cs:283
 #: ../src/microbe_stage/OrganismStatisticsPanel.cs:559

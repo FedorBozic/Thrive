@@ -211,7 +211,8 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                     continue;
             }
 
-            // Existing systems can still change expression or be copied. Only the world draw creates new ones.
+            // Existing systems can still change expression or be copied. First acquisition goes through
+            // world discovery or a separate horizontal transfer proposal from a resident clade.
             if (organelle.MPCost > mp || (FindSystem(baseMicrobeSpecies, organelle) < 0 &&
                     ((requireDiscovery && !organelle.AvailableFromStart) || !organelle.MeetsPatchRequirements(biome))))
             {

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using AutoEvo;
 using GdUnit4;
+using UnlockConstraints;
 using static GdUnit4.Assertions;
 using static OrganelleDiscoveries;
 
@@ -112,6 +113,108 @@ public class OrganelleDiscoveryTests
         int index = CommonMutationFunctions.FindSystem(child, hydrogenase);
         AssertThat(child.Organelles[index].Upgrades!.Expression).IsEqual(1.5f);
         AssertThat(child.Morphology.RelativeVolume).IsEqual(winner.Morphology.RelativeVolume);
+    }
+
+    [TestCase]
+    public void LocalDonorReplacesDiscoveryRequirementsUntilDevelopmentIsCommitted()
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var world = game.GameWorld;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var progress = world.UnlockProgress;
+        var here = world.Map.CurrentPatch!;
+        var away = world.Map.Patches.Values.First(p => p != here);
+        EvolutionCalibration.SeedForager(world, "SunlitPump");
+        var carrier = here.SpeciesInPatch.Keys.Single(s => !s.PlayerSpecies);
+        var pump = SimulationParameters.Instance.GetOrganelleType("rhodopsin");
+        PassMillionYears(world, 1);
+
+        // The pump was already discovered elsewhere. Light is needed for a new origin only.
+        here.Biome.ModifyLongTermCondition(Compound.Sunlight, default);
+        here.UpdateSpeciesSimulationPopulation(carrier, 0);
+        away.AddSpecies(carrier, 0.125);
+        AssertThat(progress.Discoveries.GetStatus(pump) == Status.Acquired).IsTrue();
+        AssertThat(progress.CanDevelop(pump, Source(here), game)).IsFalse();
+        AssertThat(progress.UnlockOrganelle(pump, game)).IsFalse();
+        AssertThat(progress.CanDevelop(pump, Source(away), game)).IsTrue();
+        var missing = new LocalizedStringBuilder();
+        progress.Discoveries.AppendRequirements(missing, pump, Source(here));
+        AssertThat(missing.ToString().Contains("CheckA.svg")).IsTrue();
+
+        here.UpdateSpeciesSimulationPopulation(carrier, 0.125);
+        var local = Source(here);
+        AssertThat(pump.MeetsUnlockConditions(local)).IsFalse();
+        AssertThat(progress.CanDevelop(pump, local, game)).IsTrue();
+        AssertThat(progress.RequiresUnlock(pump, game)).IsTrue();
+        AssertThat(progress.Discoveries.IsOffered(pump)).IsFalse();
+        var available = new LocalizedStringBuilder();
+        progress.Discoveries.AppendRequirements(available, pump, local);
+        AssertThat(available.ToString().Contains("CheckB.svg")).IsTrue();
+        AssertThat(available.ToString().Contains(carrier.GetDisplayName())).IsTrue();
+        AssertThat(available.ToString().Contains("CheckA.svg")).IsFalse();
+
+        AssertThat(progress.UnlockOrganelle(pump, game)).IsTrue();
+        here.RemoveSpecies(carrier);
+        AssertThat(progress.CanDevelop(pump, Source(here), game)).IsTrue();
+        AssertThat(Reload(world).UnlockProgress.PlayerKnows(pump)).IsTrue();
+
+        WorldAndPlayerDataSource Source(Patch patch)
+        {
+            return WorldAndPlayerDataSource.ForMicrobe(world, patch, player, new());
+        }
+    }
+
+    [TestCase("hydrogenase")]
+    [TestCase("rhodopsin")]
+    [TestCase("photoferrotrophy")]
+    [TestCase("sulfidePhototrophy")]
+    [TestCase("chromatophore")]
+    [TestCase("flagellum")]
+    public void WildTransferUsesOneLocalDefinitionAtNormalCostWithoutCopyingDonorTraits(string name)
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var definition = SimulationParameters.Instance.GetOrganelleType(name);
+        var recipient = AddCompetitor(world);
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var original = Search();
+        GiveSystem(player);
+        AssertThat(original.HorizontalTransfers(recipient, 100)).IsEmpty();
+        AssertThat(patch.GetGeneDonors(player).ContainsKey(definition)).IsFalse();
+        var search = Search();
+        AssertThat(search.HorizontalTransfers(player, 100)).IsEmpty();
+        AssertThat(search.HorizontalTransfers(recipient, definition.MPCost - 1)).IsEmpty();
+        var child = search.HorizontalTransfers(recipient, definition.MPCost).Single();
+        AssertThat(child.Organelles.Count).IsEqual(recipient.Organelles.Count + 1);
+        AssertThat(child.Organelles[^1].Definition == definition).IsTrue();
+        AssertThat(child.Organelles[^1].Upgrades).IsNull();
+        AssertThat(child.Morphology.RelativeVolume).IsEqual(recipient.Morphology.RelativeVolume);
+        AssertThat(player.Organelles[^1].Upgrades!.Expression).IsEqual(0.5f);
+        AssertThat(CommonMutationFunctions.FindSystem(recipient, definition)).IsEqual(-1);
+
+        var duplicate = AddCompetitor(world);
+        patch.UpdateSpeciesSimulationPopulation(duplicate, 0.25);
+        AssertThat(Search().HorizontalTransfers(recipient, 100).Count()).IsEqual(1);
+        patch.UpdateSpeciesSimulationPopulation(player, 0);
+        AssertThat(Search().HorizontalTransfers(recipient, 100).Count()).IsEqual(1);
+        duplicate.Obsolete = true;
+        AssertThat(Search().HorizontalTransfers(recipient, 100)).IsEmpty();
+
+        ModifyExistingSpecies Search()
+        {
+            return new ModifyExistingSpecies(patch, new SimulationCache(world.WorldSettings), world.WorldSettings, 1);
+        }
+
+        void GiveSystem(MicrobeSpecies cell)
+        {
+            var addition = new OrganelleTemplate(definition, default, 0)
+            {
+                ModifiableUpgrades = new OrganelleUpgrades { Expression = 0.5f },
+            };
+            AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, addition)).IsTrue();
+            cell.Organelles.Add(addition);
+            cell.OnEdited();
+        }
     }
 
     [TestCase]

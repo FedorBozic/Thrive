@@ -410,9 +410,9 @@ public partial class CellEditorComponent
             if (!installed && progress.RequiresUnlock(organelle, Editor.CurrentGame))
             {
                 var text = new LocalizedStringBuilder();
-                organelle.GenerateUnlockRequirementsText(text, worldAndPlayerData);
-                progress.Discoveries.AppendRequirement(text, organelle);
-                control.DiscoveryOffered = progress.Discoveries.IsOffered(organelle);
+                progress.Discoveries.AppendRequirements(text, organelle, worldAndPlayerData);
+                control.DiscoveryOffered = progress.Discoveries.IsOffered(organelle) &&
+                    worldAndPlayerData.GeneDonorFor(organelle) == null;
                 control.UnlockRequirements = text;
             }
 

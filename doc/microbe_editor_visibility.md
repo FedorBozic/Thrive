@@ -21,7 +21,8 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   including those with unmet requirements. Each checklist uses the
   conditions from the registry. A checked box marks a met condition. The palette
   and grouped tooltips show the same checklist, including alternative routes.
-  The world discovery box shows the current chance, an offer or a previous discovery.
+  The checklist names a local gene donor when available. Otherwise it shows the
+  current discovery chance, an offer or a previous discovery.
   **Add New** counts one-turn offers. Moving to a new patch can change which conditions
   are met. The winner stays fixed.
 - [x] **Organelle palette** — the nucleus and its dependent structures are

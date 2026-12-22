@@ -42,6 +42,7 @@ public class ModifyExistingSpecies : IRunStep
     private readonly SimulationCache cache;
 
     private readonly WorldGenerationSettings worldSettings;
+    private readonly Dictionary<OrganelleDefinition, MicrobeSpecies> geneDonors;
 
     private readonly HashSet<Species> speciesWorkMemory = new();
     private readonly HashSet<Species> newOccupantsWorkMemory = new();
@@ -117,6 +118,9 @@ public class ModifyExistingSpecies : IRunStep
         this.cache = cache;
         this.worldSettings = worldSettings;
 
+        // Read the opening census once. Proposed variants cannot pass equipment on in this same search.
+        geneDonors = worldSettings.Difficulty.OrganelleUnlocksEnabled ? patch.GetGeneDonors() : new();
+
         mutationSorter = new MutationSorter(patch, cache);
 
         searchSeed = seed;
@@ -149,6 +153,7 @@ public class ModifyExistingSpecies : IRunStep
     public bool CanRunConcurrently => true;
 
     internal bool ExhaustivePreySearch { get; init; }
+    internal bool DisableThermosynthesis { get; init; }
     internal bool ReconsiderFounders { get; init; } = true;
 
     public static int GetNextAutoEvoAttemptCacheNumber()
@@ -658,6 +663,33 @@ public class ModifyExistingSpecies : IRunStep
             return system.AutoEvoCanDevelop && !system.DisabledForGameplay && system.MPCost <= mp &&
                 (!lawk || system.LAWK) && !system.IsIncompatibleWithMembrane(parent.MembraneType) &&
                 FindSystem(parent, system) < 0 && system.MeetsPatchRequirements(patch.Biome);
+        }
+    }
+
+    // Each distinct local system can enter the ordinary mutation shortlist once per recipient.
+    // Only the definition transfers. Expression, protein changes and upgrades stay with the donor.
+    internal IEnumerable<MicrobeSpecies> HorizontalTransfers(MicrobeSpecies parent, double mp)
+    {
+        if (!parent.IsBacteria || parent.PlayerSpecies || parent.Obsolete || patch.GetSpeciesDensity(parent) <= 0)
+            yield break;
+
+        foreach (var (definition, donor) in geneDonors)
+        {
+            if (donor.ID == parent.ID || definition.MPCost > mp || (worldSettings.LAWK && !definition.LAWK) ||
+                (!definition.AutoEvoCanPlace && !definition.AutoEvoCanDevelop) ||
+                (DisableThermosynthesis && definition.InternalName == "thermosynthase") ||
+                definition.IsIncompatibleWithMembrane(parent.MembraneType) || FindSystem(parent, definition) >= 0)
+            {
+                continue;
+            }
+
+            var addition = new OrganelleTemplate(definition, default, 0);
+            if (!BacterialSystemLayout.FindSpace(parent.Organelles, addition))
+                continue;
+
+            var child = parent.Clone(true);
+            child.Organelles.Add(addition);
+            yield return child;
         }
     }
 
@@ -1193,7 +1225,14 @@ public class ModifyExistingSpecies : IRunStep
         GenerateMutations(species, miche!, 1, false, speciesInPatch, trueParent);
         mutationSorter.Clear();
         if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false } bacterium)
+        {
             ConsiderPhotosystems(bacterium, totalMP);
+            foreach (var transfer in HorizontalTransfers(bacterium, totalMP))
+            {
+                transfer.OnAttemptedInAutoEvo(true, false, specializationMemory);
+                mutationsToTry.Add(new Mutation(bacterium, transfer, RunResults.NewSpeciesType.FillNiche));
+            }
+        }
 
         if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, CanEngulf: true } cell)
             ConsiderHunter(cell, totalMP);

@@ -16,7 +16,9 @@ condition holds for the inherited cell in the current destination. Conditions on
 route must all hold. Routes separated by “or” provide alternatives. A separate box shows
 the world discovery chance or the outcome. **Add New** counts available one-turn offers.
 **Develop this turn** buys the system at its normal MP cost and full activity.
-Changing destination can affect eligibility. It never draws another winner.
+When another clade in the current destination carries the system, the checklist names
+a [horizontal gene transfer](cellular_biology.md#horizontal-gene-transfer) donor and offers
+**Develop** at the normal price. Changing destination refreshes the donors without a new draw.
 See [organelle acquisition](cellular_biology.md#organelle-acquisition).
 
 ## Reliable readings

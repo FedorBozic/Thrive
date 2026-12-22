@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AutoEvo;
 using SharedBase.Archive;
+using UnlockConstraints;
 using Xoshiro.PRNG64;
 
 /// <summary>
@@ -40,16 +41,28 @@ public sealed class OrganelleDiscoveries
         return Chance(definition, discoveries.GetValueOrDefault(definition).EligibleMillionYears);
     }
 
-    public void AppendRequirement(LocalizedStringBuilder builder, OrganelleDefinition definition)
+    public void AppendRequirements(LocalizedStringBuilder builder, OrganelleDefinition definition,
+        WorldAndPlayerDataSource source)
     {
-        if (definition.AvailableFromStart)
-            return;
+        var donor = source.GeneDonorFor(definition);
+        if (donor == null && GetStatus(definition) != Status.Acquired)
+        {
+            definition.GenerateUnlockRequirementsText(builder, source);
+            if (definition.AvailableFromStart)
+                return;
 
-        if (definition.UnlockConditions != null)
-            builder.Append("\n\n");
+            if (definition.UnlockConditions != null)
+                builder.Append("\n\n");
+        }
 
-        string icon = IsOffered(definition) ? "CheckB" : "CheckA";
+        string icon = donor != null || IsOffered(definition) ? "CheckB" : "CheckA";
         builder.Append($"[img center width=16 height=16]res://assets/textures/gui/bevel/{icon}.svg[/img] ");
+        if (donor != null)
+        {
+            builder.Append(new LocalizedString("HORIZONTAL_GENE_TRANSFER_FROM", donor.GetDisplayName()));
+            return;
+        }
+
         switch (GetStatus(definition))
         {
             case Status.OfferedToPlayer:
