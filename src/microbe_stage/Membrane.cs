@@ -756,7 +756,7 @@ public partial class Membrane : MeshInstance3D
 
         float radius = membraneData.Radius;
 
-        // The nucleoid, sheets and deposits share the capsule frame. Zero disables them for eukaryotes.
+        // The nucleoid, sheets, patches and deposits share the capsule frame. Zero disables them for eukaryotes.
         var bacterialFrame = Vector4.Zero;
         if (membraneData.IsBacteria)
         {

@@ -134,6 +134,7 @@ The [membrane shader](../../../shaders/Membrane.gdshader) places the patches on 
 surface so they move with the cell. Higher expression expands and joins patches. The pattern
 approximates the area fraction, with stronger colour at the rim and translucent patches across
 the upper surface. Fine detail fades with distance, leaving the existing membrane mixture.
+The pump's [inherited pattern](#inherited-rhodopsin-patches) now determines where patches form.
 
 The Godot 4.8 captures in `reports/lab/rhodopsin/` use epipelagic daylight and dark vents.
 At relative volume 2.5 and nutrient transport share 10%, pumps at 1×, 2× and 4× expression
@@ -311,6 +312,41 @@ epipelagic daylight and in dark hydrothermal vents with Wireframe Mode enabled.
 in morphology, expression, view and preview species. All 44 biological snapshots from
 the four seeded worlds above matched `c4c5e415d`. How well can the four arrangements be
 distinguished at ordinary play zoom?
+
+### Inherited rhodopsin patches
+
+**After `ef80823c1`.** The `rhodopsin` template's `VisualOrigin` selects scattered islands,
+polar caps, oblique belts or a lace pattern. The other bits vary orientation, spacing and
+skew. This pattern follows the pump through horizontal transfer. The host's nucleoid and
+thylakoids keep their own patterns. The existing 1 in 24 chance of change at a later split
+applies independently to each. These are visual conventions with no extra save data.
+
+The [membrane shader](../../../shaders/Membrane.gdshader) ranks sites on the resting
+surface, including the curved sides. Spheres use an inherited orientation. On rods the
+pattern aligns with the long axis and follows taper and curvature. Increasing expression
+fills more sites in the same order. All copies contribute their expressed surface demand
+to `CellAppearance.RhodopsinCoverage`. Only material setup needs the additional pattern
+vector. There is no per-frame CPU work to place patches.
+
+The Godot 4.8 captures in `reports/lab/rhodopsin-variants/` compare the same cells in
+epipelagic daylight and dark hydrothermal vents with Wireframe Mode enabled. World seed
+101, time 250000000 and recipient IDs 2, 6, 1 and 4 give the four patterns in column order.
+All cells use founder 1's nucleoid, the cytoplasm anchor and rhodopsin, relative volume
+2.5 and nutrient transport share 10%. Slider values 1, 11 and 31 give 1×, 2× and 4×
+expression. Pumps occupy 15%, 30% and 61% of membrane capacity on spheres. Rods
+(elongation −40) have more surface, so the same investment occupies 13%, 27% and 54%.
+
+The rendered area is approximate. A diagnostic sampled 65,536 points by triangle area on
+each resting mesh (sampling seed 101) and evaluated the shader's coverage threshold at
+full detail before edge smoothing. Using the first 16 recipient IDs for each arrangement,
+the mean absolute difference from the budget was 1.24 percentage points on spheres and
+0.77 on rods. The largest difference across all 384 cases was 4.83 points.
+
+`WaterOpticsTests` checks that changing the origin of one system leaves the other intact
+on cells with both pumps and sheets. It also checks preview reuse, expression changes,
+morphology and both views. All 44 biological snapshots from the four seeded worlds above
+matched `ef80823c1`. How much does strong taper or curvature affect the agreement
+between rendered patch area and membrane demand?
 
 ## Organelle acquisition
 

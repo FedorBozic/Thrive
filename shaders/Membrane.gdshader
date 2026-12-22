@@ -28,6 +28,8 @@ uniform vec4 membranePigment : source_color = vec4(0.0);
 
 // Pump pigment and the fraction of the entire membrane occupied by rhodopsin.
 uniform vec4 rhodopsin : source_color = vec4(0.0);
+// Arrangement, phase, spacing and skew from the pump's inherited origin.
+uniform vec4 rhodopsinPattern = vec4(0.0);
 
 // Retained ferric iron per unit of envelope area, scaled for display.
 uniform float ironDeposit : hint_range(0.0, 1.0) = 0.0;
@@ -148,11 +150,49 @@ float granules(vec2 position, float footprint)
     return (body * 0.32f + glint) * smoothstep(0.35f, 0.77f, random.z);
 }
 
-// Anchor the patches in the unbent membrane, including its curved sides. Thresholding the same
-// field at every expression level lets existing patches spread and merge as more pumps are added.
+// Rank sites on the resting membrane from the first pumps to the last. Threshold the same
+// field at every expression level so existing patches spread and merge without moving.
+float rhodopsinRank(vec3 rest, float textureVariation)
+{
+    float layoutType = rhodopsinPattern.x;
+    float phase = rhodopsinPattern.y;
+    float spread = rhodopsinPattern.z;
+    float skew = rhodopsinPattern.w;
+    float aspect = bacterialFrame.y;
+    vec2 q = bacterialPatternAxis(bacterialCoordinates(rest.xz), aspect, phase);
+    vec3 p = vec3(q, rest.y / abs(bacterialFrame.x));
+    vec3 ripple = sin(p.yzx * (9.5 + 1.9 * spread) + p.zxy * 4.7 + phase);
+
+    if (layoutType > 0.5 && layoutType < 1.5) {
+        // On an ideal capsule equal axial lengths carry equal area. The mesh narrows towards
+        // its top and bottom, so compensate for the smaller area near the ends.
+        float pole = abs(q.x / aspect + 0.085 * skew + 0.056 * ripple.x);
+        return (1.0 - pole) * (1.0 - 0.35 * pole * pole) + 0.038 * ripple.y + 0.19 * textureVariation;
+    }
+
+    if (layoutType > 1.5 && layoutType < 2.5) {
+        // Oblique belts wrap around the sides. Distance within a repeat gives the fraction
+        // of the belt occupied as the separate patches join up.
+        float along = q.x + 0.36 * skew * q.y + 0.074 * ripple.x + 0.039 * sin(3.25 * p.x - 5.2 * p.z + phase);
+        float belt = along * (1.54 + 0.27 * spread) + phase / TAU;
+        return 2.0 * abs(fract(belt) - 0.5) + 0.36 * textureVariation;
+    }
+
+    // Dispersed islands start in the hollows of a mottled surface. Lace follows the contours
+    // between them. Approximate the cumulative distribution to keep both area shares comparable.
+    p = (p + 0.046 * ripple) * ((layoutType < 0.5 ? 2.10 : 1.35) + 0.23 * spread);
+    p.x += 0.23 * skew * p.y;
+    vec3 waves = sin(vec3(dot(p, vec3(7.3, 3.6, 1.1)), dot(p, vec3(-2.5, 4.9, 6.9)),
+        dot(p, vec3(1.7, -6.3, 5.8))) + phase);
+    float field = waves.x + waves.y + waves.z + 0.68 * sin(dot(p, vec3(9.4, 5.4, -8.1)) - phase);
+    field += textureVariation;
+    float rank = tanh(field * (0.57 + 0.019 * field * field));
+    return layoutType < 0.5 ? 0.5 + 0.5 * rank : abs(rank);
+}
+
 vec3 rhodopsinPatches(vec3 rest)
 {
-    float phase = cytoplasmPhase;
+    float phase = rhodopsinPattern.y;
     vec2 local = rest.xz + rest.y * vec2(0.37, -0.61);
     float pixel = length(fwidth(rest));
     // At a distance the membrane already carries the area-weighted mixture.
@@ -162,15 +202,8 @@ vec3 rhodopsinPatches(vec3 rest)
     float detail = 1.0 - smoothstep(0.035, 0.14, pixel);
     float grain = textureLod(dissolveTexture, local * 0.84, 0.0).r;
     float noise = textureLod(dissolveTexture, local * 0.14 + phase, 0.0).r;
-    vec3 p = rest + 0.096 * sin(rest.zxy * 4.52 + phase);
-    vec3 waves = sin(vec3(dot(p, vec3(7.3, 3.6, 1.1)), dot(p, vec3(-2.5, 4.9, 6.9)),
-        dot(p, vec3(1.7, -6.3, 5.8))) + phase);
-    float field = waves.x + waves.y + waves.z + 0.68 * sin(dot(p, vec3(9.4, 5.4, -8.1)) - phase);
-    field += 1.55 * (noise - 0.5) + 0.63 * (grain - 0.5) * detail;
-
-    // Approximate the cumulative distribution so coverage grows in proportion to occupied area.
-    float rank = smoothstep(-2.92, 2.92, field);
-    float aa = max(0.034, 1.55 * pixel);
+    float rank = rhodopsinRank(rest, 1.55 * (noise - 0.5) + 0.63 * (grain - 0.5) * detail);
+    float aa = clamp(0.5 * fwidth(rank), 0.034, 0.25);
     float mask = smoothstep(-aa, aa, rhodopsin.a - rank);
     float border = 1.0 - smoothstep(0.0, 0.075 + aa, abs(rank - rhodopsin.a));
     float flecks = granules(11.5 * local + phase, 11.5 * pixel);
@@ -498,7 +531,7 @@ void fragment(){
 
     // The longer light path at the edge brings out surface patches. Keep the chromosome
     // and the internal sheets visible through the upper face of the cell.
-    if (rhodopsin.a > 0.0) {
+    if (rhodopsin.a > 0.0 && bacterialFrame.x != 0.0) {
         vec3 patches = rhodopsinPatches(vec3(UV2.x / -0.07, restHeight, UV2.y / -0.07));
         float grazing = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
         float side = smoothstep(0.4, 0.82, radius + 0.28 * grazing);

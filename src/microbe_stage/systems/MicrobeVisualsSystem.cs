@@ -41,6 +41,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     private readonly StringName flowScaleParameter = new("organelleMapScale");
     private readonly StringName nucleoidParameter = new("nucleoidPattern");
     private readonly StringName thylakoidPatternParameter = new("thylakoidPattern");
+    private readonly StringName rhodopsinPatternParameter = new("rhodopsinPattern");
     private readonly StringName flowPhaseParameter = new("cytoplasmPhase");
     private readonly StringName wireframeModeParameter = new("wireframeMode");
 
@@ -132,6 +133,17 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
         // Leave the individual material phase to drive motion independently of inheritance.
         return new Vector4(seed & 3, ((seed >> 2) & 1023) * (MathF.Tau / 1024),
             ((seed >> 12) & 1023) * (2.0f / 1023) - 1, (seed >> 22) * (2.0f / 1023) - 1);
+    }
+
+    private static Vector4 InheritedSystemPattern(OrganelleLayout<OrganelleTemplate>? templates, string name)
+    {
+        // Transfers carry the donor's layout. All copies share an origin, but each contributes
+        // its own expression and pigment to the coverage calculated from the live cell.
+        if (templates == null)
+            return InheritedPattern(0);
+
+        var definition = SimulationParameters.Instance.GetOrganelleType(name);
+        return InheritedPattern(OrganelleTemplate.FindVisualOrigin(templates, definition));
     }
 
     [Query]
@@ -402,11 +414,14 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
             if (appearance.ThylakoidPacking > 0)
             {
-                // Transfers carry the donor's layout. All copies share an origin, but each contributes
-                // its own expression and pigment to the packing calculated from the live cell above.
-                var definition = SimulationParameters.Instance.GetOrganelleType("chromatophore");
-                uint origin = templates == null ? 0 : OrganelleTemplate.FindVisualOrigin(templates, definition);
-                membraneMaterial.SetShaderParameter(thylakoidPatternParameter, InheritedPattern(origin));
+                membraneMaterial.SetShaderParameter(thylakoidPatternParameter,
+                    InheritedSystemPattern(templates, "chromatophore"));
+            }
+
+            if (appearance.RhodopsinCoverage > 0)
+            {
+                membraneMaterial.SetShaderParameter(rhodopsinPatternParameter,
+                    InheritedSystemPattern(templates, "rhodopsin"));
             }
         }
 
@@ -872,6 +887,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             flowScaleParameter.Dispose();
             nucleoidParameter.Dispose();
             thylakoidPatternParameter.Dispose();
+            rhodopsinPatternParameter.Dispose();
             flowPhaseParameter.Dispose();
             wireframeModeParameter.Dispose();
         }

@@ -71,8 +71,8 @@ vec2 bacterialCoordinates(vec2 rest)
     return p;
 }
 
-// A sphere has no preferred direction. Elongation aligns stacks and spirals to the long axis.
-vec2 thylakoidAxis(vec2 p, float aspect, float phase)
+// A sphere has no preferred direction. Elongation aligns inherited patterns to the long axis.
+vec2 bacterialPatternAxis(vec2 p, float aspect, float phase)
 {
     float tilt = (phase < PI ? phase : phase - TAU) * (1.0 - smoothstep(1.0, 1.55, aspect));
     vec2 axis = vec2(cos(tilt), sin(tilt));
@@ -122,7 +122,7 @@ vec3 thylakoidSheets(vec2 rest, float pixel)
         tip = smoothstep(0.0, 0.32, arc + 1.37 * maturity + 0.87 * packing - 1.04) * maturity;
     } else if (layoutType < 1.5) {
         // Two banks of parallel lamellae with staggered lengths and gently rippling edges.
-        vec2 q = thylakoidAxis(p, aspect, phase);
+        vec2 q = bacterialPatternAxis(p, aspect, phase);
         float along = q.x / aspect;
         float across = q.y;
         across += 0.14 * skew * along + 0.041 * sin(5.0 * along + phase) + 0.011 * sin(13.0 * along + wave);
@@ -155,7 +155,7 @@ vec3 thylakoidSheets(vec2 rest, float pixel)
             * (1.0 - smoothstep(extent - 0.12, extent, inward));
     } else {
         // Each pole carries a spiral. Extra investment adds turns around the same two centres.
-        vec2 q = thylakoidAxis(p, aspect, phase);
+        vec2 q = bacterialPatternAxis(p, aspect, phase);
         float side = q.x < 0.0 ? -1.0 : 1.0;
         q *= side;
         q -= vec2(0.50 * aspect, 0.125 * skew);

@@ -325,8 +325,10 @@ public class WaterOpticsTests
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
-    [TestCase]
-    public async Task NucleoidAndThylakoidsKeepIndependentPatternsAcrossShapesAndPreviewChanges()
+    [TestCase(1, "thylakoidPattern", "rhodopsinPattern")]
+    [TestCase(2, "rhodopsinPattern", "thylakoidPattern")]
+    public async Task InheritedPatternsStayIndependentAcrossShapesAndPreviewChanges(int index, string parameter,
+        string unchangedParameter)
     {
         var tree = (SceneTree)Engine.GetMainLoop();
         var root = new Node3D();
@@ -336,20 +338,26 @@ public class WaterOpticsTests
             using var simulation = new MicrobeVisualOnlySimulation();
             simulation.Init(root);
             var founder = SimulationCacheTestFixtures.CreateMicrobe(1, "founder", "single", "cytoplasm",
-                "chromatophore");
+                "chromatophore", "rhodopsin");
             founder.VisualTraits = ConservedVisualTraits.ForFounder(101, founder.ID);
-            var system = founder.Organelles[1];
-            system.VisualOrigin = ConservedVisualTraits.SystemOrigin(101, 250000000, founder.ID, system.Definition);
+            for (int i = 1; i < founder.Organelles.Count; ++i)
+            {
+                var template = founder.Organelles[i];
+                template.VisualOrigin = ConservedVisualTraits.SystemOrigin(101, 250000000, founder.ID,
+                    template.Definition);
+            }
+
+            var system = founder.Organelles[index];
             var rod = founder.Clone(true);
             rod.Morphology = new MorphologySettings(-65, 40, 65);
 
             // A host with a different nucleoid can carry the same transferred system. Conversely two
-            // independent discoveries in the same lineage can have different sheets.
+            // independent discoveries in the same lineage can give one system a different pattern.
             var recipient = founder.Clone(true);
             var traits = founder.VisualTraits;
             recipient.VisualTraits = traits with { NucleoidOrigin = traits.NucleoidSeed ^ 1 };
             var independent = founder.Clone(true);
-            independent.Organelles[1].VisualOrigin =
+            independent.Organelles[index].VisualOrigin =
                 ConservedVisualTraits.SystemOrigin(101, 300000000, founder.ID, system.Definition);
 
             var sphere = simulation.CreateVisualisationMicrobe(founder);
@@ -358,24 +366,27 @@ public class WaterOpticsTests
             await RefreshVisuals();
 
             var nucleoid = ReadPattern(sphere, "nucleoidPattern");
-            var sheets = ReadPattern(sphere, "thylakoidPattern");
+            var pattern = ReadPattern(sphere, parameter);
+            var unchanged = ReadPattern(sphere, unchangedParameter);
+            AssertThat(pattern).IsNotEqual(unchanged);
             AssertThat(nucleoid.X).IsEqual((float)(traits.NucleoidSeed & 3));
-            AssertThat(sheets.X).IsEqual((float)(system.VisualOrigin & 3));
+            AssertThat(pattern.X).IsEqual((float)(system.VisualOrigin & 3));
             AssertThat(ReadPattern(elongated, "nucleoidPattern")).IsEqual(nucleoid);
-            AssertThat(ReadPattern(elongated, "thylakoidPattern")).IsEqual(sheets);
+            AssertThat(ReadPattern(elongated, parameter)).IsEqual(pattern);
             AssertThat(ReadPattern(other, "nucleoidPattern")).IsNotEqual(nucleoid);
-            AssertThat(ReadPattern(other, "thylakoidPattern")).IsEqual(sheets);
+            AssertThat(ReadPattern(other, parameter)).IsEqual(pattern);
 
             // Reusing a preview must update both patterns even with an identical mesh.
             simulation.WireframeMode = true;
             simulation.ApplyNewVisualisationMicrobeSpecies(other, independent);
             await RefreshVisuals();
             AssertThat(ReadPattern(other, "nucleoidPattern")).IsEqual(nucleoid);
-            AssertThat(ReadPattern(other, "thylakoidPattern")).IsNotEqual(sheets);
+            AssertThat(ReadPattern(other, parameter)).IsNotEqual(pattern);
+            AssertThat(ReadPattern(other, unchangedParameter)).IsEqual(unchanged);
             AssertThat(ReadPattern(sphere, "nucleoidPattern")).IsEqual(nucleoid);
-            AssertThat(ReadPattern(sphere, "thylakoidPattern")).IsEqual(sheets);
+            AssertThat(ReadPattern(sphere, parameter)).IsEqual(pattern);
             AssertThat(ReadPattern(elongated, "nucleoidPattern")).IsEqual(nucleoid);
-            AssertThat(ReadPattern(elongated, "thylakoidPattern")).IsEqual(sheets);
+            AssertThat(ReadPattern(elongated, parameter)).IsEqual(pattern);
 
             async Task RefreshVisuals()
             {
@@ -432,8 +443,9 @@ public class WaterOpticsTests
             AssertThat(membrane).IsNotNull();
             var material = membrane!.MembraneShaderMaterial!;
             var resting = Membrane.MembraneTintFromSpeciesColour(cell.Colour);
-            var pattern = material.GetShaderParameter("thylakoidPattern").AsVector4();
-            if (sheets > 0)
+            string patternName = patches > 0 ? "rhodopsinPattern" : "thylakoidPattern";
+            var pattern = material.GetShaderParameter(patternName).AsVector4();
+            if (sheets > 0 || patches > 0)
                 AssertThat(pattern.X).IsEqual(3.0f);
 
             foreach (bool wireframe in new[] { false, true })
@@ -454,7 +466,7 @@ public class WaterOpticsTests
                 AssertThat(compact).IsEqualApprox(2 * packing, 0.00001f);
                 var expanded = material.GetShaderParameter("thylakoids").AsColor();
                 AssertThat(expanded.A).IsEqualApprox(2 * sheets, 0.00001f);
-                AssertThat(material.GetShaderParameter("thylakoidPattern").AsVector4()).IsEqual(pattern);
+                AssertThat(material.GetShaderParameter(patternName).AsVector4()).IsEqual(pattern);
                 var morePumps = material.GetShaderParameter("rhodopsin").AsColor();
                 AssertThat(morePumps.A).IsEqualApprox(2 * patches, 0.00001f);
                 AssertThat(material.GetShaderParameter("tint").AsColor()).IsNotEqual(resting);
@@ -489,7 +501,7 @@ public class WaterOpticsTests
                 await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             }
 
-            AssertThat(material.GetShaderParameter("thylakoidPattern").AsVector4()).IsEqual(pattern);
+            AssertThat(material.GetShaderParameter(patternName).AsVector4()).IsEqual(pattern);
             var frame = material.GetShaderParameter("bacterialFrame").AsVector4();
             AssertThat(frame.IsEqualApprox(new Vector4(-rod.HalfWidth, rod.AspectRatio, 0.12f, -0.325f))).IsTrue();
         }
