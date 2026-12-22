@@ -79,6 +79,8 @@ public partial class MicrobePartSelection : MarginContainer
         }
     }
 
+    public Color PartIconTint { get; set; } = Colors.White;
+
     [Export]
     public Texture2D? PartIcon
     {
@@ -262,7 +264,7 @@ public partial class MicrobePartSelection : MarginContainer
         if (iconRect == null)
             return;
 
-        iconRect.Modulate = Colors.White;
+        iconRect.Modulate = PartIconTint;
 
         if (Selected)
             iconRect.Modulate = Colors.Black;

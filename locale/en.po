@@ -5825,13 +5825,13 @@ msgid "PATHWAY_ENERGY_EFFICIENCY"
 msgstr "Energy efficiency"
 
 msgid "PATHWAY_ENERGY_EFFICIENCY_HELP"
-msgstr "Each reaction uses 12 H₂ and 6 CO₂. Each step raises the glucose yield by 0.01, up to 1 glucose per reaction."
+msgstr "Each step yields {1} more glucose from the same amount of hydrogen and carbon dioxide."
 
 msgid "PATHWAY_EXPRESSION"
 msgstr "Expression"
 
 msgid "PATHWAY_EXPRESSION_HELP"
-msgstr "At level 10 the pathway runs at its standard rate. Raising expression to 11 increases both the rate and the protein, membrane and cytoplasm it uses by 10%."
+msgstr "Level {0} is the standard rate. Each step adds {1:0.##%} of that rate and increases protein, membrane and cytoplasm use in the same proportion."
 
 msgid "PATHWAY_SLIDER"
 msgstr "{0}  {1}   ↑ {2} MP  ↓ {3} MP"

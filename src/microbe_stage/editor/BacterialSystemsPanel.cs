@@ -166,6 +166,12 @@ public partial class BacterialSystemsPanel : VBoxContainer
                 CustomMinimumSize = new Vector2(0, 44),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
             };
+            if (definition.IconColour != null)
+            {
+                foreach (var state in new[] { "normal", "hover", "pressed", "focus" })
+                    plus.AddThemeColorOverride($"icon_{state}_color", definition.IconTint);
+            }
+
             plus.AddThemeConstantOverride("icon_max_width", 29);
             plus.AddThemeFontSizeOverride("font_size", 14);
             (definition.RequiresDevelopment ? gatedSystems : choices).AddChild(plus);

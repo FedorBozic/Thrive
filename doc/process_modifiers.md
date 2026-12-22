@@ -44,7 +44,7 @@ Each key identifies an inherited setting. Use acetogenesis as a working example.
 
 | Field | Meaning |
 | --- | --- |
-| `Name`, `Description` | Translation keys for the label and tooltip |
+| `Name`, `Description` | Translation keys for the label and tooltip. In the tooltip, `{0}` is the default level and `{1}` is the per-level change. |
 | `Min`, `Max`, `Default` | Inclusive integer levels and the starting level. The default selects the original recipe. |
 | `IncreaseCost`, `DecreaseCost` | Non-negative MP per step in each direction, charged on the net change from the inherited level |
 | `Process` | A reaction ID in this organelle's `Processes` |

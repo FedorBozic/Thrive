@@ -3277,6 +3277,7 @@ public partial class CellEditorComponent :
 
             var control = organelleSelectionButtonScene.Instantiate<MicrobePartSelection>();
             control.Locked = organelle.Unimplemented;
+            control.PartIconTint = organelle.IconTint;
             control.PartIcon = organelle.LoadedIcon ?? throw new Exception("Organelle with no icon");
             control.PartName = organelle.UntranslatedName;
             control.SelectionGroup = organelleButtonGroup;

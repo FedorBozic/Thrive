@@ -137,7 +137,8 @@ public partial class OrganelleInfoBox : PanelContainer
         if (organelle == null)
             return;
 
-        icon.Texture = GD.Load<Texture2D>(organelle.IconPath);
+        icon.Texture = organelle.LoadedIcon;
+        icon.SelfModulate = organelle.IconTint;
 
         var opaque = new Color(1, 1, 1, 1);
         var translucent = new Color(1, 1, 1, 0.25f);

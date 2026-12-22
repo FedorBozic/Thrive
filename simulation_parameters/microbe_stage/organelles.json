@@ -475,7 +475,8 @@
     "ProcessesDescription": "ACETOGENESIS_PROCESSES_DESCRIPTION",
     "ProductionColour": "#73cbbf",
     "ConsumptionColour": "#d0a276",
-    "IconPath": "res://assets/textures/gui/bevel/Hydrogen.png",
+    "IconColour": "#f9a337",
+    "IconPath": "res://assets/textures/gui/bevel/parts/AcetogenesisIcon.svg",
     "EditorButtonGroup": "Protein",
     "EditorButtonOrder": 7
   },

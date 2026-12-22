@@ -37,6 +37,7 @@ public partial class BiochemistryEditor : ScrollContainer
             line.AddChild(new TextureRect
             {
                 Texture = definition.LoadedIcon,
+                SelfModulate = definition.IconTint,
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 CustomMinimumSize = new Vector2(26, 26),

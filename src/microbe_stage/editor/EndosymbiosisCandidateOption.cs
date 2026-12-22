@@ -84,6 +84,7 @@ public partial class EndosymbiosisCandidateOption : VBoxContainer
             choice.SelectionGroup = buttonGroup;
             choice.PartName = organelle.UntranslatedName;
             choice.Name = organelle.InternalName;
+            choice.PartIconTint = organelle.IconTint;
             choice.PartIcon = organelle.LoadedIcon;
 
             // TODO: far in the future this might be nice to have its own icon

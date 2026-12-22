@@ -153,6 +153,11 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public string? IconPath;
 
     /// <summary>
+    ///   Tint for monochrome organelle icons. The default preserves the original artwork.
+    /// </summary>
+    public string? IconColour;
+
+    /// <summary>
     ///   Cost of placing this organelle in the editor (in mutation points)
     /// </summary>
     public int MPCost;
@@ -301,6 +306,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     /// </summary>
     [JsonIgnore]
     public string NameWithoutSpecialCharacters => Name.Replace('\n', ' ');
+
+    [JsonIgnore]
+    public Color IconTint { get; private set; } = Colors.White;
 
     [JsonIgnore]
     public string ReadableName => Name;
@@ -622,6 +630,13 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
 
         if (Unimplemented)
             return;
+
+        if (IconColour != null)
+        {
+            IconTint = Color.FromString(IconColour, Colors.Transparent);
+            if (IconTint.A <= 0)
+                throw new InvalidRegistryDataException(name, GetType().Name, "Invalid icon colour");
+        }
 
         Components.Check(name);
 

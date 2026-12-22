@@ -35,6 +35,8 @@ public partial class CapacityRings : Control
     private ScrollContainer allocation = null!;
 #pragma warning restore CA2213
 
+    // One signed fade per slice, from dimmed (-1) through normal (0) to highlighted (1).
+    private float[] highlights = Array.Empty<float>();
     private Vector3 loads;
     private Vector3 demand;
     private int selected = -1;
@@ -118,10 +120,13 @@ public partial class CapacityRings : Control
             if (load < 1)
             {
                 var free = new Source(string.Empty, Localization.Translate("STRUCTURE_UNUSED"),
-                    new Color("405e71"), null, null, Vector3.Zero);
+                    EditorReadoutStyle.UnusedCapacity, null, null, Vector3.Zero);
                 slices.Add(new Slice(ring, start, 1, free, $"{1 - load:P1}"));
             }
         }
+
+        if (highlights.Length != slices.Count)
+            highlights = new float[slices.Count];
 
         Show();
         QueueRedraw();
@@ -153,7 +158,6 @@ public partial class CapacityRings : Control
 
         ClearSelection();
         hoveredSource = key;
-        SetProcess(key != null);
     }
 
     public override void _GuiInput(InputEvent input)
@@ -182,13 +186,34 @@ public partial class CapacityRings : Control
 
         ClearSelection();
         selected = hit;
-        SetProcess(hit >= 0);
     }
 
     public override void _Process(double delta)
     {
         elapsed += (float)delta;
-        overlay.QueueRedraw();
+        bool changed = false;
+        for (int i = 0; i < slices.Count; ++i)
+        {
+            bool active = selected == i || slices[i].Source.Key == hoveredSource;
+            float target = active ? 1 : hoveredSource != null ? -1 : 0;
+            if (highlights[i] == target)
+                continue;
+
+            highlights[i] = EditorReadoutStyle.AdvanceRingHighlight(highlights[i], target, delta);
+            changed = true;
+        }
+
+        if (changed)
+            QueueRedraw();
+
+        if (selected >= 0 || hoveredSource != null)
+        {
+            overlay.QueueRedraw();
+        }
+        else if (!changed)
+        {
+            SetProcess(false);
+        }
     }
 
     public override void _Draw()
@@ -197,8 +222,7 @@ public partial class CapacityRings : Control
         {
             var point = Centre(i);
             var ink = loads[i] > 1 ? new Color("ffac83") : new Color("e3f5fa");
-            DrawArc(point, 29, 0, MathF.Tau, 80, new Color("071c2a"), 8, true);
-            DrawArc(point, 36, 0, MathF.Tau, 90, new Color("85cffc44"), 1, true);
+            EditorReadoutStyle.DrawRingTrack(this, point, 29);
             DrawString(digits, point + new Vector2(-27, 5), readings[i], HorizontalAlignment.Center, 54, 13, ink);
             float width = Size.X / 3;
             DrawString(font, new Vector2(width * i, 93), names[i], HorizontalAlignment.Center, width,
@@ -213,20 +237,11 @@ public partial class CapacityRings : Control
             float start = (arc.Start + gap - 0.25f) * MathF.Tau;
             float end = (arc.End - gap - 0.25f) * MathF.Tau;
             var tint = arc.Source.Colour;
-            bool highlighted = selected == i || arc.Source.Key == hoveredSource;
-            if (highlighted)
-            {
-                tint = tint.Lightened(0.35f);
-            }
-            else if (hoveredSource != null)
-            {
-                tint.A = 0.45f;
-            }
+            float fade = MathUtils.SmoothStep(MathF.Abs(highlights[i]));
+            if (highlights[i] < 0)
+                tint.A = 1 - 0.55f * fade;
 
-            if (Settings.Instance.GUILightEffectsEnabled)
-                DrawArc(centre, 29, start, end, 64, tint with { A = 0.16f }, 10, true);
-
-            DrawArc(centre, 29, start, end, 64, tint, highlighted ? 8 : 5.5f, true);
+            EditorReadoutStyle.DrawRingSegment(this, centre, 29, start, end, tint, highlights[i] > 0 ? fade : 0);
         }
     }
 
@@ -245,7 +260,7 @@ public partial class CapacityRings : Control
         selected = -1;
         hoveredSource = null;
         elapsed = 0;
-        SetProcess(false);
+        SetProcess(true);
         overlay.QueueRedraw();
         QueueRedraw();
     }

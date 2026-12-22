@@ -25,14 +25,26 @@ See [organelle acquisition](cellular_biology.md#organelle-acquisition).
 
 **After `13bdeb3de`.** The membrane section starts collapsed above a two-column grid.
 The name opens the existing tooltip on hover. The up arrow opens upgrades where available.
-Select the main reaction to inspect it. The equation shows tracked products per reaction,
-using G for glucose. Reactions without molecular quantities use their translated name.
+Select the main reaction to inspect it. The card pairs each amount with the compound's icon.
+Hover for full names. Molecular reactions use the selected recipe's input and output coefficients,
+including the current glucose yield. Other processes use their configured gameplay amounts and
+show ambient conditions as icons alone. A coefficient of one is implicit.
+
+**After `f0345d32b`.** The optional `IconColour` in `organelles.json` tints a white icon,
+its glow and the two dial shades independently of the ATP graph colours. Use a transparent
+margin and mipmaps on tinted artwork. With GUI light effects enabled, a scan passes across
+the icon and its glow brightens on the side being adjusted. Acetogenesis has a dedicated
+molecule icon. The flame remains the hydrogen compound icon.
 
 Cards use only the [sliders in the definition](../../process_modifiers.md#organelle-sliders).
 Zero leaves the icon alone. One uses a single ring starting at the bottom. Two use separate
 halves rising from the bottom, in definition order from left to right. Three or more use
-labelled horizontal sliders. Hover or focus a handle for the setting and level. Hover for
-both MP prices. Drag to preview, release to apply, or use left and right while focused.
+labelled horizontal sliders. Dials share the capacity charts' outer guide, track and segment
+highlights. Highlights fade in and out over 160 ms while the value tracks the pointer
+directly. Each handle marks the end of the filled arc, with its level beside the ring.
+The icon stays visible while adjusting a dial. Hover for the setting, level, effect
+and both MP prices. Drag to preview and release anywhere to apply
+the last preview. Left and right also adjust a focused dial.
 For [acetogenesis](metabolism.md#acetogenesis-slider-experiment), the left half changes demand
 and the right half changes the displayed glucose yield. The red × removes the selected copy.
 In the nucleated prototype, select a copy by position and use the menu button for placement actions.

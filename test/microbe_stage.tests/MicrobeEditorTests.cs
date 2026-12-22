@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using GdUnit4;
 using Godot;
@@ -9,6 +10,63 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeEditorTests
 {
+    [TestCase]
+    public void AcetogenesisCardUsesCompoundTexturesAndUpdatesYield()
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
+        var recipe = definition.RunnableProcesses[0].Process.Stoichiometry!;
+        var efficiency = definition.Sliders["energyEfficiency"];
+        var card = new OrganelleCard();
+        try
+        {
+            card.Initialize(definition, () => { }, () => { }, null, (_, _, _) => { });
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            card.ShowCopy(new OrganelleTemplate(definition, default, 0));
+            var equation = card.FindChildren("*", "HFlowContainer", true, false).Single();
+            var terms = equation.GetChildren().Cast<HBoxContainer>().ToArray();
+            int index = 0;
+            foreach (var (compound, amount) in recipe.Inputs.Concat(recipe.Outputs))
+            {
+                var term = terms[index++];
+                AssertThat(term.GetChild<Label>(1).Text)
+                    .IsEqual(amount.ToString("0.######", CultureInfo.CurrentCulture));
+                AssertThat(term.GetChild<TextureRect>(2).Texture)
+                    .IsSame(SimulationParameters.GetCompound(compound).LoadedIcon);
+            }
+
+            var icon = card.FindChildren("*", "TextureRect", true, false).Cast<TextureRect>()
+                .Single(item => item.Texture == definition.LoadedIcon);
+            AssertThat(icon.SelfModulate).IsEqual(new Color(definition.IconColour!));
+            var dials = card.FindChildren("*", "Range", true, false).OfType<OrganelleDial>().ToArray();
+            AssertThat(dials[0].Colour).IsEqual(icon.SelfModulate.Darkened(0.24f));
+            AssertThat(dials[1].Colour).IsEqual(icon.SelfModulate.Lightened(0.34f));
+            dials[1].EmitSignal(Control.SignalName.MouseEntered);
+            AssertThat(icon.Visible).IsTrue();
+            AssertThat(dials[1].TooltipText).Contains(efficiency.Name);
+            dials[1]._Process(0.04);
+            float highlight = dials[1].Highlight;
+            AssertThat(highlight > 0 && highlight < 1).IsTrue();
+
+            // Reverse a partial hover without jumping to full brightness.
+            dials[1].EmitSignal(Control.SignalName.MouseExited);
+            AssertThat(dials[1].Highlight).IsEqual(highlight);
+            dials[1]._Process(0.02);
+            AssertThat(dials[1].Highlight < highlight && dials[1].Highlight > 0).IsTrue();
+            dials[1]._Process(0.25);
+            AssertThat(dials[1].Highlight).IsEqual(0.0f);
+            AssertThat(dials[1].IsProcessing()).IsFalse();
+
+            dials[1].Value = efficiency.Default + 2;
+            double expected = recipe.Outputs[efficiency.Output] + 2 * efficiency.PerLevel;
+            AssertThat(terms[^1].GetChild<Label>(1).Text)
+                .IsEqual(expected.ToString("0.######", CultureInfo.CurrentCulture));
+        }
+        finally
+        {
+            card.Free();
+        }
+    }
+
     [TestCase(0)]
     [TestCase(1)]
     [TestCase(2)]
@@ -73,6 +131,38 @@ public class MicrobeEditorTests
             dial._GuiInput(press);
             AssertThat(edits.Count).IsEqual(2);
             AssertThat(edits.Last().Preview).IsFalse();
+
+            // Simulate a release consumed outside the dial, then moving back without a button down.
+            press.Pressed = true;
+            press.Position = new Vector2(9, 49);
+            dial._GuiInput(press);
+            using var motion = new InputEventMouseMotion
+            {
+                ButtonMask = MouseButtonMask.Left,
+                Position = new Vector2(-80, 180),
+            };
+            dial._GuiInput(motion);
+            double lastPreview = dial.Value;
+            AssertThat(dial.Dragging).IsTrue();
+            motion.ButtonMask = 0;
+            motion.Position = atTop;
+            dial._GuiInput(motion);
+            AssertThat(dial.Dragging).IsFalse();
+            AssertThat(dial.Value).IsEqual(lastPreview);
+            AssertThat(edits.Last() == ("expression", (int)lastPreview, false)).IsTrue();
+            press.Pressed = false;
+            dial._GuiInput(press);
+            AssertThat(edits.Count(edit => !edit.Preview)).IsEqual(2);
+
+            // Losing window focus also ends capture, even if the mouse never returns.
+            press.Pressed = true;
+            press.Position = atTop;
+            dial._GuiInput(press);
+            dial._Notification((int)Node.NotificationWMWindowFocusOut);
+            AssertThat(dial.Dragging).IsFalse();
+            AssertThat(dial.IsProcessing()).IsFalse();
+            AssertThat(edits.Count(edit => !edit.Preview)).IsEqual(3);
+
             if (count == 2)
             {
                 AssertThat(dials[1].Value).IsEqual(5.0);

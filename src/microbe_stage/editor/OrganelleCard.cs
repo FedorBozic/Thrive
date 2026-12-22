@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Globalization;
+using System.Text;
 using Godot;
 using Systems;
 
@@ -10,6 +11,8 @@ using Systems;
 /// </summary>
 public partial class OrganelleCard : PanelContainer
 {
+    private static readonly StringName Activity = new("activity");
+
     private readonly List<(OrganelleSlider Slider, Godot.Range Range, Label? Label)> controls = new();
 
 #pragma warning disable CA2213 // Owned by this card
@@ -24,25 +27,19 @@ public partial class OrganelleCard : PanelContainer
         MouseFilter = MouseFilterEnum.Ignore,
     };
 
-    private readonly Label reading = new()
+    private readonly PanelContainer reaction = new() { CustomMinimumSize = new Vector2(0, 27) };
+    private readonly Button inspectProcess = new() { Name = "InspectSystem", Flat = true };
+    private readonly HFlowContainer equation = new()
     {
-        HorizontalAlignment = HorizontalAlignment.Center,
-        VerticalAlignment = VerticalAlignment.Center,
-        AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-        CustomMinimumSize = new Vector2(70, 0),
+        Alignment = FlowContainer.AlignmentMode.Center,
         MouseFilter = MouseFilterEnum.Ignore,
-        Visible = false,
+        LayoutDirection = LayoutDirectionEnum.Ltr,
     };
 
-    private readonly Button reaction = new()
-    {
-        Name = "InspectSystem",
-        Flat = true,
-        AutowrapMode = TextServer.AutowrapMode.WordSmart,
-    };
-
+    // Reuse the compound controls while dragging a yield slider.
+    private readonly List<(HBoxContainer Group, Label Operator, Label Amount, TextureRect Icon)> terms = new();
     private BioProcess? mainProcess;
+    private BioProcess? displayedProcess;
 
     public Label Title { get; } = new()
     {
@@ -65,15 +62,12 @@ public partial class OrganelleCard : PanelContainer
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
         var style = new StyleBoxFlat
         {
-            BgColor = new Color("071e2bdc"),
-            BorderColor = new Color("497b9299"),
+            BgColor = new Color("06151da8"),
             ContentMarginLeft = 6,
             ContentMarginRight = 6,
             ContentMarginTop = 4,
             ContentMarginBottom = 7,
         };
-        style.SetBorderWidthAll(1);
-        style.SetCornerRadiusAll(5);
         AddThemeStyleboxOverride("panel", style);
         AddChild(body);
         body.AddThemeConstantOverride("separation", 2);
@@ -103,18 +97,40 @@ public partial class OrganelleCard : PanelContainer
             MouseFilter = MouseFilterEnum.Ignore,
         });
         body.AddChild(reaction);
-        reaction.AddThemeFontOverride("font", GD.Load<Font>("res://assets/fonts/Lato-Regular.ttf"));
-        reaction.AddThemeFontSizeOverride("font_size", 13);
-        reaction.AddThemeColorOverride("font_color", new Color("a9dced"));
-        reaction.Pressed += inspect;
+        reaction.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        reaction.AddChild(inspectProcess);
+        inspectProcess.Pressed += inspect;
+        equation.AddThemeConstantOverride("h_separation", 3);
+        equation.AddThemeConstantOverride("v_separation", 1);
+        equation.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        reaction.AddChild(equation);
+
         var face = new PanelContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         face.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
         body.AddChild(face);
         icon.Texture = definition.LoadedIcon;
+        icon.SelfModulate = definition.IconTint;
+        if (definition.IconColour != null)
+        {
+            // Leave space for the glow in the transparent margin of the artwork.
+            icon.CustomMinimumSize = new Vector2(66, 66);
+            icon.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+            var projection = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/OrganelleIcon.gdshader") };
+            var lighting = Settings.Instance.GUILightEffectsEnabled;
+            icon.TreeEntered += () =>
+            {
+                SetLighting(lighting);
+                lighting.OnChanged += SetLighting;
+            };
+            icon.TreeExiting += () => lighting.OnChanged -= SetLighting;
+
+            void SetLighting(bool enabled)
+            {
+                icon.Material = enabled ? projection : null;
+            }
+        }
+
         face.AddChild(icon);
-        reading.AddThemeFontOverride("font", Title.GetThemeFont("font"));
-        reading.AddThemeFontSizeOverride("font_size", 11);
-        face.AddChild(reading);
         face.Visible = definition.Sliders.Count <= 2;
         if (definition.Sliders.Count > 0)
             AddSettings(face, definition, change);
@@ -159,29 +175,112 @@ public partial class OrganelleCard : PanelContainer
         return button;
     }
 
-    private static string Formula(KeyValuePair<Compound, double> term)
+    private static void ShowSetting(OrganelleSlider slider, Godot.Range range, Label? label)
     {
-        string symbol = term.Key switch
-        {
-            Compound.Iron => "Fe",
-            Compound.Hydrogen => "H₂",
-            Compound.Carbondioxide => "CO₂",
-            Compound.Oxygen => "O₂",
-            Compound.Nitrogen => "N₂",
-            Compound.Glucose => "G",
-            _ => SimulationParameters.GetCompound(term.Key).Name,
-        };
+        int level = (int)range.Value;
+        string reading = Localization.Translate("PATHWAY_SLIDER").FormatSafe(slider.Name, level,
+            slider.IncreaseCost, slider.DecreaseCost);
+        if (label != null)
+            label.Text = $"{slider.Name}  {level}";
 
-        return term.Value == 1 ? symbol : $"{term.Value:0.###}{symbol}";
+        var value = slider.Effect == OrganelleSlider.Kind.Yield ?
+            $"{slider.YieldAt(level):0.###}" : $"×{slider.Factor(level):0.##}";
+        range.TooltipText = $"{reading}  ({value})\n" + slider.Description?.FormatSafe(slider.Default, slider.PerLevel);
     }
 
     private void ShowProcess(BioProcess process)
     {
-        var recipe = process.Stoichiometry;
-        reaction.TooltipText = process.Name + "\n" + Localization.Translate("PROCESS_INSPECT");
-        reaction.Text = recipe == null ? process.Name :
-            string.Join(" + ", recipe.Inputs.Select(Formula)) + " → " +
-            string.Join(" + ", recipe.Outputs.Select(Formula));
+        if (process == displayedProcess)
+            return;
+
+        displayedProcess = process;
+        int used = 0;
+        bool output = false;
+        bool first = true;
+        var description = new StringBuilder(process.Name).AppendLine();
+
+        // Prefer net molecular coefficients. In the legacy recipes, ambient inputs are
+        // conditions for running the process, not amounts withdrawn from the cell.
+        if (process.Stoichiometry is { } recipe)
+        {
+            foreach (var (compound, amount) in recipe.Inputs)
+                AddTerm(SimulationParameters.GetCompound(compound), amount);
+
+            output = true;
+            foreach (var (compound, amount) in recipe.Outputs)
+                AddTerm(SimulationParameters.GetCompound(compound), amount);
+        }
+        else
+        {
+            foreach (var (compound, amount) in process.Inputs)
+                AddTerm(compound, compound.IsEnvironmental ? null : amount);
+
+            output = true;
+            foreach (var (compound, amount) in process.Outputs)
+                AddTerm(compound, amount);
+        }
+
+        for (int i = used; i < terms.Count; ++i)
+            terms[i].Group.Hide();
+
+        inspectProcess.TooltipText = description.AppendLine().Append(Localization.Translate("PROCESS_INSPECT"))
+            .ToString();
+
+        void AddTerm(CompoundDefinition compound, double? amount)
+        {
+            if (used == terms.Count)
+                CreateTerm();
+
+            var term = terms[used++];
+            string symbol = first ? string.Empty : output ? "→" : "+";
+            first = false;
+            output = false;
+            string number = amount is null or 1 ? string.Empty :
+                amount.Value.ToString("0.######", CultureInfo.CurrentCulture);
+            term.Group.Show();
+            term.Operator.Text = symbol;
+            term.Operator.Visible = symbol.Length > 0;
+            term.Amount.Text = number;
+            term.Amount.Visible = number.Length > 0;
+            term.Icon.Texture = compound.LoadedIcon;
+
+            if (symbol.Length > 0)
+                description.Append(' ').Append(symbol).Append(' ');
+            if (number.Length > 0)
+                description.Append(number).Append(' ');
+
+            description.Append(compound.Name);
+        }
+    }
+
+    private void CreateTerm()
+    {
+        // Keep each coefficient and icon together when a long equation wraps. All
+        // input passes through the equation to the inspector button underneath it.
+        var group = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        group.AddThemeConstantOverride("separation", 2);
+        equation.AddChild(group);
+        var symbol = AddLabel();
+        var amount = AddLabel();
+        var compound = new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            CustomMinimumSize = new Vector2(16, 16),
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        group.AddChild(compound);
+        terms.Add((group, symbol, amount, compound));
+
+        Label AddLabel()
+        {
+            var label = new Label { MouseFilter = MouseFilterEnum.Ignore };
+            label.AddThemeFontOverride("font", GD.Load<Font>("res://assets/fonts/Lato-Regular.ttf"));
+            label.AddThemeFontSizeOverride("font_size", 13);
+            label.AddThemeColorOverride("font_color", new Color("c4e7f5"));
+            group.AddChild(label);
+            return label;
+        }
     }
 
     private void AddSettings(PanelContainer face, OrganelleDefinition definition,
@@ -205,9 +304,16 @@ public partial class OrganelleCard : PanelContainer
             Godot.Range range;
             if (ring != null)
             {
-                var dial = new OrganelleDial();
+                var tint = definition.IconTint;
+                var dial = new OrganelleDial
+                {
+                    Colour = definition.Sliders.Count == 1 ? tint :
+                        controls.Count == 0 ? tint.Darkened(0.24f) : tint.Lightened(0.34f),
+                };
                 range = dial;
-                dial.ActivityChanged += UpdateReading;
+                if (definition.IconColour != null)
+                    dial.HighlightChanged += UpdateProjection;
+
                 ring.AddChild(range);
             }
             else
@@ -255,44 +361,10 @@ public partial class OrganelleCard : PanelContainer
         }
     }
 
-    private void ShowSetting(OrganelleSlider slider, Godot.Range range, Label? label)
+    private void UpdateProjection()
     {
-        int level = (int)range.Value;
-        string reading = Localization.Translate("PATHWAY_SLIDER").FormatSafe(slider.Name, level,
-            slider.IncreaseCost, slider.DecreaseCost);
-        if (label != null)
-        {
-            label.Text = $"{slider.Name}  {level}";
-        }
-        else
-        {
-            UpdateReading();
-        }
-
-        range.TooltipText = reading + "\n" + slider.Description;
-    }
-
-    private void UpdateReading()
-    {
-        var (slider, range, _) = controls.Find(item => item.Range is OrganelleDial { Dragging: true });
-        if (range == null)
-            (slider, range, _) = controls.Find(item => item.Range is OrganelleDial { Hovered: true });
-
-        if (range == null)
-            (slider, range, _) = controls.Find(item => item.Range.HasFocus());
-
-        if (range is not OrganelleDial dial)
-        {
-            reading.Hide();
-            icon.Show();
-            return;
-        }
-
-        var value = slider.Effect == OrganelleSlider.Kind.Yield ?
-            $"{slider.YieldAt((int)dial.Value):0.###}" : $"×{slider.Factor((int)dial.Value):0.##}";
-        reading.Text = $"{slider.Name}\n{value}";
-        reading.Modulate = dial.Colour;
-        reading.Show();
-        icon.Hide();
+        float left = ((OrganelleDial)controls[0].Range).Highlight;
+        float right = controls.Count == 1 ? left : ((OrganelleDial)controls[1].Range).Highlight;
+        icon.SetInstanceShaderParameter(Activity, new Vector2(left, right));
     }
 }

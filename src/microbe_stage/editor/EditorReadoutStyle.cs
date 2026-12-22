@@ -7,6 +7,8 @@ using Godot;
 /// </summary>
 internal sealed class EditorReadoutStyle : IDisposable
 {
+    public static readonly Color UnusedCapacity = new("405e71");
+
     private readonly EditorProjection projection;
 
 #pragma warning disable CA2213 // Owned by the editor scene
@@ -264,6 +266,30 @@ internal sealed class EditorReadoutStyle : IDisposable
         right.MoveChild(systems.Capacity, 0);
         systems.Capacity.Initialize(editor, panels[0], panels[1], glass, surface);
         projection = new EditorProjection(editor, panels, cardStack);
+    }
+
+    // Keep linear progress so reversing direction mid-fade picks up from the current brightness.
+    public static float AdvanceRingHighlight(float progress, float target, double delta)
+    {
+        float step = (float)delta / 0.16f;
+        return Math.Clamp(target, progress - step, progress + step);
+    }
+
+    public static void DrawRingTrack(CanvasItem canvas, Vector2 centre, float radius)
+    {
+        canvas.DrawArc(centre, radius, 0, MathF.Tau, 96, new Color("071c2a"), 8, true);
+        canvas.DrawArc(centre, radius + 7, 0, MathF.Tau, 96, new Color("85cffc44"), 1, true);
+    }
+
+    public static void DrawRingSegment(CanvasItem canvas, Vector2 centre, float radius, float start, float end,
+        Color tint, float highlight)
+    {
+        tint = tint.Lightened(0.35f * highlight);
+
+        if (Settings.Instance.GUILightEffectsEnabled)
+            canvas.DrawArc(centre, radius, start, end, 64, tint with { A = 0.16f }, 10, true);
+
+        canvas.DrawArc(centre, radius, start, end, 64, tint, 5.5f + 2.5f * highlight, true);
     }
 
     public void Dispose()
