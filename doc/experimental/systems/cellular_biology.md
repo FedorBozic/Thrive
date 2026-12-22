@@ -120,6 +120,31 @@ curvature 80. Both sets use epipelagic daylight and dark vents.
 `WaterOpticsTests` checks the expression slider, restoration and changes to the cell's shape.
 All 44 biological snapshots matched the membrane pigmentation build in the four worlds above.
 
+### Rhodopsin patches
+
+**After `757f62ce22`.** [CellAppearance](../../../src/microbe_stage/CellAppearance.cs) uses the
+expressed surface demand of all rhodopsin pumps divided by the cell's membrane capacity. If
+the surface is overbooked, each system gets its proportional share of the total demand,
+including the basal membrane and transport sites. The pump pigment comes from the pathway.
+Purple thylakoids alone produce sheets without patches.
+
+The [membrane shader](../../../shaders/Membrane.gdshader) places the patches on the resting
+surface so they move with the cell. Higher expression expands and joins patches. The pattern
+approximates the area fraction, with stronger colour at the rim and translucent patches across
+the upper surface. Fine detail fades with distance, leaving the existing membrane mixture.
+
+The Godot 4.8 captures in `reports/lab/rhodopsin/` use epipelagic daylight and dark vents.
+At relative volume 2.5 and nutrient transport share 10%, pumps at 1×, 2× and 4× expression
+take 15%, 30% and 61% of the spherical membrane. Rods with elongation −40 have more surface
+at the same volume. The same pumps take 13%, 27% and 54% alongside 2× green thylakoids.
+The `pigments-` captures hold volume at 2 and compare 2× green, red and purple thylakoids
+with and without 2× rhodopsin.
+
+`PhotosynthesisTests` covers demand, dilution with surface area, competing systems and overbooking.
+`WaterOpticsTests` checks the editor preview and restoration in both views. All 44 biological
+snapshots matched the thylakoid build in the same four seeded worlds. How well do the two
+purple structures remain distinguishable at the normal swimming distance?
+
 ## Organelle acquisition
 
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**

@@ -281,8 +281,8 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void DeserializedHashIsConsistent()
     {
-        const ulong desiredHash = 2559890235019909178;
-        const ulong wantedHexesHash = 8642611412957322928;
+        const ulong desiredHash = 7275722774112646372;
+        const ulong wantedHexesHash = 3498936827662873198;
 
         AssertThat(desiredHash).IsNotEqual(wantedHexesHash);
 
@@ -316,8 +316,8 @@ public class MicrobeSpeciesTests
     [TestCase]
     public void SpecificSpeciesHashIsConsistent()
     {
-        const ulong desiredHash1 = 2559890235019909178;
-        const ulong desiredHash2 = 117740191803912691;
+        const ulong desiredHash1 = 7275722774112646372;
+        const ulong desiredHash2 = 5106041698596445485;
 
         var memoryStream = new MemoryStream();
         var writer = new SArchiveMemoryWriter(memoryStream, archiveManager);

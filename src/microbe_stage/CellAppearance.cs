@@ -8,7 +8,8 @@ using Godot;
 ///   supplies the single species colour used in the UI. These visual weights have no effect on metabolism.
 /// </summary>
 internal readonly record struct CellAppearance(Color Colour, float Packing, Color MembraneColour,
-    float MembraneCoverage, Color ThylakoidColour = default, float ThylakoidPacking = 0)
+    float MembraneCoverage, Color ThylakoidColour = default, float ThylakoidPacking = 0,
+    Color RhodopsinColour = default, float RhodopsinCoverage = 0)
 {
     private static readonly Color ClearCytoplasm = new(0.68f, 0.86f, 1.0f);
 
@@ -20,6 +21,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         Mixture interior = default;
         Mixture surface = default;
         Mixture thylakoids = default;
+        Mixture pumps = default;
         double solvent = 0;
         double basalSurface = 0;
         for (int i = 0; i < organelles.Count; ++i)
@@ -55,9 +57,15 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
             interior.Add(colour, amount);
             surface.Add(colour, area);
 
-            // The internal sheets carry only their own photosynthetic pigments.
+            // Identify pumps by pathway because thylakoids can also carry purple pigment.
             if (morphology.HasValue && organelle.Definition.InternalName == "chromatophore")
+            {
                 thylakoids.Add(colour, amount);
+            }
+            else if (organelle.Definition.Innovation == PhototrophicPathway.Pump)
+            {
+                pumps.Add(colour, area);
+            }
         }
 
         // Treat the basal cytoplasm as clear. Saturate at the capacity limit, even if overbooked.
@@ -73,8 +81,11 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         float load = BacterialPhysiology.CalculateMembraneLoad(shape, (float)(basalSurface + surface.Amount),
             out float transportArea);
         float sheets = thylakoids.Amount <= 0 ? 0 : (float)(thylakoids.Amount / capacity);
-        return new CellAppearance(body, packing, surface.Colour(basalSurface + transportArea), Math.Min(1, load),
-            thylakoids.Colour(0), sheets);
+        double clearSurface = basalSurface + transportArea;
+        float coverage = Math.Min(1, load);
+        float patches = pumps.Amount <= 0 ? 0 : (float)(coverage * pumps.Amount / (surface.Amount + clearSurface));
+        return new CellAppearance(body, packing, surface.Colour(clearSurface), coverage,
+            thylakoids.Colour(0), sheets, pumps.Colour(0), patches);
     }
 
     public CellAppearance WithHueVariation(uint sample)
@@ -84,6 +95,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
             Colour = CellPropertiesHelpers.VariedColour(Colour, sample),
             MembraneColour = CellPropertiesHelpers.VariedColour(MembraneColour, sample),
             ThylakoidColour = CellPropertiesHelpers.VariedColour(ThylakoidColour, sample),
+            RhodopsinColour = CellPropertiesHelpers.VariedColour(RhodopsinColour, sample),
         };
     }
 

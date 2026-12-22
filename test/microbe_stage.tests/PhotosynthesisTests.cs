@@ -140,11 +140,15 @@ public class PhotosynthesisTests
         AssertThat(mixed.Colour.IsEqualApprox(body)).IsTrue();
         AssertThat(mixed.MembraneColour.IsEqualApprox(film)).IsTrue();
         AssertThat(mixed.MembraneCoverage).IsEqualApprox(0.48f, 0.00001f);
+        AssertThat(mixed.RhodopsinCoverage).IsEqualApprox(0.28f, 0.00001f);
+        AssertThat(mixed.RhodopsinColour.IsEqualApprox(purple)).IsTrue();
         AssertThat(mixed.Packing).IsEqualApprox(0.42f / 0.80f, 0.00001f);
 
         var rod = cell.Morphology with { Elongation = 90 };
         var stretched = CellAppearance.Calculate(layout, rod);
         AssertThat(stretched.MembraneCoverage).IsLess(mixed.MembraneCoverage);
+        float pumpArea = 0.28f * cell.Morphology.SurfaceArea / rod.SurfaceArea;
+        AssertThat(stretched.RhodopsinCoverage).IsEqualApprox(pumpArea, 0.00001f);
         AssertThat(stretched.MembraneColour).IsEqual(mixed.MembraneColour);
         AssertThat(stretched.Packing).IsEqual(mixed.Packing);
         var moreSites = rod with { TransportChange = 10, OrganicShare = 5 };
@@ -153,6 +157,7 @@ public class PhotosynthesisTests
         AssertThat(uptake.MembraneCoverage).IsEqualApprox(budget.MembraneLoad, 0.00001f);
         AssertThat(uptake.MembraneCoverage).IsGreater(stretched.MembraneCoverage);
         AssertThat(uptake.Colour).IsEqual(mixed.Colour);
+        AssertThat(uptake.RhodopsinCoverage).IsEqualApprox(pumpArea, 0.00001f);
 
         var extra = new PlacedOrganelle(layout[2].Definition, new Hex(0, 2), 0, null) { IsDuplicate = true };
         AssertThat(CellAppearance.Calculate([layout[2], layout[0], extra, layout[1]], cell.Morphology) == mixed)
@@ -184,6 +189,28 @@ public class PhotosynthesisTests
         AssertThat(rod.ThylakoidColour.IsEqualApprox(pigment)).IsTrue();
     }
 
+    [TestCase]
+    public void RhodopsinPatchesFollowPumpDemandIndependentlyOfPurpleSheets()
+    {
+        var anchor = SimulationCacheTestFixtures.CreateOrganelle("cytoplasm", default);
+        var pump = SimulationCacheTestFixtures.CreateOrganelle("rhodopsin", new Hex(1, 0));
+        var purple = SimulationCacheTestFixtures.CreateOrganelle("chromatophore", new Hex(-1, 0), "pigmentPurple");
+        var shape = new MorphologySettings(0, 0, 0, 200);
+        AssertThat(CellAppearance.Calculate([anchor, purple], shape).RhodopsinCoverage).IsEqual(0.0f);
+        AssertThat(CellAppearance.Calculate([anchor, pump], null).RhodopsinCoverage).IsEqual(0.0f);
+
+        var layout = new[] { anchor, pump, purple };
+        var inherited = CellAppearance.Calculate(layout, shape);
+        var preview = CellAppearance.Calculate(layout, shape, pump, 4);
+        AssertThat(preview.RhodopsinCoverage).IsEqualApprox(4 * inherited.RhodopsinCoverage, 0.00001f);
+        AssertThat(preview.ThylakoidPacking).IsEqual(inherited.ThylakoidPacking);
+        AssertThat(preview.ThylakoidColour).IsEqual(inherited.ThylakoidColour);
+
+        pump.ModifiableUpgrades = new OrganelleUpgrades();
+        pump.ModifiableUpgrades.SetSlider(pump.Definition.ExpressionSlider!, 31);
+        AssertThat(CellAppearance.Calculate(layout, shape) == preview).IsTrue();
+    }
+
     [TestCase(10, 1)]
     [TestCase(1, 10)]
     public void PigmentRatiosSurviveOverbooking(int thylakoids, int pumps)
@@ -202,6 +229,9 @@ public class PhotosynthesisTests
         AssertThat(appearance.Colour.IsEqualApprox(Mix(0.16f, 0.12f, 0.05f))).IsTrue();
         AssertThat(appearance.MembraneColour.IsEqualApprox(Mix(0.35f, 0.28f, 0.035f))).IsTrue();
 
+        float pumpShare = 0.28f * pumps / (0.35f * thylakoids + 0.28f * pumps + 0.14f);
+        AssertThat(appearance.RhodopsinCoverage).IsEqualApprox(pumpShare, 0.00001f);
+        AssertThat(appearance.RhodopsinColour.IsEqualApprox(Photosynthesis.SystemColour(purple))).IsTrue();
         float sheetShare = 0.16f * thylakoids / (0.16f * thylakoids + 0.12f * pumps);
         AssertThat(appearance.ThylakoidPacking).IsEqualApprox(sheetShare, 0.00001f);
         AssertThat(appearance.ThylakoidColour.IsEqualApprox(Photosynthesis.SystemColour(green))).IsTrue();

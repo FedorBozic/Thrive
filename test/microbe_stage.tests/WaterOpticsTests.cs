@@ -325,10 +325,11 @@ public class WaterOpticsTests
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
-    [TestCase("acetogenesis", 0.375f, 0.06f, 0.0f)]
-    [TestCase("chromatophore", 0.20f, 0.35f, 0.20f)]
+    [TestCase("acetogenesis", 0.375f, 0.06f, 0.0f, 0.0f)]
+    [TestCase("chromatophore", 0.20f, 0.35f, 0.20f, 0.0f)]
+    [TestCase("rhodopsin", 0.15f, 0.28f, 0.0f, 0.28f)]
     public async Task EditorCellPreviewsExpressionInBothViewsAndRestoresTheInheritedMixture(string system,
-        float packing, float surface, float sheets)
+        float packing, float surface, float sheets, float patches)
     {
         var tree = (SceneTree)Engine.GetMainLoop();
         var root = new Node3D();
@@ -361,6 +362,8 @@ public class WaterOpticsTests
                 AssertThat(material.GetShaderParameter("compactCytoplasm").AsSingle()).IsEqualApprox(packing, 0.00001f);
                 var inherited = material.GetShaderParameter("thylakoids").AsColor();
                 AssertThat(inherited.A).IsEqualApprox(sheets, 0.00001f);
+                var pumps = material.GetShaderParameter("rhodopsin").AsColor();
+                AssertThat(pumps.A).IsEqualApprox(patches, 0.00001f);
                 var film = material.GetShaderParameter("membranePigment").AsColor();
                 AssertThat(film.A).IsEqualApprox(0.14f + surface, 0.00001f);
                 preview.PreviewExpression(systems, cell.Morphology, systems[1], 2);
@@ -369,10 +372,20 @@ public class WaterOpticsTests
                 AssertThat(compact).IsEqualApprox(2 * packing, 0.00001f);
                 var expanded = material.GetShaderParameter("thylakoids").AsColor();
                 AssertThat(expanded.A).IsEqualApprox(2 * sheets, 0.00001f);
+                var morePumps = material.GetShaderParameter("rhodopsin").AsColor();
+                AssertThat(morePumps.A).IsEqualApprox(2 * patches, 0.00001f);
                 AssertThat(material.GetShaderParameter("tint").AsColor()).IsNotEqual(resting);
                 var stronger = material.GetShaderParameter("membranePigment").AsColor();
                 AssertThat(stronger.A).IsEqualApprox(0.14f + 2 * surface, 0.00001f);
-                AssertThat(stronger.B).IsLess(film.B);
+
+                if (patches > 0)
+                {
+                    AssertThat(stronger.G).IsLess(film.G);
+                }
+                else
+                {
+                    AssertThat(stronger.B).IsLess(film.B);
+                }
 
                 preview.PreviewExpression(systems, cell.Morphology, null, 1);
                 preview.ProcessIfVisible(0.05, wireframe);
@@ -380,6 +393,7 @@ public class WaterOpticsTests
                 AssertThat(material.GetShaderParameter("restingTint").AsColor()).IsEqual(resting);
                 AssertThat(material.GetShaderParameter("membranePigment").AsColor()).IsEqual(film);
                 AssertThat(material.GetShaderParameter("thylakoids").AsColor()).IsEqual(inherited);
+                AssertThat(material.GetShaderParameter("rhodopsin").AsColor()).IsEqual(pumps);
                 AssertThat(systems[1].Upgrades).IsNull();
             }
 

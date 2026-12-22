@@ -26,6 +26,9 @@ uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 // A zero alpha keeps the common body tint for cells without a bacterial surface budget.
 uniform vec4 membranePigment : source_color = vec4(0.0);
 
+// Pump pigment and the fraction of the entire membrane occupied by rhodopsin.
+uniform vec4 rhodopsin : source_color = vec4(0.0);
+
 // Keep a reference for damage and signalling flashes across both pigment layers.
 uniform vec4 restingTint : source_color = vec4(1.0);
 
@@ -37,6 +40,9 @@ global uniform float microbeFluorescence;
 #include "res://shaders/Cytoplasm.gdshaderinc"
 
 #include "res://shaders/Filament.gdshaderinc"
+
+// UV2 carries the other two coordinates of the resting surface.
+varying float restHeight;
 
 // Rest coordinates keep the lips and the opening together on moving, articulated cells.
 vec2 woundCoordinates(vec2 p, float width) {
@@ -51,6 +57,7 @@ float pressurePulse(float t) {
 
 void vertex(){
     vec2 restPosition = VERTEX.xz;
+    restHeight = VERTEX.y;
     float t = dissolveValue;
     float width = length(ruptureSite.zw);
     if (width > 0.0 && t > 0.0) {
@@ -136,6 +143,37 @@ float granules(vec2 position, float footprint)
     float body = 1.0f - smoothstep(size - blur, size + blur, distanceToCentre);
     float glint = 1.0f - smoothstep(0.0f, size + blur, length(offset + size * vec2(0.3f, -0.3f)));
     return (body * 0.32f + glint) * smoothstep(0.35f, 0.77f, random.z);
+}
+
+// Anchor the patches in the unbent membrane, including its curved sides. Thresholding the same
+// field at every expression level lets existing patches spread and merge as more pumps are added.
+vec3 rhodopsinPatches(vec3 rest)
+{
+    float phase = cytoplasmPhase;
+    vec2 local = rest.xz + rest.y * vec2(0.37, -0.61);
+    float pixel = length(fwidth(rest));
+    // At a distance the membrane already carries the area-weighted mixture.
+    if (pixel >= 0.30)
+        return vec3(0.0);
+
+    float detail = 1.0 - smoothstep(0.035, 0.14, pixel);
+    float grain = textureLod(dissolveTexture, local * 0.84, 0.0).r;
+    float noise = textureLod(dissolveTexture, local * 0.14 + phase, 0.0).r;
+    vec3 p = rest + 0.096 * sin(rest.zxy * 4.52 + phase);
+    vec3 waves = sin(vec3(dot(p, vec3(7.3, 3.6, 1.1)), dot(p, vec3(-2.5, 4.9, 6.9)),
+        dot(p, vec3(1.7, -6.3, 5.8))) + phase);
+    float field = waves.x + waves.y + waves.z + 0.68 * sin(dot(p, vec3(9.4, 5.4, -8.1)) - phase);
+    field += 1.55 * (noise - 0.5) + 0.63 * (grain - 0.5) * detail;
+
+    // Approximate the cumulative distribution so coverage grows in proportion to occupied area.
+    float rank = smoothstep(-2.92, 2.92, field);
+    float aa = max(0.034, 1.55 * pixel);
+    float mask = smoothstep(-aa, aa, rhodopsin.a - rank);
+    float border = 1.0 - smoothstep(0.0, 0.075 + aa, abs(rank - rhodopsin.a));
+    float flecks = granules(11.5 * local + phase, 11.5 * pixel);
+    float density = 0.74 + 0.42 * grain - 0.31 * rank;
+    float visibility = 1.0 - smoothstep(0.10, 0.30, pixel);
+    return visibility * vec3(mask * density, border * detail, mask * detail * (grain * grain * 0.78 + flecks));
 }
 
 void fragment(){
@@ -362,6 +400,26 @@ void fragment(){
                 + mix(pigment, vec3(1.0), 0.41) * 0.42 * sheets.y;
         }
         ALPHA += (1.0 - ALPHA) * min(1.0, 0.76 * sheets.x + 0.81 * sheets.y + 0.46 * sheets.z);
+    }
+
+    // The longer light path at the edge brings out surface patches. Keep the chromosome
+    // and the internal sheets visible through the upper face of the cell.
+    if (rhodopsin.a > 0.0) {
+        vec3 patches = rhodopsinPatches(vec3(UV2.x / -0.07, restHeight, UV2.y / -0.07));
+        float grazing = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+        float side = smoothstep(0.4, 0.82, radius + 0.28 * grazing);
+        patches *= (0.26 + 0.74 * side) * (1.0 - flash);
+        vec3 pigment = rhodopsin.rgb;
+        if (wireframeMode) {
+            pigment = mix(wireframeTint(pigment), pigment, 0.59);
+            EMISSION = mix(EMISSION, pigment * 0.67, 0.76 * patches.x);
+        } else {
+            ALBEDO = mix(ALBEDO, pigment * 0.74, 0.86 * patches.x);
+            EMISSION = mix(EMISSION, pigment * 0.27, 0.74 * patches.x);
+            ROUGHNESS *= 1.0 - 0.28 * patches.x;
+        }
+        EMISSION += mix(pigment, vec3(1.0), 0.27) * (0.16 * patches.y + 0.94 * patches.z);
+        ALPHA += (1.0 - ALPHA) * min(1.0, 0.78 * patches.x + 0.45 * patches.y + 0.84 * patches.z);
     }
 
     float width = length(ruptureSite.zw);

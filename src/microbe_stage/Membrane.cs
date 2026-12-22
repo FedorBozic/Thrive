@@ -31,6 +31,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName nucleoidParameter = new("nucleoidFrame");
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
     private readonly StringName membranePigmentParameter = new("membranePigment");
+    private readonly StringName rhodopsinParameter = new("rhodopsin");
     private readonly StringName thylakoidParameter = new("thylakoids");
     private readonly StringName thylakoidFrameParameter = new("thylakoidFrame");
     private readonly StringName restingTintParameter = new("restingTint");
@@ -477,6 +478,8 @@ public partial class Membrane : MeshInstance3D
         MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, appearance.Packing);
         MembraneShaderMaterial.SetShaderParameter(membranePigmentParameter,
             new Color(appearance.MembraneColour, appearance.MembraneCoverage));
+        MembraneShaderMaterial.SetShaderParameter(rhodopsinParameter,
+            new Color(appearance.RhodopsinColour, appearance.RhodopsinCoverage));
         MembraneShaderMaterial.SetShaderParameter(thylakoidParameter,
             new Color(appearance.ThylakoidColour, appearance.ThylakoidPacking));
         MembraneShaderMaterial.SetShaderParameter(restingTintParameter, tint);
@@ -540,6 +543,7 @@ public partial class Membrane : MeshInstance3D
             nucleoidParameter.Dispose();
             compactCytoplasmParameter.Dispose();
             membranePigmentParameter.Dispose();
+            rhodopsinParameter.Dispose();
             thylakoidParameter.Dispose();
             thylakoidFrameParameter.Dispose();
             restingTintParameter.Dispose();
