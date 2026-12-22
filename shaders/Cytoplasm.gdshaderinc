@@ -8,7 +8,10 @@ uniform vec4 nucleoidFrame = vec4(0.0);
 // RGB is the pigment of the internal sheets, A their share of available cytoplasm.
 // Signed half-width (negative along X), aspect ratio, taper and bow of the resting capsule.
 uniform vec4 thylakoids : source_color = vec4(0.0);
-uniform vec4 thylakoidFrame = vec4(0.0);
+uniform vec4 bacterialFrame = vec4(0.0);
+
+// Retained elemental sulfur per cell volume, scaled for display.
+uniform float sulfurDeposit : hint_range(0.0, 1.0) = 0.0;
 
 // XY are sampling offsets in the membrane's XZ plane. Z is angular lag in radians.
 uniform vec3 cytoplasmMotion = vec3(0.0);
@@ -60,12 +63,12 @@ vec2 currentOffset(vec2 p, float time, out float freeSpace, out vec2 inertia)
 // Return the pigmented band, the two illuminated faces and the shadow underneath.
 vec3 thylakoidSheets(vec2 rest, float pixel)
 {
-    float size = abs(thylakoidFrame.x);
-    vec2 p = (thylakoidFrame.x < 0.0 ? vec2(rest.x, -rest.y) : rest.yx) / size;
-    float aspect = thylakoidFrame.y;
+    float size = abs(bacterialFrame.x);
+    vec2 p = (bacterialFrame.x < 0.0 ? vec2(rest.x, -rest.y) : rest.yx) / size;
+    float aspect = bacterialFrame.y;
     float along = p.x / aspect;
     float pole = min(1.0, along * along);
-    p.y = (p.y - thylakoidFrame.w * (pole - 0.35)) / (1.0 - thylakoidFrame.z * pole);
+    p.y = (p.y - bacterialFrame.w * (pole - 0.35)) / (1.0 - bacterialFrame.z * pole);
     float distanceToAxis = length(vec2(max(0.0, abs(p.x) - (aspect - 1.0)), p.y));
     if (distanceToAxis < 0.15 || distanceToAxis > 0.91)
         return vec3(0.0);
@@ -98,6 +101,83 @@ vec3 thylakoidSheets(vec2 rest, float pixel)
     float shade = 1.0 - smoothstep(0.18, 0.49, abs(d - 0.025));
     float glint = (0.74 + 0.24 * sin(6.0 * angle + layer + phase)) * (1.0 + 0.88 * grain);
     return fade * vec3(band * (0.85 + 0.29 * grain), lip * glint, shade);
+}
+
+// Compare projected spheres by distance in radii. Shade only the nearest surface.
+void sulfurGrain(vec2 offset, float size, float onset, inout vec4 nearest)
+{
+    if (sulfurDeposit <= onset)
+        return;
+
+    size *= pow((sulfurDeposit - onset) / (1.0 - onset), 1.0 / 3.0);
+    float d2 = dot(offset, offset) / (size * size);
+    if (d2 < nearest.w)
+        nearest = vec4(offset, size, d2);
+}
+
+// Bend each pocket's anchor with the capsule but keep the inclusions round.
+vec2 sulfurAnchor(vec2 centre)
+{
+    float along = centre.x / bacterialFrame.y;
+    float pole = along * along;
+    centre.y = centre.y * (1.0 - bacterialFrame.z * pole) + bacterialFrame.w * (pole - 0.35);
+    return bacterialFrame.x < 0.0 ? vec2(centre.x, -centre.y) : centre.yx;
+}
+
+void sulfurPocket(vec2 p, float size, float angle, float onset, inout vec4 nearest)
+{
+    if (sulfurDeposit <= onset || dot(p, p) > 0.33 * size * size)
+        return;
+
+    // A large inclusion with smaller neighbours. The second pocket forms later and stays sparser.
+    vec2 axis = size * vec2(cos(angle), sin(angle));
+    vec2 side = vec2(-axis.y, axis.x);
+    float spread = 1.0 + 0.17 * sin(3.0 * angle);
+    sulfurGrain(p, 0.165 * size, onset, nearest);
+    sulfurGrain(p - 0.259 * axis - 0.052 * side, 0.115 * size, onset + 0.09, nearest);
+    sulfurGrain(p - 0.129 * axis + 0.19 * side * spread, 0.074 * size, onset + 0.28, nearest);
+    sulfurGrain(p + 0.145 * axis + 0.216 * side, 0.103 * size, onset + 0.46, nearest);
+    sulfurGrain(p - 0.342 * axis - 0.227 * side * spread, 0.066 * size, onset + 0.55, nearest);
+    sulfurGrain(p - 0.046 * axis + 0.354 * side, 0.079 * size, onset + 0.76, nearest);
+    sulfurGrain(p + 0.221 * axis - 0.086 * side * spread, 0.062 * size, onset + 0.86, nearest);
+}
+
+// Leave broad gaps between the main deposit, a smaller pocket and isolated grains.
+vec3 sulfurGranules(vec2 rest, float pixel, out vec2 lensOffset)
+{
+    lensOffset = vec2(0.0);
+    float width = abs(bacterialFrame.x);
+    float phase = cytoplasmPhase;
+    vec2 drift = 0.019 * sin(vec2(0.58, 0.42) * TIME + vec2(phase, -phase));
+    vec2 p = (rest + 0.23 * cytoplasmMotion.xy) / width + drift;
+    vec2 axis = vec2(cos(phase), sin(phase));
+    vec2 side = vec2(-axis.y, axis.x);
+    float span = bacterialFrame.y - 1.0;
+    float size = 1.0 + 0.39 * min(1.0, span);
+    vec2 primary = 0.46 * axis + vec2(0.71 * span * sign(axis.x), 0.0);
+    vec2 secondary = -0.77 * primary + 0.29 * side;
+    vec4 nearest = vec4(0.0, 0.0, 0.0, 2.0);
+    sulfurPocket(p - sulfurAnchor(primary), size, phase * 2.3, 0.0, nearest);
+    sulfurPocket(p - sulfurAnchor(secondary), size * 0.76, -phase * 3.7, 0.32, nearest);
+    sulfurGrain(p - sulfurAnchor(-0.59 * side + 0.14 * axis), 0.088 * size, 0.18, nearest);
+    sulfurGrain(p - sulfurAnchor(0.61 * side + 0.31 * primary), 0.062 * size, 0.68, nearest);
+    if (nearest.z == 0.0)
+        return vec3(0.0);
+
+    vec2 q = nearest.xy / nearest.z;
+    float aa = pixel / (nearest.z * width);
+    float d = sqrt(nearest.w);
+    float body = 1.0 - smoothstep(0.93 - 0.55 * aa, 1.0 + 0.55 * aa, d);
+    float rim = 1.0 - smoothstep(0.0, 0.17 + aa, abs(d - 0.81));
+    float glint = 1.0 - smoothstep(0.04, 0.32 + aa, length(q + vec2(0.32, 0.42)));
+    float focus = 1.0 - smoothstep(0.0, 0.48 + aa, length(q - vec2(0.25, 0.42)));
+    float shadow = 1.0 - smoothstep(0.80, 1.21, length(q - vec2(0.05, 0.08)));
+    float light = body * (1.12 * glint + 0.44 * focus + 0.26 * rim);
+    light *= 0.64 + 0.49 * smoothstep(0.04, 0.18, nearest.z);
+    float fade = 1.0 - smoothstep(0.36, 1.1, aa);
+    // Magnify cytoplasmic detail seen through each granule, tapering to zero at the rim.
+    lensOffset = -0.46 * nearest.xy * width * fade * (1.0 - smoothstep(0.48, 0.98, d));
+    return vec3(body, light, shadow) * fade;
 }
 
 // Overlapping turns of chromosomal DNA, with softer strands behind the focal plane.

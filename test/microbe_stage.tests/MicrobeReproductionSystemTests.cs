@@ -62,6 +62,24 @@ public class MicrobeReproductionSystemTests
         AssertEukaryoticRuntimeState(offspringMicrobe);
     }
 
+    [TestCase]
+    public void DivisionSplitsSolidSulfurEquallyEvenAboveVisualSaturation()
+    {
+        using var simulation = new TestWorldSimulation();
+        var environment = new DummyMicrobeSpawnEnvironment();
+        var species = CreateBacterialSpecies(SimulationParameters.Instance);
+        var parent = SpawnAIMicrobe(simulation, environment, species);
+        var bag = parent.Get<CompoundStorage>().Compounds;
+        bag.ElementalSulfurAttomoles = 825;
+
+        parent.Get<CellProperties>().Divide(ref parent.Get<OrganelleContainer>(), parent, species, simulation,
+            environment, new DummySpawnSystem(), null);
+        simulation.ProcessAll(SimulationStep);
+        var daughter = FindOffspring(simulation, parent);
+        Assertions.AssertThat(bag.ElementalSulfurAttomoles).IsEqual(412.5);
+        Assertions.AssertThat(daughter.Get<CompoundStorage>().Compounds.ElementalSulfurAttomoles).IsEqual(412.5);
+    }
+
     [TestCase(3, false)]
     [TestCase(7, true)]
     [TestCase(8, false)]

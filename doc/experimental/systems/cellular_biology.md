@@ -145,6 +145,30 @@ with and without 2× rhodopsin.
 snapshots matched the thylakoid build in the same four seeded worlds. How well do the two
 purple structures remain distinguishable at the normal swimming distance?
 
+### Sulfur granules
+
+**After `ba35754d8`.** A fresh sulfide phototroph has its inherited pigment. Pale yellow
+granules appear as it [retains elemental sulfur](metabolism.md#elemental-sulfur).
+[MicrobeShaderSystem](../../../src/microbe_stage/systems/MicrobeShaderSystem.cs) reads the
+amount on each living cell. At 300 amol of S atoms per reference cell volume the visual effect
+saturates. This is a display choice, roughly one full reference sulfide buffer. The full
+amount remains available for partitioning at division.
+
+The [cytoplasm shader](../../../shaders/Cytoplasm.gdshaderinc) places an off-centre pocket,
+a smaller pocket that appears later and a few isolated grains in the bacterial rest shape.
+Each grain grows from its own onset and magnifies the detail beneath it. Bending the pocket
+anchors with the cell keeps the grains round. The pattern can vary between individuals.
+
+The Godot 4.8 captures in `reports/lab/sulfur-granules/` compare reference-volume spheres
+and rods with elongation −40, all with 2× sulfide phototrophy. The columns use 0, 75 and 300
+amol of sulfur produced by the live reaction under controlled light and donor supply.
+The same six cells appear in daylight and dark vent wireframe mode.
+
+`ProcessSpeedTests` checks deposition against sulfide withdrawal. `MicrobeSavingTests`,
+`MicrobeReproductionSystemTests` and `WaterOpticsTests` cover older saves, partitioning
+and dilution with cell volume. All 44 biological snapshots in the four seeded worlds above
+matched the rhodopsin build.
+
 ## Organelle acquisition
 
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**

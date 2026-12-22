@@ -25,6 +25,11 @@ public sealed class ReactionStoichiometry
     /// </summary>
     public double ResidualCarbon { get; init; }
 
+    /// <summary>
+    ///   Retain the sulfur from consumed sulfide as solid inclusions inside the cell.
+    /// </summary>
+    public bool DepositsElementalSulfur { get; init; }
+
     public void Check(string name)
     {
         if (!double.IsFinite(TurnoverAttomolesPerSecond) || TurnoverAttomolesPerSecond <= 0 ||
@@ -35,6 +40,13 @@ public sealed class ReactionStoichiometry
 
         CheckSide(name, Inputs);
         CheckSide(name, Outputs);
+
+        if (DepositsElementalSulfur &&
+            (!Inputs.ContainsKey(Compound.Hydrogensulfide) || Outputs.ContainsKey(Compound.Hydrogensulfide)))
+        {
+            throw new InvalidRegistryDataException(name, nameof(ReactionStoichiometry),
+                "Elemental sulfur deposition requires a sulfide input and no sulfide output");
+        }
 
         double carbonBalance = Carbon(Inputs) - Carbon(Outputs) - ResidualCarbon;
         double nitrogenBalance = Nitrogen(Inputs) - Nitrogen(Outputs);
@@ -68,6 +80,7 @@ public sealed class ReactionStoichiometry
             Inputs = Inputs,
             Outputs = products,
             ResidualCarbon = Math.Abs(residual) < 1e-10 ? 0 : residual,
+            DepositsElementalSulfur = DepositsElementalSulfur,
         };
         result.Check(name);
         return result;

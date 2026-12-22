@@ -232,6 +232,19 @@ void fragment(){
     // Mix base normals with detail normals in some proportion (0.0 - 1.0)
     adjustedNormals = normalize(mix(NORMAL, adjustedNormals, clamp(0.3f * wigglyNess, 0.0f, 0.2f)));
 
+    vec3 sulfur = vec3(0.0);
+    vec2 interiorPosition = cellPosition;
+    if (sulfurDeposit > 0.0 && bacterialFrame.x != 0.0 && cytoplasmStrength > 0.0) {
+        vec2 rest = UV2 / -0.07;
+        vec2 lensOffset;
+        sulfur = sulfurGranules(rest, length(fwidth(rest)), lensOffset);
+        float visible = (1.0 - smoothstep(0.53, 0.74, radius)) * (1.0 - flash) * min(1.0, 1.5 * cytoplasmStrength);
+        if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0)
+            visible *= 1.0 - smoothstep(0.10, 0.43, dissolveValue);
+        sulfur *= visible;
+        interiorPosition += lensOffset * visible;
+    }
+
     ALBEDO = final.rgb;
     METALLIC = 0.0f;
     if (wireframeMode) {
@@ -258,16 +271,16 @@ void fragment(){
             float time = TIME + cytoplasmPhase;
             float freeSpace;
             vec2 inertia;
-            vec2 flow = currentOffset(cellPosition, time, freeSpace, inertia);
+            vec2 flow = currentOffset(interiorPosition, time, freeSpace, inertia);
             if (dot(nucleoidFrame.zw, nucleoidFrame.zw) > 0.0) {
-                vec3 dna = nucleoid(cellPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
+                vec3 dna = nucleoid(interiorPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
                 threads = detail * (0.91 * dna.x + 0.042 * dna.z);
             }
-            vec2 local = cellPosition + flow + inertia + cytoplasmPhase;
+            vec2 local = interiorPosition + flow + inertia + cytoplasmPhase;
             float points = granules(local * 3.5 + time * vec2(0.07, -0.11), pixel * 3.5);
             signal += detail * freeSpace * (0.12 + 0.88 * packing) * (1.71 * points + 0.08 * dissolveTex.r);
             if (packing > 0.0) {
-                vec2 body = cellPosition + cytoplasmPhase * vec2(2.71, -1.49) + 0.36 * flow + 0.44 * inertia;
+                vec2 body = interiorPosition + cytoplasmPhase * vec2(2.71, -1.49) + 0.36 * flow + 0.44 * inertia;
                 vec3 content = packedInterior(body, pixel, radius, vec3(1.0), packing);
                 signal += detail * packing * mix(0.25, 1.0, freeSpace) * (0.08 + 0.68 * content.g);
             }
@@ -327,9 +340,9 @@ void fragment(){
             float time = TIME + cytoplasmPhase;
             float freeSpace;
             vec2 inertia;
-            vec2 flow = currentOffset(cellPosition, time, freeSpace, inertia);
+            vec2 flow = currentOffset(interiorPosition, time, freeSpace, inertia);
             inertia *= 1.0 - 0.58 * smoothstep(0.36, 0.82, radius);
-            vec2 local = cellPosition + cytoplasmPhase * vec2(2.71, -1.49);
+            vec2 local = interiorPosition + cytoplasmPhase * vec2(2.71, -1.49);
             // Leave a narrow clear zone between the packed material and the reflective edge.
             if (packing > 0.0) {
                 float amount = packing * mix(0.30, 1.0, freeSpace);
@@ -342,7 +355,7 @@ void fragment(){
 
             if (visibility > 0.0) {
                 if (dot(nucleoidFrame.zw, nucleoidFrame.zw) > 0.0) {
-                    vec3 dna = nucleoid(cellPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
+                    vec3 dna = nucleoid(interiorPosition + 0.32 * flow + 0.23 * inertia, pixel, time);
                     float strength = visibility * (0.61 + 0.39 * freeSpace);
                     vec3 thread = mix(vec3(0.57, 0.85, 1.0), sqrt(bodyTint), 0.33);
                     ALBEDO *= 1.0 - strength * (0.64 * dna.y + 0.36 * dna.z);
@@ -384,7 +397,7 @@ void fragment(){
     }
 
     // Anchor sheets to the flexing envelope, independent of cytoplasmic drift.
-    if (thylakoids.a > 0.0 && thylakoidFrame.x != 0.0 && cytoplasmStrength > 0.0) {
+    if (thylakoids.a > 0.0 && bacterialFrame.x != 0.0 && cytoplasmStrength > 0.0) {
         vec2 rest = UV2 / -0.07;
         vec3 sheets = thylakoidSheets(rest, length(fwidth(rest)));
         sheets *= (1.0 - smoothstep(0.59, 0.79, radius)) * (1.0 - flash) * min(1.0, 1.5 * cytoplasmStrength);
@@ -400,6 +413,16 @@ void fragment(){
                 + mix(pigment, vec3(1.0), 0.41) * 0.42 * sheets.y;
         }
         ALPHA += (1.0 - ALPHA) * min(1.0, 0.76 * sheets.x + 0.81 * sheets.y + 0.46 * sheets.z);
+    }
+
+    if (sulfur.z > 0.0 || sulfur.x > 0.0) {
+        vec3 amber = vec3(1.0, 0.76, 0.12);
+        vec3 cream = vec3(1.0, 0.97, 0.61);
+        if (!wireframeMode)
+            ALBEDO = mix(ALBEDO * (1.0 - 0.83 * sulfur.z), amber * 0.68, 0.65 * sulfur.x);
+        EMISSION = EMISSION * (1.0 - 0.82 * sulfur.z) + amber * (wireframeMode ? 0.27 : 0.21) * sulfur.x
+            + cream * (wireframeMode ? 1.31 : 0.93) * sulfur.y;
+        ALPHA += (1.0 - ALPHA) * min(1.0, 0.77 * sulfur.x + 0.55 * sulfur.y + 0.38 * sulfur.z);
     }
 
     // The longer light path at the edge brings out surface patches. Keep the chromosome

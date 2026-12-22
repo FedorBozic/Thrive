@@ -20,6 +20,20 @@ and the [modifier guide](../../process_modifiers.md) for the factors applied to 
    [measured account](../../../src/microbe_stage/CompoundFlowAccount.cs). A theoretical gas exchange
    does not prove an atmospheric flux. See the [lab reference](../../evolution_lab.md#cell-chemistry-and-physical-units).
 
+## Elemental sulfur
+
+`bacterial_sulfidePhototrophy` consumes 12 sulfide equivalents and fixes six carbons per
+glucose. Its `DepositsElementalSulfur` flag tells [ProcessSystem](../../../src/microbe_stage/systems/ProcessSystem.cs)
+to retain one amol of S atoms per amol of sulfide actually withdrawn, after light, carbon,
+substrate and output capacity limit turnover. Expression affects the rate through the usual
+process calculation. Incoming sulfide stays in the surface buffer until used.
+
+[CompoundBag](../../../src/microbe_stage/CompoundBag.cs) stores this solid separately from
+exchangeable compounds. Cells retain it in the dark and split it equally at division.
+Version 1 bags load with zero sulfur. The [granules](cellular_biology.md#sulfur-granules)
+provide a visual record without changing energy, protein budgets or Auto-Evo. The dark
+chemosynthesis reactions still have unresolved products and receive no deposition flag.
+
 ## Acetogenesis slider experiment
 
 **Expanded after `9075f7d4f`.** Both [organelle sliders](../../process_modifiers.md#organelle-sliders)

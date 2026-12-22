@@ -537,6 +537,7 @@
     "Outputs": {},
     "Stoichiometry": {
       "TurnoverAttomolesPerSecond": 4.114285714285714,
+      "DepositsElementalSulfur": true,
       "Inputs": {
         "carbondioxide": 6,
         "hydrogensulfide": 12

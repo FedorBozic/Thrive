@@ -19,6 +19,7 @@ using World = Arch.Core.World;
 /// </remarks>
 [ReadsComponent(typeof(EntityMaterial))]
 [ReadsComponent(typeof(CellProperties))]
+[ReadsComponent(typeof(CompoundStorage))]
 [ReadsComponent(typeof(OrganelleContainer))]
 [RuntimeCost(8)]
 [RunsOnFrame]
@@ -44,10 +45,22 @@ public partial class MicrobeShaderSystem : BaseSystem<World, float>
     private void Update([Data] in float delta, ref MicrobeShaderParameters shaderParameters,
         ref EntityMaterial entityMaterial, in Entity entity)
     {
+        // Deposits can change on a simulation tick without starting an animation or rebuilding the mesh.
+        Membrane? membrane = null;
+        if (entity.Has<CellProperties>())
+        {
+            ref readonly var cell = ref entity.Get<CellProperties>();
+            membrane = cell.CreatedMembrane;
+            if (membrane != null && entity.Has<CompoundStorage>())
+            {
+                var bag = entity.Get<CompoundStorage>().Compounds;
+                membrane.SetSulfurDeposit(cell.IsBacteria ? bag.ElementalSulfurAttomoles : 0, cell.Morphology);
+            }
+        }
+
         if (shaderParameters.ParametersApplied && !shaderParameters.PlayAnimations)
             return;
 
-        var membrane = entity.Has<CellProperties>() ? entity.Get<CellProperties>().CreatedMembrane : null;
         if (shaderParameters.PlayAnimations)
         {
             if (shaderParameters.DissolveAnimationSpeed != 0)

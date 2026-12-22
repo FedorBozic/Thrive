@@ -31,9 +31,10 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName nucleoidParameter = new("nucleoidFrame");
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
     private readonly StringName membranePigmentParameter = new("membranePigment");
+    private readonly StringName sulfurParameter = new("sulfurDeposit");
     private readonly StringName rhodopsinParameter = new("rhodopsin");
     private readonly StringName thylakoidParameter = new("thylakoids");
-    private readonly StringName thylakoidFrameParameter = new("thylakoidFrame");
+    private readonly StringName bacterialFrameParameter = new("bacterialFrame");
     private readonly StringName restingTintParameter = new("restingTint");
     private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
@@ -64,6 +65,7 @@ public partial class Membrane : MeshInstance3D
     private Vector2 ruptureSite;
     private Vector2 ruptureNormal;
     private CytoplasmSpill? spill;
+    private float sulfurDeposit;
     private float healthFraction = 1.0f;
     private float wigglyNess = 1.0f;
     private float sizeWigglyNessDampeningFactor = 0.22f;
@@ -466,6 +468,21 @@ public partial class Membrane : MeshInstance3D
         return default;
     }
 
+    internal void SetSulfurDeposit(double attomoles, MorphologySettings morphology)
+    {
+        if (attomoles <= 0 && sulfurDeposit == 0)
+            return;
+
+        // Optical saturation only. The cell retains the full amount for division and saving.
+        const double saturationPerVolume = 300;
+        float load = (float)Math.Clamp(attomoles / (saturationPerVolume * morphology.RelativeVolume), 0, 1);
+        if (load == sulfurDeposit)
+            return;
+
+        sulfurDeposit = load;
+        MembraneShaderMaterial!.SetShaderParameter(sulfurParameter, load);
+    }
+
     internal void SetAppearance(in CellAppearance appearance, ref ColourAnimation animation)
     {
         var tint = MembraneTintFromSpeciesColour(appearance.Colour);
@@ -543,9 +560,10 @@ public partial class Membrane : MeshInstance3D
             nucleoidParameter.Dispose();
             compactCytoplasmParameter.Dispose();
             membranePigmentParameter.Dispose();
+            sulfurParameter.Dispose();
             rhodopsinParameter.Dispose();
             thylakoidParameter.Dispose();
-            thylakoidFrameParameter.Dispose();
+            bacterialFrameParameter.Dispose();
             restingTintParameter.Dispose();
             cytoplasmMotionParameter.Dispose();
         }
@@ -708,7 +726,7 @@ public partial class Membrane : MeshInstance3D
 
         // The DNA follows the long axis in the unbent membrane. A zero axis disables it for eukaryotes.
         var nucleoid = Vector4.Zero;
-        var thylakoidFrame = Vector4.Zero;
+        var bacterialFrame = Vector4.Zero;
         if (membraneData.IsBacteria)
         {
             var centre = membraneData.AverageVertex;
@@ -719,13 +737,13 @@ public partial class Membrane : MeshInstance3D
             // Match BacterialMorphology.Generate in the rest pose. The sign selects the long axis.
             var morphology = membraneData.Morphology;
             float width = morphology.HalfWidth;
-            thylakoidFrame = new Vector4(morphology.Elongation < 0 ? -width : width, morphology.AspectRatio,
+            bacterialFrame = new Vector4(morphology.Elongation < 0 ? -width : width, morphology.AspectRatio,
                 morphology.Taper * BacterialMorphology.TaperPerStep,
                 morphology.Curvature * BacterialMorphology.BowPerStep);
         }
 
         MembraneShaderMaterial!.SetShaderParameter(nucleoidParameter, nucleoid);
-        MembraneShaderMaterial.SetShaderParameter(thylakoidFrameParameter, thylakoidFrame);
+        MembraneShaderMaterial.SetShaderParameter(bacterialFrameParameter, bacterialFrame);
 
         engulfAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         engulfAnimationMeshInstance.MaterialOverride = EngulfShaderMaterial;

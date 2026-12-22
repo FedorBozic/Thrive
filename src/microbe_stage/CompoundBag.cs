@@ -10,7 +10,7 @@ using SharedBase.Archive;
 /// </summary>
 public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, float>>, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     // This is not saved as this is re-set by the process system very quickly
     private readonly HashSet<Compound> usefulCompounds = new();
@@ -66,13 +66,22 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.CompoundBag;
     public bool CanBeReferencedInArchive => false;
 
+    /// <summary>
+    ///   Retained elemental sulfur in amol of S atoms. Kept outside the exchangeable compound
+    ///   dictionary so colony sharing, venting and metabolism cannot use the solid as sulfide.
+    /// </summary>
+    internal double ElementalSulfurAttomoles { get; set; }
+
     public static CompoundBag ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         if (version is > SERIALIZATION_VERSION or <= 0)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         return new CompoundBag(reader.ReadObject<Dictionary<Compound, float>>(),
-            reader.ReadObjectOrNull<Dictionary<Compound, float>>(), reader.ReadFloat());
+            reader.ReadObjectOrNull<Dictionary<Compound, float>>(), reader.ReadFloat())
+        {
+            ElementalSulfurAttomoles = version >= 2 ? reader.ReadDouble() : 0,
+        };
     }
 
     public void WriteToArchive(ISArchiveWriter writer)
@@ -89,6 +98,7 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
         }
 
         writer.Write(NominalCapacity);
+        writer.Write(ElementalSulfurAttomoles);
     }
 
     /// <summary>
@@ -251,6 +261,7 @@ public class CompoundBag : ICompoundStorage, IEnumerable<KeyValuePair<Compound, 
 
     public void ClearCompounds()
     {
+        ElementalSulfurAttomoles = 0;
         Compounds.Clear();
     }
 

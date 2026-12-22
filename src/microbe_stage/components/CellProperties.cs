@@ -361,6 +361,10 @@ public static class CellPropertiesHelpers
         // Must copy the useful compounds, otherwise the bag will reject all of the compounds
         copyEntityCompounds.CopyUsefulFrom(originalCompounds);
 
+        // Solid inclusions divide with the cytoplasm, outside the exchangeable compound dictionary.
+        originalCompounds.ElementalSulfurAttomoles *= 0.5;
+        copyEntityCompounds.ElementalSulfurAttomoles = originalCompounds.ElementalSulfurAttomoles;
+
         // If the process system hasn't run yet on the original cell (for example when it was just spawned), nothing
         // is marked useful yet. In that case the compounds are added ignoring usefulness as otherwise the copy would
         // get none of the compounds (and the process system will soon set the useful compounds for the copy).

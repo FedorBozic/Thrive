@@ -35,6 +35,47 @@ public class ProcessSpeedTests
         AssertThat(made / used).IsEqualApprox(yieldPerInput, yieldPerInput * 0.0001);
     }
 
+    [TestCase]
+    public void SulfurGranulesTrackOnlySulfideConsumedByPhototrophy()
+    {
+        var process = SimulationParameters.Instance.GetBioProcess("bacterial_sulfidePhototrophy");
+        var active = new TweakedProcess(process, 2);
+        var bag = new CompoundBag(100);
+        var light = CreateBiome(process);
+        var dark = CreateBiome(process, 0);
+        const Compound donor = Compound.Hydrogensulfide;
+        const float initial = 0.1f;
+        bag.Compounds[donor] = initial;
+
+        RunProcesses([active], bag, dark, 1, 1);
+        AssertThat(bag.ElementalSulfurAttomoles).IsEqual(0.0);
+        RunProcesses([active], bag, light, 1, 0.5f);
+        double retained = bag.ElementalSulfurAttomoles;
+        float remaining = bag.GetCompoundAmount(donor);
+        var calibration = SimulationParameters.GetCompound(donor).Physical;
+        AssertThat(retained).IsGreater(0.0);
+        AssertThat(retained).IsEqualApprox(calibration.ToAttomoles(initial - remaining), 0.0001);
+
+        RunProcesses([active], bag, dark, 1, 1);
+        AssertThat(bag.ElementalSulfurAttomoles).IsEqual(retained);
+        bag.Compounds[Compound.Glucose] = bag.NominalCapacity;
+        RunProcesses([active], bag, light, 1, 1);
+        AssertThat(bag.ElementalSulfurAttomoles).IsEqual(retained);
+
+        bag.Compounds[Compound.Glucose] = 0;
+        var chemo = SimulationParameters.Instance.GetBioProcess("bacterial_ChemoSynthesis");
+        RunProcesses([new TweakedProcess(chemo, 1)], bag, CreateBiome(chemo), 1, 1);
+        AssertThat(bag.GetCompoundAmount(donor)).IsLess(remaining);
+        AssertThat(bag.ElementalSulfurAttomoles).IsEqual(retained);
+
+        // Supply half of the measured demand for the same illuminated interval.
+        float limited = (initial - remaining) * 0.5f;
+        bag.Compounds[donor] = limited;
+        RunProcesses([active], bag, light, 1, 0.5f);
+        AssertClose(bag.GetCompoundAmount(donor), 0);
+        AssertThat(bag.ElementalSulfurAttomoles).IsEqualApprox(retained + calibration.ToAttomoles(limited), 0.0001);
+    }
+
     [TestCase("bacterial_rhodopsin")]
     [TestCase("bacterial_sulfidePhototrophy")]
     [TestCase("bacterial_photoferrotrophy")]

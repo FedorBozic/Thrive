@@ -1789,9 +1789,14 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             var inputRemoved = entry.Value * totalModifier;
 
-            // This should always succeed (due to the earlier check), so it is always assumed here that this
-            // succeeded. Caveat: see: BioProcesses.ATPProductionSpeedModifier
-            bag.TakeCompound(inputCompound, inputRemoved, processData.InternalName);
+            // The earlier checks normally guarantee the requested amount, except for the ATP speed override.
+            // Only the sulfide actually withdrawn by the depositing reaction can form solid sulfur.
+            float taken = bag.TakeCompound(inputCompound, inputRemoved, processData.InternalName);
+            if (inputCompound == Compound.Hydrogensulfide && taken > 0 &&
+                processData.Stoichiometry?.DepositsElementalSulfur == true)
+            {
+                bag.ElementalSulfurAttomoles += entry.Key.Physical.ToAttomoles(taken);
+            }
         }
 
         // Add outputs

@@ -406,12 +406,50 @@ public class WaterOpticsTests
                 await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             }
 
-            var frame = material.GetShaderParameter("thylakoidFrame").AsVector4();
+            var frame = material.GetShaderParameter("bacterialFrame").AsVector4();
             AssertThat(frame.IsEqualApprox(new Vector4(-rod.HalfWidth, rod.AspectRatio, 0.12f, -0.325f))).IsTrue();
         }
         finally
         {
             root.Free();
+        }
+    }
+
+    [TestCase]
+    public void SulfurGranulesRespondToAmountAndCellVolumeWithoutAnAnimation()
+    {
+        using var world = ThriveWorld.Create();
+        using var shaders = new MicrobeShaderSystem(world);
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/Membrane.tscn");
+        var membrane = scene.Instantiate<Membrane>();
+        try
+        {
+            var material = membrane.MembraneShaderMaterial!;
+            var bag = new CompoundBag(1);
+            var entity = world.Create(new CellProperties { CreatedMembrane = membrane, IsBacteria = true },
+                new CompoundStorage { Compounds = bag }, new EntityMaterial { Materials = [material] },
+                new MicrobeShaderParameters { ParametersApplied = true });
+
+            float DisplayedAmount()
+            {
+                shaders.Update(0.05f);
+                return material.GetShaderParameter("sulfurDeposit").AsSingle();
+            }
+
+            AssertThat(DisplayedAmount()).IsEqual(0.0f);
+            bag.ElementalSulfurAttomoles = 150;
+            AssertThat(DisplayedAmount()).IsEqual(0.5f);
+            entity.Get<CellProperties>().Morphology = new MorphologySettings(-40, 0, 0, 100);
+            AssertThat(DisplayedAmount()).IsEqual(0.25f);
+            bag.ElementalSulfurAttomoles = 1000;
+            AssertThat(DisplayedAmount()).IsEqual(1.0f);
+            AssertThat(bag.ElementalSulfurAttomoles).IsEqual(1000.0);
+            bag.ClearCompounds();
+            AssertThat(DisplayedAmount()).IsEqual(0.0f);
+        }
+        finally
+        {
+            membrane.Free();
         }
     }
 

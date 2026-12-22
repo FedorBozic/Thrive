@@ -15,6 +15,37 @@ using static GdUnit4.Assertions;
 public class MicrobeSavingTests
 {
     [TestCase]
+    public void SolidSulfurSurvivesSavingAndOlderBagsStartEmpty()
+    {
+        var bag = new CompoundBag(2) { ElementalSulfurAttomoles = 871.25 };
+        bag.Compounds[Compound.Hydrogensulfide] = 0.03f;
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(bag);
+
+        // Version 1 ended with nominal capacity.
+        writer.WriteObject(bag.Compounds);
+        ((ISArchiveWriter)writer).WriteNullObject();
+        writer.Write(bag.NominalCapacity);
+        manager.OnFinishWrite(writer);
+
+        using var reader = new SArchiveMemoryReader(data, manager);
+        data.Position = 0;
+        manager.OnStartNewRead(reader);
+        var loaded = reader.ReadObjectOrNull<CompoundBag>()!;
+        var legacy = CompoundBag.ReadFromArchive(reader, 1, 0);
+        manager.OnFinishRead(reader);
+
+        AssertThat(loaded.ElementalSulfurAttomoles).IsEqual(bag.ElementalSulfurAttomoles);
+        AssertThat(legacy.ElementalSulfurAttomoles).IsEqual(0.0);
+        AssertThat(legacy.GetCompoundAmount(Compound.Hydrogensulfide)).IsEqual(0.03f);
+        AssertThat(loaded.TakeCompound(Compound.Hydrogensulfide, 1)).IsEqual(0.03f);
+        AssertThat(loaded.ElementalSulfurAttomoles).IsEqual(bag.ElementalSulfurAttomoles);
+    }
+
+    [TestCase]
     public void OnlyDevelopedPathwaysRemainUnlockedAfterSaving()
     {
         var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });

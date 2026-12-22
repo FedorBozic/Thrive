@@ -15,6 +15,7 @@ The quickest way to find a double conversion is to follow one cell and one compo
 | Reaction speed | `ProcessSystem`, effective per gameplay second | The rate includes expression where the system defines a slider. Keep the system, cell, environmental and inventory factors separate. |
 | Molecular exchange | Selected recipe ratio × turnover in amol/s × effective speed | The inspector and lab use `ReactionStoichiometry`. Include slider-dependent residual carbon. Use the recipe even when gas pressure is a separate speed constraint. |
 | Stored amount | `CompoundBag` and the compound's specific limit | Convert an amount once with `CompoundCalibration`. Use `BacterialStorageProfile` for the pool, reserve or surface buffer. |
+| Retained sulfur | `CompoundBag.ElementalSulfurAttomoles` in amol of S atoms | Convert sulfide withdrawn by [sulfide phototrophy](systems/metabolism.md#elemental-sulfur) once. Save and divide the full amount. Only the display divides by relative volume and saturates. |
 | Measured transfer | Accepted amount in `CompoundFlowAccount` over the sampled duration | Net change comes from successive inventories. Losses, unmet requests and production headroom have separate meanings. |
 | Environment | Marine stock, dissolved hydrogen, gas fraction, heat, light or a cloud channel | Respect the quantity type. Only calibrated molecular equivalents have an amol conversion. |
 
