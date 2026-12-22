@@ -159,7 +159,7 @@ public sealed class CellEditorPreview : IDisposable
 
         // The budget rings also preview the requested investment without changing the inherited layout.
         var appearance = CellAppearance.Calculate(systems, morphology, preview, level);
-        membrane.SetAppearance(appearance.Colour, appearance.Packing, ref previewMicrobe.Get<ColourAnimation>());
+        membrane.SetAppearance(appearance, ref previewMicrobe.Get<ColourAnimation>());
     }
 
     public void ApplyMembrane(MembraneType membrane)

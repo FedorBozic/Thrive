@@ -30,6 +30,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName filamentBendParameter = new("filamentBend");
     private readonly StringName nucleoidParameter = new("nucleoidFrame");
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
+    private readonly StringName membranePigmentParameter = new("membranePigment");
     private readonly StringName restingTintParameter = new("restingTint");
     private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
@@ -462,16 +463,18 @@ public partial class Membrane : MeshInstance3D
         return default;
     }
 
-    internal void SetAppearance(Color colour, float packing, ref ColourAnimation animation)
+    internal void SetAppearance(in CellAppearance appearance, ref ColourAnimation animation)
     {
-        var tint = MembraneTintFromSpeciesColour(colour);
+        var tint = MembraneTintFromSpeciesColour(appearance.Colour);
         if (animation.DefaultColour != tint)
         {
             animation.DefaultColour = tint;
             animation.UpdateAnimationForNewDefaultColour();
         }
 
-        MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, packing);
+        MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, appearance.Packing);
+        MembraneShaderMaterial.SetShaderParameter(membranePigmentParameter,
+            new Color(appearance.MembraneColour, appearance.MembraneCoverage));
         MembraneShaderMaterial.SetShaderParameter(restingTintParameter, tint);
     }
 
@@ -532,6 +535,7 @@ public partial class Membrane : MeshInstance3D
             filamentBendParameter.Dispose();
             nucleoidParameter.Dispose();
             compactCytoplasmParameter.Dispose();
+            membranePigmentParameter.Dispose();
             restingTintParameter.Dispose();
             cytoplasmMotionParameter.Dispose();
         }

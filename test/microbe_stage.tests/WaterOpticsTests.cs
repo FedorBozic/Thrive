@@ -357,15 +357,21 @@ public class WaterOpticsTests
                 AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsEqual(wireframe);
                 AssertThat(material.GetShaderParameter("organelleMapScale").AsSingle()).IsEqual(0.0f);
                 AssertThat(material.GetShaderParameter("compactCytoplasm").AsSingle()).IsEqualApprox(0.375f, 0.00001f);
+                var film = material.GetShaderParameter("membranePigment").AsColor();
+                AssertThat(film.A).IsEqualApprox(0.20f, 0.00001f);
                 preview.PreviewExpression(systems, cell.Morphology, systems[1], 2);
                 preview.ProcessIfVisible(0.05, wireframe);
                 AssertThat(material.GetShaderParameter("compactCytoplasm").AsSingle()).IsEqualApprox(0.75f, 0.00001f);
                 AssertThat(material.GetShaderParameter("tint").AsColor()).IsNotEqual(resting);
+                var stronger = material.GetShaderParameter("membranePigment").AsColor();
+                AssertThat(stronger.A).IsEqualApprox(0.26f, 0.00001f);
+                AssertThat(stronger.B).IsLess(film.B);
 
                 preview.PreviewExpression(systems, cell.Morphology, null, 1);
                 preview.ProcessIfVisible(0.05, wireframe);
                 AssertThat(material.GetShaderParameter("tint").AsColor()).IsEqual(resting);
                 AssertThat(material.GetShaderParameter("restingTint").AsColor()).IsEqual(resting);
+                AssertThat(material.GetShaderParameter("membranePigment").AsColor()).IsEqual(film);
                 AssertThat(systems[1].Upgrades).IsNull();
             }
         }

@@ -114,9 +114,76 @@ public class PhotosynthesisTests
         AssertThat(CellAppearance.Calculate(layout, cell.Morphology) == preview).IsTrue();
         AssertThat(cell.Morphology.RelativeVolume).IsEqual(1.0f);
         cell.Morphology = new MorphologySettings(0, 0, 0, 100);
-        AssertThat(CellAppearance.Calculate(layout, cell.Morphology) == starter).IsTrue();
+        var larger = CellAppearance.Calculate(layout, cell.Morphology);
+        AssertThat(larger.Colour).IsEqual(starter.Colour);
+        AssertThat(larger.Packing).IsEqual(starter.Packing);
+        AssertThat(larger.MembraneCoverage).IsEqualApprox(cell.Physiology.MembraneLoad, 0.00001f);
+        AssertThat(larger.MembraneCoverage).IsGreater(starter.MembraneCoverage);
         cell.Morphology = new MorphologySettings(0, 0, 0, -65);
         AssertThat(CellAppearance.Calculate(layout, cell.Morphology).Packing).IsEqual(1.0f);
+    }
+
+    [TestCase]
+    public void EachCompartmentUsesItsOwnInvestmentAndCapacity()
+    {
+        var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Test", "single", "cytoplasm", "acetogenesis",
+            "rhodopsin");
+        var layout = cell.Organelles.Organelles;
+        var clear = CellAppearance.Calculate([layout[0]], cell.Morphology);
+        var amber = layout[1].Definition.IconTint;
+        var purple = Photosynthesis.SystemColour(layout[2]);
+        var mixed = CellAppearance.Calculate(layout, cell.Morphology);
+
+        // The anchor and uptake sites give a quarter-strength blue background.
+        var body = (clear.Colour * 0.05f + amber * 0.30f + purple * 0.12f) / 0.47f;
+        var film = (clear.Colour * 0.035f + amber * 0.06f + purple * 0.28f) / 0.375f;
+        AssertThat(mixed.Colour.IsEqualApprox(body)).IsTrue();
+        AssertThat(mixed.MembraneColour.IsEqualApprox(film)).IsTrue();
+        AssertThat(mixed.MembraneCoverage).IsEqualApprox(0.48f, 0.00001f);
+        AssertThat(mixed.Packing).IsEqualApprox(0.42f / 0.80f, 0.00001f);
+
+        var rod = cell.Morphology with { Elongation = 90 };
+        var stretched = CellAppearance.Calculate(layout, rod);
+        AssertThat(stretched.MembraneCoverage).IsLess(mixed.MembraneCoverage);
+        AssertThat(stretched.MembraneColour).IsEqual(mixed.MembraneColour);
+        AssertThat(stretched.Packing).IsEqual(mixed.Packing);
+        var moreSites = rod with { TransportChange = 10, OrganicShare = 5 };
+        var uptake = CellAppearance.Calculate(layout, moreSites);
+        var budget = BacterialPhysiology.Calculate(layout, moreSites);
+        AssertThat(uptake.MembraneCoverage).IsEqualApprox(budget.MembraneLoad, 0.00001f);
+        AssertThat(uptake.MembraneCoverage).IsGreater(stretched.MembraneCoverage);
+        AssertThat(uptake.Colour).IsEqual(mixed.Colour);
+
+        var extra = new PlacedOrganelle(layout[2].Definition, new Hex(0, 2), 0, null) { IsDuplicate = true };
+        AssertThat(CellAppearance.Calculate([layout[2], layout[0], extra, layout[1]], cell.Morphology) == mixed)
+            .IsTrue();
+    }
+
+    [TestCase(10, 1)]
+    [TestCase(1, 10)]
+    public void PigmentRatiosSurviveOverbooking(int thylakoids, int pumps)
+    {
+        var anchor = SimulationCacheTestFixtures.CreateOrganelle("cytoplasm", default);
+        var green = SimulationCacheTestFixtures.CreateOrganelle("chromatophore", new Hex(1, 0));
+        var purple = SimulationCacheTestFixtures.CreateOrganelle("rhodopsin", new Hex(0, 1));
+        var shape = default(MorphologySettings);
+        var clear = CellAppearance.Calculate([anchor], shape).Colour;
+        var layout = new List<OrganelleTemplate> { anchor };
+        layout.AddRange(Enumerable.Repeat(green, thylakoids));
+        layout.AddRange(Enumerable.Repeat(purple, pumps));
+        var appearance = CellAppearance.Calculate(layout, shape);
+        AssertThat(appearance.MembraneCoverage).IsEqual(1.0f);
+        AssertThat(appearance.Packing).IsEqual(1.0f);
+        AssertThat(appearance.Colour.IsEqualApprox(Mix(0.16f, 0.12f, 0.05f))).IsTrue();
+        AssertThat(appearance.MembraneColour.IsEqualApprox(Mix(0.35f, 0.28f, 0.035f))).IsTrue();
+
+        Color Mix(float greenCost, float purpleCost, float background)
+        {
+            float a = thylakoids * greenCost;
+            float b = pumps * purpleCost;
+            return (Photosynthesis.SystemColour(green) * a + Photosynthesis.SystemColour(purple) * b +
+                clear * background) / (a + b + background);
+        }
     }
 
     [TestCase]

@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using Components;
 using Godot;
 
 /// <summary>
-///   Resting colour and cloud cover of the inherited cell. These visual weights have no effect on
-///   metabolism. Cytoplasm itself is a weakly tinted solvent, even at a large cell volume.
+///   Resting colours and coverage of the interior and membrane. The cytoplasmic mixture also
+///   supplies the single species colour used in the UI. These visual weights have no effect on metabolism.
 /// </summary>
-internal readonly record struct CellAppearance(Color Colour, float Packing)
+internal readonly record struct CellAppearance(Color Colour, float Packing, Color MembraneColour,
+    float MembraneCoverage)
 {
     private static readonly Color ClearCytoplasm = new(0.68f, 0.86f, 1.0f);
 
@@ -15,12 +17,10 @@ internal readonly record struct CellAppearance(Color Colour, float Packing)
     {
         float volume = morphology?.RelativeVolume ?? 1;
 
-        // Accumulate before rounding to a display colour so inventory order doesn't affect the visual hash.
+        Mixture interior = default;
+        Mixture surface = default;
         double solvent = 0;
-        double contents = 0;
-        double red = 0;
-        double green = 0;
-        double blue = 0;
+        double basalSurface = 0;
         for (int i = 0; i < organelles.Count; ++i)
         {
             var organelle = organelles[i];
@@ -29,32 +29,80 @@ internal readonly record struct CellAppearance(Color Colour, float Packing)
 
             // Use the same demand as the editor rings. Nucleated cells have placed structures
             // instead of a bacterial volume budget, so weight those by their expressed area.
-            float amount = morphology.HasValue ?
-                BacterialPhysiology.SystemDemand(organelle, volume, preview, previewLevel).Interior :
-                organelle.Definition.HexCount *
-                BacterialExpression.Investment(organelle.Definition, organelle.Upgrades);
+            float amount;
+            float area = 0;
+            if (morphology.HasValue)
+            {
+                var demand = BacterialPhysiology.SystemDemand(organelle, volume, preview, previewLevel);
+                amount = demand.Interior;
+                area = demand.Surface;
+            }
+            else
+            {
+                amount = organelle.Definition.HexCount *
+                    BacterialExpression.Investment(organelle.Definition, organelle.Upgrades);
+            }
 
             if (organelle.Definition.InternalName == "cytoplasm")
             {
                 solvent += amount;
+                basalSurface += area;
                 continue;
             }
 
             var colour = Photosynthesis.SystemColour(organelle);
+            interior.Add(colour, amount);
+            surface.Add(colour, area);
+        }
+
+        // Treat the basal cytoplasm as clear. Saturate at the capacity limit, even if overbooked.
+        double available = morphology.HasValue ? volume - solvent : interior.Amount + solvent;
+        float packing = interior.Amount <= 0 ? 0 : (float)(interior.Amount / Math.Max(interior.Amount, available));
+        var body = interior.Colour(solvent);
+        if (morphology is not { } shape)
+            return new CellAppearance(body, packing, body, 0);
+
+        // Transport sites occupy the film but have no assigned pigment. Their contribution is pale
+        // like the basal membrane. Overbooking caps coverage without changing relative pigment shares.
+        float load = BacterialPhysiology.CalculateMembraneLoad(shape, (float)(basalSurface + surface.Amount),
+            out float transportArea);
+        return new CellAppearance(body, packing, surface.Colour(basalSurface + transportArea), Math.Min(1, load));
+    }
+
+    public CellAppearance WithHueVariation(uint sample)
+    {
+        return this with
+        {
+            Colour = CellPropertiesHelpers.VariedColour(Colour, sample),
+            MembraneColour = CellPropertiesHelpers.VariedColour(MembraneColour, sample),
+        };
+    }
+
+    // Accumulate before rounding so inventory order doesn't affect the visual hash.
+    private struct Mixture
+    {
+        private double red;
+        private double green;
+        private double blue;
+
+        public double Amount { get; private set; }
+
+        public void Add(Color colour, float amount)
+        {
             red += colour.R * amount;
             green += colour.G * amount;
             blue += colour.B * amount;
-            contents += amount;
+            Amount += amount;
         }
 
-        if (contents <= 0)
-            return new CellAppearance(ClearCytoplasm, 0);
+        public readonly Color Colour(double clear)
+        {
+            if (Amount <= 0)
+                return ClearCytoplasm;
 
-        // Treat the basal cytoplasm as clear. Saturate at the capacity limit, even if overbooked.
-        double available = morphology.HasValue ? volume - solvent : contents + solvent;
-        float packing = available > 0 ? (float)Math.Min(1, contents / available) : 1;
-        var mixture = new Color((float)(red / contents), (float)(green / contents), (float)(blue / contents));
-        float tint = (float)(contents / (contents + 0.25 * solvent));
-        return new CellAppearance(ClearCytoplasm.Lerp(mixture, tint), packing);
+            var mixture = new Color((float)(red / Amount), (float)(green / Amount), (float)(blue / Amount));
+            float tint = (float)(Amount / (Amount + 0.25 * clear));
+            return ClearCytoplasm.Lerp(mixture, tint);
+        }
     }
 }

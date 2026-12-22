@@ -22,7 +22,11 @@ uniform vec2 ruptureCenter = vec2(0.0);
 uniform float healthFraction : hint_range(0, 1) = 0.5f;
 uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
-// Keep a reference for damage and signalling flashes in Wireframe Mode.
+// RGB is the surface mixture. Alpha is occupied membrane area, capped at full coverage.
+// A zero alpha keeps the common body tint for cells without a bacterial surface budget.
+uniform vec4 membranePigment : source_color = vec4(0.0);
+
+// Keep a reference for damage and signalling flashes across both pigment layers.
 uniform vec4 restingTint : source_color = vec4(1.0);
 
 uniform bool opticalSurface = true;
@@ -160,8 +164,15 @@ void fragment(){
     vec4 albedo = texture(albedoTexture, pigmentUV);
     vec4 damaged = texture(damagedTexture, pigmentUV);
     vec3 bodyTint = tint.rgb;
+    float coverage = membranePigment.a;
+    float flash = smoothstep(0.01, 0.39, distance(bodyTint, restingTint.rgb));
+    // The edge presents a longer optical path through the membrane. Pigment builds inward
+    // as more sites are occupied, leaving the cytoplasmic clusters on their own colour.
+    float filmWeight = smoothstep(0.65 - 0.13 * coverage, 0.92 - 0.10 * coverage, radius);
+    filmWeight *= (coverage > 0.0 ? 1.0 : 0.0) * (1.0 - flash);
+    vec3 surfaceTint = mix(bodyTint, membranePigment.rgb, filmWeight);
     vec4 final = ((albedo * healthFraction) +
-        (damaged * (1.0f - healthFraction))) * vec4(bodyTint, tint.a);
+        (damaged * (1.0f - healthFraction))) * vec4(surfaceTint, tint.a);
 
     vec4 dissolveTex = texture(dissolveTexture, UV);
 
@@ -196,10 +207,12 @@ void fragment(){
         float halo = smoothstep(0.47, 1.0, radius);
         vec3 colour = wireframeTint(bodyTint);
         float packing = compactCytoplasm * (0.56 + 0.44 * healthFraction);
-        float flash = smoothstep(0.01, 0.39, distance(tint.rgb, restingTint.rgb));
-        colour = mix(colour, tint.rgb, flash);
+        vec3 membrane = mix(wireframeTint(membranePigment.rgb), membranePigment.rgb, 0.42);
+        colour = mix(colour, membrane, filmWeight);
+        colour = mix(colour, bodyTint, flash);
         float grain = 0.81 + 0.19 * scaledNormal2.x;
         float signal = (0.012 + 0.19 * halo * halo + 0.45 * inner + 1.82 * edge) * grain;
+        signal += coverage * filmWeight * (0.34 + 0.18 * scaledNormal2.y);
         float pixel = length(fwidth(cellPosition));
         float detail = (1.0 - smoothstep(0.14, 0.34, pixel)) * (1.0 - smoothstep(0.66, 0.89, radius));
         float threads = 0.0;
@@ -266,7 +279,10 @@ void fragment(){
             visibility *= remaining;
             packing *= remaining;
         }
-        EMISSION += packing * scatter * smoothstep(0.63, 0.83, radius) * (0.48 + 0.16 * grain);
+        float edgeDensity = coverage > 0.0 ? coverage : packing;
+        EMISSION += edgeDensity * mix(scatter, surfaceTint, 0.74 * filmWeight)
+            * smoothstep(0.63, 0.83, radius) * (0.48 + 0.16 * grain);
+        ALPHA += (1.0 - ALPHA) * coverage * filmWeight * 0.55;
         packing *= (1.0 - smoothstep(0.47, 0.67, radius - 0.065 * compactCytoplasm))
             * (1.0 - smoothstep(0.38, 0.86, grazing));
         if (visibility > 0.0 || packing > 0.0) {
@@ -351,7 +367,7 @@ void fragment(){
         float ridge = smoothstep(0.86, 1.0, sin(fold + 0.45 * normalmap2.x));
         float crease = smoothstep(0.92, 1.0, sin(fold - 0.65 + 0.36 * normalmap2.x));
         float film = 0.5 + 0.5 * sin(4.0 * p.y + 1.7 * sin(3.0 * p.x));
-        vec3 pearl = mix(vec3(0.55, 0.80, 0.87), sqrt(max(tint.rgb, vec3(0.0))), 0.36);
+        vec3 pearl = mix(vec3(0.55, 0.80, 0.87), sqrt(max(surfaceTint, vec3(0.0))), 0.36);
 
         ALBEDO = mix(ALBEDO, pearl * (0.28 + 0.38 * rim + 0.16 * ridge * film), collapse);
         ALBEDO *= 1.0 - 0.46 * (curl - lip) - 0.12 * crease * collapse;

@@ -69,6 +69,35 @@ The lab checks population history. It does not measure which sizes of scavenger 
 
 Should increasing thylakoid expression produce visible membrane sheets along the cell's contours?
 
+### Membrane pigmentation
+
+**After `1db49f16de`.** [CellAppearance](../../../src/microbe_stage/CellAppearance.cs) accumulates
+each system's tint twice using the expressed interior and surface demands from
+[BacterialPhysiology](../../../src/microbe_stage/BacterialPhysiology.cs). Copies add their individual
+investments. The cytoplasmic colour still represents the species in single-colour displays.
+The membrane uses its own mixture, with the same individual hue shift. Neither depends on current
+turnover. Nucleated cells retain their area-based mixture.
+
+The basal membrane and both kinds of transport site count towards surface occupancy. They contribute
+a weak blue background at the same quarter strength as the cytoplasm anchor. The membrane's coverage
+sets the width and intensity of the tinted edge. Both coverage and interior packing saturate at full
+capacity. Each mixture uses all the demand even above capacity so a late addition still has a share.
+
+At reference volume, one unit of acetogenesis and one of rhodopsin occupy 30% and 12% of the
+interior and 6% and 28% of the surface. Including the anchor and default transport sites gives
+62% cytoplasm and 48% membrane use. Acetogenesis contributes 71% of the two systems' interior
+pigment and rhodopsin contributes 82% of their surface pigment.
+
+The two Godot 4.8 captures in `reports/lab/membrane-pigmentation/` compare the same cells in daylight
+and dark vents. The lower row uses volume 8, elongation −15, nutrient transport share 5% and half
+display scale. Eleven systems at baseline expression fit without overbooking. Ten green thylakoids
+and one purple pump give thylakoids 93.0% of the two pigments' interior weight and 92.6% of their
+surface weight. `PhotosynthesisTests` also checks both extremes under overload. `WaterOpticsTests`
+checks expression previews and restoration of both colours. The shared membrane calculation
+preserved all 44 biological snapshots in the four worlds above against the dispersed protein build.
+
+How much of that contrast remains visible in a crowded field at maximum camera height?
+
 ## Organelle acquisition
 
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**

@@ -367,10 +367,10 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
         // Refresh from the actual layout when loading old saves or previewing a change in cell volume.
         var appearance = CellAppearance.Calculate(organelleContainer.Organelles!.Organelles,
-            cellProperties.IsBacteria ? cellProperties.Morphology : null);
-        cellProperties.Colour = CellPropertiesHelpers.VariedColour(appearance.Colour, cellProperties.AppearanceSample);
-        cellProperties.CreatedMembrane.SetAppearance(cellProperties.Colour, appearance.Packing,
-            ref entity.Get<ColourAnimation>());
+            cellProperties.IsBacteria ? cellProperties.Morphology : null)
+            .WithHueVariation(cellProperties.AppearanceSample);
+        cellProperties.Colour = appearance.Colour;
+        cellProperties.CreatedMembrane.SetAppearance(appearance, ref entity.Get<ColourAnimation>());
 
         // Keep the original models available during death so the rupture can release them into the water.
 

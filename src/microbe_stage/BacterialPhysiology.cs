@@ -27,15 +27,12 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
             proteins += demand.Enzymes;
         }
 
-        // Transporters also occupy membrane. Enzyme supply scales with expressed protein mass.
-        float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        // Enzyme supply scales with expressed protein mass.
         float metabolism = shape.MetabolismShare / 55.0f;
         float transport = shape.TransportShare / 20.0f;
         float interiorLoad = cytoplasm / volume;
 
-        // Broad organic import also requires membrane binding sites and processing proteins.
-        var sites = TransportSites(shape);
-        float surfaceLoad = (membrane + (sites.Nutrients + sites.Organics) * volume) / area;
+        float surfaceLoad = CalculateMembraneLoad(shape, membrane, out _);
         float proteinLoad = proteins / (volume * metabolism);
         float storage = 1 / Math.Max(1, interiorLoad);
         float coverage = 1 / Math.Max(1, surfaceLoad);
@@ -43,6 +40,15 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 
         return new BacterialPhysiology(interiorLoad, surfaceLoad, proteinLoad, storage,
             efficiency * MathF.Sqrt(metabolism), coverage * MathF.Sqrt(transport));
+    }
+
+    internal static float CalculateMembraneLoad(MorphologySettings shape, float systemArea, out float transportArea)
+    {
+        // Broad organic import also requires membrane binding sites and processing proteins.
+        var sites = TransportSites(shape);
+        transportArea = (sites.Nutrients + sites.Organics) * shape.RelativeVolume;
+        float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        return (systemArea + transportArea) / area;
     }
 
     internal static (float Nutrients, float Organics) TransportSites(MorphologySettings shape)
