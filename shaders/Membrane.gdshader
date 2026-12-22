@@ -344,6 +344,26 @@ void fragment(){
         ROUGHNESS = 0.5f;
         SPECULAR = 1.0f;
     }
+
+    // Anchor sheets to the flexing envelope, independent of cytoplasmic drift.
+    if (thylakoids.a > 0.0 && thylakoidFrame.x != 0.0 && cytoplasmStrength > 0.0) {
+        vec2 rest = UV2 / -0.07;
+        vec3 sheets = thylakoidSheets(rest, length(fwidth(rest)));
+        sheets *= (1.0 - smoothstep(0.59, 0.79, radius)) * (1.0 - flash) * min(1.0, 1.5 * cytoplasmStrength);
+        if (dot(ruptureSite.zw, ruptureSite.zw) > 0.0)
+            sheets *= 1.0 - smoothstep(0.10, 0.43, dissolveValue);
+        vec3 pigment = thylakoids.rgb;
+        if (wireframeMode) {
+            pigment = wireframeTint(pigment);
+            EMISSION = EMISSION * (1.0 - 0.74 * sheets.z) + pigment * (0.18 * sheets.x + 0.71 * sheets.y);
+        } else {
+            ALBEDO = mix(ALBEDO * (1.0 - 0.74 * sheets.z), pigment * 0.43, 0.74 * sheets.x);
+            EMISSION = EMISSION * (1.0 - 0.84 * sheets.z) + pigment * 0.064 * sheets.x
+                + mix(pigment, vec3(1.0), 0.41) * 0.42 * sheets.y;
+        }
+        ALPHA += (1.0 - ALPHA) * min(1.0, 0.76 * sheets.x + 0.81 * sheets.y + 0.46 * sheets.z);
+    }
+
     float width = length(ruptureSite.zw);
     if (width > 0.0) {
         float t = dissolveValue;

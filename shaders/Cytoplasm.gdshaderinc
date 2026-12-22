@@ -5,6 +5,11 @@ uniform float compactCytoplasm : hint_range(0.0, 1.0) = 0.0;
 // XY is the membrane centre, ZW the scaled long axis in rest coordinates.
 uniform vec4 nucleoidFrame = vec4(0.0);
 
+// RGB is the pigment of the internal sheets, A their share of available cytoplasm.
+// Signed half-width (negative along X), aspect ratio, taper and bow of the resting capsule.
+uniform vec4 thylakoids : source_color = vec4(0.0);
+uniform vec4 thylakoidFrame = vec4(0.0);
+
 // XY are sampling offsets in the membrane's XZ plane. Z is angular lag in radians.
 uniform vec3 cytoplasmMotion = vec3(0.0);
 varying vec2 cellPosition;
@@ -48,6 +53,51 @@ vec2 currentOffset(vec2 p, float time, out float freeSpace, out vec2 inertia)
     inertia -= gradient * dot(inertia, gradient) / (0.09 + dot(gradient, gradient));
     freeSpace = 1.0 - smoothstep(0.21, 0.74, density);
     return drift * (0.19 - 0.12 * density) + tangent * (0.36 * sin(time * 0.49 + p.y * 0.33));
+}
+
+// Unbend and untaper the capsule in the same frame as BacterialMorphology.Generate.
+// The distance to its centre line gives parallel sheets even around the ends of a rod.
+// Return the pigmented band, the two illuminated faces and the shadow underneath.
+vec3 thylakoidSheets(vec2 rest, float pixel)
+{
+    float size = abs(thylakoidFrame.x);
+    vec2 p = (thylakoidFrame.x < 0.0 ? vec2(rest.x, -rest.y) : rest.yx) / size;
+    float aspect = thylakoidFrame.y;
+    float along = p.x / aspect;
+    float pole = min(1.0, along * along);
+    p.y = (p.y - thylakoidFrame.w * (pole - 0.35)) / (1.0 - thylakoidFrame.z * pole);
+    float distanceToAxis = length(vec2(max(0.0, abs(p.x) - (aspect - 1.0)), p.y));
+    if (distanceToAxis < 0.15 || distanceToAxis > 0.91)
+        return vec3(0.0);
+
+    // Nearby sheets share the same folds. Only evaluate the nearest layer, regardless of expression.
+    float angle = atan(p.y, along);
+    float phase = cytoplasmPhase;
+    float fold = 0.019 * sin(4.0 * angle + phase) + 0.009 * sin(9.0 * angle - phase)
+        + 0.006 * sin(15.0 * angle + phase + 0.35 * sin(TIME * 0.62));
+    float spacing = 0.108;
+    float depth = (0.793 + fold - distanceToAxis) / spacing;
+    depth += 0.09 * sin(6.0 * angle - depth * 1.27 + phase);
+    float layer = floor(depth + 0.5);
+    // Up to six layers fit around the chromosome. As space fills, invest more in wrapping each one.
+    float growth = 6.0 * thylakoids.a * (2.0 - thylakoids.a);
+    if (layer < 0.0 || layer >= growth)
+        return vec3(0.0);
+
+    // New sheets grow as short arcs before wrapping around the cell. Stagger the gaps.
+    float maturity = min(1.0, growth - layer);
+    float arc = sin(3.0 * angle + phase + 0.52 * layer) + 0.41 * sin(5.0 * angle - phase + 1.35 * layer);
+    float tip = smoothstep(0.0, 0.32, arc + 1.37 * maturity + 0.87 * thylakoids.a - 1.04);
+    float aa = pixel / (spacing * size);
+    float fade = maturity * tip * (1.0 - smoothstep(0.25, 0.90, aa));
+    float grain = textureLod(dissolveTexture, 0.61 * rest + phase, 0.0).r - 0.5;
+    float d = depth - layer + 0.055 * grain;
+    float halfBand = (0.205 + 0.083 * thylakoids.a + 0.045 * sin(7.0 * angle - layer) + 0.043 * grain) * tip;
+    float band = 1.0 - smoothstep(halfBand - aa, halfBand + aa, abs(d));
+    float lip = 1.0 - smoothstep(0.0, 0.096 + aa, abs(abs(d) - halfBand));
+    float shade = 1.0 - smoothstep(0.18, 0.49, abs(d - 0.025));
+    float glint = (0.74 + 0.24 * sin(6.0 * angle + layer + phase)) * (1.0 + 0.88 * grain);
+    return fade * vec3(band * (0.85 + 0.29 * grain), lip * glint, shade);
 }
 
 // Overlapping turns of chromosomal DNA, with softer strands behind the focal plane.

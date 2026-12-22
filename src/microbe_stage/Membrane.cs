@@ -31,6 +31,8 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName nucleoidParameter = new("nucleoidFrame");
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
     private readonly StringName membranePigmentParameter = new("membranePigment");
+    private readonly StringName thylakoidParameter = new("thylakoids");
+    private readonly StringName thylakoidFrameParameter = new("thylakoidFrame");
     private readonly StringName restingTintParameter = new("restingTint");
     private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
@@ -475,6 +477,8 @@ public partial class Membrane : MeshInstance3D
         MembraneShaderMaterial!.SetShaderParameter(compactCytoplasmParameter, appearance.Packing);
         MembraneShaderMaterial.SetShaderParameter(membranePigmentParameter,
             new Color(appearance.MembraneColour, appearance.MembraneCoverage));
+        MembraneShaderMaterial.SetShaderParameter(thylakoidParameter,
+            new Color(appearance.ThylakoidColour, appearance.ThylakoidPacking));
         MembraneShaderMaterial.SetShaderParameter(restingTintParameter, tint);
     }
 
@@ -536,6 +540,8 @@ public partial class Membrane : MeshInstance3D
             nucleoidParameter.Dispose();
             compactCytoplasmParameter.Dispose();
             membranePigmentParameter.Dispose();
+            thylakoidParameter.Dispose();
+            thylakoidFrameParameter.Dispose();
             restingTintParameter.Dispose();
             cytoplasmMotionParameter.Dispose();
         }
@@ -698,15 +704,24 @@ public partial class Membrane : MeshInstance3D
 
         // The DNA follows the long axis in the unbent membrane. A zero axis disables it for eukaryotes.
         var nucleoid = Vector4.Zero;
+        var thylakoidFrame = Vector4.Zero;
         if (membraneData.IsBacteria)
         {
             var centre = membraneData.AverageVertex;
             var axis = membraneData.Hydrodynamics?.Axis ?? Vector3.Right;
             float length = Math.Clamp(radius * 0.57f, 0.7f, 3.6f);
             nucleoid = new Vector4(centre.X, centre.Y, axis.X * length, axis.Z * length);
+
+            // Match BacterialMorphology.Generate in the rest pose. The sign selects the long axis.
+            var morphology = membraneData.Morphology;
+            float width = morphology.HalfWidth;
+            thylakoidFrame = new Vector4(morphology.Elongation < 0 ? -width : width, morphology.AspectRatio,
+                morphology.Taper * BacterialMorphology.TaperPerStep,
+                morphology.Curvature * BacterialMorphology.BowPerStep);
         }
 
         MembraneShaderMaterial!.SetShaderParameter(nucleoidParameter, nucleoid);
+        MembraneShaderMaterial.SetShaderParameter(thylakoidFrameParameter, thylakoidFrame);
 
         engulfAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         engulfAnimationMeshInstance.MaterialOverride = EngulfShaderMaterial;

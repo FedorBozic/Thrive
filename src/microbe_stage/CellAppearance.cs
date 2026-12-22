@@ -8,7 +8,7 @@ using Godot;
 ///   supplies the single species colour used in the UI. These visual weights have no effect on metabolism.
 /// </summary>
 internal readonly record struct CellAppearance(Color Colour, float Packing, Color MembraneColour,
-    float MembraneCoverage)
+    float MembraneCoverage, Color ThylakoidColour = default, float ThylakoidPacking = 0)
 {
     private static readonly Color ClearCytoplasm = new(0.68f, 0.86f, 1.0f);
 
@@ -19,6 +19,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
 
         Mixture interior = default;
         Mixture surface = default;
+        Mixture thylakoids = default;
         double solvent = 0;
         double basalSurface = 0;
         for (int i = 0; i < organelles.Count; ++i)
@@ -53,11 +54,16 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
             var colour = Photosynthesis.SystemColour(organelle);
             interior.Add(colour, amount);
             surface.Add(colour, area);
+
+            // The internal sheets carry only their own photosynthetic pigments.
+            if (morphology.HasValue && organelle.Definition.InternalName == "chromatophore")
+                thylakoids.Add(colour, amount);
         }
 
         // Treat the basal cytoplasm as clear. Saturate at the capacity limit, even if overbooked.
         double available = morphology.HasValue ? volume - solvent : interior.Amount + solvent;
-        float packing = interior.Amount <= 0 ? 0 : (float)(interior.Amount / Math.Max(interior.Amount, available));
+        double capacity = Math.Max(interior.Amount, available);
+        float packing = interior.Amount <= 0 ? 0 : (float)(interior.Amount / capacity);
         var body = interior.Colour(solvent);
         if (morphology is not { } shape)
             return new CellAppearance(body, packing, body, 0);
@@ -66,7 +72,9 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         // like the basal membrane. Overbooking caps coverage without changing relative pigment shares.
         float load = BacterialPhysiology.CalculateMembraneLoad(shape, (float)(basalSurface + surface.Amount),
             out float transportArea);
-        return new CellAppearance(body, packing, surface.Colour(basalSurface + transportArea), Math.Min(1, load));
+        float sheets = thylakoids.Amount <= 0 ? 0 : (float)(thylakoids.Amount / capacity);
+        return new CellAppearance(body, packing, surface.Colour(basalSurface + transportArea), Math.Min(1, load),
+            thylakoids.Colour(0), sheets);
     }
 
     public CellAppearance WithHueVariation(uint sample)
@@ -75,6 +83,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         {
             Colour = CellPropertiesHelpers.VariedColour(Colour, sample),
             MembraneColour = CellPropertiesHelpers.VariedColour(MembraneColour, sample),
+            ThylakoidColour = CellPropertiesHelpers.VariedColour(ThylakoidColour, sample),
         };
     }
 

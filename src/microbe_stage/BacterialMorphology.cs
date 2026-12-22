@@ -7,6 +7,9 @@ using Godot;
 /// </summary>
 public static class BacterialMorphology
 {
+    internal const float TaperPerStep = 0.006f;
+    internal const float BowPerStep = 0.0065f;
+
     // Sample both axes and both poles symmetrically.
     private const int Samples = 48;
 
@@ -95,8 +98,8 @@ public static class BacterialMorphology
             float cap = Math.Max(0, Math.Abs(along) - (length - width));
             float across = MathF.Sqrt(Math.Max(0, width * width - cap * cap));
             float pole = fraction * fraction;
-            across *= 1 - morphology.Taper * 0.006f * pole;
-            var center = axis * along + side * (width * morphology.Curvature * 0.0065f * (pole - 0.35f));
+            across *= 1 - morphology.Taper * TaperPerStep * pole;
+            var center = axis * along + side * (width * morphology.Curvature * BowPerStep * (pole - 0.35f));
             profile[2 * i] = center + side * across;
             profile[2 * i + 1] = center - side * across;
         }

@@ -159,6 +159,31 @@ public class PhotosynthesisTests
             .IsTrue();
     }
 
+    [TestCase]
+    public void ThylakoidSheetsUseOnlyTheirOwnExpressedPigmentAndInteriorSpace()
+    {
+        var anchor = SimulationCacheTestFixtures.CreateOrganelle("cytoplasm", default);
+        var green = SimulationCacheTestFixtures.CreateOrganelle("chromatophore", new Hex(1, 0));
+        var red = SimulationCacheTestFixtures.CreateOrganelle("chromatophore", new Hex(-1, 0), "pigmentRed");
+        var pump = SimulationCacheTestFixtures.CreateOrganelle("rhodopsin", new Hex(0, 1));
+        var shape = default(MorphologySettings);
+        AssertThat(CellAppearance.Calculate([anchor, pump], shape).ThylakoidPacking).IsEqual(0.0f);
+        AssertThat(CellAppearance.Calculate([anchor, green], null).ThylakoidPacking).IsEqual(0.0f);
+
+        var layout = new[] { anchor, green, red, pump };
+        var mixed = CellAppearance.Calculate(layout, shape, red, 3);
+        var pigment = Photosynthesis.SystemColour(green).Lerp(Photosynthesis.SystemColour(red), 0.75f);
+        AssertThat(mixed.ThylakoidColour.IsEqualApprox(pigment)).IsTrue();
+        AssertThat(mixed.ThylakoidPacking).IsEqualApprox(0.8f, 0.00001f);
+
+        red.ModifiableUpgrades!.SetSlider(red.Definition.ExpressionSlider!, 21);
+        var duplicate = new PlacedOrganelle(green.Definition, new Hex(0, 2), 0, null) { IsDuplicate = true };
+        AssertThat(CellAppearance.Calculate([.. layout, duplicate], shape) == mixed).IsTrue();
+        var rod = CellAppearance.Calculate(layout, shape with { Elongation = 40, VolumeChange = 100 });
+        AssertThat(rod.ThylakoidPacking).IsEqualApprox(0.4f, 0.00001f);
+        AssertThat(rod.ThylakoidColour.IsEqualApprox(pigment)).IsTrue();
+    }
+
     [TestCase(10, 1)]
     [TestCase(1, 10)]
     public void PigmentRatiosSurviveOverbooking(int thylakoids, int pumps)
@@ -176,6 +201,10 @@ public class PhotosynthesisTests
         AssertThat(appearance.Packing).IsEqual(1.0f);
         AssertThat(appearance.Colour.IsEqualApprox(Mix(0.16f, 0.12f, 0.05f))).IsTrue();
         AssertThat(appearance.MembraneColour.IsEqualApprox(Mix(0.35f, 0.28f, 0.035f))).IsTrue();
+
+        float sheetShare = 0.16f * thylakoids / (0.16f * thylakoids + 0.12f * pumps);
+        AssertThat(appearance.ThylakoidPacking).IsEqualApprox(sheetShare, 0.00001f);
+        AssertThat(appearance.ThylakoidColour.IsEqualApprox(Photosynthesis.SystemColour(green))).IsTrue();
 
         Color Mix(float greenCost, float purpleCost, float background)
         {

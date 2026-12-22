@@ -67,8 +67,6 @@ definitions. `MicrobeDeathSystemTests` checks the fragments, remaining food and 
 The four seeded comparisons above matched the pigmentation build at all 44 biological snapshots.
 The lab checks population history. It does not measure which sizes of scavenger reach each fragment.
 
-Should increasing thylakoid expression produce visible membrane sheets along the cell's contours?
-
 ### Membrane pigmentation
 
 **After `1db49f16de`.** [CellAppearance](../../../src/microbe_stage/CellAppearance.cs) accumulates
@@ -97,6 +95,30 @@ checks expression previews and restoration of both colours. The shared membrane 
 preserved all 44 biological snapshots in the four worlds above against the dispersed protein build.
 
 How much of that contrast remains visible in a crowded field at maximum camera height?
+
+### Procedural thylakoids
+
+**After `c5bfb9942f`.** The [membrane shader](../../../shaders/Membrane.gdshader) draws
+[paired sheets](../../../shaders/Cytoplasm.gdshaderinc) inside bacteria with thylakoids
+(`chromatophore`). The sheets follow the resting capsule's axis, width, taper and curvature.
+They flex with the envelope while fluid moves past them. They add no collision geometry,
+flow obstacles or debris. Wireframe Mode draws the same contours in the dark.
+
+Each copy contributes its expressed interior demand and its own green, red or purple pigment.
+The sheets occupy a share of the space left after basal cytoplasm. Above capacity they retain
+their fraction of total non-basal demand. Other systems still colour the body and outer membrane.
+Increasing expression extends short arcs and adds layers towards the centre. The limit of six
+visible layers and the fade at small screen sizes are rendering choices.
+
+The Godot 4.8 captures under `reports/lab/thylakoids/` compare spheres and rods (elongation −40)
+at relative volume 2 and nutrient transport share 10%. At 1×, 2× and 4× expression, thylakoids
+use 10%, 20% and 40% of available interior space. Total cytoplasm use including the anchor is
+28%, 36% and 52%. The `shapes-` captures compare the three pigments at 4× with taper 80 or
+curvature 80. Both sets use epipelagic daylight and dark vents.
+
+`PhotosynthesisTests` covers mixed pigments, volume, overbooking and division duplicates.
+`WaterOpticsTests` checks the expression slider, restoration and changes to the cell's shape.
+All 44 biological snapshots matched the membrane pigmentation build in the four worlds above.
 
 ## Organelle acquisition
 
