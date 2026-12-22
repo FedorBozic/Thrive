@@ -15,7 +15,7 @@ public partial class CellEditorComponent :
     HexEditorComponentBase<ICellEditorData, CombinedEditorAction, EditorAction, OrganelleTemplate, CellType>,
     ICellEditorComponent, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 6;
+    public const ushort SERIALIZATION_VERSION = 7;
 
     [Export]
     public bool IsMulticellularEditor;
@@ -116,6 +116,7 @@ public partial class CellEditorComponent :
     [Export]
     private Control morphologyPanel = null!;
 
+    private BacterialFormSelector formSelector = null!;
     private Slider growthSlider = null!;
     private Slider transportSlider = null!;
     private Slider organicSlider = null!;
@@ -850,7 +851,8 @@ public partial class CellEditorComponent :
         _ = reader.ReadColor(); // Legacy colour slot
         rigidity = reader.ReadFloat();
         morphology = version >= 2 ?
-            MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6) : default;
+            MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6, version >= 7) :
+            default;
         editedMicrobeOrganelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         PendingEndosymbiontPlace = reader.ReadObjectOrNull<EndosymbiontPlaceActionData>();
 
@@ -1908,10 +1910,15 @@ public partial class CellEditorComponent :
         taperValue = morphologyPanel.GetNode<Label>("TaperRow/Value");
         curvatureValue = morphologyPanel.GetNode<Label>("CurvatureRow/Value");
 
+        formSelector = new BacterialFormSelector();
+        formSelector.Initialize(taperSlider, CommitMorphology);
+        morphologyPanel.AddChild(formSelector);
+        morphologyPanel.MoveChild(formSelector, 1);
+
         var sliders = new[]
         {
             sizeSlider, elongationSlider, taperSlider, curvatureSlider, growthSlider, transportSlider,
-            organicSlider, hydrolaseSlider,
+            organicSlider, hydrolaseSlider, formSelector.Asymmetry, formSelector.Flattening, formSelector.Angularity,
         };
 
         foreach (var slider in sliders)
@@ -1939,10 +1946,11 @@ public partial class CellEditorComponent :
             };
         }
 
-        morphologyPanel.GetNode<Button>("Header/Reset").Pressed += () => CommitMorphology(morphology with
-        {
-            VolumeChange = 0, Elongation = 0, Taper = 0, Curvature = 0,
-        });
+        morphologyPanel.GetNode<Button>("Header/Reset").Pressed += () =>
+            CommitMorphology(morphology.RestoreForm(default(MorphologySettings).ChangeForm(morphology.Form)) with
+            {
+                VolumeChange = 0,
+            });
     }
 
     /// <summary>
@@ -2048,9 +2056,21 @@ public partial class CellEditorComponent :
 
     private MorphologySettings GetSliderMorphology()
     {
-        return new MorphologySettings((int)elongationSlider.Value, (int)taperSlider.Value, (int)curvatureSlider.Value,
-            (int)sizeSlider.Value, (int)growthSlider.Value, (int)transportSlider.Value,
-            (int)organicSlider.Value, (int)hydrolaseSlider.Value).LimitHydrolases();
+        var shape = morphology with
+        {
+            Elongation = (int)elongationSlider.Value,
+            Taper = (int)taperSlider.Value,
+            Curvature = (int)curvatureSlider.Value,
+            VolumeChange = (int)sizeSlider.Value,
+            GrowthChange = (int)growthSlider.Value,
+            TransportChange = (int)transportSlider.Value,
+            OrganicShare = (int)organicSlider.Value,
+            HydrolaseShare = (int)hydrolaseSlider.Value,
+            PolarAsymmetry = morphology.Form == BacterialForm.Pear ? (int)formSelector.Asymmetry.Value : 0,
+            Flattening = morphology.IsPlate ? (int)formSelector.Flattening.Value : 0,
+            Angularity = morphology.HasCorners ? (int)formSelector.Angularity.Value : 0,
+        };
+        return shape.LimitHydrolases();
     }
 
     private void CommitMorphology(MorphologySettings requested)
@@ -2111,6 +2131,16 @@ public partial class CellEditorComponent :
         if (!HasNucleus)
             organismStatisticsPanel.UpdateSize(MathF.Round(value.RelativeVolume, 2));
 
+        if (!IsMulticellularEditor && !IsMacroscopicEditor && Editor.EditedBaseSpecies is MicrobeSpecies parent)
+            formSelector.Refresh(parent.Morphology, value, Editor.FreeBuilding, CostMultiplier);
+
+        bool rod = value.Form == BacterialForm.Rod;
+        elongationValue.GetParent<Control>().Visible = rod;
+        taperValue.GetParent<Control>().Visible = rod;
+        curvatureValue.GetParent<Control>().Visible = rod;
+        elongationSlider.Visible = rod;
+        taperSlider.Visible = rod;
+        curvatureSlider.Visible = rod;
         elongationSlider.SetValueNoSignal(value.Elongation);
         taperSlider.SetValueNoSignal(value.Taper);
         curvatureSlider.SetValueNoSignal(value.Curvature);

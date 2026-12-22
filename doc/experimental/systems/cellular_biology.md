@@ -7,7 +7,7 @@ system must not enlarge the cell as a side effect.
 
 - Start in [BacterialMorphology](../../../src/microbe_stage/BacterialMorphology.cs) and
   [BacterialPhysiology](../../../src/microbe_stage/BacterialPhysiology.cs). Size denotes relative volume.
-  Elongation, taper and curvature affect geometry. Check drag, turning, currents, transport, contact,
+  Each form has its own geometry controls. Check drag, turning, currents, transport, contact,
   attachment sites, membrane rendering and the editor together after a shape change.
 - [Expression](../../../src/microbe_stage/BacterialExpression.cs) controls investment only where a
   system defines that slider. Other systems use fixed baseline machinery. Cytoplasmic,
@@ -16,6 +16,40 @@ system must not enlarge the cell as a side effect.
 - Check the living interiors, organelle shadows, bacterial nucleoids and dark-water effects in motion.
   Rupture leaves a fading husk, escaping material and physical organelles that can be scavenged.
   Account for this material alongside [organic recycling](population_and_ecology.md).
+
+## Bacterial forms
+
+**M1.** [MorphologySettings](../../../src/microbe_stage/MorphologySettings.cs) stores a single
+inherited form. Disc, triangle and square belong to the plate family. A change costs 15 MP
+before modifiers. Use at most one edge per generation in either direction, starting from
+the inherited form. A coccus connects to rod, pear and disc. A disc also connects to triangle
+and square. Freebuild bypasses these restrictions. Each point of deviation from the inherited
+settings or the new form's baseline costs 0.2 MP. These costs are provisional.
+
+| Family | Controls and starting values |
+| --- | --- |
+| Coccus | Spherical at any volume |
+| Rod | Elongation 25 along either axis, taper 0, curvature 0 |
+| Pear | Polar asymmetry 70% widens one pole and narrows the other |
+| Plate | Flattening 40% carries between variants. Triangle and square add angularity at 80%. |
+
+The new controls range from 20% to 100% of their shaping scale. Volume, cytoplasm, allocation
+and expression survive a form change. The membrane budget, maintenance and swimming costs
+respond to surface area and projected area through the existing physiology calculations.
+
+Pear and plate profiles use the measured perimeter and area of a convex polygon. Model
+horizontal sections as scaled copies of the equator, with volume equal to four thirds of
+footprint area times half-height. A plate's equivalent radius divided by half-height ranges
+from 1.8 to 5. Surface area is an ellipsoid approximation with a perimeter correction.
+Jolt extrudes the footprint to a fixed thickness, so the collision density compensates for
+the extra footprint from flattening. Rods retain their capsule model.
+
+The membrane, nucleoid, thylakoids, rhodopsin and mineral deposits share the resting outline.
+The Godot 4.8 captures in `reports/lab/m1-morphology/` compare the four new forms at relative
+volume 2 in daylight and vent wireframe mode. The last row maximises each new control.
+At equal density the sampled collision masses differed by less than 0.04%. External structures
+remain separate work. How often does extra membrane capacity repay a plate's swimming and
+maintenance costs in a growing wild population?
 
 ## Cell appearance
 

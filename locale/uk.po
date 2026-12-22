@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 03:28+0100\n"
+"POT-Creation-Date: 2026-12-22 17:12+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -5112,14 +5112,70 @@ msgstr "Показати більше інформації"
 msgid "MORE_INFO_PROMPT"
 msgstr "Натисніть [thrive:input]help[/thrive:input], щоб переглянути більше інформації у Thriveopedia."
 
+#, fuzzy
+msgid "MORPHOLOGY_ANGULARITY"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_COCCUS"
+msgstr "Сила пару"
+
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_DISC"
+msgstr "Сила пару"
 
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
 #, fuzzy
+msgid "MORPHOLOGY_FLATTENING"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_COCCUS"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_DISC"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_PEAR"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_PLATE"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_POLAR_ASYMMETRY"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_ROD"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_SQUARE"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_TAPER"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_TRIANGLE"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_COCCUS"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_DISC"
 msgstr "Сила пару"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"

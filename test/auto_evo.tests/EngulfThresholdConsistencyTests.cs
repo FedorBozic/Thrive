@@ -76,6 +76,40 @@ public class EngulfThresholdConsistencyTests
     }
 
     [TestCase]
+    public void BodyPlansRequireTheInheritedFormAndEnoughMutationPoints()
+    {
+        var original = CreateMicrobe(1, "Ancestor", 1);
+        var cache = CreateCache();
+        var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
+        var mutation = new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions();
+        var random = new Random(1);
+        foreach (var form in Enum.GetValues<BacterialForm>())
+        {
+            var shape = default(MorphologySettings).ChangeForm(form);
+            original.Morphology = shape;
+            var cheap = mutation.MutationsOf(original, MorphologySettings.FormCost - 1, true, random, biome, cache)!;
+            AssertThat(cheap.Exists(v => ((MicrobeSpecies)v.Species).Morphology.Form != form)).IsFalse();
+            var offered = mutation.MutationsOf(original, MorphologySettings.FormCost, true, random, biome, cache)!;
+            foreach (var target in Enum.GetValues<BacterialForm>())
+            {
+                if (target == form)
+                    continue;
+
+                AssertThat(offered.Exists(v => ((MicrobeSpecies)v.Species).Morphology == shape.ChangeForm(target) &&
+                    v.MP == 0)).IsEqual(shape.CanEvolveTo(target));
+            }
+
+            AssertThat(offered.Exists(v => ((MicrobeSpecies)v.Species).Morphology.Flattening > shape.Flattening))
+                .IsEqual(form == BacterialForm.Coccus || shape.IsPlate);
+            bool moreAsymmetry = offered.Exists(v =>
+                ((MicrobeSpecies)v.Species).Morphology.PolarAsymmetry > shape.PolarAsymmetry);
+            AssertThat(moreAsymmetry).IsEqual(form is BacterialForm.Coccus or BacterialForm.Pear);
+            AssertThat(offered.Exists(v => ((MicrobeSpecies)v.Species).Morphology.Angularity > shape.Angularity))
+                .IsEqual(shape.IsPlate);
+        }
+    }
+
+    [TestCase]
     public void AdhesionCostsMoreThanResizingAndOnlyPaysAgainstSuitableGrazers()
     {
         var prey = CreateMicrobe(1, "Solitary", 1);

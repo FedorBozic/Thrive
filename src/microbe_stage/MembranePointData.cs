@@ -205,7 +205,7 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     {
         // Note: at 10 hexes, the value should be at least 1.75, so that nucleus can't be partly outside of membrane
         float thickness = IsBacteria ?
-            Morphology.HalfWidth / Constants.MEMBRANE_ROOM_FOR_ORGANELLES :
+            Morphology.HalfHeight / Constants.MEMBRANE_ROOM_FOR_ORGANELLES :
             Math.Clamp(HexPositionCount / 8.0f + 0.55f, 1.0f, 2.0f);
         height = Constants.MEMBRANE_HEIGHT_MULTIPLIER * thickness;
         heightCalculated = true;

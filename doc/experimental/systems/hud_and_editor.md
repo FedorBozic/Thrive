@@ -80,6 +80,10 @@ layouts. Check controller navigation and long translations in a full session.
   each organelle's `IconColour` for its segments, independent of installation order. Transport
   and unused capacity retain their own colours. Hover cards and capacity segments in both directions.
   The cytoplasm anchor stays in place. Verify MP costs, limits and undo after changing volume.
+- [BacterialFormSelector](../../../src/microbe_stage/editor/BacterialFormSelector.cs) sits in
+  the membrane card. Only the active [form's controls](cellular_biology.md#bacterial-forms)
+  appear. Check that selecting a disc from a coccus leaves triangle and square locked this
+  visit, even after undo. Reset returns the chosen form to its default dimensions and volume.
 
 ## Integration follow-up
 

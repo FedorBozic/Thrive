@@ -1188,8 +1188,8 @@ public static class MicrobeInternalCalculations
     }
 
     /// <summary>
-    ///   Estimates mass from the projected capsule for bacteria. For eukaryotes the same organelles can form a thin
-    ///   or compact cell. Trace the convex hull around the occupied hex centres, like stretching
+    ///   Estimates mass from the bacterial footprint and thickness correction. In eukaryotes the same
+    ///   organelles can form a thin or compact cell. Trace the convex hull around occupied hex centres, like stretching
     ///   a rubber band around them. Expand it by the membrane margin to include the space beyond the outermost
     ///   centres. With a collision shape one unit thick, its area times the volume-weighted average density gives
     ///   the estimated mass.
@@ -1202,8 +1202,8 @@ public static class MicrobeInternalCalculations
 
         if (isBacteria)
         {
-            return morphology.ProjectedArea * Constants.BACTERIA_CELL_SCALE * Constants.BACTERIA_CELL_SCALE *
-                CalculateAverageDensity(organelles);
+            return morphology.ProjectedArea * morphology.CollisionDensityFactor * Constants.BACTERIA_CELL_SCALE *
+                Constants.BACTERIA_CELL_SCALE * CalculateAverageDensity(organelles);
         }
 
         float area;
@@ -1313,6 +1313,9 @@ public static class MicrobeInternalCalculations
         bool isBacteria, MorphologySettings morphology, out BacterialHydrodynamics? response)
     {
         var averageDensity = CalculateAverageDensity(organelles);
+        if (isBacteria)
+            averageDensity *= morphology.CollisionDensityFactor;
+
         var membraneShape = MembraneComputationHelpers.GetOrComputeMembraneShape(organelles, membraneType,
             isBacteria, morphology);
         response = membraneShape.Hydrodynamics;

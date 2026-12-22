@@ -249,17 +249,22 @@ public class DensitySpawningTests
         AssertThat(cell.GetVisualScale().X / Constants.BACTERIA_CELL_SCALE).IsEqualApprox(1.10f, 0.00001f);
     }
 
-    [TestCase(35, true)]
-    [TestCase(-35, true)]
-    [TestCase(0, false)]
-    public void CollisionHullMatchesBothRenderedAxesWithoutChangingUptakeOrMass(int elongation, bool bacteria)
+    [TestCase(35, true, BacterialForm.Rod)]
+    [TestCase(-35, true, BacterialForm.Rod)]
+    [TestCase(0, false, BacterialForm.Coccus)]
+    [TestCase(0, true, BacterialForm.Pear)]
+    [TestCase(0, true, BacterialForm.Disc)]
+    [TestCase(0, true, BacterialForm.Triangle)]
+    [TestCase(0, true, BacterialForm.Square)]
+    public void CollisionHullMatchesBothRenderedAxesWithoutChangingUptakeOrMass(int elongation, bool bacteria,
+        BacterialForm form)
     {
         using var simulation = new MicrobeWorldSimulation();
         simulation.ResolveNodeReferences();
         var species = new MicrobeSpecies(2, "Test", "outline");
         GameWorld.SetInitialSpeciesProperties(species, new(), new());
         species.IsBacteria = bacteria;
-        species.Morphology = new MorphologySettings(elongation, 0, 0);
+        species.Morphology = default(MorphologySettings).ChangeForm(form) with { Elongation = elongation };
         species.OnEdited();
 
         SpawnHelpers.SpawnMicrobe(simulation, new DummyMicrobeSpawnEnvironment(), species,
@@ -297,6 +302,12 @@ public class DensitySpawningTests
                     original = shape;
                     referenceMass = shape.GetMass();
                     referenceUptake = absorber.AbsorbRadius;
+                    if (bacteria)
+                    {
+                        float estimate = MicrobeInternalCalculations.EstimateShapeMass(species.Organelles.Organelles,
+                            species.Organelles.Count, true, species.Morphology);
+                        AssertThat(referenceMass / estimate).IsEqualApprox(1.0f, 0.005f);
+                    }
                 }
 
                 AssertThat(ReferenceEquals(original, shape)).IsEqual(cell.AppearanceSample == 0);
@@ -306,13 +317,28 @@ public class DensitySpawningTests
                 var body = physics.CreateStaticBody(shape, Vector3.Zero, Quaternion.Identity);
                 try
                 {
-                    // Compare Jolt's first contact to the mesh projected onto each local axis.
+                    // A ray through the origin crosses an asymmetric outline away from its widest point.
+                    // Compare Jolt's first contact to that crossing on both sides of each local axis.
                     var scale = cell.GetVisualScale();
-                    foreach (var axis in new[] { Vector3.Right, Vector3.Back })
+                    foreach (var axis in new[] { Vector3.Right, Vector3.Left, Vector3.Back, Vector3.Forward })
                     {
+                        var direction = new Vector2(axis.X, axis.Z);
+                        var stretch = new Vector2(scale.X, scale.Z);
+                        var previous = data.Vertices2D[data.VertexCount - 1] * stretch;
                         float extent = 0;
-                        foreach (var point in data.Vertices2D.AsSpan(0, data.VertexCount))
-                            extent = Math.Max(extent, point.X * scale.X * axis.X + point.Y * scale.Z * axis.Z);
+                        foreach (var vertex in data.Vertices2D.AsSpan(0, data.VertexCount))
+                        {
+                            var point = vertex * stretch;
+                            float from = direction.Cross(previous);
+                            float to = direction.Cross(point);
+                            if ((from > 0) != (to > 0))
+                            {
+                                var crossing = previous.Lerp(point, from / (from - to));
+                                extent = Math.Max(extent, crossing.Dot(direction));
+                            }
+
+                            previous = point;
+                        }
 
                         int count = physics.CastRayGetAllHits(axis * 10, -axis * 10, hits);
                         AssertThat(count).IsEqual(1);

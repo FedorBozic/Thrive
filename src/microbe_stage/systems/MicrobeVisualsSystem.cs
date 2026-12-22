@@ -706,7 +706,9 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                     extent = Math.Max(extent, Hex.AxialToCartesian(organelle.Position + offset).Length());
             }
 
-            layoutScale = Math.Min(1, cellProperties.Morphology.HalfWidth /
+            var shape = cellProperties.Morphology;
+            float clearance = shape.HalfWidth * BacterialMorphology.GetProfile(shape).InnerRadius;
+            layoutScale = Math.Min(1, Math.Min(clearance, shape.HalfHeight) /
                 (extent + Constants.MEMBRANE_ROOM_FOR_ORGANELLES));
         }
 

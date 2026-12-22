@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 03:28+0100\n"
+"POT-Creation-Date: 2026-12-22 17:12+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: KaeTuuN <KaeTuuN@mailbox.org>\n"
 "Language-Team: German <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/de/>\n"
@@ -5121,14 +5121,70 @@ msgstr "Mehr Informationen"
 msgid "MORE_INFO_PROMPT"
 msgstr "Drücke [thrive:input]help[/thrive:input], um mehr Informationen im Thriveopedia anzuzeigen."
 
+#, fuzzy
+msgid "MORPHOLOGY_ANGULARITY"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_COCCUS"
+msgstr "Dampfmaschine"
+
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_DISC"
+msgstr "Dampfmaschine"
 
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
 #, fuzzy
+msgid "MORPHOLOGY_FLATTENING"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_COCCUS"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_DISC"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_PEAR"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_PLATE"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_POLAR_ASYMMETRY"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_ROD"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_SQUARE"
+msgstr "Dampfmaschine"
+
+#, fuzzy
 msgid "MORPHOLOGY_TAPER"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_TRIANGLE"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_COCCUS"
+msgstr "Dampfmaschine"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_DISC"
 msgstr "Dampfmaschine"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"

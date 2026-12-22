@@ -15,6 +15,18 @@ resources and persist under a common set of rules.
   awards, population sizes and resource withdrawals intact.
 - Evaluate efficiencies in the context used by [SimulationCache](../../../src/auto-evo/simulation/SimulationCache.cs).
   Compare the contributing phenotype at scoring time. A species can mutate in place before telemetry.
+- `ChangeBacterialDimensions` offers [adjacent forms](cellular_biology.md#bacterial-forms)
+  once per generation at the editor's base MP cost, alongside changes to the parent's own
+  controls. Compact colonies retain the coccus restriction. Compare the lab's form and shape
+  settings separately from relative volume. The extra candidates can change seeded winners.
+
+**M1.** Both ten-generation `SunlitForager` runs in `reports/lab/m1-morphology/sunlit/`
+retained only cocci in their censuses. Seeds 101 and 102 ended with 94 and 79 bacterial
+species respectively. In separate tests against a populated patch tree, a low-activity
+phototroph at relative volume 2 with maximal thylakoid and rhodopsin expression gained a
+niche as a pear or, with 10% organic transport, a disc. A disc parent also produced viable
+triangle and square bids. `MarineChemistryTests` isolates each bid. How often do these
+changes survive competition with alternative investments and persist after settlement?
 - Track dispersal and speciation separately from ecological settling. Use
   [PopulationDynamics](../../../src/auto-evo/simulation/PopulationDynamics.cs) for fractional changes
   and [HabitatWater](../../../src/auto-evo/simulation/HabitatWater.cs) for sustainable support.

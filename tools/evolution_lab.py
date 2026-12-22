@@ -1631,7 +1631,9 @@ def summarise(sample, previous, lines, last_resources, previous_local=None, orga
                   bacteria=len(bacteria), adapted=adaptations, designs=len(designs),
                   medianPopulation=statistics.median(sizes) if sizes else 0,
                   meanColonySize=ratio(sum(s["ColonySize"] for s in bacteria), len(bacteria)),
-                  shapeTypes=len({(s["Elongation"], s["Taper"], s["Curvature"]) for s in bacteria}),
+                  shapeTypes=len({(s.get("Form"), s["Elongation"], s["Taper"], s["Curvature"],
+                                   s.get("PolarAsymmetry", 0), s.get("Flattening", 0), s.get("Angularity", 0))
+                                  for s in bacteria}),
                   volume=ratio(sum(s["RelativeVolume"] for s in bacteria), len(bacteria)),
                   elongation=ratio(sum(abs(s["Elongation"]) for s in bacteria), len(bacteria)),
                   expression=ratio(sum(expression), len(expression)),

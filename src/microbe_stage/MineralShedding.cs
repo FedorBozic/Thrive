@@ -98,6 +98,12 @@ internal sealed class MineralShedding : IDisposable
             anchor = Vector2.FromAngle(pattern.Y);
         }
 
+        if (shape.IsPlate || shape.Form == BacterialForm.Pear)
+        {
+            var point = BacterialMorphology.MapToOutline(shape, anchor);
+            return new Vector2(point.Y, point.X) * BacterialMorphology.GetProfile(shape).Scale;
+        }
+
         // Map the deposit back into the tapered, curved rest shape.
         float pole = anchor.X * anchor.X;
         anchor.X *= shape.AspectRatio;

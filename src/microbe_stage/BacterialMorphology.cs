@@ -9,6 +9,9 @@ public static class BacterialMorphology
 {
     internal const float TaperPerStep = 0.006f;
     internal const float BowPerStep = 0.0065f;
+    internal const float AsymmetryPerStep = 0.006f;
+    internal const float AngularityPerStep = 0.0095f;
+    internal const float PearLength = 1.45f;
 
     // Sample both axes and both poles symmetrically.
     private const int Samples = 48;
@@ -74,12 +77,27 @@ public static class BacterialMorphology
     }
 
     /// <summary>
-    ///   Sample a capsule along its spine, then intersect supporting planes to keep the membrane
-    ///   convex for the physics hull. Curvature is a bow, independent of the direction of elongation.
+    ///   Generate a clockwise outline of the requested projected area. Rods use a capsule sampled along
+    ///   its spine, then intersect supporting planes to keep the membrane convex for the physics hull.
+    ///   Curvature is a bow, independent of the direction of elongation.
     /// </summary>
     public static void Generate(List<Vector2> outline, MorphologySettings morphology = default)
     {
         outline.Clear();
+        if (morphology.IsPlate || morphology.Form == BacterialForm.Pear)
+        {
+            float radius = morphology.HalfWidth * GetProfile(morphology).Scale;
+            var previousPoint = OutlinePoint(morphology, Samples - 1) * radius;
+            for (int i = 0; i < Samples; ++i)
+            {
+                var point = OutlinePoint(morphology, i) * radius;
+                AddEdge(outline, previousPoint, point);
+                previousPoint = point;
+            }
+
+            return;
+        }
+
         Span<Vector2> normals = stackalloc Vector2[Samples];
         Span<float> support = stackalloc float[Samples];
         Span<Vector2> corners = stackalloc Vector2[Samples];
@@ -131,15 +149,59 @@ public static class BacterialMorphology
         for (int i = 0; i < Samples; ++i)
             corners[i] *= scale;
 
-        // Straight flanks also need attachment points for external organelles and vertices for shader motion.
         for (int i = 0; i < Samples; ++i)
+            AddEdge(outline, corners[i], corners[(i + 1) % Samples]);
+    }
+
+    internal static Profile GetProfile(MorphologySettings shape)
+    {
+        return shape.Form switch
         {
-            var a = corners[i];
-            var b = corners[(i + 1) % Samples];
-            int divisions = Math.Max(1, (int)MathF.Ceiling(a.DistanceTo(b) / 0.55f));
-            for (int j = 0; j < divisions; ++j)
-                outline.Add(a.Lerp(b, j / (float)divisions));
+            BacterialForm.Pear => Profiles.Pears[shape.PolarAsymmetry],
+            BacterialForm.Triangle => Profiles.Triangles[shape.Angularity],
+            BacterialForm.Square => Profiles.Squares[shape.Angularity],
+            BacterialForm.Disc => Profiles.Disc,
+            _ => new Profile(1, 1, 1),
+        };
+    }
+
+    /// <summary>
+    ///   Map unit disc coordinates (along, across) to the resting envelope before area normalisation.
+    ///   Used for the mesh and release sites. Keep the shader inverse and sulfurAnchor in sync.
+    /// </summary>
+    internal static Vector2 MapToOutline(MorphologySettings shape, Vector2 point)
+    {
+        if (shape.Form == BacterialForm.Pear)
+        {
+            // The width varies linearly from the narrow pole to the broad one. Offset by the area centroid.
+            float skew = shape.PolarAsymmetry * AsymmetryPerStep;
+            return new Vector2(PearLength * (point.X - skew * 0.25f), point.Y * (1 + skew * point.X));
         }
+
+        if (!shape.HasCorners || point == Vector2.Zero)
+            return point;
+
+        // Blend the circle and polygon norms. Their weighted sum is convex at every intermediate setting.
+        var unit = point.Normalized();
+        float polygon = shape.Form == BacterialForm.Triangle ?
+            Math.Max(unit.X, Math.Abs(unit.Y) * 0.8660254f - 0.5f * unit.X) :
+            Math.Max(Math.Abs(unit.X), Math.Abs(unit.Y));
+        return point / float.Lerp(1, polygon, shape.Angularity * AngularityPerStep);
+    }
+
+    private static Vector2 OutlinePoint(MorphologySettings shape, int index)
+    {
+        var unit = Vector2.FromAngle(MathF.Tau * index / Samples);
+        var mapped = MapToOutline(shape, unit);
+        return new Vector2(mapped.Y, mapped.X);
+    }
+
+    private static void AddEdge(List<Vector2> outline, Vector2 a, Vector2 b)
+    {
+        // Straight flanks also need attachment points for external organelles and vertices for shader motion.
+        int divisions = Math.Max(1, (int)MathF.Ceiling(a.DistanceTo(b) / 0.55f));
+        for (int j = 0; j < divisions; ++j)
+            outline.Add(a.Lerp(b, j / (float)divisions));
     }
 
     private static Vector2 Corner(ReadOnlySpan<Vector2> normals, ReadOnlySpan<float> distances, int index)
@@ -148,5 +210,47 @@ public static class BacterialMorphology
         var a = normals[index];
         var b = normals[next];
         return (b * distances[index] - a * distances[next]).Orthogonal() / a.Cross(b);
+    }
+
+    internal readonly record struct Profile(float Scale, float PerimeterRatio, float InnerRadius);
+
+    // Shape statistics are independent of volume, allocation and flattening. Tabulate the bounded
+    // one-dimensional controls once so repeated metabolism and Auto-Evo queries never sample a mesh.
+    private static class Profiles
+    {
+        public static readonly Profile[] Pears = Build(BacterialForm.Pear);
+        public static readonly Profile[] Triangles = Build(BacterialForm.Triangle);
+        public static readonly Profile[] Squares = Build(BacterialForm.Square);
+        public static readonly Profile Disc = Measure(default(MorphologySettings).ChangeForm(BacterialForm.Disc));
+
+        private static Profile[] Build(BacterialForm form)
+        {
+            var table = new Profile[101];
+            for (int i = 0; i < table.Length; ++i)
+                table[i] = Measure(new MorphologySettings(0, 0, 0, Form: form, PolarAsymmetry: i, Angularity: i));
+
+            return table;
+        }
+
+        private static Profile Measure(MorphologySettings shape)
+        {
+            float area = 0;
+            float perimeter = 0;
+            float innerRadius = float.MaxValue;
+            var previous = OutlinePoint(shape, Samples - 1);
+            for (int i = 0; i < Samples; ++i)
+            {
+                var point = OutlinePoint(shape, i);
+                float cross = point.Cross(previous);
+                float length = previous.DistanceTo(point);
+                area += 0.5f * cross;
+                perimeter += length;
+                innerRadius = Math.Min(innerRadius, cross / length);
+                previous = point;
+            }
+
+            float scale = MathF.Sqrt(MathF.PI / area);
+            return new Profile(scale, perimeter * scale / MathF.Tau, innerRadius * scale);
+        }
     }
 }

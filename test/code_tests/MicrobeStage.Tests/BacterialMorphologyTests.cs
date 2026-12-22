@@ -45,6 +45,78 @@ public class BacterialMorphologyTests
     }
 
     [Fact]
+    public void FormTransitionsUseOneReversibleStepAndPreserveAllocation()
+    {
+        var ancestor = new MorphologySettings(0, 0, 0, 150, 5, -5, 10, 5);
+        foreach (var form in Enum.GetValues<BacterialForm>())
+        {
+            var current = ancestor.ChangeForm(form);
+            foreach (var target in Enum.GetValues<BacterialForm>())
+            {
+                var next = current.ChangeForm(target);
+                Assert.Equal(current.CanEvolveTo(target), next.CanEvolveTo(form));
+                Assert.Equal(ancestor, next.RestoreForm(ancestor));
+                Assert.Equal(form == target ? 0 : MorphologySettings.FormCost, current.MutationCostTo(next));
+            }
+        }
+
+        var disc = ancestor.ChangeForm(BacterialForm.Disc) with { Flattening = 65 };
+        Assert.True(ancestor.CanEvolveTo(BacterialForm.Disc));
+        Assert.False(ancestor.CanEvolveTo(BacterialForm.Triangle));
+        Assert.True(disc.CanEvolveTo(BacterialForm.Triangle));
+        Assert.Equal(65, disc.ChangeForm(BacterialForm.Triangle).Flattening);
+        Assert.False(disc.ChangeForm(BacterialForm.Triangle).CanEvolveTo(BacterialForm.Square));
+        Assert.Equal(4, disc.MutationCostTo(disc with { Flattening = 85 }));
+    }
+
+    [Theory]
+    [InlineData(BacterialForm.Pear)]
+    [InlineData(BacterialForm.Disc)]
+    [InlineData(BacterialForm.Triangle)]
+    [InlineData(BacterialForm.Square)]
+    public void NewFormsAreConvexAtFixedVolume(BacterialForm form)
+    {
+        var points = new List<Vector2>();
+        foreach (int size in new[] { -65, 0, 700 })
+        {
+            var sphere = new MorphologySettings(0, 0, 0, size);
+            var basis = sphere.ChangeForm(form);
+            for (int step = MorphologySettings.MinimumShaping; step <= 100; step += 5)
+            {
+                var shape = basis with
+                {
+                    Angularity = basis.HasCorners ? step : 0,
+                    Flattening = basis.IsPlate ? step : 0,
+                    PolarAsymmetry = form == BacterialForm.Pear ? step : 0,
+                };
+                BacterialMorphology.Generate(points, shape);
+                Assert.True(shape.SurfaceArea > sphere.SurfaceArea);
+                Assert.Equal(sphere.Volume, shape.Volume);
+                Assert.Equal(1, shape.HalfHeight * shape.ProjectedArea / (sphere.Radius * sphere.ProjectedArea), 4);
+                Assert.Equal(1, shape.CollisionDensityFactor * shape.ProjectedArea / sphere.ProjectedArea, 4);
+                if (shape.IsPlate)
+                {
+                    Assert.True(shape.HalfHeight < sphere.HalfHeight);
+                    Assert.True(shape.ProjectedArea > sphere.ProjectedArea);
+                }
+
+                float area = 0;
+                for (int i = 0; i < points.Count; ++i)
+                {
+                    var a = points[i];
+                    var b = points[(i + 1) % points.Count];
+                    var edge = (b - a).Normalized();
+                    Assert.True(edge.Cross(points[(i + 2) % points.Count] - b) <= 0.001f);
+                    Assert.True(edge.Cross(-a) < 0);
+                    area -= a.Cross(b) * 0.5f;
+                }
+
+                Assert.Equal(1, area / shape.ProjectedArea, 4);
+            }
+        }
+    }
+
+    [Fact]
     public void AncestralSphereHasOriginalRadius()
     {
         var points = new List<Vector2>();

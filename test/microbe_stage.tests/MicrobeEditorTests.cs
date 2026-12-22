@@ -12,6 +12,55 @@ using static GdUnit4.Assertions;
 public class MicrobeEditorTests
 {
     [TestCase]
+    public void BacterialFormPickerUsesOpeningFormAndRestoresHiddenControls()
+    {
+        var selector = new BacterialFormSelector();
+        var template = new HSlider { Step = 5 };
+        try
+        {
+            var original = new MorphologySettings(0, 0, 0, 50, 5, -5);
+            var current = original;
+            selector.Initialize(template, next =>
+            {
+                current = next;
+                selector.Refresh(original, current, false, 1);
+            });
+            selector.Refresh(original, current, false, 1);
+            var plate = selector.GetNode<Button>("Families/Plate");
+            var triangle = selector.GetNode<Button>("Variants/Triangle");
+            var pear = selector.GetNode<Button>("Families/Pear");
+            pear.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Pear);
+            AssertThat(selector.Asymmetry.GetParent<Control>().Visible).IsTrue();
+            plate.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Disc);
+            AssertThat(triangle.Disabled).IsTrue();
+            AssertThat(selector.Asymmetry.GetParent<Control>().Visible).IsFalse();
+            AssertThat(selector.Flattening.GetParent<Control>().Visible).IsTrue();
+            AssertThat(selector.Angularity.GetParent<Control>().Visible).IsFalse();
+            triangle.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Disc);
+
+            original = current with { Flattening = 65 };
+            selector.Refresh(original, original, false, 1);
+            triangle.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Triangle);
+            AssertThat(selector.Angularity.GetParent<Control>().Visible).IsTrue();
+            AssertThat(selector.Flattening.Value).IsEqual(65.0);
+            AssertThat(current.RelativeVolume).IsEqual(1.5f);
+            AssertThat(pear.Disabled).IsTrue();
+            selector.Refresh(original, original, false, 1);
+            AssertThat(selector.Angularity.GetParent<Control>().Visible).IsFalse();
+            AssertThat(plate.ButtonPressed).IsTrue();
+        }
+        finally
+        {
+            template.Free();
+            selector.Free();
+        }
+    }
+
+    [TestCase]
     public void DiscoveryCardTracksWildAndPlayerEligibilityWithoutLosingProgress()
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;

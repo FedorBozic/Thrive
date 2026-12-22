@@ -97,6 +97,9 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
     private static PhysicsShape CreateCellShape(Vector2[] vertices, int count, float density,
         ref CellProperties cell)
     {
+        if (cell.IsBacteria)
+            density *= cell.Morphology.CollisionDensityFactor;
+
         if (cell.AppearanceSample == 0)
             return PhysicsShape.GetOrCreateMicrobeShape(vertices, count, density, cell.IsBacteria);
 

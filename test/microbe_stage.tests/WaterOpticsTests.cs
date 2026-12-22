@@ -546,6 +546,31 @@ public class WaterOpticsTests
             AssertThat(material.GetShaderParameter(patternName).AsVector4()).IsEqual(pattern);
             var frame = material.GetShaderParameter("bacterialFrame").AsVector4();
             AssertThat(frame.IsEqualApprox(new Vector4(-rod.HalfWidth, rod.AspectRatio, 0.12f, -0.325f))).IsTrue();
+
+            BacterialForm[] forms =
+            [
+                BacterialForm.Pear, BacterialForm.Disc, BacterialForm.Triangle, BacterialForm.Square,
+                BacterialForm.Coccus,
+            ];
+            foreach (var form in forms)
+            {
+                var shape = default(MorphologySettings).ChangeForm(form);
+                preview.ApplyMorphology(shape);
+                for (int i = 0; i < 60 && membrane.MembraneData.Morphology != shape; ++i)
+                {
+                    preview.ProcessIfVisible(0.05, true);
+                    await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                }
+
+                AssertThat(membrane.MembraneData.Morphology == shape).IsTrue();
+                AssertThat(material.GetShaderParameter(patternName).AsVector4()).IsEqual(pattern);
+                var outline = material.GetShaderParameter("bacterialOutline").AsVector4();
+                AssertThat(outline.X > 0).IsEqual(form != BacterialForm.Coccus);
+                AssertThat(outline.Y > 0).IsEqual(form == BacterialForm.Pear);
+                AssertThat(outline.Z > 0).IsEqual(form == BacterialForm.Triangle);
+                AssertThat(outline.Z < 0).IsEqual(form == BacterialForm.Square);
+                AssertThat(outline.W).IsEqualApprox(shape.HalfWidth / shape.HalfHeight, 0.00001f);
+            }
         }
         finally
         {

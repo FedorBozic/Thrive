@@ -2,11 +2,11 @@
 using SharedBase.Archive;
 
 /// <summary>
-///   One completed slider gesture or reset in the bacterial morphology panel.
+///   One completed form change, slider gesture or reset in the bacterial morphology panel.
 /// </summary>
 public class MorphologyActionData : EditorCombinableActionData<CellType>
 {
-    public const ushort SERIALIZATION_VERSION = 5;
+    public const ushort SERIALIZATION_VERSION = 6;
 
     public MorphologyActionData(MorphologySettings previous, MorphologySettings next)
     {
@@ -36,8 +36,8 @@ public class MorphologyActionData : EditorCombinableActionData<CellType>
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         var instance = new MorphologyActionData(
-            MorphologySettings.Read(reader, version >= 2, version >= 3, version >= 4, version >= 5),
-            MorphologySettings.Read(reader, version >= 2, version >= 3, version >= 4, version >= 5));
+            MorphologySettings.Read(reader, version >= 2, version >= 3, version >= 4, version >= 5, version >= 6),
+            MorphologySettings.Read(reader, version >= 2, version >= 3, version >= 4, version >= 5, version >= 6));
         instance.ReadBasePropertiesFromArchive(reader, reader.ReadUInt16());
         return instance;
     }

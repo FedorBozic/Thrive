@@ -685,8 +685,9 @@ Appearances and losses compare successive living IDs. Splits and mutations count
 Auto-Evo records, including events involving short-lived species. They do not count
 all attempted mutations. Age counts observed samples including the first.
 
-Bacterial volume is relative to a reference cell. Shape counts use exact elongation,
-taper and curvature tuples. System combinations count distinct multisets of organelle
+Bacterial volume is relative to a reference cell. Shape counts distinguish forms and exact
+values of elongation, taper, curvature, polar asymmetry, flattening and angularity at any
+volume. System combinations count distinct multisets of organelle
 names. Group size includes solitary bacteria. Pathways and pigments count species
 with a positive configured process rate. These describe capacity. Source breadth counts
 distinct positive energy awards by English source description, grouping all prey as one.

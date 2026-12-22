@@ -166,13 +166,17 @@ public class MicrobeSavingTests
         AssertThat(loaded.PlayAnimations).IsTrue();
     }
 
-    [TestCase]
-    public void BacterialShapeSurvivesCloningAndSaving()
+    [TestCase(BacterialForm.Rod)]
+    [TestCase(BacterialForm.Pear)]
+    [TestCase(BacterialForm.Triangle)]
+    public void BacterialShapeSurvivesCloningAndSaving(BacterialForm form)
     {
         var parameters = SimulationParameters.Instance;
         var species = CreateSpecies(1, "Rod", parameters.GetMembrane("single"),
             parameters.GetOrganelleType("cytoplasm"), parameters.GetOrganelleType("chemoreceptor"));
         species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10);
+        if (form != BacterialForm.Rod)
+            species.Morphology = species.Morphology.ChangeForm(form);
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0));
         var pathway = parameters.GetOrganelleType("acetogenesis");
         var slider = pathway.Sliders["energyEfficiency"];

@@ -37,6 +37,15 @@ def sample(generation, populations, glucose):
 
 
 class DensityTests(unittest.TestCase):
+    def test_shapes_distinguish_plate_variants_and_controls_independently_of_volume(self):
+        state = sample(0, [1] * 6, [1])
+        for cell, form, flattening, angularity, volume in zip(
+                state["Species"], ["Disc", "Disc", "Triangle", "Square", "Square", "Square"],
+                [40, 60, 40, 40, 40, 40], [0, 0, 80, 80, 80, 95], [1, 1, 1, 1, 2, 1]):
+            cell.update(Form=form, Flattening=flattening, Angularity=angularity, RelativeVolume=volume)
+        row, _ = summarise(state, set(), {}, {})
+        self.assertEqual(row["shapeTypes"], 5)
+
     def test_equal_patch_weight_includes_empty_water(self):
         state = sample(0, [0.125], [1, 1, 1, 1])
         state.update(DensityVersion=2, Player=1)

@@ -162,7 +162,7 @@ float rhodopsinRank(vec3 rest, float textureVariation)
     float skew = rhodopsinPattern.w;
     float aspect = bacterialFrame.y;
     vec2 q = bacterialPatternAxis(bacterialCoordinates(rest.xz), aspect, phase);
-    vec3 p = vec3(q, rest.y / abs(bacterialFrame.x));
+    vec3 p = vec3(q, rest.y * bacterialOutline.w / abs(bacterialFrame.x));
     vec3 ripple = sin(p.yzx * (9.5 + 1.9 * spread) + p.zxy * 4.7 + phase);
 
     if (layoutType > 0.5 && layoutType < 1.5) {

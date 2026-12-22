@@ -446,9 +446,59 @@ public class MarineChemistryTests
         }
     }
 
-    [TestCase(113, 200, -41, "reference", null)]
-    [TestCase(113, 200, -41, "founders", "SiblingWon")]
+    [TestCase(BacterialForm.Coccus, BacterialForm.Pear, 0)]
+    [TestCase(BacterialForm.Coccus, BacterialForm.Disc, 10)]
+    [TestCase(BacterialForm.Disc, BacterialForm.Triangle, 0)]
+    [TestCase(BacterialForm.Disc, BacterialForm.Square, 0)]
+    public void CrowdedPhototrophCanEnterANicheByChangingForm(BacterialForm original, BacterialForm target,
+        int organicShare)
+    {
+        var settings = new WorldGenerationSettings
+        {
+            Seed = 101,
+            Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
+            PreferSunlitWater = true,
+        };
+        var world = GameProperties.StartNewMicrobeGame(settings).GameWorld;
+        EvolutionCalibration.SeedForager(world, "SunlitForager");
+        var patch = world.Map.CurrentPatch!;
+        var parent = patch.SpeciesInPatch.Keys.OfType<MicrobeSpecies>().Single(s => !s.PlayerSpecies);
+        parent.Morphology = new MorphologySettings(0, 0, 0, 100, -15, 0, organicShare).ChangeForm(original);
+        foreach (var name in new[] { "chromatophore", "rhodopsin" })
+        {
+            var definition = SimulationParameters.Instance.GetOrganelleType(name);
+            var slider = definition.ExpressionSlider!;
+            var upgrades = new OrganelleUpgrades();
+            upgrades.SetSlider(slider, slider.Max);
+            var system = new OrganelleTemplate(definition, default, 0) { ModifiableUpgrades = upgrades };
+            AssertThat(BacterialSystemLayout.FindSpace(parent.Organelles, system)).IsTrue();
+            parent.Organelles.Add(system);
+        }
+
+        parent.ModifiableBehaviour.Activity = 0;
+        parent.OnEdited();
+        var cache = new SimulationCache(settings);
+        var strategy = new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions();
+        var choices = strategy.MutationsOf(parent, MorphologySettings.FormCost, settings.LAWK, new Random(101),
+            patch.Biome, cache)!;
+        var candidate = choices.Select(v => (MicrobeSpecies)v.Species).Single(s => s.Morphology.Form == target);
+
+        // Isolate this one mutation from the rest of the shortlist. Admission still uses the full patch tree.
+        var generate = new GenerateMiche(patch, cache, world.AutoEvoGlobalCache);
+        var tree = generate.PopulateMiche(generate.GenerateMicheTree(world.AutoEvoGlobalCache));
+        candidate.OnAttemptedInAutoEvo(true, false);
+        AssertThat(candidate.Morphology.RelativeVolume).IsEqual(parent.Morphology.RelativeVolume);
+        AssertThat(candidate.Physiology.ProteinLoad).IsEqual(parent.Physiology.ProteinLoad);
+        AssertThat(candidate.Physiology.MembraneLoad).IsLess(parent.Physiology.MembraneLoad);
+        AssertThat(tree.InsertSpecies(candidate, patch, null, cache, false, new Miche.InsertWorkingMemory())).IsTrue();
+    }
+
+    // Seed 122 restores the donor after a provisional winner fails, while a sibling survives.
+    // At seed 113 all provisional winners clear the threshold, so neither treatment retries.
+    [TestCase(122, 100, -41, "reference", null)]
     [TestCase(122, 100, -41, "founders", "SiblingWon")]
+    [TestCase(113, 200, -41, "reference", null)]
+    [TestCase(113, 200, -41, "founders", null)]
     [TestCase(101, 200, -47, "founders", "SiblingWon")]
     [TestCase(102, 25, -41, "founders", null)]
     public void RestoredDonorCannotAlsoFundAPumpWhenItsSiblingWins(int worldSeed, int density, int volumeChange,

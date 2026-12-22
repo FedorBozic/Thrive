@@ -96,11 +96,17 @@ public class ThriveArchiveTests
         manager.OnFinishRead(reader);
     }
 
-    [Fact]
-    public void MorphologyActionPreservesBothShapes()
+    [Theory]
+    [InlineData(BacterialForm.Rod)]
+    [InlineData(BacterialForm.Pear)]
+    [InlineData(BacterialForm.Disc)]
+    [InlineData(BacterialForm.Triangle)]
+    [InlineData(BacterialForm.Square)]
+    public void MorphologyActionPreservesBothShapes(BacterialForm form)
     {
+        var next = new MorphologySettings(95, 0, 60, 120, -5, 15);
         var original = new MorphologyActionData(new MorphologySettings(-15, 20, -45, -20),
-            new MorphologySettings(95, 0, 60, 120, -5, 15));
+            form == BacterialForm.Rod ? next : next.ChangeForm(form));
         using var stream = new MemoryStream();
         using var writer = new SArchiveMemoryWriter(stream, manager, false);
         manager.OnStartNewWrite(writer);

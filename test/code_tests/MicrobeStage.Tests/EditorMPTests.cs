@@ -183,6 +183,29 @@ public class EditorMPTests
     }
 
     [Fact]
+    public void BacterialFormsChargeForTheFinalChoiceAndItsOwnSliders()
+    {
+        var original = speciesTemplate1.Clone(true);
+        original.IsBacteria = true;
+        var edits = new MicrobeEditsFacade(original, dummyNucleus);
+        var history = new EditorActionHistory<EditorAction>();
+        var inherited = original.Morphology;
+        var pear = inherited.ChangeForm(BacterialForm.Pear) with { PolarAsymmetry = 90 };
+        var disc = pear.ChangeForm(BacterialForm.Disc);
+        Edit(inherited, pear, MorphologySettings.FormCost + 4);
+        Edit(pear, disc, MorphologySettings.FormCost);
+        Edit(disc, disc.RestoreForm(inherited), 0);
+
+        void Edit(MorphologySettings previous, MorphologySettings next, double expected)
+        {
+            history.AddAction(new SingleEditorAction<MorphologyActionData>(_ => { }, _ => { },
+                new MorphologyActionData(previous, next)));
+            ApplyFacadeEdits(edits, history);
+            Assert.Equal(expected, speciesComparer.Compare(original, edits, Constants.MAX_SINGLE_EDIT_MP_COST));
+        }
+    }
+
+    [Fact]
     public void EditorMPTests_EmptyIsFullMP()
     {
         var originalSpecies = speciesTemplate1;

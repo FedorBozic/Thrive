@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 03:28+0100\n"
+"POT-Creation-Date: 2026-12-22 17:12+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -5155,14 +5155,70 @@ msgstr "Vis mere info"
 msgid "MORE_INFO_PROMPT"
 msgstr "Tryk på [thrive:input]help[/thrive:input] for at se mere info i Thriveopedia'en."
 
+#, fuzzy
+msgid "MORPHOLOGY_ANGULARITY"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_COCCUS"
+msgstr "Dampkræft"
+
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_DISC"
+msgstr "Dampkræft"
 
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
 #, fuzzy
+msgid "MORPHOLOGY_FLATTENING"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_COCCUS"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_DISC"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_PEAR"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_PLATE"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_POLAR_ASYMMETRY"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_ROD"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_SQUARE"
+msgstr "Dampkræft"
+
+#, fuzzy
 msgid "MORPHOLOGY_TAPER"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_TRIANGLE"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_COCCUS"
+msgstr "Dampkræft"
+
+#, fuzzy
+msgid "MORPHOLOGY_VIA_DISC"
 msgstr "Dampkræft"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"

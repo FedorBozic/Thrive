@@ -14,7 +14,7 @@ using Systems;
 /// </summary>
 public struct OrganelleContainer : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     /// <summary>
     ///   Instances of all the organelles in this entity. This is saved but components are not saved. This means
@@ -315,7 +315,7 @@ public static class OrganelleContainerHelpers
         }
 
         if (version >= 4 && reader.ReadBool())
-            result.Organelles!.SetBacterialShape(MorphologySettings.Read(reader, true, true, true, true));
+            result.Organelles!.SetBacterialShape(MorphologySettings.Read(reader, true, true, true, true, version >= 5));
 
         if (result.Organelles != null)
             result.Maintenance = CalculateMaintenance(result.Organelles);

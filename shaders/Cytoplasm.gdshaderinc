@@ -11,6 +11,8 @@ uniform vec4 thylakoids : source_color = vec4(0.0);
 uniform vec4 thylakoidPattern = vec4(0.0);
 // Signed half-width (negative along X), aspect ratio, taper and bow of the resting capsule.
 uniform vec4 bacterialFrame = vec4(0.0);
+// Equal-area scale, pear asymmetry, signed angularity (negative for squares) and width / height.
+uniform vec4 bacterialOutline = vec4(0.0, 0.0, 0.0, 1.0);
 
 // Retained elemental sulfur per cell volume, scaled for display.
 uniform float sulfurDeposit : hint_range(0.0, 1.0) = 0.0;
@@ -62,11 +64,30 @@ vec2 currentOffset(vec2 p, float time, out float freeSpace, out vec2 inertia)
     return drift * (0.19 - 0.12 * density) + tangent * (0.36 * sin(time * 0.49 + p.y * 0.33));
 }
 
-// Unbend and untaper the capsule in the same frame as BacterialMorphology.Generate.
+// The same radial scale as BacterialMorphology.MapToOutline for a rounded plate.
+float plateNorm(vec2 p)
+{
+    vec2 unit = p / max(length(p), 0.00001);
+    float polygon = bacterialOutline.z > 0.0 ?
+        max(unit.x, abs(unit.y) * 0.8660254 - 0.5 * unit.x) : max(abs(unit.x), abs(unit.y));
+    return mix(1.0, polygon, abs(bacterialOutline.z));
+}
+
+// Unwarp the resting shape in the same frame as BacterialMorphology.Generate.
 // X follows its long axis. Both coordinates are in units of the resting half-width.
 vec2 bacterialCoordinates(vec2 rest)
 {
     vec2 p = (bacterialFrame.x < 0.0 ? vec2(rest.x, -rest.y) : rest.yx) / abs(bacterialFrame.x);
+    if (bacterialOutline.x > 0.0) {
+        p /= bacterialOutline.x;
+        if (bacterialOutline.y > 0.0) {
+            p.x = p.x / 1.45 + 0.25 * bacterialOutline.y;
+            p.y /= max(0.25, 1.0 + bacterialOutline.y * p.x);
+        } else if (bacterialOutline.z != 0.0) {
+            p *= plateNorm(p);
+        }
+        return p;
+    }
     float along = p.x / bacterialFrame.y;
     float pole = min(1.0, along * along);
     p.y = (p.y - bacterialFrame.w * (pole - 0.35)) / (1.0 - bacterialFrame.z * pole);
@@ -210,10 +231,19 @@ void sulfurGrain(vec2 offset, float size, float onset, inout vec4 nearest)
         nearest = vec4(offset, size, d2);
 }
 
-// Bend the anchors with the capsule but keep the inclusions round. MineralShedding uses
+// Move the anchors with the outline but keep the inclusions round. MineralShedding uses
 // the same transform for the first grain in each arrangement.
 vec2 sulfurAnchor(vec2 centre)
 {
+    if (bacterialOutline.x > 0.0) {
+        if (bacterialOutline.y > 0.0) {
+            centre.y *= 1.0 + bacterialOutline.y * centre.x;
+            centre.x = 1.45 * (centre.x - 0.25 * bacterialOutline.y);
+        } else if (bacterialOutline.z != 0.0) {
+            centre /= plateNorm(centre);
+        }
+        return centre.yx * bacterialOutline.x;
+    }
     float along = centre.x / bacterialFrame.y;
     float pole = along * along;
     centre.y = centre.y * (1.0 - bacterialFrame.z * pole) + bacterialFrame.w * (pole - 0.35);

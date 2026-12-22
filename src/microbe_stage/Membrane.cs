@@ -38,6 +38,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName rhodopsinParameter = new("rhodopsin");
     private readonly StringName thylakoidParameter = new("thylakoids");
     private readonly StringName bacterialFrameParameter = new("bacterialFrame");
+    private readonly StringName bacterialOutlineParameter = new("bacterialOutline");
     private readonly StringName restingTintParameter = new("restingTint");
     private readonly StringName cytoplasmMotionParameter = new("cytoplasmMotion");
 
@@ -596,6 +597,7 @@ public partial class Membrane : MeshInstance3D
             rhodopsinParameter.Dispose();
             thylakoidParameter.Dispose();
             bacterialFrameParameter.Dispose();
+            bacterialOutlineParameter.Dispose();
             restingTintParameter.Dispose();
             cytoplasmMotionParameter.Dispose();
         }
@@ -756,8 +758,9 @@ public partial class Membrane : MeshInstance3D
 
         float radius = membraneData.Radius;
 
-        // The nucleoid, sheets, patches and deposits share the capsule frame. Zero disables them for eukaryotes.
+        // The nucleoid, sheets, patches and deposits share the rest frame. Zero disables them for eukaryotes.
         var bacterialFrame = Vector4.Zero;
+        var outline = new Vector4(0, 0, 0, 1);
         if (membraneData.IsBacteria)
         {
             // Match BacterialMorphology.Generate in the rest pose. The sign selects the long axis.
@@ -766,9 +769,17 @@ public partial class Membrane : MeshInstance3D
             bacterialFrame = new Vector4(morphology.Elongation < 0 ? -width : width, morphology.AspectRatio,
                 morphology.Taper * BacterialMorphology.TaperPerStep,
                 morphology.Curvature * BacterialMorphology.BowPerStep);
+            if (morphology.IsPlate || morphology.Form == BacterialForm.Pear)
+            {
+                float angularity = morphology.Angularity * BacterialMorphology.AngularityPerStep;
+                outline = new Vector4(BacterialMorphology.GetProfile(morphology).Scale,
+                    morphology.PolarAsymmetry * BacterialMorphology.AsymmetryPerStep,
+                    morphology.Form == BacterialForm.Square ? -angularity : angularity, width / morphology.HalfHeight);
+            }
         }
 
         MembraneShaderMaterial!.SetShaderParameter(bacterialFrameParameter, bacterialFrame);
+        MembraneShaderMaterial.SetShaderParameter(bacterialOutlineParameter, outline);
 
         engulfAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         engulfAnimationMeshInstance.MaterialOverride = EngulfShaderMaterial;

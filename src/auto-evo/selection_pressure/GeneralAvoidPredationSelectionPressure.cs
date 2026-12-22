@@ -159,6 +159,8 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
     /// </summary>
     internal sealed class ChangeBacterialDimensions : IMutationStrategy<Species>
     {
+        private static readonly BacterialForm[] Forms = Enum.GetValues<BacterialForm>();
+
         public bool Repeatable => false;
 
         public List<Mutant>? MutationsOf(Species baseSpecies, double mp, bool lawk, Random random,
@@ -186,11 +188,45 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             Offer(shape with { VolumeChange = Math.Max(-65, shape.VolumeChange - 25) });
             if (!microbe.CompactColony)
             {
-                Offer(shape with { Elongation = Math.Min(100, shape.Elongation + 25) });
-                Offer(shape with { Elongation = Math.Max(-100, shape.Elongation - 25) });
+                // This strategy runs once. A new form gets its reference dimensions this generation.
+                foreach (var form in Forms)
+                {
+                    if (form == shape.Form || !shape.CanEvolveTo(form))
+                        continue;
+
+                    var next = shape.ChangeForm(form);
+                    Offer(next);
+                    if (form == BacterialForm.Rod)
+                        Offer(next with { Elongation = -next.Elongation });
+                }
+
+                for (int step = -20; step <= 20; step += 40)
+                {
+                    if (shape.Form == BacterialForm.Rod)
+                    {
+                        Offer(shape with { Elongation = Math.Clamp(shape.Elongation + step, -100, 100) });
+                        Offer(shape with { Taper = Math.Clamp(shape.Taper + step, 0, 100) });
+                        Offer(shape with { Curvature = Math.Clamp(shape.Curvature + step, -100, 100) });
+                    }
+                    else if (shape.Form == BacterialForm.Pear)
+                    {
+                        Offer(shape with { PolarAsymmetry = Adjust(shape.PolarAsymmetry, step) });
+                    }
+                    else if (shape.IsPlate)
+                    {
+                        Offer(shape with { Flattening = Adjust(shape.Flattening, step) });
+                        if (shape.HasCorners)
+                            Offer(shape with { Angularity = Adjust(shape.Angularity, step) });
+                    }
+                }
             }
 
             return variants.Count > 0 ? variants : null;
+
+            static int Adjust(int value, int step)
+            {
+                return Math.Clamp(value + step, MorphologySettings.MinimumShaping, 100);
+            }
 
             void Offer(MorphologySettings candidate)
             {
