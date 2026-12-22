@@ -55,6 +55,22 @@ public partial class OrganelleCard : PanelContainer
     public OptionButton Copies { get; } = new() { FitToLongestItem = false, Visible = false };
 #pragma warning restore CA2213
 
+    // A nucleated cell may also have incidental glycolysis before the actual pathway.
+    public static BioProcess? GetMainProcess(OrganelleTemplate copy)
+    {
+        var processes = ProcessSystem.GetOrganelleProcesses(copy);
+        if (copy.Definition.ExpressionSlider is { } expression)
+        {
+            foreach (var item in processes)
+            {
+                if (expression.Matches(item.Process))
+                    return item.Process;
+            }
+        }
+
+        return processes.Count > 0 ? processes[0].Process : null;
+    }
+
     public void Initialize(OrganelleDefinition definition, Action inspect, Action modify, Action? remove,
         Action<OrganelleSlider, int, bool> change, Action? actions = null)
     {
@@ -102,7 +118,7 @@ public partial class OrganelleCard : PanelContainer
         reaction.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
         reaction.AddChild(inspectProcess);
         inspectProcess.Pressed += inspect;
-        equation.AddThemeConstantOverride("h_separation", 3);
+        equation.AddThemeConstantOverride("h_separation", 2);
         equation.AddThemeConstantOverride("v_separation", 1);
         equation.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         reaction.AddChild(equation);
@@ -172,12 +188,11 @@ public partial class OrganelleCard : PanelContainer
 
     public void ShowCopy(OrganelleTemplate copy)
     {
-        var processes = ProcessSystem.GetOrganelleProcesses(copy);
+        mainProcess = GetMainProcess(copy);
 
         // Keep the equation row's minimum height for systems without a reaction.
-        inspectProcess.Visible = processes.Count > 0;
-        equation.Visible = processes.Count > 0;
-        mainProcess = processes.Count > 0 ? processes[0].Process : null;
+        inspectProcess.Visible = mainProcess != null;
+        equation.Visible = mainProcess != null;
         if (mainProcess != null)
             ShowProcess(mainProcess);
 
@@ -212,9 +227,11 @@ public partial class OrganelleCard : PanelContainer
         if (label != null)
             label.Text = $"{slider.Name}  {level}";
 
-        var value = slider.Effect == OrganelleSlider.Kind.Yield ?
-            $"{slider.YieldAt(level):0.###}" : $"×{slider.Factor(level):0.##}";
-        range.TooltipText = $"{reading}  ({value})\n" + slider.Description?.FormatSafe(slider.Default, slider.PerLevel);
+        bool changesYield = slider.Effect == OrganelleSlider.Kind.Yield;
+        string product = changesYield ? SimulationParameters.GetCompound(slider.Output).Name : string.Empty;
+        var value = changesYield ? $"{slider.YieldAt(level):0.######} {product}" : $"×{slider.Factor(level):0.##}";
+        range.TooltipText = $"{reading}  ({value})\n" +
+            slider.Description?.FormatSafe(slider.Default, slider.PerLevel, product);
     }
 
     private void ShowProcess(BioProcess process)
@@ -269,6 +286,9 @@ public partial class OrganelleCard : PanelContainer
             term.Group.Show();
             term.Operator.Text = symbol;
             term.Operator.Visible = symbol.Length > 0;
+
+            // Keep precise yield changes on the same line without rounding away small steps.
+            term.Amount.AddThemeFontSizeOverride("font_size", number.Length > 4 ? 11 : 13);
             term.Amount.Text = number;
             term.Amount.Visible = number.Length > 0;
             term.Icon.Texture = compound.LoadedIcon;
@@ -287,7 +307,7 @@ public partial class OrganelleCard : PanelContainer
         // Keep each coefficient and icon together when a long equation wraps. All
         // input passes through the equation to the inspector button underneath it.
         var group = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        group.AddThemeConstantOverride("separation", 2);
+        group.AddThemeConstantOverride("separation", 1);
         equation.AddChild(group);
         var symbol = AddLabel();
         var amount = AddLabel();

@@ -301,8 +301,8 @@ same target, operation, function and parameters while reading different inputs.
 | `biomeSupply`, `selfSupply`, `storedInput`, `outputSpace` | Same availability operation. Predictions select one supply model. Live cells apply the tightest inventory or storage bound. |
 
 **Source and response.** The original inventory above includes retired entries.
-Expression now sets the source rate directly. The [acetogenesis sliders](process_modifiers.md#organelle-sliders)
-separate the cost of machinery from carbon recovery. The previous catalysis, substrate bias
+Expression now sets the source rate directly. The [pathway sliders](process_modifiers.md#organelle-sliders)
+separate the cost of machinery from energy yield. The previous catalysis, substrate bias
 and local temperature/pH traits have been retired. Whole-cell tolerance remains active.
 
 **Light.** Pigment yield uses spectrum. The ordinary ambient term uses available light.

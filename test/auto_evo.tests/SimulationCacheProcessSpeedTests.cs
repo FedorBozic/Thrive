@@ -21,7 +21,7 @@ public class SimulationCacheProcessSpeedTests
         var pathway = candidate.Organelles[1];
         var settings = new OrganelleUpgrades();
         pathway.ModifiableUpgrades = settings;
-        settings.SetSlider(pathway.Definition.Sliders["energyEfficiency"], 10);
+        settings.SetSlider(pathway.Definition.Sliders["energyEfficiency"], 6);
         candidate.OnEdited();
 
         var comparer = new MicrobeSpeciesComparer();
@@ -228,7 +228,7 @@ public class SimulationCacheProcessSpeedTests
         AssertThat(changed).IsGreater(rate);
         AssertThat(original.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(rate);
 
-        original.SetSlider(definition.ExpressionSlider!, 10);
+        original.SetSlider(definition.ExpressionSlider!, definition.ExpressionSlider!.Default);
         AssertThat(original.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(source[0].Rate);
         AssertThat(copy.GetExpressedProcesses(source, definition)[0].Rate).IsEqual(changed);
     }

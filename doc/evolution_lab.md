@@ -499,9 +499,11 @@ The outer inputs still specify environmental requirements. Outer gas outputs
 carry the patch model's existing long-term response. Gas exchange in amol/s is
 diagnostic and never enters the bag or debits an environmental stock twice.
 For example, the starter's 0.025 µM hydrogen affinity coexists with an estimated
-18.51 amol H₂/s at speed one. Each 12 H₂ and six CO₂ yield 0.90–1.00 glucose
+18.51 amol H₂/s at speed one. Each 12 H₂ and six CO₂ yield 0.95–1.00 glucose
 equivalents [depending on efficiency](experimental/systems/metabolism.md#acetogenesis-slider-experiment), representing [acetate production](https://pmc.ncbi.nlm.nih.gov/articles/PMC4676187/).
-The glucose pool combines metabolically usable carbon products.
+The glucose pool combines metabolically usable carbon products. The table below
+uses level 1 yields. Efficiency can raise the ATP output of respiration,
+fermentation and iron oxidation by up to 5% at fixed inputs.
 
 | Pathway | Net assumption per reaction |
 | --- | --- |

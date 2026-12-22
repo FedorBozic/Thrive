@@ -42,6 +42,10 @@ public sealed class OrganelleSlider : IRegistryType
     public Kind Effect { get; init; }
     public double PerLevel { get; init; }
 
+    // Pigment and toxin upgrades can replace the expressed process while keeping its machinery.
+    [JsonProperty(Required = Required.DisallowNull)]
+    public string[] AlternateProcesses { get; init; } = [];
+
     [JsonProperty(Required = Required.DisallowNull)]
     public Compound Output { get; init; }
 
@@ -64,6 +68,12 @@ public sealed class OrganelleSlider : IRegistryType
             throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid rate range");
         }
 
+        if (Effect != Kind.Expression && AlternateProcesses.Length > 0)
+        {
+            throw new InvalidRegistryDataException(name, nameof(OrganelleSlider),
+                "Only expression can follow alternate processes");
+        }
+
         if (Effect == Kind.Expression && PerLevel <= 0)
         {
             throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid investment range");
@@ -83,11 +93,12 @@ public sealed class OrganelleSlider : IRegistryType
             return;
 
         var process = parameters.GetBioProcess(Process);
-        if (process.Stoichiometry?.Outputs.ContainsKey(Output) != true ||
-            !process.Outputs.ContainsKey(parameters.GetCompoundDefinition(Output)))
+        var product = parameters.GetCompoundDefinition(Output);
+        if (product.IsEnvironmental || !process.Outputs.ContainsKey(product) ||
+            process.Stoichiometry?.Outputs.ContainsKey(Output) == false)
         {
             throw new InvalidRegistryDataException(InternalName, nameof(OrganelleSlider),
-                "Yield requires a stored molecular output");
+                "Yield requires a stored output");
         }
 
         recipes = new BioProcess[Max - Min + 1];
@@ -108,7 +119,8 @@ public sealed class OrganelleSlider : IRegistryType
 
     public double YieldAt(int level)
     {
-        return recipes![level - Min].Stoichiometry!.Outputs[Output];
+        var recipe = recipes![level - Min];
+        return recipe.Stoichiometry?.Outputs[Output] ?? recipe.Outputs[SimulationParameters.GetCompound(Output)];
     }
 
     public float Factor(int level)
@@ -116,9 +128,14 @@ public sealed class OrganelleSlider : IRegistryType
         return (float)(1 + (level - Default) * PerLevel);
     }
 
+    internal bool Matches(BioProcess process)
+    {
+        return process.InternalName == Process || Array.IndexOf(AlternateProcesses, process.InternalName) >= 0;
+    }
+
     internal TweakedProcess Apply(TweakedProcess process, int level)
     {
-        if (process.Process.InternalName != Process)
+        if (!Matches(process.Process))
             return process;
 
         if (Effect == Kind.Yield)

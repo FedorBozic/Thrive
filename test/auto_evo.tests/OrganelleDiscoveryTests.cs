@@ -106,9 +106,17 @@ public class OrganelleDiscoveryTests
         var cache = new SimulationCache(world.WorldSettings);
         var biome = world.Map.CurrentPatch!.Biome;
 
-        // Neither the sole carrier nor the other lineage can invent a control for hydrogenase.
+        // Only the carrier can adjust expression. This does not grant a second copy or a new origin.
         AssertThat(strategy.MutationsOf(other, 100, true, new Random(1), biome, cache)!).IsEmpty();
-        AssertThat(strategy.MutationsOf(winner, 100, true, new Random(1), biome, cache)!).IsEmpty();
+        var mutation = strategy.MutationsOf(winner, 100, true, new Random(1), biome, cache)!.Single();
+        var child = (MicrobeSpecies)mutation.Species;
+        var inherited = winner.Organelles.Single(o => o.Definition == hydrogenase);
+        var changed = child.Organelles.Single(o => o.Definition == hydrogenase);
+        var expression = hydrogenase.ExpressionSlider!;
+        AssertThat(expression.Level(inherited.Upgrades)).IsEqual(1);
+        AssertThat(expression.Level(changed.Upgrades)).IsGreater(1);
+        AssertThat(mutation.MP).IsEqual(100 - BacterialExpression.SliderCost(hydrogenase,
+            inherited.Upgrades, changed.Upgrades));
     }
 
     [TestCase]

@@ -65,7 +65,7 @@ public class RandomOrganelleSelectionTests
         AssertThat(CommonMutationFunctions.TryAdjustExpression(parent, 1, 0.5f, 4, out _)).IsFalse();
         AssertThat(CommonMutationFunctions.TryAdjustExpression(parent, 1, 0.5f, 10, out var variant)).IsTrue();
         var child = (MicrobeSpecies)variant.Species;
-        AssertThat(slider.Level(child.Organelles[1].Upgrades)).IsEqual(15);
+        AssertThat(slider.Level(child.Organelles[1].Upgrades)).IsEqual(6);
         AssertThat(variant.MP).IsEqual(5.0);
         AssertThat(parent.Organelles[1].Upgrades).IsNull();
         AssertThat(CommonMutationFunctions.TryAdjustExpression(child, 1, 4, 50, out var maximum)).IsTrue();

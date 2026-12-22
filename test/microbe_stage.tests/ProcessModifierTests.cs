@@ -22,9 +22,9 @@ public class ProcessModifierTests
         var initial = ProcessSystem.GetOrganelleProcesses(system)[0];
         var demand = BacterialPhysiology.SystemDemand(system, 1, null, 1);
         var upgrades = system.ModifiableUpgrades = new OrganelleUpgrades();
-        AssertThat(expression.Level(null)).IsEqual(10);
-        AssertThat(efficiency.Level(null)).IsEqual(5);
-        upgrades.SetSlider(expression, 15);
+        AssertThat(expression.Level(null)).IsEqual(1);
+        AssertThat(efficiency.Level(null)).IsEqual(1);
+        upgrades.SetSlider(expression, 6);
         var expressed = BacterialPhysiology.SystemDemand(system, 1, null, 1);
         AssertThat(expressed.Interior).IsEqual(demand.Interior * 1.5f);
         AssertThat(expressed.Surface).IsEqual(demand.Surface * 1.5f);
@@ -34,13 +34,13 @@ public class ProcessModifierTests
         var before = upgrades.Clone();
         var active = ProcessSystem.GetOrganelleProcesses(system)[0];
         AssertThat(active.Rate).IsEqual(initial.Rate * 1.5f);
-        upgrades.SetSlider(efficiency, 6);
+        upgrades.SetSlider(efficiency, 2);
         var improved = ProcessSystem.GetOrganelleProcesses(system)[0];
         AssertThat(improved.Rate).IsEqual(active.Rate);
         AssertThat(BacterialPhysiology.SystemDemand(system, 1, null, 1) == expressed).IsTrue();
         AssertThat(BacterialExpression.SliderCost(definition, before, upgrades)).IsEqual(20.0);
         AssertThat(BacterialExpression.SliderCost(definition, upgrades, before)).IsEqual(15.0);
-        AssertThat(efficiency.Level(before)).IsEqual(5);
+        AssertThat(efficiency.Level(before)).IsEqual(1);
         AssertThat(improved.Process.Stoichiometry!.Outputs[Compound.Glucose]).IsEqual(0.96);
         AssertThat(initial.Process.Stoichiometry!.Outputs[Compound.Glucose]).IsEqual(0.95);
         upgrades.SetSlider(efficiency, 100);

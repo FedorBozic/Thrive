@@ -11,7 +11,9 @@ public partial class OrganelleDial : Godot.Range
     public const float Diameter = 98;
 
     private const float Radius = 40;
-    private const float Gap = 0.14f;
+
+    // At the default minimum both handles sit side by side at the bottom.
+    private const float Gap = 0.2f;
 
 #pragma warning disable CA2213 // Shared font resource
     private readonly Font digits = GD.Load<Font>("res://assets/fonts/variants/RobotoMono-Regular.tres");

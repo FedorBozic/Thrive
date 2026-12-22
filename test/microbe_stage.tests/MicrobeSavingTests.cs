@@ -136,7 +136,7 @@ public class MicrobeSavingTests
         var pathway = parameters.GetOrganelleType("acetogenesis");
         var slider = pathway.Sliders["energyEfficiency"];
         var settings = new OrganelleUpgrades();
-        settings.SetSlider(slider, 8);
+        settings.SetSlider(slider, 4);
         settings.SetSlider(pathway.ExpressionSlider!, 17);
         species.Organelles.Add(new OrganelleTemplate(pathway, new Hex(-2, 0), 0) { ModifiableUpgrades = settings });
         species.ColonySize = 9;
@@ -169,7 +169,7 @@ public class MicrobeSavingTests
         AssertThat(cell.Colour).IsEqual(properties.Colour);
         AssertThat(loaded.ColonySize).IsEqual(9);
         AssertThat(pathway.ExpressionSlider!.Level(loaded.Organelles[3].Upgrades)).IsEqual(17);
-        AssertThat(slider.Level(loaded.Organelles[3].Upgrades)).IsEqual(8);
+        AssertThat(slider.Level(loaded.Organelles[3].Upgrades)).IsEqual(4);
     }
 
     [TestCase]

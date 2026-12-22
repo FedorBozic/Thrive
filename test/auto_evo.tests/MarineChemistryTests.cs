@@ -286,7 +286,7 @@ public class MarineChemistryTests
     }
 
     [TestCase]
-    public void PartialSystemsPayForExpressedMachineryInBothBalances()
+    public void SystemsPayForExpressedMachineryInBothBalances()
     {
         var world = CreateWorld();
         SetCytoplasmOnlyAncestor(world);
@@ -304,7 +304,7 @@ public class MarineChemistryTests
         layout.Add(new PlacedOrganelle(cell.Organelles[0].Definition, new Hex(0, 0), 0, null));
         layout.Add(new PlacedOrganelle(pathway, location, 0, upgrades));
         float burden = Components.OrganelleContainerHelpers.CalculateMaintenance(layout);
-        AssertThat(burden).IsEqualApprox(1 + BacterialPhysiology.Demand(pathway, 1).Enzymes * 0.3f, 0.00001f);
+        AssertThat(burden).IsEqualApprox(1 + BacterialPhysiology.Demand(pathway, 1).Enzymes * 1.2f, 0.00001f);
         var balance = new SimulationCache(world.WorldSettings).GetEnergyBalanceForSpecies(cell, patch.Biome);
         AssertThat(balance.BaseMovement).IsEqual(Constants.BASE_MOVEMENT_ATP_COST);
         var ancestor = new SimulationCache(world.WorldSettings).GetEnergyBalanceForSpecies(world.PlayerSpecies,
@@ -448,7 +448,7 @@ public class MarineChemistryTests
 
     [TestCase(113, 200, -41, "reference", null)]
     [TestCase(113, 200, -41, "founders", "SiblingWon")]
-    [TestCase(122, 100, -41, "founders", null)]
+    [TestCase(122, 100, -41, "founders", "SiblingWon")]
     [TestCase(101, 200, -47, "founders", "SiblingWon")]
     [TestCase(102, 25, -41, "founders", null)]
     public void RestoredDonorCannotAlsoFundAPumpWhenItsSiblingWins(int worldSeed, int density, int volumeChange,

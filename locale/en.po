@@ -5825,7 +5825,7 @@ msgid "PATHWAY_ENERGY_EFFICIENCY"
 msgstr "Energy efficiency"
 
 msgid "PATHWAY_ENERGY_EFFICIENCY_HELP"
-msgstr "Each step yields {1} more glucose from the same amount of hydrogen and carbon dioxide."
+msgstr "Each step yields {1} more {2} from the same inputs."
 
 msgid "PATHWAY_EXPRESSION"
 msgstr "Expression"

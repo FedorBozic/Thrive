@@ -60,9 +60,35 @@ public class ProcessSpeedTests
         AssertClose(bag.GetCompoundAmount(Compound.Glucose), 0);
     }
 
-    [TestCase(0, 0.90)]
-    [TestCase(5, 0.95)]
-    [TestCase(10, 1.0)]
+    [TestCase("rusticyanin")]
+    [TestCase("metabolosome")]
+    [TestCase("hydrogenase")]
+    [TestCase("rhodopsin")]
+    [TestCase("thermosynthase")]
+    public void EfficiencyImprovesEnergyRecoveryWithoutChangingSpeed(string name)
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType(name);
+        var system = new OrganelleTemplate(definition, default, 0);
+        var efficiency = definition.Sliders["energyEfficiency"];
+        var baseline = OrganelleCard.GetMainProcess(system)!;
+        var biome = CreateBiome(baseline);
+        var original = Run(baseline, biome, 1, 1, 1);
+        var upgrades = system.ModifiableUpgrades = new OrganelleUpgrades();
+        upgrades.SetSlider(efficiency, efficiency.Max);
+        var variant = OrganelleCard.GetMainProcess(system)!;
+        var predicted = ProcessSystem.CalculateProcessMaximumSpeed(new TweakedProcess(variant), 1, biome,
+            CompoundAmountType.Current, false);
+        var actual = Run(variant, biome, 1, 1, 1);
+        AssertThat(original.Speed).IsGreater(0.0f);
+        AssertClose(actual.Speed, original.Speed);
+        AssertClose(predicted.CurrentSpeed, actual.Speed);
+        AssertClose(predicted.WritableOutputs[efficiency.Output], actual.After[efficiency.Output]);
+        AssertClose(actual.After[efficiency.Output], original.After[efficiency.Output] * 1.05f);
+    }
+
+    [TestCase(1, 0.95)]
+    [TestCase(2, 0.96)]
+    [TestCase(6, 1.0)]
     public void EfficiencyChangesLiveAndPredictedYieldAtConstantInput(int level, double expected)
     {
         var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");

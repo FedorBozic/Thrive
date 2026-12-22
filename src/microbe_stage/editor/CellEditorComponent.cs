@@ -2512,12 +2512,9 @@ public partial class CellEditorComponent :
 
     private void InspectSystem(OrganelleTemplate system)
     {
-        var reactions = ProcessSystem.GetOrganelleProcesses(system);
-        if (reactions.Count == 0)
-            return;
-
-        var first = reactions[0];
-        InspectProcess(processInspections.FindIndex(p => p.Process.Process == first.Process));
+        var main = OrganelleCard.GetMainProcess(system);
+        if (main != null)
+            InspectProcess(processInspections.FindIndex(p => p.Process.Process == main));
     }
 
     private void InspectProcess(int index)

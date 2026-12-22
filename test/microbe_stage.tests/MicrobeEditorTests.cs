@@ -163,7 +163,7 @@ public class MicrobeEditorTests
             };
             dial._GuiInput(press);
             AssertThat(edits.Single().Preview).IsTrue();
-            AssertThat(dial.Value).IsEqual(count == 1 ? 21.0 : 40.0);
+            AssertThat(dial.Value).IsEqual(count == 1 ? 16.0 : 31.0);
             press.Pressed = false;
             dial._GuiInput(press);
             AssertThat(edits.Count).IsEqual(2);
@@ -202,14 +202,14 @@ public class MicrobeEditorTests
 
             if (count == 2)
             {
-                AssertThat(dials[1].Value).IsEqual(5.0);
+                AssertThat(dials[1].Value).IsEqual(1.0);
                 press.Position = new Vector2(0, 9);
                 press.Pressed = true;
                 dials[1]._GuiInput(press);
                 press.Pressed = false;
                 dials[1]._GuiInput(press);
-                AssertThat(edits.Last() == ("energyEfficiency", 10, false)).IsTrue();
-                AssertThat(dial.Value).IsEqual(40.0);
+                AssertThat(edits.Last() == ("energyEfficiency", 6, false)).IsTrue();
+                AssertThat(dial.Value).IsEqual(31.0);
             }
         }
         finally
@@ -230,9 +230,9 @@ public class MicrobeEditorTests
         var comparer = new MicrobeSpeciesComparer();
         var initial = new OrganelleUpgrades();
         var expressed = initial.Clone();
-        expressed.SetSlider(expression, 12);
+        expressed.SetSlider(expression, 3);
         var improved = expressed.Clone();
-        improved.SetSlider(efficiency, 7);
+        improved.SetSlider(efficiency, 3);
         history.AddAction(new SingleEditorAction<OrganelleUpgradeActionData>(_ => { }, _ => { },
             new OrganelleUpgradeActionData(initial, expressed, system)));
         history.AddAction(new SingleEditorAction<OrganelleUpgradeActionData>(_ => { }, _ => { },

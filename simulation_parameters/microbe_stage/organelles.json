@@ -77,6 +77,33 @@
     "Processes": {
       "iron_chemolithoautotrophy": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "iron_chemolithoautotrophy",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "iron_chemolithoautotrophy",
+        "Effect": "Yield",
+        "Output": "atp",
+        "PerLevel": 0.0004
+      }
+    },
     "Components": {
       "Storage": {
         "Capacity": 0.25
@@ -118,6 +145,20 @@
     "Processes": {
       "glycolysis": 1,
       "nitrogenaseReaction": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "nitrogenaseReaction",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      }
     },
     "Components": {
       "Storage": {
@@ -168,6 +209,20 @@
       "glycolysis": 1,
       "bacterial_ChemoSynthesis": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "bacterial_ChemoSynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      }
+    },
     "Components": {
       "Storage": {
         "Capacity": 0.25
@@ -208,6 +263,26 @@
     "Processes": {
       "glycolysis": 1,
       "bacterial_cytotoxinSynthesis": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "bacterial_cytotoxinSynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1,
+        "AlternateProcesses": [
+          "bacterial_oxytoxySynthesis",
+          "bacterial_macrolideSynthesis",
+          "bacterial_channelInhibitorSynthesis",
+          "bacterial_oxygenInhibitorSynthesis"
+        ]
+      }
     },
     "Components": {
       "Storage": {
@@ -344,6 +419,24 @@
       "glycolysis": 1,
       "chromatophore_photosynthesis": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "chromatophore_photosynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1,
+        "AlternateProcesses": [
+          "chromatophore_photosynthesisRed",
+          "chromatophore_photosynthesisPurple"
+        ]
+      }
+    },
     "Components": {
       "Storage": {
         "Capacity": 0.25
@@ -392,6 +485,33 @@
     ],
     "Processes": {
       "protein_respiration": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "protein_respiration",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "protein_respiration",
+        "Effect": "Yield",
+        "Output": "atp",
+        "PerLevel": 0.2
+      }
     },
     "Components": {
       "Storage": {
@@ -446,8 +566,8 @@
         "Name": "PATHWAY_EXPRESSION",
         "Description": "PATHWAY_EXPRESSION_HELP",
         "Min": 1,
-        "Max": 40,
-        "Default": 10,
+        "Max": 31,
+        "Default": 1,
         "IncreaseCost": 1,
         "DecreaseCost": 0.5,
         "Process": "acetogenesis",
@@ -457,9 +577,9 @@
       "energyEfficiency": {
         "Name": "PATHWAY_ENERGY_EFFICIENCY",
         "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
-        "Min": 0,
-        "Max": 10,
-        "Default": 5,
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
         "IncreaseCost": 20,
         "DecreaseCost": 15,
         "Process": "acetogenesis",
@@ -503,6 +623,33 @@
     "Processes": {
       "clostridial_fermentation": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "clostridial_fermentation",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "clostridial_fermentation",
+        "Effect": "Yield",
+        "Output": "atp",
+        "PerLevel": 0.03
+      }
+    },
     "Components": {
       "Storage": {
         "Capacity": 0.25
@@ -545,6 +692,33 @@
     ],
     "Processes": {
       "hydrogenosome_fermentation": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "hydrogenosome_fermentation",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "hydrogenosome_fermentation",
+        "Effect": "Yield",
+        "Output": "atp",
+        "PerLevel": 0.04
+      }
     },
     "Components": {
       "Storage": {
@@ -601,6 +775,20 @@
     "Processes": {
       "nitrogenFixing": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "nitrogenFixing",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      }
+    },
     "Components": {
       "Storage": {
         "Capacity": 0.5
@@ -640,6 +828,33 @@
     "Processes": {
       "bacterial_thermosynthesis": 1,
       "glycolysis": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "bacterial_thermosynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "bacterial_thermosynthesis",
+        "Effect": "Yield",
+        "Output": "glucose",
+        "PerLevel": 0.0002
+      }
     },
     "Components": {
       "Storage": {
@@ -695,6 +910,20 @@
     ],
     "Processes": {
       "chemoSynthesis": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "chemoSynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      }
     },
     "Components": {
       "Storage": {
@@ -823,6 +1052,33 @@
     "Processes": {
       "respiration": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "respiration",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "respiration",
+        "Effect": "Yield",
+        "Output": "atp",
+        "PerLevel": 0.3
+      }
+    },
     "Components": {
       "Storage": {
         "Capacity": 0.5
@@ -873,6 +1129,26 @@
     ],
     "Processes": {
       "cytotoxinSynthesis": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "cytotoxinSynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1,
+        "AlternateProcesses": [
+          "oxytoxySynthesis",
+          "macrolideSynthesis",
+          "channelInhibitorSynthesis",
+          "oxygenInhibitorSynthesis"
+        ]
+      }
     },
     "Components": {
       "Storage": {
@@ -1054,6 +1330,24 @@
     ],
     "Processes": {
       "photosynthesis": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "photosynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1,
+        "AlternateProcesses": [
+          "photosynthesisRed",
+          "photosynthesisPurple"
+        ]
+      }
     },
     "Components": {
       "Storage": {
@@ -1244,6 +1538,20 @@
     "Processes": {
       "mucilage_synthesis": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "mucilage_synthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      }
+    },
     "Components": {
       "Storage": {
         "Capacity": 0.5
@@ -1332,6 +1640,20 @@
     "Processes": {
       "luciferaseSynthesis": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "luciferaseSynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      }
+    },
     "Components": {
       "Bioluminescence": {
         "Consumption": 1,
@@ -1380,6 +1702,33 @@
     ],
     "Processes": {
       "thermosynthesis": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "thermosynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "thermosynthesis",
+        "Effect": "Yield",
+        "Output": "glucose",
+        "PerLevel": 0.00045
+      }
     },
     "Components": {
       "Storage": {
@@ -1533,6 +1882,33 @@
     "Processes": {
       "ferrosynthesis": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "ferrosynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "ferrosynthesis",
+        "Effect": "Yield",
+        "Output": "atp",
+        "PerLevel": 0.001
+      }
+    },
     "Components": {
       "Storage": {
         "Capacity": 0.5
@@ -1584,6 +1960,33 @@
     ],
     "Processes": {
       "radiosynthesis": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "radiosynthesis",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "radiosynthesis",
+        "Effect": "Yield",
+        "Output": "atp",
+        "PerLevel": 0.35
+      }
     },
     "Components": {
       "Storage": {
@@ -1864,6 +2267,33 @@
     "Processes": {
       "bacterial_rhodopsin": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "bacterial_rhodopsin",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      },
+      "energyEfficiency": {
+        "Name": "PATHWAY_ENERGY_EFFICIENCY",
+        "Description": "PATHWAY_ENERGY_EFFICIENCY_HELP",
+        "Min": 1,
+        "Max": 6,
+        "Default": 1,
+        "IncreaseCost": 20,
+        "DecreaseCost": 15,
+        "Process": "bacterial_rhodopsin",
+        "Effect": "Yield",
+        "Output": "atp",
+        "PerLevel": 0.022
+      }
+    },
     "Components": {},
     "Density": 1200,
     "Graphics": {
@@ -1912,6 +2342,20 @@
     "Processes": {
       "bacterial_sulfidePhototrophy": 1
     },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "bacterial_sulfidePhototrophy",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      }
+    },
     "Components": {},
     "Density": 1200,
     "Graphics": {
@@ -1959,6 +2403,20 @@
     ],
     "Processes": {
       "bacterial_photoferrotrophy": 1
+    },
+    "Sliders": {
+      "expression": {
+        "Name": "PATHWAY_EXPRESSION",
+        "Description": "PATHWAY_EXPRESSION_HELP",
+        "Min": 1,
+        "Max": 31,
+        "Default": 1,
+        "IncreaseCost": 1,
+        "DecreaseCost": 0.5,
+        "Process": "bacterial_photoferrotrophy",
+        "Effect": "Expression",
+        "PerLevel": 0.1
+      }
     },
     "Components": {},
     "Density": 1200,

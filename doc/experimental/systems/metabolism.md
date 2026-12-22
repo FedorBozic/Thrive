@@ -22,18 +22,27 @@ and the [modifier guide](../../process_modifiers.md) for the factors applied to 
 
 ## Acetogenesis slider experiment
 
-**Implemented after `9c260d810`.** Find the acetogenesis card in Systems. The
-[organelle settings](../../process_modifiers.md#organelle-sliders) replace the four shared
-expression and enzyme modifiers. The standard expression of 10 gives one unit of machinery.
-Levels 1–40 change throughput and all three capacity demands by 0.1 baseline units per step.
-Increasing costs 1 MP and decreasing costs 0.5 MP. The JSON range replaces the previous per-generation ceiling.
-Only systems with an explicit expression slider can vary investment.
+**Expanded after `9075f7d4f`.** Both [organelle sliders](../../process_modifiers.md#organelle-sliders)
+start at level 1, the unmodified rate and recipe. The cytoplasm anchor and parts without
+a reaction have no sliders. All other systems with reactions have expression. Each step
+adds 10% of baseline throughput and the same fraction of the system's protein, membrane
+and cytoplasm demand. Levels 1–31 span one to four times the starting investment.
+Steps cost 1 MP up and 0.5 MP down. Expression follows pigment and toxin upgrades and
+leaves the extra glycolysis of nucleated cells alone.
 
-Energy efficiency levels 0–10 cost 20 MP up or 15 MP down per step. Each reaction consumes
-12 H₂ and six CO₂. Level 5 recovers 0.95 glucose equivalents, 5% below the earlier recipe.
-Each step recovers another 0.01, up to one. Residual carbon closes the balance. The pathway
-still produces no direct ATP. Yield affects the glucose available to glycolysis. The independent
-patch conversion of hydrogen stock to population energy remains a calibration assumption.
+Energy efficiency levels 1–6 cost 20 MP up or 15 MP down per step. Each step adds
+1% of the original ATP yield to respiration, fermentation, iron oxidation, rhodopsin
+and radiosynthesis. Thermosynthesis uses the same increment for its glucose output.
+These are experimental yields at fixed inputs and turnover. The heat, radiation and
+rhodopsin models use bag units directly.
+
+Acetogenesis consumes 12 H₂ and six CO₂. Level 1 recovers 0.95 glucose equivalents.
+Each step recovers another 0.01, up to one. Residual carbon closes the balance.
+The pathway still produces no direct ATP. Yield affects the glucose available to
+glycolysis. The independent patch conversion of hydrogen stock to population energy
+remains a calibration assumption. Other molecular carbon fixation pathways already
+recover all input carbon. They have no yield slider. Nitrogen fixation likewise
+keeps the balanced ammonia yield.
 
 The modifier and speed tests compare demand, MP, molecular balance, live production and prediction.
 Compare the starting energy margin and persistence across vent and pond origins before treating the

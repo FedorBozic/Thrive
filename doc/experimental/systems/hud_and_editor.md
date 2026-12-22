@@ -48,8 +48,9 @@ directly. Each handle marks the end of the filled arc, with its level beside the
 The icon stays visible while adjusting a dial. Hover for the setting, level, effect
 and both MP prices. Drag to preview and release anywhere to apply
 the last preview. Left and right also adjust a focused dial.
-For [acetogenesis](metabolism.md#acetogenesis-slider-experiment), the left half changes demand
-and the right half changes the displayed glucose yield. The red × removes the selected copy.
+[Pathway settings](metabolism.md#acetogenesis-slider-experiment) start at level 1.
+Expression uses the full ring or its left half. When available, the right half changes
+the displayed ATP or glucose yield. The red × removes the selected copy.
 In the nucleated prototype, select a copy by position and use the menu button for placement actions.
 Configured slider levels stay with the organelle during the transition to a nucleus.
 

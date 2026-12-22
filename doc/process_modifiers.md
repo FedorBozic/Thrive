@@ -44,12 +44,13 @@ Each key identifies an inherited setting. Use acetogenesis as a working example.
 
 | Field | Meaning |
 | --- | --- |
-| `Name`, `Description` | Translation keys for the label and tooltip. In the tooltip, `{0}` is the default level and `{1}` is the per-level change. |
+| `Name`, `Description` | Translation keys for the label and tooltip. In the tooltip, `{0}` is the default level, `{1}` is the per-level change and `{2}` is the product name for yield. |
 | `Min`, `Max`, `Default` | Inclusive integer levels and the starting level. The default selects the original recipe. |
 | `IncreaseCost`, `DecreaseCost` | Non-negative MP per step in each direction, charged on the net change from the inherited level |
 | `Process` | A reaction ID in this organelle's `Processes` |
 | `Effect`, `PerLevel` | One of the effects below and its signed change per level |
-| `Output` | Required only for `Yield`. Names a stored molecular product. |
+| `AlternateProcesses` | Optional for `Expression`. Lists replacement reactions supplied by upgrades, such as pigment variants. |
+| `Output` | Required only for `Yield`. Names a stored product. |
 
 * `Expression` sets relative investment to 1 plus the difference from `Default` times `PerLevel`.
   It scales the named reaction's rate and the system's protein, membrane and cytoplasm use.
@@ -57,9 +58,10 @@ Each key identifies an inherited setting. Use acetogenesis as a working example.
   positive across the full range. Only the configured range and available MP constrain edits.
   Without this slider, investment stays at baseline. All sliders use the same inherited level storage.
 * `Rate` uses the same factor on just the named process without changing investment.
-* `Yield` adds the level difference times `PerLevel` to the product's molecular coefficient.
-  Inputs and turnover stay fixed. The remaining carbon goes to untracked products. Each level
-  must pass the recipe balance checks. Use at most one yield control per reaction.
+* `Yield` adds the level difference times `PerLevel` to the product's molecular coefficient
+  or, for a process without stoichiometry, its output in bag units. Inputs and turnover stay fixed.
+  The remaining carbon goes to untracked products. Each molecular variant must pass the
+  recipe balance checks. Use at most one yield control per reaction.
 
 `ProcessSystem.GetOrganelleProcesses` selects the recipe and rate before merging. Different
 yields stay separate through storage limits, self-supply and Auto-Evo. The inspector shows the

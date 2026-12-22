@@ -167,7 +167,20 @@ public class BioProcess : RegistryType
         variant.variants = null;
         variant.Inputs = new();
         variant.Outputs = new();
-        variant.Stoichiometry = Stoichiometry!.WithYield(InternalName, output, delta);
+        if (Stoichiometry != null)
+        {
+            variant.Stoichiometry = Stoichiometry.WithYield(InternalName, output, delta);
+        }
+        else
+        {
+            // Legacy light, radiation and heat reactions specify output directly in bag units.
+            float amount = (float)(outputsRaw![output] + delta);
+            if (!float.IsFinite(amount) || amount <= 0)
+                throw new InvalidRegistryDataException(InternalName, nameof(BioProcess), "Invalid output yield");
+
+            variant.outputsRaw = new Dictionary<Compound, float>(outputsRaw) { [output] = amount };
+        }
+
         variant.Resolve(parameters);
         (variants ??= new()).Add(variant);
         variant.VariantIndex = variants.Count;

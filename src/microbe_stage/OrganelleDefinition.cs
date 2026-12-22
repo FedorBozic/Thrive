@@ -930,6 +930,19 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
             }
         }
 
+        if (ExpressionSlider != null)
+        {
+            foreach (var alternate in ExpressionSlider.AlternateProcesses)
+            {
+                if (!AvailableUpgrades.Values.Any(upgrade =>
+                        upgrade.OverrideProcesses?.Any(item => item.Process.InternalName == alternate) == true))
+                {
+                    throw new InvalidRegistryDataException(InternalName, nameof(OrganelleSlider),
+                        "Unknown alternate expression process: " + alternate);
+                }
+            }
+        }
+
         ComputeTolerances();
 
         if (IncompatibleMembraneNames != null)

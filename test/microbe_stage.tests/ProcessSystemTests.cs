@@ -11,6 +11,65 @@ using static GdUnit4.Assertions;
 public class ProcessSystemTests
 {
     [TestCase]
+    public void PathwayLevelsStartAtOneAndScaleOnlyTheirOwnReaction()
+    {
+        foreach (var definition in SimulationParameters.Instance.GetAllOrganelles())
+        {
+            if (definition.ExpressionSlider is not { } expression)
+                continue;
+
+            var system = new OrganelleTemplate(definition, default, 0);
+            var initial = ProcessSystem.GetOrganelleProcesses(system);
+            AssertThat(expression.Level(null)).IsEqual(1);
+            AssertThat(expression.Factor(1)).IsEqual(1.0f);
+            var settings = system.ModifiableUpgrades = new OrganelleUpgrades();
+            settings.SetSlider(expression, 2);
+            var active = ProcessSystem.GetOrganelleProcesses(system);
+            for (int i = 0; i < initial.Count; ++i)
+            {
+                var multiplier = initial[i].Process.InternalName == expression.Process ? 1.1f : 1.0f;
+                AssertThat(active[i].Rate).IsEqualApprox(initial[i].Rate * multiplier, 0.00001f);
+                AssertThat(active[i].Process).IsSame(initial[i].Process);
+            }
+
+            if (!definition.Sliders.TryGetValue("energyEfficiency", out var efficiency))
+                continue;
+
+            AssertThat(efficiency.Level(null)).IsEqual(1);
+            var product = SimulationParameters.GetCompound(efficiency.Output);
+            var baseline = OrganelleCard.GetMainProcess(system)!;
+            AssertThat(baseline.InternalName).IsEqual(efficiency.Process);
+            settings.SetSlider(efficiency, efficiency.Max);
+            var improved = OrganelleCard.GetMainProcess(system)!;
+            AssertThat(improved.Outputs[product]).IsGreater(baseline.Outputs[product]);
+            AssertThat(improved.Inputs).IsEqual(baseline.Inputs);
+            AssertThat(efficiency.YieldAt(efficiency.Max)).IsEqualApprox(
+                efficiency.YieldAt(1) + (efficiency.Max - 1) * efficiency.PerLevel, 0.00001);
+            AssertThat(BacterialExpression.Investment(definition, settings)).IsEqual(1.1f);
+        }
+    }
+
+    [TestCase("chromatophore", "pigmentPurple", "chromatophore_photosynthesisPurple")]
+    [TestCase("chloroplast", "pigmentRed", "photosynthesisRed")]
+    [TestCase("oxytoxyProteins", "macrolide", "bacterial_macrolideSynthesis")]
+    [TestCase("oxytoxy", "channel", "channelInhibitorSynthesis")]
+    public void ExpressionFollowsReplacementReaction(string name, string upgrade, string reaction)
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType(name);
+        var settings = new OrganelleUpgrades { ModifiableUnlockedFeatures = [upgrade] };
+        var system = new OrganelleTemplate(definition, default, 0) { ModifiableUpgrades = settings };
+        var initial = ProcessSystem.GetOrganelleProcesses(system);
+        settings.SetSlider(definition.ExpressionSlider!, 2);
+        AssertThat(OrganelleCard.GetMainProcess(system)!.InternalName).IsEqual(reaction);
+        var active = ProcessSystem.GetOrganelleProcesses(system);
+        for (int i = 0; i < initial.Count; ++i)
+        {
+            var multiplier = initial[i].Process.InternalName == reaction ? 1.1f : 1.0f;
+            AssertThat(active[i].Rate).IsEqualApprox(initial[i].Rate * multiplier, 0.00001f);
+        }
+    }
+
+    [TestCase]
     public void NewlyAddedPumpRunsAtItsDeclaredRate()
     {
         var definition = SimulationParameters.Instance.GetOrganelleType("rhodopsin");
