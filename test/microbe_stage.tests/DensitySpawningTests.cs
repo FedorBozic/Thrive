@@ -259,6 +259,12 @@ public class DensitySpawningTests
     [TestCase(0, true, BacterialForm.Horseshoe)]
     [TestCase(0, true, BacterialForm.Wave)]
     [TestCase(0, true, BacterialForm.Spiral)]
+    [TestCase(0, true, BacterialForm.SingleStalk)]
+    [TestCase(0, true, BacterialForm.TwinStalks)]
+    [TestCase(0, true, BacterialForm.YFork)]
+    [TestCase(0, true, BacterialForm.TFork)]
+    [TestCase(0, true, BacterialForm.Star)]
+    [TestCase(0, true, BacterialForm.Dendritic)]
     public void CollisionHullMatchesBothRenderedAxesWithoutChangingUptakeOrMass(int elongation, bool bacteria,
         BacterialForm form)
     {
@@ -320,7 +326,7 @@ public class DensitySpawningTests
                 var body = physics.CreateStaticBody(shape, Vector3.Zero, Quaternion.Identity);
                 try
                 {
-                    if (species.Morphology.IsCurvedRod)
+                    if (species.Morphology.IsConcave)
                     {
                         CheckOpenWater(physics, membrane, cell.GetVisualScale(), hits);
                         continue;

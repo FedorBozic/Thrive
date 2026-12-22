@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:49+0100\n"
+"POT-Creation-Date: 2026-12-22 18:07+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -5121,6 +5121,22 @@ msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_ARM_COUNT"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_ARM_LENGTH"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_ARM_WIDTH"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_BRANCH"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_COCCUS"
 msgstr "Сила пару"
 
@@ -5130,6 +5146,10 @@ msgstr "Сила пару"
 
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_DENDRITIC"
+msgstr "Сила пару"
 
 #, fuzzy
 msgid "MORPHOLOGY_DISC"
@@ -5143,7 +5163,15 @@ msgid "MORPHOLOGY_FLATTENING"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_FORK_ANGLE"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_FROM_COCCUS"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_DENDRITIC"
 msgstr "Сила пару"
 
 #, fuzzy
@@ -5156,6 +5184,26 @@ msgstr "Сила пару"
 
 #, fuzzy
 msgid "MORPHOLOGY_FROM_ROD"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_T_FORK"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr "Сила пару"
 
 #, fuzzy
@@ -5183,11 +5231,19 @@ msgid "MORPHOLOGY_SIMPLE_ROD"
 msgstr "Сила пару"
 
 #, fuzzy
+msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "Сила пару"
+
+#, fuzzy
 msgid "MORPHOLOGY_SPIRAL"
 msgstr "Сила пару"
 
 #, fuzzy
 msgid "MORPHOLOGY_SQUARE"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_STAR"
 msgstr "Сила пару"
 
 #, fuzzy
@@ -5204,6 +5260,14 @@ msgstr "Сила пару"
 
 #, fuzzy
 msgid "MORPHOLOGY_TURNS"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_TWIN_STALKS"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_T_FORK"
 msgstr "Сила пару"
 
 #, fuzzy
@@ -5228,6 +5292,10 @@ msgstr "Сила пару"
 
 #, fuzzy
 msgid "MORPHOLOGY_WAVES"
+msgstr "Сила пару"
+
+#, fuzzy
+msgid "MORPHOLOGY_Y_FORK"
 msgstr "Сила пару"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"

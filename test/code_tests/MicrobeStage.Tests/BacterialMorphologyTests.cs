@@ -60,7 +60,7 @@ public class BacterialMorphologyTests
     }
 
     [Fact]
-    public void SweptCapsulesStaySimpleAndConserveVolumeAcrossTheEditorRange()
+    public void ConcaveOutlinesStaySimpleAndConserveAreaAcrossTheEditorRange()
     {
         var points = new List<Vector2>();
         var sphere = new MorphologySettings(0, 0, 0, 100);
@@ -77,13 +77,47 @@ public class BacterialMorphologyTests
             }
         }
 
+        foreach (var form in Enum.GetValues<BacterialForm>())
+        {
+            var initial = sphere.ChangeForm(form);
+            if (!initial.IsBranched)
+                continue;
+
+            for (int length = 20; length <= 100; length += 5)
+            {
+                for (int width = 20; width <= 100; width += 5)
+                {
+                    var shape = initial with { ArmLength = length, ArmWidth = width };
+                    if (shape.HasForkAngle)
+                    {
+                        for (int angle = 80; angle <= 120; angle += 5)
+                            Check(shape with { ForkAngle = angle });
+                    }
+                    else if (shape.Form == BacterialForm.Star)
+                    {
+                        for (int count = 3; count <= 8; ++count)
+                            Check(shape with { ArmCount = count });
+                    }
+                    else
+                    {
+                        Check(shape);
+                    }
+                }
+            }
+        }
+
         void Check(MorphologySettings shape)
         {
             BacterialMorphology.Generate(points, shape);
-            float width = shape.HalfWidth;
-            float length = 2 * (shape.HalfLength - width);
-            float volume = MathF.PI * width * width * (length + 4 * width / 3);
-            Assert.Equal(1, volume / (4 * MathF.PI / 3 * MathF.Pow(sphere.Radius, 3)), 4);
+            if (shape.IsCurvedRod)
+            {
+                float width = shape.HalfWidth;
+                float length = 2 * (shape.HalfLength - width);
+                float volume = MathF.PI * width * width * (length + 4 * width / 3);
+                Assert.Equal(1, volume / (4 * MathF.PI / 3 * MathF.Pow(sphere.Radius, 3)), 4);
+            }
+
+            Assert.Equal(sphere.Volume, shape.Volume);
             Assert.True(shape.SurfaceArea > sphere.SurfaceArea);
             Assert.Equal(1, shape.CollisionDensityFactor * shape.ProjectedArea / sphere.ProjectedArea, 4);
             float area = 0;
@@ -103,10 +137,19 @@ public class BacterialMorphologyTests
 
                     var c = points[j];
                     var d = points[(j + 1) % points.Count];
-                    if ((b - a).Cross(c - a) * (b - a).Cross(d - a) < 0 &&
-                        (d - c).Cross(a - c) * (d - c).Cross(b - c) < 0)
+
+                    // Distant tips can have collinear edges. Reject disjoint bounds and
+                    // promote before subtracting to preserve the orientation of short edges.
+                    if (Math.Max(a.X, b.X) < Math.Min(c.X, d.X) || Math.Max(c.X, d.X) < Math.Min(a.X, b.X) ||
+                        Math.Max(a.Y, b.Y) < Math.Min(c.Y, d.Y) || Math.Max(c.Y, d.Y) < Math.Min(a.Y, b.Y))
                     {
-                        Assert.Fail($"Self-intersection at edges {i} and {j} of {shape}");
+                        continue;
+                    }
+
+                    if (Side(a, b, c) * Side(a, b, d) < 0 && Side(c, d, a) * Side(c, d, b) < 0)
+                    {
+                        Assert.Fail($"Self-intersection at edges {i} ({a} to {b}) and {j} ({c} to {d}) " +
+                            $"of {points.Count} on {shape}");
                     }
                 }
             }
@@ -114,6 +157,54 @@ public class BacterialMorphologyTests
             Assert.True(concave);
             Assert.True(centroid.Length() / (6 * area) < 0.0001f);
             Assert.Equal(1, area / shape.ProjectedArea, 4);
+        }
+
+        static double Side(Vector2 a, Vector2 b, Vector2 point)
+        {
+            return ((double)b.X - a.X) * ((double)point.Y - a.Y) - ((double)b.Y - a.Y) * ((double)point.X - a.X);
+        }
+    }
+
+    [Fact]
+    public void BranchingUsesReversibleStepsAndKeepsSharedDimensions()
+    {
+        var sphere = new MorphologySettings(0, 0, 0, 100, 5, -5);
+        Assert.True(sphere.CanEvolveTo(BacterialForm.SingleStalk));
+        Assert.False(sphere.CanEvolveTo(BacterialForm.TwinStalks));
+        Assert.False(sphere.CanEvolveTo(BacterialForm.Star));
+        var stalk = sphere.ChangeForm(BacterialForm.SingleStalk) with { ArmLength = 90, ArmWidth = 75 };
+        Assert.True(stalk.CanEvolveTo(BacterialForm.TwinStalks));
+        var pair = stalk.ChangeForm(BacterialForm.TwinStalks);
+        Assert.True(pair.CanEvolveTo(BacterialForm.Star));
+        Assert.Equal(MorphologySettings.FormCost, stalk.MutationCostTo(pair));
+        var star = pair.ChangeForm(BacterialForm.Star);
+        Assert.Equal(90, star.ArmLength);
+        Assert.Equal(75, star.ArmWidth);
+        Assert.Equal(9, star.MutationCostTo(star with { ArmCount = 8 }));
+        Assert.True(star.CanEvolveTo(BacterialForm.Dendritic));
+        Assert.True(sphere.ChangeForm(BacterialForm.Rod).CanEvolveTo(BacterialForm.YFork));
+        var fork = sphere.ChangeForm(BacterialForm.YFork);
+        Assert.True(fork.CanEvolveTo(BacterialForm.TFork));
+        Assert.True(fork.CanEvolveTo(BacterialForm.Dendritic));
+        Assert.Equal(3, fork.MutationCostTo(fork with { ForkAngle = 120 }));
+        Assert.Equal(0, fork.ChangeForm(BacterialForm.TFork).ForkAngle);
+        Assert.Equal(sphere, fork.ChangeForm(BacterialForm.Coccus));
+    }
+
+    [Fact]
+    public void RadialArmsIncreaseInertiaWithoutIntroducingAPreferredAxis()
+    {
+        var points = new List<Vector2>();
+        for (int count = 3; count <= 8; ++count)
+        {
+            var star = default(MorphologySettings).ChangeForm(BacterialForm.Star) with { ArmCount = count };
+            BacterialMorphology.Generate(points, star);
+            var response = new BacterialHydrodynamics(points.ToArray(), false);
+            Assert.False(response.IsDirectional);
+            Assert.True(response.TurnTimeMultiplier > 1);
+            Assert.Equal(0, response.BendLimit);
+            Assert.True(star.HalfWidth > (star with { ArmLength = 100 }).HalfWidth);
+            Assert.True(star.SurfaceArea < (star with { ArmLength = 100 }).SurfaceArea);
         }
     }
 

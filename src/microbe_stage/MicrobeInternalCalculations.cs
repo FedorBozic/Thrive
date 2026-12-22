@@ -1320,7 +1320,7 @@ public static class MicrobeInternalCalculations
             isBacteria, morphology);
         response = membraneShape.Hydrodynamics;
         var shape = PhysicsShape.GetOrCreateMicrobeShape(membraneShape.Vertices2D, membraneShape.VertexCount,
-            averageDensity, isBacteria, isBacteria && morphology.IsCurvedRod ? BacterialTube.CapSegments : 0);
+            averageDensity, isBacteria, membraneShape.Morphology.ConvexParts);
 
         return shape.GetMass();
     }

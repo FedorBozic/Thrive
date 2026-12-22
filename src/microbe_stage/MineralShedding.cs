@@ -99,6 +99,9 @@ internal sealed class MineralShedding : IDisposable
         }
 
         // Swept tubes map this anchor to the local flank and exit normal together in Release.
+        if (shape.IsBranched)
+            return new Vector2(anchor.Y, anchor.X);
+
         if (shape.IsCurvedRod)
             return anchor;
 
@@ -155,7 +158,12 @@ internal sealed class MineralShedding : IDisposable
         float width = shape.HalfWidth;
         Vector2 site;
         Vector2 outward;
-        if (shape.IsCurvedRod)
+        if (shape.IsBranched)
+        {
+            direction = BacterialBranches.For(shape).MapDeposit(direction, out site, out outward);
+            site *= width;
+        }
+        else if (shape.IsCurvedRod)
         {
             // The polar direction from the centroid could select a different turn of a spiral.
             direction = BacterialTube.For(shape).MapDeposit(direction, out site, out outward);

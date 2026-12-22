@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:49+0100\n"
+"POT-Creation-Date: 2026-12-22 18:07+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kristijan Miracevski <mircevskihristijan30@gmail.com>\n"
 "Language-Team: Macedonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/mk/>\n"
@@ -5051,6 +5051,18 @@ msgstr ""
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
+msgid "MORPHOLOGY_ARM_COUNT"
+msgstr ""
+
+msgid "MORPHOLOGY_ARM_LENGTH"
+msgstr ""
+
+msgid "MORPHOLOGY_ARM_WIDTH"
+msgstr ""
+
+msgid "MORPHOLOGY_BRANCH"
+msgstr ""
+
 msgid "MORPHOLOGY_COCCUS"
 msgstr ""
 
@@ -5058,6 +5070,9 @@ msgid "MORPHOLOGY_COIL_SPACING"
 msgstr ""
 
 msgid "MORPHOLOGY_CURVATURE"
+msgstr ""
+
+msgid "MORPHOLOGY_DENDRITIC"
 msgstr ""
 
 msgid "MORPHOLOGY_DISC"
@@ -5069,7 +5084,13 @@ msgstr ""
 msgid "MORPHOLOGY_FLATTENING"
 msgstr ""
 
+msgid "MORPHOLOGY_FORK_ANGLE"
+msgstr ""
+
 msgid "MORPHOLOGY_FROM_COCCUS"
+msgstr ""
+
+msgid "MORPHOLOGY_FROM_DENDRITIC"
 msgstr ""
 
 msgid "MORPHOLOGY_FROM_DISC"
@@ -5079,6 +5100,21 @@ msgid "MORPHOLOGY_FROM_HORSESHOE"
 msgstr ""
 
 msgid "MORPHOLOGY_FROM_ROD"
+msgstr ""
+
+msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+msgstr ""
+
+msgid "MORPHOLOGY_FROM_STAR"
+msgstr ""
+
+msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+msgstr ""
+
+msgid "MORPHOLOGY_FROM_T_FORK"
+msgstr ""
+
+msgid "MORPHOLOGY_FROM_Y_FORK"
 msgstr ""
 
 msgid "MORPHOLOGY_HORSESHOE"
@@ -5099,10 +5135,16 @@ msgstr ""
 msgid "MORPHOLOGY_SIMPLE_ROD"
 msgstr ""
 
+msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr ""
+
 msgid "MORPHOLOGY_SPIRAL"
 msgstr ""
 
 msgid "MORPHOLOGY_SQUARE"
+msgstr ""
+
+msgid "MORPHOLOGY_STAR"
 msgstr ""
 
 msgid "MORPHOLOGY_SWEEP"
@@ -5115,6 +5157,12 @@ msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
 msgid "MORPHOLOGY_TURNS"
+msgstr ""
+
+msgid "MORPHOLOGY_TWIN_STALKS"
+msgstr ""
+
+msgid "MORPHOLOGY_T_FORK"
 msgstr ""
 
 msgid "MORPHOLOGY_VIA_COCCUS"
@@ -5133,6 +5181,9 @@ msgid "MORPHOLOGY_WAVE"
 msgstr ""
 
 msgid "MORPHOLOGY_WAVES"
+msgstr ""
+
+msgid "MORPHOLOGY_Y_FORK"
 msgstr ""
 
 msgid "MOUSE_EDGE_PANNING_OPTION"

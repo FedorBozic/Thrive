@@ -10,7 +10,7 @@ using Array = Godot.Collections.Array;
 /// </summary>
 internal sealed class BacterialTube
 {
-    public const int CapSegments = 12;
+    private const int CapSegments = 12;
     private const int RingSegments = 16;
     private const int CapRings = CapSegments / 2;
     private static readonly ConcurrentDictionary<(BacterialForm Form, int Amount, int Turns), BacterialTube> Cache =
@@ -48,6 +48,21 @@ internal sealed class BacterialTube
         }
 
         Length = length;
+
+        // The outline runs along one flank, around the end cap and back down the other flank.
+        // Each Jolt prism shares its two end vertices with the next section.
+        int opposite = 2 * intervals + CapSegments;
+        ConvexParts = new int[intervals + 2][];
+        for (int i = 0; i < intervals; ++i)
+            ConvexParts[i] = [i, i + 1, opposite - i - 1, opposite - i];
+
+        ConvexParts[^2] = new int[CapSegments + 1];
+        ConvexParts[^1] = new int[CapSegments + 1];
+        for (int i = 0; i <= CapSegments; ++i)
+        {
+            ConvexParts[^2][i] = intervals + i;
+            ConvexParts[^1][i] = i == CapSegments ? 0 : opposite + i;
+        }
 
         // A polygonal semicircle loses a small amount of area. Centre the entire footprint on
         // its area centroid, which can be in the water between turns.
@@ -94,6 +109,7 @@ internal sealed class BacterialTube
     }
 
     public float Length { get; }
+    public int[][] ConvexParts { get; }
 
     public static BacterialTube For(MorphologySettings shape)
     {

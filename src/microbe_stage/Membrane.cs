@@ -769,7 +769,13 @@ public partial class Membrane : MeshInstance3D
             bacterialFrame = new Vector4(morphology.Elongation < 0 ? -width : width, morphology.AspectRatio,
                 morphology.Taper * BacterialMorphology.TaperPerStep,
                 morphology.Curvature * BacterialMorphology.BowPerStep);
-            if (morphology.IsCurvedRod)
+            if (morphology.IsBranched)
+            {
+                // UV2 is relative to the actual core, independent of its offset from the area centroid.
+                outline.X = -2;
+                outline.Y = BacterialBranches.For(morphology).TipDistance;
+            }
+            else if (morphology.IsCurvedRod)
             {
                 // Negative X selects the unbent tube coordinates in the second UV channel.
                 outline.X = -1;
@@ -833,9 +839,9 @@ public partial class Membrane : MeshInstance3D
 
         float finalWiggly = MathF.Min(WigglyNess, wigglyNessToApply);
 
-        // Keep displacement proportional to the tube width even at the far end of a spiral.
+        // Limit displacement at distant arm tips and at the far end of a spiral.
         // All three effects need to follow the same moving boundary.
-        if (membraneData.Morphology.IsCurvedRod)
+        if (membraneData.Morphology.IsConcave)
             finalWiggly *= membraneData.Morphology.HalfWidth / EncompassingCircleRadius;
 
         MembraneShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:49+0100\n"
+"POT-Creation-Date: 2026-12-22 18:07+0100\n"
 "PO-Revision-Date: 2026-11-13 17:46+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Serbian (Cyrillic script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Cyrl/>\n"
@@ -5538,6 +5538,22 @@ msgstr ""
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_ARM_COUNT"
+msgstr "Такође претвара"
+
+#, fuzzy
+msgid "MORPHOLOGY_ARM_LENGTH"
+msgstr "Такође претвара"
+
+#, fuzzy
+msgid "MORPHOLOGY_ARM_WIDTH"
+msgstr "Такође претвара"
+
+#, fuzzy
+msgid "MORPHOLOGY_BRANCH"
+msgstr "Такође претвара"
+
 msgid "MORPHOLOGY_COCCUS"
 msgstr ""
 
@@ -5546,6 +5562,10 @@ msgstr ""
 
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_DENDRITIC"
+msgstr "Такође претвара"
 
 msgid "MORPHOLOGY_DISC"
 msgstr ""
@@ -5556,8 +5576,16 @@ msgstr ""
 msgid "MORPHOLOGY_FLATTENING"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_FORK_ANGLE"
+msgstr "Такође претвара"
+
 msgid "MORPHOLOGY_FROM_COCCUS"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_DENDRITIC"
+msgstr "Такође претвара"
 
 msgid "MORPHOLOGY_FROM_DISC"
 msgstr ""
@@ -5567,6 +5595,26 @@ msgstr ""
 
 msgid "MORPHOLOGY_FROM_ROD"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+msgstr "Такође претвара"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Такође претвара"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+msgstr "Такође претвара"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_T_FORK"
+msgstr "Такође претвара"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_Y_FORK"
+msgstr "Такође претвара"
 
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr ""
@@ -5586,11 +5634,19 @@ msgstr ""
 msgid "MORPHOLOGY_SIMPLE_ROD"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "Такође претвара"
+
 msgid "MORPHOLOGY_SPIRAL"
 msgstr ""
 
 msgid "MORPHOLOGY_SQUARE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_STAR"
+msgstr "Такође претвара"
 
 msgid "MORPHOLOGY_SWEEP"
 msgstr ""
@@ -5603,6 +5659,14 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_TURNS"
+msgstr "Такође претвара"
+
+#, fuzzy
+msgid "MORPHOLOGY_TWIN_STALKS"
+msgstr "Такође претвара"
+
+#, fuzzy
+msgid "MORPHOLOGY_T_FORK"
 msgstr "Такође претвара"
 
 msgid "MORPHOLOGY_VIA_COCCUS"
@@ -5622,6 +5686,10 @@ msgstr ""
 
 msgid "MORPHOLOGY_WAVES"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_Y_FORK"
+msgstr "Такође претвара"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr ""

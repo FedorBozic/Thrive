@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:49+0100\n"
+"POT-Creation-Date: 2026-12-22 18:07+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: William <William.berger@outlook.be>\n"
 "Language-Team: Dutch (Belgium) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/nl_BE/>\n"
@@ -5458,6 +5458,22 @@ msgstr ""
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_ARM_COUNT"
+msgstr "Ook bochten"
+
+#, fuzzy
+msgid "MORPHOLOGY_ARM_LENGTH"
+msgstr "Ook bochten"
+
+#, fuzzy
+msgid "MORPHOLOGY_ARM_WIDTH"
+msgstr "Ook bochten"
+
+#, fuzzy
+msgid "MORPHOLOGY_BRANCH"
+msgstr "Ook bochten"
+
 msgid "MORPHOLOGY_COCCUS"
 msgstr ""
 
@@ -5466,6 +5482,10 @@ msgstr ""
 
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_DENDRITIC"
+msgstr "Ook bochten"
 
 msgid "MORPHOLOGY_DISC"
 msgstr ""
@@ -5476,8 +5496,16 @@ msgstr ""
 msgid "MORPHOLOGY_FLATTENING"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_FORK_ANGLE"
+msgstr "Ook bochten"
+
 msgid "MORPHOLOGY_FROM_COCCUS"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_DENDRITIC"
+msgstr "Ook bochten"
 
 msgid "MORPHOLOGY_FROM_DISC"
 msgstr ""
@@ -5487,6 +5515,26 @@ msgstr ""
 
 msgid "MORPHOLOGY_FROM_ROD"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+msgstr "Ook bochten"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Ook bochten"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+msgstr "Ook bochten"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_T_FORK"
+msgstr "Ook bochten"
+
+#, fuzzy
+msgid "MORPHOLOGY_FROM_Y_FORK"
+msgstr "Ook bochten"
 
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr ""
@@ -5506,11 +5554,19 @@ msgstr ""
 msgid "MORPHOLOGY_SIMPLE_ROD"
 msgstr ""
 
+#, fuzzy
+msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "Ook bochten"
+
 msgid "MORPHOLOGY_SPIRAL"
 msgstr ""
 
 msgid "MORPHOLOGY_SQUARE"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_STAR"
+msgstr "Ook bochten"
 
 msgid "MORPHOLOGY_SWEEP"
 msgstr ""
@@ -5523,6 +5579,14 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_TURNS"
+msgstr "Ook bochten"
+
+#, fuzzy
+msgid "MORPHOLOGY_TWIN_STALKS"
+msgstr "Ook bochten"
+
+#, fuzzy
+msgid "MORPHOLOGY_T_FORK"
 msgstr "Ook bochten"
 
 msgid "MORPHOLOGY_VIA_COCCUS"
@@ -5542,6 +5606,10 @@ msgstr ""
 
 msgid "MORPHOLOGY_WAVES"
 msgstr ""
+
+#, fuzzy
+msgid "MORPHOLOGY_Y_FORK"
+msgstr "Ook bochten"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Verschuif strategische weergave wanneer muis aan de schermrand is"

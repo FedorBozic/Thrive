@@ -172,6 +172,12 @@ public class MicrobeSavingTests
     [TestCase(BacterialForm.Horseshoe)]
     [TestCase(BacterialForm.Wave)]
     [TestCase(BacterialForm.Spiral)]
+    [TestCase(BacterialForm.SingleStalk)]
+    [TestCase(BacterialForm.TwinStalks)]
+    [TestCase(BacterialForm.YFork)]
+    [TestCase(BacterialForm.TFork)]
+    [TestCase(BacterialForm.Star)]
+    [TestCase(BacterialForm.Dendritic)]
     public void BacterialShapeSurvivesCloningAndSaving(BacterialForm form)
     {
         var parameters = SimulationParameters.Instance;
@@ -183,6 +189,17 @@ public class MicrobeSavingTests
 
         if (form == BacterialForm.Spiral)
             species.Morphology = species.Morphology with { CoilSpacing = 85, QuarterTurns = 7 };
+
+        if (species.Morphology.IsBranched)
+        {
+            species.Morphology = species.Morphology with
+            {
+                ArmLength = 90,
+                ArmWidth = 45,
+                ArmCount = form == BacterialForm.Star ? 8 : 0,
+                ForkAngle = species.Morphology.HasForkAngle ? 115 : 0,
+            };
+        }
 
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("rhodopsin"), new Hex(-1, 0), 0));
         var pathway = parameters.GetOrganelleType("acetogenesis");

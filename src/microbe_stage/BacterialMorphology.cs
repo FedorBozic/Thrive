@@ -22,7 +22,7 @@ public static class BacterialMorphology
     /// </summary>
     public static Vector3 ColonyOffset(MembranePointData membrane, int index, int memberCount, bool compact)
     {
-        bool round = membrane.Hydrodynamics == null;
+        bool round = membrane.Hydrodynamics?.IsDirectional != true;
         bool cluster = round && compact;
         var longAxis = membrane.Hydrodynamics?.Axis ?? Vector3.Right;
         var direction = new Vector2(-longAxis.Z, longAxis.X);
@@ -84,6 +84,12 @@ public static class BacterialMorphology
     public static void Generate(List<Vector2> outline, MorphologySettings morphology = default)
     {
         outline.Clear();
+        if (morphology.IsBranched)
+        {
+            BacterialBranches.For(morphology).GenerateOutline(outline, morphology.HalfWidth);
+            return;
+        }
+
         if (morphology.IsCurvedRod)
         {
             BacterialTube.For(morphology).GenerateOutline(outline, morphology.HalfWidth);

@@ -100,9 +100,9 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         if (cell.IsBacteria)
             density *= cell.Morphology.CollisionDensityFactor;
 
-        int capSegments = cell.IsBacteria && cell.Morphology.IsCurvedRod ? BacterialTube.CapSegments : 0;
+        var parts = cell.IsBacteria ? cell.Morphology.ConvexParts : null;
         if (cell.AppearanceSample == 0)
-            return PhysicsShape.GetOrCreateMicrobeShape(vertices, count, density, cell.IsBacteria, capSegments);
+            return PhysicsShape.GetOrCreateMicrobeShape(vertices, count, density, cell.IsBacteria, parts);
 
         var scale = cell.GetVisualScale();
         float baseScale = cell.IsBacteria ? Constants.BACTERIA_CELL_SCALE : 1;
@@ -115,8 +115,8 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
             // Jolt extrudes the footprint to a fixed thickness. Preserve mass and hence acceleration
             // by compensating for the change in area. The points already include bacterial scale.
             float adjustedDensity = density * (baseScale * baseScale) / (scale.X * scale.Z);
-            if (capSegments > 0)
-                return PhysicsShape.CreateTubeShape(points.AsSpan(0, count), adjustedDensity, false, capSegments);
+            if (parts != null)
+                return PhysicsShape.CreateConcaveShape(points.AsSpan(0, count), adjustedDensity, false, parts);
 
             return PhysicsShape.CreateMicrobeShape(points.AsSpan(0, count), adjustedDensity, false);
         }

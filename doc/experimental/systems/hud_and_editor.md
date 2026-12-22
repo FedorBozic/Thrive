@@ -85,8 +85,10 @@ layouts. Check controller navigation and long translations in a full session.
   appear. Check that selecting a disc from a coccus leaves triangle and square locked this
   visit, even after undo. A simple rod unlocks horseshoe and wave. A horseshoe must be
   inherited to unlock open spiral. Check that switching between wave and spiral in freebuild
-  changes the count label and its upper limit. The default camera backs out to fit long
-  curved rods. Manual zoom and pan take priority. Reset returns the chosen form to its
+  changes the count label and its upper limit. Branch opens One stalk from a coccus and
+  Y fork from a simple rod. Only Star shows an arm count. Y fork and Dendritic show
+  the fork angle. The default camera backs out to fit long curved rods and branches.
+  Manual zoom and pan take priority. Reset returns the chosen form to its
   default dimensions and volume.
 
 ## Integration follow-up

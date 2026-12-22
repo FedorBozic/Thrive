@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:49+0100\n"
+"POT-Creation-Date: 2026-12-22 18:07+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -5034,6 +5034,18 @@ msgstr "Amplitude"
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Angularity"
 
+msgid "MORPHOLOGY_ARM_COUNT"
+msgstr "Arms"
+
+msgid "MORPHOLOGY_ARM_LENGTH"
+msgstr "Arm length"
+
+msgid "MORPHOLOGY_ARM_WIDTH"
+msgstr "Arm width"
+
+msgid "MORPHOLOGY_BRANCH"
+msgstr "Branch"
+
 msgid "MORPHOLOGY_COCCUS"
 msgstr "Coccus"
 
@@ -5042,6 +5054,9 @@ msgstr "Coil spacing"
 
 msgid "MORPHOLOGY_CURVATURE"
 msgstr "Curvature"
+
+msgid "MORPHOLOGY_DENDRITIC"
+msgstr "Dendritic"
 
 msgid "MORPHOLOGY_DISC"
 msgstr "Disc"
@@ -5052,8 +5067,14 @@ msgstr "Elongation"
 msgid "MORPHOLOGY_FLATTENING"
 msgstr "Flattening"
 
+msgid "MORPHOLOGY_FORK_ANGLE"
+msgstr "Fork angle"
+
 msgid "MORPHOLOGY_FROM_COCCUS"
-msgstr "Changing form costs {0} MP. Evolve a disc first to unlock triangular and square plates next generation."
+msgstr "Changing form costs {0} MP. Branch starts with one stalk. Plate starts with a disc."
+
+msgid "MORPHOLOGY_FROM_DENDRITIC"
+msgstr "Changing form costs {0} MP. Choose a star or a Y fork."
 
 msgid "MORPHOLOGY_FROM_DISC"
 msgstr "Changing form costs {0} MP. A disc can evolve into a coccus, triangle or square."
@@ -5062,7 +5083,22 @@ msgid "MORPHOLOGY_FROM_HORSESHOE"
 msgstr "Changing form costs {0} MP. A horseshoe can open into a simple rod or coil into a spiral."
 
 msgid "MORPHOLOGY_FROM_ROD"
-msgstr "Changing form costs {0} MP. Choose a coccus, horseshoe or wave. A horseshoe unlocks spirals next generation."
+msgstr "Changing form costs {0} MP. Choose a coccus, horseshoe, wave or Y fork. A horseshoe leads to a spiral."
+
+msgid "MORPHOLOGY_FROM_SINGLE_STALK"
+msgstr "Changing form costs {0} MP. Grow a second stalk or return to a coccus."
+
+msgid "MORPHOLOGY_FROM_STAR"
+msgstr "Changing form costs {0} MP. Split the arms into forks or return to two stalks."
+
+msgid "MORPHOLOGY_FROM_TWIN_STALKS"
+msgstr "Changing form costs {0} MP. Evolve a star or return to one stalk."
+
+msgid "MORPHOLOGY_FROM_T_FORK"
+msgstr "Return to a Y fork for {0} MP to access other forms next generation."
+
+msgid "MORPHOLOGY_FROM_Y_FORK"
+msgstr "Changing form costs {0} MP. Choose a T fork, a dendritic cell or a simple rod."
 
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr "Horseshoe"
@@ -5082,11 +5118,17 @@ msgstr "Rod"
 msgid "MORPHOLOGY_SIMPLE_ROD"
 msgstr "Simple rod"
 
+msgid "MORPHOLOGY_SINGLE_STALK"
+msgstr "One stalk"
+
 msgid "MORPHOLOGY_SPIRAL"
 msgstr "Open spiral"
 
 msgid "MORPHOLOGY_SQUARE"
 msgstr "Square"
+
+msgid "MORPHOLOGY_STAR"
+msgstr "Star"
 
 msgid "MORPHOLOGY_SWEEP"
 msgstr "Bend angle"
@@ -5099,6 +5141,12 @@ msgstr "Triangle"
 
 msgid "MORPHOLOGY_TURNS"
 msgstr "Turns"
+
+msgid "MORPHOLOGY_TWIN_STALKS"
+msgstr "Two stalks"
+
+msgid "MORPHOLOGY_T_FORK"
+msgstr "T fork"
 
 msgid "MORPHOLOGY_VIA_COCCUS"
 msgstr "Evolve back to a coccus for {0} MP to access other families next generation."
@@ -5117,6 +5165,9 @@ msgstr "Wave"
 
 msgid "MORPHOLOGY_WAVES"
 msgstr "Waves"
+
+msgid "MORPHOLOGY_Y_FORK"
+msgstr "Y fork"
 
 msgid "MOUSE_EDGE_PANNING_OPTION"
 msgstr "Pan strategic view when cursor is at screen edge"

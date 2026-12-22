@@ -1921,6 +1921,7 @@ public partial class CellEditorComponent :
             sizeSlider, elongationSlider, taperSlider, curvatureSlider, growthSlider, transportSlider,
             organicSlider, hydrolaseSlider, formSelector.Asymmetry, formSelector.Flattening, formSelector.Angularity,
             formSelector.Sweep, formSelector.Amplitude, formSelector.Turns, formSelector.Spacing,
+            formSelector.ArmLength, formSelector.ArmWidth, formSelector.ArmCount, formSelector.ForkAngle,
         };
 
         foreach (var slider in sliders)
@@ -2076,6 +2077,10 @@ public partial class CellEditorComponent :
             CoilSpacing = morphology.Form == BacterialForm.Spiral ? (int)formSelector.Spacing.Value : 0,
             QuarterTurns = morphology.Form is BacterialForm.Wave or BacterialForm.Spiral ?
                 (int)formSelector.Turns.Value : 0,
+            ArmLength = morphology.IsBranched ? (int)formSelector.ArmLength.Value : 0,
+            ArmWidth = morphology.IsBranched ? (int)formSelector.ArmWidth.Value : 0,
+            ArmCount = morphology.Form == BacterialForm.Star ? (int)formSelector.ArmCount.Value : 0,
+            ForkAngle = morphology.HasForkAngle ? (int)formSelector.ForkAngle.Value : 0,
         };
         return shape.LimitHydrolases();
     }
@@ -2141,7 +2146,7 @@ public partial class CellEditorComponent :
         if (!IsMulticellularEditor && !IsMacroscopicEditor && Editor.EditedBaseSpecies is MicrobeSpecies parent)
         {
             formSelector.Refresh(parent.Morphology, value, Editor.FreeBuilding, CostMultiplier);
-            FitCurvedRodPreview(value);
+            FitConcavePreview(value);
         }
 
         bool rod = value.Form == BacterialForm.Rod;
@@ -2159,14 +2164,14 @@ public partial class CellEditorComponent :
         curvatureValue.Text = value.Curvature.ToString(CultureInfo.CurrentCulture);
     }
 
-    private void FitCurvedRodPreview(MorphologySettings value)
+    private void FitConcavePreview(MorphologySettings value)
     {
         // Fit long waves in the default view. Respect manual panning and zooming.
         if (camera == null || CameraPosition != Vector3.Zero || CameraHeight != fittedCameraHeight)
             return;
 
         float height = Constants.EDITOR_DEFAULT_CAMERA_HEIGHT;
-        if (value.IsCurvedRod)
+        if (value.IsConcave)
         {
             // The editor displays bacteria at full membrane scale. Leave room for both tips.
             var data = MembraneComputationHelpers.GetOrComputeMembraneShape(editedMicrobeOrganelles.Organelles,

@@ -55,8 +55,19 @@ public sealed class BacterialHydrodynamics
 
         double trace = xx + zz;
         double difference = Math.Sqrt((xx - zz) * (xx - zz) + 4 * xz * xz);
-        if (difference <= trace * 0.01 || trace <= difference)
+        if (trace <= difference)
             return;
+
+        // A symmetric star has no preferred swimming axis, but still has a long
+        // perimeter and a large moment of inertia about its centre.
+        float inertia = (float)(2 * Math.PI * trace / area);
+        if (difference <= trace * 0.01)
+        {
+            if (inertia < 1.001f)
+                return;
+
+            difference = 0;
+        }
 
         var axis = Vector2.FromAngle((float)(0.5 * Math.Atan2(2 * xz, xx - zz)));
         Axis = new Vector3(axis.X, 0, axis.Y);
@@ -84,7 +95,6 @@ public sealed class BacterialHydrodynamics
 
         // Normalize polar inertia and perimeter against a disk. Bound the penalties for very long
         // filaments to keep them steerable as their moment of inertia increases.
-        float inertia = (float)(2 * Math.PI * trace / area);
         TurnTimeMultiplier = 1 + Math.Clamp((inertia - 1) * 0.7f, 0, 1.1f);
         stretch = Math.Min(1.7f, MathF.Sqrt(aspect));
         float relativePerimeter = perimeter / (float)(2 * Math.Sqrt(Math.PI * area));

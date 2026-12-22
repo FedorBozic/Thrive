@@ -76,6 +76,36 @@ public class MicrobeEditorTests
             AssertThat(wave.Disabled).IsTrue();
             horseshoe.EmitSignal(BaseButton.SignalName.Pressed);
             AssertThat(current.SweepDegrees).IsEqual(270);
+
+            var branch = selector.GetNode<Button>("Families/Branch");
+            var twin = selector.GetNode<Button>("Branches/TwinStalks");
+            var star = selector.GetNode<Button>("Branches/Star");
+            var tree = selector.GetNode<Button>("Branches/Dendritic");
+            original = original.ChangeForm(BacterialForm.Coccus);
+            selector.Refresh(original, original, false, 1);
+            branch.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.SingleStalk);
+            AssertThat(twin.Disabled).IsTrue();
+            AssertThat(selector.ArmLength.GetParent<Control>().Visible).IsTrue();
+            AssertThat(selector.ArmCount.GetParent<Control>().Visible).IsFalse();
+            original = current.ChangeForm(BacterialForm.TwinStalks) with { ArmLength = 85 };
+            selector.Refresh(original, original, false, 1);
+            star.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.ArmLength).IsEqual(85);
+            AssertThat(selector.ArmCount.GetParent<Control>().Visible).IsTrue();
+            AssertThat(tree.Disabled).IsTrue();
+            original = current.ChangeForm(BacterialForm.Rod);
+            selector.Refresh(original, original, false, 1);
+            branch.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.YFork);
+            AssertThat(selector.ForkAngle.GetParent<Control>().Visible).IsTrue();
+            AssertThat(selector.ArmCount.GetParent<Control>().Visible).IsFalse();
+            original = current with { ForkAngle = 105 };
+            selector.Refresh(original, original, false, 1);
+            tree.EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(current.Form).IsEqual(BacterialForm.Dendritic);
+            AssertThat(current.ForkAngle).IsEqual(105);
+            AssertThat(star.Disabled).IsTrue();
         }
         finally
         {

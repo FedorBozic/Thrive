@@ -551,6 +551,8 @@ public class WaterOpticsTests
             [
                 BacterialForm.Pear, BacterialForm.Disc, BacterialForm.Triangle, BacterialForm.Square,
                 BacterialForm.Horseshoe, BacterialForm.Wave, BacterialForm.Spiral,
+                BacterialForm.SingleStalk, BacterialForm.TwinStalks, BacterialForm.YFork, BacterialForm.TFork,
+                BacterialForm.Star, BacterialForm.Dendritic,
                 BacterialForm.Coccus,
             ];
             foreach (var form in forms)
@@ -567,11 +569,25 @@ public class WaterOpticsTests
                 AssertThat(material.GetShaderParameter(patternName).AsVector4()).IsEqual(pattern);
                 var outline = material.GetShaderParameter("bacterialOutline").AsVector4();
                 AssertThat(outline.X > 0).IsEqual(shape.IsPlate || form == BacterialForm.Pear);
-                AssertThat(outline.X < 0).IsEqual(shape.IsCurvedRod);
-                AssertThat(outline.Y > 0).IsEqual(form == BacterialForm.Pear);
+                AssertThat(outline.X < 0).IsEqual(shape.IsConcave);
+                AssertThat(outline.X < -1.5f).IsEqual(shape.IsBranched);
+                AssertThat(outline.Y > 0).IsEqual(form == BacterialForm.Pear || shape.IsBranched);
                 AssertThat(outline.Z > 0).IsEqual(form == BacterialForm.Triangle);
                 AssertThat(outline.Z < 0).IsEqual(form == BacterialForm.Square);
                 AssertThat(outline.W).IsEqualApprox(shape.HalfWidth / shape.HalfHeight, 0.00001f);
+                if (shape.IsBranched)
+                {
+                    var branches = BacterialBranches.For(shape);
+                    for (int j = 0; j < 24; ++j)
+                    {
+                        var anchor = Vector2.FromAngle(j * MathF.Tau / 24) * 0.4f;
+                        var start = branches.MapDeposit(anchor, out var site, out var normal) * shape.HalfWidth;
+                        var exit = (site + normal * 0.01f) * shape.HalfWidth;
+                        AssertThat(membrane.Contains(start.X, start.Y)).IsTrue();
+                        AssertThat(membrane.Contains(exit.X, exit.Y)).IsFalse();
+                    }
+                }
+
                 if (shape.IsCurvedRod)
                 {
                     // The grain and its exit must be on the same bend, even if another turn is closer to the origin.
@@ -588,6 +604,51 @@ public class WaterOpticsTests
         finally
         {
             root.Free();
+        }
+    }
+
+    [TestCase]
+    public void BranchShouldersMakeOneClosedSurfaceAtFixedVolume()
+    {
+        foreach (var form in Enum.GetValues<BacterialForm>())
+        {
+            var initial = default(MorphologySettings).ChangeForm(form);
+            if (!initial.IsBranched)
+                continue;
+
+            foreach (int width in new[] { 20, 60, 100 })
+            {
+                var shape = initial with
+                {
+                    ArmWidth = width,
+                    ArmLength = 120 - width,
+                    ArmCount = form == BacterialForm.Star ? 8 : 0,
+                    ForkAngle = initial.HasForkAngle ? 80 : 0,
+                };
+
+                // Use equal vertical and horizontal scales here, before the stage's visual height adjustment.
+                using var mesh = BacterialBranches.For(shape).BuildMesh(shape.HalfWidth, shape.HalfWidth);
+                using var arrays = mesh.SurfaceGetArrays(0);
+                var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                var edges = new HashSet<(int From, int To)>();
+                double volume = 0;
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    int a = indices[i];
+                    int b = indices[i + 1];
+                    int c = indices[i + 2];
+                    if (!edges.Add((a, b)) || !edges.Add((b, c)) || !edges.Add((c, a)))
+                        throw new InvalidOperationException($"Inconsistent winding on {shape} at triangle {i / 3}");
+
+                    volume -= vertices[a].Dot(vertices[b].Cross(vertices[c])) / 6;
+                }
+
+                AssertThat(edges.All(edge => edges.Contains((edge.To, edge.From)))).IsTrue();
+                AssertThat(vertices.Length - edges.Count / 2 + indices.Length / 3).IsEqual(2);
+                double sphere = 4 * Math.PI / 3 * Math.Pow(shape.Radius, 3);
+                AssertThat(volume / sphere).IsEqualApprox(1.0, 0.04);
+            }
         }
     }
 

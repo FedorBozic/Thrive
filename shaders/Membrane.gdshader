@@ -100,9 +100,9 @@ void vertex(){
     float modelHeight = abs(VERTEX.y);
     float scaledModelHeight = modelHeight * length(MODEL_MATRIX[1].xyz);
 
-    // The swept mesh supplies a straight capsule frame for the normal map and interior through bends.
-    bool tube = bacterialOutline.x < 0.0;
-    vec2 interior = tube ? UV2 : restPosition;
+    // Concave meshes supply a straight capsule frame or coordinates relative to the central body.
+    bool concave = bacterialOutline.x < 0.0;
+    vec2 interior = concave ? UV2 : restPosition;
     UV2 = interior * -0.07f;
 
     // Any changes to this must be matched in EngulfEffect.gdshader
@@ -111,7 +111,7 @@ void vertex(){
     VERTEX.z += sin(worldVertex.x * movementWigglyNess - TIME / 4.0f) / 10.f
         * wigglyNess * size;
 
-    cellPosition = (tube || filamentFrame.w > 0.0) ? interior : VERTEX.xz;
+    cellPosition = (concave || filamentFrame.w > 0.0) ? interior : VERTEX.xz;
 
     float verticalAngle = NODE_POSITION_WORLD.z * movementWigglyNess * 0.25f
         + wigglyNess * worldVertex.z * 1.5f + TIME / 4.0f;
@@ -172,7 +172,10 @@ float rhodopsinRank(vec3 rest, float textureVariation)
     if (layoutType > 0.5 && layoutType < 1.5) {
         // On an ideal capsule equal axial lengths carry equal area. The mesh narrows towards
         // its top and bottom, so compensate for the smaller area near the ends.
-        float pole = abs(q.x / aspect + 0.085 * skew + 0.056 * ripple.x);
+        // A branched cell has several distal tips. Keep the polar patch near the ends
+        // instead of saturating every arm beyond one core radius.
+        float polePosition = bacterialOutline.x < -1.5 ? length(q) / bacterialOutline.y : q.x / aspect;
+        float pole = abs(polePosition + 0.085 * skew + 0.056 * ripple.x);
         return (1.0 - pole) * (1.0 - 0.35 * pole * pole) + 0.038 * ripple.y + 0.19 * textureVariation;
     }
 
@@ -251,14 +254,15 @@ float ferricGrowth(float angle, float edge)
     return ridge + 0.25 * facing + 0.14 * sin(3.0 * angle + spread);
 }
 
-vec3 ferricCrust(vec3 rest)
+vec3 ferricCrust(vec3 rest, float localRadius)
 {
     float width = abs(bacterialFrame.x);
     vec2 p = bacterialCoordinates(rest.xz);
     float along = p.x / bacterialFrame.y;
     float halfSpan = bacterialFrame.y - 1.0;
     vec2 radial = p - vec2(clamp(p.x, -halfSpan, halfSpan), 0.0);
-    float edge = length(radial);
+    // Arm surfaces have their own equators, far from the central body.
+    float edge = bacterialOutline.x < -1.5 ? localRadius : length(radial);
     float pixel = length(fwidth(rest)) / width;
     if (edge < 0.39 || pixel > 0.19)
         return vec3(0.0);
@@ -266,7 +270,7 @@ vec3 ferricCrust(vec3 rest)
     float phase = ironPattern.y;
     float angle = atan(p.y, along) - phase;
     // Unroll the curved rim along its outward direction to avoid stretching the flakes on one side.
-    vec2 outward = (bacterialFrame.x < 0.0 ? vec2(radial.x, -radial.y) : radial.yx) / edge;
+    vec2 outward = normalize(bacterialFrame.x < 0.0 ? vec2(radial.x, -radial.y) : radial.yx);
     vec2 local = (rest.xz - 0.26 * rest.y * outward) / width;
     float detail = 1.0 - smoothstep(0.021, 0.086, pixel);
     float grain = textureLod(dissolveTexture, local * 1.65 + phase, 0.0).r;
@@ -586,7 +590,7 @@ void fragment(){
     }
 
     if (ironDeposit > 0.0 && bacterialFrame.x != 0.0) {
-        vec3 crust = ferricCrust(vec3(UV2.x / -0.07, restHeight, UV2.y / -0.07));
+        vec3 crust = ferricCrust(vec3(UV2.x / -0.07, restHeight, UV2.y / -0.07), radius);
         float cover = 0.93 * crust.x * (1.0 - flash);
         vec3 rust = mix(vec3(0.076, 0.007, 0.004), vec3(0.96, 0.134, 0.021), crust.y);
         if (!wireframeMode) {

@@ -79,6 +79,41 @@ The nine equal-volume cells in `reports/lab/m2-morphology/` differ in collision 
 less than 0.001% at equal density. Cloud uptake still uses the coarse elliptical footprint.
 How much does this approximation affect feeding between the turns of a spiral?
 
+### Branching cells
+
+**M3.** Branches are parts of a single cell. They share the cytoplasm anchor, inherited
+expression, protein allocation and compound pools. Changing form preserves relative volume.
+The extra membrane affects capacity and maintenance. Projected area affects swimming costs.
+Symmetric stars can turn more slowly without having a preferred swimming axis.
+
+The editor permits one reversible step per generation for 15 MP before modifiers.
+The two routes meet at the dendritic form.
+
+- Coccus ↔ One stalk ↔ Two stalks ↔ Star ↔ Dendritic
+- Simple rod ↔ Y fork ↔ Dendritic. The Y fork also connects to the T fork.
+
+Arm length and width each start at 60% of their shaping scale and range from 20% to
+100%. They carry between branching forms. The Y fork and dendritic form share a fork
+angle of 80–120°, initially 90°. A star has 3–8 arms, initially five. Charge 0.2 MP
+per percentage point, 0.1 MP per degree and 3 MP per change of one arm.
+
+[BacterialBranches](../../../src/microbe_stage/BacterialBranches.cs) cuts circular
+openings in a spherical core. Rounded shoulders meet the core and shafts tangentially.
+Crowded arms narrow the shoulders to keep the openings separate. A dendritic cell
+has three primary arms, each splitting into two narrower tips. Integrate the exposed
+sphere, frusta and hemispherical tips once, then scale all dimensions by the cube
+root of the desired volume divided by the model volume. The clockwise outline
+defines the projected area, centre of mass and convex regions of one Jolt body.
+The nucleoid and sulfur granules stay with the core. Membrane patches follow the arms.
+
+The geometry sweep covers all 7,803 branching settings in the editor. The daylight and
+vent captures in `reports/lab/m3-morphology/` use relative volume 2 and founder seed 101.
+At equal density the six default shapes differed in collision mass by less than 0.001%.
+The editor study went from two stalks to a five-armed star and then to eight arms for
+15 and 9 MP. Undo restored both the original shape and its mutation budget. The cloud
+grid still samples an elliptical footprint. How much would local uptake along separate
+arms change the benefit of branching in a patchy nutrient field?
+
 ## Cell appearance
 
 **After `401e01f0c9`.** [CellAppearance](../../../src/microbe_stage/CellAppearance.cs) mixes colours by

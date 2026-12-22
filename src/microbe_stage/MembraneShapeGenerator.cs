@@ -183,6 +183,12 @@ public class MembraneShapeGenerator
     /// </summary>
     public (ArrayMesh Mesh, int SurfaceIndex) GenerateMesh(MembranePointData shapeData)
     {
+        if (shapeData.Morphology.IsBranched)
+        {
+            var branches = BacterialBranches.For(shapeData.Morphology);
+            return (branches.BuildMesh(shapeData.Morphology.HalfWidth, shapeData.Height), 0);
+        }
+
         if (shapeData.Morphology.IsCurvedRod)
         {
             var tube = BacterialTube.For(shapeData.Morphology);
@@ -204,7 +210,7 @@ public class MembraneShapeGenerator
     public (ArrayMesh Mesh, int SurfaceIndex) GenerateEngulfMesh(MembranePointData shapeData)
     {
         var mesh = BuildEngulfMesh(shapeData.Vertices2D, shapeData.VertexCount, out var surfaceIndex,
-            shapeData.Morphology.IsCurvedRod ? shapeData.Morphology.HalfWidth : 0);
+            shapeData.Morphology.IsConcave ? shapeData.Morphology.HalfWidth : 0);
 
         return (mesh, surfaceIndex);
     }
