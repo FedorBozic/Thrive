@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: syl <syl@gresille.org>\n"
 "Language-Team: French <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fr/>\n"
@@ -6215,6 +6215,7 @@ msgstr "Pilus Perforant"
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Les pili (singulier : pilus) se trouvent à la surface de nombreux micro-organismes et ressemblent à de fins poils. Des dizaines, voire des centaines de pili peuvent être présents à la surface d'un micro-organisme et remplir plusieurs fonctions, notamment dans la prédation. Les micro-organismes pathogènes utilisent les pili de façon agressive, soit pour s'attacher et se lier aux tissus de l'hôte, soit pour franchir la membrane externe et accéder au cytoplasme. Il existe de nombreux pili similaires, mais ils ne sont pas liés par l'évolution et résultent d'une évolution convergente. Un même organisme peut développer plusieurs types de pili, et les pili présents à la surface des cellules sont constamment modifiés et remplacés."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Peut être utilisé pour attaquer les autres cellules ou pour se défendre contre leurs toxines."
 
@@ -9273,12 +9274,6 @@ msgstr "Pilus injectisome"
 msgid "UPGRADE_NAME_NONE"
 msgstr "Pas d’amélioration"
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "Pilus injectisome"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Transforme le pilus en un injectisome, infligeant des dégats par toxines lors de l'empalement d'autres cellules"
-
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "Pilus injectisome"
@@ -10725,9 +10720,6 @@ msgstr "Phase industrielle"
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Prochainement."
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "Pilus injectisome"
-
 #, fuzzy
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
@@ -11482,6 +11474,7 @@ msgstr "Organites"
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr "Oxytoxisome"
 
+#, fuzzy
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr "Pilus perforant"
 
@@ -11527,18 +11520,21 @@ msgstr ""
 msgid "WIKI_PAGE_VACUOLE"
 msgstr "Vacuole"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
 msgstr ""
 "Si une cellule possède un [b]pilus perforant[/b], les cellules d'autres espèces subiront d'importants dégâts à son contact. Si les deux cellules ont des [b]pili perforants[/b], elles pourront au contraire bloquer leurs attaques respectives.\n"
 "\n"
 "Les [b]pili perforants[/b] bloquent également les projectiles de toxines. Voir [b][color=#3796e1][url=thriveopedia:oxytoxyProteins]Oxytoxisome[/url][/color][/b] et [b][color=#3796e1][url=thriveopedia:oxytoxy]Vacuole à toxines[/color][/b]."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 "Organite de combat utilisé pour perforer d'autres cellules. Les cellules attaquées par un [b]pilus perforant[/b] subissent de lourds dégâts.\n"
 "\n"
 "Il permet également de se défendre contre les toxines en parant les projectiles de toxines."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "Pas de modifications."
 
@@ -11556,12 +11552,14 @@ msgstr ""
 msgid "WIKI_PERFORATOR_PILUS_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
 msgstr ""
 "Les cellules équipées de [b]pilus perforants[/b] sont des prédateurs efficaces et peuvent attaquer n'importe quelle cellule, même celles qui sont résistantes aux toxines ou qui ont une membrane résistante à l'ingestion. Ils doivent cependant être placés judicieusement et leur utilisation requiert une certaine habileté.\n"
 "\n"
 "Les [b]pilus perforants[/b] ont également un fort pouvoir dissuasif en tant que proie. En effet, il est peu probable qu'une boule hérissée de pointes soit vue comme un repas facile."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_UPGRADES"
 msgstr ""
 "[b]Pilus injectant[/b]\n"
@@ -12120,6 +12118,15 @@ msgstr "Zoomer"
 
 msgid "ZOOM_OUT"
 msgstr "Dézoomer"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "Pilus injectisome"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Transforme le pilus en un injectisome, infligeant des dégats par toxines lors de l'empalement d'autres cellules"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "Pilus injectisome"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Chimiorécepteur"

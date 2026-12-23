@@ -35,7 +35,6 @@ using World = Arch.Core.World;
 [WritesToComponent(typeof(MicrobeColony))]
 [WritesToComponent(typeof(MicrobeAI))]
 [WritesToComponent(typeof(TemporaryEndosymbiontInfo))]
-[WritesToComponent(typeof(DamageCooldown))]
 [WritesToComponent(typeof(TimedLife))]
 [WritesToComponent(typeof(StrainAffected))]
 [WritesToComponent(typeof(MulticellularGrowth))]
@@ -49,7 +48,7 @@ using World = Arch.Core.World;
 [ReadsComponent(typeof(EntityMaterial))]
 [ReadsComponent(typeof(MicrobeColonyMember))]
 [RunsAfter(typeof(ColonyCompoundDistributionSystem))]
-[RunsAfter(typeof(PilusDamageSystem))]
+[RunsAfter(typeof(PhysicsCollisionManagementSystem))]
 [RunsAfter(typeof(MicrobeVisualsSystem))]
 [RunsBefore(typeof(SpatialAttachSystem))]
 [RunsBefore(typeof(MulticellularGrowthSystem))]
@@ -1786,14 +1785,6 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         PerformEjectionForceAndAttachedRemove(entity, ref engulfable, engulfableObject);
 
         RemoveEngulfedObject(ref engulfer, engulfableObject, ref engulfable, false);
-
-        // When ejecting something with a pilus, it can immediately deal max pilus damage to the engulfer, to prevent
-        // that damage cooldown is added when ejecting
-        if (entity.Has<DamageCooldown>())
-        {
-            ref var damageCooldown = ref entity.Get<DamageCooldown>();
-            damageCooldown.StartCooldown(Constants.PILUS_MAX_COOLDOWN);
-        }
 
         // The phagosome will be deleted automatically, we just hide it here to make it disappear on the same frame
         // as the ejection completes

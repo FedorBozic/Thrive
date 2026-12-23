@@ -17,7 +17,7 @@ public class SimulationCachePredationScoreTests
         prey.OnAttemptedInAutoEvo(true, false);
 
         var armed = CreateMicrobe(62, "Armed", "single", "cytoplasm");
-        armed.Organelles.Add(CreateOrganelle("pilus", new Hex(0, -4)));
+        armed.Organelles.Add(CreateToxin(new Hex(0, -4), ToxinType.Cytotoxin));
         armed.OnAttemptedInAutoEvo(true, false);
         var grazer = CreateMicrobe(63, "Grazer", "single", "cytoplasm");
         var cache = CreateCache();
@@ -161,7 +161,7 @@ public class SimulationCachePredationScoreTests
         var biome = CreateBiome();
         var attackCache = CreateCache();
         var controlAttack = attackCache.GetPredationScore(controlPrey, predator, biome);
-        AssertThat(controlAttack).IsGreater(0.0f);
+        AssertThat(controlAttack).IsEqual(0.0f);
         AssertThat(attackCache.GetPredationScore(channelPrey, predator, biome)).IsGreater(controlAttack);
 
         channelPrey.ModifiableBehaviour.Fear = Constants.MAX_SPECIES_FEAR;
@@ -305,7 +305,6 @@ public class SimulationCachePredationScoreTests
         var simulationParameters = SimulationParameters.Instance;
         var species = CreateMicrobe(id, "ChannelInhibitorPredator", "single", "cytoplasm");
         species.Morphology = new MorphologySettings(0, 0, 0, 200);
-        species.Organelles.Add(CreateOrganelle("pilus", new Hex(1, 0)));
         species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("oxytoxy"),
             new Hex(0, 1), 0)
         {
@@ -325,8 +324,8 @@ public class SimulationCachePredationScoreTests
         // Non-producing organelles make inhibition cross the osmoregulation threshold.
         var species = CreateMicrobe(id, "EnergyLimited", "cellulose", "cytoplasm",
             "vacuole", "vacuole", "vacuole", "vacuole");
-        species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("pilus"),
-            new Hex(0, -4), 0));
+        species.Morphology = new MorphologySettings(0, 0, 0, 100);
+        species.Organelles.Add(CreateToxin(new Hex(0, -4), ToxinType.Cytotoxin));
         species.ModifiableBehaviour.Fear = 0;
         species.ModifiableBehaviour.Aggression = Constants.MAX_SPECIES_AGGRESSION;
         species.ModifiableBehaviour.Activity = Constants.MAX_SPECIES_ACTIVITY;
@@ -345,8 +344,9 @@ public class SimulationCachePredationScoreTests
         // Both variants have identical geometry, production and behaviour; only toxin type differs.
         var species = CreateMicrobe(id, "Inhibitor", "cellulose",
             "cytoplasm", "cytoplasm", "cytoplasm", "cytoplasm");
-        species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("pilus"),
-            new Hex(0, -4), 0));
+
+        // Give the carrier enough toxin storage for its counterattack to affect predation.
+        species.Morphology = new MorphologySettings(0, 0, 0, 200);
         species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("oxytoxy"),
             new Hex(0, 4), 0)
         {

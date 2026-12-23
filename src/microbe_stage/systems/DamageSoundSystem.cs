@@ -64,17 +64,10 @@ public partial class DamageSoundSystem : BaseSystem<World, float>
                 if (!damageEventNotice.PlaySound)
                     continue;
 
-                // TODO: different injectisome sound effect?
-                if (damageSource is "toxin" or "oxytoxy" or "injectisome")
+                if (damageSource is "toxin" or "oxytoxy")
                 {
                     // Play the toxin sound
                     soundEffectPlayer.PlaySoundEffect("res://assets/sounds/soundeffects/microbe-toxin-damage.ogg");
-                }
-                else if (damageSource == "pilus")
-                {
-                    // Play the pilus sound (volume is relative to damage inflicted)
-                    soundEffectPlayer.PlaySoundEffect("res://assets/sounds/soundeffects/pilus_puncture_stab.ogg",
-                        0.75f + damageEventNotice.Amount / Constants.PILUS_MAX_DAMAGE * 3.25f);
                 }
                 else if (damageSource == "chunk")
                 {

@@ -31,8 +31,11 @@ public partial class OrganelleUpgradeGUI : Control
     [Signal]
     public delegate void AcceptedEventHandler();
 
-    public static bool IsAvailable(OrganelleDefinition definition)
+    public static bool IsAvailable(OrganelleDefinition definition, bool bacterial)
     {
+        if (definition.HasPilusComponent && !bacterial)
+            return false;
+
         return !string.IsNullOrEmpty(definition.UpgradeGUI) || definition.AvailableUpgrades.Count > 0;
     }
 

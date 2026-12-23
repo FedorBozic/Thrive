@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: xzihnago <xzihnago@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hant/>\n"
@@ -6061,12 +6061,15 @@ msgstr "肌原纖維"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "允許創建肌肉細胞。在目前遊戲原型中可以提高生物的速度。"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "掠食性菌毛"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "菌毛存在於許多微生物的表面，類似於細毛。一個微生物表面可能存在數十至數百個菌毛，並用於多種目的之一，包括在捕食中的作用。病原微生物利用菌毛提高毒性，或者附著並結合宿主組織，或者穿透外膜侵入細胞質。有許多相似的菌毛存在，但在演化上並不相關，而是趨同演化的結果。單一生物體可能具有表達多種類型菌毛的能力，並且表面上存在的菌毛通常會不斷被改變與替換。"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "可用於刺傷其他細胞或防禦其毒素。"
 
@@ -9005,12 +9008,6 @@ msgstr "注射性菌毛"
 msgid "UPGRADE_NAME_NONE"
 msgstr "無升級"
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "注射性菌毛"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "將菌毛變為毒刺，刺穿其他細胞時造成毒素損傷"
-
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "注射性菌毛"
@@ -10433,9 +10430,6 @@ msgstr ""
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "即將推出。"
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "注射性菌毛"
-
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 "為[b]溶酶體[/b]配備[b]幾丁質酶[/b]或[b]纖維素酶[/b]，使細胞能夠分別消化具有[b]幾丁質膜[/b]或[b]纖維素膜[/b]的其他細胞。無法消化的細胞——那些不具備所需酵素的細胞——會立即被排出。\n"
@@ -10592,6 +10586,7 @@ msgstr ""
 "\n"
 "閱讀更多關於該細胞器的資訊 [color=#3796e1][url=https://en.wikipedia.org/wiki/Bacterial_microcompartment#Metabolosomes%3A_aldehyde_oxidation]Wikipedia 頁面[/url][/color]。"
 
+#, fuzzy
 msgid "WIKI_METABOLOSOMES_STRATEGY"
 msgstr ""
 "在許多方面，[b]代謝體[/b]是[b][color=#3796e1][url=thriveopedia:cytoplasm]細胞質[/url][/color][/b]的延伸。適用於起始細胞（LUCA）的遊戲玩法很可能適用於由[b]代謝體[/b]構成的細胞——只需從環境中收集[thrive:compound type=\"glucose\"][/thrive:compound]。不同之處在於效率更高，可以支援更多具有更廣泛功能的細胞器，例如[b][color=#3796e1][url=thriveopedia:pilus]掠食性菌毛[/url][/color][/b]或[b][color=#3796e1][url=thriveopedia:flagellum]鞭毛[/url][/color][/b]。\n"
@@ -11143,6 +11138,7 @@ msgstr ""
 msgid "WIKI_OXYTOXISOME_SCIENTIFIC_BACKGROUND"
 msgstr "待定"
 
+#, fuzzy
 msgid "WIKI_OXYTOXISOME_STRATEGY"
 msgstr ""
 "毒素是細胞戰鬥中的寶貴武器。它們是目前遊戲中唯一的遠程攻擊方法，吞噬與[b][color=#3796e1][url=thriveopedia:pilus]掠食性菌毛[/url][/color][/b]更類似於近戰武器。\n"
@@ -11275,6 +11271,7 @@ msgstr "細胞器"
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr "氧化毒酶體"
 
+#, fuzzy
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr "掠食性菌毛"
 
@@ -11314,18 +11311,21 @@ msgstr "毒素液泡"
 msgid "WIKI_PAGE_VACUOLE"
 msgstr "液泡"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
 msgstr ""
 "如果一個細胞有[b]掠食性菌毛[/b]，其他物種的細胞與其接觸就會受到嚴重傷害。如果兩個細胞都有[b]掠食性菌毛[/b]，它們可能會阻擋彼此的攻擊。\n"
 "\n"
 "[b]掠食性菌毛[/b]也能阻擋毒素彈。請參閱[b][color=#3796e1][url=thriveopedia:oxytoxyProteins]氧化毒酶體[/url][/color][/b]與[b][color=#3796e1][url=thriveopedia:oxytoxy]毒素液泡[/url][/color][/b]。"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 "用於刺傷其他細胞的戰鬥細胞器。受到[b]掠食性菌毛[/b]攻擊的細胞會損失大量生命值。\n"
 "\n"
 "也可以透過格擋毒素彈來防禦毒素。"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "無修改。"
 
@@ -11350,12 +11350,14 @@ msgstr ""
 "\n"
 "菌毛種類繁多，但它們並非都具有演化相關性，許多情況下是趨同演化的結果。單一生物體可能具有表達多種類型菌毛的能力，並且存在於其表面的菌毛通常會不斷地發生變化與替換。"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
 msgstr ""
 "帶有[b]掠食性菌毛[/b]的細胞能成為高效的掠食者，可以傷害任何細胞，甚至是那些具有抗毒素或抗吞噬膜的細胞。但必須小心放置它們，並且需要戰鬥技巧。\n"
 "\n"
 "[b]掠食性菌毛[/b]也可以對獵物有強大的嚇阻作用。尖刺球不太可能被視為一頓簡單的飯菜。"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_UPGRADES"
 msgstr ""
 "[b]注射性菌毛[/b]\n"
@@ -11958,6 +11960,15 @@ msgstr "放大"
 
 msgid "ZOOM_OUT"
 msgstr "縮小"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "注射性菌毛"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "將菌毛變為毒刺，刺穿其他細胞時造成毒素損傷"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "注射性菌毛"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "化學感受器"

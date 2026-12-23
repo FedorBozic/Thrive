@@ -239,7 +239,7 @@ Both use 8 ATP and 1 oxygen to produce 1.2 units of the same stored agent. Their
 The bacterial versions have different costs or yields. Compare combat outcomes before consolidating definitions.
 
 **Other functional overlaps.** Cytotoxin, macrolide and channel-inhibitor recipes share ATP-only
-input and the same stored agent across carriers. Injectisomes overlap in delivery. Flagella and cilia
+input and the same stored agent across carriers. Flagella and cilia
 overlap in mobility. Vacuoles compete with incidental storage on many systems.
 Lysosomal digestion, extracellular particle hydrolysis and dissolved organic transport operate on different
 pools or steps. Binding agents and bacterial colony adhesion use separate mechanisms. Communication and
@@ -273,7 +273,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `bioluminescentVacuole` | Bioluminescent Vacuole | Open | Open | Traits | Consumes ATP and oxygen to make luciferase. Test whether a large oxygen bonus alone drives retention. |
 | `oxytoxyProteins` | Toxisome | Open | Shared | Toxin, ATP | Bacterial toxin production. Compare all five payloads at equal expression after G1. |
 | `oxytoxy` | Toxin Vacuole | Open | Check | Toxin | Toxin production and storage. Test whether different effects justify the identical oxygenated recipes. |
-| `pilus` | Perforator Pilus | Open | Check | Toxin | Contact attack or injectisome. Compare contact delivery with free projectiles, controlling for toxin production. |
+| `pilus` | Pili | Open | Open | Traits | Surface fibres make passive contact. The injectisome upgrade is gone. Assess encrustation separately when available. |
 | `flagellum` | Flagellum | Open | Open | Motion | Sustained propulsion. Compare with cilia across currents, including ATP use and prey encounters. |
 | `cilia` | Cilia | Open | Check | Toxin, Motion | Turning and pulling prey. Isolate the pulling upgrade from ordinary turning and translation. |
 | `signalingAgent` | Signaling Agent | Open | Open | Sensing | Communication. Compare predator and prey signalling benefits with the value of individual detection. |

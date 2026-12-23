@@ -21,7 +21,6 @@ public class PredationEffectivenessPressure : SelectionPressure
             new AddOrganelleAnywhere(organelle => organelle.MPCost < 30),
             new AddOrganelleAnywhere(organelle =>
                 organelle.InternalName == CommonMutationFunctions.Nucleus.InternalName),
-            new AddOrganelleAnywhere(organelle => organelle.HasPilusComponent, CommonMutationFunctions.Direction.Front),
             new AddOrganelleAnywhere(organelle => organelle.HasLysosomeComponent),
             new AddOrganelleAnywhere(organelle => organelle.HasSignalingFeature),
             AddOrganelleAnywhere.ThatCreateCompound(Compound.Oxytoxy),
@@ -61,8 +60,6 @@ public class PredationEffectivenessPressure : SelectionPressure
             new ChangeMembraneType("double"),
             AddCellWithOrganelle.ThatCreateCompound(Compound.Oxytoxy, CommonMutationFunctions.Direction.Front),
             new AddCellWithOrganelle(organelle => organelle.HasLysosomeComponent,
-                CommonMutationFunctions.Direction.Front),
-            new AddCellWithOrganelle(organelle => organelle.HasPilusComponent,
                 CommonMutationFunctions.Direction.Front),
             new AddCellWithOrganelle(organelle => organelle.HasActomyosinComponent),
             new AddCellWithOrganelle(organelle => organelle.HasAxonFeature),

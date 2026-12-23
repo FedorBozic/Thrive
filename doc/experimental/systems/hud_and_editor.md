@@ -77,10 +77,10 @@ rear polar, bipolar, lateral, peritrichous and equatorial arrangements directly.
 counts the whole cell. Paired patterns step by two. The preview shows the inherited fibre
 profile on the edited body. Spread appears when there is more than one fibre per tuft or
 row. Each arrangement keeps its own draft until the tree closes. Applying the distribution
-and inclination together records one edit at no extra MP cost. The existing injector choice
-hides the distribution controls. When both systems are installed, either upgrade preview
-shows the two together using this generation's edits. Moving flagellar motors also updates
-nearby pilus sites in the preview. The companion system keeps its inherited settings.
+and inclination together records one edit at no extra MP cost. Nucleated cells have no pilus
+upgrade. If the cell has both flagella and pili, either preview shows both systems with
+this generation's edits. Moving flagellar motors also updates nearby pilus sites in the
+preview. The companion system keeps its inherited settings.
 
 **F3.** [Bacterial form transitions](../../../simulation_parameters/microbe_stage/bacterial_forms.json)
 and the `UpgradeRules` of an [organelle definition](../../../simulation_parameters/microbe_stage/organelles.json)

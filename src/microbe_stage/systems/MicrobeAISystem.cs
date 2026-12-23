@@ -847,18 +847,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
                     throw new Exception($"Aggression negative or above maximum ({Constants.MAX_SPECIES_AGGRESSION})");
             }
 
-            var pilusAndToxinCount = 0;
-
-            foreach (var organelle in organelles.Organelles!)
-            {
-                // Has pili or toxins
-                if (organelle.Definition.HasPilusComponent || organelles.AgentVacuoleCount > 0)
-                {
-                    ++pilusAndToxinCount;
-                }
-            }
-
-            if (pilusAndToxinCount > 0)
+            if (organelles.AgentVacuoleCount > 0)
             {
                 if (speciesMembers != null)
                 {
@@ -1307,26 +1296,12 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         // When the players cell is really big this distance value might not be enough
         if (position.Position.DistanceSquaredTo(predatorLocation) < 100.0f)
         {
-            bool shouldSprint = true;
-
-            if (RollCheck(speciesAggression, Constants.MAX_SPECIES_AGGRESSION, random))
+            // Sprint away from close predators until fully strained.
+            if (strain <= Constants.MAX_STRAIN_PER_ENTITY * 0.75 ||
+                (strain <= Constants.MAX_STRAIN_PER_ENTITY &&
+                    position.Position.DistanceSquaredTo(predatorLocation) < 25.0f))
             {
-                // If the predator is right on top of us there's a chance to try and swing with a pilus
-                ai.MoveWithRandomTurn(2.5f, 3.0f, position.Position, ref control, speciesActivity, random);
-
-                // If attacking the predator do no sprint
-                shouldSprint = false;
-            }
-
-            if (shouldSprint)
-            {
-                if (strain <= Constants.MAX_STRAIN_PER_ENTITY * 0.75 ||
-                    (strain <= Constants.MAX_STRAIN_PER_ENTITY &&
-                        position.Position.DistanceSquaredTo(predatorLocation) < 25.0f))
-                {
-                    // Otherwise just sprint from the predator. If the predator is too close sprint until fully strained
-                    control.Sprinting = true;
-                }
+                control.Sprinting = true;
             }
         }
 

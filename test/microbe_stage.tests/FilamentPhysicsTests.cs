@@ -92,7 +92,7 @@ public class FilamentPhysicsTests
         contacts.ActiveCollisions = world.BodyStartCollisionRecording(body, 8, out contacts.ActiveCollisionCountPtr);
         var rock = world.CreateStaticBody(obstacle, new Vector3(2.95f, 0, center.Z), Quaternion.Identity);
         rock.SetEntityReference(other);
-        var extra = new MicrobePhysicsExtraData { MicrobeShapesCount = 1, PilusCount = 2, PilusInjectisomeCount = 1 };
+        var extra = new MicrobePhysicsExtraData { MicrobeShapesCount = 1, PilusCount = 2 };
         bool hit = false;
         float bend = 0;
         try
@@ -109,7 +109,7 @@ public class FilamentPhysicsTests
                     if (!extra.IsSubShapePilus(contact.FirstSubShapeData))
                         continue;
 
-                    AssertThat(extra.IsSubShapeInjectisomeIfIsPilus(contact.FirstSubShapeData)).IsTrue();
+                    AssertThat(contact.FirstSubShapeData).IsEqual(2U);
                     hit = true;
                 }
 

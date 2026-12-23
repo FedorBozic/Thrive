@@ -17,12 +17,9 @@ public class AvoidPredationSelectionPressure : SelectionPressure
 
     public AvoidPredationSelectionPressure(Species predator, float weight) : base(weight, [
         AddOrganelleAnywhere.ThatCreateCompound(Compound.Oxytoxy),
-        new AddOrganelleAnywhere(organelle => organelle.HasPilusComponent,
-            CommonMutationFunctions.Direction.Rear),
         new AddOrganelleAnywhere(organelle => organelle.HasMovementComponent,
             CommonMutationFunctions.Direction.Rear),
         new AddOrganelleAnywhere(organelle => organelle.HasCiliaComponent),
-        new MoveOrganelleBack(organelle => organelle.HasPilusComponent),
         new MoveOrganelleBack(organelle => organelle.HasMovementComponent),
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Opportunism, -150.0f),
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Fear, 150.0f),

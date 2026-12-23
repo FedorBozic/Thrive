@@ -1212,42 +1212,7 @@ public static class Constants
     /// </summary>
     public const float BINDING_ATP_COST_PER_SECOND = 2.0f;
 
-    /// <summary>
-    ///   Damage a single pilus stab does. Scaled by penetration depth so this is now much higher than before.
-    /// </summary>
-    public const float PILUS_BASE_DAMAGE = 235.0f;
-
-    /// <summary>
-    ///   Maximum damage a single pilus hit does, even if the penetration depth is very high
-    /// </summary>
-    public const float PILUS_MAX_DAMAGE = 45;
-
-    public const float PILUS_MIN_DAMAGE = 2;
-
     public const float PILUS_PHYSICS_SIZE = 4.6f;
-
-    /// <summary>
-    ///   Damage a single injectisome stab does
-    /// </summary>
-    public const float INJECTISOME_BASE_DAMAGE = 15.0f;
-
-    public const string PILUS_INJECTISOME_UPGRADE_NAME = "injectisome";
-
-    /// <summary>
-    ///   How much time (in seconds) an injectisome applies invulnerability upon damage. Note the invulnerability is
-    ///   not against all other damage types, but just the pilus.
-    /// </summary>
-    public const float INJECTISOME_INVULNERABLE_TIME = 0.35f;
-
-    /// <summary>
-    ///   How long the shortest pilus cooldown is after dealing damage. This is applied if the damage just barely
-    ///   crosses <see cref="PILUS_MIN_DAMAGE_TRIGGER_COOLDOWN"/>
-    /// </summary>
-    public const float PILUS_MIN_COOLDOWN = 0.2f;
-
-    public const float PILUS_MAX_COOLDOWN = 0.45f;
-
-    public const float PILUS_MIN_DAMAGE_TRIGGER_COOLDOWN = PILUS_MIN_DAMAGE;
 
     /// <summary>
     ///   Osmoregulation ATP cost per second per hex
@@ -1513,8 +1478,6 @@ public static class Constants
     public const float AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION = 0.4f;
 
     public const float AUTO_EVO_ENGULF_PREDATION_SCORE = 150;
-    public const float AUTO_EVO_PILUS_PREDATION_SCORE = 5000;
-    public const float AUTO_EVO_PILUS_DEFENSE_SCORE = 2000;
     public const float AUTO_EVO_TOXIN_PREDATION_SCORE = 90000;
     public const float AUTO_EVO_TOXIN_ENGULFMENT_DEFENSE_MODIFIER = 0.007f;
     public const float AUTO_EVO_TOXIN_AFFECTED_PROPORTION_SCALING = 0.00008f;
@@ -1547,7 +1510,6 @@ public static class Constants
 
     public const float AUTO_EVO_PREDATION_DEFENSE_SCORE_MODIFIER = 0.5f;
 
-    public const float AUTO_EVO_ARTIFICIAL_UPGRADE_BONUS_SMALL = 1.5f;
     public const float AUTO_EVO_ARTIFICIAL_UPGRADE_BONUS = 20.0f;
 
     /// <summary>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Checo09 <noreply+291@revolutionarygamesstudio.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -6373,12 +6373,15 @@ msgstr "Pilo predatoriale"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "I pili sono strutture comuni a molti tipi di microrganismi. Assomigliano a sottilissimi capelli, e possono essere presenti sulla superficie di ciascuno di essi a decine o anche centinaia di migliaia. Possono avere vari scopi, inclusa la predazione; alternativamente, sono usati dai microrganismi patogeni per attaccarsi ai tessuti delle vittime, o anche per trapassare la membrana cellulare e raggiungere così il citoplasma. Esistono diversi tipi di pili simili fra loro, ma molti di essi non hanno legami evoluzionistici: sono invece il risultato di convergenze evolutive. Ciascun organismo può mostrare diversi tipi di pili, e quelli presenti sulla superficie sono costantemente sostituiti."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "Pilo predatoriale"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "I pili sono strutture comuni a molti tipi di microrganismi. Assomigliano a sottilissimi capelli, e possono essere presenti sulla superficie di ciascuno di essi a decine o anche centinaia di migliaia. Possono avere vari scopi, inclusa la predazione; alternativamente, sono usati dai microrganismi patogeni per attaccarsi ai tessuti delle vittime, o anche per trapassare la membrana cellulare e raggiungere così il citoplasma. Esistono diversi tipi di pili simili fra loro, ma molti di essi non hanno legami evoluzionistici: sono invece il risultato di convergenze evolutive. Ciascun organismo può mostrare diversi tipi di pili, e quelli presenti sulla superficie sono costantemente sostituiti."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Può essere usato per trafiggere altre cellule o per difendersi dalle loro tossine."
 
@@ -9513,14 +9516,6 @@ msgid "UPGRADE_NAME_NONE"
 msgstr ""
 
 #, fuzzy
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "Le cilia, come strutture, sono simili ai flagelli. Tuttavia, invece che fornire una spinta direzionale, aiutano le cellule a roteare meglio."
-
-#, fuzzy
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Le cilia, come strutture, sono simili ai flagelli. Tuttavia, invece che fornire una spinta direzionale, aiutano le cellule a roteare meglio."
-
-#, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "Le cilia, come strutture, sono simili ai flagelli. Tuttavia, invece che fornire una spinta direzionale, aiutano le cellule a roteare meglio."
 
@@ -10558,9 +10553,6 @@ msgstr "(velocità di mutazione delle specie controllate dall'intelligenza artif
 #, fuzzy
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Agente legante"
-
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr ""
 
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
@@ -11800,6 +11792,14 @@ msgstr "Zoom avanti"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom indietro"
+
+#, fuzzy
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "Le cilia, come strutture, sono simili ai flagelli. Tuttavia, invece che fornire una spinta direzionale, aiutano le cellule a roteare meglio."
+
+#, fuzzy
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Le cilia, come strutture, sono simili ai flagelli. Tuttavia, invece che fornire una spinta direzionale, aiutano le cellule a roteare meglio."
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Chemiorecettore"

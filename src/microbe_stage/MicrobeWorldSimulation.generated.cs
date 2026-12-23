@@ -25,15 +25,12 @@ public partial class MicrobeWorldSimulation
                     simpleShapeCreatorSystem.BeforeUpdate(delta);
                     simpleShapeCreatorSystem.Update(delta);
                     simpleShapeCreatorSystem.AfterUpdate(delta);
-                    countLimitedDespawnSystem.BeforeUpdate(delta);
-                    countLimitedDespawnSystem.Update(delta);
-                    countLimitedDespawnSystem.AfterUpdate(delta);
-                    damageCooldownSystem.BeforeUpdate(delta);
-                    damageCooldownSystem.Update(delta);
-                    damageCooldownSystem.AfterUpdate(delta);
                     entitySignalingSystem.BeforeUpdate(delta);
                     entitySignalingSystem.Update(delta);
                     entitySignalingSystem.AfterUpdate(delta);
+                    countLimitedDespawnSystem.BeforeUpdate(delta);
+                    countLimitedDespawnSystem.Update(delta);
+                    countLimitedDespawnSystem.AfterUpdate(delta);
                     MicrobeTerrainSystem.BeforeUpdate(delta);
                     MicrobeTerrainSystem.Update(delta);
                     MicrobeTerrainSystem.AfterUpdate(delta);
@@ -46,12 +43,12 @@ public partial class MicrobeWorldSimulation
                     microbeDivisionClippingSystem.BeforeUpdate(delta);
                     microbeDivisionClippingSystem.Update(delta);
                     microbeDivisionClippingSystem.AfterUpdate(delta);
-                    barrier1.SignalAndWait();
-
-                    // Timeslot 3 on thread 2
                     colonyCompoundDistributionSystem.BeforeUpdate(delta);
                     colonyCompoundDistributionSystem.Update(delta);
                     colonyCompoundDistributionSystem.AfterUpdate(delta);
+                    barrier1.SignalAndWait();
+
+                    // Timeslot 3 on thread 2
                     irradiationSystem.BeforeUpdate(delta);
                     irradiationSystem.Update(delta);
                     irradiationSystem.AfterUpdate(delta);
@@ -67,18 +64,15 @@ public partial class MicrobeWorldSimulation
                     physicsUpdateAndPositionSystem.BeforeUpdate(delta);
                     physicsUpdateAndPositionSystem.Update(delta);
                     physicsUpdateAndPositionSystem.AfterUpdate(delta);
-                    attachedEntityPositionSystem.BeforeUpdate(delta);
-                    attachedEntityPositionSystem.Update(delta);
-                    attachedEntityPositionSystem.AfterUpdate(delta);
                     damageOnTouchSystem.BeforeUpdate(delta);
                     damageOnTouchSystem.Update(delta);
                     damageOnTouchSystem.AfterUpdate(delta);
                     toxinCollisionSystem.BeforeUpdate(delta);
                     toxinCollisionSystem.Update(delta);
                     toxinCollisionSystem.AfterUpdate(delta);
-                    pilusDamageSystem.BeforeUpdate(delta);
-                    pilusDamageSystem.Update(delta);
-                    pilusDamageSystem.AfterUpdate(delta);
+                    attachedEntityPositionSystem.BeforeUpdate(delta);
+                    attachedEntityPositionSystem.Update(delta);
+                    attachedEntityPositionSystem.AfterUpdate(delta);
                     microbeCollisionSoundSystem.BeforeUpdate(delta);
                     microbeCollisionSoundSystem.Update(delta);
                     microbeCollisionSoundSystem.AfterUpdate(delta);
@@ -91,41 +85,47 @@ public partial class MicrobeWorldSimulation
                     radiationDamageSystem.BeforeUpdate(delta);
                     radiationDamageSystem.Update(delta);
                     radiationDamageSystem.AfterUpdate(delta);
+                    microbeTemporaryEffectsSystem.BeforeUpdate(delta);
+                    microbeTemporaryEffectsSystem.Update(delta);
+                    microbeTemporaryEffectsSystem.AfterUpdate(delta);
+                    barrier1.SignalAndWait();
                     barrier1.SignalAndWait();
 
-                    // Timeslot 7 on thread 2
+                    // Timeslot 8 on thread 2
+                    TimedLifeSystem.BeforeUpdate(delta);
+                    TimedLifeSystem.Update(delta);
+                    TimedLifeSystem.AfterUpdate(delta);
+                    barrier1.SignalAndWait();
+
+                    // Timeslot 9 on thread 2
                     siderophoreSystem.BeforeUpdate(delta);
                     siderophoreSystem.Update(delta);
                     siderophoreSystem.AfterUpdate(delta);
+                    engulfedDigestionSystem.BeforeUpdate(delta);
+                    engulfedDigestionSystem.Update(delta);
+                    engulfedDigestionSystem.AfterUpdate(delta);
                     allCompoundsVentingSystem.BeforeUpdate(delta);
                     allCompoundsVentingSystem.Update(delta);
                     allCompoundsVentingSystem.AfterUpdate(delta);
                     barrier1.SignalAndWait();
-                    barrier1.SignalAndWait();
 
-                    // Timeslot 9 on thread 2
-                    multicellularGrowthSystem.BeforeUpdate(delta);
-                    multicellularGrowthSystem.Update(delta);
-                    multicellularGrowthSystem.AfterUpdate(delta);
-                    engulfedDigestionSystem.BeforeUpdate(delta);
-                    engulfedDigestionSystem.Update(delta);
-                    engulfedDigestionSystem.AfterUpdate(delta);
+                    // Timeslot 10 on thread 2
                     engulfedHandlingSystem.BeforeUpdate(delta);
                     engulfedHandlingSystem.Update(delta);
                     engulfedHandlingSystem.AfterUpdate(delta);
-                    barrier1.SignalAndWait();
+                    multicellularGrowthSystem.BeforeUpdate(delta);
+                    multicellularGrowthSystem.Update(delta);
+                    multicellularGrowthSystem.AfterUpdate(delta);
                     barrier1.SignalAndWait();
 
                     // Timeslot 11 on thread 2
-                    microbeEmissionSystem.BeforeUpdate(delta);
-                    microbeEmissionSystem.Update(delta);
-                    microbeEmissionSystem.AfterUpdate(delta);
+                    organelleComponentFetchSystem.BeforeUpdate(delta);
+                    organelleComponentFetchSystem.Update(delta);
+                    organelleComponentFetchSystem.AfterUpdate(delta);
+                    colonyStatsUpdateSystem.BeforeUpdate(delta);
+                    colonyStatsUpdateSystem.Update(delta);
+                    colonyStatsUpdateSystem.AfterUpdate(delta);
                     barrier1.SignalAndWait();
-
-                    // Timeslot 12 on thread 2
-                    SpawnSystem.BeforeUpdate(delta);
-                    SpawnSystem.Update(delta);
-                    SpawnSystem.AfterUpdate(delta);
                     barrier1.SignalAndWait();
 
                     // Timeslot 13 on thread 2
@@ -144,9 +144,6 @@ public partial class MicrobeWorldSimulation
                     delayedColonyOperationSystem.BeforeUpdate(delta);
                     delayedColonyOperationSystem.Update(delta);
                     delayedColonyOperationSystem.AfterUpdate(delta);
-                    colonyStatsUpdateSystem.BeforeUpdate(delta);
-                    colonyStatsUpdateSystem.Update(delta);
-                    colonyStatsUpdateSystem.AfterUpdate(delta);
                     microbeDeathSystem.BeforeUpdate(delta);
                     microbeDeathSystem.Update(delta);
                     microbeDeathSystem.AfterUpdate(delta);
@@ -206,6 +203,9 @@ public partial class MicrobeWorldSimulation
             strainSystem.BeforeUpdate(delta);
             strainSystem.Update(delta);
             strainSystem.AfterUpdate(delta);
+            predefinedVisualLoaderSystem.BeforeUpdate(delta);
+            predefinedVisualLoaderSystem.Update(delta);
+            predefinedVisualLoaderSystem.AfterUpdate(delta);
             barrier1.SignalAndWait();
 
             // Timeslot 3 on thread 1
@@ -236,15 +236,9 @@ public partial class MicrobeWorldSimulation
             physicsBodyDisablingSystem.BeforeUpdate(delta);
             physicsBodyDisablingSystem.Update(delta);
             physicsBodyDisablingSystem.AfterUpdate(delta);
-            predefinedVisualLoaderSystem.BeforeUpdate(delta);
-            predefinedVisualLoaderSystem.Update(delta);
-            predefinedVisualLoaderSystem.AfterUpdate(delta);
             cellBurstEffectSystem.BeforeUpdate(delta);
             cellBurstEffectSystem.Update(delta);
             cellBurstEffectSystem.AfterUpdate(delta);
-            disallowPlayerBodySleepSystem.BeforeUpdate(delta);
-            disallowPlayerBodySleepSystem.Update(delta);
-            disallowPlayerBodySleepSystem.AfterUpdate(delta);
             gameteSystem.BeforeUpdate(delta);
             gameteSystem.Update(delta);
             gameteSystem.AfterUpdate(delta);
@@ -254,33 +248,15 @@ public partial class MicrobeWorldSimulation
             entityMaterialFetchSystem.BeforeUpdate(delta);
             entityMaterialFetchSystem.Update(delta);
             entityMaterialFetchSystem.AfterUpdate(delta);
-            microbeTemporaryEffectsSystem.BeforeUpdate(delta);
-            microbeTemporaryEffectsSystem.Update(delta);
-            microbeTemporaryEffectsSystem.AfterUpdate(delta);
-            barrier1.SignalAndWait();
-
-            // Timeslot 7 on thread 1
+            soundListenerSystem.BeforeUpdate(delta);
+            soundListenerSystem.Update(delta);
+            soundListenerSystem.AfterUpdate(delta);
             microbeRenderPrioritySystem.BeforeUpdate(delta);
             microbeRenderPrioritySystem.Update(delta);
             microbeRenderPrioritySystem.AfterUpdate(delta);
             intercellularMatrixSystem.BeforeUpdate(delta);
             intercellularMatrixSystem.Update(delta);
             intercellularMatrixSystem.AfterUpdate(delta);
-            TimedLifeSystem.BeforeUpdate(delta);
-            TimedLifeSystem.Update(delta);
-            TimedLifeSystem.AfterUpdate(delta);
-            barrier1.SignalAndWait();
-
-            // Timeslot 8 on thread 1
-            engulfingSystem.BeforeUpdate(delta);
-            engulfingSystem.Update(delta);
-            engulfingSystem.AfterUpdate(delta);
-            barrier1.SignalAndWait();
-
-            // Timeslot 9 on thread 1
-            soundListenerSystem.BeforeUpdate(delta);
-            soundListenerSystem.Update(delta);
-            soundListenerSystem.AfterUpdate(delta);
             CameraFollowSystem.BeforeUpdate(delta);
             CameraFollowSystem.Update(delta);
             CameraFollowSystem.AfterUpdate(delta);
@@ -289,16 +265,40 @@ public partial class MicrobeWorldSimulation
             FluidCurrentsSystem.AfterUpdate(delta);
             barrier1.SignalAndWait();
 
-            // Timeslot 10 on thread 1
+            // Timeslot 7 on thread 1
+            engulfingSystem.BeforeUpdate(delta);
+            engulfingSystem.Update(delta);
+            engulfingSystem.AfterUpdate(delta);
+            barrier1.SignalAndWait();
+
+            // Timeslot 8 on thread 1
             microbeReproductionSystem.BeforeUpdate(delta);
             microbeReproductionSystem.Update(delta);
             microbeReproductionSystem.AfterUpdate(delta);
+            barrier1.SignalAndWait();
+
+            // Timeslot 9 on thread 1
+            spatialAttachSystem.BeforeUpdate(delta);
+            spatialAttachSystem.Update(delta);
+            spatialAttachSystem.AfterUpdate(delta);
+            barrier1.SignalAndWait();
+
+            // Timeslot 10 on thread 1
+            SpawnSystem.BeforeUpdate(delta);
+            SpawnSystem.Update(delta);
+            SpawnSystem.AfterUpdate(delta);
+            disallowPlayerBodySleepSystem.BeforeUpdate(delta);
+            disallowPlayerBodySleepSystem.Update(delta);
+            disallowPlayerBodySleepSystem.AfterUpdate(delta);
+            barrier1.SignalAndWait();
+
+            // Timeslot 11 on thread 1
             unneededCompoundVentingSystem.BeforeUpdate(delta);
             unneededCompoundVentingSystem.Update(delta);
             unneededCompoundVentingSystem.AfterUpdate(delta);
-            organelleComponentFetchSystem.BeforeUpdate(delta);
-            organelleComponentFetchSystem.Update(delta);
-            organelleComponentFetchSystem.AfterUpdate(delta);
+            barrier1.SignalAndWait();
+
+            // Timeslot 12 on thread 1
             if (RunAI)
             {
                 microbeAI.BeforeUpdate(delta);
@@ -307,15 +307,9 @@ public partial class MicrobeWorldSimulation
                 microbeAI.AfterUpdate(delta);
             }
 
-            barrier1.SignalAndWait();
-
-            // Timeslot 11 on thread 1
-            spatialAttachSystem.BeforeUpdate(delta);
-            spatialAttachSystem.Update(delta);
-            spatialAttachSystem.AfterUpdate(delta);
-            barrier1.SignalAndWait();
-
-            // Timeslot 12 on thread 1
+            microbeEmissionSystem.BeforeUpdate(delta);
+            microbeEmissionSystem.Update(delta);
+            microbeEmissionSystem.AfterUpdate(delta);
             microbeMovementSystem.BeforeUpdate(delta);
             microbeMovementSystem.Update(delta);
             microbeMovementSystem.AfterUpdate(delta);
@@ -422,9 +416,6 @@ public partial class MicrobeWorldSimulation
             physicsBodyDisablingSystem.BeforeUpdate(delta);
             physicsBodyDisablingSystem.Update(delta);
             physicsBodyDisablingSystem.AfterUpdate(delta);
-            damageCooldownSystem.BeforeUpdate(delta);
-            damageCooldownSystem.Update(delta);
-            damageCooldownSystem.AfterUpdate(delta);
             microbeDivisionClippingSystem.BeforeUpdate(delta);
             microbeDivisionClippingSystem.Update(delta);
             microbeDivisionClippingSystem.AfterUpdate(delta);
@@ -434,24 +425,18 @@ public partial class MicrobeWorldSimulation
             colonyCompoundDistributionSystem.BeforeUpdate(delta);
             colonyCompoundDistributionSystem.Update(delta);
             colonyCompoundDistributionSystem.AfterUpdate(delta);
-            toxinCollisionSystem.BeforeUpdate(delta);
-            toxinCollisionSystem.Update(delta);
-            toxinCollisionSystem.AfterUpdate(delta);
             siderophoreSystem.BeforeUpdate(delta);
             siderophoreSystem.Update(delta);
             siderophoreSystem.AfterUpdate(delta);
-            damageOnTouchSystem.BeforeUpdate(delta);
-            damageOnTouchSystem.Update(delta);
-            damageOnTouchSystem.AfterUpdate(delta);
-            gameteSystem.BeforeUpdate(delta);
-            gameteSystem.Update(delta);
-            gameteSystem.AfterUpdate(delta);
-            pilusDamageSystem.BeforeUpdate(delta);
-            pilusDamageSystem.Update(delta);
-            pilusDamageSystem.AfterUpdate(delta);
             engulfingSystem.BeforeUpdate(delta);
             engulfingSystem.Update(delta);
             engulfingSystem.AfterUpdate(delta);
+            damageOnTouchSystem.BeforeUpdate(delta);
+            damageOnTouchSystem.Update(delta);
+            damageOnTouchSystem.AfterUpdate(delta);
+            toxinCollisionSystem.BeforeUpdate(delta);
+            toxinCollisionSystem.Update(delta);
+            toxinCollisionSystem.AfterUpdate(delta);
             attachedEntityPositionSystem.BeforeUpdate(delta);
             attachedEntityPositionSystem.Update(delta);
             attachedEntityPositionSystem.AfterUpdate(delta);
@@ -526,6 +511,9 @@ public partial class MicrobeWorldSimulation
             microbeMovementSystem.BeforeUpdate(delta);
             microbeMovementSystem.Update(delta);
             microbeMovementSystem.AfterUpdate(delta);
+            gameteSystem.BeforeUpdate(delta);
+            gameteSystem.Update(delta);
+            gameteSystem.AfterUpdate(delta);
             physicsBodyControlSystem.BeforeUpdate(delta);
             physicsBodyControlSystem.Update(delta);
             physicsBodyControlSystem.AfterUpdate(delta);
@@ -688,51 +676,49 @@ public partial class MicrobeWorldSimulation
         physicsUpdateAndPositionSystem.Initialize();
         microbeDivisionClippingSystem.Initialize();
         physicsCollisionManagementSystem.Initialize();
-        attachedEntityPositionSystem.Initialize();
-        siderophoreSystem.Initialize();
-        countLimitedDespawnSystem.Initialize();
-        damageCooldownSystem.Initialize();
         damageOnTouchSystem.Initialize();
+        siderophoreSystem.Initialize();
+        physicsBodyDisablingSystem.Initialize();
         colonyCompoundDistributionSystem.Initialize();
-        toxinCollisionSystem.Initialize();
-        gameteSystem.Initialize();
-        pilusDamageSystem.Initialize();
         engulfingSystem.Initialize();
-        spatialAttachSystem.Initialize();
-        spatialPositionSystem.Initialize();
-        cellBurstEffectSystem.Initialize();
+        toxinCollisionSystem.Initialize();
+        attachedEntityPositionSystem.Initialize();
         engulfedDigestionSystem.Initialize();
         engulfedHandlingSystem.Initialize();
         allCompoundsVentingSystem.Initialize();
         irradiationSystem.Initialize();
         compoundAbsorptionSystem.Initialize();
+        entitySignalingSystem.Initialize();
         ProcessSystem.Initialize();
         multicellularGrowthSystem.Initialize();
         osmoregulationAndHealingSystem.Initialize();
         microbeReproductionSystem.Initialize();
         organelleComponentFetchSystem.Initialize();
-        MicrobeTerrainSystem.Initialize();
-        SpawnSystem.Initialize();
-        colonyStatsUpdateSystem.Initialize();
-        entitySignalingSystem.Initialize();
         strainSystem.Initialize();
         radiationDamageSystem.Initialize();
         unneededCompoundVentingSystem.Initialize();
+        cellBurstEffectSystem.Initialize();
         TimedLifeSystem.Initialize();
         microbeAI.Initialize();
         microbeEmissionSystem.Initialize();
-        microbeDeathSystem.Initialize();
-        fadeOutActionSystem.Initialize();
-        physicsBodyDisablingSystem.Initialize();
         microbeTemporaryEffectsSystem.Initialize();
         microbeMovementSystem.Initialize();
         physicsBodyControlSystem.Initialize();
+        countLimitedDespawnSystem.Initialize();
+        spatialAttachSystem.Initialize();
+        gameteSystem.Initialize();
         colonyBindingSystem.Initialize();
         organelleTickSystem.Initialize();
-        microbeEventCallbackSystem.Initialize();
+        MicrobeTerrainSystem.Initialize();
         delayedColonyOperationSystem.Initialize();
-        disallowPlayerBodySleepSystem.Initialize();
+        SpawnSystem.Initialize();
+        microbeEventCallbackSystem.Initialize();
+        spatialPositionSystem.Initialize();
+        colonyStatsUpdateSystem.Initialize();
+        microbeDeathSystem.Initialize();
         entityLightSystem.Initialize();
+        fadeOutActionSystem.Initialize();
+        disallowPlayerBodySleepSystem.Initialize();
         entityMaterialFetchSystem.Initialize();
         physicsSensorSystem.Initialize();
         microbeFlashingSystem.Initialize();

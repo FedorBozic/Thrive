@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2023-02-06 07:13+0000\n"
 "Last-Translator: jan-sopi <jansopi303@genocide.fun>\n"
 "Language-Team: Toki Pona <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tok/>\n"
@@ -8541,12 +8541,6 @@ msgstr ""
 msgid "UPGRADE_NAME_NONE"
 msgstr ""
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr ""
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr ""
-
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr ""
 
@@ -9547,9 +9541,6 @@ msgstr "(nanpa ni: sike ante li kama ante kepeken tenpo seme)"
 #, fuzzy
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "(nanpa ni: sike ante li kama ante kepeken tenpo seme)"
-
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr ""
 
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Capivaresco <deepohsix@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_BR/>\n"
@@ -6070,12 +6070,15 @@ msgstr "Miofibrila"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "Permite a criação de células musculares. Por enquanto, não faz nada no protótipo."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "Pilus Predatório"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Pili (singular: pilus) são estruturas similares a cabelos vistos em vários micro-organismos. Eles podem ser usados para diversos fins, como predação. Micro-organismos patógenos usam pili tanto para se fixar aos tecidos de suas vítimas, quanto para passar através da membrana celular para o citoplasma. Existem vários tipos de pili, e muitos deles não têm vínculos evolutivos, sendo resultados da convergência evolutiva. Cada organismo pode ter vários tipos de pili, e aqueles na superfície são constantemente substituídos."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Perfure outras células com isto."
 
@@ -9026,12 +9029,6 @@ msgstr "Pilus Injectissômico"
 msgid "UPGRADE_NAME_NONE"
 msgstr "Variante Padrão"
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "Pilus Injectissômico"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Transforma o pilus em um injectissomo, infligindo dano de toxina quando impala outras células"
-
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "Pilus Injectissômico"
@@ -10084,9 +10081,6 @@ msgstr "Estágio Industrial"
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Em breve."
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "Pilus Injectissômico"
-
 #, fuzzy
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
@@ -10744,6 +10738,7 @@ msgstr "Organelas"
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr "Oxitoxissoma"
 
+#, fuzzy
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr "Pilus Perfurador"
 
@@ -10791,6 +10786,7 @@ msgstr ""
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "Sem modificações."
 
@@ -11312,6 +11308,15 @@ msgstr "Aumentar o zoom"
 
 msgid "ZOOM_OUT"
 msgstr "Diminuir o zoom"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "Pilus Injectissômico"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Transforma o pilus em um injectissomo, infligindo dano de toxina quando impala outras células"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "Pilus Injectissômico"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Quimiorreceptor"

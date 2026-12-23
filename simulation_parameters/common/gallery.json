@@ -503,10 +503,6 @@
             "Type": "ModelScene"
           },
           {
-            "ResourcePath": "res://assets/models/organelles/PilusInjector.tscn",
-            "Type": "ModelScene"
-          },
-          {
             "ResourcePath": "res://assets/models/organelles/Rusticyanin.tscn",
             "Type": "ModelScene"
           },

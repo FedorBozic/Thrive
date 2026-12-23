@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Pedri17 <pedrojalda@gmail.com>\n"
 "Language-Team: Spanish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es/>\n"
@@ -5941,12 +5941,15 @@ msgstr "Miofibrilla"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "Permite crear células musculares. Actualmente aumenta la velocidad de tu organismo en el prototipo."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "Pilus predatorio"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Ataca a otras células con esto."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Puede usarse para atacar a otras células o para defenderse de sus toxinas."
 
@@ -7450,6 +7453,7 @@ msgstr "Tipos de células con especializaciones diferentes y al menos un 50% de 
 msgid "SPECIALIZED_WEAPONS"
 msgstr "Armas especializadas"
 
+#, fuzzy
 msgid "SPECIALIZED_WEAPONS_DESCRIPTION"
 msgstr "Sal del editor pluricelular con un tipo de célula que contenga al menos 5 orgánulos de pili o toxinas, mientras que todos los demás tipos de células tengan como máximo 1"
 
@@ -8809,12 +8813,6 @@ msgstr "Pilus inyectisoma"
 msgid "UPGRADE_NAME_NONE"
 msgstr "Sin mejoras"
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "Pilus inyectisoma"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Transforma el pilus en un inyectisoma que inflige daño por toxinas al perforar otras células"
-
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "Pilus inyectisoma"
@@ -9893,9 +9891,6 @@ msgstr "Estadio Industrial"
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Estadio Industrial"
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "Injectisoma Pilus"
-
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 
@@ -10563,6 +10558,7 @@ msgstr "Colocar orgánulos"
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr "Oxitoxisoma"
 
+#, fuzzy
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr "Pilus Perforador"
 
@@ -10618,18 +10614,21 @@ msgstr ""
 "Vacuola de\n"
 "Toxinas"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
 msgstr ""
 "Si una célula tiene un [b]Pilus Perforador[/b], células de otras especies reciben un daño significativo si entran en contacto con él. Si ambas células tienen [b]Pili Perforadores[/b], podrían, en cambio, bloquear el ataque de ambos.\n"
 "\n"
 "Los [b]Pili Perforadores[/b] también bloquean proyectiles de toxina. Vease[b][color=#3796e1][url=thriveopedia:oxytoxyProteins]Oxitoxisoma[/url][/color][/b] y [b][color=#3796e1][url=thriveopedia:oxytoxy]Vacuola de Toxina[/url][/color][/b]."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 "Organela de combate usada para apuñalar otras células. Células atacadas con un [b]Pilus Perforador[/b] pierden una porción importante de Salud.\n"
 "\n"
 "También defiende contra toxinas desviando proyectiles de toxina."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "Sin modificaciones."
 
@@ -10642,6 +10641,7 @@ msgstr ""
 msgid "WIKI_PERFORATOR_PILUS_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
 msgstr ""
 "Células equipadas con [b]Pili Perforadores[/b] se convierten en depredadores efectivos y pueden dañar a cualquier célula, incluso aquellas con resistencia a toxinas o una membrana resistente a engullido. Aunque deben colocarse con consideración y se requiere habilidad para combatir con ellos.\n"
@@ -11155,6 +11155,15 @@ msgstr "Hacer zoom"
 
 msgid "ZOOM_OUT"
 msgstr "Alejar el zoom"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "Pilus inyectisoma"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Transforma el pilus en un inyectisoma que inflige daño por toxinas al perforar otras células"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "Injectisoma Pilus"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Quimioreceptor"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -5936,12 +5936,15 @@ msgstr "Miyofibril"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "Kas hücrelerinin oluşturulmasını sağlar. Şu anda, mevcut prototipte, bu organel organizmanızın hızını arttırmaktadır."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "Delici Pilus"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Piluslar (tekil: pilus), birçok mikroorganizmanın yüzeyinde bulunur ve ince kıllara benzer. Onlarca veya yüzlerce pilus, bir mikroorganizmanın yüzeyinde bulunabilir ve avcılıkta rol oynamak dahil çeşitli amaçlarda işe kullanılabilir. Patojenik mikroorganizmalar, hastalığa neden olmak suretiyle, ya konak dokuya bağlanmak ya da sitoplazmaya erişmek amacıyla dış hücre zarını basıp geçmek için pilusları kullanır. Birbirine benzer birçok pilus mevcuttur ancak evrimsel olarak birbirleriyle bağlantılı değildirler ve yakınsak evrimden meydana gelmişlerdir. Tek bir organizma, farklı türde pilus üretme yeteneğine sahip olabilir ve yüzeyinde mevcut olanları sürekli değiştirebilir."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Diğer hücreleri delmek veya onların toksinlerine karşı hücreyi korumak için kullanılabilir."
 
@@ -7443,6 +7446,7 @@ msgstr "En az %50 özelleşmeye sahip, farklı bir şekilde özelleşmiş hücre
 msgid "SPECIALIZED_WEAPONS"
 msgstr "Özelleşmiş Silahlar"
 
+#, fuzzy
 msgid "SPECIALIZED_WEAPONS_DESCRIPTION"
 msgstr "Diğer her hücre türü en fazla 1 adet içerirken, çok hücreli editöründen en az 5 pilus veya toksin organel içeren bir hücre türüyle ayrıl"
 
@@ -8796,12 +8800,6 @@ msgstr "İnjektozom Pilus"
 
 msgid "UPGRADE_NAME_NONE"
 msgstr "Yükseltme Yok"
-
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "İnjektozom Pilus"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Pilusu bir injektozoma dönüştürür, diğer hücrelere saplandığında toksin hasarı verir"
 
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
@@ -10245,9 +10243,6 @@ msgstr ""
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Çok yakında."
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "İnjektozom Pilus"
-
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 "[b]Kitinaz[/b] veya [b]Selülaza[/b] sahip bir [b]Lizozom[/b] almak, bir hücrenin sırasıyla [b]Kitin[/b] veya [b]Selüloza[/b] sahip hücre zarı olan hücreleri sindirmesini sağlar. Sindirilemeyen hücreler (bir hücrenin sindirmek için gerekli enzime sahip olmadığı hücreler), hemen dışarı atılır.\n"
@@ -10403,6 +10398,7 @@ msgstr ""
 "\n"
 "Bu organelin [color=#3796e1][url=https://en.wikipedia.org/wiki/Bacterial_microcompartment#Metabolosomes%3A_aldehyde_oxidation]Vikipedi sayfasından[/url][/color] daha fazlasını okuyun."
 
+#, fuzzy
 msgid "WIKI_METABOLOSOMES_STRATEGY"
 msgstr ""
 "[b]Metabolozomlar[/b] birçok yönden, [b][color=#3796e1][url=thriveopedia:cytoplasm]Sitoplazmanın[/url][/color][/b] bir uzantısıdır. Başlangıç hücresi (SEOA) için işleyen bir oyun tarzının [b]Metabolozomlardan[/b] oluşturulmuş bir hücre için de işe yaraması muhtemeldir; sadece ortamdan [thrive:compound type=\"glucose\"]glukoz[/thrive:compound] toplayın. Aradaki fark, [b][color=#3796e1][url=thriveopedia:pilus]Delici Piluslar[/url][/color][/b] ve [b][color=#3796e1][url=thriveopedia:flagellum]Kamçı[/url][/color][/b] gibi geniş işlevlere sahip daha fazla organeli destekleyebilen artan verimliliktir.\n"
@@ -10990,6 +10986,7 @@ msgstr ""
 msgid "WIKI_OXYTOXISOME_SCIENTIFIC_BACKGROUND"
 msgstr "TBA"
 
+#, fuzzy
 msgid "WIKI_OXYTOXISOME_STRATEGY"
 msgstr ""
 "Hücresel savaşta, toksinler değerli bir silahtır. Yutma ve [b][color=#3796e1][url=thriveopedia:pilus]Delici Piluslar[/url][/color][/b] yakın dövüş silahlarına daha çok benzerken, toksinler şu anda oyundaki tek menzilli saldırı yöntemidir.\n"
@@ -11121,6 +11118,7 @@ msgstr "Organeller"
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr "Oksitoksizom"
 
+#, fuzzy
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr "Delici Pilus"
 
@@ -11160,18 +11158,21 @@ msgstr "Toksin Kofulu"
 msgid "WIKI_PAGE_VACUOLE"
 msgstr "Koful"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
 msgstr ""
 "Eğer bir hücre [b]Delici Pilusa[/b] sahipse, diğer türün hücreleri bu organele temas ettiğinde önemli miktarda hasar alır. Eğer her iki hücre de [b]Delici Piluslara[/b] sahipse, bu hücreler birbirlerinin saldırısını engelleyebilir.\n"
 "\n"
 "[b]Delici Piluslar[/b], ayrıca, toksin mermilerini engeller. [b][color=#3796e1][url=thriveopedia:oxytoxyProteins]Oksitoksizom[/url][/color][/b] ve [b][color=#3796e1][url=thriveopedia:oxytoxy]Toksin Kofulunu[/url][/color][/b] inceleyin."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 "Diğer hücreleri delmede kullanılan savaş organelidir. [b]Delici Pilus[/b] ile saldırıya uğrayan hücreler önemli miktarda can kaybeder.\n"
 "\n"
 "Ayrıca, toksin mermilerini taşıyan toksinlere karşı hücreyi savunur."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "Değişiklikler yok."
 
@@ -11196,12 +11197,14 @@ msgstr ""
 "\n"
 "Birçok pilus türü mevcuttur. Ancak hepsi, evrimsel olarak birbirleriyle bağlantılı değildir ve birçok durumda yakınsak evrimden meydana gelmiştir. Tek bir organizma, farklı türde pilus üretme yeteneğine sahip olabilir ve yüzeyinde mevcut olanları sürekli değiştirebilir."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
 msgstr ""
 "[b]Delici Piluslara[/b] sahip olan hücreler etkili yırtıcılar haline gelirler ve hatta toksin direnci ya da yutma dirençli hücre zarı olan herhangi bir hücreye hasar verebilirler. Ancak bu organel dikkatle yerleştirilmelidir ve savaş becerisi gerektirir.\n"
 "\n"
 "[b]Delici Piluslar[/b], ayrıca, av için güçlü bir caydırıcı olarak davranabilir. Dikenli toplar kolay bir yemek olarak görülmez."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_UPGRADES"
 msgstr ""
 "[b]İnjektozom Pilus[/b]\n"
@@ -11827,6 +11830,15 @@ msgstr "Yakınlaştır"
 
 msgid "ZOOM_OUT"
 msgstr "Uzaklaştır"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "İnjektozom Pilus"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Pilusu bir injektozoma dönüştürür, diğer hücrelere saplandığında toksin hasarı verir"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "İnjektozom Pilus"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Kemoreseptör"

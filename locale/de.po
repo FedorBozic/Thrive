@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: KaeTuuN <KaeTuuN@mailbox.org>\n"
 "Language-Team: German <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/de/>\n"
@@ -6011,12 +6011,15 @@ msgstr "Raubtier-Pilus"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "Pili (Singular: Pilus) befinden sich auf der Oberfläche vieler Mikroorganismen und ähneln feinen Haaren. Auf der Oberfläche eines Mikroorganismus können Hunderte von Pili vorhanden sein, die mehreren Zwecken dienen können, wie zum Beispiel der Jagt. Pathogene Mikroorganismen nutzen Pili für ihre Virulenz um sich an Wirtsgewebe anzuheften und zu binden oder um die äußere Membran zu überwinden und Zugang zum Zytoplasma zu erhalten. Es gibt viele ähnliche Pili-Varianten, die jedoch evolutionär nicht miteinander verwandt sind und aus einer konvergenten Evolution hervorgegangen sind. Ein einziger Organismus kann mehrere Arten von Pili ausbilden und diese ständig verändern und ersetzen."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "Raubtier-Pilus"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Pili (Singular: Pilus) befinden sich auf der Oberfläche vieler Mikroorganismen und ähneln feinen Haaren. Auf der Oberfläche eines Mikroorganismus können Hunderte von Pili vorhanden sein, die mehreren Zwecken dienen können, wie zum Beispiel der Jagd. Pathogene Mikroorganismen nutzen Pili für ihre Virulenz um sich an Wirtsgewebe anzuheften und zu binden oder um die äußere Membran zu überwinden und Zugang zum Zytoplasma zu erhalten. Es gibt viele ähnliche Pili-Varianten, die jedoch evolutionär nicht miteinander verwandt sind und aus einer konvergenten Evolution hervorgegangen sind. Ein einziger Organismus kann mehrere Arten von Pili ausbilden und diese ständig verändern und ersetzen."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Steche damit andere Zellen."
 
@@ -9047,12 +9050,6 @@ msgstr "Injizierender Pilus"
 msgid "UPGRADE_NAME_NONE"
 msgstr "Keine Erweiterung"
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "Injizierender Pilus"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Wandelt den Pilus in einen injizierenden Pilus um, der anderen Zellen beim Stechen Schäden durch Gift zufügt."
-
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "Injizierender Pilus"
@@ -10272,9 +10269,6 @@ msgstr "Industrielle Stufe"
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Industrielle Stufe"
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "Injizierender Pilus"
-
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 
@@ -10992,6 +10986,7 @@ msgstr ""
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "Keine Änderungen."
 
@@ -11007,6 +11002,7 @@ msgstr ""
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_UPGRADES"
 msgstr ""
 "[b]Injizierender Pilus[/b]\n"
@@ -11508,6 +11504,15 @@ msgstr "Hereinzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Herauszoomen"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "Injizierender Pilus"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Wandelt den Pilus in einen injizierenden Pilus um, der anderen Zellen beim Stechen Schäden durch Gift zufügt."
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "Injizierender Pilus"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Chemorezeptor"

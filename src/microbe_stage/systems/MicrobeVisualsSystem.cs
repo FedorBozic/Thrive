@@ -753,8 +753,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                     MarkFlowObstacle(center * layoutScale, scale * FlowMapSize);
                 }
             }
-            else if (cellProperties.IsBacteria && placedOrganelle.Definition.UsesBacterialLayout(
-                         placedOrganelle.Upgrades))
+            else if (cellProperties.IsBacteria && placedOrganelle.Definition.UsesBacterialLayout)
             {
                 // Each shaft gets its own attachment in membrane space.
                 transform = Transform3D.Identity;

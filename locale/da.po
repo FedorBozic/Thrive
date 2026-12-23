@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -6038,12 +6038,15 @@ msgstr "Myofibril"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "Tillader at skabe muskelceller. På nuværende tidspunkt i prototypen øger den hastigheden af din organisme."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "Perforerende Pilus"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Pili (ental: pilus) findes på overfladen af mange mikroorganismer og minder om fine hår. Hundredvis af pili kan være til stede på overfladen af en mikroorganisme, og tjener en af flere formål, heriblandt prædation. Patogen mikroorganismer bruger pili virulent enten for at hægte og binde sig til værtens væv, eller til at slippe igennem den ydre membran for at få adgang til cytoplasmaen. Mange lignende pili eksisterer men er ikke evolutionært beslægtet, og stammer fra konvergent udvikling. en enkelt organisme kan havemulighed for at have fleer forskellige slags pili, og dem der findes på overfladen bliver konstant erstattet og skiftet ud."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Kan bruges til at stikke andre celler eller til at forsvare imod deres toksiner."
 
@@ -8979,12 +8982,6 @@ msgstr "Injectisome pilus"
 msgid "UPGRADE_NAME_NONE"
 msgstr "Ingen opgradering"
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "Injectisome pilus"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Laver pilusen om til en injectisome, der gør toksinskade når den spider ander celler"
-
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "Injectisome pilus"
@@ -9922,9 +9919,6 @@ msgstr ""
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Kommer snart."
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "Injectisome pilus"
-
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 
@@ -10474,6 +10468,7 @@ msgstr ""
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "Ingen modifikationer."
 
@@ -10930,6 +10925,15 @@ msgstr "Zoom ind"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom ud"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "Injectisome pilus"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Laver pilusen om til en injectisome, der gør toksinskade når den spider ander celler"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "Injectisome pilus"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Kemoreceptor"

@@ -24,7 +24,7 @@ public partial class AppendagePreview : SubViewportContainer
         {
             var definition = system.Definition;
             if (definition.HasMovementComponent == edited.Definition.HasMovementComponent ||
-                !definition.UsesBacterialLayout(system.Upgrades) ||
+                !definition.UsesBacterialLayout ||
                 !definition.TryGetGraphicsScene(system.Upgrades, out var scene, true))
             {
                 continue;

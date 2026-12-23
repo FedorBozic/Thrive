@@ -47,23 +47,6 @@
     "EditorButtonGroup": "External",
     "EditorButtonOrder": 2,
     "UpgradeGUI": "res://src/microbe_stage/editor/upgrades/PilusUpgradeGUI.tscn",
-    "AvailableUpgrades": {
-      "none": {
-        "IsDefault": true,
-        "Name": "UPGRADE_NAME_NONE",
-        "Description": "UPGRADE_DESCRIPTION_NONE",
-        "MPCost": 15
-      },
-      "injectisome": {
-        "Name": "UPGRADE_PILUS_INJECTISOME",
-        "Description": "UPGRADE_PILUS_INJECTISOME_DESCRIPTION",
-        "MPCost": 25,
-        "IconPath": "res://assets/textures/gui/bevel/parts/InjectisomeIcon.png",
-        "OverrideGraphics": {
-          "ScenePath": "res://assets/models/organelles/PilusInjector.tscn"
-        }
-      }
-    },
     "SuggestionPlacement": "Front"
   },
   "rusticyanin": {

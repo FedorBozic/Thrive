@@ -1178,51 +1178,43 @@ public class SimulationCache
             oxygenMetabolismInhibitorScore);
     }
 
-    private static PredationToolsRawScores CreatePredationToolsRawScores(in PilusToolScores pilusScores,
-        float averageToxicity, in ToxinToolScores toxins, float pullingCiliaModifier)
+    private static PredationToolsRawScores CreatePredationToolsRawScores(float averageToxicity,
+        in ToxinToolScores toxins, float pullingCiliaModifier)
     {
         // Give upgrades a bonus because auto-evo rarely selects them otherwise.
-        var injectisomeScore = pilusScores.Injectisome * Constants.AUTO_EVO_ARTIFICIAL_UPGRADE_BONUS_SMALL;
         var toxinScores = toxins.WithUpgradeBonus();
-        return new PredationToolsRawScores(pilusScores.Pilus, injectisomeScore, pilusScores.DefensivePilus,
-            pilusScores.DefensiveInjectisome, averageToxicity, toxinScores.Oxytoxy, toxinScores.Cytotoxin,
+        return new PredationToolsRawScores(averageToxicity, toxinScores.Oxytoxy, toxinScores.Cytotoxin,
             toxinScores.Macrolide, toxinScores.ChannelInhibitor, toxinScores.OxygenMetabolismInhibitor,
             pullingCiliaModifier);
     }
 
-    private static PilusToolScores CalculatePilusToolScores(in PilusToolCounts counts)
+    private static float CalculateEngulfmentScore(in PredatorPredationData predatorData,
+        in PreyPredationData preyData, in ToxinToolScores preyToxins, float preyFearScore, float preyAggressionScore,
+        float preyOpportunismScore, float catchScore, float accidentalCatchScore)
     {
-        var pilusScore = Constants.AUTO_EVO_PILUS_PREDATION_SCORE;
-        var injectisomeScore = Constants.AUTO_EVO_PILUS_PREDATION_SCORE;
-        var defensivePilusScore = Constants.AUTO_EVO_PILUS_DEFENSE_SCORE;
-        var defensiveInjectisomeScore = Constants.AUTO_EVO_PILUS_DEFENSE_SCORE;
+        var preyHexSize = preyData.HexSize;
+        var predatorHexSize = predatorData.HexSize;
 
-        if (counts.Pilus != 0 || counts.Injectisome != 0)
+        // Toxins retained by the prey deter engulfment. Aggressive prey spend some on counterattacks.
+        var totalPreyToxinContent = preyToxins.Total;
+        if (predatorHexSize > preyHexSize)
         {
-            var pilusScale = MathF.Sqrt(counts.Pilus + counts.Injectisome) / (counts.Pilus + counts.Injectisome);
-            pilusScore *= counts.Pilus * pilusScale;
-            injectisomeScore *= counts.Injectisome * pilusScale;
+            totalPreyToxinContent *= 1 - preyOpportunismScore * preyAggressionScore * (1 - preyFearScore);
         }
         else
         {
-            pilusScore *= counts.Pilus;
-            injectisomeScore *= counts.Injectisome;
+            totalPreyToxinContent *= 1 - preyAggressionScore * (1 - preyFearScore);
         }
 
-        if (counts.DefensivePilus != 0 || counts.DefensiveInjectisome != 0)
-        {
-            var pilusScale = MathF.Sqrt(counts.DefensivePilus + counts.DefensiveInjectisome) /
-                (counts.DefensivePilus + counts.DefensiveInjectisome);
-            defensivePilusScore *= counts.DefensivePilus * pilusScale;
-            defensiveInjectisomeScore *= counts.DefensiveInjectisome * pilusScale;
-        }
-        else
-        {
-            defensivePilusScore *= counts.DefensivePilus;
-            defensiveInjectisomeScore *= counts.DefensiveInjectisome;
-        }
+        totalPreyToxinContent *= Constants.AUTO_EVO_TOXIN_ENGULFMENT_DEFENSE_MODIFIER;
+        totalPreyToxinContent /= predatorData.Hitpoints * predatorData.ToxinResistance;
 
-        return new PilusToolScores(pilusScore, injectisomeScore, defensivePilusScore, defensiveInjectisomeScore);
+        // Final engulfment score calculation
+        // Engulfing prey by luck is especially easy if you are huge.
+        // This is also used to incentivize size in microbe species.
+        var engulfmentScore = (catchScore + accidentalCatchScore * predatorHexSize) *
+            (Constants.AUTO_EVO_ENGULF_PREDATION_SCORE / Math.Max(1, totalPreyToxinContent));
+        return engulfmentScore * predatorData.EnzymesScore;
     }
 
     private static float CalculateToxinHitProportion(float targetHexSize, float toxicity)
@@ -1319,10 +1311,6 @@ public class SimulationCache
 
         var organelles = species.Organelles.Organelles;
         var organelleCount = organelles.Count;
-        var pilusCount = 0.0f;
-        var injectisomeCount = 0.0f;
-        var defensivePilusCount = 0.0f;
-        var defensiveInjectisomeCount = 0.0f;
         var pullingCiliasCount = 0;
 
         for (int i = 0; i < organelleCount; ++i)
@@ -1330,24 +1318,6 @@ public class SimulationCache
             var organelle = organelles[i];
 
             var organelleDefinition = organelle.Definition;
-            if (organelleDefinition.HasPilusComponent)
-            {
-                // Make sure that pili are positioned at the front of the cell for offensive action,
-                // and the back of the cell for defensive action
-                var piliValue = CalculateAngleMultiplier(organelle, true);
-                var defensivePiliValue = CalculateAngleMultiplier(organelle, false);
-                if (organelle.Upgrades.HasInjectisomeUpgrade())
-                {
-                    injectisomeCount += piliValue;
-                    defensiveInjectisomeCount += defensivePiliValue;
-                    continue;
-                }
-
-                pilusCount += piliValue;
-                defensivePilusCount += defensivePiliValue;
-                continue;
-            }
-
             if (organelleDefinition.HasCiliaComponent)
             {
                 if (organelle.Upgrades != null &&
@@ -1377,11 +1347,6 @@ public class SimulationCache
         // Additional pulling cilia have diminishing returns
         pullingCiliaModifier *= 1 + MathF.Sqrt(pullingCiliasCount) * Constants.AUTO_EVO_PULL_CILIA_MODIFIER;
 
-        // Having lots of extra pili also does not help, even if they are two different types
-        var pilusCounts = new PilusToolCounts(pilusCount, injectisomeCount, defensivePilusCount,
-            defensiveInjectisomeCount);
-        var pilusScores = CalculatePilusToolScores(in pilusCounts);
-
         // application of specializationBonus to appropriate scores (microbe, so only CellTypeSpecializationBonus)
         var specializationBonus = species.CellTypeSpecializationBonus;
 
@@ -1391,7 +1356,7 @@ public class SimulationCache
             pullingCiliaModifier *= specializationBonus;
         }
 
-        return CreatePredationToolsRawScores(in pilusScores, averageToxicity, in toxinScores, pullingCiliaModifier);
+        return CreatePredationToolsRawScores(averageToxicity, in toxinScores, pullingCiliaModifier);
     }
 
     private PredationToolsRawScores CalculateMulticellularPredationToolsRawScores(MulticellularSpecies species)
@@ -1402,10 +1367,6 @@ public class SimulationCache
         var pullingCiliaModifier = 1.0f;
 
         var toxinProcessCount = 0;
-        var pilusCount = 0.0f;
-        var injectisomeCount = 0.0f;
-        var defensivePilusCount = 0.0f;
-        var defensiveInjectisomeCount = 0.0f;
         var pullingCiliasCount = 0.0f;
 
         var sizePenalty = species.CalculateSizePenaltyMultiplier(worldSettings);
@@ -1432,34 +1393,12 @@ public class SimulationCache
 
             var cellTypeToxinAmount = 0.0f;
             ToxinProcessAccumulator cellTypeToxinAccumulator = default;
-            var cellTypePilusCount = 0.0f;
-            var cellTypeInjectisomeCount = 0.0f;
-            var cellTypeDefensivePilusCount = 0.0f;
-            var cellTypeDefensiveInjectisomeCount = 0.0f;
             var cellTypePullingCiliasCount = 0;
 
             var organelles = cellType.Organelles;
             foreach (var organelle in organelles)
             {
                 var organelleDefinition = organelle.Definition;
-                if (organelleDefinition.HasPilusComponent)
-                {
-                    // Make sure that pili are positioned at the front of the cell for offensive action,
-                    // and the back of the cell for defensive action
-                    var piliValue = CalculateAngleMultiplier(organelle, true);
-                    var defensivePiliValue = CalculateAngleMultiplier(organelle, false);
-                    if (organelle.Upgrades.HasInjectisomeUpgrade())
-                    {
-                        cellTypeInjectisomeCount += piliValue;
-                        cellTypeDefensiveInjectisomeCount += defensivePiliValue;
-                        continue;
-                    }
-
-                    cellTypePilusCount += piliValue;
-                    cellTypeDefensivePilusCount += defensivePiliValue;
-                    continue;
-                }
-
                 if (organelleDefinition.HasCiliaComponent)
                 {
                     if (organelle.Upgrades != null &&
@@ -1490,10 +1429,6 @@ public class SimulationCache
                 {
                     toxinProcessCount += cellTypeToxinAccumulator.ProcessCount;
                     totalToxicity += cellTypeToxinAccumulator.TotalToxicity;
-                    pilusCount += cellTypePilusCount;
-                    injectisomeCount += cellTypeInjectisomeCount;
-                    defensivePilusCount += cellTypeDefensivePilusCount;
-                    defensiveInjectisomeCount += cellTypeDefensiveInjectisomeCount;
 
                     // application of specializationBonus to appropriate scores
                     var specializationBonus =
@@ -1522,12 +1457,7 @@ public class SimulationCache
         // Additional pulling cilia have diminishing returns
         pullingCiliaModifier *= 1 + MathF.Sqrt(pullingCiliasCount) * Constants.AUTO_EVO_PULL_CILIA_MODIFIER;
 
-        // Having lots of extra pili also does not help, even if they are two different types
-        var pilusCounts = new PilusToolCounts(pilusCount, injectisomeCount, defensivePilusCount,
-            defensiveInjectisomeCount);
-        var pilusScores = CalculatePilusToolScores(in pilusCounts);
-
-        return CreatePredationToolsRawScores(in pilusScores, averageToxicity, in toxinScores, pullingCiliaModifier);
+        return CreatePredationToolsRawScores(averageToxicity, in toxinScores, pullingCiliaModifier);
     }
 
     private float CalculatePredationScore(Species predatorSpecies, Species preySpecies,
@@ -1541,8 +1471,6 @@ public class SimulationCache
         var predatorToolScores = predatorCapabilities.ToolScores;
         var canEngulf = predatorCapabilities.CanEngulf;
 
-        var pilusScore = predatorToolScores.PilusScore;
-        var injectisomeScore = predatorToolScores.InjectisomeScore;
         var predatorToxins = ToxinToolScores.FromRaw(in predatorToolScores);
 
         // Don't bother with the rest if the predator cannot predate
@@ -1576,8 +1504,6 @@ public class SimulationCache
 
         const float membraneRigidityHitpointsModifier = Constants.MEMBRANE_RIGIDITY_HITPOINTS_MODIFIER;
 
-        const float signallingBonus = Constants.AUTO_EVO_SIGNALLING_BONUS;
-
         // full calculation of values for PredationScore follows
         if (!TryCollectPreyPredationData(preySpecies, membraneRigidityHitpointsModifier, out var preyData))
             return 0;
@@ -1601,10 +1527,6 @@ public class SimulationCache
             noPredationScore = 0;
             return noPredationScore;
         }
-
-        // We want prey defensive measures to only reduce predation score, not eliminate it.
-        // (Predation Score is reduced to 0 anyway if the "prey" has a higher predation score to the predator)
-        const float defenseScoreModifier = Constants.AUTO_EVO_PREDATION_DEFENSE_SCORE_MODIFIER;
 
         var predatorSpeed = GetSpeedForSpecies(predatorSpecies);
         var predatorRotationSpeed = GetRotationSpeedForSpecies(predatorSpecies);
@@ -1692,10 +1614,10 @@ public class SimulationCache
             slowedPreySprintSpeed, preySprintTime, predatorRotationModifier, activityScore, focusScore,
             preyRotationModifier, preyOpportunismScore, preyFocusScore, out var accidentalCatchScore);
 
-        pilusScore = CalculatePhysicalPredationScores(in predatorData, in preyData, in predatorToolScores,
-            in preyToxins, preyRotationModifier, preyFearScore, preyAggressionScore, preyOpportunismScore, catchScore,
-            accidentalCatchScore, defenseScoreModifier, signallingBonus, canDigestPrey, out var preyPilusScore,
-            out var engulfmentScore);
+        var engulfmentScore = canDigestPrey ?
+            CalculateEngulfmentScore(in predatorData, in preyData, in preyToxins, preyFearScore,
+                preyAggressionScore, preyOpportunismScore, catchScore, accidentalCatchScore) :
+            0;
 
         // Damaging toxin section
 
@@ -1710,17 +1632,12 @@ public class SimulationCache
             in predatorToxins, in preyToxins, in inhibitedEnergy, in preyToxinBehaviour, in predatorToxinBehaviour,
             in toxinEncounter);
 
-        var predatorScores = (Pilus: pilusScore, Engulfment: engulfmentScore,
-            DamagingToxin: damagingToxinScore);
-        var preyDefenseScores = (Pilus: preyPilusScore, DamagingToxin: preyDamagingToxinScore);
-
         return CombinePredationScores(canEngulf, aggressionScore, opportunismScore,
-            in predatorScores, in preyDefenseScores);
+            engulfmentScore, damagingToxinScore, preyDamagingToxinScore);
     }
 
-    private float CombinePredationScores(bool canEngulf, float aggressionScore,
-        float opportunismScore, in (float Pilus, float Engulfment, float DamagingToxin) predatorScores,
-        in (float Pilus, float DamagingToxin) preyDefenseScores)
+    private float CombinePredationScores(bool canEngulf, float aggressionScore, float opportunismScore,
+        float engulfmentScore, float damagingToxinScore, float preyDamagingToxinScore)
     {
         var scoreMultiplier = 1.0f;
 
@@ -1732,8 +1649,7 @@ public class SimulationCache
 
         var combinedScore = scoreMultiplier * MathF.Pow(aggressionScore, 0.5f) *
             (1 + MathF.Pow(opportunismScore, 0.5f * Constants.AUTO_EVO_MAX_OPPORTUNISM_BONUS)) *
-            ((predatorScores.Pilus + predatorScores.Engulfment + predatorScores.DamagingToxin) /
-                Math.Max(1, preyDefenseScores.Pilus + preyDefenseScores.DamagingToxin));
+            ((engulfmentScore + damagingToxinScore) / Math.Max(1, preyDamagingToxinScore));
         if (combinedScore < 0)
             combinedScore = 0;
 
@@ -1811,114 +1727,20 @@ public class SimulationCache
         return (damagingToxinScore, preyDamagingToxinScore);
     }
 
-    private float CalculatePhysicalPredationScores(in PredatorPredationData predatorData,
-        in PreyPredationData preyData, in PredationToolsRawScores predatorToolScores, in ToxinToolScores preyToxins,
-        float preyRotationModifier, float preyFearScore, float preyAggressionScore, float preyOpportunismScore,
-        float catchScore, float accidentalCatchScore, float defenseScoreModifier, float signallingBonus,
-        bool canDigestPrey, out float preyPilusScore, out float engulfmentScore)
-    {
-        var preyToolScores = preyData.ToolScores;
-
-        var pilusScore = predatorToolScores.PilusScore;
-        var injectisomeScore = predatorToolScores.InjectisomeScore;
-        preyPilusScore = preyToolScores.PilusScore;
-        var preyInjectisomeScore = preyToolScores.InjectisomeScore;
-        var defensivePilusScore = preyToolScores.DefensivePilusScore;
-        var defensiveInjectisomeScore = preyToolScores.DefensiveInjectisomeScore;
-
-        var preyHP = preyData.Hitpoints;
-        var preyToxinResistance = preyData.ToxinResistance;
-        var preyPhysicalResistance = preyData.PhysicalResistance;
-        var preyHasSignallingAgent = preyData.HasSignallingAgent;
-        var preyHexSize = preyData.HexSize;
-
-        var predatorHP = predatorData.Hitpoints;
-        var predatorToxinResistance = predatorData.ToxinResistance;
-        var predatorPhysicalResistance = predatorData.PhysicalResistance;
-        var predatorHexSize = predatorData.HexSize;
-        var hasSignallingAgent = predatorData.HasSignallingAgent;
-        var enzymesScore = predatorData.EnzymesScore;
-
-        engulfmentScore = 0.0f;
-
-        // targets that resist physical damage are of course less vulnerable to it
-        pilusScore /= preyHP * preyPhysicalResistance;
-        preyPilusScore /= predatorHP * predatorPhysicalResistance;
-        defensivePilusScore /= predatorHP * predatorPhysicalResistance;
-
-        // But targets that resist toxin damage are less vulnerable to the injectisome
-        injectisomeScore /= preyHP * preyToxinResistance;
-        preyInjectisomeScore /= predatorHP * predatorToxinResistance;
-        defensiveInjectisomeScore /= predatorHP * predatorToxinResistance;
-
-        // Combine pili for further calculations
-        pilusScore += injectisomeScore;
-        preyPilusScore += preyInjectisomeScore;
-        defensivePilusScore += defensiveInjectisomeScore;
-
-        // defensive pili need to be turned directly away from the predator to work
-        defensivePilusScore *= preyRotationModifier * preyFearScore * (1 - preyAggressionScore);
-
-        // Calling for allies helps with combat.
-        if (hasSignallingAgent)
-            pilusScore *= signallingBonus;
-        if (preyHasSignallingAgent)
-            preyPilusScore *= signallingBonus;
-
-        // Use catch score for Pili
-        pilusScore /= Math.Max(1, defensivePilusScore);
-        pilusScore *= catchScore + accidentalCatchScore;
-
-        // Prey can use offensive pili for defense in these encounters, but only if they have the right behavior
-        preyPilusScore *= (catchScore + accidentalCatchScore) * preyRotationModifier * defenseScoreModifier *
-            preyAggressionScore * (1 - preyFearScore);
-
-        if (canDigestPrey)
-        {
-            // total prey toxin amount for anti-engulfment purposes
-            // Toxin content is higher if the toxin are not being shot for offense
-            var totalPreyToxinContent = preyToxins.Total;
-            totalPreyToxinContent *= (1 - preyAggressionScore) + preyAggressionScore;
-            if (predatorHexSize > preyHexSize)
-            {
-                totalPreyToxinContent *= 1 - preyOpportunismScore * preyAggressionScore * (1 - preyFearScore);
-            }
-            else
-            {
-                totalPreyToxinContent *= 1 - preyAggressionScore * (1 - preyFearScore);
-            }
-
-            totalPreyToxinContent *= Constants.AUTO_EVO_TOXIN_ENGULFMENT_DEFENSE_MODIFIER;
-            totalPreyToxinContent /= predatorHP * predatorToxinResistance;
-
-            // Final engulfment score calculation
-            // Engulfing prey by luck is especially easy if you are huge.
-            // This is also used to incentivize size in microbe species.
-            engulfmentScore = (catchScore + accidentalCatchScore * predatorHexSize) *
-                (Constants.AUTO_EVO_ENGULF_PREDATION_SCORE / Math.Max(1, defensivePilusScore + totalPreyToxinContent));
-            engulfmentScore *= enzymesScore;
-        }
-
-        return pilusScore;
-    }
-
     private float CalculateCatchScores(bool canDigestPrey, in PredationToolsRawScores predatorToolScores,
         float predatorSpeed, float preySpeed, float slowedProportion, float slowedPreySpeed, float predatorSprintSpeed,
         float predatorSprintTime, float preySprintSpeed, float slowedPreySprintSpeed, float preySprintTime,
         float predatorRotationModifier, float activityScore, float focusScore, float preyRotationModifier,
         float preyOpportunismScore, float preyFocusScore, out float accidentalCatchScore)
     {
-        var pilusScore = predatorToolScores.PilusScore;
-        var injectisomeScore = predatorToolScores.InjectisomeScore;
         var pullingCiliaModifier = predatorToolScores.PullingCiliaModifier;
         var strongPullingCiliaModifier = pullingCiliaModifier * pullingCiliaModifier;
 
-        // Catch scores grossly accounts for how many preys you catch in melee in a run;
+        // Estimate how many prey the predator can catch for engulfment.
         var catchScore = 0.0f;
         accidentalCatchScore = 0.0f;
 
-        // Only calculate catch score if one can actually engulf (and digest) or use pili
-        if (canDigestPrey || pilusScore > 0.0f || injectisomeScore > 0.0f)
+        if (canDigestPrey)
         {
             // First, you may hunt individual preys, but only if you are fast enough...
             // You catch more preys if you are fast, and if they are slow.
@@ -2030,7 +1852,6 @@ public class SimulationCache
 
         var preyHP = 0.0f;
         float preyToxinResistance;
-        float preyPhysicalResistance;
         float preyToxinStorage;
 
         PredationToolsRawScores preyToolScores;
@@ -2055,7 +1876,6 @@ public class SimulationCache
             if (!microbePrey.IsBacteria)
                 preyHP *= 2;
             preyToxinResistance = microbePrey.MembraneType.ToxinResistance;
-            preyPhysicalResistance = microbePrey.MembraneType.PhysicalResistance;
 
             var preyOrganelles = microbePrey.Organelles.Organelles;
             var preyOrganellesCount = preyOrganelles.Count;
@@ -2076,7 +1896,6 @@ public class SimulationCache
             preyToxinStorage = multicellularPrey.GetStorageCapacities(worldSettings).Nominal;
 
             var totalToxinResistance = 0.0f;
-            var totalPhysicalResistance = 0.0f;
             var cells = multicellularPrey.EditorCells;
             var totalCellCount = cells.Count;
 
@@ -2115,7 +1934,6 @@ public class SimulationCache
                 }
 
                 totalToxinResistance += cellCount * cellType.MembraneType.ToxinResistance;
-                totalPhysicalResistance += cellCount * cellType.MembraneType.PhysicalResistance;
 
                 var cellTypeOxygenUsingOrganellesCount = 0;
                 foreach (var organelle in cellType.Organelles)
@@ -2130,7 +1948,6 @@ public class SimulationCache
             }
 
             preyToxinResistance = totalToxinResistance / totalCellCount;
-            preyPhysicalResistance = totalPhysicalResistance / totalCellCount;
 
             preyOxygenUsingOrganellesCount /= totalCellCount;
         }
@@ -2141,7 +1958,7 @@ public class SimulationCache
         }
 
         data = new PreyPredationData(preyToolScores, preyHexSize, smallestPreyHexSize, dissolverEnzyme, preyHP,
-            preyToxinResistance, preyPhysicalResistance, preyToxinStorage, preyHasSignallingAgent,
+            preyToxinResistance, preyToxinStorage, preyHasSignallingAgent,
             preyOxygenUsingOrganellesCount);
         return true;
     }
@@ -2152,7 +1969,6 @@ public class SimulationCache
     {
         var predatorHP = 0.0f;
         float predatorToxinResistance;
-        float predatorPhysicalResistance;
         float predatorToxinStorage;
 
         var hasSignallingAgent = false;
@@ -2171,7 +1987,6 @@ public class SimulationCache
             if (!microbePredator.IsBacteria)
                 predatorHP *= 2;
             predatorToxinResistance = microbePredator.MembraneType.ToxinResistance;
-            predatorPhysicalResistance = microbePredator.MembraneType.PhysicalResistance;
 
             predatorToxinStorage = GetStorageCapacity(microbePredator, Compound.Oxytoxy);
 
@@ -2197,7 +2012,6 @@ public class SimulationCache
             predatorToxinStorage = multicellularPredator.GetStorageCapacities(worldSettings).Nominal;
 
             var totalToxinResistance = 0.0f;
-            var totalPhysicalResistance = 0.0f;
             var cells = multicellularPredator.EditorCells;
             var totalCellCount = cells.Count;
             var sizePenalty = multicellularPredator.CalculateSizePenaltyMultiplier(worldSettings);
@@ -2240,7 +2054,6 @@ public class SimulationCache
 
                 predatorHP += cellCount * cellTypeHP;
                 totalToxinResistance += cellCount * cellType.MembraneType.ToxinResistance;
-                totalPhysicalResistance += cellCount * cellType.MembraneType.PhysicalResistance;
 
                 var cellTypeOxygenUsingOrganellesCount = 0;
                 foreach (var organelle in cellType.Organelles)
@@ -2255,7 +2068,6 @@ public class SimulationCache
             }
 
             predatorToxinResistance = totalToxinResistance / totalCellCount;
-            predatorPhysicalResistance = totalPhysicalResistance / totalCellCount;
 
             predatorOxygenUsingOrganellesCount /= totalCellCount;
         }
@@ -2266,26 +2078,9 @@ public class SimulationCache
         }
 
         data = new PredatorPredationData(predatorHexSize, predatorHP, predatorToxinResistance,
-            predatorPhysicalResistance, predatorToxinStorage, hasSignallingAgent,
+            predatorToxinStorage, hasSignallingAgent,
             predatorOxygenUsingOrganellesCount, enzymesScore);
         return true;
-    }
-
-    /// <summary>
-    ///   Calculates cos of the angle between the organelle and vertical axis
-    /// </summary>
-    private float CalculateAngleMultiplier(IReadOnlyOrganelleTemplate organelle, bool front)
-    {
-        // The direction the organelle points outwards from the cell, this also handles organelles at the cell origin
-        // by using their rotation
-        var outwardDirection = -CellPropertiesHelpers
-            .CalculateExternalOrganelleDirectionToMiddle(organelle.Position, organelle.Orientation).Normalized();
-
-        Vector3 downVector = front ? new Vector3(0, 0, -1) : new Vector3(0, 0, 1);
-        float angleCos = outwardDirection.Dot(downVector);
-
-        // If degrees are higher than 40, then return 0
-        return angleCos >= 0.75 ? angleCos : 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -2378,11 +2173,7 @@ public class SimulationCache
 #endif
 
     // helper for GetPredationToolsRawScores
-    public readonly record struct PredationToolsRawScores(float PilusScore,
-        float InjectisomeScore,
-        float DefensivePilusScore,
-        float DefensiveInjectisomeScore,
-        float AverageToxicity,
+    public readonly record struct PredationToolsRawScores(float AverageToxicity,
         float OxytoxyScore,
         float CytotoxinScore,
         float MacrolideScore,
@@ -2390,7 +2181,7 @@ public class SimulationCache
         float OxygenMetabolismInhibitorScore,
         float PullingCiliaModifier)
     {
-        internal bool EngulfOnly => PilusScore == 0 && InjectisomeScore == 0 && OxytoxyScore == 0 &&
+        internal bool EngulfOnly => OxytoxyScore == 0 &&
             CytotoxinScore == 0 && OxygenMetabolismInhibitorScore == 0 && ChannelInhibitorScore == 0;
     }
 
@@ -2434,16 +2225,6 @@ public class SimulationCache
         }
     }
 
-    private readonly record struct PilusToolCounts(float Pilus,
-        float Injectisome,
-        float DefensivePilus,
-        float DefensiveInjectisome);
-
-    private readonly record struct PilusToolScores(float Pilus,
-        float Injectisome,
-        float DefensivePilus,
-        float DefensiveInjectisome);
-
     private readonly record struct PredatorCapabilities(PredationToolsRawScores ToolScores, bool CanEngulf);
 
     private readonly record struct PreyPredationData(PredationToolsRawScores ToolScores,
@@ -2452,7 +2233,6 @@ public class SimulationCache
         string DissolverEnzyme,
         float Hitpoints,
         float ToxinResistance,
-        float PhysicalResistance,
         float ToxinStorage,
         bool HasSignallingAgent,
         float OxygenUsingOrganellesCount);
@@ -2460,7 +2240,6 @@ public class SimulationCache
     private readonly record struct PredatorPredationData(float HexSize,
         float Hitpoints,
         float ToxinResistance,
-        float PhysicalResistance,
         float ToxinStorage,
         bool HasSignallingAgent,
         float OxygenUsingOrganellesCount,

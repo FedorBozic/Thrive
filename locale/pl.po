@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -5995,12 +5995,15 @@ msgstr "Miofibryle"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "Umożliwiają tworzenie komórek mięśniowych. W tym prototypie nie robi nic."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "Pilus perforacyjny"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Pile (liczba pojedyncza: pilus) występują na powierzchni wielu mikroorganizmów i przypominają cienkie włoski. Na powierzchni mikroorganizmu może być obecnych od dziesiątek do setek pili, które pełnią jedną z kilku funkcji, w tym rolę w drapieżnictwie. Mikroorganizmy patogenne wykorzystują pile jako czynnik zjadliwości, aby przytwierdzić się i związać z tkankami gospodarza lub aby przedrzeć się przez zewnętrzną błonę i uzyskać dostęp do cytoplazmy. Istnieje wiele podobnych pili, które nie są ze sobą spokrewnione ewolucyjnie i są wynikiem ewolucji zbieżnej. Pojedynczy organizm może mieć zdolność do ekspresji kilku typów pili, a te obecne na jego powierzchni są nieustannie wymieniane i zastępowane."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Może zostać użyte do dźgania innych komórek lub obrony przed ich toksynami."
 
@@ -8900,12 +8903,6 @@ msgstr "Pilus iniekcyjny"
 msgid "UPGRADE_NAME_NONE"
 msgstr "Brak uleprzeń"
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "Pilus iniekcyjny"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Przekształca pilus w iniektosom, zadający obrażenia toksyną podczas przebijania innych komórek"
-
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "Pilus iniekcyjny"
@@ -10207,9 +10204,6 @@ msgstr "Etap Przemysłowy oficjalnie rozpoczyna się kiedy państwo gracza odkry
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Wkróce."
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "Pilus iniekcyjny"
-
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 "Wyposażenie [b]Lizosomu[/b] w [b]Chitynazę[/b] lub [b]Celulazę[/b] pozwala komórce trawić inne komórki odpowiednio z [b]Membranami Chitynowymi[/b] lub [b]Membranami Celulozowymi[/b]. Komórki niestrawne – te, dla których komórka nie posiada wymaganego enzymu – są natychmiast usuwane.\n"
@@ -10951,6 +10945,7 @@ msgstr "Organelle"
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr "Oksytoksysom"
 
+#, fuzzy
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr "Pilus perforacyjny"
 
@@ -10996,6 +10991,7 @@ msgstr ""
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "Brak modyfikacji."
 
@@ -11012,12 +11008,14 @@ msgstr ""
 msgid "WIKI_PERFORATOR_PILUS_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
 msgstr ""
 "Komórki wyposażone w [b]Pile perforacyjne[/b] stają się skutecznymi drapieżnikami i mogą uszkadzać dowolne komórki, nawet te z odpornością na toksyny lub membraną odporną na wchłonięcie. Muszą one jednak być umieszczane z rozwagą i wymagają umiejętności do walki.\n"
 "\n"
 "[b]Pile perforacyjne[/b] mogą również działać jako potężny środek odstraszający dla zdobyczy. Kule z kolcami raczej nie są postrzegane jako łatwy posiłek."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_UPGRADES"
 msgstr ""
 "[b]Pilus Iniekcyjny[/b]\n"
@@ -11506,6 +11504,15 @@ msgstr "Przybliż"
 
 msgid "ZOOM_OUT"
 msgstr "Oddal"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "Pilus iniekcyjny"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Przekształca pilus w iniektosom, zadający obrażenia toksyną podczas przebijania innych komórek"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "Pilus iniekcyjny"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Chemoreceptor"

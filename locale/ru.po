@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -5972,12 +5972,15 @@ msgstr "Миофибрилла"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "Позволяет создавать клетки мускул. Пока что в данном прототипе лишь повышает скорость вашего организма."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "Пронзающий пиль"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Пили (единственное число: пиль) встречаются на поверхности многих микроорганизмов и напоминают тонкие волоски. От Десятков до сотней пилей могут присутствовать на поверхности микроорганизма и служить одной из нескольких целей, включая возможность использования как инструмент укола. Патогенные микроорганизмы используют пили для вирулентности либо для прикрепления и связывания с тканями хозяина, либо для проникновения через внешнюю мембрану, чтобы получить доступ к цитоплазме. Существует множество подобных пили, но они эволюционно не связаны и возникли в результате конвергентной эволюции. Один организм может обладать способностью экспрессировать несколько типов пили, и те, которые присутствуют на поверхности, постоянно изменяются и заменяются."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Проткните этим другие клетки."
 
@@ -7510,6 +7513,7 @@ msgstr "Различные специализированные типы кле�
 msgid "SPECIALIZED_WEAPONS"
 msgstr "Специализированное Вооружение"
 
+#, fuzzy
 msgid "SPECIALIZED_WEAPONS_DESCRIPTION"
 msgstr "Оставьте в многоклеточном редакторе тип клеток, содержащий не менее 5 пилей или токсиновых органелл, в то время как в каждом другом типе клеток их не более 1"
 
@@ -8883,12 +8887,6 @@ msgstr "Пиль-инъектор"
 
 msgid "UPGRADE_NAME_NONE"
 msgstr "Без обновления"
-
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "Пиль-инъектор"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Превращает пиль в пиль-инъектор, что наносит урон токсинами при уколе других клеток"
 
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
@@ -10317,9 +10315,6 @@ msgstr ""
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Скоро будет."
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "Пилис инъектисомы"
-
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 "Оснащение [b]Лизосомы[/b] [b]Хитиназой[/b] или [b]Целлюлозой[/b] позволяет клетке растворять другие клетки с [b]Хитиновой[/b] или [b]Целлюлозной Мембраной[/b]. Неперевариваемые клетки — те, для расщепления которых у клетки нет необходимого фермента, — немедленно выводятся из организма.\n"
@@ -10476,6 +10471,7 @@ msgstr ""
 "\n"
 "Подробнее об этой органелле: [color=#3796e1][url=https://en.wikipedia.org/wiki/Bacterial_microcompartment#Metabolosomes%3A_aldehyde_oxidation]Страница на Википедии[/url][/color]."
 
+#, fuzzy
 msgid "WIKI_METABOLOSOMES_STRATEGY"
 msgstr ""
 "Во многих отношениях, [b]Метаболосомы[/b] являются продолжением [b][color=#3796e1][url=thriveopedia:cytoplasm]Цитоплазмы[/url][/color][/b]. Стиль игры, подходящий для начальной клетки (LUCA), сработает для клетки, созданной из [b]Метаболосом[/b] – просто соберите [thrive:compound type=\"glucose\"][/thrive:compound] из окружающей среды. Разница заключается в повышенной эффективности, которая позволяет поддерживать большее количество органелл с более широким спектром функций, таких как [b][color=#3796e1][url=thriveopedia:pilus]Протыкающий Пиль[/url][/color][/b] или [b][color=#3796e1][url=thriveopedia:flagellum]Жгутик[/url][/color][/b].\n"
@@ -10991,6 +10987,7 @@ msgstr ""
 msgid "WIKI_OXYTOXISOME_SCIENTIFIC_BACKGROUND"
 msgstr "Будет объявлено"
 
+#, fuzzy
 msgid "WIKI_OXYTOXISOME_STRATEGY"
 msgstr ""
 "Токсины — ценное оружие в клеточных боях. На данный момент это единственный способ атаки на расстоянии в игре, наряду с поглощением и [b][color=#3796e1][url=thriveopedia:pilus]Протыкающими Пиллям[/url][/color][/b], больше похожими на оружие ближнего боя.\n"
@@ -11123,6 +11120,7 @@ msgstr "Органеллы"
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr "Окситоксисома"
 
+#, fuzzy
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr "Пронзающий пиль"
 
@@ -11162,18 +11160,21 @@ msgstr "Токсиновая вакуоль"
 msgid "WIKI_PAGE_VACUOLE"
 msgstr "Вакуоль"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
 msgstr ""
 "Если в клетке есть [b]Perforator Pilus[/b], клетки других видов будут получать значительный урон, если будут прикасаться к нему. Если у обеих клеток есть [b]Perforator Pili[/b], то они наоборот могут блокировать взаимные атаки.\n"
 "\n"
 "[b]Perforator Pili[/b] также блокирует токсичные снаряды. Подробнее [b][color=#3796e1][url=thriveopedia:oxytoxyProteins]Oxytoxisome[/url][/color][/b] and [b][color=#3796e1][url=thriveopedia:oxytoxy]Toxin Vacuole[/url][/color][/b]."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 "Боевая органелла, используемая чтобы прокалывать другие клетки. Клетка, атакованная [b]Пронзающим пилем[/b] теряет много здоровья.\n"
 "\n"
 "Также защищает от токсинов, отражая токсичные снаряды."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "Нет модификаций."
 
@@ -11198,12 +11199,14 @@ msgstr ""
 "\n"
 "Существует множество типов пили, но не все они связаны между собой эволюционно и во многих случаях являются результатом конвергентной эволюции. Один организм может быть способен вырабатывать несколько типов пили, а те, что находятся на поверхности, постоянно меняются и заменяются."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
 msgstr ""
 "Клетки, оснащенные [b]Перфорирующими Пилями[/b], становятся эффективными хищниками и могут наносить урон любой клетке, даже тем, у кого есть устойчивость к токсинам или мембрана, устойчивая к поглощению. Однако их необходимо размещать осторожно и требуется навык для боя с ними.\n"
 "\n"
 "[b]Перфорирующие Пили[/b] также могут служить мощными сдерживающими факторами для добычи. Скопления шипов вряд ли будут выглядеть как легкая добыча."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_UPGRADES"
 msgstr ""
 "[b]Пили инжектосомы[/b]\n"
@@ -11813,6 +11816,15 @@ msgstr "Увеличить масштаб"
 
 msgid "ZOOM_OUT"
 msgstr "Уменьшить масштаб"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "Пиль-инъектор"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Превращает пиль в пиль-инъектор, что наносит урон токсинами при уколе других клеток"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "Пилис инъектисомы"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Хеморецептор"

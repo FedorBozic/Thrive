@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -5797,12 +5797,14 @@ msgstr "მიოფიბრილი"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "კუნთის უჯრედების შექმნის დაშვება. ამჟამად ზრდის თქვენი ორგანიზმის სიჩქარეს პროტოტიპში."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "ბურღისებრი პილუსი"
 
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr ""
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "შეგიძლიათ გამოიყენოთ სხვა უჯრედებში ჩასასობად, ან მათი ტოქსინებისგან თავდაცვისთვის."
 
@@ -8473,12 +8475,6 @@ msgstr "ინჟექტორი პილუსი"
 msgid "UPGRADE_NAME_NONE"
 msgstr "გაუმჯობესები გარეშე"
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "ინჟექტორი პილუსი"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "გადაიყვანს პილუსს პილუს-ინჟექტორში, რომელიც სხვა უჯრედების შეტევისას მათ ტოქსინს შეუშხაპუნებს"
-
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "ინჟექტორი პილუსი"
@@ -9366,9 +9362,6 @@ msgstr ""
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "სულ მალე."
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "ინჟექტორი პილუსი"
-
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 
@@ -9864,6 +9857,7 @@ msgstr "ორგანელები"
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr "ოქსიტოქსისომა"
 
+#, fuzzy
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr "ბურღისებრი პილუსი"
 
@@ -9906,12 +9900,14 @@ msgstr "ვაკუოლა"
 msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 "საბრძოლო ორგანელა გამოიყენება სხვა უჯრედებში ჩასაცემად. უჯრედები, რომლებსაც [b]ბურღისებრი პილუსით[/b] შეუტევტ, საკმაო რაოდენობის ჯანმრტელობას კარგავს.\n"
 "\n"
 "ასევე გიცავთ ტოქსინებისგან, ნასროლი ტოქსინის ყუმბარების აცილების გზით."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "ცვლილებების გარეშე."
 
@@ -10349,6 +10345,15 @@ msgstr "გადიდება"
 
 msgid "ZOOM_OUT"
 msgstr "დაპატარავება"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "ინჟექტორი პილუსი"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "გადაიყვანს პილუსს პილუს-ინჟექტორში, რომელიც სხვა უჯრედების შეტევისას მათ ტოქსინს შეუშხაპუნებს"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "ინჟექტორი პილუსი"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "ქემორეცეპტორი"

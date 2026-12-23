@@ -386,7 +386,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
             var copies = group.ToList();
             var selected = copies[0];
             card.Initialize(definition, () => inspect(selected), icon => modify(selected, icon), null,
-                (slider, level, preview) => change(selected, slider, level, preview), () => actions(selected));
+                (slider, level, preview) => change(selected, slider, level, preview), () => actions(selected),
+                bacterial: selected.BacterialGeometry != null);
             organelles.AddChild(card);
             card.Title.TooltipText = definition.Description;
             card.ShowCopy(selected);

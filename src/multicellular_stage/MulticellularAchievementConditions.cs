@@ -56,7 +56,7 @@ public static class MulticellularAchievementConditions
             int weapons = 0;
             foreach (var organelle in type.Organelles)
             {
-                if (organelle.Definition.HasPilusComponent || organelle.Definition.HasAgentVacuoleComponent)
+                if (organelle.Definition.HasAgentVacuoleComponent)
                     ++weapons;
             }
 

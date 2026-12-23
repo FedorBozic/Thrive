@@ -50,7 +50,7 @@ public static class ThriveWorld
 
             // At the time this is the component count in the game. This is so high to ensure that any components
             // aren't missed somehow due to namespaces or something silly.
-            if (initializedComponentCount < 75)
+            if (initializedComponentCount < 74)
                 throw new Exception("Thrive ECS component types were not detected");
 
             componentTypesInitialized = true;

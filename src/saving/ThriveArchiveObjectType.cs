@@ -188,7 +188,6 @@ public enum ThriveArchiveObjectType : uint
     ComponentCollisionManagement = 4274,
     ComponentColourAnimation = 4275,
     ComponentCountLimited = 4276,
-    ComponentDamageCooldown = 4277,
     ComponentDamageOnTouch = 4278,
     ComponentEntityLight = 4279,
     ComponentEntityMaterial = 4280,

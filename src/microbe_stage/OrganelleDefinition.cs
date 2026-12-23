@@ -360,6 +360,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public bool HasPilusComponent { get; private set; }
     public bool HasMovementComponent { get; private set; }
     public bool HasCiliaComponent { get; private set; }
+    public bool UsesBacterialLayout => HasMovementComponent || HasPilusComponent;
 
     public bool HasHydrogenSulfideProtection { get; private set; }
 
@@ -467,11 +468,6 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
 
         modelInfo = loadedSceneData;
         return true;
-    }
-
-    public bool UsesBacterialLayout(IReadOnlyOrganelleUpgrades? upgrades)
-    {
-        return HasMovementComponent || (HasPilusComponent && !upgrades.HasInjectisomeUpgrade());
     }
 
     public bool TryGetCorpseChunkGraphics(IReadOnlyOrganelleUpgrades? upgrades, out LoadedSceneWithModelInfo modelInfo)

@@ -22,6 +22,9 @@ public class OrganelleUpgradeTreeTests
                 continue;
 
             var copy = new OrganelleTemplate(definition, default, 0);
+            if (definition.HasPilusComponent)
+                copy.BacterialGeometry = new BacterialGeometry(default);
+
             var card = new OrganelleCard();
             try
             {
@@ -77,6 +80,9 @@ public class OrganelleUpgradeTreeTests
         session.Open(system);
         var controls = session.Tree.GetNode<PilusUpgradeGUI>(Path);
         var model = controls.GetNode<BacterialPilus>("Preview/Viewport/BacterialPilus");
+        AssertThat(definition.AvailableUpgrades.Count).IsEqual(0);
+        AssertThat(OrganelleUpgradeGUI.IsAvailable(definition, false)).IsFalse();
+        AssertThat(session.Tree.GetNode("Graph").GetChildCount()).IsEqual(Enum.GetValues<PilusArrangement>().Length);
         AssertThat(session.Choice("Polar").Selected).IsTrue();
         AssertThat(session.Apply.Disabled).IsTrue();
         AssertThat(model.Attachments.Count).IsEqual(1);
@@ -108,10 +114,6 @@ public class OrganelleUpgradeTreeTests
         controls.GetNode<Slider>("Controls/Abundance").Value = 9;
         controls.GetNode<Slider>("Controls/Spread").Value = 80;
         controls.GetNode<Slider>("Controls/Inclination").Value = -15;
-        session.Select("injectisome");
-        AssertThat(controls.Visible).IsFalse();
-        session.Select("Peritrichous");
-        AssertThat(controls.Visible).IsTrue();
         session.Confirm();
         var installed = new PilusUpgrades(PilusArrangement.Peritrichous, 9, 80, -15);
         AssertThat(PilusUpgrades.From(system.Upgrades) == installed).IsTrue();

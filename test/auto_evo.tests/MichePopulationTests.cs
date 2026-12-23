@@ -883,6 +883,7 @@ public class MichePopulationTests
             new Hex(1, 0), 0));
         hunter.OnEdited();
         cache.Clear();
+        AssertThat(cache.GetPredationScore(hunter, prey, biome, false)).IsEqual(0.0f);
         AssertFloatBits(cache.GetPredationScore(hunter, prey, biome, false),
             cache.GetPredationScore(hunter, prey, biome));
     }

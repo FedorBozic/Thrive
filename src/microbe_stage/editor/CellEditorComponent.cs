@@ -2173,7 +2173,7 @@ public partial class CellEditorComponent :
                 {
                     reach = MathF.Max(reach, BacterialFlagellum.EditorReach(organelle.Upgrades));
                 }
-                else if (organelle.Definition.HasPilusComponent && !organelle.Upgrades.HasInjectisomeUpgrade())
+                else if (organelle.Definition.HasPilusComponent)
                 {
                     reach = MathF.Max(reach, BacterialPilus.EditorReach);
                 }
@@ -2250,7 +2250,8 @@ public partial class CellEditorComponent :
         organelleMenu.EnableMoveOption = MicrobeSize > 1;
 
         // Modify / upgrade possible when defined on the primary organelle definition
-        organelleMenu.EnableModifyOption = count > 0 && OrganelleUpgradeGUI.IsAvailable(organelles.First().Definition);
+        organelleMenu.EnableModifyOption = count > 0 &&
+            OrganelleUpgradeGUI.IsAvailable(organelles.First().Definition, !HasNucleus);
     }
 
     /// <summary>
@@ -3264,7 +3265,7 @@ public partial class CellEditorComponent :
         if (CanCancelAction || !editedMicrobeOrganelles.Contains(targetOrganelle))
             return;
 
-        if (!OrganelleUpgradeGUI.IsAvailable(targetOrganelle.Definition))
+        if (!OrganelleUpgradeGUI.IsAvailable(targetOrganelle.Definition, targetOrganelle.BacterialGeometry != null))
         {
             GD.PrintErr("Attempted to modify an organelle that can't be upgraded");
             return;

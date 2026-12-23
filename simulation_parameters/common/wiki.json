@@ -1930,7 +1930,7 @@
         },
         {
           "Name": "INFO_BOX_UPGRADES",
-          "DisplayedValue": "WIKI_INJECTISOME_PILUS"
+          "DisplayedValue": "NONE"
         }
       ],
       "NoticeSceneName": null,

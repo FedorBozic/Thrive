@@ -250,6 +250,75 @@ public class DensitySpawningTests
     }
 
     [TestCase]
+    public void PilusContactWithAnotherSpeciesDoesNotDealDamage()
+    {
+        var root = new Node3D();
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
+        var clouds = new CompoundCloudSystem();
+        root.AddChild(clouds);
+        var environment = new DummyMicrobeSpawnEnvironment();
+        environment.WorldSettings.Seed = 101;
+        using var simulation = new MicrobeWorldSimulation { RunAI = false };
+        simulation.Init(root, clouds, environment);
+        try
+        {
+            simulation.InitForCurrentGame(GameProperties.StartNewMicrobeGame(environment.WorldSettings));
+            simulation.SetSimulationBiome(environment.CurrentBiome);
+
+            var carrier = SimulationCacheTestFixtures.CreateMicrobe(2, "carrier", "single", "cytoplasm", "pilus");
+            var target = SimulationCacheTestFixtures.CreateMicrobe(3, "target", "single", "cytoplasm");
+            var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], carrier.MembraneType, true,
+                carrier.Morphology);
+
+            // Overlap the tip with the other cell while leaving the two membranes apart.
+            var pose = data.PilusLayout(PilusUpgrades.Default).Span[0];
+            var distance = data.GeneratedMesh.GetAabb().Size.Z * 0.5f + BacterialPilus.EditorReach * 0.6f;
+            var position = (pose.Origin - pose.Basis.Z.Normalized() * distance) * Constants.BACTERIA_CELL_SCALE;
+            SpawnHelpers.SpawnMicrobe(simulation, environment, carrier, Vector3.Zero, true, GameteType.All);
+            SpawnHelpers.SpawnMicrobe(simulation, environment, target, position, true, GameteType.All);
+            simulation.ProcessDelaySpawnedEntitiesImmediately();
+
+            var cells = new List<Entity>();
+            simulation.EntitySystem.Query(new QueryDescription().WithAll<CellProperties>(), cells.Add);
+            var first = cells.Find(cell => cell.Get<SpeciesMember>().ID == carrier.ID);
+            var second = cells.Find(cell => cell.Get<SpeciesMember>().ID == target.ID);
+            foreach (var cell in cells)
+            {
+                cell.Get<WorldPosition>().Rotation = Quaternion.Identity;
+                ref var properties = ref cell.Get<CellProperties>();
+                properties.AppearanceSample = 0;
+                cell.Get<SpatialInstance>().VisualScale = properties.GetVisualScale();
+            }
+
+            bool touched = false;
+            for (int step = 0; step < 12 && !touched; ++step)
+            {
+                simulation.ProcessAll(0.05f);
+                simulation.PhysicalWorld.WaitUntilPhysicsRunEnds();
+                var count = first.Get<CollisionManagement>().GetActiveCollisions(out var contacts);
+                for (int i = 0; i < count; ++i)
+                {
+                    ref var contact = ref contacts![i];
+                    touched |= contact.SecondEntity == second &&
+                        first.Get<MicrobePhysicsExtraData>().IsSubShapePilus(contact.FirstSubShapeData);
+                }
+            }
+
+            AssertThat(touched).IsTrue();
+            AssertThat(second.Get<Health>().Invulnerable).IsFalse();
+
+            // Let the gameplay systems consume the recorded collision.
+            simulation.ProcessAll(0.05f);
+            AssertThat(second.Get<Health>().CurrentHealth).IsEqual(second.Get<Health>().MaxHealth);
+        }
+        finally
+        {
+            simulation.FreeNodeResources();
+            root.Free();
+        }
+    }
+
+    [TestCase]
     public void DistributedPilusContactsFollowFibresAndConserveMass()
     {
         using var simulation = new MicrobeWorldSimulation();

@@ -97,7 +97,7 @@ public partial class CellHexesPhotoBuilder : Node3D
         foreach (var organelle in species.Organelles)
         {
             var position = organelle.Position;
-            if (species.IsBacteria && organelle.Definition.UsesBacterialLayout(organelle.Upgrades))
+            if (species.IsBacteria && organelle.Definition.UsesBacterialLayout)
             {
                 var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], species.MembraneType, true,
                     species.Morphology);

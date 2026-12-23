@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -5970,12 +5970,15 @@ msgstr "Міофібрила"
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr "Дозволяє створювати м'язові клітини. Наразі немає дії у прототипі."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS"
 msgstr "Хижі ворсинки"
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Ворсинки (однина: ворсинка) знаходяться на поверхні багатьох мікроорганізмів і нагадують тонкі волоски. Від десятків до сотень ворсинок можуть бути на поверхні мікроорганізму та виконувати кілька функцій, включаючи роль в хижацтві. Патогенні мікроорганізми використовують їх для ураження або прикріплення й зв'язування з тканинами господаря; або для проникнення крізь зовнішню мембрану, щоб отримати доступ до цитоплазми. Багато існує схожих ворсинок, але еволюційно ті не пов'язані, а є результатом конвергентної еволюції. Одному організму можуть бути притаманні різні ворсинки, а ті, які присутні на поверхні завжди змінюються й міняються."
 
+#, fuzzy
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
 msgstr "Проштрихніть нею інші клітини."
 
@@ -8931,12 +8934,6 @@ msgstr "Отруйна ворсинка"
 msgid "UPGRADE_NAME_NONE"
 msgstr "Без модифікацій"
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr "Отруйна ворсинка"
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr "Робить ворсинку отруйною, що завдає шкоди токсином при контакті з іншими клітинами"
-
 #, fuzzy
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr "Отруйна ворсинка"
@@ -10299,9 +10296,6 @@ msgstr "Індустріальна стадія"
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Індустріальна стадія"
 
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr "Ін’єкційна трубка"
-
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 "Оснащення [b]лізосоми[/b] [b]хітиназою[/b] або [b]целюлазою[/b] дозволяє клітині перетравлювати інші клітини з [b]хітиновими мембранами[/b] або [b]целюлозними мембранами[/b] відповідно. Неперетравлювані клітини — ті, для перетравлення яких клітині не вистачає необхідного ферменту, — негайно викидаються.\n"
@@ -11010,6 +11004,7 @@ msgstr "Місце для органели"
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr "Окситоксисома"
 
+#, fuzzy
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr "Хижа ворсинка"
 
@@ -11064,18 +11059,21 @@ msgstr ""
 "Токсинова\n"
 "вакуоля"
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
 msgstr ""
 "Якщо клітина має [b]Perforator Pilus[/b], клітини інших видів зазнають значної шкоди, якщо контактують із ним. Якщо обидві клітини мають [b]Perforator Pili[/b], вони натомість можуть блокувати атаки одна одної.\n"
 "\n"
 "[b]Perforator Pili[/b] також блокують токсичні снаряди. Див. [b][color=#3796e1][url=thriveopedia:oxytoxyProteins]Oxytoxisome[/url][/color][/b] та [b][color=#3796e1][url=thriveopedia:oxytoxy]Toxin Vacuole[/url][/color][/b]."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 "Бойова органела, що використовується для проколювання інших клітин. Клітини, атаковані за допомогою [b]Perforator Pilus[/b], втрачають значну кількість здоров’я.\n"
 "\n"
 "Також захищає від токсинів, відбиваючи токсичні снаряди."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr "Немає модифікацій."
 
@@ -11100,12 +11098,14 @@ msgstr ""
 "\n"
 "Існує багато типів pili, але вони не всі мають спільне еволюційне походження, і в багатьох випадках виникли внаслідок конвергентної еволюції. Один організм може мати здатність продукувати кілька типів pili, а ті, що присутні на його поверхні, постійно змінюються та замінюються."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
 msgstr ""
 "Клітини, оснащені [b]Perforator Pili[/b], стають ефективними хижаками та можуть завдавати шкоди будь-якій клітині, навіть клітинам із стійкістю до токсинів або мембраною, стійкою до поглинання. Однак їх потрібно розміщувати обережно, а для ефективного використання в бою потрібні навички.\n"
 "\n"
 "[b]Perforator Pili[/b] також можуть слугувати потужним засобом відлякування здобичі. Навряд чи кулі з шипів виглядатимуть як легка їжа."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_UPGRADES"
 msgstr ""
 "[b]Injectisome Pilus[/b]\n"
@@ -11630,6 +11630,15 @@ msgstr "Приблизитись"
 
 msgid "ZOOM_OUT"
 msgstr "Віддалитись"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME"
+#~ msgstr "Отруйна ворсинка"
+
+#~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
+#~ msgstr "Робить ворсинку отруйною, що завдає шкоди токсином при контакті з іншими клітинами"
+
+#~ msgid "WIKI_INJECTISOME_PILUS"
+#~ msgstr "Ін’єкційна трубка"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Хеморецептор"

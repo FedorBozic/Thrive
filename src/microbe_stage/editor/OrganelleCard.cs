@@ -74,7 +74,7 @@ public partial class OrganelleCard : PanelContainer
     }
 
     public void Initialize(OrganelleDefinition definition, Action inspect, Action<Control> modify, Action? remove,
-        Action<OrganelleSlider, int, bool> change, Action? actions = null)
+        Action<OrganelleSlider, int, bool> change, Action? actions = null, bool bacterial = true)
     {
         var (header, face) = CreateLayout(definition);
         Remove.AddThemeColorOverride("font_color", new Color("ff948d"));
@@ -108,7 +108,7 @@ public partial class OrganelleCard : PanelContainer
             }
         }
 
-        bool canUpgrade = OrganelleUpgradeGUI.IsAvailable(definition);
+        bool canUpgrade = OrganelleUpgradeGUI.IsAvailable(definition, bacterial);
         face.Visible = canUpgrade || definition.Sliders.Count <= 2;
         if (definition.Sliders.Count > 0)
             AddSettings(face, definition, change);
@@ -197,7 +197,7 @@ public partial class OrganelleCard : PanelContainer
     public void ShowCopy(OrganelleTemplate copy)
     {
         mainProcess = GetMainProcess(copy);
-        if (OrganelleUpgradeGUI.IsAvailable(copy.Definition))
+        if (OrganelleUpgradeGUI.IsAvailable(copy.Definition, copy.BacterialGeometry != null))
         {
             var definition = copy.Definition;
             var texture = definition.LoadedIcon;

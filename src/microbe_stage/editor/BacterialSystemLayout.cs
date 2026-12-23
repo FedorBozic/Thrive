@@ -18,7 +18,7 @@ public static class BacterialSystemLayout
             }
         }
 
-        // Keep the front inventory address stable for the legacy injector. Other appendages
+        // Keep the front inventory address stable for pili. Other appendages
         // can share a pole by taking a neighbouring attachment point.
         if (!flagella && addition.Definition.PositionedExternally && addition.Definition.HexCount == 1)
         {

@@ -33,7 +33,6 @@ public partial class PilusUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOrgan
 
     public void OnStartFor(OrganelleTemplate organelle, GameProperties currentGame, float costMultiplier)
     {
-        // Use ordinary pili for the preview even when switching back from an injector.
         if (organelle.BacterialGeometry is not { } geometry ||
             !organelle.Definition.TryGetGraphicsScene(null, out var scene, true))
         {
@@ -50,11 +49,22 @@ public partial class PilusUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOrgan
 
     public IEnumerable<OrganelleUpgradeChoice> GetChoices(OrganelleTemplate organelle)
     {
-        var features = OrganelleUpgradeChoice.Features(organelle);
         if (preview == null)
-            return features;
+            yield break;
 
-        return BacterialChoices(features, PilusUpgrades.From(organelle.Upgrades));
+        var installed = PilusUpgrades.From(organelle.Upgrades);
+        foreach (var pattern in Enum.GetValues<PilusArrangement>())
+        {
+            var draft = installed.Arrangement == pattern ? installed :
+                new PilusUpgrades(pattern, inclination: installed.Inclination);
+            drafts[pattern] = draft;
+            var (name, hint) = Describe(pattern);
+            yield return new OrganelleUpgradeChoice(pattern.ToString(), name, hint,
+                installed.Arrangement == pattern, candidate =>
+                {
+                    candidate.CustomUpgradeData = drafts[pattern] == PilusUpgrades.Default ? null : drafts[pattern];
+                }, Select: () => SelectPattern(pattern), Draw: FlagellarIcon.ForPili(pattern));
+        }
     }
 
     public bool ApplyChanges(ICellEditorComponent editorComponent, OrganelleUpgrades organelleUpgrades)
@@ -65,7 +75,7 @@ public partial class PilusUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOrgan
 
     public bool IsCurrentStateDefault()
     {
-        return !Visible || drafts[selected] == PilusUpgrades.Default;
+        return drafts[selected] == PilusUpgrades.Default;
     }
 
     private static (string Name, string Hint) Describe(PilusArrangement pattern)
@@ -85,33 +95,6 @@ public partial class PilusUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOrgan
                 Localization.Translate("PILI_EQUATORIAL_HINT")),
             _ => throw new ArgumentOutOfRangeException(nameof(pattern)),
         };
-    }
-
-    private IEnumerable<OrganelleUpgradeChoice> BacterialChoices(IEnumerable<OrganelleUpgradeChoice> features,
-        PilusUpgrades installed)
-    {
-        foreach (var feature in features)
-        {
-            if (feature.Id != Constants.ORGANELLE_UPGRADE_SPECIAL_NONE)
-            {
-                yield return feature with { Select = Hide };
-                continue;
-            }
-
-            foreach (var pattern in Enum.GetValues<PilusArrangement>())
-            {
-                var draft = installed.Arrangement == pattern ? installed :
-                    new PilusUpgrades(pattern, inclination: installed.Inclination);
-                drafts[pattern] = draft;
-                var (name, hint) = Describe(pattern);
-                yield return new OrganelleUpgradeChoice(pattern.ToString(), name, hint,
-                    feature.Installed && installed.Arrangement == pattern, candidate =>
-                    {
-                        feature.Configure(candidate);
-                        candidate.CustomUpgradeData = drafts[pattern] == PilusUpgrades.Default ? null : drafts[pattern];
-                    }, Select: () => SelectPattern(pattern), Draw: FlagellarIcon.ForPili(pattern));
-            }
-        }
     }
 
     private void SelectPattern(PilusArrangement pattern)

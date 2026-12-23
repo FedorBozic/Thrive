@@ -100,6 +100,8 @@ path and later stages retain their miche logic.
 - Include endosymbiosis during an active host relationship. Add prey last, only when the patch
   has multiple supported species. Resolve replacement designs for predators and prey, then
   freeze exposure after other food awards so catches cannot fund further catches.
+- [Pili](cellular_biology.md#inherited-bacterial-pili) contribute no attack or defence score.
+  Predation needs a way to engulf and digest the prey or damage it with toxins.
 - Preserve source numbering for lab comparisons. Tree-free runs report a null `HoldsNiche`
   and an empty patch `Niches` array. Use `CladeFlux.Niches` for ecological roles.
 

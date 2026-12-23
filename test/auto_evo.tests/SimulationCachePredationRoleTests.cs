@@ -13,89 +13,24 @@ using static SimulationCacheTestFixtures;
 [RequireGodotRuntime]
 public class SimulationCachePredationRoleTests
 {
-    [TestCase(false, false, false)]
-    [TestCase(false, false, true)]
-    [TestCase(false, true, false)]
-    [TestCase(false, true, true)]
-    [TestCase(true, false, false)]
-    [TestCase(true, false, true)]
-    [TestCase(true, true, false)]
-    [TestCase(true, true, true)]
-    public void OffensivePilusAcrossSpeciesPairings(bool multicellularPredator, bool multicellularPrey,
-        bool injectisome)
-    {
-        var control = CreateRoleSpecies(201, multicellularPredator);
-        var armed = CreateRoleSpecies(202, multicellularPredator,
-            CreateOrganelle("pilus", new Hex(0, -4), injectisome ? Constants.PILUS_INJECTISOME_UPGRADE_NAME : null));
-        var controlPrey = CreateRoleSpecies(203, multicellularPrey);
-        var armedPrey = CreateRoleSpecies(204, multicellularPrey);
-        AssertCannotEngulf(control);
-        AssertCannotEngulf(armed);
-        var initial = GetRaw(control);
-        var changed = GetRaw(armed);
-        AssertThat(initial.PilusScore + initial.InjectisomeScore + initial.OxytoxyScore + initial.CytotoxinScore +
-                initial.MacrolideScore + initial.ChannelInhibitorScore + initial.OxygenMetabolismInhibitorScore)
-            .IsEqual(0.0f);
-        AssertRawBits(changed,
-            injectisome ?
-                initial with { InjectisomeScore = changed.InjectisomeScore } :
-                initial with { PilusScore = changed.PilusScore });
-        AssertThat(injectisome ? changed.InjectisomeScore : changed.PilusScore).IsGreater(0.0f);
-
-        // Cell walls and absent attack tools make the baseline unable to predate.
-        // The forward tool opens a physical attack path despite its additional mass and metabolic cost.
-        var (baseline, armedScore) = AssertScorePair(control, controlPrey, armed, armedPrey);
-        AssertThat(baseline).IsEqual(0.0f);
-        AssertThat(armedScore).IsGreater(baseline);
-    }
-
-    /// <summary>
-    ///   Replacing a rear-facing placeholder with a pilus or injectisome should protect fleeing prey.
-    ///   Keeping the same occupied positions isolates the defence from a change in membrane area.
-    /// </summary>
     [TestCase(false, false)]
     [TestCase(false, true)]
     [TestCase(true, false)]
     [TestCase(true, true)]
-    public void RearPilusOnFleeingPrey(bool multicellular, bool injectisome)
+    public void PiliGiveNoAttackOrDefenceScores(bool multicellularPredator, bool multicellularPrey)
     {
-        var controlPredator = CreateRoleSpecies(211, false, CreateOrganelle("pilus", new Hex(0, -4)));
-        var defendedPredator = CreateRoleSpecies(214, false, CreateOrganelle("pilus", new Hex(0, -4)));
-        var rear = new Hex(0, 1);
-        var control = CreateRoleSpecies(212, multicellular, CreateOrganelle("cytoplasm", rear));
-        var defended = CreateRoleSpecies(213, multicellular,
-            CreateOrganelle("pilus", rear, injectisome ? Constants.PILUS_INJECTISOME_UPGRADE_NAME : null));
-        control.ModifiableBehaviour.Fear = defended.ModifiableBehaviour.Fear = Constants.MAX_SPECIES_FEAR;
-        control.ModifiableBehaviour.Aggression = defended.ModifiableBehaviour.Aggression = 0;
-        AssertCannotEngulf(controlPredator);
-        AssertCannotEngulf(defendedPredator);
-        AssertThat(control.Behaviour.Fear).IsEqual(Constants.MAX_SPECIES_FEAR);
-        AssertThat(defended.Behaviour.Fear).IsEqual(Constants.MAX_SPECIES_FEAR);
-        AssertThat(control.Behaviour.Aggression).IsEqual(0.0f);
-        AssertThat(defended.Behaviour.Aggression).IsEqual(0.0f);
-        var cache = CreateCache();
-        AssertThat(cache.GetSpeedForSpecies(control)).IsGreater(0.0f);
-        AssertThat(cache.GetSpeedForSpecies(defended)).IsGreater(0.0f);
-
-        // The scoring rotation modifier must stay positive for rear-facing defence to work.
-        AssertThat(1.5f - cache.GetRotationSpeedForSpecies(defended) * 1.45f).IsGreater(0.0f);
-        var initial = GetRaw(control);
-        var changed = GetRaw(defended);
-        AssertRawBits(changed,
-            injectisome ?
-                initial with { DefensiveInjectisomeScore = changed.DefensiveInjectisomeScore } :
-                initial with { DefensivePilusScore = changed.DefensivePilusScore });
-        AssertThat(injectisome ? changed.DefensiveInjectisomeScore : changed.DefensivePilusScore).IsGreater(0.0f);
-        AssertThat(changed.PilusScore + changed.InjectisomeScore).IsEqual(0.0f);
-
-        // Fleeing prey can present the rear tool to the pursuing predator.
-        var (baseline, defendedScore) = AssertScorePair(controlPredator, control, defendedPredator, defended);
-        AssertThat(baseline).IsGreater(0.0f);
-        AssertThat(defendedScore).IsGreater(0.0f).IsLess(baseline);
+        var predator = CreateRoleSpecies(201, multicellularPredator, CreateOrganelle("pilus", new Hex(0, -4)));
+        var prey = CreateRoleSpecies(202, multicellularPrey, CreateOrganelle("pilus", new Hex(0, 1)));
+        AssertCannotEngulf(predator);
+        AssertCannotEngulf(prey);
+        AssertNoTools(GetRaw(predator));
+        AssertNoTools(GetRaw(prey));
+        AssertThat(AssertPredationLifecycle(predator, prey, CreateBiome())).IsEqual(0.0f);
+        AssertThat(AssertPredationLifecycle(prey, predator, CreateBiome())).IsEqual(0.0f);
     }
 
     /// <summary>
-    ///   A direct toxin gives a walled predator without pili a positive score through its own toxin channel.
+    ///   A direct toxin gives a walled predator a positive score through its own toxin channel.
     ///   An unmodified toxin carrier on a microbe must use the cytotoxin channel.
     /// </summary>
     [TestCase(false, ToxinType.Oxytoxy, false)]
@@ -147,15 +82,15 @@ public class SimulationCachePredationRoleTests
 
     [TestCase(false)]
     [TestCase(true)]
-    public void MacrolideImprovesPilusCaptureOfFleeingPrey(bool multicellular)
+    public void MacrolideImprovesEngulfmentOfFleeingPrey(bool multicellular)
     {
         // Same carrier, geometry and toxicity: zero oxygen disables the control toxin's damage.
-        var control = CreateRoleSpecies(225, multicellular, CreateOrganelle("pilus", new Hex(0, -1)),
+        var control = CreateGrazer(225, multicellular,
             CreateToxin(new Hex(0, 1), ToxinType.Oxytoxy));
-        var slowed = CreateRoleSpecies(226, multicellular, CreateOrganelle("pilus", new Hex(0, -1)),
+        var slowed = CreateGrazer(226, multicellular,
             CreateToxin(new Hex(0, 1), ToxinType.Macrolide));
-        var controlPrey = CreateRoleSpecies(227, multicellular);
-        var slowedPrey = CreateRoleSpecies(228, multicellular);
+        var controlPrey = CreateMicrobe(227, "Prey", "single", "cytoplasm");
+        var slowedPrey = CreateMicrobe(228, "Prey", "single", "cytoplasm");
 
         // Hold the same positive specialization input low enough to keep toxin exposure below saturation.
         SetSpecialization(control, 0.01f);
@@ -165,15 +100,11 @@ public class SimulationCachePredationRoleTests
         controlPrey.ModifiableBehaviour.Fear = slowedPrey.ModifiableBehaviour.Fear =
             Constants.MAX_SPECIES_FEAR * 0.25f;
         controlPrey.ModifiableBehaviour.Aggression = slowedPrey.ModifiableBehaviour.Aggression = 0;
-        AssertCannotEngulf(control);
-        AssertCannotEngulf(slowed);
         var initial = GetRaw(control);
         var changed = GetRaw(slowed);
-        AssertThat(initial.PilusScore).IsGreater(0.0f);
         AssertThat(initial.OxytoxyScore).IsGreater(0.0f);
         AssertThat(changed.MacrolideScore).IsGreater(0.0f);
-        AssertRawBits(initial,
-            EmptyTools() with { PilusScore = initial.PilusScore, OxytoxyScore = initial.OxytoxyScore });
+        AssertRawBits(initial, EmptyTools() with { OxytoxyScore = initial.OxytoxyScore });
         AssertRawBits(changed, initial with { OxytoxyScore = 0, MacrolideScore = changed.MacrolideScore });
         AssertNoTools(GetRaw(controlPrey));
         AssertNoTools(GetRaw(slowedPrey));
@@ -269,22 +200,19 @@ public class SimulationCachePredationRoleTests
     [TestCase(true)]
     public void PredatorPullingCiliaUpgrade(bool multicellular)
     {
-        var control = CreateRoleSpecies(241, multicellular, CreateOrganelle("pilus", new Hex(0, -4)),
+        var control = CreateGrazer(241, multicellular,
             CreateOrganelle("cilia", new Hex(4, 0)));
-        var pulling = CreateRoleSpecies(242, multicellular, CreateOrganelle("pilus", new Hex(0, -4)),
+        var pulling = CreateGrazer(242, multicellular,
             CreateOrganelle("cilia", new Hex(4, 0), CiliaComponent.CILIA_PULL_UPGRADE_NAME));
-        var controlPrey = CreateRoleSpecies(243, false);
-        var pullingPrey = CreateRoleSpecies(244, false);
-        AssertCannotEngulf(control);
-        AssertCannotEngulf(pulling);
+        var controlPrey = CreateMicrobe(243, "Prey", "single", "cytoplasm");
+        var pullingPrey = CreateMicrobe(244, "Prey", "single", "cytoplasm");
         var initial = GetRaw(control);
         var changed = GetRaw(pulling);
         AssertRawBits(changed, initial with { PullingCiliaModifier = changed.PullingCiliaModifier });
-        AssertThat(initial.PilusScore).IsGreater(0.0f);
         AssertBits(initial.PullingCiliaModifier, 1.0f);
         AssertThat(changed.PullingCiliaModifier).IsGreater(1.0f);
 
-        // Matching organelles and positions keep a reachable pilus catch path; only the cilia upgrade changes.
+        // Both predators can engulf the same prey. Only the cilia upgrade changes.
         var (baseline, pullingScore) = AssertScorePair(control, controlPrey, pulling, pullingPrey);
         AssertThat(baseline).IsGreater(0.0f);
         AssertThat(pullingScore).IsGreater(baseline);
@@ -361,7 +289,7 @@ public class SimulationCachePredationRoleTests
     [TestCase(true)]
     public void SelfPredationRemainsZero(bool multicellular)
     {
-        var species = CreateRoleSpecies(271, multicellular, CreateOrganelle("pilus", new Hex(0, -4)));
+        var species = CreateRoleSpecies(271, multicellular, CreateToxin(new Hex(0, -4), ToxinType.Cytotoxin));
         AssertThat(AssertPredationLifecycle(species, species)).IsEqual(0.0f);
     }
 
@@ -492,6 +420,21 @@ public class SimulationCachePredationRoleTests
         AssertBits(actual.TotalConsumptionStationary, expected.TotalConsumptionStationary);
         AssertBits(actual.FinalBalance, expected.FinalBalance);
         AssertBits(actual.FinalBalanceStationary, expected.FinalBalanceStationary);
+    }
+
+    private static Species CreateGrazer(uint id, bool multicellular, OrganelleTemplate tool)
+    {
+        if (multicellular)
+        {
+            var type = CreateCellType("Grazer", "single", CreateOrganelle("cytoplasm", new Hex(0, 0)), tool);
+            return CreateMulticellular(id, "Grazer", (type, new Hex(0, 0)));
+        }
+
+        var species = CreateMicrobe(id, "Grazer", "single", "cytoplasm");
+        species.Morphology = new MorphologySettings(0, 0, 0, 100);
+        species.Organelles.Add(tool);
+        species.OnEdited();
+        return species;
     }
 
     private static Species CreateRoleSpecies(uint id, bool multicellular, params OrganelleTemplate[] tools)

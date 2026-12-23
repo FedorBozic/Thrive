@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:55+0100\n"
+"POT-Creation-Date: 2026-12-23 23:09+0100\n"
 "PO-Revision-Date: 2025-01-21 12:01+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Latin <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/la/>\n"
@@ -8374,12 +8374,6 @@ msgstr ""
 msgid "UPGRADE_NAME_NONE"
 msgstr ""
 
-msgid "UPGRADE_PILUS_INJECTISOME"
-msgstr ""
-
-msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
-msgstr ""
-
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr ""
 
@@ -9377,9 +9371,6 @@ msgstr "(velocitas ad quam AI species mutantes)"
 #, fuzzy
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "(velocitas ad quam AI species mutantes)"
-
-msgid "WIKI_INJECTISOME_PILUS"
-msgstr ""
 
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""

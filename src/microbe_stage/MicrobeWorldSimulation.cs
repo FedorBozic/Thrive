@@ -23,7 +23,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     private AttachedEntityPositionSystem attachedEntityPositionSystem = null!;
     private ColourAnimationSystem colourAnimationSystem = null!;
     private CountLimitedDespawnSystem countLimitedDespawnSystem = null!;
-    private DamageCooldownSystem damageCooldownSystem = null!;
     private DamageOnTouchSystem damageOnTouchSystem = null!;
     private DisallowPlayerBodySleepSystem disallowPlayerBodySleepSystem = null!;
     private EntityLightSystem entityLightSystem = null!;
@@ -78,7 +77,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     private OrganelleComponentFetchSystem organelleComponentFetchSystem = null!;
     private OrganelleTickSystem organelleTickSystem = null!;
     private OsmoregulationAndHealingSystem osmoregulationAndHealingSystem = null!;
-    private PilusDamageSystem pilusDamageSystem = null!;
     private RadiationDamageSystem radiationDamageSystem = null!;
     private MicrobeDivisionClippingSystem microbeDivisionClippingSystem = null!;
 
@@ -272,7 +270,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         attachedEntityPositionSystem = new AttachedEntityPositionSystem(this, EntitySystem);
         colourAnimationSystem = new ColourAnimationSystem(EntitySystem);
         countLimitedDespawnSystem = new CountLimitedDespawnSystem(this, EntitySystem);
-        damageCooldownSystem = new DamageCooldownSystem(EntitySystem);
         damageOnTouchSystem = new DamageOnTouchSystem(this, EntitySystem);
         disallowPlayerBodySleepSystem = new DisallowPlayerBodySleepSystem(Physics, EntitySystem);
         entityLightSystem = new EntityLightSystem(EntitySystem);
@@ -338,7 +335,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         organelleComponentFetchSystem = new OrganelleComponentFetchSystem(EntitySystem);
         organelleTickSystem = new OrganelleTickSystem(this, EntitySystem);
         osmoregulationAndHealingSystem = new OsmoregulationAndHealingSystem(EntitySystem);
-        pilusDamageSystem = new PilusDamageSystem(EntitySystem);
         radiationDamageSystem = new RadiationDamageSystem(EntitySystem);
         microbeDivisionClippingSystem = new MicrobeDivisionClippingSystem(this, EntitySystem);
         microbePhysicsCreationAndSizeSystem = new MicrobePhysicsCreationAndSizeSystem(EntitySystem);
@@ -569,7 +565,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
                 attachedEntityPositionSystem.Dispose();
                 colourAnimationSystem.Dispose();
                 countLimitedDespawnSystem.Dispose();
-                damageCooldownSystem.Dispose();
                 damageOnTouchSystem.Dispose();
                 disallowPlayerBodySleepSystem.Dispose();
                 entityLightSystem.Dispose();
@@ -621,7 +616,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
                 organelleComponentFetchSystem.Dispose();
                 organelleTickSystem.Dispose();
                 osmoregulationAndHealingSystem.Dispose();
-                pilusDamageSystem.Dispose();
                 radiationDamageSystem.Dispose();
                 microbeDivisionClippingSystem.Dispose();
                 microbePhysicsCreationAndSizeSystem.Dispose();

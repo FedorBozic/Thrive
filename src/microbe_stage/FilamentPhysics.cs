@@ -31,7 +31,7 @@ public sealed class FilamentPhysics
     private readonly float spacing;
 
     // Each compound starts with a disc or cell. Its following indices are local to this link, whereas
-    // gameplay expects all ordinary pili before all injectisomes across the entire cell.
+    // gameplay expects a single range of pilus indices after all the cell bodies.
     private readonly uint[]?[]? shapeIndices;
     private float wavePhase;
 

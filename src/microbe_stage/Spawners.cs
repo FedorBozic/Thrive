@@ -71,7 +71,7 @@ public static class SpawnHelpers
         typeof(OrganelleContainer), typeof(CompoundStorage), typeof(Engulfable), typeof(Engulfer), typeof(BioProcesses),
         typeof(ReproductionStatus), typeof(SpatialInstance), typeof(RenderPriorityOverride), typeof(EntityMaterial),
         typeof(ColourAnimation), typeof(MicrobeShaderParameters), typeof(CompoundAbsorber),
-        typeof(UnneededCompoundVenter), typeof(Physics), typeof(MicrobePhysicsExtraData), typeof(DamageCooldown),
+        typeof(UnneededCompoundVenter), typeof(Physics), typeof(MicrobePhysicsExtraData),
         typeof(MicrobeTemporaryEffects), typeof(CollisionManagement), typeof(PhysicsShapeHolder),
         typeof(MicrobeControl), typeof(ManualPhysicsControl), typeof(MicrobeStatus), typeof(Health),
         typeof(MicrobeEnvironmentalEffects), typeof(CommandSignaler), typeof(StrainAffected), typeof(CurrentAffected),
@@ -90,7 +90,7 @@ public static class SpawnHelpers
         typeof(OrganelleContainer), typeof(CompoundStorage), typeof(Engulfable), typeof(Engulfer), typeof(BioProcesses),
         typeof(ReproductionStatus), typeof(SpatialInstance), typeof(RenderPriorityOverride), typeof(EntityMaterial),
         typeof(ColourAnimation), typeof(MicrobeShaderParameters), typeof(CompoundAbsorber),
-        typeof(UnneededCompoundVenter), typeof(Physics), typeof(MicrobePhysicsExtraData), typeof(DamageCooldown),
+        typeof(UnneededCompoundVenter), typeof(Physics), typeof(MicrobePhysicsExtraData),
         typeof(MicrobeTemporaryEffects), typeof(CollisionManagement), typeof(PhysicsShapeHolder),
         typeof(MicrobeControl), typeof(ManualPhysicsControl), typeof(MicrobeStatus), typeof(Health),
         typeof(MicrobeEnvironmentalEffects), typeof(CommandSignaler), typeof(StrainAffected), typeof(CurrentAffected),
@@ -109,7 +109,7 @@ public static class SpawnHelpers
         typeof(OrganelleContainer), typeof(CompoundStorage), typeof(Engulfable), typeof(Engulfer), typeof(BioProcesses),
         typeof(ReproductionStatus), typeof(SpatialInstance), typeof(RenderPriorityOverride), typeof(EntityMaterial),
         typeof(ColourAnimation), typeof(MicrobeShaderParameters), typeof(CompoundAbsorber),
-        typeof(UnneededCompoundVenter), typeof(Physics), typeof(MicrobePhysicsExtraData), typeof(DamageCooldown),
+        typeof(UnneededCompoundVenter), typeof(Physics), typeof(MicrobePhysicsExtraData),
         typeof(MicrobeTemporaryEffects), typeof(CollisionManagement), typeof(PhysicsShapeHolder),
         typeof(MicrobeControl), typeof(ManualPhysicsControl), typeof(MicrobeStatus), typeof(Health),
         typeof(MicrobeEnvironmentalEffects), typeof(CommandSignaler), typeof(StrainAffected), typeof(CurrentAffected),
@@ -128,7 +128,7 @@ public static class SpawnHelpers
         typeof(OrganelleContainer), typeof(CompoundStorage), typeof(Engulfable), typeof(Engulfer), typeof(BioProcesses),
         typeof(ReproductionStatus), typeof(SpatialInstance), typeof(RenderPriorityOverride), typeof(EntityMaterial),
         typeof(ColourAnimation), typeof(MicrobeShaderParameters), typeof(CompoundAbsorber),
-        typeof(UnneededCompoundVenter), typeof(Physics), typeof(MicrobePhysicsExtraData), typeof(DamageCooldown),
+        typeof(UnneededCompoundVenter), typeof(Physics), typeof(MicrobePhysicsExtraData),
         typeof(MicrobeTemporaryEffects), typeof(CollisionManagement), typeof(PhysicsShapeHolder),
         typeof(MicrobeControl), typeof(ManualPhysicsControl), typeof(MicrobeStatus), typeof(Health),
         typeof(MicrobeEnvironmentalEffects), typeof(CommandSignaler), typeof(StrainAffected), typeof(CurrentAffected),
@@ -1117,9 +1117,6 @@ public static class SpawnHelpers
         recorder.Set(entity, PhysicsHelpers.CreatePhysicsForMicrobe());
 
         recorder.Set<MicrobePhysicsExtraData>(entity);
-
-        // Used in certain damage types to apply a cooldown
-        recorder.Set<DamageCooldown>(entity);
 
         recorder.Set<MicrobeTemporaryEffects>(entity);
 

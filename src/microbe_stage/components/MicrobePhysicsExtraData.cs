@@ -15,7 +15,7 @@ using Systems;
 /// </remarks>
 public struct MicrobePhysicsExtraData : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     /// <summary>
     ///   When this is 0 this data is not initialized. Don't change the values in this struct from anywhere else
@@ -35,12 +35,6 @@ public struct MicrobePhysicsExtraData : IArchivableComponent
     /// </summary>
     public int PilusCount;
 
-    /// <summary>
-    ///   How many of the last <see cref="PilusCount"/> shapes are injectisomes. If 0 then all pili are normal
-    ///   pili.
-    /// </summary>
-    public int PilusInjectisomeCount;
-
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ThriveArchiveObjectType ArchiveObjectType => ThriveArchiveObjectType.ComponentMicrobePhysicsExtraData;
 
@@ -49,7 +43,6 @@ public struct MicrobePhysicsExtraData : IArchivableComponent
         writer.Write(TotalShapeCount);
         writer.Write(MicrobeShapesCount);
         writer.Write(PilusCount);
-        writer.Write(PilusInjectisomeCount);
     }
 }
 
@@ -57,7 +50,7 @@ public static class MicrobePhysicsExtraDataHelpers
 {
     public static MicrobePhysicsExtraData ReadFromArchive(ISArchiveReader reader, ushort version)
     {
-        if (version is > MicrobePhysicsExtraData.SERIALIZATION_VERSION or <= 0)
+        if (version != MicrobePhysicsExtraData.SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, MicrobePhysicsExtraData.SERIALIZATION_VERSION);
 
         return new MicrobePhysicsExtraData
@@ -65,7 +58,6 @@ public static class MicrobePhysicsExtraDataHelpers
             TotalShapeCount = reader.ReadInt32(),
             MicrobeShapesCount = reader.ReadInt32(),
             PilusCount = reader.ReadInt32(),
-            PilusInjectisomeCount = reader.ReadInt32(),
         };
     }
 
@@ -74,19 +66,6 @@ public static class MicrobePhysicsExtraDataHelpers
         // Index needs to be higher than all the microbes index but lower than the number of pili above that
         return subShape >= physicsExtraData.MicrobeShapesCount &&
             subShape < physicsExtraData.MicrobeShapesCount + physicsExtraData.PilusCount;
-    }
-
-    /// <summary>
-    ///   After <see cref="IsSubShapePilus"/> returns true this can be used to check if a pilus is an injectisome
-    ///   or normal pilus.
-    /// </summary>
-    /// <returns>True if injectisome</returns>
-    public static bool IsSubShapeInjectisomeIfIsPilus(this ref MicrobePhysicsExtraData physicsExtraData,
-        uint subShape)
-    {
-        var pilusIndex = subShape - physicsExtraData.MicrobeShapesCount;
-
-        return pilusIndex >= physicsExtraData.PilusCount - physicsExtraData.PilusInjectisomeCount;
     }
 
     public static bool MicrobeIndexFromSubShape(this ref MicrobePhysicsExtraData physicsExtraData, uint subShape,

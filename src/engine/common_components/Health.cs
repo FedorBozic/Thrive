@@ -32,9 +32,6 @@ public struct Health : IArchivableComponent
     /// </summary>
     public float HealthRegenCooldown;
 
-    // TODO: an invulnerability duration to automatically turn of invulnerability? (needed to reimplement pilus
-    // damage cooldown)
-
     public bool Invulnerable;
 
     /// <summary>
@@ -242,7 +239,7 @@ public static class HealthHelpers
             // Divide damage by toxin resistance
             damage /= cellProperties.MembraneType.ToxinResistance;
         }
-        else if (damageSource is "pilus" or "chunk" or "ice")
+        else if (damageSource is "chunk" or "ice")
         {
             // Divide damage by physical resistance
             damage /= cellProperties.MembraneType.PhysicalResistance;
@@ -263,7 +260,7 @@ public static class HealthHelpers
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsDamageToxinType(string damageSource)
     {
-        return damageSource is "toxin" or "oxytoxy" or "injectisome";
+        return damageSource is "toxin" or "oxytoxy";
     }
 
     /// <summary>

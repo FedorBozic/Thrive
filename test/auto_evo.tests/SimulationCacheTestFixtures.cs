@@ -115,10 +115,6 @@ internal static class SimulationCacheTestFixtures
     internal static void AssertRawBits(SimulationCache.PredationToolsRawScores actual,
         SimulationCache.PredationToolsRawScores expected)
     {
-        AssertBits(actual.PilusScore, expected.PilusScore);
-        AssertBits(actual.InjectisomeScore, expected.InjectisomeScore);
-        AssertBits(actual.DefensivePilusScore, expected.DefensivePilusScore);
-        AssertBits(actual.DefensiveInjectisomeScore, expected.DefensiveInjectisomeScore);
         AssertBits(actual.AverageToxicity, expected.AverageToxicity);
         AssertBits(actual.OxytoxyScore, expected.OxytoxyScore);
         AssertBits(actual.CytotoxinScore, expected.CytotoxinScore);

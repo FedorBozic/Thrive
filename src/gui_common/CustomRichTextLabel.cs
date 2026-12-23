@@ -560,12 +560,6 @@ public partial class CustomRichTextLabel : RichTextLabel
                         break;
                     }
 
-                    case "PILUS_BASE_DAMAGE":
-                    {
-                        output = Constants.PILUS_BASE_DAMAGE.ToString(format, CultureInfo.CurrentCulture);
-                        break;
-                    }
-
                     case "BINDING_ATP_COST_PER_SECOND":
                     {
                         output = Constants.BINDING_ATP_COST_PER_SECOND.ToString(format, CultureInfo.CurrentCulture);

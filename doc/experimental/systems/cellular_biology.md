@@ -663,10 +663,13 @@ Inclination (−45° to +45°) yields to membrane clearance.
 The [surface sampler](../../../src/microbe_stage/BacterialAppendageLayout.cs) uses the
 resting mesh. Dispersed pili sample along the length of rods and follow curved centrelines.
 Each root and axis also position a Jolt contact cylinder. The cylinders divide the mass
-of one system equally. Protein investment and expression count the system once. The
-existing contact damage rule still applies. Auto-Evo still scores a single installed
-system. The existing injector upgrade and nucleated cells retain individual attachments.
-Encrustation and possible slow movement remain open.
+of one system equally. Protein investment and expression count the system once.
+
+**Contact after `e8f1ef9e6`.** Pili on bacteria and nucleated cells make physical contact
+without dealing damage. A collision with a fibre alone cannot trigger engulfment or a toxin
+hit. Nucleated cells retain individual attachments. The injectisome upgrade has been removed.
+AI and Auto-Evo no longer treat pili as weapons or defences. Encrustation and possible slow
+movement remain open.
 
 Godot 4.8 captures in `reports/lab/pilus-distribution/` hold the bowed profile constant
 (seed 101, recipient 3, time 250000000). Rods (−42, 15, 5) and spheres show front, rear,

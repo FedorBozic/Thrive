@@ -202,9 +202,6 @@ public static class ComponentDeserializers
             case ThriveArchiveObjectType.ComponentCountLimited:
                 entity.Add(CountLimitedHelpers.ReadFromArchive(reader, version));
                 return true;
-            case ThriveArchiveObjectType.ComponentDamageCooldown:
-                entity.Add(DamageCooldownHelpers.ReadFromArchive(reader, version));
-                return true;
             case ThriveArchiveObjectType.ComponentDamageOnTouch:
                 entity.Add(DamageOnTouchHelpers.ReadFromArchive(reader, version));
                 return true;

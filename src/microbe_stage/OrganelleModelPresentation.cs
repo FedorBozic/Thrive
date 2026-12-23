@@ -15,7 +15,7 @@ public static class OrganelleModelPresentation
         LoadedSceneWithModelInfo displayScene, List<ShaderMaterial> temporaryDataHolder, MembraneType membrane,
         IReadOnlyList<OrganelleTemplate> systems)
     {
-        if (organelle.BacterialGeometry != null && organelle.Definition.UsesBacterialLayout(organelle.Upgrades))
+        if (organelle.BacterialGeometry != null && organelle.Definition.UsesBacterialLayout)
         {
             organelleModel.Transform = Transform3D.Identity;
         }
