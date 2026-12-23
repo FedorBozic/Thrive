@@ -2613,8 +2613,11 @@ public partial class CellEditorComponent :
             if (organelleModel.InstancedNode is BacterialPilus pilus)
             {
                 var source = MovingPlacedHex ?? PendingEndosymbiontPlace?.PlacedOrganelle;
-                pilus.Configure(source?.VisualOrigin ??
-                    OrganelleTemplate.FindVisualOrigin(editedMicrobeOrganelles, shownOrganelleDefinition));
+                var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], Membrane, true, morphology);
+                organelleModel.Transform = Transform3D.Identity;
+                pilus.Apply(data, source?.VisualOrigin ??
+                    OrganelleTemplate.FindVisualOrigin(editedMicrobeOrganelles, shownOrganelleDefinition), upgrades,
+                    editedMicrobeOrganelles.Organelles);
             }
         }
     }
@@ -2713,10 +2716,11 @@ public partial class CellEditorComponent :
     private CombinedEditorAction? CreateAddOrganelleAction(OrganelleTemplate organelle)
     {
         var definition = organelle.Definition;
-        bool bacterialMotor = editedMicrobeOrganelles.BacterialGeometry != null && definition.HasMovementComponent;
-        if ((definition.Unique || bacterialMotor) && HasOrganelle(definition))
+        bool singleSystem = editedMicrobeOrganelles.BacterialGeometry != null &&
+            (definition.HasMovementComponent || definition.HasPilusComponent);
+        if ((definition.Unique || singleSystem) && HasOrganelle(definition))
         {
-            // A unique organelle or the single bacterial flagellar system is already installed.
+            // A unique organelle or bacterial appendage system is already installed.
             return null;
         }
 
@@ -3179,7 +3183,7 @@ public partial class CellEditorComponent :
 
                 organelleModel.Visible = !MicrobePreviewMode;
                 OrganelleModelPresentation.ApplyPlacedModel(organelleModel, organelle, modelInfo,
-                    temporaryDisplayerFetchList, Membrane);
+                    temporaryDisplayerFetchList, Membrane, editedMicrobeOrganelles.Organelles);
             }
         }
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 21:56+0100\n"
+"POT-Creation-Date: 2026-12-23 22:55+0100\n"
 "PO-Revision-Date: 2026-04-22 18:35+0000\n"
 "Last-Translator: bionick7 <nickfelten@yahoo.com>\n"
 "Language-Team: Luxembourgish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lb/>\n"
@@ -6333,6 +6333,45 @@ msgstr ""
 #, fuzzy
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr "Nitrogenase ass een Eewäiss dat fäeg ass gasfërmeg [thrive:compound type=\"nitrogen\"][/thrive:compound] an zellular Energie a Form vun [thrive:compound type=\"atp\"][/thrive:compound] ze notzen fier [thrive:compound type=\"ammonia\"][/thrive:compound] ze produzéieren, w wichtegen Wuesstums-Nierstoff fir Zellen. Dëse Prozess gëtt [b]anaerobeg Stéckstoff Fixation[/b] genannt .Well d'Nitrogenasen direkt am Zytoplasma schwammen meescht d'Flëssegkeet ronderëm [b]Glycolyse[/b]."
+
+#, fuzzy
+msgid "PILI_ABUNDANCE_HINT"
+msgstr "En Iwwerfloss"
+
+msgid "PILI_BIPOLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_BIPOLAR_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+msgid "PILI_EQUATORIAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_INCLINATION_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+msgid "PILI_LATERAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_PERITRICHOUS_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+msgid "PILI_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_POLAR_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
+
+msgid "PILI_REAR_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_REAR_POLAR_HINT"
+msgstr "De Flagellum (plural: flagella) ass e Gäissel-ähnlege Grapp un Eewäiss Fiedem di aus der Zellmembran rauswuessen an [thrive:compound type=\"atp\"][/thrive:compound] notzen fir hin-an-hier ze schwéngen an d'Zell an eng bestëmmte Richtung ze drécken. D'positioun vum Flagellum determinéiert d'Richtung an déi et zur Beweegung bäidroen kann. D'Schubrichtung ass de Geigendeel ze der Richtung an déi de Flagellum weist. E.g. wann de Flagellum no lenks weist gëtt et Schub no riets."
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

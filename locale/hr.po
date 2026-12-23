@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 21:56+0100\n"
+"POT-Creation-Date: 2026-12-23 22:55+0100\n"
 "PO-Revision-Date: 2025-09-24 02:53+0000\n"
 "Last-Translator: Emanuel Gossain <thisisfor33@gmail.com>\n"
 "Language-Team: Croatian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hr/>\n"
@@ -6250,6 +6250,40 @@ msgstr ""
 #, fuzzy
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr "Anaerobna fiksacija dušika"
+
+msgid "PILI_ABUNDANCE_HINT"
+msgstr ""
+
+msgid "PILI_BIPOLAR"
+msgstr ""
+
+msgid "PILI_BIPOLAR_HINT"
+msgstr ""
+
+msgid "PILI_EQUATORIAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_INCLINATION_HINT"
+msgstr "3D uređivač"
+
+msgid "PILI_LATERAL_HINT"
+msgstr ""
+
+msgid "PILI_PERITRICHOUS_HINT"
+msgstr ""
+
+msgid "PILI_POLAR"
+msgstr ""
+
+msgid "PILI_POLAR_HINT"
+msgstr ""
+
+msgid "PILI_REAR_POLAR"
+msgstr ""
+
+msgid "PILI_REAR_POLAR_HINT"
+msgstr ""
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

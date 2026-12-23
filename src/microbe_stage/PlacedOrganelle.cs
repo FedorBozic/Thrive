@@ -430,14 +430,13 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
     ///   unscaled membrane coordinates, and <paramref name="physicsScale"/> converts it to the physics body scale.
     /// </summary>
     public (Vector3 Position, Quaternion Rotation) CalculatePhysicsExternalTransform(Vector3 externalPosition,
-        Quaternion orientation, float physicsScale)
+        Quaternion orientation, float physicsScale, float centreOffset)
     {
         // The shape needs to be rotated 90 degrees to point forward for (so that the pilus is not a vertical column
         // but is instead a stabby thing)
         var extraRotation = new Quaternion(new Vector3(1, 0, 0), MathF.PI * 0.5f);
 
-        // Maybe should have a variable for physics shape offset if different organelles need different things
-        var offset = new Vector3(0, 0, -1.0f) * physicsScale;
+        var offset = Vector3.Forward * (physicsScale * centreOffset);
 
         return (externalPosition * physicsScale + orientation * offset, orientation * extraRotation);
     }

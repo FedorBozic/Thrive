@@ -80,7 +80,7 @@ public partial class CellHexesPhotoBuilder : Node3D
             AddChild(organelleModel);
 
             OrganelleModelPresentation.ApplyPlacedModel(organelleModel, organelle, sceneWithModelInfo, usedMaterials,
-                Species.MembraneType);
+                Species.MembraneType, organelleLayout);
         }
     }
 
@@ -97,19 +97,19 @@ public partial class CellHexesPhotoBuilder : Node3D
         foreach (var organelle in species.Organelles)
         {
             var position = organelle.Position;
-            if (species.IsBacteria && organelle.Definition.HasMovementComponent)
+            if (species.IsBacteria && organelle.Definition.UsesBacterialLayout(organelle.Upgrades))
             {
                 var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], species.MembraneType, true,
                     species.Morphology);
-                farthest = MathF.Max(farthest, data.Radius + BacterialFlagellum.EditorReach(organelle.Upgrades));
+                float reach = organelle.Definition.HasPilusComponent ? BacterialPilus.EditorReach :
+                    BacterialFlagellum.EditorReach(organelle.Upgrades);
+                farthest = MathF.Max(farthest, data.Radius + reach);
             }
 
-            float reach = species.IsBacteria && organelle.Definition.HasPilusComponent &&
-                !organelle.Upgrades.HasInjectisomeUpgrade() ? BacterialPilus.EditorReach : 0;
             foreach (var hex in organelle.RotatedHexes)
             {
                 var pos = Hex.AxialToCartesian(hex + position);
-                farthest = MathF.Max(farthest, pos.Length() + reach);
+                farthest = MathF.Max(farthest, pos.Length());
             }
         }
 

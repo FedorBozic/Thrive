@@ -1,24 +1,24 @@
 ﻿using System.Collections.Generic;
 
 /// <summary>
-///   Internal systems and flagella use stable inventory addresses for save and undo operations.
-///   Gaps are allowed. Inventory order has no bearing on flagellar attachment sites.
+///   Internal systems and appendages use stable inventory addresses for save and undo operations.
+///   Gaps are allowed. Inventory order has no bearing on bacterial pilus or flagellar sites.
 /// </summary>
 public static class BacterialSystemLayout
 {
     public static bool FindSpace(OrganelleLayout<OrganelleTemplate> layout, OrganelleTemplate addition)
     {
         bool flagella = addition.Definition.HasMovementComponent;
-        if (flagella)
+        if (flagella || addition.Definition.HasPilusComponent)
         {
             foreach (var system in layout)
             {
-                if (system.Definition.HasMovementComponent)
+                if (system.Definition == addition.Definition)
                     return false;
             }
         }
 
-        // Reserve the forward direction independently of the inventory. Other appendages
+        // Keep the front inventory address stable for the legacy injector. Other appendages
         // can share a pole by taking a neighbouring attachment point.
         if (!flagella && addition.Definition.PositionedExternally && addition.Definition.HexCount == 1)
         {

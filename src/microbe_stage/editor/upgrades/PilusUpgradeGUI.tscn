@@ -1,0 +1,78 @@
+[gd_scene format=3 uid="uid://b1ypedxx50ycu"]
+
+[ext_resource type="Theme" uid="uid://b4cx0o110g4b6" path="res://src/gui_common/thrive_theme.tres" id="1_5l116"]
+[ext_resource type="Script" uid="uid://csf2nx765is28" path="res://src/microbe_stage/editor/upgrades/PilusUpgradeGUI.cs" id="2_f2xv7"]
+[ext_resource type="LabelSettings" uid="uid://dvqx73nhtr0y2" path="res://src/gui_common/fonts/Body-Regular-Small.tres" id="3_pr3nu"]
+[ext_resource type="PackedScene" uid="uid://bujndo7sy3ip4" path="res://src/microbe_stage/editor/upgrades/AppendagePreview.tscn" id="4"]
+
+[node name="PilusUpgradeGUI" type="VBoxContainer"]
+custom_minimum_size = Vector2(400, 0)
+theme = ExtResource("1_5l116")
+script = ExtResource("2_f2xv7")
+
+[node name="Preview" parent="." instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="Controls" type="GridContainer" parent="."]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="AbundanceTitle" type="Label" parent="Controls"]
+layout_mode = 2
+text = "FLAGELLA_ABUNDANCE"
+label_settings = ExtResource("3_pr3nu")
+
+[node name="Abundance" type="HSlider" parent="Controls"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "PILI_ABUNDANCE_HINT"
+min_value = 1.0
+max_value = 12.0
+scrollable = false
+
+[node name="Count" type="Label" parent="Controls"]
+custom_minimum_size = Vector2(66, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.96, 0.85, 1)
+horizontal_alignment = 2
+
+[node name="SpreadTitle" type="Label" parent="Controls"]
+layout_mode = 2
+text = "FLAGELLA_SPREAD"
+label_settings = ExtResource("3_pr3nu")
+
+[node name="Spread" type="HSlider" parent="Controls"]
+layout_mode = 2
+size_flags_horizontal = 3
+step = 5.0
+scrollable = false
+
+[node name="Width" type="Label" parent="Controls"]
+custom_minimum_size = Vector2(66, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.96, 0.85, 1)
+horizontal_alignment = 2
+
+[node name="InclinationTitle" type="Label" parent="Controls"]
+layout_mode = 2
+text = "FLAGELLA_INCLINATION"
+label_settings = ExtResource("3_pr3nu")
+
+[node name="Inclination" type="HSlider" parent="Controls"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "PILI_INCLINATION_HINT"
+step = 5.0
+scrollable = false
+
+[node name="Angle" type="Label" parent="Controls"]
+custom_minimum_size = Vector2(66, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.96, 0.85, 1)
+horizontal_alignment = 2
+
+[connection signal="value_changed" from="Controls/Abundance" to="." method="OnDistributionChanged"]
+[connection signal="value_changed" from="Controls/Spread" to="." method="OnDistributionChanged"]
+[connection signal="value_changed" from="Controls/Inclination" to="." method="OnDistributionChanged"]

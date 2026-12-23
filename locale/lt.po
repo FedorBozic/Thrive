@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 21:56+0100\n"
+"POT-Creation-Date: 2026-12-23 22:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -6315,6 +6315,42 @@ msgstr ""
 #, fuzzy
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr "Elemento aprašymas:"
+
+#, fuzzy
+msgid "PILI_ABUNDANCE_HINT"
+msgstr "gausybė"
+
+msgid "PILI_BIPOLAR"
+msgstr ""
+
+msgid "PILI_BIPOLAR_HINT"
+msgstr ""
+
+msgid "PILI_EQUATORIAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_INCLINATION_HINT"
+msgstr "Elemento aprašymas:"
+
+msgid "PILI_LATERAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_PERITRICHOUS_HINT"
+msgstr "Chloroplastas yra dviguba membraninė struktūra, kurioje membraniniuose maišeliuose yra šviesai jautrių pigmentų. Tai prokariotas, kurį perėmė ir panaudojo eukariotinis šeimininkas. Chloroplaste esantys pigmentai gali naudoti šviesos energiją ir gaminti [thrive:compound type=\"glucose\"][/thrive:compound] ir [thrive:compound type=\"carbondioxide\"][/thrive:compound] iš dujinės [thrive:compound type=\"glucose\"][/thrive:compound] ir vandeninės [thrive:compound type=\"carbondioxide\"][/thrive:compound], vykstant procesui, vadinamam [b]fotosinteze[/b]. Šie pigmentai taip pat suteikia išskirtinę spalvą. Greitis, kuriuo gaminama [thrive:compound type=\"glucose\"][/thrive:compound], priklauso nuo [thrive:compound type=\"carbondioxide\"][/thrive:compound] koncentracijos ir [thrive:compound type=\"sunlight\"][/thrive:compound] intensyvumo."
+
+msgid "PILI_POLAR"
+msgstr ""
+
+msgid "PILI_POLAR_HINT"
+msgstr ""
+
+msgid "PILI_REAR_POLAR"
+msgstr ""
+
+msgid "PILI_REAR_POLAR_HINT"
+msgstr ""
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

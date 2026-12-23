@@ -102,6 +102,13 @@ public partial class OrganelleUpgradeGUI : Control
             {
                 upgrader.OnStartFor(organelle, currentGame, costMultiplier);
                 upgrader.OnSettingsChanged += UpdateCostPreview;
+
+                if (organelle.BacterialGeometry != null &&
+                    instance.GetNodeOrNull<Node>("Preview") is AppendagePreview preview &&
+                    editorData.EditedCellOrganelles is { } systems)
+                {
+                    preview.IncludeCompanion(organelle, systems);
+                }
             }
         }
 

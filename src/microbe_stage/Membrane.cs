@@ -85,7 +85,7 @@ public partial class Membrane : MeshInstance3D
     private Vector3 fluidVelocity;
     private Vector3 fluidLag;
     private FilamentMotion? filament;
-    private List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus, MeshInstance3D? Mesh)>? filamentAttachments;
+    private List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus)>? filamentAttachments;
     private List<(ShaderMaterial Material, Vector2 Center, Vector2 Axis)>? fluidInteriors;
 
     public FilamentPhysics? Articulation { get; set; }
@@ -268,8 +268,8 @@ public partial class Membrane : MeshInstance3D
             SetLinks(chain.Offsets);
             if (filamentAttachments != null)
             {
-                foreach (var (wrapper, rest, pilus, mesh) in filamentAttachments)
-                    MoveAttachment(wrapper, pilus ? chain.DeformPilus(rest) : chain.Deform(rest), mesh);
+                foreach (var (wrapper, rest, pilus) in filamentAttachments)
+                    MoveAttachment(wrapper, pilus ? chain.DeformPilus(rest) : chain.Deform(rest));
             }
         }
         else if (Articulation != null)
@@ -412,20 +412,19 @@ public partial class Membrane : MeshInstance3D
         filamentAttachments?.Clear();
     }
 
-    public void RegisterFilamentAttachment(Node3D wrapper, Transform3D rest, bool pilus,
-        MeshInstance3D? mesh = null)
+    public void RegisterFilamentAttachment(Node3D wrapper, Transform3D rest, bool pilus)
     {
         if (filament == null)
         {
-            if (mesh != null)
-                MoveAttachment(wrapper, rest, mesh);
+            if (wrapper is MeshInstance3D)
+                MoveAttachment(wrapper, rest);
 
             return;
         }
 
-        filamentAttachments ??= new List<(Node3D, Transform3D, bool, MeshInstance3D?)>();
-        filamentAttachments.Add((wrapper, rest, pilus, mesh));
-        MoveAttachment(wrapper, filament.Deform(rest), mesh);
+        filamentAttachments ??= new List<(Node3D, Transform3D, bool)>();
+        filamentAttachments.Add((wrapper, rest, pilus));
+        MoveAttachment(wrapper, filament.Deform(rest));
     }
 
     public void RegisterFluidInterior(ShaderMaterial material, Transform3D transform)
@@ -616,10 +615,10 @@ public partial class Membrane : MeshInstance3D
         base.Dispose(disposing);
     }
 
-    private static void MoveAttachment(Node3D wrapper, Transform3D frame, MeshInstance3D? mesh)
+    private static void MoveAttachment(Node3D wrapper, Transform3D frame)
     {
         wrapper.Transform = frame;
-        if (mesh == null)
+        if (wrapper is not MeshInstance3D mesh)
             return;
 
         // Appendage shaders sample surface motion at their root. Only flexible bodies need
@@ -736,8 +735,8 @@ public partial class Membrane : MeshInstance3D
         if (filamentAttachments == null)
             return;
 
-        foreach (var (wrapper, rest, _, mesh) in filamentAttachments)
-            MoveAttachment(wrapper, motion.Deform(rest), mesh);
+        foreach (var (wrapper, rest, _) in filamentAttachments)
+            MoveAttachment(wrapper, motion.Deform(rest));
     }
 
     private void SetFilamentParameter(StringName parameter, Vector4 value)

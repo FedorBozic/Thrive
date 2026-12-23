@@ -469,6 +469,11 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         return true;
     }
 
+    public bool UsesBacterialLayout(IReadOnlyOrganelleUpgrades? upgrades)
+    {
+        return HasMovementComponent || (HasPilusComponent && !upgrades.HasInjectisomeUpgrade());
+    }
+
     public bool TryGetCorpseChunkGraphics(IReadOnlyOrganelleUpgrades? upgrades, out LoadedSceneWithModelInfo modelInfo)
     {
         if (TryGetGraphicsForUpgrade(upgrades, out modelInfo))

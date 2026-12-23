@@ -316,6 +316,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         var count = organelles.Count;
         int cytoplasm = -1;
         int flagella = -1;
+        int pili = -1;
         bool repeated = false;
 
         for (int i = 0; i < count; ++i)
@@ -338,6 +339,17 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                     repeated = true;
                 }
             }
+            else if (organelle.Definition.HasPilusComponent)
+            {
+                if (pili < 0)
+                {
+                    pili = i;
+                }
+                else
+                {
+                    repeated = true;
+                }
+            }
             else if (organelle.Definition.InternalName == "cytoplasm")
             {
                 if (cytoplasm < 0)
@@ -354,13 +366,14 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         IsBacteria = true;
 
         // Imported and manually assembled designs can bypass the systems editor. Keep the first
-        // inherited profile for each of the two single systems before calculating any costs.
+        // inherited profile for each single system before calculating any costs.
         if (repeated)
         {
             for (int i = count - 1; i > 0; --i)
             {
                 var definition = organelles[i].Definition;
                 if ((definition.HasMovementComponent && i != flagella) ||
+                    (definition.HasPilusComponent && i != pili) ||
                     (definition.InternalName == "cytoplasm" && i != cytoplasm))
                 {
                     Organelles.Remove(organelles[i]);

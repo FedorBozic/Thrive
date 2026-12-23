@@ -8,6 +8,140 @@ using static GdUnit4.Assertions;
 public class FlagellarLayoutTests
 {
     [TestCase]
+    public void PilusDistributionUsesOneInheritedSystemAndCountsBothPoles()
+    {
+        var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "pili", "single", "cytoplasm", "pilus");
+        var first = cell.Organelles[1];
+        var settings = new PilusUpgrades(PilusArrangement.Bipolar, 11, 110, -90);
+        first.ModifiableUpgrades = new OrganelleUpgrades { CustomUpgradeData = settings };
+        var duplicate = new OrganelleTemplate(first.Definition, new Hex(-1, 0), 0);
+        AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, duplicate)).IsFalse();
+        cell.Organelles.Add(duplicate);
+        cell.OnEdited();
+        AssertThat(cell.Organelles.Count).IsEqual(2);
+        AssertThat(PilusUpgrades.From(cell.Clone(true).Organelles[1].Upgrades) == settings).IsTrue();
+        AssertThat(settings.Abundance).IsEqual(10);
+        AssertThat(settings.Spread).IsEqual(100);
+        AssertThat(settings.Inclination).IsEqual(-45);
+        AssertThat(new PilusUpgrades(PilusArrangement.Polar, 1, 75) == PilusUpgrades.Default).IsTrue();
+        AssertThat(new PilusUpgrades(PilusArrangement.RearPolar, 1).GetVisualHashCode())
+            .IsNotEqual(PilusUpgrades.Default.GetVisualHashCode());
+    }
+
+    [TestCase]
+    public void PiliCoverBothEndsOfAnElongatedCell()
+    {
+        var membrane = SimulationParameters.Instance.GetMembrane("single");
+        var shape = new MorphologySettings(-85, 0, 0);
+        var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true, shape);
+        var front = data.PilusLayout(PilusUpgrades.Default).Span;
+        var rear = data.PilusLayout(new PilusUpgrades(PilusArrangement.RearPolar, 1)).Span;
+        AssertThat(front.Length).IsEqual(1);
+        AssertThat(front[0].Origin.X).IsLess(-shape.HalfLength * 0.9f);
+        AssertThat(rear[0].Origin.X).IsGreater(shape.HalfLength * 0.9f);
+        var paired = data.PilusLayout(new PilusUpgrades(PilusArrangement.Bipolar, 8)).Span;
+        int right = 0;
+        foreach (var pose in paired)
+        {
+            if (pose.Origin.X > 0)
+                ++right;
+        }
+
+        AssertThat(right).IsEqual(4);
+        var dispersed = data.PilusLayout(new PilusUpgrades(PilusArrangement.Peritrichous, 10)).Span;
+        var bounds = new Aabb(dispersed[0].Origin, Vector3.Zero);
+        foreach (var pose in dispersed)
+            bounds = bounds.Expand(pose.Origin);
+
+        AssertThat(bounds.Size.X).IsGreater(shape.HalfLength * 1.5f);
+        AssertThat(bounds.Position.Y).IsLess(0.0f);
+        AssertThat(bounds.End.Y).IsGreater(0.0f);
+    }
+
+    [TestCase(0, 0)]
+    [TestCase(-65, -45)]
+    [TestCase(700, 45)]
+    public void PilusSitesStayOnTheSurfaceAcrossForms(int volumeChange, int tilt)
+    {
+        var membrane = SimulationParameters.Instance.GetMembrane("single");
+        foreach (var form in Enum.GetValues<BacterialForm>())
+        {
+            var shape = Body(form, volumeChange);
+            var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true, shape);
+            var faces = data.GeneratedMesh.GetFaces();
+            using var hull = new TriangleMesh();
+            hull.CreateFromFaces(faces);
+            foreach (var pattern in Enum.GetValues<PilusArrangement>())
+            {
+                var settings = new PilusUpgrades(pattern, PilusUpgrades.Range(pattern).Maximum,
+                    volumeChange < 0 ? 0 : 100, tilt);
+                var poses = data.PilusLayout(settings).Span;
+                AssertThat(poses.Length).IsEqual(settings.Abundance);
+                for (int i = 0; i < poses.Length; ++i)
+                {
+                    var root = poses[i].Origin;
+                    var axis = -poses[i].Basis.Z.Normalized();
+                    var context = $"{form} {volumeChange} {pattern} pilus {i}";
+                    AssertThat(OnSurface(root, faces)).OverrideFailureMessage($"Detached {context}").IsTrue();
+                    using var hit = hull.IntersectSegment(root + axis * 0.018f,
+                        root + axis * BacterialPilus.EditorReach);
+                    AssertThat(hit.Count).OverrideFailureMessage($"Blocked {context}").IsEqual(0);
+                    for (int j = 0; j < i; ++j)
+                    {
+                        AssertThat(root.DistanceTo(poses[j].Origin)).OverrideFailureMessage($"Overlapping {context}")
+                            .IsGreater(0.01f);
+                    }
+                }
+            }
+        }
+    }
+
+    [TestCase(PilusArrangement.Polar, FlagellarArrangement.Amphitrichous)]
+    [TestCase(PilusArrangement.RearPolar, FlagellarArrangement.Lophotrichous)]
+    [TestCase(PilusArrangement.Bipolar, FlagellarArrangement.Amphilophotrichous)]
+    [TestCase(PilusArrangement.Lateral, FlagellarArrangement.Lateral)]
+    [TestCase(PilusArrangement.Peritrichous, FlagellarArrangement.Peritrichous)]
+    [TestCase(PilusArrangement.Equatorial, FlagellarArrangement.Equatorial)]
+    public void MatchedArrangementsLeaveRoomForRotatingFlagella(PilusArrangement pili, FlagellarArrangement motors)
+    {
+        var membrane = SimulationParameters.Instance.GetMembrane("single");
+        var fibres = new PilusUpgrades(pili, PilusUpgrades.Range(pili).Maximum);
+        var distribution = new FlagellarDistribution(motors, FlagellarDistribution.Range(motors).Maximum);
+        foreach (var form in Enum.GetValues<BacterialForm>())
+        {
+            var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true, Body(form, 0));
+            var alone = data.PilusLayout(fibres).ToArray();
+            var fixedMotors = data.FlagellarLayout(distribution).ToArray();
+            var combined = data.PilusLayout(fibres, distribution).Span;
+            AssertThat(combined.Length).IsEqual(fibres.Abundance);
+            AssertThat(data.FlagellarLayout(distribution).SequenceEqual(fixedMotors)).IsTrue();
+            AssertThat(data.PilusLayout(fibres).Span.SequenceEqual(alone)).IsTrue();
+
+            foreach (var pose in combined)
+            {
+                // Probe the shaft from collar to pad against the hook and the widening coil sweep.
+                float gap = float.PositiveInfinity;
+                var step = -pose.Basis.Z.Normalized() * (BacterialPilus.EditorReach / 16);
+                foreach (var motor in fixedMotors)
+                {
+                    var axis = -motor.Basis.Z.Normalized();
+                    for (int sample = 0; sample <= 16; ++sample)
+                    {
+                        var point = pose.Origin + sample * step;
+                        float distance = Math.Clamp((point - motor.Origin).Dot(axis), 0,
+                            BacterialFlagellum.MaximumReach);
+                        float radial = point.DistanceTo(motor.Origin + axis * distance);
+                        float width = 0.30f + 0.36f * Math.Clamp((distance - 0.45f) / 0.52f, 0, 1);
+                        gap = Math.Min(gap, radial - width);
+                    }
+                }
+
+                AssertThat(gap).OverrideFailureMessage($"{form} {pili} at {pose.Origin}").IsGreater(0.0f);
+            }
+        }
+    }
+
+    [TestCase]
     public void AbundanceRespectsPairsAndTheDefaultPreservesTheOriginalMotor()
     {
         AssertThat(default(FlagellarDistribution).Abundance).IsEqual(1);

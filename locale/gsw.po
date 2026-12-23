@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 21:56+0100\n"
+"POT-Creation-Date: 2026-12-23 22:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -6232,6 +6232,45 @@ msgstr ""
 #, fuzzy
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr "Ermöglicht d'Verbindig mit andere Zelle. Das isch de erschti Schritt um Multizellzulär z'werde. Wenn dini Zelle Teil vonere Kolonie isch, werde d'Substanze zwüschet de Zelle teilt. Du chasch de Editor nümme betrete, solang du Teil vonere Kolonie bisch, aso muesch du die Kolonie wieder verlah, wenn du gnueg Substanze gsammlet hesch, um dini Zelle z'spalte."
+
+#, fuzzy
+msgid "PILI_ABUNDANCE_HINT"
+msgstr "en Riichtum"
+
+msgid "PILI_BIPOLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_BIPOLAR_HINT"
+msgstr "D'Geissel (Plural: Geissle, au Flagelle) isch es peitscheartiges Bündel vo Proteinfasere, wo sich vode Zellmembran us erstreckt und mit Hilfe vo ATP d'Zelle welleförmig in e Richtig triibe laht. D'Position vom Flagellum bestimmt d'Richtig, idere es Schub für'd Zellbewegig bringt. D'Schubrichtig isch entgege g'setzt zu de Richtig, idere s'Flagellum luegt. Es Flagellum wo links ade Zelle isch git öppe Schub wenn's nach rechts gaht."
+
+msgid "PILI_EQUATORIAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_INCLINATION_HINT"
+msgstr "D'Geissel (Plural: Geissle, au Flagelle) isch es peitscheartiges Bündel vo Proteinfasere, wo sich vode Zellmembran us erstreckt und mit Hilfe vo ATP d'Zelle welleförmig in e Richtig triibe laht. D'Position vom Flagellum bestimmt d'Richtig, idere es Schub für'd Zellbewegig bringt. D'Schubrichtig isch entgege g'setzt zu de Richtig, idere s'Flagellum luegt. Es Flagellum wo links ade Zelle isch git öppe Schub wenn's nach rechts gaht."
+
+msgid "PILI_LATERAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_PERITRICHOUS_HINT"
+msgstr "D'Geissel (Plural: Geissle, au Flagelle) isch es peitscheartiges Bündel vo Proteinfasere, wo sich vode Zellmembran us erstreckt und mit Hilfe vo ATP d'Zelle welleförmig in e Richtig triibe laht. D'Position vom Flagellum bestimmt d'Richtig, idere es Schub für'd Zellbewegig bringt. D'Schubrichtig isch entgege g'setzt zu de Richtig, idere s'Flagellum luegt. Es Flagellum wo links ade Zelle isch git öppe Schub wenn's nach rechts gaht."
+
+msgid "PILI_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_POLAR_HINT"
+msgstr "D'Geissel (Plural: Geissle, au Flagelle) isch es peitscheartiges Bündel vo Proteinfasere, wo sich vode Zellmembran us erstreckt und mit Hilfe vo ATP d'Zelle welleförmig in e Richtig triibe laht. D'Position vom Flagellum bestimmt d'Richtig, idere es Schub für'd Zellbewegig bringt. D'Schubrichtig isch entgege g'setzt zu de Richtig, idere s'Flagellum luegt. Es Flagellum wo links ade Zelle isch git öppe Schub wenn's nach rechts gaht."
+
+msgid "PILI_REAR_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_REAR_POLAR_HINT"
+msgstr "D'Geissel (Plural: Geissle, au Flagelle) isch es peitscheartiges Bündel vo Proteinfasere, wo sich vode Zellmembran us erstreckt und mit Hilfe vo ATP d'Zelle welleförmig in e Richtig triibe laht. D'Position vom Flagellum bestimmt d'Richtig, idere es Schub für'd Zellbewegig bringt. D'Schubrichtig isch entgege g'setzt zu de Richtig, idere s'Flagellum luegt. Es Flagellum wo links ade Zelle isch git öppe Schub wenn's nach rechts gaht."
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

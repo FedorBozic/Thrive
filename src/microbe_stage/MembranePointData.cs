@@ -29,7 +29,8 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
 
     private readonly Lazy<(ArrayMesh Mesh, int SurfaceIndex)> finalEngulfMesh;
 
-    private Dictionary<FlagellarDistribution, Transform3D[]>? flagellarLayouts;
+    private Dictionary<(FlagellarDistribution Layout, bool Front, bool Motor, FlagellarDistribution? Neighbours),
+        Transform3D[]>? appendageLayouts;
 
     private float radius;
 
@@ -204,16 +205,29 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     /// </summary>
     internal ReadOnlySpan<Transform3D> FlagellarLayout(FlagellarDistribution distribution)
     {
-        flagellarLayouts ??= new Dictionary<FlagellarDistribution, Transform3D[]>();
-        if (!flagellarLayouts.TryGetValue(distribution, out var layout))
+        return AppendageLayout(distribution, false, true);
+    }
+
+    internal ReadOnlyMemory<Transform3D> PilusLayout(PilusUpgrades settings, FlagellarDistribution? motors = null)
+    {
+        return AppendageLayout(settings.Layout, settings.Arrangement == PilusArrangement.Polar, false, motors);
+    }
+
+    private Transform3D[] AppendageLayout(FlagellarDistribution distribution, bool front, bool motor,
+        FlagellarDistribution? neighbours = null)
+    {
+        appendageLayouts ??= new();
+        var key = (distribution, front, motor, neighbours);
+        if (!appendageLayouts.TryGetValue(key, out var layout))
         {
             // Slider previews can visit many combinations on one membrane.
-            if (flagellarLayouts.Count >= 32)
-                flagellarLayouts.Clear();
+            if (appendageLayouts.Count >= 32)
+                appendageLayouts.Clear();
 
-            using var generator = new BacterialFlagellarLayout(this);
-            layout = generator.Create(distribution);
-            flagellarLayouts.Add(distribution, layout);
+            var motors = neighbours is { } installed ? FlagellarLayout(installed) : default;
+            using var generator = new BacterialAppendageLayout(this);
+            layout = generator.Create(distribution, front, motor, motors);
+            appendageLayouts.Add(key, layout);
         }
 
         return layout;

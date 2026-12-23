@@ -320,14 +320,10 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
                 var visual = organelle.OrganelleGraphics ?? throw new InvalidOperationException(
                     "Created organelle visual cache should only contain organelles with graphics");
 
-                if (visual is BacterialFlagellum flagellum)
+                if (visual is BacterialAppendage appendage)
                 {
-                    foreach (var motor in flagellum.Motors)
-                        IncludeMesh(motor);
-                }
-                else if (visual is BacterialPilus pilus)
-                {
-                    IncludeMesh(pilus);
+                    foreach (var mesh in appendage.Attachments)
+                        IncludeMesh(mesh);
                 }
                 else
                 {

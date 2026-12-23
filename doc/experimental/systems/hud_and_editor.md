@@ -72,6 +72,16 @@ one action. Closing without applying discards the drafts. Godot 4.8 captures in
 `reports/lab/f2-flagella/` show a lateral parent, a ten-motor dispersed edit and its undo and redo.
 The default editor camera respects manual zoom and pan.
 
+The [bacterial pilus](cellular_biology.md#inherited-bacterial-pili) tree offers front polar,
+rear polar, bipolar, lateral, peritrichous and equatorial arrangements directly. Abundance
+counts the whole cell. Paired patterns step by two. The preview shows the inherited fibre
+profile on the edited body. Spread appears when there is more than one fibre per tuft or
+row. Each arrangement keeps its own draft until the tree closes. Applying the distribution
+and inclination together records one edit at no extra MP cost. The existing injector choice
+hides the distribution controls. When both systems are installed, either upgrade preview
+shows the two together using this generation's edits. Moving flagellar motors also updates
+nearby pilus sites in the preview. The companion system keeps its inherited settings.
+
 **F3.** [Bacterial form transitions](../../../simulation_parameters/microbe_stage/bacterial_forms.json)
 and the `UpgradeRules` of an [organelle definition](../../../simulation_parameters/microbe_stage/organelles.json)
 use reversible edges. List each edge once. Keep every option in the tree, including

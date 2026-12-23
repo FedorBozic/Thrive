@@ -603,7 +603,7 @@ Over 0.90 s the rear tuft travelled 2.59 times as far forward as the unflagellat
 paired tufts 2.38 times as far in reverse and lateral rows 2.23 times as far sideways.
 The belt crossed 90° in 6 frames, compared with 15 for the reference rod.
 
-The [layout](../../../src/microbe_stage/BacterialFlagellarLayout.cs) caches roots and
+The [layout](../../../src/microbe_stage/BacterialAppendageLayout.cs) caches roots and
 directions on the resting 3D membrane. Tube ends supply poles even inside a spiral.
 For other forms the long axis or the cell's forward axis defines the poles. A belt on a
 ring starts its searches within the band. On concave cells the motor tests inclinations
@@ -643,17 +643,57 @@ share one profile. Horizontal transfer carries the donor's profile and descendan
 subject to the usual 1 in 24 chance of a new origin at a clade split.
 
 The [shader](../../../shaders/BacterialPilus.gdshader) shapes one shared mesh per attachment.
-Pili and flagella sample the same membrane displacement at their respective roots. The
-longest tip reaches 3.3 membrane units from the root. These are visual conventions. Placement,
-contact damage and the existing injectisome upgrade are unchanged. Encrustation and possible
-slow movement remain future work. How should polar and dispersed attachments be specified
-independently of the inherited fibre profile?
+Pili and flagella sample the same membrane displacement at their respective roots.
 
 `WaterOpticsTests` covers copies, preview reuse, wireframe mode and attachment on flexible
 cells carrying both pili and flagella. Godot 4.8 captures in `reports/lab/pilus-model/` use
 world seed 101, founder 3 and origins acquired at time 250000000 by recipients 6, 3, 1 and 2
 respectively. The comparisons show spheres in daylight and vent wireframe mode, curved rods
 and rods with the same open-coil flagellum.
+
+**Distribution after `779f76d02`.** A bacterium expresses one pilus system. Its
+[PilusUpgrades](../../../src/microbe_stage/PilusUpgrades.cs) store the arrangement, total
+number of fibres, spread and inclination independently of the shaft profile. New systems
+start with one front pilus. Either pole can carry 1–6 fibres. Bipolar tufts split 2–12
+evenly between the ends. Lateral rows split 4–10 evenly between the sides. Peritrichous
+and equatorial patterns place 4–12 fibres around the body. Spread (0–100%) changes tuft
+width, lateral extent, separation above and below the midplane or coverage of the belt.
+Inclination (−45° to +45°) yields to membrane clearance.
+
+The [surface sampler](../../../src/microbe_stage/BacterialAppendageLayout.cs) uses the
+resting mesh. Dispersed pili sample along the length of rods and follow curved centrelines.
+Each root and axis also position a Jolt contact cylinder. The cylinders divide the mass
+of one system equally. Protein investment and expression count the system once. The
+existing contact damage rule still applies. Auto-Evo still scores a single installed
+system. The existing injector upgrade and nucleated cells retain individual attachments.
+Encrustation and possible slow movement remain open.
+
+Godot 4.8 captures in `reports/lab/pilus-distribution/` hold the bowed profile constant
+(seed 101, recipient 3, time 250000000). Rods (−42, 15, 5) and spheres show front, rear,
+bipolar, lateral, peritrichous and equatorial patterns with 5, 5, 8, 8, 10 and 10 fibres
+respectively at 70% spread. The editor sequence changes four front pili to ten peritrichous
+pili at 65% spread and +20° inclination, then undoes, redoes and reopens the edit.
+
+**Pili alongside flagella.** The longest tip reaches 1.65 membrane units, down from 3.3.
+The default flagellum reaches 4.2 units. Pilus radii span 0.040–0.052 model units, down
+from 0.072–0.096. Narrower collars, shorter bends and rounded ends retain the four
+inherited profiles. Contact cylinders now run from collar to tip, with a 40% smaller
+radius and the same total system mass. These dimensions are visual and gameplay choices.
+
+Flagellar motors keep their sites. For each pilus the sampler checks the hook and rotating
+coil along the shaft. When necessary it searches nearby mesh vertices for a clear site.
+It favours the requested cap or flank and a clear gap in the overhead view. A cell seen
+from another angle can still show one fibre passing in front of another. The layout
+cache distinguishes a missing flagellum from the default single rear motor.
+
+In `reports/lab/pilus-pairs/` the six pilus arrangements above share a cell with 1, 3,
+2, 4, 6 and 6 open-coil flagella respectively (origin `0x8A4BCAB0`, default length,
+70% spread where adjustable). Godot 4.8 renders show rods and spheres in daylight
+and rods in vent wireframe mode. A separate sweep covered all 42 arrangement pairs
+at maximum counts on 20 forms. At 0.35×, 1× and 8× volume the respective spread and
+inclination settings were 0%/+45°, 50%/0° and 100%/−45°. In 2,520 layouts no resting
+pilus axis crossed the membrane, and 17 samples per shaft cleared the motor and coil
+envelope. Bending during motion and projection from every view were outside that sweep.
 
 ### Inherited rhodopsin patches
 

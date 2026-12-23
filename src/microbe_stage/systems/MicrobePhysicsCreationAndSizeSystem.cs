@@ -58,19 +58,21 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                     Vector3 ExtraOffset, Quaternion ExtraRotation)>());
 
     private readonly Lazy<PhysicsShape> eukaryoticPilus;
+    private readonly Lazy<PhysicsShape> bacterialInjector;
 
     /// <summary>
-    ///   Scaled down pilus size for bacteria
+    ///   Share a cylinder per abundance. Divide the system mass across its fibres.
     /// </summary>
-    private readonly Lazy<PhysicsShape> prokaryoticPilus;
+    private readonly Lazy<PhysicsShape>[] bacterialPili;
 
     public MicrobePhysicsCreationAndSizeSystem(World world) : base(world)
     {
         pilusDensity = SimulationParameters.Instance.GetOrganelleType("pilus").Density;
 
-        eukaryoticPilus = new Lazy<PhysicsShape>(() => CreatePilusShape(Constants.PILUS_PHYSICS_SIZE));
-        prokaryoticPilus = new Lazy<PhysicsShape>(() =>
-            CreatePilusShape(Constants.PILUS_PHYSICS_SIZE * Constants.BACTERIA_CELL_SCALE));
+        eukaryoticPilus = new Lazy<PhysicsShape>(() => CreatePilusShape(1, 0));
+        bacterialInjector = new Lazy<PhysicsShape>(() => CreatePilusShape(Constants.BACTERIA_CELL_SCALE, 0));
+        bacterialPili = Enumerable.Range(1, PilusUpgrades.MaximumAbundance).Select(count =>
+            new Lazy<PhysicsShape>(() => CreatePilusShape(Constants.BACTERIA_CELL_SCALE, count))).ToArray();
     }
 
     public sealed override void Dispose()
@@ -446,82 +448,19 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         // Pili are after the microbe shapes, otherwise pilus collision detection can't be done as we just
         // compare the sub-shape index to the number of microbe collisions to determine if something is a pilus.
         // And to detect between the pilus variants, first normal pili are created and only then injectisomes.
-        bool hasInjectisomes = false;
-
-        foreach (var organelle in organelles.Organelles!)
+        for (int pass = 0; pass < 2; ++pass)
         {
-            if (organelle.Definition.HasPilusComponent)
-            {
-                if (organelle.Upgrades.HasInjectisomeUpgrade())
-                {
-                    hasInjectisomes = true;
-                    continue;
-                }
+            bool injectors = pass == 1;
+            AddPilusShapes(entity, ref cellProperties, organelles.Organelles!, injectors, ref extraData,
+                combinedData, Vector3.Zero, Quaternion.Identity, filamentPili, colonyLinks);
 
-                colonyLinks?.AddPilus(entity);
-                combinedData.Add(CreatePilusShape(ref extraData, ref cellProperties, organelle, Vector3.Zero,
-                    Quaternion.Identity, filamentPili));
-            }
-        }
+            if (memberOrganelles == null)
+                continue;
 
-        // Colony member pili
-        if (memberOrganelles != null)
-        {
             foreach (var entry in memberOrganelles)
             {
-                var memberEntity = entry.Entity;
-                ref var memberCellProperties = ref memberEntity.Get<CellProperties>();
-
-                foreach (var organelle in entry.Organelles)
-                {
-                    if (organelle.Definition.HasPilusComponent)
-                    {
-                        if (organelle.Upgrades.HasInjectisomeUpgrade())
-                        {
-                            hasInjectisomes = true;
-                            continue;
-                        }
-
-                        colonyLinks?.AddPilus(memberEntity);
-                        combinedData.Add(CreatePilusShape(ref extraData, ref memberCellProperties, organelle,
-                            entry.ExtraOffset, entry.ExtraRotation));
-                    }
-                }
-            }
-        }
-
-        if (hasInjectisomes)
-        {
-            foreach (var organelle in organelles.Organelles)
-            {
-                if (organelle.Definition.HasPilusComponent && organelle.Upgrades.HasInjectisomeUpgrade())
-                {
-                    colonyLinks?.AddPilus(entity);
-                    combinedData.Add(CreatePilusShape(ref extraData, ref cellProperties, organelle, Vector3.Zero,
-                        Quaternion.Identity, filamentPili));
-                    ++extraData.PilusInjectisomeCount;
-                }
-            }
-
-            // Colony member injectisomes
-            if (memberOrganelles != null)
-            {
-                foreach (var entry in memberOrganelles)
-                {
-                    var memberEntity = entry.Entity;
-                    ref var memberCellProperties = ref memberEntity.Get<CellProperties>();
-
-                    foreach (var organelle in entry.Organelles)
-                    {
-                        if (organelle.Definition.HasPilusComponent && organelle.Upgrades.HasInjectisomeUpgrade())
-                        {
-                            colonyLinks?.AddPilus(memberEntity);
-                            combinedData.Add(CreatePilusShape(ref extraData, ref memberCellProperties, organelle,
-                                entry.ExtraOffset, entry.ExtraRotation));
-                            ++extraData.PilusInjectisomeCount;
-                        }
-                    }
-                }
+                AddPilusShapes(entry.Entity, ref entry.Entity.Get<CellProperties>(), entry.Organelles, injectors,
+                    ref extraData, combinedData, entry.ExtraOffset, entry.ExtraRotation, null, colonyLinks);
             }
         }
 
@@ -546,23 +485,60 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
         return combinedShape;
     }
 
-    private (PhysicsShape Shape, Vector3 Position, Quaternion Rotation) CreatePilusShape(
-        ref MicrobePhysicsExtraData extraData, ref CellProperties cellProperties,
-        PlacedOrganelle placedOrganelle, Vector3 extraOffset, Quaternion extraRotation,
-        List<FilamentPhysics.Pilus>? filamentPili = null)
+    private void AddPilusShapes(in Entity owner, ref CellProperties cell, OrganelleLayout<PlacedOrganelle> organelles,
+        bool injectors, ref MicrobePhysicsExtraData extraData,
+        List<(PhysicsShape Shape, Vector3 Position, Quaternion Rotation)> combinedData,
+        Vector3 offset, Quaternion rotation, List<FilamentPhysics.Pilus>? filamentPili,
+        FilamentPhysics.ColonyLayout? colonyLinks)
     {
-        var externalPosition = cellProperties.CalculateExternalOrganellePosition(placedOrganelle.Position,
-            placedOrganelle.Orientation, out var rotation);
+        foreach (var organelle in organelles)
+        {
+            if (!organelle.Definition.HasPilusComponent || organelle.Upgrades.HasInjectisomeUpgrade() != injectors)
+                continue;
 
+            if (organelle.OrganelleGraphics is BacterialPilus pili)
+            {
+                // The main-thread visuals system has already sampled this membrane. Never recompute
+                // the layout here or read the current bent poses from the scene tree.
+                var poses = pili.RestPoses.Span;
+                foreach (ref readonly var pose in poses)
+                {
+                    colonyLinks?.AddPilus(owner);
+                    var orientation = pose.Basis.Orthonormalized().GetRotationQuaternion();
+                    combinedData.Add(CreatePilusShape(ref extraData, ref cell, organelle, pose.Origin,
+                        orientation, poses.Length, offset, rotation, filamentPili));
+                }
+            }
+            else
+            {
+                // Nucleated cells and the existing injector still use individual hex positions.
+                var anchor = cell.CalculateExternalOrganellePosition(organelle.Position, organelle.Orientation,
+                    out var orientation);
+                colonyLinks?.AddPilus(owner);
+                combinedData.Add(CreatePilusShape(ref extraData, ref cell, organelle, anchor, orientation, 0,
+                    offset, rotation, filamentPili));
+                if (injectors)
+                    ++extraData.PilusInjectisomeCount;
+            }
+        }
+    }
+
+    private (PhysicsShape Shape, Vector3 Position, Quaternion Rotation) CreatePilusShape(
+        ref MicrobePhysicsExtraData extraData, ref CellProperties cellProperties, PlacedOrganelle placedOrganelle,
+        Vector3 externalPosition, Quaternion rotation, int count, Vector3 extraOffset, Quaternion extraRotation,
+        List<FilamentPhysics.Pilus>? filamentPili)
+    {
         var physicsScale = cellProperties.IsBacteria ? Constants.BACTERIA_CELL_SCALE : 1.0f;
 
         var (position, orientation) =
-            placedOrganelle.CalculatePhysicsExternalTransform(externalPosition, rotation, physicsScale);
+            placedOrganelle.CalculatePhysicsExternalTransform(externalPosition, rotation, physicsScale,
+                count > 0 ? BacterialPilus.EditorReach * 0.5f : 1);
 
         PhysicsShape shape;
         if (cellProperties.AppearanceSample == 0)
         {
-            shape = cellProperties.IsBacteria ? prokaryoticPilus.Value : eukaryoticPilus.Value;
+            shape = count > 0 ? bacterialPili[count - 1].Value :
+                cellProperties.IsBacteria ? bacterialInjector.Value : eukaryoticPilus.Value;
         }
         else
         {
@@ -575,9 +551,7 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
             float widthScale = relative.X * relative.Z / lengthScale;
             position *= relative;
             orientation = new Quaternion(axis.Normalized(), scaledAxis.Normalized()) * orientation;
-            float size = Constants.PILUS_PHYSICS_SIZE * physicsScale;
-            shape = PhysicsShape.CreateCylinder(size * 0.5f * lengthScale, size / 9 * widthScale,
-                pilusDensity / (lengthScale * widthScale * widthScale));
+            shape = CreatePilusShape(physicsScale, count, lengthScale, widthScale);
         }
 
         filamentPili?.Add(new FilamentPhysics.Pilus(shape, externalPosition, position, orientation));
@@ -606,12 +580,19 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
                 totalSpecializationBonus, isBacteria: cellProperties.IsBacteria, morphology: cellProperties.Morphology);
     }
 
-    private PhysicsShape CreatePilusShape(float size)
+    private PhysicsShape CreatePilusShape(float scale, int fibres, float lengthScale = 1, float widthScale = 1)
     {
-        var radius = size / 9.0f;
+        // Zero fibres denotes the legacy injector or nucleated model. The shorter bacterial
+        // cylinder spans the collar to the pad. Preserve the original mass of the whole system.
+        float size = Constants.PILUS_PHYSICS_SIZE * scale;
+        if (fibres > 0)
+        {
+            lengthScale *= BacterialPilus.EditorReach / Constants.PILUS_PHYSICS_SIZE;
+            widthScale *= 0.6f;
+        }
 
-        // Jolt physics also doesn't support cones so, cylinder is now the permanent pilus shape
-        return PhysicsShape.CreateCylinder(size * 0.5f, radius, pilusDensity);
+        float density = pilusDensity / (Math.Max(1, fibres) * lengthScale * widthScale * widthScale);
+        return PhysicsShape.CreateCylinder(size * 0.5f * lengthScale, size / 9 * widthScale, density);
     }
 
     private void UpdateNonPhysicsSizeData(in Entity entity, MembranePointData data, ref CellProperties cellProperties)

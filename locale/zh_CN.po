@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 21:56+0100\n"
+"POT-Creation-Date: 2026-12-23 22:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -6305,6 +6305,45 @@ msgstr ""
 #, fuzzy
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr "许多生物都分泌胶水状的多糖类化合物，而黏液就是其中的一种。许多物种将黏液用于移动，而特定种类的细菌将这些物质以高压发射出去。这些黏液喷嘴如同火箭引擎一般以难以置信的速度推动细胞前进。黏液也可以用来阻挡捕食者，将它们困在一种只有拥有这些喷嘴的生物才能自由移动的物质中。"
+
+#, fuzzy
+msgid "PILI_ABUNDANCE_HINT"
+msgstr "很多"
+
+msgid "PILI_BIPOLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_BIPOLAR_HINT"
+msgstr "鞭毛是一种从细胞膜延伸出的鞭状蛋白质纤维束，使用 [thrive:compound type=\"atp\"][/thrive:compound] 摆动并朝特定方向推动细胞。鞭毛的位置决定了它为细胞移动提供推力的方向。推力方向与鞭毛指向相反，例如放置在细胞左侧的鞭毛会在细胞向右移动时提供推力。"
+
+msgid "PILI_EQUATORIAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_INCLINATION_HINT"
+msgstr "鞭毛是一种从细胞膜延伸出的鞭状蛋白质纤维束，使用 [thrive:compound type=\"atp\"][/thrive:compound] 摆动并朝特定方向推动细胞。鞭毛的位置决定了它为细胞移动提供推力的方向。推力方向与鞭毛指向相反，例如放置在细胞左侧的鞭毛会在细胞向右移动时提供推力。"
+
+msgid "PILI_LATERAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_PERITRICHOUS_HINT"
+msgstr "鞭毛是一种从细胞膜延伸出的鞭状蛋白质纤维束，使用 [thrive:compound type=\"atp\"][/thrive:compound] 摆动并朝特定方向推动细胞。鞭毛的位置决定了它为细胞移动提供推力的方向。推力方向与鞭毛指向相反，例如放置在细胞左侧的鞭毛会在细胞向右移动时提供推力。"
+
+msgid "PILI_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_POLAR_HINT"
+msgstr "鞭毛是一种从细胞膜延伸出的鞭状蛋白质纤维束，使用 [thrive:compound type=\"atp\"][/thrive:compound] 摆动并朝特定方向推动细胞。鞭毛的位置决定了它为细胞移动提供推力的方向。推力方向与鞭毛指向相反，例如放置在细胞左侧的鞭毛会在细胞向右移动时提供推力。"
+
+msgid "PILI_REAR_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_REAR_POLAR_HINT"
+msgstr "鞭毛是一种从细胞膜延伸出的鞭状蛋白质纤维束，使用 [thrive:compound type=\"atp\"][/thrive:compound] 摆动并朝特定方向推动细胞。鞭毛的位置决定了它为细胞移动提供推力的方向。推力方向与鞭毛指向相反，例如放置在细胞左侧的鞭毛会在细胞向右移动时提供推力。"
 
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "固定此页面，以免在切换至其他页面时被删除"

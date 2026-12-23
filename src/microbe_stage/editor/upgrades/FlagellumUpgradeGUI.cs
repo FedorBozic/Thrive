@@ -63,13 +63,9 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
 
         // Use this generation's edited body with a private material. The installed system stays untouched.
         surface = MembraneComputationHelpers.GetOrComputeMembraneShape([], parent.MembraneType, true, geometry.Shape);
-        var viewport = GetNode<SubViewport>("Preview/Viewport");
-        viewport.Msaa3D = Settings.Instance.MSAAResolution;
-        viewport.GetNode<MeshInstance3D>("Body").Mesh = surface.GeneratedMesh;
         preview = scene.LoadedScene.Instantiate<BacterialFlagellum>();
         preview.Configure(organelle.VisualOrigin, organelle.Upgrades);
-        viewport.AddChild(preview);
-        viewport.GetParent<Control>().Show();
+        GetNode<AppendagePreview>("Preview").Display(surface, preview);
         GetNode<Control>("Description").Hide();
         inclination.Show();
         GetNode<Label>("Controls/InclinationTitle").Show();
@@ -187,7 +183,6 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
         GetNode<Label>("Controls/Count").Text = draft.Abundance.ToString();
         GetNode<Label>("Controls/Width").Text = $"{draft.Spread}%";
         GetNode<Label>("Controls/Angle").Text = $"{draft.Inclination:+0;-0;0}°";
-        preview!.Arrange(surface!, draft);
         FitPreview();
     }
 
@@ -215,14 +210,6 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
             Localization.Translate("FLAGELLA_POWER_PREVIEW").FormatSafe(drive.Steering * 100,
                 drive.RunCost * energyCostMultiplier, drive.TurnCost * energyCostMultiplier);
 
-        // A slightly oblique view makes positive and negative elevations distinguishable.
-        var camera = GetNode<Camera3D>("Preview/Viewport/Camera");
-        var view = new Transform3D(camera.Basis.Inverse(), Vector3.Zero);
-        var bounds = view * surface!.GeneratedMesh.GetAabb();
-        foreach (var motor in preview!.Motors)
-            bounds = bounds.Merge(view * motor.Transform * motor.CustomAabb);
-
-        camera.Position = camera.Basis * (bounds.GetCenter() + Vector3.Back * 40);
-        camera.Size = 1.1f * Math.Max(bounds.Size.Y, bounds.Size.X / 1.75f);
+        GetNode<AppendagePreview>("Preview").UpdateMotors(surface!, preview!, drafts[selected]);
     }
 }

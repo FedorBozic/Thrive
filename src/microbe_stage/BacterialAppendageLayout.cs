@@ -2,10 +2,10 @@
 using Godot;
 
 /// <summary>
-///   Computes motor poses once per resting membrane and pattern. Work in cell-local 3D, before
+///   Computes attachment poses once per resting membrane and pattern. Work in cell-local 3D, before
 ///   individual scaling and filament motion. A concave cell's origin may be in open water.
 /// </summary>
-internal sealed class BacterialFlagellarLayout : IDisposable
+internal sealed class BacterialAppendageLayout : IDisposable
 {
     private readonly MorphologySettings shape;
     private readonly Vector3[] vertices;
@@ -18,7 +18,7 @@ internal sealed class BacterialFlagellarLayout : IDisposable
     private float spread;
     private float inclination;
 
-    public BacterialFlagellarLayout(MembranePointData membrane)
+    public BacterialAppendageLayout(MembranePointData membrane)
     {
         shape = membrane.Morphology;
         surface = membrane.GeneratedMesh.GenerateTriangleMesh();
@@ -35,7 +35,8 @@ internal sealed class BacterialFlagellarLayout : IDisposable
         surface.Dispose();
     }
 
-    public Transform3D[] Create(FlagellarDistribution distribution)
+    public Transform3D[] Create(FlagellarDistribution distribution, bool frontPole, bool staggerMotors,
+        ReadOnlySpan<Transform3D> motors)
     {
         var arrangement = distribution.Arrangement;
         spread = distribution.Spread * 0.01f;
@@ -48,7 +49,7 @@ internal sealed class BacterialFlagellarLayout : IDisposable
                 break;
             case FlagellarArrangement.Equatorial:
             case FlagellarArrangement.Peritrichous:
-                AddBelt(poses, arrangement == FlagellarArrangement.Peritrichous);
+                AddBelt(poses, arrangement == FlagellarArrangement.Peritrichous, !staggerMotors);
                 break;
             default:
             {
@@ -56,7 +57,7 @@ internal sealed class BacterialFlagellarLayout : IDisposable
                     FlagellarArrangement.Amphilophotrichous ? 2 : 1;
                 int size = poses.Length / poles;
                 for (int i = 0; i < poles; ++i)
-                    AddPole(poses.AsSpan(i * size, size), i == 0);
+                    AddPole(poses.AsSpan(i * size, size), i == 0 && !frontPole);
 
                 break;
             }
@@ -70,9 +71,15 @@ internal sealed class BacterialFlagellarLayout : IDisposable
             if (Crowded(poses[i].Origin, occupied))
                 poses[i] = Separate(poses[i], occupied);
 
-            // Rotate the local cross section to stagger motor phases while sharing one material.
-            poses[i].Basis = poses[i].Basis.Rotated(-poses[i].Basis.Z, i * 2.4f).Scaled(
-                Vector3.One * Constants.DEFAULT_HEX_SIZE);
+            if (!motors.IsEmpty)
+                poses[i] = MovePastMotors(poses[i], occupied, motors);
+
+            // Stagger rotating motors. A pilus keeps its inherited bend in the local tangent plane.
+            var basis = poses[i].Basis;
+            if (staggerMotors)
+                basis = basis.Rotated(-basis.Z, i * 2.4f);
+
+            poses[i].Basis = basis.Scaled(Vector3.One * Constants.DEFAULT_HEX_SIZE);
         }
 
         return poses;
@@ -92,6 +99,80 @@ internal sealed class BacterialFlagellarLayout : IDisposable
         }
 
         return false;
+    }
+
+    // Reserve the rotating coil's entire sweep, independent of its instantaneous phase or
+    // clade. A hook is narrower close to the root. Leave room for the pilus collar and bend.
+    private static float MotorPenalty(Transform3D pose, ReadOnlySpan<Transform3D> motors)
+    {
+        float penalty = 0;
+        var step = -pose.Basis.Z * (BacterialPilus.EditorReach / 6);
+        foreach (ref readonly var motor in motors)
+        {
+            var axis = -motor.Basis.Z / Constants.DEFAULT_HEX_SIZE;
+            var flat = new Vector2(axis.X, axis.Z);
+            float inverse = 1 / Math.Max(0.0001f, flat.LengthSquared());
+            var point = pose.Origin - motor.Origin;
+            for (int i = 0; i <= 6; ++i, point += step)
+            {
+                float along = Math.Clamp(point.Dot(axis), 0, BacterialFlagellum.MaximumReach);
+                float clearance = 0.38f + 0.38f * Math.Clamp((along - 0.42f) / 0.5f, 0, 1);
+                if (point.DistanceSquaredTo(axis * along) < clearance * clearance)
+                    return float.PositiveInfinity;
+
+                // In the overhead camera, a fibre directly above a motor can look like part
+                // of its shaft. Prefer a visible gap when the shape has room for one.
+                if (i % 3 != 0)
+                    continue;
+
+                var offset = new Vector2(point.X, point.Z);
+                var length = Math.Clamp(offset.Dot(flat) * inverse, 0, BacterialFlagellum.MaximumReach);
+                float gap = offset.DistanceSquaredTo(flat * length);
+                penalty = Math.Max(penalty, 2 * (0.18f + 0.04f * i - gap));
+            }
+        }
+
+        return penalty;
+    }
+
+    private Transform3D MovePastMotors(Transform3D original, ReadOnlySpan<Transform3D> occupied,
+        ReadOnlySpan<Transform3D> motors)
+    {
+        // Preserve the motor positions used for propulsion. Pick the nearest clear patch
+        // of actual membrane, favouring normals on the same cap or flank as the requested site.
+        var chosen = original;
+        float best = MotorPenalty(original, motors);
+        if (best == 0)
+            return original;
+
+        for (int i = 0; i < vertices.Length; ++i)
+        {
+            float score = vertices[i].DistanceSquaredTo(original.Origin) +
+                0.5f * (1 + original.Basis.Z.Dot(normals[i]));
+            if (score >= best || Crowded(vertices[i], occupied))
+                continue;
+
+            // Avoid stacking several displaced collars along the same edge.
+            foreach (ref readonly var other in occupied)
+            {
+                var offset = other.Origin - vertices[i];
+                score += 2 * Math.Max(0, 0.14f - offset.LengthSquared());
+                score += Math.Max(0, 0.12f - offset.X * offset.X - offset.Z * offset.Z);
+            }
+
+            if (score >= best)
+                continue;
+
+            var candidate = Pose(new Site(vertices[i], normals[i]), normals[i]);
+            score += MotorPenalty(candidate, motors);
+            if (score >= best)
+                continue;
+
+            best = score;
+            chosen = candidate;
+        }
+
+        return chosen;
     }
 
     private Transform3D Separate(Transform3D pose, ReadOnlySpan<Transform3D> occupied)
@@ -186,7 +267,7 @@ internal sealed class BacterialFlagellarLayout : IDisposable
         }
     }
 
-    private void AddBelt(Transform3D[] poses, bool dispersed)
+    private void AddBelt(Transform3D[] poses, bool dispersed, bool pili)
     {
         for (int i = 0; i < poses.Length; ++i)
         {
@@ -198,12 +279,29 @@ internal sealed class BacterialFlagellarLayout : IDisposable
 
             var horizontal = axis.Rotated(Vector3.Up, angle);
             float latitude = dispersed ? (i % 2 == 0 ? 0.68f : -0.48f) * (0.25f + 1.5f * spread) : 0;
-            var direction = (horizontal + Vector3.Up * latitude).Normalized();
 
             // Stagger the two rows on a loop relative to the tube, never across the central aperture.
             var centre = shape.IsRing ?
                 horizontal * (BacterialShell.For(shape).RingRadius * shape.HalfWidth) : Vector3.Zero;
-            var site = Intersect(centre, direction, true) ?? Extreme(direction);
+
+            // Rays from the centre of a long rod all leave near its waist. Sample dispersed
+            // pili along the whole capsule, following the centreline on curved bodies.
+            bool localSection = pili && dispersed && shape.IsTube;
+            if (localSection)
+            {
+                var section = BacterialTube.For(shape).FlagellarSection(0.5f + 0.48f * MathF.Cos(angle),
+                    shape.HalfWidth);
+                centre = section.Centre;
+                var tangent = Vector3.Up.Cross(section.Side);
+                horizontal = tangent.Rotated(Vector3.Up, angle);
+            }
+            else if (pili && dispersed && shape.IsRod)
+            {
+                centre = axis * (MathF.Cos(angle) * (shape.HalfLength - shape.HalfWidth));
+            }
+
+            var direction = (horizontal + Vector3.Up * latitude).Normalized();
+            var site = Intersect(centre, direction, !localSection) ?? Extreme(direction);
             poses[i] = Pose(site, direction);
         }
     }

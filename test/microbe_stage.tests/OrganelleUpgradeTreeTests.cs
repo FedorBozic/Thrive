@@ -63,6 +63,105 @@ public class OrganelleUpgradeTreeTests
     }
 
     [TestCase]
+    public void PilusDistributionKeepsDraftsAndCommitsOneSystem()
+    {
+        const string Path = "Inspector/Body/Scroll/Content/Settings/PilusUpgradeGUI";
+        using var session = new Session();
+        var definition = SimulationParameters.Instance.GetOrganelleType("pilus");
+        var system = new OrganelleTemplate(definition, default, 0)
+        {
+            BacterialGeometry = new BacterialGeometry(default(MorphologySettings).ChangeForm(BacterialForm.Rod)),
+            VisualOrigin = 0x1234567B,
+        };
+
+        session.Open(system);
+        var controls = session.Tree.GetNode<PilusUpgradeGUI>(Path);
+        var model = controls.GetNode<BacterialPilus>("Preview/Viewport/BacterialPilus");
+        AssertThat(session.Choice("Polar").Selected).IsTrue();
+        AssertThat(session.Apply.Disabled).IsTrue();
+        AssertThat(model.Attachments.Count).IsEqual(1);
+        var abundance = controls.GetNode<Slider>("Controls/Abundance");
+        var spread = controls.GetNode<Slider>("Controls/Spread");
+        AssertThat(spread.Visible).IsFalse();
+        abundance.Value = 5;
+        AssertThat(model.Attachments.Count).IsEqual(5);
+        AssertThat(spread.Visible).IsTrue();
+        session.Select("Bipolar");
+        AssertThat(abundance.Step).IsEqual(2.0);
+        abundance.Value = 8;
+        session.Select("Polar");
+        AssertThat(abundance.Value).IsEqual(5.0);
+        session.Select("Peritrichous");
+        AssertThat(abundance.Step).IsEqual(1.0);
+        abundance.Value = 11;
+        var previous = model.Attachments[0].Position;
+        spread.Value = 95;
+        AssertThat(model.Attachments[0].Position).IsNotEqual(previous);
+        AssertThat(system.Upgrades == null).IsTrue();
+        session.Close();
+        AssertThat(system.Upgrades == null).IsTrue();
+        AssertThat(session.Component.Edits).IsEqual(0);
+
+        session.Open(system);
+        session.Select("Peritrichous");
+        controls = session.Tree.GetNode<PilusUpgradeGUI>(Path);
+        controls.GetNode<Slider>("Controls/Abundance").Value = 9;
+        controls.GetNode<Slider>("Controls/Spread").Value = 80;
+        controls.GetNode<Slider>("Controls/Inclination").Value = -15;
+        session.Select("injectisome");
+        AssertThat(controls.Visible).IsFalse();
+        session.Select("Peritrichous");
+        AssertThat(controls.Visible).IsTrue();
+        session.Confirm();
+        var installed = new PilusUpgrades(PilusArrangement.Peritrichous, 9, 80, -15);
+        AssertThat(PilusUpgrades.From(system.Upgrades) == installed).IsTrue();
+        AssertThat(session.Component.Edits).IsEqual(1);
+        AssertThat(system.VisualOrigin).IsEqual(0x1234567BU);
+        session.Open(system);
+        AssertThat(session.Choice("Peritrichous").Selected).IsTrue();
+        AssertThat(session.Tree.GetNode<Slider>(Path + "/Controls/Abundance").Value).IsEqual(9.0);
+        AssertThat(session.Apply.Disabled).IsTrue();
+        session.Close();
+    }
+
+    [TestCase]
+    public void BothAppendagePreviewsUseTheEditedCellAndLeaveTheOtherSystemIntact()
+    {
+        const string Path = "Inspector/Body/Scroll/Content/Settings/";
+        using var session = new Session();
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1, "pair", "single", "cytoplasm", "pilus",
+            "flagellum");
+        var systems = species.Organelles;
+        session.Owner.Systems = systems;
+        session.Owner.FreeBuild = true;
+        systems[1].ModifiableUpgrades = new OrganelleUpgrades
+        {
+            CustomUpgradeData = new PilusUpgrades(PilusArrangement.RearPolar, 1),
+        };
+
+        session.Open(systems[1]);
+        var viewport = session.Tree.GetNode<SubViewport>(Path + "PilusUpgradeGUI/Preview/Viewport");
+        var pili = viewport.GetNode<BacterialPilus>("BacterialPilus");
+        var flagellum = viewport.GetNode<BacterialFlagellum>("BacterialFlagellum");
+        var shared = pili.Attachments[0].Position;
+        AssertThat(shared.DistanceTo(flagellum.Motors[0].Position)).IsGreater(0.3f);
+        session.Close();
+
+        session.Open(systems[2]);
+        viewport = session.Tree.GetNode<SubViewport>(Path + "FlagellumUpgradeGUI/Preview/Viewport");
+        pili = viewport.GetNode<BacterialPilus>("BacterialPilus");
+        flagellum = viewport.GetNode<BacterialFlagellum>("BacterialFlagellum");
+        AssertThat(pili.Attachments[0].Position.IsEqualApprox(shared)).IsTrue();
+        session.Select("Lophotrichous");
+        AssertThat(flagellum.Motors.Count).IsEqual(3);
+        foreach (var motor in flagellum.Motors)
+            AssertThat(pili.Attachments[0].Position.DistanceTo(motor.Position)).IsGreater(0.3f);
+
+        session.Close();
+        AssertThat(session.Component.Edits).IsEqual(0);
+    }
+
+    [TestCase]
     public void BacterialFlagellumLengthPreviewsWithoutChangingTheInstalledCopy()
     {
         const string Path = "Inspector/Body/Scroll/Content/Settings/FlagellumUpgradeGUI";
@@ -306,6 +405,7 @@ public class OrganelleUpgradeTreeTests
 
     public class EditorProxy : DispatchProxy
     {
+        public OrganelleLayout<OrganelleTemplate>? Systems { get; set; }
         public bool FreeBuild { get; set; }
         public WorldAndPlayerDataSource? Source { get; set; }
         public bool Affordable { get; set; } = true;
@@ -316,6 +416,8 @@ public class OrganelleUpgradeTreeTests
         {
             switch (targetMethod!.Name)
             {
+                case "get_EditedCellOrganelles":
+                    return Systems;
                 case "get_FreeBuilding":
                     return FreeBuild;
                 case "get_UnlocksDataSource":

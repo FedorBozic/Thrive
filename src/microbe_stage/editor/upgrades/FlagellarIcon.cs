@@ -6,15 +6,22 @@ using Godot;
 /// </summary>
 internal static class FlagellarIcon
 {
-    public static UpgradeIconButton.DrawIcon For(FlagellarArrangement pattern)
+    public static UpgradeIconButton.DrawIcon ForPili(PilusArrangement arrangement)
+    {
+        var settings = new PilusUpgrades(arrangement, arrangement == PilusArrangement.Polar ? 3 : 0);
+        return For(settings.Layout.Arrangement, true, arrangement == PilusArrangement.Polar);
+    }
+
+    public static UpgradeIconButton.DrawIcon For(FlagellarArrangement pattern, bool pili = false, bool front = false)
     {
         return (canvas, centre, radius, colour) =>
         {
             bool singlePole = pattern is FlagellarArrangement.Monotrichous or FlagellarArrangement.Lophotrichous;
             bool rows = pattern is FlagellarArrangement.Lateral or FlagellarArrangement.Peritrichous;
-            var origin = singlePole ? centre - Vector2.Right * radius * 0.31f : centre;
+            var along = front ? Vector2.Left : Vector2.Right;
+            var origin = singlePole ? centre - along * radius * 0.31f : centre;
             float scale = singlePole || rows ? 1.3f : 1;
-            var end = Vector2.Right * (radius * scale * 0.23f);
+            var end = along * (radius * scale * 0.23f);
             float width = radius * scale * 0.25f;
             float stroke = Math.Max(1.25f, radius * 0.06f);
 
@@ -64,7 +71,15 @@ internal static class FlagellarIcon
 
             void Tail(Vector2 anchor, int degrees, float length)
             {
-                var axis = Vector2.Right.Rotated(float.DegreesToRadians(degrees));
+                var axis = along.Rotated(float.DegreesToRadians(degrees));
+                if (pili)
+                {
+                    var tip = anchor + axis * (length * radius);
+                    canvas.DrawLine(anchor, tip, colour, stroke, true);
+                    canvas.DrawCircle(tip, stroke, colour, true, -1, true);
+                    return;
+                }
+
                 var points = new Vector2[19];
                 for (int i = 0; i < points.Length; ++i)
                 {

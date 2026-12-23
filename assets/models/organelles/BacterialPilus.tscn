@@ -18,9 +18,12 @@ rings = 75
 cap_top = false
 cap_bottom = false
 
-[node name="BacterialPilus" type="MeshInstance3D"]
+[node name="BacterialPilus" type="Node3D" node_paths=PackedStringArray("prototype")]
+script = ExtResource("3")
+prototype = NodePath("Fibre")
+
+[node name="Fibre" type="MeshInstance3D" parent="."]
 material_override = SubResource("Material")
 cast_shadow = 0
-custom_aabb = AABB(-0.85, -0.4, -4.6, 1.7, 0.8, 5)
+custom_aabb = AABB(-0.75, -0.35, -2.35, 1.5, 0.7, 2.65)
 mesh = SubResource("Fibre")
-script = ExtResource("3")

@@ -145,8 +145,8 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
         // Apply scales
         while (organellesNeedingScaleUpdate.TryPop(out var organelle))
         {
-            // The flagellar system stays in membrane coordinates throughout growth.
-            if (organelle.OrganelleGraphics == null || organelle.OrganelleGraphics is BacterialFlagellum)
+            // The appendage system stays in membrane coordinates throughout growth.
+            if (organelle.OrganelleGraphics is null or BacterialAppendage)
                 continue;
 
             // The parent node of the organelle graphics is what needs to be scaled

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 21:56+0100\n"
+"POT-Creation-Date: 2026-12-23 22:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Finnish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fi/>\n"
@@ -6849,6 +6849,41 @@ msgstr ""
 #, fuzzy
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr "Solun täyttävä limainen aines. Solulima on sekoite ioneita, proteiineja ja muita ainesosia veteen liuotettuna ja täyttää solun sisäpuolen. Yksi sen tarkoituksista on suorittaa glykolyysi, eli glukoosin muuntaminen ATP-energianlähteeksi. Alkeelliset soluilla, joilla ei ole kehittyneempiä aineenvaihduntaan keskittyneitä soluelimiä, solulima on keskeinen energian tuotannon lähde. Solulima myös varastoi molekyylejä, eli esimerkiksi kerättäviä yhdisteitä ja kasvattaa solun kokoa."
+
+#, fuzzy
+msgid "PILI_ABUNDANCE_HINT"
+msgstr "yltäkylläisyys"
+
+msgid "PILI_BIPOLAR"
+msgstr ""
+
+msgid "PILI_BIPOLAR_HINT"
+msgstr ""
+
+msgid "PILI_EQUATORIAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_INCLINATION_HINT"
+msgstr "Käyttää [thrive:compound type=\"atp\"]ATP:ta[/thrive:compound] lisätäkseen solun liikkumisnopeutta."
+
+msgid "PILI_LATERAL_HINT"
+msgstr ""
+
+msgid "PILI_PERITRICHOUS_HINT"
+msgstr ""
+
+msgid "PILI_POLAR"
+msgstr ""
+
+msgid "PILI_POLAR_HINT"
+msgstr ""
+
+msgid "PILI_REAR_POLAR"
+msgstr ""
+
+msgid "PILI_REAR_POLAR_HINT"
+msgstr ""
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

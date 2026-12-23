@@ -23,7 +23,8 @@
       "ScenePath": "res://assets/models/organelles/Pilus.tscn"
     },
     "BacterialGraphics": {
-      "ScenePath": "res://assets/models/organelles/BacterialPilus.tscn"
+      "ScenePath": "res://assets/models/organelles/BacterialPilus.tscn",
+      "ModelPath": "Fibre"
     },
     "PositionedExternally": true,
     "Name": "ORGANELLE_PILUS",
@@ -45,6 +46,7 @@
     ],
     "EditorButtonGroup": "External",
     "EditorButtonOrder": 2,
+    "UpgradeGUI": "res://src/microbe_stage/editor/upgrades/PilusUpgradeGUI.tscn",
     "AvailableUpgrades": {
       "none": {
         "IsDefault": true,

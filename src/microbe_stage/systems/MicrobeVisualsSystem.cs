@@ -753,9 +753,10 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                     MarkFlowObstacle(center * layoutScale, scale * FlowMapSize);
                 }
             }
-            else if (cellProperties.IsBacteria && placedOrganelle.Definition.HasMovementComponent)
+            else if (cellProperties.IsBacteria && placedOrganelle.Definition.UsesBacterialLayout(
+                         placedOrganelle.Upgrades))
             {
-                // Each motor gets its own attachment in membrane space.
+                // Each shaft gets its own attachment in membrane space.
                 transform = Transform3D.Identity;
             }
             else
@@ -801,26 +802,16 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             if (graphics == null)
                 throw new Exception("Organelle graphics should not get reset to null");
 
-            if (graphics is BacterialFlagellum flagellum)
+            if (graphics is BacterialAppendage appendage)
             {
                 uint origin = templates == null ? 0 :
                     OrganelleTemplate.FindVisualOrigin(templates, placedOrganelle.Definition);
-                flagellum.Configure(origin, placedOrganelle.Upgrades);
-                var setting = placedOrganelle.Upgrades?.CustomUpgradeData as FlagellumUpgrades;
-                flagellum.Arrange(membrane.MembraneData, setting?.Distribution ?? default, membrane);
+                appendage.Apply(membrane.MembraneData, origin, placedOrganelle.Upgrades,
+                    organelleContainer.Organelles!.Organelles, membrane);
             }
             else
             {
-                var pilus = graphics as BacterialPilus;
-                if (pilus != null)
-                {
-                    pilus.Configure(templates == null ? 0 :
-                        OrganelleTemplate.FindVisualOrigin(templates, placedOrganelle.Definition));
-                    membrane.RegisterAppendageMaterial((ShaderMaterial)pilus.MaterialOverride);
-                }
-
-                membrane.RegisterFilamentAttachment(wrapper, transform, placedOrganelle.Definition.HasPilusComponent,
-                    pilus);
+                membrane.RegisterFilamentAttachment(wrapper, transform, placedOrganelle.Definition.HasPilusComponent);
             }
 
             if (graphics is OrganelleMeshWithChildren { HasFluidInterior: true, MaterialOverride: ShaderMaterial mat })

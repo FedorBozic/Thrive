@@ -12,9 +12,10 @@ using Godot;
 public static class OrganelleModelPresentation
 {
     public static void ApplyPlacedModel(SceneDisplayer organelleModel, OrganelleTemplate organelle,
-        LoadedSceneWithModelInfo displayScene, List<ShaderMaterial> temporaryDataHolder, MembraneType membrane)
+        LoadedSceneWithModelInfo displayScene, List<ShaderMaterial> temporaryDataHolder, MembraneType membrane,
+        IReadOnlyList<OrganelleTemplate> systems)
     {
-        if (organelle.BacterialGeometry != null && organelle.Definition.HasMovementComponent)
+        if (organelle.BacterialGeometry != null && organelle.Definition.UsesBacterialLayout(organelle.Upgrades))
         {
             organelleModel.Transform = Transform3D.Identity;
         }
@@ -27,17 +28,11 @@ public static class OrganelleModelPresentation
         ApplySceneAndMaterialPriority(organelleModel, displayScene, Hex.GetRenderPriority(organelle.Position),
             temporaryDataHolder, organelle.Definition, organelle.Upgrades);
 
-        if (organelleModel.InstancedNode is BacterialPilus pilus)
-        {
-            pilus.Configure(organelle.VisualOrigin);
-        }
-        else if (organelleModel.InstancedNode is BacterialFlagellum flagellum)
+        if (organelleModel.InstancedNode is BacterialAppendage appendage)
         {
             var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true,
                 organelle.BacterialGeometry!.Shape);
-            flagellum.Configure(organelle.VisualOrigin, organelle.Upgrades);
-            var setting = organelle.Upgrades?.CustomUpgradeData as FlagellumUpgrades;
-            flagellum.Arrange(data, setting?.Distribution ?? default);
+            appendage.Apply(data, organelle.VisualOrigin, organelle.Upgrades, systems);
         }
     }
 

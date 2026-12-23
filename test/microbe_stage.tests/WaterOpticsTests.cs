@@ -326,7 +326,7 @@ public class WaterOpticsTests
     }
 
     [TestCase]
-    public async Task BacterialPiliKeepTheirInheritedProfileAcrossCopiesAndPreviews()
+    public async Task BacterialPiliKeepTheirInheritedProfileAcrossDistributionsAndPreviews()
     {
         var tree = (SceneTree)Engine.GetMainLoop();
         var root = new Node3D();
@@ -355,29 +355,39 @@ public class WaterOpticsTests
                 descendant.Morphology = new MorphologySettings(-60, 40, 35);
                 var system = descendant.Organelles[1];
                 system.VisualOrigin += family;
-                descendant.Organelles.Add(new OrganelleTemplate(system.Definition, new Hex(-1, 0), 0));
+                var settings = new PilusUpgrades(PilusArrangement.Peritrichous, 6 + (int)family);
+                system.ModifiableUpgrades = new OrganelleUpgrades { CustomUpgradeData = settings };
                 descendant.OnEdited();
-                AssertThat(descendant.Organelles[2].VisualOrigin).IsEqual(system.VisualOrigin);
 
                 simulation.WireframeMode = family % 2 == 0;
                 simulation.ApplyNewVisualisationMicrobeSpecies(preview, descendant);
                 await RefreshVisuals(simulation, tree);
                 var placed = preview.Get<OrganelleContainer>().Organelles!;
                 var pilus = (BacterialPilus)placed[1].OrganelleGraphics!;
-                var copy = (BacterialPilus)placed[2].OrganelleGraphics!;
+                AssertThat(placed.Count).IsEqual(2);
+                AssertThat(pilus.Attachments.Count).IsEqual(settings.Abundance);
                 var profile = Profile(pilus);
                 AssertThat(profile.X).IsEqual((float)family);
-                AssertThat(Profile(copy)).IsEqual(profile);
                 AssertThat(Profile(first)).IsEqual(inherited);
-                AssertThat(first.Mesh == pilus.Mesh && pilus.Mesh == copy.Mesh).IsTrue();
-                AssertThat(pilus.GlobalPosition).IsNotEqual(copy.GlobalPosition);
-                AssertThat(((ShaderMaterial)pilus.MaterialOverride).GetShaderParameter("wireframeMode").AsBool())
+                var fibre = pilus.Attachments[0];
+                AssertThat(first.Attachments[0].Mesh == fibre.Mesh).IsTrue();
+                foreach (var other in pilus.Attachments.Skip(1))
+                {
+                    AssertThat(other.Mesh == fibre.Mesh && other.MaterialOverride == fibre.MaterialOverride).IsTrue();
+                    AssertThat(other.GlobalPosition).IsNotEqual(fibre.GlobalPosition);
+                }
+
+                AssertThat(((ShaderMaterial)fibre.MaterialOverride).GetShaderParameter("wireframeMode").AsBool())
                     .IsEqual(simulation.WireframeMode);
                 if (family == 0)
                     AssertThat(profile).IsEqual(inherited);
 
-                OrganelleModelPresentation.ApplyPlacedModel(displayer, system, model, [], descendant.MembraneType);
-                AssertThat(Profile((BacterialPilus)displayer.InstancedNode!)).IsEqual(profile);
+                OrganelleModelPresentation.ApplyPlacedModel(displayer, system, model, [], descendant.MembraneType,
+                    descendant.Organelles.Organelles);
+                var displayed = (BacterialPilus)displayer.InstancedNode!;
+                AssertThat(Profile(displayed)).IsEqual(profile);
+                AssertThat(displayed.Attachments.Count).IsEqual(settings.Abundance);
+                AssertThat(displayed.RestPoses.Span.SequenceEqual(pilus.RestPoses.Span)).IsTrue();
             }
         }
         finally
@@ -387,7 +397,8 @@ public class WaterOpticsTests
 
         static Vector4 Profile(BacterialPilus pilus)
         {
-            return ((ShaderMaterial)pilus.MaterialOverride).GetShaderParameter("pilusProfile").AsVector4();
+            var material = (ShaderMaterial)pilus.Attachments[0].MaterialOverride;
+            return material.GetShaderParameter("pilusProfile").AsVector4();
         }
     }
 
@@ -475,6 +486,8 @@ public class WaterOpticsTests
                 CustomUpgradeData = new FlagellumUpgrades(0, pattern),
             };
 
+            var settings = new PilusUpgrades(PilusArrangement.Peritrichous, 6);
+            species.Organelles[2].ModifiableUpgrades = new OrganelleUpgrades { CustomUpgradeData = settings };
             var cell = simulation.CreateVisualisationMicrobe(species);
             var forms = new[] { BacterialForm.Rod, BacterialForm.Filament, BacterialForm.Helix, BacterialForm.Mobius };
             foreach (var form in forms)
@@ -488,9 +501,19 @@ public class WaterOpticsTests
                 var system = cell.Get<OrganelleContainer>().Organelles![1];
                 var motors = ((BacterialFlagellum)system.OrganelleGraphics!).Motors;
                 var material = (ShaderMaterial)motors[0].MaterialOverride;
-                var pilus = (BacterialPilus)cell.Get<OrganelleContainer>().Organelles![2].OrganelleGraphics!;
+                var pili = (BacterialPilus)cell.Get<OrganelleContainer>().Organelles![2].OrganelleGraphics!;
+                var pilus = pili.Attachments[0];
                 var fibre = (ShaderMaterial)pilus.MaterialOverride;
-                var poses = membrane.MembraneData.FlagellarLayout(new FlagellarDistribution(pattern)).ToArray();
+                var distribution = new FlagellarDistribution(pattern);
+                var poses = membrane.MembraneData.FlagellarLayout(distribution).ToArray();
+                var expected = membrane.MembraneData.PilusLayout(settings, distribution);
+                AssertThat(pili.RestPoses.Span.SequenceEqual(expected.Span)).IsTrue();
+                AssertThat(pili.Attachments.Count).IsEqual(6);
+                float shaft = fibre.GetShaderParameter("shaftLength").AsSingle();
+                float length = material.GetShaderParameter("filamentLength").AsSingle();
+                AssertThat(shaft + 0.6f).IsLess(length * 0.5f);
+                AssertThat(fibre.GetShaderParameter("pilusProfile").AsVector4().Z)
+                    .IsLess(material.GetShaderParameter("coil").AsVector4().W);
                 membrane.PreviewStroke = (1, 1);
                 membrane.WigglyNess = 1;
                 membrane.MovementWigglyNess = 0.7f;

@@ -6,7 +6,7 @@ using Godot;
 ///   A single inherited system drives all its motors with a shared mesh and material. Distances are in model space,
 ///   before the normal organelle and cell scales. Only the filament responds to the length upgrade.
 /// </summary>
-public partial class BacterialFlagellum : Node3D
+public partial class BacterialFlagellum : BacterialAppendage
 {
     public const float DefaultLength = 4.8f;
 
@@ -15,14 +15,11 @@ public partial class BacterialFlagellum : Node3D
     private static readonly StringName CoilParameter = new("coil");
     private static readonly StringName LengthParameter = new("filamentLength");
 
-    private readonly List<MeshInstance3D> motors = new();
+    internal static float MaximumReach { get; } =
+        (HookAndTip + DefaultLength * RelativeLength(Constants.FLAGELLA_MAX_UPGRADE_LENGHT)) *
+        Constants.DEFAULT_HEX_SIZE;
 
-#pragma warning disable CA2213
-    [Export]
-    private MeshInstance3D motor = null!;
-#pragma warning restore CA2213
-
-    internal IReadOnlyList<MeshInstance3D> Motors => motors;
+    internal IReadOnlyList<MeshInstance3D> Motors => Attachments;
 
     public static float RelativeLength(float upgrade)
     {
@@ -39,10 +36,6 @@ public partial class BacterialFlagellum : Node3D
 
     public void Configure(uint origin, IReadOnlyOrganelleUpgrades? upgrades)
     {
-        var material = (ShaderMaterial)motor.MaterialOverride;
-        if (motors.Count == 0)
-            motors.Add(motor);
-
         // As for thylakoids, the low two bits of the system origin select the family. Vary pitch,
         // coil radius and filament gauge within each family. Every motor inherits the same dimensions.
         float pitch = 0.94f + (origin >> 2 & 1023) * (0.12f / 1023);
@@ -56,55 +49,31 @@ public partial class BacterialFlagellum : Node3D
             _ => new Vector4(0.09f, 0.48f, 2.32f, gauge), // Flared
         };
 
-        material.SetShaderParameter(CoilParameter, coil * new Vector4(width, width, pitch, 1));
+        Material.SetShaderParameter(CoilParameter, coil * new Vector4(width, width, pitch, 1));
 
         SetLength((upgrades?.CustomUpgradeData as FlagellumUpgrades)?.LengthFraction ?? 0);
     }
 
     public void Arrange(MembranePointData data, FlagellarDistribution distribution, Membrane? membrane = null)
     {
-        var poses = data.FlagellarLayout(distribution);
-        while (motors.Count < poses.Length)
-        {
-            var extra = new MeshInstance3D
-            {
-                Mesh = motor.Mesh,
-                MaterialOverride = motor.MaterialOverride,
-                CustomAabb = motor.CustomAabb,
-                CastShadow = motor.CastShadow,
-            };
-            AddChild(extra);
-            motors.Add(extra);
-        }
-
-        while (motors.Count > poses.Length)
-        {
-            motors[^1].QueueFree();
-            motors.RemoveAt(motors.Count - 1);
-        }
-
-        membrane?.RegisterAppendageMaterial((ShaderMaterial)motor.MaterialOverride);
-        for (int i = 0; i < poses.Length; ++i)
-        {
-            if (membrane == null)
-            {
-                motors[i].Transform = poses[i];
-            }
-            else
-            {
-                membrane.RegisterFilamentAttachment(motors[i], poses[i], false, motors[i]);
-            }
-        }
+        Place(data.FlagellarLayout(distribution), membrane, false);
     }
 
     public void SetLength(float upgrade)
     {
         float length = DefaultLength * RelativeLength(upgrade);
-        ((ShaderMaterial)motor.MaterialOverride).SetShaderParameter(LengthParameter, length);
+        Material.SetShaderParameter(LengthParameter, length);
 
         // The undeformed cylinder doesn't cover the moving tip. Include the motor, hook and full sweep.
         var bounds = new Aabb(-0.62f, -0.62f, -length - HookAndTip, 1.24f, 1.24f, length + HookAndTip + 0.2f);
-        foreach (var mesh in motors)
-            mesh.CustomAabb = bounds;
+        SetBounds(bounds);
+    }
+
+    internal override void Apply(MembranePointData data, uint origin, IReadOnlyOrganelleUpgrades? upgrades,
+        IReadOnlyList<IReadOnlyPositionedOrganelle> systems, Membrane? membrane = null)
+    {
+        Configure(origin, upgrades);
+        var setting = upgrades?.CustomUpgradeData as FlagellumUpgrades;
+        Arrange(data, setting?.Distribution ?? default, membrane);
     }
 }

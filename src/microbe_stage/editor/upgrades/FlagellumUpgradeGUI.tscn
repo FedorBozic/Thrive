@@ -3,10 +3,7 @@
 [ext_resource type="Theme" uid="uid://b4cx0o110g4b6" path="res://src/gui_common/thrive_theme.tres" id="1_5l116"]
 [ext_resource type="Script" uid="uid://dg4ppclmbm0k4" path="res://src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs" id="2_f2xv7"]
 [ext_resource type="LabelSettings" uid="uid://dvqx73nhtr0y2" path="res://src/gui_common/fonts/Body-Regular-Small.tres" id="3_pr3nu"]
-
-[sub_resource type="StandardMaterial3D" id="BodyMaterial"]
-albedo_color = Color(0.26, 0.74, 0.66, 1)
-roughness = 0.6
+[ext_resource type="PackedScene" uid="uid://bujndo7sy3ip4" path="res://src/microbe_stage/editor/upgrades/AppendagePreview.tscn" id="4"]
 
 [node name="FlagellumUpgradeGUI" type="VBoxContainer" unique_id=462186006 node_paths=PackedStringArray("lengthSlider")]
 custom_minimum_size = Vector2(400, 0)
@@ -25,29 +22,8 @@ text = "FLAGELLUM_LENGTH_DESCRIPTION"
 label_settings = ExtResource("3_pr3nu")
 autowrap_mode = 3
 
-[node name="Preview" type="SubViewportContainer" parent="."]
-visible = false
-custom_minimum_size = Vector2(0, 224)
+[node name="Preview" parent="." instance=ExtResource("4")]
 layout_mode = 2
-mouse_filter = 2
-stretch = true
-
-[node name="Viewport" type="SubViewport" parent="Preview"]
-own_world_3d = true
-transparent_bg = true
-size = Vector2i(400, 224)
-render_target_update_mode = 2
-
-[node name="Camera" type="Camera3D" parent="Preview/Viewport"]
-rotation = Vector3(-1.04, 1.5707964, 0)
-projection = 1
-
-[node name="Body" type="MeshInstance3D" parent="Preview/Viewport"]
-material_override = SubResource("BodyMaterial")
-
-[node name="Light" type="DirectionalLight3D" parent="Preview/Viewport"]
-rotation = Vector3(-1.06, -0.39, 0)
-light_energy = 1.4
 
 [node name="Performance" type="Label" parent="."]
 visible = false

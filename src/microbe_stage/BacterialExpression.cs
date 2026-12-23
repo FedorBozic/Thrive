@@ -14,7 +14,7 @@ public static class BacterialExpression
 
     public static OrganelleTemplate? InheritedSystem(MicrobeSpecies parent, OrganelleTemplate system)
     {
-        // Bacterial flagella and internal systems retain their upgrades after removal and
+        // Bacterial appendages and internal systems retain their upgrades after removal and
         // reacquisition at a different inventory address.
         OrganelleTemplate? fallback = null;
         for (int i = 0; i < parent.Organelles.Count; ++i)
@@ -24,7 +24,8 @@ public static class BacterialExpression
                 continue;
 
             if (original.Position == system.Position || (parent.IsBacteria &&
-                    (!system.Definition.PositionedExternally || system.Definition.HasMovementComponent)))
+                    (!system.Definition.PositionedExternally || system.Definition.HasMovementComponent ||
+                    system.Definition.HasPilusComponent)))
             {
                 return original;
             }

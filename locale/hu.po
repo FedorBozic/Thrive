@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 21:56+0100\n"
+"POT-Creation-Date: 2026-12-23 22:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: zynskeywolf <istvanszabo314@protonmail.com>\n"
 "Language-Team: Hungarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hu/>\n"
@@ -6798,6 +6798,45 @@ msgstr ""
 #, fuzzy
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr "A ragacsos belseje a sejtnek. A citoplazma (sejtplazma) ionok, proteinek, víz és még más anyagok egyszerű keveréke, ami kitölti egy sejt belsejét. Az egyik funkciója a glikolízis, ami a glükóz ATP-vé alakítását takarja. Azoknak az organizmusoknak, melyeknek nincsenek különböző sejtszervecskéi, hogy fejlettebb anyagcserét tudjanak végezni, nekik ez az egyetlen támaszuk az energia előállítására. A sejtek még használják molekulák raktáraként, és hogy ezzel növelni tudják méretüket."
+
+#, fuzzy
+msgid "PILI_ABUNDANCE_HINT"
+msgstr "bőséges mennyiség"
+
+msgid "PILI_BIPOLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_BIPOLAR_HINT"
+msgstr "Az ostor (flagellum) egy a sejtmembránból kiinduló, fehérjeszálakból álló köteg, amely [thrive:compound type=\"atp\"][/thrive:compound]-t használva hullámzó mozgással egy adott irányba mozgatja a sejtet. Az ostor helyzete határozza meg a kifejtett tolóerő irányát. A tolóerő az ostor irányával ellentétes; ha például az erőt kifejtő ostor a sejt bal oldalán van, a sejt jobbra fog mozogni."
+
+msgid "PILI_EQUATORIAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_INCLINATION_HINT"
+msgstr "Az ostor (flagellum) egy a sejtmembránból kiinduló, fehérjeszálakból álló köteg, amely [thrive:compound type=\"atp\"][/thrive:compound]-t használva hullámzó mozgással egy adott irányba mozgatja a sejtet. Az ostor helyzete határozza meg a kifejtett tolóerő irányát. A tolóerő az ostor irányával ellentétes; ha például az erőt kifejtő ostor a sejt bal oldalán van, a sejt jobbra fog mozogni."
+
+msgid "PILI_LATERAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_PERITRICHOUS_HINT"
+msgstr "Az ostor (flagellum) egy a sejtmembránból kiinduló, fehérjeszálakból álló köteg, amely [thrive:compound type=\"atp\"][/thrive:compound]-t használva hullámzó mozgással egy adott irányba mozgatja a sejtet. Az ostor helyzete határozza meg a kifejtett tolóerő irányát. A tolóerő az ostor irányával ellentétes; ha például az erőt kifejtő ostor a sejt bal oldalán van, a sejt jobbra fog mozogni."
+
+msgid "PILI_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_POLAR_HINT"
+msgstr "Az ostor (flagellum) egy a sejtmembránból kiinduló, fehérjeszálakból álló köteg, amely [thrive:compound type=\"atp\"][/thrive:compound]-t használva hullámzó mozgással egy adott irányba mozgatja a sejtet. Az ostor helyzete határozza meg a kifejtett tolóerő irányát. A tolóerő az ostor irányával ellentétes; ha például az erőt kifejtő ostor a sejt bal oldalán van, a sejt jobbra fog mozogni."
+
+msgid "PILI_REAR_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_REAR_POLAR_HINT"
+msgstr "Az ostor (flagellum) egy a sejtmembránból kiinduló, fehérjeszálakból álló köteg, amely [thrive:compound type=\"atp\"][/thrive:compound]-t használva hullámzó mozgással egy adott irányba mozgatja a sejtet. Az ostor helyzete határozza meg a kifejtett tolóerő irányát. A tolóerő az ostor irányával ellentétes; ha például az erőt kifejtő ostor a sejt bal oldalán van, a sejt jobbra fog mozogni."
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

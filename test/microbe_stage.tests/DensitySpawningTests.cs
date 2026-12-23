@@ -249,6 +249,98 @@ public class DensitySpawningTests
         AssertThat(cell.GetVisualScale().X / Constants.BACTERIA_CELL_SCALE).IsEqualApprox(1.10f, 0.00001f);
     }
 
+    [TestCase]
+    public void DistributedPilusContactsFollowFibresAndConserveMass()
+    {
+        using var simulation = new MicrobeWorldSimulation();
+        simulation.ResolveNodeReferences();
+        var species = SimulationCacheTestFixtures.CreateMicrobe(2, "pili", "single", "cytoplasm", "pilus");
+        SpawnHelpers.SpawnMicrobe(simulation, new DummyMicrobeSpawnEnvironment(), species,
+            Vector3.Zero, true, GameteType.All);
+        simulation.ProcessDelaySpawnedEntitiesImmediately();
+        var world = simulation.EntitySystem;
+        var cells = new List<Entity>();
+        world.Query(new QueryDescription().WithAll<CellProperties>(), cells.Add);
+        var entity = cells[0];
+        var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], species.MembraneType, true,
+            species.Morphology);
+        var membrane = new Membrane { MembraneData = data };
+        using var components = new OrganelleComponentFetchSystem(world);
+        using var shapes = new MicrobePhysicsCreationAndSizeSystem(world);
+        using var physics = PhysicalWorld.Create();
+        var hits = new PhysicsRayWithUserData[16];
+        var definition = species.Organelles[1].Definition;
+        AssertThat(definition.TryGetGraphicsScene(null, out var scene, true)).IsTrue();
+        var model = scene.LoadedScene.Instantiate<BacterialPilus>();
+        try
+        {
+            ref var cell = ref entity.Get<CellProperties>();
+            cell.CreatedMembrane = membrane;
+            components.Update(0.01f);
+            entity.Get<OrganelleContainer>().Organelles![1].ReportCreatedGraphics(model, scene);
+            float referenceMass = 0;
+            foreach (var settings in new[]
+                {
+                    PilusUpgrades.Default,
+                    new PilusUpgrades(PilusArrangement.Bipolar, 8, 90),
+                    new PilusUpgrades(PilusArrangement.Peritrichous, 10, 65, 20),
+                })
+            {
+                model.Arrange(data, settings);
+                foreach (uint sample in new uint[] { 255, 0x00FFFF00 })
+                {
+                    cell.ApplyAppearanceSample(species, sample);
+                    cell.ShapeCreated = false;
+                    shapes.Update(0.01f);
+                    var shape = entity.Get<PhysicsShapeHolder>().Shape!;
+                    var extra = entity.Get<MicrobePhysicsExtraData>();
+                    AssertThat(extra.PilusCount).IsEqual(settings.Abundance);
+                    AssertThat(extra.TotalShapeCount).IsEqual(1 + settings.Abundance);
+                    if (referenceMass == 0)
+                        referenceMass = shape.GetMass();
+
+                    AssertThat(shape.GetMass() / referenceMass).IsEqualApprox(1.0f, 0.005f);
+                    var body = physics.CreateStaticBody(shape, Vector3.Zero, Quaternion.Identity);
+                    try
+                    {
+                        var scale = cell.GetVisualScale();
+                        for (int i = 0; i < model.Attachments.Count; ++i)
+                        {
+                            // Probe the tip of this shaft, even if a neighbour overlaps it.
+                            var pose = model.Attachments[i].Transform;
+                            var tip = (pose.Origin - pose.Basis.Z.Normalized() * BacterialPilus.EditorReach) * scale;
+                            var axis = (-pose.Basis.Z * scale).Normalized();
+                            int count = physics.CastRayGetAllHits(tip + axis * 0.12f, -axis * 0.24f, hits);
+                            bool found = false;
+                            for (int j = 0; j < count; ++j)
+                                found |= shape.GetSubShapeIndexFromData(hits[j].SubShapeData) == (uint)(1 + i);
+
+                            AssertThat(found).OverrideFailureMessage($"{settings.Arrangement} {sample} tip {i}")
+                                .IsTrue();
+
+                            // There must be no invisible extension up to the former long tip.
+                            count = physics.CastRayGetAllHits(tip + axis, -axis * 0.85f, hits);
+                            for (int j = 0; j < count; ++j)
+                            {
+                                AssertThat(shape.GetSubShapeIndexFromData(hits[j].SubShapeData))
+                                    .IsNotEqual((uint)(1 + i));
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        physics.DestroyBody(body);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            model.Free();
+            membrane.Free();
+        }
+    }
+
     [TestCase(35, true, BacterialForm.Rod)]
     [TestCase(-35, true, BacterialForm.Rod)]
     [TestCase(0, false, BacterialForm.Coccus)]

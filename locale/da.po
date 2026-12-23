@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 21:56+0100\n"
+"POT-Creation-Date: 2026-12-23 22:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -6391,6 +6391,45 @@ msgstr ""
 #, fuzzy
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr "Mange organismer producerer polysakkaride slim-agtige substanser, og planteslim er en type polysakkaride. Selvom mange arter bruger slim til bevægelse, udskiller visse typer bakterier disse stoffer under højt tryk bag sig. Disse slim jets fungerer so raketmotorer der skubber cellen fremad med en utrolig fart. Sli bruges også til at hæmme rovdyr ved at fange dem i en substans som kun jet brugere kan navigere."
+
+#, fuzzy
+msgid "PILI_ABUNDANCE_HINT"
+msgstr "i overflod"
+
+msgid "PILI_BIPOLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_BIPOLAR_HINT"
+msgstr "Flagellen er en piskelignende bundt af proteinfibre der udløber af cellens membran, der bruger [thrive:compound type=\"atp\"][/thrive:compound] til at drive cellen frem i en bestemt retning. Positionen af flagellen bestemmer retningen hvori den leverer fremdrift til cellens bevægelse. Fremdriftsretningen er den modsatte af den vej den peger. F.eks vil en flagel placeret i venstre side skabe fremdrift når der bevæges mod højre."
+
+msgid "PILI_EQUATORIAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_INCLINATION_HINT"
+msgstr "Flagellen er en piskelignende bundt af proteinfibre der udløber af cellens membran, der bruger [thrive:compound type=\"atp\"][/thrive:compound] til at drive cellen frem i en bestemt retning. Positionen af flagellen bestemmer retningen hvori den leverer fremdrift til cellens bevægelse. Fremdriftsretningen er den modsatte af den vej den peger. F.eks vil en flagel placeret i venstre side skabe fremdrift når der bevæges mod højre."
+
+msgid "PILI_LATERAL_HINT"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_PERITRICHOUS_HINT"
+msgstr "Flagellen er en piskelignende bundt af proteinfibre der udløber af cellens membran, der bruger [thrive:compound type=\"atp\"][/thrive:compound] til at drive cellen frem i en bestemt retning. Positionen af flagellen bestemmer retningen hvori den leverer fremdrift til cellens bevægelse. Fremdriftsretningen er den modsatte af den vej den peger. F.eks vil en flagel placeret i venstre side skabe fremdrift når der bevæges mod højre."
+
+msgid "PILI_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_POLAR_HINT"
+msgstr "Flagellen er en piskelignende bundt af proteinfibre der udløber af cellens membran, der bruger [thrive:compound type=\"atp\"][/thrive:compound] til at drive cellen frem i en bestemt retning. Positionen af flagellen bestemmer retningen hvori den leverer fremdrift til cellens bevægelse. Fremdriftsretningen er den modsatte af den vej den peger. F.eks vil en flagel placeret i venstre side skabe fremdrift når der bevæges mod højre."
+
+msgid "PILI_REAR_POLAR"
+msgstr ""
+
+#, fuzzy
+msgid "PILI_REAR_POLAR_HINT"
+msgstr "Flagellen er en piskelignende bundt af proteinfibre der udløber af cellens membran, der bruger [thrive:compound type=\"atp\"][/thrive:compound] til at drive cellen frem i en bestemt retning. Positionen af flagellen bestemmer retningen hvori den leverer fremdrift til cellens bevægelse. Fremdriftsretningen er den modsatte af den vej den peger. F.eks vil en flagel placeret i venstre side skabe fremdrift når der bevæges mod højre."
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

@@ -8,8 +8,9 @@ uniform sampler2D dissolveTexture : source_color;
 uniform float dissolveValue = 0.0;
 uniform vec4 tint : source_color = vec4(1.0);
 
+uniform float shaftLength = 1.6;
 // Family, signed bend, fibre radius and rib pitch in model units.
-uniform vec4 pilusProfile = vec4(0.0, 0.9, 0.084, 0.23);
+uniform vec4 pilusProfile = vec4(0.0, 0.9, 0.046, 0.23);
 
 varying vec3 pigment;
 varying float along;
@@ -30,35 +31,38 @@ void vertex() {
     if (ring < 12) {
         vec2 p = socket[ring];
         vec2 slope = socket[min(ring + 1, 11)] - socket[max(ring - 1, 0)];
-        VERTEX = vec3(radial * p.y, -p.x);
-        NORMAL = normalize(vec3(radial * slope.x, slope.y));
+        // Keep the lip wider than the fibre while narrowing the socket at the membrane.
+        VERTEX = vec3(radial * (0.66 * p.y), -p.x);
+        NORMAL = normalize(vec3(radial * slope.x, 0.66 * slope.y));
         pigment = mix(vec3(0.23, 0.085, 0.045), vec3(0.94, 0.54, 0.21), smoothstep(0.14, 0.24, p.y));
         along = p.x;
     } else {
         float t = min(float(ring - 12) / 56.0, 1.0);
-        float bend = pilusProfile.y;
+        float bend = pilusProfile.y * 0.55;
         float radius = pilusProfile.z;
-        float pad = 1.22;
+        float pad;
         // Centre and derivative in the lateral / outward plane. All four shafts leave
         // the collar axially. The crook turns past 90 degrees without folding the tube.
-        vec2 centre = vec2(0.0, 0.30 + 3.80 * t);
-        vec2 tangent = vec2(0.0, 3.80);
+        vec2 centre = vec2(0.0, 0.30 + shaftLength * t);
+        vec2 tangent = vec2(0.0, shaftLength);
         int family = int(pilusProfile.x);
         if (family == 0 || family == 1) {
             float bow = bend * (family == 0 ? 0.075 : 0.55);
             centre.x = bow * 0.5 * (1.0 - cos(TAU * t));
             tangent.x = bow * PI * sin(TAU * t);
-            pad = family == 0 ? 1.22 : 1.85;
+            pad = family == 0 ? 1.48 : 2.12;
         } else if (family == 2) {
             float a = PI * t;
             centre.x = 0.55 * bend * sin(2.0 * a) * sin(a);
             tangent.x = 0.55 * bend * PI * (2.0 * cos(2.0 * a) * sin(a) + sin(2.0 * a) * cos(a));
-            pad = 1.55;
+            pad = 1.86;
         } else {
             float angle = 2.04 * max(0.0, (t - 0.75) * 4.0);
-            centre = vec2(0.31 * bend * (1.0 - cos(angle)), 0.30 + 4.72 * min(0.75, t) + 0.31 * sin(angle));
-            tangent = vec2(bend * sin(angle), cos(angle));
-            pad = 1.34;
+            // Keep the crook wider than the tube, even on the shorter shaft.
+            float straight = (shaftLength - 0.18) * min(t / 0.75, 1.0);
+            centre = vec2(0.21 * pilusProfile.y * (1.0 - cos(angle)), 0.30 + straight + 0.21 * sin(angle));
+            tangent = vec2(pilusProfile.y * sin(angle), cos(angle));
+            pad = 1.65;
         }
 
         // Transport each cross section around the bend. An ellipsoidal end closes the
@@ -67,7 +71,7 @@ void vertex() {
         vec3 axis = vec3(tangent.x, 0.0, -tangent.y);
         vec3 normal = vec3(radial.x * tangent.y, radial.y, radial.x * tangent.x);
         VERTEX = vec3(centre.x, 0.0, -centre.y);
-        along = 0.30 + 3.80 * t;
+        along = 0.30 + shaftLength * t;
         pigment = mix(vec3(0.77, 0.30, 0.095), vec3(1.0, 0.67, 0.33), t);
         if (ring <= 68) {
             VERTEX += normal * radius;

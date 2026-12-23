@@ -37,9 +37,9 @@ _data = {
 &"spin": SubResource("Spin")
 }
 
-[node name="BacterialFlagellum" type="Node3D" node_paths=PackedStringArray("motor")]
+[node name="BacterialFlagellum" type="Node3D" node_paths=PackedStringArray("prototype")]
 script = ExtResource("3")
-motor = NodePath("Motor")
+prototype = NodePath("Motor")
 
 [node name="Motor" type="MeshInstance3D" parent="."]
 material_override = SubResource("Material")
