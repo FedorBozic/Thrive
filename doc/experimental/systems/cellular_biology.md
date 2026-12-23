@@ -633,6 +633,28 @@ cells have the same cytoplasm anchor and thylakoids. The daylight and vent compa
 the open coil accelerated from 0.25 to 2.3 animation speed on forward input. The
 motor slowed again as the cell depleted its ATP.
 
+### Inherited bacterial pili
+
+**After `9b213b4c0a`.** Each ordinary bacterial [pilus](../../../src/microbe_stage/BacterialPilus.cs)
+has a membrane collar, a fine ribbed shaft and a rounded contact tip. The low two bits of
+the system's `VisualOrigin` select a straight, bowed, S-shaped or hooked shaft. The other bits
+vary the direction and extent of the bend, fibre thickness and spacing of the ribs. Copies
+share one profile. Horizontal transfer carries the donor's profile and descendants retain it
+subject to the usual 1 in 24 chance of a new origin at a clade split.
+
+The [shader](../../../shaders/BacterialPilus.gdshader) shapes one shared mesh per attachment.
+Pili and flagella sample the same membrane displacement at their respective roots. The
+longest tip reaches 3.3 membrane units from the root. These are visual conventions. Placement,
+contact damage and the existing injectisome upgrade are unchanged. Encrustation and possible
+slow movement remain future work. How should polar and dispersed attachments be specified
+independently of the inherited fibre profile?
+
+`WaterOpticsTests` covers copies, preview reuse, wireframe mode and attachment on flexible
+cells carrying both pili and flagella. Godot 4.8 captures in `reports/lab/pilus-model/` use
+world seed 101, founder 3 and origins acquired at time 250000000 by recipients 6, 3, 1 and 2
+respectively. The comparisons show spheres in daylight and vent wireframe mode, curved rods
+and rods with the same open-coil flagellum.
+
 ### Inherited rhodopsin patches
 
 **After `ef80823c1`.** The `rhodopsin` template's `VisualOrigin` selects scattered islands,

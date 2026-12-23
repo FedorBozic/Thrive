@@ -104,10 +104,12 @@ public partial class CellHexesPhotoBuilder : Node3D
                 farthest = MathF.Max(farthest, data.Radius + BacterialFlagellum.EditorReach(organelle.Upgrades));
             }
 
+            float reach = species.IsBacteria && organelle.Definition.HasPilusComponent &&
+                !organelle.Upgrades.HasInjectisomeUpgrade() ? BacterialPilus.EditorReach : 0;
             foreach (var hex in organelle.RotatedHexes)
             {
                 var pos = Hex.AxialToCartesian(hex + position);
-                farthest = MathF.Max(farthest, pos.DistanceTo(Vector3.Zero));
+                farthest = MathF.Max(farthest, pos.Length() + reach);
             }
         }
 

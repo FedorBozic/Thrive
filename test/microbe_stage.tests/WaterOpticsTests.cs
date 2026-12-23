@@ -326,6 +326,72 @@ public class WaterOpticsTests
     }
 
     [TestCase]
+    public async Task BacterialPiliKeepTheirInheritedProfileAcrossCopiesAndPreviews()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        try
+        {
+            using var simulation = new MicrobeVisualOnlySimulation();
+            simulation.Init(root);
+            var parent = SimulationCacheTestFixtures.CreateMicrobe(1, "attached", "single", "cytoplasm", "pilus");
+            parent.VisualTraits = ConservedVisualTraits.ForFounder(101, parent.ID);
+            var template = parent.Organelles[1];
+            template.VisualOrigin = 0x12345678;
+            var original = simulation.CreateVisualisationMicrobe(parent);
+            var preview = simulation.CreateVisualisationMicrobe(parent);
+            await RefreshVisuals(simulation, tree);
+
+            var first = (BacterialPilus)original.Get<OrganelleContainer>().Organelles![1].OrganelleGraphics!;
+            var inherited = Profile(first);
+            var displayer = new SceneDisplayer();
+            root.AddChild(displayer);
+            AssertThat(template.Definition.TryGetGraphicsScene(null, out var model, true)).IsTrue();
+
+            for (uint family = 0; family < 4; ++family)
+            {
+                var descendant = parent.Clone(true);
+                descendant.Morphology = new MorphologySettings(-60, 40, 35);
+                var system = descendant.Organelles[1];
+                system.VisualOrigin += family;
+                descendant.Organelles.Add(new OrganelleTemplate(system.Definition, new Hex(-1, 0), 0));
+                descendant.OnEdited();
+                AssertThat(descendant.Organelles[2].VisualOrigin).IsEqual(system.VisualOrigin);
+
+                simulation.WireframeMode = family % 2 == 0;
+                simulation.ApplyNewVisualisationMicrobeSpecies(preview, descendant);
+                await RefreshVisuals(simulation, tree);
+                var placed = preview.Get<OrganelleContainer>().Organelles!;
+                var pilus = (BacterialPilus)placed[1].OrganelleGraphics!;
+                var copy = (BacterialPilus)placed[2].OrganelleGraphics!;
+                var profile = Profile(pilus);
+                AssertThat(profile.X).IsEqual((float)family);
+                AssertThat(Profile(copy)).IsEqual(profile);
+                AssertThat(Profile(first)).IsEqual(inherited);
+                AssertThat(first.Mesh == pilus.Mesh && pilus.Mesh == copy.Mesh).IsTrue();
+                AssertThat(pilus.GlobalPosition).IsNotEqual(copy.GlobalPosition);
+                AssertThat(((ShaderMaterial)pilus.MaterialOverride).GetShaderParameter("wireframeMode").AsBool())
+                    .IsEqual(simulation.WireframeMode);
+                if (family == 0)
+                    AssertThat(profile).IsEqual(inherited);
+
+                OrganelleModelPresentation.ApplyPlacedModel(displayer, system, model, [], descendant.MembraneType);
+                AssertThat(Profile((BacterialPilus)displayer.InstancedNode!)).IsEqual(profile);
+            }
+        }
+        finally
+        {
+            root.Free();
+        }
+
+        static Vector4 Profile(BacterialPilus pilus)
+        {
+            return ((ShaderMaterial)pilus.MaterialOverride).GetShaderParameter("pilusProfile").AsVector4();
+        }
+    }
+
+    [TestCase]
     public async Task BacterialFlagellaShareOneInheritedCoilAndLengthAcrossEveryMotor()
     {
         var tree = (SceneTree)Engine.GetMainLoop();
@@ -401,7 +467,8 @@ public class WaterOpticsTests
         {
             using var simulation = new MicrobeVisualOnlySimulation();
             simulation.Init(root);
-            var species = SimulationCacheTestFixtures.CreateMicrobe(1, "swimmer", "single", "cytoplasm", "flagellum");
+            var species = SimulationCacheTestFixtures.CreateMicrobe(1, "swimmer", "single", "cytoplasm", "flagellum",
+                "pilus");
             const FlagellarArrangement pattern = FlagellarArrangement.Peritrichous;
             species.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades
             {
@@ -421,6 +488,8 @@ public class WaterOpticsTests
                 var system = cell.Get<OrganelleContainer>().Organelles![1];
                 var motors = ((BacterialFlagellum)system.OrganelleGraphics!).Motors;
                 var material = (ShaderMaterial)motors[0].MaterialOverride;
+                var pilus = (BacterialPilus)cell.Get<OrganelleContainer>().Organelles![2].OrganelleGraphics!;
+                var fibre = (ShaderMaterial)pilus.MaterialOverride;
                 var poses = membrane.MembraneData.FlagellarLayout(new FlagellarDistribution(pattern)).ToArray();
                 membrane.PreviewStroke = (1, 1);
                 membrane.WigglyNess = 1;
@@ -429,6 +498,12 @@ public class WaterOpticsTests
                 for (int frame = 0; frame < 12; ++frame)
                 {
                     membrane._Process(0.05f);
+                    var rootX = pilus.GetInstanceShaderParameter("cellX").AsVector4().W;
+                    var rootY = pilus.GetInstanceShaderParameter("cellY").AsVector4().W;
+                    var rootZ = pilus.GetInstanceShaderParameter("cellZ").AsVector4().W;
+                    var origin = membrane.ToGlobal(new Vector3(rootX, rootY, rootZ));
+                    AssertThat(pilus.GlobalPosition.IsEqualApprox(origin)).IsTrue();
+
                     for (int i = 0; i < motors.Count; ++i)
                     {
                         var rest = poses[i].Origin;
@@ -454,6 +529,7 @@ public class WaterOpticsTests
                 {
                     var value = membrane.MembraneShaderMaterial!.GetShaderParameter(name).AsSingle();
                     AssertThat(material.GetShaderParameter(name).AsSingle()).IsEqual(value).IsGreater(0.0f);
+                    AssertThat(fibre.GetShaderParameter(name).AsSingle()).IsEqual(value);
                 }
             }
         }

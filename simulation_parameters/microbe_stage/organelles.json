@@ -22,6 +22,9 @@
     "Graphics": {
       "ScenePath": "res://assets/models/organelles/Pilus.tscn"
     },
+    "BacterialGraphics": {
+      "ScenePath": "res://assets/models/organelles/BacterialPilus.tscn"
+    },
     "PositionedExternally": true,
     "Name": "ORGANELLE_PILUS",
     "Description": "ORGANELLE_PILUS_DESCRIPTION",

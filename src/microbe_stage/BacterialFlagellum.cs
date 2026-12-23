@@ -14,9 +14,6 @@ public partial class BacterialFlagellum : Node3D
 
     private static readonly StringName CoilParameter = new("coil");
     private static readonly StringName LengthParameter = new("filamentLength");
-    private static readonly StringName CellX = new("cellX");
-    private static readonly StringName CellY = new("cellY");
-    private static readonly StringName CellZ = new("cellZ");
 
     private readonly List<MeshInstance3D> motors = new();
 
@@ -86,7 +83,7 @@ public partial class BacterialFlagellum : Node3D
             motors.RemoveAt(motors.Count - 1);
         }
 
-        membrane?.RegisterFlagellarMaterial((ShaderMaterial)motor.MaterialOverride);
+        membrane?.RegisterAppendageMaterial((ShaderMaterial)motor.MaterialOverride);
         for (int i = 0; i < poses.Length; ++i)
         {
             if (membrane == null)
@@ -95,7 +92,7 @@ public partial class BacterialFlagellum : Node3D
             }
             else
             {
-                membrane.RegisterFlagellarMotor(motors[i], poses[i]);
+                membrane.RegisterFilamentAttachment(motors[i], poses[i], false, motors[i]);
             }
         }
     }
@@ -109,16 +106,5 @@ public partial class BacterialFlagellum : Node3D
         var bounds = new Aabb(-0.62f, -0.62f, -length - HookAndTip, 1.24f, 1.24f, length + HookAndTip + 0.2f);
         foreach (var mesh in motors)
             mesh.CustomAabb = bounds;
-    }
-
-    internal static void SetMotorFrame(MeshInstance3D mesh, Transform3D frame)
-    {
-        // The motor shader needs the cell axes in motor space, including the model scale.
-        // Only flexible bodies need to update these after placement.
-        mesh.Transform = frame;
-        var basis = frame.Basis.Inverse();
-        mesh.SetInstanceShaderParameter(CellX, new Vector4(basis.X.X, basis.X.Y, basis.X.Z, frame.Origin.X));
-        mesh.SetInstanceShaderParameter(CellY, new Vector4(basis.Y.X, basis.Y.Y, basis.Y.Z, frame.Origin.Y));
-        mesh.SetInstanceShaderParameter(CellZ, new Vector4(basis.Z.X, basis.Z.Y, basis.Z.Z, frame.Origin.Z));
     }
 }

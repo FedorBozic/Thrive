@@ -22,6 +22,10 @@ public partial class Membrane : MeshInstance3D
     internal MineralShedding.Clock IronShedding;
     internal MineralShedding.Clock SulfurShedding;
 
+    private static readonly StringName CellX = new("cellX");
+    private static readonly StringName CellY = new("cellY");
+    private static readonly StringName CellZ = new("cellZ");
+
     private readonly StringName healthParameterName = new("healthFraction");
     private readonly StringName wigglynessParameterName = new("wigglyNess");
     private readonly StringName movementWigglynessParameterName = new("movementWigglyNess");
@@ -48,7 +52,7 @@ public partial class Membrane : MeshInstance3D
 #pragma warning disable CA2213
     private Texture2D? albedoTexture;
 
-    private ShaderMaterial? flagellarMaterial;
+    private List<ShaderMaterial>? appendageMaterials;
 
     /// <summary>
     ///   Shared cache data about the calculated points for this membrane. This is not disposed as the cache manager
@@ -81,7 +85,7 @@ public partial class Membrane : MeshInstance3D
     private Vector3 fluidVelocity;
     private Vector3 fluidLag;
     private FilamentMotion? filament;
-    private List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus)>? filamentAttachments;
+    private List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus, MeshInstance3D? Mesh)>? filamentAttachments;
     private List<(ShaderMaterial Material, Vector2 Center, Vector2 Axis)>? fluidInteriors;
 
     public FilamentPhysics? Articulation { get; set; }
@@ -264,8 +268,8 @@ public partial class Membrane : MeshInstance3D
             SetLinks(chain.Offsets);
             if (filamentAttachments != null)
             {
-                foreach (var (wrapper, rest, pilus) in filamentAttachments)
-                    MoveAttachment(wrapper, pilus ? chain.DeformPilus(rest) : chain.Deform(rest));
+                foreach (var (wrapper, rest, pilus, mesh) in filamentAttachments)
+                    MoveAttachment(wrapper, pilus ? chain.DeformPilus(rest) : chain.Deform(rest), mesh);
             }
         }
         else if (Articulation != null)
@@ -403,19 +407,25 @@ public partial class Membrane : MeshInstance3D
 
     public void ClearOrganelleMotion()
     {
-        flagellarMaterial = null;
+        appendageMaterials?.Clear();
         fluidInteriors?.Clear();
         filamentAttachments?.Clear();
     }
 
-    public void RegisterFilamentAttachment(Node3D wrapper, Transform3D rest, bool pilus)
+    public void RegisterFilamentAttachment(Node3D wrapper, Transform3D rest, bool pilus,
+        MeshInstance3D? mesh = null)
     {
         if (filament == null)
-            return;
+        {
+            if (mesh != null)
+                MoveAttachment(wrapper, rest, mesh);
 
-        filamentAttachments ??= new List<(Node3D Wrapper, Transform3D RestTransform, bool Pilus)>();
-        filamentAttachments.Add((wrapper, rest, pilus));
-        MoveAttachment(wrapper, filament.Deform(rest));
+            return;
+        }
+
+        filamentAttachments ??= new List<(Node3D, Transform3D, bool, MeshInstance3D?)>();
+        filamentAttachments.Add((wrapper, rest, pilus, mesh));
+        MoveAttachment(wrapper, filament.Deform(rest), mesh);
     }
 
     public void RegisterFluidInterior(ShaderMaterial material, Transform3D transform)
@@ -466,25 +476,14 @@ public partial class Membrane : MeshInstance3D
         return default;
     }
 
-    internal void RegisterFlagellarMaterial(ShaderMaterial material)
+    internal void RegisterAppendageMaterial(ShaderMaterial material)
     {
-        flagellarMaterial = material;
+        appendageMaterials ??= new List<ShaderMaterial>();
+        appendageMaterials.Add(material);
         material.SetShaderParameter(wigglynessParameterName,
             MembraneShaderMaterial!.GetShaderParameter(wigglynessParameterName));
         material.SetShaderParameter(movementWigglynessParameterName,
             MembraneShaderMaterial.GetShaderParameter(movementWigglynessParameterName));
-    }
-
-    internal void RegisterFlagellarMotor(MeshInstance3D motor, Transform3D rest)
-    {
-        if (filament == null)
-        {
-            BacterialFlagellum.SetMotorFrame(motor, rest);
-        }
-        else
-        {
-            RegisterFilamentAttachment(motor, rest, false);
-        }
     }
 
     internal void SetIronDeposit(double attomoles)
@@ -617,17 +616,18 @@ public partial class Membrane : MeshInstance3D
         base.Dispose(disposing);
     }
 
-    private static void MoveAttachment(Node3D wrapper, Transform3D frame)
+    private static void MoveAttachment(Node3D wrapper, Transform3D frame, MeshInstance3D? mesh)
     {
-        // Only flagellar motors attach directly. Other organelles use a plain Node3D wrapper.
-        if (wrapper is MeshInstance3D motor)
-        {
-            BacterialFlagellum.SetMotorFrame(motor, frame);
-        }
-        else
-        {
-            wrapper.Transform = frame;
-        }
+        wrapper.Transform = frame;
+        if (mesh == null)
+            return;
+
+        // Appendage shaders sample surface motion at their root. Only flexible bodies need
+        // to refresh the cell axes in mesh space after placement.
+        var basis = frame.Basis.Inverse();
+        mesh.SetInstanceShaderParameter(CellX, new Vector4(basis.X.X, basis.X.Y, basis.X.Z, frame.Origin.X));
+        mesh.SetInstanceShaderParameter(CellY, new Vector4(basis.Y.X, basis.Y.Y, basis.Y.Z, frame.Origin.Y));
+        mesh.SetInstanceShaderParameter(CellZ, new Vector4(basis.Z.X, basis.Z.Y, basis.Z.Z, frame.Origin.Z));
     }
 
     private void UpdateCytoplasmMotion(float delta)
@@ -736,8 +736,8 @@ public partial class Membrane : MeshInstance3D
         if (filamentAttachments == null)
             return;
 
-        foreach (var (wrapper, rest, _) in filamentAttachments)
-            MoveAttachment(wrapper, motion.Deform(rest));
+        foreach (var (wrapper, rest, _, mesh) in filamentAttachments)
+            MoveAttachment(wrapper, motion.Deform(rest), mesh);
     }
 
     private void SetFilamentParameter(StringName parameter, Vector4 value)
@@ -880,9 +880,7 @@ public partial class Membrane : MeshInstance3D
         if (membraneData.Morphology.IsSpeculative)
             finalWiggly *= 0.25f;
 
-        MembraneShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
-        EngulfShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
-        flagellarMaterial?.SetShaderParameter(wigglynessParameterName, finalWiggly);
+        SetSurfaceMotion(wigglynessParameterName, finalWiggly);
     }
 
     private void ApplyMovementWiggly()
@@ -895,9 +893,18 @@ public partial class Membrane : MeshInstance3D
 
         float finalWiggly = MathF.Min(MovementWigglyNess, wigglyNessToApply);
 
-        MembraneShaderMaterial.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
-        EngulfShaderMaterial.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
-        flagellarMaterial?.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
+        SetSurfaceMotion(movementWigglynessParameterName, finalWiggly);
+    }
+
+    private void SetSurfaceMotion(StringName parameter, float value)
+    {
+        MembraneShaderMaterial!.SetShaderParameter(parameter, value);
+        EngulfShaderMaterial!.SetShaderParameter(parameter, value);
+        if (appendageMaterials == null)
+            return;
+
+        foreach (var material in appendageMaterials)
+            material.SetShaderParameter(parameter, value);
     }
 
     private void ApplyHealth()

@@ -323,16 +323,23 @@ public sealed class MicrobeVisualOnlySimulation : WorldSimulation
                 if (visual is BacterialFlagellum flagellum)
                 {
                     foreach (var motor in flagellum.Motors)
-                    {
-                        var bounds = motor.CustomAabb;
-                        Include(motor.ToGlobal(bounds.GetCenter()),
-                            (bounds.Size * motor.GlobalBasis.Scale.Abs()).Length() * 0.5f);
-                    }
+                        IncludeMesh(motor);
+                }
+                else if (visual is BacterialPilus pilus)
+                {
+                    IncludeMesh(pilus);
                 }
                 else
                 {
                     Include(visual.GlobalPosition, 1);
                 }
+            }
+
+            void IncludeMesh(MeshInstance3D mesh)
+            {
+                var bounds = mesh.CustomAabb;
+                var scaledSize = bounds.Size * mesh.GlobalBasis.Scale.Abs();
+                Include(mesh.ToGlobal(bounds.GetCenter()), scaledSize.Length() * 0.5f);
             }
 
             void Include(Vector3 position, float organelleRadius)

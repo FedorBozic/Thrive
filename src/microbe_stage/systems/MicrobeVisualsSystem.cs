@@ -811,7 +811,16 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             }
             else
             {
-                membrane.RegisterFilamentAttachment(wrapper, transform, placedOrganelle.Definition.HasPilusComponent);
+                var pilus = graphics as BacterialPilus;
+                if (pilus != null)
+                {
+                    pilus.Configure(templates == null ? 0 :
+                        OrganelleTemplate.FindVisualOrigin(templates, placedOrganelle.Definition));
+                    membrane.RegisterAppendageMaterial((ShaderMaterial)pilus.MaterialOverride);
+                }
+
+                membrane.RegisterFilamentAttachment(wrapper, transform, placedOrganelle.Definition.HasPilusComponent,
+                    pilus);
             }
 
             if (graphics is OrganelleMeshWithChildren { HasFluidInterior: true, MaterialOverride: ShaderMaterial mat })

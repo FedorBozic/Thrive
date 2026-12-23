@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://dcpxcm6orwhb1"]
+
+[ext_resource type="Shader" uid="uid://cew5dpurtr4a4" path="res://shaders/BacterialPilus.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://baxuoyeo83r2u" path="res://assets/textures/dissolve_noise.tres" id="2"]
+[ext_resource type="Script" uid="uid://cbgtlxuoi385i" path="res://src/microbe_stage/BacterialPilus.cs" id="3"]
+
+[sub_resource type="ShaderMaterial" id="Material"]
+resource_local_to_scene = true
+shader = ExtResource("1")
+shader_parameter/dissolveTexture = ExtResource("2")
+
+[sub_resource type="CylinderMesh" id="Fibre"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 2.0
+radial_segments = 10
+rings = 75
+cap_top = false
+cap_bottom = false
+
+[node name="BacterialPilus" type="MeshInstance3D"]
+material_override = SubResource("Material")
+cast_shadow = 0
+custom_aabb = AABB(-0.85, -0.4, -4.6, 1.7, 0.8, 5)
+mesh = SubResource("Fibre")
+script = ExtResource("3")

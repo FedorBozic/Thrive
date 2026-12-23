@@ -12,14 +12,7 @@ uniform vec4 coil = vec4(0.39, 0.39, 2.68, 0.058);
 uniform float filamentLength = 4.8;
 uniform float turn = 0.0;
 
-// The inspector has a static body. Live cells supply the membrane motion and motor frame.
-uniform float wigglyNess = 0.0;
-uniform float movementWigglyNess = 0.0;
-instance uniform vec4 cellX;
-instance uniform vec4 cellY;
-instance uniform vec4 cellZ;
-
-#include "res://shaders/MembraneMotion.gdshaderinc"
+#include "res://shaders/AppendageMotion.gdshaderinc"
 
 varying vec3 pigment;
 varying float depth;
@@ -93,12 +86,7 @@ void vertex() {
     along = -VERTEX.z;
 
     if (wigglyNess > 0.0) {
-        // Move the whole assembly by the displacement of its root, independent of shaft length.
-        mat3 toMotor = mat3(cellX.xyz, cellY.xyz, cellZ.xyz);
-        vec3 root = vec3(cellX.w, cellY.w, cellZ.w);
-        vec3 centre = NODE_POSITION_WORLD - mat3(MODEL_MATRIX) * (toMotor * root);
-        vec2 angles;
-        VERTEX += toMotor * membraneDisplacement(root, NODE_POSITION_WORLD, centre, angles);
+        VERTEX += attachmentDisplacement(NODE_POSITION_WORLD, mat3(MODEL_MATRIX));
     }
 }
 

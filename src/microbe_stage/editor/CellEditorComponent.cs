@@ -2159,7 +2159,7 @@ public partial class CellEditorComponent :
 
     private void FitMorphologyPreview(MorphologySettings value)
     {
-        // Fit long waves and flagella in the default view. Respect manual panning and zooming.
+        // Fit long waves and external appendages in the default view. Respect manual panning and zooming.
         if (camera == null || CameraPosition != Vector3.Zero || CameraHeight != fittedCameraHeight)
             return;
 
@@ -2170,7 +2170,13 @@ public partial class CellEditorComponent :
             foreach (var organelle in editedMicrobeOrganelles)
             {
                 if (organelle.Definition.HasMovementComponent)
+                {
                     reach = MathF.Max(reach, BacterialFlagellum.EditorReach(organelle.Upgrades));
+                }
+                else if (organelle.Definition.HasPilusComponent && !organelle.Upgrades.HasInjectisomeUpgrade())
+                {
+                    reach = MathF.Max(reach, BacterialPilus.EditorReach);
+                }
             }
         }
 
@@ -2590,8 +2596,9 @@ public partial class CellEditorComponent :
 
         bool showModel = !hadDuplicate;
 
-        // Model
-        if (showModel && shownOrganelleDefinition.TryGetGraphicsScene(upgrades, out var modelInfo))
+        // A pilus keeps its inherited profile while being moved in hex view.
+        bool bacterialPilus = !HasNucleus && shownOrganelleDefinition.HasPilusComponent;
+        if (showModel && shownOrganelleDefinition.TryGetGraphicsScene(upgrades, out var modelInfo, bacterialPilus))
         {
             var organelleModel = HoverModels[usedHoverModel++];
 
@@ -2602,6 +2609,13 @@ public partial class CellEditorComponent :
 
             UpdateOrganellePlaceHolderScene(organelleModel, modelInfo, Hex.GetRenderPriority(new Hex(q, r)),
                 shownOrganelleDefinition, upgrades);
+
+            if (organelleModel.InstancedNode is BacterialPilus pilus)
+            {
+                var source = MovingPlacedHex ?? PendingEndosymbiontPlace?.PlacedOrganelle;
+                pilus.Configure(source?.VisualOrigin ??
+                    OrganelleTemplate.FindVisualOrigin(editedMicrobeOrganelles, shownOrganelleDefinition));
+            }
         }
     }
 

@@ -27,7 +27,11 @@ public static class OrganelleModelPresentation
         ApplySceneAndMaterialPriority(organelleModel, displayScene, Hex.GetRenderPriority(organelle.Position),
             temporaryDataHolder, organelle.Definition, organelle.Upgrades);
 
-        if (organelleModel.InstancedNode is BacterialFlagellum flagellum)
+        if (organelleModel.InstancedNode is BacterialPilus pilus)
+        {
+            pilus.Configure(organelle.VisualOrigin);
+        }
+        else if (organelleModel.InstancedNode is BacterialFlagellum flagellum)
         {
             var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true,
                 organelle.BacterialGeometry!.Shape);
