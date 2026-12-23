@@ -1128,10 +1128,11 @@ def mineral_metrics(sample):
         row = dict(seed=sample["Seed"], generation=sample["Generation"], patch=p["ID"], biome=p["Biome"],
                    cells=sum(p["Population"].values()), upwelling=p["Upwelling"], FeS=precipitated * factor)
         if nutrients:
-            supply = b["AmmoniaInput"] if b else 0
-            if not math.isfinite(supply) or supply < 0 or (supply and p["Biome"] != "Vents"):
-                raise ValueError("Invalid hydrothermal ammonia source")
-            row["ventAmmonia"] = supply * factor
+            supply = (b["Input"]["Ammonia"] if "Input" in b else b["AmmoniaInput"]) if b else 0
+            if (not math.isfinite(supply) or supply < 0 or
+                    (supply and "Input" not in b and p["Biome"] != "Vents")):
+                raise ValueError("Invalid dissolved ammonia source")
+            row["ventAmmonia"] = supply * factor if p["Biome"] == "Vents" else 0
             # Henry-law reference only, in water at 25 °C and one bar total pressure.
             for name, gas, coefficient in (("N2", "Nitrogen", 650), ("O2", "Oxygen", 1300),
                                            ("CO2", "Carbondioxide", 34000)):
@@ -1144,7 +1145,15 @@ def mineral_metrics(sample):
             lost = b["Lost"][key] if b else 0
             closing = b["Closing"][key] if b else actual
             reaction = -precipitated if key in ("Iron", "Sulfide") else 0
-            if key == "Ammonia":
+            if "WaterDistribution" in p:
+                row["input" + key] = 0
+            if b and "Input" in b:
+                source = b["Input"][key]
+                if not math.isfinite(source) or source < 0:
+                    raise ValueError("Invalid dissolved input")
+                reaction += source
+                row["input" + key] = source * factor
+            elif key == "Ammonia":
                 reaction = supply
             if (any(v < 0 or not math.isfinite(v) for v in (opening, lost, closing, actual)) or
                     not math.isclose(opening + exchange + reaction - lost, closing, abs_tol=1e-7) or

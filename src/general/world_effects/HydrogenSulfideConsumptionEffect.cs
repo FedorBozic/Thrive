@@ -70,16 +70,6 @@ public class HydrogenSulfideConsumptionEffect : IWorldEffect
                 EstimateConsumption(patch, ref hydrogenSulfide);
             }
 
-            var minimum =
-                patch.BiomeTemplate.Conditions.GetCompound(Compound.Hydrogensulfide, CompoundAmountType.Biome);
-
-            // The gradual geological supply replaces the old instantaneous floor in Auto-Evo.
-            if (targetWorld.ActiveResourceUse == null &&
-                hydrogenSulfide.Density < minimum.Density * Constants.MIN_HYDROGEN_SULFIDE_FRACTION)
-            {
-                hydrogenSulfide.Density = minimum.Density * Constants.MIN_HYDROGEN_SULFIDE_FRACTION;
-            }
-
             patch.Biome.ModifyLongTermCondition(Compound.Hydrogensulfide, hydrogenSulfide);
         }
     }

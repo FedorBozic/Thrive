@@ -257,9 +257,12 @@ public class PatchManager
 
         foreach (var entry in biome.Compounds)
         {
-            // SulfideSources distributes this inventory through the live cloud grid.
-            if (entry.Key == Compound.Hydrogensulfide)
+            // The local water sample owns both background and plume excess for these solutes.
+            if (entry.Key is Compound.Hydrogensulfide or Compound.Iron or Compound.Ammonia or Compound.Phosphates
+                or Compound.Hydrogen)
+            {
                 continue;
+            }
 
             // Density value in difficulty settings scales overall compound amount quadratically
             var density = entry.Value.Density * CurrentGame.GameWorld.WorldSettings.CompoundDensity *

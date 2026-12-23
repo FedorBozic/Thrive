@@ -152,6 +152,7 @@ public class GameWorld : IArchivable
             throw new Exception("PlayerSpecies flag for being player species is not set");
 
         Map = PatchMapGenerator.Generate(settings, PlayerSpecies);
+        AutoEvo.HabitatWater.Initialize(this);
 
         if (!Map.Verify())
             throw new ArgumentException("generated patch map with settings is not valid");

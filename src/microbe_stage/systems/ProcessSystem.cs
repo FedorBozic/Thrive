@@ -1425,7 +1425,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
             ProcessOrganics(in entity, sample, ref processes, storage.Compounds, overallSpeedModifier, delta);
         }
 
-        ProcessNode(ref processes, ref storage, overallSpeedModifier, delta);
+        var hydrogen = entity.Has<CompoundAbsorber>() ? entity.Get<CompoundAbsorber>().LocalHydrogen : null;
+        ProcessNode(ref processes, ref storage, overallSpeedModifier, delta, hydrogen);
     }
 
     private void ProcessOrganics(in Entity entity, Vector3 position, ref BioProcesses processes, CompoundBag bag,
@@ -1497,7 +1498,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
     }
 
     private void ProcessNode(ref BioProcesses processor, ref CompoundStorage storage, float overallSpeedModifier,
-        float delta)
+        float delta, float? hydrogen)
     {
         var bag = storage.Compounds;
 
@@ -1552,12 +1553,12 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
                         currentProcessStatistics.BeginFrame(delta);
                         RunProcess(delta, processData, bag, process, ref processor, overallSpeedModifier,
-                            currentProcessStatistics);
+                            currentProcessStatistics, hydrogen);
                     }
                 }
                 else
                 {
-                    RunProcess(delta, processData, bag, process, ref processor, overallSpeedModifier, null);
+                    RunProcess(delta, processData, bag, process, ref processor, overallSpeedModifier, null, hydrogen);
                 }
             }
         }
@@ -1569,7 +1570,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
     }
 
     private void RunProcess(float delta, BioProcess processData, CompoundBag bag, TweakedProcess process,
-        ref BioProcesses processorInfo, float overallSpeedModifier, SingleProcessStatistics? currentProcessStatistics)
+        ref BioProcesses processorInfo, float overallSpeedModifier, SingleProcessStatistics? currentProcessStatistics,
+        float? hydrogen)
     {
         // Bool for can your cell do the process
         bool canDoProcess = true;
@@ -1606,7 +1608,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
                 continue;
 
             // Processing runs on the current game time following values
-            var ambient = GetAmbient(inputCompound, CompoundAmountType.Current);
+            var ambient = inputCompound == Compound.Hydrogen && hydrogen.HasValue ?
+                hydrogen.Value : GetAmbient(inputCompound, CompoundAmountType.Current);
 
             currentProcessStatistics?.AddEnvironmentInput(inputCompound, ambient);
 

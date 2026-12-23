@@ -36,6 +36,7 @@ public partial class CompoundAbsorptionSystem : BaseSystem<World, float>
         ref WorldPosition position, in Entity entity)
     {
         absorber.OrganicSamplePosition = null;
+        absorber.LocalHydrogen = compoundCloudSystem.Sulfide.HydrogenAt(position.Position);
         if (absorber.AbsorbRadius <= 0 || absorber.AbsorbSpeed < 0)
             return;
 

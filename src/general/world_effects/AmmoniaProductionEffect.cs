@@ -92,7 +92,10 @@ public class AmmoniaProductionEffect : IWorldEffect
 
     public void OnTimePassed(double elapsed, double totalTimePassed)
     {
-        ApplyCompoundsAddition();
+        // Clade budgets price cellular fixation and nitrogen turnover directly. Do not also
+        // apply the former population-scaled cloud adjustment to the dissolved inventory.
+        if (targetWorld.ActiveResourceUse?.CladeFlux != true)
+            ApplyCompoundsAddition();
     }
 
     private void ApplyCompoundsAddition()

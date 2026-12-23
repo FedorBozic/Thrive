@@ -414,8 +414,8 @@ for all species together. External effects and player-directed migration also us
 A density below one cell per microlitre can represent a viable lineage.
 
 `HabitatWater` balances daily iron, sulfide and phosphorus inputs against
-flushing, exchange, chemical losses and uptake. Transfer out of a vent is
-diluted by a factor of 1,000. Empty habitats still transport material.
+flushing, exchange, chemical losses and uptake. Sediment return from a vent
+to the bed is diluted by a factor of 1,000. Empty habitats still transport material.
 Turnover replaces 10% of the community per day. Most structural phosphorus
 returns locally and the rest settles towards regional beds, with some burial.
 Hunters share each prey cohort's turnover. The existing organic reservoir
@@ -455,7 +455,8 @@ day starts at 0.12 for vents, 0.006 for one spring-fed tide pool, 0.00012 for ot
 and 0.00001 for epipelagic water. Geological activity and a deterministic local factor
 modify these values. The map has the same spring regardless of where life starts.
 Escape, oxidation and conservative neighbour exchange affect both the stock ledger and
-the habitat calculation. Initial stock is local input divided by local loss before mixing.
+the habitat calculation. Initial stock includes exchange with neighbouring patches.
+The live cell samples the local background or plume concentration. Auto-Evo uses the patch mean.
 
 All consumers share the same mobile 18% of the opening stock. Only awarded production
 withdraws H₂. The ordinary producer fraction (10%) enters the existing dissolved organic
@@ -590,9 +591,11 @@ The experimental early ocean is ferruginous. Cloud stock represents dissolved
 ferrous iron or the total dissolved reduced sulfide pool, including HS⁻.
 One dissolved stock unit represents roughly 5 µmol/L, or 5 pmol/µL. Iron
 and sulfur in chunks are separate deposits and never enter the dissolved ratio.
-The opening templates give typical open water 100 µmol/L Fe(II) and no local
-sulfide source. A vent patch represents mixed habitat water with 400 µmol/L
-Fe(II) and 25 µmol/L sulfide, subject to world settings and local variation.
+New worlds solve the connected abiotic equilibrium before the first census.
+The [biome profiles](../src/general/world_effects/MarineChemistry.cs) set gross
+loads in µM/day, throughflow, focused fraction and mixing. Seed 101 at default
+settings opens with 49.68 µM iron in surface water and 382.75 µM iron and
+1.36 µM sulfide at the starting vent.
 
 These values are scenario choices. [Johnson et al. (2024)](https://doi.org/10.1073/pnas.2318692121)
 modelled plausible Archean seawater with 40–3,000 µmol/L Fe(II) and an upper
@@ -602,26 +605,24 @@ do not specify a unique ratio or the composition of every water parcel.
 
 1. Settle uptake against opening stocks. Iron respiration requires ambient
    oxygen both for Auto-Evo and in the stage. Light-driven iron metabolism is
-   a separate pathway. Geological sources recover 8% of the dissolved deficit
-   and 2.5% of the chunk deficit relative to the scaled biome template. Dissolved
-   iron replenishes only in vents, caves and seafloor patches. Oxygen suppresses
-   iron recovery. Setting either mineral to None disables its local supply.
-2. Exchange dissolved stock once per undirected patch connection, using the
-   same snapshot for all neighbours. Transfer 8% of the concentration difference
-   divided by the larger number of neighbours. During upwelling use 35% along
-   vertical connections within a region. Upwelling spends the donor's stock.
+   a separate pathway. Gross inputs enter once per representative day.
+   Disabling a mineral turns off its source. Chunks keep their separate recovery.
+2. Exchange each pair from the same snapshot. Divide the difference by the
+   larger neighbour count. Multiply by 0.001 normally, 0.01 on non-ocean
+   connections involving estuaries or tide pools, and 0.0001 on vertical
+   ocean links within a region (0.0004375 during upwelling).
 3. Remove equal amounts of Fe(II) and sulfide as FeS. Multiply the smaller pool
    by Fe(II) / (Fe(II) + 4) in stock units and a contact fraction of 0.12 in
    vents and caves or 0.9 elsewhere. Partial mixing allows fresh plumes to
    coexist with the surrounding water.
-4. Oxidise residual solutes according to ambient oxygen and lose 30% of the
-   remaining sulfide outside vents and caves. Drop traces below 0.0001 stock
-   units. The lab records the opening, net exchange, precipitation, other losses
-   and closing stock of this mixing and reaction step in MineralBalances.
+4. For oxygen fraction x, oxidation removes a daily fraction
+   0.5 × x³ / (x³ + 0.02³). Add throughflow and background loss
+   (0.00001/day for iron, 0.03/day for sulfide). Cap losses by the
+   stock remaining after FeS. Keep traces for subsequent transport.
 
-These rates approximate changes over an evolutionary interval. Events such as
-runoff and meteor impacts can supply additional material. The balances for
-mixing and reactions start after any earlier uptake, recovery and event changes.
+World events can add further material. [Mineral balances](evolution_lab.md#dissolved-mineral-accounting)
+start after prior uptake and event changes. The [live stage](experimental/integration_contracts.md#a-reference-water-sample)
+splits this stock between background water and excess around stable outlets.
 
 Updated densities are part of existing biome saves. Mutation trials, migration
 estimates and editor predictions do not modify those densities.
@@ -631,45 +632,31 @@ estimates and editor predictions do not modify those densities.
 Use the same dissolved stock unit for total ammonia (NH₃ plus NH₄⁺) and
 inorganic phosphate, expressed as P. The conversion from pickup units is
 compound-specific. Divide cloud amount times density by 2 for ammonia or
-750 for phosphate before comparing dissolved stocks. This preserves the
-stage pickup doses, old save representation and editor costs. Auto-Evo uses
-the calibrated stock in the collection part of reproduction scoring. Its
-baseline score and chunk terms are separate. There is no nitrogen or
-phosphorus budget limiting births yet.
-
-| Nominal habitat | Fe(II) | Reduced sulfide | Total ammonia | Phosphate |
-|---|---:|---:|---:|---:|
-| Open surface water | 100 | 0 | 30 | 0.10 |
-| Abyssopelagic water | 100 | 0 | 20 | 0.083 |
-| Mixed vent water | 400 | 25 | 50 | 0.133 |
-| Estuary | 75 | 0.94 | 30 | 0.10 |
-
-All values are pmol/µL before local variation and world settings. Zero
-sulfide means no resolved initial pool. The target is an iron-rich,
-anoxic early ocean. These are scenario choices, including the local
-enrichments. No single composition is known for the prebiotic ocean.
+750 for phosphate before comparing dissolved stocks. These factors encode
+patch saves. Actual pickup doses use the calibration of each compound.
+[Clade flux](experimental/systems/auto_evo.md#clade-flux) caps support by
+both daily nutrient budgets. Uptake from available background adds no wait.
+Seed 101 starts with 8.24 µM ammonia and 0.165 µM phosphate in surface
+water and 49.78 µM and 0.116 µM at the vent.
 
 - [Galloway et al.](https://doi.org/10.1098/rstb.2024.0288) discuss a
   10–100 µM ammonium scenario at pH 6–7 with substantial fixed nitrogen
   inputs. Higher pH favours NH₃ escape. Rock weathering alone can give
   [far lower levels](https://www.geochemicalperspectivesletters.org/article2517/).
-  Model reducing hydrothermal inputs as recovery of 8% of the local
-  deficit per step, only at non-dormant vents with N₂, little oxygen
-  and ammonia sources enabled. [Hydrothermal reduction](https://www.nature.com/articles/s41467-025-65711-1)
-  is one plausible mechanism. No depletion date is imposed.
-- In open surface, coastal, estuary and tidepool patches remove one
-  un-ionised fraction per interval, 1 / (1 + 10^(9.45 − pH)). The
+  The model includes a 0.5 µM/day vent input and smaller loads from
+  coastal runoff, sediments and diffuse sources. [Hydrothermal reduction](https://www.nature.com/articles/s41467-025-65711-1)
+  is one plausible mechanism.
+- Ammonia loses throughflow plus 0.00001/day. In open surface, coastal,
+  estuary and tidepool patches add 0.005 / (1 + 10^(9.45 − pH)) per day. The
   apparent pKa approximates [seawater near 25 °C](https://www.canada.ca/en/health-canada/services/environmental-workplace-health/reports-publications/environmental-contaminants/canadian-environmental-protection-act-1999-priority-substances-list-assessment-report-ammonia-aquatic-environment.html).
   This is a sensitivity to the existing biome pH, which can be more
   alkaline than [early ocean models](https://arxiv.org/abs/1804.00763).
   Neither the exchange frequency nor the vent recovery rate is measured.
 - The low-P scenario follows [Archean iron formation estimates](https://academic.oup.com/pnasnexus/article/2/3/pgad025/7031409).
   [Mineral solubility models](https://www.nature.com/articles/s41467-022-32815-x)
-  permit much richer waters. For new abiotic ferric precipitates take
-  dissolved P after sorption as P before sorption divided by
-  (1 + 0.02 × oxidised Fe in µM). This provisional partition coefficient
-  lies between reported silica-bearing seawater cases. FeS precipitation
-  does not trigger this sink.
+  permit much richer waters. Phosphate loses 0.000001/day plus throughflow
+  outside vents. For fresh ferric production R in µM/day, add a daily
+  capture coefficient of 0.0001 × R / (0.005 + R). FeS does not contribute.
 - Exchange both nutrients with the same donor limits as iron, including
   during upwelling. Current dilution removes 15% of an affected stock.
   A selected runoff pulse adds a nominal 0.05 µM ammonia or 0.02 µM

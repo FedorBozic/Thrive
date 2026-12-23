@@ -37,10 +37,22 @@ If those residents form five-member chains, the expectation is one group. One ce
 Never add free residents to satisfy an encounter target without a separate design decision.
 
 One µM in one µL is one pmol. A 40 µM non-vent sulfide inventory therefore represents 0.4 pmol per
-reference field at standard difficulty. `SulfideSources.Estimate` maps it into cloud grid units.
-`CompoundCloudPlane.AbsorbCompounds` converts a withdrawal to bag units. The grid and cell scales
-currently have **different calibrations**. See [the quantitative audit](scientific_assumptions.md).
-The live sample and the patch renewal ledger also advance on different clocks.
+reference field at standard difficulty. [MarineChemistry](../../src/general/world_effects/MarineChemistry.cs)
+splits mean C into background B and patch-average excess E. For focused fraction p, input J,
+renewal Q, mixing m and losses L including outward exchange, use rates per representative day.
+
+- E = min(C, pJ / (m + L)). B = C − E. Imports join the background.
+- For positive E, coverage a = min(0.25, √(pQ) × (0.5 + m / (m + 0.1))).
+  The target inside is B + E / a. With zero E the whole sample has concentration B.
+- Use one stable site per chimney-spacing square for focused sources. The expected count per
+  reference field is `MicrobeSpawner.ReferenceArea / SulfideSources.Pitch²`. Each site gets its
+  square's excess. Site count never multiplies J. Realised coverage can differ near walls or in currents.
+- Convert pmol to bag units through the compound's physical calibration. Divide only the grid
+  portion by `ABSORPTION_RATIO` to undo the conversion on collection. Count B once, even inside
+  a plume. Apply the existing squared cloud difficulty multiplier to the live dose.
+- Local recharge uses the clade day length. Only diffuse inputs and imports renew sampled
+  background. Focused input feeds the grid. The lab models patch means and shared daily budgets.
+  Neither live uptake nor lab allocation trials debit the committed world ledger again.
 
 ## What to check together
 

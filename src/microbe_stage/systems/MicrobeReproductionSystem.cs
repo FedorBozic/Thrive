@@ -83,7 +83,8 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
         CalculateFreeCompoundsAndLimits(WorldGenerationSettings worldSettings, float bodySize, bool isMulticellular,
             int cellCount, float delta)
     {
-        // TODO: make the current patch affect this?
+        // The microbe stage now captures background nutrients in CompoundAbsorptionSystem.
+        // Retain the original growth pacing and the separate multicellular allowance.
         float remainingFreeCompounds = Constants.MICROBE_REPRODUCTION_FREE_COMPOUNDS *
             (bodySize * Constants.MICROBE_REPRODUCTION_FREE_RATE_FROM_HEX + 1.0f) * delta;
 
@@ -110,7 +111,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
         if (isMulticellular)
             remainingAllowedCompoundUse *= Constants.MULTICELLULAR_REPRODUCTION_COMPOUND_MAX_USE_MULTIPLIER;
 
-        return (remainingAllowedCompoundUse, remainingFreeCompounds);
+        return (remainingAllowedCompoundUse, isMulticellular ? remainingFreeCompounds : 0);
     }
 
     public void SetWorld(GameWorld world)
@@ -377,26 +378,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
         }
         else if (isInColony)
         {
-            var (_, freeCompounds) = CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.BodySize(),
-                false, 1, reproductionDelta);
-
-            var species = entity.Get<MicrobeSpeciesMember>().Species;
-
-            // Microbes add their organelle costs directly and need no temporary cell composition.
-            Dictionary<Compound, float>? workMemory = null;
-            var reproductionCost = species.GetTotalReproductionCost(ref workMemory);
-            float sum = 0.0f;
-
-            foreach (var compound in reproductionCost)
-            {
-                sum += compound.Value;
-            }
-
-            foreach (var compound in reproductionCost)
-            {
-                compoundStorage.Compounds.AddCompound(compound.Key, freeCompounds * (compound.Value / sum));
-            }
-
+            // Members contribute what they actually absorbed through colony storage sharing.
             return;
         }
 

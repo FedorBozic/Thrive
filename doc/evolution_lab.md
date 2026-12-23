@@ -943,8 +943,15 @@ amount from both pools. The reporter checks each balance against the saved cloud
 and requires net exchange across the map to be zero.
 
 New censuses also track total ammonia and dissolved inorganic phosphate.
-For each nutrient, closing stock equals opening plus exchange plus any
-`ventAmmonia` input minus losses. Values in `minerals.csv` are µmol/L,
+For each dissolved mineral, closing stock equals opening plus exchange and gross input,
+minus losses and any FeS. In new histories use `inputIron`, `inputSulfide`, `inputAmmonia`
+and `inputPhosphate`. The legacy `ventAmmonia` field is the vent subset of `inputAmmonia`.
+Generation zero has no interval input. Snapshot `Patches[].WaterDistribution` gives the
+current background, patch-average excess, fractional coverage, focused input per day and
+total concentration inside each plume, including hydrogen. Reconstruct the mean with
+`Background + Coverage × (Inside − Background)`. The lab uses patch means for metabolism.
+It does not simulate individual trajectories through the live field.
+Values in `minerals.csv` are µmol/L,
 numerically equal to pmol/µL. `dissolvedAmmonia` and `dissolvedPhosphate`
 use the [nutrient calibration](auto_evo.md#dissolved-nitrogen-and-phosphorus).
 The old cloud metrics remain in pickup units. Earlier runs lack this

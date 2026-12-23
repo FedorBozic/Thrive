@@ -62,14 +62,18 @@ Light, heat and radiation retain their existing game energy budgets.
 The daily water balance uses pmol/µL/day, equal numerically to µM/day. Hydrogen, dissolved iron and
 sulfide share connected supply, exchange and losses at 18% daily exposure, bounded by mobile stock.
 Phosphate retains 90% local return with existing sediment delivery and burial. Only the part a
-clade can use given its energy and ammonia shares goes into the transport balance. Ammonia is a
-provisional estimate from neighbouring concentrations, exchange and 90% recycling. These nutrient
+clade can use given its energy and ammonia shares goes into the transport balance. Ammonia uses the same
+connected inputs, exchange and losses as the initial equilibrium. An occupied patch can turn over
+one dissolved inventory each day, with 90% local recycling. This provisional full-demand calculation
+can underestimate downstream ammonia when another resource limits growth upstream. These nutrient
 limits are support estimates. They do not debit the live water a second time. Direct donor withdrawals
 advance through the live chemistry once. Solid deposits and transient glucose retain existing game units.
 
 - [Marine chemistry](../../../src/general/world_effects/MarineChemistry.cs) supplies local abiotic
   conditions. Distinguish concentration, solid deposits, fresh supply, retained material and loss.
-  A large standing stock alone cannot justify perpetual production.
+  [Biome inputs and sinks](../../auto_evo.md#dissolved-iron-and-sulfide) establish the initial
+  equilibrium on the whole map. Each world step then advances one representative day after uptake
+  and events. A large standing stock alone cannot justify perpetual production.
 - [Habitat water](../../../src/auto-evo/simulation/HabitatWater.cs) couples food support to
   renewal, donor use, structural phosphorus, prey turnover and recycling. A diagnostic estimate of
   nutrient demand does not imply an additional birth constraint. Check which equation uses a field.

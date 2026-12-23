@@ -7,57 +7,45 @@ using Systems;
 using Xoshiro.PRNG32;
 
 /// <summary>
-///   Maps patch sulfide into the same water volume as living cells. Local depletion belongs to
-///   the cloud grid and the exposed mineral surface. Neither is an extra debit on the patch ledger.
+///   Maps the dissolved inventory into background water and co-located plumes. Solid sulfur
+///   runoff remains a separate, exhaustible deposit. Live uptake never spends the patch ledger.
 /// </summary>
 internal sealed class SulfideSources
 {
     internal const int Pitch = VentGeology.ChimneySpacing;
     internal const double Volume = Pitch * Pitch * MicrobeSpawner.MicrolitresPerArea;
 
-    // The old cloud roll put five equal doses into a sector, each at 50–100% strength.
-    // Absorption consumes the sum of grid values, irrespective of the size of a grid cell.
-    internal const double UnitsPerPmol = 5 * 0.75 * Constants.CLOUD_SPAWN_AMOUNT_SCALE_FACTOR *
-        Constants.CLOUD_SPAWN_DENSITY_SCALE_FACTOR / (MicrobeSpawner.SectorVolume * MarineChemistry.MicromolarPerUnit);
-
+    // Unzoomed field volume is anchored in world space. A small sample is shared by all
+    // absorbers in it, including stationary cells. Never grant it again on a camera move.
     private const Compound Sulfide = Compound.Hydrogensulfide;
     private const float Interval = 0.5f;
     private const float WeatheringTime = 60;
     private const float InitialRunoff = 0.15f;
 
+    private readonly Dictionary<Vector2I, Sample> samples = new();
+    private readonly Channel[] channels = new Channel[4];
+    private readonly List<Site> outlets = new();
     private readonly Dictionary<Vector2I, float> weathered = new();
     private readonly List<Site> nearby = new();
 
     private long siteSeed;
     private long sampleSeed;
     private bool vents;
-    private Budget supply;
+    private float runoff;
+    private float radius;
+    private double clock;
+    private MarineChemistry.Plume hydrogen;
     private Vector2I? center;
     private float elapsed;
 
     public IReadOnlyList<Site> Nearby => nearby;
 
-    public static Budget Estimate(Patch patch, float difficulty, float discharge)
+    internal ReadOnlySpan<Channel> Channels => channels;
+
+    public static float MineralRunoff(Patch patch, float difficulty)
     {
-        double micromolar = MarineChemistry.Stock(patch, Sulfide) * MarineChemistry.MicromolarPerUnit;
-        double opening = micromolar * Volume * UnitsPerPmol;
         if (patch.BiomeType != BiomeType.Vents)
-        {
-            // Outside vents only the dissolved stock enters the live stage. Scale the dose linearly
-            // with concentration, retaining the two difficulty multipliers without a spawn roll.
-            return new Budget((float)(opening * difficulty * difficulty), 0, 0);
-        }
-
-        // At vents retain the old probability cap and the separate dose multiplier exactly once.
-        patch.Biome.TryGetCompound(Sulfide, CompoundAmountType.Biome, out var cloud);
-        double chance = cloud.Density * Constants.CLOUD_SPAWN_DENSITY_SCALE_FACTOR;
-        double factor = difficulty * (chance > 0 ? Math.Min(difficulty, 1 / chance) : 0);
-        double dissolved = opening * factor;
-
-        // A gameplay second represents one day of local vent supply. Cap delivery at a fraction
-        // of the current inventory so that a depleted patch cannot feed a full-strength spring.
-        double flux = HabitatWater.Source(patch.BiomeType, 0).Sulfide * discharge;
-        double recharge = Math.Min(micromolar / 30, flux) * Volume * UnitsPerPmol * factor;
+            return 0;
 
         // Only the accessible runoff fraction of the exposed sulfur deposits leaks into porewater.
         // Weight by expected mineral mass per sector. These are chunk units, not dissolved micromoles.
@@ -74,17 +62,36 @@ internal sealed class SulfideSources
         double runoff = mass * Constants.CLOUD_SPAWN_DENSITY_SCALE_FACTOR * difficulty *
             ResourceSupply.MineralWithdrawal * Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER *
             Constants.CHUNK_VENT_COMPOUND_MULTIPLIER * Volume / MicrobeSpawner.SectorVolume;
-        return new Budget((float)dissolved, (float)runoff, (float)recharge);
+        return (float)runoff;
     }
 
     public void SetPatch(CompoundCloudSystem clouds, Patch patch, GameWorld world)
     {
         var settings = world.WorldSettings;
         vents = patch.BiomeType == BiomeType.Vents;
-        float discharge = settings.GeologicalActivity == WorldGenerationSettings.GeologicalActivityEnum.Dormant ?
-            0 : world.GetEventCompoundProductionCoefficient(Sulfide);
-        supply = settings.HydrogenSulfideLevel == WorldGenerationSettings.CompoundLevel.None ?
-            default : Estimate(patch, settings.CompoundDensity, discharge);
+        runoff = settings.HydrogenSulfideLevel == WorldGenerationSettings.CompoundLevel.None ?
+            0 : MineralRunoff(patch, settings.CompoundDensity);
+        var water = MarineChemistry.Distribute(world, patch);
+        hydrogen = water.Hydrogen;
+        var rates = MarineChemistry.Describe(world, patch, MarineChemistry.Read(patch) *
+            MarineChemistry.MicromolarPerUnit);
+
+        // Send each incoming molecule to one compartment. The grid already disperses
+        // fresh discharge, so its mixing term cannot also replenish the background.
+        var diffuse = rates.Source.Input * (1 - rates.Source.Focused);
+        foreach (var neighbour in patch.Adjacent)
+        {
+            diffuse += MarineChemistry.Read(neighbour) *
+                (MarineChemistry.MicromolarPerUnit * HabitatWater.Exchange(patch, neighbour));
+        }
+
+        double seconds = CladeRules.For(world)?.SecondsPerDay ?? 60;
+        radius = (float)(Pitch * Math.Sqrt(rates.Source.Coverage / Math.PI));
+        channels[0] = Prepare(Compound.Iron, water.Iron, diffuse.Iron);
+        channels[1] = Prepare(Sulfide, water.Sulfide, diffuse.Sulfide);
+        channels[2] = Prepare(Compound.Ammonia, water.Ammonia, diffuse.Ammonia);
+        channels[3] = Prepare(Compound.Phosphates, water.Phosphate, diffuse.Phosphate);
+
         siteSeed = WorldSeed.Derive(patch.DynamicDataSeed, WorldSeed.Domain.SulfideSources, patch.ID);
         long next = WorldSeed.Derive(siteSeed, WorldSeed.Domain.SulfideSources, world.PlayerSpecies.Generation);
         if (next == sampleSeed)
@@ -94,19 +101,89 @@ internal sealed class SulfideSources
         center = null;
         elapsed = 0;
         nearby.Clear();
+        outlets.Clear();
         weathered.Clear();
-        clouds.ScaleCompound(Sulfide, 0);
+        samples.Clear();
+        clock = 0;
+        foreach (var channel in channels)
+            clouds.ScaleCompound(channel.Compound, 0);
+
+        Channel Prepare(Compound compound, MarineChemistry.Plume plume, double inflow)
+        {
+            // Convert the molecular inventory to bag units once. Cloud absorption applies
+            // ABSORPTION_RATIO on withdrawal, so undo it for the grid portion only.
+            double perPmol = SimulationParameters.GetCompound(compound).Physical.FromAttomoles(1e6);
+            double scale = settings.CompoundDensity * settings.CompoundDensity * perPmol;
+            double background = scale * Volume * plume.Background;
+            double grid = scale * Volume / Constants.ABSORPTION_RATIO;
+            return new Channel(compound, (float)background, (float)(scale * Volume * inflow / seconds),
+                (float)(grid * plume.Excess), (float)(grid * plume.FocusedInput / seconds));
+        }
+    }
+
+    public float? HydrogenAt(Vector3 position)
+    {
+        if (sampleSeed == 0)
+            return null;
+
+        if (hydrogen.Excess > 0)
+        {
+            foreach (var site in outlets)
+            {
+                var offset = position - site.Outlet;
+                if (offset.X * offset.X + offset.Z * offset.Z <= radius * radius)
+                    return (float)hydrogen.Inside;
+            }
+        }
+
+        return (float)hydrogen.Background;
+    }
+
+    public void AbsorbBackground(Vector3 position, CompoundBag storage, Dictionary<Compound, float>? totals)
+    {
+        if (sampleSeed == 0)
+            return;
+
+        var key = (Vector2I)(new Vector2(position.X, position.Z) / Pitch).Floor();
+
+        // Parallel ECS readers may share water. Only accepted material leaves the local sample.
+        lock (samples)
+        {
+            bool existing = samples.TryGetValue(key, out var sample);
+            float elapsedSeconds = (float)(clock - sample.Time);
+            for (int i = 0; i < channels.Length; ++i)
+            {
+                ref readonly var channel = ref channels[i];
+                var compound = channel.Compound;
+                float available = existing ?
+                    Math.Min(channel.Background, sample.Remaining[i] + channel.Renewal * elapsedSeconds) :
+                    channel.Background;
+                if (available > 0 && storage.IsUseful(compound))
+                {
+                    float taken = storage.AddCompound(compound, available, false, "FLOW_ABSORPTION");
+                    available = Math.Max(0, available - taken);
+                    if (totals != null && taken > 0)
+                        totals[compound] = totals.GetValueOrDefault(compound) + taken;
+                }
+
+                sample.Remaining[i] = available;
+            }
+
+            sample.Time = clock;
+            samples[key] = sample;
+        }
     }
 
     public float Remaining(Site site)
     {
-        return supply.Runoff > 0 ? 1 - weathered[site.Tile] / WeatheringTime : 0;
+        return runoff > 0 ? 1 - weathered[site.Tile] / WeatheringTime : 0;
     }
 
     public void Update(CompoundCloudSystem clouds, Vector3 player, VentWalls walls, FluidCurrentsSystem currents,
         float delta)
     {
-        if (supply == default)
+        clock += delta;
+        if (radius <= 0 && !vents)
             return;
 
         var next = (Vector2I)(new Vector2(player.X, player.Z) / 12).Round();
@@ -116,33 +193,33 @@ internal sealed class SulfideSources
             Stream(clouds, new Vector3(next.X, 0, next.Y) * 12, walls, currents);
         }
 
-        if (!vents)
-            return;
-
         elapsed += delta;
         if (elapsed < Interval)
             return;
 
         float step = elapsed;
         elapsed = 0;
-        foreach (var site in nearby)
+        foreach (var site in outlets)
         {
             float age = weathered[site.Tile];
-            if (supply.Runoff > 0 && age < WeatheringTime)
+            if (runoff > 0 && age < WeatheringTime)
             {
                 float end = Math.Min(WeatheringTime, age + step);
-                float dose = supply.Runoff * (1 - InitialRunoff) * (end - age) / WeatheringTime;
+                float dose = runoff * (1 - InitialRunoff) * (end - age) / WeatheringTime;
                 Spread(clouds, currents, site, site.Seep, dose, 4);
                 weathered[site.Tile] = end;
             }
 
-            if (supply.Recharge <= 0)
-                continue;
+            // Fresh material enters at the throat. The live fluid grid carries it downstream.
+            foreach (var channel in channels)
+            {
+                if (channel.Excess <= 0)
+                    continue;
 
-            // No accumulating back payment for time out of range or when the throat is saturated.
-            float headroom = supply.Dissolved * 0.06f - clouds.AmountAvailable(Sulfide, site.Outlet, 1);
-            if (headroom > 0)
-                Spread(clouds, currents, site, site.Outlet, Math.Min(headroom, supply.Recharge * step), 3);
+                float headroom = channel.Excess * 0.06f - clouds.AmountAvailable(channel.Compound, site.Outlet, 1);
+                if (headroom > 0)
+                    clouds.AddCloud(channel.Compound, Math.Min(headroom, channel.Discharge * step), site.Outlet);
+            }
         }
     }
 
@@ -156,9 +233,19 @@ internal sealed class SulfideSources
             writer.Write(tile);
             writer.Write(age);
         }
+
+        writer.Write(clock);
+        writer.Write(samples.Count);
+        foreach (var (key, sample) in samples)
+        {
+            writer.Write(key);
+            writer.Write(sample.Time);
+            for (int i = 0; i < channels.Length; ++i)
+                writer.Write(sample.Remaining[i]);
+        }
     }
 
-    public void Read(ISArchiveReader reader)
+    public void Read(ISArchiveReader reader, bool hasBackground)
     {
         sampleSeed = reader.ReadInt64();
         elapsed = reader.ReadFloat();
@@ -168,6 +255,26 @@ internal sealed class SulfideSources
         int count = reader.ReadInt32();
         for (int i = 0; i < count; ++i)
             weathered.Add(reader.ReadVector2I(), reader.ReadFloat());
+
+        samples.Clear();
+        outlets.Clear();
+        if (!hasBackground)
+        {
+            sampleSeed = 0;
+            return;
+        }
+
+        clock = reader.ReadDouble();
+        count = reader.ReadInt32();
+        for (int i = 0; i < count; ++i)
+        {
+            var key = reader.ReadVector2I();
+            var sample = new Sample { Time = reader.ReadDouble(), Remaining = Vector4.Zero };
+            for (int j = 0; j < channels.Length; ++j)
+                sample.Remaining[j] = reader.ReadFloat();
+
+            samples.Add(key, sample);
+        }
     }
 
     private static void Spread(CompoundCloudSystem clouds, FluidCurrentsSystem currents, in Site site, Vector3 source,
@@ -193,6 +300,7 @@ internal sealed class SulfideSources
     private void Stream(CompoundCloudSystem clouds, Vector3 player, VentWalls walls, FluidCurrentsSystem currents)
     {
         nearby.Clear();
+        outlets.Clear();
         var grid = vents ? VentGeology.ChimneyGrid(player) : new Vector2(player.X, player.Z) / Pitch;
         var origin = (Vector2I)grid.Round();
 
@@ -247,22 +355,44 @@ internal sealed class SulfideSources
                 }
 
                 var site = new Site(tile, point, seep, direction, nearWall);
+                outlets.Add(site);
                 if (vents)
                     nearby.Add(site);
 
                 if (!weathered.TryAdd(tile, 0))
                     continue;
 
-                // Away from vents, seed each water sample once and let the cloud solver carry it away.
-                if (supply.Dissolved > 0)
-                    Spread(clouds, currents, site, point, supply.Dissolved, vents ? 19 : 30);
-                if (supply.Runoff > 0)
-                    Spread(clouds, currents, site, seep, supply.Runoff * InitialRunoff, 7);
+                // Seed one footprint per outlet, shared by all solutes from that source.
+                // Keep wall-clipped material at the accessible mouth instead of losing it.
+                int count = Math.Max(1, (int)Math.Ceiling(Math.PI * radius * radius));
+                for (int i = 0; i < count; ++i)
+                {
+                    var (sin, cos) = MathF.SinCos(i * 2.3999632f);
+                    var sample = point + new Vector3(cos, 0, sin) * (radius * MathF.Sqrt((float)i / count));
+                    if (!clouds.ContainsPoint(sample) || (vents && VentGeology.IsSolid(sample)))
+                        sample = point;
+
+                    foreach (var channel in channels)
+                    {
+                        if (channel.Excess > 0)
+                            clouds.AddCloud(channel.Compound, channel.Excess / count, sample);
+                    }
+                }
+
+                if (runoff > 0)
+                    Spread(clouds, currents, site, seep, runoff * InitialRunoff, 7);
             }
         }
     }
 
-    internal readonly record struct Budget(float Dissolved, float Runoff, float Recharge);
+    internal readonly record struct Channel(Compound Compound, float Background, float Renewal, float Excess,
+        float Discharge);
+
+    private struct Sample
+    {
+        public double Time;
+        public Vector4 Remaining;
+    }
 
     internal readonly record struct Site(Vector2I Tile, Vector3 Outlet, Vector3 Seep, Vector3 Direction, bool NearWall);
 }

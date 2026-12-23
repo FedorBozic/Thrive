@@ -4517,7 +4517,7 @@ msgid "MICROBE_LOADING_TIP_10"
 msgstr "Your cell uses [thrive:compound type=\"atp\"][/thrive:compound] as its energy source. If it runs out, you will die."
 
 msgid "MICROBE_LOADING_TIP_11"
-msgstr "To unlock the editor and reproduce you need to stay alive long enough. Gathering [thrive:compound type=\"ammonia\"][/thrive:compound] (orange cloud) and [thrive:compound type=\"phosphates\"][/thrive:compound] (purple cloud) speeds up growth."
+msgstr "Your cell absorbs [thrive:compound type=\"ammonia\"][/thrive:compound] and [thrive:compound type=\"phosphates\"][/thrive:compound] from the surrounding water to grow. If growth stalls, swim to fresh water or look for orange ammonia clouds and purple phosphate clouds."
 
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "You can engulf things that are smaller than you to feed on them by pressing [thrive:input]g_toggle_engulf[/thrive:input]. This will cost extra [thrive:compound type=\"atp\"][/thrive:compound] and slow you down. Don't forget to press [thrive:input]g_toggle_engulf[/thrive:input] again to stop engulfing."
@@ -4535,7 +4535,7 @@ msgid "MICROBE_LOADING_TIP_16"
 msgstr "Use [thrive:input]g_move_forward[/thrive:input],[thrive:input]g_move_left[/thrive:input],[thrive:input]g_move_backwards[/thrive:input] and [thrive:input]g_move_right[/thrive:input] to move, and the mouse to rotate. Use [thrive:input]g_fire_toxin[/thrive:input] to shoot [thrive:compound type=\"oxytoxy\"][/thrive:compound] if you have a toxin vacuole. Press [thrive:input]g_toggle_engulf[/thrive:input] to toggle engulf mode. You can zoom in and out with the mouse wheel."
 
 msgid "MICROBE_LOADING_TIP_17"
-msgstr "To reproduce you need to divide each of your organelles into two. Organelles need time to split, collecting [thrive:compound type=\"ammonia\"][/thrive:compound], and [thrive:compound type=\"phosphates\"][/thrive:compound] will speed up the process."
+msgstr "Each organelle needs time, [thrive:compound type=\"ammonia\"][/thrive:compound] and [thrive:compound type=\"phosphates\"][/thrive:compound] to divide. Your cell collects dissolved nutrients even when it’s still."
 
 msgid "MICROBE_LOADING_TIP_18"
 msgstr "Be wary because your competitors are evolving alongside you. Every time you enter the editor they evolve as well."
@@ -9996,7 +9996,7 @@ msgstr ""
 "\n"
 "Your cell uses [thrive:compound type=\"atp\"][/thrive:compound] as its energy source. If it runs out, you will die.\n"
 "\n"
-"To unlock the editor and reproduce you need to stay alive long enough. Gathering [thrive:compound type=\"ammonia\"][/thrive:compound] (orange cloud) and [thrive:compound type=\"phosphates\"][/thrive:compound] (purple cloud) speeds up growth.\n"
+"Your cell absorbs [thrive:compound type=\"ammonia\"][/thrive:compound] and [thrive:compound type=\"phosphates\"][/thrive:compound] from the surrounding water to grow. If growth stalls, swim to fresh water or look for orange ammonia clouds and purple phosphate clouds.\n"
 "\n"
 "You can engulf things that are smaller than you to feed on them by pressing [b]G[/b]. This will cost extra [thrive:compound type=\"atp\"][/thrive:compound] and slow you down. Don't forget to press [b]G[/b] again to stop engulfing.\n"
 "\n"
@@ -10631,7 +10631,7 @@ msgstr ""
 
 msgid "WIKI_MICROBE_STAGE_GAMEPLAY"
 msgstr ""
-"The Microbe Stage takes place in a 3D environment viewed from a 2D perspective, as if being viewed from a microscope. Here, the player must steer their cell into brightly colored compound clouds to sustain and grow their cell until they can reproduce. At the beginning of the game there will be no predators, the only dangers being starvation and the occasional toxin. However, as the player reproduces, new competing clades will branch away from the player's clade and steadily become an increasingly dangerous obstacle for the player to overcome. While at first the player is a tiny cell only capable of consuming [thrive:compound type=\"glucose\"][/thrive:compound] [thrive:compound type=\"ammonia\"][/thrive:compound] and [thrive:compound type=\"phosphates\"][/thrive:compound], the player will be able to adapt their cell in any way they choose after every reproduction, granting the player new abilities and options as time goes on. This comes at a cost however, as the player cell becomes larger and more complex, it will require more food to sustain. The player must take care to ensure that their cell is always sustainable or they will quickly starve. Additionally, clades that arise from your own will inherit your adaptations, so the player must be cautious of how soon they develop things such as weaponry.\n"
+"The Microbe Stage takes place in a 3D environment viewed from a 2D perspective, as if being viewed from a microscope. Cells absorb dissolved compounds from the water around them. Brightly colored clouds can supply extra material for growth and reproduction. At the beginning of the game there will be no predators, the only dangers being starvation and the occasional toxin. However, as the player reproduces, new competing clades will branch away from the player's clade and steadily become an increasingly dangerous obstacle for the player to overcome. The first cells can make sugar from dissolved hydrogen and carbon dioxide. As they grow, the player will be able to adapt their cell in any way they choose after every reproduction, granting the player new abilities and options as time goes on. This comes at a cost however, as the player cell becomes larger and more complex, it will require more food to sustain. The player must take care to ensure that their cell is always sustainable or they will quickly starve. Additionally, clades that arise from your own will inherit your adaptations, so the player must be cautious of how soon they develop things such as weaponry.\n"
 "\n"
 "[b][u]Controls[/u][/b]\n"
 "\n"
@@ -10689,7 +10689,7 @@ msgid "WIKI_MICROBE_STAGE_GDD"
 msgstr "There is a separate game design document for the microbe stage that goes into more details: [color=#3796e1][url=https://wiki.revolutionarygamesstudio.com/wiki/Microbe_Stage_GDD]Microbe Stage GDD[/url][/color]"
 
 msgid "WIKI_MICROBE_STAGE_INTRO"
-msgstr "The Microbe Stage is the first stage of the game. The stage begins with the first clade to exist in the world, fresh from the primordial origins of life exploring the nutrient-rich Pangonian Vents. It is here that the player assumes the role of a tiny prokaryotic blob of cytoplasm, one of a few individuals of their clade. At this point, the player must rely entirely on finding loose [thrive:compound type=\"glucose\"][/thrive:compound] to survive as they do not yet possess ways to process other nutrients and seek out [thrive:compound type=\"phosphates\"][/thrive:compound] and [thrive:compound type=\"ammonia\"][/thrive:compound] to grow bigger in preparation for reproduction. Once the player has reached a sufficient size they will be capable of reproducing, which will bring the player to the microbe editor should they choose to do so. As the game continues, the player will steadily adapt their cell to better survive in a world that grows gradually harsher each generation, and compete with new clades that have arisen from the player's own."
+msgstr "The Microbe Stage is the first stage of the game. The stage begins with the first clade to exist in the world, fresh from the primordial origins of life exploring the nutrient-rich Pangonian Vents. It is here that the player assumes the role of a tiny prokaryotic blob of cytoplasm, one of a few individuals of their clade. The starter cell can make sugar through acetogenesis where hydrogen and carbon dioxide are available. It absorbs dissolved [thrive:compound type=\"ammonia\"][/thrive:compound] and [thrive:compound type=\"phosphates\"][/thrive:compound] to grow and can gather extra nutrients from clouds. Once the player has reached a sufficient size they will be capable of reproducing, which will bring the player to the microbe editor should they choose to do so. As the game continues, the player will steadily adapt their cell to better survive in a world that grows gradually harsher each generation, and compete with new clades that have arisen from the player's own."
 
 msgid "WIKI_MITOCHONDRION_EFFECTS"
 msgstr "Increases [thrive:compound type=\"oxygen\"]Oxygen Resistance[/thrive:compound] by 8%."
@@ -10831,7 +10831,7 @@ msgstr "[color=#3796e1][url=https://en.wikipedia.org/wiki/Nitrogenase]Nitrogenas
 
 msgid "WIKI_NITROGENASE_STRATEGY"
 msgstr ""
-"The [thrive:compound type=\"ammonia\"][/thrive:compound] produced by [b]Nitrogenase[/b] contributes towards stored resources for reproduction. Cells with [b]Nitrogenase[/b] therefore need only find [thrive:compound type=\"phosphates\"][/thrive:compound] from the environment to reproduce at a faster rate than the base rate (the base rate is zero if passive reproduction progress is disabled in options for the current game). A good strategy is seeking out [thrive:compound type=\"phosphates\"]Phosphate[/thrive:compound] chunks to engulf or stay close to.\n"
+"The [thrive:compound type=\"ammonia\"][/thrive:compound] produced by [b]Nitrogenase[/b] contributes towards stored resources for reproduction. Cells with [b]Nitrogenase[/b] therefore need only find [thrive:compound type=\"phosphates\"][/thrive:compound] from the environment if they can fix enough nitrogen. A good strategy is seeking out [thrive:compound type=\"phosphates\"]Phosphate[/thrive:compound] chunks to engulf or stay close to.\n"
 "\n"
 "Since [b]Nitrogen Fixation[/b] consumes [thrive:compound type=\"atp\"][/thrive:compound], you should have excess [thrive:compound type=\"atp\"][/thrive:compound] available before adding this organelle to your cell. The small amount of [b]Glycolysis[/b] performed by [b]Nitrogenase[/b] is not enough to offset its own osmoregulation cost."
 
@@ -11214,7 +11214,7 @@ msgstr "To progress in Thrive, you need to evolve your lineage in [b]editors[/b]
 
 msgid "WIKI_REPRODUCTION_REPRODUCTION_IN_THE_MICROBE_STAGE"
 msgstr ""
-"To reproduce in the [color=#3796e1][url=thriveopedia:microbe_stage]Microbe Stage[/url][/color], you must collect a certain number of reproduction [color=#3796e1][url=thriveopedia:Compounds]compounds[/url][/color]. Namely [thrive:compound type=\"ammonia\"][/thrive:compound] and [thrive:compound type=\"phosphates\"][/thrive:compound]. You absorb these compounds passively, at a rate dependent on your membrane.\n"
+"To reproduce in the [color=#3796e1][url=thriveopedia:microbe_stage]Microbe Stage[/url][/color], you must collect a certain number of reproduction [color=#3796e1][url=thriveopedia:Compounds]compounds[/url][/color]. Namely [thrive:compound type=\"ammonia\"][/thrive:compound] and [thrive:compound type=\"phosphates\"][/thrive:compound]. You absorb the available dissolved nutrients automatically, up to your storage capacity. Cells share the same local supply. Move to another area or seek out a cloud if the water around you runs low.\n"
 "\n"
 "[b][u]Organelle multiplication[/u][/b]\n"
 "\n"

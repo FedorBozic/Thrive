@@ -35,13 +35,11 @@ That is about **4.92%** of the original million amol. This is an algebraic compa
 constants. It is not a measured cellular capture efficiency. A real cell has limited storage and the grid
 also has cutoffs, advection and diffusion.
 
-The calculation uses `SulfideSources.UnitsPerPmol × Constants.ABSORPTION_RATIO ×
-hydrogensulfide.Physical.AttomolesPerUnit`. The first factor preserves historical cloud encounter strength.
-The last comes from the U-series substrate calibration. Neither the gross withdrawal nor the difference is
-a second debit against the patch. Integration 1 keeps those scales to preserve the existing balance.
-A future change should test whether the discrepancy should represent accessibility, explicit loss or a
-different grid conversion. Equating the two scales by multiplying all uptake by about twenty would
-substantially change gameplay and would require controlled tests.
+The historical calculation used `SulfideSources.UnitsPerPmol × Constants.ABSORPTION_RATIO ×
+hydrogensulfide.Physical.AttomolesPerUnit`. The [dissolved source model](integration_contracts.md#a-reference-water-sample)
+now converts the excess from pmol using the bag calibration and inverts the grid conversion.
+It assumes perfect capture of available background up to storage capacity. This closes the ideal
+conversion test. Actual uptake, plume encounter rates and the time to reproduce still need play tests.
 
 ## Where the evidence lives
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using GdUnit4;
@@ -15,25 +16,61 @@ public class SulfideSourceTests
     private const Compound Sulfide = Compound.Hydrogensulfide;
 
     [TestCase]
-    public void OpeningStockSharesCellVolumeAndKeepsTheCappedDifficultyCurve()
+    public void OpeningStockSharesOneVolumeBetweenBackgroundAndExcess()
     {
-        var patch = Sample("aavolcanic_vent", BiomeType.Vents);
-        var normal = SulfideSources.Estimate(patch, 1, 1);
+        var game = NewWorld();
+        var patch = game.Map.CurrentPatch!;
+        var distribution = MarineChemistry.Distribute(game, patch);
+        var plume = distribution.Sulfide;
+        AssertThat(plume.Coverage).IsEqualApprox(0.10, 1e-8);
+        AssertThat(plume.Background).IsBetween(0.53, 0.54);
+        AssertThat(plume.Inside).IsBetween(8.7, 8.9);
+        AssertThat(distribution.Phosphate.Coverage).IsEqual(0.0);
+        using var water = new Water();
+        water.Start(patch, game);
+        var outlet = water.Sources.Nearby.Single(s => s.Tile == Vector2I.Zero).Outlet;
+        AssertThat(water.Sources.HydrogenAt(outlet)!.Value).IsEqual((float)distribution.Hydrogen.Inside);
+        AssertThat(water.Sources.HydrogenAt(Vector3.Zero)!.Value).IsEqual((float)distribution.Hydrogen.Background);
+        var channel = water.Sources.Channels[1];
         double screen = MicrobeSpawner.ReferenceArea / (SulfideSources.Pitch * SulfideSources.Pitch);
-        AssertThat(Math.Abs(normal.Dissolved * screen / SulfideSources.UnitsPerPmol - 0.25)).IsLess(0.00001);
-        double sector = MicrobeSpawner.SectorVolume / SulfideSources.Volume;
-        AssertThat(Math.Abs(normal.Dissolved * sector - 140625)).IsLess(0.1);
-        AssertThat(Math.Abs(normal.Runoff * sector - 152400)).IsLess(0.1);
-        AssertThat(normal.Recharge).IsGreater(0.0f);
+        double dose = channel.Background + channel.Excess * Constants.ABSORPTION_RATIO;
+        double actual = SimulationParameters.GetCompound(Sulfide).Physical.ToAttomoles(dose) * screen / 1e6;
+        AssertThat(actual).IsEqualApprox((plume.Background + plume.Excess) * 0.01, 1e-7);
+        AssertThat(channel.Discharge).IsGreater(0.0f);
 
-        var hard = SulfideSources.Estimate(patch, 0.5f, 0);
-        AssertThat(hard.Dissolved).IsEqual(normal.Dissolved / 4);
-        AssertThat(hard.Runoff).IsEqual(normal.Runoff / 2);
-        AssertThat(hard.Recharge).IsEqual(0.0f);
-        var easy = SulfideSources.Estimate(patch, 1.5f, 1);
-        AssertThat(Math.Abs(easy.Dissolved / normal.Dissolved - 1.875f)).IsLess(0.00001f);
-        MarineChemistry.SetStock(patch, Sulfide, 0);
-        AssertThat(SulfideSources.Estimate(patch, 1, 1).Recharge).IsEqual(0.0f);
+        double runoff = SulfideSources.MineralRunoff(Sample("aavolcanic_vent", BiomeType.Vents), 1);
+        AssertThat(runoff * MicrobeSpawner.SectorVolume / SulfideSources.Volume).IsEqualApprox(152400.0, 0.1);
+    }
+
+    [TestCase]
+    public void StationaryCellsShareOnlyTheRenewedBackgroundEvenAtZeroCloudEfficiency()
+    {
+        var game = NewWorld();
+        var patch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        using var water = new Water();
+        water.Start(patch, game);
+        var bag = new CompoundBag(100000);
+        foreach (var channel in water.Sources.Channels)
+            bag.SetUseful(channel.Compound);
+
+        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 1, 0);
+        foreach (var channel in water.Sources.Channels)
+        {
+            AssertThat(channel.Excess).IsEqual(0.0f);
+            AssertThat(bag.GetCompoundAmount(channel.Compound)).IsEqual(channel.Background);
+        }
+
+        water.Tick(1);
+        var second = new CompoundBag(100000);
+        foreach (var channel in water.Sources.Channels)
+            second.SetUseful(channel.Compound);
+
+        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, second, null, 1, 0);
+        foreach (var channel in water.Sources.Channels)
+        {
+            AssertThat(second.GetCompoundAmount(channel.Compound))
+                .IsEqual(Math.Min(channel.Background, channel.Renewal));
+        }
     }
 
     [TestCase(0.0f)]
@@ -44,7 +81,8 @@ public class SulfideSourceTests
         using var water = new Water();
         var position = Vector3.Right * water.Clouds.Resolution;
         const double doseInPmol = 0.001;
-        float gridDose = (float)(doseInPmol * SulfideSources.UnitsPerPmol);
+        float gridDose = (float)(SimulationParameters.GetCompound(Sulfide).Physical.FromAttomoles(
+            doseInPmol * 1e6) / Constants.ABSORPTION_RATIO);
         AssertThat(water.Clouds.AddCloud(Sulfide, gridDose, position)).IsTrue();
 
         var bag = new CompoundBag(1);
@@ -71,19 +109,11 @@ public class SulfideSourceTests
         AssertThat(account.Rates[(Sulfide, "FLOW_ABSORPTION", true)].Actual).IsEqualApprox(stored, 0.0000001f);
         AssertThat(account.Net[Sulfide]).IsEqualApprox(stored, 0.0000001f);
 
-        // Compare the actual withdrawal with the bag. The cloud dose and the cellular processing buffer
-        // currently use different calibrations, so their absolute molecular equivalents can differ.
+        // The excess deposited into the grid has the same molecular scale as the absorbing bag.
         var calibration = SimulationParameters.GetCompound(Sulfide).Physical;
         double expected = calibration.ToAttomoles(removed * Constants.ABSORPTION_RATIO);
         AssertThat(Math.Abs(calibration.ToAttomoles(stored) - expected)).IsLess(0.0002);
-        if (initial == 0)
-        {
-            AssertThat(Math.Abs(removed - gridDose)).IsLess(0.001);
-        }
-        else
-        {
-            AssertThat(removed).IsLess((double)gridDose);
-        }
+        AssertThat(removed).IsLessEqual((double)gridDose);
     }
 
     [TestCase]
@@ -95,24 +125,32 @@ public class SulfideSourceTests
         MarineChemistry.SetStock(patch, Sulfide, 0.4);
         double stock = MarineChemistry.Stock(patch, Sulfide);
         water.Start(patch, game);
-        double expected = water.Total();
-        AssertThat(expected).IsGreater(0.0);
-        AssertThat(water.Sources.Nearby.Count).IsEqual(0);
-
-        water.Clouds.EmptyAllClouds();
-        water.Clouds.AddCloud(Compound.Glucose, 130, Vector3.Zero);
-        water.Start(patch, game);
-        water.Tick(120);
         AssertThat(water.Total()).IsEqual(0.0);
+        AssertThat(water.Sources.Nearby.Count).IsEqual(0);
+        var bag = new CompoundBag(100);
+        bag.SetUseful(Sulfide);
+        var totals = new Dictionary<Compound, float>();
+        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, totals, 1, 0);
+        float expected = bag.GetCompoundAmount(Sulfide);
+        AssertThat(expected).IsGreater(0.0f);
+        AssertThat(expected).IsEqual(totals[Sulfide]);
+
+        // A second absorber cannot use an exhausted sample. Empty bags and a reload do not refill it.
+        bag.ClearCompounds();
+        bag.SetUseful(Sulfide);
+        using var loaded = new Water(water.Clouds);
+        loaded.Start(patch, game);
+        loaded.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 1, 1);
+        AssertThat(bag.GetCompoundAmount(Sulfide)).IsEqual(0.0f);
         ++game.PlayerSpecies.Generation;
-        water.Start(patch, game);
-        AssertThat(Math.Abs(water.Total() - expected)).IsLess(0.1);
-        AssertThat(water.Clouds.AmountAvailable(Compound.Glucose, Vector3.Zero, 1)).IsEqual(130.0f);
+        loaded.Start(patch, game);
+        loaded.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 1, 1);
+        AssertThat(bag.GetCompoundAmount(Sulfide)).IsEqual(expected);
         AssertThat(MarineChemistry.Stock(patch, Sulfide)).IsEqual(stock);
     }
 
     [TestCase]
-    public void NonVentMineralsNeverCreateSeepsAndCloudMassTracksDissolvedConcentration()
+    public void NonVentMineralsNeverCreateSeepsAndImportedSulfideIsBackground()
     {
         using var water = new Water();
         var game = NewWorld();
@@ -136,22 +174,19 @@ public class SulfideSourceTests
             MarineChemistry.SetStock(patch, Sulfide, 1);
             ++game.PlayerSpecies.Generation;
             water.Start(patch, game);
-            double initial = water.Total();
-            AssertThat(initial).IsGreater(0.0);
+            float initial = water.Sources.Channels[1].Background;
+            AssertThat(initial).IsGreater(0.0f);
             AssertThat(water.Sources.Nearby.Count).IsEqual(0);
             water.Tick(60);
-            AssertThat(water.Total()).IsEqual(initial);
+            AssertThat(water.Total()).IsEqual(0.0);
 
-            // Cross the old probability cap. A 40 µM patch holds 0.4 pmol per reference screen.
             MarineChemistry.SetStock(patch, Sulfide, 8);
             ++game.PlayerSpecies.Generation;
             water.Start(patch, game);
-            var budget = SulfideSources.Estimate(patch, 1, 1);
-            double screen = MicrobeSpawner.ReferenceArea / (SulfideSources.Pitch * SulfideSources.Pitch);
-            AssertThat(Math.Abs(budget.Dissolved * screen / SulfideSources.UnitsPerPmol - 0.4)).IsLess(0.00001);
-            AssertThat(budget.Runoff).IsEqual(0.0f);
-            AssertThat(budget.Recharge).IsEqual(0.0f);
-            AssertThat(Math.Abs(water.Total() / initial - 8)).IsLess(0.00001);
+            var channel = water.Sources.Channels[1];
+            AssertThat(channel.Background).IsEqual(initial * 8);
+            AssertThat(channel.Excess).IsEqual(0.0f);
+            AssertThat(channel.Discharge).IsEqual(0.0f);
         }
     }
 
@@ -165,7 +200,7 @@ public class SulfideSourceTests
         water.Start(patch, game);
         water.Tick(13.25f);
         double before = water.Total();
-        double total = water.Sources.Nearby.Count * SulfideSources.Estimate(patch, 1, 1).Runoff;
+        double total = water.Sources.Nearby.Count * SulfideSources.MineralRunoff(patch, 1);
         AssertThat(before).IsGreater(0.0);
         AssertThat(before).IsLess(total);
         using var loaded = new Water(water.Clouds);
@@ -211,12 +246,12 @@ public class SulfideSourceTests
         AssertThat(sites.All(s => !VentGeology.IsSolid(s.Outlet) && !VentGeology.IsSolid(s.Seep))).IsTrue();
         water.Clouds.EmptyAllClouds();
         water.Tick(3);
-        double maximum = sites.Count * SulfideSources.Estimate(patch, 1, 1).Recharge * 3;
+        double maximum = sites.Count * water.Sources.Channels[1].Discharge * 3;
         AssertThat(Math.Abs(water.Total() - maximum)).IsLess(0.1);
         float core = water.Clouds.AmountAvailable(Sulfide, outlet, 1);
         AssertThat(core).IsGreater(water.Clouds.AmountAvailable(Sulfide, outlet + Vector3.Right * 8, 1));
         water.Clouds.ToggleChemicalView();
-        var bag = new CompoundBag(10);
+        var bag = new CompoundBag(100);
         bag.SetUseful(Sulfide);
         water.Clouds.AbsorbCompounds(outlet, 2, bag, null, 1, 1);
         AssertThat(bag.GetCompoundAmount(Sulfide)).IsGreater(0.0f);

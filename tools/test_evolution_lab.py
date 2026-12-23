@@ -921,7 +921,7 @@ class MineralTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mineral_metrics(self.data)
 
-    def test_nutrients_use_separate_scales_and_only_vents_supply_ammonia(self):
+    def test_nutrients_use_separate_scales_and_distinguish_legacy_vent_supply(self):
         for p, b in zip(self.data["Patches"], self.balances):
             p.update(DissolvedAmmonia=6, DissolvedPhosphate=0.02)
             p["Compounds"].update(Ammonia=dict(Density=0.00006, Amount=200000),
@@ -939,6 +939,18 @@ class MineralTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mineral_metrics(self.data)
         self.balances[0]["AmmoniaInput"] = 0
+        with self.assertRaises(ValueError):
+            mineral_metrics(self.data)
+
+        for b in self.balances:
+            del b["AmmoniaInput"]
+            b["Input"] = dict(Ammonia=1, Iron=0, Sulfide=0, Phosphate=0.001)
+            b["Opening"]["Phosphate"] -= 0.001
+        _, rows = mineral_metrics(self.data)
+        self.assertEqual(0, rows[0]["ventAmmonia"])
+        self.assertEqual(5, rows[0]["inputAmmonia"])
+        self.assertEqual(0.005, rows[0]["inputPhosphate"])
+        self.balances[0]["Input"]["Phosphate"] = 0
         with self.assertRaises(ValueError):
             mineral_metrics(self.data)
 

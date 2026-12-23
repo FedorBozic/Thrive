@@ -142,6 +142,17 @@ public class HydrogenCycleTests
             var cache = new SimulationCache(world.WorldSettings);
             var fed = cache.GetEnergyBalanceForSpecies(world.PlayerSpecies, patch.Biome);
             AssertThat(fed.FinalBalanceStationary).IsGreater(0.0f);
+
+            // Test both local ambient values a starter can encounter in the live patch.
+            var plume = MarineChemistry.Distribute(world, patch).Hydrogen;
+            foreach (double concentration in new[] { plume.Background, plume.Inside })
+            {
+                HydrogenCycle.SetStock(patch, concentration);
+                cache = new SimulationCache(world.WorldSettings);
+                var local = cache.GetEnergyBalanceForSpecies(world.PlayerSpecies, patch.Biome);
+                AssertThat(local.FinalBalanceStationary).IsGreater(0.0f);
+            }
+
             HydrogenCycle.SetStock(patch, 0);
             cache = new SimulationCache(world.WorldSettings);
             var starved = cache.GetEnergyBalanceForSpecies(world.PlayerSpecies, patch.Biome);

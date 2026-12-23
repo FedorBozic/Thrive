@@ -15,10 +15,16 @@
   approach the player. Swarms cluster the budgeted residents.
 - Split connected groups from their member count once. Keep zero and fractional densities through
   sampling. The controlled player is separate from the neighbour target.
-- [Sulfide sources](../../../src/microbe_stage/SulfideSources.cs) restrict geological seeps to vents.
-  Elsewhere dissolved sulfide supplies mobile clouds. Zero stock gives no initial sulfide.
-  Minerals alone do not establish a vent. Local current transport, gradients, chemical perception
-  and collection still operate. Hydrogen is an ambient input to metabolism.
+- [Dissolved sources](../../../src/microbe_stage/SulfideSources.cs) share an outlet footprint
+  between hydrogen, iron, sulfide, ammonia and phosphate. The patch mean includes both the
+  [background and excess](../integration_contracts.md#a-reference-water-sample). Imported sulfide
+  is background away from vents. Finite mineral runoff remains separate.
+- Absorbers immediately take useful material up to free storage from a shared water sample.
+  Stationary cells can use the remaining stock and subsequent diffuse inflow. The cell receives
+  no additional free reproduction compounds in the single-cell stage. Multicellular growth retains
+  its earlier allowance. A generation or patch change starts a new sample. Revisiting and reloading
+  retain depletion. Current and diffusion transport the cloud excess after seeding. Hydrogen acts
+  as local ambient substrate at the cell position, with no second pickup.
 - [Vent heat](../../../src/microbe_stage/VentHeatField.cs) mixes local water toward the hot end
   of the patch range. The field refreshes every quarter simulation second and on sector changes.
   It follows the geological outlets and local current, including when the patch has no sulfide.
@@ -32,7 +38,7 @@
 
 1. Trace known dissolved sulfide through a sector, grid removal, accepted storage and waste.
    Compare full, nearly full and empty bags. Separate accessibility and loss from the
-   [calibration discrepancy](../scientific_assumptions.md).
+   [historical calibration discrepancy](../scientific_assumptions.md).
 2. Compare waiting, travelling and revisiting across dilute open water, vents and a severe bloom.
    Measure neighbour counts, rejected placements and frame times. Test longer-range perception
    before considering any density override.

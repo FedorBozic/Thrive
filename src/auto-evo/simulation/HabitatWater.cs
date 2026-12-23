@@ -17,6 +17,7 @@ internal sealed class HabitatWater
     private readonly double[][] sulfide;
     private readonly double[][] hydrogen;
     private readonly double[][] phosphate;
+    private readonly double[][] ammonia;
     private readonly bool cladeFlux;
     private readonly double[][] work;
     private readonly bool[] saturated;
@@ -28,6 +29,7 @@ internal sealed class HabitatWater
         sulfide = Matrix(count);
         hydrogen = Matrix(count);
         phosphate = Matrix(count);
+        ammonia = Matrix(count);
         work = Matrix(count);
         saturated = new bool[count];
         var indices = new Dictionary<int, int>();
@@ -37,23 +39,25 @@ internal sealed class HabitatWater
         for (int i = 0; i < count; ++i)
         {
             var patch = patches[i];
-            patch.Biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome, out var oxygen);
-            var source = Source(patch.BiomeType, oxygen.Ambient);
-            var settings = world.WorldSettings;
-            iron[i][count] = Supply(Compound.Iron, settings.IronLevel, source.Iron);
-            sulfide[i][count] = Supply(Compound.Hydrogensulfide, settings.HydrogenSulfideLevel, source.Sulfide);
-            phosphate[i][count] = Supply(Compound.Phosphates, settings.PhosphatesLevel, source.Phosphate);
-            iron[i][i] = source.Flush + 0.00001 + 0.01 * oxygen.Ambient;
-            sulfide[i][i] = source.Flush + 0.03;
+            var stock = MarineChemistry.Read(patch) * MarineChemistry.MicromolarPerUnit;
+            var budget = MarineChemistry.Describe(world, patch, stock);
+            iron[i][count] = budget.Source.Input.Iron;
+            sulfide[i][count] = budget.Source.Input.Sulfide;
+            ammonia[i][count] = budget.Source.Input.Ammonia;
+            phosphate[i][count] = budget.Source.Input.Phosphate;
+            iron[i][i] = budget.IronLoss;
+            sulfide[i][i] = budget.SulfideLoss;
+            ammonia[i][i] = budget.Loss.Ammonia;
             hydrogen[i][count] = patch.CurrentSnapshot.HydrogenInput;
             hydrogen[i][i] = HydrogenCycle.Loss(patch);
-            phosphate[i][i] = 0.000001 + (patch.BiomeType == BiomeType.Vents ? 0 : source.Flush);
+            phosphate[i][i] = budget.Loss.Phosphate;
 
             foreach (var neighbour in patch.Adjacent.OrderBy(p => p.ID))
             {
                 int j = indices[neighbour.ID];
                 double rate = Exchange(patch, neighbour);
-                iron[i][j] = sulfide[i][j] = phosphate[i][j] = -rate;
+                iron[i][j] = sulfide[i][j] = phosphate[i][j] = ammonia[i][j] = -rate;
+                ammonia[i][i] += rate;
                 iron[i][i] += rate;
                 sulfide[i][i] += rate;
                 hydrogen[i][j] = -HydrogenCycle.Exchange(patch, neighbour);
@@ -78,45 +82,85 @@ internal sealed class HabitatWater
         this.cladeFlux = cladeFlux;
         if (!cladeFlux)
             Eliminate(phosphate, 2 * count + 1);
-
-        double Supply(Compound compound, WorldGenerationSettings.CompoundLevel level, double value)
-        {
-            return level == WorldGenerationSettings.CompoundLevel.None ?
-                0 : value * world.GetEventCompoundProductionCoefficient(compound);
-        }
     }
 
-    public static (double Iron, double Sulfide, double Phosphate, double Flush) Source(BiomeType biome, double oxygen)
+    /// <summary>
+    ///   Start uninhabited water at the connected equilibrium. Solve Fe and S together to
+    ///   convergence before evaluating phosphate capture. No population or recycling terms.
+    /// </summary>
+    public static void Initialize(GameWorld world)
     {
-        double renewal = biome switch
+        var patches = world.Map.Patches.Values.OrderBy(p => p.ID).ToArray();
+        int count = patches.Length;
+        var water = new HabitatWater(world, patches, true);
+        var stocks = new MarineChemistry.Water[count];
+        var iron = new double[count];
+        var sulfur = new double[count];
+
+        // Retain the exchange part of each diagonal and replace only the local reaction rates.
+        var exchange = new double[count];
+        for (int i = 0; i < count; ++i)
         {
-            BiomeType.Vents => 0.01,
-            BiomeType.Seafloor => 0.00001,
-            BiomeType.Cave => 0.000005,
-            BiomeType.Coastal => 0.00005,
-            BiomeType.Tidepool => 0.00025,
-            BiomeType.Estuary => 0.001,
-            _ => 0,
-        };
+            for (int j = 0; j < count; ++j)
+            {
+                if (i != j)
+                    exchange[i] -= water.iron[i][j];
+            }
+        }
 
-        double ironLevel = biome switch
+        for (int pass = 0; pass < 100; ++pass)
         {
-            BiomeType.Vents => 400,
-            BiomeType.Seafloor or BiomeType.Cave => 100,
-            _ => 0.2,
-        };
+            for (int i = 0; i < count; ++i)
+            {
+                var rates = MarineChemistry.Describe(world, patches[i], stocks[i]);
+                water.iron[i][i] = exchange[i] + rates.IronLoss;
+                water.sulfide[i][i] = exchange[i] + rates.SulfideLoss;
+                water.phosphate[i][i] = exchange[i] + rates.Loss.Phosphate;
+            }
 
-        double phosphorus = biome switch
+            SolveOpening(water.iron, iron);
+            SolveOpening(water.sulfide, sulfur);
+            double change = 0;
+            for (int i = 0; i < count; ++i)
+            {
+                change = Math.Max(change, Math.Abs(iron[i] - stocks[i].Iron));
+                change = Math.Max(change, Math.Abs(sulfur[i] - stocks[i].Sulfide));
+                stocks[i] = new MarineChemistry.Water(iron[i], sulfur[i]);
+            }
+
+            if (change < 1e-10)
+                break;
+
+            if (pass == 99)
+                throw new InvalidOperationException("Initial dissolved iron and sulfide did not converge");
+        }
+
+        var hydrogen = new double[count];
+        var ammonia = new double[count];
+        var phosphate = new double[count];
+        SolveOpening(water.hydrogen, hydrogen);
+        SolveOpening(water.ammonia, ammonia);
+        SolveOpening(water.phosphate, phosphate);
+        for (int i = 0; i < count; ++i)
         {
-            BiomeType.Vents => 0,
-            BiomeType.Seafloor or BiomeType.Cave => 0.1,
-            _ => 0.2,
-        };
+            const double scale = 1 / MarineChemistry.MicromolarPerUnit;
+            var patch = patches[i];
+            HydrogenCycle.SetStock(patch, hydrogen[i]);
+            MarineChemistry.SetStock(patch, Compound.Iron, iron[i] * scale);
+            MarineChemistry.SetStock(patch, Compound.Hydrogensulfide, sulfur[i] * scale);
+            MarineChemistry.SetStock(patch, Compound.Ammonia, ammonia[i] * scale);
+            MarineChemistry.SetStock(patch, Compound.Phosphates, phosphate[i] * scale);
+        }
 
-        if (oxygen > Constants.MIN_OXYGEN_BEFORE_OXIDATION)
-            ironLevel = 0;
+        void SolveOpening(double[][] matrix, double[] result)
+        {
+            for (int i = 0; i < count; ++i)
+                Array.Copy(matrix[i], water.work[i], count + 1);
 
-        return (ironLevel * renewal, biome == BiomeType.Vents ? 21 * renewal : 0, phosphorus * renewal, renewal);
+            Eliminate(water.work, count + 1);
+            for (int i = 0; i < count; ++i)
+                result[i] = Math.Max(0, water.work[i][count]);
+        }
     }
 
     public static double Delivery(BiomeType from, BiomeType to)
@@ -146,43 +190,24 @@ internal sealed class HabitatWater
             Compound.Hydrogen => hydrogen,
             Compound.Iron => iron,
             Compound.Hydrogensulfide => sulfide,
-            Compound.Ammonia or Compound.Phosphates => phosphate,
+            Compound.Ammonia => ammonia,
+            Compound.Phosphates => phosphate,
             _ => throw new ArgumentOutOfRangeException(nameof(compound)),
         };
 
         var result = new double[count];
-        if (compound == Compound.Ammonia)
-        {
-            // Provisional N budget from observed neighbouring NHx at the same exchange rates.
-            for (int i = 0; i < count; ++i)
-            {
-                if (!occupied[i])
-                    continue;
-
-                double inflow = 0;
-                double exchange = 0;
-                for (int j = 0; j < count; ++j)
-                {
-                    if (i == j || source[i][j] == 0)
-                        continue;
-
-                    exchange -= source[i][j];
-                    inflow -= source[i][j] * MarineChemistry.Stock(patches[j], compound) *
-                        MarineChemistry.MicromolarPerUnit;
-                }
-
-                result[i] = inflow / (ExportFraction + exchange);
-            }
-
-            return result;
-        }
-
-        bool nutrient = compound == Compound.Phosphates;
+        bool nutrient = compound is Compound.Phosphates or Compound.Ammonia;
         double exposure = nutrient ? 1 : ResourceSupply.MobileFraction;
         for (int i = 0; i < count; ++i)
         {
             Array.Copy(source[i], work[i], count + 1);
-            if (nutrient)
+            if (compound == Compound.Ammonia)
+            {
+                // The non-recycled fraction must be supplied by the connected water budget.
+                if (occupied[i])
+                    work[i][i] += ExportFraction;
+            }
+            else if (nutrient)
             {
                 // The extra columns contain the local debit and delivered sediment return.
                 for (int j = 0; j < count; ++j)
@@ -319,22 +344,7 @@ internal sealed class HabitatWater
         return Math.Max(0, Math.Min((available - critical) / depletion, available / (mortality + depletion)));
     }
 
-    private static double[][] Matrix(int size)
-    {
-        var rows = new double[size][];
-        for (int i = 0; i < size; ++i)
-            rows[i] = new double[2 * size + 1];
-
-        return rows;
-    }
-
-    private static bool Ocean(BiomeType biome)
-    {
-        return biome is BiomeType.Epipelagic or BiomeType.IceShelf or BiomeType.Mesopelagic or
-            BiomeType.Bathypelagic or BiomeType.Abyssopelagic;
-    }
-
-    private static double Exchange(Patch patch, Patch neighbour)
+    internal static double Exchange(Patch patch, Patch neighbour)
     {
         var from = neighbour.BiomeType;
         var to = patch.BiomeType;
@@ -348,13 +358,27 @@ internal sealed class HabitatWater
                 rate = upwelling ? 0.0004375 : 0.0001;
             }
         }
-        else if (from is BiomeType.Vents or BiomeType.Estuary or BiomeType.Tidepool or BiomeType.Coastal ||
-            to is BiomeType.Vents or BiomeType.Estuary or BiomeType.Tidepool or BiomeType.Coastal)
+        else if (from is BiomeType.Estuary or BiomeType.Tidepool || to is BiomeType.Estuary or BiomeType.Tidepool)
         {
             rate = 0.01;
         }
 
-        return rate * Delivery(from, to) / Math.Max(patch.Adjacent.Count, neighbour.Adjacent.Count);
+        return rate / Math.Max(patch.Adjacent.Count, neighbour.Adjacent.Count);
+    }
+
+    private static double[][] Matrix(int size)
+    {
+        var rows = new double[size][];
+        for (int i = 0; i < size; ++i)
+            rows[i] = new double[2 * size + 1];
+
+        return rows;
+    }
+
+    private static bool Ocean(BiomeType biome)
+    {
+        return biome is BiomeType.Epipelagic or BiomeType.IceShelf or BiomeType.Mesopelagic or
+            BiomeType.Bathypelagic or BiomeType.Abyssopelagic;
     }
 
     // Positive background losses make the exchange matrix strictly diagonally dominant.

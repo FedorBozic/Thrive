@@ -61,9 +61,11 @@ internal sealed class CladeBudget
         double phosphorus = costs[Compound.Phosphates];
         double division = (nitrogen + phosphorus) * rules.ReproductionATPPerUnit;
         double fixation = ReproductionCompoundPressure.FeasibleAmmonia(design, patch, cache);
-        double passive = Constants.MICROBE_REPRODUCTION_FREE_COMPOUNDS / 2;
-        double uptake = MarineChemistry.Stock(patch, Compound.Ammonia) > 0 ? passive : 0;
-        double phosphate = MarineChemistry.Stock(patch, Compound.Phosphates) > 0 ? passive : 0;
+
+        // Fully capture the available background. No extra transporter wait on a present
+        // nutrient. The shared daily flux still caps support, including the cost after fixation.
+        double uptake = MarineChemistry.Stock(patch, Compound.Ammonia) > 0 ? double.PositiveInfinity : 0;
+        double phosphate = MarineChemistry.Stock(patch, Compound.Phosphates) > 0 ? double.PositiveInfinity : 0;
         Fitness = PopulationDynamics.ReproductiveRate(division, NetATP, nitrogen, uptake + fixation, phosphorus,
             phosphate);
         if (Fitness <= 0)

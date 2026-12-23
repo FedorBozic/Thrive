@@ -391,6 +391,56 @@ instrumentation and 3.900 s in Stage 3. Both trial phases took about a third les
 in the instrumented comparison. These headless runs do not measure interactive latency
 when migration steps share the serial trial workspace.
 
+## Dissolved resource comparison
+
+Compare `ccc32f7d2` to the new dissolved inputs, chemical losses, connected nitrogen budget and
+perfect passive capture on `codex/clade-flux`. Use the same [food chain comparison](#food-chain-comparison)
+settings and fresh controls. Histories and timings are in `reports/lab/clade-flux/plume` under
+`before1`–`before3` and `after1`–`after3`. Each world ran for 10 × 50 Myr with two workers across
+the two seeds. All 88 snapshots agreed within each build across repeats when comparing the
+ecological state and resource ledgers without timing. The accounting checks passed.
+
+| Start | Seed | Wild clades | Wild cells/µL | Occupied patches | Oxygenic clades | Auto-Evo (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vent | 101 | 34 → 26 | 31.94 → 24.35 | 22 → 24 | 0 → 8 | 1.156 → 0.740 |
+| Vent | 102 | 31 → 36 | 19.89 → 1.86 | 28 → 27 | 2 → 2 | 0.997 → 1.012 |
+| Tide pool | 101 | 35 → 36 | 187.91 → 17.44 | 21 → 19 | 12 → 16 | 1.089 → 1.105 |
+| Tide pool | 102 | 9 → 21 | 61.83 → 3.63 | 13 → 16 | 5 → 5 | 0.333 → 0.694 |
+| Epipelagic | 101 | 21 → 11 | 126.53 → 27.04 | 20 → 16 | 10 → 8 | 0.505 → 0.378 |
+| Epipelagic | 102 | 21 → 30 | 10.75 → 1.10 | 23 → 29 | 4 → 6 | 0.677 → 0.864 |
+| Epipelagic with forager | 101 | 58 → 66 | 194.64 → 20.22 | 31 → 31 | 15 → 23 | 1.652 → 2.506 |
+| Epipelagic with forager | 102 | 37 → 61 | 3.67 → 2.37 | 26 → 33 | 2 → 4 | 0.925 → 1.512 |
+
+The table shows generation ten. Density is the mean over all patches including empty ones.
+Count a wild clade once per world with positive density anywhere. Oxygenic clades also need
+membership in the oxygenic phototroph niche in the final allocation. Every world kept wild
+clades. The player lineage persisted in four worlds instead of three, gaining tide pool 101
+but remaining absent from all four epipelagic starts.
+
+**Density and richness.** The mean across the eight worlds fell from 79.64 to 12.25 wild
+cells/µL. Total wild richness rose from 246 to 287, but 175 clades never reached 1 cell/µL
+in any patch at the last census, up from 139. Clades reaching 10 cells/µL somewhere fell
+from 82 to 33. Both seed 101 epipelagic starting patches improved locally despite falling
+world means. Without a forager the starting patch rose from 0.0002 to 1.42 wild cells/µL.
+With a forager it rose from 0.0004 to 0.66. Both seed 102 starting patches declined.
+
+**Limits.** Across the ten turns, energy constrained 1,409 → 1,786 clade–patch records,
+ammonia 182 → 731 and phosphate 395 → 206. The other 25 → 14 records lacked support.
+Ammonia's share rose from 9.1% to 26.7%. The vent pattern differed. There phosphate
+limited 170 of 191 records, up from 80 of 206. In the seed 101 home vent the final daily
+phosphate budget fell from 0.00787 to 0.0000349 µM. The new vent has no direct phosphate
+source. In the ordinary seed 101 epipelagic start the home ammonia budget fell from
+0.123 to 0.00101 µM/day. These runs changed multiple mechanisms together. The headless
+lab uses mean concentrations and cannot establish encounter rates in the live stage.
+
+**Cost.** The median sum of Auto-Evo seconds over 80 generations rose from 7.251 to
+8.801 (+21.4%). Individual world medians in the table need not sum to that figure.
+Habitat time rose from 4.466 to 5.628 s, including 2.978 → 3.903 s comparing adaptations.
+Allocation count rose from 16,345 to 21,414. Habitat time per allocation fell from 0.273
+to 0.263 ms. Opening water time fell from 49.6 to 40.4 ms. The maximum number of passes
+fell from 19 to 6. The median peak sampled managed heap rose from 91.9 to 109.1 MiB.
+The comparison includes changing ecological workloads and is limited to two map seeds.
+
 ## Food chain comparison
 
 Compare Stage 3 (`547932cac`) and the [realised food chain](../systems/auto_evo.md#food-chain)

@@ -46,7 +46,16 @@ def water_links(sites, minerals):
             other = sites[j]
             vertical = site["Region"] == other["Region"] and site["Top"] != other["Top"]
             raised = vertical and (minerals[i]["upwelling"] or minerals[j]["upwelling"])
-            fraction = (0.35 if raised else 0.08) / max(len(site["Adjacent"]), len(other["Adjacent"]))
+            rate = 0.35 if raised else 0.08
+            if "inputPhosphate" in minerals[i]:
+                pair = {minerals[i]["biome"], minerals[j]["biome"]}
+                rate = 0.001
+                if pair.intersection(("Epipelagic", "Mesopelagic", "Bathypelagic", "Abyssopelagic", "IceShelf")):
+                    if vertical:
+                        rate = 0.0004375 if raised else 0.0001
+                elif pair.intersection(("Tidepool", "Estuary")):
+                    rate = 0.01
+            fraction = rate / max(len(site["Adjacent"]), len(other["Adjacent"]))
             links.append((i, j, fraction))
             delta = fraction * (minerals[j]["openingPhosphate"] - minerals[i]["openingPhosphate"])
             observed[i] += delta
@@ -201,9 +210,13 @@ def settle(rows, stocks, mobile, links, routes, minerals):
     closing = {}
     for i, row in rows.items():
         mineral = minerals[i]
-        mixed = row["beforeMix"] + row["exchange"]
+        # Fresh input arrives after exchange. Keep the old zero-source ledger readable.
+        supply = mineral.get("inputPhosphate", 0)
+        row["load"] += supply
+        mixed = row["beforeMix"] + row["exchange"] + supply
         # Preserve the observed partition fraction under the same iron oxidation.
-        fraction = portion(mineral["lostPhosphate"], mineral["openingPhosphate"] + mineral["exchangePhosphate"])
+        fraction = portion(mineral["lostPhosphate"],
+                           mineral["openingPhosphate"] + mineral["exchangePhosphate"] + supply)
         row["sorbed"] = mixed * fraction
         row["closing"] = mixed - row["sorbed"] + row["recovered"]
         row["observed"] = mineral["dissolvedPhosphate"]

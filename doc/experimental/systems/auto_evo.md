@@ -19,9 +19,10 @@ The remaining sections describe the earlier experiments and comparison path.
    Imported organic food and prey can supply the existing catabolic machinery. Cells need a positive
    ATP surplus and at least 0.5 environmental tolerance by default.
 2. Estimate division time as the mean of three waits. ATP demand is four game ATP units per unit of
-   combined ammonia and phosphate growth cost. The other two waits divide the respective growth costs by
-   0.125 units/s where present, adding feasible fixation to ammonia. Fitness is the reciprocal of that mean.
-   No access to a required compound gives zero fitness.
+   combined ammonia and phosphate growth cost. Perfect passive capture sets the nutrient waits to
+   zero where dissolved stock exists. In the absence of ambient ammonia use the feasible fixation
+   rate. No access to a required compound gives zero fitness. Fitness is the reciprocal of the mean.
+   The [daily budget](population_and_ecology.md) still limits the number of supported cells.
 3. For a small change, compare the gain in reproductive rate weighted by the original densities across
    the parent's range. Apply the best improvement under the same ID, keeping the player's design under
    player control. A candidate may split at two divergence points. Changing form, membrane, system types,

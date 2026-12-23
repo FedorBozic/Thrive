@@ -300,7 +300,10 @@ public class CladeFluxTests
         AssertThat(budget.Phosphorus).IsBetween(8.20e-6, 8.21e-6);
         double before = HydrogenCycle.Stock(patch);
         var result = Predict(world);
-        AssertThat(result.GetPopulationInPatch(cell, patch)).IsBetween(100.0, 104.0);
+
+        // The vent now depends on imported phosphate. Even a lone ancestor can use only
+        // a fraction of the hydrogen budget before this nutrient runs out.
+        AssertThat(result.GetPopulationInPatch(cell, patch)).IsBetween(4.08, 4.10);
         AssertThat(HydrogenCycle.Stock(patch)).IsEqual(before);
         world.OnTimePassed(1, result);
         var debit = result.ResourceUse.HydrogenBalances!.Single(r => r.Patch == patch.ID);

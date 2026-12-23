@@ -12,7 +12,7 @@ using Systems;
 [RuntimeCost(17.5f)]
 public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveLoadedTracked, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     private int neededCloudsAtOnePosition;
 
@@ -292,6 +292,10 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
             return;
         }
 
+        // Capture the shared background without the membrane efficiency or cloud rate multiplier.
+        if (delta > 0)
+            Sulfide.AbsorbBackground(position, storage, totals);
+
         int resolution = Resolution;
 
         // This version is used when working with cloud local coordinates
@@ -481,7 +485,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         if (version >= 2)
             Organics.Read(reader);
         if (version >= 3)
-            Sulfide.Read(reader);
+            Sulfide.Read(reader, version >= 4);
     }
 
     internal void SetPatchLight(float maximumSunlight)

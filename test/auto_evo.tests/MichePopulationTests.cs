@@ -48,7 +48,12 @@ public class MichePopulationTests
         use.Begin(world, true);
         var empty = new BiomeCompoundProperties { Amount = 1024 };
         AssertThat(use.ApplyCloud(patch, Compound.Glucose, empty)).IsEqual(0.0f);
-        AssertThat(use.ApplyCloud(patch, Compound.Hydrogensulfide, empty) > 0).IsTrue();
+
+        // Cloud consumption cannot renew the dissolved inventory. Only the water input can.
+        AssertThat(use.ApplyCloud(patch, Compound.Hydrogensulfide, empty)).IsEqual(0.0f);
+        MarineChemistry.SetStock(patch, Compound.Hydrogensulfide, 0);
+        MarineChemistry.Advance(world);
+        AssertThat(MarineChemistry.Stock(patch, Compound.Hydrogensulfide)).IsGreater(0.0);
         AssertThat(use.ApplyCloud(patch, Compound.Hydrogensulfide, default)).IsEqual(0.0f);
         var disabled = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
         {
@@ -58,6 +63,8 @@ public class MichePopulationTests
         use = new ResourceUse();
         use.Begin(disabled, true);
         AssertThat(use.ApplyCloud(disabled.Map.CurrentPatch!, Compound.Hydrogensulfide, empty)).IsEqual(0.0f);
+        MarineChemistry.Advance(disabled);
+        AssertThat(MarineChemistry.Stock(disabled.Map.CurrentPatch!, Compound.Hydrogensulfide)).IsEqual(0.0);
     }
 
     [TestCase]

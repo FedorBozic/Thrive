@@ -172,6 +172,7 @@ internal static class EvolutionTelemetry
                 p.CurrentSnapshot.Support,
                 p.CurrentSnapshot.HydrogenInput,
                 DissolvedHydrogen = HydrogenCycle.Stock(p),
+                WaterDistribution = MarineChemistry.Distribute(world, p),
                 DissolvedSulfide = MarineChemistry.Stock(p, Compound.Hydrogensulfide),
                 DissolvedAmmonia = MarineChemistry.Stock(p, Compound.Ammonia),
                 DissolvedPhosphate = MarineChemistry.Stock(p, Compound.Phosphates),

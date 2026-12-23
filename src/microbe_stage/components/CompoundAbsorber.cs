@@ -29,6 +29,9 @@ public struct CompoundAbsorber : IArchivableComponent
     // can have their world position updated concurrently with metabolism.
     public Vector3? OrganicSamplePosition;
 
+    // Local dissolved H₂ is an ambient substrate, never a second pickup in the bag.
+    public float? LocalHydrogen;
+
     /// <summary>
     ///   How fast this can absorb things. If 0 then the absorption speed is not limited. (this is unimplemented)
     /// </summary>

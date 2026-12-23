@@ -73,13 +73,13 @@ public class MarineChemistryTests
         foreach (double iron in new[] { 0.0, 0.5, 20.0 })
         {
             var water = new MarineChemistry.Water(iron, 4);
-            var result = MarineChemistry.React(0, water, default, 0, false);
+            var result = React(water);
             AssertThat(result.Precipitated).IsBetween(0.0, Math.Min(iron, 4));
             AssertThat(result.Precipitated > 0).IsEqual(iron > 0);
-            AssertThat(Math.Abs(result.Closing.Iron + result.Precipitated - iron)).IsLess(1e-8);
+            AssertThat(Math.Abs(result.Closing.Iron + result.Lost.Iron + result.Precipitated - iron)).IsLess(1e-8);
             AssertThat(Math.Abs(result.Closing.Sulfide + result.Lost.Sulfide + result.Precipitated - 4)).IsLess(1e-8);
             AssertThat(result.Lost.Sulfide).IsGreater(0.0);
-            var oxygenated = MarineChemistry.React(0, water, default, 0.15, false);
+            var oxygenated = React(water, 0.15);
             AssertThat(oxygenated.Closing.Sulfide).IsLess(result.Closing.Sulfide);
         }
     }
@@ -90,34 +90,38 @@ public class MarineChemistryTests
         var world = CreateWorld();
         var ocean = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
         var vent = world.Map.CurrentPatch!;
-        AssertThat(Concentration(ocean, Compound.Iron)).IsBetween(99.99, 100.01);
-        AssertThat(Concentration(ocean, Compound.Hydrogensulfide)).IsEqual(0.0);
-        AssertThat(Concentration(ocean, Compound.Ammonia)).IsBetween(29.99, 30.01);
-        AssertThat(Concentration(ocean, Compound.Phosphates)).IsBetween(0.0999, 0.1001);
-        AssertThat(Concentration(vent, Compound.Iron)).IsBetween(399.99, 400.01);
-        AssertThat(Concentration(vent, Compound.Hydrogensulfide)).IsBetween(24.99, 25.01);
-        AssertThat(Concentration(vent, Compound.Ammonia)).IsBetween(49.99, 50.01);
+        var water = MarineChemistry.Read(ocean) * MarineChemistry.MicromolarPerUnit;
+        AssertThat(water.Iron).IsBetween(49.67, 49.69);
+        AssertThat(water.Sulfide).IsBetween(0.0, 1e-10);
+        AssertThat(water.Ammonia).IsBetween(8.23, 8.25);
+        AssertThat(water.Phosphate).IsBetween(0.164, 0.165);
+        var opening = MarineChemistry.Read(vent) * MarineChemistry.MicromolarPerUnit;
+        AssertThat(opening.Iron).IsBetween(382.74, 382.75);
+        AssertThat(opening.Sulfide).IsBetween(1.35, 1.36);
+        AssertThat(opening.Ammonia).IsBetween(49.78, 49.79);
 
-        static double Concentration(Patch patch, Compound compound)
-        {
-            var cloud = patch.BiomeTemplate.Conditions.GetCompound(compound, CompoundAmountType.Biome);
-            return MarineChemistry.DissolvedStock(compound, cloud) * MarineChemistry.MicromolarPerUnit;
-        }
+        // Without biology the coupled opening should already balance one day of losses and imports.
+        MarineChemistry.Advance(world);
+        var closing = MarineChemistry.Read(vent) * MarineChemistry.MicromolarPerUnit;
+        AssertThat(closing.Iron).IsEqualApprox(opening.Iron, 0.00005);
+        AssertThat(closing.Sulfide).IsEqualApprox(opening.Sulfide, 1e-6);
+        AssertThat(closing.Ammonia).IsEqualApprox(opening.Ammonia, 1e-5);
+        AssertThat(closing.Phosphate).IsEqualApprox(opening.Phosphate, 1e-7);
     }
 
     [TestCase]
     public void DissolvedNutrientsRespondToAirContactAndIronOxidation()
     {
         var water = new MarineChemistry.Water(20, 0, 6, 0.02);
-        var deep = MarineChemistry.React(0, water, default, 0, false);
-        var acidic = MarineChemistry.React(0, water, default, 0, false, surfacePh: 6.6);
-        var alkaline = MarineChemistry.React(0, water, default, 0, false, surfacePh: 8.1);
-        var oxic = MarineChemistry.React(0, water, default, 0.2, false);
-        AssertThat(deep.Closing.Ammonia).IsEqual(6.0);
+        var deep = React(water);
+        var acidic = React(water, ph: 6.6);
+        var alkaline = React(water, ph: 8.1);
+        var oxic = React(water, 0.2);
+        AssertThat(deep.Lost.Ammonia).IsEqualApprox(0.00006, 1e-10);
         AssertThat(acidic.Lost.Ammonia).IsGreater(0.0);
         AssertThat(alkaline.Lost.Ammonia).IsGreater(acidic.Lost.Ammonia);
-        AssertThat(deep.Lost.Phosphate).IsEqual(0.0);
-        AssertThat(oxic.Lost.Phosphate).IsGreater(0.0);
+        AssertThat(deep.Lost.Phosphate).IsEqualApprox(0.00000002, 1e-12);
+        AssertThat(oxic.Lost.Phosphate).IsGreater(deep.Lost.Phosphate);
         AssertThat(oxic.Closing.Phosphate).IsGreater(0.0);
         AssertThat(oxic.Lost.Phosphate + oxic.Closing.Phosphate).IsEqual(water.Phosphate);
     }
@@ -140,7 +144,7 @@ public class MarineChemistryTests
         AssertThat(MarineChemistry.Stock(vent, Compound.Ammonia)).IsEqual(0.0);
         world.WorldSettings.GeologicalActivity = WorldGenerationSettings.GeologicalActivityEnum.Average;
         MarineChemistry.Advance(world);
-        AssertThat(MarineChemistry.Stock(vent, Compound.Ammonia)).IsBetween(0.7999, 0.8001);
+        AssertThat(MarineChemistry.Stock(vent, Compound.Ammonia)).IsBetween(0.0999, 0.1001);
     }
 
     [TestCase]
@@ -156,6 +160,7 @@ public class MarineChemistryTests
             patch.CurrentSnapshot.ActivePatchEvents[PatchEventTypes.Upwelling] = new PatchEventProperties();
         }
 
+        world.WorldSettings.IronLevel = WorldGenerationSettings.CompoundLevel.None;
         origin.Biome.ModifyLongTermCondition(Compound.Iron, new BiomeCompoundProperties { Amount = 100, Density = 1 });
         MarineChemistry.Advance(world);
 
@@ -168,7 +173,7 @@ public class MarineChemistryTests
                 AssertThat(stock).IsEqual(0.0);
         }
 
-        AssertThat(Math.Abs(total - 100)).IsLess(0.0001);
+        AssertThat(Math.Abs(total - 100 * (1 - 0.01001))).IsLess(0.0001);
         AssertThat(MarineChemistry.Stock(origin, Compound.Iron)).IsLess(100.0);
     }
 
@@ -519,8 +524,9 @@ public class MarineChemistryTests
         EvolutionCalibration.SeedForager(world, "SunlitForager");
         var patch = world.Map.CurrentPatch!;
 
-        // Isolate pump admission. With dissolved iron the first fixation trial wins a niche directly.
+        // Isolate pump admission from iron and the trace sulfide now imported from distant vents.
         MarineChemistry.SetStock(patch, Compound.Iron, 0);
+        MarineChemistry.SetStock(patch, Compound.Hydrogensulfide, 0);
 
         // Limit glycolysis through cytoplasm volume so the pump has to retry admission.
         var carrier = patch.SpeciesInPatch.Keys.OfType<MicrobeSpecies>().Single(s => !s.PlayerSpecies);
@@ -1033,9 +1039,9 @@ public class MarineChemistryTests
         AssertThat(new HabitatWater(world, patches).PhosphateLimit(vent, diets)).IsGreater(0.0);
         world.WorldSettings.PhosphatesLevel = WorldGenerationSettings.CompoundLevel.None;
         AssertThat(new HabitatWater(world, patches).PhosphateLimit(vent, diets)).IsEqual(0.0);
-        AssertThat(HabitatWater.Source(BiomeType.Vents, 0).Iron).IsEqual(4.0);
-        AssertThat(HabitatWater.Source(BiomeType.Vents, 0.2).Iron).IsEqual(0.0);
-        AssertThat(HabitatWater.Source(BiomeType.Epipelagic, 0).Sulfide).IsEqual(0.0);
+        AssertThat(MarineChemistry.Profile(BiomeType.Vents).Input.Iron).IsEqual(4.0);
+        AssertThat(React(new MarineChemistry.Water(1, 0), 0.2).Lost.Iron).IsGreater(0.49);
+        AssertThat(MarineChemistry.Profile(BiomeType.Epipelagic).Input.Sulfide).IsEqual(0.0);
         AssertThat(HabitatWater.Delivery(BiomeType.Vents, BiomeType.Seafloor)).IsEqual(0.001);
         AssertThat(HabitatWater.Delivery(BiomeType.Seafloor, BiomeType.Vents)).IsEqual(1.0);
     }
@@ -1060,6 +1066,14 @@ public class MarineChemistryTests
         difficulty.OrganelleUnlocksEnabled = false;
         settings.Difficulty = difficulty;
         return GameProperties.StartNewMicrobeGame(settings).GameWorld;
+    }
+
+    private static MarineChemistry.Balance React(MarineChemistry.Water water, double oxygen = 0, double? ph = null)
+    {
+        var biome = ph.HasValue ? BiomeType.Epipelagic : BiomeType.Bathypelagic;
+        var rates = MarineChemistry.Calculate(default, biome, ph ?? 7, oxygen,
+            water * MarineChemistry.MicromolarPerUnit);
+        return MarineChemistry.React(0, water, default, rates);
     }
 
     private static GameWorld CreateWorld()

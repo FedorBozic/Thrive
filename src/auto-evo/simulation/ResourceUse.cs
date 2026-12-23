@@ -21,7 +21,6 @@ internal sealed class ResourceUse
     private readonly Dictionary<int, double> primarySupport = new();
     private bool applied;
     private bool resolved;
-    private float sulfideSupply = 1;
 
     public List<HydrogenCycle.Balance>? HydrogenBalances { get; private set; }
 
@@ -204,7 +203,7 @@ internal sealed class ResourceUse
         if (trackChanges && !resolved)
             HabitatMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
-        sulfideSupply = world.WorldSettings.HydrogenSulfideLevel == WorldGenerationSettings.CompoundLevel.None ?
+        float sulfideSupply = world.WorldSettings.HydrogenSulfideLevel == WorldGenerationSettings.CompoundLevel.None ?
             0 : world.GetEventCompoundProductionCoefficient(Compound.Hydrogensulfide);
         float ironSupply = world.WorldSettings.IronLevel == WorldGenerationSettings.CompoundLevel.None ?
             0 : world.GetEventCompoundProductionCoefficient(Compound.Iron);
@@ -222,11 +221,10 @@ internal sealed class ResourceUse
             var biome = patch.Biome;
             patch.CurrentSnapshot.FerricPrecipitate = 0;
 
-            // Other habitats inherit a finite pool and rely on mixing.
+            // Settle dissolved withdrawals once. MarineChemistry owns all fresh water inputs.
             if (biome.ChangeableCompounds.TryGetValue(Compound.Iron, out var iron))
             {
-                var target = MarineChemistry.IronSource(patch, ironSupply);
-                iron.Density = Update(patch, Compound.Iron, null, iron.Density, iron.Amount, target, 0.08);
+                iron.Density = ApplyCloud(patch, Compound.Iron, iron);
                 biome.ModifyLongTermCondition(Compound.Iron, iron);
             }
 
@@ -286,14 +284,7 @@ internal sealed class ResourceUse
 
     public float ApplyCloud(Patch patch, Compound compound, BiomeCompoundProperties value)
     {
-        float target = 0;
-        if (compound == Compound.Hydrogensulfide && patch.BiomeTemplate.Conditions.TryGetCompound(compound,
-                CompoundAmountType.Biome, out var natural))
-        {
-            target = natural.Density * natural.Amount * sulfideSupply / Math.Max(1, value.Amount);
-        }
-
-        return Update(patch, compound, null, value.Density, value.Amount, target, 0.08);
+        return Update(patch, compound, null, value.Density, value.Amount, 0, 0);
     }
 
     private float Update(Patch patch, Compound compound, string? chunk, float density, float amount,
