@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using AutoEvo;
 using Godot;
 
@@ -14,7 +15,19 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
     private CellStatsIndicator totalEnergyLabel = null!;
 
     [Export]
-    private Label autoEvoPredictionFailedLabel = null!;
+    private Label status = null!;
+
+    [Export]
+    private CladePredictionChart chart = null!;
+
+    [Export]
+    private Control legacy = null!;
+
+    [Export]
+    private Label help = null!;
+
+    [Export]
+    private Control suggestion = null!;
 
     [Export]
     private Label bestPatchLabel = null!;
@@ -30,6 +43,9 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
     [Export]
     private PopupMicheViewer micheViewer = null!;
+
+    [Export]
+    private Button foodViewButton = null!;
 
     [Export]
     private TextureButton detailsButton = null!;
@@ -50,9 +66,10 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
     private float worstPatchEnergyGathered;
 
-    private bool? autoEvoPredictionRunSuccessful;
+    private RunResults.SpeciesResult? editedClade;
+    private Patch? forecastPatch;
     private LocalizedStringBuilder? predictionDetailsText;
-    private Miche? predictionMiches;
+    private RunResults? predictionResults;
 
     [Signal]
     public delegate void DetailsOpenedEventHandler();
@@ -71,7 +88,18 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
     public void ShowWaiting()
     {
-        totalEnergyLabel.Value = float.NaN;
+        predictionResults = null;
+        editedClade = null;
+        forecastPatch = null;
+        predictionDetailsText = null;
+        foodViewButton.Disabled = true;
+        GetNode<Control>("VBoxContainer").TooltipText = string.Empty;
+        chart.Hide();
+        legacy.Hide();
+        status.Text = "LOADING";
+        status.Show();
+        help.Hide();
+        UpdateAutoEvoPredictionDetailsText();
     }
 
     /// <summary>
@@ -83,18 +111,43 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
         if (!run.WasSuccessful)
         {
             GD.PrintErr("Failed to run auto-evo prediction for showing in the editor");
-            autoEvoPredictionRunSuccessful = false;
-            UpdateAutoEvoPredictionTranslations();
+            ShowWaiting();
+            status.Text = Localization.Translate("FAILED");
             return;
         }
 
         var results = run.Results ??
             throw new Exception("Auto evo prediction has no results even though it succeeded");
 
+        predictionResults = results;
+        bool clade = results.ResourceUse.CladeFlux;
+        status.Hide();
+        chart.Visible = clade;
+        legacy.Visible = !clade;
+        help.Visible = !clade;
+        foodViewButton.Text = clade ? "FOOD_CHAIN" : "VIEW_PATCH_MICHES";
+        foodViewButton.Disabled = false;
+
+        // The suggestion is a separate whole-world trial. Keep it with the details for local forecasts.
+        var parent = clade ? help.GetParent() : legacy;
+        if (suggestion.GetParent() != parent)
+            suggestion.Reparent(parent, false);
+
+        var stack = GetNode<Control>("VBoxContainer");
+        stack.TooltipText = clade ? "CLADE_FORECAST_HELP" : "AUTO-EVO_PREDICTION_BOX_DESCRIPTION";
+        editedClade = clade ? results.GetSpeciesResultForInternalUse(playerSpeciesNew) : null;
+        forecastPatch = patch;
+        if (editedClade != null)
+        {
+            chart.Display(editedClade, patch);
+            if (autoEvoPredictionExplanationPopup.Visible)
+                UpdateAutoEvoPredictionDetailsText();
+
+            return;
+        }
+
         // Mean density, including unoccupied patches
         var newPopulation = results.GetGlobalPopulation(playerSpeciesNew);
-
-        autoEvoPredictionRunSuccessful = true;
 
         // Gather energy details
         float totalEnergy = 0;
@@ -171,8 +224,6 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
         {
             UpdateAutoEvoPredictionDetailsText();
         }
-
-        predictionMiches = results.GetModifiableMicheForPatch(patch);
     }
 
     /// <summary>
@@ -180,7 +231,15 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
     /// </summary>
     public void OnTranslationsChanged()
     {
-        UpdateAutoEvoPredictionTranslations();
+        if (editedClade != null && forecastPatch != null)
+        {
+            chart.Display(editedClade, forecastPatch);
+        }
+        else
+        {
+            UpdateAutoEvoPredictionTranslations();
+        }
+
         UpdateAutoEvoPredictionDetailsText();
     }
 
@@ -204,16 +263,6 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
     private void UpdateAutoEvoPredictionTranslations()
     {
-        if (autoEvoPredictionRunSuccessful == false)
-        {
-            totalEnergyLabel.Value = float.NaN;
-            autoEvoPredictionFailedLabel.Show();
-        }
-        else
-        {
-            autoEvoPredictionFailedLabel.Hide();
-        }
-
         var energyFormat = Localization.Translate("ENERGY_IN_PATCH_SHORT");
 
         if (!string.IsNullOrEmpty(bestPatchName))
@@ -315,6 +364,28 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
 
     private void UpdateAutoEvoPredictionDetailsText()
     {
+        if (editedClade != null && forecastPatch != null && predictionResults != null)
+        {
+            var text = new StringBuilder();
+            text.AppendLine(Localization.Translate("CLADE_FORECAST_HELP")).AppendLine();
+            text.Append(Localization.Translate("WORLD")).Append("   ");
+            text.AppendLine(MicrobePopulation.Mean(predictionResults.GetGlobalPopulation(editedClade.Species))
+                .ToString());
+            text.AppendLine();
+            CladePredictionChart.Describe(text, editedClade, forecastPatch);
+            foreach (var patch in editedClade.EnergyResults.Keys.OrderBy(p => p.ID))
+            {
+                if (patch == forecastPatch)
+                    continue;
+
+                text.AppendLine();
+                CladePredictionChart.Describe(text, editedClade, patch);
+            }
+
+            autoEvoPredictionExplanationLabel.ExtendedBbcode = text.ToString();
+            return;
+        }
+
         autoEvoPredictionExplanationLabel.ExtendedBbcode = predictionDetailsText != null ?
             predictionDetailsText.ToString() :
             Localization.Translate("NO_DATA_TO_SHOW");
@@ -324,14 +395,14 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
     {
         GUICommon.Instance.PlayButtonPressSound();
 
-        if (predictionMiches == null)
+        if (predictionResults == null)
         {
-            GD.PrintErr("Missing miches data, can't show the popup");
+            GD.PrintErr("Missing prediction results, can't show the popup");
             return;
         }
 
         var context = getMicheContext();
-        micheViewer.ShowMiches(context.Patch, predictionMiches, context.Settings);
+        micheViewer.ShowResults(context.Patch, predictionResults, context.Settings);
 
         autoEvoPredictionExplanationPopup.Hide();
     }

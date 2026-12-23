@@ -391,6 +391,95 @@ instrumentation and 3.900 s in Stage 3. Both trial phases took about a third les
 in the instrumented comparison. These headless runs do not measure interactive latency
 when migration steps share the serial trial workspace.
 
+## Food chain comparison
+
+Compare Stage 3 (`547932cac`) and the [realised food chain](../systems/auto_evo.md#food-chain)
+on `codex/clade-flux`. Keep the same eight worlds, seeds 101 and 102, combined treatment,
+clade dynamics, normal hydrogen, phototrophy and 10 × 50 Myr. Only epipelagic scenarios
+disable Heat. Use two independent workers. In `reports/lab/clade-flux`, see the interactive
+diet explorer in `flow-1/comparison.html`, `matched.csv` and `energy.csv`.
+
+**Ecology.** All 88 observations, including generation zero, agreed across three fresh
+runs per stage and the previous `arrival-1` histories. Order independent migration transfers
+by clade, source and destination. Exclude elapsed times, heap, profiling diagnostics and the
+three changed display fields, patch `Niches`, outcome `HoldsNiche` and energy `Flows`.
+Retain every clade's ecological memberships, designs, awards, resource withdrawals, dispersal
+decisions and discovery winners. All worlds completed with zero errors in the eight accounting
+categories. All turns converged in 1–19 passes. Reconstructing roles from realised awards
+matched 2,011 records, including 251 founders. Energy constrained 1,409 records, ammonia
+182 and phosphate 395. The remaining 25 lacked support.
+
+| Origin | Seed | Wild clades | Wild cells/µL | Occupied | Food links | Stage 3 (s) | Stage 4 (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 101 | 34 | 31.94 | 22 | 292 | 0.873 | 1.123 |
+| Default | 102 | 31 | 19.89 | 28 | 393 | 0.814 | 1.008 |
+| PondOrigin | 101 | 35 | 187.91 | 21 | 1,061 | 1.147 | 1.305 |
+| PondOrigin | 102 | 9 | 61.83 | 13 | 141 | 0.340 | 0.427 |
+| SunlitOrigin | 101 | 21 | 126.53 | 20 | 288 | 0.527 | 0.681 |
+| SunlitOrigin | 102 | 21 | 10.75 | 23 | 173 | 0.688 | 0.898 |
+| SunlitForager | 101 | 58 | 194.64 | 31 | 847 | 1.719 | 1.684 |
+| SunlitForager | 102 | 37 | 3.67 | 26 | 577 | 1.005 | 0.933 |
+
+Generation ten uses equal patch weights including empty patches. Occupancy requires
+positive wild density. The [previous comparison](#migration-and-discovery-comparison)
+gives starting densities, oxygenic clades and player outcomes, all unchanged. All eight
+wild communities survived and all four epipelagic players still died at generation two.
+
+**Display audit.** Count links including the player. Reconcile 9,747 positive awards by
+patch, consumer and source, combining chunk sizes of the same compound and light routes.
+The 8,810 resulting links matched every recorded flow and the energy totals of all 1,986
+funded diets. Of these, 1,853 drew on multiple sources. The links comprised 3,764 compound
+inputs, 528 chunks, 1,507 dissolved organic inputs, 514 particulate organic inputs and
+2,497 prey links. No host award occurred. The tree-free runs omitted 16,687 historical
+leaf records. Those leaves measured potential opportunities, so their count cannot be
+compared directly to the number of realised links.
+
+**Timing.** In scenario order, reversing the second repetition, Stage 3 (`flow-control-1`
+through `-3`, build `830ce05624c7`) took 8.107, 7.093 and 6.994 s. Stage 4 (`flow-1` through
+`-3`, `e41708d6d045`) took 8.164, 9.049 and 6.797 s. Times sum Auto-Evo work across concurrent
+workers before taking the median. They exclude startup, post-run discovery and rendering.
+The median rose 15.1% from 7.093 to 8.164 s. Per-world medians rose in six pairs, with a
+median paired change of +0.156 s. The two-seed means per origin at the median repetition
+were 0.843 → 1.065 s in vents, 0.740 → 0.866 s in ponds, 0.607 → 0.789 s in open water
+and 1.364 → 1.309 s with a forager. All four epipelagic worlds together took 3.930 → 4.301 s.
+The generation-ten mean rose from 309 to 362 ms. Median peak reported managed heap fell
+from 93.55 to 92.07 MiB.
+
+The same 20,832 mutation attempts and 7,589 shortlisted designs ran in both stages.
+Habitat time increased from 4.076 to 5.048 s and search time from 1.764 to 2.083 s.
+Time outside habitat, search and migration fell from 0.902 to 0.536 s. This remainder
+includes tree construction and other work. Adding discovery to each repetition gave
+medians of 7.484 and 8.669 s.
+
+**Interleaved control.** A separate local diagnostic build (`17bd12153548` under
+`flow-diagnostic`) kept Stage 4's food links and enabled or skipped the original
+`GenerateMiche` steps. Only this diagnostic assembly had a switch. For each scenario,
+run the same two seeds consecutively with and without trees. Alternate which goes first
+by scenario and repetition. Compare three repetitions after the final visual changes.
+All 528 observations matched the corresponding Stage 4 records, including every food
+link, after removing the additional patch trees and the usual timing diagnostics.
+
+| Eight-world total | With trees | Without trees |
+| --- | ---: | ---: |
+| Repetition 1 | 9.244 s | 9.130 s |
+| Repetition 2 | 8.815 s | 9.111 s |
+| Repetition 3 | 9.351 s | 8.851 s |
+| Median | 9.244 s | 9.111 s |
+| Median including discovery | 9.768 s | 9.679 s |
+| Median peak managed heap | 93.61 MiB | 92.08 MiB |
+
+Removing the trees reduced the median by 1.4%. Ten of twelve paired scenario batches
+were faster, with a median paired change of −0.063 s per two-world batch. Time outside
+habitat, search and migration fell from 1.127 to 0.563 s. Median habitat time rose from
+5.347 to 5.664 s and migration from 0.460 to 0.564 s. The four epipelagic worlds together
+took 5.081 → 4.956 s. The consistent result across both comparisons is the lower peak
+managed heap. The timing spread is too large to claim a reliable end-to-end speedup.
+See `flow-1/tree-comparison.csv` for the interleaved observations.
+
+A final ordinary build after the graph and species preview changes (`flow-verified`,
+`70493f16f071`) matched all 88 Stage 4 observations including the food links. This separate
+verification took 6.734 s and peaked at 92.16 MiB. Keep it outside the three-run medians.
+
 ## Sunlit establishment
 
 | At 500 Myr, 48 open-water starts | U3 | Smaller founders | Allow partial support |

@@ -469,11 +469,12 @@ public class AutoEvoRun
 
         var allSpecies = new HashSet<Species>();
 
-        var generateMicheCache = new SimulationCache(worldSettings);
+        var generateMicheCache = rules == null ? new SimulationCache(worldSettings) : null;
 
         foreach (var entry in map.Patches)
         {
-            steps.Enqueue(new GenerateMiche(entry.Value, generateMicheCache, GlobalCache));
+            if (generateMicheCache != null)
+                steps.Enqueue(new GenerateMiche(entry.Value, generateMicheCache, GlobalCache));
 
             foreach (var species in entry.Value.SpeciesInPatch)
             {

@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using AutoEvo;
 using GdUnit4;
+using Saving.Serializers;
+using SharedBase.Archive;
 using static GdUnit4.Assertions;
 using Operation = AutoEvo.MutationPlan.Operation;
 using Source = AutoEvo.EcologicalNiche.Source;
@@ -103,6 +106,100 @@ public class CladeFluxTests
         AssertThat(profile.Allocations).IsGreater(0);
         AssertThat(profile.SplitTrials).IsEqual(0);
         AssertThat(results.GetPatchEnergyResults(world.PlayerSpecies).Count).IsGreater(0);
+    }
+
+    [TestCase]
+    public void FoodChainKeepsSourceIdentityAndEnergyThroughArchive()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var consumer = world.PlayerSpecies;
+        var prey = world.NewMicrobeSpecies("Test", "prey");
+        var other = world.NewMicrobeSpecies("Test", "prey");
+        prey.ApplyMutation(consumer);
+        other.ApplyMutation(consumer);
+        prey.OnEdited();
+        other.OnEdited();
+        var results = new RunResults();
+        var global = world.AutoEvoGlobalCache;
+        results.AddPopulationResultForSpecies(consumer, patch, 0.25);
+        results.AddPopulationResultForSpecies(prey, patch, 0.5);
+        results.AddPopulationResultForSpecies(other, patch, 0.1);
+
+        // Use the same pressure for two actual victims, as in a split. Ignore unused pools.
+        var hunt = new PredationEffectivenessPressure(prey);
+        results.AddTrackedEnergyForSpecies(consumer, patch, hunt, 1, 1, 2, 100, prey);
+        results.AddTrackedEnergyForSpecies(consumer, patch, hunt, 1, 1, 3, 100, other);
+        results.AddTrackedEnergyForSpecies(consumer, patch, global.HydrogenPressure, 1, 1, 4, 100);
+        results.AddTrackedEnergyForSpecies(consumer, patch, global.OrganicPressure, 1, 1, 5, 100);
+        results.AddTrackedEnergyForSpecies(consumer, patch, global.ParticlePressure, 1, 1, 6, 100);
+        results.AddTrackedEnergyForSpecies(consumer, patch, global.GlucoseCloudPressure, 1, 1, 0, 100);
+        results.AddTrackedEnergyConsumptionForSpecies(consumer, patch, 20, 1);
+
+        using var data = new MemoryStream();
+        var manager = new ThriveArchiveManager();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(results);
+        manager.OnFinishWrite(writer);
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager, false);
+        manager.OnStartNewRead(reader);
+        var loaded = reader.ReadObjectOrNull<RunResults>();
+        manager.OnFinishRead(reader);
+
+        AssertThat(loaded).IsNotNull();
+        var residents = loaded!.GetPopulationsByPatch().Single();
+        AssertThat(residents.Value.Count).IsEqual(3);
+        var flows = loaded.FoodChainResidents(residents.Key).Single(r => r.Species.ID == consumer.ID)
+            .EnergyResults[residents.Key].FoodEnergy;
+        AssertThat(flows.Count).IsEqual(5);
+        AssertThat(flows.Values.Sum()).IsEqual(20.0f);
+        AssertThat(flows.Single(f => f.Key.Provider?.ID == prey.ID).Value).IsEqual(2.0f);
+        AssertThat(flows.Single(f => f.Key.Provider?.ID == other.ID).Value).IsEqual(3.0f);
+        AssertThat(flows.Keys.Where(k => k.Provider != null).All(k => residents.Value.ContainsKey(k.Provider!)))
+            .IsTrue();
+        AssertThat(flows[new RunResults.FoodSource(RunResults.FoodKind.Compound, Compound.Hydrogen)]).IsEqual(4.0f);
+        AssertThat(flows[new RunResults.FoodSource(RunResults.FoodKind.Dissolved)]).IsEqual(5.0f);
+        AssertThat(flows[new RunResults.FoodSource(RunResults.FoodKind.Particulate)]).IsEqual(6.0f);
+    }
+
+    [TestCase]
+    public void EditedAndOrdinaryRunsExposeOnlyFundedFoodWithoutTrees()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var design = player.Clone(true);
+        design.OnEdited();
+        var prediction = new EditorAutoEvoRun(world, world.AutoEvoGlobalCache, player, design, patch);
+        for (int i = 0; i < 100 && !prediction.Finished; ++i)
+            prediction.OneStep();
+
+        AssertThat(prediction.WasSuccessful).IsTrue();
+        CheckFood(prediction.Results!, design);
+        var edited = prediction.Results!.FoodChainResidents(patch).Single(r => r.Species == design);
+        AssertThat(edited.OldPopulationInPatches[patch]).IsEqual(patch.GetSpeciesDensity(player));
+        var support = edited.EnergyResults[patch].Forecast!;
+        AssertThat(support.Fitness).IsGreater(0.0);
+        AssertThat(support.Capacity).IsEqual(Math.Min(support.Energy, Math.Min(support.Ammonia, support.Phosphate)));
+        AssertThat(support.Capacity).IsEqualApprox(edited.EnergyResults[patch].UnadjustedPopulation, 0.001);
+        AssertThat(world.Map.Patches.Count).IsGreater(1);
+        AssertThat(prediction.Results.GetGlobalPopulation(design)).IsEqual(
+            edited.NewPopulationInPatches.Values.Sum() / world.Map.Patches.Count);
+
+        var run = EvolutionLab.Advance(world, 17, dynamics: "clade");
+        CheckFood(run.Results!, player);
+        AssertThat(run.Results!.GetPatchEnergyResults(player)[patch].Forecast).IsNull();
+
+        void CheckFood(RunResults results, Species expected)
+        {
+            AssertThat(results.InspectPatchMicheData()).IsEmpty();
+            var energy = results.GetPatchEnergyResults(expected)[patch];
+            AssertThat(energy.FoodEnergy.Values.All(value => value > 0)).IsTrue();
+            AssertThat(energy.FoodEnergy.Keys.Any(key => key.Compound == Compound.Hydrogen)).IsTrue();
+            AssertThat(energy.FoodEnergy.Values.Sum()).IsEqualApprox(energy.TotalEnergyGathered, 0.001f);
+        }
     }
 
     [TestCase]
@@ -250,6 +347,20 @@ public class CladeFluxTests
         community.Allocate();
         AssertThat(Math.Abs(budget.Primary - 102)).IsLess(1e-8);
         AssertThat(Math.Abs(budget.Capacity - 10)).IsLess(1e-8);
+
+        // The chart needs 102 for the energy bar even though only ten cells' worth was funded.
+        var settings = world.WorldSettings;
+        var config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings)
+        {
+            CollectEnergyInformation = true,
+            ReplacedSpecies = { [cell.Clone(true)] = cell },
+        };
+        community.Publish(config);
+        var energy = config.Results.GetPatchEnergyResults(cell)[community.Patch];
+        AssertThat(energy.Forecast!.Energy).IsEqualApprox(102.0, 1e-8);
+        AssertThat(energy.Forecast.Phosphate).IsEqualApprox(10.0, 1e-8);
+        AssertThat(energy.UnadjustedPopulation).IsEqualApprox(10.0, 1e-5);
+        AssertThat(energy.FoodEnergy.Count).IsEqual(2);
     }
 
     [TestCase]

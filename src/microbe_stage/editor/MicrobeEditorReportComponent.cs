@@ -403,7 +403,7 @@ public partial class MicrobeEditorReportComponent : EditorComponentBase<IEditorR
         if (selectedReportSubtab != ReportSubtab.FoodChain || autoEvoResults == null)
             return;
 
-        foodChainData.DisplayFoodChainIfRequired(autoEvoResults, PatchToShowInfoFor, PlayerSpecies);
+        foodChainData.DisplayFoodChainIfRequired(autoEvoResults, PatchToShowInfoFor);
 
         Invoke.Instance.Queue(CenterFoodChainScroll);
     }

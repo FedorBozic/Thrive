@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 23:02+0100\n"
+"POT-Creation-Date: 2026-12-23 15:25+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -1088,8 +1088,58 @@ msgstr "Increases turning speed of large cells."
 msgid "CITY_SHORT_STATISTICS"
 msgstr "Pop: {0} Food: {1} Science: {2}"
 
+msgid "CLADE_ATP_DEFICIT"
+msgstr "Too little ATP for maintenance"
+
+msgid "CLADE_DIVISION_TIME"
+msgstr "{0} s per division"
+
+msgid "CLADE_ENERGY_MIX"
+msgstr "Energy mix"
+
+msgid "CLADE_FORECAST_CHANGE"
+msgstr "Current {0}   →   Forecast {1}"
+
+msgid "CLADE_FORECAST_HELP"
+msgstr ""
+"Each bar shows how many cells per µL your clade’s share of a resource can sustain.\n"
+"Faster division earns a larger share. Energy sources add together.\n"
+"Gold marks the lowest limit. A chevron means the bar continues off the scale.\n"
+"A diamond marks energy from chunks. Stripes mean no external supply is needed.\n"
+"The forecast accounts for predation and your Auto-Evo strength setting."
+
+msgid "CLADE_FORECAST_SUPPORT"
+msgstr "Supported {0}   ·   Eaten {1}"
+
+msgid "CLADE_HOST"
+msgstr "Host {0}"
+
+msgid "CLADE_LIMITED_BY"
+msgstr "Limited by {0}"
+
 msgid "CLADE_NAME_PLACEHOLDER"
 msgstr "Clade name..."
+
+msgid "CLADE_NO_AMMONIA"
+msgstr "No ammonia for reproduction"
+
+msgid "CLADE_NO_ENERGY_SOURCE"
+msgstr "No usable energy source"
+
+msgid "CLADE_NO_EXTERNAL_SUPPLY"
+msgstr "No external supply needed"
+
+msgid "CLADE_NO_PHOSPHATE"
+msgstr "No phosphate for reproduction"
+
+msgid "CLADE_NO_REPRODUCTION"
+msgstr "Unable to reproduce here"
+
+msgid "CLADE_OUTSIDE_TOLERANCE"
+msgstr "Outside environmental tolerances"
+
+msgid "CLADE_PLAYER_ADJUSTMENT"
+msgstr "Player settings   {0}"
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr "Clean Up Old Saves"
@@ -8129,13 +8179,13 @@ msgstr ""
 
 msgid "TUTORIAL_MICROBE_EDITOR_AUTO-EVO_PREDICTION"
 msgstr ""
-"This panel shows a prediction of your future total energy gathered (and mean density across all patches in parentheses). These numbers are from the simulation of [b]auto-evo[/b].\n"
+"[b]Auto-Evo[/b] predicts how your edited clade will fare in this patch. The percentage compares the forecast with your current density.\n"
 "\n"
-"They don't take into account your individual performance. So in your current patch the final numbers will be different than they would be from auto-evo alone. Your clade's population decreases every time your cell dies, and it increases every time you enter the editor.\n"
+"Check the gold bar to see what limits your clade. The energy mix shows which resources your cells actually use.\n"
 "\n"
-"But you should try to keep these numbers up even in patches where you aren't directly involved.\n"
+"Your own survival and reproduction also affect the final population.\n"
 "\n"
-"You can view more detailed information behind the prediction by [b]pressing the question mark button in the panel. Press it to continue.[/b]"
+"[b]Press the question mark to see the details and continue.[/b]"
 
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
 msgstr ""

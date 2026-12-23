@@ -291,6 +291,13 @@ internal static class EvolutionTelemetry
                 patch.ID,
                 energy.TotalEnergyGathered,
                 energy.IndividualCost,
+                Flows = energy.FoodEnergy.Select(pair => new
+                {
+                    Kind = pair.Key.Kind.ToString(),
+                    Compound = pair.Key.Compound.ToString(),
+                    Provider = pair.Key.Provider?.ID,
+                    Energy = pair.Value,
+                }),
                 Sources = energy.PerNicheEnergy.Select(n => new
                 {
                     n.Key.TranslationKey,

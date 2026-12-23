@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using AutoEvo;
 using GdUnit4;
 using Godot;
@@ -11,6 +12,120 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeEditorTests
 {
+    [TestCase]
+    public async Task PredictionUsesLocalLimitsAndClearsStaleFoodWhenPhosphateRunsOut()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var patch = world.Map.CurrentPatch!;
+        patch.Biome.ModifyLongTermCondition(Compound.Glucose, default);
+        var design = player.Clone(true);
+        design.OnEdited();
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var panel = GD.Load<PackedScene>("res://src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn")
+            .Instantiate<EditorAutoEvoPredictionPanel>();
+        try
+        {
+            tree.Root.AddChild(panel);
+            panel.Size = new Vector2(275, 236);
+            var body = panel.GetNode<ScrollContainer>("VBoxContainer/Body");
+            var chart = body.GetNode<CladePredictionChart>("MarginContainer/CladePredictionChart");
+            var legacy = body.GetNode<Control>("MarginContainer/VBoxContainer");
+            var details = panel.GetNode<TextureButton>("VBoxContainer/Header/HBoxContainer/Details");
+            var button = (Button)panel.FindChild("MichesViewButton");
+            var prediction = Predict();
+            panel.DisplayRun(prediction, player, design, null, patch);
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+
+            AssertThat(chart.IsVisibleInTree()).IsTrue();
+            AssertThat(legacy.Visible).IsFalse();
+            AssertThat(body.GetVScrollBar().Visible).IsFalse();
+            AssertThat(body.GetHScrollBar().Visible).IsFalse();
+            AssertThat(chart.TooltipText).Contains(patch.Name.ToString());
+            var hydrogen = SimulationParameters.GetCompound(Compound.Hydrogen).Name;
+            AssertThat(chart.TooltipText).Contains(hydrogen);
+            AssertThat(button.Disabled).IsFalse();
+            details.GrabFocus();
+            AssertThat(details.HasFocus()).IsTrue();
+            details.EmitSignal(BaseButton.SignalName.Pressed);
+            var text = (CustomRichTextLabel)panel.FindChild("ExplanationText");
+            AssertThat(text.ExtendedBbcode!).Contains(MicrobePopulation.Mean(
+                prediction.Results!.GetGlobalPopulation(design)).ToString());
+
+            panel.ShowWaiting();
+            AssertThat(chart.Visible).IsFalse();
+            AssertThat(button.Disabled).IsTrue();
+            AssertThat(text.ExtendedBbcode!).IsEqual(Localization.Translate("NO_DATA_TO_SHOW"));
+            MarineChemistry.SetStock(patch, Compound.Phosphates, 0);
+            panel.DisplayRun(Predict(), player, design, null, patch);
+            panel.OnTranslationsChanged();
+            AssertThat(chart.TooltipText).Contains(Localization.Translate("CLADE_NO_PHOSPHATE"));
+            AssertThat(chart.TooltipText.Contains(hydrogen, System.StringComparison.Ordinal)).IsFalse();
+            AssertThat(chart.Visible).IsTrue();
+        }
+        finally
+        {
+            panel.Free();
+        }
+
+        EditorAutoEvoRun Predict()
+        {
+            var run = new EditorAutoEvoRun(world, world.AutoEvoGlobalCache, player, design, patch);
+            for (int i = 0; i < 100 && !run.Finished; ++i)
+                run.OneStep();
+
+            AssertThat(run.WasSuccessful).IsTrue();
+            return run;
+        }
+    }
+
+    [TestCase]
+    public async Task FoodChainShowsFundedResourcesAndClearsOnPatchChange()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var species = world.PlayerSpecies;
+        var global = world.AutoEvoGlobalCache;
+        var results = new RunResults();
+        results.AddPopulationResultForSpecies(species, patch, 0.3);
+        results.AddTrackedEnergyForSpecies(species, patch, global.HydrogenPressure, 1, 1, 3, 100);
+        results.AddTrackedEnergyForSpecies(species, patch, global.OrganicPressure, 1, 1, 2, 100);
+        results.AddTrackedEnergyForSpecies(species, patch, global.GlucoseCloudPressure, 1, 1, 0, 100);
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var viewer = GD.Load<PackedScene>("res://src/microbe_stage/editor/PopupMicheViewer.tscn")
+            .Instantiate<PopupMicheViewer>();
+        try
+        {
+            tree.Root.AddChild(viewer);
+            viewer.ShowResults(patch, results, world.WorldSettings);
+            var graph = viewer.GetNode<FoodChainDisplay>("Popup/HBoxContainer/FoodScroll/FoodChainDisplay");
+            for (int i = 0; i < 120 && graph.CalculateAverageNodePosition().X < 100; ++i)
+                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+
+            AssertThat(graph.CalculateAverageNodePosition().X).IsGreater(100.0f);
+            AssertThat(graph.FindSpecies(species.ID)).IsSame(species);
+            AssertThat(graph.GetChildren().OfType<FoodChainResource>().Count()).IsEqual(2);
+            var button = graph.GetChildren().OfType<SpeciesResultButton>().Single();
+            button.GrabFocus();
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            AssertThat(button.HasFocus()).IsTrue();
+            button.EmitSignal(SpeciesResultButton.SignalName.SpeciesSelected, species.ID);
+            var details = viewer.GetNode<SpeciesDetailsPanel>("Popup/HBoxContainer/VBoxContainer/SpeciesDetailsPanel");
+            AssertThat(details.PreviewSpecies).IsSame(species);
+
+            viewer.ShowResults(patch.Adjacent.First(), results, world.WorldSettings);
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            AssertThat(graph.FindSpecies(species.ID)).IsNull();
+            AssertThat(graph.GetChildren().OfType<FoodChainResource>()).IsEmpty();
+            AssertThat(graph.GetChildren().OfType<Label>().Count()).IsEqual(1);
+        }
+        finally
+        {
+            viewer.Free();
+        }
+    }
+
     [TestCase]
     public void FormTreeUsesInheritedNeighboursAndCurrentPrices()
     {

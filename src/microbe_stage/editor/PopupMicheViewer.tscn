@@ -5,8 +5,10 @@
 [ext_resource type="PackedScene" uid="uid://clhnq4g06pd62" path="res://src/auto-evo/MicheTree.tscn" id="3_uffxt"]
 [ext_resource type="PackedScene" uid="uid://b1boea8qjx6xx" path="res://src/gui_common/SpeciesDetailsPanel.tscn" id="4_v5bmc"]
 [ext_resource type="PackedScene" uid="uid://cikd2ef2usr1y" path="res://src/gui_common/MicheDetailsPanel.tscn" id="5_6rljh"]
+[ext_resource type="PackedScene" uid="uid://d4bf4x375rb82" path="res://src/microbe_stage/editor/FoodChainDisplay.tscn" id="6_food"]
+[ext_resource type="PackedScene" uid="uid://din62wkc2pcnk" path="res://src/gui_common/DraggableScrollContainer.tscn" id="7_scroll"]
 
-[node name="PopupMicheViewer" type="Control" unique_id=1138885174 node_paths=PackedStringArray("michePopup", "miches", "speciesDetails", "micheDetails")]
+[node name="PopupMicheViewer" type="Control" unique_id=1138885174 node_paths=PackedStringArray("michePopup", "miches", "speciesDetails", "micheDetails", "foodScroll", "foodChain")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -20,6 +22,8 @@ michePopup = NodePath("Popup")
 miches = NodePath("Popup/HBoxContainer/MicheTree")
 speciesDetails = NodePath("Popup/HBoxContainer/VBoxContainer/SpeciesDetailsPanel")
 micheDetails = NodePath("Popup/HBoxContainer/VBoxContainer/MicheDetailsPanel")
+foodScroll = NodePath("Popup/HBoxContainer/FoodScroll")
+foodChain = NodePath("Popup/HBoxContainer/FoodScroll/FoodChainDisplay")
 
 [node name="Popup" parent="." unique_id=377908735 instance=ExtResource("2_gkx7s")]
 layout_mode = 1
@@ -50,6 +54,19 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.5
 
+[node name="FoodScroll" parent="Popup/HBoxContainer" unique_id=1726382109 node_paths=PackedStringArray("content") instance=ExtResource("7_scroll")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.5
+mouse_filter = 0
+mouse_force_pass_scroll_events = false
+content = NodePath("FoodChainDisplay")
+
+[node name="FoodChainDisplay" parent="Popup/HBoxContainer/FoodScroll" unique_id=1726382110 instance=ExtResource("6_food")]
+layout_mode = 2
+
 [node name="VSeparator" type="VSeparator" parent="Popup/HBoxContainer" unique_id=732197722]
 layout_mode = 2
 
@@ -67,4 +84,5 @@ layout_mode = 2
 visible = false
 layout_mode = 2
 
+[connection signal="SpeciesSelected" from="Popup/HBoxContainer/FoodScroll/FoodChainDisplay" to="." method="FoodChainSpeciesSelected"]
 [connection signal="MicheSelected" from="Popup/HBoxContainer/MicheTree" to="." method="MicheTreeNodeSelected"]

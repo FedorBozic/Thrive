@@ -12,19 +12,25 @@
 [ext_resource type="LabelSettings" uid="uid://dvqx73nhtr0y2" path="res://src/gui_common/fonts/Body-Regular-Small.tres" id="28_qclxk"]
 [ext_resource type="PackedScene" uid="uid://du8sc8kjirguk" path="res://src/gui_common/dialogs/CustomWindow.tscn" id="39"]
 [ext_resource type="PackedScene" uid="uid://ci8lopfc3lodh" path="res://src/microbe_stage/editor/PopupMicheViewer.tscn" id="44_bxafd"]
+[ext_resource type="Script" uid="uid://itkcv1tbsaj7" path="res://src/microbe_stage/editor/CladePredictionChart.cs" id="chart_script"]
 [ext_resource type="Script" uid="uid://bd26ek4qharap" path="res://src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs" id="prediction_script"]
 
-[node name="AutoEvoInfoPanel" type="PanelContainer" unique_id=1135255199 node_paths=PackedStringArray("totalEnergyLabel", "autoEvoPredictionFailedLabel", "bestPatchLabel", "worstPatchLabel", "autoEvoPredictionExplanationPopup", "autoEvoPredictionExplanationLabel", "micheViewer", "detailsButton")]
+[node name="AutoEvoInfoPanel" type="PanelContainer" unique_id=1135255199 node_paths=PackedStringArray("totalEnergyLabel", "status", "chart", "legacy", "help", "suggestion", "bestPatchLabel", "worstPatchLabel", "autoEvoPredictionExplanationPopup", "autoEvoPredictionExplanationLabel", "micheViewer", "foodViewButton", "detailsButton")]
 custom_minimum_size = Vector2(0, 236)
 mouse_filter = 1
 script = ExtResource("prediction_script")
 totalEnergyLabel = NodePath("VBoxContainer/Body/MarginContainer/VBoxContainer/VBoxContainer/Total")
-autoEvoPredictionFailedLabel = NodePath("VBoxContainer/Body/MarginContainer/VBoxContainer/VBoxContainer/Failed")
+status = NodePath("VBoxContainer/Body/MarginContainer/Status")
+chart = NodePath("VBoxContainer/Body/MarginContainer/CladePredictionChart")
+legacy = NodePath("VBoxContainer/Body/MarginContainer/VBoxContainer")
+help = NodePath("PredictionExplanation/VBoxContainer/ScrollContainer/MarginContainer/VBoxContainer/Help")
+suggestion = NodePath("VBoxContainer/Body/MarginContainer/VBoxContainer/HBoxContainer")
 bestPatchLabel = NodePath("VBoxContainer/Body/MarginContainer/VBoxContainer/VBoxContainer/Best/Value")
 worstPatchLabel = NodePath("VBoxContainer/Body/MarginContainer/VBoxContainer/VBoxContainer/Worst/Value")
 autoEvoPredictionExplanationPopup = NodePath("PredictionExplanation")
 autoEvoPredictionExplanationLabel = NodePath("PredictionExplanation/VBoxContainer/ScrollContainer/MarginContainer/VBoxContainer/ExplanationText")
 micheViewer = NodePath("PopupMicheViewer")
+foodViewButton = NodePath("PredictionExplanation/VBoxContainer/ScrollContainer/MarginContainer/VBoxContainer/MichesViewButton")
 detailsButton = NodePath("VBoxContainer/Header/HBoxContainer/Details")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1180698004]
@@ -75,20 +81,28 @@ theme_override_constants/margin_top = 1
 theme_override_constants/margin_right = 5
 theme_override_constants/margin_bottom = 3
 
+[node name="Status" type="Label" parent="VBoxContainer/Body/MarginContainer" unique_id=1735745431]
+layout_mode = 2
+text = "LOADING"
+label_settings = ExtResource("24_ekuel")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CladePredictionChart" type="Control" parent="VBoxContainer/Body/MarginContainer" unique_id=1448758480]
+visible = false
+custom_minimum_size = Vector2(0, 181)
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("chart_script")
+
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Body/MarginContainer" unique_id=1190554232]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Body/MarginContainer/VBoxContainer" unique_id=1621817648]
 layout_mode = 2
-
-[node name="Failed" type="Label" parent="VBoxContainer/Body/MarginContainer/VBoxContainer/VBoxContainer" unique_id=1735745431]
-visible = false
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.301961, 0.301961, 1)
-text = "FAILED"
-label_settings = ExtResource("24_ekuel")
 
 [node name="Total" parent="VBoxContainer/Body/MarginContainer/VBoxContainer/VBoxContainer" unique_id=1186088473 instance=ExtResource("12")]
 layout_mode = 2
@@ -225,6 +239,7 @@ autowrap_mode = 3
 [node name="MichesViewButton" type="Button" parent="PredictionExplanation/VBoxContainer/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1636142138]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
+disabled = true
 text = "VIEW_PATCH_MICHES"
 
 [node name="Close" type="Button" parent="PredictionExplanation/VBoxContainer" unique_id=1931871404]

@@ -8,8 +8,8 @@ using Xoshiro.PRNG64;
 /// </summary>
 /// <remarks>
 ///   <para>
-///     This uses the modifiable miche trees of the simulated patches, so this sees the changes made by earlier
-///     steps (for example, <see cref="ModifyExistingSpecies"/>). When species replacements are given, the
+///     Clade flux reads patch resources directly. The comparison uses the modifiable miche trees, including changes
+///     from earlier steps (for example, <see cref="ModifyExistingSpecies"/>). When species replacements are given, the
 ///     replacement species are inserted into the trees, which changes them. That's one reason why this can't run
 ///     concurrently with other steps.
 ///   </para>

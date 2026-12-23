@@ -143,6 +143,11 @@ public partial class PatchDetailsPanel : PanelContainer, IArchiveUpdatable
 
     public Action<Migration>? OnMigrationAdded { get; set; }
 
+    public bool ShowFoodChain
+    {
+        set => micheViewButton.Text = value ? "FOOD_CHAIN" : "VIEW_PATCH_MICHES";
+    }
+
     public Action<Patch>? OnMicheDetailsRequested
     {
         get => onMicheDetailsRequested;

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 23:02+0100\n"
+"POT-Creation-Date: 2026-12-23 15:25+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Boberto KK <ulisesdecotto@gmail.com>\n"
 "Language-Team: Spanish (Argentina) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es_AR/>\n"
@@ -1109,9 +1109,63 @@ msgstr ""
 msgid "CITY_SHORT_STATISTICS"
 msgstr "Población: {0} Comida: {1} Ciencia: {2}"
 
+msgid "CLADE_ATP_DEFICIT"
+msgstr ""
+
+msgid "CLADE_DIVISION_TIME"
+msgstr ""
+
+msgid "CLADE_ENERGY_MIX"
+msgstr ""
+
+msgid "CLADE_FORECAST_CHANGE"
+msgstr ""
+
+msgid "CLADE_FORECAST_HELP"
+msgstr ""
+
+msgid "CLADE_FORECAST_SUPPORT"
+msgstr ""
+
+msgid "CLADE_HOST"
+msgstr ""
+
+msgid "CLADE_LIMITED_BY"
+msgstr ""
+
 #, fuzzy
 msgid "CLADE_NAME_PLACEHOLDER"
 msgstr "se ha ido a extinto por completo"
+
+#, fuzzy
+msgid "CLADE_NO_AMMONIA"
+msgstr "Spawnear amoníaco"
+
+msgid "CLADE_NO_ENERGY_SOURCE"
+msgstr ""
+
+msgid "CLADE_NO_EXTERNAL_SUPPLY"
+msgstr ""
+
+#, fuzzy
+msgid "CLADE_NO_PHOSPHATE"
+msgstr "Spawnear fosfato"
+
+#, fuzzy
+msgid "CLADE_NO_REPRODUCTION"
+msgstr "Resolución:"
+
+#, fuzzy
+msgid "CLADE_OUTSIDE_TOLERANCE"
+msgstr ""
+"Esta sección muestra el balance total de ATP (energía) de la célula actual.\n"
+"Para poder sobrevivir, el balance tiene que ser positivo. Para las célular sésiles se puede considerar el balance positivo con el movimiento excluído.\n"
+"El menú desplegable de ahí abajo lo podés usar para chequear que pasaría si la célula no tuviese ningún recurso disponible para poder crear ATP.\n"
+"Por ejemplo, algunas células solo pueden mantener un balance de ATP positivo cuando tienen múltiples tipos de componentes de los que pueden crear ATP al mísmo tiempo.\n"
+"Ese tipo de células son más difíciles de jugar porque requieren que almacenes varios tipos de componentes al mísmo tiempo para poder sobrevivir."
+
+msgid "CLADE_PLAYER_ADJUSTMENT"
+msgstr ""
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr ""

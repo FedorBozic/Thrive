@@ -132,6 +132,23 @@ layouts. Check controller navigation and long translations in a full session.
 
 ## Reliable readings
 
+- The [clade forecast](../../../src/microbe_stage/editor/CladePredictionChart.cs) in the cell editor
+  compares the edited clade's predicted density in the selected patch with the opening census.
+  A new destination has no percentage change until it has a baseline. The gold bar marks the
+  lowest resource limit. All three bars use one linear scale, with a chevron for a value beyond
+  three times the binding limit. Hatching marks ammonia supplied entirely by fixation.
+  Hover for the local budget. The question mark opens the world mean, patch breakdowns,
+  food chain and organelle suggestion. See [the allocation rules](auto_evo.md#clade-flux).
+  Godot 4.8 .NET previews at 2560 × 1440 on `codex/clade-flux` covered a seed 101 freebuild
+  vent, a mixed design with added chemosynthesizing proteins and the same design without
+  phosphate. The 275 × 236 panel fit without scrolling. Check long translations and large
+  prey lists in a full session.
+- The [food chain](auto_evo.md#food-chain) in the report, patch map and clade prediction
+  shows each consumer's local energy shares. Arrows point to the consumer and grow thicker
+  with its share. Green links show resources, coral links show prey and gold links show
+  hosts. A diamond marks chunk sources. Hover or focus a lineage on a crowded graph to
+  reveal percentages. Check patch changes, empty patches, selection and a saved editor.
+  Prediction uses the edited design against the original resident's opening density.
 - [CompoundFlowView](../../../src/microbe_stage/gui/CompoundFlowView.cs) draws reserves and
   sources in bag units. Hover for calibrated amounts and net rates where available. A recent
   average is different from the paused reaction sample. Unused production capacity is separate.

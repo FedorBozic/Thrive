@@ -38,20 +38,22 @@ public class EditorAutoEvoRun : AutoEvoRun
         var worldSettings = Parameters.World.WorldSettings;
 
         var replacements = new Dictionary<Species, Species> { { OriginalEditedSpecies, ModifiedProperties } };
-        var generateMicheCache = new SimulationCache(worldSettings);
-        generateMicheCache.SetSpeciesReplacements(replacements);
-
-        foreach (var entry in map.Patches)
+        bool clade = !GlobalCache.UseMichePopulation && ModifiedProperties is MicrobeSpecies &&
+            CladeRules.For(Parameters.World) != null;
+        if (!clade)
         {
-            steps.Enqueue(new GenerateMiche(entry.Value, generateMicheCache, GlobalCache));
+            var generateMicheCache = new SimulationCache(worldSettings);
+            generateMicheCache.SetSpeciesReplacements(replacements);
+
+            foreach (var entry in map.Patches)
+                steps.Enqueue(new GenerateMiche(entry.Value, generateMicheCache, GlobalCache));
         }
 
         var populationCalculation = new CalculatePopulation(Configuration, worldSettings, map,
             replacements, CollectEnergyInfo)
         {
             CladeCache = GlobalCache,
-            CladeWorld = CladeRules.For(Parameters.World) != null && ModifiedProperties is MicrobeSpecies ?
-                Parameters.World : null,
+            CladeWorld = clade ? Parameters.World : null,
         };
 
         if (EditorTargetPatch != null)
@@ -64,6 +66,13 @@ public class EditorAutoEvoRun : AutoEvoRun
 
         steps.Enqueue(populationCalculation);
         steps.Enqueue(new LambdaStep(result => result.ResourceUse.ResolveDensities(Parameters.World, result)));
+
+        // The prediction food chain shows local changes against the opening census, including the edited clade.
+        if (clade && CollectEnergyInfo)
+        {
+            steps.Enqueue(new LambdaStep(result =>
+                result.StorePreviousPopulations(map, (ModifiedProperties, OriginalEditedSpecies))));
+        }
 
         if (ApplyPlayerPopulationChangeClamp)
         {

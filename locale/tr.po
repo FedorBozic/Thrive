@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 23:02+0100\n"
+"POT-Creation-Date: 2026-12-23 15:25+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -1112,9 +1112,60 @@ msgstr "Büyük hücrelerin dönme hızını arttırır."
 msgid "CITY_SHORT_STATISTICS"
 msgstr "Nüfus: {0} Gıda: {1} Bilim: {2}"
 
+msgid "CLADE_ATP_DEFICIT"
+msgstr ""
+
+#, fuzzy
+msgid "CLADE_DIVISION_TIME"
+msgstr "Öğeleri diskten silmeden önce geçecek maksimum süre"
+
+msgid "CLADE_ENERGY_MIX"
+msgstr ""
+
+msgid "CLADE_FORECAST_CHANGE"
+msgstr ""
+
+msgid "CLADE_FORECAST_HELP"
+msgstr ""
+
+msgid "CLADE_FORECAST_SUPPORT"
+msgstr ""
+
+msgid "CLADE_HOST"
+msgstr ""
+
+msgid "CLADE_LIMITED_BY"
+msgstr ""
+
 #, fuzzy
 msgid "CLADE_NAME_PLACEHOLDER"
 msgstr "Ara..."
+
+#, fuzzy
+msgid "CLADE_NO_AMMONIA"
+msgstr "Amonyak oluştur"
+
+#, fuzzy
+msgid "CLADE_NO_ENERGY_SOURCE"
+msgstr "Enerji Kaynakları:"
+
+msgid "CLADE_NO_EXTERNAL_SUPPLY"
+msgstr ""
+
+#, fuzzy
+msgid "CLADE_NO_PHOSPHATE"
+msgstr "Fosfat oluştur"
+
+#, fuzzy
+msgid "CLADE_NO_REPRODUCTION"
+msgstr "Üreme"
+
+#, fuzzy
+msgid "CLADE_OUTSIDE_TOLERANCE"
+msgstr "Basınç Direnci"
+
+msgid "CLADE_PLAYER_ADJUSTMENT"
+msgstr ""
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr "Eski Kayıtları Temizle"

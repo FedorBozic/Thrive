@@ -414,7 +414,7 @@ public static class MichePopulation
             if (trackEnergy)
             {
                 populations.AddTrackedEnergyForSpecies(species, patch, node.Pressure, (float)claim.Weight,
-                    (float)totalScore, energy, availableEnergy);
+                    (float)totalScore, energy, availableEnergy, supply.Prey);
             }
 
             workMemory.Energy[species] += energy;

@@ -1628,6 +1628,12 @@ class LabTests(unittest.TestCase):
         self.assertEqual(row["competitionErrors"] + row["energyErrors"] + row["populationErrors"], 0)
         self.assertEqual((row["sharedSources"], row["nonOccupantEnergy"], row["nonOccupantCapacity"]), (1, 20, 10))
 
+        # Tree-free runs have no historical occupant flag. Their entire energy must not be counted as displaced.
+        outcomes[1]["HoldsNiche"] = None
+        row = accounting_metrics(observation)
+        self.assertEqual((row["nonOccupantEnergy"], row["nonOccupantCapacity"]), (0, 0))
+        outcomes[1]["HoldsNiche"] = False
+
         # The awards still sum to exactly the budget, but the recorded performance cannot justify them.
         awards[1]["Performance"] = 0.5
         self.assertGreater(accounting_metrics(observation)["competitionErrors"], 0)

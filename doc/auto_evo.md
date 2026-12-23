@@ -16,7 +16,8 @@ Microbe worlds use [clade flux](experimental/systems/auto_evo.md#clade-flux) by 
 opening diets and local opportunities. [Patch resources](experimental/systems/auto_evo.md#patch-resources)
 supply mutation search, population allocation and
 [migration and discovery trials](experimental/systems/auto_evo.md#migration-and-discovery)
-directly. The food chain display still uses the miche tree.
+directly. The editor [food chain](experimental/systems/auto_evo.md#food-chain) reads
+realised energy awards. Normal clade runs and predictions skip tree generation.
 The [ecological niches](experimental/systems/auto_evo.md#ecological-niches) used for clade
 formation measure each diet after competition. A clade can count fully towards several local
 targets while drawing a single share of each resource.

@@ -20,9 +20,6 @@ internal sealed class PopulationAccounting
     public double DiscoveryMs { get; set; }
     public List<object> DiscoveryAwards { get; } = new();
 
-    // Historical HoldsNiche flag for comparing lab runs. These occupants have no allocation rights.
-    public Dictionary<Patch, HashSet<Species>> OpeningOccupants { get; } = new();
-
     public List<Source> Sources { get; } = new();
     public List<Outcome> Results { get; } = new();
     public List<object> Water { get; } = new();
@@ -195,7 +192,7 @@ internal sealed class PopulationAccounting
     }
 
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
-        double Previous, double Opening, bool Eligible, double Capacity, double Population, bool HoldsNiche,
+        double Previous, double Opening, bool Eligible, double Capacity, double Population, bool? HoldsNiche,
         double Killed, OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare, double? FoundingDensity = null,
         double? FeedingDensity = null, double? SettledDensity = null);
 

@@ -38,8 +38,7 @@ public class RunResults : IArchivable
     private readonly Dictionary<int, List<FounderAlternative>> founderAlternatives = new();
 
     /// <summary>
-    ///   Miche tree generated for this auto-evo run. This is partially saved (some subobjects are excluded) so that
-    ///   food chain tab information can be displayed after loading a save.
+    ///   Only the comparison and later stages generate trees. Keep them for the explicit miche inspector.
     /// </summary>
     private readonly Dictionary<Patch, Miche> micheByPatch = new();
 
@@ -64,11 +63,24 @@ public class RunResults : IArchivable
         SplitDueToMutation,
     }
 
+    internal enum FoodKind : byte
+    {
+        Compound,
+        Chunk,
+        Dissolved,
+        Particulate,
+        Prey,
+        Host,
+    }
+
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.RunResults;
     public bool CanBeReferencedInArchive => false;
 
     internal PopulationAccounting? Accounting { get; set; }
+
+    // Clade runs have no miche trees. Count every mapped patch, including those without any residents.
+    internal int PopulationPatchCount { get; set; }
 
     // Temporary between scoring and the world time step. Only the resulting biome stocks are saved.
     internal ResourceUse ResourceUse { get; } = new();
@@ -93,6 +105,10 @@ public class RunResults : IArchivable
         foreach (var entry in reader.ReadObject<Dictionary<Species, SpeciesResult>>())
         {
             instance.results[entry.Key] = entry.Value;
+
+            // The opening lineages have entries for the whole map. New founders can have fewer.
+            instance.PopulationPatchCount = Math.Max(instance.PopulationPatchCount,
+                entry.Value.NewPopulationInPatches.Count);
         }
 
         foreach (var entry in reader.ReadObject<Dictionary<Patch, Miche>>())
@@ -335,11 +351,15 @@ public class RunResults : IArchivable
     }
 
     public void AddTrackedEnergyForSpecies(Species species, Patch patch, SelectionPressure pressure,
-        float speciesFitness, float totalFitness, float speciesEnergy, float totalAvailableEnergy)
+        float speciesFitness, float totalFitness, float speciesEnergy, float totalAvailableEnergy, Species? prey = null)
     {
         MakeSureResultExistsForSpecies(species);
 
         var dataReceiver = results[species].GetEnergyResults(patch);
+
+        // Record each award before the translated report merges similarly named prey.
+        if (speciesEnergy > 0 && float.IsFinite(speciesEnergy))
+            dataReceiver.AddFoodEnergy(pressure, prey, speciesEnergy);
 
         var nicheDescription = pressure.GetDescription();
 
@@ -601,7 +621,7 @@ public class RunResults : IArchivable
     public double GetGlobalPopulation(Species species, bool resolveMigrations = false, bool resolveSplits = false)
     {
         var local = GetSpeciesPopulationsByPatch(species, resolveMigrations, resolveSplits);
-        return PatchMap.MeanDensity(local.Values.Sum(), micheByPatch.Count);
+        return PatchMap.MeanDensity(local.Values.Sum(), Math.Max(PopulationPatchCount, micheByPatch.Count));
     }
 
     /// <summary>
@@ -807,16 +827,18 @@ public class RunResults : IArchivable
     ///   Stores previous populations for species in this results object
     /// </summary>
     /// <param name="gameWorldMap">Map to read old populations from</param>
-    public void StorePreviousPopulations(PatchMap gameWorldMap)
+    /// <param name="replacement">In editor predictions the modified design replaces an existing lineage.</param>
+    public void StorePreviousPopulations(PatchMap gameWorldMap, (Species Edited, Species Original)? replacement = null)
     {
         if (gameWorldMap.CurrentPatch == null)
             GD.PrintErr("Store previous populations for auto-evo given a map with no current patch set");
 
         foreach (var result in results)
         {
+            var original = replacement is { } edit && edit.Edited == result.Key ? edit.Original : result.Key;
             foreach (var patch in gameWorldMap.Patches.Values)
             {
-                var population = patch.GetSpeciesSimulationPopulation(result.Key);
+                var population = patch.GetSpeciesSimulationPopulation(original);
                 if (population > 0)
                 {
                     result.Value.OldPopulationInPatches[patch] = population;
@@ -1320,7 +1342,7 @@ public class RunResults : IArchivable
             resultDisplay.DisplaySpecies(entry, true);
 
             double totalOldPopulation = PatchMap.MeanDensity(entry.OldPopulationInPatches.Values.Sum(),
-                micheByPatch.Count);
+                Math.Max(PopulationPatchCount, micheByPatch.Count));
             double totalNewPopulation = GetGlobalPopulation(entry.Species, resolveMigrations, resolveSplits);
 
             resultDisplay.DisplayPopulation(totalNewPopulation, totalOldPopulation, false, global: true);
@@ -1475,6 +1497,16 @@ public class RunResults : IArchivable
                 }
             }
         }
+    }
+
+    // Use settled awards for the diet and report populations for the nodes. Arrivals and protected
+    // residents can be present without having received any energy locally.
+    internal IEnumerable<SpeciesResult> FoodChainResidents(Patch patch)
+    {
+        return results.Values.Where(entry => entry.OldPopulationInPatches.GetValueOrDefault(patch) > 0 ||
+                GetNewSpeciesPopulationInPatch(entry, patch) > 0 ||
+                entry.EnergyResults.GetValueOrDefault(patch)?.FoodEnergy.Count > 0)
+            .OrderBy(entry => entry.Species.ID);
     }
 
     // The discovery changes the settled clade in place. Record its final phenotype in generation history
@@ -1796,6 +1828,10 @@ public class RunResults : IArchivable
     public record struct PossibleSpecies(Species Species, KeyValuePair<Patch, double>
         InitialPopulationInPatches, NewSpeciesType AddType, Species ParentSpecies, bool Minority = false);
 
+    // Persist the supplying lineage itself. Names can collide and founders receive their IDs after allocation.
+    internal readonly record struct FoodSource(FoodKind Kind, Compound Compound = Compound.Invalid,
+        Species? Provider = null);
+
     internal readonly record struct FounderAlternative(MicrobeSpecies Parent, MicrobeSpecies Cell,
         NewSpeciesType AddType, Random Random, PopulationAccounting.PhototrophyTrial? Trace);
 
@@ -1960,13 +1996,18 @@ public class RunResults : IArchivable
     /// </summary>
     public class SpeciesPatchEnergyResults : IArchivable
     {
-        public const ushort SERIALIZATION_VERSION_ENERGY = 1;
+        public const ushort SERIALIZATION_VERSION_ENERGY = 2;
 
         public readonly Dictionary<LocalizedString, NicheInfo> PerNicheEnergy;
 
         public float TotalEnergyGathered;
 
         public float IndividualCost;
+
+        internal readonly Dictionary<FoodSource, float> FoodEnergy = new();
+
+        // Transient. The editor regenerates predictions whenever its design or destination changes.
+        internal CladeBudget.Forecast? Forecast;
 
         public SpeciesPatchEnergyResults()
         {
@@ -2005,11 +2046,24 @@ public class RunResults : IArchivable
             if (version is > SERIALIZATION_VERSION_ENERGY or <= 0)
                 throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION_ENERGY);
 
-            return new SpeciesPatchEnergyResults(reader.ReadObject<Dictionary<LocalizedString, NicheInfo>>())
+            var result = new SpeciesPatchEnergyResults(reader.ReadObject<Dictionary<LocalizedString, NicheInfo>>())
             {
                 TotalEnergyGathered = reader.ReadFloat(),
                 IndividualCost = reader.ReadFloat(),
             };
+
+            if (version >= 2)
+            {
+                int count = reader.ReadInt32();
+                for (int i = 0; i < count; ++i)
+                {
+                    var source = new FoodSource((FoodKind)reader.ReadInt8(), (Compound)reader.ReadInt32(),
+                        reader.ReadObjectOrNull<Species>());
+                    result.FoodEnergy.Add(source, reader.ReadFloat());
+                }
+            }
+
+            return result;
         }
 
         public void WriteToArchive(ISArchiveWriter writer)
@@ -2017,6 +2071,33 @@ public class RunResults : IArchivable
             writer.WriteObject(PerNicheEnergy);
             writer.Write(TotalEnergyGathered);
             writer.Write(IndividualCost);
+            writer.Write(FoodEnergy.Count);
+            foreach (var (source, amount) in FoodEnergy)
+            {
+                writer.Write((byte)source.Kind);
+                writer.Write((int)source.Compound);
+                writer.WriteObjectOrNull(source.Provider);
+                writer.Write(amount);
+            }
+        }
+
+        internal void AddFoodEnergy(SelectionPressure pressure, Species? prey, float amount)
+        {
+            FoodSource? source = pressure switch
+            {
+                ChunkCompoundPressure chunk => new FoodSource(FoodKind.Chunk, chunk.GetUsedCompoundType()),
+                DissolvedOrganicPressure => new FoodSource(FoodKind.Dissolved),
+                ParticulateOrganicPressure => new FoodSource(FoodKind.Particulate),
+                CompoundCloudPressure cloud => new FoodSource(FoodKind.Compound, cloud.GetUsedCompoundType()),
+                EnvironmentalCompoundPressure ambient => new FoodSource(FoodKind.Compound,
+                    ambient.GetUsedCompoundType()),
+                PredationEffectivenessPressure hunt => new FoodSource(FoodKind.Prey, Provider: prey ?? hunt.Prey),
+                EndosymbiosisPressure relationship => new FoodSource(FoodKind.Host, Provider: relationship.Host),
+                _ => null,
+            };
+
+            if (source is { } key)
+                FoodEnergy[key] = FoodEnergy.GetValueOrDefault(key) + amount;
         }
 
         public class NicheInfo : IArchivable

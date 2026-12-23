@@ -66,8 +66,12 @@ public partial class MicrobeEditorPatchMap : PatchMapEditorComponent<IEditorWith
             new PatchEventArgs(patch), this);
     }
 
-    protected override Action<Patch> GetMicheSelectionCallback()
+    protected override Action<Patch>? GetMicheSelectionCallback()
     {
+        if (Editor.PreviousAutoEvoResults == null)
+            return null;
+
+        detailsPanel.ShowFoodChain = Editor.PreviousAutoEvoResults.InspectPatchMicheData().Count == 0;
         return micheSelectDelegate;
     }
 
@@ -79,7 +83,7 @@ public partial class MicrobeEditorPatchMap : PatchMapEditorComponent<IEditorWith
             return;
         }
 
-        micheViewer.ShowMiches(patch, Editor.PreviousAutoEvoResults.GetModifiableMicheForPatch(patch),
+        micheViewer.ShowResults(patch, Editor.PreviousAutoEvoResults,
             Editor.CurrentGame.GameWorld.WorldSettings);
     }
 }

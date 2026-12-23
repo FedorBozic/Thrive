@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoEvo;
 using Godot;
 using Sugiyama;
+using FoodKind = AutoEvo.RunResults.FoodKind;
+using FoodSource = AutoEvo.RunResults.FoodSource;
 
 /// <summary>
 ///   Displays a food chain from auto-evo results in the GUI for the player to inspect. This node should be put inside
@@ -14,9 +17,7 @@ public partial class FoodChainDisplay : Control
 {
     private readonly List<GraphNode> graphNodes = new();
 
-    private readonly HashSet<(Control Start, Control End)> lines = new();
-
-    private readonly List<Species> workMemory = new();
+    private readonly List<(Control Consumer, Control Source, float Share, bool Host)> lines = new();
 
     private Task<Dictionary<GraphNode, Vector2>>? pendingLayout;
 
@@ -57,6 +58,7 @@ public partial class FoodChainDisplay : Control
                 }
 
                 ApplyGraphPositions();
+                Invoke.Instance.Queue(CenterOnGraph);
                 CreateLines();
             }
             catch (Exception e)
@@ -64,101 +66,154 @@ public partial class FoodChainDisplay : Control
                 GD.PrintErr("Food chain graph layout failed: ", e);
             }
         }
-
-        // TODO: mouse hover on lines to show more info
     }
 
     public override void _Draw()
     {
         base._Draw();
 
-        foreach (var (startControl, endControl) in lines)
+        // Keep the layout rooted at consumers, but draw arrows in the direction energy travels.
+        Button? focus = null;
+        foreach (var node in graphNodes)
         {
-            var start = startControl.Position + startControl.Size * 0.5f;
-            var end = endControl.Position + endControl.Size * 0.5f;
+            if (node.CreatedControl is not Button button)
+                continue;
 
-            DrawLine(start, end, Colors.Aquamarine, 2, true);
+            if (button.IsHovered())
+            {
+                focus = button;
+                break;
+            }
+
+            if (button.HasFocus())
+                focus = button;
+        }
+
+        // A pair can hunt each other. Inspect one diet at a time to disambiguate the two directions.
+        foreach (var (consumer, source, share, host) in lines)
+        {
+            if (focus != null && focus != consumer)
+                continue;
+
+            var start = source.GetRect().GetCenter();
+            var end = consumer.GetRect().GetCenter();
+            var direction = start.DirectionTo(end);
+            if (direction == Vector2.Zero)
+                continue;
+
+            var colour = LinkColour(source, host);
+            if (focus == null && lines.Count > 8)
+                colour.A = 0.16f + 0.84f * MathF.Sqrt(share);
+
+            // Stop outside the consumer button. Thickness measures the fraction of its local diet.
+            var extent = consumer.Size * 0.5f;
+            float radius = Math.Min(extent.X / Math.Abs(direction.X), extent.Y / Math.Abs(direction.Y));
+            var tip = end - direction * (radius + 2);
+            var tail = tip - direction * 12;
+            var side = direction.Orthogonal() * 6;
+            DrawLine(start, tail, colour, 1.5f + 4 * share, true);
+            DrawColoredPolygon([tip, tail + side, tail - side], colour);
+        }
+
+        // On busy webs, position each percentage by its source so even a many-prey diet stays readable.
+        if (lines.Count > 8 && focus == null)
+            return;
+
+        var font = GetThemeDefaultFont();
+        var format = Localization.Translate("PERCENTAGE_VALUE");
+        foreach (var (consumer, source, share, host) in lines)
+        {
+            if (focus != null && focus != consumer)
+                continue;
+
+            var text = format.FormatSafe(share < 0.0001f ? "<0.01" : (100 * share).ToString("0.##"));
+            var size = font.GetStringSize(text, fontSize: 14);
+            var centre = source.GetRect().GetCenter();
+            if (focus == null)
+            {
+                centre = centre.Lerp(consumer.GetRect().GetCenter(), 0.5f);
+            }
+            else
+            {
+                centre.Y -= (source.Size.Y + size.Y) * 0.5f + 6;
+            }
+
+            DrawRect(new Rect2(centre - size * 0.5f, size).Grow(3), new Color(0.03f, 0.10f, 0.13f, 0.96f));
+            DrawString(font, centre + new Vector2(-size.X * 0.5f, font.GetAscent(14) - size.Y * 0.5f),
+                text, fontSize: 14, modulate: LinkColour(source, host));
         }
     }
 
-    public void DisplayFoodChainIfRequired(RunResults autoEvoResults, Patch forPatch, Species playerSpecies)
+    public void DisplayFoodChainIfRequired(RunResults autoEvoResults, Patch forPatch)
     {
-        // Only update if data has changed
         if (autoEvoResults == lastResults && forPatch == lastPatch)
             return;
 
         lastResults = autoEvoResults;
         lastPatch = forPatch;
 
-        // TODO: reuse possible nodes
+        // A layout from a previous patch may still be finishing on a worker.
+        pendingLayout = null;
         graphNodes.Clear();
+        lines.Clear();
+        this.QueueFreeChildren();
+        QueueRedraw();
 
-        // The modifiable miche is the final one that was used to calculate real populations.
-        // So it should be fully accurate here. However, there's reports every now and then about non-sensical food
-        // chain displays.
-        var micheTree = autoEvoResults.GetModifiableMicheForPatch(forPatch);
-
-        var seenSpecies = new HashSet<Species>();
-
-        // Build relationships based on the miche tree as that's the source of truth for what energy is available
-        micheTree.GetOccupants(seenSpecies);
-
-        // To not show disappeared species (according to the report screen), prune ones from the miche tree that
-        // don't have any population (and didn't have any previous population)
-        workMemory.Clear();
-
-        foreach (var species in seenSpecies)
+        var residents = new Dictionary<Species, GraphNode>(ReferenceEqualityComparer.Instance);
+        foreach (var result in autoEvoResults.FoodChainResidents(forPatch))
         {
-            // Species that weren't part of auto-evo always
-            // TODO: maybe a bug in auto-evo: https://github.com/Revolutionary-Games/Thrive/issues/5549
-            if (!autoEvoResults.SpeciesHasResults(species))
-            {
-                workMemory.Add(species);
-                continue;
-            }
-
-            var speciesResult = autoEvoResults.GetSpeciesResultForInternalUse(species);
-            if (speciesResult.OldPopulationInPatches.TryGetValue(forPatch, out var oldPopulation) && oldPopulation > 0)
-            {
-                continue;
-            }
-
-            if (speciesResult.NewPopulationInPatches.TryGetValue(forPatch, out var newPopulation) && newPopulation > 0)
-            {
-                continue;
-            }
-
-            workMemory.Add(species);
+            var node = new GraphNode(result);
+            residents.Add(result.Species, node);
+            graphNodes.Add(node);
         }
 
-        foreach (var species in workMemory)
+        if (graphNodes.Count == 0)
         {
-            seenSpecies.Remove(species);
+            CustomMinimumSize = Margin;
+            AddChild(new Label
+            {
+                Text = Localization.Translate("NO_DATA_TO_SHOW"),
+                Size = Margin,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+            Invoke.Instance.Queue(CenterOnGraph);
+            return;
         }
 
-        HandleAddingPlayer(autoEvoResults, forPatch, playerSpecies, seenSpecies);
-
-        // Species that didn't get a miche and are going extinct aren't seen above, but they will be handled in
-        // BuildMicheEnergyNodes
-
-        // Create tree nodes for all the species
-        foreach (var species in seenSpecies)
+        var resources = new Dictionary<FoodSource, GraphNode>();
+        foreach (var (species, consumer) in residents)
         {
-            graphNodes.Add(new GraphNode(species, false));
-        }
+            if (!autoEvoResults.GetPatchEnergyResults(species).TryGetValue(forPatch, out var energy))
+                continue;
 
-        // Then generate relationships from the species to the other nodes
-        foreach (var species in seenSpecies)
-        {
-            // This doesn't use GetSpeciesResultForInternalUse as this doesn't just care about the localized names of
-            // energy sources, but also the types for smarter display in a graph like format
+            double total = energy.FoodEnergy.Values.Sum(e => (double)e);
+            foreach (var (source, amount) in energy.FoodEnergy)
+            {
+                GraphNode? provider;
+                if (source.Provider != null)
+                {
+                    if (!residents.TryGetValue(source.Provider, out provider) || provider == consumer)
+                        continue;
+                }
+                else if (!resources.TryGetValue(source, out provider))
+                {
+                    provider = new GraphNode(source);
+                    graphNodes.Add(provider);
+                    resources.Add(source, provider);
+                }
 
-            BuildMicheEnergyNodes(micheTree, species, forPatch);
+                consumer.Links.Add((provider, (float)(amount / total), source.Kind == FoodKind.Host));
+            }
         }
 
         GenerateGraphGraphics(autoEvoResults, forPatch);
-
         StartGraphLayout();
+    }
+
+    public Species? FindSpecies(uint id)
+    {
+        return graphNodes.FirstOrDefault(n => n.Result?.Species.ID == id)?.Result?.Species;
     }
 
     public Vector2 CalculateAverageNodePosition()
@@ -172,33 +227,16 @@ public partial class FoodChainDisplay : Control
         {
             if (node.CreatedControl != null)
             {
-                position += node.CreatedControl.Position;
+                position += node.CreatedControl.GetRect().GetCenter();
             }
         }
 
         return position / graphNodes.Count;
     }
 
-    private static void HandleAddingPlayer(RunResults autoEvoResults, Patch forPatch, Species playerSpecies,
-        HashSet<Species> seenSpecies)
+    private static Color LinkColour(Control source, bool host)
     {
-        // Player cannot be considered to be extinct due to missing from miches, so add player always if missing
-
-        if (autoEvoResults.SpeciesHasResults(playerSpecies))
-        {
-            var speciesResult = autoEvoResults.GetSpeciesResultForInternalUse(playerSpecies);
-            if ((speciesResult.OldPopulationInPatches.TryGetValue(forPatch, out var oldPopulation) &&
-                    oldPopulation > 0) ||
-                (speciesResult.NewPopulationInPatches.TryGetValue(forPatch, out var newPopulation) &&
-                    newPopulation > 0))
-            {
-                seenSpecies.Add(playerSpecies);
-            }
-        }
-        else
-        {
-            GD.PrintErr("No results for player species");
-        }
+        return host ? Colors.Gold : source is SpeciesResultButton ? Colors.Coral : Colors.Aquamarine;
     }
 
     private static Dictionary<GraphNode, Vector2> ComputeGraphLayout(
@@ -212,10 +250,7 @@ public partial class FoodChainDisplay : Control
         Vector2 nodeSize = new Vector2(0, 0);
         foreach (var (_, _, size) in layoutInputs)
         {
-            if (size.X > nodeSize.X || size.Y > nodeSize.Y)
-            {
-                nodeSize = size;
-            }
+            nodeSize = nodeSize.Max(size);
         }
 
         foreach (var (node, id, _) in layoutInputs)
@@ -226,7 +261,7 @@ public partial class FoodChainDisplay : Control
 
         foreach (var (source, _, _) in layoutInputs)
         {
-            foreach (var target in source.Links)
+            foreach (var (target, _, _) in source.Links)
             {
                 layoutEdges.Add(new LayoutEdge(nodeIds[source], nodeIds[target]));
             }
@@ -279,8 +314,8 @@ public partial class FoodChainDisplay : Control
             layoutInputs.Add((node, $"node_{i}", node.GetControlSize()));
         }
 
-        var layoutTask =
-            new Task<Dictionary<GraphNode, Vector2>>(() => ComputeGraphLayout(layoutInputs, Margin * 0.5f));
+        var margin = Margin * 0.5f;
+        var layoutTask = new Task<Dictionary<GraphNode, Vector2>>(() => ComputeGraphLayout(layoutInputs, margin));
         pendingLayout = layoutTask;
         TaskExecutor.Instance.AddTask(layoutTask);
     }
@@ -299,6 +334,16 @@ public partial class FoodChainDisplay : Control
         CustomMinimumSize = new Vector2((int)Math.Ceiling(width), (int)Math.Ceiling(height)) + Margin;
     }
 
+    private void CenterOnGraph()
+    {
+        if (!IsInstanceValid(this) || !IsInsideTree() || GetParent() is not DraggableScrollContainer scroll)
+            return;
+
+        var centre = CalculateAverageNodePosition() - scroll.Size * 0.5f;
+        scroll.ScrollHorizontal = (int)centre.X;
+        scroll.ScrollVertical = (int)centre.Y;
+    }
+
     private void CreateLines()
     {
         lines.Clear();
@@ -306,7 +351,7 @@ public partial class FoodChainDisplay : Control
         // Generate the line list
         foreach (var graphNode in graphNodes)
         {
-            foreach (var nodeLink in graphNode.Links)
+            foreach (var (nodeLink, share, host) in graphNode.Links)
             {
                 if (graphNode.CreatedControl == null || nodeLink.CreatedControl == null)
                 {
@@ -314,9 +359,7 @@ public partial class FoodChainDisplay : Control
                     continue;
                 }
 
-                var line = (graphNode.CreatedControl, nodeLink.CreatedControl);
-
-                lines.Add(line);
+                lines.Add((graphNode.CreatedControl, nodeLink.CreatedControl, share, host));
             }
         }
 
@@ -326,220 +369,45 @@ public partial class FoodChainDisplay : Control
 
     private void GenerateGraphGraphics(RunResults autoEvoResults, Patch forPatch)
     {
-        // TODO: reuse nodes that can be to make this faster
-        this.QueueFreeChildren();
-
-        // Generate the controls for the graph which are positioned later once the layout is calculated
-
         foreach (var graphNode in graphNodes)
         {
-            switch (graphNode.Type)
+            if (graphNode.Result is not { } result)
             {
-                case GraphNode.NodeType.Species:
-                case GraphNode.NodeType.ExtinctSpecies:
+                var resource = resourceScene.Instantiate<FoodChainResource>();
+                if (graphNode.Resource.Kind is FoodKind.Dissolved or FoodKind.Particulate)
                 {
-                    var resultDisplay = speciesResultButtonScene.Instantiate<SpeciesResultButton>();
-
-                    resultDisplay.DisplaySpecies(autoEvoResults.GetSpeciesResultForInternalUse(graphNode.Species ??
-                        throw new Exception("Invalid state of graph node")), false);
-
-                    var speciesResult = autoEvoResults.GetSpeciesResultForInternalUse(graphNode.Species);
-                    speciesResult.OldPopulationInPatches.TryGetValue(forPatch, out var oldPopulation);
-
-                    resultDisplay.DisplayPopulation(
-                        autoEvoResults.GetNewSpeciesPopulationInPatch(speciesResult, forPatch), oldPopulation, true);
-                    resultDisplay.HideGlobalPopulation();
-
-                    // Ensure the control size doesn't blow up
-                    resultDisplay.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-                    resultDisplay.AnchorLeft = 0;
-                    resultDisplay.AnchorRight = 0;
-                    resultDisplay.AnchorTop = 0;
-                    resultDisplay.AnchorBottom = 0;
-
-                    resultDisplay.Size = resultDisplay.CustomMinimumSize;
-
-                    if (graphNode.Type == GraphNode.NodeType.ExtinctSpecies)
-                    {
-                        resultDisplay.Disabled = true;
-                    }
-                    else
-                    {
-                        resultDisplay.Connect(SpeciesResultButton.SignalName.SpeciesSelected,
-                            new Callable(this, nameof(OnSpeciesClicked)));
-                    }
-
-                    AddChild(resultDisplay);
-                    graphNode.CreatedControl = resultDisplay;
-
-                    break;
+                    resource.ShowOrganicMatter(graphNode.Resource.Kind == FoodKind.Particulate);
+                }
+                else
+                {
+                    resource.ShowCompound(graphNode.Resource.Compound, graphNode.Resource.Kind == FoodKind.Chunk);
                 }
 
-                case GraphNode.NodeType.EnvironmentalCompound:
-                    CreateResourceNode(graphNode);
-                    break;
-
-                case GraphNode.NodeType.CompoundChunk:
-                    CreateResourceNode(graphNode);
-                    break;
-
-                case GraphNode.NodeType.OrganicMatter:
-                case GraphNode.NodeType.Particles:
-                case GraphNode.NodeType.CompoundCloud:
-                    CreateResourceNode(graphNode);
-                    break;
-
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-        }
-    }
-
-    private void CreateResourceNode(GraphNode graphNode)
-    {
-        var resource = resourceScene.Instantiate<FoodChainResource>();
-
-        if (graphNode.Type is GraphNode.NodeType.OrganicMatter or GraphNode.NodeType.Particles)
-        {
-            resource.ShowOrganicMatter(graphNode.Type == GraphNode.NodeType.Particles);
-        }
-        else
-        {
-            resource.CompoundIcon = graphNode.Compound;
-        }
-
-        AddChild(resource);
-        graphNode.CreatedControl = resource;
-    }
-
-    private void BuildMicheEnergyNodes(Miche miche, Species species, Patch patch)
-    {
-        if (miche.Occupant == species)
-        {
-            var energy = miche.Pressure.GetEnergy(patch);
-
-            GraphNode? ourNode = null;
-
-            foreach (var node in graphNodes)
-            {
-                if (node.Species == species)
-                {
-                    ourNode = node;
-                    break;
-                }
+                AddChild(resource);
+                graphNode.CreatedControl = resource;
+                continue;
             }
 
-            if (ourNode == null)
-                throw new InvalidOperationException("Species graph node not found");
-
-            // Process this miche for the species
-            switch (miche.Pressure)
-            {
-                case ChunkCompoundPressure chunkCompoundPressure:
-                    LinkToCompoundNode(ourNode, chunkCompoundPressure.GetUsedCompoundType(),
-                        GraphNode.NodeType.CompoundChunk);
-                    break;
-
-                case ParticulateOrganicPressure:
-                    LinkToCompoundNode(ourNode, Compound.Invalid, GraphNode.NodeType.Particles);
-                    break;
-
-                case DissolvedOrganicPressure:
-                    LinkToCompoundNode(ourNode, Compound.Invalid, GraphNode.NodeType.OrganicMatter);
-                    break;
-
-                case CompoundCloudPressure compoundCloudPressure:
-                    LinkToCompoundNode(ourNode, compoundCloudPressure.GetUsedCompoundType(),
-                        GraphNode.NodeType.CompoundCloud);
-                    break;
-
-                case EnvironmentalCompoundPressure environmentalCompoundPressure:
-                    LinkToCompoundNode(ourNode, environmentalCompoundPressure.GetUsedCompoundType(),
-                        GraphNode.NodeType.EnvironmentalCompound);
-                    break;
-
-                case PredationEffectivenessPressure predationEffectivenessPressure:
-                {
-                    bool found = false;
-
-                    foreach (var node in graphNodes)
-                    {
-                        if (node.Species == predationEffectivenessPressure.Prey)
-                        {
-                            ourNode.Links.Add(node);
-                            found = true;
-                        }
-                    }
-
-                    if (!found)
-                    {
-                        // Can predate on an extinct species that didn't get a miche for itself
-                        var node = new GraphNode(predationEffectivenessPressure.Prey, true);
-                        graphNodes.Add(node);
-
-                        ourNode.Links.Add(node);
-                    }
-
-                    break;
-                }
-
-                // Pressures that aren't really food sources so can just be skipped
-                case AvoidPredationSelectionPressure:
-                case CompoundConversionEfficiencyPressure:
-                case MaintainCompoundPressure:
-                case MetabolicStabilityPressure:
-                case NoOpPressure:
-                case PredatorRoot:
-                case RootPressure:
-                {
-                    break;
-                }
-
-                default:
-                {
-                    // Pressures that don't contribute energy are not critical to show if this code hasn't been
-                    // updated to know about them
-
-                    if (energy > 0)
-                    {
-                        GD.PrintErr($"Unknown miche selection pressure ({miche.Pressure.GetType().Name}) to show " +
-                            $"in {nameof(FoodChainDisplay)}");
-                    }
-
-                    break;
-                }
-            }
+            var button = speciesResultButtonScene.Instantiate<SpeciesResultButton>();
+            button.DisplaySpecies(result, false);
+            result.OldPopulationInPatches.TryGetValue(forPatch, out var previous);
+            double current = autoEvoResults.GetNewSpeciesPopulationInPatch(result, forPatch);
+            button.DisplayPopulation(current, previous, true);
+            button.HideGlobalPopulation();
+            button.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+            button.SetAnchorsPreset(LayoutPreset.TopLeft);
+            button.Disabled = current <= 0;
+            button.Connect(SpeciesResultButton.SignalName.SpeciesSelected,
+                new Callable(this, nameof(OnSpeciesClicked)));
+            var redraw = Callable.From(QueueRedraw);
+            button.Connect(SignalName.MouseEntered, redraw);
+            button.Connect(SignalName.MouseExited, redraw);
+            button.Connect(SignalName.FocusEntered, redraw);
+            button.Connect(SignalName.FocusExited, redraw);
+            AddChild(button);
+            button.Size = button.GetCombinedMinimumSize();
+            graphNode.CreatedControl = button;
         }
-
-        // Look for more relevant miches in the children
-        foreach (var child in miche.Children)
-        {
-            BuildMicheEnergyNodes(child, species, patch);
-        }
-    }
-
-    private void LinkToCompoundNode(GraphNode nodeToLinkFrom, Compound compoundType,
-        GraphNode.NodeType nodeTypeToLinkTo)
-    {
-        GraphNode? targetNode = null;
-
-        foreach (var node in graphNodes)
-        {
-            if (node.Type == nodeTypeToLinkTo && node.Compound == compoundType)
-            {
-                targetNode = node;
-                break;
-            }
-        }
-
-        if (targetNode == null)
-        {
-            // Need a new node
-            targetNode = new GraphNode(compoundType, nodeTypeToLinkTo);
-            graphNodes.Add(targetNode);
-        }
-
-        nodeToLinkFrom.Links.Add(targetNode);
     }
 
     private void OnSpeciesClicked(uint id)
@@ -549,43 +417,22 @@ public partial class FoodChainDisplay : Control
 
     private class GraphNode
     {
-        public readonly NodeType Type;
-        public readonly Species? Species;
-        public readonly Compound Compound = Compound.Invalid;
-
-        public readonly HashSet<GraphNode> Links = new();
+        public readonly RunResults.SpeciesResult? Result;
+        public readonly FoodSource Resource;
+        public readonly List<(GraphNode Provider, float Share, bool Host)> Links = new();
 
         public Control? CreatedControl;
 
         private Vector2 graphPosition;
 
-        public GraphNode(Species species, bool extinct)
+        public GraphNode(RunResults.SpeciesResult result)
         {
-            Species = species;
-            Type = extinct ? NodeType.ExtinctSpecies : NodeType.Species;
+            Result = result;
         }
 
-        public GraphNode(Compound compound, NodeType nodeType)
+        public GraphNode(FoodSource resource)
         {
-            Compound = compound;
-            Type = nodeType;
-
-            if (Type != NodeType.CompoundCloud && Type != NodeType.EnvironmentalCompound &&
-                Type != NodeType.CompoundChunk && Type != NodeType.OrganicMatter && Type != NodeType.Particles)
-            {
-                throw new ArgumentException("Type must be a compound using type", nameof(nodeType));
-            }
-        }
-
-        public enum NodeType
-        {
-            Species,
-            ExtinctSpecies,
-            CompoundCloud,
-            CompoundChunk,
-            EnvironmentalCompound,
-            OrganicMatter,
-            Particles,
+            Resource = resource;
         }
 
         public Vector2 GetControlSize()
@@ -631,10 +478,7 @@ public partial class FoodChainDisplay : Control
 
         public override string ToString()
         {
-            if (Species != null)
-                return $"({Type}, {Species})";
-
-            return $"({Type}, {Compound})";
+            return Result?.Species.ToString() ?? Resource.ToString();
         }
     }
 }

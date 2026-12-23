@@ -22,6 +22,7 @@ seed, completion time and generation count before using a directory as a baselin
 | Mutation strategies | Can bounded JSON strategies replace miche mutation search? | [Matched runs and timing](established_findings.md#mutation-strategy-comparison) including the failed epipelagic starts and ATP repair. |
 | Direct patch resources | Does removing miche traversal preserve every allocation? | [Eight matched worlds and allocation timings](established_findings.md#direct-resource-comparison) over four repeats. |
 | Migration and discovery | How does clade support change arrivals and discovery winners? | [Eight matched worlds, discovery control and timing](established_findings.md#migration-and-discovery-comparison). |
+| Food chain | Can realised energy replace the miche display without changing ecology? | [Matched histories, flow audit and timings](established_findings.md#food-chain-comparison). |
 
 ## Rules for comparisons
 

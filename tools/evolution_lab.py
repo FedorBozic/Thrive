@@ -569,7 +569,8 @@ def competition_metrics(ledger):
         opening = outcome["Opening"]
         counts["competitionErrors"] += key in cohorts or outcome["Eligible"] != (opening > 0 and outcome["Energy"] > 0)
         cohorts[key] = opening
-        if not outcome["HoldsNiche"]:
+        # A tree-free clade run has no miche occupancy test.
+        if outcome["HoldsNiche"] is False:
             counts["nonOccupantEnergy"] += outcome["Energy"]
             counts["nonOccupantCapacity"] += outcome["Capacity"]
 

@@ -38,6 +38,17 @@ public partial class FoodChainResource : PanelContainer
         }
     }
 
+    public void ShowCompound(Compound compound, bool chunk)
+    {
+        CompoundIcon = compound;
+        if (chunk)
+        {
+            TooltipText = Localization.Translate("FLOATING_CHUNKS_COLON") + " " +
+                SimulationParameters.GetCompound(compound).Name;
+            AddChild(new Label { Text = "◆", MouseFilter = MouseFilterEnum.Ignore });
+        }
+    }
+
     public void ShowOrganicMatter(bool particles)
     {
         TooltipText = particles ? Localization.Translate("PARTICULATE_ORGANIC_MATTER") :

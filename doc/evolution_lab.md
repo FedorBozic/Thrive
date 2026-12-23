@@ -787,8 +787,22 @@ In histories with [ecological niches](experimental/systems/auto_evo.md#ecologica
 An empty list means no qualifying role. Earlier histories lack the field. To reproduce a share,
 group `Budgets[].Awards` by patch and ID, sum realised `Energy` for that pathway and divide by
 the clade's total there. Use `IsPrey`, keep DOM and POM separate and split sunlight by the
-award's `Donor`. Compare with the allocation before migration. `HoldsNiche` and patch `Niches`
-still refer to the miche tree.
+award's `Donor`. Compare with the allocation before migration. In tree-free clade runs
+`HoldsNiche` is null and patch `Niches` is empty. Earlier runs retain their tree diagnostics.
+
+### Food chain records
+
+`Species[].Energy[]` records the patch in `ID`. Its `Flows` list gives the structured
+inputs to the editor food chain. Each entry contains `Kind`, `Compound`, the supplying
+lineage's `Provider` ID for prey or hosts and positive `Energy`. Divide by the sum of
+flows for this consumer and patch to obtain the displayed fractions. Keep `Dissolved`
+and `Particulate` organics distinct. Combine chunk sizes within each compound. Combine
+sunlight routes into one light input. Use `Accounting.Budgets` to split them by donor.
+
+To compare across the Stage 4 transition, check the new flows against awards first.
+Exclude only `Flows`, patch `Niches` and outcome `HoldsNiche` in addition to the usual
+timing and profiling differences. Preserve the actual `CladeFlux[].Niches` and every award.
+The standard paired comparator still flags changes to any of those records.
 
 `Water` records available and used pmol/µL/day. Compare molecular donor use with the sum of
 `DonorPicomoles` across awards and divide by `MicromolarPerUnit` to reconcile stock changes.
@@ -809,7 +823,8 @@ comparable across that boundary.
 
 The compressed snapshot's `Accounting` object contains the following arrays.
 
-- `Budgets` uses patch ID and zero-based leaf index into the patch's `Niches` array.
+- `Budgets` uses patch ID and a local source index in `Leaf`. In miche runs
+  this indexes the patch's `Niches` array. In clade runs use the source fields directly.
   Available energy is shared across all eligible residents and candidates. Unused
   energy had no recipient. Awards record allocation before the survival filters.
 - `Outcomes` gives energy, individual cost and population after those filters.
@@ -1699,8 +1714,8 @@ a behavioural trait separately from energy actually obtained by hunting.
 
 ### Resource competition
 
-From `Accounting.CompetitionVersion` 1 onward, `HoldsNiche` records whether a cohort
-won any leaf in that patch. `Eligible` records actual access to food. In older
+In miche runs from `Accounting.CompetitionVersion` 1 onward, `HoldsNiche` records whether
+a cohort won any leaf in that patch. `Eligible` records actual access to food. In older
 observations eligibility required a winning leaf or the player exemption.
 The meaning of `ineligibleEnergy` therefore changes across this boundary.
 

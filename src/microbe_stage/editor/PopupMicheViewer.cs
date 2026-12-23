@@ -1,8 +1,9 @@
-﻿using AutoEvo;
+﻿using System.Collections.Generic;
+using AutoEvo;
 using Godot;
 
 /// <summary>
-///   Shows miches for a patch in a popup (for use in editors to inspect things)
+///   Shows the settled food chain, or the miche inspector for runs using the comparison algorithm.
 /// </summary>
 public partial class PopupMicheViewer : Control
 {
@@ -12,6 +13,12 @@ public partial class PopupMicheViewer : Control
 
     [Export]
     private MicheTree miches = null!;
+
+    [Export]
+    private DraggableScrollContainer foodScroll = null!;
+
+    [Export]
+    private FoodChainDisplay foodChain = null!;
 
     [Export]
     private SpeciesDetailsPanel speciesDetails = null!;
@@ -30,12 +37,24 @@ public partial class PopupMicheViewer : Control
         Visible = true;
     }
 
-    public void ShowMiches(Patch patch, Miche michesToShow, WorldGenerationSettings worldSettings)
+    public void ShowResults(Patch patch, RunResults results, WorldGenerationSettings worldSettings)
     {
         patchForMiches = patch;
 
-        miches.SetMiche(michesToShow);
-        micheDetails.WorldSettings = worldSettings;
+        var tree = results.InspectPatchMicheData().GetValueOrDefault(patch);
+        miches.Visible = tree != null;
+        foodScroll.Visible = tree == null;
+        if (tree != null)
+        {
+            miches.SetMiche(tree);
+            micheDetails.WorldSettings = worldSettings;
+            michePopup.WindowTitle = Localization.Translate("MICHES_FOR_PATCH").FormatSafe(patch.Name);
+        }
+        else
+        {
+            foodChain.DisplayFoodChainIfRequired(results, patch);
+            michePopup.WindowTitle = Localization.Translate("FOOD_CHAIN") + " — " + patch.Name;
+        }
 
         speciesDetails.PreviewSpecies = null;
         micheDetails.ClearPreview();
@@ -43,8 +62,13 @@ public partial class PopupMicheViewer : Control
         micheDetails.Visible = false;
         speciesDetails.Visible = false;
 
-        michePopup.WindowTitle = Localization.Translate("MICHES_FOR_PATCH").FormatSafe(patch.Name);
         michePopup.Show();
+    }
+
+    private void FoodChainSpeciesSelected(uint id)
+    {
+        speciesDetails.PreviewSpecies = foodChain.FindSpecies(id);
+        speciesDetails.Visible = speciesDetails.PreviewSpecies != null;
     }
 
     private void MicheTreeNodeSelected(MicheTreeNode node)

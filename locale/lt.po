@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 23:02+0100\n"
+"POT-Creation-Date: 2026-12-23 15:25+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -1093,7 +1093,56 @@ msgstr "Padidina didelių ląstelių sukimosi greitį."
 msgid "CITY_SHORT_STATISTICS"
 msgstr "Pop: {0} Maistas: {1} Mokslas: {2}"
 
+msgid "CLADE_ATP_DEFICIT"
+msgstr ""
+
+msgid "CLADE_DIVISION_TIME"
+msgstr ""
+
+msgid "CLADE_ENERGY_MIX"
+msgstr ""
+
+msgid "CLADE_FORECAST_CHANGE"
+msgstr ""
+
+msgid "CLADE_FORECAST_HELP"
+msgstr ""
+
+msgid "CLADE_FORECAST_SUPPORT"
+msgstr ""
+
+msgid "CLADE_HOST"
+msgstr ""
+
+msgid "CLADE_LIMITED_BY"
+msgstr ""
+
 msgid "CLADE_NAME_PLACEHOLDER"
+msgstr ""
+
+#, fuzzy
+msgid "CLADE_NO_AMMONIA"
+msgstr "Amoniakas"
+
+#, fuzzy
+msgid "CLADE_NO_ENERGY_SOURCE"
+msgstr "Energijos Šaltiniai:"
+
+msgid "CLADE_NO_EXTERNAL_SUPPLY"
+msgstr ""
+
+msgid "CLADE_NO_PHOSPHATE"
+msgstr ""
+
+#, fuzzy
+msgid "CLADE_NO_REPRODUCTION"
+msgstr "ATP Gamyba"
+
+#, fuzzy
+msgid "CLADE_OUTSIDE_TOLERANCE"
+msgstr "Rodyti / slėpti junginius"
+
+msgid "CLADE_PLAYER_ADJUSTMENT"
 msgstr ""
 
 msgid "CLEAN_UP_OLD_SAVES"
@@ -2718,8 +2767,9 @@ msgstr "Papildomi nustatymai"
 msgid "FACEBOOK_TOOLTIP"
 msgstr "Baigti žaidimą"
 
+#, fuzzy
 msgid "FAILED"
-msgstr ""
+msgstr "Išsaugojimas nepavyko"
 
 #, fuzzy
 msgid "FAILED_ONE_OR_MORE_SAVE_DELETION_DESCRIPTION"

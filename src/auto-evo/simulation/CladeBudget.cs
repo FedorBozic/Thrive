@@ -31,7 +31,10 @@ internal sealed class CladeBudget
             MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore((MulticellularSpecies)design,
                 biome, cache.WorldSettings);
         if (tolerance < rules.MinimumTolerance || !(Cost > 0) || !float.IsFinite(Cost))
+        {
+            Failure = tolerance < rules.MinimumTolerance ? Barrier.Tolerance : Barrier.Maintenance;
             return;
+        }
 
         double maintenance = balance.TotalConsumptionStationary + balance.TotalMovement *
             design.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;
@@ -64,7 +67,11 @@ internal sealed class CladeBudget
         Fitness = PopulationDynamics.ReproductiveRate(division, NetATP, nitrogen, uptake + fixation, phosphorus,
             phosphate);
         if (Fitness <= 0)
+        {
+            Failure = NetATP <= 0 ? Barrier.Maintenance : uptake + fixation <= 0 ? Barrier.Ammonia :
+                phosphate <= 0 ? Barrier.Phosphate : Barrier.Reproduction;
             return;
+        }
 
         double turnover = OrganicMatterFlux.Reference.Turnover;
         Nitrogen = DailyCost(Compound.Ammonia, Math.Max(0, nitrogen * turnover - fixation * rules.SecondsPerDay));
@@ -151,9 +158,24 @@ internal sealed class CladeBudget
         }
 
         if (Routes.Count == 0 && !canFeed && !canUseGlucose)
+        {
             Fitness = 0;
+            Failure = Barrier.NoSource;
+        }
     }
 
+    public enum Barrier
+    {
+        None,
+        Tolerance,
+        Maintenance,
+        Ammonia,
+        Phosphate,
+        Reproduction,
+        NoSource,
+    }
+
+    public Barrier Failure { get; }
     public Species Identity { get; }
     public Species Design { get; }
     public double Mass { get; }
@@ -207,4 +229,11 @@ internal sealed class CladeBudget
     }
 
     internal readonly record struct Route(Compound Source, Compound Donor, double Need, double Rate);
+
+    /// <summary>
+    ///   Editor-only snapshot of the final allocation. Each limit is in cells/µL before losses and player
+    ///   adjustments. Funded energy alone cannot recover the energy limit when a nutrient bound first.
+    /// </summary>
+    internal sealed record Forecast(double Energy, double Ammonia, double Phosphate, double Capacity,
+        double Killed, double Fitness, Barrier Failure);
 }

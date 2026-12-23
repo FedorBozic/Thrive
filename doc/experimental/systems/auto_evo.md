@@ -46,14 +46,23 @@ The remaining sections describe the earlier experiments and comparison path.
    Retain fractional populations above 1e-12 cells/µL. Dispersal still screens arrivals against
    the destination's opening community. A migrant competes for its share on the next turn.
 
+### Editor forecast
+
+On `codex/clade-flux`, predictions retain the edited lineage's final energy, ammonia and
+phosphate limits in cells/µL. Energy includes all primary routes and food before nutrient caps.
+The [chart](../../../src/microbe_stage/editor/CladePredictionChart.cs) shows the same funded
+source shares as the food chain. Division time is the reciprocal of local fitness.
+A failed viability check replaces the bars with its cause. The headline uses the final patch
+density after catches and player adjustments. The world mean uses the mapped patch count
+including empty patches, independently of whether a run built miche trees.
+
 ## Patch resources
 
 [PatchResources](../../../src/auto-evo/simulation/PatchResources.cs) enumerates accessible
 source types directly from the opening patch and the current run's treatment switches. Resident
 budgets, proposed designs, editor replacements and the isolated patch survey use this list.
 The survey evaluates the other patches for water exchange even when reporting only one patch.
-Clade allocation, migration and discovery work without a miche tree. Normal turns still
-build trees for the food chain display and historical lab diagnostics. The comparison
+Normal clade turns and editor predictions skip miche generation entirely. The comparison
 path and later stages retain their miche logic.
 
 - Keep glucose, dissolved and particulate organics, iron and sulfur minerals, dissolved donors,
@@ -67,8 +76,24 @@ path and later stages retain their miche logic.
 - Include endosymbiosis during an active host relationship. Add prey last, only when the patch
   has multiple supported species. Resolve replacement designs for predators and prey, then
   freeze exposure after other food awards so catches cannot fund further catches.
-- Preserve source numbering and the historical `HoldsNiche` flag for lab comparisons. The latter
-  records opening tree occupants when a tree exists. Use `CladeFlux.Niches` for ecological roles.
+- Preserve source numbering for lab comparisons. Tree-free runs report a null `HoldsNiche`
+  and an empty patch `Niches` array. Use `CladeFlux.Niches` for ecological roles.
+
+## Food chain
+
+[RunResults](../../../src/auto-evo/RunResults.cs) records each positive, finite energy
+award in the patch energy report when energy tracking is enabled. Use the realised amount
+after the nutrient caps and before predation losses, player adjustments or dispersal.
+Record the supplying lineage for prey and host relationships. In-place changes keep the
+resident identity and new clades keep their own reference through ID assignment and saves.
+
+The [display](../../../src/microbe_stage/editor/FoodChainDisplay.cs) groups awards by consumer
+and source. Pool chunks of the same compound separately from the dissolved form. Group all
+light routes under sunlight. The lab retains individual donor costs and pathway shares.
+For each consumer divide a source's energy by the sum over its local diet. Include all
+opening and closing residents, even when no source supported them. Arriving migrants can
+therefore appear without local food until the next turn. See the
+[eight-world comparison](../experiments/established_findings.md#food-chain-comparison).
 
 ## Migration and discovery
 

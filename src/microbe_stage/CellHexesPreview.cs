@@ -48,7 +48,7 @@ public partial class CellHexesPreview : PhotographablePreview
             if (task != null)
                 return task;
 
-            return PhotoStudio.Instance.GenerateImage(new CellHexesPhotoBuilder { Species = microbeSpecies }, Priority);
+            return PhotoStudio.Instance.GenerateImage(new CellHexesPhotoBuilder.Request(microbeSpecies), Priority);
         }
 
         if (previewSpecies is MulticellularSpecies multicellularSpecies)

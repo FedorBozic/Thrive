@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 23:02+0100\n"
+"POT-Creation-Date: 2026-12-23 15:25+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kelvin2500 <georgkostov6@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/bg/>\n"
@@ -1118,9 +1118,59 @@ msgstr ""
 "  Среден размер: {9}\n"
 "[b]Общи данни за органелите:[/b]"
 
+msgid "CLADE_ATP_DEFICIT"
+msgstr ""
+
+msgid "CLADE_DIVISION_TIME"
+msgstr ""
+
+msgid "CLADE_ENERGY_MIX"
+msgstr ""
+
+msgid "CLADE_FORECAST_CHANGE"
+msgstr ""
+
+msgid "CLADE_FORECAST_HELP"
+msgstr ""
+
+msgid "CLADE_FORECAST_SUPPORT"
+msgstr ""
+
+msgid "CLADE_HOST"
+msgstr ""
+
+msgid "CLADE_LIMITED_BY"
+msgstr ""
+
 #, fuzzy
 msgid "CLADE_NAME_PLACEHOLDER"
 msgstr "{0} флот"
+
+#, fuzzy
+msgid "CLADE_NO_AMMONIA"
+msgstr "Създаване на амоняк"
+
+#, fuzzy
+msgid "CLADE_NO_ENERGY_SOURCE"
+msgstr "Източници на енергия:"
+
+msgid "CLADE_NO_EXTERNAL_SUPPLY"
+msgstr ""
+
+#, fuzzy
+msgid "CLADE_NO_PHOSPHATE"
+msgstr "Създаване на фосфат"
+
+#, fuzzy
+msgid "CLADE_NO_REPRODUCTION"
+msgstr "Възпроизвеждане"
+
+#, fuzzy
+msgid "CLADE_OUTSIDE_TOLERANCE"
+msgstr "Връщане в главното меню"
+
+msgid "CLADE_PLAYER_ADJUSTMENT"
+msgstr ""
 
 msgid "CLEAN_UP_OLD_SAVES"
 msgstr "Изтриване на старите записи"

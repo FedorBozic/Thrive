@@ -5,15 +5,13 @@ using Godot;
 /// <summary>
 ///   PhotoStudio related class for displaying cell hexes for photographing
 /// </summary>
-public partial class CellHexesPhotoBuilder : Node3D, IScenePhotographable
+public partial class CellHexesPhotoBuilder : Node3D
 {
     private readonly List<ShaderMaterial> usedMaterials = new();
 
     private float radius;
     private bool radiusDirty;
     private MicrobeSpecies? species;
-
-    public string SceneToPhotographPath => "res://src/microbe_stage/CellHexesPhotoBuilder.tscn";
 
     public float Radius
     {
@@ -39,25 +37,6 @@ public partial class CellHexesPhotoBuilder : Node3D, IScenePhotographable
     public static ulong GetVisualHash(MicrobeSpecies species)
     {
         return Constants.VISUAL_HASH_HEX_LAYOUT ^ species.GetVisualHashCode();
-    }
-
-    public void ApplySceneParameters(Node3D instancedScene)
-    {
-        var builder = (CellHexesPhotoBuilder)instancedScene;
-        builder.Species = Species;
-        builder.BuildHexStruct();
-    }
-
-    public Vector3 CalculatePhotographDistance(Node3D instancedScene)
-    {
-        return new Vector3(0, PhotoStudio.CameraDistanceFromRadiusOfObject(
-            ((CellHexesPhotoBuilder)instancedScene).Radius *
-            Constants.PHOTO_STUDIO_CELL_RADIUS_MULTIPLIER), 0);
-    }
-
-    public ulong GetVisualHashCode()
-    {
-        return GetVisualHash(species ?? throw new InvalidOperationException("No species set"));
     }
 
     private void BuildHexStruct()
@@ -135,5 +114,31 @@ public partial class CellHexesPhotoBuilder : Node3D, IScenePhotographable
         radius = farthest + Constants.DEFAULT_HEX_SIZE;
 
         radiusDirty = false;
+    }
+
+    // PhotoStudio caches the request and instantiates the actual scene separately. A second
+    // Node3D used just to hold the species would have no scene owner to release it.
+    internal sealed class Request(MicrobeSpecies target) : IScenePhotographable
+    {
+        public string SceneToPhotographPath => "res://src/microbe_stage/CellHexesPhotoBuilder.tscn";
+
+        public void ApplySceneParameters(Node3D instancedScene)
+        {
+            var builder = (CellHexesPhotoBuilder)instancedScene;
+            builder.Species = target;
+            builder.BuildHexStruct();
+        }
+
+        public Vector3 CalculatePhotographDistance(Node3D instancedScene)
+        {
+            return new Vector3(0, PhotoStudio.CameraDistanceFromRadiusOfObject(
+                ((CellHexesPhotoBuilder)instancedScene).Radius *
+                Constants.PHOTO_STUDIO_CELL_RADIUS_MULTIPLIER), 0);
+        }
+
+        public ulong GetVisualHashCode()
+        {
+            return GetVisualHash(target);
+        }
     }
 }

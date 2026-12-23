@@ -22,6 +22,7 @@ internal static class CladePopulation
     {
         var results = config.Results;
         results.ResourceUse.CladeFlux = true;
+        results.PopulationPatchCount = world.Map.Patches.Count;
         var global = config.CladeCache ?? world.AutoEvoGlobalCache;
         PopulationAccounting.AllocationProfile? profile = null;
         if (results.Accounting != null)

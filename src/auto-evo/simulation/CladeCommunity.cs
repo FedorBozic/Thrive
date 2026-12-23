@@ -197,6 +197,9 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
             if (config.CollectEnergyInformation)
             {
+                // Keep the registered lineage as the prey, even if its temporary design won an adaptation.
+                var preyIdentity = supply.Prey == null ? null : consumers[supply.Prey].Identity;
+
                 // A mixed photosystem is still one light claim in the editor.
                 foreach (var share in group.GroupBy(a => a.Cell))
                 {
@@ -206,7 +209,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                         continue;
 
                     results.AddTrackedEnergyForSpecies(cell.Identity, patch, pressure, (float)cell.Fitness,
-                        (float)total, energy, supply.Available);
+                        (float)total, energy, supply.Available, preyIdentity);
                 }
             }
 
@@ -247,14 +250,22 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             float energy = (float)(cell.Capacity * cell.Cost);
             results.ResourceUse.RecordRelease(patch.ID, flux, identity.PlayerSpecies && !child);
             if (config.CollectEnergyInformation)
+            {
                 results.AddTrackedEnergyConsumptionForSpecies(identity, patch, energy, cell.Cost);
+                if (config.ReplacedSpecies.ContainsValue(identity))
+                {
+                    results.GetPatchEnergyResults(identity)[patch].Forecast = new CladeBudget.Forecast(
+                        cell.Primary + cell.Food, cell.NitrogenLimit, cell.PhosphorusLimit, cell.Capacity,
+                        cell.Killed, cell.Fitness, cell.Failure);
+                }
+            }
 
             var bacterium = cell.Design as MicrobeSpecies;
             accounting?.Results.Add(new PopulationAccounting.Outcome(identity, patch.ID,
                 child ? founder?.ParentSpecies.ID : null, energy, cell.Cost,
                 child ? 0 : results.GetPopulationInPatch(identity, patch), cell.Opening, energy > 0,
                 cell.Capacity, density,
-                accounting.OpeningOccupants.GetValueOrDefault(patch)?.Contains(identity) == true, cell.Killed, flux,
+                null, cell.Killed, flux,
                 bacterium?.Morphology.OrganicShare ?? 0, bacterium?.Morphology.HydrolaseShare ?? 0,
                 child || founder?.ParentSpecies == identity ? cell.Opening : null, cell.ExposedPopulation));
             accounting?.RecordClade(patch.ID, cell);

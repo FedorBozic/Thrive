@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 23:02+0100\n"
+"POT-Creation-Date: 2026-12-23 15:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -262,6 +262,7 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:35
 #: ../src/gui_common/menus/PlanetStatistics.tscn:264
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:184
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:400
 msgid "AMMONIA"
 msgstr ""
@@ -459,20 +460,20 @@ msgstr ""
 msgid "AUTO"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:221
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:235
 msgid "AUTO-EVO_EXPLANATION_EXPLANATION"
 msgstr ""
 
-#: ../src/auto-evo/AutoEvoRun.cs:442
+#: ../src/auto-evo/AutoEvoRun.cs:446
 msgid "AUTO-EVO_POPULATION_CHANGED_2"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:49
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:181
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:55
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:195
 msgid "AUTO-EVO_PREDICTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:32
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:38
 msgid "AUTO-EVO_PREDICTION_BOX_DESCRIPTION"
 msgstr ""
 
@@ -534,11 +535,11 @@ msgstr ""
 msgid "AUTO_EVO_RESULTS"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1296
+#: ../src/auto-evo/RunResults.cs:1318
 msgid "AUTO_EVO_RESULTS_GLOBAL_TITLE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1237
+#: ../src/auto-evo/RunResults.cs:1259
 msgid "AUTO_EVO_RESULTS_PATCH_TITLE"
 msgstr ""
 
@@ -767,7 +768,7 @@ msgstr ""
 msgid "BEHAVIOUR_OPPORTUNISM"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:376
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:381
 msgid "BELOW_SEA_LEVEL"
 msgstr ""
 
@@ -789,7 +790,7 @@ msgstr ""
 msgid "BENCHMARK_RESULTS_COLON"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:105
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:119
 msgid "BEST_PATCH_COLON"
 msgstr ""
 
@@ -890,7 +891,7 @@ msgstr ""
 msgid "BIOLUMINESCENT_VACUOLE_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:373
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:378
 msgid "BIOME_LABEL"
 msgstr ""
 
@@ -1439,8 +1440,69 @@ msgstr ""
 msgid "CITY_SHORT_STATISTICS"
 msgstr ""
 
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:165
+msgid "CLADE_ATP_DEFICIT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:176
+msgid "CLADE_DIVISION_TIME"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:101
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:313
+msgid "CLADE_ENERGY_MIX"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:67
+msgid "CLADE_FORECAST_CHANGE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:370
+msgid "CLADE_FORECAST_HELP"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:91
+msgid "CLADE_FORECAST_SUPPORT"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:204
+msgid "CLADE_HOST"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:132
+msgid "CLADE_LIMITED_BY"
+msgstr ""
+
 #: ../src/microbe_stage/editor/CellEditorComponent.cs:509
 msgid "CLADE_NAME_PLACEHOLDER"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:166
+msgid "CLADE_NO_AMMONIA"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:168
+msgid "CLADE_NO_ENERGY_SOURCE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:86
+msgid "CLADE_NO_EXTERNAL_SUPPLY"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:167
+msgid "CLADE_NO_PHOSPHATE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:169
+msgid "CLADE_NO_REPRODUCTION"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:164
+msgid "CLADE_OUTSIDE_TOLERANCE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:97
+msgid "CLADE_PLAYER_ADJUSTMENT"
 msgstr ""
 
 #: ../src/saving/SaveManagerGUI.tscn:70
@@ -1488,7 +1550,7 @@ msgstr ""
 #: ../src/gui_common/charts/line/LineChart.tscn:215
 #: ../src/gui_common/dialogs/LicensesDisplay.tscn:91
 #: ../src/gui_common/menus/OptionsMenu.tscn:3616
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:234
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:249
 #: ../src/microbe_stage/editor/EndosymbiosisPopup.tscn:124
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:609
 #: ../src/microbe_stage/ProcessPanel.tscn:123 ../src/modding/ModManager.tscn:730
@@ -2685,7 +2747,7 @@ msgstr ""
 msgid "DISCARD_CHANGES"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:830
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:835
 msgid "DISCARD_MIGRATION"
 msgstr ""
 
@@ -2733,7 +2795,7 @@ msgstr ""
 msgid "DISCOVERY_OTHER_CLADE"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:186
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:195
 msgid "DISCOVERY_PLAYER_OFFER"
 msgstr ""
 
@@ -2745,7 +2807,7 @@ msgstr ""
 msgid "DISCOVERY_THIS_TURN"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:197
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:206
 msgid "DISCOVERY_WILD_ACQUIRED"
 msgstr ""
 
@@ -2823,11 +2885,12 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:394
 #: ../src/auto-evo/selection_pressure/DissolvedOrganicPressure.cs:28
-#: ../src/microbe_stage/editor/FoodChainResource.cs:44
+#: ../src/microbe_stage/editor/FoodChainResource.cs:55
 msgid "DISSOLVED_ORGANIC_MATTER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/FoodChainResource.cs:49
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:200
+#: ../src/microbe_stage/editor/FoodChainResource.cs:60
 msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
 
@@ -3171,19 +3234,19 @@ msgstr ""
 msgid "ENERGY_COST_MULTIPLIER_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:286
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:335
 msgid "ENERGY_IN_PATCH_FOR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:217
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:266
 msgid "ENERGY_IN_PATCH_SHORT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:298
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:347
 msgid "ENERGY_SOURCES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:290
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:339
 msgid "ENERGY_SUMMARY_LINE"
 msgstr ""
 
@@ -3458,7 +3521,7 @@ msgstr ""
 msgid "FACEBOOK_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:90
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:115
 msgid "FAILED"
 msgstr ""
 
@@ -3675,6 +3738,8 @@ msgstr ""
 msgid "FLEET_UNITS"
 msgstr ""
 
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:206
+#: ../src/microbe_stage/editor/FoodChainResource.cs:46
 #: ../src/microbe_stage/MicrobeHUD.cs:188
 msgid "FLOATING_CHUNKS_COLON"
 msgstr ""
@@ -3819,10 +3884,11 @@ msgid "FOG_OF_WAR_REGULAR_DESCRIPTION"
 msgstr ""
 
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:216
+#: ../src/microbe_stage/editor/PopupMicheViewer.cs:56
 msgid "FOOD_CHAIN"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:305
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:354
 msgid "FOOD_SOURCE_ENERGY_INFO"
 msgstr ""
 
@@ -3987,8 +4053,8 @@ msgstr ""
 msgid "GAME_SYSTEMS_TITLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:131
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:95
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:184
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:109
 msgid "GATHERED_ENERGY_TOOLTIP"
 msgstr ""
 
@@ -4141,7 +4207,7 @@ msgstr ""
 msgid "GLOBAL_POPULATION_COLON"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1433
+#: ../src/auto-evo/RunResults.cs:1455
 msgid "GLOBAL_TIMELINE_SPECIES_MIGRATED_TO"
 msgstr ""
 
@@ -5133,7 +5199,7 @@ msgstr ""
 msgid "JUST_A_FLESH_WOUND_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:829
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:834
 msgid "KEEP_MIGRATION"
 msgstr ""
 
@@ -5581,7 +5647,7 @@ msgstr ""
 msgid "LIGHT_LEVEL_DAY"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:393
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:398
 msgid "LIGHT_LEVEL_LABEL_AT_NOON"
 msgstr ""
 
@@ -5655,6 +5721,7 @@ msgid "LOAD"
 msgstr ""
 
 #: ../src/engine/LoadingScreen.cs:57 ../src/engine/LoadingScreen.tscn:114
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:86
 msgid "LOADING"
 msgstr ""
 
@@ -6087,8 +6154,8 @@ msgstr ""
 msgid "MICHE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/PopupMicheViewer.cs:46
-#: ../src/microbe_stage/editor/PopupMicheViewer.tscn:37
+#: ../src/microbe_stage/editor/PopupMicheViewer.cs:51
+#: ../src/microbe_stage/editor/PopupMicheViewer.tscn:41
 msgid "MICHES_FOR_PATCH"
 msgstr ""
 
@@ -6201,6 +6268,7 @@ msgstr ""
 msgid "MICROBE_CURRENT_PARTICLES"
 msgstr ""
 
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:47
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:634
 msgid "MICROBE_DENSITY_UNIT"
 msgstr ""
@@ -6333,7 +6401,7 @@ msgstr ""
 msgid "MICROBE_MEMBRANE_STATISTICS"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:858
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:863
 msgid "MICROBE_MIGRATION_DENSITY"
 msgstr ""
 
@@ -6435,7 +6503,7 @@ msgstr ""
 msgid "MIDDLE_MOUSE"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:713
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:718
 msgid "MIGRATION_FAILED_TO_ADD"
 msgstr ""
 
@@ -6443,27 +6511,27 @@ msgstr ""
 msgid "MIGRATION_MANAGER"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:852
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:857
 msgid "MIGRATION_STATUS_DESTINATION_NOT_SELECTED"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:858
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:863
 msgid "MIGRATION_STATUS_TEXT"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:810
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:815
 msgid "MIGRATION_STEP_DESTINATION_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:828
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:833
 msgid "MIGRATION_STEP_ONLY_ONE_ALLOWED"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:819
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:824
 msgid "MIGRATION_STEP_POPULATION_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:801
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:806
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:588
 msgid "MIGRATION_STEP_SOURCE_EXPLANATION"
 msgstr ""
@@ -7752,7 +7820,10 @@ msgstr ""
 #: ../src/gui_common/charts/line/LineChart.cs:665
 #: ../src/microbe_stage/editor/CellStatDistribution.cs:161
 #: ../src/microbe_stage/editor/CellStatDistribution.cs:283
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:320
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:72
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:122
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:391
+#: ../src/microbe_stage/editor/FoodChainDisplay.cs:175
 #: ../src/microbe_stage/gui/SpeciesSampleReport.cs:92
 msgid "NO_DATA_TO_SHOW"
 msgstr ""
@@ -7847,8 +7918,8 @@ msgstr ""
 #: ../src/gui_common/art_gallery/GalleryDetailsTooltip.cs:25
 #: ../src/gui_common/art_gallery/GalleryDetailsTooltip.cs:35
 #: ../src/gui_common/art_gallery/GalleryDetailsTooltip.cs:45
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:228
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:240
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:277
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:289
 #: ../src/microbe_stage/editor/MicrobePartSelection.tscn:154
 msgid "N_A"
 msgstr ""
@@ -8062,14 +8133,14 @@ msgstr ""
 msgid "ORGANELLE_SINGULAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:158
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:172
 msgid "ORGANELLE_SUGGESTION_COLON"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:145
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:156
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:166
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:174
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:159
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:170
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:180
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:188
 msgid "ORGANELLE_SUGGESTION_TOOLTIP"
 msgstr ""
 
@@ -8277,11 +8348,12 @@ msgid "PARTICLE_HYDROLASES_TOOLTIP"
 msgstr ""
 
 #: ../src/auto-evo/selection_pressure/ParticulateOrganicPressure.cs:24
-#: ../src/microbe_stage/editor/FoodChainResource.cs:43
+#: ../src/microbe_stage/editor/FoodChainResource.cs:54
 msgid "PARTICULATE_ORGANIC_MATTER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/FoodChainResource.cs:48
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:201
+#: ../src/microbe_stage/editor/FoodChainResource.cs:59
 msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
 
@@ -8497,6 +8569,8 @@ msgstr ""
 #: ../src/gui_common/tooltip/ToolTipManager.cs:843
 #: ../src/gui_common/tooltip/ToolTipManager.cs:886
 #: ../src/gui_common/tooltip/ToolTipManager.cs:900
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:150
+#: ../src/microbe_stage/editor/FoodChainDisplay.cs:123
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:593
 #: ../src/microbe_stage/editor/MutationPointsBar.cs:101
 #: ../src/microbe_stage/editor/OrganelleCard.cs:238
@@ -8510,7 +8584,7 @@ msgstr ""
 #: ../src/microbe_stage/editor/upgrades/ToxinUpgradeGUI.cs:38
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:547
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:641
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:379
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:384
 #: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:79
 #: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:80
 #: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:188
@@ -8558,6 +8632,7 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:64
 #: ../src/gui_common/menus/PlanetStatistics.tscn:314
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:186
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:450
 msgid "PHOSPHATE"
 msgstr ""
@@ -8777,15 +8852,15 @@ msgstr ""
 msgid "POPULATION_CAPITAL"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:938
+#: ../src/auto-evo/RunResults.cs:960
 msgid "POPULATION_COLON"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1091
+#: ../src/auto-evo/RunResults.cs:1113
 msgid "POPULATION_IN_PATCHES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:247
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:296
 msgid "POPULATION_IN_PATCH_SHORT"
 msgstr ""
 
@@ -8793,13 +8868,14 @@ msgstr ""
 msgid "POSITION_NUMBER"
 msgstr ""
 
-#: ../src/auto-evo/selection_pressure/PredationEffectivenessPressure.cs:148
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:195
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:197
+#: ../src/auto-evo/selection_pressure/PredationEffectivenessPressure.cs:154
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:202
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:254
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:256
 msgid "PREDATION_FOOD_SOURCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:58
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:64
 msgid "PREDICTION_DETAILS_OPEN_TOOLTIP"
 msgstr ""
 
@@ -8863,7 +8939,7 @@ msgstr ""
 msgid "PREVIEW_IMAGE_IS_TOO_LARGE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:958
+#: ../src/auto-evo/RunResults.cs:980
 msgid "PREVIOUS_COLON"
 msgstr ""
 
@@ -9353,6 +9429,7 @@ msgid "RESOURCE_AMOUNT_SHORT"
 msgstr ""
 
 #: ../simulation_parameters/awakening_stage/world_resources.json:18
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:182
 msgid "RESOURCE_ENERGY"
 msgstr ""
 
@@ -9487,27 +9564,27 @@ msgstr ""
 msgid "RUN_ONE_STEP"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1068
+#: ../src/auto-evo/RunResults.cs:1090
 msgid "RUN_RESULT_BY_SENDING_POPULATION"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1789
+#: ../src/auto-evo/RunResults.cs:1821
 msgid "RUN_RESULT_GENE_CODE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:998
+#: ../src/auto-evo/RunResults.cs:1020
 msgid "RUN_RESULT_NICHE_FILL"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1001
+#: ../src/auto-evo/RunResults.cs:1023
 msgid "RUN_RESULT_SELECTION_PRESSURE_SPLIT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:984
+#: ../src/auto-evo/RunResults.cs:1006
 msgid "RUN_RESULT_SPLIT_FROM"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1018
+#: ../src/auto-evo/RunResults.cs:1040
 msgid "RUN_RESULT_SPLIT_OFF_TO"
 msgstr ""
 
@@ -10235,7 +10312,7 @@ msgstr ""
 msgid "SPECIES_DETAIL_TEXT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1043
+#: ../src/auto-evo/RunResults.cs:1065
 msgid "SPECIES_HAS_A_MUTATION"
 msgstr ""
 
@@ -10281,7 +10358,7 @@ msgstr ""
 msgid "SPECIES_TO_FIND"
 msgstr ""
 
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:453
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:458
 msgid "SPECIES_WITH_POPULATION"
 msgstr ""
 
@@ -10298,7 +10375,7 @@ msgstr ""
 msgid "SPORE_REPRODUCTION_METHOD_EXPLANATION"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1060
+#: ../src/auto-evo/RunResults.cs:1082
 msgid "SPREAD_TO_PATCHES"
 msgstr ""
 
@@ -10980,7 +11057,7 @@ msgstr ""
 msgid "TIMELINE_LOCAL_FILTER_TOOLTIP"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1458
+#: ../src/auto-evo/RunResults.cs:1480
 msgid "TIMELINE_NICHE_FILL"
 msgstr ""
 
@@ -10992,7 +11069,7 @@ msgstr ""
 msgid "TIMELINE_PLAYER_MIGRATED_TO"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1465
+#: ../src/auto-evo/RunResults.cs:1487
 msgid "TIMELINE_SELECTION_PRESSURE_SPLIT"
 msgstr ""
 
@@ -11001,11 +11078,11 @@ msgstr ""
 msgid "TIMELINE_SPECIES_BECAME_MULTICELLULAR"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1370
+#: ../src/auto-evo/RunResults.cs:1392
 msgid "TIMELINE_SPECIES_EXTINCT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1398
+#: ../src/auto-evo/RunResults.cs:1420
 msgid "TIMELINE_SPECIES_EXTINCT_LOCAL"
 msgstr ""
 
@@ -11013,19 +11090,19 @@ msgstr ""
 msgid "TIMELINE_SPECIES_FOLLOWED"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1428
+#: ../src/auto-evo/RunResults.cs:1450
 msgid "TIMELINE_SPECIES_MIGRATED_FROM"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1439
+#: ../src/auto-evo/RunResults.cs:1461
 msgid "TIMELINE_SPECIES_MIGRATED_TO"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1390 ../src/auto-evo/RunResults.cs:1414
+#: ../src/auto-evo/RunResults.cs:1412 ../src/auto-evo/RunResults.cs:1436
 msgid "TIMELINE_SPECIES_POPULATION_DECREASE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1383 ../src/auto-evo/RunResults.cs:1406
+#: ../src/auto-evo/RunResults.cs:1405 ../src/auto-evo/RunResults.cs:1428
 msgid "TIMELINE_SPECIES_POPULATION_INCREASE"
 msgstr ""
 
@@ -11169,7 +11246,7 @@ msgstr ""
 msgid "TOOL_HAND_AXE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:97
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:111
 msgid "TOTAL_GATHERED_ENERGY_COLON"
 msgstr ""
 
@@ -11900,7 +11977,7 @@ msgstr ""
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:137
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:551
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:645
-#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:380
+#: ../src/microbe_stage/gui/PatchDetailsPanel.cs:385
 #: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:190
 msgid "VALUE_WITH_UNIT"
 msgstr ""
@@ -11957,7 +12034,7 @@ msgstr ""
 msgid "VIEW_ONLINE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:228
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:243
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:534
 msgid "VIEW_PATCH_MICHES"
 msgstr ""
@@ -12033,11 +12110,11 @@ msgstr ""
 msgid "WELCOME_TO_THRIVEOPEDIA"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1170
+#: ../src/auto-evo/RunResults.cs:1192
 msgid "WENT_EXTINCT_FROM_PLANET"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:954
+#: ../src/auto-evo/RunResults.cs:976
 msgid "WENT_EXTINCT_IN"
 msgstr ""
 
@@ -14403,6 +14480,7 @@ msgstr ""
 
 #: ../src/auto-evo/AutoEvoExploringTool.tscn:102
 #: ../src/microbe_stage/editor/CellStatDistribution.cs:280
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:371
 msgid "WORLD"
 msgstr ""
 
@@ -14499,7 +14577,7 @@ msgstr ""
 msgid "WORLD_TEMPERATURE_WARM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:125
+#: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.tscn:139
 msgid "WORST_PATCH_COLON"
 msgstr ""
 
