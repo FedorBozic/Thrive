@@ -182,6 +182,20 @@ public class OrganelleDiscoveryTests
     }
 
     [TestCase]
+    public void RetiredSystemsAreAbsentFromTheRegistryAndMarineSnow()
+    {
+        var parameters = SimulationParameters.Instance;
+        AssertThat(parameters.GetAllOrganelles().Any(o => o.InternalName is "slimeJet" or "chemoreceptor")).IsFalse();
+        AssertThat(parameters.GetWiki().Organelles.Any(o => o.InternalName is "slimeJet" or "chemoreceptor"))
+            .IsFalse();
+        AssertThat(parameters.GetAllBioProcesses().Any(p => p.InternalName == "mucilage_synthesis")).IsFalse();
+
+        var snow = parameters.GetBiome("mesopelagic").Conditions.Chunks["marineSnow"];
+        AssertThat(snow.Meshes.Any(m => m.ScenePath.EndsWith("/SlimeJet.tscn", StringComparison.Ordinal) ||
+            m.ScenePath.EndsWith("/Chemoreceptor.tscn", StringComparison.Ordinal))).IsFalse();
+    }
+
+    [TestCase]
     public void OnlyStartingEquipmentIsFreelyAvailable()
     {
         var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });

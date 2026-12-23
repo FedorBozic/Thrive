@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-02-18 15:13+0000\n"
 "Last-Translator: Deleted User <noreply+90@weblate.org>\n"
 "Language-Team: Latvian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lv/>\n"
@@ -1045,26 +1045,6 @@ msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
-msgid "CHEMORECEPTOR"
-msgstr "Hemoplasts"
-
-#, fuzzy
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Modifikācijas Apraksts:"
-
-#, fuzzy
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr "Hemoplasts"
-
-#, fuzzy
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
-
-#, fuzzy
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr "Modifikācijas Apraksts:"
-
-#, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "Hemosintēze"
 
@@ -1472,10 +1452,6 @@ msgstr ""
 #, fuzzy
 msgid "COMPOUND_STORAGE_STATS_TOOLTIP"
 msgstr "Apskatiet detalizētu informāciju aiz pareģošanas"
-
-#, fuzzy
-msgid "COMPOUND_TO_FIND"
-msgstr "Savienojumu mākonis"
 
 msgid "CONCEPT_ART"
 msgstr ""
@@ -4438,10 +4414,6 @@ msgid "LIMIT_VERY_SMALL"
 msgstr ""
 
 #, fuzzy
-msgid "LINE_COLOUR"
-msgstr "Krāsa"
-
-#, fuzzy
 msgid "LINKS_TITLE"
 msgstr "Šūnas procesi"
 
@@ -5229,9 +5201,6 @@ msgstr "Apskatiet detalizētu informāciju aiz pareģošanas"
 msgid "MILLION_ABBREVIATION"
 msgstr ""
 
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr ""
-
 msgid "MINIMUM_VERSION"
 msgstr "Minimums:"
 
@@ -5873,14 +5842,6 @@ msgid "MUCILAGE"
 msgstr ""
 
 #, fuzzy
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Hemosintēze"
-
-#, fuzzy
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Apskatiet detalizētu informāciju aiz pareģošanas"
-
-#, fuzzy
 msgid "MULTICELLULAR"
 msgstr "Novietot organoīdu"
 
@@ -6132,9 +6093,6 @@ msgstr ""
 #, fuzzy
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Sērūdeņradis"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr ""
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr ""
@@ -7646,18 +7604,8 @@ msgstr "Meklēt..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr ""
-
 msgid "SEA_FLOOR"
 msgstr "Jūras dibens"
-
-msgid "SECRETE_SLIME"
-msgstr ""
-
-#, fuzzy
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Atsākt spēli"
 
 msgid "SEED_LABEL"
 msgstr ""
@@ -7943,17 +7891,6 @@ msgstr "Izmērs:"
 msgid "SLIDESHOW"
 msgstr ""
 
-msgid "SLIME_JET"
-msgstr ""
-
-#, fuzzy
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "Apraksts:"
-
-#, fuzzy
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Mazs dzelzs gabals"
 
@@ -8117,10 +8054,6 @@ msgstr "Sugas populācija"
 
 msgid "SPECIES_PRESENT"
 msgstr "Sastopamās sugas"
-
-#, fuzzy
-msgid "SPECIES_TO_FIND"
-msgstr "Suga:"
 
 #, fuzzy
 msgid "SPECIES_WITH_POPULATION"
@@ -8822,10 +8755,6 @@ msgstr "Ieslēgt absorbēšanas režīmu"
 msgid "TOGGLE_METRICS"
 msgstr "Rādīt FPS"
 
-#, fuzzy
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Pārslēgt pilnekrāna režīmu"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr ""
 
@@ -9010,23 +8939,6 @@ msgstr "Automātiska-Evo Pareģošana"
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
-msgstr ""
-"Prokariotu struktūras\n"
-"\n"
-"Metabolosomas: ražo ATP no glikozes\n"
-"\n"
-"Hemosintezējošas olbaltumvielas: No sērūdeņraža saražo uz pusi mazāk glikozes nekā hemoplasts, bet arī veic glikolīzi, aizņem 1 daļu\n"
-"\n"
-"Tilakoīdi: ražo 3 reizes mazāk glikozes nekā parasts hloroplasts, bet arī veic glikolīzi un aizņem 1 daļu\n"
-"\n"
-"Rusticianīns : pārvērš dzelzi ATP\n"
-"\n"
-"Nitrogenāze: no atmosfēras slāpekli un ATP ražo amonjaku\n"
-"\n"
-"Citoplazma: uzglabā savienojumus un veic glikolīzi (ražo ATP nelielos daudzumos)"
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
 "Prokariotu struktūras\n"
 "\n"
@@ -9530,17 +9442,6 @@ msgstr "Apraksts:"
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Slāpekļa fiksējošs plastids"
 
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Apraksts:"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr ""
-
-#, fuzzy
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
-
 msgid "UPLOAD"
 msgstr ""
 
@@ -10024,38 +9925,6 @@ msgstr ""
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
 msgstr ""
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr "Modifikācijas Apraksts:"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "Hemoplasts"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "Modifikācijas Apraksts:"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "Modifikācijas Apraksts:"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "Modifikācijas Apraksts:"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "Modifikācijas Apraksts:"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-msgstr "Modifikācijas Apraksts:"
 
 #, fuzzy
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10854,10 +10723,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "Mitohondrijs"
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Novietot organoīdu"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Novietot organoīdu"
 
@@ -11077,10 +10942,6 @@ msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Hemoplasts"
 
 #, fuzzy
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Hemoplasts"
-
-#, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Hemosintezējošas olbaltumvielas"
 
@@ -11216,9 +11077,6 @@ msgstr "Rusticianīns"
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Saistviela"
-
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr ""
 
 #, fuzzy
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -11369,34 +11227,6 @@ msgstr "Saistviela"
 #, fuzzy
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr "Saistviela"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "Apraksts:"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "Apraksts:"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Apraksts:"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr ""
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
@@ -11815,6 +11645,143 @@ msgstr "Pietuvināt"
 
 msgid "ZOOM_OUT"
 msgstr "Attālināt"
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Hemoplasts"
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Modifikācijas Apraksts:"
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr "Hemoplasts"
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr "Modifikācijas Apraksts:"
+
+#, fuzzy
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Savienojumu mākonis"
+
+#, fuzzy
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Krāsa"
+
+#, fuzzy
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Hemosintēze"
+
+#, fuzzy
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Apskatiet detalizētu informāciju aiz pareģošanas"
+
+#, fuzzy
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Atsākt spēli"
+
+#, fuzzy
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "Apraksts:"
+
+#, fuzzy
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
+
+#, fuzzy
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Suga:"
+
+#, fuzzy
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Pārslēgt pilnekrāna režīmu"
+
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Prokariotu struktūras\n"
+#~ "\n"
+#~ "Metabolosomas: ražo ATP no glikozes\n"
+#~ "\n"
+#~ "Hemosintezējošas olbaltumvielas: No sērūdeņraža saražo uz pusi mazāk glikozes nekā hemoplasts, bet arī veic glikolīzi, aizņem 1 daļu\n"
+#~ "\n"
+#~ "Tilakoīdi: ražo 3 reizes mazāk glikozes nekā parasts hloroplasts, bet arī veic glikolīzi un aizņem 1 daļu\n"
+#~ "\n"
+#~ "Rusticianīns : pārvērš dzelzi ATP\n"
+#~ "\n"
+#~ "Nitrogenāze: no atmosfēras slāpekli un ATP ražo amonjaku\n"
+#~ "\n"
+#~ "Citoplazma: uzglabā savienojumus un veic glikolīzi (ražo ATP nelielos daudzumos)"
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Apraksts:"
+
+#, fuzzy
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr "Modifikācijas Apraksts:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "Hemoplasts"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "Modifikācijas Apraksts:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "Modifikācijas Apraksts:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Modifikācijas Apraksts:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "Modifikācijas Apraksts:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "Modifikācijas Apraksts:"
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Novietot organoīdu"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Hemoplasts"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "Apraksts:"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "Apraksts:"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Apraksts:"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr "Pārveido [thrive:compound type=\"glucose\"][/thrive:compound] par [thrive:compound type=\"atp\"][/thrive:compound]."
 
 #, fuzzy
 #~ msgid "SELECT_ENZYME"

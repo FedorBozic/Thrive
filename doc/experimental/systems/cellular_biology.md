@@ -737,6 +737,17 @@ How distinct are the two seams at ordinary gameplay zoom?
 
 ## Organelle acquisition
 
+**After `8b8e4ed3d2`.** Slime jets and chemoreceptors have left the registry. This removes
+both systems from the editor, freebuild, world discovery, horizontal transfer and Auto-Evo.
+The jet supplied mucilage synthesis, propulsion, slowing, the mucocyst shield and a UV bonus.
+Mucilage remains a defined compound. No current reaction produces it. Cells still use local
+uptake to guide run-and-tumble movement and can respond to signals. They no longer track a
+selected compound or species through a receptor.
+
+`OrganelleDiscoveryTests` checks the registry, Thriveopedia and marine snow. Removing two
+candidates changes seeded mutation and discovery draws. How often do wild clades acquire
+flagella in the smaller pool?
+
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**
 Normal play stays bacterial for now. [DisabledForGameplay](../../../src/microbe_stage/OrganelleDefinition.cs)
 excludes the nucleus and every nucleus-dependent organelle from acquisition, including freebuild,

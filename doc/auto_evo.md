@@ -515,11 +515,6 @@ non-bacterial targets the existing predation size factor estimates biomass.
 The gross energy estimate is therefore 0.24 per unit of standing biomass
 before handling. These are provisional game balance parameters.
 
-A prey-specific chemoreceptor helps with pursuit and toxin targeting. Its
-variable bonus is `0.8 / sqrt(1 + local prey density / 100)`, with density in
-cells/µL. This is a bounded gameplay response. Prey metabolic cost previously
-served as a proxy for rarity.
-
 The existing pair score includes relative size, pursuit, digestive compatibility,
 defensive tools and weapons. Engulfment tests the entire colony, while weapons
 can attack individual members. Deaths measure changes in the sampled density

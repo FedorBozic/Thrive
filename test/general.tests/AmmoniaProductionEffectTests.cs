@@ -1,7 +1,5 @@
 ﻿using System.Linq;
-using AutoEvo;
 using GdUnit4;
-using Godot;
 using static GdUnit4.Assertions;
 
 /// <summary>
@@ -13,8 +11,7 @@ public class AmmoniaProductionEffectTests
 {
     /// <summary>
     ///   When the world has no ammonia, the patches have no ammonia clouds. Ammonia produced by species must then
-    ///   get a cloud size, otherwise a density without any cloud amount causes divisions by zero (for example a
-    ///   NaN in auto-evo from the chemoreceptor score).
+    ///   get a positive cloud size so that density and amount describe the same supply.
     /// </summary>
     [TestCase]
     public void ProducedAmmonia_GetsCloudAmountInPatchWithoutAmmonia()
@@ -36,7 +33,7 @@ public class AmmoniaProductionEffectTests
         // The cloud test needs a net producer after the cell's growth requirement is deducted.
         patch.Biome.ModifyLongTermCondition(Compound.Nitrogen, new BiomeCompoundProperties { Ambient = 1 });
 
-        var species = CreateNitrogenFixerWithAmmoniaChemoreceptor();
+        var species = CreateNitrogenFixer();
 
         patch.SpeciesInPatch.Clear();
         patch.AddSpecies(species, 100000);
@@ -44,18 +41,12 @@ public class AmmoniaProductionEffectTests
         new AmmoniaProductionEffect(world).OnTimePassed(1, 1);
 
         var ammonia = patch.Biome.ChangeableCompounds[Compound.Ammonia];
+        AssertThat(float.IsFinite(ammonia.Density)).IsTrue();
         AssertThat(ammonia.Density).IsGreater(0.0f);
         AssertThat(ammonia.Amount).IsEqual(Constants.AMMONIA_PRODUCTION_DEFAULT_CLOUD_AMOUNT);
-
-        // This was infinite (and then caused a NaN in the auto-evo energy calculations) before the fix
-        var chemoreceptorScore = new SimulationCache(settings).GetChemoreceptorCloudScore(species,
-            SimulationParameters.GetCompound(Compound.Ammonia), patch.Biome);
-
-        AssertThat(float.IsFinite(chemoreceptorScore)).IsTrue();
-        AssertThat(chemoreceptorScore).IsGreater(0.0f);
     }
 
-    private static MicrobeSpecies CreateNitrogenFixerWithAmmoniaChemoreceptor()
+    private static MicrobeSpecies CreateNitrogenFixer()
     {
         var parameters = SimulationParameters.Instance;
 
@@ -67,19 +58,6 @@ public class AmmoniaProductionEffectTests
 
         var fixer = parameters.GetOrganelleType("nitrogenase");
         species.Organelles.Add(new OrganelleTemplate(fixer, new Hex(0, 0), 0));
-
-        var chemoreceptor = new OrganelleTemplate(parameters.GetOrganelleType("chemoreceptor"), new Hex(2, 0), 0)
-        {
-            ModifiableUpgrades = new OrganelleUpgrades
-            {
-                CustomUpgradeData = new ChemoreceptorUpgrades(Compound.Ammonia, null,
-                    Constants.CHEMORECEPTOR_RANGE_DEFAULT, Constants.CHEMORECEPTOR_AMOUNT_DEFAULT, Colors.White),
-            },
-        };
-
-        species.Organelles.Add(chemoreceptor);
-
-        AssertThat(chemoreceptor.GetActiveTargetCompound()).IsEqual(Compound.Ammonia);
 
         species.OnEdited();
         return species;

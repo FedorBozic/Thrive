@@ -125,8 +125,6 @@ internal static class SimulationCacheTestFixtures
         AssertBits(actual.MacrolideScore, expected.MacrolideScore);
         AssertBits(actual.ChannelInhibitorScore, expected.ChannelInhibitorScore);
         AssertBits(actual.OxygenMetabolismInhibitorScore, expected.OxygenMetabolismInhibitorScore);
-        AssertBits(actual.SlimeJetScore, expected.SlimeJetScore);
-        AssertBits(actual.MucocystsScore, expected.MucocystsScore);
         AssertBits(actual.PullingCiliaModifier, expected.PullingCiliaModifier);
     }
 }

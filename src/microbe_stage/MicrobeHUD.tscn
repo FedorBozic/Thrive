@@ -14,11 +14,9 @@
 [ext_resource type="PackedScene" uid="uid://bk6re4dgb8r3n" path="res://src/microbe_stage/gui/CompoundPanels.tscn" id="14_hlko5"]
 [ext_resource type="AudioStream" uid="uid://c5u3d8rsbm0lu" path="res://assets/sounds/soundeffects/microbe-pickup-organelle.ogg" id="18"]
 [ext_resource type="Texture2D" uid="uid://5tclk2e3nffb" path="res://assets/textures/gui/bevel/ATP.svg" id="18_aod78"]
-[ext_resource type="Texture2D" uid="uid://siahiwtfm578" path="res://assets/textures/gui/bevel/actions/SlimeJetAction.png" id="21"]
 [ext_resource type="PackedScene" uid="uid://jjb8ei8wuuk" path="res://src/microbe_stage/gui/EditorEntryButton.tscn" id="23_satig"]
 [ext_resource type="LabelSettings" uid="uid://dvqx73nhtr0y2" path="res://src/gui_common/fonts/Body-Regular-Small.tres" id="25_joiju"]
 [ext_resource type="Texture2D" uid="uid://bqtewn0kgu43l" path="res://assets/textures/gui/bevel/actions/CellSprint.png" id="32_qhyce"]
-[ext_resource type="Texture2D" uid="uid://bskaacurefwt0" path="res://assets/textures/gui/bevel/part_upgrades/MucocystIcon.svg" id="33_qrk4q"]
 [ext_resource type="Texture2D" uid="uid://cx6phrsjqkebq" path="res://assets/textures/gui/bevel/actions/Siderophore.svg" id="34_bs2fk"]
 [ext_resource type="PackedScene" uid="uid://uq64skmnc1ob" path="res://src/microbe_stage/gui/DamageEffect.tscn" id="35_h7kw8"]
 [ext_resource type="Texture2D" uid="uid://cc357rfg4m1a7" path="res://assets/textures/gui/bevel/actions/CellGermination.svg" id="37_frsvs"]
@@ -318,7 +316,7 @@ bg_color = Color(0.09, 0.18, 0.24, 0.85)
 [sub_resource type="StyleBoxFlat" id="43"]
 bg_color = Color(0.035, 0.06, 0.08, 0.5)
 
-[node name="MicrobeHUD" type="Control" unique_id=1404145423 node_paths=PackedStringArray("bindingModeHotkey", "unbindAllHotkey", "siderophoreHotkey", "germinateSporeHotkey", "multicellularButton", "multicellularConfirmPopup", "previousSaveLoadAdvicePopup", "macroscopicButton", "heatAccumulationBar", "mouseHoverPanel", "environmentPanel", "compoundsPanel", "editorButton", "mucocystHotkey", "engulfHotkey", "secreteSlimeHotkey", "ejectEngulfedHotkey", "signalingAgentsHotkey", "atpBar", "healthBar", "hintText", "packControlRadial", "bottomLeftBar", "processPanel", "sprintHotkey", "strainBar", "damageScreenEffect", "hotBar", "fireToxinHotkey", "pausePrompt", "pauseInfo", "hudMessages")]
+[node name="MicrobeHUD" type="Control" unique_id=1404145423 node_paths=PackedStringArray("bindingModeHotkey", "unbindAllHotkey", "siderophoreHotkey", "germinateSporeHotkey", "multicellularButton", "multicellularConfirmPopup", "previousSaveLoadAdvicePopup", "macroscopicButton", "heatAccumulationBar", "mouseHoverPanel", "environmentPanel", "compoundsPanel", "editorButton", "engulfHotkey", "ejectEngulfedHotkey", "signalingAgentsHotkey", "atpBar", "healthBar", "hintText", "packControlRadial", "bottomLeftBar", "processPanel", "sprintHotkey", "strainBar", "damageScreenEffect", "hotBar", "fireToxinHotkey", "pausePrompt", "pauseInfo", "hudMessages")]
 process_mode = 3
 process_priority = 4
 layout_mode = 3
@@ -350,9 +348,7 @@ mouseHoverPanel = NodePath("PaneSurface/View/MouseHoverPanel")
 environmentPanel = NodePath("BottomLeft/LeftPanels/InstrumentSurface/View/Stack/EnvironmentPanel")
 compoundsPanel = NodePath("BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels")
 editorButton = NodePath("RightSurface/View/BottomRight/EditorButton")
-mucocystHotkey = NodePath("ScrollContainer/HotBar/MucocystSlot/Mucocyst")
 engulfHotkey = NodePath("ScrollContainer/HotBar/EngulfmentSlot/Engulfment")
-secreteSlimeHotkey = NodePath("ScrollContainer/HotBar/SecreteSlimeSlot/SecreteSlime")
 ejectEngulfedHotkey = NodePath("ScrollContainer/HotBar/EjectEngulfedSlot/EjectEngulfed")
 signalingAgentsHotkey = NodePath("ScrollContainer/HotBar/SignalingAgentsSlot/SignalingAgents")
 atpBar = NodePath("RightSurface/View/BottomRight/ATPBar")
@@ -824,21 +820,6 @@ toggle_mode = true
 ActionIcon = ExtResource("68")
 ActionName = "g_pack_commands"
 
-[node name="SecreteSlimeSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
-layout_mode = 2
-size_flags_vertical = 8
-mouse_filter = 2
-
-[node name="SecreteSlime" parent="ScrollContainer/HotBar/SecreteSlimeSlot" unique_id=284039704 instance=ExtResource("65")]
-visible = false
-layout_mode = 2
-tooltip_text = "SECRETE_SLIME_TOOLTIP"
-theme_override_styles/normal = SubResource("46")
-theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("46")
-ActionIcon = ExtResource("21")
-ActionName = "g_secrete_slime"
-
 [node name="SprintSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
 layout_mode = 2
 size_flags_vertical = 8
@@ -854,22 +835,6 @@ theme_override_styles/hover = SubResource("46")
 toggle_mode = true
 ActionIcon = ExtResource("32_qhyce")
 ActionName = "g_sprint"
-
-[node name="MucocystSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
-layout_mode = 2
-size_flags_vertical = 8
-mouse_filter = 2
-
-[node name="Mucocyst" parent="ScrollContainer/HotBar/MucocystSlot" unique_id=1975421576 instance=ExtResource("65")]
-visible = false
-layout_mode = 2
-tooltip_text = "MUCOCYST_ACTION_TOOLTIP"
-theme_override_styles/normal = SubResource("46")
-theme_override_styles/pressed = SubResource("1")
-theme_override_styles/hover = SubResource("46")
-toggle_mode = true
-ActionIcon = ExtResource("33_qrk4q")
-ActionName = "g_toggle_mucocyst"
 
 [node name="SiderophoreSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
 layout_mode = 2
@@ -1032,9 +997,7 @@ autowrap_mode = 3
 [connection signal="pressed" from="ScrollContainer/HotBar/FireToxinSlot/FireToxin" to="." method="OnFireToxinPressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/BindingModeSlot/BindingMode" to="." method="OnBindingModePressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/UnbindAllSlot/UnbindAll" to="." method="OnUnbindAllPressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/SecreteSlimeSlot/SecreteSlime" to="." method="OnSecreteSlimePressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/SprintSlot/Sprint" to="." method="OnSprintPressed"]
-[connection signal="pressed" from="ScrollContainer/HotBar/MucocystSlot/Mucocyst" to="." method="OnMucocystPressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/SiderophoreSlot/Siderophore" to="." method="OnSiderophorePressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/GerminateSporeSlot/GerminateSpore" to="." method="OnGerminateSporePressed"]
 [connection signal="OnItemSelected" from="RadialPopup" to="." method="OnRadialItemSelected"]

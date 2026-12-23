@@ -1,7 +1,6 @@
 ﻿namespace AutoEvo;
 
 using System;
-using System.Collections.Generic;
 using SharedBase.Archive;
 
 public class PredationEffectivenessPressure : SelectionPressure
@@ -60,10 +59,6 @@ public class PredationEffectivenessPressure : SelectionPressure
             new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Opportunism, -150.0f),
             new ChangeMembraneType("single"),
             new ChangeMembraneType("double"),
-            new AddOrganelleAnywhere(organelle => organelle.HasChemoreceptorComponent),
-            new UpgradeOrganelle(organelle => organelle.HasChemoreceptorComponent,
-                new ChemoreceptorUpgrades(Compound.Invalid, prey, Constants.CHEMORECEPTOR_RANGE_DEFAULT,
-                    Constants.CHEMORECEPTOR_AMOUNT_DEFAULT, prey.SpeciesColour)),
             AddCellWithOrganelle.ThatCreateCompound(Compound.Oxytoxy, CommonMutationFunctions.Direction.Front),
             new AddCellWithOrganelle(organelle => organelle.HasLysosomeComponent,
                 CommonMutationFunctions.Direction.Front),
@@ -159,8 +154,7 @@ public class PredationEffectivenessPressure : SelectionPressure
         return $"{Name} ({Prey.FormattedName})";
     }
 
-    internal static float ScoreAgainst(Species species, Species prey, Patch patch, SimulationCache cache,
-        Dictionary<Species, double>? opening = null)
+    internal static float ScoreAgainst(Species species, Species prey, Patch patch, SimulationCache cache)
     {
         // No Cannibalism
         // Compared by ID here to make sure temporary species variants are not allowed to predate themselves
@@ -169,11 +163,8 @@ public class PredationEffectivenessPressure : SelectionPressure
             return 0.0f;
         }
 
-        // During feeding these can be split founders or migrants with no standing patch entry yet.
-        double preyDensity = opening?.GetValueOrDefault(prey) ?? cache.GetSpeciesPopulation(patch, prey);
-        double hunterDensity = opening?.GetValueOrDefault(species) ?? cache.GetSpeciesPopulation(patch, species);
-        var predatorScore = cache.GetPredationScore(species, prey, patch.Biome, preyDensity: preyDensity);
-        var reversePredatorScore = cache.GetPredationScore(prey, species, patch.Biome, preyDensity: hunterDensity);
+        var predatorScore = cache.GetPredationScore(species, prey, patch.Biome);
+        var reversePredatorScore = cache.GetPredationScore(prey, species, patch.Biome);
 
         // Explicitly prohibit circular predation relationships
         if (reversePredatorScore > predatorScore)

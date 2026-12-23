@@ -24,8 +24,6 @@ public struct MicrobeAI : IArchivableComponent
 
     public Entity FocusedPrey;
 
-    public Vector3? LastSmelledCompoundPosition;
-
     /// <summary>
     ///   Last outlet visited in this species' primary habitat. The tile remains stable while the outlet drifts.
     /// </summary>
@@ -80,10 +78,6 @@ public struct MicrobeAI : IArchivableComponent
         writer.Write(ATPThreshold);
         writer.Write(HasBeenNearPlayer);
 
-        writer.Write(LastSmelledCompoundPosition.HasValue);
-        if (LastSmelledCompoundPosition.HasValue)
-            writer.Write(LastSmelledCompoundPosition.Value);
-
         if (PreviouslyAbsorbedCompounds == null)
         {
             writer.WriteNullObject();
@@ -121,15 +115,6 @@ public static class MicrobeAIHelpers
             HasBeenNearPlayer = reader.ReadBool(),
             RespondingToMateCallFrom = Entity.Null,
         };
-
-        if (reader.ReadBool())
-        {
-            instance.LastSmelledCompoundPosition = reader.ReadVector3();
-        }
-        else
-        {
-            instance.LastSmelledCompoundPosition = null;
-        }
 
         instance.PreviouslyAbsorbedCompounds = reader.ReadObjectOrNull<Dictionary<Compound, float>>();
 

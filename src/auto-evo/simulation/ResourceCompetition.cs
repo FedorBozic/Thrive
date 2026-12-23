@@ -176,7 +176,7 @@ internal sealed class ResourceCompetition
         {
             var consumer = clades[species];
             if (count <= 0 || consumer.Fitness <= 0 ||
-                !resources.CanConsume(consumer, pressure, supply, cache, Opening, out float attack))
+                !resources.CanConsume(consumer, pressure, supply, cache, out float attack))
             {
                 continue;
             }
@@ -553,7 +553,7 @@ internal sealed class ResourceCompetition
         foreach (var source in Supplies)
         {
             if (source.Prey is { } prey && source.Available > 0 &&
-                PredationEffectivenessPressure.ScoreAgainst(predator, prey, patch, cache, Opening) > 0)
+                PredationEffectivenessPressure.ScoreAgainst(predator, prey, patch, cache) > 0)
             {
                 total += source.ExposedBiomass;
             }
@@ -580,7 +580,7 @@ internal sealed class ResourceCompetition
             float raw;
             if (prey != null && i == path.Count - 1)
             {
-                attack = PredationEffectivenessPressure.ScoreAgainst(species, prey, patch, cache, Opening);
+                attack = PredationEffectivenessPressure.ScoreAgainst(species, prey, patch, cache);
                 raw = attack;
             }
             else if (pressure is GeneralAvoidPredationSelectionPressure && !IncludeAvoidanceInForaging)

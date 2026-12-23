@@ -27,13 +27,9 @@ public class ChunkCompoundPressure : SelectionPressure
     public ChunkCompoundPressure(string chunkType, LocalizedString readableName, Compound compound,
         Compound compoundOut, bool isDayNightCycleEnabled, float weight) : base(weight, [
         new RemoveOrganelle(_ => true),
-        new AddOrganelleAnywhere(organelle => organelle.HasChemoreceptorComponent),
         new AddOrganelleAnywhere(organelle => organelle.InternalName == "vacuole"),
         AddOrganelleAnywhere.ThatConvertBetweenCompounds(compound, compoundOut),
         AddOrganelleAnywhere.ThatUseCompound(compoundOut),
-        new UpgradeOrganelle(organelle => organelle.HasChemoreceptorComponent,
-            new ChemoreceptorUpgrades(compound, null, Constants.CHEMORECEPTOR_RANGE_DEFAULT,
-                Constants.CHEMORECEPTOR_AMOUNT_DEFAULT, SimulationParameters.GetCompound(compound).Colour)),
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Activity, 150.0f),
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Activity, -150.0f),
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Aggression, 50.0f),
@@ -48,7 +44,6 @@ public class ChunkCompoundPressure : SelectionPressure
         new ChangeMembraneType("double"),
         AddCellWithOrganelle.ThatConvertBetweenCompounds(compound, compoundOut),
         AddCellWithOrganelle.ThatUseCompound(compoundOut),
-        new AddCellWithOrganelle(organelle => organelle.HasChemoreceptorComponent),
         new AddCellWithOrganelle(organelle => organelle.InternalName == "vacuole"),
     ])
     {
@@ -238,15 +233,12 @@ public class ChunkCompoundPressure : SelectionPressure
                 activity *= multiplier;
         }
 
-        // Bonus from chemoreceptor
-        var chemoreceptorScore = cache.GetChemoreceptorChunkScore(species, chunk, compound);
-
         // modify score by activity and focus
         var activityScore = MathF.Pow(activity / Constants.MAX_SPECIES_ACTIVITY, 0.4f);
         var focusScore = 1 + MathF.Pow(species.Behaviour.Focus / Constants.MAX_SPECIES_ACTIVITY, 0.4f)
             * Constants.AUTO_EVO_MAX_FOCUS_CHUNK_BONUS;
 
-        score = (score + chemoreceptorScore) * activityScore * focusScore
+        score = score * activityScore * focusScore
             + score * (1 - activityScore * focusScore) * Constants.AUTO_EVO_PASSIVE_COMPOUND_COLLECTION_FRACTION;
 
         // compound collection is reduced if you are running away from predators instead

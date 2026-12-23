@@ -15,9 +15,9 @@ public partial class VacuoleUpgradeGUI : VBoxContainer, IOrganelleUpgradeChoices
 
     public IEnumerable<OrganelleUpgradeChoice> GetChoices(OrganelleTemplate organelle)
     {
-        // Environmental compounds and agents other than mucilage have separate storage rules.
+        // Environmental compounds and agents have separate storage rules.
         var choices = SimulationParameters.Instance.GetAllCompounds().Values
-            .Where(c => !c.IsEnvironmental && (!c.IsAgent || c.ID == Compound.Mucilage) &&
+            .Where(c => !c.IsEnvironmental && !c.IsAgent &&
                 !BlockedSpecializedCompounds.Contains(c.ID)).ToList();
 
         var installed = (organelle.Upgrades?.CustomUpgradeData as StorageComponentUpgrades)?.SpecializedFor;

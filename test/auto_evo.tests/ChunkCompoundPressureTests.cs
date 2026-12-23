@@ -15,32 +15,6 @@ public class ChunkCompoundPressureTests
     private const float RelativeTolerance = 1e-5f;
 
     /// <summary>
-    ///   With sufficient ATP, sensing the compound in a chunk improves collection where that chunk spawns.
-    ///   Where its density is zero, both receptor targets give the same finite score.
-    /// </summary>
-    [TestCase]
-    public void MatchingChunkReceptorImprovesCollection()
-    {
-        var patch = CreatePatch();
-        var pressure = CreatePressure();
-        var matching = CreateReceptorMicrobe(Compound.Glucose);
-        var mismatching = CreateReceptorMicrobe(Compound.Ammonia);
-        var diagnostic = CreateCache();
-        SimulationCacheTestFixtures.AssertBits(diagnostic.GetSpeedForSpecies(matching),
-            diagnostic.GetSpeedForSpecies(mismatching));
-        SimulationCacheTestFixtures.AssertBits(matching.NominalStorageCapacity, mismatching.NominalStorageCapacity);
-        var matchingScore = ScoreSaturated(pressure, matching, patch);
-        var mismatchingScore = ScoreSaturated(pressure, mismatching, patch);
-        AssertThat(mismatchingScore).IsGreater(0.0f);
-        AssertThat(matchingScore).IsGreater(mismatchingScore);
-
-        var absentPatch = CreatePatch(density: 0);
-        var matchingAbsent = ScoreSaturated(pressure, matching, absentPatch);
-        var mismatchingAbsent = ScoreSaturated(pressure, mismatching, absentPatch);
-        AssertThat(matchingAbsent).IsEqual(mismatchingAbsent);
-    }
-
-    /// <summary>
     ///   A membrane that cannot engulf must rely on leakage even when a chunk is small enough to swallow.
     /// </summary>
     [TestCase]
@@ -229,19 +203,6 @@ public class ChunkCompoundPressureTests
     {
         var species = SimulationCacheTestFixtures.CreateMicrobe(1800, "Chunk", "single", organelles);
         ConfigureSpecies(species);
-        return species;
-    }
-
-    private static MicrobeSpecies CreateReceptorMicrobe(Compound target)
-    {
-        var species = CreateMicrobe("cytoplasm", "chemoreceptor");
-        species.Organelles.Organelles[1].ModifiableUpgrades = new OrganelleUpgrades
-        {
-            CustomUpgradeData = new ChemoreceptorUpgrades(target, null,
-                Constants.CHEMORECEPTOR_RANGE_DEFAULT, Constants.CHEMORECEPTOR_AMOUNT_DEFAULT,
-                SimulationParameters.GetCompound(target).Colour),
-        };
-        species.OnEdited();
         return species;
     }
 

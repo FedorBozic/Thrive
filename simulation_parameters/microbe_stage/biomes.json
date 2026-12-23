@@ -2256,11 +2256,6 @@
               "ConvexShapePath": "res://assets/models/organelles/Flagellum.shape"
             },
             {
-              "ScenePath": "res://assets/models/organelles/SlimeJet.tscn",
-              "SceneModelPath": "Armature/Skeleton3D/Mesh",
-              "ConvexShapePath": "res://assets/models/organelles/SlimeJet.shape"
-            },
-            {
               "ScenePath": "res://assets/models/organelles/Cilia.tscn",
               "SceneModelPath": "Armature/Skeleton3D/CiliaMesh",
               "ConvexShapePath": "res://assets/models/organelles/Cilia.shape"
@@ -2288,10 +2283,6 @@
             {
               "ScenePath": "res://assets/models/organelles/Ferroplast.tscn",
               "ConvexShapePath": "res://assets/models/organelles/Ferroplast.shape"
-            },
-            {
-              "ScenePath": "res://assets/models/organelles/Chemoreceptor.tscn",
-              "ConvexShapePath": "res://assets/models/organelles/Chemoreceptor.shape"
             },
             {
               "ScenePath": "res://assets/models/organelles/Lysosome.tscn",

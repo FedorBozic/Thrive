@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: doomlightning <tamirt500@gmail.com>\n"
 "Language-Team: Hebrew <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/he/>\n"
@@ -1014,23 +1014,6 @@ msgstr "הכימופלסט הוא אברון בעל קרום כפול המכיל
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "הופך [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] ל[thrive:compound type=\"glucose\"][/thrive:compound]. בהתאם לריכוזו של [thrive:compoundtype=\"carbondioxide\"][/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "כימורצפטור"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
-
-#, fuzzy
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr "כמות מינימלית למצוא:"
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "הכימוריצפטור מאפשר לך לאתר תרכובות מרחוק. שנה ברגע שמיקמת בשביל לשנות את סוג התרכובת ואת צבע הקו מכוון."
-
-#, fuzzy
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
-
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "כימוסינתזה"
@@ -1436,9 +1419,6 @@ msgstr "מאזן תרכובות"
 #, fuzzy
 msgid "COMPOUND_STORAGE_STATS_TOOLTIP"
 msgstr "מאזן תרכובות"
-
-msgid "COMPOUND_TO_FIND"
-msgstr "תרכובת לחפש:"
 
 msgid "CONCEPT_ART"
 msgstr "איור קונספט"
@@ -4350,9 +4330,6 @@ msgstr "מאוד גדול"
 msgid "LIMIT_VERY_SMALL"
 msgstr "מאוד קטן"
 
-msgid "LINE_COLOUR"
-msgstr "צבע הקו:"
-
 #, fuzzy
 msgid "LINKS_TITLE"
 msgstr "חסרה כותרת"
@@ -5158,9 +5135,6 @@ msgstr "ראו את דף הפטריון שלנו"
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} מיליון"
 
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "כמות מינימלית למצוא:"
-
 msgid "MINIMUM_VERSION"
 msgstr "מינימום:"
 
@@ -5834,14 +5808,6 @@ msgid "MUCILAGE"
 msgstr "ריר"
 
 #, fuzzy
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "ייצור ריר"
-
-#, fuzzy
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "ראו את דף הפטריון שלנו"
-
-#, fuzzy
 msgid "MULTICELLULAR"
 msgstr "רב תאים"
 
@@ -6089,10 +6055,6 @@ msgstr "מהירות בסיסית"
 #, fuzzy
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "מימן גופרתי"
-
-#, fuzzy
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "בקנה מידה הפוך"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr ""
@@ -7608,18 +7570,8 @@ msgstr "מחפש..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr "רדיוס חיפוש:"
-
 msgid "SEA_FLOOR"
 msgstr "קרקעית הים"
-
-msgid "SECRETE_SLIME"
-msgstr "הפרש ריר"
-
-#, fuzzy
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "הפרש ריר"
 
 msgid "SEED_LABEL"
 msgstr "זרע אקראי של כוכב לכת: {0}"
@@ -7881,15 +7833,6 @@ msgstr "גודל:"
 msgid "SLIDESHOW"
 msgstr "מצגת"
 
-msgid "SLIME_JET"
-msgstr "סילון ריר"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "הרבה אורגניזמים מפיקים חומרים רב סוכרים דמויי רפש, וריר היא אחד מאותם רב סוכרים אלו. אומנם רבים מהמינים משתמשים ברפש בשביל תנועה, סוגים מסוימים של חיידקים מפרישים חומרים אלו בלחץ גבוהה. אלו סילוני רפש מתנהגים כמו מנועי טילים, דוחפים את התאים קדימה במהירות גבוהה. רפש משומש בנוסף בשביל לעקב טורפים, הנתקעים בתוך החומר שרק מחזיקים בסילונים מסוגלים לנווט בהם."
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "הופך [thrive:compound type=\"glucose\"][/thrive:compound] ל[thrive:compound type=\"mucilage\"][/thrive:compound]. לחץ על [thrive:input]g_secrete_slime[/thrive:input] בשביל לשחרר את [thrive:compound type=\"mucilage\"][/thrive:compound] המאוחסן, מאיץ את מהירות התא ומאט טורפים."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "גוש ברזל קטן"
 
@@ -8055,10 +7998,6 @@ msgstr "אוכלוסיית מינים"
 
 msgid "SPECIES_PRESENT"
 msgstr "מינים נוכחים"
-
-#, fuzzy
-msgid "SPECIES_TO_FIND"
-msgstr "מינים:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} עם אכלוסיה: {1}"
@@ -8747,10 +8686,6 @@ msgstr "החלף מצב קישור"
 msgid "TOGGLE_METRICS"
 msgstr "החלף את תצוגת המדדים"
 
-#, fuzzy
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "מסך מלא"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr ""
 
@@ -8969,15 +8904,6 @@ msgstr ""
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
-msgstr ""
-"זהו עורך התא שבו אתה יכול לפתח את המין שלך על ידי תשלום בנקודות מוטציה (נקמ\"ו). על כל דור תמיד היה לך 100 נקמ\"ו לבזבז, כך שאין סיבה לשמור!.\n"
-"\n"
-"המשושה במרכז של המסך הוא התא שלך, שהוא מכיל יחידה של ציטופלזמה אחת.\n"
-"\n"
-"בשביל להמשיך, בחר חלק מהכרטיסייה השמאלית. לאחר מיכן לחץ על הלחצן השמאלי בתוך המשושה הרצוי בשביל להניח אותו. אתה יכול לסובב חלקים על ידי [thrive:input]e_rotate_left[/thrive:input] ו[thrive:input]e_rotate_right[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
 "זהו עורך התא שבו אתה יכול לפתח את המין שלך על ידי תשלום בנקודות מוטציה (נקמ\"ו). על כל דור תמיד היה לך 100 נקמ\"ו לבזבז, כך שאין סיבה לשמור!.\n"
 "\n"
@@ -9509,18 +9435,6 @@ msgstr "ריסונים דומים לשוטונים אבל במקום שהם מס
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "מטבולוזומים הם מקבצי חלבונים העטופים במעטפת חלבונים. הם מסוגלים להמיר [thrive:compound type=\"glucose\"][/thrive:compound] ל[thrive:compound type=\"atp\"][/thrive:compound] במהירות גבוה יותר ממה שניתן לעשות בציטופלזמה בתהליך שנקרא [b]נשימה אירובית[/b]. יחד עם זאת, הוא דורש [thrive:compound type=\"oxygen\"][/thrive:compound] כדי לתפקד, ורמות [thrive:compound type=\"oxygen\"][/thrive:compound] נמוכות יותר בסביבה יאטו את קצב ייצור של [thrive:compound type=\"atp\"][/thrive:compound]. מכיוון שהמטבולוזומים צפים בציטופלזמה, הנוזל שמסביבם מבצעים [b]גליקליזה[/b] ברמה מסוימת."
 
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "ריסונים דומים לשוטונים אבל במקום שהם מספקים דחף לכיוון מסוים הם עוזרים לתא להסתובב ולפנות."
-
-#, fuzzy
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "{0} נקמ\"ו"
-
-#, fuzzy
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "הופך [thrive:compound type=\"glucose\"][/thrive:compound] ל[thrive:compound type=\"mucilage\"][/thrive:compound]. לחץ על [thrive:input]g_secrete_slime[/thrive:input] בשביל לשחרר את [thrive:compound type=\"mucilage\"][/thrive:compound] המאוחסן, מאיץ את מהירות התא ומאט טורפים."
-
 msgid "UPLOAD"
 msgstr "העלה"
 
@@ -9998,38 +9912,6 @@ msgstr "הכימופלסט הוא אברון בעל קרום כפול המכיל
 #, fuzzy
 msgid "WIKI_CHEMOPLAST_UPGRADES"
 msgstr "הכימופלסט הוא אברון בעל קרום כפול המכיל חלבונים המסוגלים להמיר [thrive:compound type=\"hydrogensulfide\"][/thrive:compound],[thrive:compound type=\"carbondioxide\"][/thrive:compound] ומים ל[thrive:compound type=\"glucose\"][/thrive:compound] בתהליך הנקרא [b]כימוסינתזה מימן גופרי[/b]. קצב ייצור ה[thrive:compound type=\"glucose\"][/thrive:compound] שלו משתנה עם ריכוז [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "כימורצפטור"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "הכימוריצפטור מאפשר לך לאתר תרכובות מרחוק. שנה ברגע שמיקמת בשביל לשנות את סוג התרכובת ואת צבע הקו מכוון."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
 
 #, fuzzy
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10879,10 +10761,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "תחנת הכוח של התא. המיטוכונדריון (ברבים: מיטוכונדריה) הוא אברון בעל קרום כפול שמלא בחלבונים ואנזימים. זהו פרוקריוט שהוטמע לשימוש על ידי המארח האוקריוטי שלו. הוא מסוגל להמיר [thrive:compound type=\"glucose\"][/thrive:compound] ל[thrive:compound type=\"atp\"][/thrive:compound] ביעילות גבוהה בהרבה ממה שניתן לעשות בציטופלזמה בתהליך הנקרא [b]נשימה אירובית[/b]. עם זאת, הוא דורש [thrive:compound type=\"oxygen\"][/thrive:compound] כדי לתפקד, ורמות [thrive:compound type=\"oxygen\"][/thrive:compound] נמוכות יותר בסביבה יאטו את קצב ייצור ה[thrive:compound type=\"atp\"][/thrive:compound] שלו."
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "הוסף אברון"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "שלב הרב-תאי"
 
@@ -11115,10 +10993,6 @@ msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "כימופלסט"
 
 #, fuzzy
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "כימורצפטור"
-
-#, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "חלבונים כימוסינתזיים"
 
@@ -11254,10 +11128,6 @@ msgstr "רוסטיצינין"
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "חומר מאותת"
-
-#, fuzzy
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "סילון ריר"
 
 #, fuzzy
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -11409,34 +11279,6 @@ msgstr "חומר מאותת"
 #, fuzzy
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr "חומר מאותת"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "הרבה אורגניזמים מפיקים חומרים רב סוכרים דמויי רפש, וריר היא אחד מאותם רב סוכרים אלו. אומנם רבים מהמינים משתמשים ברפש בשביל תנועה, סוגים מסוימים של חיידקים מפרישים חומרים אלו בלחץ גבוהה. אלו סילוני רפש מתנהגים כמו מנועי טילים, דוחפים את התאים קדימה במהירות גבוהה. רפש משומש בנוסף בשביל לעקב טורפים, הנתקעים בתוך החומר שרק מחזיקים בסילונים מסוגלים לנווט בהם."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "הרבה אורגניזמים מפיקים חומרים רב סוכרים דמויי רפש, וריר היא אחד מאותם רב סוכרים אלו. אומנם רבים מהמינים משתמשים ברפש בשביל תנועה, סוגים מסוימים של חיידקים מפרישים חומרים אלו בלחץ גבוהה. אלו סילוני רפש מתנהגים כמו מנועי טילים, דוחפים את התאים קדימה במהירות גבוהה. רפש משומש בנוסף בשביל לעקב טורפים, הנתקעים בתוך החומר שרק מחזיקים בסילונים מסוגלים לנווט בהם."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "הרבה אורגניזמים מפיקים חומרים רב סוכרים דמויי רפש, וריר היא אחד מאותם רב סוכרים אלו. אומנם רבים מהמינים משתמשים ברפש בשביל תנועה, סוגים מסוימים של חיידקים מפרישים חומרים אלו בלחץ גבוהה. אלו סילוני רפש מתנהגים כמו מנועי טילים, דוחפים את התאים קדימה במהירות גבוהה. רפש משומש בנוסף בשביל לעקב טורפים, הנתקעים בתוך החומר שרק מחזיקים בסילונים מסוגלים לנווט בהם."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr "הופך [thrive:compound type=\"glucose\"][/thrive:compound] ל[thrive:compound type=\"mucilage\"][/thrive:compound]. לחץ על [thrive:input]g_secrete_slime[/thrive:input] בשביל לשחרר את [thrive:compound type=\"mucilage\"][/thrive:compound] המאוחסן, מאיץ את מהירות התא ומאט טורפים."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr ""
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
@@ -11863,6 +11705,152 @@ msgstr "להתמקד"
 
 msgid "ZOOM_OUT"
 msgstr "זום החוצה"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "כימורצפטור"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr "כמות מינימלית למצוא:"
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "הכימוריצפטור מאפשר לך לאתר תרכובות מרחוק. שנה ברגע שמיקמת בשביל לשנות את סוג התרכובת ואת צבע הקו מכוון."
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "תרכובת לחפש:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "צבע הקו:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "כמות מינימלית למצוא:"
+
+#, fuzzy
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "ייצור ריר"
+
+#, fuzzy
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "ראו את דף הפטריון שלנו"
+
+#, fuzzy
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "בקנה מידה הפוך"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "רדיוס חיפוש:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "הפרש ריר"
+
+#, fuzzy
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "הפרש ריר"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "סילון ריר"
+
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "הרבה אורגניזמים מפיקים חומרים רב סוכרים דמויי רפש, וריר היא אחד מאותם רב סוכרים אלו. אומנם רבים מהמינים משתמשים ברפש בשביל תנועה, סוגים מסוימים של חיידקים מפרישים חומרים אלו בלחץ גבוהה. אלו סילוני רפש מתנהגים כמו מנועי טילים, דוחפים את התאים קדימה במהירות גבוהה. רפש משומש בנוסף בשביל לעקב טורפים, הנתקעים בתוך החומר שרק מחזיקים בסילונים מסוגלים לנווט בהם."
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "הופך [thrive:compound type=\"glucose\"][/thrive:compound] ל[thrive:compound type=\"mucilage\"][/thrive:compound]. לחץ על [thrive:input]g_secrete_slime[/thrive:input] בשביל לשחרר את [thrive:compound type=\"mucilage\"][/thrive:compound] המאוחסן, מאיץ את מהירות התא ומאט טורפים."
+
+#, fuzzy
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "מינים:"
+
+#, fuzzy
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "מסך מלא"
+
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "זהו עורך התא שבו אתה יכול לפתח את המין שלך על ידי תשלום בנקודות מוטציה (נקמ\"ו). על כל דור תמיד היה לך 100 נקמ\"ו לבזבז, כך שאין סיבה לשמור!.\n"
+#~ "\n"
+#~ "המשושה במרכז של המסך הוא התא שלך, שהוא מכיל יחידה של ציטופלזמה אחת.\n"
+#~ "\n"
+#~ "בשביל להמשיך, בחר חלק מהכרטיסייה השמאלית. לאחר מיכן לחץ על הלחצן השמאלי בתוך המשושה הרצוי בשביל להניח אותו. אתה יכול לסובב חלקים על ידי [thrive:input]e_rotate_left[/thrive:input] ו[thrive:input]e_rotate_right[/thrive:input]."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "ריסונים דומים לשוטונים אבל במקום שהם מספקים דחף לכיוון מסוים הם עוזרים לתא להסתובב ולפנות."
+
+#, fuzzy
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "{0} נקמ\"ו"
+
+#, fuzzy
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "הופך [thrive:compound type=\"glucose\"][/thrive:compound] ל[thrive:compound type=\"mucilage\"][/thrive:compound]. לחץ על [thrive:input]g_secrete_slime[/thrive:input] בשביל לשחרר את [thrive:compound type=\"mucilage\"][/thrive:compound] המאוחסן, מאיץ את מהירות התא ומאט טורפים."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "כימורצפטור"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "הכימוריצפטור מאפשר לך לאתר תרכובות מרחוק. שנה ברגע שמיקמת בשביל לשנות את סוג התרכובת ואת צבע הקו מכוון."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "הוסף אברון"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "כימורצפטור"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "סילון ריר"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "הרבה אורגניזמים מפיקים חומרים רב סוכרים דמויי רפש, וריר היא אחד מאותם רב סוכרים אלו. אומנם רבים מהמינים משתמשים ברפש בשביל תנועה, סוגים מסוימים של חיידקים מפרישים חומרים אלו בלחץ גבוהה. אלו סילוני רפש מתנהגים כמו מנועי טילים, דוחפים את התאים קדימה במהירות גבוהה. רפש משומש בנוסף בשביל לעקב טורפים, הנתקעים בתוך החומר שרק מחזיקים בסילונים מסוגלים לנווט בהם."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "הרבה אורגניזמים מפיקים חומרים רב סוכרים דמויי רפש, וריר היא אחד מאותם רב סוכרים אלו. אומנם רבים מהמינים משתמשים ברפש בשביל תנועה, סוגים מסוימים של חיידקים מפרישים חומרים אלו בלחץ גבוהה. אלו סילוני רפש מתנהגים כמו מנועי טילים, דוחפים את התאים קדימה במהירות גבוהה. רפש משומש בנוסף בשביל לעקב טורפים, הנתקעים בתוך החומר שרק מחזיקים בסילונים מסוגלים לנווט בהם."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "הרבה אורגניזמים מפיקים חומרים רב סוכרים דמויי רפש, וריר היא אחד מאותם רב סוכרים אלו. אומנם רבים מהמינים משתמשים ברפש בשביל תנועה, סוגים מסוימים של חיידקים מפרישים חומרים אלו בלחץ גבוהה. אלו סילוני רפש מתנהגים כמו מנועי טילים, דוחפים את התאים קדימה במהירות גבוהה. רפש משומש בנוסף בשביל לעקב טורפים, הנתקעים בתוך החומר שרק מחזיקים בסילונים מסוגלים לנווט בהם."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr "הופך [thrive:compound type=\"glucose\"][/thrive:compound] ל[thrive:compound type=\"mucilage\"][/thrive:compound]. לחץ על [thrive:input]g_secrete_slime[/thrive:input] בשביל לשחרר את [thrive:compound type=\"mucilage\"][/thrive:compound] המאוחסן, מאיץ את מהירות התא ומאט טורפים."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "בחר אנזים:"

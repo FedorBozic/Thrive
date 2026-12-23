@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: syl <syl@gresille.org>\n"
 "Language-Team: French <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fr/>\n"
@@ -1038,27 +1038,6 @@ msgstr "Le chimioplaste est une structure à double membrane contenant des prot�
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Transforme l'[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] en [thrive:compound type=\"glucose\"][/thrive:compound]. Taux proportionnels à la concentration de [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "Chimiorécepteur"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Toutes les cellules ne \"voient\" que par le biais de la chimioréception. C'est ainsi que les cellules acquièrent des informations sur leur environnement. L'ajout de cet organite représente l'évolution d'une chimioréception plus fine. Comme le joueur obtient la vision même au stade de la cellule, cela est représenté par une ligne pointant en dehors de la zone visible de l'écran, montrant les composés proches que le joueur ne pouvait pas encore voir."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"Définir le seuil de détection des composés. Des valeurs basses peuvent pointer vers des traces infimes de composés qui peuvent ne pas avoir suffisamment de composés pour être utile.\n"
-"Un exemple de cette stratégie est d'augment le rayon de recherches, et la quantité minimal pour que le nuage le plus proche et suffisamment dense, soit toujours détecté.\n"
-"Les chimiorécepteurs sentent des points individuels dans un \"nuage\" de composés et pas le total de d'un nuage entier."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "Le chimiorécepteur permet de détecter les composés de plus loin. Modifier une fois placé pour choisir le type de composé détecté et la couleur de la ligne de guidage."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"Définit la distance maximale à laquelle ce chimiorécepteur recherche des éléments.\n"
-"Peut être utilisé, par exemple, pour que les cellules lentes ne pointent pas vers des ressources susceptibles d'avoir disparu avant que la cellule n'y arrive, en réduisant la distance.\n"
-"À l'inverse, augmenter la distance permet de pointer vers des éléments beaucoup plus éloignés, mais ceux-ci peuvent être difficiles à atteindre avant qu'ils ne disparaissent."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Chimiosynthèse"
 
@@ -1446,9 +1425,6 @@ msgstr ""
 "Ces chiffres sont toujours calculés comme s'il faisait nuit et permettent de vérifier si la cellule aura assez de réserves\n"
 "pour survivre toute la nuit. En désactivant les couts de déplacement à l'aide de la case à cocher, on obtient les valeurs minimales\n"
 "nécessaires pour survivre en restant immobile toute la nuit."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Composé à trouver :"
 
 msgid "CONCEPT_ART"
 msgstr "Art conceptuel"
@@ -4284,9 +4260,6 @@ msgstr "Très grand"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Très petit"
 
-msgid "LINE_COLOUR"
-msgstr "Couleur de la ligne :"
-
 msgid "LINKS_TITLE"
 msgstr "Liens"
 
@@ -4834,6 +4807,7 @@ msgstr "Si une cellule fait moins de la moitié de la votre, vous pouvez l'ingé
 msgid "MICROBE_LOADING_TIP_7"
 msgstr "Les biomes sont plus que simplement des arrière-plans différents. Les composés et fragments apparaisent en proportions différentes."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_8"
 msgstr "Placez les flagelles ou les jets de mucus symétriquement à l'arrière de votre cellule. Sinon, vous gaspillerez de l'énergie."
 
@@ -5028,9 +5002,6 @@ msgstr "Visitez notre page Patreon"
 
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} M"
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "Quantité minimale à détecter :"
 
 msgid "MINIMUM_VERSION"
 msgstr "Minimum :"
@@ -5719,14 +5690,6 @@ msgid "MUCILAGE"
 msgstr "Mucilage"
 
 #, fuzzy
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Synthèse de mucilage"
-
-#, fuzzy
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Visitez notre page Patreon"
-
-#, fuzzy
 msgid "MULTICELLULAR"
 msgstr "Passer à l'étape suivante du jeu (multicellulaire). Possible lorsque votre colonie de cellule est assez grande."
 
@@ -5982,9 +5945,6 @@ msgstr "Vitesse de déplacement réduite en raison d'une toxine"
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Endommagé par le contact avec du sulfure d'hydrogène sans protéines chimiosythétiques"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "Mucilage insuffisant pour activer le bouclier mucocyste"
 
 #, fuzzy
 msgid "NOTICE_RADIATION_DAMAGE"
@@ -7473,18 +7433,8 @@ msgstr "Rechercher..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr "Rechercher..."
 
-msgid "SEARCH_RADIUS"
-msgstr "Rayon de recherche :"
-
 msgid "SEA_FLOOR"
 msgstr "Fond marin"
-
-msgid "SECRETE_SLIME"
-msgstr "Sécréter du mucilage"
-
-#, fuzzy
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Sécréter du mucilage pour augmenter votre vitesse ou pour engluer des cellules et les ralentir"
 
 msgid "SEED_LABEL"
 msgstr "Graine de la planète : {0}"
@@ -7738,15 +7688,6 @@ msgstr "Taille :"
 msgid "SLIDESHOW"
 msgstr "Diaporama"
 
-msgid "SLIME_JET"
-msgstr "Propulseur gélatineux"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "De nombreux organismes produisent des substances polysaccharidiques gluantes, et le mucilage est l'un de ces polysaccharides. Si de nombreuses espèces utilisent la bave pour se déplacer, certains types de bactéries éjectent ces substances à haute pression dans leur sillage. Ces jets de bave agissent comme des moteurs de fusée, poussant les cellules en avant à une vitesse incroyable. La bave est également utilisée pour faire obstacle aux prédateurs, en les piégeant dans une substance que seuls les organismes dotés de jets peuvent diriger."
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Transforme le [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"mucilage\"][/thrive:compound]. Appuyez sur [thrive:input]g_secrete_slime[/thrive:input] pour libérer le [thrive:compound type=\"mucilage\"][/thrive:compound] stocké, augmentant la vitesse de cette cellule et ralentissant les prédateurs."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Petit fragment de fer"
 
@@ -7903,9 +7844,6 @@ msgstr "Population de l'espèce"
 
 msgid "SPECIES_PRESENT"
 msgstr "Espèces présentes"
-
-msgid "SPECIES_TO_FIND"
-msgstr "Espèce à trouver :"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} avec population : {1}"
@@ -8582,10 +8520,6 @@ msgstr "Activer relieur"
 msgid "TOGGLE_METRICS"
 msgstr "Afficher/cacher les performances"
 
-#, fuzzy
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Activer/Désactiver le bouclier de mucocyste"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "Activer/désactiver l'arbre de navigation"
 
@@ -8787,14 +8721,6 @@ msgstr ""
 "\n"
 "Une permière mutation sécure consiste en l'ajout d'un ou deux hexagones de cytoplasme ou d'[b]hydrogénase[/b]."
 
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"Vous pouvez ajouter l'organite [b]chimiorécepteur[/b] à votre cellule.\n"
-"\n"
-"Les chimiorécepteurs sont des récepteurs qui permettent à votre espèce de détecter des composés.\n"
-"\n"
-"En placer un vous permettra de détecter des composés comme le [thrive:compound type=\"glucose\"][/thrive:compound] et vous guidera vers eux. Ils peuvent également être utilisés pour détecter les cellules d'autres espèces."
-
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
@@ -8826,6 +8752,7 @@ msgstr ""
 "\n"
 "Pour finir, vous pouvez renommer votre espèce en cliquant sur le nom en bas à gauche et en changeant le texte."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
 "Les [b]flagelles[/b] propulsent votre microbe dans la direction opposée à celle où ils sont placés.\n"
@@ -9012,6 +8939,7 @@ msgstr ""
 "Vous devez quitter la colonie pour accéder à l'éditeur, sauf si vous envisagez de devenir multicellulaire.\n"
 "Quittez la colonie pour reprendre votre croissance en appuyant sur [thrive:input]g_unbind_all[/thrive:input]."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 "Un membre de votre espèce vient de mourir ! Cela affectera votre population en tant qu'effet externe lorsque vous atteindrez l'éditeur.\n"
@@ -9319,17 +9247,6 @@ msgstr "Pilus injectisome"
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Doit subir des dégâts par irradiation en se trouvant près d'un fragment radioactif."
-
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Pilus injectisome"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "Mucocyste"
-
-#, fuzzy
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Transforme le jet de mucus en mucocyste, qui créé une enveloppe protectrice de mucilage autour de la cellule. Lorsqu'il est activé, il procure une immunité temporaire à toutes les sources de dégats."
 
 #, fuzzy
 msgid "UPLOAD"
@@ -9829,45 +9746,6 @@ msgstr ""
 "Il est conseillé de remplacer les [b][color=#3796e1][url=thriveopedia:chemoSynthesizingProteins]protéines chimiosynthétiques[/url][/color][/b] par des [b]chimioplastes[/b] après avoir évolué un [b][color=#3796e1][url=thriveopedia:nucleus]noyau[/url][/color][/b], ces derniers étant plus performants."
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr "Pas d'améliorations."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-"Pour chaque [b]chimiorécepteur[/b] présent dans la cellule du joueur : \n"
-"\n"
-"[indent]—   S'il est réglé pour détecter un composé spécifique, le joueur verra un indicateur visuel lui indiquer le nuage le plus proche de ce composé. Le nuage devra se trouver dans le rayon de recherche et avoir une densité supérieure à la densité minimale[/indent].\n"
-"[indent]—   S'il est réglé pour détecter une espèce spécifique, le joueur verra un indicateur visuel pointer vers la cellule la plus proche de cette espèce. La cellule concernée devra se trouver dans le rayon de recherche.[/indent]\n"
-"\n"
-"De leur côté, les cellules non-joueurs auront tendance à se diriger vers les composés et/ou les espèces spécifiés par leurs [b]chimiorécepteurs[/b]."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "Organite externe permettant à une cellule de détecter les composés présents dans l'environnement. Les [b]chimiorécepteurs[/b] peuvent être personnalisés pour détecter un composé spécifique, ou même des cellules d'une espèce spécifique."
-
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "Modifiez le [b]chimiorécepteur[/b] pour sélectionner le composé à rechercher ou l'espèce à détecter. Définissez le rayon de recherche, la couleur de la ligne et, si vous recherchez des composés, la densité minimale de composés à détecter."
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "Pas de processus."
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "Pas de conditions"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "À venir"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr ""
-"Les [b]chimiorécepteurs[/b] sont utiles en début de partie pour trouver du [thrive:compound type=\"glucose\"][/thrive:compound]. Par la suite, ils pourront être utilisés pour trouver du [thrive:compound type=\"phosphates\"][/thrive:compound], car c'est le seul composé que les cellules ne peuvent pas produire elles-mêmes.\n"
-"\n"
-"Nous vous recommandons de régler le rayon de recherche au maximum et la densité minimale au milieu de sa plage. De cette façon, les nuages que vous trouverez seront plus volumineux et vaudront donc la peine d'investir de l'énergie pour les collecter.\n"
-"\n"
-"Faites attention aux [b]chimiorécepteurs[/b] des autres cellules, qu'elles soient de votre espèce ou d'autres espèces. Les cellules de l'ordinateur dotées de [b]chimiorécepteurs[/b] recherchent leur composé cible, et si elles sont trop nombreuses dans l'environnement, cela peut entrainer une pénurie de ce composé. Si votre espèce développe des [b]chimiorécepteurs[/b] et que sa population explose, vous devrez peut-être trouver un équilibre entre la facilité de la recherche et le pillage d'un composé."
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr "Pas d'améliorations."
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -11190,10 +11068,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "Pas d'améliorations."
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Organites"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr ""
 "[indent]—   [color=#3796e1][url=https://wiki.revolutionarygamesstudio.com/images/thumb/7/75/Multiperceptionconcept.jpg/120px-Multiperceptionconcept.jpg]Concept de perception[/url][/color] \t\t\t[/indent]\n"
@@ -11463,9 +11337,6 @@ msgstr "Vacuole bioluminescente"
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Chimioplaste"
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Chimiorécepteur"
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Protéines chimiosynthétiques"
 
@@ -11585,9 +11456,6 @@ msgstr "Rusticyanine"
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Agent de signalisation"
-
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "Propulseur gélatineux"
 
 msgid "WIKI_PAGE_SOCIETY_STAGE"
 msgstr "Phase sociétale"
@@ -11772,46 +11640,6 @@ msgstr ""
 "Ou, en alternant les ordres « Devenez aggressifs » et « Suivez-moi », vous pouvez vous constituer une armée personnelle pour vous défendre des prédateurs."
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
-msgstr "Pas d'améliorations."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr ""
-"Perment a une cellule d'expulser du [thrive:compound type=\"mucilage\"][/thrive:compound] pour se propulser. Expulser du [thrive:compound type=\"mucilage\"][/thrive:compound] fournit beaucoup de vitesse pour un court laps de temps. Le jet peut être maintenu plus ou moins longtemps selon la quantité de [thrive:compound type=\"mucilage\"][/thrive:compound] disponible.\n"
-"\n"
-"Une cellule sans [b]jet de mucus[/b] qui entre dans du [thrive:compound type=\"mucilage\"][/thrive:compound] est ralentie."
-
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr ""
-"Synthétise un polymère visqueux appelé [thrive:compound type=\"mucilage\"][/thrive:compound] à partir de [thrive:compound type=\"glucose\"][/thrive:compound]. Permet à la cellule d'expulser du [thrive:compound type=\"mucilage\"][/thrive:compound] pour se propulser tout en ralentissant les créatures qui entrent dans la substance expulsée.\n"
-"\n"
-"Contrairement au [b][color=#3796e1][url=thriveopedia:flagellum]flagelle[/url][/color][/b], il fournit une accélération rapide, utile pour éviter les prédateurs ou pour rattraper des proies."
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Pas de modifications."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-"[b]Synthèse de mucilage[/b] : [thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
-"\n"
-"Crée du [thrive:compound type=\"mucilage\"][/thrive:compound] pour être expulsé pour de la propulsion."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr "Pas de conditions."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr "Des bactéries et autres microbes peuvent produire des jets de « slime » de polysaccharides comme l'une des forms de [color=#3796e1][url=https://en.wikipedia.org/wiki/Gliding_motility]motilité glissante (en)[/url][/color], poussant la cellule dans la direction opposée au jet et laissant une trace de [b]mucilage[/b] derrière."
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-"La capacité d'obtenir un boost momentané de vitesse s'avère utile lorsqu'il s'agit de rattraper une proie ou de fuir des prédateurs, d'autant plus que le [thrive:compound type=\"mucilage\"][/thrive:compound] expulsé peut ralentir les prédateurs entrants. Tant la poussée totale que le stockage de [thrive:compound type=\"mucilage\"][/thrive:compound], et donc aussi la durée maximale d'expulsion, sont proportionnels au nombre de [b]Jets de Slime[/b] présents sur une cellule.\n"
-"\n"
-"Il est également important de noter que l'organelle utilise du [thrive:compound type=\"glucose\"][/thrive:compound] et non du [thrive:compound type=\"atp\"][/thrive:compound], alors assurez-vous de vérifier l'équilibre des composés de votre cellule lorsque vous ajoutez cette organelle."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
 msgstr "Pas d'améliorations."
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -12253,6 +12081,181 @@ msgstr "Zoomer"
 
 msgid "ZOOM_OUT"
 msgstr "Dézoomer"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Chimiorécepteur"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Toutes les cellules ne \"voient\" que par le biais de la chimioréception. C'est ainsi que les cellules acquièrent des informations sur leur environnement. L'ajout de cet organite représente l'évolution d'une chimioréception plus fine. Comme le joueur obtient la vision même au stade de la cellule, cela est représenté par une ligne pointant en dehors de la zone visible de l'écran, montrant les composés proches que le joueur ne pouvait pas encore voir."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "Définir le seuil de détection des composés. Des valeurs basses peuvent pointer vers des traces infimes de composés qui peuvent ne pas avoir suffisamment de composés pour être utile.\n"
+#~ "Un exemple de cette stratégie est d'augment le rayon de recherches, et la quantité minimal pour que le nuage le plus proche et suffisamment dense, soit toujours détecté.\n"
+#~ "Les chimiorécepteurs sentent des points individuels dans un \"nuage\" de composés et pas le total de d'un nuage entier."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "Le chimiorécepteur permet de détecter les composés de plus loin. Modifier une fois placé pour choisir le type de composé détecté et la couleur de la ligne de guidage."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "Définit la distance maximale à laquelle ce chimiorécepteur recherche des éléments.\n"
+#~ "Peut être utilisé, par exemple, pour que les cellules lentes ne pointent pas vers des ressources susceptibles d'avoir disparu avant que la cellule n'y arrive, en réduisant la distance.\n"
+#~ "À l'inverse, augmenter la distance permet de pointer vers des éléments beaucoup plus éloignés, mais ceux-ci peuvent être difficiles à atteindre avant qu'ils ne disparaissent."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Composé à trouver :"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Couleur de la ligne :"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "Quantité minimale à détecter :"
+
+#, fuzzy
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Synthèse de mucilage"
+
+#, fuzzy
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Visitez notre page Patreon"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "Mucilage insuffisant pour activer le bouclier mucocyste"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "Rayon de recherche :"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "Sécréter du mucilage"
+
+#, fuzzy
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Sécréter du mucilage pour augmenter votre vitesse ou pour engluer des cellules et les ralentir"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "Propulseur gélatineux"
+
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "De nombreux organismes produisent des substances polysaccharidiques gluantes, et le mucilage est l'un de ces polysaccharides. Si de nombreuses espèces utilisent la bave pour se déplacer, certains types de bactéries éjectent ces substances à haute pression dans leur sillage. Ces jets de bave agissent comme des moteurs de fusée, poussant les cellules en avant à une vitesse incroyable. La bave est également utilisée pour faire obstacle aux prédateurs, en les piégeant dans une substance que seuls les organismes dotés de jets peuvent diriger."
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Transforme le [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"mucilage\"][/thrive:compound]. Appuyez sur [thrive:input]g_secrete_slime[/thrive:input] pour libérer le [thrive:compound type=\"mucilage\"][/thrive:compound] stocké, augmentant la vitesse de cette cellule et ralentissant les prédateurs."
+
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Espèce à trouver :"
+
+#, fuzzy
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Activer/Désactiver le bouclier de mucocyste"
+
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Vous pouvez ajouter l'organite [b]chimiorécepteur[/b] à votre cellule.\n"
+#~ "\n"
+#~ "Les chimiorécepteurs sont des récepteurs qui permettent à votre espèce de détecter des composés.\n"
+#~ "\n"
+#~ "En placer un vous permettra de détecter des composés comme le [thrive:compound type=\"glucose\"][/thrive:compound] et vous guidera vers eux. Ils peuvent également être utilisés pour détecter les cellules d'autres espèces."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Pilus injectisome"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "Mucocyste"
+
+#, fuzzy
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Transforme le jet de mucus en mucocyste, qui créé une enveloppe protectrice de mucilage autour de la cellule. Lorsqu'il est activé, il procure une immunité temporaire à toutes les sources de dégats."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr ""
+#~ "Pour chaque [b]chimiorécepteur[/b] présent dans la cellule du joueur : \n"
+#~ "\n"
+#~ "[indent]—   S'il est réglé pour détecter un composé spécifique, le joueur verra un indicateur visuel lui indiquer le nuage le plus proche de ce composé. Le nuage devra se trouver dans le rayon de recherche et avoir une densité supérieure à la densité minimale[/indent].\n"
+#~ "[indent]—   S'il est réglé pour détecter une espèce spécifique, le joueur verra un indicateur visuel pointer vers la cellule la plus proche de cette espèce. La cellule concernée devra se trouver dans le rayon de recherche.[/indent]\n"
+#~ "\n"
+#~ "De leur côté, les cellules non-joueurs auront tendance à se diriger vers les composés et/ou les espèces spécifiés par leurs [b]chimiorécepteurs[/b]."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "Organite externe permettant à une cellule de détecter les composés présents dans l'environnement. Les [b]chimiorécepteurs[/b] peuvent être personnalisés pour détecter un composé spécifique, ou même des cellules d'une espèce spécifique."
+
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "Modifiez le [b]chimiorécepteur[/b] pour sélectionner le composé à rechercher ou l'espèce à détecter. Définissez le rayon de recherche, la couleur de la ligne et, si vous recherchez des composés, la densité minimale de composés à détecter."
+
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "Pas de processus."
+
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "Pas de conditions"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "À venir"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr ""
+#~ "Les [b]chimiorécepteurs[/b] sont utiles en début de partie pour trouver du [thrive:compound type=\"glucose\"][/thrive:compound]. Par la suite, ils pourront être utilisés pour trouver du [thrive:compound type=\"phosphates\"][/thrive:compound], car c'est le seul composé que les cellules ne peuvent pas produire elles-mêmes.\n"
+#~ "\n"
+#~ "Nous vous recommandons de régler le rayon de recherche au maximum et la densité minimale au milieu de sa plage. De cette façon, les nuages que vous trouverez seront plus volumineux et vaudront donc la peine d'investir de l'énergie pour les collecter.\n"
+#~ "\n"
+#~ "Faites attention aux [b]chimiorécepteurs[/b] des autres cellules, qu'elles soient de votre espèce ou d'autres espèces. Les cellules de l'ordinateur dotées de [b]chimiorécepteurs[/b] recherchent leur composé cible, et si elles sont trop nombreuses dans l'environnement, cela peut entrainer une pénurie de ce composé. Si votre espèce développe des [b]chimiorécepteurs[/b] et que sa population explose, vous devrez peut-être trouver un équilibre entre la facilité de la recherche et le pillage d'un composé."
+
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "Pas d'améliorations."
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Organites"
+
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Chimiorécepteur"
+
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "Propulseur gélatineux"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr ""
+#~ "Perment a une cellule d'expulser du [thrive:compound type=\"mucilage\"][/thrive:compound] pour se propulser. Expulser du [thrive:compound type=\"mucilage\"][/thrive:compound] fournit beaucoup de vitesse pour un court laps de temps. Le jet peut être maintenu plus ou moins longtemps selon la quantité de [thrive:compound type=\"mucilage\"][/thrive:compound] disponible.\n"
+#~ "\n"
+#~ "Une cellule sans [b]jet de mucus[/b] qui entre dans du [thrive:compound type=\"mucilage\"][/thrive:compound] est ralentie."
+
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr ""
+#~ "Synthétise un polymère visqueux appelé [thrive:compound type=\"mucilage\"][/thrive:compound] à partir de [thrive:compound type=\"glucose\"][/thrive:compound]. Permet à la cellule d'expulser du [thrive:compound type=\"mucilage\"][/thrive:compound] pour se propulser tout en ralentissant les créatures qui entrent dans la substance expulsée.\n"
+#~ "\n"
+#~ "Contrairement au [b][color=#3796e1][url=thriveopedia:flagellum]flagelle[/url][/color][/b], il fournit une accélération rapide, utile pour éviter les prédateurs ou pour rattraper des proies."
+
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Pas de modifications."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr ""
+#~ "[b]Synthèse de mucilage[/b] : [thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
+#~ "\n"
+#~ "Crée du [thrive:compound type=\"mucilage\"][/thrive:compound] pour être expulsé pour de la propulsion."
+
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr "Pas de conditions."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Des bactéries et autres microbes peuvent produire des jets de « slime » de polysaccharides comme l'une des forms de [color=#3796e1][url=https://en.wikipedia.org/wiki/Gliding_motility]motilité glissante (en)[/url][/color], poussant la cellule dans la direction opposée au jet et laissant une trace de [b]mucilage[/b] derrière."
+
+#~ msgid "WIKI_SLIME_JET_STRATEGY"
+#~ msgstr ""
+#~ "La capacité d'obtenir un boost momentané de vitesse s'avère utile lorsqu'il s'agit de rattraper une proie ou de fuir des prédateurs, d'autant plus que le [thrive:compound type=\"mucilage\"][/thrive:compound] expulsé peut ralentir les prédateurs entrants. Tant la poussée totale que le stockage de [thrive:compound type=\"mucilage\"][/thrive:compound], et donc aussi la durée maximale d'expulsion, sont proportionnels au nombre de [b]Jets de Slime[/b] présents sur une cellule.\n"
+#~ "\n"
+#~ "Il est également important de noter que l'organelle utilise du [thrive:compound type=\"glucose\"][/thrive:compound] et non du [thrive:compound type=\"atp\"][/thrive:compound], alors assurez-vous de vérifier l'équilibre des composés de votre cellule lorsque vous ajoutez cette organelle."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "Pas d'améliorations."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "Sélectionner une enzyme :"

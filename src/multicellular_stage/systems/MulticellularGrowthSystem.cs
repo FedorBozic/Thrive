@@ -113,11 +113,6 @@ public partial class MulticellularGrowthSystem : BaseSystem<World, float>
         if (health.Dead)
             return;
 
-        // Microbe reproduction is stopped when mucocyst is active (so makes sense to make the same apply to
-        // multicellular). This is not a colony-aware check but probably good enough.
-        if (microbeControl.State == MicrobeState.MucocystShield)
-            return;
-
         if (speciesData.Species.ReproductionMethod == MulticellularReproductionMethod.MassBudding
             && growth.MassBuddingState == MulticellularMassBuddingState.NotSpawned)
         {

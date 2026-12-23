@@ -10,7 +10,7 @@
 [ext_resource type="FontVariation" uid="uid://cqork3l186w1c" path="res://assets/fonts/variants/Jura-Bold.tres" id="9_jkhed"]
 [ext_resource type="PackedScene" uid="uid://tna206f2gtkv" path="res://src/gui_common/AddWindowReorderingSupportToSiblings.tscn" id="10"]
 
-[node name="MicrobeEditorTutorialGUI" type="Control" unique_id=1798015826 node_paths=PackedStringArray("editorEntryReport", "patchMap", "cellEditorIntroduction", "cellEditorUndo", "cellEditorRedo", "cellEditorClosingWords", "autoEvoPrediction", "staySmallTutorial", "negativeAtpBalanceTutorial", "chemoreceptorPlacementTutorial", "madeNoChangesTutorial", "flagellumPlacementTutorial", "modifyOrganelleTutorial", "atpBalanceIntroduction", "nucleusTutorial", "specializationTutorial", "bindingAgentsTutorial", "tolerancesTabTutorial", "openTolerancesTabTutorial", "earlyGameGoalTutorial", "compoundBalanceTutorial", "migrationTutorial", "foodChainTutorial", "digestionStatTutorial", "CellEditorUndoHighlight", "CellEditorRedoHighlight", "AutoEvoPredictionHighlight", "AtpBalanceBarHighlight", "CompoundBalanceHighlight")]
+[node name="MicrobeEditorTutorialGUI" type="Control" unique_id=1798015826 node_paths=PackedStringArray("editorEntryReport", "patchMap", "cellEditorIntroduction", "cellEditorUndo", "cellEditorRedo", "cellEditorClosingWords", "autoEvoPrediction", "staySmallTutorial", "negativeAtpBalanceTutorial", "madeNoChangesTutorial", "flagellumPlacementTutorial", "modifyOrganelleTutorial", "atpBalanceIntroduction", "nucleusTutorial", "specializationTutorial", "bindingAgentsTutorial", "tolerancesTabTutorial", "openTolerancesTabTutorial", "earlyGameGoalTutorial", "compoundBalanceTutorial", "migrationTutorial", "foodChainTutorial", "digestionStatTutorial", "CellEditorUndoHighlight", "CellEditorRedoHighlight", "AutoEvoPredictionHighlight", "AtpBalanceBarHighlight", "CompoundBalanceHighlight")]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -30,7 +30,6 @@ cellEditorClosingWords = NodePath("CellEditorClosingWords")
 autoEvoPrediction = NodePath("AutoEvoPrediction")
 staySmallTutorial = NodePath("StaySmall")
 negativeAtpBalanceTutorial = NodePath("NegativeAtpBalanceTutorial")
-chemoreceptorPlacementTutorial = NodePath("ChemoreceptorPlacementTutorial")
 madeNoChangesTutorial = NodePath("MadeNoChangesTutorial")
 flagellumPlacementTutorial = NodePath("FlagellumPlacementTutorial")
 modifyOrganelleTutorial = NodePath("ModifyOrganelleTutorial")
@@ -318,24 +317,6 @@ size_flags_horizontal = 4
 theme_override_fonts/font = ExtResource("9_jkhed")
 theme_override_font_sizes/font_size = 18
 text = "CLOSE"
-
-[node name="ChemoreceptorPlacementTutorial" parent="." unique_id=1652066602 instance=ExtResource("8")]
-custom_minimum_size = Vector2(360, 300)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 216.0
-offset_top = -150.612
-offset_right = 576.0
-offset_bottom = 149.388
-grow_horizontal = 2
-grow_vertical = 2
-Description = "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-ShowDelay = 0.7
-PreventsMouseCaptureWhileOpen = true
 
 [node name="StaySmall" parent="." unique_id=223594010 node_paths=PackedStringArray("label") instance=ExtResource("9")]
 custom_minimum_size = Vector2(375, 420)
@@ -810,7 +791,6 @@ text = "GOT_IT"
 [connection signal="hidden" from="ModifyOrganelleTutorial" to="." method="OnSpecificCloseClicked" binds= ["ModifyOrganelleTutorial"]]
 [connection signal="hidden" from="FlagellumPlacementTutorial" to="." method="OnSpecificCloseClicked" binds= ["FlagellumPlacementTutorial"]]
 [connection signal="pressed" from="FlagellumPlacementTutorial/ScrollContainer/VBoxContainer/Button" to="." method="OnSpecificCloseClicked" binds= ["FlagellumPlacementTutorial"]]
-[connection signal="hidden" from="ChemoreceptorPlacementTutorial" to="." method="OnSpecificCloseClicked" binds= ["ChemoreceptorPlacementTutorial"]]
 [connection signal="hidden" from="StaySmall" to="." method="OnSpecificCloseClicked" binds= ["StaySmallTutorial"]]
 [connection signal="pressed" from="StaySmall/ScrollContainer/VBoxContainer/Button" to="." method="OnSpecificCloseClicked" binds= ["StaySmallTutorial"]]
 [connection signal="hidden" from="MadeNoChangesTutorial" to="." method="OnSpecificCloseClicked" binds= ["MadeNoChangesTutorial"]]

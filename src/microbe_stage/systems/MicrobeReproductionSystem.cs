@@ -314,7 +314,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
         Engulfer>]
     [None<AttachedToEntity, MulticellularSpeciesMember, GameteCell>]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Update(ref OrganelleContainer organelles, ref MicrobeControl microbeControl, ref Health health,
+    private void Update(ref OrganelleContainer organelles, ref Health health,
         ref CompoundStorage compoundStorage, ref MicrobeStatus status, ref ReproductionStatus reproductionStatus,
         in Entity entity)
     {
@@ -327,10 +327,6 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             // Ready to reproduce already. Only the player gets here as other cells split and reset automatically
             return;
         }
-
-        // Microbe reproduction is stopped when mucocyst is active
-        if (microbeControl.State == MicrobeState.MucocystShield)
-            return;
 
         status.ConsumeReproductionCompoundsReverse = !status.ConsumeReproductionCompoundsReverse;
 

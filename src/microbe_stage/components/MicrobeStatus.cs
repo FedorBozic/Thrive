@@ -23,8 +23,6 @@ public struct MicrobeStatus : IArchivableComponent
     // TODO: remove if rate limited reproduction is not needed
     // public float LastCheckedReproduction;
 
-    public float TimeUntilChemoreceptionUpdate;
-
     /// <summary>
     ///   Flips every reproduction update. Used to make compound use for reproduction distribute more evenly between
     ///   the compound types.
@@ -41,7 +39,6 @@ public struct MicrobeStatus : IArchivableComponent
         writer.Write(MovementSoundCooldownTimer);
         writer.Write(LastCheckedATPDamage);
         writer.Write(LastCheckedOxytoxyDigestionDamage);
-        writer.Write(TimeUntilChemoreceptionUpdate);
         writer.Write(ConsumeReproductionCompoundsReverse);
     }
 }
@@ -60,7 +57,6 @@ public static class MicrobeStatusHelpers
             MovementSoundCooldownTimer = reader.ReadFloat(),
             LastCheckedATPDamage = reader.ReadFloat(),
             LastCheckedOxytoxyDigestionDamage = reader.ReadFloat(),
-            TimeUntilChemoreceptionUpdate = reader.ReadFloat(),
             ConsumeReproductionCompoundsReverse = reader.ReadBool(),
         };
     }

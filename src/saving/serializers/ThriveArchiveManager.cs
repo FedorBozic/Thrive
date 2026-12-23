@@ -249,9 +249,6 @@ public class ThriveArchiveManager : DefaultArchiveManager, ISaveContext
             StorageComponentUpgrades.ReadFromArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.ToxinUpgrades, typeof(ToxinUpgrades),
             ToxinUpgrades.ReadFromArchive);
-        RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.ChemoreceptorUpgrades,
-            typeof(ChemoreceptorUpgrades),
-            ChemoreceptorUpgrades.ReadFromArchive);
 
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.ExtendedOrganelleLayout,
             typeof(OrganelleLayout<>), HexLayoutSerializer.ReadFromArchive);

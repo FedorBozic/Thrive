@@ -35,9 +35,6 @@ public partial class MicrobeEditorTutorialGUI : Control, ITutorialGUI
     private CustomWindow negativeAtpBalanceTutorial = null!;
 
     [Export]
-    private CustomWindow chemoreceptorPlacementTutorial = null!;
-
-    [Export]
     private CustomWindow madeNoChangesTutorial = null!;
 
     [Export]
@@ -254,25 +251,6 @@ public partial class MicrobeEditorTutorialGUI : Control, ITutorialGUI
             else
             {
                 staySmallTutorial.Hide();
-            }
-        }
-    }
-
-    public bool ChemoreceptorPlacementTutorialVisible
-    {
-        get => chemoreceptorPlacementTutorial.Visible;
-        set
-        {
-            if (value == chemoreceptorPlacementTutorial.Visible)
-                return;
-
-            if (value)
-            {
-                chemoreceptorPlacementTutorial.Show();
-            }
-            else
-            {
-                chemoreceptorPlacementTutorial.Hide();
             }
         }
     }

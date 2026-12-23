@@ -48,8 +48,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
     private MicrobeTutorialGUI tutorialGUI = null!;
 
-    private PackedScene guidanceLineScene = null!;
-
     [Export]
     private GuidanceLine guidanceLine = null!;
 
@@ -61,11 +59,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 #pragma warning restore CA2213
 
     private Vector3? guidancePosition;
-
-    /// <summary>
-    ///   Used to track chemoreception lines. If TargetMicrobe is null, the target is static.
-    /// </summary>
-    private List<(GuidanceLine Line, Entity TargetEntity)> chemoreceptionLines = new();
 
     /// <summary>
     ///   Used to control how often compound position info is sent to the tutorial
@@ -348,8 +341,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         CurrentGame ??= GameProperties.StartNewMicrobeGame(new WorldGenerationSettings());
 
         ResolveNodeReferences();
-
-        guidanceLineScene = GD.Load<PackedScene>("res://src/engine/GuidanceLine.tscn");
 
         var simulationParameters = SimulationParameters.Instance;
         cytoplasm = simulationParameters.GetOrganelleType("cytoplasm");
@@ -678,8 +669,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         {
             UpdateGameteMergeAnimation(delta);
         }
-
-        UpdateLinePlayerPosition();
     }
 
     public override void OnFinishTransitioning()
@@ -1789,8 +1778,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             OnUnbound = OnPlayerUnbound,
             OnUnbindEnabled = OnPlayerUnbindEnabled,
 
-            OnChemoreceptionInfo = HandlePlayerChemoreception,
-
             OnIngestedByHostile = OnPlayerEngulfedByHostile,
             OnSuccessfulEngulfment = OnPlayerIngesting,
             OnEngulfmentStorageFull = OnPlayerEngulfmentLimitReached,
@@ -2821,111 +2808,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
     private void OnPlayerNoticeMessage(Entity player, IHUDMessage message)
     {
         Invoke.Instance.QueueForObject(() => HUD.HUDMessages.ShowMessage(message), this);
-    }
-
-    /// <summary>
-    ///   Updates the chemoreception lines. Not called in a multithreaded way
-    /// </summary>
-    [ArchiveAllowedMethod]
-    private void HandlePlayerChemoreception(Entity microbe,
-        List<(Compound Compound, Color Colour, Vector3 Target)>? activeCompoundDetections,
-        List<(Species Species, Entity Entity, Color Colour, Vector3 Target)>? activeSpeciesDetections)
-    {
-        if (microbe != Player)
-            GD.PrintErr("Chemoreception data reported for non-player cell");
-
-        var position = microbe.Get<WorldPosition>().Position;
-
-        // This must be run on the main thread. For now this should be fine to allocate a bit of memory capturing
-        // the parameters here.
-        Invoke.Instance.QueueForObject(
-            () => UpdateChemoreceptionLines(activeCompoundDetections, activeSpeciesDetections, position), this);
-    }
-
-    private void UpdateChemoreceptionLines(
-        List<(Compound Compound, Color Colour, Vector3 Target)>? activeCompoundDetections,
-        List<(Species Species, Entity Entity, Color Colour, Vector3 Target)>? activeSpeciesDetections, Vector3 position)
-    {
-        int currentLineIndex = 0;
-
-        if (activeCompoundDetections != null)
-        {
-            foreach (var detectedCompound in activeCompoundDetections)
-            {
-                UpdateOrCreateGuidanceLine(currentLineIndex++,
-                    Entity.Null, detectedCompound.Colour, position, detectedCompound.Target, true);
-            }
-        }
-
-        if (activeSpeciesDetections != null)
-        {
-            foreach (var detectedSpecies in activeSpeciesDetections)
-            {
-                UpdateOrCreateGuidanceLine(currentLineIndex++,
-                    detectedSpecies.Entity, detectedSpecies.Colour, position, detectedSpecies.Target, true);
-            }
-        }
-
-        // Remove excess lines
-        while (currentLineIndex < chemoreceptionLines.Count)
-        {
-            var line = chemoreceptionLines[^1].Line;
-            chemoreceptionLines.RemoveAt(chemoreceptionLines.Count - 1);
-
-            RemoveChild(line);
-            line.QueueFree();
-        }
-    }
-
-    private void UpdateLinePlayerPosition()
-    {
-        if (!HasPlayer || Player.Get<Health>().Dead)
-        {
-            foreach (var chemoreception in chemoreceptionLines)
-                chemoreception.Line.Visible = false;
-
-            return;
-        }
-
-        var position = Player.Get<WorldPosition>().Position;
-
-        foreach (var chemoreception in chemoreceptionLines)
-        {
-            if (!chemoreception.Line.Visible)
-                continue;
-
-            chemoreception.Line.LineStart = position;
-
-            // The target needs to be updated for entities with a position.
-            if (chemoreception.TargetEntity.IsAliveAndHas<WorldPosition>())
-            {
-                chemoreception.Line.SetLineEnd(chemoreception.TargetEntity.Get<WorldPosition>().Position);
-            }
-        }
-    }
-
-    private void UpdateOrCreateGuidanceLine(int index,
-        Entity potentialTargetEntity, Color colour, Vector3 lineStart, Vector3 lineEnd, bool visible)
-    {
-        if (index >= chemoreceptionLines.Count)
-        {
-            // The lines are created here and added as children of the stage because if they were in the microbe,
-            // then rotation and movement of it would cause implementation difficulties
-            var line = guidanceLineScene.Instantiate<GuidanceLine>();
-
-            AddChild(line);
-            chemoreceptionLines.Add((line, potentialTargetEntity));
-            chemoreceptionLines[index].Line.SetLineEnd(lineEnd, false);
-        }
-        else
-        {
-            chemoreceptionLines[index] = (chemoreceptionLines[index].Line, potentialTargetEntity);
-            chemoreceptionLines[index].Line.SetLineEnd(lineEnd);
-        }
-
-        chemoreceptionLines[index].Line.Colour = colour;
-        chemoreceptionLines[index].Line.LineStart = lineStart;
-        chemoreceptionLines[index].Line.Visible = visible;
     }
 
     private bool IsPlayerAlive()

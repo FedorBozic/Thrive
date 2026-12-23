@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Boberto KK <ulisesdecotto@gmail.com>\n"
 "Language-Team: Spanish (Argentina) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es_AR/>\n"
@@ -1028,22 +1028,6 @@ msgstr ""
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
-msgid "CHEMORECEPTOR"
-msgstr "Quimiorreceptor"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr ""
-
-#, fuzzy
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr "Quimioplastia"
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr ""
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "Fotosíntesis"
@@ -1435,9 +1419,6 @@ msgstr ""
 #, fuzzy
 msgid "COMPOUND_STORAGE_STATS_TOOLTIP"
 msgstr "Anda a la etapa del despertar. Solo cuando dejes de ser un boludo ( El tipo de tejido son axones)."
-
-msgid "COMPOUND_TO_FIND"
-msgstr ""
 
 msgid "CONCEPT_ART"
 msgstr ""
@@ -4265,9 +4246,6 @@ msgstr ""
 msgid "LIMIT_VERY_SMALL"
 msgstr ""
 
-msgid "LINE_COLOUR"
-msgstr ""
-
 #, fuzzy
 msgid "LINKS_TITLE"
 msgstr "\" {0} \" - {1}"
@@ -5053,9 +5031,6 @@ msgstr "Disparar toxina"
 msgid "MILLION_ABBREVIATION"
 msgstr ""
 
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr ""
-
 msgid "MINIMUM_VERSION"
 msgstr ""
 
@@ -5691,14 +5666,6 @@ msgid "MUCILAGE"
 msgstr ""
 
 #, fuzzy
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Fotosíntesis"
-
-#, fuzzy
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Disparar toxina"
-
-#, fuzzy
 msgid "MULTICELLULAR"
 msgstr "Poner organela"
 
@@ -5941,9 +5908,6 @@ msgstr "Que tanto corres"
 #, fuzzy
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Sulfuro de hidrógeno"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr ""
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr ""
@@ -7429,17 +7393,8 @@ msgstr ""
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr ""
-
 msgid "SEA_FLOOR"
 msgstr "Piso marino"
-
-msgid "SECRETE_SLIME"
-msgstr ""
-
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr ""
 
 msgid "SEED_LABEL"
 msgstr ""
@@ -7710,17 +7665,6 @@ msgstr "Mejor Patch:"
 msgid "SLIDESHOW"
 msgstr ""
 
-msgid "SLIME_JET"
-msgstr ""
-
-#, fuzzy
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "población:"
-
-#, fuzzy
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "población:"
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Pedacito de hierro"
 
@@ -7874,10 +7818,6 @@ msgstr ""
 
 msgid "SPECIES_PRESENT"
 msgstr ""
-
-#, fuzzy
-msgid "SPECIES_TO_FIND"
-msgstr "población:"
 
 #, fuzzy
 msgid "SPECIES_WITH_POPULATION"
@@ -8568,10 +8508,6 @@ msgstr "Activar vinculación"
 msgid "TOGGLE_METRICS"
 msgstr "Activar/Desactivar ver los FPS en la pantalla"
 
-#, fuzzy
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Activar/Desactivar pantalla completa"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr ""
 
@@ -8768,21 +8704,6 @@ msgstr ""
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
-msgstr ""
-"Estructuras Procarioticas\n"
-"\n"
-"Citoplasma: Tiene espacio de almacenamiento y hace glicólisis (produce un poco de ATP).\n"
-"\n"
-"Metabolosomas: Convierten sulfuro de hidrógeno en glucosa a la mitad de la eficiencia de los quimioplastos, pero también hacen glicólisis.\n"
-"\n"
-"Tilacoides: Producen un tercio de la cantidad de glucosa de un cloroplasto, pero hace glicólisis.\n"
-"\n"
-"Rusticianina: Convierte el hierro en ATP.\n"
-"\n"
-"Nitrogenasa: Convierte el nitrógeno atmosférico en amoníaco y consume ATP."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
 "Estructuras Procarioticas\n"
 "\n"
@@ -9198,17 +9119,6 @@ msgstr "población:"
 
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
-msgstr "población:"
-
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "población:"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr ""
-
-#, fuzzy
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
 msgstr "población:"
 
 msgid "UPLOAD"
@@ -9739,38 +9649,6 @@ msgstr "Cloroplasto"
 
 #, fuzzy
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr "Cloroplasto"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr "Quimioplastia"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "Quimioplastia"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "Cloroplasto"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr "Cloroplasto"
 
 #, fuzzy
@@ -10644,10 +10522,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "Mitocondria"
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Poner organela"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Poner organela"
 
@@ -10899,10 +10773,6 @@ msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Quimioplastia"
 
 #, fuzzy
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Quimioplastia"
-
-#, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Proteínas de quimiosíntesis"
 
@@ -11044,12 +10914,6 @@ msgstr "Rusticianina"
 
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
-msgstr ""
-"Agente de \n"
-"vinculación"
-
-#, fuzzy
-msgid "WIKI_PAGE_SLIME_JET"
 msgstr ""
 "Agente de \n"
 "vinculación"
@@ -11231,40 +11095,6 @@ msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr ""
 "Agente de \n"
 "vinculación"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-"Agente de \n"
-"vinculación"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr "población:"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr "población:"
 
 #, fuzzy
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -11717,6 +11547,140 @@ msgstr "Acercar la pantalla"
 
 msgid "ZOOM_OUT"
 msgstr "Alejar la pantalla"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Quimiorreceptor"
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr "Quimioplastia"
+
+#, fuzzy
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Fotosíntesis"
+
+#, fuzzy
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Disparar toxina"
+
+#, fuzzy
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Activar/Desactivar pantalla completa"
+
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Estructuras Procarioticas\n"
+#~ "\n"
+#~ "Citoplasma: Tiene espacio de almacenamiento y hace glicólisis (produce un poco de ATP).\n"
+#~ "\n"
+#~ "Metabolosomas: Convierten sulfuro de hidrógeno en glucosa a la mitad de la eficiencia de los quimioplastos, pero también hacen glicólisis.\n"
+#~ "\n"
+#~ "Tilacoides: Producen un tercio de la cantidad de glucosa de un cloroplasto, pero hace glicólisis.\n"
+#~ "\n"
+#~ "Rusticianina: Convierte el hierro en ATP.\n"
+#~ "\n"
+#~ "Nitrogenasa: Convierte el nitrógeno atmosférico en amoníaco y consume ATP."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr "Quimioplastia"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "Quimioplastia"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "Cloroplasto"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "Cloroplasto"
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Poner organela"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Quimioplastia"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr ""
+#~ "Agente de \n"
+#~ "vinculación"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr ""
+#~ "Agente de \n"
+#~ "vinculación"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_STRATEGY"
+#~ msgstr "población:"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "población:"
 
 #, fuzzy
 #~ msgid "SELECT_ENZYME"

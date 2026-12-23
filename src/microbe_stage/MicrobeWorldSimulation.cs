@@ -80,8 +80,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     private OsmoregulationAndHealingSystem osmoregulationAndHealingSystem = null!;
     private PilusDamageSystem pilusDamageSystem = null!;
     private RadiationDamageSystem radiationDamageSystem = null!;
-    private SlimeSlowdownSystem slimeSlowdownSystem = null!;
-    private MucocystSystem mucocystSystem = null!;
     private MicrobeDivisionClippingSystem microbeDivisionClippingSystem = null!;
 
     private MicrobePhysicsCreationAndSizeSystem microbePhysicsCreationAndSizeSystem = null!;
@@ -320,12 +318,12 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         microbeMovementSystem = new MicrobeMovementSystem(this, PhysicalWorld, EntitySystem);
 
         irradiationSystem = new IrradiationSystem(EntitySystem);
-        microbeAI = new MicrobeAISystem(cloudSystem, spawnEnvironment.DaylightInfo, this, spawnEnvironment, SpawnSystem,
+        microbeAI = new MicrobeAISystem(spawnEnvironment.DaylightInfo, this, spawnEnvironment, SpawnSystem,
             EntitySystem);
         microbeCollisionSoundSystem = new MicrobeCollisionSoundSystem(EntitySystem);
-        microbeEmissionSystem = new MicrobeEmissionSystem(this, cloudSystem, EntitySystem);
+        microbeEmissionSystem = new MicrobeEmissionSystem(this, EntitySystem);
 
-        microbeEventCallbackSystem = new MicrobeEventCallbackSystem(cloudSystem, microbeAI, EntitySystem);
+        microbeEventCallbackSystem = new MicrobeEventCallbackSystem(EntitySystem);
         microbeFlashingSystem = new MicrobeFlashingSystem(EntitySystem);
         microbeHeatAccumulationSystem = new MicrobeHeatAccumulationSystem(EntitySystem);
         microbeMovementSoundSystem = new MicrobeMovementSoundSystem(EntitySystem);
@@ -342,8 +340,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         osmoregulationAndHealingSystem = new OsmoregulationAndHealingSystem(EntitySystem);
         pilusDamageSystem = new PilusDamageSystem(EntitySystem);
         radiationDamageSystem = new RadiationDamageSystem(EntitySystem);
-        slimeSlowdownSystem = new SlimeSlowdownSystem(cloudSystem, EntitySystem);
-        mucocystSystem = new MucocystSystem(EntitySystem);
         microbeDivisionClippingSystem = new MicrobeDivisionClippingSystem(this, EntitySystem);
         microbePhysicsCreationAndSizeSystem = new MicrobePhysicsCreationAndSizeSystem(EntitySystem);
         microbeRenderPrioritySystem = new MicrobeRenderPrioritySystem(EntitySystem);
@@ -627,8 +623,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
                 osmoregulationAndHealingSystem.Dispose();
                 pilusDamageSystem.Dispose();
                 radiationDamageSystem.Dispose();
-                slimeSlowdownSystem.Dispose();
-                mucocystSystem.Dispose();
                 microbeDivisionClippingSystem.Dispose();
                 microbePhysicsCreationAndSizeSystem.Dispose();
                 microbeRenderPrioritySystem.Dispose();

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: nam123depchai <amnickw@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/vi/>\n"
@@ -1037,27 +1037,6 @@ msgstr "Chemoplast là cấu trúc màng kép chứa protein có khả năng chu
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Biến [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] thành [thrive:compound type=\"glucose\"][/thrive:compound]. Tốc độ tỷ lệ với nồng độ của [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "Cảm biến hoá học"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Tế bào “nhìn” bằng cảm nhận hoá học. Đây là cách tế bào thu thập thông tin môi trường. Thêm bào quan này tượng trưng cho việc tiến hoá cảm nhận hoá học tinh vi hơn. Khi người chơi có tầm nhìn ngay cả ở giai đoạn tế bào, nó được biểu thị bằng một đường chỉ ra ngoài màn hình, cho thấy các hợp chất hoặc loài lân cận mà người chơi chưa nhìn thấy."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"Đặt ngưỡng phát hiện hợp chất. Giá trị thấp có thể chỉ ra vết hợp chất mỏng manh, có thể không đủ lượng hữu ích.  \n"
-"Một chiến lược ví dụ là tăng bán kính tìm kiếm và lượng tối thiểu để phát hiện đám mây dày đặc nhất gần nhất.  \n"
-"Cảm biến hoá học ngửi từng điểm riêng lẻ trong “đám mây” hợp chất, không phải toàn bộ trong một đám mây."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "Bộ cảm biến hoá học cho phép phát hiện các hợp chất và tế bào cụ thể từ xa hơn. Sửa đổi sau khi đặt để chọn loại hợp chất hoặc loài và màu đường dẫn."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"Đặt khoảng cách tối đa mà thụ thể hoá học này quét để tìm mục tiêu.  \n"
-"Có thể dùng để, ví dụ, ngăn các tế bào chậm chỉ vào nguồn tài nguyên có thể biến mất trước khi chúng tới bằng cách giảm khoảng cách.  \n"
-"Ngược lại, tăng khoảng cách có thể chỉ vào các mục tiêu xa hơn, nhưng chúng có thể khó đạt được trước khi biến mất."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Quang hợp sinh hoá"
 
@@ -1429,9 +1408,6 @@ msgstr ""
 "Các số này luôn được tính như lúc ban đêm và dùng để kiểm tra liệu tế bào có đủ lưu trữ\n"
 "để sống qua cả đêm hay không. Bỏ chọn “tốn năng lượng di chuyển” sẽ đưa ra các số tối thiểu để\n"
 "sống sót khi không di chuyển suốt đêm để tiết kiệm năng lượng."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Hợp chất cần tìm:"
 
 msgid "CONCEPT_ART"
 msgstr "Nghệ thuật concept"
@@ -4041,9 +4017,6 @@ msgstr ""
 msgid "LIMIT_VERY_SMALL"
 msgstr ""
 
-msgid "LINE_COLOUR"
-msgstr ""
-
 msgid "LINKS_TITLE"
 msgstr ""
 
@@ -4665,9 +4638,6 @@ msgid "MIGRATION_TOOLTIP"
 msgstr ""
 
 msgid "MILLION_ABBREVIATION"
-msgstr ""
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
 msgstr ""
 
 msgid "MINIMUM_VERSION"
@@ -5296,12 +5266,6 @@ msgstr ""
 msgid "MUCILAGE"
 msgstr ""
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr ""
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr ""
-
 msgid "MULTICELLULAR"
 msgstr ""
 
@@ -5516,9 +5480,6 @@ msgid "NOTICE_HIT_BY_BASE_MOVEMENT_TOXIN"
 msgstr ""
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
-msgstr ""
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
 msgstr ""
 
 msgid "NOTICE_RADIATION_DAMAGE"
@@ -6900,16 +6861,7 @@ msgstr ""
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr ""
-
 msgid "SEA_FLOOR"
-msgstr ""
-
-msgid "SECRETE_SLIME"
-msgstr ""
-
-msgid "SECRETE_SLIME_TOOLTIP"
 msgstr ""
 
 msgid "SEED_LABEL"
@@ -7163,15 +7115,6 @@ msgstr "Bản vá tốt nhất:"
 msgid "SLIDESHOW"
 msgstr ""
 
-msgid "SLIME_JET"
-msgstr ""
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr ""
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr ""
-
 msgid "SMALL_IRON_CHUNK"
 msgstr ""
 
@@ -7319,9 +7262,6 @@ msgid "SPECIES_POPULATION"
 msgstr ""
 
 msgid "SPECIES_PRESENT"
-msgstr ""
-
-msgid "SPECIES_TO_FIND"
 msgstr ""
 
 msgid "SPECIES_WITH_POPULATION"
@@ -7922,9 +7862,6 @@ msgstr ""
 msgid "TOGGLE_METRICS"
 msgstr ""
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr ""
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr ""
 
@@ -8091,14 +8028,6 @@ msgstr ""
 "\n"
 "Một bước tiến hóa an toàn đầu tiên là thêm 1–2 miếng tế bào chất hoặc [b]hydrogenase[/b] vào loài của bạn."
 
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"Bạn có thể thêm một bào quan [b]chemoreceptor[/b] vào tế bào.\n"
-"\n"
-"Chemoreceptor tăng khả năng cảm nhận môi trường của loài bạn.\n"
-"\n"
-"Đặt một cái sẽ cho phép bạn phát hiện các hợp chất như [thrive:compound type=\"glucose\"][/thrive:compound] và dẫn đường tới chúng. Nó cũng có thể dùng để phát hiện tế bào của các loài khác."
-
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
 "Đây là màn hình cân bằng hợp chất. Nó hiển thị tổng lượng sử dụng và sản xuất hợp chất của tất cả các quá trình tế bào.\n"
@@ -8129,6 +8058,7 @@ msgstr ""
 "\n"
 "Cuối cùng, bạn có thể đổi tên loài bằng cách nhấn vào tên ở góc trái dưới và chỉnh sửa văn bản."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
 "[b]Flagella[/b] đẩy vi sinh vật của bạn theo hướng ngược lại với vị trí chúng được đặt.\n"
@@ -8455,16 +8385,6 @@ msgid "UPGRADE_REQUIRES_FORM"
 msgstr ""
 
 msgid "UPGRADE_REQUIRES_PARENT"
-msgstr ""
-
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Yêu cầu nhân"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr ""
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
 msgstr ""
 
 msgid "UPLOAD"
@@ -8878,30 +8798,6 @@ msgid "WIKI_CHEMOPLAST_STRATEGY"
 msgstr ""
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr ""
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -9531,9 +9427,6 @@ msgstr ""
 msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr ""
 
-msgid "WIKI_MUCOCYST"
-msgstr ""
-
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr ""
 
@@ -9714,9 +9607,6 @@ msgstr ""
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr ""
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr ""
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr ""
 
@@ -9820,9 +9710,6 @@ msgid "WIKI_PAGE_RUSTICYANIN"
 msgstr ""
 
 msgid "WIKI_PAGE_SIGNALING_AGENT"
-msgstr ""
-
-msgid "WIKI_PAGE_SLIME_JET"
 msgstr ""
 
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -9943,30 +9830,6 @@ msgid "WIKI_SIGNALING_AGENT_STRATEGY"
 msgstr ""
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_UPGRADES"
 msgstr ""
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -10313,6 +10176,42 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr "Thu nhỏ"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Cảm biến hoá học"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Tế bào “nhìn” bằng cảm nhận hoá học. Đây là cách tế bào thu thập thông tin môi trường. Thêm bào quan này tượng trưng cho việc tiến hoá cảm nhận hoá học tinh vi hơn. Khi người chơi có tầm nhìn ngay cả ở giai đoạn tế bào, nó được biểu thị bằng một đường chỉ ra ngoài màn hình, cho thấy các hợp chất hoặc loài lân cận mà người chơi chưa nhìn thấy."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "Đặt ngưỡng phát hiện hợp chất. Giá trị thấp có thể chỉ ra vết hợp chất mỏng manh, có thể không đủ lượng hữu ích.  \n"
+#~ "Một chiến lược ví dụ là tăng bán kính tìm kiếm và lượng tối thiểu để phát hiện đám mây dày đặc nhất gần nhất.  \n"
+#~ "Cảm biến hoá học ngửi từng điểm riêng lẻ trong “đám mây” hợp chất, không phải toàn bộ trong một đám mây."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "Bộ cảm biến hoá học cho phép phát hiện các hợp chất và tế bào cụ thể từ xa hơn. Sửa đổi sau khi đặt để chọn loại hợp chất hoặc loài và màu đường dẫn."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "Đặt khoảng cách tối đa mà thụ thể hoá học này quét để tìm mục tiêu.  \n"
+#~ "Có thể dùng để, ví dụ, ngăn các tế bào chậm chỉ vào nguồn tài nguyên có thể biến mất trước khi chúng tới bằng cách giảm khoảng cách.  \n"
+#~ "Ngược lại, tăng khoảng cách có thể chỉ vào các mục tiêu xa hơn, nhưng chúng có thể khó đạt được trước khi biến mất."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Hợp chất cần tìm:"
+
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Bạn có thể thêm một bào quan [b]chemoreceptor[/b] vào tế bào.\n"
+#~ "\n"
+#~ "Chemoreceptor tăng khả năng cảm nhận môi trường của loài bạn.\n"
+#~ "\n"
+#~ "Đặt một cái sẽ cho phép bạn phát hiện các hợp chất như [thrive:compound type=\"glucose\"][/thrive:compound] và dẫn đường tới chúng. Nó cũng có thể dùng để phát hiện tế bào của các loài khác."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Yêu cầu nhân"
 
 #~ msgid "COMPOUNDS_COLON"
 #~ msgstr "Hợp chất:"

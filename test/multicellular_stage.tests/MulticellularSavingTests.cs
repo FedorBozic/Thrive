@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using AutoEvo;
 using GdUnit4;
-using Godot;
 using Saving.Serializers;
 using SharedBase.Archive;
 using static GdUnit4.Assertions;
@@ -13,11 +12,10 @@ using static GdUnit4.Assertions;
 public class MulticellularSavingTests
 {
     [TestCase]
-    public void TestSavingMulticellularChemoreceptorWithSelfReference()
+    public void TestSavingMulticellularSpeciesWithMutationHistory()
     {
         var species = new MulticellularSpecies(1, "Test", "Species");
         var organelleType = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
-        var chemoreceptor = SimulationParameters.Instance.GetOrganelleType("chemoreceptor");
         var membraneType = SimulationParameters.Instance.GetMembrane("single");
 
         var cellType = new CellType(membraneType)
@@ -26,14 +24,6 @@ public class MulticellularSavingTests
         };
 
         cellType.ModifiableOrganelles.Add(new OrganelleTemplate(organelleType, new Hex(0, 0), 0));
-        cellType.ModifiableOrganelles.Add(new OrganelleTemplate(chemoreceptor, new Hex(1, 0), 0)
-        {
-            ModifiableUpgrades = new OrganelleUpgrades
-            {
-                // Self-reference here which blows up saving in multicellular
-                CustomUpgradeData = new ChemoreceptorUpgrades(Compound.Invalid, species, 1000, 1, Colors.White),
-            },
-        });
 
         species.ModifiableCellTypes.Add(cellType);
 
@@ -55,7 +45,6 @@ public class MulticellularSavingTests
             workMemory2);
         playerSpecies.OnEdited();
 
-        // It needs to be wrapped in a GameWorld to trigger the problem this test is made against
         var gameWorld = new GameWorld(new WorldGenerationSettings(), playerSpecies);
         var firstPatch = gameWorld.Map.CurrentPatch ?? throw new Exception("No patch");
         firstPatch.AddSpecies(playerSpecies, 10);
@@ -72,8 +61,7 @@ public class MulticellularSavingTests
 
         gameWorld.AddCurrentGenerationToHistory();
 
-        // For reference, these kinds of auto-evo results fail the test. This is because species are cloned when the
-        // properties changed so that they stay steady in history.
+        // History contains a clone of the species from before the mutation.
         gameWorld.GenerationHistory.Add(1, new GenerationRecord(1,
             runResults.GetSpeciesRecords()));
 

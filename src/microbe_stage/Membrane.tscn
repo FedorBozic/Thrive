@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://baxuoyeo83r2u" path="res://assets/textures/dissolve_noise.tres" id="5"]
 [ext_resource type="Shader" uid="uid://buhqlk4dv4wy4" path="res://shaders/EngulfEffect.gdshader" id="6_vljlr"]
 [ext_resource type="Texture2D" uid="uid://bvxwsysj3kj2j" path="res://assets/textures/MembraneNormals.png" id="6_wjsrx"]
-[ext_resource type="Shader" uid="uid://duvkpd0301bv0" path="res://shaders/MucocystEffect.gdshader" id="7_grw0d"]
 [ext_resource type="Script" uid="uid://dynk50vduged5" path="res://src/microbe_stage/MembraneWaterRipple.cs" id="9_water"]
 [ext_resource type="Shader" uid="uid://bhy30q2qx7hue" path="res://shaders/MembraneWaterRipple.gdshader" id="10_shader"]
 
@@ -39,15 +38,6 @@ shader_parameter/waveSpeed = 10.0
 shader_parameter/fade = 0.2
 shader_parameter/tint = Color(0, 0.55, 0.8, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lboqi"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("7_grw0d")
-shader_parameter/wigglyNess = 1.0
-shader_parameter/movementWigglyNess = 1.0
-shader_parameter/fade = 0.25
-shader_parameter/tint = Color(0.4, 0.8, 0.6, 1)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ripple"]
 resource_local_to_scene = true
 render_priority = 1
@@ -71,22 +61,17 @@ size = Vector2(18, 18)
 subdivide_width = 80
 subdivide_depth = 80
 
-[node name="Membrane" type="MeshInstance3D" unique_id=1578727745 node_paths=PackedStringArray("engulfAnimationMeshInstance", "mucocystAnimationMeshInstance", "waterRipple")]
+[node name="Membrane" type="MeshInstance3D" unique_id=1578727745 node_paths=PackedStringArray("engulfAnimationMeshInstance", "waterRipple")]
 process_priority = 2
 cast_shadow = 0
 mesh = SubResource("1")
 script = ExtResource("1")
 MembraneShaderMaterial = SubResource("ShaderMaterial_55k4t")
 EngulfShaderMaterial = SubResource("ShaderMaterial_p8cmc")
-MucocystShaderMaterial = SubResource("ShaderMaterial_lboqi")
 engulfAnimationMeshInstance = NodePath("EngulfMesh")
-mucocystAnimationMeshInstance = NodePath("MucocystMesh")
 waterRipple = NodePath("WaterRipple")
 
 [node name="EngulfMesh" type="MeshInstance3D" parent="." unique_id=93407248]
-visible = false
-
-[node name="MucocystMesh" type="MeshInstance3D" parent="." unique_id=473593750]
 visible = false
 
 [node name="WaterRipple" type="Node" parent="." unique_id=1024957938 node_paths=PackedStringArray("waterPlane")]

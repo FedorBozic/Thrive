@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Pedri17 <pedrojalda@gmail.com>\n"
 "Language-Team: Spanish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es/>\n"
@@ -1036,27 +1036,6 @@ msgstr "El quimioplasto es una estructura de doble membrana que contiene proteí
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Convierte [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] en [thrive:compound type=\"glucose\"][/thrive:compound]. La tasa de conversión depende de la concentración de [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "Quimioreceptor"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"Establece el umbral de detección de compuestos. Los valores bajos pueden señalar rastros muy débiles de compuestos que pueden no tener ninguna cantidad útil de ese compuesto.\n"
-"Un ejemplo de estrategia es aumentar el radio de búsqueda y la cantidad mínima para que se detecte la nube más cercana y útilmente densa.\n"
-"El quimiorreceptor huele puntos individuales en una nube de compuestos y no el total en una única «nube»."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "El quimioreceptor permite detectar compuestos desde más lejos. Modifícalo una vez colocado para seleccionar el tipo de compuesto y el color de la línea de guía."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"Establece la distancia máxima a la que este quimiorreceptor busca objetos a los que apuntar.\n"
-"Puede usarse, por ejemplo, para que las células lentas no apunten a recursos que probablemente ya no estén cuando la célula llegue allí, reduciendo la distancia.\n"
-"Alternativamente, aumentar la distancia puede apuntar a cosas mucho más lejanas, pero pueden ser difíciles de alcanzar antes de que desaparezcan."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Quimiosíntesis"
 
@@ -1434,9 +1413,6 @@ msgstr ""
 "Estos números se calculan siempre como si fuera de noche y se pueden utilizar para comprobar si la célula tiene suficiente almacenamiento\n"
 "para sobrevivir toda la noche. Desactivando el coste de movimiento con la casilla de verificación se obtienen números mínimos con los que sobrevivir\n"
 "cuando se permanece quieto toda la noche para conservar energía."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Compuestos a encontrar:"
 
 msgid "CONCEPT_ART"
 msgstr "Arte conceptual"
@@ -4130,9 +4106,6 @@ msgstr "Muy grande"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Muy pequeño"
 
-msgid "LINE_COLOUR"
-msgstr "Color de la línea:"
-
 msgid "LINKS_TITLE"
 msgstr "Enlaces"
 
@@ -4640,6 +4613,7 @@ msgstr "Si una célula tiene menos de la mitad de tu tamaño, entonces podrás e
 msgid "MICROBE_LOADING_TIP_7"
 msgstr "Los biomas son mucho más que simples fondos diferentes: los compuestos y los fragmentos flotantes aparecen de distintas formas según el bioma."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_8"
 msgstr "Coloca los flagelos o los propulsores de viscosidad de forma simétrica en la parte trasera de tu célula. De lo contrario, estarás desperdiciando energía."
 
@@ -4812,9 +4786,6 @@ msgstr "Permite migrar a tu especie entre distintas regiones sin tener que depla
 
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} M"
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "Cantidad mínima para detectar:"
 
 msgid "MINIMUM_VERSION"
 msgstr "Versión mínima:"
@@ -5502,12 +5473,6 @@ msgstr "{0} PM"
 msgid "MUCILAGE"
 msgstr "Mucílago"
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Síntesis de mucílago"
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Crear una cubierta"
-
 msgid "MULTICELLULAR"
 msgstr "Pluricelular"
 
@@ -5732,9 +5697,6 @@ msgstr "La velocidad de movimiento base ha disminuido debido a una toxina"
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Dañado por el sulfuro de hidrógeno al no tener proteínas quimiosintéticas"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "No hay suficiente mucílago para activar el recubrimiento mucífero"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr "Dañado por exceso de radiación"
@@ -7132,17 +7094,8 @@ msgstr "Buscar..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr "Buscar..."
 
-msgid "SEARCH_RADIUS"
-msgstr "Buscan en el radio:"
-
 msgid "SEA_FLOOR"
 msgstr "Relieve Oceánico"
-
-msgid "SECRETE_SLIME"
-msgstr "Secretar mucílago"
-
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Secreta mucílago para aumentar la velocidad y ralentizar a las células atrapadas en él"
 
 msgid "SEED_LABEL"
 msgstr "Semilla del planeta: {0}"
@@ -7374,15 +7327,6 @@ msgstr "Penalización por tamaño:"
 msgid "SLIDESHOW"
 msgstr "Diapositiva"
 
-msgid "SLIME_JET"
-msgstr "Propulsor de viscosidad"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "Muchos organismos producen sustacias polisacáridas de consistencia viscosa, y el mucílago es uno de esos polisacáridos. Aunque muchas especies utilizan estas sustancias para desplazarse, ciertos tipos de bacterias las expulsan a alta presión a su paso. Estos propulsores de viscosidad funcionan como motores de cohetes, impulsando a las células hacia delante a una velocidad increíble. La secreción también se utiliza para obstaculizar a los depredadores, atrapándolos en una sustancia por la que solo pueden desplazarse los organismos que poseen estos propulsores."
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Transforma [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"mucilage\"][/thrive:compound]. Aprete [thrive:input]g_secrete_slime[/thrive:input] para liberar el [thrive:compound type=\"mucilage\"][/thrive:compound] guardado, aumentando la velocidad de esta célula y haciendo más lentos a los depredadores."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Fragmento de hierro pequeño"
 
@@ -7527,9 +7471,6 @@ msgstr "Población de las Especies"
 
 msgid "SPECIES_PRESENT"
 msgstr "Especies Presentes"
-
-msgid "SPECIES_TO_FIND"
-msgstr "Especies que buscar:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} con población: {1}"
@@ -8159,9 +8100,6 @@ msgstr "Mostrar inventario"
 msgid "TOGGLE_METRICS"
 msgstr "Activar monitor FPS"
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Activar barrera de mucocistos"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "Activar/desactivar árbol de navegación"
 
@@ -8344,14 +8282,6 @@ msgstr ""
 "\n"
 "Una primera evolución segura consiste en añadir entre 1 y 2 piezas de citoplasma o [b]hidrogenasa[/b] a tu especie."
 
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"Puedes añadir un orgánulo de [b]quimiorreceptor[/b] a tu célula.\n"
-"\n"
-"Los quimiorreceptores representan una mejora en la capacidad de tu especie para detectar lo que la rodea.\n"
-"\n"
-"Al colocar uno, podrás detectar compuestos como la [thrive:compound type=\"glucose\"][/thrive:compound] y te guiará hacia ellos. También puedes utilizarlo para detectar células de otras especies."
-
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
 "Este es el panel de balance de compuestos. Muestra el consumo y la producción totales de cada compuesto sumando todos los procesos celulares.\n"
@@ -8382,6 +8312,7 @@ msgstr ""
 "\n"
 "Como toque final, puedes cambiar el nombre de tu especie haciendo clic en el nombre situado en la esquina inferior izquierda y editando el texto."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
 "Los [b]flagelos[/b] impulsan a tu microbio en la dirección opuesta a la que están colocados.\n"
@@ -8565,6 +8496,7 @@ msgstr ""
 "Debes dejar la colonia para utilizar el editor salvo que planees volverte pluricelular.\n"
 "Deja la colonia para continuar tu crecimiento apretando [thrive:input]g_unbind_all[/thrive:input]."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 "¡Un miembro de tu especie acaba de morir! Esto afectará a tu población como un efecto externo cuando llegues al editor.\n"
@@ -8851,16 +8783,6 @@ msgstr "Pilus inyectisoma"
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Los nombres pueden tener un máximo de 100 caracteres y no pueden contener caracteres especiales ('/:%@\".')"
-
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Pilus inyectisoma"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "Mucocisto"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Transforma el propulsor de viscosidad en un mucocisto, que crea una capa protectora de mucosidad alrededor de la célula. Al activarse, proporciona inmunidad temporal frente a todas las fuentes de daño."
 
 msgid "UPLOAD"
 msgstr "Cargar"
@@ -9333,38 +9255,6 @@ msgstr "Los Quimioplastos son estructuras de membrana doble que contienen prote�
 #, fuzzy
 msgid "WIKI_CHEMOPLAST_UPGRADES"
 msgstr "Los Quimioplastos son estructuras de membrana doble que contienen proteínas capaces de convertir Ácido Sulfhídrico, agua y dióxido de carbono gaseoso en glucosa en un proceso llamado Quimiosíntesis de Ácido Sulfhídrico. Su eficiencia escala con la concentración de dióxido de carbono atmosférico."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "Quimioreceptor"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "El quimioreceptor permite detectar compuestos desde más lejos. Modifícalo una vez colocado para seleccionar el tipo de compuesto y el color de la línea de guía."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
 
 #, fuzzy
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10272,10 +10162,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "La \"central energética\" de la célula. La mitocondria es una estructura de doble membrana llena de proteínas y enzimas. Es una célula procariota que ha sido asimilada por su anfitriona eucariota para su uso personal. Es capaz de convertir [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"atp\"][/thrive:compound] con una eficiencia mucho mayor que la alcanzada en el citoplasma en un proceso llamado [b]respiración aeróbica[/b]. Sin embargo, requiere [thrive:compound type=\"oxygen\"][/thrive:compound] para funcionar, y niveles bajos de [thrive:compound type=\"oxygen\"][/thrive:compound] en el ambiente ralentizarán su producción de [thrive:compound type=\"atp\"][/thrive:compound]."
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Colocar orgánulos"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Etapa multicelular"
 
@@ -10517,10 +10403,6 @@ msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Quimioplasto"
 
 #, fuzzy
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Quimioreceptor"
-
-#, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Proteinas quimiosintetizadoras"
 
@@ -10656,10 +10538,6 @@ msgstr "Rusticianina"
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Agente señalizador"
-
-#, fuzzy
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "Jet de Slime"
 
 #, fuzzy
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -10821,35 +10699,6 @@ msgstr "Agente señalizador"
 #, fuzzy
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr "Agente señalizador"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "Muchos organismos producen sustacias polisacáridas similares a un slime, y el mucílago es una de ellas. Mientras muchas especies utilizan slime para moverse, ciertos tipos de bacterias liberan estas sustacias a altas velocidades al moverse. Estas \"turbinas de slime\" actúan como motores de cohete, empujando a las células a mucha velocidad. El slime también es utilizado para inmovilizar depredadores, ya que estos son atrapados en una sustacia que solo puede ser navegada por organismos con \"turbinas de slime\"."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "Muchos organismos producen sustacias polisacáridas similares a un slime, y el mucílago es una de ellas. Mientras muchas especies utilizan slime para moverse, ciertos tipos de bacterias liberan estas sustacias a altas velocidades al moverse. Estas \"turbinas de slime\" actúan como motores de cohete, empujando a las células a mucha velocidad. El slime también es utilizado para inmovilizar depredadores, ya que estos son atrapados en una sustacia que solo puede ser navegada por organismos con \"turbinas de slime\"."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Muchos organismos producen sustacias polisacáridas similares a un slime, y el mucílago es una de ellas. Mientras muchas especies utilizan slime para moverse, ciertos tipos de bacterias liberan estas sustacias a altas velocidades al moverse. Estas \"turbinas de slime\" actúan como motores de cohete, empujando a las células a mucha velocidad. El slime también es utilizado para inmovilizar depredadores, ya que estos son atrapados en una sustacia que solo puede ser navegada por organismos con \"turbinas de slime\"."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr "Transforma [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"mucilage\"][/thrive:compound]. Aprete [thrive:input]g_secrete_slime[/thrive:input] para liberar el [thrive:compound type=\"mucilage\"][/thrive:compound] guardado, aumentando la velocidad de esta célula y haciendo más lentos a los depredadores."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr "Sin requisitos."
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr "Bacterias y otros microorganismos pueden producir propulsores de sustancias viscosas polisacáridas como una de muchas formas de [color=#3796e1][url=https://en.wikipedia.org/wiki/Gliding_motility]motilidad por deslizamiento[/url][/color], empujando a la célula en la dirección opuesta a la del propulsor y dejando un rastro de [b]Mucílago[/b] detrás."
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr "Sin mejoras."
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
 msgstr "El desarrollo aún no ha empezado en esta etapa. Discusiones teóricas o sobre jugabilidad no han ocurrido demasiado en los años recientes para esta etapa. Las discusiones deberán continuarse una vez se haya llegado a la Etapa Social en el desarrollo oficial."
@@ -11267,6 +11116,157 @@ msgstr "Hacer zoom"
 
 msgid "ZOOM_OUT"
 msgstr "Alejar el zoom"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Quimioreceptor"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "Establece el umbral de detección de compuestos. Los valores bajos pueden señalar rastros muy débiles de compuestos que pueden no tener ninguna cantidad útil de ese compuesto.\n"
+#~ "Un ejemplo de estrategia es aumentar el radio de búsqueda y la cantidad mínima para que se detecte la nube más cercana y útilmente densa.\n"
+#~ "El quimiorreceptor huele puntos individuales en una nube de compuestos y no el total en una única «nube»."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "El quimioreceptor permite detectar compuestos desde más lejos. Modifícalo una vez colocado para seleccionar el tipo de compuesto y el color de la línea de guía."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "Establece la distancia máxima a la que este quimiorreceptor busca objetos a los que apuntar.\n"
+#~ "Puede usarse, por ejemplo, para que las células lentas no apunten a recursos que probablemente ya no estén cuando la célula llegue allí, reduciendo la distancia.\n"
+#~ "Alternativamente, aumentar la distancia puede apuntar a cosas mucho más lejanas, pero pueden ser difíciles de alcanzar antes de que desaparezcan."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Compuestos a encontrar:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Color de la línea:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "Cantidad mínima para detectar:"
+
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Síntesis de mucílago"
+
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Crear una cubierta"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "No hay suficiente mucílago para activar el recubrimiento mucífero"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "Buscan en el radio:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "Secretar mucílago"
+
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Secreta mucílago para aumentar la velocidad y ralentizar a las células atrapadas en él"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "Propulsor de viscosidad"
+
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "Muchos organismos producen sustacias polisacáridas de consistencia viscosa, y el mucílago es uno de esos polisacáridos. Aunque muchas especies utilizan estas sustancias para desplazarse, ciertos tipos de bacterias las expulsan a alta presión a su paso. Estos propulsores de viscosidad funcionan como motores de cohetes, impulsando a las células hacia delante a una velocidad increíble. La secreción también se utiliza para obstaculizar a los depredadores, atrapándolos en una sustancia por la que solo pueden desplazarse los organismos que poseen estos propulsores."
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Transforma [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"mucilage\"][/thrive:compound]. Aprete [thrive:input]g_secrete_slime[/thrive:input] para liberar el [thrive:compound type=\"mucilage\"][/thrive:compound] guardado, aumentando la velocidad de esta célula y haciendo más lentos a los depredadores."
+
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Especies que buscar:"
+
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Activar barrera de mucocistos"
+
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Puedes añadir un orgánulo de [b]quimiorreceptor[/b] a tu célula.\n"
+#~ "\n"
+#~ "Los quimiorreceptores representan una mejora en la capacidad de tu especie para detectar lo que la rodea.\n"
+#~ "\n"
+#~ "Al colocar uno, podrás detectar compuestos como la [thrive:compound type=\"glucose\"][/thrive:compound] y te guiará hacia ellos. También puedes utilizarlo para detectar células de otras especies."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Pilus inyectisoma"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "Mucocisto"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Transforma el propulsor de viscosidad en un mucocisto, que crea una capa protectora de mucosidad alrededor de la célula. Al activarse, proporciona inmunidad temporal frente a todas las fuentes de daño."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "Quimioreceptor"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "El quimioreceptor permite detectar compuestos desde más lejos. Modifícalo una vez colocado para seleccionar el tipo de compuesto y el color de la línea de guía."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "Todas las células solo \"ven\" a través de la quimiorrecepción. Así es como las células adquieren información sobre su entorno. La adición de este orgánulo representa la evolución de una quimiorrecepción más afinada. Como el jugador tiene visión incluso en la etapa de célula, esto se representa con una línea que apunta fuera del área visible de la pantalla y muestra los compuestos cercanos que el jugador aún no podía ver."
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Colocar orgánulos"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Quimioreceptor"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "Jet de Slime"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "Muchos organismos producen sustacias polisacáridas similares a un slime, y el mucílago es una de ellas. Mientras muchas especies utilizan slime para moverse, ciertos tipos de bacterias liberan estas sustacias a altas velocidades al moverse. Estas \"turbinas de slime\" actúan como motores de cohete, empujando a las células a mucha velocidad. El slime también es utilizado para inmovilizar depredadores, ya que estos son atrapados en una sustacia que solo puede ser navegada por organismos con \"turbinas de slime\"."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "Muchos organismos producen sustacias polisacáridas similares a un slime, y el mucílago es una de ellas. Mientras muchas especies utilizan slime para moverse, ciertos tipos de bacterias liberan estas sustacias a altas velocidades al moverse. Estas \"turbinas de slime\" actúan como motores de cohete, empujando a las células a mucha velocidad. El slime también es utilizado para inmovilizar depredadores, ya que estos son atrapados en una sustacia que solo puede ser navegada por organismos con \"turbinas de slime\"."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Muchos organismos producen sustacias polisacáridas similares a un slime, y el mucílago es una de ellas. Mientras muchas especies utilizan slime para moverse, ciertos tipos de bacterias liberan estas sustacias a altas velocidades al moverse. Estas \"turbinas de slime\" actúan como motores de cohete, empujando a las células a mucha velocidad. El slime también es utilizado para inmovilizar depredadores, ya que estos son atrapados en una sustacia que solo puede ser navegada por organismos con \"turbinas de slime\"."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr "Transforma [thrive:compound type=\"glucose\"][/thrive:compound] en [thrive:compound type=\"mucilage\"][/thrive:compound]. Aprete [thrive:input]g_secrete_slime[/thrive:input] para liberar el [thrive:compound type=\"mucilage\"][/thrive:compound] guardado, aumentando la velocidad de esta célula y haciendo más lentos a los depredadores."
+
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr "Sin requisitos."
+
+#~ msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Bacterias y otros microorganismos pueden producir propulsores de sustancias viscosas polisacáridas como una de muchas formas de [color=#3796e1][url=https://en.wikipedia.org/wiki/Gliding_motility]motilidad por deslizamiento[/url][/color], empujando a la célula en la dirección opuesta a la del propulsor y dejando un rastro de [b]Mucílago[/b] detrás."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "Sin mejoras."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "Seleciona Enzima:"

@@ -19,9 +19,6 @@ public partial class Membrane : MeshInstance3D
     [Export]
     public ShaderMaterial? EngulfShaderMaterial;
 
-    [Export]
-    public ShaderMaterial? MucocystShaderMaterial;
-
     internal MineralShedding.Clock IronShedding;
     internal MineralShedding.Clock SulfurShedding;
 
@@ -44,9 +41,6 @@ public partial class Membrane : MeshInstance3D
 
     [Export]
     private MeshInstance3D engulfAnimationMeshInstance = null!;
-
-    [Export]
-    private MeshInstance3D mucocystAnimationMeshInstance = null!;
 
     [Export]
     private MembraneWaterRipple waterRipple = null!;
@@ -80,8 +74,6 @@ public partial class Membrane : MeshInstance3D
     private float movementWigglyNess = 1.0f;
     private float sizeMovementWigglyNessDampeningFactor = 0.32f;
     private double engulfFade;
-
-    private bool mucocystEffectEnabled;
 
     private Vector3 previousOrigin;
     private Vector2 previousHeading;
@@ -381,16 +373,6 @@ public partial class Membrane : MeshInstance3D
         }
 
         return new Vector3(closestSoFar.X, 0, closestSoFar.Y);
-    }
-
-    public void SetMucocystEffectVisible(bool visible)
-    {
-        // This uses an intermediate variable to reduce calls into Godot as this is continually triggered by a system
-        if (mucocystEffectEnabled == visible)
-            return;
-
-        mucocystEffectEnabled = visible;
-        mucocystAnimationMeshInstance.Visible = visible;
     }
 
     /// <summary>
@@ -746,7 +728,6 @@ public partial class Membrane : MeshInstance3D
         using var links = Variant.From(offsets);
         MembraneShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
         EngulfShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
-        MucocystShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
     }
 
     private void ApplyBend(FilamentMotion motion)
@@ -763,7 +744,6 @@ public partial class Membrane : MeshInstance3D
     {
         MembraneShaderMaterial!.SetShaderParameter(parameter, value);
         EngulfShaderMaterial!.SetShaderParameter(parameter, value);
-        MucocystShaderMaterial!.SetShaderParameter(parameter, value);
     }
 
     private void ResetCytoplasmMotion()
@@ -851,9 +831,6 @@ public partial class Membrane : MeshInstance3D
         engulfAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
         engulfAnimationMeshInstance.MaterialOverride = EngulfShaderMaterial;
 
-        mucocystAnimationMeshInstance.Mesh = membraneData.GeneratedEngulfMesh;
-        mucocystAnimationMeshInstance.MaterialOverride = MucocystShaderMaterial;
-
         if (filament != null)
         {
             filament.Reset();
@@ -887,7 +864,7 @@ public partial class Membrane : MeshInstance3D
 
     private void ApplyWiggly()
     {
-        if (MembraneShaderMaterial == null || EngulfShaderMaterial == null || MucocystShaderMaterial == null)
+        if (MembraneShaderMaterial == null || EngulfShaderMaterial == null)
             return;
 
         float wigglyNessToApply =
@@ -896,7 +873,7 @@ public partial class Membrane : MeshInstance3D
         float finalWiggly = MathF.Min(WigglyNess, wigglyNessToApply);
 
         // Limit displacement at distant arm tips and along thin tubes.
-        // All three effects need to follow the same moving boundary.
+        // All effects need to follow the same moving boundary.
         if (membraneData.Morphology.IsTube || membraneData.Morphology.IsConcave)
             finalWiggly *= membraneData.Morphology.HalfWidth / EncompassingCircleRadius;
 
@@ -905,13 +882,12 @@ public partial class Membrane : MeshInstance3D
 
         MembraneShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
         EngulfShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
-        MucocystShaderMaterial.SetShaderParameter(wigglynessParameterName, finalWiggly);
         flagellarMaterial?.SetShaderParameter(wigglynessParameterName, finalWiggly);
     }
 
     private void ApplyMovementWiggly()
     {
-        if (MembraneShaderMaterial == null || EngulfShaderMaterial == null || MucocystShaderMaterial == null)
+        if (MembraneShaderMaterial == null || EngulfShaderMaterial == null)
             return;
 
         float wigglyNessToApply =
@@ -921,7 +897,6 @@ public partial class Membrane : MeshInstance3D
 
         MembraneShaderMaterial.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
         EngulfShaderMaterial.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
-        MucocystShaderMaterial.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
         flagellarMaterial?.SetShaderParameter(movementWigglynessParameterName, finalWiggly);
     }
 

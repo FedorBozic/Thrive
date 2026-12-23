@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-10-25 08:27+0000\n"
 "Last-Translator: Berghieva Cosmin <cosmin.berghieva@gmail.com>\n"
 "Language-Team: Romanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ro/>\n"
@@ -1007,22 +1007,6 @@ msgstr ""
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
-msgid "CHEMORECEPTOR"
-msgstr ""
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr ""
-
-#, fuzzy
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr "PRODUCȚIA DE ATP ESTE PREA MICĂ!"
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr ""
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "Etapa Microbilor"
@@ -1403,9 +1387,6 @@ msgstr ""
 #, fuzzy
 msgid "COMPOUND_STORAGE_STATS_TOOLTIP"
 msgstr "Treceți la etapa de trezire. Disponibil odată ce aveți creierul suficient de dezvoltat (tip de țesut cu axoni)."
-
-msgid "COMPOUND_TO_FIND"
-msgstr ""
 
 msgid "CONCEPT_ART"
 msgstr "Artă de concept"
@@ -4151,9 +4132,6 @@ msgstr ""
 msgid "LIMIT_VERY_SMALL"
 msgstr ""
 
-msgid "LINE_COLOUR"
-msgstr ""
-
 msgid "LINKS_TITLE"
 msgstr ""
 
@@ -4848,9 +4826,6 @@ msgstr "Treceți la etapa de trezire. Disponibil odată ce aveți creierul sufic
 msgid "MILLION_ABBREVIATION"
 msgstr ""
 
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr ""
-
 msgid "MINIMUM_VERSION"
 msgstr ""
 
@@ -5470,13 +5445,6 @@ msgstr ""
 msgid "MUCILAGE"
 msgstr ""
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr ""
-
-#, fuzzy
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Treceți la etapa de trezire. Disponibil odată ce aveți creierul suficient de dezvoltat (tip de țesut cu axoni)."
-
 #, fuzzy
 msgid "MULTICELLULAR"
 msgstr "Etapa Multicelulară"
@@ -5695,9 +5663,6 @@ msgid "NOTICE_HIT_BY_BASE_MOVEMENT_TOXIN"
 msgstr "Mișcare de bază"
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
-msgstr ""
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
 msgstr ""
 
 msgid "NOTICE_RADIATION_DAMAGE"
@@ -7111,16 +7076,7 @@ msgstr ""
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr ""
-
 msgid "SEA_FLOOR"
-msgstr ""
-
-msgid "SECRETE_SLIME"
-msgstr ""
-
-msgid "SECRETE_SLIME_TOOLTIP"
 msgstr ""
 
 msgid "SEED_LABEL"
@@ -7372,15 +7328,6 @@ msgstr "Cel mai bun patch:"
 msgid "SLIDESHOW"
 msgstr ""
 
-msgid "SLIME_JET"
-msgstr ""
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr ""
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr ""
-
 msgid "SMALL_IRON_CHUNK"
 msgstr ""
 
@@ -7527,9 +7474,6 @@ msgid "SPECIES_POPULATION"
 msgstr ""
 
 msgid "SPECIES_PRESENT"
-msgstr ""
-
-msgid "SPECIES_TO_FIND"
 msgstr ""
 
 msgid "SPECIES_WITH_POPULATION"
@@ -8147,9 +8091,6 @@ msgstr ""
 msgid "TOGGLE_METRICS"
 msgstr ""
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr ""
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr ""
 
@@ -8310,27 +8251,6 @@ msgstr ""
 
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
 msgstr ""
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"Structuri Procariote\n"
-"\n"
-"Citoplasmă: Poate depozita compuși și face glicoliză (produce un pic de [thrive:compound type=\"atp\"][/thrive:compound] din [thrive:compound type=\"glucose\"][/thrive:compound])\n"
-"\n"
-"Metabolozomi: Produc [thrive:compound type=\"atp\"][/thrive:compound] din [thrive:compound type=\"glucose\"][/thrive:compound]\n"
-"\n"
-"Tilacoide: Produc 1/3 din [thrive:compound type=\"glucose\"][/thrive:compound] care un cloroplast produce, dar mai și face glicoliză, și ocupă doar un hexagon.\n"
-"\n"
-"Proteine Care Chemosintează: Produc o jumătate mai puțină [thrive:compound type=\"glucose\"][/thrive:compound] din [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] ca un chemoplast, dar mai și fac glicoliză, și ocupă doar un hexagon.\n"
-"\n"
-"Ruginină: Utilizează [thrive:compound type=\"iron\"][/thrive:compound] ca să producă [thrive:compound type=\"atp\"][/thrive:compound]\n"
-"\n"
-"Azotenază: Utilizează azot atmosferic și [thrive:compound type=\"atp\"][/thrive:compound] ca să producă [thrive:compound type=\"ammonia\"][/thrive:compound] fără nevoie de aer.\n"
-"\n"
-"Oxitoxizom: Utilizează [thrive:compound type=\"atp\"][/thrive:compound] ca să facă [thrive:compound type=\"oxytoxy\"][/thrive:compound]\n"
-"\n"
-"Termosintază: Produce [thrive:compound type=\"atp\"][/thrive:compound] folosind variații din temperatură"
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
@@ -8934,15 +8854,6 @@ msgstr ""
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Editor 3D"
 
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr ""
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr ""
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr ""
-
 msgid "UPLOAD"
 msgstr ""
 
@@ -9392,33 +9303,6 @@ msgid "WIKI_CHEMOPLAST_STRATEGY"
 msgstr "Etapa Microbilor"
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "PRODUCȚIA DE ATP ESTE PREA MICĂ!"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "Producția ATP"
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "Etapa Microbilor"
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr ""
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10186,10 +10070,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr ""
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Etapa Microbilor"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Etapa Multicelulară"
 
@@ -10399,10 +10279,6 @@ msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Etapa Microbilor"
 
 #, fuzzy
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Producția ATP"
-
-#, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Etapa Multicelulară"
 
@@ -10538,10 +10414,6 @@ msgstr "PRODUCȚIA DE ATP ESTE PREA MICĂ!"
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Stagiul de trezire"
-
-#, fuzzy
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "Etapa Microbilor"
 
 #, fuzzy
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -10689,35 +10561,6 @@ msgstr "Stagiul conștient"
 #, fuzzy
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr "Stagiul de trezire"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "Etapa Microbilor"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "Etapa Microbilor"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Producția ATP"
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr "Etapa Microbilor"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr "Etapa Microbilor"
 
 #, fuzzy
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -11116,6 +10959,79 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr ""
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr "PRODUCȚIA DE ATP ESTE PREA MICĂ!"
+
+#, fuzzy
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Treceți la etapa de trezire. Disponibil odată ce aveți creierul suficient de dezvoltat (tip de țesut cu axoni)."
+
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Structuri Procariote\n"
+#~ "\n"
+#~ "Citoplasmă: Poate depozita compuși și face glicoliză (produce un pic de [thrive:compound type=\"atp\"][/thrive:compound] din [thrive:compound type=\"glucose\"][/thrive:compound])\n"
+#~ "\n"
+#~ "Metabolozomi: Produc [thrive:compound type=\"atp\"][/thrive:compound] din [thrive:compound type=\"glucose\"][/thrive:compound]\n"
+#~ "\n"
+#~ "Tilacoide: Produc 1/3 din [thrive:compound type=\"glucose\"][/thrive:compound] care un cloroplast produce, dar mai și face glicoliză, și ocupă doar un hexagon.\n"
+#~ "\n"
+#~ "Proteine Care Chemosintează: Produc o jumătate mai puțină [thrive:compound type=\"glucose\"][/thrive:compound] din [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] ca un chemoplast, dar mai și fac glicoliză, și ocupă doar un hexagon.\n"
+#~ "\n"
+#~ "Ruginină: Utilizează [thrive:compound type=\"iron\"][/thrive:compound] ca să producă [thrive:compound type=\"atp\"][/thrive:compound]\n"
+#~ "\n"
+#~ "Azotenază: Utilizează azot atmosferic și [thrive:compound type=\"atp\"][/thrive:compound] ca să producă [thrive:compound type=\"ammonia\"][/thrive:compound] fără nevoie de aer.\n"
+#~ "\n"
+#~ "Oxitoxizom: Utilizează [thrive:compound type=\"atp\"][/thrive:compound] ca să facă [thrive:compound type=\"oxytoxy\"][/thrive:compound]\n"
+#~ "\n"
+#~ "Termosintază: Produce [thrive:compound type=\"atp\"][/thrive:compound] folosind variații din temperatură"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "PRODUCȚIA DE ATP ESTE PREA MICĂ!"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "Producția ATP"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "Etapa Microbilor"
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Etapa Microbilor"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Producția ATP"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "Etapa Microbilor"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "Etapa Microbilor"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "Etapa Microbilor"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Producția ATP"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_STRATEGY"
+#~ msgstr "Etapa Microbilor"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "Etapa Microbilor"
 
 #, fuzzy
 #~ msgid "TOXIN_TYPE_COLON"

@@ -26,10 +26,6 @@ public class CompoundCloudPressure : SelectionPressure
         base(weight, [
             new RemoveOrganelle(_ => true),
             AddOrganelleAnywhere.ThatUseCompound(compound),
-            new AddOrganelleAnywhere(organelle => organelle.HasChemoreceptorComponent),
-            new UpgradeOrganelle(organelle => organelle.HasChemoreceptorComponent,
-                new ChemoreceptorUpgrades(compound, null, Constants.CHEMORECEPTOR_RANGE_DEFAULT,
-                    Constants.CHEMORECEPTOR_AMOUNT_DEFAULT, SimulationParameters.GetCompound(compound).Colour)),
             new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Activity, 150.0f),
             new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Activity, -150.0f),
             new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Aggression, 50.0f),
@@ -41,7 +37,6 @@ public class CompoundCloudPressure : SelectionPressure
             new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Opportunism, 150.0f),
             new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Opportunism, -150.0f),
             AddCellWithOrganelle.ThatUseCompound(compound),
-            new AddCellWithOrganelle(organelle => organelle.HasChemoreceptorComponent),
         ])
     {
         compoundDefinition = SimulationParameters.GetCompound(compound);
@@ -144,10 +139,7 @@ public class CompoundCloudPressure : SelectionPressure
         var focusScore = 1 + MathF.Pow(species.Behaviour.Focus / Constants.MAX_SPECIES_ACTIVITY, 0.4f) *
             Constants.AUTO_EVO_MAX_FOCUS_CLOUD_BONUS;
 
-        // Bonus from chemoreceptor
-        var chemoreceptorScore = cache.GetChemoreceptorCloudScore(species, compoundDefinition, patch.Biome);
-
-        score = (score + chemoreceptorScore) * activityScore * focusScore
+        score = score * activityScore * focusScore
             + score * (1 - activityScore * focusScore) * Constants.AUTO_EVO_PASSIVE_COMPOUND_COLLECTION_FRACTION;
 
         // cloud compound collection is reduced if you are chasing prey or running away from predators instead

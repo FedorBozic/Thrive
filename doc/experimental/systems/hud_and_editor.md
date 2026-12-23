@@ -70,8 +70,7 @@ are always available. Variable-count arrangements also expose abundance and spre
 Each node remembers its draft while the tree is open. Applying records all settings in
 one action. Closing without applying discards the drafts. Godot 4.8 captures in
 `reports/lab/f2-flagella/` show a lateral parent, a ten-motor dispersed edit and its undo and redo.
-The default editor camera respects manual zoom and pan. The chemoreceptor keeps the target list,
-range, threshold and colour with the relevant compound or species option.
+The default editor camera respects manual zoom and pan.
 
 **F3.** [Bacterial form transitions](../../../simulation_parameters/microbe_stage/bacterial_forms.json)
 and the `UpgradeRules` of an [organelle definition](../../../simulation_parameters/microbe_stage/organelles.json)

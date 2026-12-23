@@ -1,10 +1,8 @@
 ﻿namespace Components;
 
 using System;
-using System.Collections.Generic;
 using Arch.Core;
 using Arch.Core.Extensions;
-using Godot;
 using SharedBase.Archive;
 
 /// <summary>
@@ -45,13 +43,6 @@ public struct MicrobeEventCallbacks : IArchivableComponent
     public Action<Entity, bool>? OnReproductionStatus;
 
     /// <summary>
-    ///   Called periodically to report the chemoreception settings of the microbe. Reports both compound and
-    ///   species detections.
-    /// </summary>
-    public Action<Entity, List<(Compound Compound, Color Colour, Vector3 Target)>?,
-        List<(Species Species, Entity Entity, Color Colour, Vector3 Target)>?>? OnChemoreceptionInfo;
-
-    /// <summary>
     ///   Called when an organelle duplicates in this microbe in preparation for reproduction
     /// </summary>
     public Action<Entity, PlacedOrganelle>? OnOrganelleDuplicated;
@@ -77,7 +68,6 @@ public struct MicrobeEventCallbacks : IArchivableComponent
         writer.WriteDelegateOrNull(OnEngulfmentStorageNearlyEmpty);
         writer.WriteDelegateOrNull(OnNoticeMessage);
         writer.WriteDelegateOrNull(OnReproductionStatus);
-        writer.WriteDelegateOrNull(OnChemoreceptionInfo);
         writer.WriteDelegateOrNull(OnOrganelleDuplicated);
     }
 }
@@ -101,9 +91,6 @@ public static class MicrobeEventCallbackHelpers
             OnEngulfmentStorageNearlyEmpty = reader.ReadDelegate<Action<Entity>>(),
             OnNoticeMessage = reader.ReadDelegate<Action<Entity, IHUDMessage>>(),
             OnReproductionStatus = reader.ReadDelegate<Action<Entity, bool>>(),
-            OnChemoreceptionInfo = reader
-                .ReadDelegate<Action<Entity, List<(Compound Compound, Color Colour, Vector3 Target)>?,
-                    List<(Species Species, Entity Entity, Color Colour, Vector3 Target)>?>>(),
             OnOrganelleDuplicated = reader.ReadDelegate<Action<Entity, PlacedOrganelle>>(),
         };
     }

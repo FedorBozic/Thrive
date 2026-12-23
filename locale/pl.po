@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -1040,27 +1040,6 @@ msgstr "Chemoplast to dwubłonowa struktura zawierająca białka potrafiące prz
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Przekształca [thrive:compound type=\"hydrogensulfide\"]Siarkowodór (H₂S)[/thrive:compound] w [thrive:compound type=\"glucose\"]Glukozę (C₆H₁₂O₆)[/thrive:compound]. Tempo skaluje się ze stężeniem [thrive:compound type=\"carbondioxide\"]Dwutlenku Węgla (CO₂)[/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "Chemoreceptor"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Wszystkie komórki \"widzą\" jedynie dzięki chemorecepcji. Tak zdobywają informacje o otaczającym je środowisku. Dodanie tego organellum oznacza wyewoluowanie dokładniej skoordynowanej chemorecepcji. Jest ona oznaczona przez linię wskazującą poza pole widzenia, pokazując pobliskie związki, których gracz nie był w stanie zobaczyć."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"Ustanawia próg wykrywania związków. Niskie wartości mogą kierować do bardzo nikłych śladów związków, które mogą nie zawierać użytecznych ilości danego związku.\n"
-"Jedną przykładową strategią może być zwiększenie promienia poszukiwań oraz minimalnej ilości, aby wykrywać najbliższe, użytecznie gęste obłoki.\n"
-"Chemoreceptor odbiera pojedyncze punkty w chmurze związku, a nie całkowitą zawartość pojedynczej \"chmury\"."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "Chemoreceptor umożliwia wykrywanie związków z oddali. Modyfikuj go po umieszczeniu by wybrać typ związku oraz kolor prowadzącej do niego linii."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"Ustaw odległość z jakiej chemoreceptory wykrywają szukane rzeczy.\n"
-"Może to pomóc szybciej znaleźć rzeczy wskazując najkrótszą trasę do nich.\n"
-"Alternatywnie zbyt duży zasięg może pokazać zasoby które znikną zanim do nich dotrzesz."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Chemosynteza"
 
@@ -1441,9 +1420,6 @@ msgstr ""
 "przechowawczej. Te wartości są zawsze obliczane tak, jakby była noc i mogą być wykorzystane do sprawdzenia, czy\n"
 "przestrzeń przechowawcza komórki wystarczy do przetrwania całej nocy. Wyłączenie kosztu ruchu pokazuje mini-\n"
 "malne wartości wymagane do przetrwania, gdy pozostaje się w bezruchu przez całą noc w celu konserwacji energii."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Związek do Znalezienia:"
 
 msgid "CONCEPT_ART"
 msgstr "Grafika Koncepcyjna"
@@ -4145,9 +4121,6 @@ msgstr "Bardzo Duży"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Bardzo mały"
 
-msgid "LINE_COLOUR"
-msgstr "Kolor Lini:"
-
 msgid "LINKS_TITLE"
 msgstr "Linki"
 
@@ -4863,9 +4836,6 @@ msgstr "Migruj swój gatunek między obszarami bez przenoszenia siebie w inny ob
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} MN"
 
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "Minimalna Ilość do Wykrycia:"
-
 msgid "MINIMUM_VERSION"
 msgstr "Minimum:"
 
@@ -5546,12 +5516,6 @@ msgstr "{0} MP"
 msgid "MUCILAGE"
 msgstr "Śluz"
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Synteza Śluzu"
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Stwórz obronną powłokę"
-
 msgid "MULTICELLULAR"
 msgstr "Wielokomórkowe"
 
@@ -5783,9 +5747,6 @@ msgstr "Spadek prędkości bazowej z powodu zatrucia"
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Uszkodzony siarkowodorem nie mając odpowiednich białek chemosyntetyzujących"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "Niewystarczająca ilość śluzu, aby aktywować powłokę śluzową"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr "Obrażenia spowodowane promieniowaniem"
@@ -7200,17 +7161,8 @@ msgstr "Wyszukiwanie..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr "Szukaj..."
 
-msgid "SEARCH_RADIUS"
-msgstr "Zasięg Wyszukiwania:"
-
 msgid "SEA_FLOOR"
 msgstr "Dno Morza"
-
-msgid "SECRETE_SLIME"
-msgstr "Wydziel śluz"
-
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Wydziel śluz by gwałtownie przyśpieszyć oraz spowolnić komórki utykające w szlamie"
 
 msgid "SEED_LABEL"
 msgstr "Ziarno planety: {0}"
@@ -7449,15 +7401,6 @@ msgstr "Wielkość:"
 msgid "SLIDESHOW"
 msgstr "Pokaz slajdów"
 
-msgid "SLIME_JET"
-msgstr "Gruczoł Śluzowy"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "Wiele organizmów produkuje polisacharydowe szlamopodobne substancje, śluz jest jednym z takich polisacharydów. Podczas gdy mnóstwo gatunków wykorzystuje szlam do celów lokomocji, niektóre typy bakterii strzelają tymi substancjami za sobą pod wysokim ciśnieniem. Te śluzowe wyrzutnie działają jak silniki rakietowe, pchając komórki do przodu z niesamowitą prędkością. Szlam jest również używany przeciw nadciągającym drapieżnikom, więżąc je w substancji którą jedynie posiadające jety organizmy mogą nawigować."
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Zmienia [thrive:compound type=\"glucose\"]Glukozę[/thrive:compound] w [thrive:compound type=\"mucilage\"]Śluz[/thrive:compound]. Naciśnij [thrive:input]g_secrete_slime[/thrive:input] by wypuścić przechowywany [thrive:compound type=\"mucilage\"]Śluz[/thrive:compound], zwiększając prędkość komórki i spowalniając drapieżniki."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Mały Kawałek Żelaza"
 
@@ -7605,9 +7548,6 @@ msgstr "Populacja Gatunku"
 
 msgid "SPECIES_PRESENT"
 msgstr "Obecne Gatunki"
-
-msgid "SPECIES_TO_FIND"
-msgstr "Gatunki do Znalezienia:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} z populacją: {1}"
@@ -8248,9 +8188,6 @@ msgstr "Przełącz Ekwipunek"
 msgid "TOGGLE_METRICS"
 msgstr "Przełącz wyświetlacz Metryki"
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Przełącz powłokę śluzową"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "Włącz drzewko nawigacji"
 
@@ -8450,14 +8387,6 @@ msgstr ""
 "\n"
 "By kontynuować, wybierz część z lewego panelu. Następnie naciśnij lewy przycisk myszy obok heksa by ją umieścić. Możesz obracać części używając [thrive:input]e_rotate_left[/thrive:input] oraz [thrive:input]e_rotate_right[/thrive:input]."
 
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"Możesz dodać organellę [b]chemoreceptorową[/b] do twojej komórki.\n"
-"\n"
-"Chemoreceptory reprezentują wzrost możliwości twojego gatunku aby odczuwać rzeczy wokół nich.\n"
-"\n"
-"Położenie chemoreceptoru pozwoli ci wykryć takie związki organiczne jak [thrive:compound type=\"glucose\"][/thrive:compound] i poprowadzi cie do nich. Może również zostać użyty do wykrycia komórek innych gatunków."
-
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
@@ -8488,6 +8417,7 @@ msgstr ""
 "\n"
 "Na koniec możesz zmienić nazwę swojego gatunku, klikając na nazwę w lewym dolnym rogu i edytując tekst."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
 "[b]Wici[/b] popychają twojego mikroba w kierunku odwrotnym do ich ułożenia.\n"
@@ -8666,6 +8596,7 @@ msgstr ""
 "Musisz opuścić kolonię by móc dostać się do edytora, o ile nie planujesz przejścia do wielokomórkowości.\n"
 "Opuść kolonię by kontynuować swój wzrost, naciskając [thrive:input]g_unbind_all[/thrive:input]."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 "Członek twojego gatunku właśnie niestety zginął! Wpłynie to na twoją populację jako efekt zewnętrzny, gdy dotrzesz do edytora.\n"
@@ -8943,16 +8874,6 @@ msgstr "Pilus iniekcyjny"
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Nazwy mogą mieć do 100 znaków oraz nie mogą zawierać znaków specjalnych ('/:%@\".')"
-
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Pilus iniekcyjny"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "Mukocysta"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Przekształca gruczoł śluzowy w mukocystę, która tworzy ochronną otoczkę śluzu wokół komórki. Jej uruchomienie daje komórce tymczasową odporność na wszystkie źródła obrażeń."
 
 msgid "UPLOAD"
 msgstr "Udostępnij"
@@ -9440,44 +9361,6 @@ msgstr ""
 "Po wyewoluowaniu [b][color=#3796e1][url=thriveopedia:nucleus]Jądra Komórkowego[/url][/color][/b], zalecamy zastąpić [b][color=#3796e1][url=thriveopedia:chemoSynthesizingProteins]Białka Chemosytezujące[/url][/color][/b] [b]Chemoplastami[/b], jako iż są one wydajniejsze."
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr "Brak ulepszeń."
-
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-"Dla każdego [b]Chemoreceptora[/b] przyłączonego do komórki gracza:\n"
-"\n"
-"[ul]Jeśli został ustawiony do wykrywania specyficznego związku, gracz widzi wizualny wskaźnik kierujący do najbliższego obłoku tego związku. Chmura musi znajdować się w zasięgu poszukiwań i mieć gęstość większą od minimalnej.\n"
-"Jeśli został ustawiony do wykrywania specyficznego gatunku, gracz widzi wizualny wskaźnik kierujący do najbliższej komórki tego gatunku. Musi się ona znajdować w zasięgu poszukiwań.[/ul]\n"
-"\n"
-"Tymczasem komórki niesterowane przez gracza chętniej będą się przemieszczać w kierunku związków i/lub gatunków ustawionych dla ich [b]Chemoreceptorów[/b]."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "Zewnętrzne organellum reprezentujące zdolność komórki do wykrywania związków w otoczeniu. [b]Chemoreceptory[/b] mogą być dostosowane do wykrywania specyficznego związku, bądź nawet komórek specyficznego gatunku."
-
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "Modyfikuj [b]Chemoreceptory[/b] by ustawić związek lub gatunek który ma być wykrywany. Można też ustawić promień wykrycia, kolor linii, a także minimalna ilość związku do wykrycia (jeśli szukane są związki)."
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "Brak procesów."
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "Brak wymagań"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "Brak Danych"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr ""
-"[b]Chemoreceptory[/b] są przydatne we wczesnej rozgrywce jako metoda na znajdywanie [thrive:compound type=\"glucose\"]Glukozy[/thrive:compound]. W późniejszej rozgrywce, mogą okazać się najużyteczniejsze do znajdywania [thrive:compound type=\"phosphates\"]Fosforanów[/thrive:compound], gdyż są one jedynym związkiem którego komórki nie potrafią same wytwarzać.\n"
-"\n"
-"Zalecamy ustawienie zakresu poszukiwać na maksymalny i ustawienie gęstości minimalnej w okolice środka zakresu. W ten sposób chmury które będziesz znajdywać będą bardziej znaczące, przez co energia wykorzystana do ich zebrania nie będzie na marne.\n"
-"\n"
-"Bądź uważny wobec [b]Chemoreceptorów[/b] innych komórek, zarówno twojego jak i innych gatunków. Komórki z [b]Chemoreceptorami[/b] niesterowane przez gracza dążą do swojego wyznaczonego związku, przez co ich nadmierna liczba w środowisku może doprowadzić do nagłych braków tego związku. Jeśli twój własny gatunek rozwinie [b]Chemoreceptory[/b] i jego populacja gwałtownie wzrośnie, może zaistnieć konieczność znalezienia równowagi między wygodą wyszukiwania a degradacją związku w środowisku."
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr "Brak ulepszeń."
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10720,9 +10603,6 @@ msgstr ""
 msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "Brak ulepszeń."
 
-msgid "WIKI_MUCOCYST"
-msgstr "Mukocysta"
-
 #, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Etap Wielokomórkowca"
@@ -10937,9 +10817,6 @@ msgstr "Wakuola Bioluminescencyjna"
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Chemoplast"
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Chemoreceptor"
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Proteiny Chemosyntezujące"
 
@@ -11046,9 +10923,6 @@ msgstr "Rustycyjanina"
 
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Czynnik Komunikacyjny"
-
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "Gruczoł Śluzowy"
 
 msgid "WIKI_PAGE_SOCIETY_STAGE"
 msgstr "Etap Społeczeństwa"
@@ -11190,38 +11064,6 @@ msgstr ""
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr "Brak ulepszeń."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "Wiele organizmów produkuje polisacharydowe szlamopodobne substancje, śluz jest jednym z takich polisacharydów. Podczas gdy mnóstwo gatunków wykorzystuje szlam do celów lokomocji, niektóre typy bakterii strzelają tymi substancjami za sobą pod wysokim ciśnieniem. Te śluzowe wyrzutnie działają jak silniki rakietowe, pchając komórki do przodu z niesamowitą prędkością. Szlam jest również używany przeciw nadciągającym drapieżnikom, więżąc je w substancji którą jedynie posiadające jety organizmy mogą nawigować."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "Wiele organizmów produkuje polisacharydowe szlamopodobne substancje, śluz jest jednym z takich polisacharydów. Podczas gdy mnóstwo gatunków wykorzystuje szlam do celów lokomocji, niektóre typy bakterii strzelają tymi substancjami za sobą pod wysokim ciśnieniem. Te śluzowe wyrzutnie działają jak silniki rakietowe, pchając komórki do przodu z niesamowitą prędkością. Szlam jest również używany przeciw nadciągającym drapieżnikom, więżąc je w substancji którą jedynie posiadające jety organizmy mogą nawigować."
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Brak modyfikacji."
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-"[b]Synteza Śluzu[/b]: [thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
-"\n"
-"Wytwarza [thrive:compound type=\"mucilage\"][/thrive:compound] do wydalenia."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr "Brak wymagań."
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr "Bakterie oraz inne mikroby mogą produkować strumienie polisacharydowego \"szlamu\" jako jedną z wielu form [color=#3796e1][url=https://pl.wikipedia.org/wiki/Ruch_%C5%9Blizgowy]ruchu ślizgowego[/url][/color], pchając tę komórkę w kierunku przeciwnym do strumienia, oraz zostawiając za sobą szlak [b]Śluzu[/b] ."
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr ""
-"[b]Mukocysta[/b] \n"
-" \n"
-"Za [b]40[/b] punktów mutacji można zmodyfikować uprzednio umieszczone [b]Gruczoły Śluzowe[/b], aby przekształcić je w [b]Mukocysty[/b]. Ich uruchomienie stwarza ochronną otoczkę śluzu wokół komórki, nadając jej tymczasową odporność na wszystkie źródła obrażeń."
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
@@ -11625,6 +11467,163 @@ msgstr "Przybliż"
 
 msgid "ZOOM_OUT"
 msgstr "Oddal"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Chemoreceptor"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Wszystkie komórki \"widzą\" jedynie dzięki chemorecepcji. Tak zdobywają informacje o otaczającym je środowisku. Dodanie tego organellum oznacza wyewoluowanie dokładniej skoordynowanej chemorecepcji. Jest ona oznaczona przez linię wskazującą poza pole widzenia, pokazując pobliskie związki, których gracz nie był w stanie zobaczyć."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "Ustanawia próg wykrywania związków. Niskie wartości mogą kierować do bardzo nikłych śladów związków, które mogą nie zawierać użytecznych ilości danego związku.\n"
+#~ "Jedną przykładową strategią może być zwiększenie promienia poszukiwań oraz minimalnej ilości, aby wykrywać najbliższe, użytecznie gęste obłoki.\n"
+#~ "Chemoreceptor odbiera pojedyncze punkty w chmurze związku, a nie całkowitą zawartość pojedynczej \"chmury\"."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "Chemoreceptor umożliwia wykrywanie związków z oddali. Modyfikuj go po umieszczeniu by wybrać typ związku oraz kolor prowadzącej do niego linii."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "Ustaw odległość z jakiej chemoreceptory wykrywają szukane rzeczy.\n"
+#~ "Może to pomóc szybciej znaleźć rzeczy wskazując najkrótszą trasę do nich.\n"
+#~ "Alternatywnie zbyt duży zasięg może pokazać zasoby które znikną zanim do nich dotrzesz."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Związek do Znalezienia:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Kolor Lini:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "Minimalna Ilość do Wykrycia:"
+
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Synteza Śluzu"
+
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Stwórz obronną powłokę"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "Niewystarczająca ilość śluzu, aby aktywować powłokę śluzową"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "Zasięg Wyszukiwania:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "Wydziel śluz"
+
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Wydziel śluz by gwałtownie przyśpieszyć oraz spowolnić komórki utykające w szlamie"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "Gruczoł Śluzowy"
+
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "Wiele organizmów produkuje polisacharydowe szlamopodobne substancje, śluz jest jednym z takich polisacharydów. Podczas gdy mnóstwo gatunków wykorzystuje szlam do celów lokomocji, niektóre typy bakterii strzelają tymi substancjami za sobą pod wysokim ciśnieniem. Te śluzowe wyrzutnie działają jak silniki rakietowe, pchając komórki do przodu z niesamowitą prędkością. Szlam jest również używany przeciw nadciągającym drapieżnikom, więżąc je w substancji którą jedynie posiadające jety organizmy mogą nawigować."
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Zmienia [thrive:compound type=\"glucose\"]Glukozę[/thrive:compound] w [thrive:compound type=\"mucilage\"]Śluz[/thrive:compound]. Naciśnij [thrive:input]g_secrete_slime[/thrive:input] by wypuścić przechowywany [thrive:compound type=\"mucilage\"]Śluz[/thrive:compound], zwiększając prędkość komórki i spowalniając drapieżniki."
+
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Gatunki do Znalezienia:"
+
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Przełącz powłokę śluzową"
+
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Możesz dodać organellę [b]chemoreceptorową[/b] do twojej komórki.\n"
+#~ "\n"
+#~ "Chemoreceptory reprezentują wzrost możliwości twojego gatunku aby odczuwać rzeczy wokół nich.\n"
+#~ "\n"
+#~ "Położenie chemoreceptoru pozwoli ci wykryć takie związki organiczne jak [thrive:compound type=\"glucose\"][/thrive:compound] i poprowadzi cie do nich. Może również zostać użyty do wykrycia komórek innych gatunków."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Pilus iniekcyjny"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "Mukocysta"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Przekształca gruczoł śluzowy w mukocystę, która tworzy ochronną otoczkę śluzu wokół komórki. Jej uruchomienie daje komórce tymczasową odporność na wszystkie źródła obrażeń."
+
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr ""
+#~ "Dla każdego [b]Chemoreceptora[/b] przyłączonego do komórki gracza:\n"
+#~ "\n"
+#~ "[ul]Jeśli został ustawiony do wykrywania specyficznego związku, gracz widzi wizualny wskaźnik kierujący do najbliższego obłoku tego związku. Chmura musi znajdować się w zasięgu poszukiwań i mieć gęstość większą od minimalnej.\n"
+#~ "Jeśli został ustawiony do wykrywania specyficznego gatunku, gracz widzi wizualny wskaźnik kierujący do najbliższej komórki tego gatunku. Musi się ona znajdować w zasięgu poszukiwań.[/ul]\n"
+#~ "\n"
+#~ "Tymczasem komórki niesterowane przez gracza chętniej będą się przemieszczać w kierunku związków i/lub gatunków ustawionych dla ich [b]Chemoreceptorów[/b]."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "Zewnętrzne organellum reprezentujące zdolność komórki do wykrywania związków w otoczeniu. [b]Chemoreceptory[/b] mogą być dostosowane do wykrywania specyficznego związku, bądź nawet komórek specyficznego gatunku."
+
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "Modyfikuj [b]Chemoreceptory[/b] by ustawić związek lub gatunek który ma być wykrywany. Można też ustawić promień wykrycia, kolor linii, a także minimalna ilość związku do wykrycia (jeśli szukane są związki)."
+
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "Brak procesów."
+
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "Brak wymagań"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Brak Danych"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr ""
+#~ "[b]Chemoreceptory[/b] są przydatne we wczesnej rozgrywce jako metoda na znajdywanie [thrive:compound type=\"glucose\"]Glukozy[/thrive:compound]. W późniejszej rozgrywce, mogą okazać się najużyteczniejsze do znajdywania [thrive:compound type=\"phosphates\"]Fosforanów[/thrive:compound], gdyż są one jedynym związkiem którego komórki nie potrafią same wytwarzać.\n"
+#~ "\n"
+#~ "Zalecamy ustawienie zakresu poszukiwać na maksymalny i ustawienie gęstości minimalnej w okolice środka zakresu. W ten sposób chmury które będziesz znajdywać będą bardziej znaczące, przez co energia wykorzystana do ich zebrania nie będzie na marne.\n"
+#~ "\n"
+#~ "Bądź uważny wobec [b]Chemoreceptorów[/b] innych komórek, zarówno twojego jak i innych gatunków. Komórki z [b]Chemoreceptorami[/b] niesterowane przez gracza dążą do swojego wyznaczonego związku, przez co ich nadmierna liczba w środowisku może doprowadzić do nagłych braków tego związku. Jeśli twój własny gatunek rozwinie [b]Chemoreceptory[/b] i jego populacja gwałtownie wzrośnie, może zaistnieć konieczność znalezienia równowagi między wygodą wyszukiwania a degradacją związku w środowisku."
+
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "Brak ulepszeń."
+
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Mukocysta"
+
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Chemoreceptor"
+
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "Gruczoł Śluzowy"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "Wiele organizmów produkuje polisacharydowe szlamopodobne substancje, śluz jest jednym z takich polisacharydów. Podczas gdy mnóstwo gatunków wykorzystuje szlam do celów lokomocji, niektóre typy bakterii strzelają tymi substancjami za sobą pod wysokim ciśnieniem. Te śluzowe wyrzutnie działają jak silniki rakietowe, pchając komórki do przodu z niesamowitą prędkością. Szlam jest również używany przeciw nadciągającym drapieżnikom, więżąc je w substancji którą jedynie posiadające jety organizmy mogą nawigować."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "Wiele organizmów produkuje polisacharydowe szlamopodobne substancje, śluz jest jednym z takich polisacharydów. Podczas gdy mnóstwo gatunków wykorzystuje szlam do celów lokomocji, niektóre typy bakterii strzelają tymi substancjami za sobą pod wysokim ciśnieniem. Te śluzowe wyrzutnie działają jak silniki rakietowe, pchając komórki do przodu z niesamowitą prędkością. Szlam jest również używany przeciw nadciągającym drapieżnikom, więżąc je w substancji którą jedynie posiadające jety organizmy mogą nawigować."
+
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Brak modyfikacji."
+
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr ""
+#~ "[b]Synteza Śluzu[/b]: [thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
+#~ "\n"
+#~ "Wytwarza [thrive:compound type=\"mucilage\"][/thrive:compound] do wydalenia."
+
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr "Brak wymagań."
+
+#~ msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Bakterie oraz inne mikroby mogą produkować strumienie polisacharydowego \"szlamu\" jako jedną z wielu form [color=#3796e1][url=https://pl.wikipedia.org/wiki/Ruch_%C5%9Blizgowy]ruchu ślizgowego[/url][/color], pchając tę komórkę w kierunku przeciwnym do strumienia, oraz zostawiając za sobą szlak [b]Śluzu[/b] ."
+
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr ""
+#~ "[b]Mukocysta[/b] \n"
+#~ " \n"
+#~ "Za [b]40[/b] punktów mutacji można zmodyfikować uprzednio umieszczone [b]Gruczoły Śluzowe[/b], aby przekształcić je w [b]Mukocysty[/b]. Ich uruchomienie stwarza ochronną otoczkę śluzu wokół komórki, nadając jej tymczasową odporność na wszystkie źródła obrażeń."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "Wybież Enzym:"

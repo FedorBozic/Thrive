@@ -53,13 +53,7 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     protected EditorEntryButton editorButton = null!;
 
     [Export]
-    protected ActionButton mucocystHotkey = null!;
-
-    [Export]
     protected ActionButton engulfHotkey = null!;
-
-    [Export]
-    protected ActionButton secreteSlimeHotkey = null!;
 
     [Export]
     protected ActionButton ejectEngulfedHotkey = null!;
@@ -83,7 +77,6 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
     protected CompoundProgressBar hydrogenSulfideBar = null!;
     protected CompoundProgressBar ironBar = null!;
     protected CompoundProgressBar oxytoxyBar = null!;
-    protected CompoundProgressBar mucilageBar = null!;
 
     [Export]
     protected TextureProgressBar atpBar = null!;
@@ -348,14 +341,9 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         // Agent bars
         oxytoxyBar = CompoundProgressBar.Create(barScene, simulationParameters.GetCompoundDefinition(Compound.Oxytoxy),
             0, 1);
-        mucilageBar = CompoundProgressBar.Create(barScene,
-            simulationParameters.GetCompoundDefinition(Compound.Mucilage), 0, 1);
 
         compoundsPanel.AddAgentBar(oxytoxyBar);
         CompoundBars.Add((Compound.Oxytoxy, oxytoxyBar));
-
-        compoundsPanel.AddAgentBar(mucilageBar);
-        CompoundBars.Add((Compound.Mucilage, mucilageBar));
 
         // Fossilization setup
         // Make sure fossilization layer update won't run if it isn't open
@@ -363,7 +351,6 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
 
         // TODO: move these to be gotten as a method in SimulationParameters (similarly to `GetCloudCompounds()`)
         AllAgents.Add(Compound.Oxytoxy);
-        AllAgents.Add(Compound.Mucilage);
     }
 
     public override void _EnterTree()
@@ -1179,27 +1166,20 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
         throw new GodotAbstractMethodNotOverriddenException();
     }
 
-    protected void UpdateBaseAbilitiesBar(bool showEngulf, bool showToxin, bool showSlime,
-        bool showingSignaling, bool showMucocyst, bool showSprint, bool engulfOn, bool showEject, bool mucocystOn,
-        bool isSprinting)
+    protected void UpdateBaseAbilitiesBar(bool showEngulf, bool showToxin, bool showingSignaling, bool showSprint,
+        bool engulfOn, bool showEject, bool isSprinting)
     {
         engulfHotkey.Visible = showEngulf;
         fireToxinHotkey.Visible = showToxin;
-        secreteSlimeHotkey.Visible = showSlime;
         signalingAgentsHotkey.Visible = showingSignaling;
         ejectEngulfedHotkey.Visible = showEject;
-        mucocystHotkey.Visible = showMucocyst;
         sprintHotkey.Visible = showSprint;
 
         sprintHotkey.ButtonPressed = isSprinting;
         engulfHotkey.ButtonPressed = engulfOn;
-        mucocystHotkey.ButtonPressed = mucocystOn;
 
         if (fireToxinHotkey.ActionNameAsStringName != null)
             fireToxinHotkey.ButtonPressed = Input.IsActionPressed(fireToxinHotkey.ActionNameAsStringName);
-
-        if (secreteSlimeHotkey.ActionNameAsStringName != null)
-            secreteSlimeHotkey.ButtonPressed = Input.IsActionPressed(secreteSlimeHotkey.ActionNameAsStringName);
 
         if (signalingAgentsHotkey.ActionNameAsStringName != null)
             signalingAgentsHotkey.ButtonPressed = Input.IsActionPressed(signalingAgentsHotkey.ActionNameAsStringName);

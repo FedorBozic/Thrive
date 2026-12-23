@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Capivaresco <deepohsix@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_BR/>\n"
@@ -1035,27 +1035,6 @@ msgstr "O quimioplasto é uma estrutura de membrana dupla contendo proteínas ca
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Transforma [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] em [thrive:compound type=\"glucose\"][/thrive:compound]. Quantidade aumenta com a concentração de [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "Quimiorreceptor"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"Define o limiar de detecção de componentes. Valores baixos podem apontar para traços sutis de componentes que podem não ter quantidades úteis do componente.\n"
-"Um exemplo de estratégia é aumentar o raio de procura e quantidade mínima para que a nuvem de densidade útil mais próxima seja detectada.\n"
-"O quimiorreceptor fareja pontos individuais em uma \"nuvem\" de componente, e não o total em uma única nuvem."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "O quimiorreceptor permite a detecção de compostos distantes. Modifique-o para mudar o tipo de composto e a cor da linha usada para indicar o caminho."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"Define a distância máxima em que este quimiorreceptor busca por coisas para apontar.\n"
-"Pode ser usado, por exemplo, para que células lentas não apontem para recursos que provavelmente não estarão mais disponíveis quando a célula chegar lá, diminuindo a distância.\n"
-"Alternativamente, aumentar a distância pode apontar para coisas muito mais distantes, mas pode ser difícil chegar a elas antes que elas se vão."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Quimiossíntese"
 
@@ -1439,9 +1418,6 @@ msgstr ""
 "Esses números são sempre calculados como se fosse noite e podem ser usados para verificar se a célula tem\n"
 "armazenamento suficiente para sobreviver a noite inteira. Ao desligar o custo de movimento, é calculado a quantidade\n"
 "mínima para sobreviver quando se fica imóvel a noite inteira para conservar energia."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Composto:"
 
 msgid "CONCEPT_ART"
 msgstr "Artes"
@@ -4215,9 +4191,6 @@ msgstr "Bem grande"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Bem pequeno"
 
-msgid "LINE_COLOUR"
-msgstr "Cor da Linha:"
-
 msgid "LINKS_TITLE"
 msgstr "Links"
 
@@ -4743,6 +4716,7 @@ msgstr "Se uma célula for menor que cerca de metade do seu tamanho, você conse
 msgid "MICROBE_LOADING_TIP_7"
 msgstr "Biomas são mais que planos de fundo diferentes - os compostos e pedaços flutuantes em biomas diferentes são gerados em taxas diferentes."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_8"
 msgstr "Coloque flagelos ou jatos de gosma simetricamente atrás da sua célula. De outro modo, você estará desperdiçando energia."
 
@@ -4920,9 +4894,6 @@ msgstr "Migre sua espécie entre regiões sem ter que se mover para uma região 
 
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} Mi"
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "Quantidade Mínima:"
 
 msgid "MINIMUM_VERSION"
 msgstr "Mínimo:"
@@ -5607,12 +5578,6 @@ msgstr "{0} PM"
 msgid "MUCILAGE"
 msgstr "Mucilagem"
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Síntese de Mucilagem"
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Crie um escudo"
-
 msgid "MULTICELLULAR"
 msgstr "Multicelular"
 
@@ -5850,9 +5815,6 @@ msgstr "Velocidade de movimento diminuída devido a uma toxina"
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Ferido por sulfeto de hidrogênio enquanto não tem Proteínas Quimiossintetizantes"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "Não há mucilagem suficiente para ativar o escudo do mucocisto"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr "Danificado por excesso de radiação"
@@ -7298,17 +7260,8 @@ msgstr "Pesquisar…"
 msgid "SEARCH_PLACEHOLDER"
 msgstr "Pesquisar..."
 
-msgid "SEARCH_RADIUS"
-msgstr "Raio de Procura:"
-
 msgid "SEA_FLOOR"
 msgstr "Fundo do Mar"
-
-msgid "SECRETE_SLIME"
-msgstr "Expelir mucilagem"
-
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Expele mucilagem para aumentar a velocidade e desacelerar células presas na gosma"
 
 msgid "SEED_LABEL"
 msgstr "Seed do planeta: {0}"
@@ -7556,15 +7509,6 @@ msgstr "Tamanho:"
 msgid "SLIDESHOW"
 msgstr "Apresentação de slides"
 
-msgid "SLIME_JET"
-msgstr "Jato de Slime"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "Muitos organismos produzem substâncias polissacarídeas gosmentas, e a mucilagem é uma dessas. Enquanto várias espécies as utilizam para a locomoção, alguns tipos de bactérias ejetam essas substâncias a alta pressão. Esses jatos de gosma se comportam como motores de foguetes, impulsionando as células a uma velocidade impressionante. Gosma também é usada para evitar predadores, prendendo-os em uma substância na qual só organismos que possuem a organela podem navegar."
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Transforma [thrive:compound type=\"glucose\"][/thrive:compound] em [thrive:compound type=\"mucilage\"][/thrive:compound]. Aperte [thrive:input]g_secrete_slime[/thrive:input] para expelir a [thrive:compound type=\"mucilage\"][/thrive:compound], aumentando a velocidade da célula e diminuindo a de predadores."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Pedaço de Ferro Pequeno"
 
@@ -7722,9 +7666,6 @@ msgstr "População da espécie"
 
 msgid "SPECIES_PRESENT"
 msgstr "Espécies Presentes"
-
-msgid "SPECIES_TO_FIND"
-msgstr "Espécies a Encontrar:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} com população: {1}"
@@ -8370,9 +8311,6 @@ msgstr "Ativar Inventário"
 msgid "TOGGLE_METRICS"
 msgstr "Exibir métricas"
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Ative/desative o escudo do mucocisto"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "Ativar a barra lateral"
 
@@ -8568,14 +8506,6 @@ msgstr ""
 "\n"
 "Uma primeira evolução segura é adicionar 1 ou 2 peças de citoplasma ou [b]hidrogenase[/b] à sua espécie."
 
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"Você pode adicionar um [b]quimiorreceptor[/b] à sua célula.\n"
-"\n"
-"Quimiorreceptores representam um aumento na habilidade da sua espécie de perceber coisas ao seu redor.\n"
-"\n"
-"Colocar um desses lhe permitirá detectar compostos como [thrive:compound type=\"glucose\"][/thrive:compound] e the guiará até eles. Também pode ser usado para detectar células de outras espécies."
-
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
@@ -8605,6 +8535,7 @@ msgstr ""
 "\n"
 "Boa sorte!"
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
 "[b]Flagelos[/b] impelem seu micróbio na direção oposta à que são colocados.\n"
@@ -9070,16 +9001,6 @@ msgstr "Pilus Injectissômico"
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Precisa receber dano por radiação estando próxima a um pedaço radioativo"
 
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Pilus Injectissômico"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "Mucocisto"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Transforma o jato de gosma em um mucocisto, que cria uma camada protetora de gosma ao redor da célula. Quando ativado, ele dá imunidade temporária a todas as fontes de dano."
-
 msgid "UPLOAD"
 msgstr "Carregar"
 
@@ -9544,35 +9465,6 @@ msgid "WIKI_CHEMOPLAST_STRATEGY"
 msgstr "O quimioplasto é uma estrutura de membrana dupla contendo proteínas capazes de converter sulfeto de hidrogênio, água, e gás carbônico em glicose em um processo chamado Quimiossíntese de Sulfeto de Hidrogênio. A proporção de sua produção de glicose aumenta com a concentração de dióxido de carbono."
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr "Sem melhoras."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "Organela externa que representa a habilidade da célula de detectar compostos no ambiente. [b]Quimiorreceptores[/b] podem ser customizados para detectar um composto específico, ou mesmo células de uma espécie específica."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "Sem processos."
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "Sem requisitos"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "A ser adicionado"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr "Sem melhoras."
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10493,10 +10385,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "Sem melhoras."
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Mecânicas"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Estágio Multicelular"
 
@@ -10719,9 +10607,6 @@ msgstr "Vacúolo Bioluminescente"
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Quimioplasto"
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Quimiorreceptor"
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Proteínas Quimiossintetizantes"
 
@@ -10831,9 +10716,6 @@ msgstr "Rusticianina"
 
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Agente de Sinalização"
-
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "Jato de Slime"
 
 #, fuzzy
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -10977,40 +10859,6 @@ msgid "WIKI_SIGNALING_AGENT_STRATEGY"
 msgstr "Agente de Sinalização"
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
-msgstr "Sem melhoras."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr ""
-"Permite a uma célula ejetar [thrive:compound type=\"mucilage\"][/thrive:compound] para se impelir. Ejetar [thrive:compound type=\"mucilage\"][/thrive:compound] gera uma grande quantidade de velocidade por um período curto de tempo. A ejeção pode ser sustentada por mais tempo dependendo da quantidade disponível de [thrive:compound type=\"mucilage\"][/thrive:compound].\n"
-"\n"
-"Qualquer célula que não tenha [b]Jatos de Gosma[/b] que entre a região de [thrive:compound type=\"mucilage\"][/thrive:compound] resultante terá sua velocidade reduzida."
-
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr ""
-"Sintetiza um polímero viscoso chamado [thrive:compound type=\"mucilage\"][/thrive:compound] a partir de [thrive:compound type=\"glucose\"][/thrive:compound]. Permite à célula ejetar [thrive:compound type=\"mucilage\"][/thrive:compound] para se impelir enquanto diminui a velocidade de criaturas que entrem na substância ejetada.\n"
-"\n"
-"Em contraste com o [b][color=#3796e1][url=thriveopedia:flagellum]Flagelo[/url][/color][/b], gera uma rápida explosão de velocidade que pode ajudar a escapar de um predador ou a alcançar uma presa."
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Sem modificações."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr "Transforma [thrive:compound type=\"glucose\"][/thrive:compound] em [thrive:compound type=\"mucilage\"][/thrive:compound]. Aperte [thrive:input]g_secrete_slime[/thrive:input] para expelir a [thrive:compound type=\"mucilage\"][/thrive:compound], aumentando a velocidade da célula e diminuindo a de predadores."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr "Sem requisitos."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr "A ser adicionado"
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
 msgstr "Sem melhoras."
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -11425,6 +11273,157 @@ msgstr "Aumentar o zoom"
 
 msgid "ZOOM_OUT"
 msgstr "Diminuir o zoom"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Quimiorreceptor"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "Define o limiar de detecção de componentes. Valores baixos podem apontar para traços sutis de componentes que podem não ter quantidades úteis do componente.\n"
+#~ "Um exemplo de estratégia é aumentar o raio de procura e quantidade mínima para que a nuvem de densidade útil mais próxima seja detectada.\n"
+#~ "O quimiorreceptor fareja pontos individuais em uma \"nuvem\" de componente, e não o total em uma única nuvem."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "O quimiorreceptor permite a detecção de compostos distantes. Modifique-o para mudar o tipo de composto e a cor da linha usada para indicar o caminho."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "Define a distância máxima em que este quimiorreceptor busca por coisas para apontar.\n"
+#~ "Pode ser usado, por exemplo, para que células lentas não apontem para recursos que provavelmente não estarão mais disponíveis quando a célula chegar lá, diminuindo a distância.\n"
+#~ "Alternativamente, aumentar a distância pode apontar para coisas muito mais distantes, mas pode ser difícil chegar a elas antes que elas se vão."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Composto:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Cor da Linha:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "Quantidade Mínima:"
+
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Síntese de Mucilagem"
+
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Crie um escudo"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "Não há mucilagem suficiente para ativar o escudo do mucocisto"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "Raio de Procura:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "Expelir mucilagem"
+
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Expele mucilagem para aumentar a velocidade e desacelerar células presas na gosma"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "Jato de Slime"
+
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "Muitos organismos produzem substâncias polissacarídeas gosmentas, e a mucilagem é uma dessas. Enquanto várias espécies as utilizam para a locomoção, alguns tipos de bactérias ejetam essas substâncias a alta pressão. Esses jatos de gosma se comportam como motores de foguetes, impulsionando as células a uma velocidade impressionante. Gosma também é usada para evitar predadores, prendendo-os em uma substância na qual só organismos que possuem a organela podem navegar."
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Transforma [thrive:compound type=\"glucose\"][/thrive:compound] em [thrive:compound type=\"mucilage\"][/thrive:compound]. Aperte [thrive:input]g_secrete_slime[/thrive:input] para expelir a [thrive:compound type=\"mucilage\"][/thrive:compound], aumentando a velocidade da célula e diminuindo a de predadores."
+
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Espécies a Encontrar:"
+
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Ative/desative o escudo do mucocisto"
+
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Você pode adicionar um [b]quimiorreceptor[/b] à sua célula.\n"
+#~ "\n"
+#~ "Quimiorreceptores representam um aumento na habilidade da sua espécie de perceber coisas ao seu redor.\n"
+#~ "\n"
+#~ "Colocar um desses lhe permitirá detectar compostos como [thrive:compound type=\"glucose\"][/thrive:compound] e the guiará até eles. Também pode ser usado para detectar células de outras espécies."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Pilus Injectissômico"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "Mucocisto"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Transforma o jato de gosma em um mucocisto, que cria uma camada protetora de gosma ao redor da célula. Quando ativado, ele dá imunidade temporária a todas as fontes de dano."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "Organela externa que representa a habilidade da célula de detectar compostos no ambiente. [b]Quimiorreceptores[/b] podem ser customizados para detectar um composto específico, ou mesmo células de uma espécie específica."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
+
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "Sem processos."
+
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "Sem requisitos"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "A ser adicionado"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
+
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "Sem melhoras."
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Mecânicas"
+
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Quimiorreceptor"
+
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "Jato de Slime"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr ""
+#~ "Permite a uma célula ejetar [thrive:compound type=\"mucilage\"][/thrive:compound] para se impelir. Ejetar [thrive:compound type=\"mucilage\"][/thrive:compound] gera uma grande quantidade de velocidade por um período curto de tempo. A ejeção pode ser sustentada por mais tempo dependendo da quantidade disponível de [thrive:compound type=\"mucilage\"][/thrive:compound].\n"
+#~ "\n"
+#~ "Qualquer célula que não tenha [b]Jatos de Gosma[/b] que entre a região de [thrive:compound type=\"mucilage\"][/thrive:compound] resultante terá sua velocidade reduzida."
+
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr ""
+#~ "Sintetiza um polímero viscoso chamado [thrive:compound type=\"mucilage\"][/thrive:compound] a partir de [thrive:compound type=\"glucose\"][/thrive:compound]. Permite à célula ejetar [thrive:compound type=\"mucilage\"][/thrive:compound] para se impelir enquanto diminui a velocidade de criaturas que entrem na substância ejetada.\n"
+#~ "\n"
+#~ "Em contraste com o [b][color=#3796e1][url=thriveopedia:flagellum]Flagelo[/url][/color][/b], gera uma rápida explosão de velocidade que pode ajudar a escapar de um predador ou a alcançar uma presa."
+
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Sem modificações."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr "Transforma [thrive:compound type=\"glucose\"][/thrive:compound] em [thrive:compound type=\"mucilage\"][/thrive:compound]. Aperte [thrive:input]g_secrete_slime[/thrive:input] para expelir a [thrive:compound type=\"mucilage\"][/thrive:compound], aumentando a velocidade da célula e diminuindo a de predadores."
+
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr "Sem requisitos."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
+#~ msgstr "A ser adicionado"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "Sem melhoras."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "Selecione a Enzima:"

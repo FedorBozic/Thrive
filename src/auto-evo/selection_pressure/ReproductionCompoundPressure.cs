@@ -24,12 +24,7 @@ public class ReproductionCompoundPressure : SelectionPressure
 
     public ReproductionCompoundPressure(Compound compound, bool isDayNightCycleEnabled, float weight) :
         base(weight, [
-            new AddOrganelleAnywhere(organelle => organelle.HasChemoreceptorComponent),
             AddOrganelleAnywhere.ThatCreateCompound(compound),
-            new UpgradeOrganelle(organelle => organelle.HasChemoreceptorComponent,
-                new ChemoreceptorUpgrades(compound, null, Constants.CHEMORECEPTOR_RANGE_DEFAULT,
-                    Constants.CHEMORECEPTOR_AMOUNT_DEFAULT, SimulationParameters.GetCompound(compound).Colour)),
-            new AddCellWithOrganelle(organelle => organelle.HasChemoreceptorComponent),
             AddCellWithOrganelle.ThatCreateCompound(compound),
         ])
     {
@@ -113,9 +108,6 @@ public class ReproductionCompoundPressure : SelectionPressure
         var capacitiesScore = (MathF.Pow(storageCapacity + 1, 0.8f) - 1) * 1.25f;
         score += capacitiesScore;
 
-        // Bonus from chemoreceptor
-        var chemoreceptorScore = cache.GetChemoreceptorCloudScore(species, compoundDefinition, patch.Biome);
-
         // cloud compound collection is reduced if you are chasing prey or running away from predators instead
         var aggressionPenaltyMultiplier = 1 -
             species.Behaviour.Aggression / Constants.MAX_SPECIES_AGGRESSION *
@@ -124,12 +116,10 @@ public class ReproductionCompoundPressure : SelectionPressure
             Constants.AUTO_EVO_MAX_FEAR_GATHERING_PENALTY;
 
         score *= aggressionPenaltyMultiplier * fearPenaltyMultiplier;
-        chemoreceptorScore *= aggressionPenaltyMultiplier * fearPenaltyMultiplier;
 
         // modify score by how much compound is available for collection
         float uptake = species is MicrobeSpecies cellSpecies ? cellSpecies.Physiology.UptakeFactor : 1;
         score *= compoundAmount * uptake;
-        chemoreceptorScore *= compoundAmount * uptake;
 
         // Precompute some scores to only resolve once.
         var speedScore = MathF.Pow(speed, 0.4f);
@@ -185,18 +175,13 @@ public class ReproductionCompoundPressure : SelectionPressure
                 // compound collection is reduced if you are running away from predators instead
                 chunkScore *= fearPenaltyMultiplier;
 
-                // Bonus from chemoreceptor
-                var chunkChemoreceptorScore = cache.GetChemoreceptorChunkScore(species, chunk, compoundDefinition);
-
                 // If the species can't engulf, then they are dependent on only eating the runoff compounds
                 if (!canEngulfChunk)
                 {
                     chunkScore *= Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER;
-                    chunkChemoreceptorScore *= Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER;
 
                     // cloud compound collection is reduced if you are chasing prey instead
                     chunkScore *= aggressionPenaltyMultiplier * uptake;
-                    chunkChemoreceptorScore *= aggressionPenaltyMultiplier * uptake;
                 }
                 else
                 {
@@ -209,7 +194,6 @@ public class ReproductionCompoundPressure : SelectionPressure
                 var ventedCompound = MathF.Pow(chunkCompoundAmount.Amount, Constants.AUTO_EVO_CHUNK_AMOUNT_NERF);
 
                 // modify score by how much compound is available for collection
-                chemoreceptorScore += chunkChemoreceptorScore * ventedCompound;
                 score += chunkScore * ventedCompound;
             }
         }
@@ -231,7 +215,7 @@ public class ReproductionCompoundPressure : SelectionPressure
         var activityScore = MathF.Pow(activity / Constants.MAX_SPECIES_ACTIVITY, 0.4f);
         var focusScore = MathF.Pow(species.Behaviour.Focus / Constants.MAX_SPECIES_ACTIVITY, 0.4f);
 
-        finalScore += (score + chemoreceptorScore) * activityScore * focusScore;
+        finalScore += score * activityScore * focusScore;
         finalScore += score * (1 - activityScore * focusScore) *
             Constants.AUTO_EVO_PASSIVE_COMPOUND_COLLECTION_FRACTION;
 

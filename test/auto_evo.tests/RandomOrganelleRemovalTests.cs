@@ -416,8 +416,8 @@ public class RandomOrganelleRemovalTests
     private OrganelleDefinition[] GetCandidates()
     {
         return SimulationParameters.Instance.GetAllOrganelles()
-            .Where(o => o.AutoEvoCanPlace && o.Hexes.Count == 1 && !ReferenceEquals(o, cytoplasm) &&
-                !o.HasBindingFeature)
+            .Where(o => (o.AutoEvoCanPlace || o.AutoEvoCanDevelop) && o.Hexes.Count == 1 &&
+                !ReferenceEquals(o, cytoplasm) && !o.HasBindingFeature)
             .Take(12).ToArray();
     }
 

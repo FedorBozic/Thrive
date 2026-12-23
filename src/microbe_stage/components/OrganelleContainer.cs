@@ -39,12 +39,6 @@ public struct OrganelleContainer : IArchivableComponent
 
     // TODO: maybe move these component caches to a separate component to reduce this component's size?
     /// <summary>
-    ///   The slime jets attached to this microbe. JsonIgnore as the components add themselves to this list each
-    ///   load (as they are recreated).
-    /// </summary>
-    public List<SlimeJetComponent>? SlimeJets;
-
-    /// <summary>
     ///   Flagellum components that need to be animated when the cell is moving at top speed
     /// </summary>
     public List<MovementComponent>? ThrustComponents;
@@ -63,16 +57,6 @@ public struct OrganelleContainer : IArchivableComponent
     public List<ActomyosinComponent>? ActomyosinComponents;
 
     /// <summary>
-    ///   Compound detections set by chemoreceptor organelles.
-    /// </summary>
-    public HashSet<(Compound Compound, float Range, float MinAmount, Color Colour)>? ActiveCompoundDetections;
-
-    /// <summary>
-    ///   Compound detections set by chemoreceptor organelles.
-    /// </summary>
-    public HashSet<(Species TargetSpecies, float Range, Color Colour)>? ActiveSpeciesDetections;
-
-    /// <summary>
     ///   The number of agent vacuoles. Determines the time between toxin shots.
     /// </summary>
     public int AgentVacuoleCount;
@@ -81,11 +65,6 @@ public struct OrganelleContainer : IArchivableComponent
     ///   How good this microbe is at breaking down iron (score is a sum of scores from all organelles)
     /// </summary>
     public int IronBreakdownEfficiency;
-
-    /// <summary>
-    ///   The slime jets with mucocyst
-    /// </summary>
-    public int MucocystCount;
 
     /// <summary>
     ///   How much the organelles provide radiation protection
@@ -158,8 +137,7 @@ public struct OrganelleContainer : IArchivableComponent
     public bool OrganelleVisualsCreated;
 
     /// <summary>
-    ///   Reset this if organelles are changed. Otherwise, <see cref="SlimeJets"/> etc. variables won't work
-    ///   correctly
+    ///   Reset this when organelles change to refresh the component lists, including <see cref="ThrustComponents"/>.
     /// </summary>
     public bool OrganelleComponentsCached;
 
@@ -206,7 +184,6 @@ public struct OrganelleContainer : IArchivableComponent
 
         writer.Write(AgentVacuoleCount);
         writer.Write(IronBreakdownEfficiency);
-        writer.Write(MucocystCount);
         writer.Write(RadiationProtection);
         writer.Write(HydrogenSulfideProtection);
         writer.Write(HeatCollection);
@@ -283,7 +260,6 @@ public static class OrganelleContainerHelpers
             AvailableToxinTypes = reader.ReadObjectOrNull<Dictionary<ToxinType, int>>(),
             AgentVacuoleCount = reader.ReadInt32(),
             IronBreakdownEfficiency = reader.ReadInt32(),
-            MucocystCount = reader.ReadInt32(),
             RadiationProtection = reader.ReadInt32(),
             HydrogenSulfideProtection = reader.ReadBool(),
             HeatCollection = reader.ReadInt32(),
@@ -514,12 +490,6 @@ public static class OrganelleContainerHelpers
             worldSimulation.FinishRecordingEntityCommands(recorder);
         }
 
-        ref var status = ref entity.Get<MicrobeStatus>();
-
-        // Make chemoreception update happen immediately in case the settings changed so that new information is
-        // used earlier
-        status.TimeUntilChemoreceptionUpdate = 0;
-
         if (entity.Has<MulticellularSpeciesMember>())
         {
             ref var growth = ref entity.Get<MulticellularGrowth>();
@@ -581,100 +551,6 @@ public static class OrganelleContainerHelpers
         }
     }
 
-    /// <summary>
-    ///   Returns a list of tuples, representing all possible compound targets. These are not all clouds that the
-    ///   microbe can smell using the instanced organelles that add chemoreception capability;
-    ///   only the best candidate of each compound type.
-    /// </summary>
-    /// <param name="container">The current organelles to use</param>
-    /// <param name="entity">
-    ///   Entity doing the smelling, this is required to perform a check for microbe colony membership and access
-    ///   that data so this method may need to traverse quite a lot of data.
-    /// </param>
-    /// <param name="position">The position the smelling entity is at</param>
-    /// <param name="clouds">CompoundCloudSystem to scan</param>
-    /// <returns>
-    ///   A list of tuples. Each tuple contains the type of compound, the color of the line (if any needs to be
-    ///   drawn), and the location where the compound is located.
-    /// </returns>
-    public static List<(Compound Compound, Color Colour, Vector3 Target)>? PerformCompoundDetection(
-        this ref OrganelleContainer container, in Entity entity, Vector3 position,
-        IReadonlyCompoundClouds clouds)
-    {
-        HashSet<(Compound Compound, float Range, float MinAmount, Color Colour)> collectedUniqueCompoundDetections;
-
-        // Colony lead cell uses all the chemoreceptors in the colony to make them all work
-        if (entity.Has<MicrobeColony>())
-        {
-            ref var colony = ref entity.Get<MicrobeColony>();
-            var collected = colony.CollectUniqueCompoundDetections();
-
-            if (collected == null)
-                return null;
-
-            collectedUniqueCompoundDetections = collected;
-        }
-        else
-        {
-            if (container.ActiveCompoundDetections == null)
-                return null;
-
-            collectedUniqueCompoundDetections = container.ActiveCompoundDetections;
-        }
-
-        var detections = new List<(Compound Compound, Color Colour, Vector3 Target)>();
-
-        foreach (var (compound, range, minAmount, colour) in collectedUniqueCompoundDetections)
-        {
-            var detectedCompound = clouds.FindCompoundNearPoint(position, compound, range, minAmount);
-
-            if (detectedCompound != null)
-            {
-                detections.Add((compound, colour, detectedCompound.Value));
-            }
-        }
-
-        return detections;
-    }
-
-    public static List<(Species Species, Entity Entity, Color Colour, Vector3 Target)>? PerformMicrobeDetections(
-        this ref OrganelleContainer container, in Entity entity, Vector3 position,
-        ISpeciesMemberLocationData microbePositionData)
-    {
-        HashSet<(Species Species, float Range, Color Colour)> collectedUniqueSpeciesDetections;
-
-        if (entity.Has<MicrobeColony>())
-        {
-            ref var colony = ref entity.Get<MicrobeColony>();
-            var collected = colony.CollectUniqueSpeciesDetections();
-
-            if (collected == null)
-                return null;
-
-            collectedUniqueSpeciesDetections = collected;
-        }
-        else
-        {
-            if (container.ActiveSpeciesDetections == null)
-                return null;
-
-            collectedUniqueSpeciesDetections = container.ActiveSpeciesDetections;
-        }
-
-        var detections = new List<(Species Species, Entity Entity, Color Colour, Vector3 Target)>();
-
-        foreach (var (species, range, colour) in collectedUniqueSpeciesDetections)
-        {
-            if (microbePositionData.FindSpeciesNearPoint(position, species, range, out var foundEntity,
-                    out var foundPosition))
-            {
-                detections.Add((species, foundEntity, colour, foundPosition));
-            }
-        }
-
-        return detections;
-    }
-
     public static void CalculateOrganelleLayoutStatistics(this ref OrganelleContainer container,
         float totalSpecializationBonus)
     {
@@ -687,9 +563,7 @@ public static class OrganelleContainerHelpers
             container.AvailableEnzymes.Clear();
         }
 
-        // TODO: should the cached components (like slime jets) be cleared here? or is it better to keep the old
-        // components around for a little bit?
-        // container.SlimeJets?.Clear(); etc...
+        // TODO: should cached components be cleared here or retained until the next refresh?
 
         container.OrganelleComponentsCached = false;
 
@@ -701,7 +575,6 @@ public static class OrganelleContainerHelpers
         container.AgentVacuoleCount = 0;
         container.AverageToxinToxicity = 0;
         container.IronBreakdownEfficiency = 0;
-        container.MucocystCount = 0;
         container.OrganellesCapacity = 0;
         container.HasSignalingAgent = false;
         container.HasBindingAgent = false;
@@ -757,18 +630,6 @@ public static class OrganelleContainerHelpers
                     if (organelle.Upgrades?.CustomUpgradeData is ToxinUpgrades toxinUpgrades)
                     {
                         rawToxicityValue += toxinUpgrades.Toxicity;
-                    }
-                }
-                else if (organelleComponent is SlimeJetComponent slimeJetComponent)
-                {
-                    if (slimeJetComponent.IsMucocyst)
-                    {
-                        ++container.MucocystCount;
-                    }
-                    else
-                    {
-                        container.SlimeJets ??= new List<SlimeJetComponent>();
-                        container.SlimeJets.Add(slimeJetComponent);
                     }
                 }
                 else if (organelleComponent is MovementComponent thrustComponent)
@@ -877,7 +738,6 @@ public static class OrganelleContainerHelpers
     /// </summary>
     public static void FetchLayoutOrganelleComponents(this ref OrganelleContainer container)
     {
-        container.SlimeJets?.Clear();
         container.ThrustComponents?.Clear();
         container.RotationComponents?.Clear();
         container.ActomyosinComponents?.Clear();
@@ -890,15 +750,7 @@ public static class OrganelleContainerHelpers
         {
             foreach (var organelleComponent in organelle.Components)
             {
-                if (organelleComponent is SlimeJetComponent slimeJetComponent)
-                {
-                    if (!slimeJetComponent.IsMucocyst)
-                    {
-                        container.SlimeJets ??= new List<SlimeJetComponent>();
-                        container.SlimeJets.Add(slimeJetComponent);
-                    }
-                }
-                else if (organelleComponent is MovementComponent thrustComponent)
+                if (organelleComponent is MovementComponent thrustComponent)
                 {
                     container.ThrustComponents ??= new List<MovementComponent>();
                     container.ThrustComponents.Add(thrustComponent);

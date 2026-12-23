@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -1046,27 +1046,6 @@ msgstr "De Chemoplascht isch e doppelti Membranstruktur, wo Protein enthaltet wo
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Wandlet [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] i [thrive:compound type=\"glucose\"][/thrive:compound] um. D'Rate hängt vo de Konzentration vo [thrive:compound type=\"carbondioxide\"][/thrive:compound] ab."
 
-msgid "CHEMORECEPTOR"
-msgstr "Chemorezeptor"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Alli Zelle \"gsehnd\" numme dur Chemorezeptore. Uf disi Art erhaltet d'Zelle Informatione über ihri Umgebig. S'Hinzuefüege vo dere Organelle bedüütet, dass d'Chemorezeption wiiter verfiineret wird. Da de Spieler scho im Zellstadium gseh chann, wird das dur e Linie dargstellt, wo über de sichtbari Bildschirmrand usegaht und nahi Verbindige aazeiget. wo de Spieler nonig gseh chann."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"Bestimmt de Beriich, in dem Stoff erkennt werdet. Niedrigi Zahle chönnd fiineri Spure vo Stoff erkenne lah wo aber nöd umbedingt nützlich sind i dem Umfang.\n"
-"Eis Biispiel vo enere Strategie isches, de Suechradius und Erkennigsberich uf en Schwellewert z'setze, so dass die nöchscht beschti Stoffwulche no immer erkennt wird.\n"
-"De Chemorezeptor snüfflet individuelli Pünkt ab in enere Stoff \"Wulche\" und nöd s'Total in enere gebene Wulche."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "De Chemorezeptor ermöglicht d'Erkennig vo Substanze us grössere Entfernig. Nach de Platzierig chammer d'Art vode Substanz und d'Farb vode Führigslinie uuswähle."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"Setzt d'Maximumdistanz vo dem Chemorezeptor.\n"
-"Chammer verwendet, zum Biispiel, so dass mer für langsameri Zelle nöd Ressource aazeiget wo denn scho weg sind wemmer aachunnt, idem mer d'Distanz zrugg schruubet.\n"
-"Alternativ chammer d'Distanz vergrössere um sich Sache zeige z'lah wo wiiter ewegg sind, aber die chönnt denn weg sii bevor mer dötte isch."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Chemosynthese"
 
@@ -1455,9 +1434,6 @@ msgstr ""
 "Die Zahle werdet immer so berechnet, als wäri es Nacht - so chammer prüefe, öb d'Zelle uusriichend Spiichermöglichkeite hett,\n"
 "demit sie d'Nacht überstaht. Wemmer d'Bewegigschöschte mit em Böxli uuschlammeret, hett mer s'absolute Minimum,\n"
 "wommer zum überlebbe bruucht, wenn sich die Zelle d'ganzi Nacht über nöd bewegt um Energie z'spaare."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Suech nach Stoff:"
 
 msgid "CONCEPT_ART"
 msgstr "Konzeptart"
@@ -4226,9 +4202,6 @@ msgstr "Sehr gross"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Sehr chlii"
 
-msgid "LINE_COLOUR"
-msgstr "Liniefarbe:"
-
 msgid "LINKS_TITLE"
 msgstr "Links"
 
@@ -4844,9 +4817,6 @@ msgid "MIGRATION_TOOLTIP"
 msgstr ""
 
 msgid "MILLION_ABBREVIATION"
-msgstr ""
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
 msgstr ""
 
 msgid "MINIMUM_VERSION"
@@ -5469,12 +5439,6 @@ msgstr ""
 msgid "MUCILAGE"
 msgstr ""
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr ""
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr ""
-
 msgid "MULTICELLULAR"
 msgstr ""
 
@@ -5690,9 +5654,6 @@ msgstr ""
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Vo Schwefelwasserstoff g'schadet während kei Chemosyntheseprotein vorhande sind"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "Nöd gnueg Schlimstoff um Schlimzyste-Schild z'aktiviere"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr ""
@@ -7063,16 +7024,7 @@ msgstr ""
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr ""
-
 msgid "SEA_FLOOR"
-msgstr ""
-
-msgid "SECRETE_SLIME"
-msgstr ""
-
-msgid "SECRETE_SLIME_TOOLTIP"
 msgstr ""
 
 msgid "SEED_LABEL"
@@ -7326,15 +7278,6 @@ msgstr "Beschts Gebiet:"
 msgid "SLIDESHOW"
 msgstr ""
 
-msgid "SLIME_JET"
-msgstr ""
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr ""
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr ""
-
 msgid "SMALL_IRON_CHUNK"
 msgstr ""
 
@@ -7478,9 +7421,6 @@ msgid "SPECIES_POPULATION"
 msgstr ""
 
 msgid "SPECIES_PRESENT"
-msgstr ""
-
-msgid "SPECIES_TO_FIND"
 msgstr ""
 
 msgid "SPECIES_WITH_POPULATION"
@@ -8088,9 +8028,6 @@ msgstr ""
 msgid "TOGGLE_METRICS"
 msgstr ""
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr ""
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr ""
 
@@ -8236,9 +8173,6 @@ msgid "TUTORIAL_MICROBE_EDITOR_AUTO-EVO_PREDICTION"
 msgstr ""
 
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
-msgstr ""
-
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
 
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
@@ -8549,15 +8483,6 @@ msgstr ""
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Interne Name isch erforderlich"
-
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr ""
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr ""
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr ""
 
 msgid "UPLOAD"
 msgstr ""
@@ -8971,30 +8896,6 @@ msgid "WIKI_CHEMOPLAST_STRATEGY"
 msgstr ""
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr ""
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -9631,9 +9532,6 @@ msgstr ""
 msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr ""
 
-msgid "WIKI_MUCOCYST"
-msgstr ""
-
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr ""
 
@@ -9814,9 +9712,6 @@ msgstr ""
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr ""
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr ""
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr ""
 
@@ -9920,9 +9815,6 @@ msgid "WIKI_PAGE_RUSTICYANIN"
 msgstr ""
 
 msgid "WIKI_PAGE_SIGNALING_AGENT"
-msgstr ""
-
-msgid "WIKI_PAGE_SLIME_JET"
 msgstr ""
 
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -10043,30 +9935,6 @@ msgid "WIKI_SIGNALING_AGENT_STRATEGY"
 msgstr ""
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_UPGRADES"
 msgstr ""
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -10420,6 +10288,36 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr ""
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Chemorezeptor"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Alli Zelle \"gsehnd\" numme dur Chemorezeptore. Uf disi Art erhaltet d'Zelle Informatione über ihri Umgebig. S'Hinzuefüege vo dere Organelle bedüütet, dass d'Chemorezeption wiiter verfiineret wird. Da de Spieler scho im Zellstadium gseh chann, wird das dur e Linie dargstellt, wo über de sichtbari Bildschirmrand usegaht und nahi Verbindige aazeiget. wo de Spieler nonig gseh chann."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "Bestimmt de Beriich, in dem Stoff erkennt werdet. Niedrigi Zahle chönnd fiineri Spure vo Stoff erkenne lah wo aber nöd umbedingt nützlich sind i dem Umfang.\n"
+#~ "Eis Biispiel vo enere Strategie isches, de Suechradius und Erkennigsberich uf en Schwellewert z'setze, so dass die nöchscht beschti Stoffwulche no immer erkennt wird.\n"
+#~ "De Chemorezeptor snüfflet individuelli Pünkt ab in enere Stoff \"Wulche\" und nöd s'Total in enere gebene Wulche."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "De Chemorezeptor ermöglicht d'Erkennig vo Substanze us grössere Entfernig. Nach de Platzierig chammer d'Art vode Substanz und d'Farb vode Führigslinie uuswähle."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "Setzt d'Maximumdistanz vo dem Chemorezeptor.\n"
+#~ "Chammer verwendet, zum Biispiel, so dass mer für langsameri Zelle nöd Ressource aazeiget wo denn scho weg sind wemmer aachunnt, idem mer d'Distanz zrugg schruubet.\n"
+#~ "Alternativ chammer d'Distanz vergrössere um sich Sache zeige z'lah wo wiiter ewegg sind, aber die chönnt denn weg sii bevor mer dötte isch."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Suech nach Stoff:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Liniefarbe:"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "Nöd gnueg Schlimstoff um Schlimzyste-Schild z'aktiviere"
 
 #~ msgid "COMPOUNDS_COLON"
 #~ msgstr "Stoff:"

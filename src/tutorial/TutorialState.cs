@@ -82,8 +82,6 @@ public class TutorialState : ITutorialInput, IArchivable
 
     public StaySmallTutorial StaySmallTutorial { get; private set; } = new();
 
-    public ChemoreceptorPlacementTutorial ChemoreceptorPlacementTutorial { get; private set; } = new();
-
     public NegativeAtpBalanceTutorial NegativeAtpBalanceTutorial { get; private set; } = new();
 
     public AtpBalanceIntroduction AtpBalanceIntroduction { get; private set; } = new();
@@ -212,7 +210,6 @@ public class TutorialState : ITutorialInput, IArchivable
         reader.ReadObjectProperties(instance.EditorTutorialEnd);
         reader.ReadObjectProperties(instance.AutoEvoPrediction);
         reader.ReadObjectProperties(instance.StaySmallTutorial);
-        reader.ReadObjectProperties(instance.ChemoreceptorPlacementTutorial);
         reader.ReadObjectProperties(instance.NegativeAtpBalanceTutorial);
         reader.ReadObjectProperties(instance.AtpBalanceIntroduction);
         reader.ReadObjectProperties(instance.CompoundBalancesTutorial);
@@ -300,7 +297,6 @@ public class TutorialState : ITutorialInput, IArchivable
         writer.WriteObjectProperties(EditorTutorialEnd);
         writer.WriteObjectProperties(AutoEvoPrediction);
         writer.WriteObjectProperties(StaySmallTutorial);
-        writer.WriteObjectProperties(ChemoreceptorPlacementTutorial);
         writer.WriteObjectProperties(NegativeAtpBalanceTutorial);
         writer.WriteObjectProperties(AtpBalanceIntroduction);
         writer.WriteObjectProperties(CompoundBalancesTutorial);
@@ -668,7 +664,6 @@ public class TutorialState : ITutorialInput, IArchivable
             EditorRedoTutorial,
             EditorTutorialEnd,
             StaySmallTutorial,
-            ChemoreceptorPlacementTutorial,
             CompoundBalancesTutorial,
             LeaveColonyTutorial,
             BecomeMulticellularTutorial,

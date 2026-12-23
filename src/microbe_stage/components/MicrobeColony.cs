@@ -281,95 +281,22 @@ public static class MicrobeColonyHelpers
     }
 
     /// <summary>
-    ///   Calculates the total counts of special organelles in a colony
-    /// </summary>
-    public static void CalculateColonySpecialOrganelles(this ref MicrobeColony colony, out int agentVacuoles,
-        out int slimeJets, out int mucocysts)
-    {
-        agentVacuoles = 0;
-        slimeJets = 0;
-        mucocysts = 0;
-
-        // Check the presence of special organelles across colony members
-        foreach (var colonyMember in colony.ColonyMembers)
-        {
-            ref var organelles = ref colonyMember.Get<OrganelleContainer>();
-
-            agentVacuoles += organelles.AgentVacuoleCount;
-            mucocysts += organelles.MucocystCount;
-            slimeJets += organelles.SlimeJets?.Count ?? 0;
-        }
-    }
-
-    /// <summary>
     ///   Returns the information about the presence of special organelles in a colony
     /// </summary>
     public static void GetColonySpecialOrganelles(this ref MicrobeColony colony, out bool hasAgentVacuoles,
-        out bool hasSlimeJets, out bool hasMucocysts, out bool hasSignalingAgents)
+        out bool hasSignalingAgents)
     {
-        colony.CalculateColonySpecialOrganelles(out var agentVacuoles, out var slimeJets, out var mucocysts);
-
-        hasAgentVacuoles = agentVacuoles > 0;
-        hasSlimeJets = slimeJets > 0;
-        hasMucocysts = mucocysts > 0;
+        hasAgentVacuoles = false;
         hasSignalingAgents = false;
 
         foreach (var colonyMember in colony.ColonyMembers)
         {
             ref var organelles = ref colonyMember.Get<OrganelleContainer>();
-
-            if (organelles.HasSignalingAgent)
-            {
-                hasSignalingAgents = true;
+            hasAgentVacuoles |= organelles.AgentVacuoleCount > 0;
+            hasSignalingAgents |= organelles.HasSignalingAgent;
+            if (hasAgentVacuoles && hasSignalingAgents)
                 return;
-            }
         }
-    }
-
-    public static HashSet<(Compound Compound, float Range, float MinAmount, Color Colour)>?
-        CollectUniqueCompoundDetections(this ref MicrobeColony colony)
-    {
-        HashSet<(Compound Compound, float Range, float MinAmount, Color Colour)>? result = null;
-
-        foreach (var colonyMember in colony.ColonyMembers)
-        {
-            ref var organelles = ref colonyMember.Get<OrganelleContainer>();
-
-            if (organelles.ActiveCompoundDetections != null)
-            {
-                result ??= new HashSet<(Compound Compound, float Range, float MinAmount, Color Colour)>();
-
-                foreach (var entry in organelles.ActiveCompoundDetections)
-                {
-                    result.Add(entry);
-                }
-            }
-        }
-
-        return result;
-    }
-
-    public static HashSet<(Species TargetSpecies, float Range, Color Colour)>?
-        CollectUniqueSpeciesDetections(this ref MicrobeColony colony)
-    {
-        HashSet<(Species TargetSpecies, float Range, Color Colour)>? result = null;
-
-        foreach (var colonyMember in colony.ColonyMembers)
-        {
-            ref var organelles = ref colonyMember.Get<OrganelleContainer>();
-
-            if (organelles.ActiveSpeciesDetections != null)
-            {
-                result ??= new HashSet<(Species TargetSpecies, float Range, Color Colour)>();
-
-                foreach (var entry in organelles.ActiveSpeciesDetections)
-                {
-                    result.Add(entry);
-                }
-            }
-        }
-
-        return result;
     }
 
     /// <summary>
@@ -1547,9 +1474,6 @@ public static class MicrobeColonyHelpers
         control.State = colony.ColonyState;
 
         ResetReadyToReproduceStatus(addedEntity);
-
-        // Clear queued slime jet force
-        control.QueuedSlimeSecretionTime = 0;
 
         ReportReproductionStatusOnAddToColony(addedEntity);
 

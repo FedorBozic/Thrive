@@ -335,7 +335,7 @@ public class SulfideSourceTests
         using var spawning = new SpawnSystem(world, world.EntitySystem, (_, _) => false) { Habitats = habitats };
         spawning.PrepareHabitats(null);
         var environment = new DummyMicrobeSpawnEnvironment();
-        using var brain = new MicrobeAISystem(water.Clouds, environment.DaylightInfo, world, environment, spawning,
+        using var brain = new MicrobeAISystem(environment.DaylightInfo, world, environment, spawning,
             world.EntitySystem);
         brain.SetWorld(game);
         brain.OverrideAIRandomSeed(101);

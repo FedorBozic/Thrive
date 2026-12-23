@@ -211,20 +211,6 @@
       "oxytoxy": 0.12
     }
   },
-  "mucilage_synthesis": {
-    "Name": "MUCILAGE_SYNTHESIS",
-    "Inputs": {},
-    "Outputs": {},
-    "Stoichiometry": {
-      "TurnoverAttomolesPerSecond": 0.34285714285714286,
-      "Inputs": {
-        "glucose": 1
-      },
-      "Outputs": {
-        "mucilage": 1
-      }
-    }
-  },
   "chemoSynthesis": {
     "Name": "CHEMO_SYNTHESIS",
     "Inputs": {

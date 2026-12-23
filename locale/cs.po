@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ProtoDevGames <noreply+280@revolutionarygamesstudio.com>\n"
 "Language-Team: Czech <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/cs/>\n"
@@ -988,23 +988,6 @@ msgstr "Chemoplast je struktura dvou membrán obsahující proteiny, které jsou
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Přeměňuje [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] na [thrive:compound type=\"glucose\"][/thrive:compound]. Rychlost je úměrná koncentraci [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "Chemoreceptor"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
-
-#, fuzzy
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr "Minimální množství k detekci:"
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "Chemoreceptor umožňuje detekovat sloučeniny z větší vzdálenosti. Po umístění upravte výběr typu sloučeniny a barvu naváděcí čáry."
-
-#, fuzzy
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Chemosyntéza"
 
@@ -1384,9 +1367,6 @@ msgstr "Balanc sloučenin"
 #, fuzzy
 msgid "COMPOUND_STORAGE_STATS_TOOLTIP"
 msgstr "Balanc sloučenin"
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Sloučenina k nalezení:"
 
 msgid "CONCEPT_ART"
 msgstr "Koncepční umění"
@@ -4191,9 +4171,6 @@ msgstr "Obrovský"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Maličký"
 
-msgid "LINE_COLOUR"
-msgstr "Barva čáry:"
-
 msgid "LINKS_TITLE"
 msgstr "Odkazy"
 
@@ -4966,9 +4943,6 @@ msgstr "Navštivte náš Patreon"
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} M"
 
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "Minimální množství k detekci:"
-
 msgid "MINIMUM_VERSION"
 msgstr "Minimum:"
 
@@ -5660,12 +5634,6 @@ msgstr "{0} MP"
 msgid "MUCILAGE"
 msgstr "Sliz"
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Syntéza slizu"
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Vytvoř obal"
-
 msgid "MULTICELLULAR"
 msgstr "Mnohobuněčný"
 
@@ -5908,9 +5876,6 @@ msgstr "Základní rychlost snížena kvůli toxinu"
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Poškozen sirovodíkem kvůli absenci patřičných chemosyntetizujících proteinů"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "Nedostatek slizu pro aktivaci slizového obalu"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr "Poškozen nadbytečnou radiací"
@@ -7397,18 +7362,8 @@ msgstr "Vyhledat..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr "Vyhledávací rádius:"
-
 msgid "SEA_FLOOR"
 msgstr "Mořské dno"
-
-msgid "SECRETE_SLIME"
-msgstr "Vyměšuj sliz"
-
-#, fuzzy
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Vyměšuj sliz"
 
 msgid "SEED_LABEL"
 msgstr "Seed planety: {0}"
@@ -7669,17 +7624,6 @@ msgstr "Velikost:"
 msgid "SLIDESHOW"
 msgstr "Prezentace"
 
-msgid "SLIME_JET"
-msgstr "Slizová tryska"
-
-#, fuzzy
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
-
-#, fuzzy
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Zvyšuje rychlost otáčení velkých buněk."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Malý kus železa"
 
@@ -7845,10 +7789,6 @@ msgstr "Populace druhů"
 
 msgid "SPECIES_PRESENT"
 msgstr "Přítomné druhy"
-
-#, fuzzy
-msgid "SPECIES_TO_FIND"
-msgstr "Druh:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} s populací: {1}"
@@ -8496,9 +8436,6 @@ msgstr "Přepnout spojování"
 msgid "TOGGLE_METRICS"
 msgstr "Přepnutí displaye metrik"
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Vytvořit slizový obal"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr ""
 
@@ -8700,15 +8637,6 @@ msgstr ""
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
-msgstr ""
-"Toto je editor buněk, kde můžete vyvinout svůj druh utrácením mutačních bodů (MP). Při každé nové generaci vždy začínáte se 100 MP na utracení, takže nemá cenu šetřit!\n"
-"\n"
-"Hex uprostřed obrazovky je vaše buňka, která se skládá z jedné cytoplazmy.\n"
-"\n"
-"Abyste pokračovali, vyberte jednu s částí v levém panelu. Poté ho umístíte vedle hexu kliknutím levého tlačítka myši. Můžete s částmi otáčet pomocí [thrive:input]e_rotate_left[/thrive:input] a [thrive:input]e_rotate_right[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
 "Toto je editor buněk, kde můžete vyvinout svůj druh utrácením mutačních bodů (MP). Při každé nové generaci vždy začínáte se 100 MP na utracení, takže nemá cenu šetřit!\n"
 "\n"
@@ -9224,16 +9152,6 @@ msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síl
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Metabolosomy jsou shluky proteinů zabalené v proteinovém plášti. Mají schopnost změnit [thrive:compound type=\"glucose\"][/thrive:compound] na [thrive:compound type=\"atp\"][/thrive:compound] daleko rychleji než cytoplasma skrze proces nazývaný [b]Buněčné dýchání[/b]. Potřebuje na to ale [thrive:compound type=\"oxygen\"][/thrive:compound] aby fungovalo, a nízký objem [thrive:compound type=\"oxygen\"][/thrive:compound] v prostředí zpomalí schopnost produkovat [thrive:compound type=\"atp\"][/thrive:compound]. Jelikož jsou metabolosomy obaleny cytoplazmou, tato okolní tekutina stále provádí nějakou [b]glykolýzu[/b]."
 
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síly poskytují sílu rotační, která pomáhá buňkám se otáčet."
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "Mukocysta"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Přemění slizovou trysku na mukocystu, která vytvoří ochranný slizový obal okolo buňky. Když je aktivována, tak dočasně buňku chrání před veškerým poškozením."
-
 msgid "UPLOAD"
 msgstr "Nahrát"
 
@@ -9692,37 +9610,6 @@ msgstr "Chemoplast je struktura dvou membrán obsahující proteiny, které jsou
 #, fuzzy
 msgid "WIKI_CHEMOPLAST_UPGRADES"
 msgstr "Chemoplast je struktura dvou membrán obsahující proteiny, které jsou schopné konvertovat [thrive:compound type=\"hydrogensulfide\"][/thrive:compound], plynný [thrive:compound type=\"carbondioxide\"][/thrive:compound] a vodu na [thrive:compound type=\"glucose\"][/thrive:compound], v procesu známém jako [b]chemosyntéza sirovodíku[/b]. Rychlost produkce [thrive:compound type=\"glucose\"][/thrive:compound] je úměrná koncentrace [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "Chemoreceptor"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "Chemoreceptor umožňuje detekovat sloučeniny z větší vzdálenosti. Po umístění upravte výběr typu sloučeniny a barvu naváděcí čáry."
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "Bez požadavků"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
 
 #, fuzzy
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10565,10 +10452,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "Elektrárna buňky. Mitochondie je struktura dvou membrán vyplněná proteiny a enzymy. Jedná se o prokaryotu, která byla asimilována pro využití svým eukaryotickým hostitelem. Je schopná konvertovat [thrive:compound type=\"glucose\"][/thrive:compound] na [thrive:compound type=\"atp\"][/thrive:compound] s daleko vyšší účinností než je možno v cytoplazmě, v procesu známém jako [b]buněčné dýchání[/b]. Potřebuje k tomu ale [thrive:compound type=\"oxygen\"][/thrive:compound], a nizké množství [thrive:compound type=\"oxygen\"][/thrive:compound] v prostředí zpomaluje její schopnost produkovat [thrive:compound type=\"atp\"][/thrive:compound]."
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Umístit organelu"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Mnohobuněčné Období"
 
@@ -10788,10 +10671,6 @@ msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Chemoplasty"
 
 #, fuzzy
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Chemoreceptor"
-
-#, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Chemosyntetizující proteiny"
 
@@ -10923,10 +10802,6 @@ msgstr "Rusticyanin (protein mědi)"
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Signalizující Prvek"
-
-#, fuzzy
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "Slizová tryska"
 
 #, fuzzy
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -11078,34 +10953,6 @@ msgstr "Signalizující Prvek"
 #, fuzzy
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr "Signalizující Prvek"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr "Zvyšuje rychlost otáčení velkých buněk."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr ""
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
@@ -11519,6 +11366,147 @@ msgstr "Přiblížit"
 
 msgid "ZOOM_OUT"
 msgstr "Oddálit"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Chemoreceptor"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr "Minimální množství k detekci:"
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "Chemoreceptor umožňuje detekovat sloučeniny z větší vzdálenosti. Po umístění upravte výběr typu sloučeniny a barvu naváděcí čáry."
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Sloučenina k nalezení:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Barva čáry:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "Minimální množství k detekci:"
+
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Syntéza slizu"
+
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Vytvoř obal"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "Nedostatek slizu pro aktivaci slizového obalu"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "Vyhledávací rádius:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "Vyměšuj sliz"
+
+#, fuzzy
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Vyměšuj sliz"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "Slizová tryska"
+
+#, fuzzy
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
+
+#, fuzzy
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Zvyšuje rychlost otáčení velkých buněk."
+
+#, fuzzy
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Druh:"
+
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Vytvořit slizový obal"
+
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Toto je editor buněk, kde můžete vyvinout svůj druh utrácením mutačních bodů (MP). Při každé nové generaci vždy začínáte se 100 MP na utracení, takže nemá cenu šetřit!\n"
+#~ "\n"
+#~ "Hex uprostřed obrazovky je vaše buňka, která se skládá z jedné cytoplazmy.\n"
+#~ "\n"
+#~ "Abyste pokračovali, vyberte jednu s částí v levém panelu. Poté ho umístíte vedle hexu kliknutím levého tlačítka myši. Můžete s částmi otáčet pomocí [thrive:input]e_rotate_left[/thrive:input] a [thrive:input]e_rotate_right[/thrive:input]."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síly poskytují sílu rotační, která pomáhá buňkám se otáčet."
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "Mukocysta"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Přemění slizovou trysku na mukocystu, která vytvoří ochranný slizový obal okolo buňky. Když je aktivována, tak dočasně buňku chrání před veškerým poškozením."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "Chemoreceptor"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "Chemoreceptor umožňuje detekovat sloučeniny z větší vzdálenosti. Po umístění upravte výběr typu sloučeniny a barvu naváděcí čáry."
+
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "Bez požadavků"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Umístit organelu"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Chemoreceptor"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "Slizová tryska"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr "Zvyšuje rychlost otáčení velkých buněk."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "Vyberte enzym:"

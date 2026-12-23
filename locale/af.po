@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2025-05-25 15:00+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -944,21 +944,6 @@ msgstr ""
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
-msgid "CHEMORECEPTOR"
-msgstr ""
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr ""
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr ""
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "3D redakteurder"
@@ -1330,9 +1315,6 @@ msgstr ""
 #, fuzzy
 msgid "COMPOUND_STORAGE_STATS_TOOLTIP"
 msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
-
-msgid "COMPOUND_TO_FIND"
-msgstr ""
 
 msgid "CONCEPT_ART"
 msgstr ""
@@ -3814,9 +3796,6 @@ msgstr ""
 msgid "LIMIT_VERY_SMALL"
 msgstr ""
 
-msgid "LINE_COLOUR"
-msgstr ""
-
 msgid "LINKS_TITLE"
 msgstr ""
 
@@ -4429,9 +4408,6 @@ msgid "MIGRATION_TOOLTIP"
 msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
 msgid "MILLION_ABBREVIATION"
-msgstr ""
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
 msgstr ""
 
 msgid "MINIMUM_VERSION"
@@ -5052,13 +5028,6 @@ msgstr ""
 msgid "MUCILAGE"
 msgstr ""
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr ""
-
-#, fuzzy
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
-
 msgid "MULTICELLULAR"
 msgstr ""
 
@@ -5273,9 +5242,6 @@ msgid "NOTICE_HIT_BY_BASE_MOVEMENT_TOXIN"
 msgstr ""
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
-msgstr ""
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
 msgstr ""
 
 msgid "NOTICE_RADIATION_DAMAGE"
@@ -6632,16 +6598,7 @@ msgstr ""
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr ""
-
 msgid "SEA_FLOOR"
-msgstr ""
-
-msgid "SECRETE_SLIME"
-msgstr ""
-
-msgid "SECRETE_SLIME_TOOLTIP"
 msgstr ""
 
 msgid "SEED_LABEL"
@@ -6881,15 +6838,6 @@ msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tie
 msgid "SLIDESHOW"
 msgstr ""
 
-msgid "SLIME_JET"
-msgstr ""
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr ""
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr ""
-
 msgid "SMALL_IRON_CHUNK"
 msgstr ""
 
@@ -7030,9 +6978,6 @@ msgid "SPECIES_POPULATION"
 msgstr ""
 
 msgid "SPECIES_PRESENT"
-msgstr ""
-
-msgid "SPECIES_TO_FIND"
 msgstr ""
 
 msgid "SPECIES_WITH_POPULATION"
@@ -7633,9 +7578,6 @@ msgstr ""
 msgid "TOGGLE_METRICS"
 msgstr ""
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr ""
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr ""
 
@@ -7785,9 +7727,6 @@ msgid "TUTORIAL_MICROBE_EDITOR_AUTO-EVO_PREDICTION"
 msgstr ""
 
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
-msgstr ""
-
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
 
 #, fuzzy
@@ -8110,15 +8049,6 @@ msgstr ""
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "3D redakteurder"
-
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr ""
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr ""
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr ""
 
 msgid "UPLOAD"
 msgstr ""
@@ -8541,30 +8471,6 @@ msgid "WIKI_CHEMOPLAST_STRATEGY"
 msgstr ""
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr ""
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -9300,10 +9206,6 @@ msgstr ""
 msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr ""
 
-#, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "3D redakteurder"
-
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr ""
 
@@ -9489,9 +9391,6 @@ msgstr ""
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr ""
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr ""
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr ""
 
@@ -9605,9 +9504,6 @@ msgid "WIKI_PAGE_RUSTICYANIN"
 msgstr ""
 
 msgid "WIKI_PAGE_SIGNALING_AGENT"
-msgstr ""
-
-msgid "WIKI_PAGE_SLIME_JET"
 msgstr ""
 
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -9731,31 +9627,6 @@ msgid "WIKI_SIGNALING_AGENT_STRATEGY"
 msgstr ""
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "3D redakteurder"
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_UPGRADES"
 msgstr ""
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -10104,6 +9975,18 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr ""
+
+#, fuzzy
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "3D redakteurder"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "3D redakteurder"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

@@ -1137,10 +1137,7 @@ public static class SpawnHelpers
         recorder.Set<ManualPhysicsControl>(entity);
 
         // Other cell features
-        recorder.Set(entity, new MicrobeStatus
-        {
-            TimeUntilChemoreceptionUpdate = Constants.CHEMORECEPTOR_SEARCH_UPDATE_INTERVAL,
-        });
+        recorder.Set<MicrobeStatus>(entity);
 
         recorder.Set(entity, new Health(HealthHelpers.CalculateMicrobeHealth(usedCellDefinition.MembraneType,
             usedCellDefinition.MembraneRigidity, ref environmentalEffects)));

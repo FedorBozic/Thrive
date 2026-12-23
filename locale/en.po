@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -1004,27 +1004,6 @@ msgstr "The chemoplast is a double membrane structure containing proteins able t
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Turns [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] into [thrive:compound type=\"glucose\"][/thrive:compound]. Rate scales with concentration of [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "Chemoreceptor"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Cells \"see\" through chemoreception. That is how cells acquire information about their surroundings. Adding this organelle represents evolving more fine tuned chemoreception. As the player is given vision even in the cell stage this is represented by a line pointing outside the visible screen area showing nearby compounds or clades that the player couldn't see yet."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"Sets the compound detection threshold. Low values can point to very faint traces of compounds which may not have any useful amount of that compound.\n"
-"One example strategy is to increase the search radius and minimum amount so that the closest usefully-dense cloud is detected.\n"
-"The chemoreceptor smells individual points in a compound \"cloud.\" and not the total in a single cloud."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "The chemoreceptor allows detecting specific compounds and cells from farther away. Modify once placed to select the compound type or clade and guidance line colour."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"Sets the maximum distance this chemoreceptor looks within for things to point at.\n"
-"Can be used, for example, for slow cells to not point to resources that are likely to be gone by the time the cell gets there by lowering the distance.\n"
-"Alternatively increasing the distance can point to much farther away things, but they may be hard to reach before they are gone."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Chemosynthesis"
 
@@ -1400,9 +1379,6 @@ msgstr ""
 "These numbers are always calculated as if it was night and can be used to check if the cell has enough storage\n"
 "in order to survive the entire night. Turning off movement cost with the checkbox gives minimum numbers to survive\n"
 "with when staying still the entire night to conserve energy."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Compound to Find:"
 
 msgid "CONCEPT_ART"
 msgstr "Concept Art"
@@ -4068,9 +4044,6 @@ msgstr "Very large"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Very small"
 
-msgid "LINE_COLOUR"
-msgstr "Line Colour:"
-
 msgid "LINKS_TITLE"
 msgstr "Links"
 
@@ -4574,7 +4547,7 @@ msgid "MICROBE_LOADING_TIP_7"
 msgstr "Biomes are more than just different backgrounds - the compounds and floating chunks in different biomes spawn at different rates."
 
 msgid "MICROBE_LOADING_TIP_8"
-msgstr "Place flagella or slime jets symmetrically at the back of your cell. Otherwise, you'll be wasting energy."
+msgstr "Changing the arrangement of your flagella affects thrust, steering and ATP use."
 
 msgid "MICROBE_LOADING_TIP_9"
 msgstr "It matters where you place parts. The shape of your cell impacts your movement and turning speed."
@@ -4743,9 +4716,6 @@ msgstr "Migrate your lineage between patches without moving to a different patch
 
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} M"
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "Minimum Amount to Detect:"
 
 msgid "MINIMUM_VERSION"
 msgstr "Minimum:"
@@ -5383,12 +5353,6 @@ msgstr "{0} MP"
 msgid "MUCILAGE"
 msgstr "Mucilage"
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Mucilage Synthesis"
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Create a shield"
-
 msgid "MULTICELLULAR"
 msgstr "Multicellular"
 
@@ -5613,9 +5577,6 @@ msgstr "Base movement speed decreased due to toxin"
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Damaged by hydrogen sulfide while having no Chemosynthesizing Proteins"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "Not enough mucilage to activate mucocyst shield"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr "Damaged by excess radiation"
@@ -6991,17 +6952,8 @@ msgstr "Search..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr "Search..."
 
-msgid "SEARCH_RADIUS"
-msgstr "Search Radius:"
-
 msgid "SEA_FLOOR"
 msgstr "Sea Floor"
-
-msgid "SECRETE_SLIME"
-msgstr "Secrete mucilage"
-
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Secrete mucilage for a speed boost and slowing down cells stuck in slime"
 
 msgid "SEED_LABEL"
 msgstr "Planet seed: {0}"
@@ -7233,15 +7185,6 @@ msgstr "Size penalty:"
 msgid "SLIDESHOW"
 msgstr "Slideshow"
 
-msgid "SLIME_JET"
-msgstr "Slime Jet"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "Many organisms produce polysaccharide slime-like substances, and mucilage is one such polysaccharide. While plenty of species use slime for locomotion, certain types of bacteria eject these substances at high pressure in their wake. These slime jets act like rocket engines, pushing cells forward with incredible speed. Slime is also used for impeding predators, trapping them in a substance only jet-wielding organisms can navigate."
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Turns [thrive:compound type=\"glucose\"][/thrive:compound] into [thrive:compound type=\"mucilage\"][/thrive:compound]. Press [thrive:input]g_secrete_slime[/thrive:input] to release stored [thrive:compound type=\"mucilage\"][/thrive:compound], boosting this cell's speed and slowing predators."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Small Iron Chunk"
 
@@ -7386,9 +7329,6 @@ msgstr "Density by lineage"
 
 msgid "SPECIES_PRESENT"
 msgstr "Clades and Species"
-
-msgid "SPECIES_TO_FIND"
-msgstr "Target lineage:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} at {1}"
@@ -8014,9 +7954,6 @@ msgstr "Toggle Inventory"
 msgid "TOGGLE_METRICS"
 msgstr "Toggle Metrics display"
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Toggle mucocyst shield"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "Toggle navigation tree"
 
@@ -8197,14 +8134,6 @@ msgstr ""
 "\n"
 "Check [b]Biochemistry[/b] for systems you can acquire from other clades in this patch. If your clade discovers a new system, use [b]Develop[/b] this turn or another clade will get it."
 
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"You can add a [b]chemoreceptor[/b] organelle to your cell.\n"
-"\n"
-"Chemoreceptors help cells in your clade sense their surroundings.\n"
-"\n"
-"Placing one will allow you to detect compounds like [thrive:compound type=\"glucose\"][/thrive:compound] and will guide you to them. It can also be used to detect cells of other clades."
-
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
 "This is the compound balance display. It shows total compound-use and production of all cell processes.\n"
@@ -8237,11 +8166,11 @@ msgstr ""
 
 msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
-"[b]Flagella[/b] push your microbe in the direction opposite to where they are placed.\n"
+"[b]Flagella[/b] use [thrive:compound type=\"atp\"][/thrive:compound] to propel your cell.\n"
 "\n"
-"Bacteria automatically add flagella and [b]slime jets[/b] at the rear. In the grid editor, place them opposite the forward arrow.\n"
+"Bacteria start with a single flagellum at the rear. Modify the system to change the arrangement and length of the flagella.\n"
 "\n"
-"Flagella are very [thrive:compound type=\"atp\"][/thrive:compound]-intensive organelles, and as such are not very good for small cells.\n"
+"Check the energy balance to see whether your cell can afford the extra movement cost.\n"
 "\n"
 "Another way to slightly increase [b]movement speed[/b] [thrive:icon]MovementIcon[/thrive:icon] is by making your membrane more fluid in the [u]membrane tab[/u]."
 
@@ -8420,7 +8349,7 @@ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 "A member of your clade has died. This will affect your population as an external effect once you reach the editor.\n"
 "\n"
-"You can edit the behaviour of your clade in the editor to tweak the AI behaviour. Or make helpful edits, like adding the chemoreceptor, that make the gameplay easier."
+"You can adjust how other members of your clade forage, flee and hunt in the behaviour tab of the editor."
 
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
 msgstr ""
@@ -8693,15 +8622,6 @@ msgstr "Requires one of these body forms — {0}."
 
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Inherit a neighbouring option first — {0}."
-
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Requires a species with a living population."
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "Mucocyst"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Turns the slime jet into a mucocyst, which creates a protective sheath of slime around the cell. When activated, it gives temporary immunity to all damage sources."
 
 msgid "UPLOAD"
 msgstr "Upload"
@@ -9187,41 +9107,6 @@ msgstr ""
 msgid "WIKI_CHEMOPLAST_UPGRADES"
 msgstr "No upgrades."
 
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-"For each [b]Chemoreceptor[/b] attached to the player cell:\n"
-"\n"
-"[ul]If set to detect a specific compound, the player sees a visual indicator pointing to the nearest cloud of that compound. The cloud must be within the search radius and have greater density than the minimum density.\n"
-"If set to detect a specific clade, the player sees a visual indicator pointing to the nearest cell of that clade. The cell must be within the search radius.[/ul]\n"
-"\n"
-"Non-player cells meanwhile are more likely to move towards the compounds and/or clades specified for their [b]Chemoreceptors[/b]."
-
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "External [color=#3796e1][url=thriveopedia:OrganellesRoot]organelle[/url][/color] representing a cell's ability to detect compounds in the environment. [b]Chemoreceptors[/b] can be customised to detect a specific compound, or even cells of a specific clade."
-
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "Modify the [b]Chemoreceptor[/b] to select the compound to search for, or alternatively the clade to detect. Set the search radius, line color, and if searching for compounds, the minimum compound density to detect."
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "No processes."
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "No requirements"
-
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "[color=#3796e1][url=https://en.wikipedia.org/wiki/Chemoreceptor]Chemoreceptors[/url][/color] are a class of sensory structures located on cell surfaces, usually consisting of either long helical proteins in the case of prokaryotes, or more complex cilia in the case of eukaryotes. Broadly speaking, they serve to alert the cell to the presence of chemical compounds in their environment and allow the cell to navigate toward or away from them as needed."
-
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr ""
-"[b]Chemoreceptors[/b] are valuable in the early game as a method for finding [thrive:compound type=\"glucose\"][/thrive:compound]. Later in the game, they may be most useful for finding [thrive:compound type=\"phosphates\"]Phosphate[/thrive:compound] as that's the only compound cells can't produce by themselves.\n"
-"\n"
-"We recommend setting search radius to maximum and setting minimum density somewhere in the middle of its range. That way, the clouds you find will be more substantial and thus worth the energy investment to gather them.\n"
-"\n"
-"Be aware of [b]Chemoreceptors[/b] in other cells, both of your own clade and other clades. Non-player cells with [b]Chemoreceptors[/b] seek out their target compound, and too many in the environment can lead to sudden droughts of that compound. If your own clade develops [b]Chemoreceptors[/b] and explodes in population, You may have to balance search convenience against decimation of a compound in the environment."
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-msgstr "No upgrades."
-
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
 msgstr "No special effects."
 
@@ -9386,8 +9271,7 @@ msgstr ""
 "\n"
 "These Compounds are created in special [color=#3796e1][url=thriveopedia:OrganellesRoot]organelles[/url][/color] and have special uses.\n"
 "\n"
-"[ul][thrive:compound type=\"oxytoxy\"][/thrive:compound]\n"
-"[thrive:compound type=\"mucilage\"][/thrive:compound][/ul]\n"
+"[ul][thrive:compound type=\"oxytoxy\"][/thrive:compound][/ul]\n"
 "\n"
 "[b][u]ATP[/u][/b]\n"
 "\n"
@@ -9954,10 +9838,6 @@ msgstr ""
 "\n"
 "[color=#3796e1][url=thriveopedia:pilus]Pili[/url][/color] can be used to stab the other cells or to defend against them.\n"
 "\n"
-"[color=#3796e1][url=thriveopedia:chemoreceptor]Chemoreceptors[/url][/color] allow detecting compounds and cells from further away.\n"
-"\n"
-"[color=#3796e1][url=thriveopedia:slimeJet]Slime Jets[/url][/color] give a short boost of speed in one direction.\n"
-"\n"
 "[color=#3796e1][url=thriveopedia:cilia]Cilia[/url][/color] increase turning speed of cells, and can be upgraded to pull things towards you.\n"
 "\n"
 "[b][u]Membrane Bound Organelles[/u][/b]\n"
@@ -10032,7 +9912,7 @@ msgstr ""
 "\n"
 "Biomes are more than just different backgrounds - the compounds and floating chunks in different biomes spawn at different rates.\n"
 "\n"
-"Place flagella or slime jets symmetrically at the back of your cell. Otherwise, you'll be wasting energy.\n"
+"Changing the arrangement of your flagella affects thrust, steering and ATP use.\n"
 "\n"
 "It matters where you place parts. The shape of your cell impacts your movement and turning speed."
 
@@ -10734,9 +10614,6 @@ msgstr ""
 msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "No upgrades."
 
-msgid "WIKI_MUCOCYST"
-msgstr "Mucocyst"
-
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Perception concept Editor concept"
 
@@ -11015,9 +10892,6 @@ msgstr "Bioluminescent Vacuole"
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Chemoplast"
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Chemoreceptor"
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Chemosynthesizing Proteins"
 
@@ -11122,9 +10996,6 @@ msgstr "Rusticyanin"
 
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Signaling Agent"
-
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "Slime Jet"
 
 msgid "WIKI_PAGE_SOCIETY_STAGE"
 msgstr "Society Stage"
@@ -11316,47 +11187,6 @@ msgstr ""
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr "No upgrades."
-
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr ""
-"Enables a cell to expel [thrive:compound type=\"mucilage\"][/thrive:compound] to propel itself. Expelling [thrive:compound type=\"mucilage\"][/thrive:compound] provides a large amount of speed for a short time. The burst can be sustained for longer depending on the amount of available [thrive:compound type=\"mucilage\"][/thrive:compound].\n"
-"\n"
-"Any cell without [b]Slime Jets[/b] which enters the resulting patch of [thrive:compound type=\"mucilage\"][/thrive:compound] will be slowed down.\n"
-"\n"
-"Increases [thrive:compound type=\"sunlight\"]UV Resistance[/thrive:compound] by 6%."
-
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr ""
-"Synthesises a viscous polymer called [thrive:compound type=\"mucilage\"][/thrive:compound] from [thrive:compound type=\"glucose\"][/thrive:compound]. Allows the cell to expel [thrive:compound type=\"mucilage\"][/thrive:compound] to propel itself whilst slowing down creatures that enter the expelled substance.\n"
-"\n"
-"In contrast to the [b][color=#3796e1][url=thriveopedia:flagellum]Flagellum[/url][/color][/b], it provides a quick boost of speed helpful for avoiding predators or catching up to prey."
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "No modifications."
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-"[b]Mucilage Synthesis[/b]: [thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
-"\n"
-"Creates [thrive:compound type=\"mucilage\"][/thrive:compound] to be expelled for propulsion."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr "No requirements."
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr "Bacteria and other microbes may produce jets of polysaccharide \"slime\" as one of several forms of [color=#3796e1][url=https://en.wikipedia.org/wiki/Gliding_motility]gliding motility[/url][/color], pushing the cell in the opposite direction of the jet and leaving a trail of [b]Mucilage[/b] behind."
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-"The ability to gain a momentary speed boost proves useful when trying to catch up to prey or when running from predators, even more so since the expelled [thrive:compound type=\"mucilage\"][/thrive:compound] can slow down incoming predators. Both total thrust and [thrive:compound type=\"mucilage\"][/thrive:compound] storage, hence also maximum duration of expulsion, are proportional to the number of [b]Slime Jets[/b] on a cell.\n"
-"\n"
-"It is also important to note that the organelle uses [thrive:compound type=\"glucose\"][/thrive:compound] and not [thrive:compound type=\"atp\"][/thrive:compound], so be sure to check your cell's compound balance when adding this organelle."
-
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr ""
-"[b]Mucocyst[/b]\n"
-"\n"
-"For [b]40[/b] mutation points, modify [b]Slime Jets[/b] once placed to transform them into [b]Mucocysts[/b]. When activated, they create a protective sheath of slime around the cell, which gives temporary immunity to all damage sources."
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
 msgstr "Development has not started on this stage. Theory and gameplay discussions haven't happened much in recent years for this stage. Discussions will need to resume once we have actually reached the Society Stage in official development."
@@ -11847,6 +11677,171 @@ msgstr "Zoom in"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom out"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Chemoreceptor"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Cells \"see\" through chemoreception. That is how cells acquire information about their surroundings. Adding this organelle represents evolving more fine tuned chemoreception. As the player is given vision even in the cell stage this is represented by a line pointing outside the visible screen area showing nearby compounds or clades that the player couldn't see yet."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "Sets the compound detection threshold. Low values can point to very faint traces of compounds which may not have any useful amount of that compound.\n"
+#~ "One example strategy is to increase the search radius and minimum amount so that the closest usefully-dense cloud is detected.\n"
+#~ "The chemoreceptor smells individual points in a compound \"cloud.\" and not the total in a single cloud."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "The chemoreceptor allows detecting specific compounds and cells from farther away. Modify once placed to select the compound type or clade and guidance line colour."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "Sets the maximum distance this chemoreceptor looks within for things to point at.\n"
+#~ "Can be used, for example, for slow cells to not point to resources that are likely to be gone by the time the cell gets there by lowering the distance.\n"
+#~ "Alternatively increasing the distance can point to much farther away things, but they may be hard to reach before they are gone."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Compound to Find:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Line Colour:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "Minimum Amount to Detect:"
+
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Mucilage Synthesis"
+
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Create a shield"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "Not enough mucilage to activate mucocyst shield"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "Search Radius:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "Secrete mucilage"
+
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Secrete mucilage for a speed boost and slowing down cells stuck in slime"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "Slime Jet"
+
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "Many organisms produce polysaccharide slime-like substances, and mucilage is one such polysaccharide. While plenty of species use slime for locomotion, certain types of bacteria eject these substances at high pressure in their wake. These slime jets act like rocket engines, pushing cells forward with incredible speed. Slime is also used for impeding predators, trapping them in a substance only jet-wielding organisms can navigate."
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Turns [thrive:compound type=\"glucose\"][/thrive:compound] into [thrive:compound type=\"mucilage\"][/thrive:compound]. Press [thrive:input]g_secrete_slime[/thrive:input] to release stored [thrive:compound type=\"mucilage\"][/thrive:compound], boosting this cell's speed and slowing predators."
+
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Target lineage:"
+
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Toggle mucocyst shield"
+
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "You can add a [b]chemoreceptor[/b] organelle to your cell.\n"
+#~ "\n"
+#~ "Chemoreceptors help cells in your clade sense their surroundings.\n"
+#~ "\n"
+#~ "Placing one will allow you to detect compounds like [thrive:compound type=\"glucose\"][/thrive:compound] and will guide you to them. It can also be used to detect cells of other clades."
+
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Requires a species with a living population."
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "Mucocyst"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Turns the slime jet into a mucocyst, which creates a protective sheath of slime around the cell. When activated, it gives temporary immunity to all damage sources."
+
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr ""
+#~ "For each [b]Chemoreceptor[/b] attached to the player cell:\n"
+#~ "\n"
+#~ "[ul]If set to detect a specific compound, the player sees a visual indicator pointing to the nearest cloud of that compound. The cloud must be within the search radius and have greater density than the minimum density.\n"
+#~ "If set to detect a specific clade, the player sees a visual indicator pointing to the nearest cell of that clade. The cell must be within the search radius.[/ul]\n"
+#~ "\n"
+#~ "Non-player cells meanwhile are more likely to move towards the compounds and/or clades specified for their [b]Chemoreceptors[/b]."
+
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "External [color=#3796e1][url=thriveopedia:OrganellesRoot]organelle[/url][/color] representing a cell's ability to detect compounds in the environment. [b]Chemoreceptors[/b] can be customised to detect a specific compound, or even cells of a specific clade."
+
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "Modify the [b]Chemoreceptor[/b] to select the compound to search for, or alternatively the clade to detect. Set the search radius, line color, and if searching for compounds, the minimum compound density to detect."
+
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "No processes."
+
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "No requirements"
+
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "[color=#3796e1][url=https://en.wikipedia.org/wiki/Chemoreceptor]Chemoreceptors[/url][/color] are a class of sensory structures located on cell surfaces, usually consisting of either long helical proteins in the case of prokaryotes, or more complex cilia in the case of eukaryotes. Broadly speaking, they serve to alert the cell to the presence of chemical compounds in their environment and allow the cell to navigate toward or away from them as needed."
+
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr ""
+#~ "[b]Chemoreceptors[/b] are valuable in the early game as a method for finding [thrive:compound type=\"glucose\"][/thrive:compound]. Later in the game, they may be most useful for finding [thrive:compound type=\"phosphates\"]Phosphate[/thrive:compound] as that's the only compound cells can't produce by themselves.\n"
+#~ "\n"
+#~ "We recommend setting search radius to maximum and setting minimum density somewhere in the middle of its range. That way, the clouds you find will be more substantial and thus worth the energy investment to gather them.\n"
+#~ "\n"
+#~ "Be aware of [b]Chemoreceptors[/b] in other cells, both of your own clade and other clades. Non-player cells with [b]Chemoreceptors[/b] seek out their target compound, and too many in the environment can lead to sudden droughts of that compound. If your own clade develops [b]Chemoreceptors[/b] and explodes in population, You may have to balance search convenience against decimation of a compound in the environment."
+
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "No upgrades."
+
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Mucocyst"
+
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Chemoreceptor"
+
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "Slime Jet"
+
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr ""
+#~ "Enables a cell to expel [thrive:compound type=\"mucilage\"][/thrive:compound] to propel itself. Expelling [thrive:compound type=\"mucilage\"][/thrive:compound] provides a large amount of speed for a short time. The burst can be sustained for longer depending on the amount of available [thrive:compound type=\"mucilage\"][/thrive:compound].\n"
+#~ "\n"
+#~ "Any cell without [b]Slime Jets[/b] which enters the resulting patch of [thrive:compound type=\"mucilage\"][/thrive:compound] will be slowed down.\n"
+#~ "\n"
+#~ "Increases [thrive:compound type=\"sunlight\"]UV Resistance[/thrive:compound] by 6%."
+
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr ""
+#~ "Synthesises a viscous polymer called [thrive:compound type=\"mucilage\"][/thrive:compound] from [thrive:compound type=\"glucose\"][/thrive:compound]. Allows the cell to expel [thrive:compound type=\"mucilage\"][/thrive:compound] to propel itself whilst slowing down creatures that enter the expelled substance.\n"
+#~ "\n"
+#~ "In contrast to the [b][color=#3796e1][url=thriveopedia:flagellum]Flagellum[/url][/color][/b], it provides a quick boost of speed helpful for avoiding predators or catching up to prey."
+
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "No modifications."
+
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr ""
+#~ "[b]Mucilage Synthesis[/b]: [thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
+#~ "\n"
+#~ "Creates [thrive:compound type=\"mucilage\"][/thrive:compound] to be expelled for propulsion."
+
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr "No requirements."
+
+#~ msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Bacteria and other microbes may produce jets of polysaccharide \"slime\" as one of several forms of [color=#3796e1][url=https://en.wikipedia.org/wiki/Gliding_motility]gliding motility[/url][/color], pushing the cell in the opposite direction of the jet and leaving a trail of [b]Mucilage[/b] behind."
+
+#~ msgid "WIKI_SLIME_JET_STRATEGY"
+#~ msgstr ""
+#~ "The ability to gain a momentary speed boost proves useful when trying to catch up to prey or when running from predators, even more so since the expelled [thrive:compound type=\"mucilage\"][/thrive:compound] can slow down incoming predators. Both total thrust and [thrive:compound type=\"mucilage\"][/thrive:compound] storage, hence also maximum duration of expulsion, are proportional to the number of [b]Slime Jets[/b] on a cell.\n"
+#~ "\n"
+#~ "It is also important to note that the organelle uses [thrive:compound type=\"glucose\"][/thrive:compound] and not [thrive:compound type=\"atp\"][/thrive:compound], so be sure to check your cell's compound balance when adding this organelle."
+
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr ""
+#~ "[b]Mucocyst[/b]\n"
+#~ "\n"
+#~ "For [b]40[/b] mutation points, modify [b]Slime Jets[/b] once placed to transform them into [b]Mucocysts[/b]. When activated, they create a protective sheath of slime around the cell, which gives temporary immunity to all damage sources."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "Select Enzyme:"

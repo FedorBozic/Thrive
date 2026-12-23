@@ -1,7 +1,6 @@
 ﻿namespace Systems;
 
 using System;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using Arch.Core;
 using Arch.Core.Extensions;
@@ -11,14 +10,8 @@ using Godot;
 using World = Arch.Core.World;
 
 /// <summary>
-///   Handles microbes emitting agents (toxins) or slime
+///   Handles microbes emitting toxins and siderophores
 /// </summary>
-/// <remarks>
-///   <para>
-///     This technically writes to the <see cref="OrganelleContainer"/> but only to the Slime Jets' active property
-///     and nothing else, so this shouldn't conflict with other things.
-///   </para>
-/// </remarks>
 [ReadsComponent(typeof(CellProperties))]
 [ReadsComponent(typeof(WorldPosition))]
 [ReadsComponent(typeof(Engulfable))]
@@ -26,22 +19,19 @@ using World = Arch.Core.World;
 [ReadsComponent(typeof(MulticellularSpeciesMember))]
 [ReadsComponent(typeof(PlayerMarker))]
 [ReadsComponent(typeof(Health))]
-[WritesToComponent(typeof(OrganelleContainer))]
+[ReadsComponent(typeof(OrganelleContainer))]
 [RunsBefore(typeof(MicrobeMovementSystem))]
 [RunsAfter(typeof(ProcessSystem))]
 [RuntimeCost(1)]
 public partial class MicrobeEmissionSystem : BaseSystem<World, float>
 {
     private readonly IWorldSimulation worldSimulation;
-    private readonly CompoundCloudSystem clouds;
 
     private int playerToxinsEmitted;
 
-    public MicrobeEmissionSystem(IWorldSimulation worldSimulation, CompoundCloudSystem cloudSystem, World world) :
-        base(world)
+    public MicrobeEmissionSystem(IWorldSimulation worldSimulation, World world) : base(world)
     {
         this.worldSimulation = worldSimulation;
-        clouds = cloudSystem;
     }
 
     public static float ToxinAmountMultiplierFromToxicity(float toxicity, ToxinType type)
@@ -117,7 +107,6 @@ public partial class MicrobeEmissionSystem : BaseSystem<World, float>
         ref Health health, in Entity entity)
     {
         DecreaseTimeCountdownValue(ref control.AgentEmissionCooldown, delta);
-        DecreaseTimeCountdownValue(ref control.SlimeSecretionCooldown, delta);
 
         var compounds = compoundStorage.Compounds;
 
@@ -142,10 +131,6 @@ public partial class MicrobeEmissionSystem : BaseSystem<World, float>
                 control.QueuedSiderophoreToEmit = false;
             }
         }
-
-        // This method itself checks for the preconditions on emitting slime
-        HandleSlimeSecretion(entity, ref control, ref organelles, ref cellProperties, ref soundEffectPlayer,
-            ref position, ref health, compounds, engulfed, specializationFactor.TotalSpecializationBonus, delta);
     }
 
     /// <summary>
@@ -327,70 +312,6 @@ public partial class MicrobeEmissionSystem : BaseSystem<World, float>
         }
 
         return Constants.MAXIMUM_AGENT_EMISSION_AMOUNT;
-    }
-
-    private void HandleSlimeSecretion(in Entity entity, ref MicrobeControl control,
-        ref OrganelleContainer organelles, ref CellProperties cellProperties,
-        ref SoundEffectPlayer soundEffectPlayer, ref WorldPosition worldPosition, ref Health health,
-        CompoundBag compounds, bool engulfed, float specializationBonus, float delta)
-    {
-        // Ignore if we have no slime jets
-        if (organelles.SlimeJets == null)
-            return;
-
-        int jetCount = organelles.SlimeJets.Count;
-
-        if (jetCount < 1)
-            return;
-
-        // Start a cooldown timer if we're out of mucilage to prevent visible trails or puffs when empty.
-        // Scaling by slime jet count ensures we aren't producing mucilage fast enough to beat this check.
-        if (compounds.GetCompoundAmount(Compound.Mucilage) < Constants.MUCILAGE_MIN_TO_VENT * jetCount)
-            control.SlimeSecretionCooldown = Constants.MUCILAGE_COOLDOWN_TIMER;
-
-        // Don't emit slime when engulfed
-        if (engulfed)
-            control.QueuedSlimeSecretionTime = 0;
-
-        // If we've been told to secrete slime and can do it, proceed
-        if (control.QueuedSlimeSecretionTime > 0 && control.SlimeSecretionCooldown <= 0 && !health.Dead)
-        {
-            // Play a sound only if we've just started, i.e. only if no jets are already active
-            if (organelles.SlimeJets.All(c => !c.Active))
-                soundEffectPlayer.PlaySoundEffect("res://assets/sounds/soundeffects/microbe-slime-jet.ogg");
-
-            // Activate all jets, which will constantly secrete slime until we turn them off
-            foreach (var jet in organelles.SlimeJets)
-            {
-                // Secrete the slime
-                float slimeToSecrete = Math.Min(Constants.COMPOUNDS_TO_VENT_PER_SECOND * specializationBonus * delta,
-                    compounds.GetCompoundAmount(Compound.Mucilage));
-
-                var direction = jet.GetDirection();
-
-                // Eject mucilage at the maximum rate in the opposite direction to this organelle's rotation
-                slimeToSecrete = cellProperties.EjectCompound(ref worldPosition, compounds, clouds, Compound.Mucilage,
-                    slimeToSecrete, -direction, 2);
-
-                // If we couldn't emit (due to no membrane yet), then skip for now
-                if (slimeToSecrete <= 0)
-                    continue;
-
-                // Make sure this is animating
-                jet.Active = true;
-
-                // Queue movement force to be used by the movement system based on the amount of slime ejected
-                jet.AddQueuedForce(entity, slimeToSecrete, delta);
-            }
-        }
-        else
-        {
-            // Deactivate the jets if we aren't supposed to secrete slime
-            foreach (var jet in organelles.SlimeJets)
-                jet.Active = false;
-        }
-
-        DecreaseTimeCountdownValue(ref control.QueuedSlimeSecretionTime, delta);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

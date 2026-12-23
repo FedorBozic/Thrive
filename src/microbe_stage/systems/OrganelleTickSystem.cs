@@ -84,10 +84,6 @@ public partial class OrganelleTickSystem : BaseSystem<World, float>
         if (organelleContainer.Organelles == null)
             return;
 
-        // Clear state that needs to be rebuilt each frame
-        organelleContainer.ActiveCompoundDetections?.Clear();
-        organelleContainer.ActiveSpeciesDetections?.Clear();
-
         var organelles = organelleContainer.Organelles.Organelles;
         int organelleCount = organelles.Count;
 

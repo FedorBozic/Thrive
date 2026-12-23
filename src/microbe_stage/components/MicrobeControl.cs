@@ -1,6 +1,5 @@
 ﻿namespace Components;
 
-using System;
 using Arch.Core;
 using Arch.Core.Extensions;
 using Godot;
@@ -36,17 +35,6 @@ public struct MicrobeControl : IArchivableComponent
     public bool QueuedSiderophoreToEmit;
 
     /// <summary>
-    ///   This is here as this is very closely related to <see cref="QueuedSlimeSecretionTime"/>
-    /// </summary>
-    public float SlimeSecretionCooldown;
-
-    /// <summary>
-    ///   How long this microbe wants to emit slime (this is done so that AI which doesn't run each frame can still
-    ///   sufficiently control the emission of slime)
-    /// </summary>
-    public float QueuedSlimeSecretionTime;
-
-    /// <summary>
     ///   Time until this microbe can fire agents (toxin) again
     /// </summary>
     public float AgentEmissionCooldown;
@@ -74,11 +62,6 @@ public struct MicrobeControl : IArchivableComponent
     public byte FiredToxinCount;
 
     /// <summary>
-    ///   Whether this microbe is currently being slowed by environmental slime
-    /// </summary>
-    public bool SlowedBySlime;
-
-    /// <summary>
     ///   Whether this microbe cannot sprint
     /// </summary>
     public bool OutOfSprint;
@@ -87,12 +70,6 @@ public struct MicrobeControl : IArchivableComponent
     ///   Whether this microbe is currently sprinting
     /// </summary>
     public bool Sprinting;
-
-    /// <summary>
-    ///   Whether this microbe is currently using mucocyst and is protected. This is an internal variable for
-    ///   <see cref="MucocystSystem"/>. Don't modify!
-    /// </summary>
-    public bool MucocystEffectsApplied;
 
     /// <summary>
     ///   Whether this microbe is going to germinate next frame
@@ -109,13 +86,9 @@ public struct MicrobeControl : IArchivableComponent
         MovementDirection = new Vector3(0, 0, 0);
         QueuedToxinToEmit = Compound.Invalid;
         QueuedSiderophoreToEmit = false;
-        SlimeSecretionCooldown = 0;
-        QueuedSlimeSecretionTime = 0;
         AgentEmissionCooldown = 0;
         State = MicrobeState.Normal;
-        SlowedBySlime = false;
         Sprinting = false;
-        MucocystEffectsApplied = false;
         GerminatingSpore = false;
     }
 
@@ -129,16 +102,12 @@ public struct MicrobeControl : IArchivableComponent
         writer.Write(MovementDirection);
         writer.Write((int)QueuedToxinToEmit);
         writer.Write(QueuedSiderophoreToEmit);
-        writer.Write(SlimeSecretionCooldown);
-        writer.Write(QueuedSlimeSecretionTime);
         writer.Write(AgentEmissionCooldown);
         writer.Write(ForcedStateRemaining);
         writer.Write((int)State);
         writer.Write(FiredToxinCount);
-        writer.Write(SlowedBySlime);
         writer.Write(OutOfSprint);
         writer.Write(Sprinting);
-        writer.Write(MucocystEffectsApplied);
         writer.Write(GerminatingSpore);
     }
 }
@@ -156,16 +125,12 @@ public static class MicrobeControlHelpers
             MovementDirection = reader.ReadVector3(),
             QueuedToxinToEmit = (Compound)reader.ReadInt32(),
             QueuedSiderophoreToEmit = reader.ReadBool(),
-            SlimeSecretionCooldown = reader.ReadFloat(),
-            QueuedSlimeSecretionTime = reader.ReadFloat(),
             AgentEmissionCooldown = reader.ReadFloat(),
             ForcedStateRemaining = reader.ReadFloat(),
             State = (MicrobeState)reader.ReadInt32(),
             FiredToxinCount = reader.ReadInt8(),
-            SlowedBySlime = reader.ReadBool(),
             OutOfSprint = reader.ReadBool(),
             Sprinting = reader.ReadBool(),
-            MucocystEffectsApplied = reader.ReadBool(),
             GerminatingSpore = version > 1 && reader.ReadBool(),
         };
     }
@@ -182,11 +147,6 @@ public static class MicrobeControlHelpers
     public static void SetStateColonyAware(this ref MicrobeControl control, in Entity entity,
         MicrobeState targetState)
     {
-#if DEBUG
-        if (targetState == MicrobeState.MucocystShield)
-            GD.PrintErr("This shouldn't be used to enable mucocyst state as this skips mucocyst amount checks");
-#endif
-
         if (entity.Has<MicrobeColony>())
         {
             ref var colony = ref entity.Get<MicrobeColony>();
@@ -356,93 +316,6 @@ public static class MicrobeControlHelpers
 
         // MovementDirection doesn't have to be normalized, so it isn't here
         control.MovementDirection = selfPosition.Rotation.Inverse() * vectorToTarget * speed;
-    }
-
-    public static void QueueSecreteSlime(this ref MicrobeControl control,
-        ref OrganelleContainer organelleInfo, in Entity entity, float duration)
-    {
-        if (entity.Has<MicrobeColony>())
-        {
-            ref var colony = ref entity.Get<MicrobeColony>();
-
-            // TODO: is it a good idea to allocate a delegate here?
-            colony.PerformForOtherColonyMembersThanLeader(m =>
-                m.Get<MicrobeControl>()
-                    .QueueSecreteSlime(ref m.Get<OrganelleContainer>(), m, duration));
-        }
-
-        if (organelleInfo.SlimeJets == null || organelleInfo.SlimeJets.Count < 1)
-            return;
-
-        control.QueuedSlimeSecretionTime += duration;
-    }
-
-    public static void SecreteSlimeForSomeTime(this ref MicrobeControl control,
-        ref OrganelleContainer organelleInfo, Random random)
-    {
-        // TODO: AI might want in the future to use all slime jets in a colony
-
-        if ((organelleInfo.SlimeJets?.Count ?? 0) > 0)
-        {
-            // Randomise the time spent ejecting slime, from 0 to 3 seconds
-            control.QueuedSlimeSecretionTime = 3 * random.NextSingle();
-        }
-    }
-
-    public static void SetMucocystState(this ref MicrobeControl control,
-        ref OrganelleContainer organelleInfo, ref CompoundStorage availableCompounds, in Entity entity, bool state,
-        Compound mucilageCompound = Compound.Invalid)
-    {
-        // Don't activate mucocyst when engulfed
-        if (state && entity.Get<Engulfable>().PhagocytosisStep != PhagocytosisPhase.None)
-            return;
-
-        if (mucilageCompound == Compound.Invalid)
-            mucilageCompound = Compound.Mucilage;
-
-        if (entity.Has<MicrobeColony>())
-        {
-            ref var colony = ref entity.Get<MicrobeColony>();
-
-            // TODO: is it a good idea to allocate a delegate here?
-            colony.PerformForOtherColonyMembersThanLeader(m =>
-                m.Get<MicrobeControl>()
-                    .SetMucocystState(ref m.Get<OrganelleContainer>(), ref m.Get<CompoundStorage>(), in m, state,
-                        mucilageCompound));
-        }
-
-        if (organelleInfo.MucocystCount < 1)
-        {
-            // Ensure cells that have no business being in the mucocyst state cannot get into it accidentally
-            if (control.State == MicrobeState.MucocystShield)
-                control.State = MicrobeState.Normal;
-
-            return;
-        }
-
-        if (state)
-        {
-            // Apply the activation cost before activating the mucocyst shield
-            var mucilageCapacity = availableCompounds.Compounds.GetCapacityForCompound(mucilageCompound);
-            var mucilageRequired = mucilageCapacity * Constants.MUCOCYST_ACTIVATION_MUCILAGE_FRACTION;
-            if (availableCompounds.Compounds.GetCompoundAmount(mucilageCompound) < mucilageRequired)
-            {
-                entity.SendNoticeIfPossible(() =>
-                    new SimpleHUDMessage(Localization.Translate("NOTICE_NOT_ENOUGH_MUCILAGE")));
-                return;
-            }
-
-            availableCompounds.Compounds.TakeCompound(mucilageCompound, mucilageRequired);
-
-            control.State = MicrobeState.MucocystShield;
-
-            // TODO: maybe it is too loud if all cells in a colony play the sound?
-            entity.Get<SoundEffectPlayer>().PlaySoundEffect("res://assets/sounds/soundeffects/microbe-slime-jet.ogg");
-        }
-        else
-        {
-            control.State = MicrobeState.Normal;
-        }
     }
 
     /// <summary>

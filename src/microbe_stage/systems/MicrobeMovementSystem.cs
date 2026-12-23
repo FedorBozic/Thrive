@@ -205,12 +205,6 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
                 specializationFactor.TotalSpecializationBonus, energyCostMultiplier, delta, physics.Body!.Filament,
                 turn, out float torque);
 
-        if (control.State == MicrobeState.MucocystShield)
-        {
-            rotationSpeed /= Constants.MUCOCYST_SPEED_MULTIPLIER;
-            movementImpulse *= Constants.MUCOCYST_SPEED_MULTIPLIER;
-        }
-
         if (cellProperties.CreatedMembrane?.MembraneData?.Hydrodynamics is { } response &&
             !entity.Has<MicrobeColony>())
         {
@@ -267,16 +261,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
                     totalSpecializationBonus, energyCostMultiplier, delta, out torque);
             }
 
-            // Slime jets work even when not holding down any movement keys
-            var jetMovement = CalculateMovementFromSlimeJets(ref organelles, totalSpecializationBonus);
-
-            if (entity.Has<MicrobeColony>())
-                jetMovement += CalculateColonyMovementFromSlimeJets(entity);
-
-            if (jetMovement == Vector3.Zero)
-                return Vector3.Zero;
-
-            return position.Rotation * jetMovement;
+            return Vector3.Zero;
         }
 
         // Ensure no cells attempt to move on the y-axis
@@ -405,9 +390,6 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
             strain.IsUnderStrain = false;
         }
 
-        if (control.SlowedBySlime)
-            movementVector /= Constants.MUCILAGE_IMPEDE_FACTOR;
-
         // Movement modifier from engulf (this used to be handled in the engulfing code, now it's here)
         // TODO: should colony member engulf states be separately calculated for movement? Right now this makes it
         // very powerful to not have the primary cell type able to engulf but having other engulfing cells.
@@ -418,14 +400,6 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         {
             movementVector *= CheatManager.Speed;
         }
-
-        // Speed from jets (these are related to a non-rotated state of the cell so this is done before rotating
-        // by the transform)
-        movementVector += CalculateMovementFromSlimeJets(ref organelles, totalSpecializationBonus);
-
-        // Handle colony jets
-        if (hasColony)
-            movementVector += CalculateColonyMovementFromSlimeJets(entity);
 
         // MovementDirection is proportional to the current cell rotation, so we need to rotate the movement
         // vector to work correctly
@@ -481,74 +455,6 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
     {
         var strainFraction = strain.CalculateStrainFraction();
         return strainFraction * Constants.STRAIN_TO_ATP_USAGE_COEFFICIENT + 1.0f;
-    }
-
-    private Vector3 CalculateMovementFromSlimeJets(ref OrganelleContainer organelles, float specializationBonus)
-    {
-        var movementVector = Vector3.Zero;
-
-        if (organelles.SlimeJets is { Count: > 0 })
-        {
-            foreach (var jet in organelles.SlimeJets)
-            {
-                if (!jet.Active)
-                    continue;
-
-                // It might be better to consume the queued force always, but this probably results at most in just
-                // one extra frame of thrust whenever the jets are engaged
-                jet.ConsumeMovementForce(out var jetForce);
-                movementVector += jetForce * specializationBonus;
-            }
-        }
-
-        return movementVector;
-    }
-
-    private Vector3 CalculateColonyMovementFromSlimeJets(in Entity entity)
-    {
-        var movementVector = Vector3.Zero;
-
-        // This can trigger similar errors as general colony movement calculation, so we use similar protection here
-        try
-        {
-            ref var colony = ref entity.Get<MicrobeColony>();
-
-            foreach (var colonyMember in colony.ColonyMembers)
-            {
-                // This doesn't really hurt as the slime jets were consumed above, but for consistency with basically
-                // all other places code like this is needed we skip the leader here
-                if (colonyMember == entity)
-                    continue;
-
-                if (!colonyMember.IsAliveAndHas<OrganelleContainer>())
-                {
-                    throw new Exception("Invalid colony member that doesn't have OrganelleContainer for jets: " +
-                        colonyMember);
-                }
-
-                ref var memberOrganelles = ref colonyMember.Get<OrganelleContainer>();
-                ref var specializationFactor = ref colonyMember.Get<SpecializationFactor>();
-
-                movementVector += CalculateMovementFromSlimeJets(ref memberOrganelles,
-                    specializationFactor.TotalSpecializationBonus);
-            }
-        }
-        catch (Exception e)
-        {
-            // TODO: try to find out the real root cause of this problem rather than detecting and force disbanding
-            // the colony here. Note there's similar block of code for the general movement
-            GD.PrintErr("Error calculating colony jet movement: " + e);
-
-            var entityId = entity;
-
-            Invoke.Instance.Perform(() =>
-            {
-                GD.PrintErr("Force disbanding the colony that is in invalid state, entity: ", entityId);
-                MicrobeColonyHelpers.UnbindAllOutsideGameUpdate(entityId, worldSimulation, true);
-            });
-        }
-
-        return movementVector;
     }
 
     private void CalculateColonyImpactOnMovementForce(ref MicrobeColony microbeColony,

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2025-01-21 12:01+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Latin <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/la/>\n"
@@ -991,22 +991,6 @@ msgstr ""
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
-msgid "CHEMORECEPTOR"
-msgstr ""
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr ""
-
-#, fuzzy
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr ""
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
@@ -1401,9 +1385,6 @@ msgstr ""
 #, fuzzy
 msgid "COMPOUND_STORAGE_STATS_TOOLTIP"
 msgstr "Movere ad Gradum Excitantem. In promptu cum semel satis mentis potentem habes (textus coporis generem cum axonibus)."
-
-msgid "COMPOUND_TO_FIND"
-msgstr ""
 
 msgid "CONCEPT_ART"
 msgstr ""
@@ -3958,9 +3939,6 @@ msgstr ""
 msgid "LIMIT_VERY_SMALL"
 msgstr ""
 
-msgid "LINE_COLOUR"
-msgstr ""
-
 msgid "LINKS_TITLE"
 msgstr ""
 
@@ -4641,9 +4619,6 @@ msgstr "Addere novum botonem relegationis"
 msgid "MILLION_ABBREVIATION"
 msgstr ""
 
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr ""
-
 msgid "MINIMUM_VERSION"
 msgstr ""
 
@@ -5263,13 +5238,6 @@ msgstr ""
 msgid "MUCILAGE"
 msgstr ""
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr ""
-
-#, fuzzy
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Addere novum botonem relegationis"
-
 #, fuzzy
 msgid "MULTICELLULAR"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
@@ -5488,9 +5456,6 @@ msgid "NOTICE_HIT_BY_BASE_MOVEMENT_TOXIN"
 msgstr ""
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
-msgstr ""
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
 msgstr ""
 
 msgid "NOTICE_RADIATION_DAMAGE"
@@ -6878,16 +6843,7 @@ msgstr ""
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr ""
-
 msgid "SEA_FLOOR"
-msgstr ""
-
-msgid "SECRETE_SLIME"
-msgstr ""
-
-msgid "SECRETE_SLIME_TOOLTIP"
 msgstr ""
 
 msgid "SEED_LABEL"
@@ -7137,15 +7093,6 @@ msgstr "Movere ad Gradum Excitantem. In promptu cum semel satis mentis potentem 
 msgid "SLIDESHOW"
 msgstr ""
 
-msgid "SLIME_JET"
-msgstr ""
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr ""
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr ""
-
 msgid "SMALL_IRON_CHUNK"
 msgstr ""
 
@@ -7289,9 +7236,6 @@ msgid "SPECIES_POPULATION"
 msgstr ""
 
 msgid "SPECIES_PRESENT"
-msgstr ""
-
-msgid "SPECIES_TO_FIND"
 msgstr ""
 
 msgid "SPECIES_WITH_POPULATION"
@@ -7910,9 +7854,6 @@ msgstr ""
 msgid "TOGGLE_METRICS"
 msgstr ""
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr ""
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr ""
 
@@ -8068,10 +8009,6 @@ msgstr ""
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
@@ -8413,15 +8350,6 @@ msgstr ""
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "3D Editor"
-
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr ""
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr ""
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr ""
 
 msgid "UPLOAD"
 msgstr ""
@@ -8870,33 +8798,6 @@ msgid "WIKI_CHEMOPLAST_STRATEGY"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "Anaerobicum Nitrogenii Fingentem"
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr ""
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -9670,10 +9571,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr ""
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
@@ -9897,10 +9794,6 @@ msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Productio de ATP"
-
-#, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
@@ -10036,10 +9929,6 @@ msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Aerobicum Nitrogenii Fingentem"
-
-#, fuzzy
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -10185,35 +10074,6 @@ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si v
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr ""
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Anaerobicum Nitrogenii Fingentem"
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -10612,6 +10472,62 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr ""
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
+
+#, fuzzy
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Addere novum botonem relegationis"
+
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "Anaerobicum Nitrogenii Fingentem"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Productio de ATP"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Anaerobicum Nitrogenii Fingentem"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_STRATEGY"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
 #~ msgid "TARGET_TYPE_COLON"

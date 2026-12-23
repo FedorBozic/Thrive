@@ -21,14 +21,9 @@ public class AvoidPredationSelectionPressure : SelectionPressure
             CommonMutationFunctions.Direction.Rear),
         new AddOrganelleAnywhere(organelle => organelle.HasMovementComponent,
             CommonMutationFunctions.Direction.Rear),
-        new AddOrganelleAnywhere(organelle => organelle.HasSlimeJetComponent,
-            CommonMutationFunctions.Direction.Rear),
         new AddOrganelleAnywhere(organelle => organelle.HasCiliaComponent),
         new MoveOrganelleBack(organelle => organelle.HasPilusComponent),
-        new MoveOrganelleBack(organelle => organelle.HasSlimeJetComponent),
         new MoveOrganelleBack(organelle => organelle.HasMovementComponent),
-        new UpgradeOrganelle(organelle => organelle.HasSlimeJetComponent, SlimeJetComponent.MUCOCYST_UPGRADE_NAME,
-            true),
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Opportunism, -150.0f),
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Fear, 150.0f),
         new ChangeMembraneType("double"),
@@ -70,8 +65,7 @@ public class AvoidPredationSelectionPressure : SelectionPressure
 
     public override float Score(Species species, Patch patch, SimulationCache cache)
     {
-        var predationScore = cache.GetPredationScore(Predator, species, patch.Biome,
-            preyDensity: cache.GetSpeciesPopulation(patch, species));
+        var predationScore = cache.GetPredationScore(Predator, species, patch.Biome);
 
         if (predationScore <= 1)
         {

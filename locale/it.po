@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Checo09 <noreply+291@revolutionarygamesstudio.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -1025,27 +1025,6 @@ msgstr "Il chemoplasto è una struttura a doppia membrana contenente proteine in
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Trasforma l'[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] in [thrive:compound type=\"glucose\"][/thrive:compound]. Il tasso aumenta con la concentrazione di [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "Chemiorecettore"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"Imposta la soglia di rilevamento del composto. Valori bassi possono indicare tracce molto deboli di composti che potrebbero non contenere alcuna quantità utile di quel composto.\n"
-"Un esempio di strategia consiste nell'aumentare il raggio di ricerca e la quantità minima in modo da rilevare la nuvola più vicina e sufficientemente densa.\n"
-"Il chemiorecettore sente i singoli componenti di una \"nuvola\" composta e non il totale di una singola \"nuvola\"."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "Il chemiorecettore permette di percepire i composti anche a grandi distanze. Una volta posizionato, modificalo per scegliere quale composto tracciare e con quale colore indicare la strada."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"Imposta la distanza massima all'interno della quale questo chemiorecettore cercherà oggetti.\n"
-"Può essere utilizzato, ad esempio, per le cellule lente per non puntare a risorse che potrebbero essere esaurite nel momento in cui la cellula arrivi, riducendo la distanza.\n"
-"In alternativa, aumentare la distanza può puntare a cose molto più lontane, ma potrebbero essere difficili da raggiungere prima che scompaiano."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Chemiosintesi"
 
@@ -1429,9 +1408,6 @@ msgstr ""
 "Questi numeri vengono sempre calcolati come se fosse notte e possono essere utilizzati per verificare se la cellula ha abbastanza spazio di stoccaggio\n"
 "per sopravvivere tutta la notte. Disattivare il costo di movimento con la casella fornisce i numeri minimi per sopravvivere\n"
 "quando si resta fermi tutta la notte per risparmiare energia."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Composto da trovare:"
 
 msgid "CONCEPT_ART"
 msgstr "Arte concettuale"
@@ -4353,9 +4329,6 @@ msgstr "Ingente"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Esiguo"
 
-msgid "LINE_COLOUR"
-msgstr "Colore linea:"
-
 #, fuzzy
 msgid "LINKS_TITLE"
 msgstr "Il titolo è mancante"
@@ -5156,9 +5129,6 @@ msgstr "Metti in pausa il gioco"
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} Mln"
 
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "Quantità minima da cercare:"
-
 msgid "MINIMUM_VERSION"
 msgstr "Minima:"
 
@@ -5873,14 +5843,6 @@ msgid "MUCILAGE"
 msgstr "Mucillagine"
 
 #, fuzzy
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Sintesi della mucillagine"
-
-#, fuzzy
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Metti in pausa il gioco"
-
-#, fuzzy
 msgid "MULTICELLULAR"
 msgstr "Multicellulare"
 
@@ -6132,10 +6094,6 @@ msgstr "Movimento di Base"
 #, fuzzy
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Idrogeno solforato"
-
-#, fuzzy
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "Non si hanno abbastanza {0} per produrre la ricetta"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr "Danneggiato da eccessive radiazioni"
@@ -7668,18 +7626,8 @@ msgstr "Cerca..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr "Cercare..."
 
-msgid "SEARCH_RADIUS"
-msgstr "Raggio di ricerca:"
-
 msgid "SEA_FLOOR"
 msgstr "Fondale oceanico"
-
-msgid "SECRETE_SLIME"
-msgstr "Secerni mucillagine"
-
-#, fuzzy
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Secerni mucillagine"
 
 msgid "SEED_LABEL"
 msgstr "Seme del pianeta: {0}"
@@ -7942,17 +7890,6 @@ msgstr "Dimensioni:"
 msgid "SLIDESHOW"
 msgstr "Riproduzione automatica"
 
-msgid "SLIME_JET"
-msgstr "Propulsore a melma"
-
-#, fuzzy
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
-
-#, fuzzy
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Aumentano la velocità di viraggio. Utili per cellule molto grandi."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Frammento di ferro piccolo"
 
@@ -8118,10 +8055,6 @@ msgstr "Popolazione delle specie"
 
 msgid "SPECIES_PRESENT"
 msgstr "Specie presenti"
-
-#, fuzzy
-msgid "SPECIES_TO_FIND"
-msgstr "Specie:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} con popolazione: {1}"
@@ -8811,10 +8744,6 @@ msgstr "Attiva la modalità di legatura"
 msgid "TOGGLE_METRICS"
 msgstr "Mostra/nascondi metriche prestazioni"
 
-#, fuzzy
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Attiva/disattiva schermo intero"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "Attivare albero navigazione"
 
@@ -9036,15 +8965,6 @@ msgstr ""
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
-msgstr ""
-"Questo è l'editor delle cellule. Qui puoi evolvere la tua specie spendendo punti mutazione (PM). A ogni generazione avrai a disposizione esattamente 100 PM, quindi non preoccuparti di risparmiare!\n"
-"\n"
-"L'esagono al centro dello schermo è la tua cellula. Per ora, è composta di un solo pezzo di citoplasma.\n"
-"\n"
-"Per continuare, seleziona una parte dal pannello a sinistra. Poi, fai clic sinistro vicino all'esagono per posizionarla. Puoi ruotare le parti con [thrive:input]e_rotate_left[/thrive:input] e [thrive:input]e_rotate_right[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
 msgstr ""
 "Questo è l'editor delle cellule. Qui puoi evolvere la tua specie spendendo punti mutazione (PM). A ogni generazione avrai a disposizione esattamente 100 PM, quindi non preoccuparti di risparmiare!\n"
 "\n"
@@ -9569,18 +9489,6 @@ msgstr "Le cilia, come strutture, sono simili ai flagelli. Tuttavia, invece che 
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "I metabolosomi sono ammassi di proteine avvolti in involucri proteici. Convertono il [thrive:compound type=\"glucose\"][/thrive:compound] in [thrive:compound type=\"atp\"][/thrive:compound] molto più velocemente rispetto a quanto farebbe il citoplasma. Questo processo si chiama [b]respirazione aerobica[/b]. Tuttavia, richiedono [thrive:compound type=\"oxygen\"][/thrive:compound] per funzionare: livelli più bassi li rallentano. Siccome i metabolosomi sono sospesi direttamente nel citoplasma, il fuido circostante produce piccole quantità di [thrive:compound type=\"atp\"][/thrive:compound] tramite [b]glicolisi[/b]."
 
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Le cilia, come strutture, sono simili ai flagelli. Tuttavia, invece che fornire una spinta direzionale, aiutano le cellule a roteare meglio."
-
-#, fuzzy
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "{0} PM"
-
-#, fuzzy
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Aumentano la velocità di viraggio. Utili per cellule molto grandi."
-
 msgid "UPLOAD"
 msgstr "Carica"
 
@@ -10065,38 +9973,6 @@ msgstr "Il chemioplasto è una struttura a doppia membrana. Contiene proteine ca
 #, fuzzy
 msgid "WIKI_CHEMOPLAST_UPGRADES"
 msgstr "Il chemioplasto è una struttura a doppia membrana. Contiene proteine capaci di convertire l[thrive:compound type=\"hydrogensulfide\"][/thrive:compound], l'acqua e il [thrive:compound type=\"carbondioxide\"][/thrive:compound] gassoso in glucosio. Il tasso aumenta con la concentrazione di diossido di carbonio. Questo processo si chiama [b]chemiosintesi dell'idrogeno solforato[/b]."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "Chemiorecettore"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "Il chemiorecettore permette di percepire i composti anche a grandi distanze. Una volta posizionato, modificalo per scegliere quale composto tracciare e con quale colore indicare la strada."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
 
 #, fuzzy
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10948,10 +10824,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "La centrale energetica della cellula. Il mitocondrio è una struttura a doppia membrana piena di proteine ed enzimi. Si tratta di un organismo procariote, vivente all'interno di un eucariote. Converte il [thrive:compound type=\"glucose\"][/thrive:compound] in [thrive:compound type=\"atp\"][/thrive:compound] con un'efficienza di gran lunga superiore a quella del citoplasma. Questo processo si chiama [b]respirazione aerobica[/b]. Tuttavia, ha bisogno di [thrive:compound type=\"oxygen\"][/thrive:compound] per funzionare, e livelli inferiori nell'ambiente lo rallentano."
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Posiziona organulo"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Fase Multicellulare"
 
@@ -11175,10 +11047,6 @@ msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Chemioplasto"
 
 #, fuzzy
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Chemiorecettore"
-
-#, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Proteine Chemiosintetizzanti"
 
@@ -11314,10 +11182,6 @@ msgstr "Rusticianina"
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Agente di Segnalazione"
-
-#, fuzzy
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "Propulsore a melma"
 
 #, fuzzy
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -11469,34 +11333,6 @@ msgstr "Agente di Segnalazione"
 #, fuzzy
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr "Agente di Segnalazione"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr "Aumentano la velocità di viraggio. Utili per cellule molto grandi."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_UPGRADES"
-msgstr ""
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
@@ -11925,6 +11761,158 @@ msgstr "Zoom avanti"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom indietro"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Chemiorecettore"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "Imposta la soglia di rilevamento del composto. Valori bassi possono indicare tracce molto deboli di composti che potrebbero non contenere alcuna quantità utile di quel composto.\n"
+#~ "Un esempio di strategia consiste nell'aumentare il raggio di ricerca e la quantità minima in modo da rilevare la nuvola più vicina e sufficientemente densa.\n"
+#~ "Il chemiorecettore sente i singoli componenti di una \"nuvola\" composta e non il totale di una singola \"nuvola\"."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "Il chemiorecettore permette di percepire i composti anche a grandi distanze. Una volta posizionato, modificalo per scegliere quale composto tracciare e con quale colore indicare la strada."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "Imposta la distanza massima all'interno della quale questo chemiorecettore cercherà oggetti.\n"
+#~ "Può essere utilizzato, ad esempio, per le cellule lente per non puntare a risorse che potrebbero essere esaurite nel momento in cui la cellula arrivi, riducendo la distanza.\n"
+#~ "In alternativa, aumentare la distanza può puntare a cose molto più lontane, ma potrebbero essere difficili da raggiungere prima che scompaiano."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Composto da trovare:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Colore linea:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "Quantità minima da cercare:"
+
+#, fuzzy
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Sintesi della mucillagine"
+
+#, fuzzy
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Metti in pausa il gioco"
+
+#, fuzzy
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "Non si hanno abbastanza {0} per produrre la ricetta"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "Raggio di ricerca:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "Secerni mucillagine"
+
+#, fuzzy
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Secerni mucillagine"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "Propulsore a melma"
+
+#, fuzzy
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
+
+#, fuzzy
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Aumentano la velocità di viraggio. Utili per cellule molto grandi."
+
+#, fuzzy
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Specie:"
+
+#, fuzzy
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Attiva/disattiva schermo intero"
+
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Questo è l'editor delle cellule. Qui puoi evolvere la tua specie spendendo punti mutazione (PM). A ogni generazione avrai a disposizione esattamente 100 PM, quindi non preoccuparti di risparmiare!\n"
+#~ "\n"
+#~ "L'esagono al centro dello schermo è la tua cellula. Per ora, è composta di un solo pezzo di citoplasma.\n"
+#~ "\n"
+#~ "Per continuare, seleziona una parte dal pannello a sinistra. Poi, fai clic sinistro vicino all'esagono per posizionarla. Puoi ruotare le parti con [thrive:input]e_rotate_left[/thrive:input] e [thrive:input]e_rotate_right[/thrive:input]."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Le cilia, come strutture, sono simili ai flagelli. Tuttavia, invece che fornire una spinta direzionale, aiutano le cellule a roteare meglio."
+
+#, fuzzy
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "{0} PM"
+
+#, fuzzy
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Aumentano la velocità di viraggio. Utili per cellule molto grandi."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "Chemiorecettore"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "Il chemiorecettore permette di percepire i composti anche a grandi distanze. Una volta posizionato, modificalo per scegliere quale composto tracciare e con quale colore indicare la strada."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "La \"vista\" delle cellule è in realtà chemioricezione. È così che loro acquisiscono informazioni sui loro dintorni. Di conseguenza, quello che vedi in gioco è una rappresentazione di ciò che la tua cellula può percepire. L'aggiunta di questo organulo alla tua cellula le conferisce una chemioricezione ancora più potente: con esso, avrai a disposizione una linea che ti indicherà la posizione di un composto anche fuori del tuo campo visivo."
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Posiziona organulo"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Chemiorecettore"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "Propulsore a melma"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr "Aumentano la velocità di viraggio. Utili per cellule molto grandi."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "Seleziona l'enzima:"

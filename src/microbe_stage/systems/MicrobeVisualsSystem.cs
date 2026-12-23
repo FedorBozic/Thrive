@@ -777,7 +777,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             {
                 // New visuals needed
 
-                // TODO: slime jet handling (and other animation controlled organelles handling)
+                // TODO: handle organelles with controlled animations
 
                 // For organelle visuals to work, they need to be wrapped in an extra layer of Spatial to not
                 // mess with the normal scale that is used by many organelle scenes

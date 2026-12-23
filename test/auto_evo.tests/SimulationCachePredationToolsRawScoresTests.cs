@@ -175,29 +175,6 @@ public class SimulationCachePredationToolsRawScoresTests
         AssertRawBits(cache.GetPredationToolsRawScores(species), mixed);
     }
 
-    /// <summary>
-    ///   Only the two aligned jets contribute their specialised scores. A misaligned jet and a support cell
-    ///   without jets must neither add propulsion nor dilute it.
-    /// </summary>
-    [TestCase]
-    public void MulticellularSlimeJetScoreIsWeightedByJetContribution()
-    {
-        var cache = CreateCache();
-        var simulationParameters = SimulationParameters.Instance;
-        var alignedCellType = CreateSlimeJetCellType(simulationParameters, "Aligned", new Hex(0, 4), new Hex(0, 3));
-        var misalignedCellType = CreateSlimeJetCellType(simulationParameters, "Misaligned", new Hex(4, 0));
-        var species = CreateSlimeJetSpecies(105,
-            (alignedCellType, new Hex(0, 0)),
-            (misalignedCellType, new Hex(3, 0)),
-            (CreateSupportCellType(simulationParameters), new Hex(1, 1)));
-        alignedCellType.CellTypeSpecializationBonus = 2.0f;
-        misalignedCellType.CellTypeSpecializationBonus = 3.0f;
-
-        var scores = cache.GetPredationToolsRawScores(species);
-
-        AssertThat(scores.SlimeJetScore).IsEqual(Constants.AUTO_EVO_SLIME_JET_SCORE * 4.0f);
-    }
-
     private static MicrobeSpecies CreateMicrobeWithOxygenMetabolismInhibitor(uint id,
         float specializationBonus)
     {
@@ -266,52 +243,13 @@ public class SimulationCachePredationToolsRawScoresTests
         return cellType;
     }
 
-    private static MulticellularSpecies CreateSlimeJetSpecies(uint id,
-        params (CellType CellType, Hex Position)[] cells)
-    {
-        var species = new MulticellularSpecies(id, "Regression", $"SlimeJet{id}");
-
-        foreach (var (cellType, position) in cells)
-        {
-            species.ModifiableCellTypes.Add(cellType);
-            species.ModifiableGameplayCells.AddFast(new CellTemplate(cellType, position, 0),
-                new List<Hex>(), new List<Hex>());
-        }
-
-        species.OnEdited();
-        return species;
-    }
-
-    private static CellType CreateSlimeJetCellType(SimulationParameters simulationParameters, string name,
-        params Hex[] slimeJetPositions)
-    {
-        var cellType = new CellType(simulationParameters.GetMembrane("single"))
-        {
-            CellTypeName = name,
-        };
-        cellType.ModifiableOrganelles.Add(CreateOrganelle("cytoplasm", new Hex(0, 0)));
-
-        foreach (var slimeJetPosition in slimeJetPositions)
-            cellType.ModifiableOrganelles.Add(CreateOrganelle("slimeJet", slimeJetPosition));
-
-        return cellType;
-    }
-
-    private static CellType CreateSupportCellType(SimulationParameters simulationParameters)
-    {
-        var cellType = new CellType(simulationParameters.GetMembrane("single"))
-        {
-            CellTypeName = "Support",
-        };
-        cellType.ModifiableOrganelles.Add(CreateOrganelle("cytoplasm", new Hex(0, 0)));
-        return cellType;
-    }
-
     private static void AddPredationToolOrganelles(OrganelleLayout<OrganelleTemplate> organelles)
     {
         organelles.Add(CreateOrganelle("cytoplasm", new Hex(0, 0)));
+
+        // Balance the front pilus so centring the cell leaves the neighbouring support cell clear.
         organelles.Add(CreateOrganelle("pilus", new Hex(0, -4)));
-        organelles.Add(CreateOrganelle("slimeJet", new Hex(0, 4)));
+        organelles.Add(CreateOrganelle("cytoplasm", new Hex(0, 4)));
         organelles.Add(CreateOrganelle("cilia", new Hex(4, 0),
             CiliaComponent.CILIA_PULL_UPGRADE_NAME));
         organelles.Add(CreateToxin(new Hex(-4, 0), ToxinType.Oxytoxy, 0.25f));

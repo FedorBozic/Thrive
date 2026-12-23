@@ -369,7 +369,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
             // Search each angle for nearby compounds
             for (int radius = 1; radius < localRadius; radius += 1)
             {
-                for (double theta = 0; theta <= MathUtils.FULL_CIRCLE; theta += Constants.CHEMORECEPTOR_ARC_SIZE)
+                for (double theta = 0; theta <= MathUtils.FULL_CIRCLE; theta += Constants.CLOUD_SEARCH_ARC_SIZE)
                 {
                     int x = cloudRelativeX + (int)Math.Round(Math.Cos(theta) * radius);
                     int y = cloudRelativeY + (int)Math.Round(Math.Sin(theta) * radius);

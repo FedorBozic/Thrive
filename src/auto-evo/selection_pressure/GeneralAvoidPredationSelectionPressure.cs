@@ -23,15 +23,10 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             CommonMutationFunctions.Direction.Rear),
         new AddOrganelleAnywhere(organelle => organelle.HasMovementComponent,
             CommonMutationFunctions.Direction.Rear),
-        new AddOrganelleAnywhere(organelle => organelle.HasSlimeJetComponent,
-            CommonMutationFunctions.Direction.Rear),
         new AddOrganelleAnywhere(organelle => organelle.HasCiliaComponent),
         new MoveOrganelleBack(organelle => organelle.HasPilusComponent),
-        new MoveOrganelleBack(organelle => organelle.HasSlimeJetComponent),
         new MoveOrganelleBack(organelle => organelle.HasMovementComponent),
         new UpgradeOrganelle(organelle => organelle.HasPilusComponent, Constants.PILUS_INJECTISOME_UPGRADE_NAME, true),
-        new UpgradeOrganelle(organelle => organelle.HasSlimeJetComponent, SlimeJetComponent.MUCOCYST_UPGRADE_NAME,
-            true),
         new UpgradeOrganelle(organelle => organelle.HasMovementComponent, new FlagellumUpgrades(0.5f)),
         new UpgradeOrganelle(organelle => organelle.HasMovementComponent, new FlagellumUpgrades(1.0f)),
         new ChangeMembraneType("double"),
@@ -47,8 +42,6 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Aggression, 50.0f),
         AddCellWithOrganelle.ThatCreateCompound(Compound.Oxytoxy),
         new AddCellWithOrganelle(organelle => organelle.HasPilusComponent,
-            CommonMutationFunctions.Direction.Rear),
-        new AddCellWithOrganelle(organelle => organelle.HasSlimeJetComponent,
             CommonMutationFunctions.Direction.Rear),
         new AddCellWithOrganelle(organelle => organelle.HasActomyosinComponent),
         new AddCellWithOrganelle(organelle => organelle.HasMovementComponent,
@@ -109,7 +102,7 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             // Mutation pruning caches the aggregate avoidance score. Retaining every resident / variant
             // pair as well would grow the cache in proportion to the number of residents.
             var predationScore = cache.GetPredationScore(predator.Key, species, patch.Biome,
-                cachePair: species.AutoEvoAttemptCache == 0, preyDensity: cache.GetSpeciesPopulation(patch, species));
+                cachePair: species.AutoEvoAttemptCache == 0);
 
             // Count the local feeding window that adhesion closes. Large hunters still eat the
             // entire group, and hunters too small to eat even a solitary cell exert no pressure.

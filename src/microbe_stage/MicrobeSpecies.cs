@@ -122,7 +122,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     // TODO: switch this primary to be the readonly organelles interface
     /// <summary>
     ///   Organelles of this species. This is saved (almost) last to ensure organelle data that may refer back to this
-    ///   species can be loaded (for example, cell-detecting chemoreceptors).
+    ///   species can be loaded.
     /// </summary>
     /// <remarks>
     ///   <para>

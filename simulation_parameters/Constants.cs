@@ -596,41 +596,6 @@ public static class Constants
     /// </summary>
     public const float PLAYER_INSTANT_KILL_PROTECTION_HEALTH_THRESHOLD = 5.0f;
 
-    /// <summary>
-    ///   How much a cell's speed is slowed when travelling through slime
-    /// </summary>
-    public const float MUCILAGE_IMPEDE_FACTOR = 5.0f;
-
-    /// <summary>
-    ///   How much a cell's speed is increased when secreting slime (scaling with secreted compound amount)
-    /// </summary>
-    public const float MUCILAGE_JET_FACTOR = 2200.0f;
-
-    /// <summary>
-    ///   Minimum stored slime needed to start secreting
-    /// </summary>
-    public const float MUCILAGE_MIN_TO_VENT = 0.01f;
-
-    /// <summary>
-    ///   Length in seconds for slime secretion cooldown
-    /// </summary>
-    public const float MUCILAGE_COOLDOWN_TIMER = 1.5f;
-
-    /// <summary>
-    ///   How many times cell gets slowed down with mucocyst (slime jet upgrade) on
-    /// </summary>
-    public const float MUCOCYST_SPEED_MULTIPLIER = 0.01f;
-
-    /// <summary>
-    ///   What fraction of the mucilage capacity is required to activate mucocyst (slime jet upgrade)
-    /// </summary>
-    public const float MUCOCYST_ACTIVATION_MUCILAGE_FRACTION = 0.5f;
-
-    /// <summary>
-    ///   How much mucocyst (slime jet upgrade) drains mucilage per second
-    /// </summary>
-    public const float MUCOCYST_MUCILAGE_DRAIN = 0.7f;
-
     public const float TOXIN_PROJECTILE_PHYSICS_SIZE = 1;
 
     public const float TOXIN_PROJECTILE_PHYSICS_DENSITY = 700;
@@ -1427,19 +1392,10 @@ public static class Constants
     /// </summary>
     public const float CELL_REQUIRED_DRAG_BEFORE_APPLY = 0.0033f;
 
-    public const float CHEMORECEPTOR_RANGE_MIN = 2;
-    public const float CHEMORECEPTOR_RANGE_MAX = 700;
-    public const float CHEMORECEPTOR_RANGE_DEFAULT = 350;
-    public const float CHEMORECEPTOR_AMOUNT_MIN = 1;
-    public const float CHEMORECEPTOR_AMOUNT_MAX = 5000;
-    public const float CHEMORECEPTOR_AMOUNT_DEFAULT = 100;
-    public const float CHEMORECEPTOR_SEARCH_UPDATE_INTERVAL = 0.25f;
-    public const Compound CHEMORECEPTOR_DEFAULT_COMPOUND = Compound.Glucose;
-
     /// <summary>
-    ///   Size, in radians, of the gaps between directions the chemoreceptor checks for compounds
+    ///   Angular step in radians when searching the cloud grid around a point.
     /// </summary>
-    public const double CHEMORECEPTOR_ARC_SIZE = Math.PI / 24.0;
+    public const double CLOUD_SEARCH_ARC_SIZE = Math.PI / 24.0;
 
     /// <summary>
     ///   This should be the max needed hexes (nucleus {10} * 6-way symmetry)
@@ -1516,9 +1472,6 @@ public static class Constants
     /// </summary>
     public const float AI_BAD_ENGULF_CHANCE = 0.15f;
 
-    // Average number of calls to think method before doing expensive cloud-finding calculations
-    public const int AI_STEPS_PER_SMELL = 20;
-
     /// <summary>
     ///   Threshold to not be stuck in tiny local maxima during gradient ascent algorithms.
     /// </summary>
@@ -1567,15 +1520,8 @@ public static class Constants
     public const float AUTO_EVO_TOXIN_AFFECTED_PROPORTION_SCALING = 0.00008f;
     public const float AUTO_EVO_SIZE_AFFECTED_PROJECTILE_MISS_FACTOR = 0.5f;
     public const float AUTO_EVO_TOXICITY_HIT_MODIFIER = 4.0f;
-    public const float AUTO_EVO_SLIME_JET_SCORE = 30;
-    public const float AUTO_EVO_MUCOCYST_SCORE = 40;
     public const float AUTO_EVO_PULL_CILIA_MODIFIER = 0.8f;
     public const float AUTO_EVO_ENGULF_LUCKY_CATCH_PROBABILITY = 0.1f;
-    public const float AUTO_EVO_CHEMORECEPTOR_PREDATION_BASE_MODIFIER = 1.2f;
-    public const float AUTO_EVO_CHEMORECEPTOR_PREDATION_VARIABLE_MODIFIER = 0.8f;
-    public const float AUTO_EVO_CHEMORECEPTOR_BASE_SCORE = 0.4f;
-    public const float AUTO_EVO_CHEMORECEPTOR_VARIABLE_CLOUD_SCORE = 8;
-    public const float AUTO_EVO_CHEMORECEPTOR_VARIABLE_CHUNK_SCORE = 0.00007f;
     public const float AUTO_EVO_CHUNK_LEAK_MULTIPLIER = 0.2f;
     public const int AUTO_EVO_PREY_EXPOSURE_DIVISOR = 4;
     public const double AUTO_EVO_ENERGY_PER_PREY_BIOMASS = 0.96;

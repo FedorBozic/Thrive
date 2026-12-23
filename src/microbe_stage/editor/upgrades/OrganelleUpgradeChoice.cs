@@ -20,12 +20,6 @@ public sealed record OrganelleUpgradeChoice(string Id, string Name, string Descr
         if (definition.HasLysosomeComponent)
             return (upgrades?.CustomUpgradeData as LysosomeUpgrades)?.Enzyme.InternalName ?? Constants.LIPASE_ENZYME;
 
-        if (definition.HasChemoreceptorComponent)
-        {
-            return upgrades?.CustomUpgradeData is ChemoreceptorUpgrades { TargetSpecies: not null } ?
-                "Species" : "Compound";
-        }
-
         if (definition.AvailableUpgrades.Count == 0 && !definition.UpgraderSkipDefaultControls &&
             definition.Components.Storage == null)
         {

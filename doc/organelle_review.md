@@ -5,9 +5,9 @@ Baseline `b3c15fedf` on `codex/main`. This is a development record. No balance d
 
 | Inventory | Prior focused science | Focused Auto-Evo trial | Both on record |
 | --- | ---: | ---: | ---: |
-| 36 organelles and systems | 5 | 8 | 5 |
+| 34 organelles and systems | 5 | 8 | 5 |
 | 29 process modifiers | 3 | 4 | 0 |
-| 21 individual tolerance changes on 19 systems | 0 | 0 | 0 |
+| 20 individual tolerance changes on 18 systems | 0 | 0 | 0 |
 
 The third row tracks inputs to the modifiers. It adds no new systems or modifier IDs.
 Only named comparisons and documented scientific rationales count. **Every fit decision remains open.**
@@ -37,7 +37,7 @@ The papers linked in the overlap notes below are additional leads from this revi
 
 Compared [all organelle definitions](../simulation_parameters/microbe_stage/organelles.json) with
 [reaction inputs and outputs](../simulation_parameters/microbe_stage/bio_processes.json), including all 12
-`OverrideProcesses` choices. **23** entries have default reactions. The other **12** use components or tags.
+`OverrideProcesses` choices. **23** entries have default reactions. The other **11** use components or tags.
 All **36** reactions have an owner. No two nonempty default process maps match. Three groups have identical
 input and output quantities under different reaction IDs. The products alone miss several important overlaps.
 
@@ -239,8 +239,8 @@ Both use 8 ATP and 1 oxygen to produce 1.2 units of the same stored agent. Their
 The bacterial versions have different costs or yields. Compare combat outcomes before consolidating definitions.
 
 **Other functional overlaps.** Cytotoxin, macrolide and channel-inhibitor recipes share ATP-only
-input and the same stored agent across carriers. Injectisomes overlap in delivery. Flagella, cilia and
-slime jets overlap in mobility. Vacuoles compete with incidental storage on many systems.
+input and the same stored agent across carriers. Injectisomes overlap in delivery. Flagella and cilia
+overlap in mobility. Vacuoles compete with incidental storage on many systems.
 Lysosomal digestion, extracellular particle hydrolysis and dissolved organic transport operate on different
 pools or steps. Binding agents and bacterial colony adhesion use separate mechanisms. Communication and
 resource sensing are different behaviours. Contractility and axon coordination converge on body movement
@@ -274,10 +274,8 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `oxytoxyProteins` | Toxisome | Open | Shared | Toxin, ATP | Bacterial toxin production. Compare all five payloads at equal expression after G1. |
 | `oxytoxy` | Toxin Vacuole | Open | Check | Toxin | Toxin production and storage. Test whether different effects justify the identical oxygenated recipes. |
 | `pilus` | Perforator Pilus | Open | Check | Toxin | Contact attack or injectisome. Compare contact delivery with free projectiles, controlling for toxin production. |
-| `slimeJet` | Slime Jet | Open | Check | Toxin | Mucilage for escape or mucocyst defence. Compare both modes against ordinary swimming at matched carbon cost. |
-| `flagellum` | Flagellum | Open | Open | Motion | Sustained propulsion. Compare with the slime jet and cilia across currents, including ATP use and prey encounters. |
+| `flagellum` | Flagellum | Open | Open | Motion | Sustained propulsion. Compare with cilia across currents, including ATP use and prey encounters. |
 | `cilia` | Cilia | Open | Check | Toxin, Motion | Turning and pulling prey. Isolate the pulling upgrade from ordinary turning and translation. |
-| `chemoreceptor` | Chemoreceptor | Open | Check | Sensing | Detect resources. Compare matching and mismatched targets on actual patchy food, then compare with the collection score. |
 | `signalingAgent` | Signaling Agent | Open | Open | Sensing | Communication. Compare predator and prey signalling benefits with the value of individual detection. |
 | `vacuole` | Vacuole | Open | Check | Storage | Bulk and specialised storage. Separate reserve value from the pressure bonus under pulsed feeding. |
 | `lysosome` | Lysosome | Open | Check | Digestion | Intracellular digestion. Vary prey membranes and compare digestion benefits with the cost of enzyme specialisation. |
@@ -354,7 +352,7 @@ both levels. The search uses the configured bounds and MP prices.
 
 ## Organelle tolerance effects
 
-These 21 numeric `ToleranceEffects` across 19 definitions feed tolerance scores. They are distinct from
+These 20 numeric `ToleranceEffects` across 18 definitions feed tolerance scores. They are distinct from
 the twelve named responses to those scores and investments. Each value needs its own evidence. A study
 of the main reaction does not automatically justify the organelle's bonus or penalty.
 
@@ -374,7 +372,6 @@ of the main reaction does not automatically justify the organelle's bonus or pen
 | `chromatophore` | `UV` | +0.05 | Open | Open | Separate direct protection from pigment choice and the UV cost of envelope area. |
 | `chloroplast` | `UV` | +0.25 | Open | Open | Compare with thylakoids at equal useful light capture. |
 | `cytoplasm` | `UV` | +0.025 | Open | Open | Measure basal UV protection across envelope areas. |
-| `slimeJet` | `UV` | +0.06 | Open | Open | Check whether UV alone selects for jets without predation. |
 | `melanosome` | `UV` | +0.35 | Open | Open | Separate UV tolerance, radiation shielding and energy gain. |
 | `axon` | `UV` | -0.1 | Open | Open | Compare body plans with equal coordination in low and high UV. |
 | `thermosynthase` | `TemperatureRange` | +2 | Open | Open | Test range gains when no thermal work is available. |
@@ -437,10 +434,10 @@ The test names describe coverage in the checkout. The G1 results above refer to 
   and mutation back to green. [Mutation choices](../src/auto-evo/selection_pressure/CompoundConversionEfficiencyPressure.cs)
   include red, purple and the default. A pigment choice is different from a new carbon-fixation pathway.
 - **Toxin** — [Predation roles](../test/auto_evo.tests/SimulationCachePredationRoleTests.cs) distinguish
-  perforation, injection, toxin payloads, slime, mucocysts and pulling cilia. [Tool scores](../test/auto_evo.tests/SimulationCachePredationToolsRawScoresTests.cs)
+  perforation, injection, toxin payloads and pulling cilia. [Tool scores](../test/auto_evo.tests/SimulationCachePredationToolsRawScoresTests.cs)
   check specialised effects. The five modes are cytotoxin, oxytoxy, macrolide, channel inhibitor and oxygen inhibitor.
 - **Storage, Sensing, Digestion** — [Chunk pressure](../test/auto_evo.tests/ChunkCompoundPressureTests.cs)
-  covers receptors and generic storage. [Initial compounds](../test/auto_evo.tests/InitialCompoundsFinalizationTests.cs)
+  covers generic storage and access to leaked food. [Initial compounds](../test/auto_evo.tests/InitialCompoundsFinalizationTests.cs)
   covers specialised vacuoles. [Predation scoring](../test/auto_evo.tests/SimulationCachePredationScoreTests.cs)
   checks digestive compatibility. Signalling enters [predator and prey scores](../src/auto-evo/simulation/SimulationCache.cs).
 - **Groups, Motion** — [Removal tests](../test/auto_evo.tests/RandomOrganelleRemovalTests.cs) check which

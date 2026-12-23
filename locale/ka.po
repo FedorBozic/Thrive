@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -1035,27 +1035,6 @@ msgstr ""
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "გადაჰყავს [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] [thrive:compound type=\"glucose\"][/thrive:compound]-ში. სიჩქარე იზრდება [thrive:compound type=\"carbondioxide\"][/thrive:compound]-ის კონცენტრაციასთან ერთად."
 
-msgid "CHEMORECEPTOR"
-msgstr "ქემორეცეპტორი"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "უჯრედები „ხედავენ“ ქიმორეცეფციის მეშვეობით. ასე იღებენ ისინი ინფორმაციას გარემოს შესახებ. ამ ორგანელის დამატება ნიშნავს უფრო დახვეწილი ქიმორეცეფციის განვითარებას. რადგან მოთამაშეს უჯრედის სტადიაშიც აქვს ხედვა, ეს წარმოდგენილია ხაზით, რომელიც მიუთითებს ხილული ეკრანის გარეთ და აჩვენებს ახლომდებარე ნაერთებს ან სახეობებს, რომლებსაც მოთამაშე ჯერ ვერ ხედავს."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"აყენებს ნაერთების აღმოჩენის ზღურბლს. დაბალ მნიშვნელობებზე შესაძლებელია ძალიან სუსტი კვალის აღმოჩენა ნაერთების, რომელსაც შეიძლება არ ჰქონდეს ამ ნაერთის სასარგებლო რაოდენობა.\n"
-"ერთ-ერთი მაგალითური სტრატეგიაა საძიებო რადიუსის და მინიმალური რაოდენობის გაზრდა, რათა აღმოჩნდეს ყველაზე ახლოს მდებარე, საკმარისად მკვრივი ღრუბელი.\n"
-"ქიმორეცეპტორი „ყნოსავს“ ნაერთის „ღრუბლის“ ინდივიდუალურ წერტილებს და არა ერთ მთლიან ღრუბელში არსებული საერთო რაოდენობას."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "ქემორეცეპტორი საშუალებას გაძლევთ, იპოვოთ ნაერთები კიდევ უფრო შორიდან. ჩასმის შემდეგ შეცვალეთ ნაერთის ტიპის და გიდის ხაზის ფერის შესაცვლელად."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"აყენებს მაქსიმალურ მანძილს, რომელზეც ეს ქიმორეცეპტორი ეძებს და მიუთითებს ობიექტებზე.\n"
-"მაგალითად, შეიძლება გამოყენებულ იქნას ისე, რომ ნელი უჯრედები არ მიუთითებდნენ რესურსებზე, რომლებიც სავარაუდოდ გაქრება მანამ, სანამ უჯრედი მათამდე მივა — ამისთვის მანძილის შემცირებით.\n"
-"ალტერნატიულად, მანძილის გაზრდით შესაძლებელია უფრო შორს მდებარე ობიექტებზე მითითება, თუმცა ისინი შეიძლება გაქრეს მანამ, სანამ მათთან მიღწევას მოასწრებთ."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "ქემოსინთეზი"
 
@@ -1434,9 +1413,6 @@ msgstr ""
 "ეს რიცხვები ყოველთვის ითვლება ისე, თითქოს ღამეა და შეიძლება გამოყენებულ იქნას იმის შესამოწმებლად, აქვს თუ არა უჯრედს საკმარისი შენახვის მოცულობა მთელი ღამის გადასატანად.\n"
 "მოძრაობის ხარჯის გამორთვა მონიშვნის ველით იძლევა მინიმალურ მნიშვნელობებს იმისთვის,\n"
 "რომ უჯრედმა შეძლოს ღამის გადატანა უძრავად დგომისას ენერგიის დაზოგვის მიზნით."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "საპოვნელი ნაერთი:"
 
 msgid "CONCEPT_ART"
 msgstr "უჯრედის მონახაზი"
@@ -4046,9 +4022,6 @@ msgstr "ძალიან დიდი"
 msgid "LIMIT_VERY_SMALL"
 msgstr "ძალიან პატარა"
 
-msgid "LINE_COLOUR"
-msgstr "ხაზის ფერი:"
-
 msgid "LINKS_TITLE"
 msgstr "ბმულები"
 
@@ -4547,6 +4520,7 @@ msgstr "თუ უჯრედი თქვენი ზომის ნახ�
 msgid "MICROBE_LOADING_TIP_7"
 msgstr "ბიომები უფრო მეტია, ვიდრე სხვადასხვა ფონები - ნაერთები და მოლივლივე ნაჭრები სხვადასხვა ბიომებში სხვადასხვა სიჩქარით იბადება."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_8"
 msgstr "მოათავსეთ შოლტის ან ლორწოს ნაკადები სიმეტრიულად თქვენი უჯრედის ზურგზე. წინააღმდეგ შემთხვევაში ენერგიას დაკარგავთ."
 
@@ -4691,9 +4665,6 @@ msgstr "მოახდინეთ თქვენი სახეობებ�
 
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} მლნ"
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "აღმოსაჩენი მინიმალური რაოდენობა:"
 
 msgid "MINIMUM_VERSION"
 msgstr "მინიმუმი:"
@@ -5364,12 +5335,6 @@ msgstr "{0} მქ"
 msgid "MUCILAGE"
 msgstr "ლორწო"
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "ლორწოს სინთეზი"
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "ფარის შექმნა"
-
 msgid "MULTICELLULAR"
 msgstr "მრავალუჯრედიანი"
 
@@ -5591,9 +5556,6 @@ msgstr "ძირითადი გადაადგილების სი�
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "დაზიანებულია გოგირდწყალბადით ქემოსინთეზის უნარის მქონე ცილების არქონისას"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "არასაკმარისი ლორწო მუკოცისტის ფარის გასააქტიურებლად"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr "დაზიანებულია მეტისმეტი რადიაციით"
@@ -6966,17 +6928,8 @@ msgstr "ძებნა..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr "ძებნა..."
 
-msgid "SEARCH_RADIUS"
-msgstr "ძებნის რადიუსი:"
-
 msgid "SEA_FLOOR"
 msgstr "ოკეანის ფსკერი"
-
-msgid "SECRETE_SLIME"
-msgstr "ლორწოს გამოყოფა"
-
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "მცენარეული ლორწოს სეკრეცია, რომელიც თქვენს სიჩქარეს გაზრდის და შეამცირებს სიჩქარეს უჯრედებისას, რომლებიც ლორწოში გაიჭედნენ"
 
 msgid "SEED_LABEL"
 msgstr "პლანეტის თესლი: {0}"
@@ -7213,15 +7166,6 @@ msgstr "ზომა:"
 msgid "SLIDESHOW"
 msgstr "სლაიდშოუ"
 
-msgid "SLIME_JET"
-msgstr "ლორწოს ნაკადი"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr ""
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "გადაჰყავს [thrive:compound type=\"glucose\"][/thrive:compound] [thrive:compound type=\"mucilage\"][/thrive:compound]-ში. დააწექით ღილაკს [thrive:input]g_secrete_slime[/thrive:input] რომ გამოუშვათ დაგროებული [thrive:compound type=\"mucilage\"][/thrive:compound], რითიც ამ უჯრედის სიჩქარეს ზრდის და ანელებს მტაცებლებს."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "რკინის პატარა ნაჭერი"
 
@@ -7372,9 +7316,6 @@ msgstr "სახეობების პოპულაცია"
 
 msgid "SPECIES_PRESENT"
 msgstr "არსებული სახეობები"
-
-msgid "SPECIES_TO_FIND"
-msgstr "საპოვნო სახეობები:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} პოპულაციით: {1}"
@@ -7990,9 +7931,6 @@ msgstr "ინტვენტარის გადართვა"
 msgid "TOGGLE_METRICS"
 msgstr "მეტრიკების ჩვენების გადართვა"
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "მუკოკისტის ფარის გადართვა"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "ნავიგაციის ხის გადართვა"
 
@@ -8165,14 +8103,6 @@ msgstr ""
 msgid "TUTORIAL_MICROBE_EDITOR_CELL_TEXT"
 msgstr ""
 
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"შეგიძლიათ, თქვენს უჯრედს [b]ქემორეცეპტორის[/b] ორგანელა დაამატოთ.\n"
-"\n"
-"ქემორეცეპტორები წარმოადგენს თქვენი სახეობის შესაძლებლობას, ნაერთები იგრძნოს.\n"
-"\n"
-"თუ მას ჩასვამთ, ის საშუალებას მოგცემთ, აღმოაჩინოთ ნაერთები, როგორიცაა [thrive:compound type=\"glucose\"][/thrive:compound] და გაგიძღვებათ მისკენ. ასევე შეიძლება გამოყენებული იყოს სხვა სახეობების უჯრედების აღმოსაჩენადაც."
-
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
 
@@ -8182,6 +8112,7 @@ msgstr ""
 msgid "TUTORIAL_MICROBE_EDITOR_ENDING_TEXT"
 msgstr ""
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
 "[b]ფლაგელა[/b] თქვენს მიკრობს მისი მოთავსების საპირისპირო მიმართულებით მიაწვება.\n"
@@ -8516,16 +8447,6 @@ msgstr "ინჟექტორი პილუსი"
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "საჭიროა რადიაციისგან ზიანის მიღება რადიაქტიურ ნატეხთან ახლოს ყოფნით."
-
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "ინჟექტორი პილუსი"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "მუკოცისტი"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "გადააქცევს ლორწოს ნაკადს მუკოცისტად, რომელიც უჯრედის გარშემო დამცველ გარსს ქმნის. როცა გაააქტიურებთ, ის დროებით ყველა დაზიანების წყაროს მიმართ იმუნურს გაგხდით."
 
 msgid "UPLOAD"
 msgstr "ატვირთვა"
@@ -8942,30 +8863,6 @@ msgid "WIKI_CHEMOPLAST_STRATEGY"
 msgstr ""
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr "გაუმჯობესებების გარეშე."
-
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "პროცესების გარეშე."
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "მოთხოვნების გარეშე"
-
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "[color=#3796e1][url=https://en.wikipedia.org/wiki/Chemoreceptor]ქემორეცეპტორები[/url][/color] არის უჯრედის ზედაპირზე განლაგებული სენსორული სტრუქტურების კლასი, რომელიც, როგორც წესი, პროკარიოტების შემთხვევაში გრძელი სპირალური ცილებისგან შედგება, ხოლო ევკარიოტების შემთხვევაში — უფრო რთული წამწამებისგან. ზოგადად რომ ვთქვათ, მათი დანიშნულებაა აცნობოს უჯრედს გარემოში ქიმიური ნაერთების არსებობის შესახებ და მისცეს მას საშუალება, საჭიროებისამებრ იმოძრაოს მათკენ ან მათგან შორს."
-
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr "გაუმჯობესებების გარეშე."
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -9640,9 +9537,6 @@ msgstr ""
 msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "გაუმჯობესებების გარეშე."
 
-msgid "WIKI_MUCOCYST"
-msgstr "მუკოკისტა"
-
 #, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr ""
@@ -9836,9 +9730,6 @@ msgstr "ბიოლუმინესცენტური ვაკუოლ�
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "ქემოპლასტი"
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "ქემორეცეპტორი"
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "ქემოსინთეზის უნარის მქონე ცილები"
 
@@ -9945,9 +9836,6 @@ msgstr "რუსტიციანინი"
 
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "სიგნალის ნივთიერება"
-
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "ლორწოს ნაკადი"
 
 msgid "WIKI_PAGE_SOCIETY_STAGE"
 msgstr "საზოგადოების ფაზა"
@@ -10073,34 +9961,6 @@ msgid "WIKI_SIGNALING_AGENT_STRATEGY"
 msgstr ""
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
-msgstr "გაუმჯობესებების გარეშე."
-
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "ცვლილებების გარეშე."
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-"[b]ლორწოს სინთეზი[/b]: [thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
-"\n"
-"ქმნის [thrive:compound type=\"mucilage\"][/thrive:compound]-ს გადაადგილებისთვის გამოსატყორცნად."
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr "მოთხოვნების გარეშე."
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
 msgstr "გაუმჯობესებების გარეშე."
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -10450,6 +10310,121 @@ msgstr "გადიდება"
 
 msgid "ZOOM_OUT"
 msgstr "დაპატარავება"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "ქემორეცეპტორი"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "უჯრედები „ხედავენ“ ქიმორეცეფციის მეშვეობით. ასე იღებენ ისინი ინფორმაციას გარემოს შესახებ. ამ ორგანელის დამატება ნიშნავს უფრო დახვეწილი ქიმორეცეფციის განვითარებას. რადგან მოთამაშეს უჯრედის სტადიაშიც აქვს ხედვა, ეს წარმოდგენილია ხაზით, რომელიც მიუთითებს ხილული ეკრანის გარეთ და აჩვენებს ახლომდებარე ნაერთებს ან სახეობებს, რომლებსაც მოთამაშე ჯერ ვერ ხედავს."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "აყენებს ნაერთების აღმოჩენის ზღურბლს. დაბალ მნიშვნელობებზე შესაძლებელია ძალიან სუსტი კვალის აღმოჩენა ნაერთების, რომელსაც შეიძლება არ ჰქონდეს ამ ნაერთის სასარგებლო რაოდენობა.\n"
+#~ "ერთ-ერთი მაგალითური სტრატეგიაა საძიებო რადიუსის და მინიმალური რაოდენობის გაზრდა, რათა აღმოჩნდეს ყველაზე ახლოს მდებარე, საკმარისად მკვრივი ღრუბელი.\n"
+#~ "ქიმორეცეპტორი „ყნოსავს“ ნაერთის „ღრუბლის“ ინდივიდუალურ წერტილებს და არა ერთ მთლიან ღრუბელში არსებული საერთო რაოდენობას."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "ქემორეცეპტორი საშუალებას გაძლევთ, იპოვოთ ნაერთები კიდევ უფრო შორიდან. ჩასმის შემდეგ შეცვალეთ ნაერთის ტიპის და გიდის ხაზის ფერის შესაცვლელად."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "აყენებს მაქსიმალურ მანძილს, რომელზეც ეს ქიმორეცეპტორი ეძებს და მიუთითებს ობიექტებზე.\n"
+#~ "მაგალითად, შეიძლება გამოყენებულ იქნას ისე, რომ ნელი უჯრედები არ მიუთითებდნენ რესურსებზე, რომლებიც სავარაუდოდ გაქრება მანამ, სანამ უჯრედი მათამდე მივა — ამისთვის მანძილის შემცირებით.\n"
+#~ "ალტერნატიულად, მანძილის გაზრდით შესაძლებელია უფრო შორს მდებარე ობიექტებზე მითითება, თუმცა ისინი შეიძლება გაქრეს მანამ, სანამ მათთან მიღწევას მოასწრებთ."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "საპოვნელი ნაერთი:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "ხაზის ფერი:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "აღმოსაჩენი მინიმალური რაოდენობა:"
+
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "ლორწოს სინთეზი"
+
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "ფარის შექმნა"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "არასაკმარისი ლორწო მუკოცისტის ფარის გასააქტიურებლად"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "ძებნის რადიუსი:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "ლორწოს გამოყოფა"
+
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "მცენარეული ლორწოს სეკრეცია, რომელიც თქვენს სიჩქარეს გაზრდის და შეამცირებს სიჩქარეს უჯრედებისას, რომლებიც ლორწოში გაიჭედნენ"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "ლორწოს ნაკადი"
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "გადაჰყავს [thrive:compound type=\"glucose\"][/thrive:compound] [thrive:compound type=\"mucilage\"][/thrive:compound]-ში. დააწექით ღილაკს [thrive:input]g_secrete_slime[/thrive:input] რომ გამოუშვათ დაგროებული [thrive:compound type=\"mucilage\"][/thrive:compound], რითიც ამ უჯრედის სიჩქარეს ზრდის და ანელებს მტაცებლებს."
+
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "საპოვნო სახეობები:"
+
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "მუკოკისტის ფარის გადართვა"
+
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "შეგიძლიათ, თქვენს უჯრედს [b]ქემორეცეპტორის[/b] ორგანელა დაამატოთ.\n"
+#~ "\n"
+#~ "ქემორეცეპტორები წარმოადგენს თქვენი სახეობის შესაძლებლობას, ნაერთები იგრძნოს.\n"
+#~ "\n"
+#~ "თუ მას ჩასვამთ, ის საშუალებას მოგცემთ, აღმოაჩინოთ ნაერთები, როგორიცაა [thrive:compound type=\"glucose\"][/thrive:compound] და გაგიძღვებათ მისკენ. ასევე შეიძლება გამოყენებული იყოს სხვა სახეობების უჯრედების აღმოსაჩენადაც."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "ინჟექტორი პილუსი"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "მუკოცისტი"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "გადააქცევს ლორწოს ნაკადს მუკოცისტად, რომელიც უჯრედის გარშემო დამცველ გარსს ქმნის. როცა გაააქტიურებთ, ის დროებით ყველა დაზიანების წყაროს მიმართ იმუნურს გაგხდით."
+
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "პროცესების გარეშე."
+
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "მოთხოვნების გარეშე"
+
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "[color=#3796e1][url=https://en.wikipedia.org/wiki/Chemoreceptor]ქემორეცეპტორები[/url][/color] არის უჯრედის ზედაპირზე განლაგებული სენსორული სტრუქტურების კლასი, რომელიც, როგორც წესი, პროკარიოტების შემთხვევაში გრძელი სპირალური ცილებისგან შედგება, ხოლო ევკარიოტების შემთხვევაში — უფრო რთული წამწამებისგან. ზოგადად რომ ვთქვათ, მათი დანიშნულებაა აცნობოს უჯრედს გარემოში ქიმიური ნაერთების არსებობის შესახებ და მისცეს მას საშუალება, საჭიროებისამებრ იმოძრაოს მათკენ ან მათგან შორს."
+
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "გაუმჯობესებების გარეშე."
+
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "მუკოკისტა"
+
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "ქემორეცეპტორი"
+
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "ლორწოს ნაკადი"
+
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "ცვლილებების გარეშე."
+
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr ""
+#~ "[b]ლორწოს სინთეზი[/b]: [thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
+#~ "\n"
+#~ "ქმნის [thrive:compound type=\"mucilage\"][/thrive:compound]-ს გადაადგილებისთვის გამოსატყორცნად."
+
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr "მოთხოვნების გარეშე."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "გაუმჯობესებების გარეშე."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "აირჩიეთ ფერმენტი:"

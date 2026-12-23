@@ -44,7 +44,6 @@ public class SimulationCache
     private readonly Dictionary<int, float> engulfOnlyLimits = new();
 
     private readonly CompoundDefinition oxytoxy = SimulationParameters.GetCompound(Compound.Oxytoxy);
-    private readonly CompoundDefinition mucilage = SimulationParameters.GetCompound(Compound.Mucilage);
 
     private readonly WorldGenerationSettings worldSettings;
 
@@ -64,7 +63,7 @@ public class SimulationCache
     private readonly Dictionary<int, (float Nominal, float Factor)> cachedStorage = new();
     private readonly Dictionary<int, float> cachedRotationSpeeds = new();
 
-    private readonly Dictionary<(int, int, IBiomeConditions, double), float> predationScores = new();
+    private readonly Dictionary<(int, int, IBiomeConditions), float> predationScores = new();
 
     private readonly Dictionary<ulong, ProcessSpeedInformation> cachedProcessSpeeds = new();
 
@@ -767,7 +766,7 @@ public class SimulationCache
     }
 
     public float GetPredationScore(Species predatorSpecies, Species preySpecies, BiomeConditions biomeConditions,
-        bool cachePair = true, double preyDensity = 0)
+        bool cachePair = true)
     {
         predatorSpecies = ResolveSpecies(predatorSpecies);
         preySpecies = ResolveSpecies(preySpecies);
@@ -811,17 +810,16 @@ public class SimulationCache
                 }
             }
 
-            return CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions, preyDensity);
+            return CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions);
         }
 
-        var key = (MicrobeSpecies: GetSpeciesCacheKey(predatorSpecies), GetSpeciesCacheKey(preySpecies),
-            biomeConditions, preyDensity);
+        var key = (GetSpeciesCacheKey(predatorSpecies), GetSpeciesCacheKey(preySpecies), biomeConditions);
 
         ref var score = ref CollectionsMarshal.GetValueRefOrNullRef(predationScores, key);
         if (!Unsafe.IsNullRef(ref score))
             return score;
 
-        var calculatedScore = CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions, preyDensity);
+        var calculatedScore = CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions);
         predationScores.Add(key, calculatedScore);
         return calculatedScore;
     }
@@ -869,53 +867,6 @@ public class SimulationCache
 
         cachedUsesVaryingCompounds.Add(key, cached);
         return cached;
-    }
-
-    public float GetChemoreceptorCloudScore(Species species, CompoundDefinition compound,
-        BiomeConditions biomeConditions)
-    {
-        // This method was for microbe species faster when not using caching
-        // Measurement for microbe species only:
-        // With cache: 2 192 ms for 1,245 million calls
-        // Without caching: 762 ms for 1,096 million calls
-
-        // Need to have chemoreceptor to be able to "smell" clouds
-        if (!HasChemoreceptorForCompound(species, compound))
-            return 0.0f;
-
-        if (biomeConditions.AverageCompounds.TryGetValue(compound.ID, out var compoundData) &&
-            compoundData.Density > 0)
-        {
-            return Constants.AUTO_EVO_CHEMORECEPTOR_BASE_SCORE
-                + Constants.AUTO_EVO_CHEMORECEPTOR_VARIABLE_CLOUD_SCORE
-                / (compoundData.Density * compoundData.Amount);
-        }
-
-        return 0.0f;
-    }
-
-    public float GetChemoreceptorChunkScore(Species species, ChunkConfiguration chunk,
-        CompoundDefinition compound)
-    {
-        // This method is faster when not using caching
-        // With cache: 3 977 ms for 2,005 million calls
-        // Without caching: 916 ms for 1,285 million calls
-
-        // The chunk must spawn and the species needs a chemoreceptor to "smell" it
-        // Check density first to avoid scanning organelles for chunks that don't spawn
-        // Requiring density > 0 also skips the scan for NaN, which an early return on density <= 0 would miss
-        if (chunk.Density > 0 && HasChemoreceptorForCompound(species, compound))
-        {
-            // We suppress the null warning because callers must pass a chunk containing the requested compound
-            if (!chunk.Compounds!.TryGetValue(compound.ID, out var compoundData))
-                throw new ArgumentException("Chunk does not contain compound");
-
-            return Constants.AUTO_EVO_CHEMORECEPTOR_BASE_SCORE
-                + Constants.AUTO_EVO_CHEMORECEPTOR_VARIABLE_CHUNK_SCORE
-                / (chunk.Density * MathF.Pow(compoundData.Amount, Constants.AUTO_EVO_CHUNK_AMOUNT_NERF));
-        }
-
-        return 0.0f;
     }
 
     public bool MatchesSettings(WorldGenerationSettings checkAgainst)
@@ -1177,45 +1128,6 @@ public class SimulationCache
         return input > 0 ? (float)(output / input) : 0;
     }
 
-    private static bool HasChemoreceptorForCompound(Species species, CompoundDefinition compound)
-    {
-        if (species is MicrobeSpecies microbeSpecies)
-        {
-            var organelles = microbeSpecies.Organelles.Organelles;
-            for (var i = 0; i < organelles.Count; ++i)
-            {
-                if (MatchesTargetCompound(organelles[i], compound))
-                    return true;
-            }
-
-            return false;
-        }
-
-        if (species is not MulticellularSpecies multicellularSpecies)
-            throw new ArgumentException("Incompatible species type given");
-
-        foreach (var hex in multicellularSpecies.EditorCells)
-        {
-            var cell = hex.Data;
-            if (cell == null)
-                continue;
-
-            foreach (var organelle in cell.CellType.Organelles)
-            {
-                if (MatchesTargetCompound(organelle, compound))
-                    return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool MatchesTargetCompound(IReadOnlyOrganelleTemplate organelle, CompoundDefinition compound)
-    {
-        var target = organelle.GetActiveTargetCompound();
-        return target != Compound.Invalid && target == compound.ID;
-    }
-
     /// <summary>
     ///   Scales copies of the aggregated rates, leaving shared organelle definitions unchanged.
     /// </summary>
@@ -1267,8 +1179,7 @@ public class SimulationCache
     }
 
     private static PredationToolsRawScores CreatePredationToolsRawScores(in PilusToolScores pilusScores,
-        float averageToxicity, in ToxinToolScores toxins, float slimeJetScore, float mucocystsScore,
-        float pullingCiliaModifier)
+        float averageToxicity, in ToxinToolScores toxins, float pullingCiliaModifier)
     {
         // Give upgrades a bonus because auto-evo rarely selects them otherwise.
         var injectisomeScore = pilusScores.Injectisome * Constants.AUTO_EVO_ARTIFICIAL_UPGRADE_BONUS_SMALL;
@@ -1276,7 +1187,7 @@ public class SimulationCache
         return new PredationToolsRawScores(pilusScores.Pilus, injectisomeScore, pilusScores.DefensivePilus,
             pilusScores.DefensiveInjectisome, averageToxicity, toxinScores.Oxytoxy, toxinScores.Cytotoxin,
             toxinScores.Macrolide, toxinScores.ChannelInhibitor, toxinScores.OxygenMetabolismInhibitor,
-            slimeJetScore, mucocystsScore, pullingCiliaModifier);
+            pullingCiliaModifier);
     }
 
     private static PilusToolScores CalculatePilusToolScores(in PilusToolCounts counts)
@@ -1404,8 +1315,6 @@ public class SimulationCache
     {
         ToxinProcessAccumulator toxinAccumulator = default;
         var totalToxinScore = 0.0f;
-        var slimeJetScore = Constants.AUTO_EVO_SLIME_JET_SCORE;
-        var mucocystsScore = Constants.AUTO_EVO_MUCOCYST_SCORE;
         var pullingCiliaModifier = 1.0f;
 
         var organelles = species.Organelles.Organelles;
@@ -1414,10 +1323,7 @@ public class SimulationCache
         var injectisomeCount = 0.0f;
         var defensivePilusCount = 0.0f;
         var defensiveInjectisomeCount = 0.0f;
-        var slimeJetsCount = 0;
-        var mucocystsCount = 0;
         var pullingCiliasCount = 0;
-        var slimeJetsMultiplier = 1.0f;
 
         for (int i = 0; i < organelleCount; ++i)
         {
@@ -1439,22 +1345,6 @@ public class SimulationCache
 
                 pilusCount += piliValue;
                 defensivePilusCount += defensivePiliValue;
-                continue;
-            }
-
-            if (organelleDefinition.HasSlimeJetComponent)
-            {
-                if (organelle.Upgrades?.UnlockedFeatures.Contains(SlimeJetComponent.MUCOCYST_UPGRADE_NAME) == true)
-                {
-                    ++mucocystsCount;
-                    continue;
-                }
-
-                ++slimeJetsCount;
-
-                // Make sure that slime jets are positioned at the back of the cell, because otherwise they will
-                // push the cell backwards (into the predator or away from the prey) or to the side
-                slimeJetsMultiplier *= CalculateAngleMultiplier(organelle, false);
                 continue;
             }
 
@@ -1484,8 +1374,7 @@ public class SimulationCache
         var averageToxicity = toxinAccumulator.AverageToxicity;
         var toxinScores = CalculateToxinToolScores(averageToxicity, scorePerToxinType, in toxinAccumulator);
 
-        // Having lots of mucocysts and pulling cilias doesn't really help much
-        mucocystsScore *= MathF.Sqrt(mucocystsCount);
+        // Additional pulling cilia have diminishing returns
         pullingCiliaModifier *= 1 + MathF.Sqrt(pullingCiliasCount) * Constants.AUTO_EVO_PULL_CILIA_MODIFIER;
 
         // Having lots of extra pili also does not help, even if they are two different types
@@ -1493,21 +1382,16 @@ public class SimulationCache
             defensiveInjectisomeCount);
         var pilusScores = CalculatePilusToolScores(in pilusCounts);
 
-        slimeJetScore *= slimeJetsCount;
-        slimeJetScore *= slimeJetsMultiplier;
-
         // application of specializationBonus to appropriate scores (microbe, so only CellTypeSpecializationBonus)
         var specializationBonus = species.CellTypeSpecializationBonus;
 
         toxinScores = toxinScores.WithSpecialization(specializationBonus);
-        slimeJetScore *= specializationBonus;
         if (pullingCiliasCount > 0)
         {
             pullingCiliaModifier *= specializationBonus;
         }
 
-        return CreatePredationToolsRawScores(in pilusScores, averageToxicity, in toxinScores, slimeJetScore,
-            mucocystsScore, pullingCiliaModifier);
+        return CreatePredationToolsRawScores(in pilusScores, averageToxicity, in toxinScores, pullingCiliaModifier);
     }
 
     private PredationToolsRawScores CalculateMulticellularPredationToolsRawScores(MulticellularSpecies species)
@@ -1515,8 +1399,6 @@ public class SimulationCache
         var averageToxicity = 0.0f;
         var totalToxicity = 0.0f;
         ToxinToolScores toxinScores = default;
-        var slimeJetScore = Constants.AUTO_EVO_SLIME_JET_SCORE;
-        var mucocystsScore = Constants.AUTO_EVO_MUCOCYST_SCORE;
         var pullingCiliaModifier = 1.0f;
 
         var toxinProcessCount = 0;
@@ -1524,8 +1406,6 @@ public class SimulationCache
         var injectisomeCount = 0.0f;
         var defensivePilusCount = 0.0f;
         var defensiveInjectisomeCount = 0.0f;
-        var slimeJetsCount = 0.0f;
-        var mucocystsCount = 0;
         var pullingCiliasCount = 0.0f;
 
         var sizePenalty = species.CalculateSizePenaltyMultiplier(worldSettings);
@@ -1556,10 +1436,7 @@ public class SimulationCache
             var cellTypeInjectisomeCount = 0.0f;
             var cellTypeDefensivePilusCount = 0.0f;
             var cellTypeDefensiveInjectisomeCount = 0.0f;
-            var cellTypeSlimeJetsCount = 0;
-            var cellTypeMucocystsCount = 0;
             var cellTypePullingCiliasCount = 0;
-            var cellTypeSlimeJetsMultiplier = 1.0f;
 
             var organelles = cellType.Organelles;
             foreach (var organelle in organelles)
@@ -1580,22 +1457,6 @@ public class SimulationCache
 
                     cellTypePilusCount += piliValue;
                     cellTypeDefensivePilusCount += defensivePiliValue;
-                    continue;
-                }
-
-                if (organelleDefinition.HasSlimeJetComponent)
-                {
-                    if (organelle.Upgrades?.UnlockedFeatures.Contains(SlimeJetComponent.MUCOCYST_UPGRADE_NAME) == true)
-                    {
-                        ++cellTypeMucocystsCount;
-                        continue;
-                    }
-
-                    ++cellTypeSlimeJetsCount;
-
-                    // Make sure that slime jets are positioned at the back of the cell, because otherwise they will
-                    // push the cell backwards (into the predator or away from the prey) or to the side
-                    cellTypeSlimeJetsMultiplier *= CalculateAngleMultiplier(organelle, false);
                     continue;
                 }
 
@@ -1633,7 +1494,6 @@ public class SimulationCache
                     injectisomeCount += cellTypeInjectisomeCount;
                     defensivePilusCount += cellTypeDefensivePilusCount;
                     defensiveInjectisomeCount += cellTypeDefensiveInjectisomeCount;
-                    mucocystsCount += cellTypeMucocystsCount;
 
                     // application of specializationBonus to appropriate scores
                     var specializationBonus =
@@ -1650,7 +1510,6 @@ public class SimulationCache
                             cellToxinScore, in cellTypeToxinAccumulator));
                     }
 
-                    slimeJetsCount += cellTypeSlimeJetsCount * specializationBonus * cellTypeSlimeJetsMultiplier;
                     pullingCiliasCount += cellTypePullingCiliasCount * specializationBonus;
                 }
             }
@@ -1660,8 +1519,7 @@ public class SimulationCache
         if (toxinProcessCount != 0)
             averageToxicity = totalToxicity / toxinProcessCount;
 
-        // Having lots of mucocysts and pulling cilias doesn't really help much
-        mucocystsScore *= MathF.Sqrt(mucocystsCount);
+        // Additional pulling cilia have diminishing returns
         pullingCiliaModifier *= 1 + MathF.Sqrt(pullingCiliasCount) * Constants.AUTO_EVO_PULL_CILIA_MODIFIER;
 
         // Having lots of extra pili also does not help, even if they are two different types
@@ -1669,14 +1527,11 @@ public class SimulationCache
             defensiveInjectisomeCount);
         var pilusScores = CalculatePilusToolScores(in pilusCounts);
 
-        slimeJetScore *= slimeJetsCount;
-
-        return CreatePredationToolsRawScores(in pilusScores, averageToxicity, in toxinScores, slimeJetScore,
-            mucocystsScore, pullingCiliaModifier);
+        return CreatePredationToolsRawScores(in pilusScores, averageToxicity, in toxinScores, pullingCiliaModifier);
     }
 
     private float CalculatePredationScore(Species predatorSpecies, Species preySpecies,
-        BiomeConditions biomeConditions, double preyDensity)
+        BiomeConditions biomeConditions)
     {
         var noPredationScore = 0.0f;
 
@@ -1727,7 +1582,7 @@ public class SimulationCache
         if (!TryCollectPreyPredationData(preySpecies, membraneRigidityHitpointsModifier, out var preyData))
             return 0;
 
-        if (!TryCollectPredatorPredationData(predatorSpecies, preySpecies, membraneRigidityHitpointsModifier,
+        if (!TryCollectPredatorPredationData(predatorSpecies, membraneRigidityHitpointsModifier,
                 canEngulf, in preyData, out var predatorData))
         {
             return 0;
@@ -1737,7 +1592,6 @@ public class SimulationCache
         var preyHexSize = preyData.HexSize;
 
         var predatorHexSize = predatorData.HexSize;
-        var hasChemoreceptor = predatorData.HasChemoreceptor;
         var enzymesScore = predatorData.EnzymesScore;
 
         var canDigestPrey = enzymesScore > 0.0f;
@@ -1762,17 +1616,8 @@ public class SimulationCache
         var preyEnergyBalance = GetEnergyBalanceForSpecies(preySpecies, biomeConditions);
         var preyOsmoregulationCost = preyEnergyBalance.Osmoregulation;
 
-        // Tracking a particular prey helps most when encounters are sparse. Use the opening
-        // density and bound the bonus even for an extremely rare or hypothetical variant.
-        float trackingBonus = hasChemoreceptor ?
-            Constants.AUTO_EVO_CHEMORECEPTOR_PREDATION_VARIABLE_MODIFIER /
-            (float)Math.Sqrt(1 + preyDensity / Constants.INITIAL_SPECIES_POPULATION) : 0;
-
         var toxicity = predatorToolScores.AverageToxicity;
-        var predatorSlimeJetScore = predatorToolScores.SlimeJetScore;
 
-        var preySlimeJetScore = preyToolScores.SlimeJetScore;
-        var preyMucocystsScore = preyToolScores.MucocystsScore;
         var preyToxicity = preyToolScores.AverageToxicity;
         var preyToxins = ToxinToolScores.FromRaw(in preyToolScores);
 
@@ -1815,10 +1660,6 @@ public class SimulationCache
         var predatorRotationModifier = float.Min(1.0f, 1.5f - predatorRotationSpeed * 1.45f);
         var preyRotationModifier = float.Min(1.0f, 1.5f - preyRotationSpeed * 1.45f);
 
-        // Simple estimation of slime jet propulsion.
-        var predatorSlimeSpeed = predatorSpeed + predatorSlimeJetScore / (predatorHexSize * 11);
-        var preySlimeSpeed = preySpeed + preySlimeJetScore / (preyHexSize * 11);
-
         var hitProportion = CalculateToxinHitProportion(preyHexSize, toxicity);
         var inhibitedPreyProduction = CalculateInhibitedEnergyProduction(preyEnergyBalance.TotalProduction,
             predatorToxins.ChannelInhibitor, toxicity);
@@ -1848,9 +1689,8 @@ public class SimulationCache
 
         var catchScore = CalculateCatchScores(canDigestPrey, in predatorToolScores, predatorSpeed, preySpeed,
             slowedProportion, slowedPreySpeed, predatorSprintSpeed, predatorSprintTime, preySprintSpeed,
-            slowedPreySprintSpeed, preySprintTime, predatorSlimeSpeed, preySlimeSpeed, predatorRotationModifier,
-            hasChemoreceptor, trackingBonus, activityScore, focusScore, preyRotationModifier,
-            preyOpportunismScore, preyFocusScore, out var accidentalCatchScore);
+            slowedPreySprintSpeed, preySprintTime, predatorRotationModifier, activityScore, focusScore,
+            preyRotationModifier, preyOpportunismScore, preyFocusScore, out var accidentalCatchScore);
 
         pilusScore = CalculatePhysicalPredationScores(in predatorData, in preyData, in predatorToolScores,
             in preyToxins, preyRotationModifier, preyFearScore, preyAggressionScore, preyOpportunismScore, catchScore,
@@ -1865,23 +1705,22 @@ public class SimulationCache
             Opportunism: preyOpportunismScore);
         var predatorToxinBehaviour = (Opportunism: opportunismScore, Activity: activityScore, Focus: focusScore);
         var toxinEncounter = (HitProportion: hitProportion, PredatorRotationModifier: predatorRotationModifier,
-            PreyRotationModifier: preyRotationModifier, TrackingBonus: trackingBonus);
+            PreyRotationModifier: preyRotationModifier);
         var (damagingToxinScore, preyDamagingToxinScore) = CalculateToxinScores(in predatorData, in preyData,
             in predatorToxins, in preyToxins, in inhibitedEnergy, in preyToxinBehaviour, in predatorToxinBehaviour,
             in toxinEncounter);
 
         var predatorScores = (Pilus: pilusScore, Engulfment: engulfmentScore,
             DamagingToxin: damagingToxinScore);
-        var preyDefenseScores = (SlimeJet: preySlimeJetScore, Mucocysts: preyMucocystsScore,
-            Pilus: preyPilusScore, DamagingToxin: preyDamagingToxinScore);
+        var preyDefenseScores = (Pilus: preyPilusScore, DamagingToxin: preyDamagingToxinScore);
 
-        return CombinePredationScores(canEngulf, predatorSlimeJetScore, aggressionScore, opportunismScore,
+        return CombinePredationScores(canEngulf, aggressionScore, opportunismScore,
             in predatorScores, in preyDefenseScores);
     }
 
-    private float CombinePredationScores(bool canEngulf, float predatorSlimeJetScore, float aggressionScore,
+    private float CombinePredationScores(bool canEngulf, float aggressionScore,
         float opportunismScore, in (float Pilus, float Engulfment, float DamagingToxin) predatorScores,
-        in (float SlimeJet, float Mucocysts, float Pilus, float DamagingToxin) preyDefenseScores)
+        in (float Pilus, float DamagingToxin) preyDefenseScores)
     {
         var scoreMultiplier = 1.0f;
 
@@ -1891,16 +1730,10 @@ public class SimulationCache
             scoreMultiplier *= Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER;
         }
 
-        // predators that have slime jets themselves ignore the immobilising effect of prey slimejets
-        var preySlimeJetScore = MathF.Sqrt(preyDefenseScores.SlimeJet);
-        if (predatorSlimeJetScore > 0)
-            preySlimeJetScore = 0;
-
         var combinedScore = scoreMultiplier * MathF.Pow(aggressionScore, 0.5f) *
             (1 + MathF.Pow(opportunismScore, 0.5f * Constants.AUTO_EVO_MAX_OPPORTUNISM_BONUS)) *
             ((predatorScores.Pilus + predatorScores.Engulfment + predatorScores.DamagingToxin) /
-                Math.Max(1, preySlimeJetScore + preyDefenseScores.Mucocysts + preyDefenseScores.Pilus +
-                    preyDefenseScores.DamagingToxin));
+                Math.Max(1, preyDefenseScores.Pilus + preyDefenseScores.DamagingToxin));
         if (combinedScore < 0)
             combinedScore = 0;
 
@@ -1913,8 +1746,7 @@ public class SimulationCache
             float PredatorOsmoregulationCost) inhibitedEnergy,
         in (float Fear, float Aggression, float Opportunism) preyBehaviour,
         in (float Opportunism, float Activity, float Focus) predatorBehaviour,
-        in (float HitProportion, float PredatorRotationModifier, float PreyRotationModifier,
-            float TrackingBonus) encounter)
+        in (float HitProportion, float PredatorRotationModifier, float PreyRotationModifier) encounter)
     {
         var damagingToxinScore = CalculateBaseToxinDamage(in predatorToxins, preyData.OxygenUsingOrganellesCount,
             inhibitedEnergy.PreyProduction, inhibitedEnergy.PreyOsmoregulationCost);
@@ -1943,13 +1775,6 @@ public class SimulationCache
             // Calling for allies helps with combat.
             if (predatorData.HasSignallingAgent)
                 damagingToxinScore *= Constants.AUTO_EVO_SIGNALLING_BONUS;
-
-            // If you have a chemoreceptor, active hunting types are more effective
-            if (predatorData.HasChemoreceptor)
-            {
-                damagingToxinScore *= Constants.AUTO_EVO_CHEMORECEPTOR_PREDATION_BASE_MODIFIER;
-                damagingToxinScore *= 1 + encounter.TrackingBonus;
-            }
 
             // Active hunting is more effective for active species
             damagingToxinScore *= predatorBehaviour.Activity;
@@ -2080,8 +1905,7 @@ public class SimulationCache
     private float CalculateCatchScores(bool canDigestPrey, in PredationToolsRawScores predatorToolScores,
         float predatorSpeed, float preySpeed, float slowedProportion, float slowedPreySpeed, float predatorSprintSpeed,
         float predatorSprintTime, float preySprintSpeed, float slowedPreySprintSpeed, float preySprintTime,
-        float predatorSlimeSpeed, float preySlimeSpeed, float predatorRotationModifier, bool hasChemoreceptor,
-        float trackingBonus, float activityScore, float focusScore, float preyRotationModifier,
+        float predatorRotationModifier, float activityScore, float focusScore, float preyRotationModifier,
         float preyOpportunismScore, float preyFocusScore, out float accidentalCatchScore)
     {
         var pilusScore = predatorToolScores.PilusScore;
@@ -2099,10 +1923,11 @@ public class SimulationCache
             // First, you may hunt individual preys, but only if you are fast enough...
             // You catch more preys if you are fast, and if they are slow.
             // This incentivizes engulfment strategies in these cases.
-            catchScore += CalculateSpeedAdvantage(predatorSpeed, preySpeed) * (1 - slowedProportion);
+            var pursuit = CalculateSpeedAdvantage(predatorSpeed, preySpeed) * (1 - slowedProportion);
 
             // If you can slow the target, some proportion of prey are easier to catch
-            catchScore += CalculateSpeedAdvantage(predatorSpeed, slowedPreySpeed) * slowedProportion;
+            var pursuitWhenSlowed = CalculateSpeedAdvantage(predatorSpeed, slowedPreySpeed) * slowedProportion;
+            catchScore = pursuit + pursuitWhenSlowed;
 
             // Sprinting can help catch prey.
             catchScore += CalculateSpeedAdvantage(predatorSprintSpeed, preySpeed) * (1 - slowedProportion) *
@@ -2116,12 +1941,11 @@ public class SimulationCache
             catchScore -= CalculateSpeedAdvantage(slowedPreySprintSpeed, predatorSpeed) * preySprintTime *
                 slowedProportion;
 
-            // If you have Slime Jets, this can help you catch targets.
-            catchScore += CalculateSpeedAdvantage(predatorSlimeSpeed, preySpeed) * (1 - slowedProportion);
-            catchScore += CalculateSpeedAdvantage(predatorSlimeSpeed, slowedPreySpeed) * slowedProportion;
-
-            // Having Slime Jets can also help prey escape.
-            catchScore -= CalculateSpeedAdvantage(preySlimeSpeed, predatorSpeed);
+            // Keep the original weighting for ordinary swimmers. Pursuit counts twice and escape
+            // counts once, in addition to the time each cell can sustain a sprint.
+            catchScore += pursuit;
+            catchScore += pursuitWhenSlowed;
+            catchScore -= CalculateSpeedAdvantage(preySpeed, predatorSpeed);
 
             // prevent potential negative catchScore.
             catchScore = MathF.Max(catchScore, 0);
@@ -2131,13 +1955,6 @@ public class SimulationCache
 
             // Pulling Cilia help with catching
             catchScore *= pullingCiliaModifier;
-
-            // If you have a chemoreceptor, active hunting types are more effective
-            if (hasChemoreceptor)
-            {
-                catchScore *= Constants.AUTO_EVO_CHEMORECEPTOR_PREDATION_BASE_MODIFIER;
-                catchScore *= 1 + trackingBonus;
-            }
 
             // Active hunting is more effective for active species
             catchScore *= activityScore;
@@ -2329,7 +2146,7 @@ public class SimulationCache
         return true;
     }
 
-    private bool TryCollectPredatorPredationData(Species predatorSpecies, Species preySpecies,
+    private bool TryCollectPredatorPredationData(Species predatorSpecies,
         float membraneRigidityHitpointsModifier, bool canEngulf, in PreyPredationData preyData,
         out PredatorPredationData data)
     {
@@ -2338,7 +2155,6 @@ public class SimulationCache
         float predatorPhysicalResistance;
         float predatorToxinStorage;
 
-        var hasChemoreceptor = false;
         var hasSignallingAgent = false;
         var predatorOxygenUsingOrganellesCount = 0.0f;
         var enzymesScore = 0.0f;
@@ -2364,13 +2180,6 @@ public class SimulationCache
             for (int i = 0; i < count; ++i)
             {
                 var organelle = organelles[i];
-                if (organelle.Definition.HasChemoreceptorComponent &&
-                    organelle.GetActiveTargetSpecies() is { } targetSpecies &&
-                    ResolveSpecies(targetSpecies).ID == preySpecies.ID)
-                {
-                    hasChemoreceptor = true;
-                }
-
                 if (organelle.Definition.HasSignalingFeature)
                     hasSignallingAgent = true;
                 if (organelles[i].Definition.IsOxygenMetabolism)
@@ -2436,13 +2245,6 @@ public class SimulationCache
                 var cellTypeOxygenUsingOrganellesCount = 0;
                 foreach (var organelle in cellType.Organelles)
                 {
-                    if (organelle.Definition.HasChemoreceptorComponent &&
-                        organelle.GetActiveTargetSpecies() is { } targetSpecies &&
-                        ResolveSpecies(targetSpecies).ID == preySpecies.ID)
-                    {
-                        hasChemoreceptor = true;
-                    }
-
                     if (organelle.Definition.HasSignalingFeature)
                         hasSignallingAgent = true;
                     if (organelle.Definition.IsOxygenMetabolism)
@@ -2464,7 +2266,7 @@ public class SimulationCache
         }
 
         data = new PredatorPredationData(predatorHexSize, predatorHP, predatorToxinResistance,
-            predatorPhysicalResistance, predatorToxinStorage, hasChemoreceptor, hasSignallingAgent,
+            predatorPhysicalResistance, predatorToxinStorage, hasSignallingAgent,
             predatorOxygenUsingOrganellesCount, enzymesScore);
         return true;
     }
@@ -2586,8 +2388,6 @@ public class SimulationCache
         float MacrolideScore,
         float ChannelInhibitorScore,
         float OxygenMetabolismInhibitorScore,
-        float SlimeJetScore,
-        float MucocystsScore,
         float PullingCiliaModifier)
     {
         internal bool EngulfOnly => PilusScore == 0 && InjectisomeScore == 0 && OxytoxyScore == 0 &&
@@ -2662,7 +2462,6 @@ public class SimulationCache
         float ToxinResistance,
         float PhysicalResistance,
         float ToxinStorage,
-        bool HasChemoreceptor,
         bool HasSignallingAgent,
         float OxygenUsingOrganellesCount,
         float EnzymesScore);

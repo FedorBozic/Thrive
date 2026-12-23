@@ -57,10 +57,6 @@
         "Name": "FIRE_TOXIN"
       },
       {
-        "InputName": "g_secrete_slime",
-        "Name": "SECRETE_SLIME"
-      },
-      {
         "InputName": "g_toggle_chemical_view",
         "Name": "TOGGLE_CHEMICAL_VIEW"
       },
@@ -79,10 +75,6 @@
       {
         "InputName": "g_pack_commands",
         "Name": "HOLD_PACK_COMMANDS_MENU"
-      },
-      {
-        "InputName": "g_toggle_mucocyst",
-        "Name": "TOGGLE_MUCOCYST_DEFENCE"
       },
       {
         "InputName": "g_toggle_binding",

@@ -13,25 +13,6 @@ using static SimulationCacheTestFixtures;
 [RequireGodotRuntime]
 public class SimulationCachePredationRoleTests
 {
-    [TestCase]
-    public void ChemoreceptorUsesLocalPreyDensityEvenForCachedPairs()
-    {
-        var prey = CreateRoleSpecies(305, false);
-        var sensor = CreateOrganelle("chemoreceptor", new Hex(1, 0));
-        sensor.ModifiableUpgrades = new OrganelleUpgrades
-        {
-            CustomUpgradeData = new ChemoreceptorUpgrades(Compound.Invalid, prey, 1000, 1, prey.SpeciesColour),
-        };
-        var hunter = CreateRoleSpecies(306, false, CreateOrganelle("oxytoxy", new Hex(0, 1)), sensor);
-        var cache = CreateCache();
-        var biome = CreateBiome();
-        float sparse = cache.GetPredationScore(hunter, prey, biome, preyDensity: 0.125);
-        float dense = cache.GetPredationScore(hunter, prey, biome, preyDensity: 1000);
-        AssertThat(dense).IsGreater(0.0f);
-        AssertThat(sparse).IsGreater(dense);
-        AssertBits(cache.GetPredationScore(hunter, prey, biome, preyDensity: 0.125), sparse);
-    }
-
     [TestCase(false, false, false)]
     [TestCase(false, false, true)]
     [TestCase(false, true, false)]
@@ -282,38 +263,6 @@ public class SimulationCachePredationRoleTests
                 raw.AverageToxicity, true));
         AssertThat(baseline).IsEqual(0.0f);
         AssertThat(damagingScore).IsGreater(baseline);
-    }
-
-    [TestCase(false, false)]
-    [TestCase(false, true)]
-    [TestCase(true, false)]
-    [TestCase(true, true)]
-    public void PreySlimeOrMucocystDefence(bool multicellular, bool mucocyst)
-    {
-        var controlPredator = CreateRoleSpecies(231, false, CreateOrganelle("pilus", new Hex(0, -4)));
-        var defendedPredator = CreateRoleSpecies(234, false, CreateOrganelle("pilus", new Hex(0, -4)));
-        var control = CreateRoleSpecies(232, multicellular);
-        var defended = CreateRoleSpecies(233, multicellular,
-            CreateOrganelle("slimeJet", new Hex(0, 4), mucocyst ? SlimeJetComponent.MUCOCYST_UPGRADE_NAME : null));
-        AssertCannotEngulf(controlPredator);
-        AssertCannotEngulf(defendedPredator);
-
-        // Predators with slime jets ignore the prey's immobilising slime defence.
-        AssertThat(GetRaw(controlPredator).SlimeJetScore).IsEqual(0.0f);
-        AssertThat(GetRaw(defendedPredator).SlimeJetScore).IsEqual(0.0f);
-        var initial = GetRaw(control);
-        var changed = GetRaw(defended);
-        AssertRawBits(changed,
-            mucocyst ?
-                initial with { MucocystsScore = changed.MucocystsScore } :
-                initial with { SlimeJetScore = changed.SlimeJetScore });
-        AssertThat(mucocyst ? changed.MucocystsScore : changed.SlimeJetScore).IsGreater(0.0f);
-        AssertThat(mucocyst ? changed.SlimeJetScore : changed.MucocystsScore).IsEqual(0.0f);
-
-        // The defence fixture includes the added organelle's mass and metabolic effects.
-        var (baseline, defendedScore) = AssertScorePair(controlPredator, control, defendedPredator, defended);
-        AssertThat(baseline).IsGreater(0.0f);
-        AssertThat(defendedScore).IsGreater(0.0f).IsLess(baseline);
     }
 
     [TestCase(false)]

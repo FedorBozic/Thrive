@@ -194,66 +194,7 @@ public partial class PlayerMicrobeInput : NodeWithInput
         ref var control = ref stage.Player.Get<MicrobeControl>();
         ref var compoundStorage = ref stage.Player.Get<CompoundStorage>();
 
-        // Mucocyst being activated prevents most abilities
-        if (control.State == MicrobeState.MucocystShield)
-            return;
-
         control.EmitToxin(ref stage.Player.Get<OrganelleContainer>(), compoundStorage.Compounds, stage.Player);
-    }
-
-    [RunOnKey("g_secrete_slime")]
-    public void SecreteSlime(double delta)
-    {
-        if (!stage.HasPlayer)
-            return;
-
-        ref var control = ref stage.Player.Get<MicrobeControl>();
-
-        // Mucocyst being activated prevents most abilities
-        if (control.State == MicrobeState.MucocystShield)
-            return;
-
-        control.QueueSecreteSlime(ref stage.Player.Get<OrganelleContainer>(), stage.Player, (float)delta);
-    }
-
-    [RunOnKeyDown("g_toggle_mucocyst")]
-    public void ToggleMucocyst()
-    {
-        if (!stage.HasPlayer)
-            return;
-
-        var player = stage.Player;
-        ref var control = ref player.Get<MicrobeControl>();
-
-        var colonyMucocyst = false;
-
-        if (player.Has<MicrobeColony>())
-        {
-            ref var colony = ref player.Get<MicrobeColony>();
-
-            colonyMucocyst = colony.ColonyState == MicrobeState.MucocystShield;
-
-            // Colony can have individual members in the mucocyst state, so we must check that here
-            for (int i = 0; i < colony.ColonyMembers.Length; ++i)
-            {
-                var member = colony.ColonyMembers[i];
-                if (member.Get<MicrobeControl>().State == MicrobeState.MucocystShield)
-                {
-                    colonyMucocyst = true;
-                }
-            }
-        }
-
-        if (control.State == MicrobeState.MucocystShield || colonyMucocyst)
-        {
-            control.SetMucocystState(ref player.Get<OrganelleContainer>(), ref player.Get<CompoundStorage>(), player,
-                false);
-        }
-        else
-        {
-            control.SetMucocystState(ref player.Get<OrganelleContainer>(), ref player.Get<CompoundStorage>(), player,
-                true);
-        }
     }
 
     [RunOnKeyDown("g_toggle_engulf")]
@@ -427,7 +368,7 @@ public partial class PlayerMicrobeInput : NodeWithInput
         {
             ref var colony = ref stage.Player.Get<MicrobeColony>();
 
-            colony.GetColonySpecialOrganelles(out _, out _, out _, out var hasSignalingAgent);
+            colony.GetColonySpecialOrganelles(out _, out var hasSignalingAgent);
 
             if (!hasSignalingAgent)
             {

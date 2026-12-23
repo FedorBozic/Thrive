@@ -6,7 +6,7 @@ using Arch.System;
 using Components;
 
 /// <summary>
-///   Fills out the component vectors like <see cref="OrganelleContainer.SlimeJets"/>
+///   Fills out the component vectors like <see cref="OrganelleContainer.ThrustComponents"/>
 /// </summary>
 [RunsAfter(typeof(MicrobeReproductionSystem))]
 [RunsAfter(typeof(MulticellularGrowthSystem))]

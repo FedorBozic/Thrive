@@ -368,15 +368,11 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     /// </summary>
     public bool HasAgentVacuoleComponent { get; private set; }
 
-    public bool HasSlimeJetComponent { get; private set; }
-
     public bool HasBindingFeature { get; private set; }
 
     public bool HasSignalingFeature { get; private set; }
 
     public bool HasLysosomeComponent { get; private set; }
-
-    public bool HasChemoreceptorComponent { get; private set; }
 
     public bool HasActomyosinComponent { get; private set; }
 
@@ -1121,8 +1117,6 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         HasMovementComponent = HasComponentFactory<MovementComponentFactory>();
         HasCiliaComponent = HasComponentFactory<CiliaComponentFactory>();
         HasAgentVacuoleComponent = HasComponentFactory<AgentVacuoleComponentFactory>();
-        HasSlimeJetComponent = HasComponentFactory<SlimeJetComponentFactory>();
-        HasChemoreceptorComponent = HasComponentFactory<ChemoreceptorComponentFactory>();
         HasLysosomeComponent = HasComponentFactory<LysosomeComponentFactory>();
         HasActomyosinComponent = HasComponentFactory<ActomyosinComponentFactory>();
 
@@ -1230,8 +1224,6 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         public StorageComponentFactory? Storage;
         public AgentVacuoleComponentFactory? AgentVacuole;
         public MovementComponentFactory? Movement;
-        public SlimeJetComponentFactory? SlimeJet;
-        public ChemoreceptorComponentFactory? Chemoreceptor;
         public CiliaComponentFactory? Cilia;
         public LysosomeComponentFactory? Lysosome;
         public BioluminescenceComponentFactory? Bioluminescence;
@@ -1259,8 +1251,6 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
             CheckFactory(Storage);
             CheckFactory(AgentVacuole);
             CheckFactory(Movement);
-            CheckFactory(SlimeJet);
-            CheckFactory(Chemoreceptor);
             CheckFactory(Cilia);
             CheckFactory(Lysosome);
             CheckFactory(Bioluminescence);

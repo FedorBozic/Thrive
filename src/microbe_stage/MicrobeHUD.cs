@@ -114,12 +114,6 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     public delegate void OnFireToxinButtonPressedEventHandler();
 
     [Signal]
-    public delegate void OnSecreteSlimeButtonPressedEventHandler();
-
-    [Signal]
-    public delegate void OnMucocystButtonPressedEventHandler();
-
-    [Signal]
     public delegate void OnSiderophoreButtonPressedEventHandler();
 
     [Signal]
@@ -368,7 +362,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         {
             ref var colony = ref player.Get<MicrobeColony>();
 
-            colony.GetColonySpecialOrganelles(out _, out _, out _, out var hasSignalingAgent);
+            colony.GetColonySpecialOrganelles(out _, out var hasSignalingAgent);
 
             if (hasSignalingAgent)
             {
@@ -846,13 +840,10 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         ref var species = ref player.Get<SpeciesMember>();
 
         bool showToxin;
-        bool showSlime;
-        bool showMucocyst;
         bool showSiderophore;
         bool showSignaling;
 
         bool engulfing;
-        bool usingMucocyst;
         bool isDigesting = false;
 
         // Multicellularity is not checked here (only colony membership) as that is also not checked when firing toxins
@@ -860,15 +851,11 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         {
             ref var colony = ref player.Get<MicrobeColony>();
 
-            colony.GetColonySpecialOrganelles(out showToxin, out showSlime, out showMucocyst, out showSignaling);
+            colony.GetColonySpecialOrganelles(out showToxin, out showSignaling);
 
             showSiderophore = false;
 
             engulfing = colony.ColonyState == MicrobeState.Engulf;
-
-            // We don't set the mucocyst state on the colony as it has quite strict requirements,
-            // so we need to loop them specifically (below this simple check that doesn't really find anything)
-            usingMucocyst = colony.ColonyState == MicrobeState.MucocystShield;
 
             for (int i = 0; i < colony.ColonyMembers.Length; ++i)
             {
@@ -876,24 +863,17 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                 if (member.Get<Engulfer>().EngulfedObjects is { Count: > 0 })
                 {
                     isDigesting = true;
-                }
-
-                if (member.Get<MicrobeControl>().State == MicrobeState.MucocystShield)
-                {
-                    usingMucocyst = true;
+                    break;
                 }
             }
         }
         else
         {
             showToxin = organelles.AgentVacuoleCount > 0;
-            showSlime = organelles.SlimeJets is { Count: > 0 };
-            showMucocyst = organelles.MucocystCount > 0;
             showSiderophore = organelles.IronBreakdownEfficiency > 0 && stage.WorldSettings.ExperimentalFeatures;
             showSignaling = organelles.HasSignalingAgent;
 
             engulfing = control.State == MicrobeState.Engulf;
-            usingMucocyst = control.State == MicrobeState.MucocystShield;
 
             ref var engulfer = ref stage.Player.Get<Engulfer>();
 
@@ -903,8 +883,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         // Read the engulf state from the colony as the player cell might be unable to engulf but some
         // member might be able to
-        UpdateBaseAbilitiesBar(cellProperties.CanEngulfInColony(player), showToxin, showSlime,
-            showSignaling, showMucocyst, true, engulfing, isDigesting, usingMucocyst, control.Sprinting);
+        UpdateBaseAbilitiesBar(cellProperties.CanEngulfInColony(player), showToxin, showSignaling, true,
+            engulfing, isDigesting, control.Sprinting);
 
         siderophoreHotkey.Visible = showSiderophore;
 
@@ -1334,16 +1314,6 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     private void OnUnbindAllPressed()
     {
         EmitSignal(SignalName.OnUnbindAllButtonPressed);
-    }
-
-    private void OnSecreteSlimePressed()
-    {
-        EmitSignal(SignalName.OnSecreteSlimeButtonPressed);
-    }
-
-    private void OnMucocystPressed()
-    {
-        EmitSignal(SignalName.OnMucocystButtonPressed);
     }
 
     private void OnSiderophorePressed()

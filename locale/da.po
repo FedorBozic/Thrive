@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -1042,27 +1042,6 @@ msgstr "Kemoplasten er en dobbelt membranstruktur der indeholder proteiner der k
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Omdanner [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] til [thrive:compound type=\"glucose\"][/thrive:compound]. Hastigheden skaleres med koncentrationen af [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
-msgid "CHEMORECEPTOR"
-msgstr "Kemoreceptor"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Celler \"ser\" gennem kemoreception. Det er måden hvorpå celler indhenter oplysninger omkring deres omgivelser. At tilføje denne organel repræsenterer udviklingen af en mere fintunet kemoreception. Da spilleren er givet syn selv i cellestadiet, er dette repræsenteret af en linje der peger uden for det synlige skærmområde, der viser nærliggende stoffer eller arter som spilleren endnu ikke kunne se."
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"Sætter stof-opdagelsestærsklen. Lave værdier kan pege på meget svage spor af stoffer som måske ikke har nogen brugbar mængde af stoffet.\n"
-"Et eksempel på en strategi er at udvide søgeradiusen og minimumsmængden så det er den nærmeste og tætteste sky der opfanges.\n"
-"Kemoreceptoren lugter individuelle punkter i en stof \"sky.\" og ikke den samlede mængde i en enkelt sky."
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "Kemoreceptoren gør det muligt at opfange specifikke stoffer og celler langt væk. Modificer receptoren når den er placeret for at vælge hvilken stoftype eller art, samt farven på vejledningslinjen."
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"Angiver den maksimale afstand, som denne kemoreceptor søger inden for efter ting at pege på.\n"
-"Kan f.eks. blive brugt af langsomme celler til ikke at pege på ressourcer langt væk, der med al sandsynelighed er væk inden cellen når derhen, ved t sænke distancen.\n"
-"Alternativt ved at øge distancenpeges der på ting eget længere væk, men de kan være svære at nå inden de er væk."
-
 msgid "CHEMOSYNTHESIS"
 msgstr "Kemosyntese"
 
@@ -1445,9 +1424,6 @@ msgstr ""
 "Disse tal bliver altid udregnet som var det nat, og kan blive bruges til at se om cellen har nok lagerplads fro at\n"
 "kunne overleve hele natten. Ved at slå bevægelsesomkostninger fra med checkboxen gives minimums tallene \n"
 "nødvendige for at overleve natten ved at stå helt still for at spare på energien."
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Stof der findes:"
 
 msgid "CONCEPT_ART"
 msgstr "Concept Art"
@@ -4183,9 +4159,6 @@ msgstr "Meget stor"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Meget lille"
 
-msgid "LINE_COLOUR"
-msgstr "Linjefarve:"
-
 msgid "LINKS_TITLE"
 msgstr "Links"
 
@@ -4710,6 +4683,7 @@ msgstr "En celle kan opsluges hvis den er halvt så stor som dig."
 msgid "MICROBE_LOADING_TIP_7"
 msgstr "Biomer er mere end bare forskellige baggrunde - stofferne og de flydende klumper i forskellige biomer findes it forskellige mængder."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_8"
 msgstr "Placer flageller eller slimjets symmetrisk, bagerst i din celle. Ellers spilder du en masse energi."
 
@@ -4886,9 +4860,6 @@ msgstr "Migrer din art mellem patches uden selv at flytte til en anden patch"
 
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} Mil."
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "Minimums mængde der opfanges:"
 
 msgid "MINIMUM_VERSION"
 msgstr "Minimum:"
@@ -5572,12 +5543,6 @@ msgstr "{0} MP"
 msgid "MUCILAGE"
 msgstr "Mucilage"
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Mucilagesyntese"
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Skab et skjold"
-
 msgid "MULTICELLULAR"
 msgstr "Flercellet"
 
@@ -5818,9 +5783,6 @@ msgstr "Basal bevægelseshastighed formindsket pga. toksin"
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Skadet af svovlbrint uden at have kemosynteserende proteiner"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "Ikke nok mucilage til at aktivere mucocyst skjold"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr "Skadet af for meget stråling"
@@ -7248,17 +7210,8 @@ msgstr "Søger..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr "Søg..."
 
-msgid "SEARCH_RADIUS"
-msgstr "Søgningsradius:"
-
 msgid "SEA_FLOOR"
 msgstr "Havbund"
-
-msgid "SECRETE_SLIME"
-msgstr "Udskil mucilage"
-
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Udskille mucilage for et fartboost, og gør celler fanget i slimen langsommere"
 
 msgid "SEED_LABEL"
 msgstr "Planet seed: {0}"
@@ -7510,15 +7463,6 @@ msgstr "Størrelse:"
 msgid "SLIDESHOW"
 msgstr "Slideshow"
 
-msgid "SLIME_JET"
-msgstr "Slimjet"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "Mange organismer producerer polysakkaride slim-agtige substanser, og planteslim er en type polysakkaride. Selvom mange arter bruger slim til bevægelse, udskiller visse typer bakterier disse stoffer under højt tryk bag sig. Disse slim jets fungerer so raketmotorer der skubber cellen fremad med en utrolig fart. Sli bruges også til at hæmme rovdyr ved at fange dem i en substans som kun jet brugere kan navigere."
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Omdanner [thrive:compound type=\"glucose\"][/thrive:compound] til [thrive:compound type=\"mucilage\"][/thrive:compound]. Tryk på [thrive:input]g_secrete_slime[/thrive:input] for at frigive lagret [thrive:compound type=\"mucilage\"][/thrive:compound], og derved øge cellens fart mens rovdyr sænkes."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Lille jernklump"
 
@@ -7671,9 +7615,6 @@ msgstr "Artens bestand"
 
 msgid "SPECIES_PRESENT"
 msgstr "Art til stede"
-
-msgid "SPECIES_TO_FIND"
-msgstr "Art at finde:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} med bestand på: {1}"
@@ -8314,9 +8255,6 @@ msgstr "Vis/fjern lager"
 msgid "TOGGLE_METRICS"
 msgstr "Slå metrikvisning til/fra"
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Slå mucocystskjold til/fra"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "Vis/fjern navigationstræ"
 
@@ -8508,14 +8446,6 @@ msgstr ""
 "\n"
 "En sikker første evolution er at tilføje 1 eller 2 stykker cytoplasma eller [b]hydrogenase[/b] til din art."
 
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"Du kan tilføje en [b]kemoreceptor[/b] organel til din celle.\n"
-"\n"
-"Kemoreceptorere repræsenterer en forøgelse i din arts evne til at sanse ting omkring dem.\n"
-"\n"
-"Ved at placere en kan du opfange stoffer som [thrive:compound type=\"glucose\"][/thrive:compound], og den vil guide dig til det. Den kan også bruges til at opfange celler af andre arter."
-
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
 "Dette er stofbalance visningen. Den viser det totale forbrug og produktion af alle celleprocesserne.\n"
@@ -8546,6 +8476,7 @@ msgstr ""
 "\n"
 "Slutteligt kan du omnavngive din art ved at klikke på navnet nederst til venstre og derefter redigere teksten."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
 "[b]Flageller[/b] skubber din mikrobe i den modsatte retning af der den er placeret.\n"
@@ -8729,6 +8660,7 @@ msgstr ""
 "Du bliver nødt til at forlade kolonien for at komme til editoren, medmindre du har planer om at blive flercellet.\n"
 "Forlad kolonien for at fortsætte din vækst ved at trykke på [thrive:input]g_unbind_all[/thrive:input]."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 "Sørgeligt nok er et medlem af din art død! Det vil påvirke din bestand som en ekstern effekt så snart du når til editoren.\n"
@@ -9021,16 +8953,6 @@ msgstr "Injectisome pilus"
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Skal modtage strålingsskade ved at være tæt på en radioaktiv klump."
-
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Injectisome pilus"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "Slimcyste"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Lave slim jetten om til en Slimcyste, der skaber en beskyttende kappe af slim omkring cellen. Når den aktiveres giver den en midlertidig immunitet til alle skadestyper."
 
 msgid "UPLOAD"
 msgstr "Upload"
@@ -9457,30 +9379,6 @@ msgid "WIKI_CHEMOPLAST_STRATEGY"
 msgstr ""
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr "Ingen opgraderinger."
-
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "Ingen processer."
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "Ingen krav"
-
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr ""
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr "Ingen opgraderinger."
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10211,10 +10109,6 @@ msgstr ""
 msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "Ingen opgraderinger."
 
-#, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Mekanikker"
-
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr ""
 
@@ -10401,9 +10295,6 @@ msgstr ""
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr ""
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr ""
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr ""
 
@@ -10509,9 +10400,6 @@ msgid "WIKI_PAGE_RUSTICYANIN"
 msgstr ""
 
 msgid "WIKI_PAGE_SIGNALING_AGENT"
-msgstr ""
-
-msgid "WIKI_PAGE_SLIME_JET"
 msgstr ""
 
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -10632,31 +10520,6 @@ msgid "WIKI_SIGNALING_AGENT_STRATEGY"
 msgstr ""
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
-msgstr "Ingen opgraderinger."
-
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Ingen modifikationer."
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr "Ingen krav."
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr ""
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
 msgstr "Ingen opgraderinger."
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -11028,6 +10891,110 @@ msgstr "Zoom ind"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom ud"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Kemoreceptor"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Celler \"ser\" gennem kemoreception. Det er måden hvorpå celler indhenter oplysninger omkring deres omgivelser. At tilføje denne organel repræsenterer udviklingen af en mere fintunet kemoreception. Da spilleren er givet syn selv i cellestadiet, er dette repræsenteret af en linje der peger uden for det synlige skærmområde, der viser nærliggende stoffer eller arter som spilleren endnu ikke kunne se."
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "Sætter stof-opdagelsestærsklen. Lave værdier kan pege på meget svage spor af stoffer som måske ikke har nogen brugbar mængde af stoffet.\n"
+#~ "Et eksempel på en strategi er at udvide søgeradiusen og minimumsmængden så det er den nærmeste og tætteste sky der opfanges.\n"
+#~ "Kemoreceptoren lugter individuelle punkter i en stof \"sky.\" og ikke den samlede mængde i en enkelt sky."
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "Kemoreceptoren gør det muligt at opfange specifikke stoffer og celler langt væk. Modificer receptoren når den er placeret for at vælge hvilken stoftype eller art, samt farven på vejledningslinjen."
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "Angiver den maksimale afstand, som denne kemoreceptor søger inden for efter ting at pege på.\n"
+#~ "Kan f.eks. blive brugt af langsomme celler til ikke at pege på ressourcer langt væk, der med al sandsynelighed er væk inden cellen når derhen, ved t sænke distancen.\n"
+#~ "Alternativt ved at øge distancenpeges der på ting eget længere væk, men de kan være svære at nå inden de er væk."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Stof der findes:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Linjefarve:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "Minimums mængde der opfanges:"
+
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Mucilagesyntese"
+
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Skab et skjold"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "Ikke nok mucilage til at aktivere mucocyst skjold"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "Søgningsradius:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "Udskil mucilage"
+
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Udskille mucilage for et fartboost, og gør celler fanget i slimen langsommere"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "Slimjet"
+
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "Mange organismer producerer polysakkaride slim-agtige substanser, og planteslim er en type polysakkaride. Selvom mange arter bruger slim til bevægelse, udskiller visse typer bakterier disse stoffer under højt tryk bag sig. Disse slim jets fungerer so raketmotorer der skubber cellen fremad med en utrolig fart. Sli bruges også til at hæmme rovdyr ved at fange dem i en substans som kun jet brugere kan navigere."
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Omdanner [thrive:compound type=\"glucose\"][/thrive:compound] til [thrive:compound type=\"mucilage\"][/thrive:compound]. Tryk på [thrive:input]g_secrete_slime[/thrive:input] for at frigive lagret [thrive:compound type=\"mucilage\"][/thrive:compound], og derved øge cellens fart mens rovdyr sænkes."
+
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Art at finde:"
+
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Slå mucocystskjold til/fra"
+
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Du kan tilføje en [b]kemoreceptor[/b] organel til din celle.\n"
+#~ "\n"
+#~ "Kemoreceptorere repræsenterer en forøgelse i din arts evne til at sanse ting omkring dem.\n"
+#~ "\n"
+#~ "Ved at placere en kan du opfange stoffer som [thrive:compound type=\"glucose\"][/thrive:compound], og den vil guide dig til det. Den kan også bruges til at opfange celler af andre arter."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Injectisome pilus"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "Slimcyste"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Lave slim jetten om til en Slimcyste, der skaber en beskyttende kappe af slim omkring cellen. Når den aktiveres giver den en midlertidig immunitet til alle skadestyper."
+
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "Ingen processer."
+
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "Ingen krav"
+
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "Ingen opgraderinger."
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Mekanikker"
+
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Ingen modifikationer."
+
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr "Ingen krav."
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "Ingen opgraderinger."
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "Vælg enzym:"

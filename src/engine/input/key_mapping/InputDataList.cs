@@ -48,6 +48,11 @@ public class InputDataList : ICloneable
 
         foreach (var action in Data)
         {
+            // Existing control settings can include actions removed from the game.
+            using var keyName = new StringName(action.Key);
+            if (!InputMap.HasAction(keyName))
+                continue;
+
             // Skip destroying ui actions to keep the UI usable even with bad inputs
             // This doesn't seem to happen and luckily it seems controller navigation is intact for loading settings
             // made in previous versions
@@ -56,8 +61,7 @@ public class InputDataList : ICloneable
             {
                 // Some built-in Godot UI actions have no default keys (on some platforms), skipping those changes
                 // nothing, so only warn when there are keys that are left in place
-                if (!printedUIWarning && InputMap.HasAction(action.Key) &&
-                    InputMap.ActionGetEvents(action.Key).Count > 0)
+                if (!printedUIWarning && InputMap.ActionGetEvents(keyName).Count > 0)
                 {
                     GD.PrintErr("Skipping clearing an UI input action: ", action.Key);
                     printedUIWarning = true;
@@ -65,8 +69,6 @@ public class InputDataList : ICloneable
 
                 continue;
             }
-
-            var keyName = new StringName(action.Key);
 
             // Clear all old input keys
             InputMap.ActionEraseEvents(keyName);

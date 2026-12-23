@@ -11,12 +11,13 @@ public class SimulationCachePredationScoreTests
     [TestCase]
     public void ColonySizeBlocksEngulfmentButLeavesArmedAttackScoresIntact()
     {
-        var prey = CreatePrey(61, false);
+        var prey = CreateMicrobe(61, "Prey", "cellulose", "cytoplasm");
+        prey.ModifiableBehaviour.Fear = 0;
         prey.ColonySize = 5;
         prey.OnAttemptedInAutoEvo(true, false);
 
-        var armed = CreateSlimeJetPredator(62);
-        armed.MembraneType = SimulationParameters.Instance.GetMembrane("single");
+        var armed = CreateMicrobe(62, "Armed", "single", "cytoplasm");
+        armed.Organelles.Add(CreateOrganelle("pilus", new Hex(0, -4)));
         armed.OnAttemptedInAutoEvo(true, false);
         var grazer = CreateMicrobe(63, "Grazer", "single", "cytoplasm");
         var cache = CreateCache();
@@ -136,32 +137,6 @@ public class SimulationCachePredationScoreTests
         {
             AssertThat(AssertPredationLifecycle(predator, prey)).IsEqual(0.0f);
         }
-    }
-
-    [TestCase]
-    public void PreySlimeJetPropulsionReducesCatchability()
-    {
-        var controlPredator = CreateSlimeJetPredator(11);
-        var changedPredator = CreateSlimeJetPredator(12);
-        var preyWithoutSlimeJet = CreatePrey(13, false);
-        var preyWithSlimeJet = CreatePrey(14, true);
-        var cache = CreateCache();
-        var preyWithoutSlimeJetRawScores = cache.GetPredationToolsRawScores(preyWithoutSlimeJet);
-        var preyWithSlimeJetRawScores = cache.GetPredationToolsRawScores(preyWithSlimeJet);
-
-        // Slime on both predators bypasses the prey's immobilising defence, leaving the catchability path.
-        AssertThat(cache.GetPredationToolsRawScores(controlPredator).SlimeJetScore).IsGreater(0.0f);
-        AssertThat(cache.GetPredationToolsRawScores(changedPredator).SlimeJetScore).IsGreater(0.0f);
-        AssertThat(preyWithoutSlimeJetRawScores.SlimeJetScore).IsEqual(0.0f);
-        AssertThat(preyWithSlimeJetRawScores.SlimeJetScore).IsGreater(0.0f);
-        AssertThat(preyWithoutSlimeJetRawScores.MucocystsScore).IsEqual(0.0f);
-        AssertThat(preyWithSlimeJetRawScores.MucocystsScore).IsEqual(0.0f);
-
-        // Replacing the organelle also changes mass and metabolism; this fixture checks the resulting catchability.
-        var (baseline, propelledScore) =
-            AssertScorePair(controlPredator, preyWithoutSlimeJet, changedPredator, preyWithSlimeJet);
-        AssertThat(baseline).IsGreater(0.0f);
-        AssertThat(propelledScore).IsGreater(0.0f).IsLess(baseline);
     }
 
     /// <summary>
@@ -345,37 +320,11 @@ public class SimulationCachePredationScoreTests
         return species;
     }
 
-    private static MicrobeSpecies CreateSlimeJetPredator(uint id)
-    {
-        var simulationParameters = SimulationParameters.Instance;
-        var species = CreateMicrobe(id, "SlimeJetPredator", "cellulose", "cytoplasm");
-        species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("pilus"),
-            new Hex(0, -4), 0));
-        species.Organelles.Add(new OrganelleTemplate(simulationParameters.GetOrganelleType("slimeJet"),
-            new Hex(0, 4), 0));
-        species.OnEdited();
-
-        return species;
-    }
-
-    private static MicrobeSpecies CreatePrey(uint id, bool hasSlimeJet)
-    {
-        var simulationParameters = SimulationParameters.Instance;
-        var species = CreateMicrobe(id, hasSlimeJet ? "SlimeJetPrey" : "NoSlimeJetPrey", "cellulose",
-            "cytoplasm");
-        species.Organelles.Add(new OrganelleTemplate(
-            simulationParameters.GetOrganelleType(hasSlimeJet ? "slimeJet" : "chemoreceptor"), new Hex(0, 4), 0));
-        species.ModifiableBehaviour.Fear = 0;
-        species.OnEdited();
-
-        return species;
-    }
-
     private static MicrobeSpecies CreateEnergyLimitedMicrobe(uint id)
     {
         // Non-producing organelles make inhibition cross the osmoregulation threshold.
         var species = CreateMicrobe(id, "EnergyLimited", "cellulose", "cytoplasm",
-            "chemoreceptor", "chemoreceptor", "chemoreceptor", "chemoreceptor");
+            "vacuole", "vacuole", "vacuole", "vacuole");
         species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("pilus"),
             new Hex(0, -4), 0));
         species.ModifiableBehaviour.Fear = 0;

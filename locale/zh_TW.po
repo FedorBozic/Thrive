@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: xzihnago <xzihnago@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hant/>\n"
@@ -1040,27 +1040,6 @@ msgstr "化能體是一種雙層膜結構，能夠將[thrive:compound type=\"hyd
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "將[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] 轉化為[thrive:compound type=\"glucose\"][/thrive:compound]。速率與[thrive:compound type=\"carbondioxide\"][/thrive:compound] 的濃度成正比。"
 
-msgid "CHEMORECEPTOR"
-msgstr "化學感受器"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "所有細胞只能透過化學感受來「看」。這就是細胞獲取周圍環境資訊的方式。添加這種細胞器代表著演化出更精細的化學感受。由於即使在細胞階段玩家也能獲得視覺，這將表現為一條指向螢幕可見區域外的線，顯示玩家尚未看到的附近化合物。"
-
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr ""
-"設定化合物檢測閾值。較低的數值可能會指向非常微弱的化合物痕跡，但這些痕跡可能不具有實際用途。\n"
-"一種策略是增加搜尋半徑與最低濃度，從而檢測到最近且濃度足夠的雲團。\n"
-"化學感受器會嗅探化合物雲中的個別點，而非單個雲團的總濃度。"
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "化學感受器可以探測更遠距離的化合物或其他細胞。放置後進行修改以選擇化合物類型與引導線顏色。"
-
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr ""
-"設定此化學感受器搜尋目標物的最大距離。\n"
-"例如，對於移動速度較慢的細胞，可以降低搜尋距離，以避免指向可能在細胞抵達前就消失的資源。\n"
-"相對地，增加搜尋距離可以讓化學感受器指向更遠的目標物，但這些目標物可能在細胞到達前變得難以取得或已經消失。"
-
 msgid "CHEMOSYNTHESIS"
 msgstr "化能合成"
 
@@ -1444,9 +1423,6 @@ msgstr ""
 "這些數字總是以夜晚環境計算，可用於檢查細胞是否有足夠的儲存空間\n"
 "為了度過整個夜晚。關閉移動成本核取方塊可以得出生存所需的最低數值\n"
 "整夜保持靜止以節省能量。"
-
-msgid "COMPOUND_TO_FIND"
-msgstr "要尋找的化合物："
 
 msgid "CONCEPT_ART"
 msgstr "概念美術"
@@ -4199,9 +4175,6 @@ msgstr "多"
 msgid "LIMIT_VERY_SMALL"
 msgstr "少"
 
-msgid "LINE_COLOUR"
-msgstr "線條顏色："
-
 msgid "LINKS_TITLE"
 msgstr "連結"
 
@@ -4733,6 +4706,7 @@ msgstr "如果一個細胞的大小小於您的細胞的一半，您就可以吞
 msgid "MICROBE_LOADING_TIP_7"
 msgstr "生物群系不僅僅是不同的背景——不同生物群系中的化合物與漂浮塊以不同的速率產生。"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_8"
 msgstr "將鞭毛或黏液噴嘴對稱地放置在細胞的後部。否則，您將會浪費能量。"
 
@@ -4909,9 +4883,6 @@ msgstr "在區域之間遷移您的物種，而不移動您所在的區域"
 
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} M"
-
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "最小檢測量："
 
 msgid "MINIMUM_VERSION"
 msgstr "最低："
@@ -5595,12 +5566,6 @@ msgstr "{0} 突變點數"
 msgid "MUCILAGE"
 msgstr "黏液"
 
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "黏液合成"
-
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "創造護盾"
-
 msgid "MULTICELLULAR"
 msgstr "多細胞生物"
 
@@ -5841,9 +5806,6 @@ msgstr "基礎移動速度因毒素而降低"
 
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "因缺乏化能合成蛋白而受到硫化氫的傷害"
-
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "黏液不足以形成黏液囊護盾"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr "過量輻射損傷"
@@ -7273,17 +7235,8 @@ msgstr "搜尋…"
 msgid "SEARCH_PLACEHOLDER"
 msgstr "搜尋…"
 
-msgid "SEARCH_RADIUS"
-msgstr "搜尋半徑："
-
 msgid "SEA_FLOOR"
 msgstr "海床"
-
-msgid "SECRETE_SLIME"
-msgstr "分泌黏液"
-
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "噴射黏液以提高速度並減緩困在黏液中細胞的速度"
 
 msgid "SEED_LABEL"
 msgstr "星球種子：{0}"
@@ -7536,15 +7489,6 @@ msgstr "大小："
 msgid "SLIDESHOW"
 msgstr "幻燈片"
 
-msgid "SLIME_JET"
-msgstr "黏液噴嘴"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "許多生物體會產生多醣體黏液狀物質，黏液就是其中一種。雖然許多物種使用黏液進行移動，但某些類型的細菌會以高壓發射這些物質。這些黏液噴嘴就像火箭引擎一樣，以令人難以置信的速度推動細胞前進。黏液還可以用來阻礙掠食者，將它們困在只有擁有黏液噴嘴的生物才能自由移動的物質中。"
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "將[thrive:compound type=\"glucose\"][/thrive:compound] 轉化為[thrive:compound type=\"mucilage\"][/thrive:compound]。按下[thrive:input]g_secrete_slime[/thrive:input]釋放儲存的[thrive:compound type=\"mucilage\"][/thrive:compound]，提高該細胞的速度並減慢掠食者的速度。"
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "小鐵塊"
 
@@ -7697,9 +7641,6 @@ msgstr "物種量"
 
 msgid "SPECIES_PRESENT"
 msgstr "存在的物種"
-
-msgid "SPECIES_TO_FIND"
-msgstr "尋找物種："
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0} 的物種量：{1}"
@@ -8340,9 +8281,6 @@ msgstr "切換物品欄"
 msgid "TOGGLE_METRICS"
 msgstr "切換指標顯示"
 
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "切換黏液囊護盾"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "切換導航樹"
 
@@ -8534,14 +8472,6 @@ msgstr ""
 "\n"
 "安全的第一次演化是為您的物種添加 1 到 2 個細胞質或[b]氫化酶[/b]。"
 
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"您可以為細胞添加[b]化學感受器[/b]細胞器。\n"
-"\n"
-"化學感受器表現為您的物種感知化合物的能力。\n"
-"\n"
-"放置化學感受器將允許您探測諸如[thrive:compound type=\"glucose\"][/thrive:compound] 之類的化合物，並引導您找到它們。它也可用於探測其他物種的細胞。"
-
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
 "這是化合物平衡面板。它顯示了所有細胞代謝過程中化合物的總消耗與產量。\n"
@@ -8572,6 +8502,7 @@ msgstr ""
 "\n"
 "最後，您可以透過點擊左下角的名稱並編輯文字來重新命名您的物種。"
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_FLAGELLUM"
 msgstr ""
 "[b]鞭毛[/b]將微生物推向與其放置方向相反的方向。\n"
@@ -8755,6 +8686,7 @@ msgstr ""
 "除非您成為多細胞生物，否則您需要離開群體才能進入編輯器。\n"
 "按下[thrive:input]g_unbind_all[/thrive:input]離開細胞群體以進行繁殖。"
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 "您的物種的一名成員剛剛不幸死亡！當您進入編輯器，這將作為外部效果影響您的物種量。\n"
@@ -9047,16 +8979,6 @@ msgstr "注射性菌毛"
 #, fuzzy
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "需要靠近放射性物質塊並受到輻射傷害。"
-
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "注射性菌毛"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "黏液囊"
-
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "將黏液射流變成黏液囊，在細胞周圍形成黏液保護膜。活化後，它可以暫時免疫所有傷害。"
 
 msgid "UPLOAD"
 msgstr "上傳"
@@ -9536,42 +9458,6 @@ msgstr ""
 "我們建議在演化[b][color=#3796e1][url=thriveopedia:nucleus]細胞核[/url][/color][/b]後，將[b][color=#3796e1][url=thriveopedia:chemoSynthesizingProteins]化能合成蛋白[/url][/color][/b]替換為[b]化能體[/b]，因為後者效率較高。"
 
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr "無升級。"
-
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr ""
-"對於附著在玩家細胞上的每個[b]化學感受器[/b]：\n"
-"\n"
-"[ul]如果設定為探測特定化合物，玩家會看到一個指向最近的該化合物雲的視覺指示器。化合物雲必須位於搜尋半徑內，且密度大於最小密度。\n"
-"如果設定為探測特定物種，玩家會看到指向該物種最近的細胞的視覺指示器。細胞必須在搜尋半徑內。[/ul]\n"
-"\n"
-"同時，非玩家細胞更有可能轉向為其[b]化學感受器[/b]指定探測化合物與／或物種。"
-
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "代表細胞探測環境中化合物能力的外部[color=#3796e1][url=thriveopedia:OrganellesRoot]細胞器[/url][/color]。 [b]化學感受器[/b]可以自訂為探測特定化合物，甚至特定物種的細胞。"
-
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "修改[b]化學感受器[/b]以選擇要搜尋的化合物，或要探測的物種。設定搜尋半徑、線條顏色，如果搜尋化合物，則要設定探測的最小化合物密度。"
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "無代謝過程。"
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "無要求"
-
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "[color=#3796e1][url=https://en.wikipedia.org/wiki/Chemoreceptor]化學感受器[/url][/color]是位於細胞表面的一種感覺結構，通常由原核生物的長螺旋蛋白或真核生物的更複雜的纖毛組成。廣義上講，它們的作用是提醒細胞周圍環境中存在化學化合物，並根據需要引導細胞接近或遠離這些化合物。"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr ""
-"[b]化學感受器[/b]在早期遊戲中作為尋找[thrive:compound type=\"glucose\"][/thrive:compound] 的方法很有價值。在遊戲的後期，它們可能對於尋找[thrive:compound type=\"phosphates\"][/thrive:compound] 最有用，因為這是細胞唯一無法自行產生的化合物。\n"
-"\n"
-"我們建議將搜尋半徑設為最大，並將最小密度設定在其範圍中間的某個位置。這樣，您發現的化合物雲將會更加豐裕，因此值得花費能量來收集它們。\n"
-"\n"
-"注意其他細胞中的[b]化學感受器[/b]，無論是您自己的物種還是其他物種。具有[b]化學感受器[/b]的非玩家細胞會尋找它們的目標化合物，環境中過多的化學感受器可能會導致該化合物突然枯竭。如果您自己的物種發展出[b]化學感受器[/b]並在物種量上爆增，您可能必須在搜索便利性與環境中化合物的大量減少之間取得平衡。"
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr "無升級。"
 
 msgid "WIKI_CHEMOSYNTHESIZING_PROTEINS_EFFECTS"
@@ -10975,10 +10861,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "無升級。"
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "遊戲機制"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr ""
 "[ul]\t\t\t<img alt=\"Perception concept\" src=\"/images/thumb/7/75/Multiperceptionconcept.jpg/120px-Multiperceptionconcept.jpg\" decoding=\"async\" width=\"120\" height=\"90\" class=\"mw-file-element\" srcset=\"/images/thumb/7/75/Multiperceptionconcept.jpg/180px-Multiperceptionconcept.jpg 1.5x, /images/thumb/7/75/Multiperceptionconcept.jpg/240px-Multiperceptionconcept.jpg 2x\">\t\t\t\t\t\n"
@@ -11259,9 +11141,6 @@ msgstr "生物發光液泡"
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "化能體"
 
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "化學感受器"
-
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "化能合成蛋白"
 
@@ -11368,9 +11247,6 @@ msgstr "鐵氧化藍蛋白"
 
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "信號劑"
-
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "黏液噴嘴"
 
 msgid "WIKI_PAGE_SOCIETY_STAGE"
 msgstr "社會階段"
@@ -11553,44 +11429,6 @@ msgstr ""
 "或者，透過在「跟隨我」與「變得更激進」命令之間切換，您可以建立一支私人軍隊來保護自己免受掠食者的侵害。"
 
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
-msgstr "無升級。"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr ""
-"使細胞能夠噴射[thrive:compound type=\"mucilage\"][/thrive:compound] 以推動自己。噴射[thrive:compound type=\"mucilage\"][/thrive:compound] 可在短時間內大幅提高速度。根據可用的[thrive:compound type=\"mucilage\"][/thrive:compound] 量，爆發可以持續更長時間。\n"
-"\n"
-"任何沒有[b]黏液噴嘴[/b]的細胞進入[thrive:compound type=\"mucilage\"][/thrive:compound] 區域將會減慢速度。"
-
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr ""
-"由[thrive:compound type=\"glucose\"][/thrive:compound] 合成一種名為[thrive:compound type=\"mucilage\"][/thrive:compound] 的黏性聚合物。允許細胞噴射[thrive:compound type=\"mucilage\"][/thrive:compound] 以推動自身，同時減慢進入排出物質的生物的速度。\n"
-"\n"
-"與[b][color=#3796e1][url=thriveopedia:flagellum]鞭毛[/url][/color][/b]相比，它提供更快的加速度，有助於躲避掠食者或追上獵物。"
-
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "無修改。"
-
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr ""
-"[b]黏液合成[/b]：[thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
-"\n"
-"增加[thrive:compound type=\"mucilage\"][/thrive:compound] 以進行噴射推進。"
-
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr "無要求。"
-
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr "細菌與其他微生物可能會產生多醣「黏液」噴射，這是[color=#3796e1][url=https://en.wikipedia.org/wiki/Gliding_motility]滑行運動[/url][/color]的幾種形式之一，推動細胞向噴射的反方向運動，並在後方留下[b]黏液[/b]的痕跡。"
-
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr ""
-"當試圖追上獵物或躲避掠食者時，獲得瞬間提升速度的能力被證明是有用的，更重要的是，噴出的[thrive:compound type=\"mucilage\"][/thrive:compound] 可以降低進入的掠食者的速度。總推力、[thrive:compound type=\"mucilage\"][/thrive:compound] 儲存量與最大噴射持續時間，都與細胞上的[b]黏液噴嘴[/b]數量相關。\n"
-"\n"
-"同樣重要的是要注意，此細胞器使用[thrive:compound type=\"glucose\"][/thrive:compound] 而非[thrive:compound type=\"atp\"][/thrive:compound]，所以添加此細胞器時一定要檢查細胞的化合物平衡。"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
 msgstr "無升級。"
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -12081,6 +11919,171 @@ msgstr "放大"
 
 msgid "ZOOM_OUT"
 msgstr "縮小"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "化學感受器"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "所有細胞只能透過化學感受來「看」。這就是細胞獲取周圍環境資訊的方式。添加這種細胞器代表著演化出更精細的化學感受。由於即使在細胞階段玩家也能獲得視覺，這將表現為一條指向螢幕可見區域外的線，顯示玩家尚未看到的附近化合物。"
+
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr ""
+#~ "設定化合物檢測閾值。較低的數值可能會指向非常微弱的化合物痕跡，但這些痕跡可能不具有實際用途。\n"
+#~ "一種策略是增加搜尋半徑與最低濃度，從而檢測到最近且濃度足夠的雲團。\n"
+#~ "化學感受器會嗅探化合物雲中的個別點，而非單個雲團的總濃度。"
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "化學感受器可以探測更遠距離的化合物或其他細胞。放置後進行修改以選擇化合物類型與引導線顏色。"
+
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr ""
+#~ "設定此化學感受器搜尋目標物的最大距離。\n"
+#~ "例如，對於移動速度較慢的細胞，可以降低搜尋距離，以避免指向可能在細胞抵達前就消失的資源。\n"
+#~ "相對地，增加搜尋距離可以讓化學感受器指向更遠的目標物，但這些目標物可能在細胞到達前變得難以取得或已經消失。"
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "要尋找的化合物："
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "線條顏色："
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "最小檢測量："
+
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "黏液合成"
+
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "創造護盾"
+
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "黏液不足以形成黏液囊護盾"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "搜尋半徑："
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "分泌黏液"
+
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "噴射黏液以提高速度並減緩困在黏液中細胞的速度"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "黏液噴嘴"
+
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "許多生物體會產生多醣體黏液狀物質，黏液就是其中一種。雖然許多物種使用黏液進行移動，但某些類型的細菌會以高壓發射這些物質。這些黏液噴嘴就像火箭引擎一樣，以令人難以置信的速度推動細胞前進。黏液還可以用來阻礙掠食者，將它們困在只有擁有黏液噴嘴的生物才能自由移動的物質中。"
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "將[thrive:compound type=\"glucose\"][/thrive:compound] 轉化為[thrive:compound type=\"mucilage\"][/thrive:compound]。按下[thrive:input]g_secrete_slime[/thrive:input]釋放儲存的[thrive:compound type=\"mucilage\"][/thrive:compound]，提高該細胞的速度並減慢掠食者的速度。"
+
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "尋找物種："
+
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "切換黏液囊護盾"
+
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "您可以為細胞添加[b]化學感受器[/b]細胞器。\n"
+#~ "\n"
+#~ "化學感受器表現為您的物種感知化合物的能力。\n"
+#~ "\n"
+#~ "放置化學感受器將允許您探測諸如[thrive:compound type=\"glucose\"][/thrive:compound] 之類的化合物，並引導您找到它們。它也可用於探測其他物種的細胞。"
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "注射性菌毛"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "黏液囊"
+
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "將黏液射流變成黏液囊，在細胞周圍形成黏液保護膜。活化後，它可以暫時免疫所有傷害。"
+
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr ""
+#~ "對於附著在玩家細胞上的每個[b]化學感受器[/b]：\n"
+#~ "\n"
+#~ "[ul]如果設定為探測特定化合物，玩家會看到一個指向最近的該化合物雲的視覺指示器。化合物雲必須位於搜尋半徑內，且密度大於最小密度。\n"
+#~ "如果設定為探測特定物種，玩家會看到指向該物種最近的細胞的視覺指示器。細胞必須在搜尋半徑內。[/ul]\n"
+#~ "\n"
+#~ "同時，非玩家細胞更有可能轉向為其[b]化學感受器[/b]指定探測化合物與／或物種。"
+
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "代表細胞探測環境中化合物能力的外部[color=#3796e1][url=thriveopedia:OrganellesRoot]細胞器[/url][/color]。 [b]化學感受器[/b]可以自訂為探測特定化合物，甚至特定物種的細胞。"
+
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "修改[b]化學感受器[/b]以選擇要搜尋的化合物，或要探測的物種。設定搜尋半徑、線條顏色，如果搜尋化合物，則要設定探測的最小化合物密度。"
+
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "無代謝過程。"
+
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "無要求"
+
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "[color=#3796e1][url=https://en.wikipedia.org/wiki/Chemoreceptor]化學感受器[/url][/color]是位於細胞表面的一種感覺結構，通常由原核生物的長螺旋蛋白或真核生物的更複雜的纖毛組成。廣義上講，它們的作用是提醒細胞周圍環境中存在化學化合物，並根據需要引導細胞接近或遠離這些化合物。"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr ""
+#~ "[b]化學感受器[/b]在早期遊戲中作為尋找[thrive:compound type=\"glucose\"][/thrive:compound] 的方法很有價值。在遊戲的後期，它們可能對於尋找[thrive:compound type=\"phosphates\"][/thrive:compound] 最有用，因為這是細胞唯一無法自行產生的化合物。\n"
+#~ "\n"
+#~ "我們建議將搜尋半徑設為最大，並將最小密度設定在其範圍中間的某個位置。這樣，您發現的化合物雲將會更加豐裕，因此值得花費能量來收集它們。\n"
+#~ "\n"
+#~ "注意其他細胞中的[b]化學感受器[/b]，無論是您自己的物種還是其他物種。具有[b]化學感受器[/b]的非玩家細胞會尋找它們的目標化合物，環境中過多的化學感受器可能會導致該化合物突然枯竭。如果您自己的物種發展出[b]化學感受器[/b]並在物種量上爆增，您可能必須在搜索便利性與環境中化合物的大量減少之間取得平衡。"
+
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "無升級。"
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "遊戲機制"
+
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "化學感受器"
+
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "黏液噴嘴"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr ""
+#~ "使細胞能夠噴射[thrive:compound type=\"mucilage\"][/thrive:compound] 以推動自己。噴射[thrive:compound type=\"mucilage\"][/thrive:compound] 可在短時間內大幅提高速度。根據可用的[thrive:compound type=\"mucilage\"][/thrive:compound] 量，爆發可以持續更長時間。\n"
+#~ "\n"
+#~ "任何沒有[b]黏液噴嘴[/b]的細胞進入[thrive:compound type=\"mucilage\"][/thrive:compound] 區域將會減慢速度。"
+
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr ""
+#~ "由[thrive:compound type=\"glucose\"][/thrive:compound] 合成一種名為[thrive:compound type=\"mucilage\"][/thrive:compound] 的黏性聚合物。允許細胞噴射[thrive:compound type=\"mucilage\"][/thrive:compound] 以推動自身，同時減慢進入排出物質的生物的速度。\n"
+#~ "\n"
+#~ "與[b][color=#3796e1][url=thriveopedia:flagellum]鞭毛[/url][/color][/b]相比，它提供更快的加速度，有助於躲避掠食者或追上獵物。"
+
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "無修改。"
+
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr ""
+#~ "[b]黏液合成[/b]：[thrive:compound type=\"glucose\"][/thrive:compound] → [thrive:compound type=\"mucilage\"][/thrive:compound]\n"
+#~ "\n"
+#~ "增加[thrive:compound type=\"mucilage\"][/thrive:compound] 以進行噴射推進。"
+
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr "無要求。"
+
+#~ msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
+#~ msgstr "細菌與其他微生物可能會產生多醣「黏液」噴射，這是[color=#3796e1][url=https://en.wikipedia.org/wiki/Gliding_motility]滑行運動[/url][/color]的幾種形式之一，推動細胞向噴射的反方向運動，並在後方留下[b]黏液[/b]的痕跡。"
+
+#~ msgid "WIKI_SLIME_JET_STRATEGY"
+#~ msgstr ""
+#~ "當試圖追上獵物或躲避掠食者時，獲得瞬間提升速度的能力被證明是有用的，更重要的是，噴出的[thrive:compound type=\"mucilage\"][/thrive:compound] 可以降低進入的掠食者的速度。總推力、[thrive:compound type=\"mucilage\"][/thrive:compound] 儲存量與最大噴射持續時間，都與細胞上的[b]黏液噴嘴[/b]數量相關。\n"
+#~ "\n"
+#~ "同樣重要的是要注意，此細胞器使用[thrive:compound type=\"glucose\"][/thrive:compound] 而非[thrive:compound type=\"atp\"][/thrive:compound]，所以添加此細胞器時一定要檢查細胞的化合物平衡。"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "無升級。"
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "選擇酶："

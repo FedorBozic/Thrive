@@ -18,16 +18,11 @@ public static class BacterialSystemLayout
             }
         }
 
-        // Reserve the forward and rear directions independently of the inventory. Other appendages
+        // Reserve the forward direction independently of the inventory. Other appendages
         // can share a pole by taking a neighbouring attachment point.
         if (!flagella && addition.Definition.PositionedExternally && addition.Definition.HexCount == 1)
         {
-            var anchor = addition.Definition.InternalName switch
-            {
-                "pilus" => new Hex(0, -1),
-                "slimeJet" => new Hex(-1, 1),
-                _ => new Hex(1, -1),
-            };
+            var anchor = addition.Definition.InternalName == "pilus" ? new Hex(0, -1) : new Hex(1, -1);
 
             if (layout.GetByExactElementRootPosition(anchor) == null)
             {
@@ -71,18 +66,12 @@ public static class BacterialSystemLayout
         var ordered = new List<Hex>(candidates);
         ordered.Sort();
 
-        // Other external systems still use their position to determine direction.
-        int direction = addition.Definition.InternalName switch
-        {
-            "slimeJet" => 1,
-            "pilus" => -1,
-            _ => 0,
-        };
-        if (direction != 0)
+        // Prefer the front of the cell for pili.
+        if (addition.Definition.InternalName == "pilus")
         {
             ordered.Sort((a, b) =>
             {
-                int order = direction * Hex.AxialToCartesian(b).Z.CompareTo(Hex.AxialToCartesian(a).Z);
+                int order = Hex.AxialToCartesian(a).Z.CompareTo(Hex.AxialToCartesian(b).Z);
                 return order == 0 ? a.CompareTo(b) : order;
             });
         }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 15:25+0100\n"
+"POT-Creation-Date: 2026-12-23 21:56+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kelvin2500 <georgkostov6@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/bg/>\n"
@@ -1017,23 +1017,6 @@ msgstr "Хемопластът е структура с двойна мембр�
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Превръща [thrive:compound type=\"hydrogensulfide\"]сероводорода[/thrive:compound] в [thrive:compound type=\"glucose\"]глюкоза[/thrive:compound]. Количеството зависи от концентрацията на [thrive:compound type=\"carbondioxide\"]въглероден диоксид[/thrive:compound] в околната среда."
 
-msgid "CHEMORECEPTOR"
-msgstr "Хеморецептор"
-
-msgid "CHEMORECEPTOR_DESCRIPTION"
-msgstr "Това е „зрението“ на клетката. Хеморецепторът възприема информацията за околната среда на клетката. Добавянето на този органел представлява специализирана еволюция на хеморецепцията. Той осигурява напътствия за откриването на химичните съединения, които са извън текущото зрително поле на клетката."
-
-#, fuzzy
-msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
-msgstr "Минимално количество:"
-
-msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
-msgstr "Осигурява напътствия за откриването на химичните съединения. Неговите свойства определят вида на търсеното химично съединение и цвета на линията."
-
-#, fuzzy
-msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-msgstr "Това е „зрението“ на клетката. Хеморецепторът възприема информацията за околната среда на клетката. Добавянето на този органел представлява специализирана еволюция на хеморецепцията. Той осигурява напътствия за откриването на химичните съединения, които са извън текущото зрително поле на клетката."
-
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "Хемосинтеза"
@@ -1455,9 +1438,6 @@ msgstr "Баланс на химичните съединения"
 #, fuzzy
 msgid "COMPOUND_STORAGE_STATS_TOOLTIP"
 msgstr "Баланс на химичните съединения"
-
-msgid "COMPOUND_TO_FIND"
-msgstr "Обект на търсенето:"
 
 msgid "CONCEPT_ART"
 msgstr "Картини"
@@ -4351,9 +4331,6 @@ msgstr "Много голям"
 msgid "LIMIT_VERY_SMALL"
 msgstr "Много малък"
 
-msgid "LINE_COLOUR"
-msgstr "Цвят на линията:"
-
 #, fuzzy
 msgid "LINKS_TITLE"
 msgstr "Заглавието липсва"
@@ -5155,9 +5132,6 @@ msgstr "Отваряне на страницата ни в „Patreon“"
 msgid "MILLION_ABBREVIATION"
 msgstr "{0} млн"
 
-msgid "MINIMUM_AMOUNT_TO_FIND"
-msgstr "Минимално количество:"
-
 msgid "MINIMUM_VERSION"
 msgstr "Минимална:"
 
@@ -5829,14 +5803,6 @@ msgid "MUCILAGE"
 msgstr "Слуз"
 
 #, fuzzy
-msgid "MUCILAGE_SYNTHESIS"
-msgstr "Секреция"
-
-#, fuzzy
-msgid "MUCOCYST_ACTION_TOOLTIP"
-msgstr "Отваряне на страницата ни в „Patreon“"
-
-#, fuzzy
 msgid "MULTICELLULAR"
 msgstr "Късно многоклетъчно"
 
@@ -6083,10 +6049,6 @@ msgstr "Базово движение"
 #, fuzzy
 msgid "NOTICE_HYDROGEN_SULFIDE_DAMAGE"
 msgstr "Сероводород"
-
-#, fuzzy
-msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
-msgstr "Обратно"
 
 msgid "NOTICE_RADIATION_DAMAGE"
 msgstr ""
@@ -7577,18 +7539,8 @@ msgstr "Търсене..."
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-msgid "SEARCH_RADIUS"
-msgstr "Обхват на търсенето:"
-
 msgid "SEA_FLOOR"
 msgstr "Морско дъно"
-
-msgid "SECRETE_SLIME"
-msgstr "Освобождаване на слуз"
-
-#, fuzzy
-msgid "SECRETE_SLIME_TOOLTIP"
-msgstr "Освобождаване на слуз"
 
 msgid "SEED_LABEL"
 msgstr "Идентификатор: {0}"
@@ -7845,15 +7797,6 @@ msgstr "Размер:"
 msgid "SLIDESHOW"
 msgstr "Слайдшоу"
 
-msgid "SLIME_JET"
-msgstr "Порозома"
-
-msgid "SLIME_JET_DESCRIPTION"
-msgstr "Порозомата произвежда полизахаридни вещества, подобни на слуз. Повечето клетки използват слузта за придвижване, но някои от тях освобождават тези вещества под високо налягане след себе си. Тези слузести струи увеличават тяхната скорост и забавят преследвачите, които нямат порозоми."
-
-msgid "SLIME_JET_PROCESSES_DESCRIPTION"
-msgstr "Превръща [thrive:compound type=\"glucose\"]глюкозата[/thrive:compound] в [thrive:compound type=\"mucilage\"]слуз[/thrive:compound]. Освобождава съхранената [thrive:compound type=\"mucilage\"]слуз[/thrive:compound] с натискане на [thrive:input]g_secrete_slime[/thrive:input], което увеличава скоростта на клетката и забавя нейните преследвачи."
-
 msgid "SMALL_IRON_CHUNK"
 msgstr "Малък железен фрагмент"
 
@@ -8013,10 +7956,6 @@ msgstr "Популация на създанията"
 
 msgid "SPECIES_PRESENT"
 msgstr "Настоящи създания"
-
-#, fuzzy
-msgid "SPECIES_TO_FIND"
-msgstr "Има създания:"
 
 msgid "SPECIES_WITH_POPULATION"
 msgstr "{0}: {1} индивида"
@@ -8690,10 +8629,6 @@ msgstr "Свързване"
 msgid "TOGGLE_METRICS"
 msgstr "Превключване на показателите за производителност"
 
-#, fuzzy
-msgid "TOGGLE_MUCOCYST_DEFENCE"
-msgstr "Превключване на резолюцията"
-
 msgid "TOGGLE_NAVIGATION_TREE"
 msgstr "Превключване на навигацията"
 
@@ -8907,15 +8842,6 @@ msgstr ""
 "Това е клетъчният редактор, тук може да добавяте или премахвате органели от Вашите създания, чрез наличните [b]мутационни точки[/b] (МТ) [thrive:icon]MP[/thrive:icon]. Всяко поколение разполага със [b]100 MT[/b] [thrive:icon]MP[/thrive:icon].\n"
 "\n"
 "Шестоъгълникът от цитоплазма в центъра на екрана е Вашата [b]клетка[/b].\n"
-"\n"
-"За да продължите, изберете органел от панела вляво. След това, натиснете с мишката до шестоъгълника за да го добавите към Вашето създание. Може да завъртите органелите чрез натискане на [thrive:input]e_rotate_left[/thrive:input] или [thrive:input]e_rotate_right[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
-msgstr ""
-"Това е клетъчният редактор, тук може да добавяте или премахвате органели от Вашите създания, чрез наличните мутационни точки (МТ). Всяко поколение разполага със 100 MT.\n"
-"\n"
-"Шестоъгълникът от цитоплазма в центъра на екрана е Вашата клетка.\n"
 "\n"
 "За да продължите, изберете органел от панела вляво. След това, натиснете с мишката до шестоъгълника за да го добавите към Вашето създание. Може да завъртите органелите чрез натискане на [thrive:input]e_rotate_left[/thrive:input] или [thrive:input]e_rotate_right[/thrive:input]."
 
@@ -9442,18 +9368,6 @@ msgstr "Ресничките са подобни на камшичетата, н
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr "Метаболозомите са струпвания от протеини, увити в протеинови обвивки. Те превръщат [thrive:compound type=\"glucose\"]глюкозата[/thrive:compound] в [thrive:compound type=\"atp\"]АТФ[/thrive:compound], много по-бързо от цитоплазмата в процес, който се нарича [b]аеробно дишане[/b]. За да функционират се нуждаят от [thrive:compound type=\"oxygen\"]кислород[/thrive:compound], когато той не е достатъчен произвеждането на [thrive:compound type=\"atp\"]АТФ[/thrive:compound] се забавя. Понеже метаболозомите са скачени с цитоплазма, тя извършва известна [b]гликолиза[/b]."
 
-#, fuzzy
-msgid "UPGRADE_REQUIRES_SPECIES"
-msgstr "Ресничките са подобни на камшичетата, но те увеличават само скоростта на завъртане на клетките."
-
-#, fuzzy
-msgid "UPGRADE_SLIME_JET_MUCOCYST"
-msgstr "{0} МТ"
-
-#, fuzzy
-msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
-msgstr "Превръща [thrive:compound type=\"glucose\"]глюкозата[/thrive:compound] в [thrive:compound type=\"mucilage\"]слуз[/thrive:compound]. Освобождава съхранената [thrive:compound type=\"mucilage\"]слуз[/thrive:compound] с натискане на [thrive:input]g_secrete_slime[/thrive:input], което увеличава скоростта на клетката и забавя нейните преследвачи."
-
 msgid "UPLOAD"
 msgstr "Качване"
 
@@ -9936,35 +9850,6 @@ msgstr "Подлежи на уточняване"
 
 #, fuzzy
 msgid "WIKI_CHEMOPLAST_UPGRADES"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_EFFECTS"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_INTRO"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
-msgstr "Подлежи на уточняване"
-
-msgid "WIKI_CHEMORECEPTOR_PROCESSES"
-msgstr "Подлежи на уточняване"
-
-msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-msgstr "Подлежи на уточняване"
-
-msgid "WIKI_CHEMORECEPTOR_UPGRADES"
 msgstr "Подлежи на уточняване"
 
 #, fuzzy
@@ -10836,10 +10721,6 @@ msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr "Това е основният източник на енергия на клетката. Митохондрията е структура с двойна мембрана, изпълнена с протеини и ензими. Тя е прокариот, който е бил асимилиран от еукариотния си приемник. Митохондрията превръща по много ефективен начин [thrive:compound type=\"glucose\"]глюкозата[/thrive:compound] в [thrive:compound type=\"atp\"]АТФ[/thrive:compound] в процес, който се нарича [b]аеробно дишане[/b]. За да функционира се нуждае от [thrive:compound type=\"oxygen\"]кислород[/thrive:compound], когато той не е достатъчен произвеждането на [thrive:compound type=\"atp\"]АТФ[/thrive:compound] се забавя."
 
 #, fuzzy
-msgid "WIKI_MUCOCYST"
-msgstr "Добавяне на органел или друг обект"
-
-#, fuzzy
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr "Многоклетъчен етап"
 
@@ -11084,10 +10965,6 @@ msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Хемопласт"
 
 #, fuzzy
-msgid "WIKI_PAGE_CHEMORECEPTOR"
-msgstr "Хеморецептор"
-
-#, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Хемосинтезиращи протеини"
 
@@ -11223,10 +11100,6 @@ msgstr "Рустицианин"
 #, fuzzy
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr "Сигнализиращ агент"
-
-#, fuzzy
-msgid "WIKI_PAGE_SLIME_JET"
-msgstr "Порозома"
 
 #, fuzzy
 msgid "WIKI_PAGE_SOCIETY_STAGE"
@@ -11387,38 +11260,6 @@ msgstr "Подлежи на уточняване"
 
 #, fuzzy
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_EFFECTS"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_INTRO"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_MODIFICATIONS"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_PROCESSES"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_REQUIREMENTS"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_STRATEGY"
-msgstr "Подлежи на уточняване"
-
-#, fuzzy
-msgid "WIKI_SLIME_JET_UPGRADES"
 msgstr "Подлежи на уточняване"
 
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
@@ -11845,6 +11686,165 @@ msgstr "Приближаване"
 
 msgid "ZOOM_OUT"
 msgstr "Отдалечаване"
+
+#~ msgid "CHEMORECEPTOR"
+#~ msgstr "Хеморецептор"
+
+#~ msgid "CHEMORECEPTOR_DESCRIPTION"
+#~ msgstr "Това е „зрението“ на клетката. Хеморецепторът възприема информацията за околната среда на клетката. Добавянето на този органел представлява специализирана еволюция на хеморецепцията. Той осигурява напътствия за откриването на химичните съединения, които са извън текущото зрително поле на клетката."
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
+#~ msgstr "Минимално количество:"
+
+#~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
+#~ msgstr "Осигурява напътствия за откриването на химичните съединения. Неговите свойства определят вида на търсеното химично съединение и цвета на линията."
+
+#, fuzzy
+#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
+#~ msgstr "Това е „зрението“ на клетката. Хеморецепторът възприема информацията за околната среда на клетката. Добавянето на този органел представлява специализирана еволюция на хеморецепцията. Той осигурява напътствия за откриването на химичните съединения, които са извън текущото зрително поле на клетката."
+
+#~ msgid "COMPOUND_TO_FIND"
+#~ msgstr "Обект на търсенето:"
+
+#~ msgid "LINE_COLOUR"
+#~ msgstr "Цвят на линията:"
+
+#~ msgid "MINIMUM_AMOUNT_TO_FIND"
+#~ msgstr "Минимално количество:"
+
+#, fuzzy
+#~ msgid "MUCILAGE_SYNTHESIS"
+#~ msgstr "Секреция"
+
+#, fuzzy
+#~ msgid "MUCOCYST_ACTION_TOOLTIP"
+#~ msgstr "Отваряне на страницата ни в „Patreon“"
+
+#, fuzzy
+#~ msgid "NOTICE_NOT_ENOUGH_MUCILAGE"
+#~ msgstr "Обратно"
+
+#~ msgid "SEARCH_RADIUS"
+#~ msgstr "Обхват на търсенето:"
+
+#~ msgid "SECRETE_SLIME"
+#~ msgstr "Освобождаване на слуз"
+
+#, fuzzy
+#~ msgid "SECRETE_SLIME_TOOLTIP"
+#~ msgstr "Освобождаване на слуз"
+
+#~ msgid "SLIME_JET"
+#~ msgstr "Порозома"
+
+#~ msgid "SLIME_JET_DESCRIPTION"
+#~ msgstr "Порозомата произвежда полизахаридни вещества, подобни на слуз. Повечето клетки използват слузта за придвижване, но някои от тях освобождават тези вещества под високо налягане след себе си. Тези слузести струи увеличават тяхната скорост и забавят преследвачите, които нямат порозоми."
+
+#~ msgid "SLIME_JET_PROCESSES_DESCRIPTION"
+#~ msgstr "Превръща [thrive:compound type=\"glucose\"]глюкозата[/thrive:compound] в [thrive:compound type=\"mucilage\"]слуз[/thrive:compound]. Освобождава съхранената [thrive:compound type=\"mucilage\"]слуз[/thrive:compound] с натискане на [thrive:input]g_secrete_slime[/thrive:input], което увеличава скоростта на клетката и забавя нейните преследвачи."
+
+#, fuzzy
+#~ msgid "SPECIES_TO_FIND"
+#~ msgstr "Има създания:"
+
+#, fuzzy
+#~ msgid "TOGGLE_MUCOCYST_DEFENCE"
+#~ msgstr "Превключване на резолюцията"
+
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_EDITOR_CHEMORECEPTOR"
+#~ msgstr ""
+#~ "Това е клетъчният редактор, тук може да добавяте или премахвате органели от Вашите създания, чрез наличните мутационни точки (МТ). Всяко поколение разполага със 100 MT.\n"
+#~ "\n"
+#~ "Шестоъгълникът от цитоплазма в центъра на екрана е Вашата клетка.\n"
+#~ "\n"
+#~ "За да продължите, изберете органел от панела вляво. След това, натиснете с мишката до шестоъгълника за да го добавите към Вашето създание. Може да завъртите органелите чрез натискане на [thrive:input]e_rotate_left[/thrive:input] или [thrive:input]e_rotate_right[/thrive:input]."
+
+#, fuzzy
+#~ msgid "UPGRADE_REQUIRES_SPECIES"
+#~ msgstr "Ресничките са подобни на камшичетата, но те увеличават само скоростта на завъртане на клетките."
+
+#, fuzzy
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST"
+#~ msgstr "{0} МТ"
+
+#, fuzzy
+#~ msgid "UPGRADE_SLIME_JET_MUCOCYST_DESCRIPTION"
+#~ msgstr "Превръща [thrive:compound type=\"glucose\"]глюкозата[/thrive:compound] в [thrive:compound type=\"mucilage\"]слуз[/thrive:compound]. Освобождава съхранената [thrive:compound type=\"mucilage\"]слуз[/thrive:compound] с натискане на [thrive:input]g_secrete_slime[/thrive:input], което увеличава скоростта на клетката и забавя нейните преследвачи."
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_EFFECTS"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
+#~ msgstr "Подлежи на уточняване"
+
+#~ msgid "WIKI_CHEMORECEPTOR_PROCESSES"
+#~ msgstr "Подлежи на уточняване"
+
+#~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
+#~ msgstr "Подлежи на уточняване"
+
+#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_MUCOCYST"
+#~ msgstr "Добавяне на органел или друг обект"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
+#~ msgstr "Хеморецептор"
+
+#, fuzzy
+#~ msgid "WIKI_PAGE_SLIME_JET"
+#~ msgstr "Порозома"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_EFFECTS"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_INTRO"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_MODIFICATIONS"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_PROCESSES"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_REQUIREMENTS"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_SCIENTIFIC_BACKGROUND"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_STRATEGY"
+#~ msgstr "Подлежи на уточняване"
+
+#, fuzzy
+#~ msgid "WIKI_SLIME_JET_UPGRADES"
+#~ msgstr "Подлежи на уточняване"
 
 #~ msgid "SELECT_ENZYME"
 #~ msgstr "Избиране на ензим:"

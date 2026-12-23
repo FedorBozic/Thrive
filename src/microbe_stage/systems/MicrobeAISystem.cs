@@ -45,9 +45,8 @@ using World = Arch.Core.World;
 [RunsWithCustomCode("{0}.ReportPotentialPlayerPosition(reportedPlayerPosition);\n{0}.Update(delta);")]
 [RunsOnMainThread]
 [RuntimeCost(23)]
-public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberLocationData
+public partial class MicrobeAISystem : BaseSystem<World, float>
 {
-    private readonly IReadonlyCompoundClouds clouds;
     private readonly IDaylightInfo lightInfo;
     private readonly IWorldSimulation worldSimulation;
     private readonly IMicrobeSpawnEnvironment spawnEnvironment;
@@ -108,11 +107,10 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
 
     private bool skipAI;
 
-    public MicrobeAISystem(IReadonlyCompoundClouds cloudSystem, IDaylightInfo lightInfo,
+    public MicrobeAISystem(IDaylightInfo lightInfo,
         IWorldSimulation worldSimulation, IMicrobeSpawnEnvironment spawnEnvironment, ISpawnSystem spawnSystem,
         World world) : base(world)
     {
-        clouds = cloudSystem;
         this.lightInfo = lightInfo;
         this.worldSimulation = worldSimulation;
         this.spawnEnvironment = spawnEnvironment;
@@ -138,14 +136,6 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
     public void SetWorld(GameWorld gameWorld)
     {
         this.gameWorld = gameWorld;
-    }
-
-    public IReadOnlyList<(Entity Entity, Vector3 Position, float EngulfSize)>? GetSpeciesMembers(Species species)
-    {
-        BuildMicrobesCache();
-        var id = species.ID;
-
-        return microbesBySpecies.GetValueOrDefault(id);
     }
 
     public override void BeforeUpdate(in float delta)
@@ -364,12 +354,8 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         {
             threatened = true;
 
-            // If microbe secretes mucus and predator is still there skip taking any action
-            if (control.State == MicrobeState.MucocystShield)
-                return;
-
             FleeFromPredators(ref position, ref ai, ref control, ref organelles, ref signaling, ref compoundStorage,
-                entity, predator.Value.Position, predator.Value.Entity, speciesFocus,
+                entity, predator.Value.Position, speciesFocus,
                 speciesActivity, speciesAggression, speciesFear, strain, random);
 
             if (organelles.HasSignalingAgent && random.NextSingle() < Constants.AI_SIGNALING_CHANCE)
@@ -378,12 +364,6 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
             }
 
             return;
-        }
-
-        // If there are no predators, stop secreting mucus
-        if (control.State == MicrobeState.MucocystShield)
-        {
-            control.SetMucocystState(ref organelles, ref compoundStorage, entity, false);
         }
 
         // This timer is now always here to ensure that gamete shooting is not prevented too often. This is a somewhat
@@ -819,8 +799,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         // Otherwise just wander around and look for compounds
         if (!isSessile)
         {
-            SeekCompounds(in entity, ref ai, ref position, ref control, ref organelles, ref absorber, compounds,
-                speciesActivity, speciesFocus, random);
+            SeekCompounds(ref ai, ref position, ref control, ref absorber, compounds, speciesActivity, random);
         }
         else
         {
@@ -842,7 +821,8 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         // }
 
         var shouldBeAggressive = RollCheck(speciesAggression, Constants.MAX_SPECIES_AGGRESSION, random);
-        var speciesMembers = GetSpeciesMembers(ourSpecies.Species);
+        BuildMicrobesCache();
+        var speciesMembers = microbesBySpecies.GetValueOrDefault(ourSpecies.Species.ID);
 
         if (shouldBeAggressive)
         {
@@ -1313,7 +1293,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
 
     private void FleeFromPredators(ref WorldPosition position, ref MicrobeAI ai, ref MicrobeControl control,
         ref OrganelleContainer organelles, ref CommandSignaler signaling, ref CompoundStorage compoundStorage,
-        in Entity entity, Vector3 predatorLocation, Entity predatorEntity, float speciesFocus, float speciesActivity,
+        in Entity entity, Vector3 predatorLocation, float speciesFocus, float speciesActivity,
         float speciesAggression, float speciesFear, float strain, Random random)
     {
         var ourCompounds = compoundStorage.Compounds;
@@ -1329,30 +1309,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         {
             bool shouldSprint = true;
 
-            var predatorState = predatorEntity.Get<MicrobeControl>().State;
-
-            // Calculate mucilage required to activate the mucocyst
-            var mucilageCapactiy = ourCompounds.GetCapacityForCompound(Compound.Mucilage);
-            var mucilageRequired = mucilageCapactiy * Constants.MUCOCYST_ACTIVATION_MUCILAGE_FRACTION;
-
-            if ((organelles.SlimeJets?.Count ?? 0) > 0 &&
-                RollCheck(speciesFear, Constants.MAX_SPECIES_FEAR, random))
-            {
-                // There's a chance to jet away if we can
-                control.SecreteSlimeForSomeTime(ref organelles, random);
-            }
-            else if (ourCompounds.GetCompoundAmount(Compound.Mucilage) > mucilageRequired &&
-                     organelles.MucocystCount > 0 && (strain >= Constants.MAX_STRAIN_PER_ENTITY * 0.70 ||
-                         RollCheck(speciesFear, Constants.MAX_SPECIES_FEAR, random) ||
-                         predatorState == MicrobeState.Engulf))
-            {
-                // If the microbe is exhausted, too close to predator or the predator starts to engulf, use mucus
-                control.SetMucocystState(ref organelles, ref compoundStorage, entity, true);
-
-                // Don't take any other action
-                return;
-            }
-            else if (RollCheck(speciesAggression, Constants.MAX_SPECIES_AGGRESSION, random))
+            if (RollCheck(speciesAggression, Constants.MAX_SPECIES_AGGRESSION, random))
             {
                 // If the predator is right on top of us there's a chance to try and swing with a pilus
                 ai.MoveWithRandomTurn(2.5f, 3.0f, position.Position, ref control, speciesActivity, random);
@@ -1434,18 +1391,10 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
                 control.Sprinting = true;
             }
         }
-
-        // Predators can use slime jets as an ambush mechanism
-        if (RollCheck(speciesAggression, Constants.MAX_SPECIES_AGGRESSION, random))
-        {
-            control.SetMoveSpeed(Constants.AI_BASE_MOVEMENT);
-            control.SecreteSlimeForSomeTime(ref organelles, random);
-        }
     }
 
-    private void SeekCompounds(in Entity entity, ref MicrobeAI ai, ref WorldPosition position,
-        ref MicrobeControl control, ref OrganelleContainer organelles, ref CompoundAbsorber absorber,
-        CompoundBag compounds, float speciesActivity, float speciesFocus, Random random)
+    private void SeekCompounds(ref MicrobeAI ai, ref WorldPosition position, ref MicrobeControl control,
+        ref CompoundAbsorber absorber, CompoundBag compounds, float speciesActivity, Random random)
     {
         // More active species just try to get distance to avoid over-clustering
         if (RollCheck(speciesActivity, Constants.MAX_SPECIES_ACTIVITY + Constants.MAX_SPECIES_ACTIVITY / 2,
@@ -1455,64 +1404,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
             return;
         }
 
-        if (random.Next(Constants.AI_STEPS_PER_SMELL) == 0)
-        {
-            SmellForCompounds(in entity, ref ai, ref position, ref organelles, compounds, speciesFocus);
-        }
-
-        // If the AI has smelled a compound (currently only possible with a chemoreceptor), go towards it.
-        if (ai.LastSmelledCompoundPosition != null)
-        {
-            var distance = position.Position.DistanceSquaredTo(ai.LastSmelledCompoundPosition.Value);
-
-            // If the compound isn't getting closer, either something else has taken it, or we're stuck
-            ai.LowerPursuitThreshold();
-            if (distance > ai.PursuitThreshold)
-            {
-                ai.LastSmelledCompoundPosition = null;
-                RunAndTumble(ref ai, ref control, ref position, ref absorber, compounds, speciesActivity, random);
-                return;
-            }
-
-            if (distance > 3.0f)
-            {
-                ai.TargetPosition = ai.LastSmelledCompoundPosition!.Value;
-                control.LookAtPoint = ai.TargetPosition;
-            }
-            else
-            {
-                control.SetMoveSpeed(0.0f);
-                SmellForCompounds(in entity, ref ai, ref position, ref organelles, compounds, speciesFocus);
-            }
-        }
-        else
-        {
-            RunAndTumble(ref ai, ref control, ref position, ref absorber, compounds, speciesActivity, random);
-        }
-    }
-
-    private void SmellForCompounds(in Entity entity, ref MicrobeAI ai, ref WorldPosition position,
-        ref OrganelleContainer organelles, CompoundBag compounds, float speciesFocus)
-    {
-        ComputeCompoundsSearchWeights(ref ai, compounds);
-
-        var weights = ai.CompoundsSearchWeights!;
-
-        var detections = organelles.PerformCompoundDetection(in entity, position.Position, clouds);
-
-        if (detections is { Count: > 0 })
-        {
-            ai.LastSmelledCompoundPosition = detections.OrderBy(d =>
-                weights.TryGetValue(d.Compound, out var weight) ?
-                    weight :
-                    0).First().Target;
-            ai.PursuitThreshold = position.Position.DistanceSquaredTo(ai.LastSmelledCompoundPosition.Value)
-                * (1 + speciesFocus / Constants.MAX_SPECIES_FOCUS);
-        }
-        else
-        {
-            ai.LastSmelledCompoundPosition = null;
-        }
+        RunAndTumble(ref ai, ref control, ref position, ref absorber, compounds, speciesActivity, random);
     }
 
     /// <summary>
