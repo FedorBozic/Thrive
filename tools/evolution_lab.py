@@ -88,8 +88,8 @@ def simulate(folder, seed, config, godot):
         command.append("--no-phototrophy")
     if config.get("modifiers"):
         command.append("--modifiers")
-    if config.get("dynamics"):
-        command.append("--dynamics=" + config["dynamics"])
+    if config["scenario"] != "Calibration":
+        command.append("--dynamics=" + config.get("dynamics", "p2a"))
     boundary = progress(folder)
     if boundary >= 0:
         with (folder / "resumes.txt").open("a", encoding="utf-8") as history:
@@ -113,7 +113,7 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--scenario", choices=SCENARIOS, default="Default")
     parser.add_argument("--treatment", choices=("reference", "ammonia", "founders", "combined"))
-    parser.add_argument("--dynamics", choices=("p2a", "migration", "settling", "both"))
+    parser.add_argument("--dynamics", choices=("p2a", "migration", "settling", "both", "clade"))
     parser.add_argument("--hydrogen", type=float, help="Dissolved H2 stock and renewal multiplier (0 to 10)")
     parser.add_argument("--no-heat", action="store_true", help="Exclude thermal metabolism at every origin")
     parser.add_argument("--no-phototrophy", action="store_true", help="Exclude light metabolism including pumps")
@@ -182,7 +182,7 @@ def main():
         if args.modifiers:
             config["modifiers"] = True
         if args.scenario != "Calibration":
-            config["dynamics"] = args.dynamics or "both"
+            config["dynamics"] = args.dynamics or "clade"
     if min(args.workers, config["generations"], config["checkpoint"], config["worlds"]) < 1:
         parser.error("Worlds, generations, checkpoint and workers must be positive")
     if (output / "PAUSE").exists():
@@ -262,8 +262,10 @@ def density_step(initial, capacity, killed):
     return surviving + potential * space / (potential + space)
 
 
-def selected_cells(initial, capacity, killed, continuous=False):
+def selected_cells(initial, capacity, killed, continuous=False, flux=False):
     """Version 1 is retained only for replay of archived experiments."""
+    if flux:
+        return capacity - killed if capacity - killed > 1e-12 else 0
     if continuous:
         density = density_step(initial, capacity, killed)
         return density if density > 1e-12 else 0
@@ -286,6 +288,7 @@ def demographic_metrics(ledger, previous, previous_density=None):
         return counts
 
     continuous = ledger["DemographyVersion"] == 2
+    flux = ledger.get("CladeFluxVersion") == 1
     counts.update(demographicSteps=1, limitedFounders=sum(r["InsufficientFounders"] for r in ledger["Rejections"]))
     donors, openings = {}, {}
     concentrations, discrete = {}, set()
@@ -310,7 +313,7 @@ def demographic_metrics(ledger, previous, previous_density=None):
                 not math.isfinite(density) or density < 0 or
                 initial != (density if continuous else max(5, math.ceil(density)) if density else 0) or
                 (parent is not None and (density <= 0 or amount <= 0 or
-                                         outcome["Energy"] * 1.00001 < density * outcome["Cost"])))
+                                         (not flux and outcome["Energy"] * 1.00001 < density * outcome["Cost"]))))
         counts["births"] += births
         counts["deaths"] += deaths
         counts["capacity"] += capacity
@@ -319,7 +322,7 @@ def demographic_metrics(ledger, previous, previous_density=None):
         if not outcome["Eligible"]:
             counts["ineligibleEnergy"] += outcome["Energy"]
         killed = outcome.get("Killed", 0)
-        expected = selected_cells(initial, capacity, killed, continuous)
+        expected = selected_cells(initial, capacity, killed, continuous, flux)
         counts["demographicErrors"] += (
             min(initial, capacity, amount, births, deaths) < 0 or not math.isclose(amount, initial + births - deaths, abs_tol=1e-12) or
             not 0 <= killed <= deaths or (births > 1e-12 and deaths > killed + 1e-12) or
@@ -369,6 +372,11 @@ def resource_metrics(ledger):
 
     counts["resourceSteps"] = 1
     requests = {}
+    for pool in ledger.get("Water", []):
+        used, limit = pool["Used"], pool["Available"]
+        counts["resourceErrors"] += not 0 <= used <= limit * (1 + 1e-9) or not math.isfinite(limit)
+        if pool["Compound"] in ("Iron", "Hydrogensulfide", "Hydrogen") and used:
+            requests[pool["Patch"], pool["Compound"], None] = used / pool["MicromolarPerUnit"]
     for source in ledger["Budgets"]:
         energy = math.fsum(a["Energy"] for a in source["Awards"])
         available = source["Available"]
@@ -381,7 +389,7 @@ def resource_metrics(ledger):
             counts["resourceErrors"] += (not math.isfinite(photo) or photo < 0 or
                                          photo > award["Energy"] * (1 + 1e-7))
             iron_light += photo
-        if iron_light:
+        if iron_light and not ledger.get("CladeFluxVersion"):
             counts["resourceErrors"] += source.get("Compound") != "Sunlight"
             key = (source["Patch"], "Iron", None)
             requests[key] = requests.get(key, 0) + iron_light / 1000
@@ -467,9 +475,14 @@ def predation_metrics(ledger):
         density = outcome.get("FeedingDensity", outcome.get("FoundingDensity"))
         if density is not None:
             prey = min(prey, density)
+        flux = ledger.get("CladeFluxVersion") == 1
+        # Only the share that survives nutrient limitation is consumed. Demand in this ledger
+        # is the attainable catch before applying the individual nutrient ceilings.
+        encounter_error = (killed * unit > demand * 1.000001 if flux else
+                           not math.isclose(killed, expected, rel_tol=1e-6))
         counts["predationErrors"] += (
             not source["IsPrey"] or key in seen or exposed != (prey / 4 if continuous else int(prey) // 4) or
-            not 0 <= killed <= exposed or not math.isclose(killed, expected, rel_tol=1e-6) or
+            not 0 <= killed <= exposed or encounter_error or
             killed != outcome.get("Killed", 0) or
             killed > outcome.get("Deaths", 0) or demand < 0 or
             not math.isclose(unit, yield_per_mass * hunt["Biomass"], rel_tol=1e-5) or
@@ -503,6 +516,41 @@ def predation_metrics(ledger):
     return counts
 
 
+def clade_competition_errors(ledger):
+    """Independently reconstruct nutrient shares, capacity, and the fraction of each award consumed."""
+    pools = {(r["Patch"], r["Compound"]): r for r in ledger["Water"]}
+    cells = {(r["Patch"], r["ID"]): r for r in ledger["CladeFlux"]}
+    outcomes = {(r["Patch"], r["ID"]): r for r in ledger["Outcomes"]}
+    errors = len(cells.keys() ^ outcomes.keys()) + (len(cells) != len(ledger["CladeFlux"]))
+    for (patch, compound), pool in pools.items():
+        if compound not in ("Ammonia", "Phosphates"):
+            draw = math.fsum(a["DonorPicomoles"] for b in ledger["Budgets"] if b["Patch"] == patch
+                             for a in b["Awards"] if a["Donor"] == compound)
+            errors += not math.isclose(pool["Used"], draw, abs_tol=1e-12)
+            continue
+        cost = "Nitrogen" if compound == "Ammonia" else "Phosphorus"
+        consumers = [r for r in cells.values() if r["Patch"] == patch and r[cost] > 0 and r["Fitness"] > 0]
+        total = math.fsum(r["Fitness"] for r in consumers)
+        consumed = 0
+        for r in consumers:
+            expected = pool["Available"] * r["Fitness"] / total / r[cost]
+            errors += not math.isclose(expected, r[cost + "Limit"], abs_tol=1e-12)
+            consumed += r[cost] * outcomes[patch, r["ID"]]["Capacity"]
+        errors += not math.isclose(pool["Used"], consumed, abs_tol=1e-12)
+    for key, cell in cells.items():
+        support = cell["Primary"] + cell["Food"]
+        nitrogen = cell["NitrogenLimit"]
+        capacity = min(support, cell["PhosphorusLimit"], nitrogen if nitrogen is not None else math.inf)
+        errors += not math.isclose(capacity, outcomes[key]["Capacity"], abs_tol=1e-12)
+    for source in ledger["Budgets"]:
+        for award in source["Awards"]:
+            key = source["Patch"], award["ID"]
+            cell = cells[key]
+            fraction = ratio(outcomes[key]["Capacity"], cell["Primary"] + cell["Food"])
+            errors += not math.isclose(award["Energy"], award["Limit"] * fraction, rel_tol=1e-5, abs_tol=1e-12)
+    return errors
+
+
 def competition_metrics(ledger):
     """Reconstruct source shares independently, keeping parents distinct from same-ID successors."""
     counts = dict(competitionSteps=0, competitionErrors=0, usedSources=0, sharedSources=0,
@@ -512,6 +560,9 @@ def competition_metrics(ledger):
         return counts
 
     counts["competitionSteps"] = 1
+    flux = ledger.get("CladeFluxVersion") == 1
+    if flux:
+        counts["competitionErrors"] += clade_competition_errors(ledger)
     cohorts = {}
     for outcome in ledger["Outcomes"]:
         key = (outcome["Patch"], outcome["ID"], outcome["Founder"])
@@ -538,6 +589,8 @@ def competition_metrics(ledger):
         if len(awards) > 1:
             counts["sharedSources"] += 1
             counts["contestedEnergy"] += source["Available"]
+        if flux:
+            continue
         weights, limits = {}, {}
         for award in awards:
             key = (source["Patch"], award["ID"], award["Founder"])
@@ -637,15 +690,15 @@ ORGANIC_TREATMENTS = {
 }
 
 
-def balanced_flux(flux, rates, opening, capacity, killed, closing, continuous=False):
+def balanced_flux(flux, rates, opening, capacity, killed, closing, continuous=False, settled=False):
     """Reconstruct overlapping losses without counting the viability cutoff as mortality."""
     mass = flux["UnitMass"]
     if not math.isfinite(mass) or mass <= 0 or not 0 <= killed <= opening or capacity < 0:
         return False
-    if not math.isclose(closing, selected_cells(opening, capacity, killed, continuous), abs_tol=1e-12):
+    if not math.isclose(closing, selected_cells(opening, capacity, killed, continuous, settled), abs_tol=1e-12):
         return False
     if continuous:
-        raw = density_step(opening, capacity, killed)
+        raw = closing if settled else density_step(opening, capacity, killed)
         recruits = max(0, raw - (opening - killed))
         shortfall = max(0, opening - killed - raw)
         cutoff = raw if raw <= 1e-12 else 0
@@ -705,7 +758,7 @@ def organic_metrics(ledger, patches=None, player=None):
         flux = record["Flux"]
         opening, capacity, killed, closing = (row[k] for k in ("Opening", "Capacity", "Killed", "Population"))
         if not balanced_flux(flux, material["Rates"], opening, capacity, killed, closing,
-                             ledger.get("DemographyVersion") == 2):
+                             ledger.get("DemographyVersion") == 2, ledger.get("CladeFluxVersion") == 1):
             totals["organicErrors"] += 1
             continue
         mass = flux["UnitMass"]
@@ -1652,7 +1705,8 @@ def summarise(sample, previous, lines, last_resources, previous_local=None, orga
                 key = "Selected" if field == "Population" else field
                 counts["player" + key] = sum(r.get(field, 0) for r in cohorts) / divisor
             counts["playerWithoutCatch"] = sum(
-                selected_cells(r["Opening"], r["Capacity"], 0, continuous) for r in cohorts) / divisor
+                selected_cells(r["Opening"], r["Capacity"], 0, continuous, ledger.get("CladeFluxVersion") == 1)
+                for r in cohorts) / divisor
     if any("HuntingEffort" in s for s in bacteria):
         counts["pursuitCells"] = sum(s["Population"] for s in bacteria if s.get("HuntingEffort", 0) >= 0.5)
     if sample.get("Accounting") and "ColonyTrials" in sample["Accounting"]:

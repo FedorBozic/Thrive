@@ -35,6 +35,13 @@ public static class MichePopulation
 
         var speciesToSimulate = CopyInitialPopulationsToResults(parameters);
 
+        if (parameters.CladeWorld is { } world && CladeRules.For(world) is { } rules)
+        {
+            CladePopulation.Simulate(parameters, world, rules, cache, speciesToSimulate);
+            parameters.StepsLeft = 0;
+            return;
+        }
+
         IEnumerable<KeyValuePair<int, Patch>> patchesToSimulate = parameters.OriginalMap.Patches;
 
         // Skip patches not configured to be simulated in order to run faster
@@ -432,7 +439,7 @@ public static class MichePopulation
             ironEnergy += claim.IronEnergy;
             workMemory.Awards.Add(new HabitatBalance.Award(species, supply, energy, claim.IronEnergy));
             source?.Awards.Add((species, workMemory.Founders.Contains(species), energy, claim.Performance,
-                claim.Limit, claim.RunoffOnly, claim.IronEnergy));
+                claim.Limit, claim.RunoffOnly, claim.IronEnergy, Compound.Invalid, 0));
             if (trackEnergy)
             {
                 populations.AddTrackedEnergyForSpecies(species, patch, node.Pressure, (float)claim.Weight,

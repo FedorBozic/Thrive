@@ -53,6 +53,7 @@ def feeding_plan(sample, reference, mineral_cost=None):
         capacity[i] += row["Capacity"]
         size[i] += row.get("SettledDensity", row["Population"])
     changes = {(r["Patch"], r["Compound"], r["Chunk"]): r for r in accounting["ResourceChanges"]}
+    scales = {(r["Patch"], r["Compound"]): r["MicromolarPerUnit"] for r in accounting.get("Water", [])}
     # One shared Fe(II) draw for direct metabolism and iron-dependent sunlight.
     # Each entry contains requested stock, usable energy, and supported cells.
     for b in accounting["Budgets"]:
@@ -65,6 +66,16 @@ def feeding_plan(sample, reference, mineral_cost=None):
             if not cohort or not cohort["Capacity"] or not a["Energy"]:
                 continue
             conversion = cohort["Capacity"] / cohort["Energy"]
+            if a.get("DonorPicomoles", 0) > 0:
+                donor = a["Donor"]
+                draw = a["DonorPicomoles"] / scales[i, donor]
+                key = {"Iron": "iron", "Hydrogensulfide": "sulfide", "Hydrogen": "hydrogen"}[donor]
+                if donor == "Iron" and compound == "Sunlight":
+                    key = "ironLight"
+                if mineral_cost is not None:
+                    draw = mineral_cost(cohort, key, False, a["Energy"] * conversion, draw)
+                add_source(plans[i], key, draw, a["Energy"], conversion)
+                continue
             iron = min(a["Energy"], a.get("IronEnergy", 0))
             # The award uses single precision. Avoid inventing a renewable solar
             # component from rounding an entirely iron-dependent award.

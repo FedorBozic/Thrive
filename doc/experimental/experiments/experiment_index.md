@@ -5,7 +5,7 @@ build logs, archives and dashboards live locally under `reports/lab/` and are ig
 A missing local history is not a zero observation. Check its manifest, build fingerprint, parameters,
 seed, completion time and generation count before using a directory as a baseline.
 
-| Phase | Question or decision | Status at Integration 1 |
+| Phase | Question or decision | Status |
 | --- | --- | --- |
 | E1–E4 | Can we reproduce and inspect food awards, competition, transfers and population accounting? | Laboratory and diagnostic infrastructure in use |
 | E5–E7 | How do density, biomass, predation, group size and costs affect survival? | Live changes plus historical controls. Absolute totals from older builds are obsolete. |
@@ -16,6 +16,7 @@ seed, completion time and generation count before using a directory as a baselin
 | U1–3 | How do calibrated amounts, storage and yields change outcomes? | U3 at `406d39323` is the biological reference. See `u3/run/manifest.json`. |
 | U3.1 | What causes failed sunlit transitions, extreme blooms, fermenter dominance and slower search? | Diagnostic controls. See `u31/results.md`, `u31/comparison.html` and [findings](established_findings.md). |
 | I1 | Did integration change biological histories? | 24 matched histories and 264 snapshots. See `integration1/matched/analysis.json` and [verification](../verification.md). |
+| Clade flux | Can shared molecular budgets and fitness-based splits support mixed communities? | [Eight-world pilot](established_findings.md#clade-flux-pilot) and four matched controls. Balance remains provisional. |
 
 ## Rules for comparisons
 

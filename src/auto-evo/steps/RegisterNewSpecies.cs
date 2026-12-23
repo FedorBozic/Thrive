@@ -8,7 +8,8 @@ using System.Linq;
 /// </summary>
 /// <remarks>
 ///   <para>
-///     This uses the miche tree occupants to find out which species lost all niches, so this must run after all
+///     Clade flux has already selected in-place successors before this step. The miche comparison
+///     uses the tree occupants to find out which species lost all niches, so this must run after all
 ///     <see cref="ModifyExistingSpecies"/> steps have finished. This changes the modifiable miche trees by putting
 ///     back the parent species in place of the mutations that are applied to them. So later steps won't see those
 ///     mutated species as occupants. This must only be ran once per run, as running this again on the same results
@@ -31,6 +32,18 @@ public class RegisterNewSpecies : IRunStep
 
     public bool RunStep(RunResults results)
     {
+        if (results.ResourceUse.CladeFlux)
+        {
+            // In-place adaptations have already competed under the original ID across all patches.
+            foreach (var child in results.GetPossibleSpeciesList())
+            {
+                results.AddNewSpecies(child.Species, child.InitialPopulationInPatches, child.AddType,
+                    child.ParentSpecies, false);
+            }
+
+            return true;
+        }
+
         var currentSpecies = new HashSet<Species>();
         foreach (var patch in world.Map.Patches)
         {

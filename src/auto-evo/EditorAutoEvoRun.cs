@@ -47,7 +47,11 @@ public class EditorAutoEvoRun : AutoEvoRun
         }
 
         var populationCalculation = new CalculatePopulation(Configuration, worldSettings, map,
-            replacements, CollectEnergyInfo);
+            replacements, CollectEnergyInfo)
+        {
+            CladeWorld = CladeRules.For(Parameters.World) != null && ModifiedProperties is MicrobeSpecies ?
+                Parameters.World : null,
+        };
 
         if (EditorTargetPatch != null)
         {

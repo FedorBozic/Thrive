@@ -18,7 +18,8 @@ The quickest way to find a double conversion is to follow one cell and one compo
 | Global density | Mean over all patches including empty patches | Global summaries. Equal samples avoid an unknown planetary volume. A pooled trait distribution weights residents by their densities. |
 | Group encounters | `MicrobeSpecies.GetGroupEquivalents` × sampled µL | Divide by adult colony size once when a spawn creates a connected wild bacterial group. Colony members still count individually in the census. |
 | Biomass | Density × the appropriate per-individual mass proxy | A second way to compare communities. A large species contributes more mass per cell. |
-| Community support | `Patch.CurrentSnapshot.Support` | Renewable capacity of the assessed habitat. Compare with standing density and check convergence separately. |
+| Community support | `Patch.CurrentSnapshot.Support` | Clade flux reports the share supported by renewable primary inputs before catches, player protection and dispersal. The miche comparison reports its habitat assessment. |
+| Clade flux | `Accounting.Water` in pmol/µL/day and `CladeFlux` costs in pmol/cell/day | Sum realised donor use across all routes. Apply N and P limits once to the combined cell density. See [population accounting](systems/population_and_ecology.md#resource-flow). |
 | Reaction speed | `ProcessSystem`, effective per gameplay second | The rate includes expression where the system defines a slider. Keep the system, cell, environmental and inventory factors separate. |
 | Molecular exchange | Selected recipe ratio × turnover in amol/s × effective speed | The inspector and lab use `ReactionStoichiometry`. Include slider-dependent residual carbon. Use the recipe even when gas pressure is a separate speed constraint. |
 | Stored amount | `CompoundBag` and the compound's specific limit | Convert an amount once with `CompoundCalibration`. Use `BacterialStorageProfile` for the pool, reserve or surface buffer. |

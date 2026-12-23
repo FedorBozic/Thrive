@@ -1,4 +1,5 @@
 ﻿using System;
+using AutoEvo;
 using Newtonsoft.Json;
 using SharedBase.Archive;
 using ThriveScriptsShared;
@@ -21,6 +22,9 @@ public class PredefinedAutoEvoConfiguration : RegistryType, IAutoEvoConfiguratio
     public override ArchiveObjectType ArchiveObjectType =>
         (ArchiveObjectType)ThriveArchiveObjectType.PredefinedAutoEvoConfiguration;
 
+    [JsonProperty]
+    internal CladeRules CladeFlux { get; private set; } = new();
+
     public static object ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         var name = ReadInternalName(reader, version);
@@ -33,6 +37,7 @@ public class PredefinedAutoEvoConfiguration : RegistryType, IAutoEvoConfiguratio
     public override void Check(string name)
     {
         this.Check();
+        CladeFlux.Check(name);
     }
 
     public override void ApplyTranslations()

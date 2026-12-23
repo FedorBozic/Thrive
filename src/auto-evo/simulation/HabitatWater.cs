@@ -11,15 +11,17 @@ using System.Linq;
 internal sealed class HabitatWater
 {
     public const double VentDelivery = 0.001;
+    private const double ExportFraction = 0.1;
 
     private readonly double[][] iron;
     private readonly double[][] sulfide;
     private readonly double[][] hydrogen;
     private readonly double[][] phosphate;
+    private readonly bool cladeFlux;
     private readonly double[][] work;
     private readonly bool[] saturated;
 
-    public HabitatWater(GameWorld world, Patch[] patches)
+    public HabitatWater(GameWorld world, Patch[] patches, bool cladeFlux = false)
     {
         int count = patches.Length;
         iron = Matrix(count);
@@ -73,7 +75,9 @@ internal sealed class HabitatWater
             }
         }
 
-        Eliminate(phosphate, 2 * count + 1);
+        this.cladeFlux = cladeFlux;
+        if (!cladeFlux)
+            Eliminate(phosphate, 2 * count + 1);
 
         double Supply(Compound compound, WorldGenerationSettings.CompoundLevel level, double value)
         {
@@ -125,6 +129,155 @@ internal sealed class HabitatWater
             return 0.1;
 
         return (from is BiomeType.Coastal or BiomeType.Seafloor) && Ocean(to) ? 0.1 : 1;
+    }
+
+    /// <summary>
+    ///   Simultaneous daily budgets in pmol/µL. Solve at full exposure so competing patches cannot
+    ///   each claim the same inflow. Gross nutrient turnover uses one dissolved inventory per day.
+    /// </summary>
+    public double[] DailyFlux(Compound compound, Patch[] patches, bool[] occupied)
+    {
+        if (!cladeFlux)
+            throw new InvalidOperationException("Expected unsolved water rows");
+
+        int count = patches.Length;
+        var source = compound switch
+        {
+            Compound.Hydrogen => hydrogen,
+            Compound.Iron => iron,
+            Compound.Hydrogensulfide => sulfide,
+            Compound.Ammonia or Compound.Phosphates => phosphate,
+            _ => throw new ArgumentOutOfRangeException(nameof(compound)),
+        };
+
+        var result = new double[count];
+        if (compound == Compound.Ammonia)
+        {
+            // Provisional N budget from observed neighbouring NHx at the same exchange rates.
+            for (int i = 0; i < count; ++i)
+            {
+                if (!occupied[i])
+                    continue;
+
+                double inflow = 0;
+                double exchange = 0;
+                for (int j = 0; j < count; ++j)
+                {
+                    if (i == j || source[i][j] == 0)
+                        continue;
+
+                    exchange -= source[i][j];
+                    inflow -= source[i][j] * MarineChemistry.Stock(patches[j], compound) *
+                        MarineChemistry.MicromolarPerUnit;
+                }
+
+                result[i] = inflow / (ExportFraction + exchange);
+            }
+
+            return result;
+        }
+
+        bool nutrient = compound == Compound.Phosphates;
+        double exposure = nutrient ? 1 : ResourceSupply.MobileFraction;
+        for (int i = 0; i < count; ++i)
+        {
+            Array.Copy(source[i], work[i], count + 1);
+            if (nutrient)
+            {
+                // The extra columns contain the local debit and delivered sediment return.
+                for (int j = 0; j < count; ++j)
+                {
+                    if (occupied[j])
+                        work[i][j] -= ExportFraction * source[i][count + 1 + j];
+                }
+            }
+            else if (occupied[i])
+            {
+                work[i][i] += exposure;
+            }
+        }
+
+        Eliminate(work, count + 1);
+        for (int i = 0; i < count; ++i)
+        {
+            if (!occupied[i])
+                continue;
+
+            double stock = compound == Compound.Hydrogen ? HydrogenCycle.Stock(patches[i]) :
+                MarineChemistry.Stock(patches[i], compound) * MarineChemistry.MicromolarPerUnit;
+            result[i] = Math.Max(0, Math.Min(stock, work[i][count]) * exposure);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    ///   A few energy-limited immigrants cannot consume the whole phosphate inflow to an adjacent
+    ///   patch. Hold their actual demand fixed while solving for the remaining proportional shares.
+    ///   Each column contains both export from a patch and its return to sediment.
+    /// </summary>
+    public bool RefinePhosphate(CladeCommunity[] communities, bool damp)
+    {
+        int count = communities.Length;
+        for (int i = 0; i < count; ++i)
+            Array.Copy(phosphate[i], work[i], count + 1);
+
+        for (int j = 0; j < count; ++j)
+        {
+            var site = communities[j];
+            double fixedDemand = 0;
+            double fraction = 0;
+            double weight = site.Cells.Sum(c => c.Fitness);
+            double stock = MarineChemistry.Stock(site.Patch, Compound.Phosphates) * MarineChemistry.MicromolarPerUnit;
+            foreach (var cell in site.Cells)
+            {
+                if (cell.Fitness <= 0)
+                    continue;
+
+                double share = cell.Fitness / weight;
+                double maximum = Math.Min(share * stock,
+                    cell.Phosphorus * Math.Min(cell.NitrogenLimit, cell.Primary + cell.Food));
+                if (maximum <= share * site.Supply[Compound.Phosphates])
+                {
+                    fixedDemand += maximum;
+                }
+                else
+                {
+                    fraction += share;
+                }
+            }
+
+            for (int i = 0; i < count; ++i)
+            {
+                double transport = ExportFraction * phosphate[i][count + 1 + j];
+                work[i][j] -= transport * fraction;
+                work[i][count] += transport * fixedDemand;
+            }
+        }
+
+        Eliminate(work, count + 1);
+        bool changed = false;
+        for (int i = 0; i < count; ++i)
+        {
+            var site = communities[i];
+            if (site.Cells.Count == 0)
+                continue;
+
+            double stock = MarineChemistry.Stock(site.Patch, Compound.Phosphates) * MarineChemistry.MicromolarPerUnit;
+            double next = Math.Clamp(work[i][count], 0, stock);
+
+            // Catches enter the calculation as single-precision awards. Avoid chasing their
+            // rounding noise and damp feedback between prey exposure and nutrient demand.
+            double previous = site.Supply[Compound.Phosphates];
+            if (Math.Abs(previous - next) <= 1e-12 + 1e-7 * next)
+                continue;
+
+            site.Supply[Compound.Phosphates] = damp ? (previous + next) * 0.5 : next;
+            site.Allocate();
+            changed = true;
+        }
+
+        return changed;
     }
 
     public void SolveMinerals(HabitatBalance.Diet[] diets, double[] returned, double[] ferrous, double[] sulfur)

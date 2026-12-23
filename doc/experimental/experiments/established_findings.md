@@ -5,6 +5,47 @@ and 239 additional headless Godot runs. The new runs covered 500 Myr without Hea
 migration and settling, 1× hydrogen. The comparison included seeds 101–112 and 2401–2412 with
 51001–51024 added for open water. There were 2,629 new snapshots and 76,453 checked energy sources.
 
+## Clade flux pilot
+
+The [clade model](../systems/auto_evo.md#clade-flux) on `codex/clade-flux` used seeds 101–102,
+10 × 50 Myr, combined treatment, fractional migration, normal phototrophy and 1× hydrogen.
+Keep normal Heat settings for the vent and pond to test the game defaults. The two surface
+scenarios disable Heat. Local histories under `reports/lab/clade-flux/` include `baseline`
+(pre-change build on `237740d08`, fingerprint prefix `61ea25b3df20`) and `final` (`b6a30e50c25c`).
+Reproduce the latter for each scenario with `./Simulate.ps1 -Scenario Default -Dynamics clade
+-Seed 101 -Worlds 2 -Workers 2 -Generations 10` and separate output directories.
+
+All four seed 101 generation-zero snapshots matched exactly. At generation five the unmodified
+control ends. Densities below are the **census in the starting patch**, including the player,
+in cells/µL. The clade count covers the whole world. A separate `-Dynamics both` rerun in
+`control/Default` reproduced the original patch and species histories through generation five.
+
+| Scenario, seed 101 | Original | Clade flux | Player in clade flux | World clades, original → flux |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 2157.04 | 540.49 | 17.44 | 11 → 7 |
+| PondOrigin | 5.596 | 36.835 | 1.721 | 13 → 10 |
+| SunlitOrigin | 0.851 | 0.220 | 0 | 7 → 7 |
+| SunlitForager | 13.701 | 0.188 | 0 | 35 → 12 |
+
+All eight clade worlds completed. All 80 allocations converged in 1–8 passes. The lab reported
+zero errors in all eight accounting categories across 2,542 patch-clade records. Scenario means
+were 0.74–2.81 seconds per generation with two workers. Peak reported managed heap was 117 MiB.
+
+| Generation ten, seeds 101 / 102 | Wild clades | Mean wild cells/µL including empty patches |
+| --- | ---: | ---: |
+| Default | 11 / 16 | 19.39 / 3.57 |
+| PondOrigin | 42 / 24 | 46.86 / 16.58 |
+| SunlitOrigin | 36 / 51 | 14.60 / 6.89 |
+| SunlitForager | 37 / 37 | 273.90 / 6.50 |
+
+**Balance risks.** The unedited player disappeared in all four surface runs at generation two
+(net ATP about −1.48/s) and in pond 101 at generation nine (−0.017/s). A single deficit currently
+suffices. In forager 101 the generation-ten estuary peaked at 2,746 cells/µL. Its largest clade
+could support 2,476 cells/µL on energy and 1,376 on phosphate. Its ammonia share limited it to 762.
+The patch used only 0.615 of 0.815 pmol/µL/day of ammonia across all clades. Other clades could
+not use their whole shares. These are individual outcomes with provisional ammonia supply and
+turnover assumptions. Two seeds cannot establish typical density or survival rates.
+
 ## Sunlit establishment
 
 | At 500 Myr, 48 open-water starts | U3 | Smaller founders | Allow partial support |

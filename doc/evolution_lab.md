@@ -24,8 +24,9 @@ Worlds use consecutive signed 64-bit seeds. `Default` uses normal world settings
 Use the same seeds in different folders to compare scenarios.
 
 For mutation experiments, `-Treatment` selects two rules independently of
-the scenario. The default `combined` runs both current game rules. For
-example, run `./Simulate.ps1 -Scenario SunlitPump -Treatment founders
+the scenario. The default is `combined`. The retry switch only applies to
+miche competition. For example, run
+`./Simulate.ps1 -Dynamics both -Scenario SunlitPump -Treatment founders
 -Generations 10 -Seed 108` to isolate the effect of a restored donor.
 
 | Treatment | Ammonia from fixation | Retry after parent regains a niche |
@@ -46,7 +47,8 @@ independently of mutation treatment. This setting is fixed on resume too.
 | `p2a` | Sample counts | Off |
 | `migration` | Fraction of cells/µL | Off |
 | `settling` | Sample counts | Up to eight passes |
-| `both` (default) | Fraction of cells/µL | Up to eight passes |
+| `both` | Fraction of cells/µL | Miche competition and up to eight settling passes |
+| `clade` (default) | Fraction of cells/µL | [Clade flux](#clade-flux-accounting) with simultaneous phosphate demand |
 
 For each setting use separate output directories and identical scenario,
 seed range and generation count. For example, run
@@ -770,6 +772,22 @@ Snapshots with `BiomassVersion` 1 include `Biomass` and `Groups` in species and
 patch records, and `BiomassPerCell`, `AmmoniaCost` and `PhosphateCost` per species.
 The report recomputes species and patch estimates from cell counts and checks
 their totals against one another. Older snapshots omit these metrics.
+
+## Clade flux accounting
+
+`Accounting.CladeFluxVersion == 1` selects the [clade model](experimental/systems/auto_evo.md#clade-flux).
+The lab records one `CladeFlux` row per selected patch and ID. `Fitness` is in inverse seconds,
+`NetATP` in game units/s, and `Nitrogen`, `Phosphorus` and each route's `Need` in pmol/cell/day.
+A null `NitrogenLimit` means fixation covers replacement. `Primary` and `Food` are potential
+cells/µL before nutrient limitation. The latter includes finite food and catches. For each clade
+take the least of their sum and the two nutrient limits, then subtract kills.
+
+`Water` records available and used pmol/µL/day. Compare molecular donor use with the sum of
+`DonorPicomoles` across awards and divide by `MicromolarPerUnit` to reconcile stock changes.
+For these runs an award's `Limit` is its potential energy before nutrient limitation.
+The report checks shares, realised withdrawals, cohorts and organic transfers separately.
+Older histories use their recorded demographic rules. The separate planetary replay remains
+a diagnostic extrapolation. The legacy settling and founder retry switches apply to miche runs.
 
 ## Population accounting
 

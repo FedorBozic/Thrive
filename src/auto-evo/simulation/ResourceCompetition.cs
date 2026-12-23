@@ -166,7 +166,8 @@ internal sealed class ResourceCompetition
     ///   weights finite even when pressures use very different units. The scale cancels in each share.
     /// </summary>
     public double Score(Miche leaf, ResourceSupply supply, Patch patch, SimulationCache cache, bool strict,
-        Species? required = null, Species? onlyConsumer = null)
+        Species? required = null, Species? onlyConsumer = null,
+        Dictionary<Species, CladeBudget>? clades = null)
     {
         path.Clear();
         leaf.BackTraversal(path);
@@ -210,7 +211,7 @@ internal sealed class ResourceCompetition
         {
             // Strict competition magnifies biological differences without squaring the population.
             double performance = Math.Exp((score - best) * (strict ? 2 : 1));
-            double weight = count * performance;
+            double weight = clades == null ? count * performance : clades[species].Fitness;
 
             double consumers = count;
             double ironFraction = 0;
@@ -220,8 +221,11 @@ internal sealed class ResourceCompetition
                 consumers * supply.Uptake(species, patch, cache, pool, out ironFraction);
 
             // Apply the last committed assessment equally in trials, migration and resident competition.
-            if (species is MicrobeSpecies && (supply.Compound != Compound.Invalid || supply.Organic != null))
+            if (clades == null && species is MicrobeSpecies &&
+                (supply.Compound != Compound.Invalid || supply.Organic != null))
+            {
                 uptake *= (ProvisionalSupport ?? patch.CurrentSnapshot.Support).Throughput(supply, ref ironFraction);
+            }
 
             // A time budget costs independent production even when the patch runs out of prey.
             // Endosymbiosis has its own host budget and is independent of foraging.

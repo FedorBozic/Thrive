@@ -42,6 +42,9 @@ public class CalculatePopulation : IRunStep
     /// </summary>
     public Dictionary<Patch, Species>? EnsurePatchesHaveSpecies { get; set; }
 
+    internal GameWorld? CladeWorld { get; init; }
+    internal long SelectionSeed { get; init; }
+
     public bool RunStep(RunResults results)
     {
         // ReSharper disable RedundantArgumentDefaultValue
@@ -50,6 +53,8 @@ public class CalculatePopulation : IRunStep
             Results = results,
             CollectEnergyInformation = collectEnergyInfo,
             EnsurePatchesHaveSpecies = EnsurePatchesHaveSpecies,
+            CladeWorld = CladeWorld,
+            SelectionSeed = SelectionSeed,
         };
 
         // ReSharper restore RedundantArgumentDefaultValue

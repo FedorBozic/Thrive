@@ -1,5 +1,60 @@
 ﻿{
   "MutationsPerSpecies": 5,
   "MoveAttemptsPerSpecies": 8,
-  "StrictNicheCompetition": true
+  "StrictNicheCompetition": true,
+  "CladeFlux": {
+    "Enabled": true,
+    "SecondsPerDay": 60,
+    "ReproductionATPPerUnit": 4,
+    "MinimumTolerance": 0.5,
+    "DivergenceThreshold": 2,
+    "OverflowProbability": 0.05,
+    "Niches": [
+      {
+        "Source": "Sunlight",
+        "Minimum": 2,
+        "PerDecade": 1
+      },
+      {
+        "Source": "Hydrogen",
+        "Minimum": 2,
+        "PerDecade": 1
+      },
+      {
+        "Source": "Hydrogensulfide",
+        "Minimum": 1,
+        "PerDecade": 1
+      },
+      {
+        "Source": "Iron",
+        "Minimum": 1,
+        "PerDecade": 1
+      },
+      {
+        "Source": "Temperature",
+        "Minimum": 1,
+        "PerDecade": 1
+      },
+      {
+        "Source": "Radiation",
+        "Minimum": 1,
+        "PerDecade": 1
+      },
+      {
+        "Source": "Glucose",
+        "Minimum": 1,
+        "PerDecade": 1
+      },
+      {
+        "Source": "Detritus",
+        "Minimum": 2,
+        "PerDecade": 1
+      },
+      {
+        "Source": "Prey",
+        "Minimum": 1,
+        "PerDecade": 1
+      }
+    ]
+  }
 }

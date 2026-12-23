@@ -17,6 +17,28 @@ internal sealed class PopulationAccounting
 
     public List<Source> Sources { get; } = new();
     public List<Outcome> Results { get; } = new();
+    public List<object> Water { get; } = new();
+
+    public IEnumerable<object> CladeFlux => Clades.Select(row => new
+    {
+        row.Patch,
+        row.Budget.Identity.ID,
+        row.Budget.Fitness,
+        row.Budget.NetATP,
+        row.Budget.Nitrogen,
+        row.Budget.Phosphorus,
+        NitrogenLimit = double.IsFinite(row.Budget.NitrogenLimit) ? (double?)row.Budget.NitrogenLimit : null,
+        row.Budget.PhosphorusLimit,
+        row.Budget.Primary,
+        row.Budget.Food,
+        Routes = row.Budget.Routes.Select(r => new
+        {
+            Source = r.Source.ToString(),
+            Donor = r.Donor.ToString(),
+            r.Need,
+        }),
+    });
+
     public NutrientCohort[]? Nutrients { get; private set; }
 
     public List<object> DispersalTrials { get; } = new();
@@ -103,8 +125,17 @@ internal sealed class PopulationAccounting
             a.Limit,
             a.RunoffOnly,
             a.IronEnergy,
+            Donor = a.Donor.ToString(),
+            a.DonorPicomoles,
         }),
     });
+
+    private List<(int Patch, CladeBudget Budget)> Clades { get; } = new();
+
+    public void RecordClade(int patch, CladeBudget budget)
+    {
+        Clades.Add((patch, budget));
+    }
 
     public void Rebind(Species candidate, Species parent)
     {
@@ -116,6 +147,21 @@ internal sealed class PopulationAccounting
     public void CaptureNutrients(GameWorld world)
     {
         var cache = new SimulationCache(world.WorldSettings);
+        if (Clades.Count > 0)
+        {
+            // The winning representative has already competed, but its parent still holds the
+            // previous design until ApplyResults. Capture the actual cost on the selection side.
+            Nutrients = Clades.Select((row, index) =>
+            {
+                var design = row.Budget.Design;
+                var cost = cache.GetTotalReproductionCost(design);
+                return new NutrientCohort(row.Budget.Identity.ID, row.Patch, Results[index].Parent.HasValue,
+                    cost[Compound.Ammonia], cost[Compound.Phosphates],
+                    ReproductionCompoundPressure.FeasibleAmmonia(design, world.Map.Patches[row.Patch], cache));
+            }).ToArray();
+            return;
+        }
+
         Nutrients = Results.Select(r => new NutrientCohort(successors.GetValueOrDefault(r.Species, r.Species).ID,
             r.Patch, r.Parent.HasValue, cache.GetTotalReproductionCost(r.Species)[Compound.Ammonia],
             cache.GetTotalReproductionCost(r.Species)[Compound.Phosphates],
@@ -235,7 +281,7 @@ internal sealed class PopulationAccounting
     internal sealed class Source(int patch, int leaf, string pressure, ResourceSupply supply)
     {
         public readonly List<(Species Recipient, bool Founder, float Energy, double Performance, double Limit,
-            bool RunoffOnly, double IronEnergy)> Awards = new();
+            bool RunoffOnly, double IronEnergy, Compound Donor, double DonorPicomoles)> Awards = new();
 
         public bool PreyFounder { get; set; }
         public double Killed { get; set; }
@@ -248,6 +294,12 @@ internal sealed class PopulationAccounting
         public double Allocated => Awards.Sum(a => (double)a.Energy);
         public double Accessible { get; private set; }
         public double Processable { get; private set; }
+
+        public void RecordCladeAccess(double potential)
+        {
+            Accessible = Available;
+            Processable = Math.Min(Available, potential);
+        }
 
         // Record eligibility before rounding catches and dropping zero awards. Access describes
         // the source, whereas processing also includes the current cohorts' uptake limits.

@@ -134,5 +134,6 @@ public class AutoEvoGlobalCache
     internal bool DisableThermosynthesis { get; init; }
     internal bool DisableFounderReconsideration { get; init; }
     internal bool FractionalMigration { get; init; } = true;
+    internal bool UseMichePopulation { get; init; }
     internal bool EcologicalSettling { get; init; } = true;
 }

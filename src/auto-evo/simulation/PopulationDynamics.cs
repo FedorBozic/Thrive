@@ -14,6 +14,19 @@ public static class PopulationDynamics
     // Game generations span many cell divisions. These are net rates per Auto-Evo step.
     private const double MaximumRecruitmentPerCell = 2;
 
+    /// <summary>
+    ///   Reciprocal mean wait for ATP, ammonia and phosphate. An unavailable requirement blocks division.
+    /// </summary>
+    public static double ReproductiveRate(double division, double surplus, double nitrogen, double uptake,
+        double phosphorus, double phosphate)
+    {
+        if (surplus <= 0 || uptake <= 0 || phosphate <= 0)
+            return 0;
+
+        double seconds = division / surplus + nitrogen / uptake + phosphorus / phosphate;
+        return double.IsFinite(seconds) && seconds > 0 ? 3 / seconds : 0;
+    }
+
     public static double Capacity(float energy, float cost)
     {
         return float.IsFinite(energy) && energy > 0 && float.IsFinite(cost) && cost > 0 ?

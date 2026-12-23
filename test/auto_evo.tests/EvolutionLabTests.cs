@@ -466,14 +466,15 @@ public class EvolutionLabTests
         }
     }
 
-    [TestCase]
-    public void CheckpointAndTelemetryPreserveWorld()
+    [TestCase("clade")]
+    [TestCase("both")]
+    public void CheckpointAndTelemetryPreserveWorld(string dynamics)
     {
         var directory = Directory.CreateTempSubdirectory();
         try
         {
             var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;
-            var run = EvolutionLab.Advance(world, 17);
+            var run = EvolutionLab.Advance(world, 17, dynamics: dynamics);
             var archive = Path.Combine(directory.FullName, "world.bin");
             var snapshot = Path.Combine(directory.FullName, "sample.gz");
             EvolutionTelemetry.Write(snapshot, world, 1, 17, run);
@@ -518,6 +519,8 @@ public class EvolutionLabTests
             AssertThat(reservoir.GetProperty("Changes").GetArrayLength()).IsEqual(world.Map.Patches.Count);
             AssertThat(reservoir.GetProperty("Sites").GetArrayLength()).IsEqual(world.Map.Patches.Count);
             var accounting = root.GetProperty("Accounting");
+            bool clades = dynamics == "clade";
+            AssertThat(accounting.GetProperty("CladeFluxVersion").GetInt32()).IsEqual(clades ? 1 : 0);
             AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(3);
             AssertThat(accounting.GetProperty("CompetitionVersion").GetInt32()).IsEqual(2);
             AssertThat(accounting.GetProperty("ResourceChanges").EnumerateArray()
@@ -567,8 +570,9 @@ public class EvolutionLabTests
             {
                 double opening = outcome.GetProperty("Opening").GetDouble();
                 double capacity = outcome.GetProperty("Capacity").GetDouble();
-                AssertThat(outcome.GetProperty("Population").GetDouble())
-                    .IsEqual(PopulationDynamics.Advance(opening, capacity, outcome.GetProperty("Killed").GetDouble()));
+                double killed = outcome.GetProperty("Killed").GetDouble();
+                AssertThat(outcome.GetProperty("Population").GetDouble()).IsEqual(clades ?
+                    capacity - killed : PopulationDynamics.Advance(opening, capacity, killed));
             }
 
             var loaded = EvolutionLab.LoadWorld(archive);
@@ -582,10 +586,10 @@ public class EvolutionLabTests
                 AssertThat(item.GetProperty("Population").GetDouble()).IsEqual(loaded.Species[id].Population);
             }
 
-            EvolutionLab.Advance(loaded, 18);
+            EvolutionLab.Advance(loaded, 18, dynamics: dynamics);
             AssertThat(loaded.GenerationHistory.Keys.Max()).IsEqual(2);
             AssertThat(world.GenerationHistory.Keys.Max()).IsEqual(1);
-            EvolutionLab.Advance(world, 18);
+            EvolutionLab.Advance(world, 18, dynamics: dynamics);
             foreach (var (id, original) in world.Species)
             {
                 AssertThat(loaded.Species[id].FormattedName).IsEqual(original.FormattedName);

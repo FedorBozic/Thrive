@@ -5,6 +5,44 @@ sources, competition and population updates. See [the lab guide](../../evolution
 history fields and restarts. The working question is whether plausible competitors can arise, find
 resources and persist under a common set of rules.
 
+## Clade flux
+
+**Implemented on codex/clade-flux.** The [registry](../../../simulation_parameters/common/auto-evo_parameters.json)
+enables this path for microbe worlds. The normal game, editor predictions and headless worlds
+use the same [population step](../../../src/auto-evo/simulation/CladePopulation.cs).
+Set `CladeFlux.Enabled` to false before startup for a miche comparison. No save setting changes.
+The remaining sections describe the earlier experiments and comparison path.
+
+1. Keep the seeded mutation shortlist. Evaluate each [design](../../../src/auto-evo/simulation/CladeBudget.cs)
+   at the local average process speeds. Subtract stationary consumption and activity-weighted movement.
+   Imported organic food and prey can supply the existing catabolic machinery. Cells need a positive
+   ATP surplus and at least 0.5 environmental tolerance by default.
+2. Estimate division time as the mean of three waits. ATP demand is four game ATP units per unit of
+   combined ammonia and phosphate growth cost. The other two waits divide the respective growth costs by
+   0.125 units/s where present, adding feasible fixation to ammonia. Fitness is the reciprocal of that mean.
+   No access to a required compound gives zero fitness.
+3. For a small change, compare the gain in reproductive rate weighted by the original densities across
+   the parent's range. Apply the best improvement under the same ID, keeping the player's design under
+   player control. A candidate may split at two divergence points. Changing form, membrane, system types,
+   organic transport capability or hydrolase capability scores one per change. A new usable food route
+   adds one to a structural change. Colony onset or loss and bacterial status changes score two.
+   Continuous size or expression adjustments alone score zero.
+4. Each JSON niche specifies a usable source and a target of `Minimum + PerDecade × floor(log10(density))`,
+   using at least 1 cell/µL inside the logarithm. A generalist can qualify for several. Rank by fitness times
+   the largest relative vacancy. Allow one founder per patch per turn, with a 5% chance to consider
+   already filled niches. The parent donates up to one cell/µL or a quarter of its opening density.
+   A failed trial returns the cohort before final allocation. Existing lineages can exceed the target.
+5. [Allocate](../../../src/auto-evo/simulation/CladeCommunity.cs) each usable input by reproductive rate,
+   independently of opening density. A mixed clade splits its share of a shared input among its routes
+   by their local process rates. Each route takes the smaller of its energy and donor limits.
+   Sum independent contributions, then cap the total once by the clade's own ammonia and phosphate
+   shares. Existing finite stocks, DOM, POM and prey retain their uptake and handling limits.
+   Prey exposure is bounded by the opening cohort and its support before hunting. Charge only the
+   realised fraction of each award. No new scavenger or weathering feedback is included.
+6. Commit the resulting density minus catches directly before player difficulty and migration.
+   Retain fractional populations above 1e-12 cells/µL. Dispersal still screens arrivals against
+   the destination's opening community. A migrant competes for its share on the next turn.
+
 ## Reading a run
 
 - Follow the ordered work in [steps](../../../src/auto-evo/steps) and

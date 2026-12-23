@@ -461,6 +461,7 @@ public class AutoEvoRun
         var worldSettings = Parameters.World.WorldSettings;
 
         var autoEvoConfiguration = Configuration;
+        var rules = GlobalCache.UseMichePopulation ? null : CladeRules.For(Parameters.World);
 
         var allSpecies = new HashSet<Species>();
 
@@ -487,6 +488,7 @@ public class AutoEvoRun
             {
                 ExhaustivePreySearch = ExhaustivePreySearch,
                 ReconsiderFounders = !GlobalCache.DisableFounderReconsideration,
+                UseCladeFlux = rules != null,
                 DisableThermosynthesis = GlobalCache.DisableThermosynthesis,
             });
         }
@@ -507,9 +509,13 @@ public class AutoEvoRun
 
         // Residents and successful candidates compete in the same allocation. Editor predictions have
         // no mutation search and continue to use their explicit replacement species.
-        steps.Enqueue(new CalculatePopulation(autoEvoConfiguration, worldSettings, map, null, true));
+        steps.Enqueue(new CalculatePopulation(autoEvoConfiguration, worldSettings, map, null, true)
+        {
+            CladeWorld = rules == null ? null : Parameters.World,
+            SelectionSeed = seed,
+        });
 
-        if (GlobalCache.EcologicalSettling)
+        if (rules == null && GlobalCache.EcologicalSettling)
         {
             steps.Enqueue(new LambdaStep(result =>
                 result.ResourceUse.Habitat.Refine(Parameters.World, result, result.ResourceUse.DisablePlumes)));

@@ -18,7 +18,7 @@ public partial class EvolutionLab : Node
     private int generation;
     private string scenario = string.Empty;
     private string treatment = "combined";
-    private string dynamics = "both";
+    private string dynamics = "clade";
     private int target;
     private int interval;
     private bool inspectModifiers;
@@ -226,12 +226,12 @@ public partial class EvolutionLab : Node
     internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false,
         bool disableOrganicUptake = false, bool disableHydrolysis = false, bool disableThermosynthesis = false,
         bool disablePlumes = false, bool useLegacyGlucoseDecay = false, string treatment = "combined",
-        string dynamics = "both")
+        string dynamics = "clade")
     {
         if (treatment is not ("reference" or "ammonia" or "founders" or "combined"))
             throw new ArgumentException("Unknown lab treatment", nameof(treatment));
 
-        if (dynamics is not ("p2a" or "migration" or "settling" or "both"))
+        if (dynamics is not ("p2a" or "migration" or "settling" or "both" or "clade"))
             throw new ArgumentException("Unknown population dynamics", nameof(dynamics));
 
         // Serial steps keep each worker independent of task scheduling. Match the explorer's application order.
@@ -241,7 +241,8 @@ public partial class EvolutionLab : Node
             DisableOrganicUptake = disableOrganicUptake,
             DisableHydrolysis = disableHydrolysis,
             DisableThermosynthesis = disableThermosynthesis,
-            FractionalMigration = dynamics is "migration" or "both",
+            UseMichePopulation = dynamics != "clade",
+            FractionalMigration = dynamics is "migration" or "both" or "clade",
             EcologicalSettling = dynamics is "settling" or "both",
         };
         var run = new AutoEvoRun(world, global, seed)

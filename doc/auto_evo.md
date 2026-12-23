@@ -9,9 +9,16 @@ generate creatures that have sufficient variety to provide an interesting
 experience for the player, while still sticking to expectations of a viable
 creature.
 
+## Clade populations
+
+Microbe worlds use [clade flux](experimental/systems/auto_evo.md#clade-flux) by default.
+The miche tree still provides mutation proposals, food definitions and the food chain display.
+The clade model replaces the exclusive admission test, population step, settling and succession
+rules below. Later stages and the comparison configuration with `CladeFlux.Enabled` off
+retain the original algorithm. See [the laboratory guide](evolution_lab.md#clade-flux-accounting)
+for recorded quantities.
+
 ## The Miche Algorithm
-While Auto-Evo is not in itself an algorithm, it is solved by one. The current
-algorithm used to solve Auto-Evo is the Miche Algorithm.
 
 ### Miche
 The term Miche comes from a shortening of Multi-Niche (and a nod to computer

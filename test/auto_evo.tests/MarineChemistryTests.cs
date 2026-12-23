@@ -529,7 +529,8 @@ public class MarineChemistryTests
         patch.UpdateSpeciesSimulationPopulation(carrier, density);
 
         var seed = WorldSeed.Derive(world.WorldSettings.Seed, WorldSeed.Domain.AutoEvoModifySpecies, 1);
-        var run = EvolutionLab.Advance(world, seed, disableThermosynthesis: true, treatment: treatment);
+        var run = EvolutionLab.Advance(world, seed, disableThermosynthesis: true, treatment: treatment,
+            dynamics: "both");
         var accounting = run.Results!.Accounting!;
         var trial = accounting.PhototrophyTrials.Single(t => t.Patch == patch.ID);
         AssertThat(trial.MinorityDecision).IsEqual("ParentDisplaced");
@@ -565,7 +566,7 @@ public class MarineChemistryTests
         AssertThat(cell.Population + world.PlayerSpecies.Population)
             .IsEqual(Constants.INITIAL_SPECIES_POPULATION / world.Map.Patches.Count);
 
-        var run = EvolutionLab.Advance(world, 123, disableThermosynthesis: true);
+        var run = EvolutionLab.Advance(world, 123, disableThermosynthesis: true, dynamics: "both");
         var trial = run.Results!.Accounting!.PhototrophyTrials.Single(t => t.Patch == patch.ID);
         AssertThat(trial.Competition!.ParentRedox).IsEqual(expressed);
         AssertThat(trial.Competition.CandidateRedox).IsEqual(expressed);

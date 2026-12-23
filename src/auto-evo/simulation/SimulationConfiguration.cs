@@ -60,6 +60,9 @@ public class SimulationConfiguration
     /// </summary>
     public Dictionary<Patch, Species>? EnsurePatchesHaveSpecies { get; set; }
 
+    internal GameWorld? CladeWorld { get; init; }
+    internal long SelectionSeed { get; init; }
+
     /// <summary>
     ///   Sets the patches to be simulated to be ones where the species is present (population > 0)
     /// </summary>

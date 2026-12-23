@@ -18,6 +18,7 @@ internal sealed class ResourceUse
     private readonly Dictionary<int, double> oxidisedIron = new();
     private readonly Dictionary<int, double> organicConsumption = new();
     private readonly Dictionary<int, OrganicReservoir.Processing> processing = new();
+    private readonly Dictionary<int, double> primarySupport = new();
     private bool applied;
     private bool resolved;
     private float sulfideSupply = 1;
@@ -37,6 +38,7 @@ internal sealed class ResourceUse
 
     // The laboratory can isolate the thermal budget with normal diffusion but no plume export.
     internal bool DisablePlumes { get; set; }
+    internal bool CladeFlux { get; set; }
 
     // The older glucose fade experiments have their own intervention before selection.
     internal bool UseLegacyGlucoseDecay { get; set; }
@@ -47,6 +49,12 @@ internal sealed class ResourceUse
     /// </summary>
     public void ResolveDensities(GameWorld world, RunResults results)
     {
+        if (CladeFlux)
+        {
+            resolved = true;
+            return;
+        }
+
         long start = Stopwatch.GetTimestamp();
         var plumes = DisablePlumes ? null : HydrothermalFlow.Plumes(world);
         HabitatIterations = Habitat.Calculate(world, OrganicReservoir.Describe(world.Map), plumes, false);
@@ -54,6 +62,17 @@ internal sealed class ResourceUse
         resolved = true;
         if (HabitatIterations > 0)
             results.ResolveDensities(Habitat);
+    }
+
+    public void RecordFluxSolve(int iterations, double milliseconds)
+    {
+        HabitatIterations = iterations;
+        HabitatMilliseconds = milliseconds;
+    }
+
+    public void RecordPrimarySupport(int patch, double density)
+    {
+        primarySupport[patch] = density;
     }
 
     public void RecordRelease(int patch, OrganicMatterFlux flux, bool player = false)
@@ -80,6 +99,17 @@ internal sealed class ResourceUse
         releases[patch] = new OrganicReservoir.Stock(Math.Max(0, release.Dissolved - dissolved),
             Math.Max(0, release.Particulate - particulate));
         return (saved, dissolved, particulate);
+    }
+
+    // Daily molecular budgets already include exudation and use the resolved reaction's yield.
+    // Preserve the existing live water units and the separate photo-oxidation ledger.
+    public void RecordDonor(Patch patch, Compound donor, double picomoles, bool photosynthetic)
+    {
+        double units = donor == Compound.Hydrogen ? picomoles : picomoles / MarineChemistry.MicromolarPerUnit;
+        var key = (patch.ID, donor, (string?)null);
+        requests[key] = requests.GetValueOrDefault(key) + units;
+        if (photosynthetic && donor == Compound.Iron)
+            photoOxidation[patch.ID] = photoOxidation.GetValueOrDefault(patch.ID) + units;
     }
 
     public void Record(Patch patch, ResourceSupply supply, double energy, double ironEnergy = 0)
@@ -149,7 +179,17 @@ internal sealed class ResourceUse
             start = Stopwatch.GetTimestamp();
         }
 
-        if (!resolved)
+        if (CladeFlux)
+        {
+            // Show only the share sustained by renewable primary inputs. The new calculation
+            // has already priced the local limits, so leave the legacy throughput factors neutral.
+            foreach (var patch in patches.Values)
+            {
+                patch.CurrentSnapshot.Support = primarySupport.TryGetValue(patch.ID, out double density) ?
+                    new HabitatSupport(true, density, 1, 1, 1, 1, 1) : default;
+            }
+        }
+        else if (!resolved)
         {
             HabitatIterations = Habitat.Calculate(world, sites, plumes);
         }

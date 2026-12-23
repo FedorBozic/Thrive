@@ -344,6 +344,7 @@ internal sealed class SpeciesSurvey
             {
                 CollectEnergyInformation = true,
                 PatchesToRun = { patch },
+                CladeWorld = CladeRules.For(world) == null ? null : world,
             };
             var cache = new SimulationCache(settings);
             new GenerateMiche(patch, cache, new AutoEvoGlobalCache(settings)).RunStep(config.Results);

@@ -20,7 +20,7 @@ public readonly record struct OrganicMatterFlux(double UnitMass, double Recruits
     ///   twice or assume that cells removed by the numerical viability floor became corpses.
     /// </summary>
     public static OrganicMatterFlux Estimate(double opening, double capacity, double killed, double unitMass,
-        Rates rates)
+        Rates rates, bool settled = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(opening);
         ArgumentOutOfRangeException.ThrowIfNegative(capacity);
@@ -35,7 +35,7 @@ public readonly record struct OrganicMatterFlux(double UnitMass, double Recruits
             throw new ArgumentOutOfRangeException(nameof(rates));
         }
 
-        double remaining = PopulationDynamics.BeforeViability(opening, capacity, killed);
+        double remaining = settled ? capacity : PopulationDynamics.BeforeViability(opening, capacity, killed);
         double belowThreshold = remaining <= PopulationDynamics.Resolution ? remaining : 0;
         double recruits = Math.Max(0, remaining - (opening - killed));
         double deaths = Math.Max(0, opening - killed - remaining);

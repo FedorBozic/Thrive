@@ -6,6 +6,16 @@ using Xunit;
 
 public class PopulationDynamicsTests
 {
+    [Fact]
+    public void CladeFitnessIsTheReciprocalMeanWaitForAllThreeRequirements()
+    {
+        Assert.Equal(3.0 / (10 + 20 + 30), PopulationDynamics.ReproductiveRate(20, 2, 2.5, 0.125, 3.75, 0.125));
+        Assert.Equal(0, PopulationDynamics.ReproductiveRate(20, -1, 2.5, 0.125, 3.75, 0.125));
+        Assert.Equal(0, PopulationDynamics.ReproductiveRate(20, 2, 2.5, 0, 3.75, 0.125));
+        Assert.Equal(0, PopulationDynamics.ReproductiveRate(20, 2, 2.5, 0.125, 3.75, 0));
+        Assert.True(PopulationDynamics.ReproductiveRate(20, 2, 2.5, 0.25, 3.75, 0.125) > 0.05);
+    }
+
     [Theory]
     [InlineData(0.0001, 0.565)]
     [InlineData(500, 0.025)]
