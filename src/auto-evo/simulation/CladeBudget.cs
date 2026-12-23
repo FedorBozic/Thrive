@@ -14,7 +14,8 @@ internal sealed class CladeBudget
     public const double AttomolesPerPicomole = 1e6;
 
     public readonly List<Route> Routes = new();
-    public readonly HashSet<CladeRules.Source> Niches = new();
+    public readonly HashSet<string> Niches = new();
+    public readonly Dictionary<EcologicalNiche.Source, double> Energy = new();
 
     public CladeBudget(Species identity, Species design, Patch patch, SimulationCache cache, CladeRules rules,
         List<Miche> leaves)
@@ -35,22 +36,15 @@ internal sealed class CladeBudget
         double maintenance = balance.TotalConsumptionStationary + balance.TotalMovement *
             design.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;
         double production = balance.TotalProduction;
+        bool canFeed = false;
         var available = new HashSet<Compound>();
         foreach (var leaf in leaves)
         {
             var pressure = leaf.Pressure;
-            if (pressure is PredationEffectivenessPressure prey)
-            {
-                if (cache.GetPressureScore(prey, patch, design) > 0)
-                    Niches.Add(CladeRules.Source.Prey);
-
-                continue;
-            }
-
-            if (pressure is DissolvedOrganicPressure or ParticulateOrganicPressure)
+            if (pressure is PredationEffectivenessPressure or DissolvedOrganicPressure or ParticulateOrganicPressure)
             {
                 if (cache.GetPressureScore(pressure, patch, design) > 0)
-                    Niches.Add(CladeRules.Source.Detritus);
+                    canFeed = true;
 
                 continue;
             }
@@ -61,7 +55,7 @@ internal sealed class CladeBudget
         }
 
         // Imported food can fuel the same catabolic machinery when no glucose cloud exists.
-        if (Niches.Count > 0)
+        if (canFeed)
         {
             double fed = cache.GetCatabolicCapacity(design, biome, out float pumping);
             if (pumping > 0)
@@ -110,8 +104,7 @@ internal sealed class CladeBudget
             catabolicATP += atp.Physical.ToAttomoles(output * speed);
         }
 
-        if (available.Contains(Compound.Glucose) && catabolicATP > 0)
-            Niches.Add(CladeRules.Source.Glucose);
+        bool canUseGlucose = available.Contains(Compound.Glucose) && catabolicATP > 0;
 
         var limits = cache.GetSelfSupplyLimits(design, biome);
         foreach (var process in processes)
@@ -170,10 +163,9 @@ internal sealed class CladeBudget
 
             double rate = speed * data.Outputs[fixes ? glucose : atp];
             Routes.Add(new Route(source, donor, need, rate));
-            Niches.Add(Enum.Parse<CladeRules.Source>(source.ToString()));
         }
 
-        if (Niches.Count == 0)
+        if (Routes.Count == 0 && !canFeed && !canUseGlucose)
             Fitness = 0;
     }
 

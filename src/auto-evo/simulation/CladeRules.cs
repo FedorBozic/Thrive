@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
 using ThriveScriptsShared;
 
 /// <summary>
@@ -11,26 +12,15 @@ using ThriveScriptsShared;
 /// </summary>
 internal sealed class CladeRules
 {
-    public enum Source
-    {
-        Sunlight,
-        Hydrogen,
-        Hydrogensulfide,
-        Iron,
-        Temperature,
-        Radiation,
-        Glucose,
-        Detritus,
-        Prey,
-    }
-
     public bool Enabled { get; init; }
     public double SecondsPerDay { get; init; }
     public double ReproductionATPPerUnit { get; init; }
     public double MinimumTolerance { get; init; }
     public int DivergenceThreshold { get; init; }
     public double OverflowProbability { get; init; }
-    public Niche[] Niches { get; init; } = [];
+
+    [JsonIgnore]
+    public Dictionary<string, EcologicalNiche> Niches { get; set; } = new();
 
     public static CladeRules? For(GameWorld world)
     {
@@ -93,22 +83,12 @@ internal sealed class CladeRules
         if (!(SecondsPerDay > 0 && double.IsFinite(SecondsPerDay)) ||
             !(ReproductionATPPerUnit > 0 && double.IsFinite(ReproductionATPPerUnit)) ||
             MinimumTolerance is not (>= 0 and <= 1) || OverflowProbability is not (>= 0 and <= 1) ||
-            DivergenceThreshold < 1 || Niches.Length == 0 ||
-            Niches.Any(n => n.Minimum < 0 || n.PerDecade < 0 || !Enum.IsDefined(n.Source)) ||
-            Niches.DistinctBy(n => n.Source).Count() != Niches.Length)
+            DivergenceThreshold < 1 || Niches.Count == 0 || Niches.Values.Any(n => n == null))
         {
             throw new InvalidRegistryDataException(name, nameof(CladeRules), "Invalid clade flux settings");
         }
-    }
 
-    /// <summary>
-    ///   Only cells able to exploit this food in the local environment count towards its soft target.
-    /// </summary>
-    internal sealed record Niche(Source Source, int Minimum, int PerDecade)
-    {
-        public int Target(double density)
-        {
-            return Minimum + PerDecade * (int)Math.Floor(Math.Log10(Math.Max(1, density)));
-        }
+        foreach (var (id, niche) in Niches)
+            niche.Check(id);
     }
 }

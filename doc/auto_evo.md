@@ -13,6 +13,9 @@ creature.
 
 Microbe worlds use [clade flux](experimental/systems/auto_evo.md#clade-flux) by default.
 The miche tree still provides mutation proposals, food definitions and the food chain display.
+The [ecological niches](experimental/systems/auto_evo.md#ecological-niches) used for clade
+formation measure each diet after competition. A clade can count fully towards several local
+targets while drawing a single share of each resource.
 The clade model replaces the exclusive admission test, population step, settling and succession
 rules below. Later stages and the comparison configuration with `CladeFlux.Enabled` off
 retain the original algorithm. See [the laboratory guide](evolution_lab.md#clade-flux-accounting)

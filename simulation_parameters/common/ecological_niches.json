@@ -1,0 +1,167 @@
+﻿{
+  "acetogen": {
+    "Minimum": 2,
+    "PerDecade": 1,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "Acetogenesis"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "sulfurChemotroph": {
+    "Minimum": 2,
+    "PerDecade": 1,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "SulfurChemotrophy"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "ironChemotroph": {
+    "Minimum": 2,
+    "PerDecade": 1,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "IronChemotrophy"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "oxygenicPhototroph": {
+    "Minimum": 2,
+    "PerDecade": 2,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "OxygenicPhotosynthesis"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "photoferrotroph": {
+    "Minimum": 2,
+    "PerDecade": 1,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "Photoferrotrophy"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "sulfidePhototroph": {
+    "Minimum": 2,
+    "PerDecade": 1,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "SulfidePhototrophy"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "thermotroph": {
+    "Minimum": 1,
+    "PerDecade": 1,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "Thermosynthesis"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "radiotroph": {
+    "Minimum": 1,
+    "PerDecade": 0,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "Radiotrophy"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "dissolvedOrganicConsumer": {
+    "Minimum": 2,
+    "PerDecade": 1,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "DissolvedOrganics"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "particulateOrganicConsumer": {
+    "Minimum": 1,
+    "PerDecade": 1,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "ParticulateOrganics"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  },
+  "predator": {
+    "Minimum": 1,
+    "PerDecade": 1,
+    "Priority": 1.0,
+    "Criteria": {
+      "EnergyShares": [
+        {
+          "Sources": [
+            "Prey"
+          ],
+          "Minimum": 0.30
+        }
+      ]
+    }
+  }
+}

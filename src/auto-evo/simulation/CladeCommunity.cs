@@ -16,6 +16,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
     private readonly List<Award> awards = new();
     private readonly Dictionary<Compound, double> weights = new();
+    private readonly Dictionary<string, double> vacancies = new();
     private RunResults.PossibleSpecies? founder;
 
     public Patch Patch => patch;
@@ -32,10 +33,45 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         Cells.Add(budget);
     }
 
+    // Test the same minority that a split would introduce. Leave the resident memberships
+    // at their original values so a candidate cannot create its own vacancy by displacing a rival.
+    public bool TrialSplit(CladeBudget parent, CladeBudget child)
+    {
+        if (child.Fitness <= 0 || parent.Opening <= PopulationDynamics.Resolution * 4)
+            return false;
+
+        double opening = parent.Opening;
+        child.Opening = PopulationDynamics.MinorityDensity(opening);
+        parent.Opening -= child.Opening;
+        Cells.Add(child);
+        AllocateResources(child);
+        Cells.RemoveAt(Cells.Count - 1);
+        parent.Opening = opening;
+        return child.Niches.Count > 0 && rules.CanSplit(parent, child);
+    }
+
     public void SelectFounder(RunResults.PossibleSpecies[] proposals, Random random)
     {
+        if (Cells.Count == 0 || !proposals.Any(p => p.InitialPopulationInPatches.Key == patch))
+            return;
+
+        AllocateResources();
         double density = Cells.Sum(c => c.Opening);
         bool overflow = random.NextDouble() < rules.OverflowProbability;
+        foreach (var (id, niche) in rules.Niches)
+        {
+            int target = niche.Target(density);
+            int count = Cells.Count(c => c.Niches.Contains(id));
+            if (count < target)
+            {
+                vacancies[id] = niche.Priority * (1 - count / (double)target);
+            }
+            else if (overflow)
+            {
+                vacancies[id] = 0.01 * niche.Priority;
+            }
+        }
+
         double best = 0;
         CladeBudget? selected = null;
         foreach (var proposal in proposals)
@@ -48,33 +84,17 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                 continue;
 
             var child = Evaluate(proposal.Species, proposal.Species);
-            if (child.Fitness <= 0 || !rules.CanSplit(parent, child))
-                continue;
-
             if (child.Design is MicrobeSpecies candidate && Cells.Any(c => c.Design is MicrobeSpecies resident &&
                     CladeRules.Divergence(resident, candidate) == 0))
             {
                 continue;
             }
 
-            // Prefer the least filled eligible niche. The target is a pacing control, never a cull.
-            double priority = 0;
-            foreach (var niche in rules.Niches)
-            {
-                if (!child.Niches.Contains(niche.Source))
-                    continue;
+            if (!TrialSplit(parent, child))
+                continue;
 
-                int target = niche.Target(density);
-                int count = Cells.Count(c => c.Fitness > 0 && c.Niches.Contains(niche.Source));
-                if (count < target)
-                {
-                    priority = Math.Max(priority, 1 - count / (double)target);
-                }
-                else if (overflow)
-                {
-                    priority = Math.Max(priority, 0.01);
-                }
-            }
+            // Prefer the least filled eligible niche. The target is a pacing control, never a cull.
+            double priority = child.Niches.Max(id => vacancies.GetValueOrDefault(id));
 
             if (priority * child.Fitness > best)
             {
@@ -96,20 +116,24 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
     public void Allocate()
     {
-        ResetAllocation();
-        AllocatePrimary();
-        AllocateFood();
+        AllocateResources();
+    }
 
-        if (founder is not { } trial || Cells[^1].Capacity > PopulationDynamics.Resolution)
-            return;
+    public bool RejectUnsupportedFounder()
+    {
+        if (founder is not { } trial)
+            return false;
+
+        var donor = Cells.First(c => c.Identity == trial.ParentSpecies);
+        var child = Cells[^1];
+        if (child.Niches.Any(vacancies.ContainsKey) && rules.CanSplit(donor, child))
+            return false;
 
         // A failed split cannot dilute any resident's share, spend stock or claim a permanent ID.
-        Cells.First(c => c.Identity == trial.ParentSpecies).Opening += Cells[^1].Opening;
+        donor.Opening += child.Opening;
         Cells.RemoveAt(Cells.Count - 1);
         founder = null;
-        ResetAllocation();
-        AllocatePrimary();
-        AllocateFood();
+        return true;
     }
 
     public void Publish(SimulationConfiguration config)
@@ -238,12 +262,50 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         }
     }
 
-    private void ResetAllocation()
+    private void AllocateResources(CladeBudget? candidate = null)
     {
         awards.Clear();
         weights.Clear();
         foreach (var cell in Cells)
+        {
             cell.Primary = cell.Food = cell.ExposedPopulation = 0;
+            if (candidate == null || candidate == cell)
+            {
+                cell.Energy.Clear();
+                cell.Niches.Clear();
+            }
+        }
+
+        AllocatePrimary();
+        AllocateFood();
+
+        // Use the same realised energy as Publish, including glucose and unclassified sources.
+        foreach (var award in awards)
+        {
+            var cell = award.Cell;
+            if (candidate != null && candidate != cell)
+                continue;
+
+            var source = EcologicalNiche.Classify(award.Supply, award.Donor);
+            double energy = award.Density * cell.UsedFraction * cell.Cost;
+            cell.Energy[source] = cell.Energy.GetValueOrDefault(source) + energy;
+        }
+
+        foreach (var cell in Cells)
+        {
+            if ((candidate != null && candidate != cell) || cell.Capacity <= PopulationDynamics.Resolution ||
+                cell.Design is not MicrobeSpecies design)
+            {
+                continue;
+            }
+
+            double total = cell.Energy.Values.Sum();
+            foreach (var (id, niche) in rules.Niches)
+            {
+                if (niche.Criteria.Matches(design, cell.Energy, total))
+                    cell.Niches.Add(id);
+            }
+        }
     }
 
     private void AllocatePrimary()

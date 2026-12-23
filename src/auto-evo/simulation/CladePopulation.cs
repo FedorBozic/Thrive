@@ -50,8 +50,18 @@ internal static class CladePopulation
 
         var proposals = results.GetPossibleSpeciesList().OrderBy(p => p.InitialPopulationInPatches.Key.ID).ToArray();
         results.GetPossibleSpeciesList().Clear();
+        long start = Stopwatch.GetTimestamp();
+        var water = new HabitatWater(world, patches, true);
+        var ordered = patches.Select(p => communities[p]).ToArray();
         if (proposals.Length > 0)
         {
+            SupplyWater(water, patches, ordered, true);
+            foreach (var site in ordered)
+            {
+                if (site.Cells.Count > 0)
+                    site.Allocate();
+            }
+
             var replacements = SelectAdaptations(communities, results, proposals, rules);
             cache.SetSpeciesReplacements(replacements);
             foreach (var (patch, community) in communities)
@@ -62,17 +72,32 @@ internal static class CladePopulation
             }
         }
 
-        long start = Stopwatch.GetTimestamp();
-        var water = new HabitatWater(world, patches, true);
-        foreach (var compound in Water)
+        // Recheck only after the simultaneous solution. If a founder loses its role, restore its
+        // parent and solve again so a rejected user cannot intercept another patch's incoming flux.
+        int pass;
+        bool rejected;
+        do
         {
-            var occupied = patches.Select(p => communities[p].Cells.Any(c => c.Uses(compound))).ToArray();
-            var flux = water.DailyFlux(compound, patches, occupied);
-            for (int i = 0; i < patches.Length; ++i)
-                communities[patches[i]].Supply[compound] = flux[i];
+            pass = Solve(water, patches, ordered);
+            rejected = false;
+            foreach (var community in ordered)
+                rejected |= community.RejectUnsupportedFounder();
         }
+        while (rejected);
 
-        var ordered = patches.Select(p => communities[p]).ToArray();
+        results.ResourceUse.RecordFluxSolve(pass, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        foreach (var (patch, community) in communities)
+        {
+            if (community.Cells.Count == 0 || (config.PatchesToRun.Count > 0 && !config.PatchesToRun.Contains(patch)))
+                continue;
+
+            community.Publish(config);
+        }
+    }
+
+    private static int Solve(HabitatWater water, Patch[] patches, CladeCommunity[] ordered)
+    {
+        SupplyWater(water, patches, ordered, false);
         foreach (var community in ordered)
         {
             if (community.Cells.Count > 0)
@@ -100,13 +125,28 @@ internal static class CladePopulation
             }
         }
 
-        results.ResourceUse.RecordFluxSolve(pass, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
-        foreach (var (patch, community) in communities)
-        {
-            if (community.Cells.Count == 0 || (config.PatchesToRun.Count > 0 && !config.PatchesToRun.Contains(patch)))
-                continue;
+        return pass;
+    }
 
-            community.Publish(config);
+    private static void SupplyWater(HabitatWater water, Patch[] patches, CladeCommunity[] sites, bool trial)
+    {
+        foreach (var compound in Water)
+        {
+            var occupied = sites.Select(site => site.Cells.Any(c => c.Uses(compound))).ToArray();
+            var flux = water.DailyFlux(compound, patches, occupied);
+            for (int i = 0; i < patches.Length; ++i)
+            {
+                // A new route may be the first local user. Test its supply without letting other
+                // hypothetical entrants compete for the same water. Only the final solve is charged.
+                if (trial && !occupied[i] && sites[i].Cells.Count > 0)
+                {
+                    occupied[i] = true;
+                    flux[i] = water.DailyFlux(compound, patches, occupied)[i];
+                    occupied[i] = false;
+                }
+
+                sites[i].Supply[compound] = flux[i];
+            }
         }
     }
 
@@ -126,19 +166,20 @@ internal static class CladePopulation
             MicrobeSpecies? winner = null;
             foreach (var proposal in family)
             {
-                if (proposal.Species is not MicrobeSpecies design ||
-                    CladeRules.Divergence(parent, design) >= rules.DivergenceThreshold)
-                {
+                if (proposal.Species is not MicrobeSpecies design)
                     continue;
-                }
+
+                int points = CladeRules.Divergence(parent, design);
+                if (points >= rules.DivergenceThreshold)
+                    continue;
 
                 double gain = 0;
                 foreach (var patch in range)
                 {
                     var current = patch.Cells.First(c => c.Identity == parent);
                     var next = patch.Evaluate(parent, design);
-                    if ((current.Fitness > 0 && next.Fitness <= 0) || rules.CanSplit(current, next) ||
-                        current.Routes.Any(r => !next.Uses(r.Source)))
+                    if ((current.Fitness > 0 && next.Fitness <= 0) || current.Routes.Any(r => !next.Uses(r.Source)) ||
+                        (points > 0 && points + 1 == rules.DivergenceThreshold && patch.TrialSplit(current, next)))
                     {
                         gain = 0;
                         break;
@@ -160,9 +201,17 @@ internal static class CladePopulation
             replacements.Add(parent, winner);
             results.Accounting?.Rebind(winner, parent);
             results.AddMutationResultForSpecies(parent, winner, new KeyValuePair<Patch, double>(range[0].Patch, 0));
-            foreach (var patch in range)
+        }
+
+        // Every family competes against the same residents during its trial.
+        foreach (var patch in communities.Values)
+        {
+            for (int index = 0; index < patch.Cells.Count; ++index)
             {
-                int index = patch.Cells.FindIndex(c => c.Identity == parent);
+                var parent = patch.Cells[index].Identity;
+                if (!replacements.TryGetValue(parent, out var winner))
+                    continue;
+
                 var successor = patch.Evaluate(parent, winner);
                 successor.Opening = patch.Cells[index].Opening;
                 patch.Cells[index] = successor;

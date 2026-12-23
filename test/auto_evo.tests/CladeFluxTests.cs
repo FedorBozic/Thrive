@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using AutoEvo;
 using GdUnit4;
 using static GdUnit4.Assertions;
+using Source = AutoEvo.EcologicalNiche.Source;
 
 /// <summary>
 ///   Reconcile the resource shares and founding decisions with the actual cell and patch definitions.
@@ -76,6 +78,89 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void GlucoseDilutesMembershipAndThreeRolesCanEachCountInFull()
+    {
+        var world = Vent();
+        var cell = (MicrobeSpecies)world.PlayerSpecies;
+        var niches = CladeRules.For(world)!.Niches;
+        var diet = new Dictionary<Source, double>
+        {
+            [Source.Acetogenesis] = 30,
+            [Source.DissolvedOrganics] = 30,
+            [Source.ParticulateOrganics] = 30,
+            [Source.Glucose] = 10,
+        };
+
+        var matches = niches.Where(n => n.Value.Criteria.Matches(cell, diet, diet.Values.Sum())).ToArray();
+        AssertThat(matches.Length).IsEqual(3);
+        AssertThat(matches.All(n => n.Key is "acetogen" or "dissolvedOrganicConsumer" or
+            "particulateOrganicConsumer")).IsTrue();
+        diet[Source.Glucose] += 0.001;
+        AssertThat(niches.Any(n => n.Value.Criteria.Matches(cell, diet, diet.Values.Sum()))).IsFalse();
+        AssertThat(niches.Any(n => n.Value.Criteria.Matches(cell, new Dictionary<Source, double>
+            { [Source.Glucose] = 1 }, 1))).IsFalse();
+    }
+
+    [TestCase]
+    public void CombinedSourcesAndIndependentRequirementsMustBothMatch()
+    {
+        var cell = (MicrobeSpecies)Vent().PlayerSpecies;
+        var criteria = new EcologicalNiche.Conditions
+        {
+            EnergyShares =
+            [
+                new() { Sources = [Source.DissolvedOrganics, Source.ParticulateOrganics], Minimum = 0.3 },
+                new() { Sources = [Source.Prey], Minimum = 0.3, Maximum = 0.6 },
+            ],
+            Forms = [cell.Morphology.Form],
+            RequiredSystems = [cell.Organelles.First().Definition.InternalName],
+        };
+        var energy = new Dictionary<Source, double>
+        {
+            [Source.DissolvedOrganics] = 1,
+            [Source.ParticulateOrganics] = 2,
+            [Source.Prey] = 6,
+            [Source.Other] = 1,
+        };
+
+        AssertThat(criteria.Valid()).IsTrue();
+        AssertThat(criteria.Matches(cell, energy, 10)).IsTrue();
+        energy[Source.Prey] = 7;
+        energy[Source.Other] = 0;
+        AssertThat(criteria.Matches(cell, energy, 10)).IsFalse();
+        AssertThat(new EcologicalNiche.EnergyShare
+            { Sources = [Source.Prey, Source.Prey], Minimum = 0.3 }.Valid()).IsFalse();
+        AssertThat(new EcologicalNiche.EnergyShare { Sources = [Source.Prey], Minimum = 1.1 }.Valid()).IsFalse();
+    }
+
+    [TestCase]
+    public void MinorOrganicUptakeDoesNotCreateASecondDivergencePoint()
+    {
+        var world = Vent();
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var community = Community(world);
+        community.Add(parent, parent, 20);
+        var donor = community.Cells.Single();
+        var child = parent.Clone(true);
+        child.Morphology = child.Morphology with { OrganicShare = 5 };
+        child.OnEdited();
+        var candidate = community.Evaluate(child, child);
+        community.Allocate();
+        AssertThat(CladeRules.Divergence(parent, child)).IsEqual(1);
+        AssertThat(community.TrialSplit(donor, candidate)).IsFalse();
+        AssertThat(candidate.Energy[Source.DissolvedOrganics]).IsGreater(0.0);
+        AssertThat(candidate.Niches.SetEquals(["acetogen"])).IsTrue();
+        AssertThat(donor.Opening).IsEqual(20.0);
+
+        community.Supply[Compound.Hydrogen] = 0;
+        community.Allocate();
+        AssertThat(community.TrialSplit(donor, candidate)).IsTrue();
+        AssertThat(candidate.Niches.SetEquals(["dissolvedOrganicConsumer"])).IsTrue();
+        AssertThat(donor.Niches).IsEmpty();
+        AssertThat(community.Cells.Count).IsEqual(1);
+    }
+
+    [TestCase]
     public void FormAndFlagellumSplitWhileSizeAndExpressionStayWithinClade()
     {
         var world = Vent();
@@ -89,7 +174,7 @@ public class CladeFluxTests
         child.Organelles.Add(flagellum);
         var rules = CladeRules.For(world)!;
         AssertThat(CladeRules.Divergence(ancestor, child) >= rules.DivergenceThreshold).IsTrue();
-        var niche = rules.Niches.Single(n => n.Source == CladeRules.Source.Hydrogen);
+        var niche = rules.Niches["acetogen"];
         AssertThat(niche.Target(1000)).IsGreater(niche.Target(10));
         AssertThat(niche.Target(0)).IsEqual(niche.Minimum);
     }
@@ -135,10 +220,16 @@ public class CladeFluxTests
         community.Supply[Compound.Iron] = 0.003;
         community.Allocate();
         AssertThat(Math.Abs(budget.Primary - 3)).IsLess(1e-8);
+        AssertThat(budget.Niches.SetEquals(["photoferrotroph"])).IsTrue();
         budget.Routes.Add(new CladeBudget.Route(Compound.Sunlight, Compound.Invalid, 0, 1));
         community.Supply[Compound.Iron] = 0;
         community.Allocate();
         AssertThat(budget.Primary).IsGreater(3.0);
+        AssertThat(budget.Niches.SetEquals(["oxygenicPhototroph"])).IsTrue();
+        budget.Routes.Clear();
+        budget.Routes.Add(new CladeBudget.Route(Compound.Sunlight, Compound.Hydrogensulfide, 0.001, 1));
+        community.Allocate();
+        AssertThat(budget.Niches.SetEquals(["sulfidePhototroph"])).IsTrue();
     }
 
     [TestCase]
@@ -157,6 +248,7 @@ public class CladeFluxTests
         AssertThat(community.Cells.Count).IsEqual(2);
         community.Supply[Compound.Phosphates] = 0;
         community.Allocate();
+        AssertThat(community.RejectUnsupportedFounder()).IsTrue();
         AssertThat(community.Cells.Single().Opening).IsEqual(10.0);
     }
 

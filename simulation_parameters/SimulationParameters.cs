@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using AutoEvo;
 using Godot;
 using Newtonsoft.Json;
 using ThriveScriptsShared;
@@ -170,6 +171,8 @@ public partial class SimulationParameters : Node
         autoEvoConfiguration =
             LoadDirectObject<PredefinedAutoEvoConfiguration>(
                 "res://simulation_parameters/common/auto-evo_parameters.json");
+        autoEvoConfiguration.CladeFlux.Niches =
+            LoadRegistry<EcologicalNiche>("res://simulation_parameters/common/ecological_niches.json");
 
         gallery = LoadRegistry<Gallery>("res://simulation_parameters/common/gallery.json");
 

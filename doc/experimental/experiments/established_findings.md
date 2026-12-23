@@ -95,6 +95,74 @@ categories. Of 2,285 patch-clade records, 1,897 had energy as the smallest posit
 Auto-Evo averaged 1.96 seconds per generation with a peak reported managed heap of 118.2 MiB
 versus 2.04 seconds and 117.0 MiB in the pilot.
 
+## Ecological niche comparison
+
+On `codex/clade-flux` after `e3d49a77d`, repeat the [protein runs](#protein-mutation-comparison)
+with [ecological niches](../systems/auto_evo.md#ecological-niches). Local results under
+`reports/lab/clade-flux/niche-verified` (build prefix `da3dd697f096`) include `comparison.html` and
+`matched.csv`. The control is `protein`. All eight starting snapshots and all generation seeds
+matched. Both arms used clade flux, combined treatment, normal hydrogen and phototrophy,
+and 10 × 50 Myr. The surface starts disable Heat. The changed registry, trial allocation and
+divergence bonus act together. Two seeds per origin cannot isolate a threshold effect.
+
+At generation ten each pair shows previous → new wild census values, excluding the player.
+World means weight patches equally, including empty patches. The final column counts distinct
+wild clades earning at least 30% of local energy from oxygenic photosynthesis in at least one
+patch with positive support after catches, before migration. Apply the same test to both histories.
+
+| Scenario | Seed | Wild clades | World mean cells/µL | Starting patch cells/µL | Oxygenic clades |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default | 101 | 9 → 13 | 14.90 → 18.65 | 448.74 → 567.15 | 0 → 0 |
+| Default | 102 | 21 → 28 | 12.63 → 3.43 | 219.65 → 60.74 | 1 → 1 |
+| PondOrigin | 101 | 41 → 43 | 39.79 → 127.18 | 109.73 → 429.97 | 1 → 6 |
+| PondOrigin | 102 | 31 → 42 | 12.21 → 51.82 | 171.26 → 546.49 | 1 → 5 |
+| SunlitOrigin | 101 | 36 → 53 | 12.73 → 29.50 | 0.00883 → 0.00353 | 1 → 8 |
+| SunlitOrigin | 102 | 36 → 58 | 21.39 → 12.11 | 0.05687 → 0.06983 | 0 → 2 |
+| SunlitForager | 101 | 38 → 68 | 237.57 → 65.65 | 0.00530 → 0.00092 | 7 → 7 |
+| SunlitForager | 102 | 32 → 59 | 13.02 → 107.48 | 1.14061 → 1.45696 | 1 → 5 |
+
+**Epipelagic transition.** Neither `SunlitOrigin` produced a founder at generation one. In the
+controls, the first daughters got only 8.19% and 4.29% from dissolved organics. In the new runs
+the starter got 99.996% from glucose and qualified for no role. At generation two its ATP balance
+fell to −1.47 and −1.48 ATP/s. Each opening cohort donated 1 cell/µL to a daughter before the
+parent died. Both daughters had 5% organic uptake. They got 94.97% and 94.51% of energy from
+dissolved organics, the rest from hydrogen, and retained 0.846 and 0.646 cells/µL.
+
+The first daughter in seed 101 got 99.98% of its local energy from oxygenic photosynthesis
+by generation five. The first daughter in seed 102 qualified for photoferrotrophy and dissolved
+organics at generation four, then acetogenesis and dissolved organics at generation six.
+At generation ten it got 79.70% from hydrogen with acetogenesis still at baseline expression
+and yield. Different local shares alone can change membership.
+
+The seeded foragers survived without qualifying at generation one.
+At generation two they earned 68.86% and 69.28% from dissolved organics and 30.48% and 30.45%
+from particles. Each filled both roles in full. All four epipelagic starters died at generation
+two in both arms. Player extinction timing was unchanged in the other pairs too.
+
+**Spread and rarity.** The four epipelagic worlds rose from 142 to 238 wild clades combined.
+The count reaching 1% of their own world's summed wild density fell from 29 to 21.
+Oxygenic clades increased from 9 to 22. In both arms the first qualifying oxygenic allocation
+appeared in generation five for seed 101 and generation eight for seed 102 in both scenarios.
+The densest patch in each new world was an estuary, where oxygenic photosynthesis supplied
+95.3–99.9% of wild energy. The large decline in
+`SunlitForager` 101 accompanied a peak drop from 2,415 wild cells/µL on the coast to 493 in
+an estuary. The starting patch remained sparse.
+
+Across all worlds wild richness increased from 244 to 364, with a median paired gain of 14.
+Mean wild density increased in five pairs and fell in three. The median paired change was
++10.26 cells/µL. The two-seed medians shifted from 13.76 to 11.04 in vents, 26.00 to 89.50
+in ponds, 17.06 to 20.81 in open water and 125.29 to 86.57 with a forager.
+
+**Checks.** Independently grouping realised awards reproduced all 2,475 local membership lists
+across 80 generations. All 366 founders qualified. At generation ten 125 of 843 positive local
+wild populations filled two roles and 718 filled one. Across all generations
+phosphate limited 320 records, ammonia limited 156 and energy limited 1,953.
+The remaining 46 lacked positive fitness or energy support. All allocations converged in 1–6
+passes with zero errors in all eight accounting categories. All 88 snapshots matched the first
+run before the JSON encoding fix after excluding time and memory measurements. The verified
+run averaged 2.34 seconds per generation with a peak reported managed heap of 130.2 MiB,
+compared with 2.09 s and 125.8 MiB for the first run and 1.96 s and 118.2 MiB for the control.
+
 ## Sunlit establishment
 
 | At 500 Myr, 48 open-water starts | U3 | Smaller founders | Allow partial support |

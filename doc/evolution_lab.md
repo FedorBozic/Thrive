@@ -782,6 +782,14 @@ A null `NitrogenLimit` means fixation covers replacement. `Primary` and `Food` a
 cells/µL before nutrient limitation. The latter includes finite food and catches. For each clade
 take the least of their sum and the two nutrient limits, then subtract kills.
 
+In histories with [ecological niches](experimental/systems/auto_evo.md#ecological-niches),
+`Accounting.CladeFlux[].Niches` lists the sorted registry IDs earned by that clade in that patch.
+An empty list means no qualifying role. Earlier histories lack the field. To reproduce a share,
+group `Budgets[].Awards` by patch and ID, sum realised `Energy` for that pathway and divide by
+the clade's total there. Use `IsPrey`, keep DOM and POM separate and split sunlight by the
+award's `Donor`. Compare with the allocation before migration. `HoldsNiche` and patch `Niches`
+still refer to the miche tree.
+
 `Water` records available and used pmol/µL/day. Compare molecular donor use with the sum of
 `DonorPicomoles` across awards and divide by `MicromolarPerUnit` to reconcile stock changes.
 For these runs an award's `Limit` is its potential energy before nutrient limitation.

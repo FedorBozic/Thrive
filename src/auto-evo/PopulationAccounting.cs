@@ -31,6 +31,7 @@ internal sealed class PopulationAccounting
         row.Budget.PhosphorusLimit,
         row.Budget.Primary,
         row.Budget.Food,
+        Niches = row.Budget.Niches.Order(StringComparer.Ordinal).ToArray(),
         Routes = row.Budget.Routes.Select(r => new
         {
             Source = r.Source.ToString(),

@@ -24,16 +24,16 @@ The remaining sections describe the earlier experiments and comparison path.
 3. For a small change, compare the gain in reproductive rate weighted by the original densities across
    the parent's range. Apply the best improvement under the same ID, keeping the player's design under
    player control. A candidate may split at two divergence points. Changing form, membrane, system types,
-   organic transport capability or hydrolase capability scores one per change. A new usable food route
-   adds one to a structural change. Colony onset or loss and bacterial status changes score two.
+   organic transport capability or hydrolase capability scores one per change. Gaining a qualifying
+   ecological niche adds one point to a structural change. Colony onset or loss and bacterial status
+   changes score two.
    Continuous size, expression or yield adjustments alone score zero. The
    [protein search](../../auto_evo.md#protein-mutations) tests individual editor levels and
    traces ATP supply through intermediates such as glucose when repairing a deficit.
-4. Each JSON niche specifies a usable source and a target of `Minimum + PerDecade × floor(log10(density))`,
-   using at least 1 cell/µL inside the logarithm. A generalist can qualify for several. Rank by fitness times
-   the largest relative vacancy. Allow one founder per patch per turn, with a 5% chance to consider
-   already filled niches. The parent donates up to one cell/µL or a quarter of its opening density.
-   A failed trial returns the cohort before final allocation. Existing lineages can exceed the target.
+4. Evaluate [ecological niches](#ecological-niches) for residents and potential founders. Rank by
+   fitness times the largest weighted vacancy. Allow one founder per patch per turn, with a 5% chance
+   to consider already filled niches. The parent donates up to one cell/µL or a quarter of its
+   opening density. Existing lineages can exceed the target.
 5. [Allocate](../../../src/auto-evo/simulation/CladeCommunity.cs) each usable input by reproductive rate,
    independently of opening density. A mixed clade splits its share of a shared input among its routes
    by their local process rates. Each route takes the smaller of its energy and donor limits.
@@ -44,6 +44,35 @@ The remaining sections describe the earlier experiments and comparison path.
 6. Commit the resulting density minus catches directly before player difficulty and migration.
    Retain fractional populations above 1e-12 cells/µL. Dispersal still screens arrivals against
    the destination's opening community. A migrant competes for its share on the next turn.
+
+## Ecological niches
+
+The [registry](../../../simulation_parameters/common/ecological_niches.json) defines one role per
+key. Each role counts a clade once in each patch where it qualifies, independent of abundance.
+If a cell gets 65% of its energy from dissolved organics and 35% from particles it fills one slot
+in each role. At 71% and 29% it fills only the dissolved slot and still uses both resources.
+Losing all roles leaves the ordinary resource and survival rules in effect.
+
+- `Criteria.EnergyShares` requires every listed test to pass. Within a test, sum the realised
+  awards for its `Sources` and divide by the clade's total realised energy in that patch. Bounds
+  are inclusive. All current tests use `Minimum` 0.30 and default `Maximum` 1. Glucose and
+  unclassified awards contribute to the denominator. Neither has a target. Zero support earns
+  no membership.
+- [Pathway classification](../../../src/auto-evo/simulation/EcologicalNiche.cs) counts each award
+  once. The donor distinguishes iron and sulfide phototrophy from oxygenic photosynthesis.
+  Direct iron and sulfide use retain their own roles. Dissolved organics, particles and prey
+  have separate roles. Predation pools catches across prey species.
+- Optional filters include `MinimumVolume` and `MaximumVolume` relative to the reference cell,
+  `MinimumColonySize` and `MaximumColonySize` in cells, allowed `Forms`, `RequiredSystems` and
+  `ForbiddenSystems` by organelle ID, `MinimumSpeed` in base speed units and `MinimumAggression`
+  as a fraction of maximum aggression.
+- The target is `Minimum + PerDecade × floor(log10(max(1, opening cells/µL)))`. Score vacancies
+  as `Priority × (1 − members / target)`, using the best single vacancy for a generalist. A filled
+  role scores 1% of priority on an overflow turn. Counts use residents before the proposed split.
+- Test each minority alongside the residents. For a new local donor, calculate incoming water
+  with that patch added to current users. Only a qualifying role absent from the parent can add
+  the divergence bonus. Recheck divergence and eligibility after solving the accepted community.
+  Return unsuccessful founders to their parents and repeat the water solve before charging any stock.
 
 ## Reading a run
 
