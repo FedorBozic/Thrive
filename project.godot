@@ -2174,3 +2174,7 @@ microbeFluorescence={
 "type": "float",
 "value": 0.0
 }
+ventChimneySpacing={
+"type": "float",
+"value": 95.0
+}

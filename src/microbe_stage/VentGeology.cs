@@ -10,12 +10,13 @@ public static class VentGeology
     public const int Spacing = 4;
     public const float SwimmingLevel = 211.5f;
 
-    // Inverse of nearestVent in VentFlow.gdshaderinc. Keep the row stagger, hash, pitch and rotation
-    // in sync so that even simulations without a renderer discharge at the visible chimneys.
-    internal const int ChimneySpacing = 95;
-
     // Match the original vent shader's seamless detail noise, independent of the renderer or its load order.
     private static readonly byte[] Noise = CreateNoise();
+
+    // Inverse of nearestVent in VentFlow.gdshaderinc. Keep the row stagger, hash, pitch and rotation
+    // in sync so that even simulations without a renderer discharge at the visible chimneys.
+    // Use the original spacing for the geology if water chemistry has no visible vent source.
+    internal static float ChimneySpacing { get; private set; } = 95;
 
     public static bool IsSolid(Vector3 position)
     {
@@ -73,6 +74,17 @@ public static class VentGeology
         // Leave a small gap either side of the contour to avoid hairline slivers in clipped Jolt hulls.
         int value = (int)MathF.Round(127 + 127 * (rise * (1 - drop) - drop));
         return (byte)(value < SwimmingLevel ? Math.Min(value, 208) : Math.Max(value, 215));
+    }
+
+    internal static void ConfigureChimneys(Biome vents)
+    {
+        foreach (var (_, source) in vents.WaterSources.Sites)
+        {
+            if (source.AtChimneys)
+                ChimneySpacing = source.Spacing;
+        }
+
+        RenderingServer.GlobalShaderParameterSet("ventChimneySpacing", ChimneySpacing);
     }
 
     internal static Vector2 ChimneyGrid(Vector3 position)

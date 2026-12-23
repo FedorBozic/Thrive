@@ -1142,7 +1142,8 @@ public static class PatchMapGenerator
             patch.Biome.ModifyLongTermCondition(compound, currentCompoundLevel);
         }
 
-        // Use the same density variation for mineral deposits and their dissolved fraction
+        // Keep the seeded draws for deposits and cloud scales. HabitatWater computes dissolved
+        // densities from the water balance after map generation.
         patch.Biome.ModifyChunksDensitiesByCompound(compound, compoundDensityVariation);
     }
 

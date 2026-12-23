@@ -34,6 +34,39 @@
 - Reuse organic particles, graveyards, DOM and the local cloud grid. Do not give decorative surfaces
   an additional material budget without a transfer out of an existing pool.
 
+## Configuring dissolved sources
+
+In [biomes.json](../../../simulation_parameters/microbe_stage/biomes.json), set `MixingPerDay`
+once per biome. Give each entry under `Microbiomes` a stable name. Saved outlet positions use
+these names. A minimal example for diffuse supply is
+
+```json
+{
+  "MixingPerDay": 0.3,
+  "Microbiomes": {
+    "surfaceWater": {
+      "AbstractOnly": true,
+      "InputsPerDay": { "hydrogen": 0.00001, "ammonia": 0.0001 }
+    }
+  }
+}
+```
+
+- `InputsPerDay` gives the increase in patch concentration in µM per representative day.
+  Supported keys are `hydrogen`, `iron`, `hydrogensulfide`, `ammonia` and `phosphates`.
+  Add independent sources together. `RenewalPerDay` gives the fraction of water replaced.
+- `AbstractOnly` sends the whole input to background water. It preserves any renewal and
+  overrides placement and focus. An abstract source creates no outlet or cloud excess.
+- For a physical source set positive `RenewalPerDay`, `FocusedFraction` and `SourcesPerScreen`.
+  The last value is the expected number of outlets in the fully zoomed-out reference field.
+  `FixedInPlace` defaults to true. False lets the outlet move with local currents. Material
+  already discharged travels in the cloud grid in either case.
+- `AtChimneys` aligns one vent source with the bed. Solid deposits can still weather when
+  water inputs are abstract. In tide pools, use `WhenSpring` true for the geological spring
+  and false for other pools. Omit the field for a source present in both.
+- The remaining solute `Amount` entries in `Conditions.Compounds` scale stored patch stocks.
+  The water balance supplies their densities. Glucose still uses ordinary cloud settings.
+
 ## Next measurements
 
 1. Trace known dissolved sulfide through a sector, grid removal, accepted storage and waste.

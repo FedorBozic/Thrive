@@ -1,4 +1,6 @@
-﻿using Godot;
+﻿using System;
+using System.Collections.Generic;
+using Godot;
 using Newtonsoft.Json;
 using SharedBase.Archive;
 using ThriveScriptsShared;
@@ -70,6 +72,20 @@ public class Biome : RegistryType
     [JsonIgnore]
     public override ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.Biome;
 
+    /// <summary>
+    ///   Mixing rate between freshly discharged material and background water per representative day.
+    /// </summary>
+    public double MixingPerDay { get; set; }
+
+    [JsonProperty]
+    internal Dictionary<string, Microbiome> Microbiomes { get; set; } = new();
+
+    [JsonIgnore]
+    internal MarineChemistry.Source WaterSources { get; private set; }
+
+    [JsonIgnore]
+    internal MarineChemistry.Source SpringSources { get; private set; }
+
     public static object ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         return SimulationParameters.Instance.GetBiome(ReadInternalName(reader, version));
@@ -90,6 +106,26 @@ public class Biome : RegistryType
         }
 
         Conditions.Check(name);
+
+        // The species provisioning and patch event templates never generate a water column.
+        if (name is not ("speciesInitialCompoundsBiome" or "patchEventTemplateBiome"))
+        {
+            if (Microbiomes == null || Microbiomes.Count == 0 || !double.IsFinite(MixingPerDay) || MixingPerDay < 0)
+            {
+                throw new InvalidRegistryDataException(name, nameof(Biome), "Invalid microbiomes or mixing rate");
+            }
+
+            foreach (var (key, source) in Microbiomes)
+            {
+                if (source == null)
+                    throw new InvalidRegistryDataException(name, nameof(Biome), $"Empty microbiome {key}");
+
+                source.Check(name, key);
+            }
+
+            WaterSources = MarineChemistry.Profile(this, false);
+            SpringSources = MarineChemistry.Profile(this, true);
+        }
 
         if (Icon == null)
         {

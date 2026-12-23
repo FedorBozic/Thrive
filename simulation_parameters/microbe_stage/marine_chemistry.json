@@ -1,0 +1,21 @@
+﻿{
+  "IronLossPerDay": 0.00001,
+  "SulfideLossPerDay": 0.03,
+  "AmmoniaLossPerDay": 0.00001,
+  "PhosphateLossPerDay": 0.000001,
+  "SurfaceAmmoniaEscapePerDay": 0.005,
+  "AmmoniaPKa": 9.45,
+  "HydrogenEscapePerDay": 0.04,
+  "SurfaceHydrogenEscapePerDay": 0.08,
+  "HydrogenOxidationPerDay": 0.4,
+  "MaximumOxidationPerDay": 0.5,
+  "OxygenHalfSaturation": 0.02,
+  "OxidationExponent": 3,
+  "MaximumPhosphateCapturePerDay": 0.0001,
+  "FerricHalfSaturation": 0.005,
+  "IronHalfSaturation": 20,
+  "IronSulfideContactPerDay": 0.9,
+  "ShelteredIronSulfideContactPerDay": 0.12,
+  "MaximumPlumeCoverage": 0.25,
+  "ReferenceMixingPerDay": 0.1
+}

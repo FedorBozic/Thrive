@@ -12,7 +12,8 @@ using Xoshiro.PRNG32;
 /// </summary>
 internal sealed class SulfideSources
 {
-    internal const int Pitch = VentGeology.ChimneySpacing;
+    // Keep the background sampling grid independent of discharge point density.
+    internal const int Pitch = 95;
     internal const double Volume = Pitch * Pitch * MicrobeSpawner.MicrolitresPerArea;
 
     // Unzoomed field volume is anchored in world space. A small sample is shared by all
@@ -24,15 +25,15 @@ internal sealed class SulfideSources
 
     private readonly Dictionary<Vector2I, Sample> samples = new();
     private readonly Channel[] channels = new Channel[4];
-    private readonly List<Site> outlets = new();
-    private readonly Dictionary<Vector2I, float> weathered = new();
+    private readonly List<OutletGroup> groups = new();
+    private readonly Dictionary<string, Dictionary<Vector2I, OutletState>> history = new();
     private readonly List<Site> nearby = new();
+    private Dictionary<Vector2I, OutletState>? chimneyHistory;
+    private OutletGroup? mineralsOnly;
 
-    private long siteSeed;
     private long sampleSeed;
     private bool vents;
     private float runoff;
-    private float radius;
     private double clock;
     private MarineChemistry.Plume hydrogen;
     private Vector2I? center;
@@ -41,6 +42,8 @@ internal sealed class SulfideSources
     public IReadOnlyList<Site> Nearby => nearby;
 
     internal ReadOnlySpan<Channel> Channels => channels;
+
+    internal IReadOnlyList<OutletGroup> Groups => groups;
 
     public static float MineralRunoff(Patch patch, float difficulty)
     {
@@ -61,7 +64,8 @@ internal sealed class SulfideSources
 
         double runoff = mass * Constants.CLOUD_SPAWN_DENSITY_SCALE_FACTOR * difficulty *
             ResourceSupply.MineralWithdrawal * Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER *
-            Constants.CHUNK_VENT_COMPOUND_MULTIPLIER * Volume / MicrobeSpawner.SectorVolume;
+            Constants.CHUNK_VENT_COMPOUND_MULTIPLIER * VentGeology.ChimneySpacing * VentGeology.ChimneySpacing *
+            MicrobeSpawner.MicrolitresPerArea / MicrobeSpawner.SectorVolume;
         return (float)runoff;
     }
 
@@ -78,7 +82,8 @@ internal sealed class SulfideSources
 
         // Send each incoming molecule to one compartment. The grid already disperses
         // fresh discharge, so its mixing term cannot also replenish the background.
-        var diffuse = rates.Source.Input * (1 - rates.Source.Focused);
+        var diffuse = rates.Source.Input - new MarineChemistry.Water(water.Iron.FocusedInput,
+            water.Sulfide.FocusedInput, water.Ammonia.FocusedInput, water.Phosphate.FocusedInput);
         foreach (var neighbour in patch.Adjacent)
         {
             diffuse += MarineChemistry.Read(neighbour) *
@@ -86,27 +91,88 @@ internal sealed class SulfideSources
         }
 
         double seconds = CladeRules.For(world)?.SecondsPerDay ?? 60;
-        radius = (float)(Pitch * Math.Sqrt(rates.Source.Coverage / Math.PI));
         channels[0] = Prepare(Compound.Iron, water.Iron, diffuse.Iron);
         channels[1] = Prepare(Sulfide, water.Sulfide, diffuse.Sulfide);
         channels[2] = Prepare(Compound.Ammonia, water.Ammonia, diffuse.Ammonia);
         channels[3] = Prepare(Compound.Phosphates, water.Phosphate, diffuse.Phosphate);
 
-        siteSeed = WorldSeed.Derive(patch.DynamicDataSeed, WorldSeed.Domain.SulfideSources, patch.ID);
+        long siteSeed = WorldSeed.Derive(patch.DynamicDataSeed, WorldSeed.Domain.SulfideSources, patch.ID);
         long next = WorldSeed.Derive(siteSeed, WorldSeed.Domain.SulfideSources, world.PlayerSpecies.Generation);
-        if (next == sampleSeed)
-            return;
+        if (next != sampleSeed)
+        {
+            sampleSeed = next;
+            elapsed = 0;
+            history.Clear();
+            samples.Clear();
+            clock = 0;
+            foreach (var channel in channels)
+                clouds.ScaleCompound(channel.Compound, 0);
+        }
 
-        sampleSeed = next;
         center = null;
-        elapsed = 0;
         nearby.Clear();
-        outlets.Clear();
-        weathered.Clear();
-        samples.Clear();
-        clock = 0;
-        foreach (var channel in channels)
-            clouds.ScaleCompound(channel.Compound, 0);
+        groups.Clear();
+        chimneyHistory = null;
+        mineralsOnly = null;
+        var profile = MarineChemistry.Sources(patch);
+        foreach (var (name, source) in profile.Sites)
+            AddGroup(name, source);
+
+        // Finite deposits stay on the bed even if all dissolved inputs are abstract.
+        if (vents && chimneyHistory == null && runoff > 0)
+            AddGroup(string.Empty, null);
+
+        void AddGroup(string name, Microbiome? source)
+        {
+            bool chimneys = source == null || source.AtChimneys;
+            float spacing = source?.Spacing ?? VentGeology.ChimneySpacing;
+            double coverage = source != null ? profile.Coverage(source) : 0;
+            double area = (double)spacing * spacing / (Pitch * Pitch);
+            if (!history.TryGetValue(name, out var seen))
+            {
+                // Version four stored a single anonymous set of sites.
+                if (!history.Remove(string.Empty, out seen))
+                    seen = new Dictionary<Vector2I, OutletState>();
+
+                history.Add(name, seen);
+            }
+
+            if (chimneys)
+                chimneyHistory = seen;
+
+            // Preserve the original single-source pattern. Multiple mixtures use their names
+            // so that reordering the JSON leaves the discharge points where they were.
+            long seed = chimneys || profile.Sites.Length == 1 ? siteSeed :
+                WorldSeed.Derive(siteSeed, WorldSeed.Domain.SulfideSources,
+                    unchecked((long)PersistentStringHash.GetHash(name)));
+            var group = new OutletGroup(seen, seed, spacing, (float)(spacing * Math.Sqrt(coverage / Math.PI)),
+                source?.FixedInPlace ?? true, chimneys);
+            if (source == null)
+            {
+                mineralsOnly = group;
+                return;
+            }
+
+            groups.Add(group);
+            if (coverage > 0)
+                group.Hydrogen = (float)(hydrogen.Excess * Share(Compound.Hydrogen) / coverage);
+
+            // The number of sites redistributes the same patch load. The background is
+            // sampled separately, once per volume, even where two microbiomes overlap.
+            for (int i = 0; i < channels.Length; ++i)
+            {
+                var channel = channels[i];
+                double scale = area * Share(channel.Compound);
+                group.Doses[i] = new Dose(channel.Compound, (float)(channel.Excess * scale),
+                    (float)(channel.Discharge * scale));
+            }
+
+            double Share(Compound compound)
+            {
+                double total = profile.FocusedLoad(compound);
+                return total > 0 ? source.Focus * source.Input(compound) / total : 0;
+            }
+        }
 
         Channel Prepare(Compound compound, MarineChemistry.Plume plume, double inflow)
         {
@@ -126,17 +192,21 @@ internal sealed class SulfideSources
         if (sampleSeed == 0)
             return null;
 
-        if (hydrogen.Excess > 0)
+        float concentration = (float)hydrogen.Background;
+        foreach (var group in groups)
         {
-            foreach (var site in outlets)
+            if (group.Hydrogen <= 0)
+                continue;
+
+            foreach (var site in group.Active)
             {
                 var offset = position - site.Outlet;
-                if (offset.X * offset.X + offset.Z * offset.Z <= radius * radius)
-                    return (float)hydrogen.Inside;
+                if (offset.X * offset.X + offset.Z * offset.Z <= group.Radius * group.Radius)
+                    concentration += group.Hydrogen;
             }
         }
 
-        return (float)hydrogen.Background;
+        return concentration;
     }
 
     public void AbsorbBackground(Vector3 position, CompoundBag storage, Dictionary<Compound, float>? totals)
@@ -176,21 +246,27 @@ internal sealed class SulfideSources
 
     public float Remaining(Site site)
     {
-        return runoff > 0 ? 1 - weathered[site.Tile] / WeatheringTime : 0;
+        return runoff > 0 ? 1 - chimneyHistory![site.Tile].Age / WeatheringTime : 0;
     }
 
     public void Update(CompoundCloudSystem clouds, Vector3 player, VentWalls walls, FluidCurrentsSystem currents,
         float delta)
     {
         clock += delta;
-        if (radius <= 0 && !vents)
+        if (groups.Count == 0 && mineralsOnly == null)
             return;
 
         var next = (Vector2I)(new Vector2(player.X, player.Z) / 12).Round();
         if (center != next)
         {
             center = next;
-            Stream(clouds, new Vector3(next.X, 0, next.Y) * 12, walls, currents);
+            nearby.Clear();
+            var origin = new Vector3(next.X, 0, next.Y) * 12;
+            foreach (var group in groups)
+                Stream(group, clouds, origin, walls, currents);
+
+            if (mineralsOnly != null)
+                Stream(mineralsOnly, clouds, origin, walls, currents);
         }
 
         elapsed += delta;
@@ -199,26 +275,56 @@ internal sealed class SulfideSources
 
         float step = elapsed;
         elapsed = 0;
-        foreach (var site in outlets)
+        if (runoff > 0)
         {
-            float age = weathered[site.Tile];
-            if (runoff > 0 && age < WeatheringTime)
+            // Weathering stays on the bed even if the water source drifts away.
+            foreach (var site in nearby)
             {
-                float end = Math.Min(WeatheringTime, age + step);
-                float dose = runoff * (1 - InitialRunoff) * (end - age) / WeatheringTime;
-                Spread(clouds, currents, site, site.Seep, dose, 4);
-                weathered[site.Tile] = end;
-            }
-
-            // Fresh material enters at the throat. The live fluid grid carries it downstream.
-            foreach (var channel in channels)
-            {
-                if (channel.Excess <= 0)
+                var deposit = chimneyHistory![site.Tile];
+                if (deposit.Age >= WeatheringTime)
                     continue;
 
-                float headroom = channel.Excess * 0.06f - clouds.AmountAvailable(channel.Compound, site.Outlet, 1);
-                if (headroom > 0)
-                    clouds.AddCloud(channel.Compound, Math.Min(headroom, channel.Discharge * step), site.Outlet);
+                float end = Math.Min(WeatheringTime, deposit.Age + step);
+                float dose = runoff * (1 - InitialRunoff) * (end - deposit.Age) / WeatheringTime;
+                Spread(clouds, currents, site, site.Seep, dose, 4);
+                deposit.Age = end;
+            }
+        }
+
+        foreach (var group in groups)
+        {
+            for (int i = 0; i < group.Active.Count; ++i)
+            {
+                var site = group.Active[i];
+                if (!group.FixedInPlace)
+                {
+                    // Only the release point drifts. Previously discharged material stays
+                    // in the fluid grid and the finite mineral deposit stays on the bed.
+                    var flow = currents.VelocityAt(new Vector2(site.Outlet.X, site.Outlet.Z));
+                    var point = site.Outlet + new Vector3(flow.X, 0, flow.Y) * step;
+                    if (!vents || !VentGeology.IsSolid(point))
+                    {
+                        site = site with { Outlet = point };
+                        group.Active[i] = site;
+                        group.Seen[site.Tile].Position = point;
+                    }
+                }
+
+                if (!clouds.ContainsPoint(site.Outlet))
+                {
+                    center = null;
+                    continue;
+                }
+
+                foreach (var dose in group.Doses)
+                {
+                    if (dose.Excess <= 0)
+                        continue;
+
+                    float headroom = dose.Excess * 0.06f - clouds.AmountAvailable(dose.Compound, site.Outlet, 1);
+                    if (headroom > 0)
+                        clouds.AddCloud(dose.Compound, Math.Min(headroom, dose.Discharge * step), site.Outlet);
+                }
             }
         }
     }
@@ -227,11 +333,19 @@ internal sealed class SulfideSources
     {
         writer.Write(sampleSeed);
         writer.Write(elapsed);
-        writer.Write(weathered.Count);
-        foreach (var (tile, age) in weathered)
+        writer.Write(history.Count);
+        foreach (var (name, sites) in history)
         {
-            writer.Write(tile);
-            writer.Write(age);
+            writer.Write(name);
+            writer.Write(sites.Count);
+            foreach (var (tile, state) in sites)
+            {
+                writer.Write(tile);
+                writer.Write(state.Age);
+                writer.Write(state.Position.HasValue);
+                if (state.Position.HasValue)
+                    writer.Write(state.Position.Value);
+            }
         }
 
         writer.Write(clock);
@@ -245,27 +359,44 @@ internal sealed class SulfideSources
         }
     }
 
-    public void Read(ISArchiveReader reader, bool hasBackground)
+    public void Read(ISArchiveReader reader, ushort version)
     {
         sampleSeed = reader.ReadInt64();
         elapsed = reader.ReadFloat();
         center = null;
         nearby.Clear();
-        weathered.Clear();
-        int count = reader.ReadInt32();
-        for (int i = 0; i < count; ++i)
-            weathered.Add(reader.ReadVector2I(), reader.ReadFloat());
-
+        history.Clear();
+        groups.Clear();
+        chimneyHistory = null;
+        mineralsOnly = null;
         samples.Clear();
-        outlets.Clear();
-        if (!hasBackground)
+        int layers = version >= 5 ? reader.ReadInt32() : 1;
+        for (int layer = 0; layer < layers; ++layer)
+        {
+            var name = version >= 5 ? reader.ReadString() ?? throw new InvalidOperationException(
+                "Missing saved microbiome name") : string.Empty;
+            var sites = new Dictionary<Vector2I, OutletState>();
+            history.Add(name, sites);
+            int size = reader.ReadInt32();
+            for (int i = 0; i < size; ++i)
+            {
+                var tile = reader.ReadVector2I();
+                var state = new OutletState { Age = reader.ReadFloat() };
+                if (version >= 5 && reader.ReadBool())
+                    state.Position = reader.ReadVector3();
+
+                sites.Add(tile, state);
+            }
+        }
+
+        if (version < 4)
         {
             sampleSeed = 0;
             return;
         }
 
         clock = reader.ReadDouble();
-        count = reader.ReadInt32();
+        int count = reader.ReadInt32();
         for (int i = 0; i < count; ++i)
         {
             var key = reader.ReadVector2I();
@@ -297,30 +428,41 @@ internal sealed class SulfideSources
         }
     }
 
-    private void Stream(CompoundCloudSystem clouds, Vector3 player, VentWalls walls, FluidCurrentsSystem currents)
+    private void Stream(OutletGroup group, CompoundCloudSystem clouds, Vector3 player, VentWalls walls,
+        FluidCurrentsSystem currents)
     {
-        nearby.Clear();
-        outlets.Clear();
-        var grid = vents ? VentGeology.ChimneyGrid(player) : new Vector2(player.X, player.Z) / Pitch;
-        var origin = (Vector2I)grid.Round();
-
-        for (int y = -4; y <= 4; ++y)
+        group.Active.Clear();
+        if (!group.FixedInPlace)
         {
-            for (int x = -4; x <= 4; ++x)
+            // Look up drifting sites at their current positions, even if they have crossed
+            // a lattice boundary. Returning to an old tile must never reseed the plume.
+            foreach (var (tile, state) in group.Seen)
             {
-                var tile = origin + new Vector2I(x, y);
-                var point = vents ? VentGeology.Chimney(tile) : new Vector3(tile.X, 0, tile.Y) * Pitch;
-                if (Math.Abs(point.X - player.X) > 205 || Math.Abs(point.Z - player.Z) > 205)
+                if (state.Position is not { } position || !InRange(position) || !clouds.ContainsPoint(position))
                     continue;
 
-                var random = new XoShiRo128starstar(WorldSeed.Derive(siteSeed, WorldSeed.Domain.SulfideSources,
+                group.Active.Add(new Site(tile, position, position, Vector3.Right, false));
+            }
+        }
+
+        float pitch = group.Spacing;
+        var grid = group.Chimneys ? VentGeology.ChimneyGrid(player) : new Vector2(player.X, player.Z) / pitch;
+        var origin = (Vector2I)grid.Round();
+        int range = (int)Math.Ceiling(158 * (group.Chimneys ? 1.4 : 1) / pitch) + 2;
+        for (int y = -range; y <= range; ++y)
+        {
+            for (int x = -range; x <= range; ++x)
+            {
+                var tile = origin + new Vector2I(x, y);
+                var point = group.Chimneys ? VentGeology.Chimney(tile) : new Vector3(tile.X, 0, tile.Y) * pitch;
+                var random = new XoShiRo128starstar(WorldSeed.Derive(group.Seed, WorldSeed.Domain.SulfideSources,
                     ((long)tile.X << 32) | (uint)tile.Y));
                 var direction = Vector3.Right.Rotated(Vector3.Up, random.NextSingle() * MathF.Tau);
-                if (!vents)
-                    point += new Vector3(random.NextSingle() - 0.5f, 0, random.NextSingle() - 0.5f) * (Pitch * 0.86f);
+                if (!group.Chimneys)
+                    point += new Vector3(random.NextSingle() - 0.5f, 0, random.NextSingle() - 0.5f) * (pitch * 0.86f);
 
                 // The inner 400 units remain mapped across a grid shift. Leave room for the entire plume.
-                if (Math.Abs(point.X - player.X) > 158 || Math.Abs(point.Z - player.Z) > 158)
+                if (!InRange(point))
                     continue;
 
                 var seep = point;
@@ -355,15 +497,37 @@ internal sealed class SulfideSources
                 }
 
                 var site = new Site(tile, point, seep, direction, nearWall);
-                outlets.Add(site);
-                if (vents)
+                if (group.Chimneys)
                     nearby.Add(site);
 
-                if (!weathered.TryAdd(tile, 0))
+                bool fresh = !group.Seen.TryGetValue(tile, out var state);
+                if (fresh)
+                {
+                    state = new OutletState();
+                    group.Seen.Add(tile, state);
+                }
+
+                if (fresh && group.Chimneys && runoff > 0)
+                    Spread(clouds, currents, site, seep, runoff * InitialRunoff, 7);
+
+                if (group == mineralsOnly)
+                    continue;
+
+                if (!group.FixedInPlace)
+                {
+                    if (state!.Position.HasValue)
+                        continue;
+
+                    state.Position = point;
+                }
+
+                group.Active.Add(site);
+                if (!fresh)
                     continue;
 
                 // Seed one footprint per outlet, shared by all solutes from that source.
                 // Keep wall-clipped material at the accessible mouth instead of losing it.
+                float radius = group.Radius;
                 int count = Math.Max(1, (int)Math.Ceiling(Math.PI * radius * radius));
                 for (int i = 0; i < count; ++i)
                 {
@@ -372,21 +536,27 @@ internal sealed class SulfideSources
                     if (!clouds.ContainsPoint(sample) || (vents && VentGeology.IsSolid(sample)))
                         sample = point;
 
-                    foreach (var channel in channels)
+                    foreach (var dose in group.Doses)
                     {
-                        if (channel.Excess > 0)
-                            clouds.AddCloud(channel.Compound, channel.Excess / count, sample);
+                        if (dose.Excess > 0)
+                            clouds.AddCloud(dose.Compound, dose.Excess / count, sample);
                     }
                 }
-
-                if (runoff > 0)
-                    Spread(clouds, currents, site, seep, runoff * InitialRunoff, 7);
             }
+        }
+
+        bool InRange(Vector3 position)
+        {
+            return Math.Abs(position.X - player.X) <= 158 && Math.Abs(position.Z - player.Z) <= 158;
         }
     }
 
     internal readonly record struct Channel(Compound Compound, float Background, float Renewal, float Excess,
         float Discharge);
+
+    internal readonly record struct Dose(Compound Compound, float Excess, float Discharge);
+
+    internal readonly record struct Site(Vector2I Tile, Vector3 Outlet, Vector3 Seep, Vector3 Direction, bool NearWall);
 
     private struct Sample
     {
@@ -394,5 +564,23 @@ internal sealed class SulfideSources
         public Vector4 Remaining;
     }
 
-    internal readonly record struct Site(Vector2I Tile, Vector3 Outlet, Vector3 Seep, Vector3 Direction, bool NearWall);
+    internal sealed class OutletGroup(Dictionary<Vector2I, OutletState> seen, long seed, float spacing, float radius,
+        bool fixedInPlace, bool chimneys)
+    {
+        public readonly Dictionary<Vector2I, OutletState> Seen = seen;
+        public readonly List<Site> Active = new();
+        public readonly Dose[] Doses = new Dose[4];
+        public readonly long Seed = seed;
+        public readonly float Spacing = spacing;
+        public readonly float Radius = radius;
+        public readonly bool FixedInPlace = fixedInPlace;
+        public readonly bool Chimneys = chimneys;
+        public float Hydrogen;
+    }
+
+    internal sealed class OutletState
+    {
+        public float Age;
+        public Vector3? Position;
+    }
 }

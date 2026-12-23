@@ -592,8 +592,13 @@ ferrous iron or the total dissolved reduced sulfide pool, including HS⁻.
 One dissolved stock unit represents roughly 5 µmol/L, or 5 pmol/µL. Iron
 and sulfur in chunks are separate deposits and never enter the dissolved ratio.
 New worlds solve the connected abiotic equilibrium before the first census.
-The [biome profiles](../src/general/world_effects/MarineChemistry.cs) set gross
-loads in µM/day, throughflow, focused fraction and mixing. Seed 101 at default
+Each [biome](../simulation_parameters/microbe_stage/biomes.json) defines mixing and
+named `Microbiomes`. Add their gross loads in µM/day and their throughflow rates.
+[Global chemistry](../simulation_parameters/microbe_stage/marine_chemistry.json)
+defines baseline losses, escape, oxidation, FeS formation and phosphate capture.
+[MarineChemistry](../src/general/world_effects/MarineChemistry.cs) uses the same
+patch budget for fixed, drifting and abstract sources. Only the [live distribution](experimental/systems/play_area.md#configuring-dissolved-sources)
+depends on their placement. Seed 101 at default
 settings opens with 49.68 µM iron in surface water and 382.75 µM iron and
 1.36 µM sulfide at the starting vent.
 

@@ -76,9 +76,10 @@ internal sealed class VentHeatField
         (previousPaths, paths) = (paths, previousPaths);
         paths.Clear();
         var tile = (Vector2I)VentGeology.ChimneyGrid(player).Round();
-        for (int z = -10; z <= 10; ++z)
+        int range = (int)Math.Ceiling((HalfExtent + Reach + 25) * 1.4 / VentGeology.ChimneySpacing) + 2;
+        for (int z = -range; z <= range; ++z)
         {
-            for (int x = -10; x <= 10; ++x)
+            for (int x = -range; x <= range; ++x)
             {
                 var point = VentGeology.Chimney(tile + new Vector2I(x, z), out var kind);
                 var offset = new Vector2(point.X, point.Z) - Origin - Vector2.One * HalfExtent;

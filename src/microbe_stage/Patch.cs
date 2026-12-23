@@ -890,7 +890,7 @@ public class Patch : IArchivable
 /// </summary>
 public class PatchSnapshot : ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 8;
+    public const ushort SERIALIZATION_VERSION = 9;
 
     // Iron stock units deposited by photoferrotrophs in this interval.
     public double FerricPrecipitate;
@@ -912,6 +912,9 @@ public class PatchSnapshot : ICloneable, IArchivable
     // Reactive Fe(III) in pmol/µL, separate from this interval's photo-oxidation event.
     internal double ReactiveFerric;
     internal double HydrogenInput;
+
+    // The geological site survives tuning of its input and lab experiments with zero hydrogen.
+    internal bool HasSpring;
     internal HabitatSupport Support;
 
     public PatchSnapshot(BiomeConditions biome, string? background)
@@ -934,7 +937,7 @@ public class PatchSnapshot : ICloneable, IArchivable
 
     public static PatchSnapshot ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version != SERIALIZATION_VERSION)
+        if (version is < 8 or > SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         var snapshot = new PatchSnapshot(reader.ReadObject<BiomeConditions>(), reader.ReadString())
@@ -958,6 +961,8 @@ public class PatchSnapshot : ICloneable, IArchivable
             HydrogenInput = reader.ReadDouble(),
         };
 
+        // Version 8 used the seeded hydrogen rate to distinguish the two tide pool types.
+        snapshot.HasSpring = version >= 9 ? reader.ReadBool() : snapshot.HydrogenInput > 0.001;
         return snapshot;
     }
 
@@ -983,6 +988,7 @@ public class PatchSnapshot : ICloneable, IArchivable
         writer.Write(Support.Phosphate);
         writer.Write(Support.Hydrogen);
         writer.Write(HydrogenInput);
+        writer.Write(HasSpring);
     }
 
     public void ReplaceSpecies(Species old, Species newSpecies)
@@ -1012,6 +1018,7 @@ public class PatchSnapshot : ICloneable, IArchivable
             FerricPrecipitate = FerricPrecipitate,
             ReactiveFerric = ReactiveFerric,
             HydrogenInput = HydrogenInput,
+            HasSpring = HasSpring,
             Support = Support,
             SpeciesInPatch = new Dictionary<Species, double>(SpeciesInPatch),
             RecordedSpeciesInfo = new Dictionary<Species, SpeciesInfo>(RecordedSpeciesInfo),

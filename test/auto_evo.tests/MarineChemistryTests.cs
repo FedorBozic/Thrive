@@ -1039,9 +1039,10 @@ public class MarineChemistryTests
         AssertThat(new HabitatWater(world, patches).PhosphateLimit(vent, diets)).IsGreater(0.0);
         world.WorldSettings.PhosphatesLevel = WorldGenerationSettings.CompoundLevel.None;
         AssertThat(new HabitatWater(world, patches).PhosphateLimit(vent, diets)).IsEqual(0.0);
-        AssertThat(MarineChemistry.Profile(BiomeType.Vents).Input.Iron).IsEqual(4.0);
+        AssertThat(MarineChemistry.Sources(patches[vent]).Input.Iron).IsEqual(4.0);
         AssertThat(React(new MarineChemistry.Water(1, 0), 0.2).Lost.Iron).IsGreater(0.49);
-        AssertThat(MarineChemistry.Profile(BiomeType.Epipelagic).Input.Sulfide).IsEqual(0.0);
+        AssertThat(MarineChemistry.Sources(patches.First(p => p.BiomeType == BiomeType.Epipelagic))
+            .Input.Sulfide).IsEqual(0.0);
         AssertThat(HabitatWater.Delivery(BiomeType.Vents, BiomeType.Seafloor)).IsEqual(0.001);
         AssertThat(HabitatWater.Delivery(BiomeType.Seafloor, BiomeType.Vents)).IsEqual(1.0);
     }

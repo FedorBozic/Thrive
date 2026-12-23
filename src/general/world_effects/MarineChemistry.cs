@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using AutoEvo;
+using ThriveScriptsShared;
 
 /// <summary>
 ///   Dissolved Fe(II), reduced sulfur, total ammonia and phosphate in equal-volume water samples.
@@ -24,33 +26,45 @@ internal static class MarineChemistry
             DissolvedStock(compound, cloud) : 0;
     }
 
-    // Gross inputs in µM/day. Throughflow is independent of exchange with adjacent samples.
-    public static Source Profile(BiomeType biome, bool spring = false)
+    // Compile the two possible sets of local sources once, before the first world is made.
+    // Neither the number of simulated outlets nor the area of a plume changes gross input.
+    public static Source Profile(Biome biome, bool spring)
     {
-        return biome switch
+        var sources = biome.Microbiomes.Where(s => s.Value.WhenSpring == null || s.Value.WhenSpring == spring)
+            .ToArray();
+        double renewal = sources.Sum(s => s.Value.RenewalPerDay);
+        if (renewal > 1 || sources.Count(s => s.Value.AtChimneys && !s.Value.AbstractOnly) > 1)
         {
-            BiomeType.Vents => new(new Water(4, 0.21, 0.5), 0.01, 0.10, 1),
-            BiomeType.Seafloor => new(new Water(0.001, 0, 0.0001, 0.000001), 0.00001, 0.05, 0.25),
-            BiomeType.Cave => new(new Water(0.0005, 0, 0.00025, 0.0000005), 0.000005, 0.015, 1),
-            BiomeType.Tidepool => new(new Water(0.00005, 0, 0.01, 0.00005), 0.00025, 0.04, spring ? 1 : 0.5),
-            BiomeType.Estuary => new(new Water(0.0002, 0, 0.03, 0.0002), 0.001, 0.18, 0.75),
-            BiomeType.Coastal => new(new Water(0.00001, 0, 0.0015, 0.00001), 0.00005, 0.30, 0.25),
-            BiomeType.IceShelf => new(new Water(0, 0, 0.0001), 0, 0.04, 0),
-            BiomeType.Epipelagic => new(new Water(0, 0, 0.0001), 0, 0.30, 0),
-            BiomeType.Mesopelagic => new(default, 0, 0.12, 0),
-            BiomeType.Bathypelagic => new(default, 0, 0.05, 0),
-            BiomeType.Abyssopelagic => new(default, 0, 0.02, 0),
-            _ => new(default, 0, 0.30, 0),
-        };
+            throw new InvalidRegistryDataException(biome.InternalName, nameof(Microbiome),
+                "Total renewal exceeds one or multiple sources own the same chimneys");
+        }
+
+        var inputs = new Water(Total(Compound.Iron), Total(Compound.Hydrogensulfide),
+            Total(Compound.Ammonia), Total(Compound.Phosphates));
+        var sites = sources.Where(s => !s.Value.AbstractOnly).ToArray();
+        double area = sites.Sum(s => s.Value.Coverage(biome.MixingPerDay));
+        double cap = SimulationParameters.Instance.MarineChemistry.MaximumPlumeCoverage;
+        double focus = renewal > 0 ? sites.Sum(s => s.Value.Focus * s.Value.RenewalPerDay) / renewal : 0;
+        return new Source(inputs, renewal, biome.MixingPerDay, focus, Total(Compound.Hydrogen), sites,
+            area > cap ? cap / area : 1);
+
+        double Total(Compound compound)
+        {
+            return sources.Sum(s => s.Value.Input(compound));
+        }
+    }
+
+    public static Source Sources(Patch patch)
+    {
+        return patch.BiomeType == BiomeType.Tidepool && patch.CurrentSnapshot.HasSpring ?
+            patch.BiomeTemplate.SpringSources : patch.BiomeTemplate.WaterSources;
     }
 
     public static Budget Describe(GameWorld world, Patch patch, Water concentrations)
     {
         var settings = world.WorldSettings;
 
-        // The spring's seeded H2 input is 0.0036–0.009 µM/day across geology settings.
-        // Ordinary pools supply at most 0.00018. Test the source, never the changing stock.
-        var profile = Profile(patch.BiomeType, patch.CurrentSnapshot.HydrogenInput > 0.001);
+        var profile = Sources(patch);
         var input = profile.Input;
         bool dormant = patch.BiomeType == BiomeType.Vents &&
             settings.GeologicalActivity == WorldGenerationSettings.GeologicalActivityEnum.Dormant;
@@ -72,22 +86,32 @@ internal static class MarineChemistry
 
     public static Budget Calculate(Source source, BiomeType biome, double ph, double oxygen, Water stock)
     {
+        var chemistry = SimulationParameters.Instance.MarineChemistry;
         double f = source.Renewal;
-        bool exposed = biome is BiomeType.Tidepool or BiomeType.Epipelagic or BiomeType.Coastal or BiomeType.Estuary;
-        double escape = exposed ? 0.005 / (1 + Math.Pow(10, 9.45 - ph)) : 0;
-        double cube = Math.Pow(Math.Clamp(oxygen, 0, 1), 3);
-        double oxidation = 0.5 * cube / (cube + 0.02 * 0.02 * 0.02);
+        double escape = Exposed(biome) ?
+            chemistry.SurfaceAmmoniaEscapePerDay / (1 + Math.Pow(10, chemistry.AmmoniaPKa - ph)) : 0;
+        double power = Math.Pow(Math.Clamp(oxygen, 0, 1), chemistry.OxidationExponent);
+        double half = Math.Pow(chemistry.OxygenHalfSaturation, chemistry.OxidationExponent);
+        double oxidation = chemistry.MaximumOxidationPerDay * power / (power + half);
 
         // Only fresh ferric material captures phosphorus. Bound daily removal at strong outlets.
         double ferric = oxidation * stock.Iron;
-        double capture = 0.0001 * ferric / (0.005 + ferric);
-        var loss = new Water(f + 0.00001 + oxidation, f + 0.03 + oxidation, f + 0.00001 + escape,
-            (biome == BiomeType.Vents ? 0 : f) + 0.000001 + capture);
+        double capture = chemistry.MaximumPhosphateCapturePerDay * ferric / (chemistry.FerricHalfSaturation + ferric);
+        var loss = new Water(f + chemistry.IronLossPerDay + oxidation, f + chemistry.SulfideLossPerDay + oxidation,
+            f + chemistry.AmmoniaLossPerDay + escape,
+            (biome == BiomeType.Vents ? 0 : f) + chemistry.PhosphateLossPerDay + capture);
 
         // Unmixed discharge leaves some sulfide available even in iron-rich water.
-        double contact = biome is BiomeType.Vents or BiomeType.Cave ? 0.12 : 0.9;
-        double precipitated = contact * Math.Min(stock.Iron, stock.Sulfide) * stock.Iron / (stock.Iron + 20);
+        double contact = biome is BiomeType.Vents or BiomeType.Cave ?
+            chemistry.ShelteredIronSulfideContactPerDay : chemistry.IronSulfideContactPerDay;
+        double precipitated = contact * Math.Min(stock.Iron, stock.Sulfide) * stock.Iron /
+            (stock.Iron + chemistry.IronHalfSaturation);
         return new Budget(source, loss, precipitated, stock);
+    }
+
+    public static bool Exposed(BiomeType biome)
+    {
+        return biome is BiomeType.Tidepool or BiomeType.Epipelagic or BiomeType.Coastal or BiomeType.Estuary;
     }
 
     /// <summary>
@@ -106,15 +130,15 @@ internal static class MarineChemistry
             hydrogenExport += HydrogenCycle.Exchange(patch, neighbour);
         }
 
-        var source = rates.Source;
-        var input = source.Input;
+        var source = Sources(patch);
+        var input = rates.Source.Input;
         return new Distribution(source.Mixing, source.Focused,
-            source.Split(HydrogenCycle.Stock(patch), patch.CurrentSnapshot.HydrogenInput,
+            source.Split(Compound.Hydrogen, HydrogenCycle.Stock(patch), patch.CurrentSnapshot.HydrogenInput,
                 hydrogenExport + HydrogenCycle.Loss(patch)),
-            source.Split(stock.Iron, input.Iron, export + rates.IronLoss),
-            source.Split(stock.Sulfide, input.Sulfide, export + rates.SulfideLoss),
-            source.Split(stock.Ammonia, input.Ammonia, export + rates.Loss.Ammonia),
-            source.Split(stock.Phosphate, input.Phosphate, export + rates.Loss.Phosphate));
+            source.Split(Compound.Iron, stock.Iron, input.Iron, export + rates.IronLoss),
+            source.Split(Compound.Hydrogensulfide, stock.Sulfide, input.Sulfide, export + rates.SulfideLoss),
+            source.Split(Compound.Ammonia, stock.Ammonia, input.Ammonia, export + rates.Loss.Ammonia),
+            source.Split(Compound.Phosphates, stock.Phosphate, input.Phosphate, export + rates.Loss.Phosphate));
     }
 
     public static void AddRunoff(GameWorld world, Patch patch, Compound compound, double amount)
@@ -232,18 +256,42 @@ internal static class MarineChemistry
         public double Inside => Coverage > 0 ? Background + Excess / Coverage : Background;
     }
 
-    internal readonly record struct Source(Water Input, double Renewal, double Mixing, double Focused)
+    internal readonly record struct Source(Water Input, double Renewal, double Mixing, double Focused,
+        double Hydrogen, KeyValuePair<string, Microbiome>[] Sites, double AreaScale)
     {
-        // A reference outlet renews 1% of the water per day and covers 10% at mixing 0.1/day.
-        public double Coverage => Math.Min(0.25, Math.Sqrt(Focused * Renewal) * (0.5 + Mixing / (Mixing + 0.1)));
-
-        public Plume Split(double mean, double input, double removal)
+        public double Coverage(Microbiome source)
         {
-            double focused = input * Focused;
+            return source.Coverage(Mixing) * AreaScale;
+        }
 
-            // After consumption, never assign more than the remaining stock to a plume.
+        public double FocusedLoad(Compound compound)
+        {
+            double load = 0;
+            foreach (var (_, source) in Sites)
+                load += source.Focus * source.Input(compound);
+
+            return load;
+        }
+
+        public Plume Split(Compound compound, double mean, double input, double removal)
+        {
+            // Apply world and event multipliers to both parts in the same proportion. Sources
+            // sharing a compound split the remaining excess in proportion to focused load.
+            double area = 0;
+            foreach (var (_, source) in Sites)
+            {
+                if (source.Input(compound) > 0)
+                    area += Coverage(source);
+            }
+
+            double focused = FocusedLoad(compound);
+            if (focused <= 0 || input <= 0)
+                return new Plume(mean, 0, 0, 0);
+
+            double total = compound == Compound.Hydrogen ? Hydrogen : Input.Amount(compound);
+            focused = input * (focused / total);
             double excess = Math.Min(mean, focused / (removal + Mixing));
-            return new Plume(mean - excess, excess, excess > 0 ? Coverage : 0, focused);
+            return new Plume(mean - excess, excess, excess > 0 ? area : 0, focused);
         }
     }
 
@@ -271,6 +319,18 @@ internal static class MarineChemistry
         {
             return new Water(water.Iron * fraction, water.Sulfide * fraction, water.Ammonia * fraction,
                 water.Phosphate * fraction);
+        }
+
+        public double Amount(Compound compound)
+        {
+            return compound switch
+            {
+                Compound.Iron => Iron,
+                Compound.Hydrogensulfide => Sulfide,
+                Compound.Ammonia => Ammonia,
+                Compound.Phosphates => Phosphate,
+                _ => throw new ArgumentOutOfRangeException(nameof(compound)),
+            };
         }
     }
 }

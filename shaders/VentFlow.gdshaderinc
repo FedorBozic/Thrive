@@ -1,5 +1,6 @@
 // Positions on the bed are in the same world units as the suspended particles.
 // Each field has one dominant chimney and smaller outlets along the same fracture.
+global uniform float ventChimneySpacing;
 const float PLUME_BASE = 5.0f;
 const int BLACK_SMOKER = 0;
 const int WHITE_SMOKER = 1;
@@ -17,7 +18,7 @@ VentSite nearestVent(vec2 position) {
     // Stagger adjacent rows, then jitter each site. The jitter is small enough
     // that only the two sites bracketing the point in each row can contribute.
     mat2 rotation = mat2(vec2(0.8f, -0.6f), vec2(0.6f, 0.8f));
-    vec2 grid = rotation * (position - vec2(17.0f, -10.0f)) / 95.0f - 0.19f;
+    vec2 grid = rotation * (position - vec2(17.0f, -10.0f)) / ventChimneySpacing - 0.19f;
     float best = 4.0f;
     VentSite site;
     for (int row = 0; row < 2; ++row) {
@@ -32,7 +33,7 @@ VentSite nearestVent(vec2 position) {
             float d = dot(delta, delta);
             if (d < best) {
                 best = d;
-                site.offset = transpose(rotation) * delta * 95.0f;
+                site.offset = transpose(rotation) * delta * ventChimneySpacing;
                 site.seed = random.z;
                 site.scale = 1.16f - 0.48f * random.y;
             }

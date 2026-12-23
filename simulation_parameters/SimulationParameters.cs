@@ -85,6 +85,8 @@ public partial class SimulationParameters : Node
     public NameGenerator NameGenerator { get; private set; } = null!;
     public PatchMapNameGenerator PatchMapNameGenerator { get; private set; } = null!;
 
+    internal MarineChemistryParameters MarineChemistry { get; private set; } = null!;
+
     public static CompoundDefinition GetCompound(Compound compoundId)
     {
 #if DEBUG
@@ -151,6 +153,8 @@ public partial class SimulationParameters : Node
                 deserializers);
         }
 
+        MarineChemistry = LoadDirectObject<MarineChemistryParameters>(
+            "res://simulation_parameters/microbe_stage/marine_chemistry.json");
         membranes = LoadRegistry<MembraneType>("res://simulation_parameters/microbe_stage/membranes.json");
         BacterialForms = UpgradeGraph<BacterialForm>.Load("bacterial_forms", Enum.GetValues<BacterialForm>(),
             ReadJSONFile("res://simulation_parameters/microbe_stage/bacterial_forms.json"));
@@ -255,6 +259,7 @@ public partial class SimulationParameters : Node
         CheckForInvalidValues();
         IsCheapestOrganelleConstantUpToDate(GetAllOrganelles());
         ResolveValueRelationships();
+        VentGeology.ConfigureChimneys(GetBiome("aavolcanic_vent"));
 
         // Apply translations here to ensure that initial translations are correct when the game starts.
         // This is done this way to allow StartupActions to run before SimulationParameters are loaded
@@ -853,6 +858,7 @@ public partial class SimulationParameters : Node
     {
         CheckRegistryType(membranes);
         CheckRegistryType(backgrounds);
+        MarineChemistry.Check();
         CheckRegistryType(biomes);
         CheckRegistryType(bioProcesses);
         CheckRegistryType(meteors);

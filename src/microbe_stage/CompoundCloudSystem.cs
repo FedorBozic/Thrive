@@ -12,7 +12,7 @@ using Systems;
 [RuntimeCost(17.5f)]
 public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveLoadedTracked, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     private int neededCloudsAtOnePosition;
 
@@ -485,7 +485,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         if (version >= 2)
             Organics.Read(reader);
         if (version >= 3)
-            Sulfide.Read(reader, version >= 4);
+            Sulfide.Read(reader, version);
     }
 
     internal void SetPatchLight(float maximumSunlight)

@@ -20,18 +20,8 @@ internal static class HydrogenCycle
         foreach (var patch in map.Patches.Values)
         {
             double variation = 0.75 + 0.5 * (patch.DynamicDataSeed & 65535) / 65535.0;
-            double input = patch.BiomeType switch
-            {
-                BiomeType.Vents => 0.12,
-                BiomeType.Tidepool when patch == spring => 0.006,
-                BiomeType.Tidepool => 0.00012,
-                BiomeType.Cave => 0.0015,
-                BiomeType.Seafloor => 0.0002,
-                BiomeType.Coastal or BiomeType.Estuary => 0.00004,
-                BiomeType.Epipelagic or BiomeType.IceShelf => 0.00001,
-                _ => 0.000002,
-            };
-
+            patch.CurrentSnapshot.HasSpring = patch == spring;
+            double input = MarineChemistry.Sources(patch).Hydrogen;
             patch.CurrentSnapshot.HydrogenInput =
                 input * variation * HydrothermalFlow.Activity(settings.GeologicalActivity);
             SetStock(patch, patch.CurrentSnapshot.HydrogenInput / Loss(patch));
@@ -52,13 +42,10 @@ internal static class HydrogenCycle
     {
         // Gas escape is faster at exposed surfaces. Oxidation provides a further sink.
         patch.Biome.TryGetCompound(Compound.Oxygen, CompoundAmountType.Biome, out var oxygen);
-        double escape = patch.BiomeType switch
-        {
-            BiomeType.Tidepool or BiomeType.Estuary or BiomeType.Epipelagic or BiomeType.Coastal => 0.08,
-            _ => 0.04,
-        };
-
-        return escape + 0.4 * Math.Clamp(oxygen.Ambient, 0, 1);
+        var chemistry = SimulationParameters.Instance.MarineChemistry;
+        double escape = MarineChemistry.Exposed(patch.BiomeType) ?
+            chemistry.SurfaceHydrogenEscapePerDay : chemistry.HydrogenEscapePerDay;
+        return escape + chemistry.HydrogenOxidationPerDay * Math.Clamp(oxygen.Ambient, 0, 1);
     }
 
     public static double Exchange(Patch a, Patch b)

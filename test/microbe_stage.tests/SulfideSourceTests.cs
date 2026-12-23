@@ -7,6 +7,7 @@ using Godot;
 using Saving.Serializers;
 using SharedBase.Archive;
 using Systems;
+using ThriveScriptsShared;
 using static GdUnit4.Assertions;
 
 [TestSuite]
@@ -71,6 +72,143 @@ public class SulfideSourceTests
             AssertThat(second.GetCompoundAmount(channel.Compound))
                 .IsEqual(Math.Min(channel.Background, channel.Renewal));
         }
+    }
+
+    [TestCase]
+    public void AbstractSourcesSupplyBackgroundWithoutEverPlacingOutlets()
+    {
+        var game = NewWorld();
+        var patch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        using var water = new Water();
+        water.Start(patch, game);
+        water.Tick(60);
+        AssertThat(water.Sources.Groups.Count).IsEqual(0);
+        var ammonia = water.Sources.Channels[2];
+        AssertThat(ammonia.Renewal).IsGreater(0.0f);
+        AssertThat(ammonia.Discharge).IsEqual(0.0f);
+        AssertThat(water.Sources.HydrogenAt(Vector3.Zero)!.Value).IsEqual((float)AutoEvo.HydrogenCycle.Stock(patch));
+    }
+
+    [TestCase]
+    public void AbstractVentKeepsItsBudgetAndOnlyTheSolidDepositsWeather()
+    {
+        var game = NewWorld();
+        var vent = game.Map.CurrentPatch!;
+        var source = vent.BiomeTemplate.Microbiomes.Single().Value;
+        var patch = Sample("aavolcanic_vent", BiomeType.Vents, new()
+        {
+            ["abstractVent"] = new()
+            {
+                AbstractOnly = true,
+                AtChimneys = true,
+                FixedInPlace = false,
+                SourcesPerScreen = source.SourcesPerScreen,
+                RenewalPerDay = source.RenewalPerDay,
+                FocusedFraction = source.FocusedFraction,
+                InputsPerDay = source.InputsPerDay,
+            },
+        });
+        MarineChemistry.SetStock(patch, Sulfide, 1);
+        var profile = MarineChemistry.Sources(patch);
+        AssertThat(profile.Input == MarineChemistry.Sources(vent).Input).IsTrue();
+        AssertThat(profile.Renewal).IsEqual(source.RenewalPerDay);
+        var plume = MarineChemistry.Distribute(game, patch).Sulfide;
+        AssertThat(plume.Background).IsEqualApprox(MarineChemistry.MicromolarPerUnit, 1e-6);
+        AssertThat(plume.Coverage).IsEqual(0.0);
+        AssertThat(plume.FocusedInput).IsEqual(0.0);
+        using var water = new Water();
+        water.Start(patch, game);
+        AssertThat(water.Sources.Groups.Count).IsEqual(0);
+        AssertThat(water.Total()).IsGreater(0.0);
+        using var loaded = new Water(water.Clouds);
+        loaded.Start(patch, game);
+        AssertThat(loaded.Total()).IsEqual(water.Total());
+        loaded.Tick(60);
+        double mineral = loaded.Sources.Nearby.Count * SulfideSources.MineralRunoff(patch, 1);
+        AssertThat(loaded.Total()).IsEqualApprox(mineral, 1.0);
+    }
+
+    [TestCase]
+    public void SourceValidationRejectsMissingPlacementAndInvalidInputs()
+    {
+        var physical = new Microbiome { InputsPerDay = new() { [Sulfide] = 0.5 } };
+        AssertThrown(() => physical.Check("default", "seep")).IsInstanceOf<InvalidRegistryDataException>();
+        var source = new Microbiome { AbstractOnly = true, InputsPerDay = new() { [Sulfide] = -1 } };
+        AssertThrown(() => source.Check("default", "background")).IsInstanceOf<InvalidRegistryDataException>();
+        source.InputsPerDay.Clear();
+        source.InputsPerDay.Add(Compound.Glucose, 1);
+        AssertThrown(() => source.Check("default", "background")).IsInstanceOf<InvalidRegistryDataException>();
+    }
+
+    [TestCase]
+    public void MobileOutletsFollowTheCurrentAndKeepTheirPositionAcrossReload()
+    {
+        var game = NewWorld();
+        var patch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Coastal);
+        using var water = new Water();
+        water.Start(patch, game);
+        var field = water.Sources.Groups.Single();
+        AssertThat(field.FixedInPlace).IsFalse();
+        var point = field.Active.Single(s => s.Tile == Vector2I.Zero).Outlet;
+        var flow = water.CurrentAt(game, point);
+        water.Tick(1);
+        var moved = field.Active.Single(s => s.Tile == Vector2I.Zero).Outlet;
+        AssertThat(moved).IsNotEqual(point);
+        AssertThat(moved).IsEqual(point + new Vector3(flow.X, 0, flow.Y));
+
+        using var loaded = new Water(water.Clouds);
+        loaded.Start(patch, game);
+        loaded.Tick(0, Vector3.Right * 240);
+        loaded.Tick(0);
+        var active = loaded.Sources.Groups.Single().Active;
+        AssertThat(active.Single(s => s.Tile == Vector2I.Zero).Outlet).IsEqual(moved);
+
+        // The same current moves the plume but leaves a fixed outlet in place.
+        ++game.PlayerSpecies.Generation;
+        var spring = game.Map.Patches.Values.Single(p => p.CurrentSnapshot.HasSpring);
+        water.Start(spring, game);
+        var fixedField = water.Sources.Groups.Single();
+        AssertThat(fixedField.FixedInPlace).IsTrue();
+        var fixedPoint = fixedField.Active.Single(s => s.Tile == Vector2I.Zero).Outlet;
+        water.Tick(1);
+        AssertThat(fixedField.Active.Single(s => s.Tile == Vector2I.Zero).Outlet).IsEqual(fixedPoint);
+    }
+
+    [TestCase]
+    public void MixedSourcesPartitionTheSameStockRegardlessOfOutletCount()
+    {
+        var game = NewWorld();
+        var patch = Sample("default", BiomeType.Epipelagic, new()
+        {
+            ["diffuse"] = new()
+            {
+                AbstractOnly = true, InputsPerDay = new() { [Sulfide] = 0.5 },
+            },
+            ["first"] = new()
+            {
+                SourcesPerScreen = 2, RenewalPerDay = 0.01, FocusedFraction = 1,
+                InputsPerDay = new() { [Sulfide] = 0.1 },
+            },
+            ["second"] = new()
+            {
+                SourcesPerScreen = 8, RenewalPerDay = 0.01, FocusedFraction = 0.5,
+                InputsPerDay = new() { [Sulfide] = 0.2 },
+            },
+        });
+        MarineChemistry.SetStock(patch, Sulfide, 1);
+        var plume = MarineChemistry.Distribute(game, patch).Sulfide;
+        AssertThat(MarineChemistry.Sources(patch).Input.Sulfide).IsEqualApprox(0.8, 1e-12);
+        AssertThat(plume.FocusedInput).IsEqualApprox(0.2, 1e-12);
+        using var water = new Water();
+        water.Start(patch, game);
+        var fields = water.Sources.Groups;
+        AssertThat(fields.Count).IsEqual(2);
+        AssertThat(fields[0].Spacing).IsEqual(2 * fields[1].Spacing);
+        AssertThat(fields[0].Doses[1].Discharge).IsEqual(4 * fields[1].Doses[1].Discharge);
+        double grid = fields[0].Doses[1].Excess * 2 + fields[1].Doses[1].Excess * 8;
+        var calibration = SimulationParameters.GetCompound(Sulfide).Physical;
+        AssertThat(calibration.ToAttomoles(grid * Constants.ABSORPTION_RATIO) / 1e6)
+            .IsEqualApprox(plume.Excess * 0.01, 1e-7);
     }
 
     [TestCase(0.0f)]
@@ -231,14 +369,14 @@ public class SulfideSourceTests
     {
         using var simulation = new MicrobeWorldSimulation();
         simulation.ResolveNodeReferences();
-        var patch = Sample("aavolcanic_vent", BiomeType.Vents);
+        var game = NewWorld();
+        var patch = game.Map.CurrentPatch!;
         patch.Biome.ModifyChunksDensitiesByCompound(Sulfide, 0);
         var terrain = simulation.MicrobeTerrainSystem;
         terrain.SetPatch(patch);
         terrain.PrepareVentWalls(simulation, Vector3.Zero);
         using var water = new Water();
         water.Walls = terrain.Walls;
-        var game = NewWorld();
         water.Start(patch, game);
         var sites = water.Sources.Nearby;
         var outlet = sites.Single(s => s.Tile == Vector2I.Zero).Outlet;
@@ -258,9 +396,24 @@ public class SulfideSourceTests
         AssertThat(water.Clouds.AmountAvailable(Sulfide, outlet, 1)).IsLess(core);
     }
 
-    private static Patch Sample(string name, BiomeType type)
+    private static Patch Sample(string name, BiomeType type, Dictionary<string, Microbiome>? sources = null)
     {
         var template = SimulationParameters.Instance.GetBiome(name);
+        if (sources != null)
+        {
+            template = new Biome
+            {
+                Name = template.Name,
+                Panorama = template.Panorama,
+                Icon = template.Icon,
+                Background = template.Background,
+                Conditions = (BiomeConditions)template.Conditions.Clone(),
+                MixingPerDay = template.MixingPerDay,
+                Microbiomes = sources,
+            };
+            template.Check(name);
+        }
+
         return new Patch(new LocalizedString("Test"), 1, template, type,
             new PatchSnapshot((BiomeConditions)template.Conditions.Clone(), template.Background), 101);
     }
@@ -307,6 +460,13 @@ public class SulfideSourceTests
         {
             Sources.SetPatch(Clouds, patch, game);
             Tick(0);
+        }
+
+        public Vector2 CurrentAt(GameWorld game, Vector3 position)
+        {
+            currents.SetWorld(game);
+            currents.BeforeUpdate(1);
+            return currents.VelocityAt(new Vector2(position.X, position.Z));
         }
 
         public void Tick(float delta, Vector3 position = default)

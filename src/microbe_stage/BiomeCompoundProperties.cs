@@ -11,12 +11,13 @@ public struct BiomeCompoundProperties : IEquatable<BiomeCompoundProperties>, IAr
     public const ushort SERIALIZATION_VERSION = 1;
 
     /// <summary>
-    ///   How much compound there is in each spawned cloud (<see cref="CompoundCloudSystem"/>) of this type
+    ///   Amount per spawned cloud. For dissolved solutes this is the scale used to store
+    ///   the patch stock as Amount × Density. Live doses come from <see cref="SulfideSources"/>.
     /// </summary>
     public float Amount;
 
     /// <summary>
-    ///   How often clouds of this compound spawn. Higher density means clouds of this type are more likely to spawn.
+    ///   How often clouds spawn, or the scaled stock for solutes managed by <see cref="MarineChemistry"/>.
     /// </summary>
     public float Density;
 

@@ -205,6 +205,9 @@ public class HydrogenCycleTests
             var copy = EvolutionLab.LoadWorld(file).Map.Patches[patch.ID];
             AssertThat(copy.CurrentSnapshot.Support == support).IsTrue();
             AssertThat(copy.CurrentSnapshot.HydrogenInput).IsEqual(patch.CurrentSnapshot.HydrogenInput);
+            AssertThat(copy.CurrentSnapshot.HasSpring).IsTrue();
+            copy.CurrentSnapshot.HydrogenInput = 0;
+            AssertThat(MarineChemistry.Sources(copy).Sites.Single().Key).IsEqual("spring");
             AssertThat(HydrogenCycle.Stock(copy)).IsEqual(HydrogenCycle.Stock(patch));
         }
         finally

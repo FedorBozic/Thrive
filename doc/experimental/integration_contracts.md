@@ -38,15 +38,19 @@ Never add free residents to satisfy an encounter target without a separate desig
 
 One µM in one µL is one pmol. A 40 µM non-vent sulfide inventory therefore represents 0.4 pmol per
 reference field at standard difficulty. [MarineChemistry](../../src/general/world_effects/MarineChemistry.cs)
-splits mean C into background B and patch-average excess E. For focused fraction p, input J,
-renewal Q, mixing m and losses L including outward exchange, use rates per representative day.
+splits each compound's mean C into background B and patch-average excess E. For each
+[active source](systems/play_area.md#configuring-dissolved-sources) use input J, focused fraction
+p and renewal Q. Mixing m and losses L including outward exchange apply to the whole sample.
+Rates are per representative day.
 
-- E = min(C, pJ / (m + L)). B = C − E. Imports join the background.
-- For positive E, coverage a = min(0.25, √(pQ) × (0.5 + m / (m + 0.1))).
-  The target inside is B + E / a. With zero E the whole sample has concentration B.
-- Use one stable site per chimney-spacing square for focused sources. The expected count per
-  reference field is `MicrobeSpawner.ReferenceArea / SulfideSources.Pitch²`. Each site gets its
-  square's excess. Site count never multiplies J. Realised coverage can differ near walls or in currents.
+- E = min(C, Σ(pJ) / (m + L)). B = C − E. Imports and abstract inputs join the background.
+- A physical source has nominal coverage √(pQ) × (0.5 + m / (m + 0.1)) at default settings.
+  Scale all footprints together if the total exceeds 0.25. For a compound with positive E,
+  sum the areas of its contributing sources to get a. The mean target inside is B + E / a.
+  Realised concentrations can differ between outlets, near walls and where currents mix plumes.
+- Divide E between sources in proportion to their pJ. Each site represents an area of
+  `MicrobeSpawner.ReferenceArea / SourcesPerScreen` and receives that area's share of its
+  source's excess. Neither the number of outlets nor their movement multiplies J.
 - Convert pmol to bag units through the compound's physical calibration. Divide only the grid
   portion by `ABSORPTION_RATIO` to undo the conversion on collection. Count B once, even inside
   a plume. Apply the existing squared cloud difficulty multiplier to the live dose.

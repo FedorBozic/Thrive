@@ -441,6 +441,13 @@ to 0.263 ms. Opening water time fell from 49.6 to 40.4 ms. The maximum number of
 fell from 19 to 6. The median peak sampled managed heap rose from 91.9 to 109.1 MiB.
 The comparison includes changing ecological workloads and is limited to two map seeds.
 
+**Moving the profiles to JSON.** Against the `2c48e41a3` chemistry, the same eight worlds
+matched in all 88 ecological snapshots and resource ledgers, excluding timings. The 3,015
+water accounting entries passed the withdrawal checks. See `checked1` and
+`microfinal1/equivalence.csv` in the same report directory. The lab uses patch means.
+Live tests check discharge placement,
+drift, reloads and [abstract sources](../systems/play_area.md#configuring-dissolved-sources).
+
 ## Food chain comparison
 
 Compare Stage 3 (`547932cac`) and the [realised food chain](../systems/auto_evo.md#food-chain)
