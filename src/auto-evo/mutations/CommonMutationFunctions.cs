@@ -154,6 +154,17 @@ public static class CommonMutationFunctions
         return true;
     }
 
+    // Discovery offers and AcquireSystem must place exactly the system that was tested. The
+    // caller decides whether the source is a world award, a local donor or starting equipment.
+    public static OrganelleTemplate? PrepareBacterialSystem(MicrobeSpecies cell, OrganelleDefinition system)
+    {
+        if (FindSystem(cell, system) >= 0)
+            return null;
+
+        var addition = new OrganelleTemplate(system, default, 0);
+        return BacterialSystemLayout.FindSpace(cell.Organelles, addition) ? addition : null;
+    }
+
     public static bool AddOrganelle(OrganelleDefinition organelle, Direction direction, MicrobeSpecies newSpecies,
         List<Hex> workMemory1, List<Hex> workMemory2, HashSet<Hex> workMemory3, Random random)
     {
@@ -178,11 +189,8 @@ public static class CommonMutationFunctions
         OrganelleTemplate? position;
         if (newSpecies.IsBacteria)
         {
-            if (FindSystem(newSpecies, organelle) >= 0)
-                return false;
-
-            position = new OrganelleTemplate(organelle, default, 0);
-            if (!BacterialSystemLayout.FindSpace(newSpecies.Organelles, position))
+            position = PrepareBacterialSystem(newSpecies, organelle);
+            if (position == null)
                 return false;
 
             if (ReferenceEquals(organelle, Nucleus))

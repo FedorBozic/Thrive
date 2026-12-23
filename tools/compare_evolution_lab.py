@@ -27,6 +27,8 @@ def observation(path, seed, generation):
                 profile.pop(key, None)
     sample.pop("ReservoirMs", None)
     sample.pop("HabitatMs", None)
+    sample.pop("MigrationMs", None)
+    sample.pop("DiscoveryMs", None)
     sample.pop("AllocationProfile", None)
     seconds = sample.pop("Seconds")
     heap = sample.pop("HeapBytes")

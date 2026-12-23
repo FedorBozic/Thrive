@@ -87,8 +87,7 @@ internal sealed class OrganelleDiscoverySelection
         candidates.Clear();
         foreach (var (cell, patches) in residents)
         {
-            if (CommonMutationFunctions.FindSystem(cell, definition) >= 0 ||
-                definition.IsIncompatibleWithMembrane(cell.MembraneType))
+            if (definition.IsIncompatibleWithMembrane(cell.MembraneType))
             {
                 continue;
             }
@@ -108,8 +107,8 @@ internal sealed class OrganelleDiscoverySelection
                 continue;
             }
 
-            var addition = new OrganelleTemplate(definition, default, 0);
-            if (BacterialSystemLayout.FindSpace(cell.Organelles, addition))
+            var addition = CommonMutationFunctions.PrepareBacterialSystem(cell, definition);
+            if (addition != null)
                 candidates.Add(new Candidate(cell, patches, addition));
         }
 
@@ -122,10 +121,7 @@ internal sealed class OrganelleDiscoverySelection
             return (candidates[0].Cell, candidates[0].Addition);
 
         // Compare equal minority cohorts against the same residents. These trials never withdraw resources.
-        var cache = new SimulationCache(world.WorldSettings);
-        var competition = new ResourceCompetition();
-        var trees = new Dictionary<Patch, Miche>();
-        bool strict = world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
+        var support = CreateTrial();
         double total = 0;
         foreach (var candidate in candidates)
         {
@@ -142,14 +138,8 @@ internal sealed class OrganelleDiscoverySelection
                 if (!candidate.Cell.PlayerSpecies && !definition.MeetsPatchRequirements(patch.Biome))
                     continue;
 
-                if (!trees.TryGetValue(patch, out var tree))
-                {
-                    tree = new GenerateMiche(patch, cache, global).GenerateMicheTree(global);
-                    trees.Add(patch, tree);
-                }
-
-                double before = competition.TrialCapacity(candidate.Cell, baseline, patch, tree, cache, strict);
-                double after = competition.TrialCapacity(candidate.Cell, variant, patch, tree, cache, strict);
+                double before = support(candidate.Cell, baseline, patch);
+                double after = support(candidate.Cell, variant, patch);
                 weight += Weight(before, after);
                 ++count;
             }
@@ -174,6 +164,30 @@ internal sealed class OrganelleDiscoverySelection
         // Bound the influence of near-zero support and retain a positive chance even for a costly innovation.
         double sum = before + after;
         return sum > 0 && double.IsFinite(sum) ? 1 + 0.9 * (after - before) / sum : 1;
+    }
+
+    private Func<MicrobeSpecies, MicrobeSpecies, Patch, double> CreateTrial()
+    {
+        // Earlier awards in this turn have already changed the winners. Never carry a budget
+        // or a cached process speed from one discovery draw into the next one.
+        if (!global.UseMichePopulation && CladeRules.For(world) is { } rules)
+            return new CladeTrials(world, global, rules, false).DiscoverySupport;
+
+        // Preserve the experimental control and mixed-stage worlds.
+        var cache = new SimulationCache(world.WorldSettings);
+        var competition = new ResourceCompetition();
+        var trees = new Dictionary<Patch, Miche>();
+        bool strict = world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
+        return (parent, design, patch) =>
+        {
+            if (!trees.TryGetValue(patch, out var tree))
+            {
+                tree = new GenerateMiche(patch, cache, global).GenerateMicheTree(global);
+                trees.Add(patch, tree);
+            }
+
+            return competition.TrialCapacity(parent, design, patch, tree, cache, strict);
+        };
     }
 
     private sealed record Candidate(MicrobeSpecies Cell, List<Patch> Patches, OrganelleTemplate Addition)

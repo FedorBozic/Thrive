@@ -300,6 +300,97 @@ membership 0.11 s. These measurements overlap the preceding phases. The next per
 question is how much work can be shared across related trials without changing exposure,
 reproductive fitness or donor use.
 
+## Migration and discovery comparison
+
+On `codex/clade-flux`, compare Stage 2 (`d19ddbe38`) with
+[clade migration and discovery](../systems/auto_evo.md#migration-and-discovery).
+Repeat the same eight worlds, two workers, combined treatment, clade flux, normal hydrogen,
+phototrophy and 10 × 50 Myr. Only the two epipelagic scenarios disable Heat. Under
+`reports/lab/clade-flux`, see `arrival-1/comparison.html`, `matched.csv` and `dispersal.csv`.
+Use seeds 101 and 102 per origin. Each matched generation zero and run seed was identical.
+All batches completed. The three repetitions of each version agreed on all 88 censuses
+and their ecological records, ignoring diagnostics and ordering independent transfers by
+clade, source and destination. Computing first-user water only on demand also reproduced
+the eager Stage 3 pilot (`arrival-pilot-1`, build `7e6946f3bf39`).
+
+**Generation ten.** Each pair gives Stage 2 → Stage 3. Exclude the player. Average wild
+density equally across all patches including empty ones. Count a patch with positive
+wild density as occupied. Count a clade as oxygenic if it received at least 30% of its
+realised energy from oxygenic photosynthesis in a supported patch before migration.
+
+| Scenario | Seed | Wild clades | World mean cells/µL | Starting patch cells/µL | Occupied patches | Oxygenic clades |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 101 | 12 → 34 | 13.66 → 31.94 | 414.57 → 384.40 | 3 → 22 | 0 → 0 |
+| Default | 102 | 24 → 31 | 7.02 → 19.89 | 41.80 → 622.74 | 12 → 28 | 5 → 2 |
+| PondOrigin | 101 | 35 → 35 | 158.06 → 187.91 | 428.40 → 587.67 | 19 → 21 | 19 → 12 |
+| PondOrigin | 102 | 14 → 9 | 45.64 → 61.83 | 757.08 → 1,055.27 | 17 → 13 | 5 → 5 |
+| SunlitOrigin | 101 | 20 → 21 | 178.31 → 126.53 | 0.06941 → 0.000164 | 14 → 20 | 17 → 10 |
+| SunlitOrigin | 102 | 22 → 21 | 7.01 → 10.75 | 0.39738 → 4.96615 | 16 → 23 | 4 → 4 |
+| SunlitForager | 101 | 47 → 58 | 129.67 → 194.64 | 0.00140 → 0.000377 | 20 → 31 | 11 → 15 |
+| SunlitForager | 102 | 38 → 37 | 9.59 → 3.67 | 5.24195 → 1.05752 | 22 → 26 | 2 → 2 |
+
+All eight wild communities survived. Summed richness rose from 212 to 246, while clades
+reaching 1% of their own world's summed wild density fell from 85 to 76 and oxygenic
+qualifiers from 63 to 50. Of 256 patches, 123 → 184 were occupied, 57 → 59 exceeded one
+wild cell/µL and 38 → 36 exceeded ten. Most of the extra occupancy was at low density.
+The median paired change was +0.5 clades and +14.53 cells/µL. Six world means increased.
+Two-seed medians were 10.34 → 25.91 in vents, 101.85 → 124.87 in ponds, 92.66 → 68.64
+in open water and 69.63 → 99.15 with a forager. Two seeds cannot establish a general effect.
+
+**Separating the changes.** With only discovery changed (`arrival-discovery-1`,
+`2bc0fc1dc396`), both ponds and all four epipelagic histories reproduced Stage 2.
+In generation three, vent 101 awarded the slime jet to clade 2 instead of 3 and vent 102
+awarded rusticyanin to 3 instead of 2. This control ended with 11 and 27 wild clades
+respectively. With both changes, the eight worlds made 1,390 → 1,535 migration attempts
+over ten generations and approved 755 → 792. Actual positive transfers were 745 → 792
+as a source can die before dispersal. Discovery awards including player offers went from
+119 to 122, contested draws from 81 to 85 and player offers stayed at 16.
+
+**Epipelagic starts.** The first changed set of accepted migrations came in generations
+3, 4, 2 and 3 in table order. In unseeded 101, clade 2 offered a delivered 0.07591 cells/µL
+from patch 10 to 23. Estimated support fell from 0.25089 to 0.03285 and the arrival failed.
+Both unseeded daughters had already established at generation two as before. The first
+oxygenic qualifications stayed at generations 7, 8, 5 and 8. Despite fewer transfers
+(485 → 452), occupied patches rose from 72 to 100, including 34 → 35 above one wild
+cell/µL. Three starting patches lost density. The exception was unseeded 102, up 12.5-fold
+with 99.1% of local wild energy from oxygenic photosynthesis. All four unedited epipelagic
+players still died at generation two. Pond 101 lost its player one generation earlier
+(8 instead of 9). The remaining three players survived.
+
+**Accounting.** All generations converged in 1–19 passes, previously 1–9, with zero
+errors across the eight accounting categories. Reconstructing local roles from awards
+matched all 1,899 → 2,011 records, including 217 → 251 founders. Energy limited
+1,308 → 1,409 records, ammonia 159 → 182 and phosphate 388 → 395. The remaining 44 → 25
+lacked support. Resident visits increased from 1,682 to 1,760, mutation attempts from
+17,504 to 20,832 and shortlisted designs from 6,091 to 7,589.
+
+**Timing.** Sum the 80 Auto-Evo steps across concurrent workers, excluding startup.
+Take the median of three totals per build, reversing scenario order on the second run.
+The clean Stage 2 build (`arrival-control-1` through `-3`, `e958d5d3b13b`) took
+6.420, 6.409 and 8.348 s. Adding phase timers and winner logging to Stage 2
+(`arrival-timed-1` through `-3`, `28f3c0dccc6b`) gave 8.431, 7.413 and 8.622 s.
+Stage 3 (`arrival-1` through `-3`, `e56141ebe895`) took 7.014, 7.111 and 6.991 s.
+Its median was 9.2% above clean Stage 2 and 16.8% below instrumented Stage 2. Run
+variation and changed populations preclude a firm conclusion about overall speed.
+
+| Instrumented medians | Stage 2 | Stage 3 |
+| --- | ---: | ---: |
+| Migration inside Auto-Evo | 0.549 s | 0.370 s |
+| Habitat | 4.608 s | 3.996 s |
+| Mutation search | 2.069 s | 1.768 s |
+| Auto-Evo | 8.431 s | 7.014 s |
+| Discovery at application | 0.595 s | 0.393 s |
+| Auto-Evo plus discovery | 9.047 s | 7.407 s |
+| Peak reported managed heap | 93.5 MiB | 93.6 MiB |
+
+Sum [discovery time](../../evolution_lab.md#migration-and-discovery-profiling) with Auto-Evo
+within each repetition before taking the median. Across per-world instrumented medians,
+six were faster, both vent worlds were slower and the median paired change was −0.176 s.
+For the four epipelagic worlds combined, Auto-Evo took 3.874 s clean, 5.146 s with
+instrumentation and 3.900 s in Stage 3. Both trial phases took about a third less time
+in the instrumented comparison. These headless runs do not measure interactive latency
+when migration steps share the serial trial workspace.
+
 ## Sunlit establishment
 
 | At 500 Myr, 48 open-water starts | U3 | Smaller founders | Allow partial support |

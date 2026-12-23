@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Xoshiro.PRNG32;
 
 /// <summary>
@@ -9,9 +10,8 @@ using Xoshiro.PRNG32;
 /// </summary>
 /// <remarks>
 ///   <para>
-///     This doesn't change the miche trees as this only scores the readonly miche trees.
-///     That's why this can run concurrently with <see cref="ModifyExistingSpecies"/>. This also means that
-///     migrations are determined based on the miche trees before mutations were added to them.
+///     All offers use pre-mutation residents. Clade steps reuse a serial trial workspace. The legacy
+///     comparison only scores readonly trees and can run concurrently with <see cref="ModifyExistingSpecies"/>.
 ///   </para>
 /// </remarks>
 public class MigrateSpecies : IRunStep
@@ -21,7 +21,7 @@ public class MigrateSpecies : IRunStep
     private readonly WorldGenerationSettings worldSettings;
     private readonly SimulationCache cache;
     private readonly Random random;
-    private readonly ResourceCompetition competition = new();
+    private ResourceCompetition? competition;
 
     public MigrateSpecies(Species species, PatchMap map, WorldGenerationSettings worldSettings, SimulationCache cache,
         long seed)
@@ -36,15 +36,21 @@ public class MigrateSpecies : IRunStep
 
     public int TotalSteps => 1;
 
-    public bool CanRunConcurrently => true;
+    public bool CanRunConcurrently => Trials == null;
+
+    internal CladeTrials? Trials { get; init; }
 
     internal bool FractionalMigration { get; init; } = true;
+
+    private ResourceCompetition LegacyCompetition => competition ??= new ResourceCompetition();
 
     public bool RunStep(RunResults results)
     {
         // Player has a separate GUI to control their migrations purposefully so auto-evo doesn't do it automatically
         if (species.PlayerSpecies)
             return true;
+
+        long start = results.Accounting == null ? 0 : Stopwatch.GetTimestamp();
 
         // To limit species migrations to the actual limit, we need to pick random patches to try to migrate from
         // to ensure all patches have a chance to eventually send some population
@@ -120,6 +126,13 @@ public class MigrateSpecies : IRunStep
             GenerateMigrations(results, shuffledNeighbours, usedTargets, patch, population, ref attemptsLeft);
         }
 
+        if (results.Accounting is { } accounting)
+        {
+            double elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            lock (accounting.DispersalTrials)
+                accounting.MigrationMs += elapsed;
+        }
+
         return true;
     }
 
@@ -134,21 +147,21 @@ public class MigrateSpecies : IRunStep
 
             --attemptsLeft;
 
-            // We get a readonly copy of the miche tree to avoid hitting into a problem where a species mutation
-            // generation was just processing the patch and ended up modifying it
-            var targetMiche = results.GetReadOnlyMicheForPatch(target);
-
+            // Only the comparison and later stages need the pre-mutation copy of the tree.
+            var trials = Trials;
+            var tree = trials == null ? results.GetReadOnlyMicheForPatch(target) : null;
             bool strict = worldSettings.AutoEvoConfiguration.StrictNicheCompetition;
             double delivery = species is MicrobeSpecies ? HabitatWater.Delivery(patch.BiomeType, target.BiomeType) : 1;
             double departure = 0;
             double moveAmount;
             double supported;
             double accepted;
-            if (FractionalMigration && species is MicrobeSpecies)
+            if (species is MicrobeSpecies microbe && (trials != null || FractionalMigration))
             {
                 departure = population * SpeciesMigration.DispersalFraction;
                 double arrival = departure * delivery;
-                supported = competition.ArrivalSupport(species, arrival, target, targetMiche, cache, strict);
+                supported = trials != null ? trials.ArrivalSupport(microbe, target, arrival) :
+                    LegacyCompetition.ArrivalSupport(species, arrival, target, tree!, cache, strict);
                 moveAmount = departure;
                 accepted = arrival > PopulationDynamics.Resolution && supported >= arrival ? departure : 0;
             }
@@ -157,12 +170,19 @@ public class MigrateSpecies : IRunStep
                 // Variable dispersal control. Test the delivered concentration, then charge the source.
                 moveAmount = population * random.Next(Constants.AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION,
                     Constants.AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION);
-                accepted = competition.SizeMigration(species, moveAmount * delivery, target, targetMiche, cache,
+                accepted = LegacyCompetition.SizeMigration(species, moveAmount * delivery, target, tree!, cache,
                     strict, out supported) / delivery;
             }
 
             if (results.Accounting is { } accounting)
             {
+                float? metabolic = trials?.MetabolicScore(species, target);
+                if (tree != null && tree.Children.Count > 0 &&
+                    tree.Children[0].Pressure is MetabolicStabilityPressure stability)
+                {
+                    metabolic = cache.GetPressureScore(stability, target, species);
+                }
+
                 lock (accounting.DispersalTrials)
                 {
                     accounting.DispersalTrials.Add(new
@@ -178,9 +198,7 @@ public class MigrateSpecies : IRunStep
                         Tolerance = species is MicrobeSpecies cell ?
                             MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(cell, target.Biome) :
                             (double?)null,
-                        Metabolic = targetMiche.Children.Count > 0 &&
-                            targetMiche.Children[0].Pressure is MetabolicStabilityPressure stability ?
-                            cache.GetPressureScore(stability, target, species) : (float?)null,
+                        Metabolic = metabolic,
                         Viable = accepted > 0,
                     });
                 }

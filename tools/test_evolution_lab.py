@@ -1417,7 +1417,7 @@ class ComparisonTests(unittest.TestCase):
         folder = self.roots[1] / "world-0001"
         with gzip.open(folder / "000001.json.gz") as stream:
             row = json.load(stream)
-        row.update(HabitatMs=5, AllocationProfile=dict(FoodMs=2, SplitTrials=8))
+        row.update(HabitatMs=5, MigrationMs=2, DiscoveryMs=1, AllocationProfile=dict(FoodMs=2, SplitTrials=8))
         self.write_sample(folder, row)
         self.assertEqual(list(compare(*self.roots, first=1))[0]["changed"], "")
         row["HabitatIterations"] = 99

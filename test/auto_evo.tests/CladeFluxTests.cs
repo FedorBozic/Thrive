@@ -106,6 +106,89 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void IndependentMigrationTrialsShareOpeningResourcesWithoutSpendingThem()
+    {
+        var world = Vent();
+        var vent = world.Map.CurrentPatch!;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var migrant = world.NewMicrobeSpecies("Test", "arrival");
+        migrant.ApplyMutation(player);
+        migrant.OnEdited();
+        var trials = new CladeTrials(world, world.AutoEvoGlobalCache, CladeRules.For(world)!, true);
+        double stock = HydrogenCycle.Stock(vent);
+        double opening = vent.GetSpeciesDensity(player);
+        double shared = trials.ArrivalSupport(migrant, vent, 0.01);
+        AssertThat(shared).IsGreater(0.01);
+        AssertThat(trials.ArrivalSupport(player, vent, 1)).IsEqual(0.0);
+        AssertThat(trials.ArrivalSupport(migrant, vent, double.NaN)).IsEqual(0.0);
+        AssertThat(trials.ArrivalSupport(migrant, vent, PopulationDynamics.Resolution)).IsEqual(0.0);
+        AssertThat(trials.ArrivalSupport(migrant, vent, 0.01)).IsEqual(shared);
+        AssertThat(vent.GetSpeciesDensity(player)).IsEqual(opening);
+        AssertThat(vent.SpeciesInPatch.ContainsKey(migrant)).IsFalse();
+        AssertThat(HydrogenCycle.Stock(vent)).IsEqual(stock);
+
+        // The first user in an empty destination still gets a provisional water budget.
+        vent.RemoveSpecies(player);
+        var alone = new CladeTrials(world, world.AutoEvoGlobalCache, CladeRules.For(world)!, true);
+        AssertThat(alone.ArrivalSupport(migrant, vent, 0.01)).IsGreater(shared);
+        MarineChemistry.SetStock(vent, Compound.Phosphates, 0);
+        var depleted = new CladeTrials(world, world.AutoEvoGlobalCache, CladeRules.For(world)!, true);
+        AssertThat(depleted.ArrivalSupport(migrant, vent, 0.01)).IsEqual(0.0);
+        AssertThat(vent.SpeciesInPatch).IsEmpty();
+    }
+
+    [TestCase]
+    public void MigrationStepDoesNotRequireAnyMicheTrees()
+    {
+        var world = Vent();
+        var source = world.Map.CurrentPatch!;
+        var wild = world.NewMicrobeSpecies("Test", "migrant");
+        wild.ApplyMutation(world.PlayerSpecies);
+        wild.OnEdited();
+        source.AddSpecies(wild, 1);
+        var trials = new CladeTrials(world, world.AutoEvoGlobalCache, CladeRules.For(world)!, true);
+        var results = new RunResults { Accounting = new PopulationAccounting() };
+        var move = new MigrateSpecies(wild, world.Map, world.WorldSettings, trials.Cache, 17) { Trials = trials };
+        AssertThat(move.CanRunConcurrently).IsFalse();
+        AssertThat(move.RunStep(results)).IsTrue();
+        AssertThat(results.Accounting.DispersalTrials.Count).IsGreater(0);
+        AssertThat(results.InspectPatchMicheData()).IsEmpty();
+        AssertThat(source.GetSpeciesDensity(wild)).IsEqual(1.0);
+    }
+
+    [TestCase]
+    public void DiscoveryComparesEqualMinoritiesAndRestoresTheParent()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var baseline = player.Clone(true);
+        baseline.OnAttemptedInAutoEvo(true, false);
+        var trials = new CladeTrials(world, world.AutoEvoGlobalCache, CladeRules.For(world)!, false);
+        double stock = HydrogenCycle.Stock(patch);
+        double opening = patch.GetSpeciesDensity(player);
+        double before = trials.DiscoverySupport(player, baseline, patch);
+        AssertThat(before).IsGreater(0.0);
+        var variant = baseline.Clone(true);
+        var system = SimulationParameters.Instance.GetOrganelleType("hydrogenase");
+        var addition = CommonMutationFunctions.PrepareBacterialSystem(variant, system);
+        AssertThat(addition).IsNotNull();
+        variant.Organelles.Add(addition!);
+        variant.OnAttemptedInAutoEvo(true, false);
+        double after = trials.DiscoverySupport(player, variant, patch);
+        AssertThat(double.IsFinite(after)).IsTrue();
+        AssertThat(trials.DiscoverySupport(player, baseline, patch)).IsEqual(before);
+        AssertThat(patch.GetSpeciesDensity(player)).IsEqual(opening);
+        AssertThat(HydrogenCycle.Stock(patch)).IsEqual(stock);
+        AssertThat(CommonMutationFunctions.FindSystem(player, system)).IsEqual(-1);
+
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 0);
+        var depleted = new CladeTrials(world, world.AutoEvoGlobalCache, CladeRules.For(world)!, false);
+        AssertThat(depleted.DiscoverySupport(player, variant, patch)).IsEqual(0.0);
+        AssertThat(depleted.DiscoverySupport(player, baseline, patch)).IsEqual(0.0);
+    }
+
+    [TestCase]
     public void AncestralHydrogenBudgetPaysUpkeepAndTurnoverOnce()
     {
         var world = Vent();

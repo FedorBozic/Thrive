@@ -38,6 +38,8 @@ internal static class EvolutionTelemetry
             }),
             ReservoirMs = results?.ResourceUse.ReservoirMilliseconds ?? 0,
             HabitatMs = results?.ResourceUse.HabitatMilliseconds ?? 0,
+            MigrationMs = results?.Accounting?.MigrationMs ?? 0,
+            DiscoveryMs = results?.Accounting?.DiscoveryMs ?? 0,
             AllocationProfile = results?.Accounting?.Allocation,
             HabitatIterations = results?.ResourceUse.HabitatIterations ?? 0,
             Settling = results == null ? null : new
@@ -92,6 +94,7 @@ internal static class EvolutionTelemetry
                 results.Accounting.MutationProfiles,
                 results.Accounting.ColonyTrials,
                 results.Accounting.DispersalTrials,
+                results.Accounting.DiscoveryAwards,
                 results.Accounting.PhototrophyTrials,
                 results.Accounting.PhotosystemTrials,
                 results.Accounting.Budgets,

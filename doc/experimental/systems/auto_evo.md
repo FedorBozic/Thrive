@@ -52,8 +52,9 @@ The remaining sections describe the earlier experiments and comparison path.
 source types directly from the opening patch and the current run's treatment switches. Resident
 budgets, proposed designs, editor replacements and the isolated patch survey use this list.
 The survey evaluates the other patches for water exchange even when reporting only one patch.
-Clade allocation works with no miche tree. A normal turn still builds trees for migration
-and display. Discovery trials and the legacy comparison also retain their own trees.
+Clade allocation, migration and discovery work without a miche tree. Normal turns still
+build trees for the food chain display and historical lab diagnostics. The comparison
+path and later stages retain their miche logic.
 
 - Keep glucose, dissolved and particulate organics, iron and sulfur minerals, dissolved donors,
   radiation, light and thermal energy distinct. Respiratory iron needs oxygen. The molecular
@@ -68,6 +69,30 @@ and display. Discovery trials and the legacy comparison also retain their own tr
   freeze exposure after other food awards so catches cannot fund further catches.
 - Preserve source numbering and the historical `HoldsNiche` flag for lab comparisons. The latter
   records opening tree occupants when a tree exists. Use `CladeFlux.Niches` for ecological roles.
+
+## Migration and discovery
+
+[CladeTrials](../../../src/auto-evo/simulation/CladeTrials.cs) tests one candidate at a
+time against a private census. Use the local process, tolerance, fitness and food rules
+above. Limit support by both nutrient shares. Include all patches in water exchange and
+calculate provisional first-user flux on demand, even in an empty destination. This
+estimates local support before the final coupled water solve. Each trial restores the
+opening densities and leaves awards and stocks untouched. Neither trial requires a
+niche vacancy or a divergence score.
+
+- Wild [migration](../../../src/auto-evo/steps/MigrateSpecies.cs) steps share a serial
+  workspace for the pre-mutation census. Screen the delivered fraction of a 10% offer.
+  It must exceed 1e-12 cells/µL and the destination must support the full arrival.
+  A migrant may hunt a sole resident. Other hypothetical arrivals supply no prey and
+  reserve no resources. Charge the surviving donor only when applying an accepted move.
+- [Discovery](../../auto_evo.md#world-discoveries) uses the settled census after migration.
+  For each contested draw, rebuild the trial context so earlier awards are visible.
+  Take the smaller of one cell/µL and a quarter of local density from the parent in each
+  eligible patch. Compare the same cohort with and without the system, then average
+  the existing relative support weights across patches. A sole eligible clade wins
+  without trials. Discovery clocks, player offers and reservations are unchanged.
+
+See the [eight-world comparison](../experiments/established_findings.md#migration-and-discovery-comparison).
 
 ## Mutation search
 

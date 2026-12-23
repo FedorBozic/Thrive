@@ -10,9 +10,9 @@ using System.Linq;
 ///   abundance or the number of enzymes that use the pool. Only realised support is withdrawn.
 /// </summary>
 internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRules rules, AutoEvoGlobalCache global,
-    PopulationAccounting.AllocationProfile? profile = null)
+    PopulationAccounting.AllocationProfile? profile = null, bool migration = false)
 {
-    public readonly PatchResources Resources = new(patch, cache, global);
+    public readonly PatchResources Resources = new(patch, cache, global, migration);
     public readonly List<CladeBudget> Cells = new();
     public readonly Dictionary<Compound, double> Supply = new();
 
@@ -45,6 +45,21 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         Cells.Add(budget);
     }
 
+    // A migrant brings its own cohort. A discovery tests a minority of an existing lineage.
+    // Only opening residents are prey. Neither trial needs a niche vacancy or structural change.
+    public double TrialCapacity(MicrobeSpecies design, double density, CladeBudget? donor)
+    {
+        if (density <= 0)
+            return 0;
+
+        var candidate = Evaluate(design, design);
+        if (candidate.Fitness <= 0)
+            return 0;
+
+        Preview(candidate, density, donor, false);
+        return candidate.Capacity;
+    }
+
     // Test the same minority that a split would introduce. Leave the resident memberships
     // at their original values so a candidate cannot create its own vacancy by displacing a rival.
     public bool TrialSplit(CladeBudget parent, CladeBudget child)
@@ -52,13 +67,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         if (child.Fitness <= 0 || parent.Opening <= PopulationDynamics.Resolution * 4)
             return false;
 
-        double opening = parent.Opening;
-        child.Opening = PopulationDynamics.MinorityDensity(opening);
-        parent.Opening -= child.Opening;
-        Cells.Add(child);
-        AllocateResources(child);
-        Cells.RemoveAt(Cells.Count - 1);
-        parent.Opening = opening;
+        Preview(child, PopulationDynamics.MinorityDensity(parent.Opening), parent, true);
         return child.Niches.Count > 0 && rules.CanSplit(parent, child);
     }
 
@@ -276,7 +285,27 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         }
     }
 
-    private void AllocateResources(CladeBudget? candidate = null)
+    private void Preview(CladeBudget candidate, double density, CladeBudget? donor, bool measureNiches)
+    {
+        double opening = donor?.Opening ?? 0;
+        candidate.Opening = density;
+        if (donor != null)
+            donor.Opening -= density;
+
+        Cells.Add(candidate);
+        try
+        {
+            AllocateResources(candidate, measureNiches);
+        }
+        finally
+        {
+            Cells.RemoveAt(Cells.Count - 1);
+            if (donor != null)
+                donor.Opening = opening;
+        }
+    }
+
+    private void AllocateResources(CladeBudget? candidate = null, bool measureNiches = true)
     {
         long start = profile == null ? 0 : Stopwatch.GetTimestamp();
         awards.Clear();
@@ -308,6 +337,9 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             profile.FoodMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             start = Stopwatch.GetTimestamp();
         }
+
+        if (!measureNiches)
+            return;
 
         // Use the same realised energy as Publish, including glucose and unclassified sources.
         foreach (var award in awards)

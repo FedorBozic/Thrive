@@ -179,6 +179,15 @@ public sealed class OrganelleDiscoveries
             }
 
             var winner = selection.Choose(definition, random);
+            results?.Accounting?.DiscoveryAwards.Add(new
+            {
+                System = definition.InternalName,
+                winner.Cell.ID,
+                Eligible = selection.Count,
+                Reserved = reserved,
+                Offer = winner.Cell.PlayerSpecies,
+            });
+
             var name = new LocalizedString(definition.UntranslatedName);
             if (winner.Cell.PlayerSpecies)
             {

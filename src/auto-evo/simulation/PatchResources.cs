@@ -16,7 +16,7 @@ internal sealed class PatchResources
     private readonly Patch patch;
     private readonly List<SelectionPressure> importedFood = new();
 
-    public PatchResources(Patch patch, SimulationCache cache, AutoEvoGlobalCache global)
+    public PatchResources(Patch patch, SimulationCache cache, AutoEvoGlobalCache global, bool migration = false)
     {
         this.patch = patch;
         this.global = global;
@@ -81,7 +81,8 @@ internal sealed class PatchResources
                 Add(new EndosymbiosisPressure(symbiosis.Species, target, 1.0f));
         }
 
-        if (targets.Count > 1)
+        // A proposed migrant can hunt a sole resident. Never count another proposed arrival as food.
+        if (targets.Count > 1 || migration)
         {
             foreach (var target in targets)
                 Add(new PredationEffectivenessPressure(target));

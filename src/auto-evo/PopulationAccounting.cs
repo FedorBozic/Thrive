@@ -16,6 +16,9 @@ internal sealed class PopulationAccounting
     public List<MutationProfile> MutationProfiles { get; } = new();
 
     public AllocationProfile? Allocation { get; set; }
+    public double MigrationMs { get; set; }
+    public double DiscoveryMs { get; set; }
+    public List<object> DiscoveryAwards { get; } = new();
 
     // Historical HoldsNiche flag for comparing lab runs. These occupants have no allocation rights.
     public Dictionary<Patch, HashSet<Species>> OpeningOccupants { get; } = new();

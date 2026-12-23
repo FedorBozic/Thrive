@@ -14,8 +14,9 @@ creature.
 Microbe worlds use [clade flux](experimental/systems/auto_evo.md#clade-flux) by default.
 [JSON mutation strategies](experimental/systems/auto_evo.md#mutation-search) generate proposals from
 opening diets and local opportunities. [Patch resources](experimental/systems/auto_evo.md#patch-resources)
-supply both mutation search and population allocation directly. Migration, discovery trials and
-the food chain display still use the miche tree.
+supply mutation search, population allocation and
+[migration and discovery trials](experimental/systems/auto_evo.md#migration-and-discovery)
+directly. The food chain display still uses the miche tree.
 The [ecological niches](experimental/systems/auto_evo.md#ecological-niches) used for clade
 formation measure each diet after competition. A clade can count fully towards several local
 targets while drawing a single share of each resource.
@@ -153,8 +154,9 @@ patch and a system enabled by `AutoEvoCanPlace` or `AutoEvoCanDevelop`. Wild eli
 the same [patch requirements](experimental/systems/metabolism.md#patch-requirements) as the editor.
 Only the player checks statistics and cell measurements, in the current patch.
 
-On success, compare a minority cohort with and without the new system against the same
-residents using `ResourceCompetition.TrialCapacity`. The weight for a patch is
+When several clades qualify on a successful draw, compare a minority cohort with and without
+the new system against the same residents. Clade flux uses `CladeTrials.DiscoverySupport`.
+The miche comparison uses `ResourceCompetition.TrialCapacity`. The weight for a patch is
 `1 + 0.9 * (after - before) / (after + before)`, or 1 if both capacities are zero.
 Average over qualifying patches, then sample in proportion to these weights. This keeps
 a positive chance even at a disadvantage and limits the influence of tiny denominators.
@@ -737,8 +739,9 @@ An editor prediction without world advancement still uses a single census.
 ##### Concentration transfers
 
 Wild microbes offer 10% of local density. The destination tests the delivered concentration against its
-pre-mutation residents. Require an arrival above 10⁻¹² cells/µL and enough
-energy to sustain it. On application the donor pays the smaller of the
+pre-mutation residents. Require an arrival above 10⁻¹² cells/µL. In clade flux the migrant
+must meet local tolerance and ATP requirements and have enough energy, ammonia and phosphate
+after competition to sustain the delivered density. On application the donor pays the smaller of the
 screened offer and 10% of its surviving concentration. An extinct source
 cannot send anything. The source loses the actual departure, including
 any fraction that disperses beyond the receiving habitat. Transfers in

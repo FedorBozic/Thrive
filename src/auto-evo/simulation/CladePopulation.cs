@@ -133,6 +133,14 @@ internal static class CladePopulation
             profile.PublishMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     }
 
+    private static void SupplyWater(HabitatWater water, Patch[] patches, CladeCommunity[] sites, bool trial,
+        PopulationAccounting.AllocationProfile? profile)
+    {
+        var supply = new WaterSupply(water, patches, sites, profile);
+        for (int i = 0; i < sites.Length; ++i)
+            supply.Apply(sites[i], i, trial && sites[i].Cells.Count > 0);
+    }
+
     private static int Solve(HabitatWater water, Patch[] patches, CladeCommunity[] ordered,
         PopulationAccounting.AllocationProfile? profile)
     {
@@ -168,33 +176,6 @@ internal static class CladePopulation
         }
 
         return pass;
-    }
-
-    private static void SupplyWater(HabitatWater water, Patch[] patches, CladeCommunity[] sites, bool trial,
-        PopulationAccounting.AllocationProfile? profile)
-    {
-        foreach (var compound in Water)
-        {
-            var occupied = sites.Select(site => site.Cells.Any(c => c.Uses(compound))).ToArray();
-            var flux = water.DailyFlux(compound, patches, occupied);
-            if (profile != null)
-                ++profile.DailyFluxCalls;
-            for (int i = 0; i < patches.Length; ++i)
-            {
-                // A new route may be the first local user. Test its supply without letting other
-                // hypothetical entrants compete for the same water. Only the final solve is charged.
-                if (trial && !occupied[i] && sites[i].Cells.Count > 0)
-                {
-                    occupied[i] = true;
-                    flux[i] = water.DailyFlux(compound, patches, occupied)[i];
-                    occupied[i] = false;
-                    if (profile != null)
-                        ++profile.DailyFluxCalls;
-                }
-
-                sites[i].Supply[compound] = flux[i];
-            }
-        }
     }
 
     // A local improvement becomes the representative everywhere. Compare density-weighted rates
@@ -266,5 +247,51 @@ internal static class CladePopulation
         }
 
         return replacements;
+    }
+
+    /// <summary>
+    ///   Shared exposure for one census. Calculate first-user flux only for patches that actually
+    ///   receive a trial. The final population solve uses the simultaneous budgets unchanged.
+    /// </summary>
+    internal sealed class WaterSupply
+    {
+        private readonly List<(Compound Compound, bool[] Occupied, double[] Flux)> budgets = new();
+        private readonly HabitatWater water;
+        private readonly Patch[] patches;
+        private readonly PopulationAccounting.AllocationProfile? profile;
+
+        public WaterSupply(HabitatWater water, Patch[] patches, CladeCommunity[] sites,
+            PopulationAccounting.AllocationProfile? profile)
+        {
+            this.water = water;
+            this.patches = patches;
+            this.profile = profile;
+            foreach (var compound in Water)
+            {
+                var occupied = sites.Select(site => site.Cells.Any(c => c.Uses(compound))).ToArray();
+                budgets.Add((compound, occupied, water.DailyFlux(compound, patches, occupied)));
+                if (profile != null)
+                    ++profile.DailyFluxCalls;
+            }
+        }
+
+        public void Apply(CladeCommunity site, int index, bool trial)
+        {
+            foreach (var (compound, occupied, flux) in budgets)
+            {
+                double available = flux[index];
+                if (trial && !occupied[index])
+                {
+                    // Only this hypothetical first user competes with the real opening community.
+                    occupied[index] = true;
+                    available = water.DailyFlux(compound, patches, occupied)[index];
+                    occupied[index] = false;
+                    if (profile != null)
+                        ++profile.DailyFluxCalls;
+                }
+
+                site.Supply[compound] = available;
+            }
+        }
     }
 }

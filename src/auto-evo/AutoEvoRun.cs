@@ -339,7 +339,11 @@ public class AutoEvoRun
         results.ApplyResults(Parameters.World, false);
 
         // Only the committed, settled census participates. Prediction and per-patch searches never make draws.
+        long start = results.Accounting == null ? 0 : Stopwatch.GetTimestamp();
         Parameters.World.UnlockProgress.Discoveries.Advance(Parameters.World, GlobalCache, results);
+        if (results.Accounting is { } accounting)
+            accounting.DiscoveryMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+
         UpdateMap(playerCantGoExtinct);
     }
 
@@ -477,9 +481,8 @@ public class AutoEvoRun
             }
         }
 
-        // Start with concurrent steps. No two steps may modify the same miche tree at the same time. Each
-        // ModifyExistingSpecies step changes the miche tree of its own patch, and MigrateSpecies only uses the
-        // readonly miche trees, so these can all run at the same time. See IRunStep remarks for more info.
+        // In the legacy comparison each ModifyExistingSpecies step changes only its own patch's tree.
+        // Migration reads the original copies, so these steps can all run concurrently (see IRunStep).
 
         if (rules == null)
         {
@@ -495,15 +498,19 @@ public class AutoEvoRun
             }
         }
 
+        // Clade migration shares a single pre-mutation census and serial trial workspace.
+        var trials = rules == null ? null : new CladeTrials(Parameters.World, GlobalCache, rules, true);
         foreach (var species in allSpecies)
         {
             if (species is not MicrobeSpecies and not MulticellularSpecies)
                 continue;
 
-            steps.Enqueue(new MigrateSpecies(species, map, worldSettings, new SimulationCache(worldSettings),
+            steps.Enqueue(new MigrateSpecies(species, map, worldSettings,
+                trials?.Cache ?? new SimulationCache(worldSettings),
                 WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoMigrateSpecies, species.ID))
             {
                 FractionalMigration = GlobalCache.FractionalMigration,
+                Trials = trials,
             });
         }
 

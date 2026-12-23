@@ -1625,6 +1625,20 @@ patch test and win any leaf. Additional mutations and repeated proposals
 mean the four counts describe different stages of the search. A leaf winner
 must still pass admission and population competition.
 
+### Migration and discovery profiling
+
+`MigrationMs` sums time spent in wild migration steps inside `Seconds`. `DiscoveryMs`
+times the world discovery update when results are applied, including draws, trials and
+awards. It falls outside `Seconds`. Add only `DiscoveryMs / 1000` to `Seconds` to
+include both phases. Compare worker totals separately from wall time.
+
+- `Accounting.DispersalTrials` records individual screens. In clade flux, `Metabolic`
+  retains the old pressure score for comparison. The local clade budget determines
+  support. Check actual transfers separately as a source can die before application.
+- `Accounting.DiscoveryAwards` records the system (`System`), winning species (`ID`),
+  candidate count (`Eligible`), wild reservation (`Reserved`) and player offer
+  (`Offer`) for each award. The paired comparator checks awards and ignores both timers.
+
 ### Clade allocation profiling
 
 The lab records `AllocationProfile` for the clade population step. Timings are elapsed
