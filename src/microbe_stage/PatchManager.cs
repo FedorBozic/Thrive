@@ -288,6 +288,7 @@ public class PatchManager
 
         spawnSystem.PlayerRadius =
             spawnEnvironment.GetSpeciesTerrainCollisionRadius(CurrentGame.GameWorld.PlayerSpecies);
+        spawnSystem.Habitats = MicrobeSpawnHabitats.Create(patch, compoundCloudSystem.Sulfide, terrainSystem.Walls);
 
         foreach (var entry in patch.SpeciesInPatch.OrderByDescending(s => s.Value))
         {

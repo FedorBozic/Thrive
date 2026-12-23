@@ -12,7 +12,7 @@ internal sealed class VentHeatField
     public const int Size = 512;
     public const int Spacing = 2;
 
-    private const int Reach = 25;
+    internal const int Reach = 25;
     private const int Extent = (Reach + Spacing - 1) / Spacing;
     private const int Diameter = 2 * Extent + 1;
     private const int HalfExtent = Size * Spacing / 2;
@@ -28,6 +28,24 @@ internal sealed class VentHeatField
     public byte[] Samples { get; } = new byte[Size * Size];
     public Vector2 Origin { get; private set; }
     public int Revision { get; private set; }
+
+    public int OutletCount => sources.Count;
+
+    public (Vector2I Tile, Vector2 Position, string Variant, float Seed) Outlet(int index)
+    {
+        // Match nearestVent in VentFlow. Rescale within each visual variant so that even
+        // one remaining unassigned variant can be split across several habitats.
+        var source = sources[index];
+        float kind = source.Kind;
+        var (variant, seed) = kind switch
+        {
+            < 0.35f => ("blackSmoker", kind / 0.35f),
+            < 0.58f => ("whiteSmoker", (kind - 0.35f) / 0.23f),
+            < 0.81f => ("diffuseVent", (kind - 0.58f) / 0.23f),
+            _ => ("alkalineVent", (kind - 0.81f) / 0.19f),
+        };
+        return (source.Tile, source.Position, variant, seed);
+    }
 
     public void Update(Vector3 player, VentWalls walls, FluidCurrentsSystem? currents, float delta)
     {
@@ -81,7 +99,8 @@ internal sealed class VentHeatField
         {
             for (int x = -range; x <= range; ++x)
             {
-                var point = VentGeology.Chimney(tile + new Vector2I(x, z), out var kind);
+                var sourceTile = tile + new Vector2I(x, z);
+                var point = VentGeology.Chimney(sourceTile, out var kind);
                 var offset = new Vector2(point.X, point.Z) - Origin - Vector2.One * HalfExtent;
                 if (Math.Max(Math.Abs(offset.X), Math.Abs(offset.Y)) > HalfExtent + Reach + 25)
                     continue;
@@ -112,7 +131,7 @@ internal sealed class VentHeatField
                     paths[position] = mask;
                 }
 
-                sources.Add(new Source(position, drift, width, strength, mask));
+                sources.Add(new Source(sourceTile, position, drift, width, strength, kind, mask));
             }
         }
     }
@@ -162,5 +181,6 @@ internal sealed class VentHeatField
         }
     }
 
-    private readonly record struct Source(Vector2 Position, Vector2 Drift, float Width, float Strength, sbyte[]? Paths);
+    private readonly record struct Source(Vector2I Tile, Vector2 Position, Vector2 Drift, float Width, float Strength,
+        float Kind, sbyte[]? Paths);
 }

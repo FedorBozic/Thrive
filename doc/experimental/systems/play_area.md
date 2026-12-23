@@ -34,6 +34,54 @@
 - Reuse organic particles, graveyards, DOM and the local cloud grid. Do not give decorative surfaces
   an additional material budget without a transfer out of an existing pool.
 
+## Spawning from a local census
+
+[MicrobeSpawnHabitats](../../../src/microbe_stage/MicrobeSpawnHabitats.cs) reads the last
+Auto-Evo census for the active patch. Multiply each local cells/µL value by its evolutionary
+area, including surrounding water, then divide by the sum for that species. Apply these shares
+to the current gameplay abundance after converting cells to groups. A specialist with zero
+background support therefore starts only in its own habitat. New arrivals, older saves and
+species with no positive census retain uniform sampling.
+
+Map the 7 × 7 sector window at two world units per sample before running AI and spawning.
+Refresh it when the player changes sectors, outlets drift or the thermal field changes.
+For each habitat distribute its expected groups across the samples it occupies in the
+window. Each new sector draws a Poisson count for its share. Positions are random within
+those samples. Overlapping footprints use the first source covering each sample. Missing
+habitats give no local spawns. Clearance, terrain and the entity limit can reduce actual
+counts. Loose swarm members must start in the same habitat as their leader. Connected
+colonies still count as a single encounter. Refreshing the map never rerolls a sector.
+
+Every active physical source supplies a footprint. Use the live discharge radius at its
+fixed or saved drifting position, with a minimum of one grid sample per outlet.
+Beyond the cloud grid, compute unvisited outlets from the same seed without seeding clouds
+or changing their saved state. Abstract inputs and inactive spring alternatives have
+no separate footprint. A shared chimney field also uses
+the wall-adjusted mouths and the complete current-bent thermal signature, with a minimum
+core of 1% of a reference field before wall clipping. Wider footprints spread the same
+number of groups over more water. Chemical doses and evolutionary areas are unchanged.
+
+## Resident movement
+
+[Microbe AI](../../../src/microbe_stage/systems/MicrobeAISystem.cs) uses the same
+area-weighted population shares as spawning. A physical habitat is primary if its share
+is strictly larger than every other share, including open water. Ties, missing census
+data and open-water dominance leave movement unchanged.
+
+AI-controlled microbes remember the last outlet they visited in their primary habitat.
+They can forage within it. Near the edge they check the next two grid samples along both
+their thrust and their intended heading and steer inward if either would take them out.
+Predator defence, flee signals, radiation avoidance and harmful sulfide take priority.
+After a threat or displacement, a moving cell steers back while the outlet is still mapped.
+Saving the outlet tile lets residents follow drifting sources. Cells in older saves learn
+their home on the next visit. Resting cells stay still, and currents can still carry cells
+out of the habitat. Colony leaders make the decision for the group.
+
+The [resident tests](../../../test/microbe_stage.tests/SulfideSourceTests.cs) use seed 101
+to check an ordinary call across a coastal outlet boundary, predator and sulfide escape,
+flee signals, return after drift and save continuity. They check movement decisions.
+How long fast swimmers stay in small outlets under strong currents remains unmeasured.
+
 ## Configuring dissolved sources
 
 In [biomes.json](../../../simulation_parameters/microbe_stage/biomes.json), set `MixingPerDay`
@@ -68,6 +116,11 @@ these names. A minimal example for diffuse supply is
   diffuse supply in the stage. This keeps phosphate off the grid while the
   [evolutionary budget](../integration_contracts.md#evolutionary-habitat-budgets) assigns its
   input to diffuse vents. Solid deposits can still weather when water inputs are abstract.
+- For shared outlets, `OutletVariants` assigns visual variants to the local census. Each
+  variant may occur in at most one definition. The vent shader has four variants. Black
+  smokers and diffuse vents have their own communities, while white smokers and alkaline
+  vents share the alkaline community. Unassigned variants use the relative `SourcesPerScreen`
+  counts of untagged chimney sources. Ordinary sources use their JSON key directly.
 - In tide pools, use `WhenSpring` true for the geological spring
   and false for other pools. Omit the field for a source present in both.
 - The remaining solute `Amount` entries in `Conditions.Compounds` scale stored patch stocks.

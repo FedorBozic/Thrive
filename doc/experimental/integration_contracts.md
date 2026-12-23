@@ -82,6 +82,12 @@ If those residents form five-member chains, the expectation is one group. One ce
 0.01 expected neighbours. Scarcity is a real gameplay problem even when the arithmetic is correct.
 Never add free residents to satisfy an encounter target without a separate design decision.
 
+[Live spawning](systems/play_area.md#spawning-from-a-local-census) uses each species' saved
+area-weighted habitat shares to divide its gameplay abundance. If a habitat contains a
+fraction f of a species and covers a fraction a of the mapped live water, multiply its
+mean group density by f / a inside that habitat. Skip absent habitats. This keeps plume
+geometry independent of evolutionary coverage and avoids counting the patch mean twice.
+
 One µM in one µL is one pmol. A 40 µM non-vent sulfide inventory therefore represents 0.4 pmol per
 reference field at standard difficulty. [MarineChemistry](../../src/general/world_effects/MarineChemistry.cs)
 splits each compound's mean C into background B and patch-average excess E. For each

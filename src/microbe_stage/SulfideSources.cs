@@ -45,6 +45,8 @@ internal sealed class SulfideSources
 
     internal IReadOnlyList<OutletGroup> Groups => groups;
 
+    internal int DriftRevision { get; private set; }
+
     public static float MineralRunoff(Patch patch, float difficulty)
     {
         if (patch.BiomeType != BiomeType.Vents)
@@ -145,7 +147,7 @@ internal sealed class SulfideSources
             long seed = chimneys || profile.Sites.Length == 1 ? siteSeed :
                 WorldSeed.Derive(siteSeed, WorldSeed.Domain.SulfideSources,
                     unchecked((long)PersistentStringHash.GetHash(name)));
-            var group = new OutletGroup(seen, seed, spacing, (float)(spacing * Math.Sqrt(coverage / Math.PI)),
+            var group = new OutletGroup(name, seen, seed, spacing, (float)(spacing * Math.Sqrt(coverage / Math.PI)),
                 source?.FixedInPlace ?? true, chimneys);
             if (source == null)
             {
@@ -302,11 +304,12 @@ internal sealed class SulfideSources
                     // in the fluid grid and the finite mineral deposit stays on the bed.
                     var flow = currents.VelocityAt(new Vector2(site.Outlet.X, site.Outlet.Z));
                     var point = site.Outlet + new Vector3(flow.X, 0, flow.Y) * step;
-                    if (!vents || !VentGeology.IsSolid(point))
+                    if (point != site.Outlet && (!vents || !VentGeology.IsSolid(point)))
                     {
                         site = site with { Outlet = point };
                         group.Active[i] = site;
                         group.Seen[site.Tile].Position = point;
+                        ++DriftRevision;
                     }
                 }
 
@@ -454,12 +457,7 @@ internal sealed class SulfideSources
             for (int x = -range; x <= range; ++x)
             {
                 var tile = origin + new Vector2I(x, y);
-                var point = group.Chimneys ? VentGeology.Chimney(tile) : new Vector3(tile.X, 0, tile.Y) * pitch;
-                var random = new XoShiRo128starstar(WorldSeed.Derive(group.Seed, WorldSeed.Domain.SulfideSources,
-                    ((long)tile.X << 32) | (uint)tile.Y));
-                var direction = Vector3.Right.Rotated(Vector3.Up, random.NextSingle() * MathF.Tau);
-                if (!group.Chimneys)
-                    point += new Vector3(random.NextSingle() - 0.5f, 0, random.NextSingle() - 0.5f) * (pitch * 0.86f);
+                var point = group.InitialPosition(tile, out var direction, out var random);
 
                 // The inner 400 units remain mapped across a grid shift. Leave room for the entire plume.
                 if (!InRange(point))
@@ -564,9 +562,10 @@ internal sealed class SulfideSources
         public Vector4 Remaining;
     }
 
-    internal sealed class OutletGroup(Dictionary<Vector2I, OutletState> seen, long seed, float spacing, float radius,
-        bool fixedInPlace, bool chimneys)
+    internal sealed class OutletGroup(string name, Dictionary<Vector2I, OutletState> seen, long seed, float spacing,
+        float radius, bool fixedInPlace, bool chimneys)
     {
+        public readonly string Name = name;
         public readonly Dictionary<Vector2I, OutletState> Seen = seen;
         public readonly List<Site> Active = new();
         public readonly Dose[] Doses = new Dose[4];
@@ -576,6 +575,51 @@ internal sealed class SulfideSources
         public readonly bool FixedInPlace = fixedInPlace;
         public readonly bool Chimneys = chimneys;
         public float Hydrogen;
+
+        public void CollectPositions(Vector2 player, float extent, List<(Vector2I Tile, Vector2 Point)> positions)
+        {
+            // A drifting source may have left its original lattice tile.
+            if (!FixedInPlace)
+            {
+                foreach (var (tile, state) in Seen)
+                {
+                    if (state.Position is { } moved && Math.Abs(moved.X - player.X) <= extent + Radius &&
+                        Math.Abs(moved.Z - player.Y) <= extent + Radius)
+                    {
+                        positions.Add((tile, new Vector2(moved.X, moved.Z)));
+                    }
+                }
+            }
+
+            var centre = (Vector2I)(player / Spacing).Round();
+            int range = (int)Math.Ceiling((extent + Radius) / Spacing) + 2;
+            for (int z = -range; z <= range; ++z)
+            {
+                for (int x = -range; x <= range; ++x)
+                {
+                    var tile = centre + new Vector2I(x, z);
+                    if (!FixedInPlace && Seen.TryGetValue(tile, out var state) && state.Position != null)
+                        continue;
+
+                    var point = InitialPosition(tile, out _, out _);
+                    positions.Add((tile, new Vector2(point.X, point.Z)));
+                }
+            }
+        }
+
+        // The spawn radius extends beyond the cloud grid. Locate a site without activating
+        // it, seeding its cloud or advancing its drift history.
+        public Vector3 InitialPosition(Vector2I tile, out Vector3 direction, out XoShiRo128starstar random)
+        {
+            random = new XoShiRo128starstar(WorldSeed.Derive(Seed, WorldSeed.Domain.SulfideSources,
+                ((long)tile.X << 32) | (uint)tile.Y));
+            direction = Vector3.Right.Rotated(Vector3.Up, random.NextSingle() * MathF.Tau);
+            if (Chimneys)
+                return VentGeology.Chimney(tile);
+
+            var jitter = new Vector3(random.NextSingle() - 0.5f, 0, random.NextSingle() - 0.5f);
+            return new Vector3(tile.X, 0, tile.Y) * Spacing + jitter * (Spacing * 0.86f);
+        }
     }
 
     internal sealed class OutletState

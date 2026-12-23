@@ -246,6 +246,9 @@
         "RenewalPerDay": 0.003,
         "FocusedFraction": 1,
         "AtChimneys": true,
+        "OutletVariants": [
+          "blackSmoker"
+        ],
         "Temperature": 98,
         "Ph": 5.5,
         "InputsPerDay": {
@@ -260,6 +263,10 @@
         "RenewalPerDay": 0.002,
         "FocusedFraction": 1,
         "AtChimneys": true,
+        "OutletVariants": [
+          "whiteSmoker",
+          "alkalineVent"
+        ],
         "Temperature": 65,
         "Ph": 9.5,
         "InputsPerDay": {
@@ -272,6 +279,9 @@
         "RenewalPerDay": 0.005,
         "FocusedFraction": 1,
         "AtChimneys": true,
+        "OutletVariants": [
+          "diffuseVent"
+        ],
         "Temperature": 30,
         "Ph": 7,
         "PlayAreaBackground": [

@@ -25,6 +25,8 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
 {
     public const ushort SERIALIZATION_VERSION = 2;
 
+    internal const int WaterReach = (int)(LoadDistance / Constants.SPAWN_SECTOR_SIZE + 0.5f);
+
     // Half the diagonal bounds every placement in a sector. Load the whole sector inside the simulation
     // radius and remember it until the whole sector has left, including when its sample was empty.
     private const float SectorReach = Constants.SPAWN_SECTOR_SIZE * 0.707107f;
@@ -112,6 +114,11 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
     public bool CanBeReferencedInArchive => true;
 
     internal float PlayerRadius { get; set; }
+
+    internal MicrobeSpawnHabitats? Habitats { get; set; }
+
+    private Vector2I PlayerSector => new(MathUtils.RoundToInt(playerPosition.X / Constants.SPAWN_SECTOR_SIZE),
+        MathUtils.RoundToInt(playerPosition.Z / Constants.SPAWN_SECTOR_SIZE));
 
     public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)
     {
@@ -424,6 +431,11 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
         }
     }
 
+    internal void PrepareHabitats(VentHeatField? heat)
+    {
+        Habitats?.Prepare(PlayerSector, heat);
+    }
+
     private void HandleQueuedSpawns(ref float spawnsLeftThisFrame)
     {
         float spawnedCount = 0.0f;
@@ -484,29 +496,28 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
 
     private void SpawnAllTypes(ref float spawnsLeftThisFrame)
     {
-        var playerCoordinatePoint = new Tuple<int, int>(MathUtils.RoundToInt(playerPosition.X /
-            Constants.SPAWN_SECTOR_SIZE), MathUtils.RoundToInt(playerPosition.Z / Constants.SPAWN_SECTOR_SIZE));
+        var centre = PlayerSector;
 
         // Spawn for all sectors immediately outside a 3x3 box around the player
         var sectorsToSpawn = new List<Vector2I>(12);
         for (int y = -1; y <= 1; ++y)
         {
-            sectorsToSpawn.Add(new Vector2I(playerCoordinatePoint.Item1 - 2, playerCoordinatePoint.Item2 + y));
+            sectorsToSpawn.Add(centre + new Vector2I(-2, y));
         }
 
         for (int x = -1; x <= 1; ++x)
         {
-            sectorsToSpawn.Add(new Vector2I(playerCoordinatePoint.Item1 + 2, playerCoordinatePoint.Item2 + x));
+            sectorsToSpawn.Add(centre + new Vector2I(2, x));
         }
 
         for (int y = -1; y <= 1; ++y)
         {
-            sectorsToSpawn.Add(new Vector2I(playerCoordinatePoint.Item1 + y, playerCoordinatePoint.Item2 - 2));
+            sectorsToSpawn.Add(centre + new Vector2I(y, -2));
         }
 
         for (int x = -1; x <= 1; ++x)
         {
-            sectorsToSpawn.Add(new Vector2I(playerCoordinatePoint.Item1 + x, playerCoordinatePoint.Item2 + 2));
+            sectorsToSpawn.Add(centre + new Vector2I(x, 2));
         }
 
         foreach (var newSector in sectorsToSpawn)
@@ -517,7 +528,7 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
             }
         }
 
-        SampleWater(playerCoordinatePoint.Item1, playerCoordinatePoint.Item2, ref spawnsLeftThisFrame);
+        SampleWater(centre.X, centre.Y, ref spawnsLeftThisFrame);
 
         // Only multicellular species still get additional attempts around a stationary player.
         float entitiesThreshold = Settings.Instance.MaxSpawnedEntities.Value *
@@ -587,13 +598,12 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
         if (residents.Count == 0)
             return;
 
-        const int reach = (int)(LoadDistance / Constants.SPAWN_SECTOR_SIZE + 0.5f);
         sampledWater.RemoveWhere(OutsideSimulation);
         newWater.Clear();
 
-        for (int z = centreZ - reach; z <= centreZ + reach; ++z)
+        for (int z = centreZ - WaterReach; z <= centreZ + WaterReach; ++z)
         {
-            for (int x = centreX - reach; x <= centreX + reach; ++x)
+            for (int x = centreX - WaterReach; x <= centreX + WaterReach; ++x)
             {
                 var centre = new Vector3(x * Constants.SPAWN_SECTOR_SIZE, 0, z * Constants.SPAWN_SECTOR_SIZE);
                 float distance = centre.DistanceSquaredTo(playerPosition);
@@ -602,6 +612,9 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
             }
         }
 
+        if (newWater.Count == 0)
+            return;
+
         // Prefill from the centre outwards. Keep the queue bounded even for extreme custom densities.
         newWater.Sort(static (a, b) => a.DistanceSquared.CompareTo(b.DistanceSquared));
         int capacity = Settings.Instance.MaxSpawnedEntities.Value - (int)MathF.Ceiling(estimateEntityCount) -
@@ -609,21 +622,32 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
         float spawned = 0;
         foreach (var (_, centre) in newWater)
         {
+            if (capacity <= 0)
+                break;
+
+            Habitats?.SelectSector(centre);
             int start = random.Next(residents.Count);
             for (int i = 0; i < residents.Count && capacity > 0; ++i)
             {
                 var resident = residents[(start + i) % residents.Count];
-                int groups = MicrobeSpawner.SampleGroups(resident.Density, random, capacity);
-                capacity -= groups;
-
-                while (groups > 0)
+                uint id = resident.Species.ID;
+                var habitats = Habitats?.HasCensus(id) == true ? Habitats : null;
+                int count = habitats?.Count ?? 1;
+                for (int habitat = 0; habitat < count && capacity > 0; ++habitat)
                 {
-                    if (!TryPlaceGroup(resident, centre, out var position))
-                        break;
+                    double mean = habitats?.ExpectedGroups(id, resident.Density, habitat) ?? resident.Density;
+                    int groups = MicrobeSpawner.SampleGroups(mean, random, capacity);
+                    while (groups > 0)
+                    {
+                        if (!TryPlaceGroup(resident, centre, habitats, habitat, out var position))
+                            break;
 
-                    var queue = resident.Spawn(worldSimulation, position, this, groups, random, out int used);
-                    groups -= used;
-                    spawned += ProcessSpawnQueue(queue, ref spawnsLeftThisFrame);
+                        var queue = resident.Spawn(worldSimulation, position, this, groups, random, out int used,
+                            habitats, habitat);
+                        groups -= used;
+                        capacity -= used;
+                        spawned += ProcessSpawnQueue(queue, ref spawnsLeftThisFrame);
+                    }
                 }
             }
         }
@@ -638,13 +662,14 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
         return centre.DistanceSquaredTo(playerPosition) > ForgetDistance * ForgetDistance;
     }
 
-    private bool TryPlaceGroup(MicrobeSpawner resident, Vector3 centre, out Vector3 position)
+    private bool TryPlaceGroup(MicrobeSpawner resident, Vector3 centre, MicrobeSpawnHabitats? habitats, int habitat,
+        out Vector3 position)
     {
         float radius = resident.TerrainCollisionRadius;
         for (int i = 0; i < maxDifferentPositionsCheck; ++i)
         {
-            position = centre + new Vector3(random.NextSingle() - 0.5f, 0, random.NextSingle() - 0.5f) *
-                Constants.SPAWN_SECTOR_SIZE;
+            position = habitats?.Pick(habitat, random) ?? centre +
+                new Vector3(random.NextSingle() - 0.5f, 0, random.NextSingle() - 0.5f) * Constants.SPAWN_SECTOR_SIZE;
             if (IsSpawnAreaClear(position, radius))
                 return true;
         }

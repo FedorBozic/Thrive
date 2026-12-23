@@ -174,6 +174,38 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         }
     }
 
+    internal static void StayNearHome(MicrobeSpawnHabitats habitats, uint species, ref MicrobeAI ai,
+        ref WorldPosition position, ref MicrobeControl control, bool threatened)
+    {
+        // Remember the outlet even if the very first decision is to flee. Never interfere with
+        // an escape, an ATP rest or a sessile cell's decision to remain still.
+        var here = position.Position;
+        if (!habitats.TryGetHome(species, here, ref ai.HomeOutlet, out int primary, out var home) ||
+            threatened || control.MovementDirection == Vector3.Zero)
+        {
+            return;
+        }
+
+        // A cell can turn and thrust in different directions. Let it forage normally in
+        // the interior, including when the long-range target lies outside the footprint.
+        if (habitats.HabitatAt(here) == primary &&
+            !habitats.LeadsOutside(primary, here, position.Rotation * control.MovementDirection) &&
+            !habitats.LeadsOutside(primary, here, control.LookAtPoint - here))
+        {
+            return;
+        }
+
+        var direction = home - here;
+        ai.TargetPosition = home;
+        ai.PreviousAngle = MathF.Atan2(direction.Z, direction.X);
+        control.LookAtPoint = home;
+        control.Sprinting = false;
+
+        // Ease off near the outlet to avoid overshooting the other side of a small habitat.
+        control.SetMoveSpeedTowardsPoint(ref position, home,
+            Constants.AI_BASE_MOVEMENT / MicrobeSpawnHabitats.LookAhead);
+    }
+
     private static bool RollCheck(float ourStat, float dc, Random random)
     {
         return random.Next(0.0f, dc) <= ourStat;
@@ -238,7 +270,14 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
 
         ai.PreviouslyAbsorbedCompounds ??= new Dictionary<Compound, float>(absorber.TotalAbsorbedCompounds);
 
-        ChooseActions(in entity, ref ai, ref absorber, ref health, strain, random);
+        ChooseActions(in entity, ref ai, ref absorber, ref health, strain, random, out bool threatened);
+
+        if (spawnSystem is SpawnSystem { Habitats: { } habitats } &&
+            entity.Get<SpeciesMember>().Species is MicrobeSpecies species)
+        {
+            StayNearHome(habitats, species.ID, ref ai, ref entity.Get<WorldPosition>(),
+                ref entity.Get<MicrobeControl>(), threatened);
+        }
 
         // Store the absorbed compounds for run and rumble
         ai.PreviouslyAbsorbedCompounds!.Clear();
@@ -253,8 +292,10 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
     }
 
     private void ChooseActions(in Entity entity, ref MicrobeAI ai, ref CompoundAbsorber absorber,
-        ref Health health, float strain, Random random)
+        ref Health health, float strain, Random random, out bool threatened)
     {
+        threatened = false;
+
         // Fetch all the components that are usually needed
         // TODO: determine if it is good idea to fetch all the components like this.
         // These aren't passed on from the top level as most AI entities do not need to think each update
@@ -321,6 +362,8 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         if (predator.HasValue && position.Position.DistanceSquaredTo(predator.Value.Position) <
             1500.0 * speciesFear / Constants.MAX_SPECIES_FEAR)
         {
+            threatened = true;
+
             // If microbe secretes mucus and predator is still there skip taking any action
             if (control.State == MicrobeState.MucocystShield)
                 return;
@@ -354,6 +397,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         {
             if (RunFromNearestRadioactiveChunk(ref position, ref ai, ref control))
             {
+                threatened = true;
                 return;
             }
         }
@@ -362,6 +406,8 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
         if (!organelles.HydrogenSulfideProtection
             && compounds.GetCompoundAmount(Compound.Hydrogensulfide) > Constants.HYDROGEN_SULFIDE_DAMAGE_THESHOLD)
         {
+            threatened = true;
+
             // If you aren't moving, turn and start. If you are moving, keep going in that direction
             if (control.MovementDirection == Vector3.Zero)
             {
@@ -469,6 +515,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>, ISpeciesMemberL
                     {
                         if (signalerDistanceSquared < Constants.AI_FLEE_DISTANCE_SQUARED)
                         {
+                            threatened = true;
                             control.SetStateColonyAware(entity, MicrobeState.Normal);
                             control.SetMoveSpeed(Constants.AI_BASE_MOVEMENT);
 

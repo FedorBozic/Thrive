@@ -2,12 +2,17 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Arch.Core;
+using Arch.Core.Extensions;
+using Components;
 using GdUnit4;
 using Godot;
 using Saving.Serializers;
 using SharedBase.Archive;
 using Systems;
+using Test.Utils;
 using ThriveScriptsShared;
+using Xoshiro.PRNG64;
 using static GdUnit4.Assertions;
 
 [TestSuite]
@@ -190,6 +195,350 @@ public class SulfideSourceTests
         var fixedPoint = fixedField.Active.Single(s => s.Tile == Vector2I.Zero).Outlet;
         water.Tick(1);
         AssertThat(fixedField.Active.Single(s => s.Tile == Vector2I.Zero).Outlet).IsEqual(fixedPoint);
+    }
+
+    [TestCase]
+    public void SpawnSharesFollowPhysicalSourcesAndConserveTheAdjustedCensus()
+    {
+        var game = NewWorld();
+        var patch = Sample("default", BiomeType.Epipelagic, new()
+        {
+            ["background"] = new() { AbstractOnly = true, InputsPerDay = new() { [Sulfide] = 0.1 } },
+            ["pocket"] = new()
+            {
+                SourcesPerScreen = 2, RenewalPerDay = 0.01, FocusedFraction = 1,
+                InputsPerDay = new() { [Sulfide] = 0.1 },
+            },
+            ["drifting"] = new()
+            {
+                SourcesPerScreen = 8, RenewalPerDay = 0.01, FocusedFraction = 0.5, FixedInPlace = false,
+                InputsPerDay = new() { [Sulfide] = 0.2 },
+            },
+        });
+        using var water = new Water();
+        water.Start(patch, game);
+        var resident = (MicrobeSpecies)game.PlayerSpecies;
+        patch.AddSpecies(resident, 10);
+        patch.UpdateSpeciesGameplayPopulation(resident, 500);
+        AssertThat(MicrobeSpawnHabitats.Create(patch, water.Sources, water.Walls)).IsNull();
+        var densities = patch.CurrentSnapshot.HabitatDensities;
+        densities[(resident.ID, null)] = 0;
+        densities[(resident.ID, "pocket")] = 100;
+        densities[(resident.ID, "drifting")] = 100;
+        var habitats = MicrobeSpawnHabitats.Create(patch, water.Sources, water.Walls)!;
+        AssertThat(habitats.Count).IsEqual(3);
+        AssertThat(habitats.HasCensus(resident.ID + 1)).IsFalse();
+        habitats.Prepare(Vector2I.Zero, null);
+        var random = new Random(101);
+        var totals = new double[habitats.Count];
+        double expected = MicrobeSpawner.ExpectedGroups(patch, resident);
+        const int reach = SpawnSystem.WaterReach;
+        for (int z = -reach; z <= reach; ++z)
+        {
+            for (int x = -reach; x <= reach; ++x)
+            {
+                habitats.SelectSector(new Vector3(x, 0, z) * Constants.SPAWN_SECTOR_SIZE);
+                for (int i = 0; i < habitats.Count; ++i)
+                {
+                    double mean = habitats.ExpectedGroups(resident.ID, expected, i);
+                    totals[i] += mean;
+                    if (mean > 0)
+                        AssertThat(habitats.HabitatAt(habitats.Pick(i, random))).IsEqual(i);
+                }
+            }
+        }
+
+        double groups = expected * (2 * reach + 1) * (2 * reach + 1);
+        AssertThat(totals[0]).IsEqual(0.0);
+        AssertThat(totals[1]).IsEqualApprox(groups * 0.2, 1e-9);
+        AssertThat(totals[2]).IsEqualApprox(groups * 0.8, 1e-9);
+    }
+
+    [TestCase]
+    public void LiveSpawnsRespectACustomHabitatAndItsSurroundingWater()
+    {
+        var game = NewWorld();
+        var patch = Sample("default", BiomeType.Epipelagic, new()
+        {
+            ["phosphatePocket"] = new()
+            {
+                SourcesPerScreen = 5, RenewalPerDay = 0.01, FocusedFraction = 1,
+                InputsPerDay = new() { [Compound.Phosphates] = 0.1 },
+            },
+        });
+        using var water = new Water();
+        water.Start(patch, game);
+        var specialist = game.NewMicrobeSpecies("Test", "specialist");
+        var pelagic = game.NewMicrobeSpecies("Test", "pelagic");
+        foreach (var species in new[] { specialist, pelagic })
+        {
+            GameWorld.SetInitialSpeciesProperties(species, new(), new());
+            patch.AddSpecies(species, 500);
+        }
+
+        patch.CurrentSnapshot.HabitatDensities[(specialist.ID, "phosphatePocket")] = 10000;
+        patch.CurrentSnapshot.HabitatDensities[(pelagic.ID, null)] = 500 / 0.95;
+        var habitats = MicrobeSpawnHabitats.Create(patch, water.Sources, water.Walls)!;
+        using var world = new TestWorldSimulation();
+        using var system = new SpawnSystem(world, world.EntitySystem, (_, _) => false, new XoShiRo256starstar(101))
+        {
+            Habitats = habitats,
+        };
+        system.PrepareHabitats(null);
+        var environment = new DummyMicrobeSpawnEnvironment();
+        foreach (var species in new[] { specialist, pelagic })
+        {
+            system.AddSpawnType(new MicrobeSpawner(species, environment), MicrobeSpawner.ExpectedGroups(patch, species),
+                Constants.MICROBE_SPAWN_RADIUS);
+        }
+
+        for (int i = 0; i < 100; ++i)
+        {
+            system.Update(0.05f);
+            world.ProcessAll(0.05f);
+        }
+
+        var cells = new List<Entity>();
+        world.EntitySystem.Query(new QueryDescription().WithAll<Spawned, WorldPosition, SpeciesMember>(), cells.Add);
+        int inside = 0;
+        foreach (var cell in cells)
+        {
+            bool local = cell.Get<SpeciesMember>().ID == specialist.ID;
+            int habitat = habitats.HabitatAt(cell.Get<WorldPosition>().Position);
+            AssertThat(habitat).IsEqual(local ? 1 : 0);
+            if (local)
+                ++inside;
+        }
+
+        AssertThat(inside).IsGreater(0);
+        AssertThat(cells.Count - inside).IsGreater(0);
+    }
+
+    [TestCase]
+    public void ResidentsTurnAtTheEdgeButCanFleeAndReturnToTheSameOutlet()
+    {
+        var game = NewWorld();
+        var patch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Coastal);
+        using var water = new Water();
+        water.Start(patch, game);
+        var field = water.Sources.Groups.Single();
+        var site = field.Active.Single(s => s.Tile == Vector2I.Zero);
+        var resident = game.NewMicrobeSpecies("Test", "resident");
+        GameWorld.SetInitialSpeciesProperties(resident, new(), new());
+        resident.ModifiableBehaviour.Fear = Constants.MAX_SPECIES_FEAR;
+        resident.ModifiableBehaviour.Aggression = 0;
+        resident.ModifiableBehaviour.Focus = 0;
+        patch.AddSpecies(resident, 10);
+        patch.CurrentSnapshot.HabitatDensities[(resident.ID, field.Name)] = 200;
+        var habitats = MicrobeSpawnHabitats.Create(patch, water.Sources, water.Walls)!;
+        using var world = new TestWorldSimulation();
+        using var spawning = new SpawnSystem(world, world.EntitySystem, (_, _) => false) { Habitats = habitats };
+        spawning.PrepareHabitats(null);
+        var environment = new DummyMicrobeSpawnEnvironment();
+        using var brain = new MicrobeAISystem(water.Clouds, environment.DaylightInfo, world, environment, spawning,
+            world.EntitySystem);
+        brain.SetWorld(game);
+        brain.OverrideAIRandomSeed(101);
+
+        var edge = site.Outlet;
+        while (habitats.HabitatAt(edge + Vector3.Forward) == 1)
+            edge += Vector3.Forward;
+
+        AssertThat(habitats.HabitatAt(edge)).IsEqual(1);
+        SpawnHelpers.SpawnMicrobe(world, environment, resident, edge, true, GameteType.All);
+        SpawnHelpers.SpawnMicrobe(world, environment, game.PlayerSpecies, edge + Vector3.Back * 12, false,
+            GameteType.All);
+        world.ProcessAll(0);
+        var cells = new List<Entity>();
+        world.EntitySystem.Query(new QueryDescription().WithAll<SpeciesMember>(), cells.Add);
+        var cell = cells.Single(c => c.Has<MicrobeAI>());
+        var other = cells.Single(c => !c.Has<MicrobeAI>());
+        cell.Get<Engulfer>().EngulfingSize = 1;
+        cell.Get<OrganelleContainer>().HasSignalingAgent = true;
+        cell.Get<CommandSignaler>().ReceivedCommandFromEntity = other;
+        ref var control = ref cell.Get<MicrobeControl>();
+        ref var memory = ref cell.Get<MicrobeAI>();
+
+        void Think(MicrobeSignalCommand signal)
+        {
+            cell.Get<CommandSignaler>().ReceivedCommand = signal;
+            cell.Get<MicrobeAI>().TimeUntilNextThink = 0;
+            brain.BeforeUpdate(0.3f);
+            brain.Update(0.3f);
+            brain.AfterUpdate(0.3f);
+        }
+
+        // Even if the first action is fleeing, the resident remembers the outlet.
+        other.Get<Engulfer>().EngulfingSize = 10;
+        Think(MicrobeSignalCommand.None);
+        AssertThat(control.LookAtPoint.Z).IsLess(edge.Z);
+        AssertThat(memory.HomeOutlet == site.Tile).IsTrue();
+
+        other.Get<Engulfer>().EngulfingSize = 0;
+        Think(MicrobeSignalCommand.FleeFromMe);
+        AssertThat(control.LookAtPoint.Z).IsLess(edge.Z);
+
+        // Keep the escape heading while sulfide exposure is dangerous.
+        cell.Get<OrganelleContainer>().HydrogenSulfideProtection = false;
+        var bag = cell.Get<CompoundStorage>().Compounds;
+        bag.AddCompound(Sulfide, 1, true);
+        AssertThat(bag.GetCompoundAmount(Sulfide)).IsGreater(Constants.HYDROGEN_SULFIDE_DAMAGE_THESHOLD);
+        Think(MicrobeSignalCommand.None);
+        AssertThat(control.LookAtPoint.Z).IsLess(edge.Z);
+        bag.TakeCompound(Sulfide, bag.GetCompoundAmount(Sulfide));
+
+        // A routine signal beyond the edge cannot pull a resident out of the habitat.
+        other.Get<WorldPosition>().Position = edge + Vector3.Forward * 20;
+        Think(MicrobeSignalCommand.MoveToMe);
+        AssertThat(control.LookAtPoint).IsEqual(site.Outlet);
+        AssertThat(control.MovementDirection.Z).IsGreater(0.0f);
+
+        // A displaced cell follows the outlet as it drifts, even without the player moving.
+        cell.Get<WorldPosition>().Position = edge + Vector3.Forward * 6;
+        var flow = water.CurrentAt(game, site.Outlet);
+        water.Tick(1);
+        spawning.PrepareHabitats(null);
+        var moved = site.Outlet + new Vector3(flow.X, 0, flow.Y);
+        AssertThat(moved).IsNotEqual(site.Outlet);
+        Think(MicrobeSignalCommand.MoveToMe);
+        AssertThat(control.LookAtPoint).IsEqual(moved);
+        AssertThat(control.MovementDirection.Z).IsGreater(0.0f);
+    }
+
+    [TestCase]
+    public void HomePreferenceUsesPopulationSharesAndRequiresAnActualVisit()
+    {
+        var game = NewWorld();
+        var patch = game.Map.CurrentPatch!;
+        var species = game.PlayerSpecies;
+        using var water = new Water();
+        water.Start(patch, game);
+        var heat = new VentHeatField();
+        heat.Update(Vector3.Zero, water.Walls, null, 0);
+        var densities = patch.CurrentSnapshot.HabitatDensities;
+        densities[(species.ID, null)] = 5;
+        densities[(species.ID, "blackSmoker")] = 100;
+        var habitats = MicrobeSpawnHabitats.Create(patch, water.Sources, water.Walls)!;
+        habitats.Prepare(Vector2I.Zero, heat);
+        var position = new WorldPosition(VentGeology.Chimney(Vector2I.Zero));
+        var ai = default(MicrobeAI);
+        var control = new MicrobeControl(position.Position);
+        control.SetMoveSpeed(1);
+
+        // 100 in 1% of patch water is still less than 5 in the general environment.
+        MicrobeAISystem.StayNearHome(habitats, species.ID, ref ai, ref position, ref control, false);
+        AssertThat(ai.HomeOutlet.HasValue).IsFalse();
+
+        densities[(species.ID, "blackSmoker")] = 1000;
+        habitats = MicrobeSpawnHabitats.Create(patch, water.Sources, water.Walls)!;
+        habitats.Prepare(Vector2I.Zero, heat);
+        var outside = new WorldPosition(Vector3.Zero);
+        MicrobeAISystem.StayNearHome(habitats, species.ID, ref ai, ref outside, ref control, false);
+        AssertThat(ai.HomeOutlet.HasValue).IsFalse();
+
+        // In the interior the cell continues foraging normally.
+        var forage = position.Position + Vector3.Forward * 30;
+        control.LookAtPoint = forage;
+        MicrobeAISystem.StayNearHome(habitats, species.ID, ref ai, ref position, ref control, false);
+        AssertThat(ai.HomeOutlet == Vector2I.Zero).IsTrue();
+        AssertThat(control.LookAtPoint).IsEqual(forage);
+        control.SetMoveSpeed(0);
+        MicrobeAISystem.StayNearHome(habitats, species.ID, ref ai, ref outside, ref control, false);
+        AssertThat(control.MovementDirection).IsEqual(Vector3.Zero);
+        AssertThat(control.LookAtPoint).IsEqual(forage);
+    }
+
+    [TestCase]
+    public void ResidentsRememberTheirOutletAcrossSaves()
+    {
+        using var world = new MicrobeWorldSimulation();
+        world.ResolveNodeReferences();
+        var tile = new Vector2I(-7, 3);
+        world.EntitySystem.Create(new MicrobeAI
+        {
+            HomeOutlet = tile,
+            FocusedPrey = Entity.Null,
+            RespondingToMateCallFrom = Entity.Null,
+        });
+
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(world);
+        manager.OnFinishWrite(writer);
+
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        using var loaded = ((ISArchiveReader)reader).ReadObject<MicrobeWorldSimulation>();
+        manager.OnFinishRead(reader);
+        var cells = new List<Entity>();
+        loaded.EntitySystem.Query(new QueryDescription().WithAll<MicrobeAI>(), cells.Add);
+        AssertThat(cells.Single().Get<MicrobeAI>().HomeOutlet == tile).IsTrue();
+    }
+
+    [TestCase]
+    public void ADriftingSpawnSiteUsesTheSavedPositionOnlyOnce()
+    {
+        var game = NewWorld();
+        var patch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Coastal);
+        using var water = new Water();
+        water.Start(patch, game);
+        var field = water.Sources.Groups.Single();
+        var site = field.Active.Single(s => s.Tile == Vector2I.Zero);
+        var moved = site.Outlet + Vector3.Right * (2 * field.Radius + 4);
+        field.Seen[site.Tile].Position = moved;
+        var positions = new List<(Vector2I Tile, Vector2 Point)>();
+        field.CollectPositions(Vector2.Zero, 400, positions);
+        AssertThat(positions.Single(p => p.Tile == site.Tile).Point).IsEqual(new Vector2(moved.X, moved.Z));
+        AssertThat(positions.Any(p => p.Point == new Vector2(site.Outlet.X, site.Outlet.Z))).IsFalse();
+    }
+
+    [TestCase]
+    public void ThermalSpawnAreasIncludeTheVisibleTailAndKeepDistinctCommunities()
+    {
+        var game = NewWorld();
+        var patch = game.Map.CurrentPatch!;
+        var species = game.PlayerSpecies;
+        patch.CurrentSnapshot.HabitatDensities[(species.ID, "blackSmoker")] = 1000;
+        using var water = new Water();
+        water.Start(patch, game);
+        var heat = new VentHeatField();
+        heat.Update(Vector3.Zero, water.Walls, null, 0);
+        var habitats = MicrobeSpawnHabitats.Create(patch, water.Sources, water.Walls)!;
+        habitats.Prepare(Vector2I.Zero, heat);
+        var mouth = VentGeology.Chimney(Vector2I.Zero);
+        int hot = habitats.HabitatAt(mouth);
+        AssertThat(hot).IsGreater(0);
+        habitats.SelectSector(Vector3.Zero);
+        AssertThat(habitats.ExpectedGroups(species.ID, 1, hot)).IsGreater(0.0);
+        for (int i = 0; i < habitats.Count; ++i)
+        {
+            if (i != hot)
+                AssertThat(habitats.ExpectedGroups(species.ID, 1, i)).IsEqual(0.0);
+        }
+
+        bool beyondCore = false;
+        var found = new HashSet<int>();
+        for (int z = -256; z < 256; z += 2)
+        {
+            for (int x = -256; x < 256; x += 2)
+            {
+                var point = new Vector3(x + 1, 0, z + 1);
+                if (heat.Sample(point) <= 0)
+                    continue;
+
+                int index = habitats.HabitatAt(point);
+                found.Add(index);
+                if (point.DistanceTo(mouth) is > 13 and < 23 && index == hot)
+                    beyondCore = true;
+            }
+        }
+
+        AssertThat(found.Contains(0)).IsFalse();
+        AssertThat(found.Count).IsEqual(3);
+        AssertThat(beyondCore).IsTrue();
     }
 
     [TestCase]

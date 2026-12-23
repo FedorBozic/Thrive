@@ -14,7 +14,7 @@ using Systems;
 /// </summary>
 public struct MicrobeAI : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     public float TimeUntilNextThink;
 
@@ -25,6 +25,11 @@ public struct MicrobeAI : IArchivableComponent
     public Entity FocusedPrey;
 
     public Vector3? LastSmelledCompoundPosition;
+
+    /// <summary>
+    ///   Last outlet visited in this species' primary habitat. The tile remains stable while the outlet drifts.
+    /// </summary>
+    public Vector2I? HomeOutlet;
 
     /// <summary>
     ///   The entity whose mate call this AI has decided to respond to (by moving close to it). Re-evaluated each time
@@ -92,6 +97,9 @@ public struct MicrobeAI : IArchivableComponent
         writer.Write(TimeUntilMateCallCheck);
         writer.Write(GameteShootAttemptTimer);
         writer.WriteAnyRegisteredValueAsObject(RespondingToMateCallFrom);
+        writer.Write(HomeOutlet.HasValue);
+        if (HomeOutlet.HasValue)
+            writer.Write(HomeOutlet.Value);
     }
 }
 
@@ -141,6 +149,9 @@ public static class MicrobeAIHelpers
             instance.RespondingToMateCallFrom = reader.ReadObject<Entity>();
         }
 
+        if (version > 4 && reader.ReadBool())
+            instance.HomeOutlet = reader.ReadVector2I();
+
         return instance;
     }
 
@@ -151,6 +162,7 @@ public static class MicrobeAIHelpers
     {
         ai.PreviousAngle = 0;
         ai.TargetPosition = Vector3.Zero;
+        ai.HomeOutlet = null;
         ai.FocusedPrey = Entity.Null;
         ai.PursuitThreshold = 0;
         ai.RespondingToMateCallFrom = Entity.Null;

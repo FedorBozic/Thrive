@@ -1863,7 +1863,8 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
     ///   drawn from the same water, so a dilute solitary species can still appear as just one bacterium.
     /// </summary>
     internal SpawnQueue Spawn(IWorldSimulation worldSimulation, Vector3 location, ISpawnSystem spawnSystem,
-        int availableGroups, Random placementRandom, out int groupsUsed)
+        int availableGroups, Random placementRandom, out int groupsUsed, MicrobeSpawnHabitats? habitats = null,
+        int habitat = 0)
     {
         groupsUsed = 1;
 
@@ -1973,8 +1974,11 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
         // Each neighbour must also fit in the water. Return obstructed members to the sector's budget.
         for (int i = stateData.Count - 1; i >= 0; --i)
         {
-            if (!spawnSystem.IsSpawnAreaClear(stateData[i], TerrainCollisionRadius))
+            if ((habitats != null && habitats.HabitatAt(stateData[i]) != habitat) ||
+                !spawnSystem.IsSpawnAreaClear(stateData[i], TerrainCollisionRadius))
+            {
                 stateData.RemoveAt(i);
+            }
         }
 
         if (stateData.Count == 0)

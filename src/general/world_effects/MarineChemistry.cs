@@ -247,6 +247,16 @@ internal static class MarineChemistry
         KeyValuePair<string, Microbiome>[] habitats)
     {
         var chimneys = habitats.Where(h => h.Value.AtChimneys).Select(h => h.Value).ToArray();
+        var variants = new HashSet<string>();
+        foreach (var source in chimneys)
+        {
+            if (source.OutletVariants != null && source.OutletVariants.Any(variant => !variants.Add(variant)))
+            {
+                throw new InvalidRegistryDataException(biome.InternalName, nameof(Microbiome),
+                    "An outlet variant cannot belong to multiple habitats");
+            }
+        }
+
         if (chimneys.Length < 2 && habitats.All(h => h.Value.PlayAreaBackground == null))
             return habitats;
 

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json;
 using ThriveScriptsShared;
 
@@ -17,6 +18,7 @@ internal sealed class Microbiome
     public bool AbstractOnly { get; init; }
     public bool FixedInPlace { get; init; } = true;
     public bool AtChimneys { get; init; }
+    public HashSet<string>? OutletVariants { get; init; }
     public double SourcesPerScreen { get; init; }
     public double RenewalPerDay { get; init; }
     public double FocusedFraction { get; init; }
@@ -78,6 +80,12 @@ internal sealed class Microbiome
 
         if (AtChimneys && biome != "aavolcanic_vent")
             throw Invalid("Chimney placement requires the volcanic vent biome");
+
+        if (OutletVariants != null && (!AtChimneys || AbstractOnly || OutletVariants.Count == 0 ||
+                OutletVariants.Any(string.IsNullOrWhiteSpace)))
+        {
+            throw Invalid("Outlet variants require a shared physical outlet field and non-empty names");
+        }
 
         InvalidRegistryDataException Invalid(string message)
         {
