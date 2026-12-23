@@ -790,6 +790,18 @@ the clade's total there. Use `IsPrey`, keep DOM and POM separate and split sunli
 award's `Donor`. Compare with the allocation before migration. In tree-free clade runs
 `HoldsNiche` is null and patch `Niches` is empty. Earlier runs retain their tree diagnostics.
 
+### Microbiome water budgets
+
+In M1–M2 histories, `Patches[].Habitats` describes the water at the census, including
+generation zero and empty patches. `Accounting.Habitats` is keyed by patch ID and describes
+the preceding competition, using opening stock and the final allocation. Each array has
+one entry per active physical habitat and one for any remaining background (`Name` null).
+Use `Area` as a fraction, `Temperature` in °C and `Ph` as local pH. In `Water[compound]`,
+`Concentration` is µM and `Input`, `Available` and `Used` are pmol/µL/day. The last two
+are null outside a competition. The reporter checks area-weighted sums against census
+stocks and inputs, and against the allocation's `Water` ledger. Local draws are
+[attributions of patch use](experimental/integration_contracts.md#evolutionary-habitat-budgets).
+
 ### Food chain records
 
 `Species[].Energy[]` records the patch in `ID`. Its `Flows` list gives the structured

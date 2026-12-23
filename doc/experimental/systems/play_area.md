@@ -61,8 +61,14 @@ these names. A minimal example for diffuse supply is
   The last value is the expected number of outlets in the fully zoomed-out reference field.
   `FixedInPlace` defaults to true. False lets the outlet move with local currents. Material
   already discharged travels in the cloud grid in either case.
-- `AtChimneys` aligns one vent source with the bed. Solid deposits can still weather when
-  water inputs are abstract. In tide pools, use `WhenSpring` true for the geological spring
+- Physical sources with `AtChimneys` share the bed. Multiple sources use the original
+  `hydrothermalVent` save key and must agree on focus and movement. Add their source counts
+  and renewals before computing live spacing and coverage. The three vent habitats retain the
+  original grid and 10% plume footprint. Compounds listed in `PlayAreaBackground` enter the
+  diffuse supply in the stage. This keeps phosphate off the grid while the
+  [evolutionary budget](../integration_contracts.md#evolutionary-habitat-budgets) assigns its
+  input to diffuse vents. Solid deposits can still weather when water inputs are abstract.
+- In tide pools, use `WhenSpring` true for the geological spring
   and false for other pools. Omit the field for a source present in both.
 - The remaining solute `Amount` entries in `Conditions.Compounds` scale stored patch stocks.
   The water balance supplies their densities. Glucose still uses ordinary cloud settings.

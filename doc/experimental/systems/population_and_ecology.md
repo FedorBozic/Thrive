@@ -49,6 +49,26 @@ variation affects [physical contact](cellular_biology.md#individual-contact-shap
 play area. Inheritance, uptake, metabolism, population accounting and Auto-Evo continue
 to use the clade design.
 
+## Microbiome conditions
+
+**M1–M2.** [Biome definitions](../../../simulation_parameters/microbe_stage/biomes.json)
+describe disjoint samples for evolution. Use the current patch temperature in °C and pH
+unless the template sets `EvolutionBackgroundTemperature` or `EvolutionBackgroundPh`.
+Each physical microbiome may override either with `Temperature` and `Ph`. Missing dissolved
+inputs inherit surrounding water, which excludes the excess assigned to other sources.
+See [accounting](../integration_contracts.md#evolutionary-habitat-budgets) and the
+[vent calibration](../scientific_assumptions.md#vent-water).
+
+| Vent sample | Area | °C | pH | Focused inputs |
+| --- | ---: | ---: | ---: | --- |
+| Surrounding water | 94.9572176% | 4 | 7.8 | None |
+| Black smoker margin | 1% | 98 | 5.5 | Iron, sulfide, hydrogen and ammonia |
+| Alkaline vent | 1% | 65 | 9.5 | Hydrogen and ammonia |
+| Diffuse vent | 3.0427824% | 30 | 7 | Iron, sulfide, hydrogen, ammonia and phosphate |
+
+The stage and existing patch competition retain the original temperature and pH. A local
+temperature describes exposure. Thermal work still requires a temperature contrast.
+
 ## Resource flow
 
 For [clade flux](auto_evo.md#clade-flux), one representative day is provisionally 60 gameplay seconds.

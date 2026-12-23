@@ -301,13 +301,19 @@ public class CladeFluxTests
         double before = HydrogenCycle.Stock(patch);
         var result = Predict(world);
 
-        // The vent now depends on imported phosphate. Even a lone ancestor can use only
-        // a fraction of the hydrogen budget before this nutrient runs out.
-        AssertThat(result.GetPopulationInPatch(cell, patch)).IsBetween(4.08, 4.10);
+        // Diffuse discharge supplies enough phosphate for a lone ancestor to use the hydrogen budget.
+        var habitats = result.ResourceUse.Habitats[patch.ID];
+        double hydrogen = habitats.Sum(h => h.Area * h.Water[Compound.Hydrogen].Available!.Value);
+        double phosphate = habitats.Sum(h => h.Area * h.Water[Compound.Phosphates].Available!.Value);
+        AssertThat(hydrogen).IsBetween(0.101, 0.102);
+        AssertThat(phosphate / budget.Phosphorus).IsGreater(hydrogen / route.Need);
+        AssertThat(result.GetPopulationInPatch(cell, patch)).IsEqualApprox(hydrogen / route.Need, 1e-8);
         AssertThat(HydrogenCycle.Stock(patch)).IsEqual(before);
         world.OnTimePassed(1, result);
         var debit = result.ResourceUse.HydrogenBalances!.Single(r => r.Patch == patch.ID);
         AssertThat(Math.Abs(debit.Used - route.Need * result.GetPopulationInPatch(cell, patch))).IsLess(1e-10);
+        AssertThat(habitats.Sum(h => h.Area * h.Water[Compound.Hydrogen].Used!.Value))
+            .IsEqualApprox(debit.Used, 1e-10);
     }
 
     [TestCase]
@@ -358,7 +364,7 @@ public class CladeFluxTests
             CollectEnergyInformation = true,
             ReplacedSpecies = { [cell.Clone(true)] = cell },
         };
-        community.Publish(config);
+        community.Publish(config, world);
         var energy = config.Results.GetPatchEnergyResults(cell)[community.Patch];
         AssertThat(energy.Forecast!.Energy).IsEqualApprox(102.0, 1e-8);
         AssertThat(energy.Forecast.Phosphate).IsEqualApprox(10.0, 1e-8);

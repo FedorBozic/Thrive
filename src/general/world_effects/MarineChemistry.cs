@@ -33,19 +33,20 @@ internal static class MarineChemistry
         var sources = biome.Microbiomes.Where(s => s.Value.WhenSpring == null || s.Value.WhenSpring == spring)
             .ToArray();
         double renewal = sources.Sum(s => s.Value.RenewalPerDay);
-        if (renewal > 1 || sources.Count(s => s.Value.AtChimneys && !s.Value.AbstractOnly) > 1)
+        var habitats = sources.Where(s => !s.Value.AbstractOnly).ToArray();
+        if (renewal > 1 || habitats.Sum(s => s.Value.SourcesPerScreen) > 100)
         {
             throw new InvalidRegistryDataException(biome.InternalName, nameof(Microbiome),
-                "Total renewal exceeds one or multiple sources own the same chimneys");
+                "Total renewal or evolutionary habitat coverage exceeds 100%");
         }
 
         var inputs = new Water(Total(Compound.Iron), Total(Compound.Hydrogensulfide),
             Total(Compound.Ammonia), Total(Compound.Phosphates));
-        var sites = sources.Where(s => !s.Value.AbstractOnly).ToArray();
+        var sites = PlayAreaSites(biome, habitats);
         double area = sites.Sum(s => s.Value.Coverage(biome.MixingPerDay));
         double cap = SimulationParameters.Instance.MarineChemistry.MaximumPlumeCoverage;
         double focus = renewal > 0 ? sites.Sum(s => s.Value.Focus * s.Value.RenewalPerDay) / renewal : 0;
-        return new Source(inputs, renewal, biome.MixingPerDay, focus, Total(Compound.Hydrogen), sites,
+        return new Source(inputs, renewal, biome.MixingPerDay, focus, Total(Compound.Hydrogen), habitats, sites,
             area > cap ? cap / area : 1);
 
         double Total(Compound compound)
@@ -97,9 +98,11 @@ internal static class MarineChemistry
         // Only fresh ferric material captures phosphorus. Bound daily removal at strong outlets.
         double ferric = oxidation * stock.Iron;
         double capture = chemistry.MaximumPhosphateCapturePerDay * ferric / (chemistry.FerricHalfSaturation + ferric);
+
+        // Vent renewal now carries phosphate too. Flush the displaced water at the same rate
+        // or even a small fresh input accumulates throughout the connected ocean.
         var loss = new Water(f + chemistry.IronLossPerDay + oxidation, f + chemistry.SulfideLossPerDay + oxidation,
-            f + chemistry.AmmoniaLossPerDay + escape,
-            (biome == BiomeType.Vents ? 0 : f) + chemistry.PhosphateLossPerDay + capture);
+            f + chemistry.AmmoniaLossPerDay + escape, f + chemistry.PhosphateLossPerDay + capture);
 
         // Unmixed discharge leaves some sulfide available even in iron-rich water.
         double contact = biome is BiomeType.Vents or BiomeType.Cave ?
@@ -118,7 +121,7 @@ internal static class MarineChemistry
     ///   Partition the current inventory once. Imports and diffuse inputs join the background.
     ///   Express concentrations in µM and focused inputs in µM per representative day.
     /// </summary>
-    public static Distribution Distribute(GameWorld world, Patch patch)
+    public static Distribution Distribute(GameWorld world, Patch patch, bool evolution = false)
     {
         var stock = Read(patch) * MicromolarPerUnit;
         var rates = Describe(world, patch, stock);
@@ -133,12 +136,17 @@ internal static class MarineChemistry
         var source = Sources(patch);
         var input = rates.Source.Input;
         return new Distribution(source.Mixing, source.Focused,
-            source.Split(Compound.Hydrogen, HydrogenCycle.Stock(patch), patch.CurrentSnapshot.HydrogenInput,
+            Split(Compound.Hydrogen, HydrogenCycle.Stock(patch), patch.CurrentSnapshot.HydrogenInput,
                 hydrogenExport + HydrogenCycle.Loss(patch)),
-            source.Split(Compound.Iron, stock.Iron, input.Iron, export + rates.IronLoss),
-            source.Split(Compound.Hydrogensulfide, stock.Sulfide, input.Sulfide, export + rates.SulfideLoss),
-            source.Split(Compound.Ammonia, stock.Ammonia, input.Ammonia, export + rates.Loss.Ammonia),
-            source.Split(Compound.Phosphates, stock.Phosphate, input.Phosphate, export + rates.Loss.Phosphate));
+            Split(Compound.Iron, stock.Iron, input.Iron, export + rates.IronLoss),
+            Split(Compound.Hydrogensulfide, stock.Sulfide, input.Sulfide, export + rates.SulfideLoss),
+            Split(Compound.Ammonia, stock.Ammonia, input.Ammonia, export + rates.Loss.Ammonia),
+            Split(Compound.Phosphates, stock.Phosphate, input.Phosphate, export + rates.Loss.Phosphate));
+
+        Plume Split(Compound compound, double mean, double load, double removal)
+        {
+            return source.Split(compound, mean, load, removal, evolution);
+        }
     }
 
     public static void AddRunoff(GameWorld world, Patch patch, Compound compound, double amount)
@@ -233,6 +241,63 @@ internal static class MarineChemistry
             Stock(patch, Compound.Ammonia), Stock(patch, Compound.Phosphates));
     }
 
+    // Keep the existing chimney grid, save key and footprint. Combining renewal before computing
+    // coverage avoids increasing the plume area whenever a new vent habitat is distinguished.
+    private static KeyValuePair<string, Microbiome>[] PlayAreaSites(Biome biome,
+        KeyValuePair<string, Microbiome>[] habitats)
+    {
+        var chimneys = habitats.Where(h => h.Value.AtChimneys).Select(h => h.Value).ToArray();
+        if (chimneys.Length < 2 && habitats.All(h => h.Value.PlayAreaBackground == null))
+            return habitats;
+
+        var sites = new Dictionary<string, Microbiome>();
+        foreach (var (name, habitat) in habitats)
+        {
+            if (habitat.AtChimneys && chimneys.Length > 1)
+                continue;
+
+            sites.Add(name, habitat.PlayAreaBackground == null ? habitat : Combine([habitat]));
+        }
+
+        if (chimneys.Length > 1 && !sites.TryAdd("hydrothermalVent", Combine(chimneys)))
+        {
+            throw new InvalidRegistryDataException(biome.InternalName, nameof(Microbiome),
+                "The shared chimney field already uses the name hydrothermalVent");
+        }
+
+        return sites.ToArray();
+
+        Microbiome Combine(Microbiome[] group)
+        {
+            var first = group[0];
+            var inputs = new Dictionary<Compound, double>();
+            foreach (var source in group)
+            {
+                if (source.Focus != first.Focus || source.FixedInPlace != first.FixedInPlace)
+                {
+                    throw new InvalidRegistryDataException(biome.InternalName, nameof(Microbiome),
+                        "Shared chimney outlets require the same focus and movement");
+                }
+
+                foreach (var (compound, input) in source.InputsPerDay)
+                {
+                    if (source.PlayAreaBackground?.Contains(compound) != true)
+                        inputs[compound] = inputs.GetValueOrDefault(compound) + input;
+                }
+            }
+
+            return new Microbiome
+            {
+                AtChimneys = first.AtChimneys,
+                FixedInPlace = first.FixedInPlace,
+                FocusedFraction = first.Focus,
+                SourcesPerScreen = group.Sum(s => s.SourcesPerScreen),
+                RenewalPerDay = group.Sum(s => s.RenewalPerDay),
+                InputsPerDay = inputs,
+            };
+        }
+    }
+
     private static double CloudUnitsPerStock(Compound compound)
     {
         // The open-water template represents 30 µM NHx and 0.1 µM dissolved inorganic P.
@@ -249,49 +314,65 @@ internal static class MarineChemistry
         Water Lost, Water Closing, Water Input);
 
     internal readonly record struct Distribution(double Mixing, double Focused, Plume Hydrogen, Plume Iron,
-        Plume Sulfide, Plume Ammonia, Plume Phosphate);
+        Plume Sulfide, Plume Ammonia, Plume Phosphate)
+    {
+        public Plume For(Compound compound)
+        {
+            return compound switch
+            {
+                Compound.Hydrogen => Hydrogen,
+                Compound.Iron => Iron,
+                Compound.Hydrogensulfide => Sulfide,
+                Compound.Ammonia => Ammonia,
+                Compound.Phosphates => Phosphate,
+                _ => throw new ArgumentOutOfRangeException(nameof(compound)),
+            };
+        }
+    }
 
-    internal readonly record struct Plume(double Background, double Excess, double Coverage, double FocusedInput)
+    internal readonly record struct Plume(double Background, double Excess, double Coverage, double FocusedInput,
+        double Input)
     {
         public double Inside => Coverage > 0 ? Background + Excess / Coverage : Background;
     }
 
     internal readonly record struct Source(Water Input, double Renewal, double Mixing, double Focused,
-        double Hydrogen, KeyValuePair<string, Microbiome>[] Sites, double AreaScale)
+        double Hydrogen, KeyValuePair<string, Microbiome>[] Habitats, KeyValuePair<string, Microbiome>[] Sites,
+        double AreaScale)
     {
         public double Coverage(Microbiome source)
         {
             return source.Coverage(Mixing) * AreaScale;
         }
 
-        public double FocusedLoad(Compound compound)
+        public double FocusedLoad(Compound compound, bool evolution = false)
         {
             double load = 0;
-            foreach (var (_, source) in Sites)
+            foreach (var (_, source) in evolution ? Habitats : Sites)
                 load += source.Focus * source.Input(compound);
 
             return load;
         }
 
-        public Plume Split(Compound compound, double mean, double input, double removal)
+        public Plume Split(Compound compound, double mean, double input, double removal, bool evolution)
         {
             // Apply world and event multipliers to both parts in the same proportion. Sources
             // sharing a compound split the remaining excess in proportion to focused load.
             double area = 0;
-            foreach (var (_, source) in Sites)
+            foreach (var (_, source) in evolution ? Habitats : Sites)
             {
                 if (source.Input(compound) > 0)
-                    area += Coverage(source);
+                    area += evolution ? source.EvolutionArea : Coverage(source);
             }
 
-            double focused = FocusedLoad(compound);
+            double focused = FocusedLoad(compound, evolution);
             if (focused <= 0 || input <= 0)
-                return new Plume(mean, 0, 0, 0);
+                return new Plume(mean, 0, 0, 0, input);
 
             double total = compound == Compound.Hydrogen ? Hydrogen : Input.Amount(compound);
-            focused = input * (focused / total);
+            focused = input * Math.Min(1, focused / total);
             double excess = Math.Min(mean, focused / (removal + Mixing));
-            return new Plume(mean - excess, excess, excess > 0 ? area : 0, focused);
+            return new Plume(mean - excess, excess, excess > 0 ? area : 0, focused, input);
         }
     }
 

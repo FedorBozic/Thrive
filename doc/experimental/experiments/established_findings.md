@@ -448,6 +448,46 @@ water accounting entries passed the withdrawal checks. See `checked1` and
 Live tests check discharge placement,
 drift, reloads and [abstract sources](../systems/play_area.md#configuring-dissolved-sources).
 
+## Microbiome water budgets
+
+**M1–M2 on `codex/microbiome-budgets` from `99e340213`.** Compare the previous
+`reports/lab/clade-flux/plume/microfinal1` histories with `reports/lab/microbiome-budgets`
+(build prefix `e64f64897b86`). Use the same four scenarios, seeds 101 and 102, combined
+treatment, clade flux, normal hydrogen and phototrophy, two workers and 10 × 50 Myr.
+Only the two epipelagic scenarios disable Heat. The [partition](../integration_contracts.md#evolutionary-habitat-budgets)
+attributes the accepted patch budget. The population model still competes at patch means.
+
+**Flushing diagnostic.** An initial Default trial (`vent-initial`, `45242f5b34f8`) added
+0.000115 µM/day of vent phosphate while retaining the old vent exemption from phosphate
+flushing. Seed 101 opened at 4.77 µM in the vent and 1.21 µM in surface water. With the
+[final assumed input](../scientific_assumptions.md#vent-water) of 0.00115 µM/day and 1% daily
+flushing, those values were 0.115 and 0.163 µM. The corresponding controls were 0.116 and
+0.165 µM. The diffuse sample had 0.447 µM, with 0.105 µM elsewhere in that vent. The two
+changes were made together. The trial does not isolate the effect of either parameter.
+
+**Settlement at generation ten.** Compare mean wild cells/µL over all mapped patches
+including empty ones. Each column gives control → M1–M2.
+
+| Origin | Seed 101 | Seed 102 |
+| --- | ---: | ---: |
+| Default | 24.35 → 62.80 | 1.86 → 21.56 |
+| PondOrigin | 17.44 → 18.54 | 3.63 → 3.63 |
+| SunlitOrigin | 27.04 → 24.74 | 1.10 → 5.06 |
+| SunlitForager | 20.22 → 54.10 | 2.37 → 32.59 |
+
+The two Default starting vents rose from 3.48 to 996.49 and 11.64 to 645.24 cells/µL
+including the player. In seed 101, realised phosphate use rose from 0.0000349 to 0.00987
+pmol/µL/day including recycling. The similar opening stocks disguise very different renewal.
+Unseeded open water 101 fell locally from 1.42 to 0.0021 cells/µL. These two seeds per origin
+cannot establish typical changes. Test sensitivity to the delivered phosphate fraction and
+competition for local supply before drawing conclusions about vent density.
+
+**Checks.** All 80 allocations converged in 1–9 passes. All eight accounting error counts
+were zero. The 88 snapshots covered 2,816 patch censuses and 5,060 habitat samples.
+The 4,885 habitat resource entries reconciled with 3,015 patch water entries and respected
+the local exposure ceilings. Summed Auto-Evo time was 7.93 s with a peak sampled managed
+heap of 94.9 MiB. The automated live tests cover the shared chimney field and plume footprint.
+
 ## Food chain comparison
 
 Compare Stage 3 (`547932cac`) and the [realised food chain](../systems/auto_evo.md#food-chain)

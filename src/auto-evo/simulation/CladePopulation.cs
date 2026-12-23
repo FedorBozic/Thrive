@@ -12,11 +12,6 @@ using Xoshiro.PRNG64;
 /// </summary>
 internal static class CladePopulation
 {
-    private static readonly Compound[] Water =
-    [
-        Compound.Phosphates, Compound.Ammonia, Compound.Hydrogen, Compound.Hydrogensulfide, Compound.Iron,
-    ];
-
     public static void Simulate(SimulationConfiguration config, GameWorld world, CladeRules rules,
         SimulationCache cache, List<Species> residents)
     {
@@ -127,7 +122,7 @@ internal static class CladePopulation
             if (community.Cells.Count == 0 || (config.PatchesToRun.Count > 0 && !config.PatchesToRun.Contains(patch)))
                 continue;
 
-            community.Publish(config);
+            community.Publish(config, world);
         }
 
         if (profile != null)
@@ -267,7 +262,7 @@ internal static class CladePopulation
             this.water = water;
             this.patches = patches;
             this.profile = profile;
-            foreach (var compound in Water)
+            foreach (var compound in HabitatResources.Compounds)
             {
                 var occupied = sites.Select(site => site.Cells.Any(c => c.Uses(compound))).ToArray();
                 budgets.Add((compound, occupied, water.DailyFlux(compound, patches, occupied)));

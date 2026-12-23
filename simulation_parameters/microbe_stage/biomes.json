@@ -238,18 +238,51 @@
     "GasVolume": 1,
     "TemperatureVarianceScale": 70,
     "MixingPerDay": 0.1,
+    "EvolutionBackgroundTemperature": 4,
+    "EvolutionBackgroundPh": 7.8,
     "Microbiomes": {
-      "hydrothermalVent": {
-        "FixedInPlace": true,
-        "SourcesPerScreen": 5.0427824,
-        "RenewalPerDay": 0.01,
+      "blackSmoker": {
+        "SourcesPerScreen": 1,
+        "RenewalPerDay": 0.003,
         "FocusedFraction": 1,
         "AtChimneys": true,
+        "Temperature": 98,
+        "Ph": 5.5,
         "InputsPerDay": {
-          "hydrogen": 0.12,
-          "iron": 4,
-          "hydrogensulfide": 0.21,
-          "ammonia": 0.5
+          "hydrogen": 0.01,
+          "iron": 3.6,
+          "hydrogensulfide": 0.18,
+          "ammonia": 0.15
+        }
+      },
+      "alkalineVent": {
+        "SourcesPerScreen": 1,
+        "RenewalPerDay": 0.002,
+        "FocusedFraction": 1,
+        "AtChimneys": true,
+        "Temperature": 65,
+        "Ph": 9.5,
+        "InputsPerDay": {
+          "hydrogen": 0.09,
+          "ammonia": 0.1
+        }
+      },
+      "diffuseVent": {
+        "SourcesPerScreen": 3.0427824,
+        "RenewalPerDay": 0.005,
+        "FocusedFraction": 1,
+        "AtChimneys": true,
+        "Temperature": 30,
+        "Ph": 7,
+        "PlayAreaBackground": [
+          "phosphates"
+        ],
+        "InputsPerDay": {
+          "hydrogen": 0.02,
+          "iron": 0.4,
+          "hydrogensulfide": 0.03,
+          "ammonia": 0.25,
+          "phosphates": 0.00115
         }
       }
     },

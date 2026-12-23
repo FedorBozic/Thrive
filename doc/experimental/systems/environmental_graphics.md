@@ -246,7 +246,7 @@ cell depth show the local fraction of heated water, from pink edges to an amber 
 temperature overlay uses the combined background and plume. The cyan cut still marks collision.
 Pale gold satellite seams are mineral deposits and have no separate heat budget.
 [VentGeology](../../../src/microbe_stage/VentGeology.cs) sets the `ventChimneySpacing` shader
-uniform from the [vent source](play_area.md#configuring-dissolved-sources) marked `AtChimneys`.
+uniform from the combined [vent sources](play_area.md#configuring-dissolved-sources) marked `AtChimneys`.
 With no such physical source the bed and heat field retain their original 95-unit spacing.
 
 The live model is a local mixing approximation. It reconstructs a 512 × 512 grid at two world

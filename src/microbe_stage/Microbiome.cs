@@ -5,7 +5,8 @@ using ThriveScriptsShared;
 
 /// <summary>
 ///   One named source of dissolved compounds. Its rates describe the whole patch.
-///   Every point in a physical source carries the same mixture.
+///   Physical sources also define local conditions for evolution. Several habitats can share
+///   one field of outlets in the play area.
 /// </summary>
 internal sealed class Microbiome
 {
@@ -19,6 +20,12 @@ internal sealed class Microbiome
     public double SourcesPerScreen { get; init; }
     public double RenewalPerDay { get; init; }
     public double FocusedFraction { get; init; }
+    public float? Temperature { get; init; }
+    public float? Ph { get; init; }
+    public HashSet<Compound>? PlayAreaBackground { get; init; }
+
+    [JsonIgnore]
+    public double EvolutionArea => AbstractOnly ? 0 : SourcesPerScreen / 100;
 
     [JsonIgnore]
     public double Focus => AbstractOnly ? 0 : FocusedFraction;
@@ -26,10 +33,23 @@ internal sealed class Microbiome
     [JsonIgnore]
     public float Spacing => (float)Math.Sqrt(MicrobeSpawner.ReferenceArea / SourcesPerScreen);
 
+    public static void CheckConditions(string biome, string name, float? temperature, float? ph)
+    {
+        if ((temperature is { } degrees && (!float.IsFinite(degrees) || degrees <= -273.15f)) ||
+            (ph is { } acidity && (!float.IsFinite(acidity) || acidity is < 0 or > 14)))
+        {
+            throw new InvalidRegistryDataException(biome, nameof(Microbiome), $"{name}: invalid temperature or pH");
+        }
+    }
+
     public void Check(string biome, string name)
     {
         if (string.IsNullOrWhiteSpace(name) || InputsPerDay == null || InputsPerDay.Count == 0)
             throw Invalid("Each source needs a name and compound inputs");
+
+        CheckConditions(biome, name, Temperature, Ph);
+        if (PlayAreaBackground != null && !PlayAreaBackground.IsSubsetOf(InputsPerDay.Keys))
+            throw Invalid("Background compounds must be present in the source");
 
         foreach (var (compound, amount) in InputsPerDay)
         {

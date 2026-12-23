@@ -15,6 +15,123 @@ using static GdUnit4.Assertions;
 public class MarineChemistryTests
 {
     [TestCase]
+    public void VentHabitatsShareOneChimneyFieldAndHaveDifferentWater()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var profile = MarineChemistry.Sources(patch);
+        var outlet = profile.Sites.Single();
+        AssertThat(outlet.Key).IsEqual("hydrothermalVent");
+        AssertThat(outlet.Value.SourcesPerScreen).IsEqualApprox(5.0427824, 1e-12);
+        AssertThat(profile.Renewal).IsEqualApprox(0.01, 1e-12);
+        AssertThat(profile.Hydrogen).IsEqualApprox(0.12, 1e-12);
+        AssertThat(profile.Input.Phosphate).IsEqualApprox(0.00115, 1e-12);
+        var live = MarineChemistry.Distribute(world, patch);
+        AssertThat(live.Hydrogen.Coverage).IsEqualApprox(0.1, 1e-12);
+        AssertThat(live.Ammonia.Coverage).IsEqualApprox(0.1, 1e-12);
+        AssertThat(live.Iron.Coverage).IsEqualApprox(0.1, 1e-12);
+        AssertThat(live.Sulfide.Coverage).IsEqualApprox(0.1, 1e-12);
+        AssertThat(live.Phosphate.Coverage).IsEqual(0.0);
+
+        var habitats = HabitatResources.Partition(world, patch);
+        var background = habitats.Single(h => h.Name == null);
+        var black = habitats.Single(h => h.Name == "blackSmoker");
+        var alkaline = habitats.Single(h => h.Name == "alkalineVent");
+        var diffuse = habitats.Single(h => h.Name == "diffuseVent");
+        AssertThat(background.Area).IsEqualApprox(0.949572176, 1e-12);
+        AssertThat(black.Area).IsEqual(0.01);
+        AssertThat(alkaline.Area).IsEqual(0.01);
+        AssertThat(diffuse.Area).IsEqualApprox(0.030427824, 1e-12);
+        AssertThat(background.Temperature).IsEqual(4.0f);
+        AssertThat(black.Temperature).IsGreater(alkaline.Temperature);
+        AssertThat(alkaline.Temperature).IsGreater(diffuse.Temperature);
+        AssertThat(black.Ph).IsLess(diffuse.Ph);
+        AssertThat(alkaline.Ph).IsGreater(background.Ph);
+        AssertThat(alkaline.Water[Compound.Hydrogen].Concentration)
+            .IsGreater(black.Water[Compound.Hydrogen].Concentration);
+        AssertThat(black.Water[Compound.Hydrogensulfide].Concentration)
+            .IsGreater(diffuse.Water[Compound.Hydrogensulfide].Concentration);
+        AssertThat(alkaline.Water[Compound.Iron].Concentration).IsEqual(background.Water[Compound.Iron].Concentration);
+        AssertThat(black.Water[Compound.Phosphates].Input).IsEqual(0.0);
+        AssertThat(diffuse.Water[Compound.Phosphates].Concentration)
+            .IsGreater(background.Water[Compound.Phosphates].Concentration);
+        AssertThat(patch.Biome.GetCompound(Compound.Temperature, CompoundAmountType.Biome).Ambient).IsEqual(98.0f);
+    }
+
+    [TestCase]
+    public void LocalInventoriesInputsAndDailyBudgetsReconcileAcrossTheMap()
+    {
+        var world = CreateWorld();
+        var patches = world.Map.Patches.Values.OrderBy(p => p.ID).ToArray();
+        var water = new HabitatWater(world, patches, true);
+        var occupied = patches.Select(_ => true).ToArray();
+        var supply = HabitatResources.Compounds.ToDictionary(c => c, c => water.DailyFlux(c, patches, occupied));
+        for (int i = 0; i < patches.Length; ++i)
+        {
+            var patch = patches[i];
+            var rates = MarineChemistry.Describe(world, patch, MarineChemistry.Read(patch) *
+                MarineChemistry.MicromolarPerUnit);
+            var available = supply.ToDictionary(s => s.Key, s => s.Value[i]);
+            var used = available.ToDictionary(s => s.Key, s => s.Value * 0.4);
+            var habitats = HabitatResources.Partition(world, patch, available, used);
+            AssertThat(habitats.Sum(h => h.Area)).IsEqualApprox(1.0, 1e-12);
+            AssertThat(habitats.All(h => h.Area > 0)).IsTrue();
+            if (patch.BiomeType == BiomeType.Epipelagic)
+                AssertThat(habitats.Single().Area).IsEqual(1.0);
+
+            if (patch.BiomeType == BiomeType.Tidepool)
+            {
+                var local = habitats.Single(h => h.Name != null);
+                AssertThat(local.Name!).IsEqual(patch.CurrentSnapshot.HasSpring ? "spring" : "runoffPocket");
+                AssertThat(local.Ph).IsEqual(patch.Biome.Ph);
+                AssertThat(local.Temperature)
+                    .IsEqual(patch.Biome.GetCompound(Compound.Temperature, CompoundAmountType.Biome).Ambient);
+            }
+
+            foreach (var compound in HabitatResources.Compounds)
+            {
+                double mean = compound == Compound.Hydrogen ? HydrogenCycle.Stock(patch) :
+                    MarineChemistry.Stock(patch, compound) * MarineChemistry.MicromolarPerUnit;
+                double input = compound == Compound.Hydrogen ? patch.CurrentSnapshot.HydrogenInput :
+                    rates.Source.Input.Amount(compound);
+                AssertThat(habitats.Sum(h => h.Area * h.Water[compound].Concentration)).IsEqualApprox(mean, 1e-10);
+                AssertThat(habitats.Sum(h => h.Area * h.Water[compound].Input)).IsEqualApprox(input, 1e-12);
+                AssertThat(habitats.Sum(h => h.Area * h.Water[compound].Available!.Value))
+                    .IsEqualApprox(available[compound], 1e-12);
+                AssertThat(habitats.Sum(h => h.Area * h.Water[compound].Used!.Value))
+                    .IsEqualApprox(used[compound], 1e-12);
+                double exposure = compound is Compound.Ammonia or Compound.Phosphates ?
+                    1 : ResourceSupply.MobileFraction;
+                foreach (var habitat in habitats)
+                {
+                    var pool = habitat.Water[compound];
+                    AssertThat(pool.Available!.Value).IsBetween(0.0, pool.Concentration * exposure + 1e-10);
+                }
+            }
+        }
+    }
+
+    [TestCase]
+    public void PhosphateInputCannotReplaceDepletedOpeningStockOrBypassDisabledSources()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 0);
+        var habitats = HabitatResources.Partition(world, patch);
+        AssertThat(habitats.All(h => h.Water[Compound.Phosphates].Concentration == 0)).IsTrue();
+        AssertThat(habitats.Single(h => h.Name == "diffuseVent").Water[Compound.Phosphates].Input).IsGreater(0.0);
+
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 1);
+        world.WorldSettings.PhosphatesLevel = WorldGenerationSettings.CompoundLevel.None;
+        foreach (var habitat in HabitatResources.Partition(world, patch))
+        {
+            var phosphate = habitat.Water[Compound.Phosphates];
+            AssertThat(phosphate.Input).IsEqual(0.0);
+            AssertThat(phosphate.Concentration).IsEqualApprox(MarineChemistry.MicromolarPerUnit, 1e-6);
+        }
+    }
+
+    [TestCase]
     public void ThermalWorkNeedsAColdReservoirAndHasOneSharedBudget()
     {
         var world = CreateWorld();
@@ -94,11 +211,12 @@ public class MarineChemistryTests
         AssertThat(water.Iron).IsBetween(49.67, 49.69);
         AssertThat(water.Sulfide).IsBetween(0.0, 1e-10);
         AssertThat(water.Ammonia).IsBetween(8.23, 8.25);
-        AssertThat(water.Phosphate).IsBetween(0.164, 0.165);
+        AssertThat(water.Phosphate).IsBetween(0.163, 0.164);
         var opening = MarineChemistry.Read(vent) * MarineChemistry.MicromolarPerUnit;
         AssertThat(opening.Iron).IsBetween(382.74, 382.75);
         AssertThat(opening.Sulfide).IsBetween(1.35, 1.36);
         AssertThat(opening.Ammonia).IsBetween(49.78, 49.79);
+        AssertThat(opening.Phosphate).IsBetween(0.114, 0.116);
 
         // Without biology the coupled opening should already balance one day of losses and imports.
         MarineChemistry.Advance(world);

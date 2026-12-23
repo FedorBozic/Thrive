@@ -24,6 +24,7 @@ seed, completion time and generation count before using a directory as a baselin
 | Migration and discovery | How does clade support change arrivals and discovery winners? | [Eight matched worlds, discovery control and timing](established_findings.md#migration-and-discovery-comparison). |
 | Food chain | Can realised energy replace the miche display without changing ecology? | [Matched histories, flow audit and timings](established_findings.md#food-chain-comparison). |
 | Dissolved inputs and plumes | How do connected inputs, losses and perfect background capture affect density and cost? | [Eight matched worlds and timings](established_findings.md#dissolved-resource-comparison). Live encounter balance remains open. |
+| Microbiomes M1–M2 | Can local water budgets conserve the patch totals, and how does diffuse vent phosphate change support? | [Eight worlds and a flushing diagnostic](established_findings.md#microbiome-water-budgets). Local population competition remains open. |
 
 ## Rules for comparisons
 

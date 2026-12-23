@@ -77,6 +77,11 @@ public class Biome : RegistryType
     /// </summary>
     public double MixingPerDay { get; set; }
 
+    // Some patch temperatures describe a hot discharge for the stage and thermal energy model.
+    // The surrounding water can have separate conditions for evolution.
+    public float? EvolutionBackgroundTemperature { get; set; }
+    public float? EvolutionBackgroundPh { get; set; }
+
     [JsonProperty]
     internal Dictionary<string, Microbiome> Microbiomes { get; set; } = new();
 
@@ -115,6 +120,7 @@ public class Biome : RegistryType
                 throw new InvalidRegistryDataException(name, nameof(Biome), "Invalid microbiomes or mixing rate");
             }
 
+            Microbiome.CheckConditions(name, "background", EvolutionBackgroundTemperature, EvolutionBackgroundPh);
             foreach (var (key, source) in Microbiomes)
             {
                 if (source == null)

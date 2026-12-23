@@ -362,6 +362,24 @@ def capped_shares(available, weights, limits):
     return result
 
 
+def habitat_errors(habitats, pools):
+    """Reconstruct one patch from local µL samples, separately for census water and allocation."""
+    errors = len({h["Name"] for h in habitats}) != len(habitats)
+    errors += not math.isclose(math.fsum(h["Area"] for h in habitats), 1, abs_tol=1e-12)
+    for h in habitats:
+        errors += (not 0 < h["Area"] <= 1 or not math.isfinite(h["Temperature"]) or
+                   not 0 <= h["Ph"] <= 14 or h["Water"].keys() != pools.keys())
+        for budget in h["Water"].values():
+            errors += any(v is not None and (v < 0 or not math.isfinite(v)) for v in budget.values())
+            if budget["Available"] is not None:
+                errors += budget["Used"] > budget["Available"] * (1 + 1e-9)
+    for compound, pool in pools.items():
+        for field, expected in pool.items():
+            total = math.fsum(h["Area"] * h["Water"][compound][field] for h in habitats)
+            errors += not math.isclose(total, expected, abs_tol=1e-12)
+    return errors
+
+
 def resource_metrics(ledger):
     """Check physical stock changes separately from energy, event pulses, diffusion and oxidation."""
     counts = dict(resourceSteps=0, resourceErrors=0, stockChanges=0, uptakeLimited=0,
@@ -372,6 +390,14 @@ def resource_metrics(ledger):
 
     counts["resourceSteps"] = 1
     requests = {}
+    if "Habitats" in ledger and ledger.get("CladeFluxVersion"):
+        pools = {}
+        for pool in ledger["Water"]:
+            pools.setdefault(str(pool["Patch"]), {})[pool["Compound"]] = {
+                k: pool[k] for k in ("Available", "Used")}
+        counts["resourceErrors"] += len(pools.keys() ^ ledger["Habitats"].keys())
+        for patch in pools.keys() & ledger["Habitats"].keys():
+            counts["resourceErrors"] += habitat_errors(ledger["Habitats"][patch], pools[patch])
     for pool in ledger.get("Water", []):
         used, limit = pool["Used"], pool["Available"]
         counts["resourceErrors"] += not 0 <= used <= limit * (1 + 1e-9) or not math.isfinite(limit)
@@ -1121,6 +1147,13 @@ def mineral_metrics(sample):
         factor = p["MicromolarPerUnit"]
         if not math.isfinite(factor) or factor <= 0 or factor != patches[0]["MicromolarPerUnit"]:
             raise ValueError("Inconsistent dissolved mineral units")
+        if "Habitats" in p:
+            pools = {compound: dict(Concentration=p["Dissolved" + key] * factor,
+                                    Input=p["WaterDistribution"][key]["Input"])
+                     for key, compound, _ in solutes}
+            pools["Hydrogen"] = dict(Concentration=p["DissolvedHydrogen"], Input=p["HydrogenInput"])
+            if habitat_errors(p["Habitats"], pools):
+                raise ValueError(f"Invalid habitat partition in patch {p['ID']}")
         b = by_id.get(p["ID"])
         precipitated = b["Precipitated"] if b else 0
         if not math.isfinite(precipitated) or precipitated < 0:

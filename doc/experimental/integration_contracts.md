@@ -20,6 +20,7 @@ The quickest way to find a double conversion is to follow one cell and one compo
 | Biomass | Density × the appropriate per-individual mass proxy | A second way to compare communities. A large species contributes more mass per cell. |
 | Community support | `Patch.CurrentSnapshot.Support` | Clade flux reports the share supported by renewable primary inputs before catches, player protection and dispersal. The miche comparison reports its habitat assessment. |
 | Clade flux | `Accounting.Water` in pmol/µL/day and `CladeFlux` costs in pmol/cell/day | Sum realised donor use across all routes. Apply N and P limits once to the combined cell density. See [population accounting](systems/population_and_ecology.md#resource-flow). |
+| Evolutionary habitats | [HabitatResources](../../src/auto-evo/simulation/HabitatResources.cs) | Area is a fraction of patch water. Weight each local concentration, input, available flux and draw by area exactly once. A null name denotes surrounding water. |
 | Reaction speed | `ProcessSystem`, effective per gameplay second | The rate includes expression where the system defines a slider. Keep the system, cell, environmental and inventory factors separate. |
 | Molecular exchange | Selected recipe ratio × turnover in amol/s × effective speed | The inspector and lab use `ReactionStoichiometry`. Include slider-dependent residual carbon. Use the recipe even when gas pressure is a separate speed constraint. |
 | Stored amount | `CompoundBag` and the compound's specific limit | Convert an amount once with `CompoundCalibration`. Use `BacterialStorageProfile` for the pool, reserve or surface buffer. |
@@ -27,6 +28,28 @@ The quickest way to find a double conversion is to follow one cell and one compo
 | Retained iron | `CompoundBag.FerricIronAttomoles` in amol of Fe atoms | [Bacterial iron oxidation](systems/metabolism.md#ferric-iron) credits only Fe(II) withdrawn by the active reaction. Save and divide the full deposit. Scale the visual crust by relative surface area. |
 | Measured transfer | Accepted amount in `CompoundFlowAccount` over the sampled duration | Net change comes from successive inventories. Losses, unmet requests and production headroom have separate meanings. |
 | Environment | Marine stock, dissolved hydrogen, gas fraction, heat, light or a cloud channel | Respect the quantity type. Only calibrated molecular equivalents have an amol conversion. |
+
+## Evolutionary habitat budgets
+
+**M1–M2.** Use one sample per active physical microbiome. Each unit of `SourcesPerScreen`
+represents 1% of the patch, assuming equal sampling depth. Reject totals above 100% after
+spring selection. Assign the remainder to surrounding water. Abstract inputs take no area.
+This partition is independent of the live footprint below.
+
+For each of the five dissolved resources, calculate background B and excess E as below using
+the evolutionary inputs. For a source with area a, let s be its fraction of the total focused
+input F for this compound. Use s = 0 in surrounding water and anywhere without that input.
+Local concentration is B + E × s / a. Local external input is J − F + F × s / a, where J
+is the gross patch input after world and event adjustments. Imports are already in the stock
+and connected supply. Never add them a second time.
+
+Divide the final [connected budget](systems/population_and_ecology.md#resource-flow) by
+patch mean concentration to obtain the daily fraction of the stock available. Multiply that
+fraction by each local concentration. Attribute the actual patch draw the same way until local
+competition is implemented. A depleted stock supplies nothing even when fresh inputs are due.
+Only the patch commits withdrawals. Light, thermal energy, organics, deposits and prey retain
+their single patch budgets. These phases do not introduce habitat populations or extra
+migration edges.
 
 ## A reference water sample
 

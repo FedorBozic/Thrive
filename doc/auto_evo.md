@@ -597,8 +597,9 @@ named `Microbiomes`. Add their gross loads in µM/day and their throughflow rate
 [Global chemistry](../simulation_parameters/microbe_stage/marine_chemistry.json)
 defines baseline losses, escape, oxidation, FeS formation and phosphate capture.
 [MarineChemistry](../src/general/world_effects/MarineChemistry.cs) uses the same
-patch budget for fixed, drifting and abstract sources. Only the [live distribution](experimental/systems/play_area.md#configuring-dissolved-sources)
-depends on their placement. Seed 101 at default
+patch budget for fixed, drifting and abstract sources. The [live distribution](experimental/systems/play_area.md#configuring-dissolved-sources)
+uses outlet placement. The [evolutionary partition](experimental/integration_contracts.md#evolutionary-habitat-budgets)
+uses the source count to set area. Seed 101 at default
 settings opens with 49.68 µM iron in surface water and 382.75 µM iron and
 1.36 µM sulfide at the starting vent.
 
@@ -641,8 +642,8 @@ compound-specific. Divide cloud amount times density by 2 for ammonia or
 patch saves. Actual pickup doses use the calibration of each compound.
 [Clade flux](experimental/systems/auto_evo.md#clade-flux) caps support by
 both daily nutrient budgets. Uptake from available background adds no wait.
-Seed 101 starts with 8.24 µM ammonia and 0.165 µM phosphate in surface
-water and 49.78 µM and 0.116 µM at the vent.
+Seed 101 starts with 8.24 µM ammonia and 0.163 µM phosphate in surface
+water and 49.78 µM and 0.115 µM at the vent.
 
 - [Galloway et al.](https://doi.org/10.1098/rstb.2024.0288) discuss a
   10–100 µM ammonium scenario at pH 6–7 with substantial fixed nitrogen
@@ -659,8 +660,9 @@ water and 49.78 µM and 0.116 µM at the vent.
   Neither the exchange frequency nor the vent recovery rate is measured.
 - The low-P scenario follows [Archean iron formation estimates](https://academic.oup.com/pnasnexus/article/2/3/pgad025/7031409).
   [Mineral solubility models](https://www.nature.com/articles/s41467-022-32815-x)
-  permit much richer waters. Phosphate loses 0.000001/day plus throughflow
-  outside vents. For fresh ferric production R in µM/day, add a daily
+  permit much richer waters. [Diffuse vents](experimental/scientific_assumptions.md#vent-water)
+  supply 0.00115 µM/day. Phosphate loses 0.000001/day plus throughflow in all
+  patches. For fresh ferric production R in µM/day, add a daily
   capture coefficient of 0.0001 × R / (0.005 + R). FeS does not contribute.
 - Exchange both nutrients with the same donor limits as iron, including
   during upwelling. Current dilution removes 15% of an affected stock.

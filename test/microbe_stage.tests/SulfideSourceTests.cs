@@ -94,7 +94,8 @@ public class SulfideSourceTests
     {
         var game = NewWorld();
         var vent = game.Map.CurrentPatch!;
-        var source = vent.BiomeTemplate.Microbiomes.Single().Value;
+        var profileWithChimneys = MarineChemistry.Sources(vent);
+        var source = profileWithChimneys.Sites.Single().Value;
         var patch = Sample("aavolcanic_vent", BiomeType.Vents, new()
         {
             ["abstractVent"] = new()
@@ -105,7 +106,8 @@ public class SulfideSourceTests
                 SourcesPerScreen = source.SourcesPerScreen,
                 RenewalPerDay = source.RenewalPerDay,
                 FocusedFraction = source.FocusedFraction,
-                InputsPerDay = source.InputsPerDay,
+                InputsPerDay = AutoEvo.HabitatResources.Compounds.ToDictionary(c => c,
+                    c => c == Compound.Hydrogen ? profileWithChimneys.Hydrogen : profileWithChimneys.Input.Amount(c)),
             },
         });
         MarineChemistry.SetStock(patch, Sulfide, 1);
@@ -138,6 +140,22 @@ public class SulfideSourceTests
         source.InputsPerDay.Clear();
         source.InputsPerDay.Add(Compound.Glucose, 1);
         AssertThrown(() => source.Check("default", "background")).IsInstanceOf<InvalidRegistryDataException>();
+    }
+
+    [TestCase]
+    public void HabitatCoverageAndConditionsAreValidatedBeforeWorldGeneration()
+    {
+        var first = new Microbiome
+        {
+            SourcesPerScreen = 60, RenewalPerDay = 0.001, FocusedFraction = 0.5,
+            InputsPerDay = new() { [Sulfide] = 0.2 },
+        };
+        AssertThrown(() => Sample("default", BiomeType.Epipelagic, new() { ["a"] = first, ["b"] = first }))
+            .IsInstanceOf<InvalidRegistryDataException>();
+        AssertThrown(() => Microbiome.CheckConditions("default", "seep", float.NaN, null))
+            .IsInstanceOf<InvalidRegistryDataException>();
+        AssertThrown(() => Microbiome.CheckConditions("default", "seep", 15, 15))
+            .IsInstanceOf<InvalidRegistryDataException>();
     }
 
     [TestCase]
@@ -199,6 +217,14 @@ public class SulfideSourceTests
         var plume = MarineChemistry.Distribute(game, patch).Sulfide;
         AssertThat(MarineChemistry.Sources(patch).Input.Sulfide).IsEqualApprox(0.8, 1e-12);
         AssertThat(plume.FocusedInput).IsEqualApprox(0.2, 1e-12);
+        var habitats = AutoEvo.HabitatResources.Partition(game, patch);
+        var first = habitats.Single(h => h.Name == "first");
+        var second = habitats.Single(h => h.Name == "second");
+        var background = habitats.Single(h => h.Name == null);
+        AssertThat(background.Area).IsEqualApprox(0.9, 1e-12);
+        AssertThat(background.Water[Sulfide].Input).IsEqualApprox(0.6, 1e-12);
+        AssertThat(first.Water[Sulfide].Concentration - plume.Background)
+            .IsEqualApprox(4 * (second.Water[Sulfide].Concentration - plume.Background), 1e-10);
         using var water = new Water();
         water.Start(patch, game);
         var fields = water.Sources.Groups;

@@ -59,6 +59,12 @@ including empty patches, independently of whether a run built miche trees.
 
 ## Patch resources
 
+**Microbiomes M1–M2.** After the final water solve and any founder retries, each published
+community records the [habitat partition](../integration_contracts.md#evolutionary-habitat-budgets)
+in `ResourceUse.Habitats`. It includes all five dissolved resources and the realised draw
+before player adjustments. Competition, mutation, tolerance scoring and the census still
+use patch conditions. No local clade densities or pH tolerance traits are introduced.
+
 [PatchResources](../../../src/auto-evo/simulation/PatchResources.cs) enumerates accessible
 source types directly from the opening patch and the current run's treatment switches. Resident
 budgets, proposed designs, editor replacements and the isolated patch survey use this list.

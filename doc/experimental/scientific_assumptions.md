@@ -26,6 +26,30 @@ The experimental branch aims to make hypotheses testable while preserving playab
 | Geography | A patch is a representative habitat. Global density uses equal samples. A finite concentration transfer can lose material from the receiving sample through dilution. |
 | Starting conditions | A hydrogen-fed vent or a geologically active tide pool can sustain an early food web. The starting pathway, spring strength, loss and renewal rates are experimental. |
 
+## Vent water
+
+**Microbiomes M1–M2.** The three [vent habitats](systems/population_and_ecology.md#microbiome-conditions)
+represent inhabited mixing zones. The black smoker sample uses the old hot, acidic patch
+conditions at the margin of a much hotter jet. [NOAA](https://pmel.noaa.gov/eoi/nemo/explorer/concepts/hydrothermal.html)
+describes the cooler, mixed diffuse flow. The hydrogen-rich alkaline sample lies within
+the range observed at [Lost City](https://doi.org/10.1126/science.1109849). Coexistence,
+areas, the division of the previous total inputs, the seafloor background and exact
+temperatures and pH values are scenario choices.
+
+[Tsukamoto and Kakegawa (2025)](https://doi.org/10.1016/j.gca.2025.06.013) inferred phosphate
+mobilisation during lower-temperature alteration of Archean basalt. Their solubility estimates
+include 2.3 µM in circulating water. Use this low reference for the basalt-fed diffuse source.
+Assume 10% reaches the sampled water as dissolved inorganic P after dilution and retention.
+At 0.005 patch volumes/day, 2.3 × 0.10 × 0.005 gives **0.00115 µM/day** for the whole patch.
+The delivered fraction is a calibration choice. It keeps the mean inflow near the previous
+low-P vent stock when the combined 0.01/day throughflow removes displaced phosphate.
+
+[Archean vent precipitates](https://pmc.ncbi.nlm.nih.gov/articles/PMC10816723/) indicate
+apatite formation on mixing, and [Lost City](https://doi.org/10.1098/rsta.2018.0429)
+has uncertain dissolved P supply and possible mineral retention. Assign no additional
+dissolved P to smokers or alkaline outlets for this scenario. Both still receive background
+phosphate. The model makes no conversion of mineral phosphate or phosphite into usable P.
+
 ## What the sulfide audit found
 
 For the Integration 1 coefficients, one standard µL-equivalent inventory containing **1 pmol** of dissolved

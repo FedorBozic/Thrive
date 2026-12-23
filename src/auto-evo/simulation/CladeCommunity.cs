@@ -157,7 +157,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         return true;
     }
 
-    public void Publish(SimulationConfiguration config)
+    public void Publish(SimulationConfiguration config, GameWorld world)
     {
         var results = config.Results;
         var accounting = results.Accounting;
@@ -283,6 +283,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         results.ResourceUse.RecordPrimarySupport(patch.ID, Cells.Sum(c => c.Primary * c.UsedFraction));
         used[Compound.Phosphates] = Cells.Sum(c => c.Capacity * c.Phosphorus);
         used[Compound.Ammonia] = Cells.Sum(c => c.Capacity * c.Nitrogen);
+        results.ResourceUse.Habitats[patch.ID] = HabitatResources.Partition(world, patch, Supply, used);
         foreach (var (compound, amount) in Supply)
         {
             accounting?.Water.Add(new
