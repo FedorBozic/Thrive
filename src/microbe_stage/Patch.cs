@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using AutoEvo;
 using Godot;
 using Nito.Collections;
@@ -840,6 +841,25 @@ public class Patch : IArchivable
         return donors;
     }
 
+    // A private view for one Auto-Evo habitat. Keep the real patch ID and connections, but
+    // never install local water or prey densities in the map, even during editor predictions.
+    internal Patch CreateHabitatView()
+    {
+        var snapshot = new PatchSnapshot((BiomeConditions)Biome.Clone(), currentSnapshot.Background)
+        {
+            OrganicMatter = currentSnapshot.OrganicMatter,
+            HasSpring = currentSnapshot.HasSpring,
+            HydrogenInput = currentSnapshot.HydrogenInput,
+            SpeciesInPatch = new Dictionary<Species, double>(SpeciesInPatch),
+        };
+        return new Patch(Name, ID, BiomeTemplate, BiomeType, snapshot, DynamicDataSeed)
+        {
+            Region = Region,
+            Depth = Depth,
+            Adjacent = Adjacent,
+        };
+    }
+
     private static float GetTotalChunkCompoundAmount(IBiomeConditions biome, Compound compound)
     {
         var result = 0.0f;
@@ -890,7 +910,7 @@ public class Patch : IArchivable
 /// </summary>
 public class PatchSnapshot : ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 9;
+    public const ushort SERIALIZATION_VERSION = 10;
 
     // Iron stock units deposited by photoferrotrophs in this interval.
     public double FerricPrecipitate;
@@ -916,6 +936,10 @@ public class PatchSnapshot : ICloneable, IArchivable
     // The geological site survives tuning of its input and lab experiments with zero hydrogen.
     internal bool HasSpring;
     internal HabitatSupport Support;
+
+    // Last ecological census before patch-level player protection and dispersal. A null name
+    // denotes surrounding water. Single-environment patches need no extra population record.
+    internal Dictionary<(uint Species, string? Habitat), double> HabitatDensities = new();
 
     public PatchSnapshot(BiomeConditions biome, string? background)
     {
@@ -963,6 +987,13 @@ public class PatchSnapshot : ICloneable, IArchivable
 
         // Version 8 used the seeded hydrogen rate to distinguish the two tide pool types.
         snapshot.HasSpring = version >= 9 ? reader.ReadBool() : snapshot.HydrogenInput > 0.001;
+        if (version >= 10)
+        {
+            int count = reader.ReadInt32();
+            for (int i = 0; i < count; ++i)
+                snapshot.HabitatDensities.Add((reader.ReadUInt32(), reader.ReadString()), reader.ReadDouble());
+        }
+
         return snapshot;
     }
 
@@ -989,10 +1020,26 @@ public class PatchSnapshot : ICloneable, IArchivable
         writer.Write(Support.Hydrogen);
         writer.Write(HydrogenInput);
         writer.Write(HasSpring);
+        writer.Write(HabitatDensities.Count);
+        foreach (var (key, density) in HabitatDensities)
+        {
+            writer.Write(key.Species);
+            writer.Write(key.Habitat);
+            writer.Write(density);
+        }
     }
 
     public void ReplaceSpecies(Species old, Species newSpecies)
     {
+        if (old.ID != newSpecies.ID && HabitatDensities.Count > 0)
+        {
+            foreach (var key in HabitatDensities.Keys.Where(k => k.Species == old.ID).ToArray())
+            {
+                HabitatDensities[(newSpecies.ID, key.Habitat)] = HabitatDensities[key];
+                HabitatDensities.Remove(key);
+            }
+        }
+
         if (SpeciesInPatch.TryGetValue(old, out var population))
         {
             SpeciesInPatch.Remove(old);
@@ -1020,6 +1067,7 @@ public class PatchSnapshot : ICloneable, IArchivable
             HydrogenInput = HydrogenInput,
             HasSpring = HasSpring,
             Support = Support,
+            HabitatDensities = new Dictionary<(uint, string?), double>(HabitatDensities),
             SpeciesInPatch = new Dictionary<Species, double>(SpeciesInPatch),
             RecordedSpeciesInfo = new Dictionary<Species, SpeciesInfo>(RecordedSpeciesInfo),
 

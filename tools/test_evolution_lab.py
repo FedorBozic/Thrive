@@ -19,7 +19,8 @@ from evolution_turnover import Rates, ecological_metrics, supported_cells, windo
 from evolution_units import cell_rows, compound_rows, molecular_terms, reaction_rates, reference_terms, storage_limits
 from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
-                           calibration_report, capped_shares, competition_metrics, diagnose, hunt_trials,
+                           calibration_report, capped_shares, clade_competition_errors, competition_metrics, diagnose,
+                           habitat_selection_errors, hunt_trials,
                            habitat_metrics, invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
                            modifier_report, nutrient_metrics, phototrophy_rows, specialist_trials, summarise, uptake_trials,
                            predation_metrics, selected_cells, withdrawal_trials)
@@ -37,6 +38,56 @@ def sample(generation, populations, glucose):
 
 
 class DensityTests(unittest.TestCase):
+    def test_founder_must_retain_its_local_role_and_old_trials_require_full_support(self):
+        hot = dict(Patch=0, ID=1, FounderNiche="acetogen", Niches=["acetogen"], Population=5)
+        cold = dict(Patch=0, ID=1, FounderNiche=None, Niches=["acetogen"], Population=10)
+        trial = dict(ArrivalDensity=1, SupportedDensity=0.05, Viable=False,
+                     Habitats=[dict(Name="hot", Area=0.01, Capacity=5), dict(Name=None, Area=0.99, Capacity=0)])
+        ledger = dict(HabitatSelectionVersion=1, CladeFlux=[hot, cold], Outcomes=[dict(Patch=0, ID=1, Founder=True)],
+                      MutationProfiles=[], DispersalTrials=[trial])
+        self.assertEqual(habitat_selection_errors(ledger), 0)
+        trial["Viable"] = True
+        self.assertEqual(habitat_selection_errors(ledger), 1)
+        hot["Niches"] = []
+        self.assertEqual(habitat_selection_errors(ledger), 2)
+
+    def test_migration_caps_the_departure_at_diluted_habitat_support(self):
+        trial = dict(Count=10, ArrivalDensity=1, SupportedDensity=0.05, Accepted=0.5, Viable=True,
+                     Habitats=[dict(Name="hot", Area=0.01, Capacity=5), dict(Name=None, Area=0.99, Capacity=0)])
+        ledger = dict(HabitatSelectionVersion=2, CladeFlux=[], Outcomes=[], MutationProfiles=[],
+                      DispersalTrials=[trial])
+        self.assertEqual(habitat_selection_errors(ledger), 0)
+        trial["Accepted"] = 10
+        self.assertGreater(habitat_selection_errors(ledger), 0)
+        trial.update(Accepted=0, Viable=False)
+        self.assertGreater(habitat_selection_errors(ledger), 0)
+        trial["Habitats"][0]["Capacity"] = trial["SupportedDensity"] = 0
+        self.assertEqual(habitat_selection_errors(ledger), 0)
+        trial["Habitats"][0]["Capacity"] = 200
+        trial.update(SupportedDensity=2, Accepted=10, Viable=True)
+        self.assertEqual(habitat_selection_errors(ledger), 0)
+
+    def test_habitat_competition_checks_local_limits_and_unconditional_patch_mean(self):
+        def habitat(name, area, used):
+            return dict(Name=name, Area=area, Water=dict(Phosphates=dict(Available=4, Used=used)))
+
+        def local(name, fitness, support):
+            return dict(Patch=0, Habitat=name, ID=1, Fitness=fitness, Opening=2, FeedingDensity=0, Cost=1,
+                        Capacity=support, Population=support, Killed=0, NitrogenLimit=None, Phosphorus=1,
+                        PhosphorusLimit=support, Primary=10 if fitness else 0, Food=0)
+
+        outcome = dict(Patch=0, ID=1, Opening=2, FeedingDensity=0, Capacity=0.04, Population=0.04, Killed=0)
+        source = dict(Patch=0, Habitat="hot", Awards=[dict(ID=1, Energy=0.04, Limit=0.1)])
+        ledger = dict(HabitatCompetitionVersion=1, Outcomes=[outcome], Budgets=[source],
+                      CladeFlux=[local("hot", 1, 4), local(None, 0, 0)],
+                      Habitats={"0": [habitat("hot", 0.01, 4), habitat(None, 0.99, 0)]})
+        self.assertEqual(clade_competition_errors(ledger), 0)
+        outcome["Population"] = 4
+        self.assertGreater(clade_competition_errors(ledger), 0)
+        outcome["Population"] = 0.04
+        ledger["CladeFlux"][0]["PhosphorusLimit"] = 5
+        self.assertGreater(clade_competition_errors(ledger), 0)
+
     def test_shapes_distinguish_plate_variants_and_controls_independently_of_volume(self):
         state = sample(0, [1] * 6, [1])
         for cell, form, flattening, angularity, volume in zip(
@@ -1113,6 +1164,21 @@ class ReservoirTests(unittest.TestCase):
         sample["Accounting"]["Budgets"].append(source)
         with self.assertRaises(ValueError):
             organic_withdrawals(sample, self.opening)
+
+    def test_habitat_organic_withdrawals_settle_once_per_patch(self):
+        def source(name, area, available):
+            return dict(Pressure="DissolvedOrganicPressure", Compound="DOM", Patch=0, Habitat=name,
+                        Stock=100 * area, MaxWithdrawal=50 * area, Available=available, Allocated=18 * area,
+                        Awards=[dict(ID=7, Founder=False, Limit=19 * area, Energy=18 * area)])
+
+        outcome = dict(Patch=0, ID=7, Founder=False, OrganicShare=5, Opening=10, Eligible=True)
+        ledger = dict(HabitatCompetitionVersion=1, Outcomes=[outcome],
+                      Habitats={"0": [dict(Name="a", Area=0.01), dict(Name=None, Area=0.99)]},
+                      Budgets=[source("a", 0.01, 0.3600000143), source(None, 0.99, 35.63999939)])
+        self.assertEqual(({0: 25}, 18, 1), organic_withdrawals(dict(Accounting=ledger), self.opening))
+        ledger["Budgets"].append(ledger["Budgets"][0])
+        with self.assertRaises(ValueError):
+            organic_withdrawals(dict(Accounting=ledger), self.opening)
 
     def test_only_primary_awards_generate_exudate(self):
         sources = [dict(Patch=0, Compound=k, Allocated=8.64, Exuded=1)

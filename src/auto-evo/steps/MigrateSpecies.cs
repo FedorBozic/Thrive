@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using Xoshiro.PRNG32;
 
 /// <summary>
@@ -152,18 +153,31 @@ public class MigrateSpecies : IRunStep
             var tree = trials == null ? results.GetReadOnlyMicheForPatch(target) : null;
             bool strict = worldSettings.AutoEvoConfiguration.StrictNicheCompetition;
             double delivery = species is MicrobeSpecies ? HabitatWater.Delivery(patch.BiomeType, target.BiomeType) : 1;
-            double departure = 0;
+            double departureLimit = 0;
             double moveAmount;
             double supported;
             double accepted;
+            var observations = results.Accounting != null && trials != null ? new List<CladeTrials.Arrival>() : null;
             if (species is MicrobeSpecies microbe && (trials != null || FractionalMigration))
             {
-                departure = population * SpeciesMigration.DispersalFraction;
-                double arrival = departure * delivery;
-                supported = trials != null ? trials.ArrivalSupport(microbe, target, arrival) :
-                    LegacyCompetition.ArrivalSupport(species, arrival, target, tree!, cache, strict);
-                moveAmount = departure;
-                accepted = arrival > PopulationDynamics.Resolution && supported >= arrival ? departure : 0;
+                moveAmount = population * SpeciesMigration.DispersalFraction;
+                double arrival = moveAmount * delivery;
+                if (trials != null)
+                {
+                    // Any sustainable foothold can establish. Convert the destination's capacity
+                    // back to a departure so application charges only the necessary source cells.
+                    supported = trials.ArrivalSupport(microbe, target, arrival, observations);
+                    accepted = supported > PopulationDynamics.Resolution && double.IsFinite(supported) ?
+                        Math.Min(moveAmount, supported / delivery) : 0;
+                }
+                else
+                {
+                    // Keep the original full-cohort screen for the miche comparison.
+                    supported = LegacyCompetition.ArrivalSupport(species, arrival, target, tree!, cache, strict);
+                    accepted = arrival > PopulationDynamics.Resolution && supported >= arrival ? moveAmount : 0;
+                }
+
+                departureLimit = accepted;
             }
             else
             {
@@ -176,7 +190,7 @@ public class MigrateSpecies : IRunStep
 
             if (results.Accounting is { } accounting)
             {
-                float? metabolic = trials?.MetabolicScore(species, target);
+                double? metabolic = observations?.Sum(h => h.Area * h.Metabolic);
                 if (tree != null && tree.Children.Count > 0 &&
                     tree.Children[0].Pressure is MetabolicStabilityPressure stability)
                 {
@@ -195,9 +209,10 @@ public class MigrateSpecies : IRunStep
                         Accepted = accepted,
                         ArrivalDensity = moveAmount * delivery,
                         SupportedDensity = supported,
-                        Tolerance = species is MicrobeSpecies cell ?
+                        Habitats = observations,
+                        Tolerance = observations?.Sum(h => h.Area * h.Tolerance) ?? (species is MicrobeSpecies cell ?
                             MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(cell, target.Biome) :
-                            (double?)null,
+                            (double?)null),
                         Metabolic = metabolic,
                         Viable = accepted > 0,
                     });
@@ -208,7 +223,7 @@ public class MigrateSpecies : IRunStep
             {
                 results.AddMigrationResultForSpecies(species, new SpeciesMigration(patch, target, accepted)
                 {
-                    DepartureLimit = departure,
+                    DepartureLimit = departureLimit,
                 });
                 usedTargets.Add(target);
 

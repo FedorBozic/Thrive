@@ -163,7 +163,8 @@ public class SimulationCache
         // Use a big prime to shuffle the hash to hopefully avoid collisions
         key *= 11265003396083139817;
 
-        key += (ulong)patch.ID;
+        // Local habitats share their parent's map ID but have distinct water and prey.
+        key += (uint)patch.GetHashCode();
 
         key *= 13900709095051265681;
 #else

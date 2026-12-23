@@ -18,17 +18,21 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
         var patch = site.Patch;
         var settings = rules.Strategies;
         var profile = config.Results.Accounting == null ? null :
-            new PopulationAccounting.MutationProfile(patch.ID, site.Cells.Count);
+            new PopulationAccounting.MutationProfile(patch.ID, site.Cells.Count)
+            {
+                Habitats = site.Habitats.Select(h => new PopulationAccounting.HabitatSearch(h.Habitat.Name)).ToArray(),
+            };
         long start = Stopwatch.GetTimestamp();
         long seed = WorldSeed.Derive(config.SelectionSeed, WorldSeed.Domain.AutoEvoModifySpecies, patch.ID);
         var random = new XoShiRo256starstar(seed);
         var cache = new SimulationCache(config.WorldSettings);
-        var actions = new CladeMutations(patch, cache, global, random, seed, exhaustive);
         var candidates = new List<Proposal>();
-        var available = AvailableSources(site);
-        var residents = site.Cells.OrderBy(c => c.Identity.ID).ToList();
+        var searches = site.Habitats.Select((h, index) => new Search(index, h.Site, AvailableSources(h.Site),
+            h.Site.Cells.Sum(c => c.Opening),
+            new CladeMutations(h.Site.Patch, cache, global, random, seed, exhaustive)))
+            .ToArray();
+        var residents = Enumerable.Range(0, site.Cells.Count).OrderBy(i => site.Cells[i].Identity.ID).ToList();
         residents.Shuffle(random);
-        double density = residents.Sum(c => c.Opening);
         double mp = Constants.BASE_MUTATION_POINTS * config.WorldSettings.AIMutationMultiplier;
         int remaining = settings.MaxAttemptsPerPatch;
 
@@ -36,31 +40,57 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
         // categories drop out of the draw. An unsuccessful operation still costs one attempt.
         for (int i = 0; i < residents.Count && remaining > 0; ++i)
         {
-            var resident = residents[i];
-            if (resident.Design is not MicrobeSpecies parent)
+            int index = residents[i];
+            if (site.Cells[index].Design is not MicrobeSpecies parent)
                 continue;
 
-            var menu = Menu(resident, rules, available, residents, density);
+            // Take turns among this lineage's occupied habitats. The seeded order decides
+            // the remainder when there are fewer attempts than opportunities.
+            var menus = new List<LocalMenu>();
+            foreach (var search in searches)
+            {
+                var local = search.Site.Cells[index];
+                if (local.Opening <= 0)
+                    continue;
+
+                menus.Add(new LocalMenu(search, local,
+                    Menu(local, rules, search.Available, search.Site.Cells, search.Density)));
+            }
+
+            if (menus.Count > 1)
+                menus.Shuffle(random);
+
             int attempts = Math.Min(settings.AttemptsPerClade, (int)Math.Ceiling((double)remaining /
                 (residents.Count - i)));
-            for (int j = 0; j < attempts; ++j)
+            int cursor = 0;
+            while (attempts > 0 && menus.Count > 0)
             {
-                bool repair = j == 0 && settings.ATPRepairRounds > 0 && resident.NetATP < 0;
-                var plan = repair ? null : Draw(menu, random);
+                cursor %= menus.Count;
+                var menu = menus[cursor];
+                var search = menu.Search;
+                bool repair = !menu.Tried && settings.ATPRepairRounds > 0 && menu.Resident.NetATP < 0;
+                var plan = repair ? null : Draw(menu.Categories, random);
                 if (!repair && plan == null)
-                    break;
+                {
+                    menus.RemoveAt(cursor);
+                    continue;
+                }
 
+                menu.Tried = true;
+                ++cursor;
+                --attempts;
                 --remaining;
                 bool sequence = plan?.Type == MutationPlan.Operation.Sequence;
                 if (profile != null)
                 {
                     ++profile.Attempts;
+                    ++profile.Habitats[search.Index].Attempts;
                     if (sequence)
                         ++profile.CompositeAttempts;
                 }
 
-                var proposal = repair ? actions.RestoreEnergy(resident, site, rules, mp, profile) :
-                    actions.TryPlan(parent, plan!, mp);
+                var proposal = repair ? search.Actions.RestoreEnergy(menu.Resident, search.Site, rules, mp, profile) :
+                    search.Actions.TryPlan(parent, plan!, mp);
                 if (proposal is not { Species: MicrobeSpecies child })
                     continue;
 
@@ -75,9 +105,9 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
                 if (parent.PlayerSpecies && !structural)
                     continue;
 
-                var trial = new CladeBudget(child, child, patch, cache, rules, site.Resources);
+                var trial = new CladeBudget(child, child, search.Site.Patch, cache, rules, search.Site.Resources);
                 if (trial.Fitness > 0)
-                    candidates.Add(new Proposal(parent, child, trial.Fitness, structural));
+                    candidates.Add(new Proposal(parent, child, trial.Fitness, structural, search.Index));
             }
 
             cache.Clear();
@@ -85,7 +115,7 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
 
         // Give each lineage a chance to improve and to diversify before spending the rest of
         // the shortlist on additional alternatives. The final decision uses the shared pools.
-        var shortlisted = candidates.GroupBy(p => (p.Parent, p.Structural))
+        var shortlisted = candidates.GroupBy(p => (p.Parent, p.Structural, p.HabitatIndex))
             .SelectMany(g => g.OrderByDescending(p => p.Fitness).Select((p, rank) => (Proposal: p, Rank: rank)))
             .OrderBy(x => x.Rank).ThenByDescending(x => x.Proposal.Fitness).Take(settings.ShortlistSize);
         foreach (var (proposal, _) in shortlisted)
@@ -93,9 +123,12 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
             proposal.Child.UpdateInitialCompounds();
             proposal.Child.OnEdited();
             config.Results.AddPossibleMutation(proposal.Child, new(patch, 0), RunResults.NewSpeciesType.FillNiche,
-                proposal.Parent);
+                proposal.Parent, habitatIndex: proposal.HabitatIndex);
             if (profile != null)
+            {
                 ++profile.Shortlisted;
+                ++profile.Habitats[proposal.HabitatIndex].Shortlisted;
+            }
         }
 
         if (profile != null)
@@ -182,7 +215,15 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
     }
 
     private readonly record struct Proposal(MicrobeSpecies Parent, MicrobeSpecies Child, double Fitness,
-        bool Structural);
+        bool Structural, int HabitatIndex);
+
+    private sealed record Search(int Index, CladeCommunity Site, HashSet<Source> Available, double Density,
+        CladeMutations Actions);
+
+    private sealed record LocalMenu(Search Search, CladeBudget Resident, Category[] Categories)
+    {
+        public bool Tried { get; set; }
+    }
 
     private sealed class Category(double weight)
     {

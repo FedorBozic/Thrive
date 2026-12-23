@@ -66,8 +66,15 @@ See [accounting](../integration_contracts.md#evolutionary-habitat-budgets) and t
 | Alkaline vent | 1% | 65 | 9.5 | Hydrogen and ammonia |
 | Diffuse vent | 3.0427824% | 30 | 7 | Iron, sulfide, hydrogen, ammonia and phosphate |
 
-The stage and existing patch competition retain the original temperature and pH. A local
-temperature describes exposure. Thermal work still requires a temperature contrast.
+**M3.** [Clade competition](auto_evo.md#patch-resources) uses each sample's exposure and
+dissolved concentrations. Thermal work still requires a temperature contrast. The stage
+retains the original temperature, pH and plume coverage. The patch census is the area-weighted
+sum of local densities after catches. Ineligible samples contribute zero. The next opening
+uses the [saved local distribution](../integration_contracts.md#evolutionary-habitat-budgets).
+
+**M4.** Use this distribution for [mutation search](auto_evo.md#mutation-search) and
+[niche vacancies](auto_evo.md#ecological-niches). For [migration and discovery](auto_evo.md#migration-and-discovery)
+keep each hypothetical cohort isolated. Only an accepted move changes patch density.
 
 ## Resource flow
 

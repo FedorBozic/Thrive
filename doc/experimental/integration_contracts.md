@@ -45,11 +45,34 @@ and connected supply. Never add them a second time.
 
 Divide the final [connected budget](systems/population_and_ecology.md#resource-flow) by
 patch mean concentration to obtain the daily fraction of the stock available. Multiply that
-fraction by each local concentration. Attribute the actual patch draw the same way until local
-competition is implemented. A depleted stock supplies nothing even when fresh inputs are due.
-Only the patch commits withdrawals. Light, thermal energy, organics, deposits and prey retain
-their single patch budgets. These phases do not introduce habitat populations or extra
-migration edges.
+fraction by each local concentration. A depleted stock supplies nothing even when fresh inputs
+are due. M1–M2 histories apportioned the patch draw by the same fraction.
+
+**M3.** [Local competition](systems/auto_evo.md#patch-resources) determines actual withdrawals.
+Within each sample use local fitness to share each supply. Apply the nutrient ceilings, then
+subtract catches. Multiply the resulting cells/µL by sample area and sum over the entire patch.
+Failed habitats contribute zero and keep their area. Use the same weights for support, energy,
+withdrawals and catches. No stock moves between samples during allocation. Only the patch
+commits the combined withdrawals. Light, organics and deposits have the same concentration
+in each sample. Heat depends on local temperature contrast. Prey depend on local opening
+density. No extra migration edges are introduced.
+
+`PatchSnapshot.HabitatDensities` stores the last ecological census by permanent ID and
+habitat name before player protection and migration. The next solve rescales that distribution
+to reproduce the actual opening density, including a proportional split between parent and
+founder. Start uniformly for new arrivals, missing history or zero previous support.
+Snapshot version 10 reads versions 8 and 9 with an empty local census. Predictions leave it
+untouched. Single-environment patches need only the ordinary patch census.
+
+**M4.** Mutation, vacancy and discovery opportunities use the occupied samples. A clade's
+in-place adaptation score uses local opening density times area as its weight. One patch
+split takes the same fraction of each local parent cohort. Check its founding niche in the
+sample that nominated it. Migration tests uniform delivery in the destination and sums
+support over the whole patch by area. Cap arrivals at that support, accepting any density
+above numerical resolution. Apply dilution once to the corresponding source debit.
+Discovery compares the relative benefit in each eligible sample. Normalise by eligible
+area for that comparison only. Each patch then has
+equal weight and each clade still has one entry in the draw.
 
 ## A reference water sample
 

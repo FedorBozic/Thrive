@@ -15,6 +15,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
     public readonly PatchResources Resources = new(patch, cache, global, migration);
     public readonly List<CladeBudget> Cells = new();
     public readonly Dictionary<Compound, double> Supply = new();
+    public readonly List<(HabitatResources Habitat, CladeCommunity Site)> Habitats = new();
 
     private readonly ResourceCompetition competition = new();
     private readonly Dictionary<Species, CladeBudget> consumers = new(ReferenceEqualityComparer.Instance);
@@ -24,6 +25,8 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
     private RunResults.PossibleSpecies? founder;
 
     public Patch Patch => patch;
+    public IReadOnlyList<Award> Awards => awards;
+    public RunResults.PossibleSpecies? Founder => founder;
 
     public CladeBudget Evaluate(Species identity, Species design)
     {
@@ -62,12 +65,13 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
     // Test the same minority that a split would introduce. Leave the resident memberships
     // at their original values so a candidate cannot create its own vacancy by displacing a rival.
-    public bool TrialSplit(CladeBudget parent, CladeBudget child)
+    public bool TrialSplit(CladeBudget parent, CladeBudget child, double? fraction = null)
     {
-        if (child.Fitness <= 0 || parent.Opening <= PopulationDynamics.Resolution * 4)
+        double density = fraction * parent.Opening ?? PopulationDynamics.MinorityDensity(parent.Opening);
+        if (child.Fitness <= 0 || density <= PopulationDynamics.Resolution)
             return false;
 
-        Preview(child, PopulationDynamics.MinorityDensity(parent.Opening), parent, true);
+        Preview(child, density, parent, true);
         return child.Niches.Count > 0 && rules.CanSplit(parent, child);
     }
 
@@ -76,9 +80,177 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         if (Cells.Count == 0 || !proposals.Any(p => p.InitialPopulationInPatches.Key == patch))
             return;
 
-        AllocateResources();
-        double density = Cells.Sum(c => c.Opening);
+        // Measure vacancies before a minority can displace a resident. Preserve one overflow
+        // draw and one founding cohort per patch, regardless of the number of local samples.
+        Allocate();
         bool overflow = random.NextDouble() < rules.OverflowProbability;
+        double best = 0;
+        for (int i = 0; i < Habitats.Count; ++i)
+        {
+            var (habitat, site) = Habitats[i];
+            site.MeasureVacancies(overflow);
+            foreach (var proposal in proposals)
+            {
+                if (proposal.InitialPopulationInPatches.Key != patch ||
+                    (proposal.HabitatIndex is { } origin && origin != i))
+                {
+                    continue;
+                }
+
+                int index = Cells.FindIndex(c => c.Identity == proposal.ParentSpecies);
+                if (index < 0 || Cells[index].Opening <= PopulationDynamics.Resolution * 4)
+                    continue;
+
+                var parent = site.Cells[index];
+                if (parent.Opening <= 0 || (proposal.Species is MicrobeSpecies candidate &&
+                    Cells.Any(c => c.Design is MicrobeSpecies resident &&
+                        CladeRules.Divergence(resident, candidate) == 0)))
+                {
+                    continue;
+                }
+
+                var child = site.Evaluate(proposal.Species, proposal.Species);
+                double fraction = PopulationDynamics.MinorityDensity(Cells[index].Opening) / Cells[index].Opening;
+                if (!site.TrialSplit(parent, child, fraction) ||
+                    habitat.Area * child.Capacity <= PopulationDynamics.Resolution)
+                {
+                    continue;
+                }
+
+                // A role can only contribute its own local vacancy, diet and fitness together.
+                foreach (var id in child.Niches)
+                {
+                    double score = site.vacancies.GetValueOrDefault(id) * child.Fitness;
+                    if (score <= best)
+                        continue;
+
+                    best = score;
+                    founder = proposal with { HabitatIndex = i, FounderNiche = id };
+                }
+            }
+        }
+
+        if (founder is not { } chosen)
+            return;
+
+        var donor = Cells.First(c => c.Identity == chosen.ParentSpecies);
+        var selected = Evaluate(chosen.Species, chosen.Species);
+        selected.Opening = PopulationDynamics.MinorityDensity(donor.Opening);
+        donor.Opening -= selected.Opening;
+        MutationLogicFunctions.NameNewSpecies(random, chosen.Species, chosen.ParentSpecies);
+        Cells.Add(selected);
+
+        // Rebuild the local openings with the same fraction of the parent that was tried.
+        if (Habitats[0].Site != this)
+            Habitats.Clear();
+    }
+
+    // Prepare the same detached water, donors and local openings for search, independent
+    // trials and final settlement. An empty migration destination still needs its partition.
+    public void PrepareHabitats(GameWorld world)
+    {
+        if ((Cells.Count == 0 && !migration) || Habitats.Count > 0)
+            return;
+
+        var habitats = HabitatResources.Partition(world, patch);
+        if (habitats.Length == 1 && habitats[0].UsesPatchConditions(patch))
+        {
+            Habitats.Add((habitats[0], this));
+            return;
+        }
+
+        var previous = patch.CurrentSnapshot.HabitatDensities;
+        var openings = new (Species Original, double Scale)[Cells.Count];
+        for (int i = 0; i < Cells.Count; ++i)
+        {
+            // A split partitions the parent's opening distribution. A migration, player
+            // adjustment or editor replacement may have changed the patch total since then.
+            var cell = Cells[i];
+            var original = founder is { } trial && cell.Identity == trial.Species ? trial.ParentSpecies :
+                patch.SpeciesInPatch.Keys.FirstOrDefault(s => cache.ResolveSpecies(s) == cell.Design) ?? cell.Identity;
+            double mean = habitats.Sum(h => h.Area * previous.GetValueOrDefault((original.ID, h.Name)));
+            openings[i] = (original, mean > 0 ? cell.Opening / mean : 0);
+        }
+
+        var densities = new double[Cells.Count];
+        foreach (var habitat in habitats)
+        {
+            var view = habitat.CreateView(patch);
+            for (int i = 0; i < Cells.Count; ++i)
+            {
+                var cell = Cells[i];
+                var (original, scale) = openings[i];
+                densities[i] = scale > 0 ?
+                    scale * previous.GetValueOrDefault((original.ID, habitat.Name)) : cell.Opening;
+                if (cell.Identity != founder?.Species)
+                    view.SpeciesInPatch[original] = densities[i];
+            }
+
+            var local = new CladeCommunity(view, cache, rules, global, profile, migration);
+            for (int i = 0; i < Cells.Count; ++i)
+                local.Add(Cells[i].Identity, Cells[i].Design, densities[i]);
+
+            Habitats.Add((habitat, local));
+        }
+    }
+
+    public bool Uses(Compound compound)
+    {
+        return Habitats.Count == 0 ? Cells.Any(c => c.Uses(compound)) :
+            Habitats.Any(h => h.Site.Cells.Any(c => c.Uses(compound)));
+    }
+
+    public void ProjectSupply()
+    {
+        foreach (var (habitat, site) in Habitats)
+        {
+            if (site == this)
+                continue;
+
+            foreach (var (compound, amount) in Supply)
+                site.Supply[compound] = amount * habitat.Water[compound].Enrichment;
+        }
+    }
+
+    public void Allocate()
+    {
+        if (Habitats.Count == 0)
+        {
+            AllocateResources();
+            return;
+        }
+
+        ProjectSupply();
+        foreach (var (_, site) in Habitats)
+            site.AllocateResources();
+    }
+
+    public bool RejectUnsupportedFounder()
+    {
+        if (founder is not { HabitatIndex: { } origin, FounderNiche: { } niche } trial)
+            return false;
+
+        int index = Cells.FindIndex(c => c.Identity == trial.ParentSpecies);
+        var (habitat, site) = Habitats[origin];
+        var child = site.Cells[^1];
+        if (habitat.Area * (child.Capacity - child.Killed) > PopulationDynamics.Resolution &&
+            child.Niches.Contains(niche) && rules.CanSplit(site.Cells[index], child))
+        {
+            return false;
+        }
+
+        // A failed split cannot dilute any resident's share, spend stock or claim a permanent ID.
+        Cells[index].Opening += Cells[^1].Opening;
+        Cells.RemoveAt(Cells.Count - 1);
+        Habitats.Clear();
+        founder = null;
+        return true;
+    }
+
+    private void MeasureVacancies(bool overflow)
+    {
+        vacancies.Clear();
+        double density = Cells.Sum(c => c.Opening);
         foreach (var (id, niche) in rules.Niches)
         {
             int target = niche.Target(density);
@@ -91,209 +263,6 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             {
                 vacancies[id] = 0.01 * niche.Priority;
             }
-        }
-
-        double best = 0;
-        CladeBudget? selected = null;
-        foreach (var proposal in proposals)
-        {
-            if (proposal.InitialPopulationInPatches.Key != patch)
-                continue;
-
-            var parent = Cells.Find(c => c.Identity == proposal.ParentSpecies);
-            if (parent == null || parent.Opening <= PopulationDynamics.Resolution * 4)
-                continue;
-
-            var child = Evaluate(proposal.Species, proposal.Species);
-            if (child.Design is MicrobeSpecies candidate && Cells.Any(c => c.Design is MicrobeSpecies resident &&
-                    CladeRules.Divergence(resident, candidate) == 0))
-            {
-                continue;
-            }
-
-            if (!TrialSplit(parent, child))
-                continue;
-
-            // Prefer the least filled eligible niche. The target is a pacing control, never a cull.
-            double priority = child.Niches.Max(id => vacancies.GetValueOrDefault(id));
-
-            if (priority * child.Fitness > best)
-            {
-                best = priority * child.Fitness;
-                selected = child;
-                founder = proposal;
-            }
-        }
-
-        if (selected == null || founder is not { } chosen)
-            return;
-
-        var donor = Cells.First(c => c.Identity == chosen.ParentSpecies);
-        selected.Opening = PopulationDynamics.MinorityDensity(donor.Opening);
-        donor.Opening -= selected.Opening;
-        MutationLogicFunctions.NameNewSpecies(random, chosen.Species, chosen.ParentSpecies);
-        Cells.Add(selected);
-    }
-
-    public void Allocate()
-    {
-        AllocateResources();
-    }
-
-    public bool RejectUnsupportedFounder()
-    {
-        if (founder is not { } trial)
-            return false;
-
-        var donor = Cells.First(c => c.Identity == trial.ParentSpecies);
-        var child = Cells[^1];
-        if (child.Niches.Any(vacancies.ContainsKey) && rules.CanSplit(donor, child))
-            return false;
-
-        // A failed split cannot dilute any resident's share, spend stock or claim a permanent ID.
-        donor.Opening += child.Opening;
-        Cells.RemoveAt(Cells.Count - 1);
-        founder = null;
-        return true;
-    }
-
-    public void Publish(SimulationConfiguration config, GameWorld world)
-    {
-        var results = config.Results;
-        var accounting = results.Accounting;
-        var used = new Dictionary<Compound, double>();
-        foreach (var group in awards.GroupBy(a => (a.Index, a.Supply)))
-        {
-            var (index, supply) = group.Key;
-            var pressure = Resources.Sources[index].Pressure;
-            double total = group.Select(a => a.Cell).Distinct().Sum(c => c.Fitness);
-            double allocated = 0;
-            var source = accounting == null ? null :
-                new PopulationAccounting.Source(patch.ID, index + Resources.ReportOffset, pressure.GetType().Name,
-                    supply);
-
-            foreach (var award in group)
-            {
-                var cell = award.Cell;
-                double density = award.Density * cell.UsedFraction;
-                float energy = (float)(density * cell.Cost);
-                if (energy <= 0)
-                    continue;
-
-                allocated += energy;
-                bool photo = supply.Compound == Compound.Sunlight;
-                if (award.Donor != Compound.Invalid)
-                {
-                    double consumption = density * award.Need;
-                    used[award.Donor] = used.GetValueOrDefault(award.Donor) + consumption;
-                    results.ResourceUse.RecordDonor(patch, award.Donor, consumption, photo);
-                }
-
-                double ironEnergy = photo && award.Donor == Compound.Iron ? energy : 0;
-                source?.Awards.Add((cell.Identity, cell.Identity == founder?.Species, energy,
-                    cell.Fitness, award.Density * cell.Cost, award.Runoff, ironEnergy, award.Donor,
-                    density * award.Need));
-            }
-
-            if (config.CollectEnergyInformation)
-            {
-                // Keep the registered lineage as the prey, even if its temporary design won an adaptation.
-                var preyIdentity = supply.Prey == null ? null : consumers[supply.Prey].Identity;
-
-                // A mixed photosystem is still one light claim in the editor.
-                foreach (var share in group.GroupBy(a => a.Cell))
-                {
-                    var cell = share.Key;
-                    float energy = (float)(share.Sum(a => a.Density) * cell.UsedFraction * cell.Cost);
-                    if (energy <= 0)
-                        continue;
-
-                    results.AddTrackedEnergyForSpecies(cell.Identity, patch, pressure, (float)cell.Fitness,
-                        (float)total, energy, supply.Available, preyIdentity);
-                }
-            }
-
-            if (supply.Prey is { } prey)
-            {
-                var victim = Cells.First(c => c.Design == prey);
-                victim.Killed = Math.Min(supply.Exposed, allocated / supply.EnergyPerKill);
-                if (source != null)
-                {
-                    source.Killed = victim.Killed;
-                    source.PreyFounder = victim.Identity == founder?.Species;
-                    source.Demand = group.Sum(a => a.Density * a.Cell.Cost);
-                }
-            }
-            else if (allocated > 0)
-            {
-                // Molecular donors were charged above. Keep the existing organic reservoir transfers.
-                results.ResourceUse.Record(patch, supply, allocated);
-            }
-
-            if (source != null && allocated > 0)
-            {
-                source.RecordCladeAccess(group.Sum(a => a.Density * a.Cell.Cost));
-                accounting!.Sources.Add(source);
-            }
-        }
-
-        foreach (var cell in Cells)
-        {
-            double density = Math.Max(0, cell.Capacity - cell.Killed);
-            if (density <= PopulationDynamics.Resolution)
-                density = 0;
-
-            bool child = cell.Identity == founder?.Species;
-            var flux = OrganicMatterFlux.Estimate(cell.Opening, density, cell.Killed, cell.Mass,
-                OrganicMatterFlux.Reference, true);
-            var identity = cell.Identity;
-            float energy = (float)(cell.Capacity * cell.Cost);
-            results.ResourceUse.RecordRelease(patch.ID, flux, identity.PlayerSpecies && !child);
-            if (config.CollectEnergyInformation)
-            {
-                results.AddTrackedEnergyConsumptionForSpecies(identity, patch, energy, cell.Cost);
-                if (config.ReplacedSpecies.ContainsValue(identity))
-                {
-                    results.GetPatchEnergyResults(identity)[patch].Forecast = new CladeBudget.Forecast(
-                        cell.Primary + cell.Food, cell.NitrogenLimit, cell.PhosphorusLimit, cell.Capacity,
-                        cell.Killed, cell.Fitness, cell.Failure);
-                }
-            }
-
-            var bacterium = cell.Design as MicrobeSpecies;
-            accounting?.Results.Add(new PopulationAccounting.Outcome(identity, patch.ID,
-                child ? founder?.ParentSpecies.ID : null, energy, cell.Cost,
-                child ? 0 : results.GetPopulationInPatch(identity, patch), cell.Opening, energy > 0,
-                cell.Capacity, density,
-                null, cell.Killed, flux,
-                bacterium?.Morphology.OrganicShare ?? 0, bacterium?.Morphology.HydrolaseShare ?? 0,
-                child || founder?.ParentSpecies == identity ? cell.Opening : null, cell.ExposedPopulation));
-            accounting?.RecordClade(patch.ID, cell);
-            if (child && founder is { } candidate)
-            {
-                candidate.InitialPopulationInPatches = new KeyValuePair<Patch, double>(patch, density);
-                results.GetPossibleSpeciesList().Add(candidate);
-            }
-            else
-            {
-                results.AddPopulationResultForSpecies(identity, patch, density);
-            }
-        }
-
-        results.ResourceUse.RecordPrimarySupport(patch.ID, Cells.Sum(c => c.Primary * c.UsedFraction));
-        used[Compound.Phosphates] = Cells.Sum(c => c.Capacity * c.Phosphorus);
-        used[Compound.Ammonia] = Cells.Sum(c => c.Capacity * c.Nitrogen);
-        results.ResourceUse.Habitats[patch.ID] = HabitatResources.Partition(world, patch, Supply, used);
-        foreach (var (compound, amount) in Supply)
-        {
-            accounting?.Water.Add(new
-            {
-                Patch = patch.ID,
-                Compound = compound.ToString(),
-                Available = amount,
-                Used = used.GetValueOrDefault(compound),
-                MicromolarPerUnit = compound == Compound.Hydrogen ? 1 : MarineChemistry.MicromolarPerUnit,
-            });
         }
     }
 
@@ -367,22 +336,25 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
         foreach (var cell in Cells)
         {
-            if ((candidate != null && candidate != cell) || cell.Capacity <= PopulationDynamics.Resolution ||
-                cell.Design is not MicrobeSpecies design)
-            {
-                continue;
-            }
-
-            double total = cell.Energy.Values.Sum();
-            foreach (var (id, niche) in rules.Niches)
-            {
-                if (niche.Criteria.Matches(design, cell.Energy, total))
-                    cell.Niches.Add(id);
-            }
+            if (candidate == null || candidate == cell)
+                MatchNiches(cell, cell.Capacity);
         }
 
         if (profile != null)
             profile.MembershipMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    }
+
+    private void MatchNiches(CladeBudget cell, double capacity)
+    {
+        if (capacity <= PopulationDynamics.Resolution || cell.Design is not MicrobeSpecies design)
+            return;
+
+        double total = cell.Energy.Values.Sum();
+        foreach (var (id, niche) in rules.Niches)
+        {
+            if (niche.Criteria.Matches(design, cell.Energy, total))
+                cell.Niches.Add(id);
+        }
     }
 
     private void AllocatePrimary()
@@ -526,6 +498,6 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             profile.PreyMs += Stopwatch.GetElapsedTime(preyStart).TotalMilliseconds;
     }
 
-    private readonly record struct Award(int Index, ResourceSupply Supply, CladeBudget Cell, double Density,
+    internal readonly record struct Award(int Index, ResourceSupply Supply, CladeBudget Cell, double Density,
         Compound Donor, double Need, bool Runoff = false);
 }

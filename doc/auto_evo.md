@@ -17,10 +17,13 @@ opening diets and local opportunities. [Patch resources](experimental/systems/au
 supply mutation search, population allocation and
 [migration and discovery trials](experimental/systems/auto_evo.md#migration-and-discovery)
 directly. The editor [food chain](experimental/systems/auto_evo.md#food-chain) reads
-realised energy awards. Normal clade runs and predictions skip tree generation.
+realised energy awards. Final competition runs separately in each physical microbiome and
+in surrounding water. The [patch census](experimental/integration_contracts.md#evolutionary-habitat-budgets)
+weights their surviving densities by area. Normal clade runs and predictions skip tree generation.
 The [ecological niches](experimental/systems/auto_evo.md#ecological-niches) used for clade
-formation measure each diet after competition. A clade can count fully towards several local
-targets while drawing a single share of each resource.
+formation measure each diet after competition in each sample. A clade can count fully towards
+several local targets while drawing a single share of each resource. Search and split trials
+use those local memberships. The winning founder must retain its role in that same sample.
 The clade model replaces the exclusive admission test, population step, settling and succession
 rules below. Later stages and the comparison configuration with `CladeFlux.Enabled` off
 retain the original algorithm. See [the laboratory guide](evolution_lab.md#clade-flux-accounting)
@@ -153,13 +156,15 @@ inherited systems. After migrations, [selection](../src/auto-evo/OrganelleDiscov
 considers each living clade once, including fractional residents. Wild clades need an eligible
 patch and a system enabled by `AutoEvoCanPlace` or `AutoEvoCanDevelop`. Wild eligibility uses
 the same [patch requirements](experimental/systems/metabolism.md#patch-requirements) as the editor.
-Only the player checks statistics and cell measurements, in the current patch.
+Only the player checks statistics and cell measurements, in the current patch. Clade runs
+check all requirements together in each occupied habitat, including when using a player offer.
 
 When several clades qualify on a successful draw, compare a minority cohort with and without
 the new system against the same residents. Clade flux uses `CladeTrials.DiscoverySupport`.
-The miche comparison uses `ResourceCompetition.TrialCapacity`. The weight for a patch is
+The miche comparison uses `ResourceCompetition.TrialCapacity`. The weight for a sample is
 `1 + 0.9 * (after - before) / (after + before)`, or 1 if both capacities are zero.
-Average over qualifying patches, then sample in proportion to these weights. This keeps
+For clades, average by eligible habitat area within each patch. Average over qualifying
+patches, then sample in proportion to these weights. This keeps
 a positive chance even at a disadvantage and limits the influence of tiny denominators.
 A wild winner acquires the system in place. The trials leave the settled census and withdrawals
 intact. The next competition measures the cost of the equipment.
@@ -734,10 +739,12 @@ An editor prediction without world advancement still uses a single census.
 ##### Concentration transfers
 
 Wild microbes offer 10% of local density. The destination tests the delivered concentration against its
-pre-mutation residents. Require an arrival above 10⁻¹² cells/µL. In clade flux the migrant
-must meet local tolerance and ATP requirements and have enough energy, ammonia and phosphate
-after competition to sustain the delivered density. On application the donor pays the smaller of the
-screened offer and 10% of its surviving concentration. An extinct source
+pre-mutation residents. Require an arrival above 10⁻¹² cells/µL. In clade flux test tolerance,
+ATP, energy and nutrient competition separately in each habitat. Any area-weighted support
+above numerical resolution allows establishment. Cap the delivered density at that support
+and divide by the delivery factor to determine the accepted departure. The fractional miche
+comparison still requires support for the entire arrival. On application the donor pays the
+smaller of the accepted departure and 10% of its surviving concentration. An extinct source
 cannot send anything. The source loses the actual departure, including
 any fraction that disperses beyond the receiving habitat. Transfers in
 the same interval cannot borrow arrivals to fund another departure.

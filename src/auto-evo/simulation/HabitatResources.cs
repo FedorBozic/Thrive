@@ -18,11 +18,9 @@ internal sealed record HabitatResources(string? Name, double Area, float Tempera
     public Dictionary<Compound, Budget> Water { get; } = new(Compounds.Count);
 
     /// <summary>
-    ///   Partition the opening inventory, external loads and the final connected water solution.
-    ///   Omit the solution when inspecting conditions outside a competition step.
+    ///   Partition the opening inventory and external loads before testing any residents.
     /// </summary>
-    public static HabitatResources[] Partition(GameWorld world, Patch patch,
-        IReadOnlyDictionary<Compound, double>? supply = null, IReadOnlyDictionary<Compound, double>? used = null)
+    public static HabitatResources[] Partition(GameWorld world, Patch patch)
     {
         var profile = MarineChemistry.Sources(patch);
         var distribution = MarineChemistry.Distribute(world, patch, evolution: true);
@@ -65,15 +63,46 @@ internal sealed record HabitatResources(string? Name, double Area, float Tempera
 
                 // The same exposed fraction of the local inventory participates everywhere. This
                 // preserves the solved patch limits, including phosphate refinement and recycling.
-                // Until competition is local, attribute the realised draw in the same proportions.
                 double factor = mean > 0 ? concentration / mean : 0;
-                local.Water.Add(compound, new Budget(concentration, input,
-                    supply?.GetValueOrDefault(compound) * factor, used?.GetValueOrDefault(compound) * factor));
+                local.Water.Add(compound, new Budget(concentration, input) { Enrichment = factor });
             }
         }
 
         return result;
     }
 
-    internal readonly record struct Budget(double Concentration, double Input, double? Available, double? Used);
+    public bool UsesPatchConditions(Patch patch)
+    {
+        return Name == null && Area == 1 && patch.BiomeTemplate.EvolutionBackgroundTemperature == null &&
+            patch.BiomeTemplate.EvolutionBackgroundPh == null;
+    }
+
+    public Patch CreateView(Patch patch)
+    {
+        var view = patch.CreateHabitatView();
+        var temperature = view.Biome.GetCompound(Compound.Temperature, CompoundAmountType.Biome);
+        temperature.Ambient = Temperature;
+        view.Biome.ModifyLongTermCondition(Compound.Temperature, temperature, true);
+        view.Biome.Ph = Ph;
+        foreach (var (compound, budget) in Water)
+        {
+            if (compound == Compound.Hydrogen)
+            {
+                HydrogenCycle.SetStock(view, budget.Concentration);
+            }
+            else
+            {
+                MarineChemistry.SetStock(view, compound, budget.Concentration / MarineChemistry.MicromolarPerUnit);
+            }
+        }
+
+        return view;
+    }
+
+    internal readonly record struct Budget(double Concentration, double Input)
+    {
+        public double? Available { get; init; }
+        public double? Used { get; init; }
+        internal double Enrichment { get; init; }
+    }
 }

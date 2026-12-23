@@ -252,23 +252,28 @@ internal sealed class HabitatWater
             var site = communities[j];
             double fixedDemand = 0;
             double fraction = 0;
-            double weight = site.Cells.Sum(c => c.Fitness);
-            double stock = MarineChemistry.Stock(site.Patch, Compound.Phosphates) * MarineChemistry.MicromolarPerUnit;
-            foreach (var cell in site.Cells)
+            foreach (var (habitat, local) in site.Habitats)
             {
-                if (cell.Fitness <= 0)
-                    continue;
+                var pool = habitat.Water[Compound.Phosphates];
+                double weight = local.Cells.Sum(c => c.Fitness);
+                foreach (var cell in local.Cells)
+                {
+                    if (cell.Fitness <= 0)
+                        continue;
 
-                double share = cell.Fitness / weight;
-                double maximum = Math.Min(share * stock,
-                    cell.Phosphorus * Math.Min(cell.NitrogenLimit, cell.Primary + cell.Food));
-                if (maximum <= share * site.Supply[Compound.Phosphates])
-                {
-                    fixedDemand += maximum;
-                }
-                else
-                {
-                    fraction += share;
+                    double share = cell.Fitness / weight;
+                    double maximum = Math.Min(share * pool.Concentration,
+                        cell.Phosphorus * Math.Min(cell.NitrogenLimit, cell.Primary + cell.Food));
+                    if (maximum <= share * local.Supply[Compound.Phosphates])
+                    {
+                        fixedDemand += habitat.Area * maximum;
+                    }
+                    else
+                    {
+                        // The unknown is a patch concentration. Its coefficient includes both
+                        // the local enrichment and the fraction of patch water occupied.
+                        fraction += habitat.Area * pool.Enrichment * share;
+                    }
                 }
             }
 

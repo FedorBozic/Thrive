@@ -60,23 +60,23 @@ internal sealed class CladeBudget
         double nitrogen = costs[Compound.Ammonia];
         double phosphorus = costs[Compound.Phosphates];
         double division = (nitrogen + phosphorus) * rules.ReproductionATPPerUnit;
-        double fixation = ReproductionCompoundPressure.FeasibleAmmonia(design, patch, cache);
+        Fixation = ReproductionCompoundPressure.FeasibleAmmonia(design, patch, cache);
 
         // Fully capture the available background. No extra transporter wait on a present
         // nutrient. The shared daily flux still caps support, including the cost after fixation.
         double uptake = MarineChemistry.Stock(patch, Compound.Ammonia) > 0 ? double.PositiveInfinity : 0;
         double phosphate = MarineChemistry.Stock(patch, Compound.Phosphates) > 0 ? double.PositiveInfinity : 0;
-        Fitness = PopulationDynamics.ReproductiveRate(division, NetATP, nitrogen, uptake + fixation, phosphorus,
+        Fitness = PopulationDynamics.ReproductiveRate(division, NetATP, nitrogen, uptake + Fixation, phosphorus,
             phosphate);
         if (Fitness <= 0)
         {
-            Failure = NetATP <= 0 ? Barrier.Maintenance : uptake + fixation <= 0 ? Barrier.Ammonia :
+            Failure = NetATP <= 0 ? Barrier.Maintenance : uptake + Fixation <= 0 ? Barrier.Ammonia :
                 phosphate <= 0 ? Barrier.Phosphate : Barrier.Reproduction;
             return;
         }
 
         double turnover = OrganicMatterFlux.Reference.Turnover;
-        Nitrogen = DailyCost(Compound.Ammonia, Math.Max(0, nitrogen * turnover - fixation * rules.SecondsPerDay));
+        Nitrogen = DailyCost(Compound.Ammonia, Math.Max(0, nitrogen * turnover - Fixation * rules.SecondsPerDay));
         Phosphorus = DailyCost(Compound.Phosphates, phosphorus * turnover);
         double dailyATP = DailyCost(Compound.ATP, maintenance * rules.SecondsPerDay + division * turnover);
         double structuralCarbon = Mass * HabitatBalance.CarbonPerBiomass * turnover;
@@ -184,6 +184,7 @@ internal sealed class CladeBudget
     public float Cost { get; }
     public double Fitness { get; }
     public double NetATP { get; }
+    public double Fixation { get; }
     public double Nitrogen { get; }
     public double Phosphorus { get; }
     public double Opening { get; set; }
@@ -237,5 +238,5 @@ internal sealed class CladeBudget
     ///   adjustments. Funded energy alone cannot recover the energy limit when a nutrient bound first.
     /// </summary>
     internal sealed record Forecast(double Energy, double Ammonia, double Phosphate, double Capacity,
-        double Killed, double Fitness, Barrier Failure);
+        double Killed, double Fitness, Barrier Failure, bool EnergyLimited, bool AmmoniaLimited, bool PhosphateLimited);
 }

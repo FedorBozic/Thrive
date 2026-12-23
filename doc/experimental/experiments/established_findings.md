@@ -488,6 +488,92 @@ The 4,885 habitat resource entries reconciled with 3,015 patch water entries and
 the local exposure ceilings. Summed Auto-Evo time was 7.93 s with a peak sampled managed
 heap of 94.9 MiB. The automated live tests cover the shared chimney field and plume footprint.
 
+## Microbiome competition
+
+**M3 on `codex/microbiome-budgets` from `f25f590dce`.** Compare the [M1–M2 panel](#microbiome-water-budgets)
+with `reports/lab/microbiome-m3` (build prefix `ed5e1c1347c2`). Use the same seeds, scenarios,
+settings and ten generations. Change the [settlement calculation](../systems/auto_evo.md#patch-resources).
+Keep the mutation shortlist, vacancy selection and migration trials at patch scale.
+
+**Local support.** In the first Default 101 allocation, the player divided at 0.01824/s
+at black smokers and 0.003446/s in each other sample. Supported cells/µL were 679.42 at
+black smokers, 1,828.89 at alkaline vents, 497.01 at diffuse vents and 392.08 in surrounding
+water. Weighting by area gave 412.51 cells/µL before player adjustments and migration.
+The existing tolerance check combines environmental scores. An unfavourable temperature
+alone need not prevent reproduction.
+
+Of 2,675 patch and clade observations, 1,447 had multiple samples. Local fitness differed
+in 263 of these. In 27 observations a clade with zero fitness and zero population in the
+surrounding water received positive patch support. These are repeated observations across
+generations, so a lineage can contribute more than once.
+
+**Generation ten.** Mean wild cells/µL across all mapped patches including empty ones,
+in M1–M2 → M3 order.
+
+| Origin | Seed 101 | Seed 102 |
+| --- | ---: | ---: |
+| Default | 62.80 → 41.98 | 21.56 → 18.36 |
+| PondOrigin | 18.54 → 20.95 | 3.63 → 3.15 |
+| SunlitOrigin | 24.74 → 24.74 | 5.06 → 5.68 |
+| SunlitForager | 54.10 → 54.73 | 32.59 → 33.34 |
+
+Including the player, density in the two starting Default vents fell from 996.49 to 607.36
+and from 645.24 to 550.42 cells/µL. Other origins changed in both directions. Two seeds
+per scenario are insufficient to estimate a typical effect.
+
+**Checks.** All 80 allocations converged in one to six passes. The 4,600 local observations
+reconstructed patch populations within 6 × 10⁻¹⁴ cells/µL. No source overdrafts or errors in
+the eight accounting categories were recorded. Summed Auto-Evo time was 8.94 s.
+Repeat the two Default worlds on build `2dbdaa7c896f`, saving at generation five and
+resuming to ten. All 22 observations matched the uninterrupted run with
+`tools/compare_evolution_lab.py` (see `reports/lab/microbiome-m3/replay.csv`).
+
+## Microbiome selection
+
+**M4 on `codex/microbiome-budgets` from `f25f590dce`.** Compare the [M3 panel](#microbiome-competition)
+in `reports/lab/microbiome-m3` (build prefix `ed5e1c1347c2`) with `reports/lab/microbiome-m4`
+(`267672ea8129`). Both include the uncommitted M3 settlement changes. Run the combined
+treatment with clade dynamics and two workers for ten 50 Myr generations per world.
+Use seeds 101 and 102 for each origin. M4 also uses local samples for mutation search,
+vacancies, speciation, migration and discovery trials.
+
+**Selection.** Named microbiomes supplied 6,430 of 22,064 mutation attempts, 2,214 of
+7,902 shortlisted candidates and the winning niche for 73 of 249 successful founders.
+Of 1,396 migration trials, 579 targeted patches with multiple samples. Of these, 485 passed,
+including two whose surrounding water alone could not support the delivered density.
+The runs recorded 123 discovery awards. These counts include repeated visits to a patch.
+
+**Generation ten.** Mean wild cells/µL across all mapped patches including empty ones,
+in M3 → M4 order.
+
+| Origin | Seed 101 | Seed 102 |
+| --- | ---: | ---: |
+| Default | 41.98 → 4.47 | 18.36 → 14.12 |
+| PondOrigin | 20.95 → 37.32 | 3.15 → 9.44 |
+| SunlitOrigin | 24.74 → 24.79 | 5.68 → 6.44 |
+| SunlitForager | 54.73 → 33.92 | 33.34 → 18.88 |
+
+The largest drop occurred in Default 101. Wild clades occupied 24 of 31 patches in M3
+and only the vents and adjacent seafloor in M4. Seven of 16 migration trials from the
+seafloor to the bathypelagic patch passed in M3. All nine M4 trials fell short of the
+delivered density. This destination has only surrounding water. The changes combine several
+selection steps and altered random draws. Two seeds per origin cannot establish a typical
+balance effect.
+
+**Subsequent migration change.** These M4 histories used the full-arrival requirement.
+In Default 101 six of the nine failed crossings had zero support. The other three had
+positive capacity below the delivered offer. The closest was clade 3 in generation nine
+at 0.01220 supported against 0.01273 delivered cells/µL. The
+[revised screen](../systems/auto_evo.md#migration-and-discovery) caps the arrival at support.
+The histories above predate this change and cannot establish its effect on later occupancy.
+
+**Checks.** All 80 allocations converged in one to seven passes. The 3,843 local observations
+reconstructed 2,228 patch and clade populations within 3 × 10⁻¹⁴ cells/µL. In 23 observations
+a clade had positive support despite zero fitness in surrounding water. There were no source
+overdrafts or errors in the eight accounting categories. Summed Auto-Evo time was 10.82 s.
+Both Default worlds saved at generation five and resumed to ten matched all 22 uninterrupted
+observations (`reports/lab/microbiome-m4/replay.csv`).
+
 ## Food chain comparison
 
 Compare Stage 3 (`547932cac`) and the [realised food chain](../systems/auto_evo.md#food-chain)

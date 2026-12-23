@@ -16,13 +16,8 @@ internal sealed class CladeTrials(GameWorld world, AutoEvoGlobalCache global, Cl
 
     public SimulationCache Cache { get; } = new(world.WorldSettings);
 
-    // Comparable lab diagnostic only. The clade budget tests its own ATP surplus.
-    public float MetabolicScore(Species species, Patch target)
-    {
-        return Cache.GetPressureScore(global.MetabolicStabilityPressure, target, species);
-    }
-
-    public double ArrivalSupport(MicrobeSpecies migrant, Patch destination, double delivered)
+    public double ArrivalSupport(MicrobeSpecies migrant, Patch destination, double delivered,
+        List<Arrival>? observations = null)
     {
         if (delivered <= PopulationDynamics.Resolution || !double.IsFinite(delivered) ||
             destination.SpeciesInPatch.ContainsKey(migrant))
@@ -30,16 +25,38 @@ internal sealed class CladeTrials(GameWorld world, AutoEvoGlobalCache global, Cl
             return 0;
         }
 
-        var site = GetCommunity(destination);
-        return site.TrialCapacity(migrant, delivered, null);
+        // Uniform delivery gives every local µL the same initial concentration. Unsuitable
+        // water contributes zero to the patch capacity that caps the accepted arrival.
+        double support = 0;
+        foreach (var (habitat, site) in GetCommunity(destination).Habitats)
+        {
+            double capacity = site.TrialCapacity(migrant, delivered, null);
+            support += habitat.Area * capacity;
+            observations?.Add(new Arrival(habitat.Name, habitat.Area, capacity,
+                MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(migrant, site.Patch.Biome),
+                Cache.GetPressureScore(global.MetabolicStabilityPressure, site.Patch, migrant)));
+        }
+
+        return support;
     }
 
-    public double DiscoverySupport(MicrobeSpecies parent, MicrobeSpecies design, Patch patch)
+    public double DiscoverySupport(MicrobeSpecies parent, MicrobeSpecies design, Patch patch, int? habitatIndex = null)
     {
-        var site = GetCommunity(patch);
-        var donor = site.Cells.Find(c => c.Identity == parent);
-        return donor == null ? 0 :
-            site.TrialCapacity(design, PopulationDynamics.MinorityDensity(donor.Opening), donor);
+        var community = GetCommunity(patch);
+        int index = community.Cells.FindIndex(c => c.Identity == parent);
+        if (index < 0)
+            return 0;
+
+        if (habitatIndex is { } local)
+            return Support(community.Habitats[local].Site);
+
+        return community.Habitats.Sum(h => h.Habitat.Area * Support(h.Site));
+
+        double Support(CladeCommunity site)
+        {
+            var donor = site.Cells[index];
+            return site.TrialCapacity(design, PopulationDynamics.MinorityDensity(donor.Opening), donor);
+        }
     }
 
     private CladeCommunity GetCommunity(Patch patch)
@@ -47,7 +64,10 @@ internal sealed class CladeTrials(GameWorld world, AutoEvoGlobalCache global, Cl
         supply ??= Prepare();
         var (site, index) = communities[patch];
         if (site.Supply.Count == 0)
+        {
             supply.Apply(site, index, true);
+            site.ProjectSupply();
+        }
 
         return site;
     }
@@ -69,8 +89,13 @@ internal sealed class CladeTrials(GameWorld world, AutoEvoGlobalCache global, Cl
                 if (density > 0 && resident is MicrobeSpecies)
                     site.Add(resident, resident, density);
             }
+
+            site.PrepareHabitats(world);
         }
 
         return new CladePopulation.WaterSupply(new HabitatWater(world, patches, true), patches, sites, null);
     }
+
+    internal readonly record struct Arrival(string? Name, double Area, double Capacity, double Tolerance,
+        float Metabolic);
 }

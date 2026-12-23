@@ -29,6 +29,9 @@ internal sealed class ResourceUse
     // Breakdown of the one accepted water budget. Only the original patch requests are committed.
     public Dictionary<int, HabitatResources[]> Habitats { get; } = new();
 
+    // Keep references until the run is applied and founders have permanent IDs.
+    public List<(int Patch, Species Species, string? Habitat, double Density)> LocalDensities { get; } = new();
+
     public List<Change>? Changes { get; private set; }
 
     public OrganicReservoir.Balance[]? OrganicBalances { get; private set; }

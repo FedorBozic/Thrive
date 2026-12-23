@@ -136,8 +136,9 @@ public class UnlockProgress : IArchiveUpdatable
             return true;
 
         // The offer lasts through this editor visit. Moving to a new patch can still change eligibility.
-        return (organelle.AvailableFromStart || Discoveries.IsOffered(organelle)) &&
-            organelle.MeetsUnlockConditions(worldAndPlayerData);
+        return organelle.AvailableFromStart ? organelle.MeetsUnlockConditions(worldAndPlayerData) :
+            Discoveries.IsOffered(organelle) && AutoEvo.OrganelleDiscoverySelection.CanUseOffer(
+                worldAndPlayerData, organelle);
     }
 
     public bool RequiresUnlock(OrganelleDefinition organelle, GameProperties game)

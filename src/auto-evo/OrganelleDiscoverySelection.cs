@@ -13,16 +13,18 @@ internal sealed class OrganelleDiscoverySelection
 {
     private readonly GameWorld world;
     private readonly AutoEvoGlobalCache global;
-    private readonly List<(MicrobeSpecies Cell, List<Patch> Patches)> residents = new();
+    private readonly List<(MicrobeSpecies Cell, List<Sample> Samples)> residents = new();
     private readonly List<Candidate> candidates = new();
-    private readonly WorldAndPlayerDataSource? playerData;
+    private readonly CladeRules? rules;
 
     public OrganelleDiscoverySelection(GameWorld world, AutoEvoGlobalCache global,
         WorldAndPlayerDataSource? editorPreview = null)
     {
         this.world = world;
         this.global = global;
-        var habitats = new Dictionary<MicrobeSpecies, List<Patch>>();
+        rules = global.UseMichePopulation ? null : CladeRules.For(world);
+        var habitats = new Dictionary<MicrobeSpecies, List<Sample>>();
+        var views = new Dictionary<Patch, Sample[]>();
         foreach (var patch in world.Map.Patches.Values.OrderBy(p => p.ID))
         {
             foreach (var (species, density) in patch.SpeciesInPatch)
@@ -34,21 +36,21 @@ internal sealed class OrganelleDiscoverySelection
                 if (cell.PlayerSpecies && (patch != world.Map.CurrentPatch || cell != world.PlayerSpecies))
                     continue;
 
-                if (!habitats.TryGetValue(cell, out var patches))
-                    habitats[cell] = patches = new List<Patch>();
+                if (!habitats.TryGetValue(cell, out var samples))
+                    habitats[cell] = samples = new List<Sample>();
 
-                patches.Add(patch);
+                // Preview a destination without moving the player or making another discovery draw.
+                var target = cell.PlayerSpecies && editorPreview != null ? editorPreview.CurrentPatch : patch;
+                if (!views.TryGetValue(target, out var local))
+                    views[target] = local = Partition(world, target, rules);
+
+                foreach (var sample in Occupied(local, cell))
+                    samples.Add(cell.PlayerSpecies ? sample.WithPlayer(world, cell, editorPreview) : sample);
             }
         }
 
-        foreach (var (cell, patches) in habitats.OrderBy(pair => pair.Key.ID))
-        {
-            residents.Add((cell, patches));
-
-            // Preview the destination without moving the player or making another discovery draw.
-            if (cell.PlayerSpecies)
-                playerData = editorPreview ?? WorldAndPlayerDataSource.ForMicrobe(world, patches[0], cell, new());
-        }
+        foreach (var (cell, samples) in habitats.OrderBy(pair => pair.Key.ID))
+            residents.Add((cell, samples));
     }
 
     public enum Eligibility
@@ -59,6 +61,21 @@ internal sealed class OrganelleDiscoverySelection
     }
 
     internal int Count => candidates.Count;
+
+    // An offer earned in a microbiome must remain usable in the editor while that sample
+    // is still occupied. Keep all player measurements and patch conditions together.
+    public static bool CanUseOffer(WorldAndPlayerDataSource source, OrganelleDefinition definition)
+    {
+        var world = source.World;
+        if (world.PlayerSpecies is not MicrobeSpecies cell || world.AutoEvoGlobalCache.UseMichePopulation ||
+            CladeRules.For(world) is not { } rules)
+        {
+            return definition.MeetsUnlockConditions(source);
+        }
+
+        return Occupied(Partition(world, source.CurrentPatch, rules), cell)
+            .Any(s => s.WithPlayer(world, cell, source).MeetsRequirements(definition));
+    }
 
     public Eligibility PreviewEligibility(OrganelleDefinition definition)
     {
@@ -85,7 +102,7 @@ internal sealed class OrganelleDiscoverySelection
     public bool FindEligibleClades(OrganelleDefinition definition, bool aiOnly)
     {
         candidates.Clear();
-        foreach (var (cell, patches) in residents)
+        foreach (var (cell, samples) in residents)
         {
             if (definition.IsIncompatibleWithMembrane(cell.MembraneType))
             {
@@ -94,22 +111,24 @@ internal sealed class OrganelleDiscoverySelection
 
             if (cell.PlayerSpecies)
             {
-                if (aiOnly || world.UnlockProgress.UnlockAll || world.UnlockProgress.PlayerKnows(definition) ||
-                    playerData == null || !definition.MeetsUnlockConditions(playerData))
+                if (aiOnly || world.UnlockProgress.UnlockAll || world.UnlockProgress.PlayerKnows(definition))
                 {
                     continue;
                 }
             }
             else if ((!definition.AutoEvoCanPlace && !definition.AutoEvoCanDevelop) ||
-                (global.DisableThermosynthesis && definition.InternalName == "thermosynthase") ||
-                !patches.Any(p => definition.MeetsPatchRequirements(p.Biome)))
+                (global.DisableThermosynthesis && definition.InternalName == "thermosynthase"))
             {
                 continue;
             }
 
+            var eligible = samples.FindAll(s => s.MeetsRequirements(definition));
+            if (eligible.Count == 0)
+                continue;
+
             var addition = CommonMutationFunctions.PrepareBacterialSystem(cell, definition);
             if (addition != null)
-                candidates.Add(new Candidate(cell, patches, addition));
+                candidates.Add(new Candidate(cell, eligible, addition));
         }
 
         return candidates.Count > 0;
@@ -131,20 +150,22 @@ internal sealed class OrganelleDiscoverySelection
             variant.Organelles.Add(candidate.Addition.Clone());
             variant.OnAttemptedInAutoEvo(true, false);
 
-            double weight = 0;
-            int count = 0;
-            foreach (var patch in candidate.Patches)
+            // Measure relative benefit in each eligible sample before averaging. A patch
+            // with more microbiomes still contributes only one weight to the world draw.
+            candidate.Weight = candidate.Samples.GroupBy(s => s.Patch).Average(patch =>
             {
-                if (!candidate.Cell.PlayerSpecies && !definition.MeetsPatchRequirements(patch.Biome))
-                    continue;
+                double weight = 0;
+                double area = 0;
+                foreach (var sample in patch)
+                {
+                    double before = support(candidate.Cell, baseline, sample);
+                    double after = support(candidate.Cell, variant, sample);
+                    weight += sample.Area * Weight(before, after);
+                    area += sample.Area;
+                }
 
-                double before = support(candidate.Cell, baseline, patch);
-                double after = support(candidate.Cell, variant, patch);
-                weight += Weight(before, after);
-                ++count;
-            }
-
-            candidate.Weight = weight / count;
+                return weight / area;
+            });
             total += candidate.Weight;
         }
 
@@ -166,20 +187,46 @@ internal sealed class OrganelleDiscoverySelection
         return sum > 0 && double.IsFinite(sum) ? 1 + 0.9 * (after - before) / sum : 1;
     }
 
-    private Func<MicrobeSpecies, MicrobeSpecies, Patch, double> CreateTrial()
+    private static Sample[] Partition(GameWorld world, Patch patch, CladeRules? rules)
+    {
+        if (rules == null)
+            return [new Sample(patch, patch, 0, null, 1)];
+
+        return HabitatResources.Partition(world, patch).Select((h, index) =>
+            new Sample(patch, h.UsesPatchConditions(patch) ? patch : h.CreateView(patch), index, h.Name, h.Area))
+            .ToArray();
+    }
+
+    private static IEnumerable<Sample> Occupied(Sample[] samples, MicrobeSpecies cell)
+    {
+        // Uniform density for new arrivals and saves without local history, as in PrepareHabitats.
+        var previous = samples[0].Patch.CurrentSnapshot.HabitatDensities;
+        bool known = samples.Length > 1 && samples.Any(s => previous.GetValueOrDefault((cell.ID, s.Name)) > 0);
+        foreach (var sample in samples)
+        {
+            if (!known || previous.GetValueOrDefault((cell.ID, sample.Name)) > 0)
+                yield return sample;
+        }
+    }
+
+    private Func<MicrobeSpecies, MicrobeSpecies, Sample, double> CreateTrial()
     {
         // Earlier awards in this turn have already changed the winners. Never carry a budget
         // or a cached process speed from one discovery draw into the next one.
-        if (!global.UseMichePopulation && CladeRules.For(world) is { } rules)
-            return new CladeTrials(world, global, rules, false).DiscoverySupport;
+        if (rules != null)
+        {
+            var trials = new CladeTrials(world, global, rules, false);
+            return (parent, design, sample) => trials.DiscoverySupport(parent, design, sample.Patch, sample.Index);
+        }
 
         // Preserve the experimental control and mixed-stage worlds.
         var cache = new SimulationCache(world.WorldSettings);
         var competition = new ResourceCompetition();
         var trees = new Dictionary<Patch, Miche>();
         bool strict = world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
-        return (parent, design, patch) =>
+        return (parent, design, sample) =>
         {
+            var patch = sample.Patch;
             if (!trees.TryGetValue(patch, out var tree))
             {
                 tree = new GenerateMiche(patch, cache, global).GenerateMicheTree(global);
@@ -190,7 +237,24 @@ internal sealed class OrganelleDiscoverySelection
         };
     }
 
-    private sealed record Candidate(MicrobeSpecies Cell, List<Patch> Patches, OrganelleTemplate Addition)
+    private sealed record Sample(Patch Patch, Patch View, int Index, string? Name, double Area,
+        WorldAndPlayerDataSource? Player = null)
+    {
+        public Sample WithPlayer(GameWorld world, MicrobeSpecies cell, WorldAndPlayerDataSource? preview)
+        {
+            var source = preview != null && preview.CurrentPatch == View ? preview :
+                WorldAndPlayerDataSource.ForMicrobe(world, View, cell, new());
+            return this with { Player = source };
+        }
+
+        public bool MeetsRequirements(OrganelleDefinition definition)
+        {
+            return Player != null ? definition.MeetsUnlockConditions(Player) :
+                definition.MeetsPatchRequirements(View.Biome);
+        }
+    }
+
+    private sealed record Candidate(MicrobeSpecies Cell, List<Sample> Samples, OrganelleTemplate Addition)
     {
         public double Weight { get; set; }
     }

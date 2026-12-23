@@ -139,8 +139,10 @@ never supply extra cells or withdraw food.
 
 `DispersalTrials` records the proposed departure (`Count`), supported density
 (`Supported`) and `Accepted` departure before subsequent cancellation or
-competition. Compare `ArrivalDensity` with `SupportedDensity` to interpret
-admission. All four measures use cells/µL.
+competition. `ArrivalDensity` is the proposed density after dilution. In clade flux
+with `HabitatSelectionVersion == 2`, the accepted arrival is the smaller of that offer
+and `SupportedDensity`, subject to the numerical floor. `Accepted` is the corresponding
+source debit before dilution. All densities use cells/µL.
 `Tolerance` and `Metabolic` are destination scores when available.
 Sunlight awards include
 `IronEnergy`, the net energy from iron-dependent fixation. Its sum
@@ -776,31 +778,49 @@ their totals against one another. Older snapshots omit these metrics.
 ## Clade flux accounting
 
 `Accounting.CladeFluxVersion == 1` selects the [clade model](experimental/systems/auto_evo.md#clade-flux).
-The lab records one `CladeFlux` row per selected patch and ID. `Fitness` is in inverse seconds,
+The lab records one `CladeFlux` row per selected patch, habitat and ID from M3, or per patch
+and ID in earlier runs. `Fitness` is in inverse seconds,
 `NetATP` in game units/s, and `Nitrogen`, `Phosphorus` and each route's `Need` in pmol/cell/day.
 A null `NitrogenLimit` means fixation covers replacement. `Primary` and `Food` are potential
 cells/µL before nutrient limitation. The latter includes finite food and catches. For each clade
 take the least of their sum and the two nutrient limits, then subtract kills.
 
 In histories with [ecological niches](experimental/systems/auto_evo.md#ecological-niches),
-`Accounting.CladeFlux[].Niches` lists the sorted registry IDs earned by that clade in that patch.
+`Accounting.CladeFlux[].Niches` lists the sorted registry IDs earned by that clade in that sample.
 An empty list means no qualifying role. Earlier histories lack the field. To reproduce a share,
-group `Budgets[].Awards` by patch and ID, sum realised `Energy` for that pathway and divide by
+group `Budgets[].Awards` by patch, habitat and ID, sum realised `Energy` for that pathway and divide by
 the clade's total there. Use `IsPrey`, keep DOM and POM separate and split sunlight by the
 award's `Donor`. Compare with the allocation before migration. In tree-free clade runs
 `HoldsNiche` is null and patch `Niches` is empty. Earlier runs retain their tree diagnostics.
 
 ### Microbiome water budgets
 
-In M1–M2 histories, `Patches[].Habitats` describes the water at the census, including
+From M1 onward, `Patches[].Habitats` describes the water at the census, including
 generation zero and empty patches. `Accounting.Habitats` is keyed by patch ID and describes
 the preceding competition, using opening stock and the final allocation. Each array has
 one entry per active physical habitat and one for any remaining background (`Name` null).
 Use `Area` as a fraction, `Temperature` in °C and `Ph` as local pH. In `Water[compound]`,
 `Concentration` is µM and `Input`, `Available` and `Used` are pmol/µL/day. The last two
 are null outside a competition. The reporter checks area-weighted sums against census
-stocks and inputs, and against the allocation's `Water` ledger. Local draws are
-[attributions of patch use](experimental/integration_contracts.md#evolutionary-habitat-budgets).
+stocks and inputs, and against the allocation's `Water` ledger.
+
+With `Accounting.HabitatCompetitionVersion == 1`, local draws come from independent
+[habitat competitions](experimental/integration_contracts.md#evolutionary-habitat-budgets).
+Earlier records apportioned patch use by concentration. Match `CladeFlux[].Habitat` and
+`Budgets[].Habitat` to the habitat name, including null. Local `Opening`, `Capacity`,
+`FeedingDensity`, `Killed` and `Population` are cells per local µL. `Failure` records the
+viability barrier. Weight these densities once by area to reconstruct `Outcomes`.
+Source amounts, catches and awards under `Budgets` already include area. Sum them directly
+for the patch. The reporter also checks nutrient shares and realised fractions per habitat.
+
+With `Accounting.HabitatSelectionVersion` 1 or 2, `MutationProfiles[].Habitats` splits the
+patch's attempts and shortlist by habitat name. A non-null `CladeFlux[].FounderNiche`
+identifies the sample and role that admitted the new lineage. Exactly one row must identify
+each founder and that role must still occur in its local `Niches`. Each migration screen
+above the numerical floor records local `Capacity`, `Area`, `Metabolic` and `Tolerance`
+in `DispersalTrials[].Habitats`. The reporter checks the area-weighted support and decision.
+Version 1 required support for the entire arrival. Version 2 also checks that the accepted
+departure delivers exactly the supported portion of the offer.
 
 ### Food chain records
 
@@ -1667,7 +1687,8 @@ awards. It falls outside `Seconds`. Add only `DiscoveryMs / 1000` to `Seconds` t
 include both phases. Compare worker totals separately from wall time.
 
 - `Accounting.DispersalTrials` records individual screens. In clade flux, `Metabolic`
-  retains the old pressure score for comparison. The local clade budget determines
+  retains the old pressure score for comparison. From M4 both this score and `Tolerance`
+  are area-weighted means. The local clade budget determines
   support. Check actual transfers separately as a source can die before application.
 - `Accounting.DiscoveryAwards` records the system (`System`), winning species (`ID`),
   candidate count (`Eligible`), wild reservation (`Reserved`) and player offer

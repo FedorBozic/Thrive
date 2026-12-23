@@ -50,6 +50,9 @@ internal static class CladePopulation
         var ordered = patches.Select(p => communities[p]).ToArray();
         if (config.MutationSearch != null || results.GetPossibleSpeciesList().Count > 0)
         {
+            foreach (var site in ordered)
+                site.PrepareHabitats(world);
+
             SupplyWater(water, patches, ordered, true, profile);
             if (profile != null)
                 profile.OpeningWaterMs = timer.Elapsed.TotalMilliseconds;
@@ -75,7 +78,28 @@ internal static class CladePopulation
                 .ToArray();
             results.GetPossibleSpeciesList().Clear();
             var replacements = SelectAdaptations(communities, results, proposals, rules);
-            cache.SetSpeciesReplacements(replacements);
+            if (replacements.Count > 0)
+            {
+                // Every family was compared against the same opening residents. Rebuild affected
+                // communities together so vacancy trials see the new local prey and water users.
+                cache.SetSpeciesReplacements(replacements);
+                for (int i = 0; i < ordered.Length; ++i)
+                {
+                    var current = ordered[i];
+                    if (!current.Cells.Any(c => replacements.ContainsKey(c.Identity)))
+                        continue;
+
+                    var updated = new CladeCommunity(current.Patch, cache, rules, global, profile);
+                    foreach (var cell in current.Cells)
+                        updated.Add(cell.Identity, cache.ResolveSpecies(cell.Identity), cell.Opening);
+
+                    updated.PrepareHabitats(world);
+                    ordered[i] = communities[current.Patch] = updated;
+                }
+
+                SupplyWater(water, patches, ordered, true, profile);
+            }
+
             if (profile != null)
             {
                 profile.AdaptationMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -103,6 +127,9 @@ internal static class CladePopulation
             if (profile != null)
                 ++profile.Solves;
 
+            foreach (var community in ordered)
+                community.PrepareHabitats(world);
+
             pass = Solve(water, patches, ordered, profile);
             rejected = false;
             foreach (var community in ordered)
@@ -122,7 +149,7 @@ internal static class CladePopulation
             if (community.Cells.Count == 0 || (config.PatchesToRun.Count > 0 && !config.PatchesToRun.Contains(patch)))
                 continue;
 
-            community.Publish(config, world);
+            CladeCensus.Publish(community, config);
         }
 
         if (profile != null)
@@ -155,7 +182,7 @@ internal static class CladePopulation
             {
                 // Preserve the conservative simultaneous estimate in a pathological food web.
                 Godot.GD.PushWarning("Clade phosphate allocation did not converge. Using full exposure.");
-                var occupied = ordered.Select(site => site.Cells.Any(c => c.Fitness > 0)).ToArray();
+                var occupied = ordered.Select(site => site.Uses(Compound.Phosphates)).ToArray();
                 var fallback = water.DailyFlux(Compound.Phosphates, patches, occupied);
                 if (profile != null)
                     ++profile.DailyFluxCalls;
@@ -185,7 +212,23 @@ internal static class CladePopulation
             if (family.Key is not MicrobeSpecies { PlayerSpecies: false } parent)
                 continue;
 
-            var range = communities.Values.Where(p => p.Cells.Any(c => c.Identity == parent)).ToList();
+            var range = new List<(Patch Patch, CladeCommunity Site, CladeBudget Cell, double Area, double Fraction)>();
+            foreach (var (patch, community) in communities)
+            {
+                int index = community.Cells.FindIndex(c => c.Identity == parent);
+                if (index < 0)
+                    continue;
+
+                double opening = community.Cells[index].Opening;
+                double fraction = PopulationDynamics.MinorityDensity(opening) / opening;
+                foreach (var (habitat, site) in community.Habitats)
+                {
+                    var cell = site.Cells[index];
+                    if (cell.Opening > 0)
+                        range.Add((patch, site, cell, habitat.Area, fraction));
+                }
+            }
+
             double best = 0;
             MicrobeSpecies? winner = null;
             foreach (var proposal in family)
@@ -198,18 +241,18 @@ internal static class CladePopulation
                     continue;
 
                 double gain = 0;
-                foreach (var patch in range)
+                foreach (var (_, site, current, area, fraction) in range)
                 {
-                    var current = patch.Cells.First(c => c.Identity == parent);
-                    var next = patch.Evaluate(parent, design);
+                    var next = site.Evaluate(parent, design);
                     if ((current.Fitness > 0 && next.Fitness <= 0) || current.Routes.Any(r => !next.Uses(r.Source)) ||
-                        (points > 0 && points + 1 == rules.DivergenceThreshold && patch.TrialSplit(current, next)))
+                        (points > 0 && points + 1 == rules.DivergenceThreshold &&
+                            site.TrialSplit(current, next, fraction)))
                     {
                         gain = 0;
                         break;
                     }
 
-                    gain += (next.Fitness - current.Fitness) * current.Opening;
+                    gain += (next.Fitness - current.Fitness) * current.Opening * area;
                 }
 
                 if (gain > best)
@@ -225,21 +268,6 @@ internal static class CladePopulation
             replacements.Add(parent, winner);
             results.Accounting?.Rebind(winner, parent);
             results.AddMutationResultForSpecies(parent, winner, new KeyValuePair<Patch, double>(range[0].Patch, 0));
-        }
-
-        // Every family competes against the same residents during its trial.
-        foreach (var patch in communities.Values)
-        {
-            for (int index = 0; index < patch.Cells.Count; ++index)
-            {
-                var parent = patch.Cells[index].Identity;
-                if (!replacements.TryGetValue(parent, out var winner))
-                    continue;
-
-                var successor = patch.Evaluate(parent, winner);
-                successor.Opening = patch.Cells[index].Opening;
-                patch.Cells[index] = successor;
-            }
         }
 
         return replacements;
@@ -264,7 +292,7 @@ internal static class CladePopulation
             this.profile = profile;
             foreach (var compound in HabitatResources.Compounds)
             {
-                var occupied = sites.Select(site => site.Cells.Any(c => c.Uses(compound))).ToArray();
+                var occupied = sites.Select(site => site.Uses(compound)).ToArray();
                 budgets.Add((compound, occupied, water.DailyFlux(compound, patches, occupied)));
                 if (profile != null)
                     ++profile.DailyFluxCalls;

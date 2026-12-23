@@ -287,13 +287,13 @@ public class RunResults : IArchivable
     }
 
     public void AddPossibleMutation(Species species, KeyValuePair<Patch, double> initialPopulationInPatches,
-        NewSpeciesType addType, Species parentSpecies, bool minority = false)
+        NewSpeciesType addType, Species parentSpecies, bool minority = false, int? habitatIndex = null)
     {
         // Patch mutation steps can accept candidates concurrently
         lock (modifiedSpecies)
         {
             modifiedSpecies.Add(new PossibleSpecies(species, initialPopulationInPatches, addType, parentSpecies,
-                minority));
+                minority) { HabitatIndex = habitatIndex });
         }
     }
 
@@ -363,8 +363,9 @@ public class RunResults : IArchivable
 
         var nicheDescription = pressure.GetDescription();
 
-        // A founder and its parent can both contribute to the same predation niche.
-        if (pressure is PredationEffectivenessPressure &&
+        // A founder and its parent can both contribute to the same predation niche. Clade
+        // flux can also fund the same source in more than one habitat.
+        if ((pressure is PredationEffectivenessPressure || ResourceUse.CladeFlux) &&
             dataReceiver.PerNicheEnergy.TryGetValue(nicheDescription, out var previous))
         {
             speciesFitness += previous.CurrentSpeciesFitness;
@@ -507,6 +508,14 @@ public class RunResults : IArchivable
             ApplyMigrations(world, entry.Key, entry.Value, Accounting);
             ApplySpeciesSplit(world, entry.Key, entry.Value);
         }
+
+        // Predictions never reach this point. Preserve the settled distribution for the
+        // next ecological opening, when patch-level adjustments are known.
+        foreach (var patch in world.Map.Patches.Values)
+            patch.CurrentSnapshot.HabitatDensities.Clear();
+
+        foreach (var (patch, species, habitat, density) in ResourceUse.LocalDensities)
+            world.Map.Patches[patch].CurrentSnapshot.HabitatDensities[(species.ID, habitat)] = density;
 
 #if DEBUG
 
@@ -1826,7 +1835,12 @@ public class RunResults : IArchivable
     ///   resolved by <see cref="RegisterNewSpecies"/>
     /// </summary>
     public record struct PossibleSpecies(Species Species, KeyValuePair<Patch, double>
-        InitialPopulationInPatches, NewSpeciesType AddType, Species ParentSpecies, bool Minority = false);
+        InitialPopulationInPatches, NewSpeciesType AddType, Species ParentSpecies, bool Minority = false)
+    {
+        // Index in the current patch partition only. Unscoped proposals may be tried anywhere.
+        internal int? HabitatIndex { get; init; }
+        internal string? FounderNiche { get; init; }
+    }
 
     // Persist the supplying lineage itself. Names can collide and founders receive their IDs after allocation.
     internal readonly record struct FoodSource(FoodKind Kind, Compound Compound = Compound.Invalid,

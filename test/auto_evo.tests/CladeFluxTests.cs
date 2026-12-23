@@ -182,7 +182,9 @@ public class CladeFluxTests
         AssertThat(edited.OldPopulationInPatches[patch]).IsEqual(patch.GetSpeciesDensity(player));
         var support = edited.EnergyResults[patch].Forecast!;
         AssertThat(support.Fitness).IsGreater(0.0);
-        AssertThat(support.Capacity).IsEqual(Math.Min(support.Energy, Math.Min(support.Ammonia, support.Phosphate)));
+        AssertThat(support.Capacity)
+            .IsBetween(0.0, Math.Min(support.Energy, Math.Min(support.Ammonia, support.Phosphate)));
+        AssertThat(support.EnergyLimited || support.AmmoniaLimited || support.PhosphateLimited).IsTrue();
         AssertThat(support.Capacity).IsEqualApprox(edited.EnergyResults[patch].UnadjustedPopulation, 0.001);
         AssertThat(world.Map.Patches.Count).IsGreater(1);
         AssertThat(prediction.Results.GetGlobalPopulation(design)).IsEqual(
@@ -235,6 +237,43 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void OnlyTheSuitableFractionOfAnEmptyDestinationSupportsAnArrival()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var cell = (MicrobeSpecies)world.PlayerSpecies;
+        cell.ModifiableTolerances.PreferredTemperature = 98;
+        cell.ModifiableTolerances.TemperatureTolerance = 1;
+        cell.OnEdited();
+        var original = CladeRules.For(world)!;
+        var rules = new CladeRules
+        {
+            MinimumTolerance = 0.95,
+            ReproductionATPPerUnit = original.ReproductionATPPerUnit,
+            SecondsPerDay = original.SecondsPerDay,
+        };
+        var discovery = new CladeTrials(world, world.AutoEvoGlobalCache, rules, false);
+        var baseline = cell.Clone(true);
+        baseline.OnAttemptedInAutoEvo(true, false);
+        var habitats = HabitatResources.Partition(world, patch);
+        int hot = Array.FindIndex(habitats, h => h.Name == "blackSmoker");
+        int cold = Array.FindIndex(habitats, h => h.Name == null);
+        double local = discovery.DiscoverySupport(cell, baseline, patch, hot);
+        AssertThat(local).IsGreater(0.0);
+        AssertThat(discovery.DiscoverySupport(cell, baseline, patch, cold)).IsEqual(0.0);
+        AssertThat(discovery.DiscoverySupport(cell, baseline, patch)).IsEqualApprox(local * 0.01, 1e-10);
+
+        patch.RemoveSpecies(cell);
+        var migration = new CladeTrials(world, world.AutoEvoGlobalCache, rules, true);
+        var observations = new List<CladeTrials.Arrival>();
+        double capacity = migration.ArrivalSupport(cell, patch, 1, observations);
+        AssertThat(observations.Count).IsEqual(4);
+        AssertThat(observations.Single(h => h.Capacity > 0).Name!).IsEqual("blackSmoker");
+        AssertThat(capacity).IsEqualApprox(observations[hot].Capacity * 0.01, 1e-10);
+        AssertThat(patch.SpeciesInPatch).IsEmpty();
+    }
+
+    [TestCase]
     public void MigrationStepDoesNotRequireAnyMicheTrees()
     {
         var world = Vent();
@@ -251,6 +290,39 @@ public class CladeFluxTests
         AssertThat(results.Accounting.DispersalTrials.Count).IsGreater(0);
         AssertThat(results.InspectPatchMicheData()).IsEmpty();
         AssertThat(source.GetSpeciesDensity(wild)).IsEqual(1.0);
+    }
+
+    [TestCase]
+    public void OversizedMigrationEstablishesOnlyTheSupportedDensityAfterDilution()
+    {
+        var world = Vent();
+        var source = world.Map.CurrentPatch!;
+        var target = source.Adjacent.Single();
+        var wild = world.NewMicrobeSpecies("Test", "migrant");
+        wild.ApplyMutation(world.PlayerSpecies);
+        wild.ModifiableTolerances.PreferredTemperature = 4;
+        wild.OnEdited();
+        HydrogenCycle.SetStock(target, 1);
+        const double opening = 1e8;
+        source.AddSpecies(wild, opening);
+
+        var trials = new CladeTrials(world, world.AutoEvoGlobalCache, CladeRules.For(world)!, true);
+        double delivery = HabitatWater.Delivery(source.BiomeType, target.BiomeType);
+        double offered = opening * SpeciesMigration.DispersalFraction * delivery;
+        double support = trials.ArrivalSupport(wild, target, offered);
+        AssertThat(support).IsGreater(PopulationDynamics.Resolution).IsLess(offered);
+
+        var results = new RunResults();
+        results.AddPopulationResultForSpecies(wild, source, opening);
+        var move = new MigrateSpecies(wild, world.Map, world.WorldSettings, trials.Cache, 17) { Trials = trials };
+        move.RunStep(results);
+        results.LimitMigrations();
+        var prediction = results.GetSpeciesPopulationsByPatch(wild, true);
+        results.ApplyResults(world, false);
+
+        AssertThat(prediction[target]).IsEqualApprox(support, 1e-10);
+        AssertThat(target.GetSpeciesDensity(wild)).IsEqual(prediction[target]);
+        AssertThat(source.GetSpeciesDensity(wild)).IsEqualApprox(opening - support / delivery, 1e-7);
     }
 
     [TestCase]
@@ -301,19 +373,131 @@ public class CladeFluxTests
         double before = HydrogenCycle.Stock(patch);
         var result = Predict(world);
 
-        // Diffuse discharge supplies enough phosphate for a lone ancestor to use the hydrogen budget.
+        // Excess phosphate at a different vent cannot pay for a hydrogen-rich sample.
         var habitats = result.ResourceUse.Habitats[patch.ID];
         double hydrogen = habitats.Sum(h => h.Area * h.Water[Compound.Hydrogen].Available!.Value);
         double phosphate = habitats.Sum(h => h.Area * h.Water[Compound.Phosphates].Available!.Value);
         AssertThat(hydrogen).IsBetween(0.101, 0.102);
         AssertThat(phosphate / budget.Phosphorus).IsGreater(hydrogen / route.Need);
-        AssertThat(result.GetPopulationInPatch(cell, patch)).IsEqualApprox(hydrogen / route.Need, 1e-8);
+        double expected = 0;
+        double used = 0;
+        foreach (var habitat in habitats)
+        {
+            var local = new CladeCommunity(habitat.CreateView(patch), new SimulationCache(world.WorldSettings),
+                CladeRules.For(world)!, world.AutoEvoGlobalCache).Evaluate(cell, cell);
+            double support = 0;
+            if (local.Fitness > 0)
+            {
+                double need = local.Routes.Single(r => r.Source == Compound.Hydrogen).Need;
+                support = Math.Min(habitat.Water[Compound.Hydrogen].Available!.Value / need,
+                    Math.Min(habitat.Water[Compound.Phosphates].Available!.Value / local.Phosphorus,
+                        habitat.Water[Compound.Ammonia].Available!.Value / local.Nitrogen));
+                used += habitat.Area * support * need;
+            }
+
+            var row = result.ResourceUse.LocalDensities.Single(r => r.Patch == patch.ID && r.Habitat == habitat.Name);
+            AssertThat(row.Density).IsEqualApprox(support, 1e-8);
+            expected += habitat.Area * support;
+        }
+
+        AssertThat(result.GetPopulationInPatch(cell, patch)).IsEqualApprox(expected, 1e-8);
         AssertThat(HydrogenCycle.Stock(patch)).IsEqual(before);
         world.OnTimePassed(1, result);
         var debit = result.ResourceUse.HydrogenBalances!.Single(r => r.Patch == patch.ID);
-        AssertThat(Math.Abs(debit.Used - route.Need * result.GetPopulationInPatch(cell, patch))).IsLess(1e-10);
+        AssertThat(Math.Abs(debit.Used - used)).IsLess(1e-10);
         AssertThat(habitats.Sum(h => h.Area * h.Water[Compound.Hydrogen].Used!.Value))
             .IsEqualApprox(debit.Used, 1e-10);
+    }
+
+    [TestCase]
+    public void AHotSpecialistCompetesOnlyInItsOnePercentOfThePatch()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var hot = (MicrobeSpecies)world.PlayerSpecies;
+        hot.ModifiableTolerances.PreferredTemperature = 98;
+        hot.ModifiableTolerances.TemperatureTolerance = 1;
+        hot.OnEdited();
+        var cold = world.NewMicrobeSpecies("Test", "cold");
+        cold.ApplyMutation(hot);
+        cold.ModifiableTolerances.PreferredTemperature = 4;
+        cold.OnEdited();
+        patch.AddSpecies(cold, 25);
+
+        var original = CladeRules.For(world)!;
+        var rules = new CladeRules
+        {
+            MinimumTolerance = 0.95,
+            ReproductionATPPerUnit = original.ReproductionATPPerUnit,
+            SecondsPerDay = original.SecondsPerDay,
+        };
+        var community = new CladeCommunity(patch, new SimulationCache(world.WorldSettings), rules,
+            world.AutoEvoGlobalCache);
+        community.Add(hot, hot, 100);
+        community.Add(cold, cold, 25);
+        community.PrepareHabitats(world);
+        foreach (var compound in HabitatResources.Compounds)
+            community.Supply[compound] = 0.001;
+
+        community.Allocate();
+        var black = community.Habitats.Single(h => h.Habitat.Name == "blackSmoker").Site.Cells;
+        var background = community.Habitats.Single(h => h.Habitat.Name == null).Site.Cells;
+        AssertThat(black[0].Fitness).IsGreater(0.0);
+        AssertThat(black[1].Fitness).IsEqual(0.0);
+        AssertThat(background[0].Fitness).IsEqual(0.0);
+        AssertThat(background[1].Fitness).IsGreater(0.0);
+        AssertThat(black[0].Capacity).IsGreater(0.0);
+        AssertThat(background[1].Capacity).IsGreater(0.0);
+        var settings = world.WorldSettings;
+        var config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings);
+        CladeCensus.Publish(community, config);
+        AssertThat(config.Results.GetPopulationInPatch(hot, patch)).IsEqualApprox(black[0].Capacity * 0.01, 1e-10);
+        AssertThat(config.Results.GetPopulationInPatch(cold, patch)).IsGreater(0.0);
+        AssertThat(patch.CurrentSnapshot.HabitatDensities.Count).IsEqual(0);
+        AssertThat(patch.Biome.GetCompound(Compound.Temperature, CompoundAmountType.Biome).Ambient).IsEqual(98.0f);
+    }
+
+    [TestCase]
+    public void AppliedHabitatCensusSurvivesArchiveAndScalesToTheNextOpening()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var player = world.PlayerSpecies;
+        var result = Predict(world);
+        AssertThat(patch.CurrentSnapshot.HabitatDensities.Count).IsEqual(0);
+        result.ApplyResults(world, false);
+        var previous = patch.CurrentSnapshot.HabitatDensities;
+        AssertThat(previous.Count).IsEqual(4);
+        var copy = (PatchSnapshot)patch.CurrentSnapshot.Clone();
+        copy.HabitatDensities.Clear();
+        AssertThat(previous.Count).IsEqual(4);
+
+        using var data = new MemoryStream();
+        var manager = new ThriveArchiveManager();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(patch.CurrentSnapshot);
+        manager.OnFinishWrite(writer);
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager, false);
+        manager.OnStartNewRead(reader);
+        var loaded = reader.ReadObjectOrNull<PatchSnapshot>()!;
+        manager.OnFinishRead(reader);
+        foreach (var (key, value) in previous)
+            AssertThat(loaded.HabitatDensities[key]).IsEqual(value);
+
+        var site = Community(world);
+        double opening = result.GetPopulationInPatch(player, patch) * 0.6;
+        site.Add(player, player, opening);
+        site.PrepareHabitats(world);
+        foreach (var (habitat, local) in site.Habitats)
+        {
+            double density = previous[(player.ID, habitat.Name)];
+            AssertThat(local.Cells.Single().Opening).IsEqualApprox(density * 0.6, 1e-9);
+        }
+
+        AssertThat(site.Habitats.Sum(h => h.Habitat.Area * h.Site.Cells.Single().Opening))
+            .IsEqualApprox(opening, 1e-10);
     }
 
     [TestCase]
@@ -364,7 +548,9 @@ public class CladeFluxTests
             CollectEnergyInformation = true,
             ReplacedSpecies = { [cell.Clone(true)] = cell },
         };
-        community.Publish(config, world);
+        var sample = HabitatResources.Partition(world, community.Patch).First() with { Area = 1 };
+        community.Habitats.Add((sample, community));
+        CladeCensus.Publish(community, config);
         var energy = config.Results.GetPatchEnergyResults(cell)[community.Patch];
         AssertThat(energy.Forecast!.Energy).IsEqualApprox(102.0, 1e-8);
         AssertThat(energy.Forecast.Phosphate).IsEqualApprox(10.0, 1e-8);
@@ -500,6 +686,37 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void AHotAdaptationCannotReplaceAColdWaterSpecialistAcrossItsRange()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var resident = world.NewMicrobeSpecies("Test", "cold");
+        resident.ApplyMutation(world.PlayerSpecies);
+        resident.ModifiableTolerances.PreferredTemperature = 4;
+        resident.ModifiableTolerances.TemperatureTolerance = 1;
+        resident.OnEdited();
+        patch.AddSpecies(resident, 25);
+        var variant = resident.Clone(true);
+        variant.ModifiableTolerances.PreferredTemperature = 98;
+        variant.OnEdited();
+        var community = Community(world);
+        AssertThat(community.Evaluate(resident, variant).Fitness)
+            .IsGreater(community.Evaluate(resident, resident).Fitness);
+
+        var results = new RunResults();
+        results.AddPossibleMutation(variant, new(patch, 0), RunResults.NewSpeciesType.FillNiche, resident);
+        Predict(world, results);
+        AssertThat(results.GetSpeciesResultForInternalUse(resident).MutatedProperties).IsNull();
+
+        // The same improvement wins when the entire opening cohort lives at the smoker.
+        patch.CurrentSnapshot.HabitatDensities[(resident.ID, "blackSmoker")] = 2500;
+        results = new RunResults();
+        results.AddPossibleMutation(variant, new(patch, 0), RunResults.NewSpeciesType.FillNiche, resident);
+        Predict(world, results);
+        AssertThat(results.GetSpeciesResultForInternalUse(resident).MutatedProperties).IsSame(variant);
+    }
+
+    [TestCase]
     public void DependentLightCannotSpendTheSameIronTwice()
     {
         var world = Vent();
@@ -535,16 +752,72 @@ public class CladeFluxTests
         var parent = (MicrobeSpecies)world.PlayerSpecies;
         var community = Community(world);
         community.Add(parent, parent, 10);
+        community.PrepareHabitats(world);
         var child = parent.Clone(true);
         child.Morphology = child.Morphology.ChangeForm(BacterialForm.Rod) with { OrganicShare = 5 };
         child.OnEdited();
         community.SelectFounder([new(child, new(patch, 0), RunResults.NewSpeciesType.FillNiche, parent)],
             new Random(11));
         AssertThat(community.Cells.Count).IsEqual(2);
+        community.PrepareHabitats(world);
         community.Supply[Compound.Phosphates] = 0;
         community.Allocate();
         AssertThat(community.RejectUnsupportedFounder()).IsTrue();
         AssertThat(community.Cells.Single().Opening).IsEqual(10.0);
+    }
+
+    [TestCase]
+    public void FounderMustQualifyAndKeepTheSameVacancyInOneHabitat()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var original = CladeRules.For(world)!;
+        var rules = new CladeRules
+        {
+            SecondsPerDay = original.SecondsPerDay,
+            ReproductionATPPerUnit = original.ReproductionATPPerUnit,
+            MinimumTolerance = original.MinimumTolerance,
+            DivergenceThreshold = original.DivergenceThreshold,
+        };
+        rules.Niches.Add("acetogen", new EcologicalNiche
+        {
+            Minimum = 1,
+            PerDecade = 1,
+            Criteria = original.Niches["acetogen"].Criteria,
+        });
+
+        patch.CurrentSnapshot.HabitatDensities[(parent.ID, "blackSmoker")] = 100;
+        patch.CurrentSnapshot.HabitatDensities[(parent.ID, null)] = 0.5;
+        var site = new CladeCommunity(patch, new SimulationCache(world.WorldSettings), rules, world.AutoEvoGlobalCache);
+        site.Add(parent, parent, 1.5);
+        site.PrepareHabitats(world);
+        foreach (var compound in HabitatResources.Compounds)
+            site.Supply[compound] = 1;
+
+        int hot = site.Habitats.FindIndex(h => h.Habitat.Name == "blackSmoker");
+        int cold = site.Habitats.FindIndex(h => h.Habitat.Name == null);
+        var child = parent.Clone(true);
+
+        // Isolate vacancy selection from the cold penalty on a more expensive shape.
+        child.ModifiableTolerances.PreferredTemperature = 51;
+        child.ModifiableTolerances.TemperatureTolerance = 50;
+        child.Morphology = child.Morphology.ChangeForm(BacterialForm.Rod) with { OrganicShare = 5 };
+        child.OnEdited();
+        var proposal = new RunResults.PossibleSpecies(child, new(patch, 0),
+            RunResults.NewSpeciesType.FillNiche, parent);
+        site.SelectFounder([proposal with { HabitatIndex = cold }], new Random(11));
+        AssertThat(site.Cells.Count).IsEqual(1);
+        site.SelectFounder([proposal with { HabitatIndex = hot }], new Random(11));
+        AssertThat(site.Cells.Count).IsEqual(2);
+        site.PrepareHabitats(world);
+        site.Allocate();
+        AssertThat(site.Habitats[cold].Site.Cells[1].Niches.Contains("acetogen")).IsTrue();
+        var smoker = site.Habitats[hot].Site;
+        smoker.Supply[Compound.Phosphates] = 0;
+        smoker.Allocate();
+        AssertThat(site.RejectUnsupportedFounder()).IsTrue();
+        AssertThat(site.Cells.Single().Opening).IsEqual(1.5);
     }
 
     [TestCase]
@@ -652,6 +925,9 @@ public class CladeFluxTests
         AssertThat(profile.Attempts).IsBetween(1, Math.Min(settings.MaxAttemptsPerPatch, settings.AttemptsPerClade));
         AssertThat(profile.CompositeAttempts).IsGreater(0);
         AssertThat(profile.Generated).IsGreater(0);
+        AssertThat(profile.Habitats.Count(h => h.Attempts > 0)).IsEqual(4);
+        AssertThat(profile.Habitats.Sum(h => h.Attempts)).IsEqual(profile.Attempts);
+        AssertThat(profile.Habitats.Sum(h => h.Shortlisted)).IsEqual(profile.Shortlisted);
 
         // A player-only patch may generate only in-place improvements, all ineligible.
         AssertThat(profile.Shortlisted).IsBetween(0, Math.Min(profile.Generated, settings.ShortlistSize));
@@ -693,11 +969,60 @@ public class CladeFluxTests
         {
             var site = Community(world);
             site.Add(world.PlayerSpecies, world.PlayerSpecies, 25);
+            site.PrepareHabitats(world);
             site.Allocate();
             var settings = world.WorldSettings;
             var config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings);
             new CladeMutationSearch(world.AutoEvoGlobalCache, false).Generate(site, rules, config);
             return config.Results;
+        }
+    }
+
+    [TestCase]
+    public void MutationSearchUsesOnlyOccupiedSamplesWithTheRequiredEnergySource()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var player = world.PlayerSpecies;
+        var original = CladeRules.For(world)!;
+        var rules = new CladeRules
+        {
+            SecondsPerDay = original.SecondsPerDay,
+            ReproductionATPPerUnit = original.ReproductionATPPerUnit,
+            MinimumTolerance = original.MinimumTolerance,
+            Strategies = new EvolutionaryStrategies
+            {
+                ExpansionWeight = 1,
+                AttemptsPerClade = 4,
+                MaxAttemptsPerPatch = 4,
+                ShortlistSize = 4,
+            },
+        };
+
+        // The proposal itself is always affordable. Only thermal water offers the opportunity.
+        rules.Niches.Add("thermal", new EcologicalNiche
+        {
+            Minimum = 1,
+            Criteria = original.Niches["thermotroph"].Criteria,
+            Strategies = [new() { Type = Operation.IncreaseOrganicTransport }],
+        });
+        AssertThat(Search().SetEquals(["blackSmoker", "alkalineVent"])).IsTrue();
+        patch.CurrentSnapshot.HabitatDensities[(player.ID, "diffuseVent")] = 100;
+        AssertThat(Search().Count).IsEqual(0);
+        patch.CurrentSnapshot.HabitatDensities[(player.ID, "alkalineVent")] = 100;
+        AssertThat(Search().SetEquals(["alkalineVent"])).IsTrue();
+
+        HashSet<string?> Search()
+        {
+            var site = Community(world);
+            site.Add(player, player, 10);
+            site.PrepareHabitats(world);
+            site.Allocate();
+            var settings = world.WorldSettings;
+            var config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings);
+            new CladeMutationSearch(world.AutoEvoGlobalCache, false).Generate(site, rules, config);
+            return config.Results.GetPossibleSpeciesList().Select(p => site.Habitats[p.HabitatIndex!.Value]
+                .Habitat.Name).ToHashSet();
         }
     }
 

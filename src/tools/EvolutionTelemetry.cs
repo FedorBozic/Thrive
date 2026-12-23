@@ -83,6 +83,8 @@ internal static class EvolutionTelemetry
                     Cohorts = results.Accounting.OrganicMatter,
                 },
                 CladeFluxVersion = results.ResourceUse.CladeFlux ? 1 : 0,
+                HabitatCompetitionVersion = results.ResourceUse.CladeFlux ? 1 : 0,
+                HabitatSelectionVersion = results.ResourceUse.CladeFlux ? 2 : 0,
                 DemographyVersion = 2,
                 CompetitionVersion = 2,
                 PredationVersion = 3,

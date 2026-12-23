@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import shutil
 import statistics
+import struct
 import subprocess
 import sys
 import time
@@ -466,6 +467,13 @@ def resource_metrics(ledger):
     return counts
 
 
+def habitat_areas(ledger):
+    if ledger.get("HabitatCompetitionVersion") != 1:
+        return {}
+    return {(int(patch), h["Name"]): h["Area"] for patch, habitats in ledger["Habitats"].items()
+            for h in habitats}
+
+
 def predation_metrics(ledger):
     """Reconcile the pooled catch against each opening cohort, its deaths and its predators' awards."""
     counts = dict(predationSteps=0, predationErrors=0, preyKilled=0, biomassEaten=0, preyEnergy=0,
@@ -479,6 +487,9 @@ def predation_metrics(ledger):
     continuous = ledger["PredationVersion"] == 3
     yield_per_mass = 0.96 if ledger["PredationVersion"] >= 2 else 0.32
     outcomes = {(r["Patch"], r["ID"], r["Founder"]): r for r in ledger["Outcomes"]}
+    areas = habitat_areas(ledger)
+    local = {(r["Patch"], r["Habitat"], r["ID"]): r for r in ledger["CladeFlux"]} if areas else {}
+    catches = {}
     seen = set()
     for source in ledger["Budgets"]:
         hunt = source.get("Hunt")
@@ -488,6 +499,9 @@ def predation_metrics(ledger):
 
         key = (source["Patch"], hunt["Prey"], hunt["PreyFounder"])
         outcome = outcomes.get(key, {})
+        site = source["Patch"], source.get("Habitat")
+        victim = local.get((*site, hunt["Prey"]), {}) if areas else outcome
+        area = areas.get(site, 1)
         killed, exposed = hunt["Killed"], hunt["Exposed"]
         unit, demand = hunt["EnergyPerKill"], hunt["Demand"]
         awards = source["Awards"]
@@ -497,8 +511,8 @@ def predation_metrics(ledger):
             encounters = exposed * (demand / (available + demand))
             expected = encounters if continuous else min(math.floor(encounters + 0.5), math.floor(demand / unit))
         energy = math.fsum(a["Energy"] for a in awards)
-        prey = outcome.get("Opening", 0)
-        density = outcome.get("FeedingDensity", outcome.get("FoundingDensity"))
+        prey = victim.get("Opening", 0)
+        density = victim.get("FeedingDensity", victim.get("FoundingDensity"))
         if density is not None:
             prey = min(prey, density)
         flux = ledger.get("CladeFluxVersion") == 1
@@ -507,16 +521,18 @@ def predation_metrics(ledger):
         encounter_error = (killed * unit > demand * 1.000001 if flux else
                            not math.isclose(killed, expected, rel_tol=1e-6))
         counts["predationErrors"] += (
-            not source["IsPrey"] or key in seen or exposed != (prey / 4 if continuous else int(prey) // 4) or
+            not source["IsPrey"] or (site, key) in seen or not victim or
+            not math.isclose(exposed, area * (prey / 4 if continuous else int(prey) // 4)) or
             not 0 <= killed <= exposed or encounter_error or
-            killed != outcome.get("Killed", 0) or
+            not math.isclose(killed, area * victim.get("Killed", 0)) or
             killed > outcome.get("Deaths", 0) or demand < 0 or
             not math.isclose(unit, yield_per_mass * hunt["Biomass"], rel_tol=1e-5) or
             not math.isclose(source["Available"], exposed * unit, rel_tol=1e-5) or
             not math.isclose(energy, killed * unit, rel_tol=1e-5, abs_tol=1e-6) or
             (killed > 0 and not math.isclose(demand, math.fsum(a["Limit"] for a in awards), rel_tol=1e-5)) or
             any((source["Patch"], a["ID"], a["Founder"]) == key for a in awards))
-        seen.add(key)
+        seen.add((site, key))
+        catches[key] = catches.get(key, 0) + killed
         for award in awards:
             consumer = (source["Patch"], award["ID"], award["Founder"])
             consumers[consumer] = consumers.get(consumer, 0) + award["Energy"]
@@ -538,12 +554,102 @@ def predation_metrics(ledger):
         counts["viableHunters"] += received > 0 if continuous else received >= 5 * hunter["Cost"]
         counts["supportedHunters"] += received >= hunter["Opening"] * hunter["Cost"]
 
-    counts["predationErrors"] += sum(k not in seen and r["Killed"] != 0 for k, r in outcomes.items())
+    counts["predationErrors"] += sum(not math.isclose(catches.get(k, 0), r["Killed"]) for k, r in outcomes.items())
     return counts
 
 
-def clade_competition_errors(ledger):
+def habitat_selection_errors(ledger):
+    """Check local origins, the shared search budget and migration against local support."""
+    errors = 0
+    partial = ledger.get("HabitatSelectionVersion") == 2
+    origins = set()
+    for row in ledger["CladeFlux"]:
+        niche = row["FounderNiche"]
+        if niche is None:
+            continue
+        key = row["Patch"], row["ID"]
+        errors += key in origins or niche not in row["Niches"] or row["Population"] <= 0
+        origins.add(key)
+    founders = {(r["Patch"], r["ID"]) for r in ledger["Outcomes"] if r["Founder"]}
+    errors += len(origins ^ founders) + len(founders) - len({p for p, _ in founders})
+    for profile in ledger["MutationProfiles"]:
+        samples = profile["Habitats"]
+        errors += len(samples) != len({h["Name"] for h in samples})
+        for field in ("Attempts", "Shortlisted"):
+            errors += sum(h[field] for h in samples) != profile[field]
+        errors += any(not 0 <= h["Shortlisted"] <= h["Attempts"] for h in samples)
+    for trial in ledger["DispersalTrials"]:
+        samples = trial["Habitats"]
+        arrival = trial["ArrivalDensity"]
+        if arrival <= 1e-12:
+            errors += trial["Viable"] or trial["SupportedDensity"] != 0
+            if partial:
+                errors += trial["Accepted"] != 0
+            continue
+        errors += len(samples) != len({h["Name"] for h in samples})
+        errors += not math.isclose(math.fsum(h["Area"] for h in samples), 1, abs_tol=1e-12)
+        errors += any(not 0 < h["Area"] <= 1 or not 0 <= h["Capacity"] < math.inf for h in samples)
+        support = math.fsum(h["Area"] * h["Capacity"] for h in samples)
+        errors += not math.isclose(support, trial["SupportedDensity"], abs_tol=1e-12)
+        if partial:
+            # Count and Accepted are source densities. ArrivalDensity already includes dilution.
+            viable = 1e-12 < trial["SupportedDensity"] < math.inf
+            accepted = trial["Count"] * min(1, support / arrival) if viable else 0
+            errors += trial["Viable"] != viable
+            errors += not math.isclose(trial["Accepted"], accepted, abs_tol=1e-12)
+        else:
+            errors += trial["Viable"] != (trial["SupportedDensity"] >= arrival)
+    return errors
+
+
+def habitat_clade_errors(ledger):
+    """Rebuild each local competition and then independently combine the supported densities."""
+    areas = habitat_areas(ledger)
+    outcomes = {(r["Patch"], r["ID"]): r for r in ledger["Outcomes"]}
+    sites = {(int(p), h["Name"]): dict(Water=[dict(Patch=int(p), Compound=c, **pool)
+                                              for c, pool in h["Water"].items()], CladeFlux=[], Budgets=[])
+             for p, habitats in ledger["Habitats"].items() for h in habitats}
+    fields = ("Opening", "Capacity", "Killed", "Population", "FeedingDensity")
+    totals = {k: dict.fromkeys(fields, 0.0) for k in outcomes}
+    errors = habitat_selection_errors(ledger) if ledger.get("HabitatSelectionVersion") in (1, 2) else 0
+    for row in ledger["CladeFlux"]:
+        site, key = (row["Patch"], row["Habitat"]), (row["Patch"], row["ID"])
+        if site not in sites or key not in outcomes:
+            errors += 1
+            continue
+        sites[site]["CladeFlux"].append(row)
+        errors += any(not math.isfinite(row[f]) or row[f] < 0 for f in (*fields, "Fitness"))
+        errors += row["Fitness"] == 0 and row["Capacity"] > 0
+        errors += not math.isclose(row["Population"], row["Capacity"] - row["Killed"], abs_tol=1e-12)
+        for field in fields:
+            totals[key][field] += areas[site] * row[field]
+    for source in ledger["Budgets"]:
+        site = source["Patch"], source["Habitat"]
+        if site in sites:
+            sites[site]["Budgets"].append(source)
+        else:
+            errors += 1
+    for site, data in sites.items():
+        data["Outcomes"] = data["CladeFlux"]
+        errors += {r["ID"] for r in data["CladeFlux"]} != {i for p, i in outcomes if p == site[0]}
+        errors += clade_competition_errors(data, areas[site])
+        energy = {}
+        for source in data["Budgets"]:
+            for award in source["Awards"]:
+                energy[award["ID"]] = energy.get(award["ID"], 0) + award["Energy"]
+        for row in data["CladeFlux"]:
+            expected = areas[site] * row["Capacity"] * row["Cost"]
+            errors += not math.isclose(expected, energy.get(row["ID"], 0), rel_tol=1e-5, abs_tol=1e-12)
+    for key, sums in totals.items():
+        errors += sum(not math.isclose(value, outcomes[key][field], abs_tol=1e-12)
+                      for field, value in sums.items())
+    return errors
+
+
+def clade_competition_errors(ledger, area=1):
     """Independently reconstruct nutrient shares, capacity, and the fraction of each award consumed."""
+    if ledger.get("HabitatCompetitionVersion") == 1:
+        return habitat_clade_errors(ledger)
     pools = {(r["Patch"], r["Compound"]): r for r in ledger["Water"]}
     cells = {(r["Patch"], r["ID"]): r for r in ledger["CladeFlux"]}
     outcomes = {(r["Patch"], r["ID"]): r for r in ledger["Outcomes"]}
@@ -552,7 +658,7 @@ def clade_competition_errors(ledger):
         if compound not in ("Ammonia", "Phosphates"):
             draw = math.fsum(a["DonorPicomoles"] for b in ledger["Budgets"] if b["Patch"] == patch
                              for a in b["Awards"] if a["Donor"] == compound)
-            errors += not math.isclose(pool["Used"], draw, abs_tol=1e-12)
+            errors += not math.isclose(pool["Used"], draw / area, abs_tol=1e-12)
             continue
         cost = "Nitrogen" if compound == "Ammonia" else "Phosphorus"
         consumers = [r for r in cells.values() if r["Patch"] == patch and r[cost] > 0 and r["Fitness"] > 0]
@@ -899,6 +1005,8 @@ def organic_withdrawals(sample, opening, particles=False):
     ledger = sample["Accounting"]
     outcomes = {(o["Patch"], o["ID"], o["Founder"]): o for o in ledger["Outcomes"]}
     withdrawals = {}
+    areas = habitat_areas(ledger)
+    seen = set()
     consumers = set()
     energy = 0
     name, pressure, fraction, conversion = (("POM", "ParticulateOrganicPressure", PARTICLE_FRACTION, PARTICLE_YIELD)
@@ -908,9 +1016,11 @@ def organic_withdrawals(sample, opening, particles=False):
         if source["Compound"] != name:
             continue
         i = source["Patch"]
-        if i in withdrawals or i not in opening or source["Pressure"] != pressure:
+        site = i, source.get("Habitat")
+        if site in seen or i not in opening or source["Pressure"] != pressure or (areas and site not in areas):
             raise ValueError("Invalid or repeated organic food source")
-        pool = opening[i][1 if particles else 0]
+        seen.add(site)
+        pool = opening[i][1 if particles else 0] * areas.get(site, 1)
         check_stock((source["Stock"], source["MaxWithdrawal"]), (pool, pool * fraction), name + " stock")
         available = pool * fraction * conversion
         amount = math.fsum(a["Energy"] for a in source["Awards"])
@@ -921,17 +1031,31 @@ def organic_withdrawals(sample, opening, particles=False):
         for award in source["Awards"]:
             key = (i, award["ID"], award["Founder"])
             cohort = outcomes.get(key)
-            if (key in consumers or not cohort or not cohort["Eligible"] or cohort["Opening"] <= 0 or
+            if ((site, key) in consumers or not cohort or not cohort["Eligible"] or cohort["Opening"] <= 0 or
                     not 0 < cohort["OrganicShare"] <= 15 or (particles and not 0 < cohort["HydrolaseShare"] <= 10) or
                     not 0 < award["Energy"] <= award["Limit"] * 1.000001):
                 raise ValueError("Ineligible or overpaid organic consumer")
-            consumers.add(key)
+            consumers.add((site, key))
         energy += amount
         # Allocated retains the double sum of single-precision awards before JSON rounding.
         if not math.isclose(amount, source["Allocated"], rel_tol=1e-6, abs_tol=1e-9):
             raise ValueError("Organic awards do not match the withdrawal")
-        withdrawals[i] = pool * fraction * min(1, source["Allocated"] / source["Available"]) if amount else 0
-    return withdrawals, energy, len(consumers)
+        if areas:
+            withdrawals[i] = withdrawals.get(i, 0) + source["Allocated"]
+        else:
+            withdrawals[i] = pool * fraction * min(1, source["Allocated"] / source["Available"]) if amount else 0
+
+    if not areas:
+        return withdrawals, energy, len(consumers)
+
+    # The simulation converts the uniform opening stock to single-precision energy once,
+    # then settles the combined awards against that pool. Per-habitat offers have already
+    # been rounded a second time for reporting and cannot recover this conversion exactly.
+    for i, allocated in withdrawals.items():
+        accessible = opening[i][1 if particles else 0] * fraction
+        available = struct.unpack("f", struct.pack("f", accessible * conversion))[0]
+        withdrawals[i] = accessible * min(1, allocated / available) if allocated else 0
+    return withdrawals, energy, len({key for _, key in consumers})
 
 
 def primary_release(sample):

@@ -72,8 +72,7 @@ public class MarineChemistryTests
             var rates = MarineChemistry.Describe(world, patch, MarineChemistry.Read(patch) *
                 MarineChemistry.MicromolarPerUnit);
             var available = supply.ToDictionary(s => s.Key, s => s.Value[i]);
-            var used = available.ToDictionary(s => s.Key, s => s.Value * 0.4);
-            var habitats = HabitatResources.Partition(world, patch, available, used);
+            var habitats = HabitatResources.Partition(world, patch);
             AssertThat(habitats.Sum(h => h.Area)).IsEqualApprox(1.0, 1e-12);
             AssertThat(habitats.All(h => h.Area > 0)).IsTrue();
             if (patch.BiomeType == BiomeType.Epipelagic)
@@ -96,16 +95,15 @@ public class MarineChemistryTests
                     rates.Source.Input.Amount(compound);
                 AssertThat(habitats.Sum(h => h.Area * h.Water[compound].Concentration)).IsEqualApprox(mean, 1e-10);
                 AssertThat(habitats.Sum(h => h.Area * h.Water[compound].Input)).IsEqualApprox(input, 1e-12);
-                AssertThat(habitats.Sum(h => h.Area * h.Water[compound].Available!.Value))
+                AssertThat(habitats.Sum(h => h.Area * h.Water[compound].Enrichment * available[compound]))
                     .IsEqualApprox(available[compound], 1e-12);
-                AssertThat(habitats.Sum(h => h.Area * h.Water[compound].Used!.Value))
-                    .IsEqualApprox(used[compound], 1e-12);
                 double exposure = compound is Compound.Ammonia or Compound.Phosphates ?
                     1 : ResourceSupply.MobileFraction;
                 foreach (var habitat in habitats)
                 {
                     var pool = habitat.Water[compound];
-                    AssertThat(pool.Available!.Value).IsBetween(0.0, pool.Concentration * exposure + 1e-10);
+                    AssertThat(pool.Enrichment * available[compound])
+                        .IsBetween(0.0, pool.Concentration * exposure + 1e-10);
                 }
             }
         }

@@ -23,27 +23,33 @@ The remaining sections describe the earlier experiments and comparison path.
    zero where dissolved stock exists. In the absence of ambient ammonia use the feasible fixation
    rate. No access to a required compound gives zero fitness. Fitness is the reciprocal of the mean.
    The [daily budget](population_and_ecology.md) still limits the number of supported cells.
-3. For a small change, compare the gain in reproductive rate weighted by the original densities across
-   the parent's range. Apply the best improvement under the same ID, keeping the player's design under
-   player control. A candidate may split at two divergence points. Changing form, membrane, system types,
+3. For a small change, weight each change in reproductive rate by habitat area times the parent's
+   local opening density. Sum across the parent's range. Reject loss of viability or a previously
+   used primary route in any occupied sample. Apply the best improvement under the same ID.
+   The player retains control of their design. A candidate may split at two divergence points.
+   Changing form, membrane, system types,
    organic transport capability or hydrolase capability scores one per change. Gaining a qualifying
    ecological niche adds one point to a structural change. Colony onset or loss and bacterial status
    changes score two.
    Continuous size, expression or yield adjustments alone score zero. The
    [protein search](../../auto_evo.md#protein-mutations) tests individual editor levels and
    traces ATP supply through intermediates such as glucose when repairing a deficit.
-4. Evaluate [ecological niches](#ecological-niches) for residents and potential founders. Rank by
-   fitness times the largest weighted vacancy. Allow one founder per patch per turn, with a 5% chance
-   to consider already filled niches. The parent donates up to one cell/µL or a quarter of its
+4. Evaluate [ecological niches](#ecological-niches) for residents and potential founders within each
+   habitat. Rank by local fitness times the largest local vacancy score. Allow one founder per patch
+   per turn, with a 5% chance to consider already filled niches.
+   The parent donates up to one cell/µL or a quarter of its
    opening density. Existing lineages can exceed the target.
-5. [Allocate](../../../src/auto-evo/simulation/CladeCommunity.cs) each usable input by reproductive rate,
+5. Re-evaluate every accepted design in each physical habitat and any remaining background.
+   [Allocate](../../../src/auto-evo/simulation/CladeCommunity.cs) each usable input by local reproductive rate,
    independently of opening density. A mixed clade splits its share of a shared input among its routes
    by their local process rates. Each route takes the smaller of its energy and donor limits.
    Sum independent contributions, then cap the total once by the clade's own ammonia and phosphate
    shares. Existing finite stocks, DOM, POM and prey retain their uptake and handling limits.
    Prey exposure is bounded by the opening cohort and its support before hunting. Charge only the
    realised fraction of each award. No new scavenger or weathering feedback is included.
-6. Commit the resulting density minus catches directly before player difficulty and migration.
+6. [Combine](../../../src/auto-evo/simulation/CladeCensus.cs) the densities after catches by
+   area before player difficulty and migration. Recheck the selected founder against its original
+   habitat and role. Repeat allocation if a rejected founder returns its opening cells to the parent.
    Retain fractional populations above 1e-12 cells/µL. Dispersal still screens arrivals against
    the destination's opening community. A migrant competes for its share on the next turn.
 
@@ -52,18 +58,29 @@ The remaining sections describe the earlier experiments and comparison path.
 On `codex/clade-flux`, predictions retain the edited lineage's final energy, ammonia and
 phosphate limits in cells/µL. Energy includes all primary routes and food before nutrient caps.
 The [chart](../../../src/microbe_stage/editor/CladePredictionChart.cs) shows the same funded
-source shares as the food chain. Division time is the reciprocal of local fitness.
+source shares as the food chain. Division time is the reciprocal of the mean fitness weighted
+by supported cells. Each bar shows the area-weighted limit. Highlight every resource that
+binds in a productive habitat. Combining limits can overestimate actual support when
+different resources bind in different habitats.
 A failed viability check replaces the bars with its cause. The headline uses the final patch
 density after catches and player adjustments. The world mean uses the mapped patch count
 including empty patches, independently of whether a run built miche trees.
 
 ## Patch resources
 
-**Microbiomes M1–M2.** After the final water solve and any founder retries, each published
-community records the [habitat partition](../integration_contracts.md#evolutionary-habitat-budgets)
-in `ResourceUse.Habitats`. It includes all five dissolved resources and the realised draw
-before player adjustments. Competition, mutation, tolerance scoring and the census still
-use patch conditions. No local clade densities or pH tolerance traits are introduced.
+**Microbiomes M3.** The [habitat partition](../integration_contracts.md#evolutionary-habitat-budgets)
+precedes the final water solve. Check every resident independently in detached local conditions
+even when it fails in the background. Apply the existing environmental tolerance threshold and
+ATP and nutrient checks. There is no heritable pH tolerance yet. A viable local user participates
+in the connected patch supply. During phosphate refinement, sum fixed local demand by area and
+weight each proportional share by area times local enrichment. Publish the final allocations in
+`ResourceUse.Habitats`.
+
+**Microbiomes M4.** Use the same partition and opening densities for mutation search, in-place
+adaptation, vacancy selection, splits, migration and discovery trials. The provisional water
+budget includes first-user access. Rebuild affected communities and refresh provisional water
+after in-place replacements. A detached habitat is never a map destination or a permanent
+lineage ID. The patch owns the search limits, accepted population and withdrawals.
 
 [PatchResources](../../../src/auto-evo/simulation/PatchResources.cs) enumerates accessible
 source types directly from the opening patch and the current run's treatment switches. Resident
@@ -114,14 +131,19 @@ niche vacancy or a divergence score.
 
 - Wild [migration](../../../src/auto-evo/steps/MigrateSpecies.cs) steps share a serial
   workspace for the pre-mutation census. Screen the delivered fraction of a 10% offer.
-  It must exceed 1e-12 cells/µL and the destination must support the full arrival.
+  The arrival is initially uniform. Test it independently against each destination sample,
+  including the partition of an empty patch. Admit the smaller of the delivered offer and
+  the area-weighted sum of supported densities when it exceeds 1e-12 cells/µL. Unsuitable
+  samples contribute zero. A large source can establish a smaller population in scarce water.
   A migrant may hunt a sole resident. Other hypothetical arrivals supply no prey and
-  reserve no resources. Charge the surviving donor only when applying an accepted move.
+  reserve no resources. Divide the admitted density by the delivery factor to calculate
+  the departure. Charge at most 10% of the surviving donor when applying an accepted move.
 - [Discovery](../../auto_evo.md#world-discoveries) uses the settled census after migration.
   For each contested draw, rebuild the trial context so earlier awards are visible.
-  Take the smaller of one cell/µL and a quarter of local density from the parent in each
-  eligible patch. Compare the same cohort with and without the system, then average
-  the existing relative support weights across patches. A sole eligible clade wins
+  Check requirements separately in occupied samples. Take the smaller of one cell/µL and a
+  quarter of local density from the parent in each eligible sample. Compare the same cohort
+  with and without the system. Average relative support weights by eligible area within each
+  patch and then equally across eligible patches. A sole eligible clade wins
   without trials. Discovery clocks, player offers and reservations are unchanged.
 
 See the [eight-world comparison](../experiments/established_findings.md#migration-and-discovery-comparison).
@@ -135,7 +157,9 @@ miche search remains available for comparison and later stages.
 
 - [Global settings](../../../simulation_parameters/common/evolutionary_strategies.json) limit
   attempts to 16 per clade and 64 per patch. A seeded shuffle distributes the budget across
-  residents. Initial category weights are 30 each for universal improvements, specialisation
+  residents. Rotate each resident's attempts among its occupied samples in seeded order.
+  Each sample uses its own opportunities, diets, gene donors, prey and ATP repair checks.
+  Initial category weights are 30 each for universal improvements, specialisation
   and expansion, and 10 for exploration. Draw without replacement within a category. Empty
   categories drop out and unavailable mutations still cost an attempt.
 - [Niche strategies](../../../simulation_parameters/common/ecological_niches.json) are local
@@ -153,7 +177,7 @@ miche search remains available for comparison and later stages.
   protein sliders for untargeted expression and efficiency actions. Keep the largest net ATP
   improvement under the clade model, carry forward unspent MP and stop at a viable surplus,
   no improvement or the configured round limit. A repair has no special admission privilege.
-- Compare locally viable candidates by reproductive fitness in two groups per parent, with
+- Compare locally viable candidates by reproductive fitness in two groups per parent and habitat, with
   and without structural change. Take the first choice in each group before second choices,
   up to 20 candidates per patch. Only structural changes can found from the player. All proposals
   still face the usual in-place improvement or split checks.
@@ -161,13 +185,13 @@ miche search remains available for comparison and later stages.
 ## Ecological niches
 
 The [registry](../../../simulation_parameters/common/ecological_niches.json) defines one role per
-key. Each role counts a clade once in each patch where it qualifies, independent of abundance.
+key. Each role counts a clade once in each habitat where it qualifies, independent of abundance.
 If a cell gets 65% of its energy from dissolved organics and 35% from particles it fills one slot
 in each role. At 71% and 29% it fills only the dissolved slot and still uses both resources.
 Losing all roles leaves the ordinary resource and survival rules in effect.
 
 - `Criteria.EnergyShares` requires every listed test to pass. Within a test, sum the realised
-  awards for its `Sources` and divide by the clade's total realised energy in that patch. Bounds
+  awards for its `Sources` and divide by the clade's total realised energy in that sample. Bounds
   are inclusive. All current tests use `Minimum` 0.30 and default `Maximum` 1. Glucose and
   unclassified awards contribute to the denominator. Neither has a target. Zero support earns
   no membership.
@@ -182,9 +206,12 @@ Losing all roles leaves the ordinary resource and survival rules in effect.
 - The target is `Minimum + PerDecade × floor(log10(max(1, opening cells/µL)))`. Score vacancies
   as `Priority × (1 − members / target)`, using the best single vacancy for a generalist. A filled
   role scores 1% of priority on an overflow turn. Counts use residents before the proposed split.
-- Test each minority alongside the residents. For a new local donor, calculate incoming water
-  with that patch added to current users. Only a qualifying role absent from the parent can add
-  the divergence bonus. Recheck divergence and eligibility after solving the accepted community.
+- A shortlisted design can found in the sample that generated it. Unscoped proposals can be
+  tested in every occupied sample. Test the same fraction of the local parent as the patch
+  split would take. For a new local donor, calculate incoming water with that patch added to
+  current users. Only a qualifying role absent from the local parent can add the divergence
+  bonus. Recheck positive support, the winning role and divergence in the winning sample after
+  solving the accepted community. A role elsewhere cannot rescue a failed local split.
   Return unsuccessful founders to their parents and repeat the water solve before charging any stock.
 
 ## Reading a run

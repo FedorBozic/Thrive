@@ -29,7 +29,7 @@ public class SpeciesMigration : IArchivable
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.SpeciesMigration;
     public bool CanBeReferencedInArchive => false;
 
-    // Population is the outgoing density before dilution. The limit preserves the initial offer.
+    // Population is the outgoing density before dilution. The limit preserves the accepted departure.
     internal double DepartureLimit { get; init; }
 
     public static void WriteToArchive(ISArchiveWriter writer, ArchiveObjectType type, object obj)

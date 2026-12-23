@@ -27,7 +27,16 @@ internal sealed class PopulationAccounting
     public IEnumerable<object> CladeFlux => Clades.Select(row => new
     {
         row.Patch,
+        row.Habitat,
+        row.FounderNiche,
         row.Budget.Identity.ID,
+        row.Budget.Opening,
+        row.Budget.Capacity,
+        row.Budget.Killed,
+        row.Budget.Cost,
+        FeedingDensity = row.Budget.ExposedPopulation,
+        Population = Math.Max(0, row.Budget.Capacity - row.Budget.Killed),
+        Failure = row.Budget.Failure.ToString(),
         row.Budget.Fitness,
         row.Budget.NetATP,
         row.Budget.Nitrogen,
@@ -93,6 +102,7 @@ internal sealed class PopulationAccounting
     public IEnumerable<object> Budgets => Sources.Select(s => new
     {
         s.Patch,
+        s.Habitat,
         s.Leaf,
         s.Pressure,
         s.Available,
@@ -136,11 +146,11 @@ internal sealed class PopulationAccounting
         }),
     });
 
-    private List<(int Patch, CladeBudget Budget)> Clades { get; } = new();
+    private List<(int Patch, string? Habitat, CladeBudget Budget, string? FounderNiche)> Clades { get; } = new();
 
-    public void RecordClade(int patch, CladeBudget budget)
+    public void RecordClade(int patch, string? habitat, CladeBudget budget, string? founderNiche)
     {
-        Clades.Add((patch, budget));
+        Clades.Add((patch, habitat, budget, founderNiche));
     }
 
     public void Rebind(Species candidate, Species parent)
@@ -148,30 +158,21 @@ internal sealed class PopulationAccounting
         successors[candidate] = parent;
     }
 
-    // IDs have settled, but the original phenotypes and opening water still exist. Keep the
-    // laboratory calculation independent of the caches used to select and score mutations.
+    // IDs have settled, but the original phenotypes and opening water still exist. Recalculate
+    // the cost independently. Clade outcomes carry the supported cells' mean local fixation.
     public void CaptureNutrients(GameWorld world)
     {
         var cache = new SimulationCache(world.WorldSettings);
-        if (Clades.Count > 0)
+        Nutrients = Results.Select(row =>
         {
             // The winning representative has already competed, but its parent still holds the
             // previous design until ApplyResults. Capture the actual cost on the selection side.
-            Nutrients = Clades.Select((row, index) =>
-            {
-                var design = row.Budget.Design;
-                var cost = cache.GetTotalReproductionCost(design);
-                return new NutrientCohort(row.Budget.Identity.ID, row.Patch, Results[index].Parent.HasValue,
-                    cost[Compound.Ammonia], cost[Compound.Phosphates],
-                    ReproductionCompoundPressure.FeasibleAmmonia(design, world.Map.Patches[row.Patch], cache));
-            }).ToArray();
-            return;
-        }
-
-        Nutrients = Results.Select(r => new NutrientCohort(successors.GetValueOrDefault(r.Species, r.Species).ID,
-            r.Patch, r.Parent.HasValue, cache.GetTotalReproductionCost(r.Species)[Compound.Ammonia],
-            cache.GetTotalReproductionCost(r.Species)[Compound.Phosphates],
-            ReproductionCompoundPressure.FeasibleAmmonia(r.Species, world.Map.Patches[r.Patch], cache))).ToArray();
+            var cost = cache.GetTotalReproductionCost(row.Design ?? row.Species);
+            float fixation = row.Fixation ??
+                ReproductionCompoundPressure.FeasibleAmmonia(row.Species, world.Map.Patches[row.Patch], cache);
+            return new NutrientCohort(successors.GetValueOrDefault(row.Species, row.Species).ID,
+                row.Patch, row.Parent.HasValue, cost[Compound.Ammonia], cost[Compound.Phosphates], fixation);
+        }).ToArray();
     }
 
     public void RecordFounder(Species species, double opening, float energy, float cost, double capacity,
@@ -194,7 +195,7 @@ internal sealed class PopulationAccounting
     internal readonly record struct Outcome(Species Species, int Patch, uint? Parent, float Energy, float Cost,
         double Previous, double Opening, bool Eligible, double Capacity, double Population, bool? HoldsNiche,
         double Killed, OrganicMatterFlux Flux, int OrganicShare, int HydrolaseShare, double? FoundingDensity = null,
-        double? FeedingDensity = null, double? SettledDensity = null);
+        double? FeedingDensity = null, double? SettledDensity = null, Species? Design = null, float? Fixation = null);
 
     internal readonly record struct NutrientCohort(uint ID, int Patch, bool Founder, float AmmoniaCost,
         float PhosphateCost, float FeasibleAmmoniaPerSecond);
@@ -291,8 +292,16 @@ internal sealed class PopulationAccounting
         public int Won { get; set; }
     }
 
+    internal sealed class HabitatSearch(string? name)
+    {
+        public string? Name => name;
+        public int Attempts { get; set; }
+        public int Shortlisted { get; set; }
+    }
+
     internal sealed class MutationProfile(int patch, int residents)
     {
+        public HabitatSearch[] Habitats { get; init; } = [];
         public int Patch => patch;
         public int Residents => residents;
         public long Candidates { get; set; }
@@ -323,6 +332,7 @@ internal sealed class PopulationAccounting
             bool RunoffOnly, double IronEnergy, Compound Donor, double DonorPicomoles)> Awards = new();
 
         public bool PreyFounder { get; set; }
+        public string? Habitat { get; init; }
         public double Killed { get; set; }
         public double Demand { get; set; }
         public int Patch => patch;

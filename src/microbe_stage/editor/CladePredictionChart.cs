@@ -180,11 +180,11 @@ public partial class CladePredictionChart : Control
     private static IEnumerable<Limit> Limits(CladeBudget.Forecast budget)
     {
         yield return new Limit(Compound.ATP, Localization.Translate("RESOURCE_ENERGY"), budget.Energy,
-            budget.Energy == budget.Capacity);
+            budget.EnergyLimited);
         yield return new Limit(Compound.Ammonia, Localization.Translate("AMMONIA"), budget.Ammonia,
-            budget.Ammonia == budget.Capacity);
+            budget.AmmoniaLimited);
         yield return new Limit(Compound.Phosphates, Localization.Translate("PHOSPHATE"), budget.Phosphate,
-            budget.Phosphate == budget.Capacity);
+            budget.PhosphateLimited);
     }
 
     private static IEnumerable<Share> Shares(RunResults.SpeciesPatchEnergyResults energy)

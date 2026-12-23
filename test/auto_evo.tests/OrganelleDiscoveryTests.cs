@@ -455,6 +455,32 @@ public class OrganelleDiscoveryTests
     }
 
     [TestCase]
+    public void DiscoveryChecksConditionsWhereTheLineageActuallyLives()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var wild = AddCompetitor(world);
+        var system = SimulationParameters.Instance.GetOrganelleType("thermosynthase");
+        var source = WorldAndPlayerDataSource.ForMicrobe(world, patch, player, new());
+        var densities = patch.CurrentSnapshot.HabitatDensities;
+        densities[(player.ID, null)] = 10;
+        densities[(wild.ID, "diffuseVent")] = 10;
+        AssertThat(system.MeetsPatchRequirements(patch.Biome)).IsTrue();
+        var selection = new OrganelleDiscoverySelection(world, world.AutoEvoGlobalCache);
+        AssertThat(selection.FindEligibleClades(system, false)).IsFalse();
+        AssertThat(OrganelleDiscoverySelection.CanUseOffer(source, system)).IsFalse();
+
+        densities[(wild.ID, "alkalineVent")] = 5;
+        densities[(player.ID, "blackSmoker")] = 2;
+        selection = new OrganelleDiscoverySelection(world, world.AutoEvoGlobalCache);
+        AssertThat(selection.FindEligibleClades(system, false)).IsTrue();
+        AssertThat(selection.Count).IsEqual(2);
+        AssertThat(OrganelleDiscoverySelection.CanUseOffer(source, system)).IsTrue();
+        AssertThat(selection.Choose(system, new FixedRandom(0.999)).Cell).IsSame(wild);
+    }
+
+    [TestCase]
     public void EachCladeGetsOneWeightedChanceRegardlessOfRange()
     {
         var world = CreateWorld();
