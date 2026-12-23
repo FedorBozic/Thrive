@@ -7,7 +7,8 @@ using Systems;
 using static CommonMutationFunctions;
 
 /// <summary>
-///   Tries to restore an ATP surplus by increasing expression or adding copies of each ATP producer the parent owns.
+///   Tries to restore an ATP surplus by improving existing proteins or adding copies of organelles
+///   that make ATP or supply its precursors.
 /// </summary>
 public class RepairAtpDeficit : IMutationStrategy<Species>
 {
@@ -25,38 +26,43 @@ public class RepairAtpDeficit : IMutationStrategy<Species>
         if (parentBalance > 0)
             return null;
 
-        // Record which organelle types this species already has, for later use.
-        var originalOrganelles = parent.Organelles;
-
-        // Repair can only copy organelle types already present in the parent.
-        var ownedOrganelleDefinitions = new HashSet<OrganelleDefinition>();
-        for (int i = 0; i < originalOrganelles.Count; ++i)
-        {
-            ownedOrganelleDefinitions.Add(originalOrganelles[i].Definition);
-        }
-
-        var atp = SimulationParameters.GetCompound(Compound.ATP);
+        var producers = FindEnergyProducers(parent);
         RepairWorkMemory? workMemory = null;
         List<Mutant>? mutants = null;
 
         // Keep the order of candidates independent of the order organelles were placed in the parent.
         foreach (var definition in SimulationParameters.Instance.GetAllOrganelles())
         {
-            if (!ownedOrganelleDefinitions.Contains(definition) || !CanPlaceInMicrobeStage(definition) ||
-                (lawk && !definition.LAWK) || definition.Unique || (parent.IsBacteria && definition.RequiresNucleus) ||
+            if (!producers.Contains(definition) || !CanPlaceInMicrobeStage(definition) ||
+                (lawk && !definition.LAWK) || (parent.IsBacteria && definition.RequiresNucleus) ||
                 definition.IsIncompatibleWithMembrane(parent.MembraneType) ||
-                (!parent.IsBacteria && definition.MPCost > mp) ||
-                !definition.HasDefaultProcessOutput(atp, parent.IsBacteria))
+                (!parent.IsBacteria && (definition.Unique || definition.MPCost > mp)))
             {
                 continue;
             }
 
-            // Movement direction selects the flagella that consume ATP. Default ATP producers preserve the direction.
+            // Movement direction selects the flagella that consume ATP. Slider changes preserve the direction.
             workMemory ??= new RepairWorkMemory(moving ?
                 MicrobeInternalCalculations.MaximumSpeedDirection(parent.Organelles) :
                 Vector3.Zero);
 
-            if (TryRepair(parent, definition, mp, parentBalance, moving, biomeToConsider, cache, random,
+            if (parent.IsBacteria)
+            {
+                int index = FindSystem(parent, definition);
+                foreach (var slider in definition.Sliders.Values)
+                {
+                    if (slider.Effect is not (OrganelleSlider.Kind.Expression or OrganelleSlider.Kind.Yield))
+                        continue;
+
+                    if (TryRepairProtein(parent, index, slider, mp, parentBalance, moving, biomeToConsider,
+                            cache, workMemory, out var upgrade))
+                    {
+                        mutants ??= new List<Mutant>();
+                        mutants.Add(upgrade);
+                    }
+                }
+            }
+            else if (TryRepair(parent, definition, mp, parentBalance, moving, biomeToConsider, cache, random,
                     workMemory, out var mutant))
             {
                 mutants ??= new List<Mutant>();
@@ -67,20 +73,70 @@ public class RepairAtpDeficit : IMutationStrategy<Species>
         return mutants;
     }
 
+    // Trace stored inputs backwards through the parent's actual reactions. For example, a cell
+    // using glycolysis can repair its glucose supply through acetogenesis. Cycles terminate when
+    // no new input is found. Local substrate availability is checked by the full balance below.
+    private static HashSet<OrganelleDefinition> FindEnergyProducers(MicrobeSpecies parent)
+    {
+        var required = new HashSet<CompoundDefinition> { SimulationParameters.GetCompound(Compound.ATP) };
+        var producers = new HashSet<OrganelleDefinition>();
+        int previous;
+        do
+        {
+            previous = required.Count;
+            foreach (var system in parent.Organelles)
+            {
+                foreach (var reaction in ProcessSystem.GetOrganelleProcesses(system))
+                {
+                    if (!required.Overlaps(reaction.Process.Outputs.Keys))
+                        continue;
+
+                    producers.Add(system.Definition);
+                    foreach (var input in reaction.Process.Inputs.Keys)
+                    {
+                        if (!input.IsEnvironmental)
+                            required.Add(input);
+                    }
+                }
+            }
+        }
+        while (required.Count > previous);
+
+        return producers;
+    }
+
+    private static bool TryRepairProtein(MicrobeSpecies parent, int index, OrganelleSlider slider, double mp,
+        float parentBalance, bool moving, BiomeConditions biome, SimulationCache cache,
+        RepairWorkMemory workMemory, out Mutant mutant)
+    {
+        // Repair runs once. Try successive levels from the same parent and stop at the first
+        // surplus or when extra enzyme no longer pays for its upkeep. Keep useful partial repairs.
+        mutant = default;
+        float best = parentBalance;
+        int remaining = slider.Max - slider.Level(parent.Organelles[index].Upgrades);
+        for (int steps = 1; steps <= remaining; ++steps)
+        {
+            if (!TryAdjustSlider(parent, index, slider, steps, mp, out var trial))
+                break;
+
+            float balance = CalculateBalance((MicrobeSpecies)trial.Species, moving,
+                workMemory.ParentMovementDirection, biome, cache, workMemory);
+            if (balance <= best)
+                break;
+
+            mutant = trial;
+            best = balance;
+            if (best > 0)
+                break;
+        }
+
+        return best > parentBalance;
+    }
+
     private static bool TryRepair(MicrobeSpecies parent, OrganelleDefinition definition, double remainingMp,
         float parentBalance, bool moving, BiomeConditions biome, SimulationCache cache, Random random,
         RepairWorkMemory workMemory, out Mutant mutant)
     {
-        if (parent.IsBacteria)
-        {
-            int index = FindSystem(parent, definition);
-            if (!TryAdjustExpression(parent, index, 0.5f, remainingMp, out mutant))
-                return false;
-
-            return CalculateBalance((MicrobeSpecies)mutant.Species, moving, workMemory.ParentMovementDirection,
-                biome, cache, workMemory) > parentBalance;
-        }
-
         var candidate = parent.Clone(true);
         var organelles = candidate.Organelles;
         var movementDirection = workMemory.ParentMovementDirection;

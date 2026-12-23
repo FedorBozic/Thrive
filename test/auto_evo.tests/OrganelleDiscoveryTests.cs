@@ -274,20 +274,24 @@ public class OrganelleDiscoveryTests
         var cache = new SimulationCache(world.WorldSettings);
         var biome = world.Map.CurrentPatch!.Biome;
 
-        // Only the carrier can adjust expression. This does not grant a second copy or a new origin.
+        // Only the carrier can adjust expression or yield. Neither grants a second copy or a new origin.
         AssertThat(strategy.MutationsOf(other, 100, true, new Random(1), biome, cache)!).IsEmpty();
-        var mutation = strategy.MutationsOf(winner, 100, true, new Random(1), biome, cache)!.Single();
-        var child = (MicrobeSpecies)mutation.Species;
+        var mutations = strategy.MutationsOf(winner, 100, true, new Random(1), biome, cache)!;
+        AssertThat(mutations.Count).IsEqual(2);
         var inherited = winner.Organelles.Single(o => o.Definition == hydrogenase);
-        var changed = child.Organelles.Single(o => o.Definition == hydrogenase);
         AssertThat(inherited.VisualOrigin).IsEqual(ConservedVisualTraits.SystemOrigin(world.WorldSettings.Seed,
             world.TotalPassedTime, winner.ID, hydrogenase));
-        AssertThat(changed.VisualOrigin).IsEqual(inherited.VisualOrigin);
-        var expression = hydrogenase.ExpressionSlider!;
-        AssertThat(expression.Level(inherited.Upgrades)).IsEqual(1);
-        AssertThat(expression.Level(changed.Upgrades)).IsGreater(1);
-        AssertThat(mutation.MP).IsEqual(100 - BacterialExpression.SliderCost(hydrogenase,
-            inherited.Upgrades, changed.Upgrades));
+        foreach (var slider in hydrogenase.Sliders.Values)
+        {
+            AssertThat(slider.Level(inherited.Upgrades)).IsEqual(1);
+            var mutation = mutations.Single(m => slider.Level(((MicrobeSpecies)m.Species).Organelles
+                .Single(o => o.Definition == hydrogenase).Upgrades) == 2);
+            var child = (MicrobeSpecies)mutation.Species;
+            var changed = child.Organelles.Single(o => o.Definition == hydrogenase);
+            AssertThat(changed.VisualOrigin).IsEqual(inherited.VisualOrigin);
+            AssertThat(mutation.MP).IsEqual(100 - BacterialExpression.SliderCost(hydrogenase,
+                inherited.Upgrades, changed.Upgrades));
+        }
     }
 
     [TestCase]

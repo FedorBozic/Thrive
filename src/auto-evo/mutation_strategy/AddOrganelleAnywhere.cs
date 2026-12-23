@@ -152,8 +152,16 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                 int index = FindSystem(baseMicrobeSpecies, organelle);
                 if (index >= 0)
                 {
-                    if (TryAdjustExpression(baseMicrobeSpecies, index, 0.5f, mp, out var variant))
-                        mutated.Add(variant);
+                    // Separate alternatives let selection compare more enzyme with a higher
+                    // product yield. Repeated proposals can combine levels within the MP budget.
+                    foreach (var slider in organelle.Sliders.Values)
+                    {
+                        if (slider.Effect is OrganelleSlider.Kind.Expression or OrganelleSlider.Kind.Yield &&
+                            TryAdjustSlider(baseMicrobeSpecies, index, slider, 1, mp, out var variant))
+                        {
+                            mutated.Add(variant);
+                        }
+                    }
 
                     continue;
                 }
@@ -162,7 +170,7 @@ public class AddOrganelleAnywhere : IMutationStrategy<Species>
                     continue;
             }
 
-            // Existing systems can still change expression or be copied. First acquisition goes through
+            // Existing systems can still change expression or yield, or be copied. First acquisition goes through
             // world discovery or a separate horizontal transfer proposal from a resident clade.
             if (organelle.MPCost > mp || (FindSystem(baseMicrobeSpecies, organelle) < 0 &&
                     ((requireDiscovery && !organelle.AvailableFromStart) || !organelle.MeetsPatchRequirements(biome))))

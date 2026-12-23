@@ -62,14 +62,51 @@ public class RandomOrganelleSelectionTests
         var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
         parent.Organelles.Add(new OrganelleTemplate(definition, new Hex(1, 0), 0));
         var slider = definition.ExpressionSlider!;
-        AssertThat(CommonMutationFunctions.TryAdjustExpression(parent, 1, 0.5f, 4, out _)).IsFalse();
-        AssertThat(CommonMutationFunctions.TryAdjustExpression(parent, 1, 0.5f, 10, out var variant)).IsTrue();
+        AssertThat(CommonMutationFunctions.TryAdjustSlider(parent, 1, slider, 5, 4, out _)).IsFalse();
+        AssertThat(CommonMutationFunctions.TryAdjustSlider(parent, 1, slider, 5, 10, out var variant)).IsTrue();
         var child = (MicrobeSpecies)variant.Species;
         AssertThat(slider.Level(child.Organelles[1].Upgrades)).IsEqual(6);
         AssertThat(variant.MP).IsEqual(5.0);
         AssertThat(parent.Organelles[1].Upgrades).IsNull();
-        AssertThat(CommonMutationFunctions.TryAdjustExpression(child, 1, 4, 50, out var maximum)).IsTrue();
+        AssertThat(CommonMutationFunctions.TryAdjustSlider(child, 1, slider, 40, 50, out var maximum)).IsTrue();
         AssertThat(slider.Level(((MicrobeSpecies)maximum.Species).Organelles[1].Upgrades)).IsEqual(slider.Max);
+    }
+
+    [TestCase]
+    public void ProteinMutationsOfferOneLevelAtATimeAndRespectIndependentLimits()
+    {
+        var parent = CreateMicrobe();
+        var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
+        parent.Organelles.Add(new OrganelleTemplate(definition, new Hex(1, 0), 0));
+        var expression = definition.ExpressionSlider!;
+        var yieldSlider = definition.Sliders["energyEfficiency"];
+        var add = new AddOrganelleAnywhere(o => o == definition);
+        var random = new Random(1);
+
+        var cheap = add.MutationsOf(parent, 1, false, random, biome, cache)!.Single();
+        var expressed = (MicrobeSpecies)cheap.Species;
+        AssertThat(cheap.MP).IsEqual(0.0);
+        AssertThat(expression.Level(expressed.Organelles[1].Upgrades)).IsEqual(2);
+        AssertThat(yieldSlider.Level(expressed.Organelles[1].Upgrades)).IsEqual(1);
+
+        var options = add.MutationsOf(expressed, 20, false, random, biome, cache)!;
+        AssertThat(options.Count).IsEqual(2);
+        var efficient = (MicrobeSpecies)options.Single(m => m.MP == 0).Species;
+        var upgraded = efficient.Organelles[1];
+        AssertThat(expression.Level(upgraded.Upgrades)).IsEqual(2);
+        AssertThat(yieldSlider.Level(upgraded.Upgrades)).IsEqual(2);
+        AssertThat(CladeRules.Divergence(parent, efficient)).IsEqual(0);
+        AssertThat(parent.Organelles[1].Upgrades).IsNull();
+
+        upgraded.ModifiableUpgrades!.SetSlider(expression, expression.Max);
+        upgraded.ModifiableUpgrades.SetSlider(yieldSlider, yieldSlider.Max);
+        AssertThat(add.MutationsOf(efficient, 100, false, random, biome, cache)!).IsEmpty();
+        var remove = new RemoveOrganelle(o => o == definition);
+        var lower = remove.MutationsOf(efficient, 0.5, false, random, biome, cache)!.Single();
+        var reduced = ((MicrobeSpecies)lower.Species).Organelles[1];
+        AssertThat(lower.MP).IsEqual(0.0);
+        AssertThat(expression.Level(reduced.Upgrades)).IsEqual(expression.Max - 1);
+        AssertThat(yieldSlider.Level(reduced.Upgrades)).IsEqual(yieldSlider.Max);
     }
 
     [TestCase]

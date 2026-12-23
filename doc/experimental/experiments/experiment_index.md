@@ -17,6 +17,7 @@ seed, completion time and generation count before using a directory as a baselin
 | U3.1 | What causes failed sunlit transitions, extreme blooms, fermenter dominance and slower search? | Diagnostic controls. See `u31/results.md`, `u31/comparison.html` and [findings](established_findings.md). |
 | I1 | Did integration change biological histories? | 24 matched histories and 264 snapshots. See `integration1/matched/analysis.json` and [verification](../verification.md). |
 | Clade flux | Can shared molecular budgets and fitness-based splits support mixed communities? | [Eight-world pilot](established_findings.md#clade-flux-pilot) and four matched controls. Balance remains provisional. |
+| Protein mutations | Do wild clades evolve more efficient proteins and persist on new resources? | [Eight matched reruns](established_findings.md#protein-mutation-comparison). Yield upgrades spread alongside organic uptake. |
 
 ## Rules for comparisons
 

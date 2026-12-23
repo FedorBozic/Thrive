@@ -64,6 +64,72 @@ public class HydrogenCycleTests
     }
 
     [TestCase]
+    public void RepairCanRaiseGlucoseSupplyWithoutImportingGlucose()
+    {
+        var world = CreateWorld(WorldGenerationSettings.LifeOrigin.Pond);
+        var patch = world.Map.CurrentPatch!;
+        var parent = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        parent.ModifiableBehaviour.Activity = 0;
+        patch.Biome.ModifyLongTermCondition(Compound.Glucose, default);
+        patch.Biome.ModifyLongTermCondition(Compound.Carbondioxide, new BiomeCompoundProperties { Ambient = 0.1f });
+        patch.Biome.ModifyLongTermCondition(Compound.Oxygen, default);
+
+        // Just below stationary upkeep. Either one expression step or one yield step suffices.
+        HydrogenCycle.SetStock(patch, 0.01833);
+        var repair = new RepairAtpDeficit();
+        var cache = new SimulationCache(world.WorldSettings);
+        var random = new Random(1);
+        AssertThat(cache.GetEnergyBalanceForSpecies(parent, patch.Biome).FinalBalanceStationary).IsLess(0.0f);
+        var variants = repair.MutationsOf(parent, 20, true, random, patch.Biome, cache)!;
+        AssertThat(variants.Count).IsEqual(2);
+        foreach (var variant in variants)
+        {
+            var candidate = (MicrobeSpecies)variant.Species;
+            var system = candidate.Organelles.Single(o => o.Definition.InternalName == "acetogenesis");
+            var change = system.Upgrades!.SliderLevels!.Single();
+            AssertThat(change.Value).IsEqual(2);
+            AssertThat(variant.MP).IsEqual(change.Key == "expression" ? 19.0 : 0.0);
+            AssertThat(cache.GetEnergyBalanceForSpecies(candidate, patch.Biome).FinalBalanceStationary)
+                .IsGreater(0.0f);
+            AssertThat(repair.MutationsOf(candidate, 100, true, random, patch.Biome, cache)).IsNull();
+        }
+
+        // At this concentration, extra expression only raises the deficit. No yield
+        // step is affordable, and a missing substrate cannot be repaired by either slider.
+        HydrogenCycle.SetStock(patch, 0.0002);
+        AssertThat(repair.MutationsOf(parent, 1, true, random, patch.Biome, new SimulationCache(world.WorldSettings)))
+            .IsNull();
+        HydrogenCycle.SetStock(patch, 0);
+        AssertThat(repair.MutationsOf(parent, 100, true, random, patch.Biome, new SimulationCache(world.WorldSettings)))
+            .IsNull();
+    }
+
+    [TestCase]
+    public void RepairStopsAtTheFirstSolventLevelOrTheAvailableBudget()
+    {
+        var world = CreateWorld(WorldGenerationSettings.LifeOrigin.Pond);
+        var patch = world.Map.CurrentPatch!;
+        var parent = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        parent.ModifiableBehaviour.Activity = 0;
+        patch.Biome.ModifyLongTermCondition(Compound.Glucose, default);
+        patch.Biome.ModifyLongTermCondition(Compound.Carbondioxide, new BiomeCompoundProperties { Ambient = 0.1f });
+        patch.Biome.ModifyLongTermCondition(Compound.Oxygen, default);
+        HydrogenCycle.SetStock(patch, 0.015);
+        var repair = new RepairAtpDeficit();
+        var cache = new SimulationCache(world.WorldSettings);
+        var random = new Random(1);
+        var partial = repair.MutationsOf(parent, 1, true, random, patch.Biome, cache)!.Single();
+        var complete = repair.MutationsOf(parent, 10, true, random, patch.Biome, cache)!.Single();
+        AssertThat(partial.MP).IsEqual(0.0);
+        AssertThat(complete.MP).IsEqual(8.0);
+        float deficit = cache.GetEnergyBalanceForSpecies(parent, patch.Biome).FinalBalanceStationary;
+        AssertThat(cache.GetEnergyBalanceForSpecies(partial.Species, patch.Biome).FinalBalanceStationary)
+            .IsGreater(deficit).IsLess(0.0f);
+        AssertThat(cache.GetEnergyBalanceForSpecies(complete.Species, patch.Biome).FinalBalanceStationary)
+            .IsGreater(0.0f);
+    }
+
+    [TestCase]
     public void AncestorCanMaintainItselfAfterTheGlucoseCloudsDisappear()
     {
         var starts = new[] { WorldGenerationSettings.LifeOrigin.Vent, WorldGenerationSettings.LifeOrigin.Pond };

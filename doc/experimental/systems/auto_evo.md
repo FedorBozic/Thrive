@@ -26,7 +26,9 @@ The remaining sections describe the earlier experiments and comparison path.
    player control. A candidate may split at two divergence points. Changing form, membrane, system types,
    organic transport capability or hydrolase capability scores one per change. A new usable food route
    adds one to a structural change. Colony onset or loss and bacterial status changes score two.
-   Continuous size or expression adjustments alone score zero.
+   Continuous size, expression or yield adjustments alone score zero. The
+   [protein search](../../auto_evo.md#protein-mutations) tests individual editor levels and
+   traces ATP supply through intermediates such as glucose when repairing a deficit.
 4. Each JSON niche specifies a usable source and a target of `Minimum + PerDecade × floor(log10(density))`,
    using at least 1 cell/µL inside the logarithm. A generalist can qualify for several. Rank by fitness times
    the largest relative vacancy. Allow one founder per patch per turn, with a 5% chance to consider

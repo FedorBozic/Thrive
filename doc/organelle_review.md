@@ -319,8 +319,9 @@ call the thermal branch of `InputRate` only for environmental inputs. The shippe
 to bypass `thermalResponse`. A direct formula test and a patch heat award cannot demonstrate a runtime curve effect.
 Trace both carriers with a deliberately varied optimum before deciding whether to retire or reconnect it.
 
-**Wild evolution.** Only explicit expression sliders support mutations. They use the configured bounds and MP
-prices. Descendants inherit yield levels. Wild mutations do not yet search that axis.
+**Wild evolution.** Bacterial [protein mutations](auto_evo.md#protein-mutations) can adjust expression
+in either direction and raise yield on systems with the corresponding sliders. Descendants inherit
+both levels. The search uses the configured bounds and MP prices.
 
 ## Process modifiers
 

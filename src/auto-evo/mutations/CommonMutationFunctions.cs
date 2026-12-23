@@ -129,15 +129,20 @@ public static class CommonMutationFunctions
         return -1;
     }
 
-    public static bool TryAdjustExpression(MicrobeSpecies parent, int index, float delta, double mp, out Mutant mutant)
+    /// <summary>
+    ///   Move by whole editor levels. Price the change from the inherited setting and leave the other
+    ///   controls on this protein intact. A clamped proposal cannot spend MP on an unchanged design.
+    /// </summary>
+    public static bool TryAdjustSlider(MicrobeSpecies parent, int index, OrganelleSlider? slider,
+        int levels, double mp, out Mutant mutant)
     {
         mutant = default;
         var system = parent.Organelles[index];
-        if (system.Definition.ExpressionSlider is not { } slider)
+        if (slider == null || system.Definition.Sliders.GetValueOrDefault(slider.InternalName) != slider)
             return false;
 
         int previous = slider.Level(system.Upgrades);
-        int next = (int)Math.Clamp(previous + Math.Round(delta / slider.PerLevel), slider.Min, slider.Max);
+        int next = Math.Clamp(previous + levels, slider.Min, slider.Max);
         double cost = slider.Cost(previous, next);
         if (next == previous || cost > mp)
             return false;

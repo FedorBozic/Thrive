@@ -493,13 +493,15 @@ public class MarineChemistryTests
         AssertThat(tree.InsertSpecies(candidate, patch, null, cache, false, new Miche.InsertWorkingMemory())).IsTrue();
     }
 
-    // Seed 122 restores the donor after a provisional winner fails, while a sibling survives.
-    // At seed 113 all provisional winners clear the threshold, so neither treatment retries.
+    // Seeds 122 and 113 restore the donor after a provisional winner fails, while a sibling
+    // survives. The larger protein mutation pool changed the winning shortlist in seed 113.
+    // Seed 102 still exercises both treatments without a retry.
     [TestCase(122, 100, -41, "reference", null)]
     [TestCase(122, 100, -41, "founders", "SiblingWon")]
     [TestCase(113, 200, -41, "reference", null)]
-    [TestCase(113, 200, -41, "founders", null)]
+    [TestCase(113, 200, -41, "founders", "SiblingWon")]
     [TestCase(101, 200, -47, "founders", "SiblingWon")]
+    [TestCase(102, 25, -41, "reference", null)]
     [TestCase(102, 25, -41, "founders", null)]
     public void RestoredDonorCannotAlsoFundAPumpWhenItsSiblingWins(int worldSeed, int density, int volumeChange,
         string treatment, string? decision)

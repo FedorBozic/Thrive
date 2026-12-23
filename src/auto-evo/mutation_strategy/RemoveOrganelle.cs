@@ -152,7 +152,8 @@ public class RemoveOrganelle : IMutationStrategy<Species>
             var organelle = baseOrganelles[candidateIndex];
 
             if (baseSpecies.IsBacteria &&
-                TryAdjustExpression(baseSpecies, candidateIndex, -0.25f, mp, out var variant))
+                TryAdjustSlider(baseSpecies, candidateIndex, organelle.Definition.ExpressionSlider, -1, mp,
+                    out var variant))
             {
                 mutated ??= new List<Mutant>();
                 mutated.Add(variant);

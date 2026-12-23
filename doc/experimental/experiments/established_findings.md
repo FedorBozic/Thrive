@@ -46,6 +46,55 @@ The patch used only 0.615 of 0.815 pmol/µL/day of ammonia across all clades. Ot
 not use their whole shares. These are individual outcomes with provisional ammonia supply and
 turnover assumptions. Two seeds cannot establish typical density or survival rates.
 
+## Protein mutation comparison
+
+On `codex/clade-flux` after `c7db3983b`, repeat the [pilot](#clade-flux-pilot) with
+[protein mutations](../../auto_evo.md#protein-mutations). Both arms use clade flux. Compare
+`reports/lab/clade-flux/final` with `protein` (build prefix `4016e88ca017`). The latter includes
+`comparison.html` and `matched.csv`. All eight opening snapshots and all generation seeds matched.
+The proposal pool changed, so later random draws can select different mutations. This comparison
+combines yield, expression and repair changes.
+
+Each pair below shows the original search → the new search at 500 Myr. Counts and equal-patch
+mean densities exclude the player. Empty patches contribute zero. The last column counts living
+wild clades carrying at least one yield upgrade in the new run, including inherited upgrades.
+
+| Scenario | Seed | Wild clades | Wild cells/µL | Higher yield |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 101 | 11 → 9 | 19.39 → 14.90 | 1 |
+| Default | 102 | 16 → 21 | 3.57 → 12.63 | 11 |
+| PondOrigin | 101 | 42 → 41 | 46.86 → 39.79 | 26 |
+| PondOrigin | 102 | 24 → 31 | 16.58 → 12.21 | 21 |
+| SunlitOrigin | 101 | 36 → 36 | 14.60 → 12.73 | 28 |
+| SunlitOrigin | 102 | 51 → 36 | 6.89 → 21.39 | 27 |
+| SunlitForager | 101 | 37 → 38 | 273.90 → 237.57 | 14 |
+| SunlitForager | 102 | 37 → 32 | 6.50 → 13.02 | 7 |
+
+**Uptake and yield.** At generation five, 19 of 59 wild clades had higher yield. At generation ten
+this rose to 135 of 244, versus zero of 254 in the pilot. Upgrades occurred on hydrogenase (94),
+acetogenesis (62) and rusticyanin (2), with some cells carrying several. Of 115 acetogenic clades,
+41 had increased expression and 18 had both changes. In pond 101, clade 3 reached 120% expression
+and 0.99 glucose per 12 H₂ at generation three, then 1.00 glucose at generation six. At generation ten
+it received 14.8% of its local energy from hydrogen and the rest from dissolved and particulate matter.
+
+All surviving wild clades in both arms had organic uptake. In the four open-water starts the new
+generation-two wild communities still got 98.3–99.3% of their local energy from organics. The lab
+does not edit the player. Its extinction timing was unchanged in every pair. The pond 101 starter
+lost 0.092 ATP/s at generation nine, compared with 0.017 ATP/s previously.
+
+**Variation.** Density rose in three pairs and fell in five. The median paired change was
+−3.12 wild cells/µL. Two-seed medians went from 11.48 to 13.76 in vents, 31.72 to 26.00 in ponds,
+10.75 to 17.06 in open water and 140.20 to 125.29 with a forager. Open-water seed 102 lost
+15 wild clades and its last chromatophore carrier relative to the control despite higher density.
+Two seeds per origin cannot establish a general effect on diversity or identify the contribution
+of each mutation strategy.
+
+All 80 allocations converged in 1–11 passes with zero reported errors across the eight accounting
+categories. Of 2,285 patch-clade records, 1,897 had energy as the smallest positive support limit,
+264 phosphate and 88 ammonia. The remaining 36 lacked positive fitness or energy support.
+Auto-Evo averaged 1.96 seconds per generation with a peak reported managed heap of 118.2 MiB
+versus 2.04 seconds and 117.0 MiB in the pilot.
+
 ## Sunlit establishment
 
 | At 500 Myr, 48 open-water starts | U3 | Smaller founders | Allow partial support |

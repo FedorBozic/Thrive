@@ -178,8 +178,22 @@ parent cohort gets the reserved proposal. Its descendants compete for resources 
 
 Chromatophore acquisition now adds one complete system. The trial evaluates a quarter of the
 parent's local density, capped at one cell/µL, without settling withdrawals. The proposal with
-greatest support gets one slot in the existing shortlist. Expression mutations are available only
-for systems declaring an expression slider, at the configured price and within its range.
+greatest support gets one slot in the existing shortlist.
+
+#### Protein mutations
+
+For a system already present in a bacterium, the addition strategy offers one more level of
+expression and one more level of yield as separate alternatives wherever the protein defines those
+[sliders](process_modifiers.md#organelle-sliders). The removal strategy can reduce expression by
+one level. Each change starts from the inherited setting, respects the configured bounds and pays
+the editor price. Repeated mutations can combine these choices within the remaining MP.
+
+[ATP repair](../src/auto-evo/mutation_strategy/RepairAtpDeficit.cs) traces the parent's reactions
+backwards from ATP through stored inputs. Glycolysis, for example, makes glucose producers such as
+acetogenesis eligible. Repair evaluates expression and yield separately, one level at a time,
+recomputing self-supply, crowding and maintenance at local conditions. Each search stops at a
+positive balance, a non-improving step, the level limit or the MP budget. It can offer a partial
+improvement to the normal mutation search. Cells with physical organelles still try additional copies.
 
 Bacterial maintenance combines envelope area with enzyme demand. Physical organelles contribute
 their full hex count. The stage and metabolic estimates use the same rule. Following observations of
