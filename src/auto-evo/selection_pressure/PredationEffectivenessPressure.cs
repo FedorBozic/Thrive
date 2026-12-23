@@ -80,6 +80,12 @@ public class PredationEffectivenessPressure : SelectionPressure
         Prey = prey;
     }
 
+    // Flat resource enumeration needs the prey identity and feeding rules only.
+    internal PredationEffectivenessPressure(Species prey) : base(8.0f, [])
+    {
+        Prey = prey;
+    }
+
     public override LocalizedString Name => NameString;
 
     public override ushort CurrentArchiveVersion => SERIALIZATION_VERSION;

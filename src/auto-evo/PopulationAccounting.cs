@@ -15,6 +15,11 @@ internal sealed class PopulationAccounting
 
     public List<MutationProfile> MutationProfiles { get; } = new();
 
+    public AllocationProfile? Allocation { get; set; }
+
+    // Historical HoldsNiche flag for comparing lab runs. These occupants have no allocation rights.
+    public Dictionary<Patch, HashSet<Species>> OpeningOccupants { get; } = new();
+
     public List<Source> Sources { get; } = new();
     public List<Outcome> Results { get; } = new();
     public List<object> Water { get; } = new();
@@ -196,6 +201,31 @@ internal sealed class PopulationAccounting
 
     internal readonly record struct PressureComparison(string Pressure, float Candidate, float Opponent,
         float? Margin);
+
+    // The top-level phases are disjoint. The detailed timers measure work inside those phases.
+    internal sealed class AllocationProfile
+    {
+        public double SetupMs { get; set; }
+        public double OpeningWaterMs { get; set; }
+        public double OpeningAllocationMs { get; set; }
+        public double AdaptationMs { get; set; }
+        public double FounderMs { get; set; }
+        public double SolveMs { get; set; }
+        public double PublishMs { get; set; }
+
+        public int Allocations { get; set; }
+        public int SplitTrials { get; set; }
+        public int Budgets { get; set; }
+        public int DailyFluxCalls { get; set; }
+        public int Solves { get; set; }
+        public double BudgetMs { get; set; }
+        public double PrimaryMs { get; set; }
+        public double FoodMs { get; set; }
+        public double MembershipMs { get; set; }
+
+        // Included in FoodMs, starting with the exposure calculation.
+        public double PreyMs { get; set; }
+    }
 
     // Candidate IDs can change during registration. Match by reference until the
     // population pass has recorded a definitive rejection or successful recruitment.

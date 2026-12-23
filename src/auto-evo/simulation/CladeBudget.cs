@@ -18,13 +18,13 @@ internal sealed class CladeBudget
     public readonly Dictionary<EcologicalNiche.Source, double> Energy = new();
 
     public CladeBudget(Species identity, Species design, Patch patch, SimulationCache cache, CladeRules rules,
-        List<Miche> leaves)
+        PatchResources resources)
     {
         Identity = identity;
         Design = design;
         var biome = patch.Biome;
         var balance = cache.GetEnergyBalanceForSpecies(design, biome);
-        Cost = MichePopulation.CalculateIndividualCost(design, biome, cache);
+        Cost = PopulationDynamics.CalculateIndividualCost(design, biome, cache);
         Mass = design is MicrobeSpecies cell ? cell.BiomassPerCell : design.GetPredationTargetSizeFactor();
         double tolerance = design is MicrobeSpecies microbe ?
             MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(microbe, biome) :
@@ -36,23 +36,8 @@ internal sealed class CladeBudget
         double maintenance = balance.TotalConsumptionStationary + balance.TotalMovement *
             design.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;
         double production = balance.TotalProduction;
-        bool canFeed = false;
-        var available = new HashSet<Compound>();
-        foreach (var leaf in leaves)
-        {
-            var pressure = leaf.Pressure;
-            if (pressure is PredationEffectivenessPressure or DissolvedOrganicPressure or ParticulateOrganicPressure)
-            {
-                if (cache.GetPressureScore(pressure, patch, design) > 0)
-                    canFeed = true;
-
-                continue;
-            }
-
-            var supply = ResourceSupply.Read(pressure, patch, cache);
-            if (supply.Available > 0 && (supply.Chunk == null || supply.Compound == Compound.Radiation))
-                available.Add(supply.Compound);
-        }
+        bool canFeed = resources.CanFeed(design, cache);
+        var available = resources.Available;
 
         // Imported food can fuel the same catabolic machinery when no glucose cloud exists.
         if (canFeed)
@@ -187,6 +172,11 @@ internal sealed class CladeBudget
     public double NutrientLimit => Math.Min(NitrogenLimit, PhosphorusLimit);
     public double Capacity => Math.Min(NutrientLimit, Primary + Food);
     public double UsedFraction => Primary + Food > 0 ? Capacity / (Primary + Food) : 0;
+
+    // These checks depend on design and patch alone. Trials can change the clade's density,
+    // exposure and opponents, so attack strength and handling must still be evaluated each time.
+    public bool? CanForage { get; set; }
+    public bool? CanHunt { get; set; }
 
     public bool Uses(Compound compound)
     {

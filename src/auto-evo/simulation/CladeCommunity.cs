@@ -2,18 +2,22 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 /// <summary>
 ///   Local allocation in cells/µL. A clade gets one claim per pool regardless of its previous
 ///   abundance or the number of enzymes that use the pool. Only realised support is withdrawn.
 /// </summary>
-internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRules rules)
+internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRules rules, AutoEvoGlobalCache global,
+    PopulationAccounting.AllocationProfile? profile = null)
 {
-    public readonly List<Miche> Leaves = new();
+    public readonly PatchResources Resources = new(patch, cache, global);
     public readonly List<CladeBudget> Cells = new();
     public readonly Dictionary<Compound, double> Supply = new();
 
+    private readonly ResourceCompetition competition = new();
+    private readonly Dictionary<Species, CladeBudget> consumers = new(ReferenceEqualityComparer.Instance);
     private readonly List<Award> awards = new();
     private readonly Dictionary<Compound, double> weights = new();
     private readonly Dictionary<string, double> vacancies = new();
@@ -23,7 +27,15 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
     public CladeBudget Evaluate(Species identity, Species design)
     {
-        return new CladeBudget(identity, design, patch, cache, rules, Leaves);
+        long start = profile == null ? 0 : Stopwatch.GetTimestamp();
+        var budget = new CladeBudget(identity, design, patch, cache, rules, Resources);
+        if (profile != null)
+        {
+            ++profile.Budgets;
+            profile.BudgetMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        }
+
+        return budget;
     }
 
     public void Add(Species identity, Species design, double opening)
@@ -141,14 +153,15 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         var results = config.Results;
         var accounting = results.Accounting;
         var used = new Dictionary<Compound, double>();
-        foreach (var group in awards.GroupBy(a => (a.Leaf, a.Supply)))
+        foreach (var group in awards.GroupBy(a => (a.Index, a.Supply)))
         {
-            var (leaf, supply) = group.Key;
-            var pressure = Leaves[leaf].Pressure;
+            var (index, supply) = group.Key;
+            var pressure = Resources.Sources[index].Pressure;
             double total = group.Select(a => a.Cell).Distinct().Sum(c => c.Fitness);
             double allocated = 0;
             var source = accounting == null ? null :
-                new PopulationAccounting.Source(patch.ID, leaf, pressure.GetType().Name, supply);
+                new PopulationAccounting.Source(patch.ID, index + Resources.ReportOffset, pressure.GetType().Name,
+                    supply);
 
             foreach (var award in group)
             {
@@ -231,7 +244,8 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             accounting?.Results.Add(new PopulationAccounting.Outcome(identity, patch.ID,
                 child ? founder?.ParentSpecies.ID : null, energy, cell.Cost,
                 child ? 0 : results.GetPopulationInPatch(identity, patch), cell.Opening, energy > 0,
-                cell.Capacity, density, Leaves.Any(l => l.Occupant == identity), cell.Killed, flux,
+                cell.Capacity, density,
+                accounting.OpeningOccupants.GetValueOrDefault(patch)?.Contains(identity) == true, cell.Killed, flux,
                 bacterium?.Morphology.OrganicShare ?? 0, bacterium?.Morphology.HydrolaseShare ?? 0,
                 child || founder?.ParentSpecies == identity ? cell.Opening : null, cell.ExposedPopulation));
             accounting?.RecordClade(patch.ID, cell);
@@ -264,6 +278,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
     private void AllocateResources(CladeBudget? candidate = null)
     {
+        long start = profile == null ? 0 : Stopwatch.GetTimestamp();
         awards.Clear();
         weights.Clear();
         foreach (var cell in Cells)
@@ -277,7 +292,22 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         }
 
         AllocatePrimary();
+        if (profile != null)
+        {
+            ++profile.Allocations;
+            if (candidate != null)
+                ++profile.SplitTrials;
+
+            profile.PrimaryMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            start = Stopwatch.GetTimestamp();
+        }
+
         AllocateFood();
+        if (profile != null)
+        {
+            profile.FoodMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            start = Stopwatch.GetTimestamp();
+        }
 
         // Use the same realised energy as Publish, including glucose and unclassified sources.
         foreach (var award in awards)
@@ -306,6 +336,9 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                     cell.Niches.Add(id);
             }
         }
+
+        if (profile != null)
+            profile.MembershipMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     }
 
     private void AllocatePrimary()
@@ -323,13 +356,9 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             cell.PhosphorusLimit = Share(Compound.Phosphates, cell) / cell.Phosphorus;
         }
 
-        for (int i = 0; i < Leaves.Count; ++i)
+        for (int i = 0; i < Resources.Sources.Count; ++i)
         {
-            var pressure = Leaves[i].Pressure;
-            if (pressure is PredationEffectivenessPressure)
-                continue;
-
-            var supply = ResourceSupply.Read(pressure, patch, cache);
+            var supply = Resources.Sources[i].Supply;
             var compound = supply.Compound;
             bool molecular = compound is Compound.Hydrogen or Compound.Hydrogensulfide or Compound.Iron;
             if ((supply.Chunk != null && compound != Compound.Radiation) ||
@@ -390,26 +419,32 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
     private void AllocateFood()
     {
-        var competition = new ResourceCompetition();
-        var consumers = new Dictionary<Species, CladeBudget>(ReferenceEqualityComparer.Instance);
+        competition.Opening.Clear();
+        consumers.Clear();
         foreach (var cell in Cells)
         {
             consumers[cell.Design] = cell;
             competition.Opening[cell.Design] = cell.Opening;
         }
 
-        competition.Prepare(Leaves, patch, cache);
+        competition.PrepareFood(Resources, patch, cache);
 
         // Freeze prey eligibility before any hunting awards. No catch can fund another catch.
         bool hunting = false;
-        foreach (int i in Enumerable.Range(0, competition.Supplies.Count).OrderBy(i => competition.Supplies[i].IsPrey))
+        long preyStart = 0;
+
+        // PatchResources always lists all other food before prey.
+        for (int i = 0; i < competition.Supplies.Count; ++i)
         {
-            int leaf = competition.SourceIndices[i];
+            int index = competition.SourceIndices[i];
             var supply = competition.Supplies[i];
             if (supply.Prey is { } prey)
             {
                 if (!hunting)
                 {
+                    if (profile != null)
+                        preyStart = Stopwatch.GetTimestamp();
+
                     foreach (var cell in Cells)
                         cell.ExposedPopulation = Math.Min(cell.Opening, cell.Capacity);
 
@@ -422,7 +457,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                 supply = ResourceSupply.FromPrey(prey, victim.ExposedPopulation);
             }
             else if (supply.Organic == null && supply.Compound != Compound.Glucose &&
-                supply.Chunk == null && Leaves[leaf].Pressure is not EndosymbiosisPressure)
+                supply.Chunk == null && Resources.Sources[index].Pressure is not EndosymbiosisPressure)
             {
                 continue;
             }
@@ -430,7 +465,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             if (supply.Compound == Compound.Radiation || supply.Available <= 0)
                 continue;
 
-            competition.Score(Leaves[leaf], supply, patch, cache, false, clades: consumers);
+            competition.ScoreFood(Resources, index, supply, patch, cache, consumers);
             foreach (var claim in competition.Claims)
             {
                 if (claim.Energy <= 0)
@@ -439,11 +474,14 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                 var cell = consumers[claim.Species];
                 double density = claim.Energy / (double)cell.Cost;
                 cell.Food += density;
-                awards.Add(new Award(leaf, supply, cell, density, Compound.Invalid, 0, claim.RunoffOnly));
+                awards.Add(new Award(index, supply, cell, density, Compound.Invalid, 0, claim.RunoffOnly));
             }
         }
+
+        if (profile != null && hunting)
+            profile.PreyMs += Stopwatch.GetElapsedTime(preyStart).TotalMilliseconds;
     }
 
-    private readonly record struct Award(int Leaf, ResourceSupply Supply, CladeBudget Cell, double Density,
+    private readonly record struct Award(int Index, ResourceSupply Supply, CladeBudget Cell, double Density,
         Compound Donor, double Need, bool Runoff = false);
 }

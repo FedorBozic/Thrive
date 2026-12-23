@@ -513,6 +513,7 @@ public class AutoEvoRun
         // no mutation search and continue to use their explicit replacement species.
         steps.Enqueue(new CalculatePopulation(autoEvoConfiguration, worldSettings, map, null, true)
         {
+            CladeCache = GlobalCache,
             CladeWorld = rules == null ? null : Parameters.World,
             MutationSearch = rules == null ? null : new CladeMutationSearch(GlobalCache, ExhaustivePreySearch),
             SelectionSeed = seed,

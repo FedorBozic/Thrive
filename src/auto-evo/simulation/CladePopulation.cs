@@ -22,24 +22,22 @@ internal static class CladePopulation
     {
         var results = config.Results;
         results.ResourceUse.CladeFlux = true;
+        var global = config.CladeCache ?? world.AutoEvoGlobalCache;
+        PopulationAccounting.AllocationProfile? profile = null;
+        if (results.Accounting != null)
+        {
+            profile = new PopulationAccounting.AllocationProfile();
+            results.Accounting.Allocation = profile;
+        }
+
+        long start = profile == null ? 0 : Stopwatch.GetTimestamp();
         var patches = world.Map.Patches.Values.OrderBy(p => p.ID).ToArray();
         var communities = new Dictionary<Patch, CladeCommunity>();
         foreach (var patch in patches)
         {
-            bool include = config.PatchesToRun.Count == 0 || config.PatchesToRun.Contains(patch);
-            var community = new CladeCommunity(patch, cache, rules);
+            // A single-patch survey still shares incoming flux with occupied neighbouring patches.
+            var community = new CladeCommunity(patch, cache, rules, global, profile);
             communities.Add(patch, community);
-            if (include)
-            {
-                results.GetModifiableMicheForPatch(patch).GetLeafNodes(community.Leaves);
-            }
-            else
-            {
-                // A single-patch survey still shares incoming flux with occupied neighbouring patches.
-                var generator = new GenerateMiche(patch, cache, world.AutoEvoGlobalCache);
-                generator.GenerateMicheTree(world.AutoEvoGlobalCache).GetLeafNodes(community.Leaves);
-            }
-
             foreach (var resident in residents)
             {
                 double opening = results.GetPopulationInPatch(resident, patch);
@@ -48,12 +46,18 @@ internal static class CladePopulation
             }
         }
 
+        if (profile != null)
+            profile.SetupMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+
         var timer = Stopwatch.StartNew();
         var water = new HabitatWater(world, patches, true);
         var ordered = patches.Select(p => communities[p]).ToArray();
         if (config.MutationSearch != null || results.GetPossibleSpeciesList().Count > 0)
         {
-            SupplyWater(water, patches, ordered, true);
+            SupplyWater(water, patches, ordered, true, profile);
+            if (profile != null)
+                profile.OpeningWaterMs = timer.Elapsed.TotalMilliseconds;
+
             foreach (var site in ordered)
             {
                 if (site.Cells.Count == 0)
@@ -67,26 +71,43 @@ internal static class CladePopulation
                 timer.Start();
             }
 
+            if (profile != null)
+                profile.OpeningAllocationMs = timer.Elapsed.TotalMilliseconds - profile.OpeningWaterMs;
+
+            start = Stopwatch.GetTimestamp();
             var proposals = results.GetPossibleSpeciesList().OrderBy(p => p.InitialPopulationInPatches.Key.ID)
                 .ToArray();
             results.GetPossibleSpeciesList().Clear();
             var replacements = SelectAdaptations(communities, results, proposals, rules);
             cache.SetSpeciesReplacements(replacements);
+            if (profile != null)
+            {
+                profile.AdaptationMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                start = Stopwatch.GetTimestamp();
+            }
+
             foreach (var (patch, community) in communities)
             {
                 var random = new XoShiRo256starstar(WorldSeed.Derive(config.SelectionSeed,
                     WorldSeed.Domain.AutoEvoModifySpecies, patch.ID));
                 community.SelectFounder(proposals, random);
             }
+
+            if (profile != null)
+                profile.FounderMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         }
 
         // Recheck only after the simultaneous solution. If a founder loses its role, restore its
         // parent and solve again so a rejected user cannot intercept another patch's incoming flux.
+        start = Stopwatch.GetTimestamp();
         int pass;
         bool rejected;
         do
         {
-            pass = Solve(water, patches, ordered);
+            if (profile != null)
+                ++profile.Solves;
+
+            pass = Solve(water, patches, ordered, profile);
             rejected = false;
             foreach (var community in ordered)
                 rejected |= community.RejectUnsupportedFounder();
@@ -94,6 +115,12 @@ internal static class CladePopulation
         while (rejected);
 
         results.ResourceUse.RecordFluxSolve(pass, timer.Elapsed.TotalMilliseconds);
+        if (profile != null)
+        {
+            profile.SolveMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            start = Stopwatch.GetTimestamp();
+        }
+
         foreach (var (patch, community) in communities)
         {
             if (community.Cells.Count == 0 || (config.PatchesToRun.Count > 0 && !config.PatchesToRun.Contains(patch)))
@@ -101,11 +128,15 @@ internal static class CladePopulation
 
             community.Publish(config);
         }
+
+        if (profile != null)
+            profile.PublishMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     }
 
-    private static int Solve(HabitatWater water, Patch[] patches, CladeCommunity[] ordered)
+    private static int Solve(HabitatWater water, Patch[] patches, CladeCommunity[] ordered,
+        PopulationAccounting.AllocationProfile? profile)
     {
-        SupplyWater(water, patches, ordered, false);
+        SupplyWater(water, patches, ordered, false, profile);
         foreach (var community in ordered)
         {
             if (community.Cells.Count > 0)
@@ -122,6 +153,9 @@ internal static class CladePopulation
                 Godot.GD.PushWarning("Clade phosphate allocation did not converge. Using full exposure.");
                 var occupied = ordered.Select(site => site.Cells.Any(c => c.Fitness > 0)).ToArray();
                 var fallback = water.DailyFlux(Compound.Phosphates, patches, occupied);
+                if (profile != null)
+                    ++profile.DailyFluxCalls;
+
                 for (int i = 0; i < ordered.Length; ++i)
                 {
                     ordered[i].Supply[Compound.Phosphates] = fallback[i];
@@ -136,12 +170,15 @@ internal static class CladePopulation
         return pass;
     }
 
-    private static void SupplyWater(HabitatWater water, Patch[] patches, CladeCommunity[] sites, bool trial)
+    private static void SupplyWater(HabitatWater water, Patch[] patches, CladeCommunity[] sites, bool trial,
+        PopulationAccounting.AllocationProfile? profile)
     {
         foreach (var compound in Water)
         {
             var occupied = sites.Select(site => site.Cells.Any(c => c.Uses(compound))).ToArray();
             var flux = water.DailyFlux(compound, patches, occupied);
+            if (profile != null)
+                ++profile.DailyFluxCalls;
             for (int i = 0; i < patches.Length; ++i)
             {
                 // A new route may be the first local user. Test its supply without letting other
@@ -151,6 +188,8 @@ internal static class CladePopulation
                     occupied[i] = true;
                     flux[i] = water.DailyFlux(compound, patches, occupied)[i];
                     occupied[i] = false;
+                    if (profile != null)
+                        ++profile.DailyFluxCalls;
                 }
 
                 sites[i].Supply[compound] = flux[i];

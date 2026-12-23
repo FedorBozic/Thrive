@@ -347,7 +347,9 @@ internal sealed class SpeciesSurvey
                 CladeWorld = CladeRules.For(world) == null ? null : world,
             };
             var cache = new SimulationCache(settings);
-            new GenerateMiche(patch, cache, new AutoEvoGlobalCache(settings)).RunStep(config.Results);
+            if (config.CladeWorld == null)
+                new GenerateMiche(patch, cache, new AutoEvoGlobalCache(settings)).RunStep(config.Results);
+
             MichePopulation.Simulate(config, cache, new Random(0));
             Capture(world, config.Results);
             Estimated = true;

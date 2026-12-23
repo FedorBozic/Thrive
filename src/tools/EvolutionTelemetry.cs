@@ -38,6 +38,7 @@ internal static class EvolutionTelemetry
             }),
             ReservoirMs = results?.ResourceUse.ReservoirMilliseconds ?? 0,
             HabitatMs = results?.ResourceUse.HabitatMilliseconds ?? 0,
+            AllocationProfile = results?.Accounting?.Allocation,
             HabitatIterations = results?.ResourceUse.HabitatIterations ?? 0,
             Settling = results == null ? null : new
             {

@@ -42,6 +42,7 @@ public class CalculatePopulation : IRunStep
     /// </summary>
     public Dictionary<Patch, Species>? EnsurePatchesHaveSpecies { get; set; }
 
+    internal AutoEvoGlobalCache? CladeCache { get; init; }
     internal GameWorld? CladeWorld { get; init; }
     internal CladeMutationSearch? MutationSearch { get; init; }
     internal long SelectionSeed { get; init; }
@@ -55,6 +56,7 @@ public class CalculatePopulation : IRunStep
             CollectEnergyInformation = collectEnergyInfo,
             EnsurePatchesHaveSpecies = EnsurePatchesHaveSpecies,
             CladeWorld = CladeWorld,
+            CladeCache = CladeCache,
             SelectionSeed = SelectionSeed,
             MutationSearch = MutationSearch,
         };

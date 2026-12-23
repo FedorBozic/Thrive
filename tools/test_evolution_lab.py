@@ -1413,6 +1413,17 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(rows[1]["candidateHeapBytes"], 101)
         self.assertEqual(rows[1]["referenceSeconds"], 2)
 
+    def test_optional_allocation_profile_is_ignored_but_solver_iterations_are_compared(self):
+        folder = self.roots[1] / "world-0001"
+        with gzip.open(folder / "000001.json.gz") as stream:
+            row = json.load(stream)
+        row.update(HabitatMs=5, AllocationProfile=dict(FoodMs=2, SplitTrials=8))
+        self.write_sample(folder, row)
+        self.assertEqual(list(compare(*self.roots, first=1))[0]["changed"], "")
+        row["HabitatIterations"] = 99
+        self.write_sample(folder, row)
+        self.assertEqual(list(compare(*self.roots, first=1))[0]["changed"], "HabitatIterations")
+
     def test_stock_timing_is_ignored_but_inventory_changes_are_compared(self):
         for index, root in enumerate(self.roots):
             folder = root / "world-0001"

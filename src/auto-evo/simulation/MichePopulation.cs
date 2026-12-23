@@ -23,14 +23,6 @@ public static class MichePopulation
         var cache = existingCache ?? new SimulationCache(parameters.WorldSettings);
         cache.SetSpeciesReplacements(parameters.ReplacedSpecies);
 
-        var insertWorkMemory = new Miche.InsertWorkingMemory();
-        var workMemory = new WorkingMemory();
-        foreach (var (original, replacement) in parameters.ReplacedSpecies)
-        {
-            if (original.PlayerSpecies)
-                workMemory.PlayerReplacement = replacement;
-        }
-
         var random = new XoShiRo256starstar(randomSource.NextInt64());
 
         var speciesToSimulate = CopyInitialPopulationsToResults(parameters);
@@ -40,6 +32,14 @@ public static class MichePopulation
             CladePopulation.Simulate(parameters, world, rules, cache, speciesToSimulate);
             parameters.StepsLeft = 0;
             return;
+        }
+
+        var insertWorkMemory = new Miche.InsertWorkingMemory();
+        var workMemory = new WorkingMemory();
+        foreach (var (original, replacement) in parameters.ReplacedSpecies)
+        {
+            if (original.PlayerSpecies)
+                workMemory.PlayerReplacement = replacement;
         }
 
         IEnumerable<KeyValuePair<int, Patch>> patchesToSimulate = parameters.OriginalMap.Patches;
@@ -68,36 +68,7 @@ public static class MichePopulation
     public static float CalculateIndividualCost(Species species, BiomeConditions biomeConditions,
         SimulationCache cache)
     {
-        if (species is not MicrobeSpecies and not MulticellularSpecies)
-        {
-            throw new ArgumentException("Unhandled species type passed");
-        }
-
-        var energyBalanceInfo = cache.GetEnergyBalanceForSpecies(species, biomeConditions);
-
-        float cost = energyBalanceInfo.TotalConsumptionStationary + energyBalanceInfo.TotalMovement
-            * species.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;
-
-        // Pay for the mature cell and for synthesis associated with balanced turnover and
-        // leakage. Only supported survivors can release that material (see OrganicMatterFlux).
-        if (species is MicrobeSpecies { IsBacteria: true } cell)
-        {
-            cost *= 1 + 0.15f * (cell.BiomassPerCell - 1);
-            if (cell.Morphology.OrganicShare > 0)
-            {
-                // Limit biomass supported by recycled food even for unusually cheap large cells.
-                cost = Math.Max(cost, (float)ResourceSupply.EnergyPerBiomass * cell.BiomassPerCell);
-                cost += 0.01f * cell.Morphology.OrganicShare * cell.BiomassPerCell;
-
-                // Secreted enzymes must be replaced even if no particle is found.
-                cost += 0.015f * cell.Morphology.HydrolaseShare * cell.BiomassPerCell;
-            }
-        }
-
-        var rates = OrganicMatterFlux.Reference;
-        float mass = species is MicrobeSpecies microbe ? microbe.BiomassPerCell :
-            species.GetPredationTargetSizeFactor();
-        return cost + (float)((rates.Turnover + rates.Leakage) * ResourceSupply.EnergyPerBiomass * mass);
+        return PopulationDynamics.CalculateIndividualCost(species, biomeConditions, cache);
     }
 
     /// <summary>

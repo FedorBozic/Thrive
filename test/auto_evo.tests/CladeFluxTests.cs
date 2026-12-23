@@ -15,6 +15,97 @@ using Source = AutoEvo.EcologicalNiche.Source;
 public class CladeFluxTests
 {
     [TestCase]
+    public void FlatSuppliesMatchOpeningResourcesAcrossPatchesAndTreatments()
+    {
+        var world = Vent();
+        var vent = world.Map.CurrentPatch!;
+        var other = world.NewMicrobeSpecies("Test", "prey");
+        other.ApplyMutation(world.PlayerSpecies);
+        other.OnEdited();
+        vent.AddSpecies(other, 20);
+        vent.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(5, 3);
+        MarineChemistry.SetStock(vent, Compound.Iron, 1);
+        vent.Biome.ModifyLongTermCondition(Compound.Oxygen, new BiomeCompoundProperties { Ambient = 0.2f });
+        foreach (var global in new[]
+                 {
+                     world.AutoEvoGlobalCache,
+                     new AutoEvoGlobalCache(world.WorldSettings) { DisableHydrolysis = true },
+                     new AutoEvoGlobalCache(world.WorldSettings)
+                     {
+                         DisableOrganicUptake = true, DisableThermosynthesis = true,
+                     },
+                 })
+        {
+            var cache = new SimulationCache(world.WorldSettings);
+            foreach (var patch in world.Map.Patches.Values)
+            {
+                var resources = new PatchResources(patch, cache, global);
+                var leaves = new List<Miche>();
+                new GenerateMiche(patch, cache, global).GenerateMicheTree(global).GetLeafNodes(leaves);
+                int count = 0;
+                for (int i = 0; i < leaves.Count; ++i)
+                {
+                    var pressure = leaves[i].Pressure;
+                    if (pressure is ReproductionCompoundPressure or PredatorRoot)
+                        continue;
+
+                    var source = resources.Sources[count];
+                    AssertThat(count + resources.ReportOffset).IsEqual(i);
+                    AssertThat(source.Pressure.GetType() == pressure.GetType()).IsTrue();
+                    AssertThat(source.Supply == ResourceSupply.Read(pressure, patch, cache)).IsTrue();
+                    ++count;
+                }
+
+                AssertThat(resources.Sources.Count).IsEqual(count);
+            }
+        }
+    }
+
+    [TestCase]
+    public void OpeningFoodTracksReplacementPreyAndDoesNotGrantRespiratoryIronWithoutOxygen()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        MarineChemistry.SetStock(patch, Compound.Iron, 2);
+        patch.Biome.ModifyLongTermCondition(Compound.Oxygen, default);
+        var cache = new SimulationCache(world.WorldSettings);
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var global = world.AutoEvoGlobalCache;
+        var solo = new PatchResources(patch, cache, global);
+        AssertThat(solo.Sources.Any(s => s.Supply.IsPrey || s.Supply.Compound == Compound.Iron)).IsFalse();
+
+        var other = world.NewMicrobeSpecies("Test", "prey");
+        other.ApplyMutation(player);
+        other.OnEdited();
+        patch.AddSpecies(other, 12);
+        var edited = player.Clone(true);
+        edited.OnEdited();
+        cache.SetSpeciesReplacements(new Dictionary<Species, Species> { [player] = edited });
+        var resources = new PatchResources(patch, cache, global);
+        var prey = resources.Sources.Where(s => s.Supply.IsPrey).Select(s => s.Supply.Prey).ToArray();
+        AssertThat(prey.Length).IsEqual(2);
+        AssertThat(prey.Contains(edited)).IsTrue();
+        AssertThat(prey.Contains(other)).IsTrue();
+        AssertThat(prey.Contains(player)).IsFalse();
+    }
+
+    [TestCase]
+    public void PredictionUsesOnlyFlatResourcesAndReportsAllocationWork()
+    {
+        var world = Vent();
+        var results = Predict(world);
+        AssertThat(results.InspectPatchMicheData()).IsEmpty();
+        AssertThat(results.Accounting!.Sources.Count).IsGreater(0);
+        var profile = results.Accounting.Allocation!;
+        AssertThat(profile.Solves).IsEqual(1);
+        AssertThat(profile.DailyFluxCalls).IsEqual(5);
+        AssertThat(profile.Budgets).IsGreater(0);
+        AssertThat(profile.Allocations).IsGreater(0);
+        AssertThat(profile.SplitTrials).IsEqual(0);
+        AssertThat(results.GetPatchEnergyResults(world.PlayerSpecies).Count).IsGreater(0);
+    }
+
+    [TestCase]
     public void AncestralHydrogenBudgetPaysUpkeepAndTurnoverOnce()
     {
         var world = Vent();
@@ -454,9 +545,7 @@ public class CladeFluxTests
     {
         var patch = world.Map.CurrentPatch!;
         var cache = new SimulationCache(world.WorldSettings);
-        var community = new CladeCommunity(patch, cache, CladeRules.For(world)!);
-        var generator = new GenerateMiche(patch, cache, world.AutoEvoGlobalCache);
-        generator.GenerateMicheTree(world.AutoEvoGlobalCache).GetLeafNodes(community.Leaves);
+        var community = new CladeCommunity(patch, cache, CladeRules.For(world)!, world.AutoEvoGlobalCache);
         Compound[] compounds =
         [
             Compound.Ammonia, Compound.Phosphates, Compound.Hydrogen, Compound.Hydrogensulfide, Compound.Iron,
@@ -473,10 +562,6 @@ public class CladeFluxTests
     {
         results ??= new RunResults { Accounting = new PopulationAccounting() };
         var settings = world.WorldSettings;
-        var cache = new SimulationCache(settings);
-        foreach (var patch in world.Map.Patches.Values)
-            new GenerateMiche(patch, cache, world.AutoEvoGlobalCache).RunStep(results);
-
         new CalculatePopulation(settings.AutoEvoConfiguration, settings, world.Map, null, true)
             { CladeWorld = world }.RunStep(results);
         results.ResourceUse.ResolveDensities(world, results);

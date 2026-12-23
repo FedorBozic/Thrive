@@ -101,12 +101,7 @@ internal sealed class ResourceCompetition
     public void Prepare(List<Miche> sources, Patch patch, SimulationCache cache,
         Dictionary<Species, Species>? parents = null)
     {
-        pools.Clear();
-        Supplies.Clear();
-        SourceIndices.Clear();
-        preyLeaves.Clear();
-        accessiblePrey.Clear();
-        Kills.Clear();
+        ResetSupplies();
         for (int i = 0; i < sources.Count; ++i)
         {
             var pressure = sources[i].Pressure;
@@ -148,17 +143,50 @@ internal sealed class ResourceCompetition
         {
             return ResourceSupply.FromPrey(prey, density, YieldPerBiomass);
         }
+    }
 
-        void Add(int index, ResourceSupply supply)
+    public void PrepareFood(PatchResources resources, Patch patch, SimulationCache cache)
+    {
+        ResetSupplies();
+        for (int i = 0; i < resources.Sources.Count; ++i)
         {
-            SourceIndices.Add(index);
-            Supplies.Add(supply);
-            if (supply.Compound != Compound.Invalid)
+            var (pressure, supply) = resources.Sources[i];
+            if (pressure is PredationEffectivenessPressure target)
             {
-                // Supply and uptake limits are net. Saturation depends on gross substrate concentration.
-                pools[supply.Compound] = pools.GetValueOrDefault(supply.Compound) + supply.Available / supply.Retained;
+                var prey = cache.ResolveSpecies(target.Prey);
+                if (preyLeaves.TryAdd(prey, i))
+                    Add(i, ResourceSupply.FromPrey(prey, Opening.GetValueOrDefault(prey)));
+            }
+            else
+            {
+                // Dissolved and mineral forms of a compound share the same saturation pool.
+                Add(i, pressure is EndosymbiosisPressure ? ResourceSupply.Read(pressure, patch, cache) : supply);
             }
         }
+    }
+
+    public void ScoreFood(PatchResources resources, int index, ResourceSupply supply, Patch patch,
+        SimulationCache cache, Dictionary<Species, CladeBudget> clades)
+    {
+        scores.Clear();
+        Claims.Clear();
+        double pool = pools.GetValueOrDefault(supply.Compound);
+        var pressure = resources.Sources[index].Pressure;
+        foreach (var (species, count) in Opening)
+        {
+            var consumer = clades[species];
+            if (count <= 0 || consumer.Fitness <= 0 ||
+                !resources.CanConsume(consumer, pressure, supply, cache, Opening, out float attack))
+            {
+                continue;
+            }
+
+            double capture = supply.CaptureFactor(species, cache, pool);
+            if (capture > 0 && double.IsFinite(capture))
+                scores.Add((species, count, 0, attack));
+        }
+
+        AllocateClaims(supply, patch, cache, pool, 0, false, clades);
     }
 
     /// <summary>
@@ -166,8 +194,7 @@ internal sealed class ResourceCompetition
     ///   weights finite even when pressures use very different units. The scale cancels in each share.
     /// </summary>
     public double Score(Miche leaf, ResourceSupply supply, Patch patch, SimulationCache cache, bool strict,
-        Species? required = null, Species? onlyConsumer = null,
-        Dictionary<Species, CladeBudget>? clades = null)
+        Species? required = null, Species? onlyConsumer = null)
     {
         path.Clear();
         leaf.BackTraversal(path);
@@ -205,71 +232,7 @@ internal sealed class ResourceCompetition
             best = Math.Max(best, score);
         }
 
-        double total = 0;
-        double demand = 0;
-        foreach (var (species, count, score, attack) in scores)
-        {
-            // Strict competition magnifies biological differences without squaring the population.
-            double performance = Math.Exp((score - best) * (strict ? 2 : 1));
-            double weight = clades == null ? count * performance : clades[species].Fitness;
-
-            double consumers = count;
-            double ironFraction = 0;
-            double uptake = supply.IsPrey ?
-                consumers * supply.HuntingLimit(cache.GetBaseHexSizeForSpecies(species),
-                    AccessiblePrey(species, patch, cache), attack, LinearHandling) :
-                consumers * supply.Uptake(species, patch, cache, pool, out ironFraction);
-
-            // Apply the last committed assessment equally in trials, migration and resident competition.
-            if (clades == null && species is MicrobeSpecies &&
-                (supply.Compound != Compound.Invalid || supply.Organic != null))
-            {
-                uptake *= (ProvisionalSupport ?? patch.CurrentSnapshot.Support).Throughput(supply, ref ironFraction);
-            }
-
-            // A time budget costs independent production even when the patch runs out of prey.
-            // Endosymbiosis has its own host budget and is independent of foraging.
-            if (supply.Prey is { } target)
-            {
-                uptake *= PredationEffectivenessPressure.HandlingFactor(species, target, patch, cache);
-            }
-            else if (supply.Compound != Compound.Invalid || supply.Organic != null)
-            {
-                uptake *= 1 - 0.65 * PredationEffectivenessPressure.HuntingEffort(species);
-            }
-
-            if (!double.IsFinite(uptake) || uptake <= 0 || weight <= 0)
-                continue;
-
-            double limit = supply.IsPrey ? uptake * YieldPerBiomass : uptake;
-            bool runoffOnly = !UnrestrictedMinerals && supply.RunoffOnly(species, patch, cache);
-            Claims.Add(new Claim(species, performance, weight, limit, RunoffOnly: runoffOnly,
-                IronFraction: ironFraction));
-            total += weight;
-            demand += uptake;
-        }
-
-        double available = supply.Available;
-        if (supply.Prey is { } prey && available > 0)
-        {
-            // Expected deaths are a density, bounded by both exposed biomass and handling capacity.
-            double expected = supply.Exposed * (demand / (supply.ExposedBiomass + demand));
-            double killed = Math.Min(expected, demand / supply.PreyBiomass);
-            Kills.Add(prey, killed);
-            available = killed * supply.EnergyPerKill;
-        }
-
-        if (supply.Compound == Compound.Iron && supply.Chunk == null)
-            available *= respiratoryShare;
-
-        Distribute(Claims, available, total);
-        if (supply.Compound == Compound.Sunlight)
-            LimitIron(Claims, available, total, photoBudget);
-
-        if (supply.Chunk != null && !UnrestrictedMinerals)
-            LimitRunoff(available);
-
-        return total;
+        return AllocateClaims(supply, patch, cache, pool, best, strict, null);
     }
 
     /// <summary>
@@ -399,6 +362,97 @@ internal sealed class ResourceCompetition
             Opening.Add(resident, population);
 
         return EvaluateCohort(migrant, target, tree, cache, strict, null);
+    }
+
+    private double AllocateClaims(ResourceSupply supply, Patch patch, SimulationCache cache, double pool,
+        double best, bool strict, Dictionary<Species, CladeBudget>? clades)
+    {
+        double total = 0;
+        double demand = 0;
+        foreach (var (species, count, score, attack) in scores)
+        {
+            // Strict competition magnifies biological differences without squaring the population.
+            double performance = clades == null ? Math.Exp((score - best) * (strict ? 2 : 1)) : 1;
+            double weight = clades == null ? count * performance : clades[species].Fitness;
+
+            double consumers = count;
+            double ironFraction = 0;
+            double uptake = supply.IsPrey ?
+                consumers * supply.HuntingLimit(cache.GetBaseHexSizeForSpecies(species),
+                    AccessiblePrey(species, patch, cache), attack, LinearHandling) :
+                consumers * supply.Uptake(species, patch, cache, pool, out ironFraction);
+
+            // Apply the last committed assessment equally in trials, migration and resident competition.
+            if (clades == null && species is MicrobeSpecies &&
+                (supply.Compound != Compound.Invalid || supply.Organic != null))
+            {
+                uptake *= (ProvisionalSupport ?? patch.CurrentSnapshot.Support).Throughput(supply, ref ironFraction);
+            }
+
+            // A time budget costs independent production even when the patch runs out of prey.
+            // Endosymbiosis has its own host budget and is independent of foraging.
+            if (supply.Prey is { } target)
+            {
+                uptake *= PredationEffectivenessPressure.HandlingFactor(species, target, patch, cache);
+            }
+            else if (supply.Compound != Compound.Invalid || supply.Organic != null)
+            {
+                uptake *= 1 - 0.65 * PredationEffectivenessPressure.HuntingEffort(species);
+            }
+
+            if (!double.IsFinite(uptake) || uptake <= 0 || weight <= 0)
+                continue;
+
+            double limit = supply.IsPrey ? uptake * YieldPerBiomass : uptake;
+            bool runoffOnly = !UnrestrictedMinerals && supply.RunoffOnly(species, patch, cache);
+            Claims.Add(new Claim(species, performance, weight, limit, RunoffOnly: runoffOnly,
+                IronFraction: ironFraction));
+            total += weight;
+            demand += uptake;
+        }
+
+        double available = supply.Available;
+        if (supply.Prey is { } prey && available > 0)
+        {
+            // Expected deaths are a density, bounded by both exposed biomass and handling capacity.
+            double expected = supply.Exposed * (demand / (supply.ExposedBiomass + demand));
+            double killed = Math.Min(expected, demand / supply.PreyBiomass);
+            Kills.Add(prey, killed);
+            available = killed * supply.EnergyPerKill;
+        }
+
+        if (supply.Compound == Compound.Iron && supply.Chunk == null)
+            available *= respiratoryShare;
+
+        Distribute(Claims, available, total);
+        if (supply.Compound == Compound.Sunlight)
+            LimitIron(Claims, available, total, photoBudget);
+
+        if (supply.Chunk != null && !UnrestrictedMinerals)
+            LimitRunoff(available);
+
+        return total;
+    }
+
+    private void ResetSupplies()
+    {
+        pools.Clear();
+        Supplies.Clear();
+        SourceIndices.Clear();
+        preyLeaves.Clear();
+        accessiblePrey.Clear();
+        Kills.Clear();
+    }
+
+    private void Add(int index, ResourceSupply supply)
+    {
+        SourceIndices.Add(index);
+        Supplies.Add(supply);
+        if (supply.Compound != Compound.Invalid)
+        {
+            // Supply and uptake limits are net. Saturation depends on gross substrate concentration.
+            pools[supply.Compound] = pools.GetValueOrDefault(supply.Compound) + supply.Available / supply.Retained;
+        }
     }
 
     private void PrepareSplit(Patch patch, Species parent, Species candidate, double split)

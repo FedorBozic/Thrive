@@ -241,6 +241,65 @@ Repeating the final configuration in `goals-repeat` reproduced all 88 snapshots 
 excluding timing and heap measurements. The repeat took 10.53 s in Auto-Evo, including 2.55 s
 of search, and peaked at 93.1 MiB of reported managed heap.
 
+## Direct resource comparison
+
+After `7d70947c3` on `codex/clade-flux`, compare [direct patch resources](../systems/auto_evo.md#patch-resources)
+against the [mutation strategy runs](#mutation-strategy-comparison). The local experiments in
+`reports/lab/clade-flux` use two workers, combined treatment, clade flux, seeds 101 and 102,
+normal hydrogen, phototrophy and 10 × 50 Myr. Only the epipelagic origins disable Heat.
+
+**Ecology.** All eight starting states and all 80 subsequent observations matched the fresh
+`flat-control` (build `bba1d29abc17`), the earlier `goals` and `goals-repeat` runs, and each
+other. Compare all fields except time, heap and allocation profiling. Sort independent
+migration transfers by clade, source and destination. The preceding table's final clade counts,
+oxygenic membership, starting patch and world densities apply unchanged. The four epipelagic
+players died at generation two and all eight wild communities survived. All 1,899 local role
+lists reconcile with awards. The 217 founders, 17,504 attempts and 6,091 shortlisted candidates
+match. No errors occurred in any of the eight accounting categories. All generations converged
+in 1–9 passes. These findings cover only the eight specified histories.
+
+**Timing.** The earlier Stage 1 runs took 11.36 and 10.53 s. Repeating Stage 1 on the clean
+commit took 8.42 s. Use that fresh control throughout. The first flat implementation
+(`flat-profile`, build `b2fbb3293707`) took 6.85 s. The final version caches foraging and
+hunting eligibility for the lifetime of each local design budget. `flat` (`cfaf21e12e91`)
+and the formatting-only rebuild in `flat-repeat`, `flat-third` and `flat-fourth` (`5aa2e419b6c4`)
+ran in alternating scenario order. The last two batches reused the same verified assembly.
+See `flat/comparison.html` and `flat/matched.csv`. All times sum Auto-Evo steps, excluding
+startup and generation zero. They measure work across concurrent worlds.
+
+| Scenario | Seed | Stage 1 (s) | Stage 2 median (s) | Stage 2 range (s) | Split trials |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default | 101 | 0.392 | 0.384 | 0.322–0.493 | 277 |
+| Default | 102 | 0.752 | 0.656 | 0.552–0.760 | 515 |
+| PondOrigin | 101 | 1.808 | 1.461 | 1.190–1.668 | 2,048 |
+| PondOrigin | 102 | 0.516 | 0.530 | 0.421–0.638 | 553 |
+| SunlitOrigin | 101 | 0.941 | 0.809 | 0.765–1.070 | 1,073 |
+| SunlitOrigin | 102 | 0.675 | 0.574 | 0.546–0.795 | 688 |
+| SunlitForager | 101 | 1.863 | 1.387 | 1.370–1.798 | 2,721 |
+| SunlitForager | 102 | 1.475 | 1.120 | 1.107–1.573 | 1,521 |
+
+Total times were 6.40, 8.80, 7.29 and 6.42 s. Their median was 6.86 s (18.6% lower).
+Aggregate within a run before taking the median. One run exceeded the control. Across the
+per-world medians the median paired difference was −0.117 s and pond seed 102 regressed
+by 0.014 s. Two-seed median seconds per world moved from 0.572 to 0.520 in vents, 1.162 to
+0.990 in ponds, 0.808 to 0.692 in open water and 1.669 to 1.252 with a forager. Epipelagic
+origins combined took 4.95 → 3.88 s. The generation-ten mean fell from 373 to 277 ms. Peak
+reported managed heap moved from 93.1 to 93.3 MiB at the median and reached 93.6 MiB.
+The spread and the single fresh control limit the precision of the speed comparison.
+
+**Profile.** Median habitat time fell from 5.13 to 3.85 s and mutation search from 2.01 to
+1.64 s. For the [allocation profile](../../evolution_lab.md#clade-allocation-profiling), average
+the four final runs. Of 4.07 s of habitat time, 2.65 s (65.2%) went to testing adaptations
+across a lineage's range, 1.01 s (24.9%) to founder selection and 0.18 s (4.5%) to final
+settlement. Provisional water and opening allocation took the remaining 5.4%.
+
+Each run evaluated 37,967 community budgets and performed 11,835 local allocations, including
+9,396 split trials. In the detailed timers, constructing budgets took 1.67 s and food competition
+1.75 s, including 0.80 s for prey exposure and hunting. Primary allocation took 0.27 s and
+membership 0.11 s. These measurements overlap the preceding phases. The next performance
+question is how much work can be shared across related trials without changing exposure,
+reproductive fitness or donor use.
+
 ## Sunlit establishment
 
 | At 500 Myr, 48 open-water starts | U3 | Smaller founders | Allow partial support |

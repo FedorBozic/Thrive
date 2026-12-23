@@ -46,13 +46,35 @@ The remaining sections describe the earlier experiments and comparison path.
    Retain fractional populations above 1e-12 cells/µL. Dispersal still screens arrivals against
    the destination's opening community. A migrant competes for its share on the next turn.
 
+## Patch resources
+
+[PatchResources](../../../src/auto-evo/simulation/PatchResources.cs) enumerates accessible
+source types directly from the opening patch and the current run's treatment switches. Resident
+budgets, proposed designs, editor replacements and the isolated patch survey use this list.
+The survey evaluates the other patches for water exchange even when reporting only one patch.
+Clade allocation works with no miche tree. A normal turn still builds trees for migration
+and display. Discovery trials and the legacy comparison also retain their own trees.
+
+- Keep glucose, dissolved and particulate organics, iron and sulfur minerals, dissolved donors,
+  radiation, light and thermal energy distinct. Respiratory iron needs oxygen. The molecular
+  iron pool remains available for photoferrotrophy without oxygen. The water solver supplies
+  ammonia, phosphate and donor fluxes for the active community on each pass.
+- Reuse the existing source definitions, uptake and handling equations. The food checks require
+  finite positive scores for survival and the relevant conversion steps. Reproductive fitness
+  sets the weight. Cache design-specific foraging and hunting eligibility within a patch budget.
+  Recalculate attacks against the actual split and keep exposure separate from opening density.
+- Include endosymbiosis during an active host relationship. Add prey last, only when the patch
+  has multiple supported species. Resolve replacement designs for predators and prey, then
+  freeze exposure after other food awards so catches cannot fund further catches.
+- Preserve source numbering and the historical `HoldsNiche` flag for lab comparisons. The latter
+  records opening tree occupants when a tree exists. Use `CladeFlux.Niches` for ecological roles.
+
 ## Mutation search
 
 [CladeMutationSearch](../../../src/auto-evo/simulation/CladeMutationSearch.cs) uses the initial
 local allocation to identify members and opportunities. Only normal Auto-Evo runs request
 mutations. Editor predictions and population surveys use their explicit designs. The legacy
-miche search remains available for comparison and later stages. Its pressure tree still
-supplies resource definitions, migration and discovery trials, and the food chain display.
+miche search remains available for comparison and later stages.
 
 - [Global settings](../../../simulation_parameters/common/evolutionary_strategies.json) limit
   attempts to 16 per clade and 64 per patch. A seeded shuffle distributes the budget across

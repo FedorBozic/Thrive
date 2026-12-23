@@ -649,7 +649,7 @@ python -B tools/compare_evolution_lab.py reports/lab/pilot reports/lab/candidate
 
 The command checks the scenario, seed range, target, checkpoint interval and schema.
 It compares all evolutionary fields, excluding elapsed times, managed heap,
-pruning reuse and ranking computation counts. It sorts independent
+the optional allocation profile, pruning reuse and ranking computation counts. It sorts independent
 migration records by species, source and destination. A changed species ID counts as a
 difference. Exit codes are 0 for agreement, 1 for a difference and 2 for an input error.
 The optional CSV contains both timings, heap sizes in bytes and changed sections per
@@ -1624,6 +1624,29 @@ mutants differing in size or arrangement from their parent that reach the
 patch test and win any leaf. Additional mutations and repeated proposals
 mean the four counts describe different stages of the search. A leaf winner
 must still pass admission and population competition.
+
+### Clade allocation profiling
+
+The lab records `AllocationProfile` for the clade population step. Timings are elapsed
+milliseconds for one world and generation. Summing across workers measures total work.
+Generation zero has no profile. The paired comparator ignores these diagnostics and
+`HabitatMs`, and still checks convergence iterations, water budgets, individual awards,
+trial outcomes and mutation counts.
+
+- `SetupMs` covers enumeration and the initial cell budgets. `PublishMs` covers recording
+  accepted results. Both are outside `HabitatMs`.
+- `OpeningWaterMs`, `OpeningAllocationMs`, `AdaptationMs`, `FounderMs` and `SolveMs` divide
+  habitat time into provisional supply, initial allocation, comparing changes across a
+  lineage's range, local founding and final settlement including any rejected splits.
+  A survey without proposals skips the opening and selection phases.
+- For detail within those phases, `BudgetMs` measures community budget construction,
+  `PrimaryMs` includes resetting the allocation, `FoodMs` covers food competition and
+  `MembershipMs` covers energy attribution and roles. `PreyMs` is part of `FoodMs`.
+  Avoid adding these timers to the phase totals. Search has its own budget evaluations.
+- `Budgets` counts local cell budgets, `Allocations` includes `SplitTrials`, and `Solves`
+  counts world solutions including retries. `DailyFluxCalls` counts requests for a full
+  water budget, including hypothetical first users. Phosphate refinements within a solve
+  are separate from those requests.
 
 ### Food access and mutation profiling
 

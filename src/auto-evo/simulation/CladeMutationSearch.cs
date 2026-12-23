@@ -25,7 +25,7 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
         var cache = new SimulationCache(config.WorldSettings);
         var actions = new CladeMutations(patch, cache, global, random, seed, exhaustive);
         var candidates = new List<Proposal>();
-        var available = AvailableSources(site, cache);
+        var available = AvailableSources(site);
         var residents = site.Cells.OrderBy(c => c.Identity.ID).ToList();
         residents.Shuffle(random);
         double density = residents.Sum(c => c.Opening);
@@ -75,7 +75,7 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
                 if (parent.PlayerSpecies && !structural)
                     continue;
 
-                var trial = new CladeBudget(child, child, patch, cache, rules, site.Leaves);
+                var trial = new CladeBudget(child, child, patch, cache, rules, site.Resources);
                 if (trial.Fitness > 0)
                     candidates.Add(new Proposal(parent, child, trial.Fitness, structural));
             }
@@ -105,12 +105,11 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
         }
     }
 
-    private static HashSet<Source> AvailableSources(CladeCommunity site, SimulationCache cache)
+    private static HashSet<Source> AvailableSources(CladeCommunity site)
     {
         var sources = new HashSet<Source>();
-        foreach (var leaf in site.Leaves)
+        foreach (var (_, supply) in site.Resources.Sources)
         {
-            var supply = ResourceSupply.Read(leaf.Pressure, site.Patch, cache);
             if (supply.Available <= 0)
                 continue;
 

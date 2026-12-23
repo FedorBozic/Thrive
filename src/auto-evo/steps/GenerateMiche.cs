@@ -1,5 +1,7 @@
 ﻿namespace AutoEvo;
 
+using System.Collections.Generic;
+
 /// <summary>
 ///   Dynamically generates the <see cref="Miche"/> tree for each <see cref="Patch"/>
 /// </summary>
@@ -36,6 +38,13 @@ public class GenerateMiche : IRunStep
     {
         var generatedMiche = GenerateMicheTree(globalCache);
         results.AddNewMicheForPatch(patch, PopulateMiche(generatedMiche));
+
+        if (results.Accounting is { } accounting)
+        {
+            var occupants = new HashSet<Species>(ReferenceEqualityComparer.Instance);
+            generatedMiche.GetOccupants(occupants);
+            accounting.OpeningOccupants.Add(patch, occupants);
+        }
 
         return true;
     }

@@ -142,7 +142,7 @@ internal sealed class CladeMutations
                 if (profile != null)
                     ++profile.RepairEvaluations;
 
-                var trial = new CladeBudget(candidate.Species, candidate.Species, patch, cache, rules, site.Leaves);
+                var trial = new CladeBudget(candidate.Species, candidate.Species, patch, cache, rules, site.Resources);
                 if (trial.NetATP <= balance || (trial.NetATP >= 0 && trial.Fitness <= 0))
                     return;
 

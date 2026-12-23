@@ -13,8 +13,9 @@ creature.
 
 Microbe worlds use [clade flux](experimental/systems/auto_evo.md#clade-flux) by default.
 [JSON mutation strategies](experimental/systems/auto_evo.md#mutation-search) generate proposals from
-opening diets and local opportunities. The miche tree still supplies food definitions, migration
-and discovery trials, and the food chain display.
+opening diets and local opportunities. [Patch resources](experimental/systems/auto_evo.md#patch-resources)
+supply both mutation search and population allocation directly. Migration, discovery trials and
+the food chain display still use the miche tree.
 The [ecological niches](experimental/systems/auto_evo.md#ecological-niches) used for clade
 formation measure each diet after competition. A clade can count fully towards several local
 targets while drawing a single share of each resource.

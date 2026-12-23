@@ -15,6 +15,46 @@ public static class PopulationDynamics
     private const double MaximumRecruitmentPerCell = 2;
 
     /// <summary>
+    ///   Calculates the energy cost of an individual of a species. Used to calculate populations from total gained
+    ///   energy per species.
+    /// </summary>
+    /// <returns>Cost of individual population unit of a species</returns>
+    public static float CalculateIndividualCost(Species species, BiomeConditions biomeConditions,
+        SimulationCache cache)
+    {
+        if (species is not MicrobeSpecies and not MulticellularSpecies)
+        {
+            throw new ArgumentException("Unhandled species type passed");
+        }
+
+        var energyBalanceInfo = cache.GetEnergyBalanceForSpecies(species, biomeConditions);
+
+        float cost = energyBalanceInfo.TotalConsumptionStationary + energyBalanceInfo.TotalMovement
+            * species.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;
+
+        // Pay for the mature cell and for synthesis associated with balanced turnover and
+        // leakage. Only supported survivors can release that material (see OrganicMatterFlux).
+        if (species is MicrobeSpecies { IsBacteria: true } cell)
+        {
+            cost *= 1 + 0.15f * (cell.BiomassPerCell - 1);
+            if (cell.Morphology.OrganicShare > 0)
+            {
+                // Limit biomass supported by recycled food even for unusually cheap large cells.
+                cost = Math.Max(cost, (float)ResourceSupply.EnergyPerBiomass * cell.BiomassPerCell);
+                cost += 0.01f * cell.Morphology.OrganicShare * cell.BiomassPerCell;
+
+                // Secreted enzymes must be replaced even if no particle is found.
+                cost += 0.015f * cell.Morphology.HydrolaseShare * cell.BiomassPerCell;
+            }
+        }
+
+        var rates = OrganicMatterFlux.Reference;
+        float mass = species is MicrobeSpecies microbe ? microbe.BiomassPerCell :
+            species.GetPredationTargetSizeFactor();
+        return cost + (float)((rates.Turnover + rates.Leakage) * ResourceSupply.EnergyPerBiomass * mass);
+    }
+
+    /// <summary>
     ///   Reciprocal mean wait for ATP, ammonia and phosphate. An unavailable requirement blocks division.
     /// </summary>
     public static double ReproductiveRate(double division, double surplus, double nitrogen, double uptake,
