@@ -1635,6 +1635,17 @@ applies the combined handling and uptake limits of the actual cohorts.
 units. The difference between accessible and processable can include prey
 that hunters lack the capacity to handle. Mineral figures isolate chunks.
 
+For [clade mutation search](experimental/systems/auto_evo.md#mutation-search), each occupied
+patch reports `Attempts`, completed proposals in `Generated`, the sequence subsets
+`CompositeAttempts` and `CompositeCandidates`, and the viable `Shortlisted` count.
+`RepairAttempts` counts deficit goals and `RepairEvaluations` counts intermediate alternatives.
+`Repairs` counts proposals that restored positive ATP and reproductive fitness before selection.
+These proposals still compete for admission. The historical `Candidates` field counts variants
+sent to miche pruning and stays zero for the JSON search. Compare `SearchMs` summed over
+patches and divided by summed `Residents` to account for changing richness. Compare `Seconds`
+separately for total Auto-Evo time. `HabitatMs` excludes search, even though the clade search
+runs between the initial allocation and the final population calculation.
+
 Each profile records the patch and number of resident species. `peakResidents`
 is the maximum local richness entering mutation search. `preyConsidered` and
 `preyDeferred` count non-self prey branches reached and explored or skipped,

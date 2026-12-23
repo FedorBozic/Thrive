@@ -266,6 +266,14 @@ internal sealed class PopulationAccounting
         public int Patch => patch;
         public int Residents => residents;
         public long Candidates { get; set; }
+        public int Attempts { get; set; }
+        public int Generated { get; set; }
+        public int RepairAttempts { get; set; }
+        public int RepairEvaluations { get; set; }
+        public int Repairs { get; set; }
+        public int CompositeAttempts { get; set; }
+        public int CompositeCandidates { get; set; }
+        public int Shortlisted { get; set; }
         public long Sorted { get; set; }
         public int SkippedSelf { get; set; }
         public int PreyConsidered { get; set; }

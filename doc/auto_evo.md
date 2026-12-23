@@ -12,7 +12,9 @@ creature.
 ## Clade populations
 
 Microbe worlds use [clade flux](experimental/systems/auto_evo.md#clade-flux) by default.
-The miche tree still provides mutation proposals, food definitions and the food chain display.
+[JSON mutation strategies](experimental/systems/auto_evo.md#mutation-search) generate proposals from
+opening diets and local opportunities. The miche tree still supplies food definitions, migration
+and discovery trials, and the food chain display.
 The [ecological niches](experimental/systems/auto_evo.md#ecological-niches) used for clade
 formation measure each diet after competition. A clade can count fully towards several local
 targets while drawing a single share of each resource.
@@ -161,7 +163,9 @@ intact. The next competition measures the cost of the equipment.
 ##### Horizontal gene transfer
 
 [Patch residents](../src/microbe_stage/Patch.cs) with positive density supply one entry per
-system at the start of a mutation search. This includes the player. For each wild recipient,
+system at the start of a mutation search. This includes the player. Clade search can sample
+a donor through `HorizontalTransfer` or target a specific missing system with `AcquireSystem`.
+Only the system and its visual origin transfer. For each wild recipient in a miche run,
 [ModifyExistingSpecies](../src/auto-evo/steps/ModifyExistingSpecies.cs) proposes each missing,
 compatible system within its MP budget once, including specialised phototrophic systems.
 These proposals compete for the same shortlist and niches as other mutations. A proposal
@@ -173,7 +177,8 @@ Independent discovery of rhodopsin and thylakoids requires at least 1% sunlight 
 Iron and sulfur phototrophy also need their respective dissolved donors. See
 [thylakoid access](organelle_review.md#thylakoid-access) for the evidence and limits of the light rule.
 
-With organelle unlocks disabled, the dedicated pump and iron proposals and the separate
+With unlocks disabled, clade search can acquire compatible proteins directly where their patch
+requirements are met. In the miche comparison, the dedicated pump and iron proposals and the separate
 chromatophore search can still introduce a first copy. Unspent MP can fund organic transport,
 hydrolases and local tolerance changes. A fixation trial can redirect up to five points each
 from organic transport and hydrolases, keeping basal import if present. The largest eligible

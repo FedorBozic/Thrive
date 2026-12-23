@@ -19,6 +19,7 @@ seed, completion time and generation count before using a directory as a baselin
 | Clade flux | Can shared molecular budgets and fitness-based splits support mixed communities? | [Eight-world pilot](established_findings.md#clade-flux-pilot) and four matched controls. Balance remains provisional. |
 | Protein mutations | Do wild clades evolve more efficient proteins and persist on new resources? | [Eight matched reruns](established_findings.md#protein-mutation-comparison). Yield upgrades spread alongside organic uptake. |
 | Ecological niches | What happens when a local role requires 30% of a clade's energy? | [Eight matched reruns](established_findings.md#ecological-niche-comparison) with full membership in each qualifying role. |
+| Mutation strategies | Can bounded JSON strategies replace miche mutation search? | [Matched runs and timing](established_findings.md#mutation-strategy-comparison) including the failed epipelagic starts and ATP repair. |
 
 ## Rules for comparisons
 

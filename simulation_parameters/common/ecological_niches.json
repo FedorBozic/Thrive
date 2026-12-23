@@ -12,7 +12,52 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "AcquireSystem",
+        "System": "acetogenesis",
+        "Weight": 2
+      },
+      {
+        "Type": "IncreaseExpression",
+        "System": "acetogenesis"
+      },
+      {
+        "Type": "ImproveEfficiency",
+        "System": "acetogenesis"
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "acetogenesis"
+          },
+          {
+            "Type": "AdjustTolerance",
+            "Optional": true
+          },
+          {
+            "Type": "ReduceActivity",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseExpression",
+            "System": "acetogenesis"
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      }
+    ]
   },
   "sulfurChemotroph": {
     "Minimum": 2,
@@ -27,7 +72,52 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "AcquireSystem",
+        "System": "chemoSynthesizingProteins",
+        "Weight": 2
+      },
+      {
+        "Type": "IncreaseExpression",
+        "System": "chemoSynthesizingProteins"
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "chemoSynthesizingProteins"
+          },
+          {
+            "Type": "AdjustTolerance",
+            "Optional": true
+          },
+          {
+            "Type": "ReduceActivity",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseExpression",
+            "System": "chemoSynthesizingProteins"
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "AcquireSystem",
+        "System": "chemoplast"
+      }
+    ]
   },
   "ironChemotroph": {
     "Minimum": 2,
@@ -42,7 +132,56 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "AcquireSystem",
+        "System": "rusticyanin",
+        "Weight": 2
+      },
+      {
+        "Type": "IncreaseExpression",
+        "System": "rusticyanin"
+      },
+      {
+        "Type": "ImproveEfficiency",
+        "System": "rusticyanin"
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "rusticyanin"
+          },
+          {
+            "Type": "AdjustTolerance",
+            "Optional": true
+          },
+          {
+            "Type": "ReduceActivity",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseExpression",
+            "System": "rusticyanin"
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "AcquireSystem",
+        "System": "ferroplast"
+      }
+    ]
   },
   "oxygenicPhototroph": {
     "Minimum": 2,
@@ -57,7 +196,56 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "AcquireSystem",
+        "System": "chromatophore",
+        "Weight": 2
+      },
+      {
+        "Type": "IncreaseExpression",
+        "System": "chromatophore"
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "chromatophore"
+          },
+          {
+            "Type": "AdjustTolerance",
+            "Optional": true
+          },
+          {
+            "Type": "ReduceActivity",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseExpression",
+            "System": "chromatophore"
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "AcquireSystem",
+        "System": "chloroplast"
+      },
+      {
+        "Type": "AcquireSystem",
+        "System": "rhodopsin"
+      }
+    ]
   },
   "photoferrotroph": {
     "Minimum": 2,
@@ -72,7 +260,48 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "AcquireSystem",
+        "System": "photoferrotrophy",
+        "Weight": 2
+      },
+      {
+        "Type": "IncreaseExpression",
+        "System": "photoferrotrophy"
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "photoferrotrophy"
+          },
+          {
+            "Type": "AdjustTolerance",
+            "Optional": true
+          },
+          {
+            "Type": "ReduceActivity",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseExpression",
+            "System": "photoferrotrophy"
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      }
+    ]
   },
   "sulfidePhototroph": {
     "Minimum": 2,
@@ -87,7 +316,48 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "AcquireSystem",
+        "System": "sulfidePhototrophy",
+        "Weight": 2
+      },
+      {
+        "Type": "IncreaseExpression",
+        "System": "sulfidePhototrophy"
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "sulfidePhototrophy"
+          },
+          {
+            "Type": "AdjustTolerance",
+            "Optional": true
+          },
+          {
+            "Type": "ReduceActivity",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseExpression",
+            "System": "sulfidePhototrophy"
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      }
+    ]
   },
   "thermotroph": {
     "Minimum": 1,
@@ -102,7 +372,56 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "AcquireSystem",
+        "System": "thermosynthase",
+        "Weight": 2
+      },
+      {
+        "Type": "IncreaseExpression",
+        "System": "thermosynthase"
+      },
+      {
+        "Type": "ImproveEfficiency",
+        "System": "thermosynthase"
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "thermosynthase"
+          },
+          {
+            "Type": "AdjustTolerance",
+            "Optional": true
+          },
+          {
+            "Type": "ReduceActivity",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseExpression",
+            "System": "thermosynthase"
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "AcquireSystem",
+        "System": "thermoplast"
+      }
+    ]
   },
   "radiotroph": {
     "Minimum": 1,
@@ -117,7 +436,52 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "AcquireSystem",
+        "System": "melanosome",
+        "Weight": 2
+      },
+      {
+        "Type": "IncreaseExpression",
+        "System": "melanosome"
+      },
+      {
+        "Type": "ImproveEfficiency",
+        "System": "melanosome"
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "melanosome"
+          },
+          {
+            "Type": "AdjustTolerance",
+            "Optional": true
+          },
+          {
+            "Type": "ReduceActivity",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseExpression",
+            "System": "melanosome"
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      }
+    ]
   },
   "dissolvedOrganicConsumer": {
     "Minimum": 2,
@@ -132,7 +496,64 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "IncreaseOrganicTransport",
+        "Weight": 3
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseOrganicTransport"
+          },
+          {
+            "Type": "ReduceActivity",
+            "Optional": true
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseOrganicTransport"
+          },
+          {
+            "Type": "ChangeMorphology"
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "rhodopsin"
+          },
+          {
+            "Type": "IncreaseOrganicTransport"
+          }
+        ]
+      },
+      {
+        "Type": "AcquireSystem",
+        "System": "metabolosome"
+      },
+      {
+        "Type": "AcquireSystem",
+        "System": "hydrogenase"
+      },
+      {
+        "Type": "ImproveEfficiency",
+        "System": "hydrogenase"
+      }
+    ]
   },
   "particulateOrganicConsumer": {
     "Minimum": 1,
@@ -147,7 +568,40 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "IncreaseHydrolases",
+        "Weight": 2
+      },
+      {
+        "Type": "Sequence",
+        "Weight": 3,
+        "Steps": [
+          {
+            "Type": "IncreaseOrganicTransport"
+          },
+          {
+            "Type": "IncreaseHydrolases"
+          },
+          {
+            "Type": "RepairATPDeficit",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "IncreaseHydrolases"
+          },
+          {
+            "Type": "ReduceActivity"
+          }
+        ]
+      }
+    ]
   },
   "predator": {
     "Minimum": 1,
@@ -162,6 +616,50 @@
           "Minimum": 0.30
         }
       ]
-    }
+    },
+    "Strategies": [
+      {
+        "Type": "GrowForPrey"
+      },
+      {
+        "Type": "IncreaseAggression"
+      },
+      {
+        "Type": "AcquireSystem",
+        "System": "flagellum"
+      },
+      {
+        "Type": "ImproveMovement"
+      },
+      {
+        "Type": "Sequence",
+        "Weight": 3,
+        "Steps": [
+          {
+            "Type": "GrowForPrey",
+            "Optional": true
+          },
+          {
+            "Type": "IncreaseAggression"
+          },
+          {
+            "Type": "ImproveMovement",
+            "Optional": true
+          }
+        ]
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "ChangeMorphology"
+          },
+          {
+            "Type": "AcquireSystem",
+            "System": "flagellum"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -155,7 +155,6 @@ public class ModifyExistingSpecies : IRunStep
     internal bool ExhaustivePreySearch { get; init; }
     internal bool DisableThermosynthesis { get; init; }
     internal bool ReconsiderFounders { get; init; } = true;
-    internal bool UseCladeFlux { get; init; }
 
     public static int GetNextAutoEvoAttemptCacheNumber()
     {
@@ -280,17 +279,6 @@ public class ModifyExistingSpecies : IRunStep
 
             case Step.MutationTest:
             {
-                if (UseCladeFlux)
-                {
-                    // Keep the seed-controlled shortlist. No candidate needs to displace a resident
-                    // in the display tree to receive a reproductive fitness comparison.
-                    foreach (var mutation in mutationsToTry)
-                        mutation.MutatedSpecies.UpdateInitialCompounds();
-
-                    step = Step.FinalApply;
-                    break;
-                }
-
                 if (mutationsToTry.Count > 0)
                 {
                     // As new mutations may later be rejected, we need to store the previous occupants to restore.
@@ -405,22 +393,21 @@ public class ModifyExistingSpecies : IRunStep
 
                     // In the miche comparison, check which mutations still hold a niche after all
                     // insertions. A rare variant can already have shown support against residents.
-                    // Clade flux evaluates the whole shortlist after all patch workers finish.
                     // TODO: make sure that the handledMutations contains check here properly detects duplicate
                     // mutations (microbe species equality comparison may not be fully setup for this use case)
                     bool rare = ReferenceEquals(mutation.MutatedSpecies, minority);
-                    if ((!UseCladeFlux && !rare && !newOccupantsWorkMemory.Contains(mutation.MutatedSpecies)) ||
+                    if ((!rare && !newOccupantsWorkMemory.Contains(mutation.MutatedSpecies)) ||
                         !handledMutations.Add(mutation.MutatedSpecies))
                     {
                         continue;
                     }
 
-                    var newPopulation = UseCladeFlux ? 0 : rare ? minoritySupport :
+                    var newPopulation = rare ? minoritySupport :
                         MichePopulation.CalculatePopulationInPatch(mutation.MutatedSpecies, miche!, patch, cache);
 
                     // Only the miche comparison screens a provisional split against this estimate.
                     double localDensity = patch.GetSpeciesDensity(mutation.ParentSpecies);
-                    bool viable = UseCladeFlux || rare || (localDensity > 0 &&
+                    bool viable = rare || (localDensity > 0 &&
                         newPopulation > localDensity / (4 * winners[mutation.ParentSpecies]));
 
                     if (ReferenceEquals(mutation.MutatedSpecies, phototroph.Candidate.MutatedSpecies))
@@ -460,11 +447,7 @@ public class ModifyExistingSpecies : IRunStep
                         }
 
                         // Only apply a new name to results that are actually kept
-                        if (!UseCladeFlux)
-                        {
-                            MutationLogicFunctions.NameNewSpecies(random, mutation.MutatedSpecies,
-                                mutation.ParentSpecies);
-                        }
+                        MutationLogicFunctions.NameNewSpecies(random, mutation.MutatedSpecies, mutation.ParentSpecies);
 
                         results.AddPossibleMutation(mutation.MutatedSpecies,
                             new KeyValuePair<Patch, double>(patch, newPopulation), mutation.AddType,
@@ -484,7 +467,7 @@ public class ModifyExistingSpecies : IRunStep
                     selectedPhotosystem.Target = DiagnoseTrial(system, true);
 
                 RestoreRejectedOccupants(results);
-                if (!UseCladeFlux && ReconsiderFounders && minority == null && reserved > 0)
+                if (ReconsiderFounders && minority == null && reserved > 0)
                     DeferBlockedFounders(results);
 
                 if (ReferenceEquals(phototroph.Candidate.MutatedSpecies, minority) && minority != null)

@@ -48,20 +48,28 @@ internal static class CladePopulation
             }
         }
 
-        var proposals = results.GetPossibleSpeciesList().OrderBy(p => p.InitialPopulationInPatches.Key.ID).ToArray();
-        results.GetPossibleSpeciesList().Clear();
-        long start = Stopwatch.GetTimestamp();
+        var timer = Stopwatch.StartNew();
         var water = new HabitatWater(world, patches, true);
         var ordered = patches.Select(p => communities[p]).ToArray();
-        if (proposals.Length > 0)
+        if (config.MutationSearch != null || results.GetPossibleSpeciesList().Count > 0)
         {
             SupplyWater(water, patches, ordered, true);
             foreach (var site in ordered)
             {
-                if (site.Cells.Count > 0)
-                    site.Allocate();
+                if (site.Cells.Count == 0)
+                    continue;
+
+                site.Allocate();
+
+                // Keep the habitat and mutation timers disjoint for the laboratory.
+                timer.Stop();
+                config.MutationSearch?.Generate(site, rules, config);
+                timer.Start();
             }
 
+            var proposals = results.GetPossibleSpeciesList().OrderBy(p => p.InitialPopulationInPatches.Key.ID)
+                .ToArray();
+            results.GetPossibleSpeciesList().Clear();
             var replacements = SelectAdaptations(communities, results, proposals, rules);
             cache.SetSpeciesReplacements(replacements);
             foreach (var (patch, community) in communities)
@@ -85,7 +93,7 @@ internal static class CladePopulation
         }
         while (rejected);
 
-        results.ResourceUse.RecordFluxSolve(pass, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        results.ResourceUse.RecordFluxSolve(pass, timer.Elapsed.TotalMilliseconds);
         foreach (var (patch, community) in communities)
         {
             if (community.Cells.Count == 0 || (config.PatchesToRun.Count > 0 && !config.PatchesToRun.Contains(patch)))

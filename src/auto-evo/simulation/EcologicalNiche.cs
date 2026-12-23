@@ -34,6 +34,7 @@ internal sealed class EcologicalNiche
     public int PerDecade { get; init; }
     public double Priority { get; init; } = 1;
     public Conditions Criteria { get; init; } = new();
+    public MutationPlan[] Strategies { get; init; } = [];
 
     public static Source Classify(ResourceSupply supply, Compound donor)
     {
@@ -70,9 +71,11 @@ internal sealed class EcologicalNiche
     public void Check(string name)
     {
         if (string.IsNullOrWhiteSpace(name) || Minimum < 0 || PerDecade < 0 ||
-            !(Priority > 0 && double.IsFinite(Priority)) || Criteria == null || !Criteria.Valid())
+            !(Priority > 0 && double.IsFinite(Priority)) || Criteria == null || !Criteria.Valid() ||
+            !MutationPlan.Valid(Strategies))
         {
-            throw new InvalidRegistryDataException(name, nameof(EcologicalNiche), "Invalid niche target or criteria");
+            throw new InvalidRegistryDataException(name, nameof(EcologicalNiche),
+                "Invalid niche settings or strategies");
         }
     }
 

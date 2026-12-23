@@ -1,0 +1,123 @@
+﻿{
+  "ATPRepairRounds": 3,
+  "ATPRepairs": [
+    {
+      "Type": "RepairATPDeficit"
+    },
+    {
+      "Type": "IncreaseExpression"
+    },
+    {
+      "Type": "ImproveEfficiency"
+    },
+    {
+      "Type": "DecreaseExpression"
+    },
+    {
+      "Type": "ReduceActivity"
+    },
+    {
+      "Type": "RemoveSystem"
+    },
+    {
+      "Type": "IncreaseOrganicTransport"
+    },
+    {
+      "Type": "IncreaseHydrolases"
+    }
+  ],
+  "AttemptsPerClade": 16,
+  "MaxAttemptsPerPatch": 64,
+  "ShortlistSize": 20,
+  "UniversalWeight": 30,
+  "SpecialisationWeight": 30,
+  "ExpansionWeight": 30,
+  "ExplorationWeight": 10,
+  "VacancyBoost": 2,
+  "Universal": [
+    {
+      "Type": "RepairATPDeficit",
+      "Weight": 3
+    },
+    {
+      "Type": "AdjustTolerance",
+      "Weight": 2
+    },
+    {
+      "Type": "ImproveEfficiency",
+      "Weight": 2
+    },
+    {
+      "Type": "IncreaseExpression"
+    },
+    {
+      "Type": "DecreaseExpression"
+    },
+    {
+      "Type": "ReduceActivity"
+    },
+    {
+      "Type": "ChangeMorphology"
+    },
+    {
+      "Type": "HorizontalTransfer"
+    },
+    {
+      "Type": "AcquireSystem",
+      "System": "nitrogenase"
+    },
+    {
+      "Type": "Sequence",
+      "Steps": [
+        {
+          "Type": "ReduceActivity"
+        },
+        {
+          "Type": "RepairATPDeficit"
+        }
+      ]
+    }
+  ],
+  "Exploration": [
+    {
+      "Type": "AcquireSystem"
+    },
+    {
+      "Type": "RemoveSystem"
+    },
+    {
+      "Type": "ChangeMorphology"
+    },
+    {
+      "Type": "ChangeColonySize"
+    },
+    {
+      "Type": "IncreaseAggression"
+    },
+    {
+      "Type": "Sequence",
+      "Steps": [
+        {
+          "Type": "ChangeMorphology"
+        },
+        {
+          "Type": "AcquireSystem"
+        }
+      ]
+    },
+    {
+      "Type": "Sequence",
+      "Steps": [
+        {
+          "Type": "HorizontalTransfer"
+        },
+        {
+          "Type": "ChangeMorphology"
+        }
+      ]
+    },
+    {
+      "Type": "ChangeMembrane"
+    }
+  ]
+}

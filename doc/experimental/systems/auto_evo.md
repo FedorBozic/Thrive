@@ -13,7 +13,8 @@ use the same [population step](../../../src/auto-evo/simulation/CladePopulation.
 Set `CladeFlux.Enabled` to false before startup for a miche comparison. No save setting changes.
 The remaining sections describe the earlier experiments and comparison path.
 
-1. Keep the seeded mutation shortlist. Evaluate each [design](../../../src/auto-evo/simulation/CladeBudget.cs)
+1. Generate a [seeded shortlist](#mutation-search) using the opening community.
+   Evaluate each [design](../../../src/auto-evo/simulation/CladeBudget.cs)
    at the local average process speeds. Subtract stationary consumption and activity-weighted movement.
    Imported organic food and prey can supply the existing catabolic machinery. Cells need a positive
    ATP surplus and at least 0.5 environmental tolerance by default.
@@ -44,6 +45,39 @@ The remaining sections describe the earlier experiments and comparison path.
 6. Commit the resulting density minus catches directly before player difficulty and migration.
    Retain fractional populations above 1e-12 cells/µL. Dispersal still screens arrivals against
    the destination's opening community. A migrant competes for its share on the next turn.
+
+## Mutation search
+
+[CladeMutationSearch](../../../src/auto-evo/simulation/CladeMutationSearch.cs) uses the initial
+local allocation to identify members and opportunities. Only normal Auto-Evo runs request
+mutations. Editor predictions and population surveys use their explicit designs. The legacy
+miche search remains available for comparison and later stages. Its pressure tree still
+supplies resource definitions, migration and discovery trials, and the food chain display.
+
+- [Global settings](../../../simulation_parameters/common/evolutionary_strategies.json) limit
+  attempts to 16 per clade and 64 per patch. A seeded shuffle distributes the budget across
+  residents. Initial category weights are 30 each for universal improvements, specialisation
+  and expansion, and 10 for exploration. Draw without replacement within a category. Empty
+  categories drop out and unavailable mutations still cost an attempt.
+- [Niche strategies](../../../simulation_parameters/common/ecological_niches.json) are local
+  alternatives for members and potential entrants. An entrant needs an available source for
+  each energy criterion. Membership is measured later. Within the expansion category multiply
+  niche priority by `1 + VacancyBoost × vacant fraction`. Normalise plan weights within each
+  role so adding alternatives leaves its initial share unchanged.
+- An individual [operation](../../../src/auto-evo/mutation_strategy/CladeMutations.cs) can target
+  a system by internal name. A `Sequence` executes its ordered `Steps` on successive descendants,
+  charging each against the remaining MP. A failed required step discards the proposal.
+  Optional steps can be skipped. System acquisition respects discovery, local gene donors,
+  environmental prerequisites for independent acquisition, LAWK, layout and editor costs.
+- With `ATPRepairRounds` positive, a resident with negative net ATP spends its first attempt on
+  an energy goal. Each round tries the alternatives in `ATPRepairs`, including all relevant
+  protein sliders for untargeted expression and efficiency actions. Keep the largest net ATP
+  improvement under the clade model, carry forward unspent MP and stop at a viable surplus,
+  no improvement or the configured round limit. A repair has no special admission privilege.
+- Compare locally viable candidates by reproductive fitness in two groups per parent, with
+  and without structural change. Take the first choice in each group before second choices,
+  up to 20 candidates per patch. Only structural changes can found from the player. All proposals
+  still face the usual in-place improvement or split checks.
 
 ## Ecological niches
 

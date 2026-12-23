@@ -4,6 +4,7 @@ using System.Linq;
 using AutoEvo;
 using GdUnit4;
 using static GdUnit4.Assertions;
+using Operation = AutoEvo.MutationPlan.Operation;
 using Source = AutoEvo.EcologicalNiche.Source;
 
 /// <summary>
@@ -260,6 +261,185 @@ public class CladeFluxTests
         MarineChemistry.SetStock(patch, Compound.Phosphates, 0);
         var results = Predict(world);
         AssertThat(results.GetPopulationInPatch(world.PlayerSpecies, patch)).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void SingleProteinAndCompoundMutationsShareTheEditorBudget()
+    {
+        var world = Vent();
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var rules = CladeRules.For(world)!;
+        var actions = Actions(world);
+        var increase = rules.Niches["acetogen"].Strategies.Single(p => p.Type == Operation.IncreaseExpression);
+        var improve = rules.Niches["acetogen"].Strategies.Single(p => p.Type == Operation.ImproveEfficiency);
+        var plan = new MutationPlan { Type = Operation.Sequence, Steps = [increase, improve] };
+        var system = parent.Organelles.Single(o => o.Definition.InternalName == "acetogenesis");
+        double first = system.Definition.Sliders["expression"].IncreaseCost;
+        double second = system.Definition.Sliders["energyEfficiency"].IncreaseCost;
+        AssertThat(actions.TryPlan(parent, increase, first)!.Value.MP).IsEqual(0.0);
+        AssertThat(actions.TryPlan(parent, plan, first + second - 0.01).HasValue).IsFalse();
+        var result = actions.TryPlan(parent, plan, first + second)!.Value;
+        AssertThat(result.MP).IsEqual(0.0);
+        var child = (MicrobeSpecies)result.Species;
+        var changed = child.Organelles.Single(o => o.Definition == system.Definition);
+        AssertThat(changed.Upgrades!.SliderLevels!.Count).IsEqual(2);
+        AssertThat(CladeRules.Divergence(parent, child)).IsEqual(0);
+        AssertThat(system.Upgrades).IsNull();
+    }
+
+    [TestCase]
+    public void ForagingRequiresTransportButMaySkipAnUnavailableOptionalStep()
+    {
+        var world = Vent();
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var actions = Actions(world);
+        var digest = new MutationPlan { Type = Operation.IncreaseHydrolases };
+        AssertThat(actions.TryPlan(parent, digest, 100).HasValue).IsFalse();
+        var plan = new MutationPlan
+        {
+            Type = Operation.Sequence,
+            Steps =
+            [
+                new() { Type = Operation.IncreaseOrganicTransport },
+                digest,
+                new() { Type = Operation.AcquireSystem, System = "acetogenesis", Optional = true },
+            ],
+        };
+        var child = (MicrobeSpecies)actions.TryPlan(parent, plan, 100)!.Value.Species;
+        AssertThat(child.Morphology.OrganicShare).IsEqual(5);
+        AssertThat(child.Morphology.HydrolaseShare).IsEqual(5);
+        AssertThat(child.PlayerSpecies).IsFalse();
+        AssertThat(parent.Morphology.OrganicShare).IsEqual(0);
+        AssertThat(parent.Morphology.HydrolaseShare).IsEqual(0);
+    }
+
+    [TestCase]
+    public void AcquisitionRequiresDiscoveryOrAnOpeningDonor()
+    {
+        var world = Vent();
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var wild = world.NewMicrobeSpecies("Test", "recipient");
+        wild.ApplyMutation(player);
+        wild.OnEdited();
+        world.Map.CurrentPatch!.AddSpecies(wild, 2);
+        var plan = new MutationPlan { Type = Operation.AcquireSystem, System = "hydrogenase" };
+        var before = Actions(world);
+        AssertThat(before.TryPlan(wild, plan, 100).HasValue).IsFalse();
+        var protein = SimulationParameters.Instance.GetOrganelleType("hydrogenase");
+        var addition = new OrganelleTemplate(protein, default, 0) { VisualOrigin = 101 };
+        AssertThat(BacterialSystemLayout.FindSpace(player.Organelles, addition)).IsTrue();
+        player.Organelles.Add(addition);
+        player.OnEdited();
+        AssertThat(before.TryPlan(wild, plan, 100).HasValue).IsFalse();
+        var after = Actions(world);
+        AssertThat(after.TryPlan(wild, plan, protein.MPCost - 1).HasValue).IsFalse();
+        var recipient = (MicrobeSpecies)after.TryPlan(wild, plan, protein.MPCost)!.Value.Species;
+        AssertThat(recipient.Organelles.Last().VisualOrigin).IsEqual(addition.VisualOrigin);
+        AssertThat(recipient.Organelles.Last().Upgrades).IsNull();
+    }
+
+    [TestCase]
+    public void InvalidStrategiesAreRejectedBeforeSearch()
+    {
+        AssertThat(MutationPlan.Valid([new() { Type = Operation.Sequence }])).IsFalse();
+        AssertThat(MutationPlan.Valid([new() { Type = Operation.IncreaseExpression, Weight = -1 }])).IsFalse();
+        AssertThat(MutationPlan.Valid([new() { Type = Operation.AcquireSystem, System = "unknown" }])).IsFalse();
+        AssertThat(MutationPlan.Valid([new() { Type = Operation.AdjustTolerance, Optional = true }])).IsFalse();
+    }
+
+    [TestCase]
+    public void CladeSearchIsBoundedAndNeverRunsInAPrediction()
+    {
+        var world = Vent();
+        var settings = CladeRules.For(world)!.Strategies;
+        AssertThat(Predict(world).Accounting!.MutationProfiles).IsEmpty();
+        var run = EvolutionLab.Advance(world, 17, dynamics: "clade");
+        var profile = run.Results!.Accounting!.MutationProfiles.Single();
+        AssertThat(profile.Attempts).IsBetween(1, Math.Min(settings.MaxAttemptsPerPatch, settings.AttemptsPerClade));
+        AssertThat(profile.CompositeAttempts).IsGreater(0);
+        AssertThat(profile.Generated).IsGreater(0);
+
+        // A player-only patch may generate only in-place improvements, all ineligible.
+        AssertThat(profile.Shortlisted).IsBetween(0, Math.Min(profile.Generated, settings.ShortlistSize));
+        AssertThat(profile.StrengthEvaluations).IsEqual(0L);
+    }
+
+    [TestCase]
+    public void ExpansionCanTargetAnUnoccupiedRoleOnlyWhenItsResourceIsPresent()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var original = CladeRules.For(world)!;
+        var rules = new CladeRules
+        {
+            SecondsPerDay = original.SecondsPerDay,
+            ReproductionATPPerUnit = original.ReproductionATPPerUnit,
+            MinimumTolerance = original.MinimumTolerance,
+            Strategies = new EvolutionaryStrategies
+            {
+                ExpansionWeight = 1,
+                AttemptsPerClade = 4,
+                MaxAttemptsPerPatch = 4,
+                ShortlistSize = 1,
+            },
+        };
+        rules.Niches.Add("scavenger", new EcologicalNiche
+        {
+            Minimum = 1,
+            Criteria = original.Niches["dissolvedOrganicConsumer"].Criteria,
+            Strategies = [new() { Type = Operation.IncreaseOrganicTransport }],
+        });
+        var proposal = Search().GetPossibleSpeciesList().Single();
+        AssertThat(proposal.ParentSpecies).IsSame(world.PlayerSpecies);
+        AssertThat(((MicrobeSpecies)proposal.Species).Morphology.OrganicShare).IsEqual(5);
+        patch.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(0, 0);
+        AssertThat(Search().GetPossibleSpeciesList()).IsEmpty();
+
+        RunResults Search()
+        {
+            var site = Community(world);
+            site.Add(world.PlayerSpecies, world.PlayerSpecies, 25);
+            site.Allocate();
+            var settings = world.WorldSettings;
+            var config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings);
+            new CladeMutationSearch(world.AutoEvoGlobalCache, false).Generate(site, rules, config);
+            return config.Results;
+        }
+    }
+
+    [TestCase]
+    public void DeficitGoalMeasuresRealEnergyWithoutEditingTheStarter()
+    {
+        var settings = new WorldGenerationSettings
+        {
+            Seed = 101,
+            PreferSunlitWater = true,
+            Origin = WorldGenerationSettings.LifeOrigin.Panspermia,
+        };
+        var world = GameProperties.StartNewMicrobeGame(settings).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        patch.Biome.ModifyLongTermCondition(Compound.Glucose, default);
+        var community = Community(world);
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        community.Add(parent, parent, 25);
+        var resident = community.Cells.Single();
+        AssertThat(resident.NetATP).IsLess(0.0);
+        var profile = new PopulationAccounting.MutationProfile(patch.ID, 1);
+        var result = Actions(world).RestoreEnergy(resident, community, CladeRules.For(world)!, 100, profile);
+        AssertThat(result.HasValue).IsTrue();
+        var trial = community.Evaluate(parent, result!.Value.Species);
+        AssertThat(trial.Fitness).IsGreater(0.0);
+        AssertThat(trial.NetATP).IsGreater(0.0);
+        AssertThat(profile.RepairEvaluations).IsGreater(1);
+        AssertThat(profile.Repairs).IsEqual(1);
+        AssertThat(parent.Morphology.OrganicShare).IsEqual(0);
+        AssertThat(resident.Opening).IsEqual(25.0);
+    }
+
+    private static CladeMutations Actions(GameWorld world)
+    {
+        return new CladeMutations(world.Map.CurrentPatch!, new SimulationCache(world.WorldSettings),
+            world.AutoEvoGlobalCache, new Random(17), 17, true);
     }
 
     private static GameWorld Vent()

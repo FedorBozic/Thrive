@@ -163,6 +163,84 @@ run before the JSON encoding fix after excluding time and memory measurements. T
 run averaged 2.34 seconds per generation with a peak reported managed heap of 130.2 MiB,
 compared with 2.09 s and 125.8 MiB for the first run and 1.96 s and 118.2 MiB for the control.
 
+## Mutation strategy comparison
+
+On `codex/clade-flux` after `7ca048817`, compare the [niche runs](#ecological-niche-comparison)
+with [JSON mutation search](../systems/auto_evo.md#mutation-search). Local reports under
+`reports/lab/clade-flux/` include `niche-verified` (control), `strategy` (first pass, build
+`0953566af45b`) and `goals` (final, `7b5d32315157`, with `comparison.html` and `matched.csv`).
+All eight starting snapshots and all generation seeds matched the control. Use two workers,
+clade flux, combined treatment, normal hydrogen, phototrophy and 10 × 50 Myr. Both epipelagic
+scenarios disable Heat. `SunlitForager` starts with 25 foragers and 75 player cells/µL.
+
+**First pass.** Weighted single actions and sequences alone lost both seed 102 epipelagic
+worlds. The seeded world went extinct at generation three with no eligible proposal among
+21 generated designs. In the unseeded world the resident had negative net ATP in both
+patches at generation four. None of 13 generated designs made the shortlist. All runs
+completed, but the eight-world total of 8.46 s includes two empty worlds.
+
+**Final pass.** Give residents with negative ATP a first attempt to restore a surplus with
+up to three rounds of budgeted changes. All eight worlds retained wild populations. The
+table uses the same generation-ten wild census and oxygenic membership measures as above.
+Seconds sum Auto-Evo time over ten generations per world. Each pair shows control → final.
+
+| Scenario | Seed | Wild clades | World mean cells/µL | Starting patch cells/µL | Oxygenic clades | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 101 | 13 → 12 | 18.65 → 13.66 | 567.15 → 414.57 | 0 → 0 | 9.30 → 0.55 |
+| Default | 102 | 28 → 24 | 3.43 → 7.02 | 60.74 → 41.80 | 1 → 5 | 13.30 → 1.03 |
+| PondOrigin | 101 | 43 → 35 | 127.18 → 158.06 | 429.97 → 428.40 | 6 → 19 | 25.95 → 2.26 |
+| PondOrigin | 102 | 42 → 14 | 51.82 → 45.64 | 546.49 → 757.08 | 5 → 5 | 19.66 → 0.75 |
+| SunlitOrigin | 101 | 53 → 20 | 29.50 → 178.31 | 0.00353 → 0.06941 | 8 → 17 | 32.52 → 1.29 |
+| SunlitOrigin | 102 | 58 → 22 | 12.11 → 7.01 | 0.06983 → 0.39738 | 2 → 4 | 28.84 → 0.94 |
+| SunlitForager | 101 | 68 → 47 | 65.65 → 129.67 | 0.00092 → 0.00140 | 7 → 11 | 31.71 → 2.49 |
+| SunlitForager | 102 | 59 → 38 | 107.48 → 9.59 | 1.45696 → 5.24195 | 5 → 2 | 26.27 → 2.06 |
+
+**Epipelagic transition.** Player extinction timing stayed the same in every pair. The four
+epipelagic player starters died at generation two. Neither unseeded start produced a first
+generation daughter. At generation two the daughters retained 0.759 and 0.739 cells/µL and
+earned 94.81% and 96.72% of energy from dissolved organics, the rest from hydrogen.
+Both seeded foragers qualified for dissolved and particulate organics at generation two.
+
+At generation four in unseeded 102, the original daughter failed its energy budget. Its
+descendant survived at 0.082 cells/µL with a surplus of 1.20 ATP/s and earned 56.86% from
+dissolved organics and 43.14% from acetogenesis. In seeded 102 a daughter persisted after
+the forager died in the starting patch at generation three. Changing the search also changes
+the subsequent draws. Two seeds cannot establish a general rescue rate.
+
+The first oxygenic allocation meeting the threshold moved from generation five to seven
+in unseeded 101. It stayed at five in seeded 101 and eight in both 102s. By generation ten
+the four worlds together had 238 → 127 wild clades, 21 → 42 reaching 1% of their own world's
+summed wild density and 22 → 34 qualifying oxygenic clades. All four starting patches gained
+wild density, but both 102 world means fell. In seeded 102 the maximum fell from 1,201 cells/µL
+in an estuary to 182 in a vent, despite oxygenic photosynthesis providing 99.28% of wild energy
+in the starting patch.
+
+**Across all origins.** Wild clades fell from 364 to 212 (median paired change −21).
+The count reaching 1% rose from 55 to 85. World mean wild density rose in four pairs and fell
+in four (median paired change −0.69 cells/µL). Two-seed medians moved from 11.04 to 10.34 in
+vents, 89.50 to 101.85 in ponds, 20.81 to 92.66 in open water and 86.57 to 69.63 with a forager.
+
+**Time and search budget.** Summing the 80 Auto-Evo timers gives 187.54 → 11.36 s overall
+and 119.33 → 6.77 s for epipelagic origins. These totals exclude startup and sum concurrent
+worlds. The per-generation median fell from 1.062 to 0.063 s. Mean time at generation one fell
+from 199 to 109 ms, and at generation ten from 7.97 to 0.44 s. Peak reported managed heap
+fell from 130.2 to 93.1 MiB. Summed search time fell from 183.54 to 2.76 s for 2,142 → 1,682
+resident-patch visits (85.69 → 1.64 ms each). Habitat time, including allocation and candidate
+trials, rose from 2.47 to 6.88 s and now accounts for 61% of the total.
+
+Of 17,504 attempts, 9,306 generated designs and 6,091 reached the shortlist. Sequences produced
+2,554 designs in 4,930 attempts. The energy goal evaluated 1,229 alternatives in 70 attempts
+and restored a surplus in 63. These designs still face normal admission. The old search counted
+partial variants at pruning, so raw candidate counts are incompatible.
+
+**Checks.** Independent reconstruction from awards matched all 1,899 local membership lists.
+All 217 founders qualified and all patches respected attempt and shortlist limits. Energy limited
+1,308 records, phosphate 388 and ammonia 159. The remaining 44 lacked positive fitness or support.
+All 80 allocations converged in 1–9 passes with zero errors in all eight accounting categories.
+Repeating the final configuration in `goals-repeat` reproduced all 88 snapshots exactly after
+excluding timing and heap measurements. The repeat took 10.53 s in Auto-Evo, including 2.55 s
+of search, and peaked at 93.1 MiB of reported managed heap.
+
 ## Sunlit establishment
 
 | At 500 Myr, 48 open-water starts | U3 | Smaller founders | Allow partial support |

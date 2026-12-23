@@ -481,16 +481,18 @@ public class AutoEvoRun
         // ModifyExistingSpecies step changes the miche tree of its own patch, and MigrateSpecies only uses the
         // readonly miche trees, so these can all run at the same time. See IRunStep remarks for more info.
 
-        foreach (var entry in map.Patches)
+        if (rules == null)
         {
-            steps.Enqueue(new ModifyExistingSpecies(entry.Value, new SimulationCache(worldSettings), worldSettings,
-                WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoModifySpecies, entry.Value.ID))
+            foreach (var entry in map.Patches)
             {
-                ExhaustivePreySearch = ExhaustivePreySearch,
-                ReconsiderFounders = !GlobalCache.DisableFounderReconsideration,
-                UseCladeFlux = rules != null,
-                DisableThermosynthesis = GlobalCache.DisableThermosynthesis,
-            });
+                steps.Enqueue(new ModifyExistingSpecies(entry.Value, new SimulationCache(worldSettings), worldSettings,
+                    WorldSeed.Derive(seed, WorldSeed.Domain.AutoEvoModifySpecies, entry.Value.ID))
+                {
+                    ExhaustivePreySearch = ExhaustivePreySearch,
+                    ReconsiderFounders = !GlobalCache.DisableFounderReconsideration,
+                    DisableThermosynthesis = GlobalCache.DisableThermosynthesis,
+                });
+            }
         }
 
         foreach (var species in allSpecies)
@@ -512,6 +514,7 @@ public class AutoEvoRun
         steps.Enqueue(new CalculatePopulation(autoEvoConfiguration, worldSettings, map, null, true)
         {
             CladeWorld = rules == null ? null : Parameters.World,
+            MutationSearch = rules == null ? null : new CladeMutationSearch(GlobalCache, ExhaustivePreySearch),
             SelectionSeed = seed,
         });
 

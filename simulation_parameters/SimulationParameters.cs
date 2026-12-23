@@ -173,6 +173,8 @@ public partial class SimulationParameters : Node
                 "res://simulation_parameters/common/auto-evo_parameters.json");
         autoEvoConfiguration.CladeFlux.Niches =
             LoadRegistry<EcologicalNiche>("res://simulation_parameters/common/ecological_niches.json");
+        autoEvoConfiguration.CladeFlux.Strategies =
+            LoadDirectObject<EvolutionaryStrategies>("res://simulation_parameters/common/evolutionary_strategies.json");
 
         gallery = LoadRegistry<Gallery>("res://simulation_parameters/common/gallery.json");
 

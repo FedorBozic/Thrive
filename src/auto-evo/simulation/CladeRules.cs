@@ -22,6 +22,9 @@ internal sealed class CladeRules
     [JsonIgnore]
     public Dictionary<string, EcologicalNiche> Niches { get; set; } = new();
 
+    [JsonIgnore]
+    public EvolutionaryStrategies Strategies { get; set; } = new();
+
     public static CladeRules? For(GameWorld world)
     {
         if (SimulationParameters.Instance.AutoEvoConfiguration is not PredefinedAutoEvoConfiguration
@@ -88,6 +91,7 @@ internal sealed class CladeRules
             throw new InvalidRegistryDataException(name, nameof(CladeRules), "Invalid clade flux settings");
         }
 
+        Strategies.Check(name);
         foreach (var (id, niche) in Niches)
             niche.Check(id);
     }
