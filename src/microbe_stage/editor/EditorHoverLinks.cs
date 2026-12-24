@@ -8,7 +8,11 @@ using Godot;
 /// </summary>
 public partial class EditorHoverLinks : Control
 {
+    private static readonly Color Beneficial = new("399fff");
+    private static readonly Color Detrimental = new("ff515a");
+
     private readonly HashSet<Link> links = new();
+    private readonly Dictionary<Control, float> totals = new();
     private readonly Dictionary<Control, Control> endpoints = new();
     private readonly List<Link> selected = new();
 
@@ -52,8 +56,8 @@ public partial class EditorHoverLinks : Control
 
             var point = row is IconProgressBar ? new Vector2(visible.GetCenter().X, visible.End.Y - 2) :
                 new Vector2(origin.X - 6, visible.GetCenter().Y);
-            DrawConnection(CockpitPanel.ProjectPoint(point, Size), link.Source, cards, link.Colour, row != active,
-                elapsed);
+            DrawConnection(CockpitPanel.ProjectPoint(point, Size), link.Source, cards, GetFlow(link), row != active,
+                elapsed, link.Setting);
         }
     }
 
@@ -72,6 +76,7 @@ public partial class EditorHoverLinks : Control
     internal void Clear()
     {
         links.Clear();
+        totals.Clear();
         endpoints.Clear();
         selected.Clear();
         active = null;
@@ -79,17 +84,34 @@ public partial class EditorHoverLinks : Control
     }
 
     /// <summary>
-    ///   A whole card shows all its links. Hovering an individual setting narrows the list to
-    ///   that setting and any links shared by the card.
+    ///   Use the sign in the displayed quantity's equation. Increasing a cost still adds to the
+    ///   reading, even though the cell benefits from a lower value. Compare magnitudes within
+    ///   one reading before filtering by hover or scroll. A segment can itself be part of a bar.
     /// </summary>
-    internal void Add(Control source, Control reading, Color colour, Control? setting = null)
+    internal void Add(Control source, Control reading, float amount, Control? setting = null, float scale = 1,
+        bool lowerIsBetter = false)
     {
-        endpoints[source] = source;
-        endpoints[reading] = reading;
-        if (setting != null)
-            endpoints[setting] = source;
+        if (!float.IsFinite(amount) || amount == 0 || !float.IsFinite(scale) || scale <= 0)
+            return;
 
-        links.Add(new Link(source, reading, colour, setting));
+        if (Register(new Link(source, reading, amount, setting, scale, false, lowerIsBetter)))
+            totals[reading] = totals.GetValueOrDefault(reading) + Math.Abs(amount);
+    }
+
+    /// <summary>
+    ///   A modifier affects a stat without spending it. For example, increasing fluidity reduces
+    ///   HP. It has a direction and a sign but no additive share of the total.
+    /// </summary>
+    internal void AddModifier(Control source, Control reading, bool increases, Control? setting = null,
+        bool lowerIsBetter = false)
+    {
+        Register(new Link(source, reading, increases ? 1 : -1, setting, 1, true, lowerIsBetter));
+    }
+
+    internal Flow GetFlow(Link link)
+    {
+        float share = link.Modifier ? link.Amount : link.Amount / totals[endpoints[link.Reading]] * link.Scale;
+        return new Flow(share, link.LowerIsBetter, link.Modifier);
     }
 
     internal void AddAlias(Control alias, Control reading)
@@ -173,10 +195,10 @@ public partial class EditorHoverLinks : Control
         return Flat(right, item);
     }
 
-    internal void DrawConnection(Vector2 start, Control target, ScrollContainer scroll, Color colour, bool fromCard,
-        float time)
+    internal void DrawConnection(Vector2 start, Control target, ScrollContainer scroll, Flow flow, bool cardActive,
+        float time, Control? setting = null)
     {
-        var tint = colour.Lightened(0.2f);
+        var tint = flow.Colour;
         var bounds = new Rect2(Flat(left, scroll), scroll.Size);
         var rect = new Rect2(Flat(left, target), target.Size);
 
@@ -184,53 +206,98 @@ public partial class EditorHoverLinks : Control
         bool inner = rect.End.X < bounds.End.X - 20;
         float height = inner ? 1 : Math.Min(22, rect.Size.Y / 2);
         var end = new Vector2(rect.End.X - 4, rect.Position.Y + height);
+
+        // Align the marker above the relevant half of a split dial.
+        if (inner && setting?.IsVisibleInTree() == true)
+            end.X = Flat(left, setting).X + setting.Size.X / 2;
+
+        float markerX = end.X;
         int direction = rect.End.Y < bounds.Position.Y ? -1 : 0;
         if (rect.Position.Y > bounds.End.Y)
             direction = 1;
 
         end.Y = Math.Clamp(end.Y, bounds.Position.Y + 7, Math.Max(bounds.Position.Y + 7, bounds.End.Y - 7));
         end = CockpitPanel.ProjectPoint(end, Size);
-        if (fromCard)
-        {
-            (start, end) = (end, start);
-            direction = 0;
-        }
 
+        // The curve always runs from reading to card. Only the arrows follow the flow.
+        // Separate simultaneous production and consumption even with identical endpoints.
         var bend = new Vector2((start.X - end.X) * 0.42f, 0);
-        float progress = Math.Min(1, time * 4);
+        float offset = flow.ToCard ? 11 : -11;
+        float strength = flow.Strength;
+        var stroke = tint with { A = 0.44f + 0.42f * strength };
+        float width = 0.9f + 2.7f * strength;
         bool avoidReadings = capacity.IsVisibleInTree();
-        var last = start;
-        for (int i = 1; i <= 48; ++i)
+        Span<Vector2> points = stackalloc Vector2[65];
+        int count = 0;
+        for (int i = 0; i < points.Length; ++i)
         {
-            var next = start.BezierInterpolate(start - bend, end + bend, end, progress * i / 48);
+            var next = Point((float)i / (points.Length - 1));
 
             // Keep the percentages legible when the lines fan out across adjacent rings.
-            if (!avoidReadings || !capacity.OverReading(next))
-                DrawLine(last, next, tint with { A = fromCard ? 0.34f : 0.44f }, 1.2f, true);
+            if (avoidReadings && capacity.OverReading(next))
+            {
+                if (count > 1)
+                    DrawPolyline(points[..count], stroke, width, true);
 
-            last = next;
+                count = 0;
+                continue;
+            }
+
+            points[count++] = next;
         }
 
-        if (direction != 0 && progress >= 1)
+        if (count > 1)
+            DrawPolyline(points[..count], stroke, width, true);
+
+        // Keep arrowheads over the open centre, clear of text on both projected panels.
+        bool animate = Settings.Instance.GUILightEffectsEnabled;
+        float phase = animate ? time * 0.55f % 1 : 0.5f;
+        for (int i = 0; i < 2; ++i)
         {
-            var tip = last + Vector2.Down * direction * 4;
-            DrawLine(last + Vector2.Left * 5, tip, tint, 1.5f, true);
-            DrawLine(last + Vector2.Right * 5, tip, tint, 1.5f, true);
+            float t = 0.27f + (i + phase) * 0.23f;
+            if (!flow.ToCard)
+                t = 1 - t;
+
+            var tip = Point(t);
+            var tangent = (tip - Point(t + (flow.ToCard ? -0.01f : 0.01f))).Normalized();
+            var tail = tip - tangent * (8 + width);
+            var side = tangent.Orthogonal() * (4 + width * 0.6f);
+            var ink = tint.Lightened(0.32f);
+            points[0] = tail + side;
+            points[1] = tip;
+            points[2] = tail - side;
+            DrawPolyline(points[..3], ink, 2 + width * 0.35f, true);
+        }
+
+        if (direction != 0 && !cardActive)
+        {
+            var tip = end + Vector2.Down * direction * 4;
+            DrawLine(end + Vector2.Left * 5, tip, tint, 1.5f, true);
+            DrawLine(end + Vector2.Right * 5, tip, tint, 1.5f, true);
         }
         else
         {
-            if (!fromCard && progress >= 1)
+            if (!cardActive)
             {
                 // Distinguish the intended card even where the two columns almost touch.
-                var corner = new Vector2(rect.End.X - 4, Math.Max(rect.Position.Y + 1, bounds.Position.Y + 1));
+                var corner = new Vector2(markerX, Math.Max(rect.Position.Y + 1, bounds.Position.Y + 1));
                 var edge = CockpitPanel.ProjectPoint(corner, Size);
-                DrawLine(CockpitPanel.ProjectPoint(corner + Vector2.Left * Math.Min(52, rect.Size.X / 2), Size),
+                float length = Math.Min(52, (markerX - rect.Position.X) / 2);
+                DrawLine(CockpitPanel.ProjectPoint(corner + Vector2.Left * length, Size),
                     edge, tint, 1.5f, true);
-                DrawLine(edge, last, tint, 1.5f, true);
+                DrawLine(edge, end, tint, 1.5f, true);
             }
 
-            DrawCircle(last, 3, tint);
-            DrawCircle(last, 6 + MathF.Sin(time * 5), tint with { A = 0.48f }, false, 1, true);
+            var marker = cardActive ? start : end;
+            DrawCircle(marker, 3, tint);
+            DrawCircle(marker, animate ? 6 + MathF.Sin(time * 5) : 6, tint with { A = 0.48f }, false, 1, true);
+        }
+
+        Vector2 Point(float t)
+        {
+            float separation = 4 * t * (1 - t);
+            return start.BezierInterpolate(start - bend, end + bend, end, t) +
+                Vector2.Down * (offset * separation * separation);
         }
     }
 
@@ -239,5 +306,26 @@ public partial class EditorHoverLinks : Control
         return panel.Position + panel.GetGlobalTransform().AffineInverse() * item.GlobalPosition;
     }
 
-    internal readonly record struct Link(Control Source, Control Reading, Color Colour, Control? Setting);
+    private bool Register(Link link)
+    {
+        // Hovering an individual setting narrows the list to that setting and shared card links.
+        endpoints[link.Source] = link.Source;
+        endpoints[link.Reading] = link.Reading;
+        if (link.Setting != null)
+            endpoints[link.Setting] = link.Source;
+
+        return links.Add(link);
+    }
+
+    internal readonly record struct Link(Control Source, Control Reading, float Amount, Control? Setting,
+        float Scale, bool Modifier, bool LowerIsBetter);
+
+    internal readonly record struct Flow(float Share, bool LowerIsBetter, bool Modifier = false)
+    {
+        public bool ToCard => Share < 0;
+        public Color Colour => (Share > 0) != LowerIsBetter ? Beneficial : Detrimental;
+
+        // A square root keeps small shares distinguishable when many systems split a single cost.
+        public float Strength => Modifier ? 0.25f : MathF.Sqrt(Math.Clamp(Math.Abs(Share), 0, 1));
+    }
 }

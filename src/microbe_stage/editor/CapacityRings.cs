@@ -285,7 +285,9 @@ public partial class CapacityRings : Control
         var scroll = stack.IsVisibleInTree() ? stack : allocation;
         if (target?.IsVisibleInTree() == true && scroll.IsVisibleInTree())
         {
-            overlay.DrawConnection(start, target, scroll, source.Colour, fromCard, elapsed);
+            // Using space increases the displayed load. Arc length includes the ring's overload scaling.
+            var flow = new EditorHoverLinks.Flow(arc.End - arc.Start, LowerIsBetter: true);
+            overlay.DrawConnection(start, target, scroll, flow, fromCard, elapsed);
         }
 
         if (fromCard)

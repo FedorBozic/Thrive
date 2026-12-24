@@ -1599,8 +1599,10 @@ public partial class CellEditorComponent :
     {
         var specialization = CalculateEditedCellTotalSpecialization(editedMicrobeOrganelles.Organelles);
 
-        return MicrobeInternalCalculations.CalculateSpeed(editedMicrobeOrganelles.Organelles, Membrane, Rigidity,
-            !HasNucleus, specialization, morphology: morphology);
+        var speed = MicrobeInternalCalculations.CalculateSpeed(editedMicrobeOrganelles.Organelles, Membrane, Rigidity,
+            !HasNucleus, specialization, out var thrust, morphology: morphology);
+        readoutStyle?.UpdateThrust(thrust);
+        return speed;
     }
 
     public float CalculateRotationSpeed()

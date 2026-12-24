@@ -78,9 +78,13 @@ public class EnergyBalanceTests
         {
             float slow = MicrobeInternalCalculations.CalculateSpeed([cytoplasm], membrane, 0, true, 1, estimate);
             float withPili = MicrobeInternalCalculations.CalculateSpeed([cytoplasm, pili], membrane, 0, true, 1,
-                estimate);
+                out var passiveThrust, estimate);
             float swimming = MicrobeInternalCalculations.CalculateSpeed([cytoplasm, motor], membrane, 0, true, 1,
-                estimate);
+                out var activeThrust, estimate);
+            AssertThat(passiveThrust.Motors).IsEqual(0.0f);
+            AssertThat(activeThrust.Motors).IsGreater(0.0f);
+            AssertThat(activeThrust.Body).IsEqualApprox(
+                MicrobeInternalCalculations.CalculateBaseMovement(membrane, 0, 1, true), 0.0001f);
             AssertThat(slow).IsGreater(0.0f).IsLess(swimming * 0.2f);
             AssertThat(withPili).IsLess(swimming * 0.2f);
         }

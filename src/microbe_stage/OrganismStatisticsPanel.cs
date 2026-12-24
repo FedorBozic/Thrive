@@ -692,95 +692,130 @@ public partial class OrganismStatisticsPanel : PanelContainer
     ///   Bind the current rows to installed systems. A group has one card even if several copies
     ///   contribute to the same reading or different copies use different reactions.
     /// </summary>
-    internal void AddContributorLinks(EditorHoverLinks links, BacterialSystemsPanel systems)
+    internal void AddContributorLinks(EditorHoverLinks links, BacterialSystemsPanel systems,
+        (float Body, float Motors) thrust)
     {
         var membrane = systems.Membrane;
-        var fluidity = membrane.Fluidity;
         var volume = membrane.Volume;
-        links.Add(membrane, hpLabel, fluidity.Colour, fluidity);
-        links.Add(membrane, speedLabel, fluidity.Colour);
+        links.AddModifier(membrane, hpLabel, false, membrane.Fluidity);
 
-        var maintenance = atpConsumptionBar.FindBar(EnergyBalanceInfoFull.OSMOREGULATION_KEY);
-        var movement = atpConsumptionBar.FindBar(EnergyBalanceInfoFull.BASE_MOVEMENT_KEY);
-        if (maintenance != null)
-            links.Add(membrane, maintenance, volume.Colour, volume);
-
-        if (systems.CurrentSystems != null)
+        // Thrust is combined by movement category. Avoid attributing the whole motor term to
+        // each card if a mod introduces several distinct types of swimming motor.
+        bool splitThrust = systems.Installed.Count(group => group.Copies[0].Definition.HasMovementComponent) <= 1;
+        if (splitThrust)
         {
-            links.Add(membrane, rotationSpeedLabel, volume.Colour, volume);
-            links.Add(membrane, sizeLabel, volume.Colour, volume);
-            links.Add(membrane, storageLabel, volume.Colour, volume);
-            if (movement != null)
-                links.Add(membrane, movement, volume.Colour, volume);
+            links.Add(membrane, speedLabel, thrust.Body, membrane.Fluidity);
+        }
+        else
+        {
+            links.AddModifier(membrane, speedLabel, true, membrane.Fluidity);
+        }
 
-            // Cytoplasm has no card. Use the volume control for reactions whose entire
-            // contribution scales with cell volume, including the anchor's glycolysis.
-            foreach (var system in systems.CurrentSystems)
+        if (!systems.HexMode)
+        {
+            // Greater volume increases inertia. This is a penalty to displayed turning speed,
+            // even though the underlying calculation returns the time taken to turn.
+            links.AddModifier(membrane, rotationSpeedLabel, false, volume);
+            links.AddModifier(membrane, speedLabel, false, volume);
+            links.Add(membrane, sizeLabel, 1, volume);
+            links.Add(membrane, storageLabel, 1, volume);
+            AddConsumption(membrane, EnergyBalanceInfoFull.BASE_MOVEMENT_KEY, 1, volume);
+
+            // The cardless cytoplasm has construction and upkeep costs even if its reactions are blocked.
+            if (systems.Cytoplasm is { } anchor)
             {
-                var processes = ProcessSystem.GetOrganelleProcesses(system);
-                if (processes.Count > 0 && processes.TrueForAll(p => p.Process.ScalesWithCytoplasm))
-                    AddProcessLinks(membrane, system.Definition.InternalName, volume.Colour, volume);
+                AddSystemLinks(membrane, anchor.Definition, BacterialExpression.Construction(anchor),
+                    BacterialExpression.Maintenance(anchor), volume);
+                var processes = ProcessSystem.GetOrganelleProcesses(anchor);
+                AddProcessLinks(membrane, anchor.Definition.InternalName,
+                    processes.TrueForAll(p => p.Process.ScalesWithCytoplasm) ? volume : null);
             }
         }
 
         foreach (var (card, copies) in systems.Installed)
         {
             var definition = copies[0].Definition;
-            var colour = definition.IconTint;
-            if (definition.WallThicknessSlider != null)
-                links.Add(card, armorLabel, colour);
+            if (definition.WallThicknessSlider is { } wall)
+                links.Add(card, armorLabel, wall.WallArmorPoints(wall.Level(copies[0].Upgrades)));
 
             if (definition.HasMovementComponent)
-                links.Add(card, speedLabel, colour);
+            {
+                if (splitThrust)
+                {
+                    links.Add(card, speedLabel, thrust.Motors);
+                }
+                else
+                {
+                    links.AddModifier(card, speedLabel, true);
+                }
+            }
 
             if (systems.HexMode ? definition.HasCiliaComponent : definition.HasMovementComponent)
-                links.Add(card, rotationSpeedLabel, colour);
+                links.AddModifier(card, rotationSpeedLabel, true);
 
             if (definition.HasLysosomeComponent)
             {
-                links.Add(card, digestionSpeedLabel, colour);
-                links.Add(card, digestionEfficiencyLabel, colour);
+                links.Add(card, digestionSpeedLabel, copies.Count);
+                links.Add(card, digestionEfficiencyLabel, copies.Count);
             }
 
+            float maintenance = copies.Sum(BacterialExpression.Maintenance);
             if (systems.HexMode)
             {
-                links.Add(card, sizeLabel, colour);
-                if (copies.Exists(copy => MicrobeInternalCalculations.GetNominalCapacityForOrganelle(copy, 1) > 0))
-                    links.Add(card, storageLabel, colour);
-                if (movement != null)
-                    links.Add(card, movement, colour);
+                links.Add(card, sizeLabel, definition.HexCount * copies.Count);
+                links.Add(card, storageLabel,
+                    copies.Sum(copy => MicrobeInternalCalculations.GetNominalCapacityForOrganelle(copy, 1)));
+                AddConsumption(card, EnergyBalanceInfoFull.BASE_MOVEMENT_KEY, maintenance);
             }
 
-            if (maintenance != null && copies.Exists(copy => BacterialExpression.Maintenance(copy) > 0))
-                links.Add(card, maintenance, colour);
-
-            if (definition.InitialComposition.ContainsKey(Compound.Ammonia))
-                links.Add(card, ammoniaCostLabel, colour);
-            if (definition.InitialComposition.ContainsKey(Compound.Phosphates))
-                links.Add(card, phosphatesCostLabel, colour);
-
-            AddProcessLinks(card, definition.InternalName, colour);
+            AddSystemLinks(card, definition, copies.Sum(BacterialExpression.Construction), maintenance);
+            AddProcessLinks(card, definition.InternalName);
         }
 
-        void AddProcessLinks(Control card, string key, Color colour, Control? setting = null)
+        void AddSystemLinks(Control card, OrganelleDefinition definition, float construction, float upkeep,
+            Control? setting = null)
         {
-            // The energy bars use the same registry keys as the process breakdown.
-            if (atpProductionBar.FindBar(key) is { } production)
-                links.Add(card, production, colour, setting);
-            if (atpConsumptionBar.FindBar(key) is { } consumption)
-                links.Add(card, consumption, colour, setting);
+            // Match CalculateOrganellesCosts before rounding and split whole-cell maintenance
+            // in proportion to each system's share of the bill.
+            var composition = definition.InitialComposition;
+            links.Add(card, ammoniaCostLabel, composition.GetValueOrDefault(Compound.Ammonia) * construction,
+                setting, lowerIsBetter: true);
+            links.Add(card, phosphatesCostLabel, composition.GetValueOrDefault(Compound.Phosphates) * construction,
+                setting, lowerIsBetter: true);
+            AddConsumption(card, EnergyBalanceInfoFull.OSMOREGULATION_KEY, upkeep, setting);
+        }
+
+        void AddProcessLinks(Control card, string key, Control? setting = null)
+        {
+            if (energyBalanceInfo != null && atpProductionBar.FindBar(key) is { } production)
+            {
+                links.Add(card, production, 1, setting,
+                    energyBalanceInfo.Production[key] / atpProductionBar.MaxValue);
+            }
+
+            AddConsumption(card, key, 1, setting);
 
             foreach (var (row, balance) in compoundBalance.Readings)
-            {
-                if (balance.HasContributor(key))
-                    links.Add(card, row, colour, setting);
-            }
+                AddBalance(card, row, balance, key, setting);
 
             foreach (var (row, balance) in compoundStorageLastingTimes.Readings)
+                AddBalance(card, row, balance, key, setting);
+        }
+
+        void AddConsumption(Control card, string key, float amount, Control? setting = null)
+        {
+            if (energyBalanceInfo != null && atpConsumptionBar.FindBar(key) is { } consumption)
             {
-                if (balance.HasContributor(key))
-                    links.Add(card, row, colour, setting);
+                links.Add(card, consumption, amount, setting,
+                    energyBalanceInfo.Consumption[key] / atpConsumptionBar.MaxValue, lowerIsBetter: true);
             }
+        }
+
+        void AddBalance(Control card, Control row, CompoundBalance balance, string key, Control? setting)
+        {
+            var (produced, consumed) = balance.GetContributions(key);
+            links.Add(card, row, produced, setting);
+            links.Add(card, row, -consumed, setting);
         }
     }
 

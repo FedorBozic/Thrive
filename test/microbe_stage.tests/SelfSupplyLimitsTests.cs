@@ -78,10 +78,9 @@ public class SelfSupplyLimitsTests
             true, limits, tracked, trackOrganelles: true);
         var glucose = tracked[Compound.Glucose];
         AssertThat(glucose.Balance).IsEqual(balances[Compound.Glucose].Balance);
-        AssertThat(glucose.HasContributor("chloroplast")).IsTrue();
-        AssertThat(glucose.HasContributor("cytoplasm")).IsTrue();
-        AssertThat(glucose.HasContributor("mitochondrion")).IsTrue();
-        AssertThat(glucose.ConsumptionOrganelles!["mitochondrion"])
+        AssertThat(glucose.GetContributions("chloroplast").Produced).IsGreater(0.0f);
+        AssertThat(glucose.GetContributions("cytoplasm").Consumed).IsGreater(0.0f);
+        AssertThat(glucose.GetContributions("mitochondrion").Consumed)
             .IsEqualApprox(GlucoseInput("respiration", "mitochondrion", 10) * expectedLimit, TOLERANCE);
 
         // And the process speed information shows what the limiting compound is
@@ -392,8 +391,8 @@ public class SelfSupplyLimitsTests
 
         AssertThat(withNightEnergy[Compound.Glucose].Consumption)
             .IsEqualApprox(nightEnergy.TotalConsumption * glucosePerAtp, TOLERANCE);
-        AssertThat(withNightEnergy[Compound.Glucose].HasContributor("chloroplast")).IsFalse();
-        AssertThat(withNightEnergy[Compound.Glucose].ConsumptionOrganelles!["mitochondrion"])
+        AssertThat(withNightEnergy[Compound.Glucose].GetContributions("chloroplast").Produced).IsEqual(0.0f);
+        AssertThat(withNightEnergy[Compound.Glucose].GetContributions("mitochondrion").Consumed)
             .IsEqualApprox(withNightEnergy[Compound.Glucose].Consumption, TOLERANCE);
         AssertThat(withDayEnergy[Compound.Glucose].Consumption)
             .IsGreater(withNightEnergy[Compound.Glucose].Consumption * 1.5f);

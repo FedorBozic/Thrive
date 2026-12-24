@@ -360,14 +360,28 @@ public static class MicrobeInternalCalculations
         float membraneRigidity, bool isBacteria, float totalSpecializationBonus, bool useEstimate = false,
         MorphologySettings morphology = default)
     {
+        return CalculateSpeed(organelles, membraneType, membraneRigidity, isBacteria, totalSpecializationBonus,
+            out _, useEstimate, morphology);
+    }
+
+    /// <summary>
+    ///   Expose the two additive thrust terms for the editor before applying the common mass and drag.
+    ///   Swimming strokes belong to the body, while specialization applies to organelle thrust.
+    /// </summary>
+    public static float CalculateSpeed(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
+        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, out (float Body, float Motors) thrust,
+        bool useEstimate = false, MorphologySettings morphology = default)
+    {
         var force = CalculateMovementForce(organelles, membraneType, membraneRigidity, isBacteria,
-            totalSpecializationBonus, isBacteria && morphology.StrokeStrength > 0, out int hexCount, out var direction);
+            totalSpecializationBonus, isBacteria && morphology.StrokeStrength > 0, out int hexCount, out var direction,
+            out float motorForce);
         if (isBacteria && morphology.StrokeStrength > 0)
         {
             force += CalculateBaseMovement(membraneType, membraneRigidity, hexCount, true) *
                 morphology.StrokeThrust * Math.Abs(direction.Z);
         }
 
+        thrust = (force - motorForce, motorForce);
         if (useEstimate)
             return force / EstimateShapeMass(organelles, hexCount, isBacteria, morphology);
 
@@ -1272,9 +1286,9 @@ public static class MicrobeInternalCalculations
 
     private static float CalculateMovementForce(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
         float membraneRigidity, bool isBacteria, float totalSpecializationBonus, bool hasSwimmingMotor,
-        out int totalHexes, out Vector3 maximumMovementDirection)
+        out int totalHexes, out Vector3 maximumMovementDirection, out float organelleThrust)
     {
-        float organelleThrust = 0;
+        organelleThrust = 0;
 
         // Accumulate the thrust available in each direction across all movement organelles.
         float forwardThrust = 0;

@@ -36,6 +36,7 @@ internal sealed class EditorReadoutStyle : IDisposable
     private readonly List<Action> restoreTooltip = new();
     private Control? activeTooltip;
     private bool linksDirty = true;
+    private (float Body, float Motors) thrust;
 
     private (Vector2 Direction, Vector4 Pane) reflection;
 
@@ -329,6 +330,12 @@ internal sealed class EditorReadoutStyle : IDisposable
         linksDirty = true;
     }
 
+    public void UpdateThrust((float Body, float Motors) value)
+    {
+        thrust = value;
+        InvalidateLinks();
+    }
+
     public void Update(Control panel, double delta)
     {
         HudGlassReflection.Update(panel, glass, ref reflection);
@@ -336,7 +343,7 @@ internal sealed class EditorReadoutStyle : IDisposable
         if (linksDirty)
         {
             links.Clear();
-            statistics.AddContributorLinks(links, systems);
+            statistics.AddContributorLinks(links, systems, thrust);
             links.AddAlias(health, health.Indicator);
             links.AddAlias(speed, speed.Indicator);
             linksDirty = false;

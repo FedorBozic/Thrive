@@ -12,6 +12,7 @@ using UnlockConstraints;
 public partial class BacterialSystemsPanel : VBoxContainer
 {
     private const int PanelGap = 12;
+    private const string CytoplasmName = "cytoplasm";
 
     private static readonly Color TransportColour = new("f5ad68");
     private static readonly Color OrganicTransportColour = new("c69aff");
@@ -56,12 +57,15 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
     public bool HexMode { get; private set; }
 
-    internal IReadOnlyList<OrganelleTemplate>? CurrentSystems { get; private set; }
+    internal OrganelleTemplate? Cytoplasm =>
+        CurrentSystems?.FirstOrDefault(system => system.Definition.InternalName == CytoplasmName);
 
     /// <summary>
     ///   Statistics aggregate all copies even when the player is inspecting a particular upgrade.
     /// </summary>
     internal List<(OrganelleCard Card, List<OrganelleTemplate> Copies)> Installed { get; } = new();
+
+    private IReadOnlyList<OrganelleTemplate>? CurrentSystems { get; set; }
 
     public override void _Process(double delta)
     {
@@ -162,7 +166,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         explanation.AddThemeFontSizeOverride("font_size", 14);
         shares.AddChild(explanation);
 
-        var definitions = selections.Keys.Where(d => d.InternalName != "cytoplasm" && !d.RequiresNucleus &&
+        var definitions = selections.Keys.Where(d => d.InternalName != CytoplasmName && !d.RequiresNucleus &&
                 d.EditorButtonGroup is not (OrganelleDefinition.OrganelleGroup.Multicellular or
                     OrganelleDefinition.OrganelleGroup.Macroscopic))
             .OrderBy(d => d.EditorButtonGroup);
@@ -361,7 +365,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         foreach (var group in placed.GroupBy(o => o.Definition))
         {
             var definition = group.Key;
-            if (definition.InternalName == "cytoplasm")
+            if (definition.InternalName == CytoplasmName)
                 continue;
 
             var card = new OrganelleCard();
