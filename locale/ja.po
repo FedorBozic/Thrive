@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:40+0100\n"
+"POT-Creation-Date: 2026-12-24 02:31+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: mousleep <willowisp0919@gmail.com>\n"
 "Language-Team: Japanese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ja/>\n"
@@ -2350,6 +2350,10 @@ msgstr ""
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NEEDS_ADHESION"
+msgstr "{0} 消費量"
 
 msgid "ENCRUSTATION_NEEDS_PILI"
 msgstr ""
@@ -5993,6 +5997,18 @@ msgid "PILI_REAR_POLAR"
 msgstr ""
 
 msgid "PILI_REAR_POLAR_HINT"
+msgstr ""
+
+msgid "PILUS_ADHESIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_ADHESIVE_STRENGTH_HELP"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH_HELP"
 msgstr ""
 
 #, fuzzy

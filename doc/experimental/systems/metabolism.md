@@ -51,8 +51,10 @@ leaves reaction rates, protein costs, environmental iron supply and Auto-Evo unc
 ## Acetogenesis slider experiment
 
 **Expanded after `9075f7d4f`.** Both [organelle sliders](../../process_modifiers.md#organelle-sliders)
-start at level 1, the unmodified rate and recipe. The cytoplasm anchor and parts without
-a reaction have no sliders. All other systems with reactions have expression. Each step
+start at level 1, the unmodified rate and recipe. The cytoplasm anchor has no sliders.
+[Pilus strengths](cellular_biology.md#pilus-encrustation) adjust surface and protein
+demand independently of process rates. They use separate adhesion and movement rules.
+All other systems with reactions have expression. Each step
 adds 10% of baseline throughput and the same fraction of the system's protein, membrane
 and cytoplasm demand. Levels 1–31 span one to four times the starting investment.
 Steps cost 1 MP up and 0.5 MP down. Expression follows pigment and toxin upgrades and

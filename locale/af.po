@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:40+0100\n"
+"POT-Creation-Date: 2026-12-24 02:31+0100\n"
 "PO-Revision-Date: 2025-05-25 15:00+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2232,6 +2232,10 @@ msgstr ""
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NEEDS_ADHESION"
+msgstr "3D redakteurder"
 
 msgid "ENCRUSTATION_NEEDS_PILI"
 msgstr ""
@@ -5869,6 +5873,18 @@ msgid "PILI_REAR_POLAR"
 msgstr ""
 
 msgid "PILI_REAR_POLAR_HINT"
+msgstr ""
+
+msgid "PILUS_ADHESIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_ADHESIVE_STRENGTH_HELP"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH_HELP"
 msgstr ""
 
 #, fuzzy

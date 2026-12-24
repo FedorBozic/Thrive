@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 using ThriveScriptsShared;
 
 /// <summary>
-///   One inherited, discrete control on a reaction. The default level always selects the base recipe.
+///   One inherited, discrete control on a pathway or physical cell system.
 /// </summary>
 [JsonObject(ItemRequired = Required.Always)]
 public sealed class OrganelleSlider : IRegistryType
@@ -20,6 +20,8 @@ public sealed class OrganelleSlider : IRegistryType
         Expression,
         Rate,
         Yield,
+        Adhesion,
+        Locomotion,
     }
 
     [JsonIgnore]
@@ -38,9 +40,17 @@ public sealed class OrganelleSlider : IRegistryType
     public int Default { get; init; }
     public double IncreaseCost { get; init; }
     public double DecreaseCost { get; init; }
-    public string Process { get; init; } = null!;
+
+    [JsonProperty(Required = Required.DisallowNull)]
+    public string Process { get; init; } = string.Empty;
+
     public Kind Effect { get; init; }
+
+    [JsonProperty(Required = Required.DisallowNull)]
     public double PerLevel { get; init; }
+
+    [JsonIgnore]
+    public bool IsPilusSetting => Effect is Kind.Adhesion or Kind.Locomotion;
 
     // Pigment and toxin upgrades can replace the expressed process while keeping its machinery.
     [JsonProperty(Required = Required.DisallowNull)]
@@ -53,13 +63,23 @@ public sealed class OrganelleSlider : IRegistryType
     {
         InternalName = name;
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(Name) ||
-            string.IsNullOrWhiteSpace(Description) || string.IsNullOrWhiteSpace(Process) ||
+            string.IsNullOrWhiteSpace(Description) ||
             Min >= Max || Default < Min || Default > Max || (long)Max - Min > 1000 ||
             !double.IsFinite(IncreaseCost) || IncreaseCost < 0 || !double.IsFinite(DecreaseCost) ||
-            DecreaseCost < 0 || !double.IsFinite(PerLevel) || PerLevel == 0 || !Enum.IsDefined(Effect) ||
+            DecreaseCost < 0 || !double.IsFinite(PerLevel) || !Enum.IsDefined(Effect) ||
             (Effect == Kind.Yield) != (Output != Compound.Invalid))
         {
             throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid slider settings");
+        }
+
+        if (IsPilusSetting)
+        {
+            if (Min != 0 || Default != 0 || Max != PilusStrength.Maximum || Process.Length > 0 || PerLevel != 0)
+                throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid pilus setting");
+        }
+        else if (string.IsNullOrWhiteSpace(Process) || PerLevel == 0)
+        {
+            throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Missing process or level change");
         }
 
         if (Effect != Kind.Yield && (!float.IsFinite(Factor(Min)) || !float.IsFinite(Factor(Max)) ||

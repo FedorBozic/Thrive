@@ -368,8 +368,10 @@ public class CladeFluxTests
         var budget = community.Cells.Single();
         var route = budget.Routes.Single(r => r.Source == Compound.Hydrogen);
         AssertThat(budget.Fitness).IsGreater(0.0);
-        AssertThat(route.Need).IsBetween(0.00099, 0.00101);
-        AssertThat(budget.Phosphorus).IsBetween(8.20e-6, 8.21e-6);
+
+        // Growth now includes the founder's peritrichous pilus system.
+        AssertThat(route.Need).IsBetween(0.00103, 0.00104);
+        AssertThat(budget.Phosphorus).IsBetween(8.95e-6, 8.96e-6);
         double before = HydrogenCycle.Stock(patch);
         var result = Predict(world);
 

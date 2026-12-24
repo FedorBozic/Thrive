@@ -196,8 +196,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
             card.Initialize(definition, () => inspect(entry.Selected), icon => modify(entry.Selected, icon),
                 () => remove(entry.Selected), (slider, value, preview) =>
                 {
-                    if (preview && slider.Effect == OrganelleSlider.Kind.Expression)
-                        UpdateBudget(entry.Selected, slider.Factor(value));
+                    if (preview && (slider.Effect == OrganelleSlider.Kind.Expression || slider.IsPilusSetting))
+                        UpdateBudget(entry.Selected, slider.IsPilusSetting ? value : slider.Factor(value), slider);
 
                     change(entry.Selected, slider, value, preview);
                     if (!preview)
@@ -487,13 +487,13 @@ public partial class BacterialSystemsPanel : VBoxContainer
     }
 
     private void UpdateBudget(OrganelleTemplate? preview = null, float level = 1,
-        MorphologySettings? requested = null)
+        OrganelleSlider? slider = null, MorphologySettings? requested = null)
     {
         if (currentSystems == null || HexMode)
             return;
 
         var morphology = requested ?? shape;
-        var totals = BacterialPhysiology.Calculate(currentSystems, morphology, preview, level);
+        var totals = BacterialPhysiology.Calculate(currentSystems, morphology, preview, level, slider);
         bool overloaded = totals.CytoplasmLoad > 1 || totals.MembraneLoad > 1 || totals.ProteinLoad > 1;
         allocation.Modulate = overloaded ? Colors.Orange : Colors.White;
 
@@ -501,7 +501,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         foreach (var system in currentSystems)
         {
             var definition = system.Definition;
-            var demand = BacterialPhysiology.SystemDemand(system, morphology.RelativeVolume, preview, level);
+            var demand = BacterialPhysiology.SystemDemand(system, morphology.RelativeVolume, preview, level, slider);
             Control? source = null;
             foreach (var row in rows)
             {

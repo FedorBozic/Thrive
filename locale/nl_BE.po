@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:40+0100\n"
+"POT-Creation-Date: 2026-12-24 02:31+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: William <William.berger@outlook.be>\n"
 "Language-Team: Dutch (Belgium) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/nl_BE/>\n"
@@ -2576,6 +2576,10 @@ msgstr "Schakel de editor in"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Activeer GUI licht effecten"
+
+#, fuzzy
+msgid "ENCRUSTATION_NEEDS_ADHESION"
+msgstr ". Kan vrijgeven"
 
 msgid "ENCRUSTATION_NEEDS_PILI"
 msgstr ""
@@ -6784,6 +6788,18 @@ msgstr ""
 #, fuzzy
 msgid "PILI_REAR_POLAR_HINT"
 msgstr "Het zweephaar of flagellum (meervoud: flagella) is een zweepachtige bundel van proteïne vezels, dat vasthangt aan het celmembraan, die ATP gebruikt om golven te vormen en zo de cel voort te stuwen in een bepaalde richting. De positie van het flagellum bepaalt de richting waarin het stuwkracht levert voor de cel. De stuwrichting is tegengesteld aan de richting waarin de flagellum wijst, bijvoorbeeld een flagellum die aan de linkerkant van een cel is geplaatst, geeft stuwkracht wanneer hij naar rechts beweegt."
+
+msgid "PILUS_ADHESIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_ADHESIVE_STRENGTH_HELP"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH_HELP"
+msgstr ""
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

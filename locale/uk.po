@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:40+0100\n"
+"POT-Creation-Date: 2026-12-24 02:31+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -2501,6 +2501,10 @@ msgstr "Увімкнути редактор"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Увімкнути світлові ефекти GUI"
+
+#, fuzzy
+msgid "ENCRUSTATION_NEEDS_ADHESION"
+msgstr "Генерація:"
 
 msgid "ENCRUSTATION_NEEDS_PILI"
 msgstr ""
@@ -6379,6 +6383,18 @@ msgstr ""
 #, fuzzy
 msgid "PILI_REAR_POLAR_HINT"
 msgstr "Джгутик є батогоподібнім мішечком з пучків білкових волокон, що тягнуться від мембрани, який використовує [thrive:compound type=\"atp\"][/thrive:compound] для хвилеподібних рухів і пересування клітини в певному напрямі. Положення джгутика визначає напрям, в якому буде забезпечена тяга. Її напрям протилежний напряму джгутика, наприклад якщо джгутик зліва, він забезпечить тягу вправо."
+
+msgid "PILUS_ADHESIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_ADHESIVE_STRENGTH_HELP"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH_HELP"
+msgstr ""
 
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "Прикріпіть цю сторінку, щоб вона не зникла з поля зору після відкриття іншої сторінки"
@@ -11109,6 +11125,7 @@ msgstr "Немає модифікацій."
 msgid "WIKI_PERFORATOR_PILUS_PROCESSES"
 msgstr "Немає процесів."
 
+#, fuzzy
 msgid "WIKI_PERFORATOR_PILUS_REQUIREMENTS"
 msgstr ""
 "Якщо покращення органел увімкнено в налаштуваннях гри, [i]для клітини гравця[/i] має виконуватися [i]принаймні одна[/i] з наведених нижче умов:\n"

@@ -38,6 +38,7 @@ public class MulticellularSpeciesTests
 
         var thrust = MicrobeInternalCalculations.CalculateBaseMovement(pair.MembraneType, pair.MembraneRigidity,
             pair.ModifiableOrganelles.HexCount, pair.IsBacteria);
+        thrust *= Constants.NON_MOTILE_THRUST_MULTIPLIER;
         if (memberCount > 1)
             CellBodyPlanInternalCalculations.ModifyCellSpeedWithColony(ref thrust, memberCount);
 

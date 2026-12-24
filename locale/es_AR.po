@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:40+0100\n"
+"POT-Creation-Date: 2026-12-24 02:31+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Boberto KK <ulisesdecotto@gmail.com>\n"
 "Language-Team: Spanish (Argentina) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es_AR/>\n"
@@ -2545,6 +2545,10 @@ msgstr "Habilitar el editor"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Permitir efectos de luz del GUI"
+
+#, fuzzy
+msgid "ENCRUSTATION_NEEDS_ADHESION"
+msgstr "población:"
 
 msgid "ENCRUSTATION_NEEDS_PILI"
 msgstr ""
@@ -6590,6 +6594,18 @@ msgid "PILI_REAR_POLAR"
 msgstr ""
 
 msgid "PILI_REAR_POLAR_HINT"
+msgstr ""
+
+msgid "PILUS_ADHESIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_ADHESIVE_STRENGTH_HELP"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH_HELP"
 msgstr ""
 
 #, fuzzy

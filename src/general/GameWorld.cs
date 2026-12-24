@@ -439,14 +439,35 @@ public class GameWorld : IArchivable
 
         SetInitialSpeciesProperties(species, workMemory1, workMemory2);
 
-        // Only the original ancestor inherits acetogenesis. Rebuilding an unrelated mutant
-        // from bare cytoplasm must not grant the pathway again after it has been lost.
+        // Only the original ancestor inherits acetogenesis and pili. Rebuilding an unrelated mutant
+        // from bare cytoplasm must not grant either system again after it has been lost.
         var pathway = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("acetogenesis"),
             new Hex(0, 0), 0);
         if (!BacterialSystemLayout.FindSpace(species.Organelles, pathway))
             throw new InvalidOperationException("No space for the ancestral carbon fixation system");
 
         species.Organelles.AddFast(pathway, workMemory1, workMemory2);
+
+        var definition = SimulationParameters.Instance.GetOrganelleType("pilus");
+        var settings = new OrganelleUpgrades
+        {
+            CustomUpgradeData = new PilusUpgrades(PilusArrangement.Peritrichous),
+        };
+        settings.SetSlider(definition.Sliders[PilusStrength.AdhesionId], 1);
+        settings.SetSlider(definition.Sliders[PilusStrength.LocomotionId], 2);
+
+        // Start with straight fibres. Keep the other inherited details specific to this lineage.
+        uint origin = ConservedVisualTraits.SystemOrigin(species.VisualTraits.Founder, species.Generation,
+            species.ID, definition);
+        var pili = new OrganelleTemplate(definition, default, 0)
+        {
+            ModifiableUpgrades = settings,
+            VisualOrigin = Math.Max(4u, origin & ~3u),
+        };
+        if (!BacterialSystemLayout.FindSpace(species.Organelles, pili))
+            throw new InvalidOperationException("No space for the ancestral pilus system");
+
+        species.Organelles.AddFast(pili, workMemory1, workMemory2);
         species.OnEdited();
 
         return species;

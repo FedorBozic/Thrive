@@ -1,7 +1,7 @@
 ﻿{
   "pilus": {
     "MPCost": 30,
-    "ExNovoDiscoveryChancePerMillionYears": 0.003,
+    "AvailableFromStart": true,
     "InitialComposition": {
       "ammonia": 1,
       "phosphates": 1
@@ -13,6 +13,28 @@
       }
     ],
     "Processes": {},
+    "Sliders": {
+      "adhesiveStrength": {
+        "Name": "PILUS_ADHESIVE_STRENGTH",
+        "Description": "PILUS_ADHESIVE_STRENGTH_HELP",
+        "Min": 0,
+        "Max": 5,
+        "Default": 0,
+        "IncreaseCost": 5,
+        "DecreaseCost": 2,
+        "Effect": "Adhesion"
+      },
+      "locomotiveStrength": {
+        "Name": "PILUS_LOCOMOTIVE_STRENGTH",
+        "Description": "PILUS_LOCOMOTIVE_STRENGTH_HELP",
+        "Min": 0,
+        "Max": 5,
+        "Default": 0,
+        "IncreaseCost": 5,
+        "DecreaseCost": 2,
+        "Effect": "Locomotion"
+      }
+    },
     "FeatureTags": [
       "Pilus"
     ],
@@ -32,18 +54,6 @@
     "ProcessesDescription": "ORGANELLE_PILUS_PROCESSES_DESCRIPTION",
     "IconColour": "#ff927c",
     "IconPath": "res://assets/textures/gui/bevel/parts/PilusIcon.png",
-    "UnlockConditions": [
-      {
-        "EngulfedMicrobesAbove": {
-          "Required": 5
-        }
-      },
-      {
-        "PlayerDeathsAbove": {
-          "Required": 5
-        }
-      }
-    ],
     "EditorButtonGroup": "External",
     "EditorButtonOrder": 2,
     "UpgradeGUI": "res://src/microbe_stage/editor/upgrades/PilusUpgradeGUI.tscn",

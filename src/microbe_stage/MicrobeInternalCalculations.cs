@@ -361,7 +361,7 @@ public static class MicrobeInternalCalculations
         MorphologySettings morphology = default)
     {
         var force = CalculateMovementForce(organelles, membraneType, membraneRigidity, isBacteria,
-            totalSpecializationBonus, out int hexCount, out var direction);
+            totalSpecializationBonus, isBacteria && morphology.StrokeStrength > 0, out int hexCount, out var direction);
         if (isBacteria && morphology.StrokeStrength > 0)
         {
             force += CalculateBaseMovement(membraneType, membraneRigidity, hexCount, true) *
@@ -1239,8 +1239,8 @@ public static class MicrobeInternalCalculations
     }
 
     private static float CalculateMovementForce(IReadOnlyList<OrganelleTemplate> organelles, MembraneType membraneType,
-        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, out int totalHexes,
-        out Vector3 maximumMovementDirection)
+        float membraneRigidity, bool isBacteria, float totalSpecializationBonus, bool hasSwimmingMotor,
+        out int totalHexes, out Vector3 maximumMovementDirection)
     {
         float organelleThrust = 0;
 
@@ -1269,6 +1269,7 @@ public static class MicrobeInternalCalculations
             if (!organelle.Definition.HasMovementComponent)
                 continue;
 
+            hasSwimmingMotor = true;
             if (isBacteria)
             {
                 var drive = FlagellarDrive.From(organelle);
@@ -1317,6 +1318,8 @@ public static class MicrobeInternalCalculations
         organelleThrust += MovementForce(leftThrust, leftProjection);
 
         float baseMovementForce = CalculateBaseMovement(membraneType, membraneRigidity, totalHexes, isBacteria);
+        if (!hasSwimmingMotor)
+            baseMovementForce *= Constants.NON_MOTILE_THRUST_MULTIPLIER;
 
         // Specialization affects organelle thrust only.
         organelleThrust *= totalSpecializationBonus;

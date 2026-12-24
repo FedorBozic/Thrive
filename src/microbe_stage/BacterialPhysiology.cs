@@ -12,7 +12,8 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
     public static readonly BacterialPhysiology Unrestricted = new(0, 0, 0, 1, 1, 1);
 
     public static BacterialPhysiology Calculate(IReadOnlyList<IReadOnlyPositionedOrganelle> systems,
-        MorphologySettings shape, OrganelleTemplate? preview = null, float previewLevel = 1)
+        MorphologySettings shape, OrganelleTemplate? preview = null, float previewLevel = 1,
+        OrganelleSlider? slider = null)
     {
         float volume = shape.RelativeVolume;
         float cytoplasm = 0;
@@ -21,7 +22,7 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 
         for (int i = 0; i < systems.Count; ++i)
         {
-            var demand = SystemDemand(systems[i], volume, preview, previewLevel);
+            var demand = SystemDemand(systems[i], volume, preview, previewLevel, slider);
             cytoplasm += demand.Interior;
             membrane += demand.Surface;
             proteins += demand.Enzymes;
@@ -59,9 +60,29 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
     }
 
     internal static (float Interior, float Surface, float Enzymes) SystemDemand(
-        IReadOnlyPositionedOrganelle system, float volume, OrganelleTemplate? preview, float previewLevel)
+        IReadOnlyPositionedOrganelle system, float volume, OrganelleTemplate? preview, float previewLevel,
+        OrganelleSlider? slider = null)
     {
         var demand = Demand(system.Definition, volume);
+        if (system.Definition.HasPilusComponent)
+        {
+            var strength = PilusStrength.From(system.Definition, system.Upgrades);
+            if (ReferenceEquals(system, preview))
+            {
+                if (slider?.Effect == OrganelleSlider.Kind.Adhesion)
+                {
+                    strength = strength with { Adhesion = (int)previewLevel };
+                }
+                else if (slider?.Effect == OrganelleSlider.Kind.Locomotion)
+                {
+                    strength = strength with { Locomotion = (int)previewLevel };
+                }
+            }
+
+            return (demand.Interior, demand.Surface * strength.MembraneFactor,
+                demand.Enzymes * strength.ProteinFactor);
+        }
+
         float expression = ReferenceEquals(system, preview) ? previewLevel :
             BacterialExpression.Investment(system.Definition, system.Upgrades);
         return (demand.Interior * expression, demand.Surface * expression, demand.Enzymes * expression);
@@ -75,6 +96,7 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         return definition.InternalName switch
         {
             "cytoplasm" => (0.20f * volume, 0.04f, 0.10f * volume),
+            "pilus" => (0.08f, 0.05f, 0.05f),
             "chromatophore" or "rusticyanin" or "chemoSynthesizingProteins" or "thermosynthase" =>
                 (0.16f, 0.35f, 0.25f),
             _ when definition.PositionedExternally => (0.08f, 0.30f, 0.05f),

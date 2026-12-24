@@ -14,7 +14,8 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
     private static readonly Color ClearCytoplasm = new(0.68f, 0.86f, 1.0f);
 
     public static CellAppearance Calculate(IReadOnlyList<IReadOnlyPositionedOrganelle> organelles,
-        MorphologySettings? morphology, OrganelleTemplate? preview = null, float previewLevel = 1)
+        MorphologySettings? morphology, OrganelleTemplate? preview = null, float previewLevel = 1,
+        OrganelleSlider? slider = null)
     {
         float volume = morphology?.RelativeVolume ?? 1;
 
@@ -36,7 +37,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
             float area = 0;
             if (morphology.HasValue)
             {
-                var demand = BacterialPhysiology.SystemDemand(organelle, volume, preview, previewLevel);
+                var demand = BacterialPhysiology.SystemDemand(organelle, volume, preview, previewLevel, slider);
                 amount = demand.Interior;
                 area = demand.Surface;
             }

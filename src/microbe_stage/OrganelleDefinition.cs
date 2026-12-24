@@ -673,8 +673,12 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         var yields = new HashSet<string>();
         foreach (var (id, slider) in Sliders)
         {
-            if (slider?.Process == null || Processes == null || !Processes.ContainsKey(slider.Process))
-                throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Unknown slider process");
+            if (slider == null || (slider.IsPilusSetting ?
+                !HasFeatureTag(OrganelleFeatureTag.Pilus) :
+                Processes == null || !Processes.ContainsKey(slider.Process)))
+            {
+                throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid slider target");
+            }
 
             slider.Check(id);
             if (slider.Effect == OrganelleSlider.Kind.Expression)
@@ -689,6 +693,13 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
             {
                 throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Duplicate yield for process");
             }
+        }
+
+        if (HasFeatureTag(OrganelleFeatureTag.Pilus) &&
+            (Sliders.GetValueOrDefault(PilusStrength.AdhesionId)?.Effect != OrganelleSlider.Kind.Adhesion ||
+                Sliders.GetValueOrDefault(PilusStrength.LocomotionId)?.Effect != OrganelleSlider.Kind.Locomotion))
+        {
+            throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Missing pilus strengths");
         }
 
         // Components list is now allowed to be empty as some organelles do not need any components

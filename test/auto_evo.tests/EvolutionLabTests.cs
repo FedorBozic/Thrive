@@ -443,8 +443,10 @@ public class EvolutionLabTests
                 AssertThat(input.GetProperty("AttomolesPerSecond").ValueKind == JsonValueKind.Null).IsTrue();
 
             var starter = document.RootElement.GetProperty("Species")[0];
-            AssertThat(starter.GetProperty("AmmoniaCost").GetDouble()).IsEqual(19.0);
-            AssertThat(starter.GetProperty("PhosphateCost").GetDouble()).IsEqual(18.0);
+
+            // One pilus system at adhesion 1 and locomotion 2 adds 1.64 of each growth compound.
+            AssertThat(starter.GetProperty("AmmoniaCost").GetDouble()).IsEqualApprox(20.64, 0.00001);
+            AssertThat(starter.GetProperty("PhosphateCost").GetDouble()).IsEqualApprox(19.64, 0.00001);
             var cell = starter.GetProperty("Physical");
             AssertThat(cell.GetProperty("ATPCapacityAttomoles").GetDouble()).IsEqual(0.75);
             AssertThat(cell.GetProperty("ATPCapacityMillimolar").GetDouble()).IsBetween(2.046, 2.047);
@@ -457,8 +459,8 @@ public class EvolutionLabTests
                 .GetProperty("ReserveAttomoles").GetDouble()).IsEqual(35.0);
             AssertThat(compounds.GetProperty("glucose").GetProperty("Storage")
                 .GetProperty("DissolvedMillimolar").GetDouble()).IsEqual(1.0);
-            AssertThat(cell.GetProperty("GrowthNitrogenAttomoles").GetDouble()).IsBetween(2178.49, 2178.50);
-            AssertThat(cell.GetProperty("GrowthPhosphorusAttomoles").GetDouble()).IsBetween(82.03, 82.04);
+            AssertThat(cell.GetProperty("GrowthNitrogenAttomoles").GetDouble()).IsBetween(2366.53, 2366.54);
+            AssertThat(cell.GetProperty("GrowthPhosphorusAttomoles").GetDouble()).IsBetween(89.51, 89.52);
         }
         finally
         {

@@ -235,6 +235,7 @@ public static class Constants
     public const float BASE_MOVEMENT_ATP_COST = 1.0f;
 
     public const float BASE_MOVEMENT_FORCE = 900.0f;
+    public const float NON_MOTILE_THRUST_MULTIPLIER = 0.1f;
 
     public const float MAX_STRAIN_PER_ENTITY = 400.0f;
     public const float MIN_STRAIN_SPRINT_REGAIN = 200.0f;
@@ -1213,8 +1214,6 @@ public static class Constants
     public const float BINDING_ATP_COST_PER_SECOND = 2.0f;
 
     public const float ENCRUSTATION_SETUP_SECONDS = 2.0f;
-    public const float ENCRUSTED_DAMAGE_MULTIPLIER = 0.1f;
-    public const float ENCRUSTED_OSMOREGULATION_MULTIPLIER = 0.5f;
 
     public const float PILUS_PHYSICS_SIZE = 4.6f;
 

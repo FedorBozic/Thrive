@@ -82,9 +82,15 @@ upgrade. If the cell has both flagella and pili, either preview shows both syste
 this generation's edits. Moving flagellar motors also updates nearby pilus sites in the
 preview. The companion system keeps its inherited settings.
 
-The [encrustation](cellular_biology.md#pilus-encrustation) hotbar button appears with
+The pilus card uses the same split dial as acetogenesis. Adhesive strength on the left
+enables [encrustation](cellular_biology.md#pilus-encrustation) at level 1. Locomotive
+strength on the right enables crawling once attached. Both dials preview protein and
+membrane usage. Changing arrangement preserves both levels.
+
+The encrustation hotbar button appears with
 pili. Its rebindable shortcut defaults to **R**. The bar shows setup progress. Press
-again to cancel or detach. The translucent outline marks the target at swimming height.
+again to cancel or detach. Once attached, use the usual movement controls to crawl.
+The translucent outline marks the target at swimming height.
 
 **F3.** [Bacterial form transitions](../../../simulation_parameters/microbe_stage/bacterial_forms.json)
 and the `UpgradeRules` of an [organelle definition](../../../simulation_parameters/microbe_stage/organelles.json)

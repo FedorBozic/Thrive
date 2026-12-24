@@ -8,6 +8,9 @@ public static class BacterialExpression
 {
     public static float Investment(OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? upgrades)
     {
+        if (definition.HasPilusComponent)
+            return PilusStrength.From(definition, upgrades).ProteinFactor;
+
         var slider = definition.ExpressionSlider;
         return slider?.Factor(slider.Level(upgrades)) ?? 1;
     }
@@ -46,7 +49,7 @@ public static class BacterialExpression
         return cost;
     }
 
-    // In the ancestral bacterium, envelope maintenance accounts for 0.90 units and enzyme upkeep
+    // In bare cytoplasm, envelope maintenance accounts for 0.90 units and enzyme upkeep
     // for 0.10. Additional proteins use the same linear investment as the existing capacity budget.
     // These are balance weights. The live and predicted maintenance bills use the same modifier.
     public static float Maintenance(IReadOnlyPositionedOrganelle system)
@@ -58,6 +61,11 @@ public static class BacterialExpression
     public static float BacterialMaintenance(OrganelleDefinition definition, BacterialGeometry geometry,
         IReadOnlyOrganelleUpgrades? upgrades)
     {
+        // Passive fibres consume protein capacity and construction material. Their motors spend
+        // ATP only while crawling, so they add no idle osmoregulation cost.
+        if (definition.HasPilusComponent)
+            return 0;
+
         float envelope = definition.InternalName == "cytoplasm" ? 0.90f * geometry.Area : 0;
         return envelope + BacterialPhysiology.Demand(definition, geometry.Volume).Enzymes *
             Investment(definition, upgrades);

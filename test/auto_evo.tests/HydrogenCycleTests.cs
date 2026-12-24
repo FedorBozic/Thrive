@@ -32,7 +32,12 @@ public class HydrogenCycleTests
         foreach (var world in new[] { vent, pond })
         {
             var ancestor = (MicrobeSpecies)world.PlayerSpecies;
-            AssertThat(ancestor.Organelles.Count).IsEqual(2);
+            AssertThat(ancestor.Organelles.Count).IsEqual(3);
+            var pili = ancestor.Organelles.Single(o => o.Definition.HasPilusComponent);
+            AssertThat(pili.VisualOrigin & 3u).IsEqual(0u);
+            AssertThat(pili.Upgrades?.CustomUpgradeData is PilusUpgrades
+                { Arrangement: PilusArrangement.Peritrichous, Abundance: 6 }).IsTrue();
+            AssertThat(PilusStrength.From(pili.Definition, pili.Upgrades) == new PilusStrength(1, 2)).IsTrue();
             AssertThat(ancestor.Organelles.Any(o => o.Definition.InternalName == "acetogenesis")).IsTrue();
             AssertThat(ancestor.Organelles.Any(o => o.Definition.InternalName == "cytoplasm")).IsTrue();
             AssertThat(ancestor.Morphology.RelativeVolume).IsEqual(1.0f);

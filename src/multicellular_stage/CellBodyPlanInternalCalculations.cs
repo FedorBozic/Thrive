@@ -784,6 +784,7 @@ public static class CellBodyPlanInternalCalculations
         var axonPower = 0.0f;
         var axonCount = 0;
         var actomyosinCount = 0.0f;
+        bool hasSwimmingMotor = false;
 
         foreach (var hex in cells)
         {
@@ -827,6 +828,7 @@ public static class CellBodyPlanInternalCalculations
                 if (!organelle.Definition.HasMovementComponent)
                     continue;
 
+                hasSwimmingMotor = true;
                 var upgradeForce = 0.0f;
 
                 if (organelle.Upgrades?.CustomUpgradeData is FlagellumUpgrades flagellumUpgrades)
@@ -880,6 +882,9 @@ public static class CellBodyPlanInternalCalculations
                 actomyosinCount += CalculateEffectiveActomyosinCount(cellActomyosinCount) * totalSpecializationBonus;
             }
         }
+
+        if (!hasSwimmingMotor)
+            speed *= Constants.NON_MOTILE_THRUST_MULTIPLIER;
 
         // The coordination bonus from axons should apply to all propulsion granted by organelles
         var axonMovementMultiplier = CalculateAxonMovementMultiplier(axonPower, axonCount);

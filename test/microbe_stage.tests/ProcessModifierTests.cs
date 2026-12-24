@@ -13,6 +13,31 @@ using static GdUnit4.Assertions;
 public class ProcessModifierTests
 {
     [TestCase]
+    public void PilusSlidersPreviewAndChargeIndependentProteinAndSurfaceCosts()
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType("pilus");
+        var system = new OrganelleTemplate(definition, default, 0);
+        var adhesion = definition.Sliders[PilusStrength.AdhesionId];
+        var locomotion = definition.Sliders[PilusStrength.LocomotionId];
+        var initial = BacterialPhysiology.SystemDemand(system, 1, null, 1);
+        var adhesive = BacterialPhysiology.SystemDemand(system, 1, system, 1, adhesion);
+        var mobile = BacterialPhysiology.SystemDemand(system, 1, system, 1, locomotion);
+        AssertThat(adhesive.Enzymes).IsGreater(mobile.Enzymes);
+        AssertThat(mobile.Enzymes).IsGreater(initial.Enzymes);
+        AssertThat(mobile.Surface).IsGreater(adhesive.Surface);
+        AssertThat(adhesive.Surface).IsGreater(initial.Surface);
+
+        var upgrades = system.ModifiableUpgrades = new OrganelleUpgrades();
+        upgrades.SetSlider(adhesion, 1);
+        AssertThat(BacterialPhysiology.SystemDemand(system, 1, null, 1) == adhesive).IsTrue();
+        var preview = BacterialPhysiology.SystemDemand(system, 1, system, 2, locomotion);
+        upgrades.SetSlider(locomotion, 2);
+        AssertThat(BacterialPhysiology.SystemDemand(system, 1, null, 1) == preview).IsTrue();
+        AssertThat(BacterialExpression.SliderCost(definition, null, upgrades)).IsEqual(15.0);
+        AssertThat(BacterialExpression.SliderCost(definition, upgrades, null)).IsEqual(6.0);
+    }
+
+    [TestCase]
     public void ExpressionAndEfficiencyHaveSeparateCostsAndEffects()
     {
         var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");

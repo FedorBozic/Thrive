@@ -148,7 +148,7 @@ public sealed class CellEditorPreview : IDisposable
     }
 
     public void PreviewExpression(IReadOnlyList<OrganelleTemplate> systems, MorphologySettings morphology,
-        OrganelleTemplate? preview, float level)
+        OrganelleTemplate? preview, float level, OrganelleSlider? slider = null)
     {
         if (!previewMicrobe.IsAliveAndNotNull())
             return;
@@ -158,7 +158,7 @@ public sealed class CellEditorPreview : IDisposable
             return;
 
         // The budget rings also preview the requested investment without changing the inherited layout.
-        var appearance = CellAppearance.Calculate(systems, morphology, preview, level);
+        var appearance = CellAppearance.Calculate(systems, morphology, preview, level, slider);
         membrane.SetAppearance(appearance, ref previewMicrobe.Get<ColourAnimation>());
     }
 

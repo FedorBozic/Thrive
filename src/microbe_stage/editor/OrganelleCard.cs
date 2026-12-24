@@ -266,6 +266,18 @@ public partial class OrganelleCard : PanelContainer
         if (label != null)
             label.Text = $"{slider.Name}  {level}";
 
+        if (slider.IsPilusSetting)
+        {
+            string effect = slider.Effect == OrganelleSlider.Kind.Adhesion ?
+                slider.Description.FormatSafe(PilusStrength.DamageReduction(level).ToString("P0"),
+                    PilusStrength.MaintenanceReduction(level).ToString("P0")) :
+                slider.Description.FormatSafe(
+                    PilusStrength.CrawlSpeed(level).ToString("0.#", CultureInfo.CurrentCulture),
+                    PilusStrength.CrawlCostFraction(level).ToString("P0"));
+            range.TooltipText = $"{reading}\n{effect}";
+            return;
+        }
+
         bool changesYield = slider.Effect == OrganelleSlider.Kind.Yield;
         string product = changesYield ? SimulationParameters.GetCompound(slider.Output).Name : string.Empty;
         var value = changesYield ? $"{slider.YieldAt(level):0.######} {product}" : $"×{slider.Factor(level):0.##}";

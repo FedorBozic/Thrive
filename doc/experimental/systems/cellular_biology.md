@@ -668,7 +668,7 @@ of one system equally. Protein investment and expression count the system once.
 **Contact after `e8f1ef9e6`.** Pili on bacteria and nucleated cells make physical contact
 without dealing damage. A collision with a fibre alone cannot trigger engulfment or a toxin
 hit. Nucleated cells retain individual attachments. The injectisome upgrade has been removed.
-AI and Auto-Evo no longer treat pili as weapons or defences. Slow movement remains open.
+AI and Auto-Evo no longer treat pili as weapons or defences.
 
 Godot 4.8 captures in `reports/lab/pilus-distribution/` hold the bowed profile constant
 (seed 101, recipient 3, time 250000000). Rods (−42, 15, 5) and spheres show front, rear,
@@ -699,11 +699,30 @@ envelope. Bending during motion and projection from every view were outside that
 
 ### Pilus encrustation
 
-**After `5069e204f`.** Press **R** or use the pilus button to anchor the player for two
-simulation seconds. Press again to cancel or detach. Swimming stops immediately. Once
-the progress bar fills, each attached cell takes 10% of incoming HP damage and pays
-50% of its usual osmoregulation ATP. Both effects end on release. Neither depends on
-fibre count. The reductions apply in the live stage only.
+**After `7ad0b8711`.** The ancestor starts with six straight peritrichous pili, adhesive
+strength 1 and locomotive strength 2. New pilus systems start at 0 on both dials.
+A step up costs 5 MP and a step down costs 2 MP. The bare system occupies 5% each of
+the reference protein and membrane budgets. Adhesion adds 4% protein and 1.2% membrane
+per step. Locomotion reverses the two costs. Construction materials scale with protein
+investment. Passive fibres need no extra ATP at rest.
+
+Adhesive strength 1 unlocks **R** and the pilus button. Press to stop swimming and
+attach over two simulation seconds. Press again to cancel or detach. Once attached,
+levels 1–5 reduce incoming HP damage by 50–90% and osmoregulation ATP by 10–50%,
+each increasing by ten percentage points per level. Colonies use the strongest adhesive
+system, breaking ties by locomotion. Protection applies once per member and ends on
+release. Fibre abundance and placement do not multiply either bonus.
+
+Use the movement controls to crawl once attached. Level 0 holds position. Each
+locomotive level adds 1.2 world units per second and 0.1 times the ordinary base
+swimming ATP rate at full input. Insufficient ATP limits distance. Crawling follows
+a wall or a moving particle, or tracks the bed relief. Short steps check for solid
+rock and missing ground before moving the anchor. Reaching a fissure stops motion
+without releasing the cell. Detach to swim across.
+
+In open water pili provide no thrust. Without a flagellar motor or an undulating
+body a cell retains 10% of the usual base thrust. The editor and Auto-Evo use the
+same reduction. Attachment and crawling are live player actions only.
 
 [Attachment](../../../src/microbe_stage/PilusAttachment.cs) requires a solid bed at the
 player's position. Vents use the shared triangular height samples. The fissure lip at a
@@ -719,7 +738,10 @@ shelf lies ten world units below the plane. Only the large-scale fault relief ad
 this depth.
 
 [Godot tests](../../../test/microbe_stage.tests/EncrustationTests.cs) exercise the two
-support types, interruption, HP and ATP costs. The Godot 4.8 vent capture in
+support types, interruption, HP and ATP costs. In a one-second Godot 4.8 run with
+full forward input, the bare reference cell travelled 0.52 world units. A cell with
+both motors attached to the bed travelled 2.40 at locomotive strength 2. A single
+flagellum in open water covered 14.35. The earlier vent capture in
 `reports/lab/encrustation/` follows the player from swimming to settlement and release
 with both pili and flagella. Balance and autonomous attachment remain open.
 
@@ -844,8 +866,8 @@ excludes the nucleus and every nucleus-dependent organelle from acquisition, inc
 Auto-Evo and endosymbiosis. Keep the definitions available for later-stage prototypes. Review
 the transition, placement, unlocks, symbiosis and tutorials together before enabling them.
 
-[organelles.json](../../../simulation_parameters/microbe_stage/organelles.json) marks cytoplasm
-and acetogenesis with `AvailableFromStart`. Every other enabled system can originate through
+[organelles.json](../../../simulation_parameters/microbe_stage/organelles.json) marks cytoplasm,
+acetogenesis and pili with `AvailableFromStart`. Every other enabled system can originate through
 world discovery, even when it has no `UnlockConditions`. Each entry gives one route. All requirements
 within an entry must hold. See [patch requirements](metabolism.md#patch-requirements).
 

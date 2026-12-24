@@ -137,6 +137,20 @@ public partial class PlayerMicrobeInput : NodeWithInput
                 control.MovementDirection = movement.Length() > 1 ? movement.Normalized() : movement;
             }
 
+            // An anchor fixes the body orientation. In cursor-relative mode keep forward pointed
+            // towards the cursor even though the cell can no longer turn to face it.
+            if ((!screenRelative || autoMove) && player.Get<Health>().IsEncrusted &&
+                control.MovementDirection != Vector3.Zero)
+            {
+                var look = control.LookAtPoint - position.Position;
+                look.Y = 0;
+                if (look.LengthSquared() > MathUtils.EPSILON)
+                {
+                    float angle = (position.Rotation * Vector3.Forward).SignedAngleTo(look, Vector3.Up);
+                    control.MovementDirection = control.MovementDirection.Rotated(Vector3.Up, angle);
+                }
+            }
+
             // A cached event args is used as otherwise this generates quite a large fraction of allocated objects
             // by the game
             cachedEventArgs.ReuseEvent(screenRelative, control.MovementDirection);

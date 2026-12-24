@@ -495,6 +495,41 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
+    public void StarterPilusCardHasIndependentAdhesionAndLocomotionDials()
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var species = (MicrobeSpecies)game.GameWorld.PlayerSpecies;
+        var system = species.Organelles.Single(o => o.Definition.HasPilusComponent);
+        var card = new OrganelleCard();
+        try
+        {
+            var edits = new List<(string Slider, int Level, bool Preview)>();
+            card.Initialize(system.Definition, () => { }, _ => { }, null,
+                (slider, level, preview) => edits.Add((slider.InternalName, level, preview)));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            card.ShowCopy(system);
+            var dials = card.FindChildren("*", "Range", true, false).OfType<OrganelleDial>().ToArray();
+            AssertThat(dials.Length).IsEqual(2);
+            AssertThat(dials[0].Value).IsEqual(1.0);
+            AssertThat(dials[1].Value).IsEqual(2.0);
+            AssertThat(edits.Count).IsEqual(0);
+
+            dials[0].Value = 0;
+            AssertThat(edits.Single() == (PilusStrength.AdhesionId, 0, false)).IsTrue();
+            dials[1].Value = 5;
+            AssertThat(edits.Last() == (PilusStrength.LocomotionId, 5, false)).IsTrue();
+            AssertThat(dials[0].Value).IsEqual(0.0);
+            card.ShowCopy(system);
+            AssertThat(dials[0].Value).IsEqual(1.0);
+            AssertThat(dials[1].Value).IsEqual(2.0);
+        }
+        finally
+        {
+            card.Free();
+        }
+    }
+
+    [TestCase]
     public void AcetogenesisCardUsesCompoundTexturesAndUpdatesYield()
     {
         var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
@@ -745,13 +780,13 @@ public class MicrobeEditorTests
         var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
         var world = game.GameWorld;
         var source = new WorldAndPlayerDataSource(world, world.Map.CurrentPatch!, new UnlockData(), Stage.MicrobeStage);
-        var pilus = SimulationParameters.Instance.GetOrganelleType("pilus");
-        AssertThat(pilus.MeetsUnlockConditions(source)).IsFalse();
-        world.StatisticsTracker.TotalPlayerDeaths.Increment(5);
-        AssertThat(pilus.MeetsUnlockConditions(source)).IsTrue();
-        AssertThat(world.UnlockProgress.CanDevelop(pilus, source, game)).IsFalse();
+        var toxin = SimulationParameters.Instance.GetOrganelleType("oxytoxyProteins");
+        AssertThat(toxin.MeetsUnlockConditions(source)).IsFalse();
+        world.StatisticsTracker.TotalPlayerDeaths.Increment(3);
+        AssertThat(toxin.MeetsUnlockConditions(source)).IsTrue();
+        AssertThat(world.UnlockProgress.CanDevelop(toxin, source, game)).IsFalse();
         var checklist = new LocalizedStringBuilder();
-        pilus.GenerateUnlockRequirementsText(checklist, source);
+        toxin.GenerateUnlockRequirementsText(checklist, source);
         var rows = checklist.ToString().Split('\n');
         AssertThat(rows.Length).IsEqual(3);
         AssertThat(rows[0].Contains("CheckA.svg")).IsTrue();

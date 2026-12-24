@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:40+0100\n"
+"POT-Creation-Date: 2026-12-24 02:31+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -2548,6 +2548,10 @@ msgstr "Editor aktiviere"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "GUI-Liechteffekt aktiviere"
+
+#, fuzzy
+msgid "ENCRUSTATION_NEEDS_ADHESION"
+msgstr "Generation:"
 
 msgid "ENCRUSTATION_NEEDS_PILI"
 msgstr ""
@@ -6288,6 +6292,18 @@ msgstr ""
 #, fuzzy
 msgid "PILI_REAR_POLAR_HINT"
 msgstr "D'Geissel (Plural: Geissle, au Flagelle) isch es peitscheartiges Bündel vo Proteinfasere, wo sich vode Zellmembran us erstreckt und mit Hilfe vo ATP d'Zelle welleförmig in e Richtig triibe laht. D'Position vom Flagellum bestimmt d'Richtig, idere es Schub für'd Zellbewegig bringt. D'Schubrichtig isch entgege g'setzt zu de Richtig, idere s'Flagellum luegt. Es Flagellum wo links ade Zelle isch git öppe Schub wenn's nach rechts gaht."
+
+msgid "PILUS_ADHESIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_ADHESIVE_STRENGTH_HELP"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH"
+msgstr ""
+
+msgid "PILUS_LOCOMOTIVE_STRENGTH_HELP"
+msgstr ""
 
 #, fuzzy
 msgid "PIN_BUTTON_TOOLTIP"

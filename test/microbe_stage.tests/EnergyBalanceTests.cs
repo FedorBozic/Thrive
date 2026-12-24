@@ -54,6 +54,38 @@ public class EnergyBalanceTests
         }
     }
 
+    [TestCase]
+    public void SurfaceMotorsCannotReplaceSwimmingMotorsInOpenWater()
+    {
+        var parameters = SimulationParameters.Instance;
+        var geometry = new BacterialGeometry(default);
+        var membrane = parameters.GetMembrane("single");
+        var cytoplasm = new OrganelleTemplate(parameters.GetOrganelleType("cytoplasm"), default, 0)
+        {
+            BacterialGeometry = geometry,
+        };
+        var pili = new OrganelleTemplate(parameters.GetOrganelleType("pilus"), new Hex(1, 0), 0)
+        {
+            BacterialGeometry = geometry,
+        };
+        var settings = pili.ModifiableUpgrades = new OrganelleUpgrades();
+        settings.SetSlider(pili.Definition.Sliders[PilusStrength.LocomotionId], 5);
+        var motor = new OrganelleTemplate(parameters.GetOrganelleType("flagellum"), new Hex(-1, 0), 0)
+        {
+            BacterialGeometry = geometry,
+        };
+        foreach (bool estimate in new[] { true, false })
+        {
+            float slow = MicrobeInternalCalculations.CalculateSpeed([cytoplasm], membrane, 0, true, 1, estimate);
+            float withPili = MicrobeInternalCalculations.CalculateSpeed([cytoplasm, pili], membrane, 0, true, 1,
+                estimate);
+            float swimming = MicrobeInternalCalculations.CalculateSpeed([cytoplasm, motor], membrane, 0, true, 1,
+                estimate);
+            AssertThat(slow).IsGreater(0.0f).IsLess(swimming * 0.2f);
+            AssertThat(withPili).IsLess(swimming * 0.2f);
+        }
+    }
+
     [TestCase(0)]
     [TestCase(65)]
     [TestCase(100)]
@@ -78,7 +110,8 @@ public class EnergyBalanceTests
         var speed = MicrobeInternalCalculations.CalculateSpeed(organelles, membrane, 0, true, 1, morphology: shape);
         var passive = MicrobeInternalCalculations.CalculateSpeed(organelles, membrane, 0, true, 1,
             morphology: shape with { Undulation = 0 });
-        AssertThat(speed / passive).IsEqualApprox(1 + shape.StrokeThrust, 0.0001f);
+        float baseline = strength == 0 ? 1 : Constants.NON_MOTILE_THRUST_MULTIPLIER;
+        AssertThat(speed / passive).IsEqualApprox((1 + shape.StrokeThrust) / baseline, 0.0001f);
 
         EnergyBalanceInfoSimple Balance(Vector3 direction)
         {

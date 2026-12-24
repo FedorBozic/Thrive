@@ -104,6 +104,23 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         return false;
     }
 
+    private static bool HasColonyMotor(in Entity entity)
+    {
+        if (!entity.Has<MicrobeColony>())
+            return false;
+
+        foreach (var member in entity.Get<MicrobeColony>().ColonyMembers)
+        {
+            if (member != entity && member.IsAliveAndHas<OrganelleContainer>() &&
+                member.Get<OrganelleContainer>().ThrustComponents is { Count: > 0 })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     [Query(Parallel = true)]
     [None<MicrobeColonyMember>]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -122,7 +139,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         // alive so velocity still moves microbes for a bit even after death
         if (health.Dead || health.IsEncrusted)
         {
-            // An anchored or dead microbe must not steer, swim or pay for propulsion.
+            // Attached cells move and spend ATP through PilusAttachment instead of swimming.
             physicalWorld.DisableMicrobeBodyControl(physics.Body!);
             return;
         }
@@ -280,6 +297,13 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         // Base movement force
         float force = MicrobeInternalCalculations.CalculateBaseMovement(cellProperties.MembraneType,
             cellProperties.MembraneRigidity, organelles.HexCount, cellProperties.IsBacteria);
+
+        // Surface motors never contribute to free swimming.
+        if (cellProperties.Morphology.StrokeStrength <= 0 && organelles.ThrustComponents is not { Count: > 0 } &&
+            !HasColonyMotor(entity))
+        {
+            force *= Constants.NON_MOTILE_THRUST_MULTIPLIER;
+        }
 
         bool usesSprintingForce = false;
 

@@ -35,7 +35,7 @@ public struct Health : IArchivableComponent
     public bool Invulnerable;
 
     // Transient protection belongs to a live attachment and ends when the cell leaves its substrate.
-    public bool IsEncrusted;
+    public int EncrustationLevel;
 
     /// <summary>
     ///   Simple flag to check if this entity has died. A stage-specific death system will set this flag when
@@ -60,6 +60,8 @@ public struct Health : IArchivableComponent
         DeathProcessed = false;
         RecentDamageReceived = null;
     }
+
+    public readonly bool IsEncrusted => EncrustationLevel > 0;
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ThriveArchiveObjectType ArchiveObjectType => ThriveArchiveObjectType.ComponentHealth;
@@ -163,7 +165,7 @@ public static class HealthHelpers
             return;
 
         if (health.IsEncrusted)
-            damage *= Constants.ENCRUSTED_DAMAGE_MULTIPLIER;
+            damage *= 1 - PilusStrength.DamageReduction(health.EncrustationLevel);
 
         var previousHealth = health.CurrentHealth;
 

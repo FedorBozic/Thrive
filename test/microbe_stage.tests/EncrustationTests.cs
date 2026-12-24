@@ -97,6 +97,120 @@ public class EncrustationTests
     }
 
     [TestCase]
+    public void CrawlingIsSlowerThanFlagellaButFasterThanPassiveMovement()
+    {
+        float passive = Travel(false, false);
+        float slow = Travel(true, true, 1);
+        float idlePili = Travel(true, false);
+        float swimming = Travel(false, true);
+        float crawling = Travel(true, true, 2);
+        float fastest = Travel(true, true, 5);
+        AssertThat(passive).IsLess(crawling);
+        AssertThat(idlePili).IsLess(crawling);
+        AssertThat(slow).IsGreater(0.0f).IsLess(crawling);
+        AssertThat(fastest).IsGreater(crawling).IsLess(swimming);
+
+        static float Travel(bool pili, bool flagellum, int locomotion = 2)
+        {
+            using var session = new Session(pili, locomotion: locomotion, flagellum: flagellum);
+            var player = session.Player;
+            var bag = player.Get<CompoundStorage>().Compounds;
+            session.MovePlayer(Vector3.Zero);
+            if (pili && flagellum)
+            {
+                session.Simulation.Encrustation.Toggle(player);
+                session.Step(45);
+            }
+
+            player.Get<MicrobeControl>().LookAtPoint = Vector3.Forward * 100;
+            player.Get<MicrobeControl>().MovementDirection = Vector3.Forward;
+            for (int i = 0; i < 20; ++i)
+            {
+                bag.Compounds[Compound.ATP] = 5;
+                session.Step();
+            }
+
+            return -player.Get<WorldPosition>().Position.Z;
+        }
+    }
+
+    [TestCase]
+    public void LocomotionAloneCannotAttach()
+    {
+        using var session = new Session(adhesion: 0, locomotion: 5);
+        session.Simulation.Encrustation.Toggle(session.Player);
+        session.Step(45);
+        AssertThat(session.Simulation.Encrustation.Active).IsFalse();
+        AssertThat(session.Player.Get<Health>().IsEncrusted).IsFalse();
+    }
+
+    [TestCase]
+    public void BasicAdhesionAndMotorsProtectAndMoveOnlyAfterSetup()
+    {
+        using var session = new Session(adhesion: 1, locomotion: 2);
+        var player = session.Player;
+        var attachment = session.Simulation.Encrustation;
+        var maintenance = session.MeasureMaintenance();
+        session.MovePlayer(Vector3.Zero);
+        attachment.Toggle(player);
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Right;
+        session.Step(10);
+        AssertThat(player.Get<WorldPosition>().Position.Length()).IsLess(0.01f);
+        session.Step(35);
+        AssertThat(player.Get<Health>().EncrustationLevel).IsEqual(1);
+        AssertThat(session.MeasureMaintenance()).IsEqualApprox(maintenance * 0.9f, 0.00001f);
+        float before = player.Get<Health>().CurrentHealth;
+        player.Get<Health>().DealDamage(player, 10, "toxin", -1, false);
+        AssertThat(player.Get<Health>().CurrentHealth).IsEqualApprox(before - 5, 0.0001f);
+
+        var body = player.Get<Physics>().Body!;
+        var world = session.Simulation.PhysicalWorld;
+        var bag = player.Get<CompoundStorage>().Compounds;
+        bag.Compounds[Compound.ATP] = 0;
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Right;
+        attachment.Update(session.Simulation, 0.25f);
+        AssertThat(world.ReadBodyPosition(body).Position.Length()).IsLess(0.01f);
+
+        bag.Compounds[Compound.ATP] = 5;
+        attachment.Update(session.Simulation, 0.25f);
+        var position = world.ReadBodyPosition(body).Position;
+        AssertThat(position.X).IsEqualApprox(0.6f, 0.001f);
+        float cost = 5 - bag.GetCompoundAmount(Compound.ATP);
+        float swimming = player.Get<OrganelleContainer>().SwimmingCost() * Constants.BASE_MOVEMENT_ATP_COST;
+        AssertThat(cost).IsGreater(0.0f).IsLess(swimming * 0.25f);
+        AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
+    }
+
+    [TestCase]
+    public void CrawlingStopsAtAFissureAndCanReverseWithoutDetaching()
+    {
+        using var session = new Session(adhesion: 2, locomotion: 5);
+        var player = session.Player;
+        var attachment = session.Simulation.Encrustation;
+        session.SetPatch("aavolcanic_vent", BiomeType.Vents);
+        var edge = Fissure();
+        while (edge.X > 0 && !PilusAttachment.TryGetBedDepth(BiomeType.Vents, edge, out _))
+            edge.X -= 0.05f;
+
+        AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, edge, out _)).IsTrue();
+
+        session.MovePlayer(edge - Vector3.Right * 0.5f);
+        attachment.Toggle(player);
+        session.Step(45);
+        player.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Right;
+        session.Step(10);
+        var stopped = player.Get<WorldPosition>().Position;
+        AssertThat(stopped.X).IsBetween(edge.X - 0.21f, edge.X + 0.05f);
+        AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, stopped, out _)).IsTrue();
+        AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Left;
+        session.Step(4);
+        AssertThat(player.Get<WorldPosition>().Position.X).IsLess(stopped.X - 0.3f);
+        AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
+    }
+
+    [TestCase]
     public void CannotEncrustOverFissuresOrOpenWaterAndReleasesOnPatchChange()
     {
         using var session = new Session();
@@ -122,7 +236,7 @@ public class EncrustationTests
     [TestCase]
     public void WallAndMovingChunkTakePriorityOverTheBed()
     {
-        using var session = new Session();
+        using var session = new Session(locomotion: 2);
         var simulation = session.Simulation;
         var player = session.Player;
         var attachment = simulation.Encrustation;
@@ -136,6 +250,16 @@ public class EncrustationTests
         AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
         AssertThat(attachment.BedDepth).IsEqual(0.0f);
         AssertThat(session.VisibleGhost == null).IsTrue();
+
+        // Crawl along the wall without entering the rock or sinking through the bed.
+        var parallel = normal.Cross(Vector3.Up);
+        var position = player.Get<WorldPosition>().Position;
+        player.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+        player.Get<MicrobeControl>().MovementDirection = parallel;
+        session.Step(2);
+        AssertThat((player.Get<WorldPosition>().Position - position).Dot(parallel)).IsGreater(0.05f);
+        AssertThat(attachment.BedDepth).IsEqual(0.0f);
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Zero;
 
         attachment.Toggle(player);
         session.Step();
@@ -160,7 +284,13 @@ public class EncrustationTests
         AssertThat(session.VisibleGhost == null).IsTrue();
         AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
 
+        var atRest = player.Get<WorldPosition>().Position;
+        player.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Forward;
+        session.Step(3);
         var start = player.Get<WorldPosition>().Position;
+        AssertThat(start.DistanceTo(atRest)).IsGreater(0.1f);
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Zero;
         var center = simulation.PhysicalWorld.ReadBodyPosition(body).Position;
         simulation.PhysicalWorld.SetBodyPosition(body, center + Vector3.Forward * 3);
         session.Step();
@@ -190,7 +320,7 @@ public class EncrustationTests
 
         private readonly GameProperties game;
 
-        public Session(bool hasPili = true)
+        public Session(bool hasPili = true, int adhesion = 5, int locomotion = 0, bool flagellum = false)
         {
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
             var clouds = new CompoundCloudSystem();
@@ -207,6 +337,22 @@ public class EncrustationTests
             var species = hasPili ?
                 SimulationCacheTestFixtures.CreateMicrobe(2, "carrier", "single", "cytoplasm", "pilus") :
                 SimulationCacheTestFixtures.CreateMicrobe(2, "bare", "single", "cytoplasm");
+            if (flagellum)
+            {
+                var motor = SimulationParameters.Instance.GetOrganelleType("flagellum");
+                species.Organelles.Add(new OrganelleTemplate(motor, new Hex(0, 4), 0));
+                species.OnEdited();
+            }
+
+            if (hasPili)
+            {
+                var pili = species.Organelles[1];
+                var settings = pili.ModifiableUpgrades = new OrganelleUpgrades();
+                settings.SetSlider(pili.Definition.Sliders[PilusStrength.AdhesionId], adhesion);
+                settings.SetSlider(pili.Definition.Sliders[PilusStrength.LocomotionId], locomotion);
+                species.OnEdited();
+            }
+
             SpawnHelpers.SpawnMicrobe(Simulation, environment, species, Vector3.Zero, false, GameteType.All);
             Simulation.ProcessDelaySpawnedEntitiesImmediately();
             Player = Simulation.FindFirstEntityWithComponent<PlayerMarker>();

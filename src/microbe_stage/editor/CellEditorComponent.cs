@@ -2978,10 +2978,10 @@ public partial class CellEditorComponent :
         next.SetSlider(slider, level);
 
         // Restore the committed appearance on release, including cancelled and unaffordable edits.
-        if (EditingSystems && slider.Effect == OrganelleSlider.Kind.Expression)
+        if (EditingSystems && (slider.Effect == OrganelleSlider.Kind.Expression || slider.IsPilusSetting))
         {
             cellPreview.PreviewExpression(editedMicrobeOrganelles.Organelles, morphology,
-                preview ? system : null, slider.Factor(level));
+                preview ? system : null, slider.IsPilusSetting ? level : slider.Factor(level), slider);
         }
 
         if (!preview && next.Equals(previous))

@@ -41,14 +41,15 @@ factors** to include neutral responses.
 
 Add a `Sliders` dictionary alongside `Processes` in [organelles.json](../simulation_parameters/microbe_stage/organelles.json).
 Each key identifies an inherited setting. Use acetogenesis as a working example.
+All sliders use the same inherited level storage.
 
 | Field | Meaning |
 | --- | --- |
 | `Name`, `Description` | Translation keys for the label and tooltip. In the tooltip, `{0}` is the default level, `{1}` is the per-level change and `{2}` is the product name for yield. |
 | `Min`, `Max`, `Default` | Inclusive integer levels and the starting level. The default selects the original recipe. |
 | `IncreaseCost`, `DecreaseCost` | Non-negative MP per step in each direction, charged on the net change from the inherited level |
-| `Process` | A reaction ID in this organelle's `Processes` |
-| `Effect`, `PerLevel` | One of the effects below and its signed change per level |
+| `Process` | A reaction ID in this organelle's `Processes` for reaction sliders |
+| `Effect`, `PerLevel` | One of the effects below and its signed change per level for reaction sliders |
 | `AlternateProcesses` | Optional for `Expression`. Lists replacement reactions supplied by upgrades, such as pigment variants. |
 | `Output` | Required only for `Yield`. Names a stored product. |
 
@@ -56,12 +57,17 @@ Each key identifies an inherited setting. Use acetogenesis as a working example.
   It scales the named reaction's rate and the system's protein, membrane and cytoplasm use.
   A system can have one expression slider. Use a positive increment and keep the factor
   positive across the full range. Only the configured range and available MP constrain edits.
-  Without this slider, investment stays at baseline. All sliders use the same inherited level storage.
+  Systems with no expression slider keep the baseline reaction rate.
 * `Rate` uses the same factor on just the named process without changing investment.
 * `Yield` adds the level difference times `PerLevel` to the product's molecular coefficient
   or, for a process without stoichiometry, its output in bag units. Inputs and turnover stay fixed.
   The remaining carbon goes to untracked products. Each molecular variant must pass the
   recipe balance checks. Use at most one yield control per reaction.
+* `Adhesion` and `Locomotion` are specific to [pili](experimental/systems/cellular_biology.md#pilus-encrustation).
+  Use `adhesiveStrength` and `locomotiveStrength` with range 0–5, default 0 and no
+  `Process` or `PerLevel`. The adhesion tooltip uses `{0}` and `{1}` for damage and
+  osmoregulation savings at the previewed level. The locomotion tooltip uses the same
+  placeholders for crawl speed and the fraction of base swimming ATP used per second.
 
 `ProcessSystem.GetOrganelleProcesses` selects the recipe and rate before merging. Different
 yields stay separate through storage limits, self-supply and Auto-Evo. The inspector shows the
