@@ -509,6 +509,12 @@ A founder uses the parent's path through the tree with its own capture score,
 biomass and separate census. A failed trial discards both the catch and its
 energy awards. Endosymbiosis keeps its separate host budget.
 
+For microbe species, [pilus use](experimental/systems/auto_evo.md#pilus-use) depends
+on patch terrain, swimming motors and inherited activity. Both population paths apply
+the same adjustments to osmoregulation, propulsion, resource collection and pursuit.
+Protection reduces the damaging toxin terms in both directions. A pilus alone cannot
+attack prey or prevent an otherwise valid engulfment.
+
 The provisional exposure ceiling is one quarter of each opening density after splitting.
 A kill yields 0.96 energy units per unit of structural biomass. For
 non-bacterial targets the existing predation size factor estimates biomass.

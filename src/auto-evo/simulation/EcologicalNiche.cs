@@ -93,7 +93,8 @@ internal sealed class EcologicalNiche
         public double MinimumSpeed { get; init; }
         public double MinimumAggression { get; init; }
 
-        public bool Matches(MicrobeSpecies cell, Dictionary<Source, double> energy, double total)
+        public bool Matches(MicrobeSpecies cell, Dictionary<Source, double> energy, double total,
+            BiomeConditions? biome = null)
         {
             if (total <= 0)
                 return false;
@@ -107,7 +108,8 @@ internal sealed class EcologicalNiche
             return cell.Morphology.RelativeVolume >= MinimumVolume && cell.Morphology.RelativeVolume <= MaximumVolume &&
                 cell.ColonySize >= MinimumColonySize && cell.ColonySize <= MaximumColonySize &&
                 (Forms.Length == 0 || Forms.Contains(cell.Morphology.Form)) &&
-                (MinimumSpeed == 0 || cell.BaseSpeed >= MinimumSpeed) &&
+                (MinimumSpeed == 0 || (biome == null ? cell.BaseSpeed :
+                    SurfaceActivity.Estimate(cell, biome).Speed(cell.BaseSpeed)) >= MinimumSpeed) &&
                 cell.Behaviour.Aggression >= MinimumAggression * Constants.MAX_SPECIES_AGGRESSION &&
                 RequiredSystems.All(HasSystem) && !ForbiddenSystems.Any(HasSystem);
 

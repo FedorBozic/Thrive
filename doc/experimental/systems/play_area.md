@@ -8,8 +8,11 @@
 ## What should remain true
 
 - [Encrustation](cellular_biology.md#pilus-encrustation) samples the vent bed and wall
-  contours in world coordinates. An attached player still samples local water, collides
-  and takes damage at the swimming plane, even when drawn on the bed.
+  contours in world coordinates. An attached player or AI cell still samples local water, collides
+  and takes damage at the swimming plane, even when drawn on the bed. AI workers queue
+  requests. The simulation resolves each anchor independently before ECS updates, then
+  positions its ghost after the normal spatial update. Despawning a cell or removing its
+  AI releases its anchor without disturbing the player.
 
 - Gameplay uses Wireframe Mode throughout patches with zero maximum sunlight. Q can
   toggle chemical view in lit patches, even when current sunlight falls to zero at night.

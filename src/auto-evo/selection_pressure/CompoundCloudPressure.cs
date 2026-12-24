@@ -117,7 +117,7 @@ public class CompoundCloudPressure : SelectionPressure
 
         var energyBalance = cache.GetEnergyBalanceForSpecies(species, patch.Biome);
 
-        var speed = cache.GetSpeedForSpecies(species);
+        var speed = cache.GetSpeedForSpecies(species, patch.Biome);
         var score = MathF.Pow(speed, 0.6f);
 
         // Diminishing returns on storage

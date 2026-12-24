@@ -159,6 +159,9 @@ public class BiomeConditions : IBiomeConditions, ICloneable, IArchivable
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.BiomeConditions;
     public bool CanBeReferencedInArchive => false;
 
+    // The owning patch supplies the terrain context. Unplaced biome templates have no bed.
+    internal BiomeType? PatchType { get; set; }
+
     public static BiomeConditions ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         if (version is > SERIALIZATION_VERSION or <= 0)
@@ -560,6 +563,7 @@ public class BiomeConditions : IBiomeConditions, ICloneable, IArchivable
             Chunks = Chunks.CloneShallow(),
             Pressure = Pressure,
             Ph = Ph,
+            PatchType = PatchType,
         };
 
         return result;

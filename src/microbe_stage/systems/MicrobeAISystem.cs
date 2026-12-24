@@ -196,6 +196,39 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             Constants.AI_BASE_MOVEMENT / MicrobeSpawnHabitats.LookAhead);
     }
 
+    private static bool WantsAttachment(in Entity cell, in Health health, bool threatened)
+    {
+        ref var control = ref cell.Get<MicrobeControl>();
+        if (control.State != MicrobeState.Normal)
+            return false;
+
+        // A swimmer escapes immediately. A settled crawler can flee along the surface with
+        // protection, but a cell under attack should never stop for the two-second setup.
+        bool swimmer = cell.Get<OrganelleContainer>().ThrustComponents is { Count: > 0 } ||
+            cell.Get<CellProperties>().Morphology.StrokeStrength > 0;
+        if (threatened && (!health.IsEncrusted || swimmer))
+            return false;
+
+        var strength = PilusAttachment.GetStrength(cell);
+        if (strength.Adhesion == 0)
+            return false;
+
+        if (control.MovementDirection == Vector3.Zero)
+            return !threatened;
+
+        if (strength.Locomotion == 0)
+            return false;
+
+        // Prefer crawling to weak passive propulsion. A swimmer switches to its cheaper
+        // motors when ATP runs low and replenishes its reserve before returning to swimming.
+        if (!swimmer)
+            return true;
+
+        var bag = cell.Get<CompoundStorage>().Compounds;
+        return bag.GetCompoundAmount(Compound.ATP) <
+            bag.GetCapacityForCompound(Compound.ATP) * (health.HasPilusAnchor ? 0.6f : 0.3f);
+    }
+
     private static bool RollCheck(float ourStat, float dc, Random random)
     {
         return random.Next(0.0f, dc) <= ourStat;
@@ -218,6 +251,8 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             return;
 
         ai.TimeUntilNextThink -= delta;
+        if (ai.SwimTime > 0)
+            ai.SwimTime -= delta;
 
         if (ai.TimeUntilNextThink > 0)
             return;
@@ -267,6 +302,14 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         {
             StayNearHome(habitats, species.ID, ref ai, ref entity.Get<WorldPosition>(),
                 ref entity.Get<MicrobeControl>(), threatened);
+        }
+
+        if (worldSimulation is MicrobeWorldSimulation simulation && !entity.Has<PlayerMarker>())
+        {
+            ai.WantsAttachment = ai.SwimTime <= 0 && simulation.MicrobeTerrainSystem.CurrentPatch is { } patch &&
+                PilusAttachment.HasGround(patch.BiomeType) && WantsAttachment(entity, health, threatened);
+            if (ai.WantsAttachment && !health.HasPilusAnchor)
+                simulation.AIAttachments.Request(entity);
         }
 
         // Store the absorbed compounds for run and rumble

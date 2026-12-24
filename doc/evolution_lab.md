@@ -1752,6 +1752,14 @@ and trial counts, which describe the actual search.
 The pursuit cell count uses at least half extra hunting effort. This measures
 a behavioural trait separately from energy actually obtained by hunting.
 
+For [sessility](experimental/experiments/established_findings.md#evolution-of-sessility),
+use `Species[].Activity` from the applied design. The current inherited threshold is
+strictly below 40. Older histories without that field have unknown activity. Compare
+the same positive-density wild ID across successive censuses to count switches.
+For a new ID, use `Events[].Parent` and the preceding census to distinguish a
+sessile daughter of an active clade from one that inherited sessility. A clade can
+be sessile even if it has no adhesive pili or lives in open water.
+
 ### Resource competition
 
 In miche runs from `Accounting.CompetitionVersion` 1 onward, `HoldsNiche` records whether

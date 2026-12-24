@@ -34,7 +34,7 @@ public struct Health : IArchivableComponent
 
     public bool Invulnerable;
 
-    // Transient protection belongs to a live attachment and ends when the cell leaves its substrate.
+    // Transient anchor state. Negative during setup, positive adhesion only after settlement.
     public int EncrustationLevel;
 
     /// <summary>
@@ -61,6 +61,7 @@ public struct Health : IArchivableComponent
         RecentDamageReceived = null;
     }
 
+    public readonly bool HasPilusAnchor => EncrustationLevel != 0;
     public readonly bool IsEncrusted => EncrustationLevel > 0;
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;

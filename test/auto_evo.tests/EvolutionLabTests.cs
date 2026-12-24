@@ -586,6 +586,7 @@ public class EvolutionLabTests
             {
                 var id = item.GetProperty("ID").GetUInt32();
                 AssertThat(item.GetProperty("Population").GetDouble()).IsEqual(loaded.Species[id].Population);
+                AssertThat(item.GetProperty("Activity").GetSingle()).IsEqual(loaded.Species[id].Behaviour.Activity);
             }
 
             EvolutionLab.Advance(loaded, 18, dynamics: dynamics);

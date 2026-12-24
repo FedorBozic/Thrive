@@ -132,6 +132,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         (ArchiveObjectType)ThriveArchiveObjectType.MicrobeWorldSimulation;
 
     internal PilusAttachment Encrustation { get; } = new();
+    internal AIPilusAttachments AIAttachments { get; } = new();
 
     internal VentHeatField? VentHeat => microbeHeatAccumulationSystem.VentHeat;
 
@@ -423,6 +424,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     public void ClearPlayerLocationDependentCaches()
     {
         Encrustation.Clear();
+        AIAttachments.Clear();
         SpawnSystem.ClearSpawnCoordinates();
         microbeShaderSystem.Minerals?.Clear();
     }
@@ -443,6 +445,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     public override void FreeNodeResources()
     {
         Encrustation.Clear();
+        AIAttachments.Clear();
         base.FreeNodeResources();
 
         soundEffectSystem.FreeNodeResources();
@@ -480,6 +483,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         microbeVisualsSystem.WireframeMode = CameraFollowSystem.Camera is MicrobeCamera { WireframeMode: true };
         MicrobeTerrainSystem.PrepareVentWalls(this, PlayerPosition);
         Encrustation.Update(this, delta);
+        AIAttachments.Update(this, delta);
         if (MicrobeTerrainSystem.InVents)
         {
             var heat = microbeHeatAccumulationSystem.VentHeat ??= new VentHeatField();
@@ -523,6 +527,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         }
 
         Encrustation.UpdateDisplay(visualsParent);
+        AIAttachments.UpdateDisplay(visualsParent);
     }
 
     protected override void OnProcessFrameLogic(float delta)

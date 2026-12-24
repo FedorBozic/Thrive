@@ -352,7 +352,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         double total = cell.Energy.Values.Sum();
         foreach (var (id, niche) in rules.Niches)
         {
-            if (niche.Criteria.Matches(design, cell.Energy, total))
+            if (niche.Criteria.Matches(design, cell.Energy, total, patch.Biome))
                 cell.Niches.Add(id);
         }
     }

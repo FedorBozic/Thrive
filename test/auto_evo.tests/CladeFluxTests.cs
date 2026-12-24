@@ -369,8 +369,8 @@ public class CladeFluxTests
         var route = budget.Routes.Single(r => r.Source == Compound.Hydrogen);
         AssertThat(budget.Fitness).IsGreater(0.0);
 
-        // Growth now includes the founder's peritrichous pilus system.
-        AssertThat(route.Need).IsBetween(0.00103, 0.00104);
+        // The founder can crawl on the shelf. Include the operating savings and pilus construction once.
+        AssertThat(route.Need).IsBetween(0.000944, 0.000946);
         AssertThat(budget.Phosphorus).IsBetween(8.95e-6, 8.96e-6);
         double before = HydrogenCycle.Stock(patch);
         var result = Predict(world);
@@ -830,6 +830,133 @@ public class CladeFluxTests
         MarineChemistry.SetStock(patch, Compound.Phosphates, 0);
         var results = Predict(world);
         AssertThat(results.GetPopulationInPatch(world.PlayerSpecies, patch)).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void AttachmentAndCrawlingAffectTheGroundedBudgetOnly()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var cache = new SimulationCache(world.WorldSettings);
+        var water = (BiomeConditions)patch.Biome.Clone();
+        water.PatchType = BiomeType.Epipelagic;
+        var mobile = Design(3, 2);
+        var hold = Design(3, 0);
+        var sessile = Design(3, 0);
+        sessile.ModifiableBehaviour.Activity = 0;
+        var weak = Design(1, 2);
+        var inactive = Design(0, 2);
+        var open = cache.GetEnergyBalanceForSpecies(mobile, water);
+        var active = cache.GetEnergyBalanceForSpecies(mobile, patch.Biome);
+        var idle = cache.GetEnergyBalanceForSpecies(sessile, patch.Biome);
+        AssertThat(cache.GetEnergyBalanceForSpecies(hold, patch.Biome).Osmoregulation).IsEqual(open.Osmoregulation);
+        AssertThat(active.Osmoregulation).IsLess(cache.GetEnergyBalanceForSpecies(weak, patch.Biome).Osmoregulation);
+        AssertThat(idle.Osmoregulation).IsLess(open.Osmoregulation);
+        AssertThat(active.TotalMovement).IsLess(idle.TotalMovement);
+        AssertThat(idle.TotalMovement).IsEqual(open.TotalMovement);
+        AssertThat(cache.GetSpeedForSpecies(mobile, patch.Biome)).IsGreater(cache.GetSpeedForSpecies(mobile, water));
+        AssertThat(cache.GetSpeedForSpecies(mobile, water)).IsEqual(cache.GetSpeedForSpecies(mobile));
+        AssertThat(cache.GetEnergyBalanceForSpecies(inactive, patch.Biome).Osmoregulation)
+            .IsEqual(open.Osmoregulation);
+        AssertThat(cache.GetEnergyBalanceForSpecies(inactive, patch.Biome).TotalMovement)
+            .IsEqual(open.TotalMovement);
+        var community = Community(world);
+        var crawling = community.Evaluate(mobile, mobile);
+        var swimming = community.Evaluate(hold, hold);
+        AssertThat(crawling.NetATP).IsGreater(swimming.NetATP);
+        AssertThat(crawling.Cost).IsLess(swimming.Cost);
+
+        MicrobeSpecies Design(int adhesion, int locomotion)
+        {
+            var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+            var system = cell.Organelles.Single(o => o.Definition.HasPilusComponent);
+            system.ModifiableUpgrades!.SetSlider(system.Definition.Sliders[PilusStrength.AdhesionId], adhesion);
+            system.ModifiableUpgrades.SetSlider(system.Definition.Sliders[PilusStrength.LocomotionId], locomotion);
+            cell.ModifiableBehaviour.Activity = 0.5f * Constants.MAX_SPECIES_ACTIVITY;
+            cell.OnEdited();
+            return cell;
+        }
+    }
+
+    [TestCase]
+    public void SurfaceUseFollowsObservedForagingAndMotorChoices()
+    {
+        var world = Vent();
+        var vent = world.Map.CurrentPatch!.Biome;
+        var shelf = (BiomeConditions)vent.Clone();
+        shelf.PatchType = BiomeType.Seafloor;
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        var crawler = SurfaceActivity.Estimate(cell, shelf);
+        var gaps = SurfaceActivity.Estimate(cell, vent);
+
+        // Attachment is measured over living time. The propulsion mix excludes setup and stopped ticks.
+        AssertThat(crawler.Attached).IsBetween(0.87f, 0.93f);
+        AssertThat(crawler.Crawling).IsBetween(0.95f, 1.0f);
+        AssertThat(gaps.Attached).IsLess(crawler.Attached);
+        AssertThat(gaps.Crawling).IsLess(crawler.Crawling);
+        AssertThat(gaps.Crawling).IsGreater(gaps.Attached);
+
+        var faster = cell.Clone(true);
+        var pili = faster.Organelles.Single(o => o.Definition.HasPilusComponent);
+        pili.ModifiableUpgrades!.SetSlider(pili.Definition.Sliders[PilusStrength.LocomotionId], 5);
+        faster.OnEdited();
+        AssertThat(SurfaceActivity.Estimate(faster, vent).Attached).IsLess(gaps.Attached);
+        AssertThat(SurfaceActivity.Estimate(faster, vent).Crawling).IsLess(gaps.Crawling);
+
+        var resting = cell.Clone(true);
+        resting.ModifiableBehaviour.Activity = 0;
+        var sessile = SurfaceActivity.Estimate(resting, shelf);
+        AssertThat(sessile.Attached).IsGreater(0.9f);
+        AssertThat(sessile.Crawling).IsEqual(0.0f);
+
+        var filament = cell.Clone(true);
+        filament.Morphology = filament.Morphology.ChangeForm(BacterialForm.Filament);
+        filament.OnEdited();
+        var motor = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("flagellum"), default, 0);
+        AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, motor)).IsTrue();
+        cell.Organelles.Add(motor);
+        cell.OnEdited();
+
+        // Brief ATP recovery stops do not qualify as completed attachment.
+        foreach (var swimmer in new[] { cell, filament })
+        {
+            var activity = SurfaceActivity.Estimate(swimmer, shelf);
+            AssertThat(activity.DamageFactor).IsEqual(1.0f);
+            AssertThat(activity.Crawling).IsEqual(0.0f);
+        }
+    }
+
+    [TestCase]
+    public void CladeSearchCanChangeBothPilusLevelsAtEditorPrices()
+    {
+        var world = Vent();
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var actions = Actions(world);
+        var plan = CladeRules.For(world)!.Strategies.Universal.Single(p => p.Type == Operation.AdjustPili);
+        var variants = new HashSet<PilusStrength>();
+        for (int i = 0; i < 40; ++i)
+        {
+            var result = actions.TryPlan(parent, plan, 5)!.Value;
+            var child = (MicrobeSpecies)result.Species;
+            var levels = PilusStrength.Best(child.Organelles.Organelles);
+            variants.Add(levels);
+            AssertThat(result.MP).IsEqual(levels.Adhesion + levels.Locomotion > 3 ? 0.0 : 3.0);
+        }
+
+        AssertThat(variants.SetEquals([new(0, 2), new(2, 2), new(1, 1), new(1, 3)])).IsTrue();
+        AssertThat(PilusStrength.Best(parent.Organelles.Organelles) == new PilusStrength(1, 2)).IsTrue();
+        AssertThat(actions.TryPlan(parent, plan, 1).HasValue).IsFalse();
+
+        var bare = parent.Clone(true);
+        var pili = bare.Organelles.Single(o => o.Definition.HasPilusComponent);
+        bare.Organelles.Remove(pili);
+        bare.OnEdited();
+        double price = pili.Definition.MPCost + pili.Definition.Sliders[PilusStrength.AdhesionId].IncreaseCost;
+        AssertThat(actions.TryPlan(bare, plan, price - 1).HasValue).IsFalse();
+        var acquired = actions.TryPlan(bare, plan, price)!.Value;
+        AssertThat(acquired.MP).IsEqual(0.0);
+        var added = (MicrobeSpecies)acquired.Species;
+        AssertThat(PilusStrength.Best(added.Organelles.Organelles) == new PilusStrength(1, 0)).IsTrue();
     }
 
     [TestCase]

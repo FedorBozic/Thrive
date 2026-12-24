@@ -43,6 +43,7 @@ public class Patch : IArchivable
         BiomeType = biomeType;
         currentSnapshot =
             new PatchSnapshot((BiomeConditions)biomeTemplate.Conditions.Clone(), biomeTemplate.Background);
+        currentSnapshot.Biome.PatchType = biomeType;
         Region = region;
 
         DynamicDataSeed = additionalDataSeed;
@@ -56,6 +57,7 @@ public class Patch : IArchivable
         BiomeTemplate = biomeTemplate;
         this.currentSnapshot = currentSnapshot;
         BiomeType = biomeType;
+        currentSnapshot.Biome.PatchType = biomeType;
         DynamicDataSeed = additionalDataSeed;
     }
 
@@ -264,6 +266,7 @@ public class Patch : IArchivable
         }
 
         var biomeType = (BiomeType)reader.ReadInt32();
+        currentSnapshot.Biome.PatchType = biomeType;
         var depth = reader.ReadObject<int[]>();
         var visibility = (MapElementVisibility)reader.ReadInt32();
         var screenCoordinates = reader.ReadVector2();

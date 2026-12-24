@@ -137,7 +137,7 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
 
         // Skip dead microbes being allowed to move, this is now needed as the death system keeps the physics body
         // alive so velocity still moves microbes for a bit even after death
-        if (health.Dead || health.IsEncrusted)
+        if (health.Dead || health.HasPilusAnchor)
         {
             // Attached cells move and spend ATP through PilusAttachment instead of swimming.
             physicalWorld.DisableMicrobeBodyControl(physics.Body!);

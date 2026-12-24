@@ -211,6 +211,7 @@ public class RepairAtpDeficit : IMutationStrategy<Species>
         ProcessSystem.ComputeEnergyBalanceSimple(candidate.Organelles, biome, resolved, specialization,
             candidate.MembraneType, movementDirection, moving, false, cache.WorldSettings, CompoundAmountType.Average,
             workMemory.SupplyLimits, cache, energy);
+        SurfaceActivity.Estimate(candidate, biome).Apply(energy, candidate);
         return moving ? energy.FinalBalance : energy.FinalBalanceStationary;
     }
 

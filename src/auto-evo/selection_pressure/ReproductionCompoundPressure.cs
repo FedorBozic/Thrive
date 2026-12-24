@@ -101,7 +101,7 @@ public class ReproductionCompoundPressure : SelectionPressure
             compoundAmount += (float)MarineChemistry.DissolvedStock(compound, compoundData);
         }
 
-        var speed = cache.GetSpeedForSpecies(species);
+        var speed = cache.GetSpeedForSpecies(species, patch.Biome);
         var score = MathF.Pow(speed, 0.6f);
 
         // Diminishing returns on storage

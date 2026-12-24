@@ -45,7 +45,7 @@ public class MetabolicStabilityPressure : SelectionPressure
 
     public override float Score(Species species, Patch patch, SimulationCache cache)
     {
-        if (cache.GetSpeedForSpecies(species) == 0)
+        if (cache.GetSpeedForSpecies(species, patch.Biome) == 0)
         {
             return 0.0f;
         }

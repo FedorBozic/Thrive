@@ -74,6 +74,10 @@ public class HydrogenCycleTests
         var world = CreateWorld(WorldGenerationSettings.LifeOrigin.Pond);
         var patch = world.Map.CurrentPatch!;
         var parent = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+
+        // Isolate the original acetogenesis repair threshold from substrate-dependent maintenance.
+        parent.Organelles.Remove(parent.Organelles.Single(o => o.Definition.HasPilusComponent));
+        parent.OnEdited();
         parent.ModifiableBehaviour.Activity = 0;
         patch.Biome.ModifyLongTermCondition(Compound.Glucose, default);
         patch.Biome.ModifyLongTermCondition(Compound.Carbondioxide, new BiomeCompoundProperties { Ambient = 0.1f });
@@ -115,6 +119,10 @@ public class HydrogenCycleTests
         var world = CreateWorld(WorldGenerationSettings.LifeOrigin.Pond);
         var patch = world.Map.CurrentPatch!;
         var parent = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+
+        // Isolate the original acetogenesis repair threshold from substrate-dependent maintenance.
+        parent.Organelles.Remove(parent.Organelles.Single(o => o.Definition.HasPilusComponent));
+        parent.OnEdited();
         parent.ModifiableBehaviour.Activity = 0;
         patch.Biome.ModifyLongTermCondition(Compound.Glucose, default);
         patch.Biome.ModifyLongTermCondition(Compound.Carbondioxide, new BiomeCompoundProperties { Ambient = 0.1f });

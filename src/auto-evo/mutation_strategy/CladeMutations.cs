@@ -181,6 +181,7 @@ internal sealed class CladeMutations
             Operation.GrowForPrey => GrowForPrey(cell, mp),
             Operation.ImproveMovement => Pick(new UpgradeOrganelle(o => o.HasMovementComponent,
                 new FlagellumUpgrades(1.0f))),
+            Operation.AdjustPili => AdjustPili(cell, mp, player),
             Operation.RemoveSystem => Pick(new RemoveOrganelle(o => o != Nucleus && o.InternalName != "cytoplasm")),
             _ => throw new ArgumentOutOfRangeException(nameof(plan)),
         };
@@ -200,6 +201,43 @@ internal sealed class CladeMutations
         {
             return choices is { Count: > 0 } ? choices[random.Next(choices.Count)] : null;
         }
+    }
+
+    private Mutant? AdjustPili(MicrobeSpecies cell, double mp, bool player)
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType("pilus");
+        bool ground = PilusAttachment.HasGround(patch.BiomeType);
+        int index = FindSystem(cell, definition);
+        if (index < 0)
+        {
+            // A new system needs its first adhesive level to provide any benefit.
+            if (!ground || Acquire(cell, definition.InternalName, mp, false, player) is not { } addition)
+                return null;
+
+            cell = (MicrobeSpecies)addition.Species;
+            index = FindSystem(cell, definition);
+            mp = addition.MP;
+        }
+
+        var strength = PilusStrength.From(definition, cell.Organelles[index].Upgrades);
+        if (ground && strength.Adhesion == 0)
+            return Adjust(cell, definition.InternalName, OrganelleSlider.Kind.Adhesion, 1, mp);
+
+        // Try a single affordable step. Open water can select for shedding unused equipment.
+        int start = random.Next(4);
+        for (int i = 0; i < 4; ++i)
+        {
+            int option = (start + i) % 4;
+            int change = option < 2 ? -1 : 1;
+            if (!ground && change > 0)
+                continue;
+
+            var key = option % 2 == 0 ? PilusStrength.AdhesionId : PilusStrength.LocomotionId;
+            if (TryAdjustSlider(cell, index, definition.Sliders[key], change, mp, out var candidate))
+                return candidate;
+        }
+
+        return null;
     }
 
     private Mutant? Adjust(MicrobeSpecies cell, string? system, OrganelleSlider.Kind kind, int levels, double mp)

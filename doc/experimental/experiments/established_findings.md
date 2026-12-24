@@ -704,6 +704,57 @@ the carrying capacity still needs a resource audit.
 - In each of the smaller-founder and decline panels, 432/480 intervals used all eight extra settling
   passes. Renewal solves succeeded. Numerical settling and ecological equilibrium remain separate questions.
 
+## Evolution of sessility
+
+**Measured after `f5f8f743d` with the [pilus calibration](pilus_activity.md).**
+Run [the lab](../../evolution_lab.md) on seeds 101–112 in each scenario, 10 × 50 Myr,
+three workers, combined treatment, clade dynamics, 1× hydrogen and phototrophy on.
+Keep Heat for Default. Use `-NoHeat` for NoThermosynthesis, SunlitOrigin and
+PondOrigin. Build `9729fb8d459c` produced 528 censuses including generation zero.
+Local histories and tables are in `reports/lab/sessility/`.
+
+The founder starts at activity 100. Count a positive-density wild clade as sessile
+when its inherited `Species[].Activity` is below 40. For each turn, count each
+previously active wild ID once, including those subsequently lost. Count a switch
+when that ID persists below 40 at the next census. All 216 switches matched an
+in-place mutation. Count new IDs separately. First turn is the median among
+worlds with an occurrence. Final shares pool clade counts or sum current world
+mean wild densities before dividing. Migration can take clades beyond their
+starting biome.
+
+| Origin | Worlds with sessility | First turn | Switches / active clade-turns | Rate | Sessile clades at turn 10 | Sessile density share | Median world share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default vents | 12/12 | 5 | 42/310 | 13.55% | 131/217 | 78.7% | 63.0% |
+| Vents without Heat | 12/12 | 4.5 | 44/332 | 13.25% | 180/261 | 82.9% | 77.3% |
+| Sunlit without Heat | 11/12 | 6 | 76/455 | 16.70% | 262/397 | 83.2% | 86.9% |
+| Pond without Heat | 12/12 | 4 | 54/427 | 12.65% | 299/412 | 75.1% | 76.3% |
+
+Sunlit seed 111 lost all wild clades before any became sessile. It contributes
+no final density ratio. Across all scenarios, 50 of 707 daughters of previously
+active parents, including the player, first appeared sessile. All 612 daughters
+of already sessile parents inherited sessility. Comparing to the previous census
+avoids relying on a surviving parent. Four parents switched in the same turn that
+a daughter appeared sessile, so the daughter counts do not identify independent
+origins. Of 1,468 sessile clade-turns, 1,462 remained sessile and six disappeared.
+
+In Default, the first occurrence ranged from turn 2 to turn 10. By turn 10,
+120 of 131 sessile clades had activity zero and 113 retained adhesive pili.
+Across occupied patches, 86.7% of sessile density had both adhesive pili and a
+ground-bearing biome. This measures eligibility. [Live attachment](pilus_activity.md)
+still depends on individual circumstances.
+
+The [mutation menu](../../../simulation_parameters/common/evolutionary_strategies.json)
+can reduce activity in routine search and ATP repair. A single reduction of up to
+150 can cross the threshold at no mutation point cost. Lower activity reduces
+[budgeted movement](../../../src/auto-evo/simulation/CladeBudget.cs). There is
+no corresponding increase in the current clade menu. No reversal was observed.
+These rates describe realised outcomes under asymmetric mutation rules. They do
+not isolate the effect of pili or establish an evolutionary equilibrium.
+
+All four batches completed without reported accounting errors. Simulation wall
+times in table order were 22.0, 22.3, 25.5 and 25.2 s. The largest reported
+Auto-Evo heap was 101.3 MiB.
+
 ## Placement
 
 The earlier play-area study ran 22,148 Godot placement trials. At 500 cells/µL a solitary species

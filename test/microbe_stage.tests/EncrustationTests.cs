@@ -188,11 +188,7 @@ public class EncrustationTests
         var player = session.Player;
         var attachment = session.Simulation.Encrustation;
         session.SetPatch("aavolcanic_vent", BiomeType.Vents);
-        var edge = Fissure();
-        while (edge.X > 0 && !PilusAttachment.TryGetBedDepth(BiomeType.Vents, edge, out _))
-            edge.X -= 0.05f;
-
-        AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, edge, out _)).IsTrue();
+        var edge = ShelfEdge();
 
         session.MovePlayer(edge - Vector3.Right * 0.5f);
         attachment.Toggle(player);
@@ -290,15 +286,132 @@ public class EncrustationTests
         session.Step(3);
         var start = player.Get<WorldPosition>().Position;
         AssertThat(start.DistanceTo(atRest)).IsGreater(0.1f);
+        AssertThat(attachment.LastCrawlDistance).IsGreater(0.0f);
         player.Get<MicrobeControl>().MovementDirection = Vector3.Zero;
         var center = simulation.PhysicalWorld.ReadBodyPosition(body).Position;
         simulation.PhysicalWorld.SetBodyPosition(body, center + Vector3.Forward * 3);
         session.Step();
         AssertThat(player.Get<WorldPosition>().Position.DistanceTo(start + Vector3.Forward * 3)).IsLess(0.1f);
+        AssertThat(attachment.LastCrawlDistance).IsEqual(0.0f);
         simulation.DestroyEntity(particle);
         session.Step();
         AssertThat(attachment.Active).IsFalse();
         AssertThat(player.Get<Health>().IsEncrusted).IsFalse();
+    }
+
+    [TestCase]
+    public void AutonomousCellSettlesCrawlsAndReleasesIndependentlyOfThePlayer()
+    {
+        using var session = new Session(adhesion: 3, locomotion: 2);
+        var simulation = session.Simulation;
+        var cell = session.SpawnAI(Vector3.Right * 15);
+        session.Step(12);
+        AssertThat(simulation.AIAttachments.Count).IsEqual(1);
+        var anchor = simulation.AIAttachments.Active[0];
+        AssertThat(anchor.Owner == cell).IsTrue();
+        AssertThat(anchor.LastCrawlDistance).IsEqual(0.0f);
+        AssertThat(cell.Get<Health>().IsEncrusted).IsFalse();
+        AssertThat(simulation.Encrustation.Active).IsFalse();
+        AssertThat(session.Player.Get<Health>().HasPilusAnchor).IsFalse();
+        session.Step(38);
+        AssertThat(cell.Get<Health>().EncrustationLevel).IsEqual(3);
+        AssertThat(session.VisibleGhost != null).IsTrue();
+
+        // Give the forager enough ATP to keep moving through several decisions.
+        var previous = cell.Get<WorldPosition>().Position;
+        float travelled = 0;
+        for (int i = 0; i < 24; ++i)
+        {
+            cell.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+            session.Step();
+            var current = cell.Get<WorldPosition>().Position;
+            travelled += current.DistanceTo(previous);
+            previous = current;
+        }
+
+        AssertThat(travelled).IsGreater(0.5f);
+        AssertThat(cell.Get<Health>().IsEncrusted).IsTrue();
+
+        // Hold one AI decision steady to verify steering along the bed, independent of body rotation.
+        var position = cell.Get<WorldPosition>().Position;
+        cell.Get<MicrobeAI>().TimeUntilNextThink = 1;
+        cell.Get<MicrobeControl>().LookAtPoint = position + Vector3.Right * 10;
+        cell.Get<MicrobeControl>().SetMoveSpeed(1);
+        cell.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+        session.Step(6);
+        var moved = cell.Get<WorldPosition>().Position - position;
+        AssertThat(moved.X).IsGreater(0.4f);
+        AssertThat(anchor.LastCrawlDistance).IsGreater(0.0f);
+        AssertThat(Math.Abs(moved.Z)).IsLess(0.05f);
+
+        simulation.Encrustation.Toggle(session.Player);
+        session.Step(45);
+        AssertThat(cell.Get<Health>().IsEncrusted).IsTrue();
+        AssertThat(session.Player.Get<Health>().IsEncrusted).IsTrue();
+        simulation.DestroyEntity(cell);
+        session.Step(2);
+        AssertThat(simulation.AIAttachments.Count).IsEqual(0);
+        AssertThat(simulation.Encrustation.Active).IsTrue();
+    }
+
+    [TestCase]
+    public void AutonomousAttachmentRequiresAdhesionAndAUsableBed()
+    {
+        using (var bare = new Session(adhesion: 0, locomotion: 5))
+        {
+            var cell = bare.SpawnAI(Vector3.Right * 15);
+            bare.Step(50);
+            AssertThat(cell.Get<Health>().HasPilusAnchor).IsFalse();
+        }
+
+        using var session = new Session(adhesion: 1, locomotion: 2);
+        var crawler = session.SpawnAI(Vector3.Right * 15);
+        session.Step(50);
+        AssertThat(crawler.Get<Health>().IsEncrusted).IsTrue();
+        session.SetPatch("default", BiomeType.Epipelagic);
+        session.Step(50);
+        AssertThat(crawler.Get<Health>().HasPilusAnchor).IsFalse();
+        AssertThat(session.VisibleGhost == null).IsTrue();
+    }
+
+    [TestCase]
+    public void AutonomousCrawlerReleasesBeforeSwimmingPastAFissure()
+    {
+        using var session = new Session(adhesion: 1, locomotion: 2);
+        session.SetPatch("aavolcanic_vent", BiomeType.Vents);
+        var edge = ShelfEdge();
+        session.Simulation.ReportPlayerPosition(edge);
+        var cell = session.SpawnAI(edge - Vector3.Right * 2);
+
+        // The first AI decision can precede physics shape creation. Wait for the first settlement.
+        for (int i = 0; i < 60 && !cell.Get<Health>().IsEncrusted; ++i)
+            session.Step();
+
+        AssertThat(cell.Get<Health>().IsEncrusted).IsTrue();
+        cell.Get<MicrobeAI>().TimeUntilNextThink = 4;
+        cell.Get<MicrobeControl>().LookAtPoint = edge + Vector3.Right * 10;
+        cell.Get<MicrobeControl>().SetMoveSpeed(1);
+        for (int i = 0; i < 50 && cell.Get<Health>().IsEncrusted; ++i)
+        {
+            var here = cell.Get<WorldPosition>().Position;
+            AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, here, out _)).IsTrue();
+            cell.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+            session.Step();
+        }
+
+        AssertThat(cell.Get<Health>().HasPilusAnchor).IsFalse();
+        AssertThat(cell.Get<MicrobeAI>().SwimTime).IsGreater(0.0f);
+        AssertThat(session.Simulation.AIAttachments.Count).IsEqual(0);
+    }
+
+    private static Vector3 ShelfEdge()
+    {
+        var edge = Fissure();
+        while (edge.X > 0 && !PilusAttachment.TryGetBedDepth(BiomeType.Vents, edge, out _))
+            edge.X -= 0.05f;
+
+        AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, edge, out _)).IsTrue();
+        return edge;
     }
 
     private static Vector3 Fissure()
@@ -319,13 +432,13 @@ public class EncrustationTests
 #pragma warning restore CA2213
 
         private readonly GameProperties game;
+        private readonly DummyMicrobeSpawnEnvironment environment = new("seafloor");
 
         public Session(bool hasPili = true, int adhesion = 5, int locomotion = 0, bool flagellum = false)
         {
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
             var clouds = new CompoundCloudSystem();
             root.AddChild(clouds);
-            var environment = new DummyMicrobeSpawnEnvironment("seafloor");
             environment.WorldSettings.Seed = 101;
             game = GameProperties.StartNewMicrobeGame(environment.WorldSettings);
             Simulation.Init(root, clouds, environment);
@@ -374,6 +487,16 @@ public class EncrustationTests
 
                 return null;
             }
+        }
+
+        public Entity SpawnAI(Vector3 position)
+        {
+            var species = Player.Get<SpeciesMember>().Species;
+            SpawnHelpers.SpawnMicrobe(Simulation, environment, species, position, true, GameteType.All);
+            Simulation.ProcessDelaySpawnedEntitiesImmediately();
+            Simulation.OverrideMicrobeAIRandomSeed(101);
+            Simulation.RunAI = true;
+            return Simulation.FindFirstEntityWithComponent<MicrobeAI>();
         }
 
         public void Dispose()

@@ -29,6 +29,26 @@ public class SimulationCachePredationRoleTests
         AssertThat(AssertPredationLifecycle(prey, predator, CreateBiome())).IsEqual(0.0f);
     }
 
+    [TestCase]
+    public void AdhesionReducesToxinDamageOnlyInGroundedPatches()
+    {
+        var predator = CreateRoleSpecies(225, false, CreateToxin(new Hex(0, 1), ToxinType.Cytotoxin));
+        SetHuntingBehaviour(predator);
+        var pilus = CreateOrganelle("pilus", new Hex(0, 1));
+        pilus.ModifiableUpgrades = new OrganelleUpgrades();
+        pilus.ModifiableUpgrades.SetSlider(pilus.Definition.Sliders[PilusStrength.AdhesionId], 5);
+        var prey = CreateRoleSpecies(226, false, pilus);
+        prey.ModifiableBehaviour.Activity = 0;
+        var cache = CreateCache();
+        var biome = CreateBiome();
+        var shelf = (BiomeConditions)biome.Clone();
+        shelf.PatchType = BiomeType.Seafloor;
+        float swimming = cache.GetPredationScore(predator, prey, biome);
+        AssertThat(swimming).IsGreater(0.0f);
+        AssertThat(cache.GetPredationScore(predator, prey, shelf)).IsLess(swimming);
+        AssertThat(cache.GetPredationScore(prey, predator, shelf)).IsEqual(0.0f);
+    }
+
     /// <summary>
     ///   A direct toxin gives a walled predator a positive score through its own toxin channel.
     ///   An unmodified toxin carrier on a microbe must use the cytotoxin channel.

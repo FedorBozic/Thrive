@@ -6,7 +6,7 @@ using Godot;
 using Systems;
 
 /// <summary>
-///   The controlled organism has one anchor, even when several cells or fibres share it.
+///   Each organism has one anchor, even when several cells or fibres share it.
 ///   Resolve requests between the physics wait and the ECS update, while bodies and contacts are stable.
 /// </summary>
 internal sealed class PilusAttachment
@@ -27,6 +27,7 @@ internal sealed class PilusAttachment
     private PilusStrength strength;
     private float reach;
     private bool onWall;
+    private float blockedTime;
 
     public float EnergyCostMultiplier { get; set; } = 1;
 
@@ -34,6 +35,27 @@ internal sealed class PilusAttachment
     public float Progress => elapsed / Constants.ENCRUSTATION_SETUP_SECONDS;
     public float BedDepth { get; private set; }
     public Entity Support => support;
+    public Entity Owner => owner;
+
+    // Active movement only. Translation and rotation of a supporting particle are excluded.
+    public float LastCrawlDistance { get; private set; }
+
+    public static PilusStrength GetStrength(Entity cell)
+    {
+        // Use one system for the whole attachment. Multiple fibres, copies and colony
+        // members cannot stack their protection or borrow motors from a non-adhesive copy.
+        var best = BestStrength(cell, default);
+        if (GetMembers(cell) is { } colony)
+        {
+            foreach (var member in colony)
+            {
+                if (member != cell && member.IsAliveAndHas<OrganelleContainer>())
+                    best = BestStrength(member, best);
+            }
+        }
+
+        return best;
+    }
 
     public static bool HasGround(BiomeType biome)
     {
@@ -81,7 +103,7 @@ internal sealed class PilusAttachment
                 return;
             }
 
-            if (!CanAnchor(player))
+            if (!player.IsAliveAndHas<PlayerMarker>() || !CanAnchor(player))
                 return;
 
             strength = GetStrength(player);
@@ -98,44 +120,39 @@ internal sealed class PilusAttachment
             }
         }
 
-        if (!Active)
-            return;
-
-        if (patch != terrain.CurrentPatch || !CanAnchor(owner) ||
-            members != GetMembers(owner) || !FollowSupport(simulation))
+        if (!Active || !owner.IsAliveAndHas<PlayerMarker>())
         {
             Clear();
             return;
         }
 
-        ref var control = ref owner.Get<MicrobeControl>();
-        if (elapsed >= Constants.ENCRUSTATION_SETUP_SECONDS && strength.Locomotion > 0)
+        Advance(simulation, delta, false);
+    }
+
+    public bool StartAI(MicrobeWorldSimulation simulation, Entity cell)
+    {
+        if (!CanAnchor(cell) || cell.Get<Health>().HasPilusAnchor)
+            return false;
+
+        strength = GetStrength(cell);
+        if (strength.Adhesion == 0 || !Begin(simulation, cell, simulation.MicrobeTerrainSystem))
+            return false;
+
+        EnergyCostMultiplier = cell.Get<SpeciesMember>().Species.PlayerSpecies ?
+            simulation.Encrustation.EnergyCostMultiplier : 1;
+        return true;
+    }
+
+    public void AdvanceAI(MicrobeWorldSimulation simulation, float delta)
+    {
+        if (!owner.IsAliveAndHas<MicrobeAI>() || owner.Has<PlayerMarker>() ||
+            !owner.Get<MicrobeAI>().WantsAttachment)
         {
-            Crawl(simulation, control.MovementDirection, delta);
-        }
-        else
-        {
-            control.MovementDirection = Vector3.Zero;
-        }
-
-        control.Sprinting = false;
-
-        // Keep the actual body on the play plane and collidable. This also cancels drift from
-        // currents or impacts without making the body static or disabling its collision callbacks.
-        var body = owner.Get<Physics>().Body!;
-        simulation.PhysicalWorld.SetBodyPositionAndRotation(body, anchor, rotation);
-        simulation.PhysicalWorld.SetBodyVelocity(body, Vector3.Zero, Vector3.Zero);
-
-        if (elapsed >= Constants.ENCRUSTATION_SETUP_SECONDS)
+            Clear();
             return;
-
-        elapsed = Math.Min(Constants.ENCRUSTATION_SETUP_SECONDS, elapsed + delta);
-        if (elapsed >= Constants.ENCRUSTATION_SETUP_SECONDS)
-        {
-            SetProtection(true);
-            simulation.MessageReceiver?.ShowMessage(BedDepth > 0 ?
-                Localization.Translate("ENCRUSTATION_ON_BED") : Localization.Translate("ENCRUSTATION_ON_OBJECT"));
         }
+
+        Advance(simulation, delta, true);
     }
 
     public void UpdateDisplay(Node parent)
@@ -165,6 +182,8 @@ internal sealed class PilusAttachment
         patch = null;
         members = null;
         elapsed = 0;
+        blockedTime = 0;
+        LastCrawlDistance = 0;
         BedDepth = 0;
     }
 
@@ -173,48 +192,16 @@ internal sealed class PilusAttachment
         return entity.Has<MicrobeColony>() ? entity.Get<MicrobeColony>().ColonyMembers : null;
     }
 
-    private static PilusStrength GetStrength(Entity player)
-    {
-        // Use one system for the whole attachment. Multiple fibres, copies and colony
-        // members cannot stack their protection or borrow motors from a non-adhesive copy.
-        var best = BestStrength(player, default);
-        if (GetMembers(player) is { } colony)
-        {
-            foreach (var member in colony)
-            {
-                if (member != player && member.IsAliveAndHas<OrganelleContainer>())
-                    best = BestStrength(member, best);
-            }
-        }
-
-        return best;
-    }
-
     private static PilusStrength BestStrength(Entity entity, PilusStrength best)
     {
         var organelles = entity.Get<OrganelleContainer>().Organelles;
-        if (organelles == null)
-            return best;
-
-        foreach (var organelle in organelles)
-        {
-            if (!organelle.Definition.HasPilusComponent)
-                continue;
-
-            var candidate = PilusStrength.From(organelle.Definition, organelle.Upgrades);
-            if (candidate.Adhesion > best.Adhesion ||
-                (candidate.Adhesion == best.Adhesion && candidate.Locomotion > best.Locomotion))
-            {
-                best = candidate;
-            }
-        }
-
-        return best;
+        return organelles == null ? best : PilusStrength.Best(organelles.Organelles, best);
     }
 
     private static bool CanAnchor(Entity entity)
     {
-        return entity.IsAliveAndHas<PlayerMarker>() && entity.Get<Health>() is { Dead: false, CurrentHealth: > 0 } &&
+        return entity.IsAliveAndHas<Health>() && entity.Get<Health>() is { Dead: false, CurrentHealth: > 0 } &&
+            !entity.Has<AttachedToEntity>() &&
             entity.Get<Engulfable>().PhagocytosisStep == PhagocytosisPhase.None &&
             entity.Get<Physics>().IsBodyEffectivelyEnabled() && entity.Get<MicrobePhysicsExtraData>().PilusCount > 0;
     }
@@ -243,6 +230,74 @@ internal sealed class PilusAttachment
             (!entity.Has<Engulfable>() || entity.Get<Engulfable>().PhagocytosisStep == PhagocytosisPhase.None);
     }
 
+    private void Advance(MicrobeWorldSimulation simulation, float delta, bool automatic)
+    {
+        LastCrawlDistance = 0;
+        var terrain = simulation.MicrobeTerrainSystem;
+
+        if (!Active)
+            return;
+
+        if (patch != terrain.CurrentPatch || !CanAnchor(owner) ||
+            members != GetMembers(owner) || !FollowSupport(simulation))
+        {
+            Clear();
+            return;
+        }
+
+        ref var control = ref owner.Get<MicrobeControl>();
+        if (elapsed >= Constants.ENCRUSTATION_SETUP_SECONDS && strength.Locomotion > 0)
+        {
+            var input = control.MovementDirection;
+            if (automatic && input.X == 0 && input.Z < 0)
+            {
+                // AI normally turns the body towards LookAtPoint and thrusts forward. An anchor
+                // holds orientation fixed, so steer the crawl towards the same target instead.
+                var look = control.LookAtPoint - anchor;
+                look.Y = 0;
+                if (look.LengthSquared() > MathUtils.EPSILON)
+                    input = rotation.Inverse() * look.Normalized() * input.Length();
+            }
+
+            Crawl(simulation, input, delta);
+            if (automatic && blockedTime >= 1)
+            {
+                // Swim clear of an impassable edge before trying another landing.
+                ref var ai = ref owner.Get<MicrobeAI>();
+                ai.SwimTime = 3;
+                ai.WantsAttachment = false;
+                Clear();
+                return;
+            }
+        }
+        else if (!automatic)
+        {
+            control.MovementDirection = Vector3.Zero;
+        }
+
+        control.Sprinting = false;
+
+        // Keep the actual body on the play plane and collidable. This also cancels drift from
+        // currents or impacts without making the body static or disabling its collision callbacks.
+        var body = owner.Get<Physics>().Body!;
+        simulation.PhysicalWorld.SetBodyPositionAndRotation(body, anchor, rotation);
+        simulation.PhysicalWorld.SetBodyVelocity(body, Vector3.Zero, Vector3.Zero);
+
+        if (elapsed >= Constants.ENCRUSTATION_SETUP_SECONDS)
+            return;
+
+        elapsed = Math.Min(Constants.ENCRUSTATION_SETUP_SECONDS, elapsed + delta);
+        if (elapsed >= Constants.ENCRUSTATION_SETUP_SECONDS)
+        {
+            SetProtection(true);
+            if (automatic)
+                return;
+
+            simulation.MessageReceiver?.ShowMessage(BedDepth > 0 ?
+                Localization.Translate("ENCRUSTATION_ON_BED") : Localization.Translate("ENCRUSTATION_ON_OBJECT"));
+        }
+    }
+
     private bool Begin(MicrobeWorldSimulation simulation, Entity player, MicrobeTerrainSystem terrain)
     {
         var current = terrain.CurrentPatch;
@@ -256,6 +311,7 @@ internal sealed class PilusAttachment
             return false;
 
         owner = player;
+        owner.Get<Health>().EncrustationLevel = -1;
         members = GetMembers(player);
         patch = current;
         ref var cell = ref player.Get<CellProperties>();
@@ -346,7 +402,10 @@ internal sealed class PilusAttachment
         direction.Y = 0;
         float length = direction.Length();
         if (length < MathUtils.EPSILON)
+        {
+            blockedTime = 0;
             return;
+        }
 
         direction /= length;
         var compounds = owner.Get<CompoundStorage>().Compounds;
@@ -371,6 +430,8 @@ internal sealed class PilusAttachment
             distance -= step;
         }
 
+        LastCrawlDistance = moved;
+        blockedTime = moved == 0 && distance > MathUtils.EPSILON ? blockedTime + delta : 0;
         if (moved > 0 && costPerDistance > 0)
             compounds.TakeCompound(Compound.ATP, moved * costPerDistance, "MOVEMENT", true);
     }

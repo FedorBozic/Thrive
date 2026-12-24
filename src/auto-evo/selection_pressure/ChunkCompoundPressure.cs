@@ -214,7 +214,7 @@ public class ChunkCompoundPressure : SelectionPressure
         var score = 1.0f;
 
         // Speed is not too important to chunk microbes, but all else being the same faster is better than slower
-        var speed = cache.GetSpeedForSpecies(species);
+        var speed = cache.GetSpeedForSpecies(species, patch.Biome);
         score += MathF.Pow(speed, 0.4f);
 
         // Diminishing returns on storage

@@ -100,10 +100,49 @@ path and later stages retain their miche logic.
 - Include endosymbiosis during an active host relationship. Add prey last, only when the patch
   has multiple supported species. Resolve replacement designs for predators and prey, then
   freeze exposure after other food awards so catches cannot fund further catches.
-- [Pili](cellular_biology.md#inherited-bacterial-pili) contribute no attack or defence score.
+- [Pili](cellular_biology.md#inherited-bacterial-pili) never contribute an attack.
+  [Encrustation](#pilus-use) reduces the damaging toxin component of an encounter.
   Predation needs a way to engulf and digest the prey or damage it with toxins.
 - Preserve source numbering for lab comparisons. Tree-free runs report a null `HoldsNiche`
   and an empty patch `Niches` array. Use `CladeFlux.Niches` for ecological roles.
+
+## Pilus use
+
+**After `f5f8f743d`.** The [surface estimate](../../../src/auto-evo/simulation/SurfaceActivity.cs)
+uses the owning patch type, including for local habitat views. Open water, unplaced
+biome templates and adhesive strength zero give no benefit. The clade and miche paths
+use the same adjusted energy balance and encounter calculations for microbe species.
+
+- The [live AI study](../experiments/pilus_activity.md) separates the fraction of
+  living time attached from the share of propulsion provided by crawling.
+  Only completed attachments reduce osmoregulation and incoming toxin damage.
+  Engulfment and toxin debuffs still work.
+- Below the sessile activity threshold, allow 92% attachment on continuous beds
+  and 70% in vents, with no routine locomotion. Foraging cells with adhesive but
+  immobile pili, flagella or undulating propulsion get neither benefit. In the study,
+  active swimmers left before completing setup.
+- For foragers propelled by pili at locomotive strength 2, allow 90% attachment
+  and 98% of movement by crawling on continuous beds. In vents use 60% and 65%.
+  Each level above 2 reduces both fractions by one percentage point on continuous
+  beds or three in vents. Level 1 increases them by the same amounts. Faster
+  crawlers more often run into obstructions and release.
+- Replace the corresponding share of propulsion costs with crawling cost. Blend
+  swimming and crawling speeds for resource collection, minimum speed and pursuit.
+  Only swimming gets a sprint bonus. Six speed-score units per world unit per second
+  approximate the [live comparison](cellular_biology.md#pilus-encrustation).
+- The universal `AdjustPili` operation proposes one affordable slider step. Open water
+  allows reductions only. A grounded lineage lacking pili can buy a system with
+  its first adhesive level in one proposal. These changes compete for the normal
+  mutation budget and retain the parent's other settings.
+
+In the seed 101 [vent budget test](../../../test/auto_evo.tests/CladeFluxTests.cs)
+the starting design needs about 0.000945 pmol of hydrogen per cell per day. The
+earlier estimate gave 0.000949 and omitting surface use gave 0.001031. All
+three include the same construction costs.
+
+The measurements cover founder variants in mixed cohorts. ATP reserves, local
+vent relief, predators and evolved designs can all change the result. The patch
+model ignores the loss of swimming time during unsuccessful setup.
 
 ## Food chain
 

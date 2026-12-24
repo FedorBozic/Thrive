@@ -668,7 +668,7 @@ of one system equally. Protein investment and expression count the system once.
 **Contact after `e8f1ef9e6`.** Pili on bacteria and nucleated cells make physical contact
 without dealing damage. A collision with a fibre alone cannot trigger engulfment or a toxin
 hit. Nucleated cells retain individual attachments. The injectisome upgrade has been removed.
-AI and Auto-Evo no longer treat pili as weapons or defences.
+Pili alone provide no attack or defence. Protection requires a completed attachment.
 
 Godot 4.8 captures in `reports/lab/pilus-distribution/` hold the bowed profile constant
 (seed 101, recipient 3, time 250000000). Rods (−42, 15, 5) and spheres show front, rear,
@@ -722,10 +722,10 @@ without releasing the cell. Detach to swim across.
 
 In open water pili provide no thrust. Without a flagellar motor or an undulating
 body a cell retains 10% of the usual base thrust. The editor and Auto-Evo use the
-same reduction. Attachment and crawling are live player actions only.
+same reduction. [Auto-Evo](auto_evo.md#pilus-use) estimates the share of time on a substrate.
 
 [Attachment](../../../src/microbe_stage/PilusAttachment.cs) requires a solid bed at the
-player's position. Vents use the shared triangular height samples. The fissure lip at a
+cell's position. Vents use the shared triangular height samples. The fissure lip at a
 normalised fault height of −0.13 bounds the usable shelf. Seafloor, tide pools, coasts,
 estuaries and caves currently have continuous beds. Open water and ice shelves do not.
 
@@ -743,7 +743,17 @@ full forward input, the bare reference cell travelled 0.52 world units. A cell w
 both motors attached to the bed travelled 2.40 at locomotive strength 2. A single
 flagellum in open water covered 14.35. The earlier vent capture in
 `reports/lab/encrustation/` follows the player from swimming to settlement and release
-with both pili and flagella. Balance and autonomous attachment remain open.
+with both pili and flagella.
+
+**After `f5f8f743d`.** [AI decisions](../../../src/microbe_stage/systems/MicrobeAISystem.cs)
+request the same two-second attachment when resting, or when foraging with adhesive,
+motile pili and no swimming motor. Flagellated and undulating cells can switch to
+crawling below 30% ATP and resume swimming at 60%. Threats interrupt setup. A settled
+crawler without another motor can flee under protection. After one second pushing
+against an obstacle it releases and swims for at least three seconds before trying again.
+In the [live AI trials](../experiments/pilus_activity.md) active swimming variants
+repeatedly left during setup. Their ATP switching thresholds and the cost of those
+interruptions remain open questions.
 
 ### Inherited rhodopsin patches
 

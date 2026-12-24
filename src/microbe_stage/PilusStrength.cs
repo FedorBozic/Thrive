@@ -1,4 +1,6 @@
-﻿/// <summary>
+﻿using System.Collections.Generic;
+
+/// <summary>
 ///   The two independent investments in a pilus system. Fibre count and arrangement do not multiply them.
 /// </summary>
 public readonly record struct PilusStrength(int Adhesion, int Locomotion)
@@ -37,5 +39,26 @@ public readonly record struct PilusStrength(int Adhesion, int Locomotion)
     public static float CrawlCostFraction(int locomotion)
     {
         return locomotion * 0.1f;
+    }
+
+    // Select a single system, including in cells with multiple individually placed pili.
+    internal static PilusStrength Best(IReadOnlyList<IReadOnlyPositionedOrganelle> systems,
+        PilusStrength best = default)
+    {
+        for (int i = 0; i < systems.Count; ++i)
+        {
+            var organelle = systems[i];
+            if (!organelle.Definition.HasPilusComponent)
+                continue;
+
+            var candidate = From(organelle.Definition, organelle.Upgrades);
+            if (candidate.Adhesion > best.Adhesion ||
+                (candidate.Adhesion == best.Adhesion && candidate.Locomotion > best.Locomotion))
+            {
+                best = candidate;
+            }
+        }
+
+        return best;
     }
 }

@@ -121,6 +121,7 @@ internal static class EvolutionTelemetry
                 .OrderBy(s => s.ID).Select(s => new
             {
                 s.ID,
+                s.Behaviour.Activity,
                 HuntingEffort = PredationEffectivenessPressure.HuntingEffort(s),
                 s.FormattedName,
                 s.Population,

@@ -36,6 +36,9 @@
   "VacancyBoost": 2,
   "Universal": [
     {
+      "Type": "AdjustPili"
+    },
+    {
       "Type": "RepairATPDeficit",
       "Weight": 3
     },

@@ -31,6 +31,7 @@ internal sealed class MutationPlan
         ChangeColonySize,
         GrowForPrey,
         ImproveMovement,
+        AdjustPili,
         RemoveSystem,
     }
 

@@ -228,6 +228,8 @@ public class SimulationCache
                 cached.FinalBalance -= upkeep;
                 cached.FinalBalanceStationary -= upkeep;
             }
+
+            SurfaceActivity.Estimate(microbeSpecies, biomeConditions).Apply(cached, microbeSpecies);
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {
@@ -367,6 +369,11 @@ public class SimulationCache
 
         cachedBaseSpeeds.Add(key, cached);
         return cached;
+    }
+
+    public float GetSpeedForSpecies(Species species, BiomeConditions biome)
+    {
+        return SurfaceActivity.Estimate(species, biome).Speed(GetSpeedForSpecies(species));
     }
 
     public float GetBaseHexSizeForSpecies(Species species)
@@ -1528,12 +1535,16 @@ public class SimulationCache
             return noPredationScore;
         }
 
-        var predatorSpeed = GetSpeedForSpecies(predatorSpecies);
+        var predatorActivity = SurfaceActivity.Estimate(predatorSpecies, biomeConditions);
+        var preyActivity = SurfaceActivity.Estimate(preySpecies, biomeConditions);
+        var predatorSwimming = GetSpeedForSpecies(predatorSpecies);
+        var predatorSpeed = predatorActivity.Speed(predatorSwimming);
         var predatorRotationSpeed = GetRotationSpeedForSpecies(predatorSpecies);
         var predatorEnergyBalance = GetEnergyBalanceForSpecies(predatorSpecies, biomeConditions);
         var predatorOsmoregulationCost = predatorEnergyBalance.Osmoregulation;
 
-        var preySpeed = GetSpeedForSpecies(preySpecies);
+        var preySwimming = GetSpeedForSpecies(preySpecies);
+        var preySpeed = preyActivity.Speed(preySwimming);
         var preyRotationSpeed = GetRotationSpeedForSpecies(preySpecies);
         var preyEnergyBalance = GetEnergyBalanceForSpecies(preySpecies, biomeConditions);
         var preyOsmoregulationCost = preyEnergyBalance.Osmoregulation;
@@ -1562,15 +1573,16 @@ public class SimulationCache
         var preyFocusScore = preySpecies.Behaviour.Focus / Constants.MAX_SPECIES_FOCUS;
 
         // prey's effectiveness at running away depends on how quickly they choose to run away
-        preySpeed *= preyFearScore * (1 - preyAggressionScore);
+        float escape = preyFearScore * (1 - preyAggressionScore);
+        preySpeed *= escape;
         var slowedPreySpeed = preySpeed;
 
-        // Sprinting calculations
-        var predatorSprintSpeed = predatorSpeed * sprintMultiplier;
+        // Only the swimming portion of a pursuit supports sprinting.
+        var predatorSprintSpeed = predatorActivity.Speed(predatorSwimming * sprintMultiplier);
         var predatorSprintConsumption = sprintingStrain + predatorHexSize * strainPerHex;
         var predatorSprintTime = MathF.Max(predatorEnergyBalance.FinalBalance / predatorSprintConsumption, 0.0f);
 
-        var preySprintSpeed = preySpeed * sprintMultiplier;
+        var preySprintSpeed = preyActivity.Speed(preySwimming * sprintMultiplier) * escape;
         var slowedPreySprintSpeed = preySprintSpeed;
         var preySprintConsumption = sprintingStrain + preyHexSize * strainPerHex;
         var preySprintTime = MathF.Max(preyEnergyBalance.FinalBalance / preySprintConsumption, 0.0f);
@@ -1631,6 +1643,11 @@ public class SimulationCache
         var (damagingToxinScore, preyDamagingToxinScore) = CalculateToxinScores(in predatorData, in preyData,
             in predatorToxins, in preyToxins, in inhibitedEnergy, in preyToxinBehaviour, in predatorToxinBehaviour,
             in toxinEncounter);
+
+        // Attachment limits HP damage in either direction. Engulfment and toxin debuffs
+        // still work against a settled cell, just as in the live stage.
+        damagingToxinScore *= preyActivity.DamageFactor;
+        preyDamagingToxinScore *= predatorActivity.DamageFactor;
 
         return CombinePredationScores(canEngulf, aggressionScore, opportunismScore,
             engulfmentScore, damagingToxinScore, preyDamagingToxinScore);

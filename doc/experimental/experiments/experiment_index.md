@@ -27,6 +27,8 @@ seed, completion time and generation count before using a directory as a baselin
 | Microbiomes M1–M2 | Can local water budgets conserve the patch totals, and how does diffuse vent phosphate change support? | [Eight worlds and a flushing diagnostic](established_findings.md#microbiome-water-budgets). |
 | Microbiomes M3 | Can local competition sustain clades absent from surrounding water and reconcile patch totals? | [Eight matched worlds and the habitat census](established_findings.md#microbiome-competition). |
 | Microbiomes M4 | Do local samples produce founders and allow migration where surrounding water cannot sustain arrivals? | [Eight matched worlds and checkpoint replay](established_findings.md#microbiome-selection). |
+| Pilus activity | How often do AI cells attach and crawl? | [Live AI trials](pilus_activity.md) and held-out checks for the Auto-Evo estimates. |
+| Sessility | How quickly do active wild clades become sessile? | [Matched histories](established_findings.md#evolution-of-sessility) separate changes within clades from inheritance. |
 
 ## Rules for comparisons
 

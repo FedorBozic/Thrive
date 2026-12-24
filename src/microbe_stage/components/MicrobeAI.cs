@@ -18,6 +18,10 @@ public struct MicrobeAI : IArchivableComponent
 
     public float TimeUntilNextThink;
 
+    // Transient intent only. Physical anchors are owned by the simulation between ECS updates.
+    public bool WantsAttachment;
+    public float SwimTime;
+
     public float PreviousAngle;
 
     public Vector3 TargetPosition;
@@ -148,6 +152,8 @@ public static class MicrobeAIHelpers
         ai.PreviousAngle = 0;
         ai.TargetPosition = Vector3.Zero;
         ai.HomeOutlet = null;
+        ai.WantsAttachment = false;
+        ai.SwimTime = 0;
         ai.FocusedPrey = Entity.Null;
         ai.PursuitThreshold = 0;
         ai.RespondingToMateCallFrom = Entity.Null;
