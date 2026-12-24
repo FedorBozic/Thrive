@@ -66,6 +66,17 @@ public partial class SegmentedBar : HBoxContainer
         MoveBars();
     }
 
+    internal IconProgressBar? FindBar(string name)
+    {
+        foreach (var bar in SubBars)
+        {
+            if (bar.Name == name)
+                return bar;
+        }
+
+        return null;
+    }
+
     /// <summary>
     ///   Removes the bars that are no longer present in data
     /// </summary>
@@ -91,17 +102,6 @@ public partial class SegmentedBar : HBoxContainer
             unusedBar.Free();
             SubBars.Remove(unusedBar);
         }
-    }
-
-    private IconProgressBar? FindBar(string name)
-    {
-        foreach (var bar in SubBars)
-        {
-            if (bar.Name == name)
-                return bar;
-        }
-
-        return null;
     }
 
     private void CreateAndUpdateBar(KeyValuePair<string, float> dataPair)

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using Godot;
+using Systems;
 
 /// <summary>
 ///   Displays organism statistics calculated by an editor component
@@ -410,13 +411,13 @@ public partial class OrganismStatisticsPanel : PanelContainer
 
             switch (subBar.Name)
             {
-                case "osmoregulation":
+                case EnergyBalanceInfoFull.OSMOREGULATION_KEY:
                 {
                     displayName = Localization.Translate("OSMOREGULATION");
                     break;
                 }
 
-                case "baseMovement":
+                case EnergyBalanceInfoFull.BASE_MOVEMENT_KEY:
                 {
                     displayName = Localization.Translate("BASE_MOVEMENT");
                     break;
@@ -687,6 +688,102 @@ public partial class OrganismStatisticsPanel : PanelContainer
         EmitSignal(SignalName.OnLightLevelChanged, (int)selectedLightLevelOption);
     }
 
+    /// <summary>
+    ///   Bind the current rows to installed systems. A group has one card even if several copies
+    ///   contribute to the same reading or different copies use different reactions.
+    /// </summary>
+    internal void AddContributorLinks(EditorHoverLinks links, BacterialSystemsPanel systems)
+    {
+        var membrane = systems.Membrane;
+        var fluidity = membrane.Fluidity;
+        var volume = membrane.Volume;
+        links.Add(membrane, hpLabel, fluidity.Colour, fluidity);
+        links.Add(membrane, speedLabel, fluidity.Colour);
+
+        var maintenance = atpConsumptionBar.FindBar(EnergyBalanceInfoFull.OSMOREGULATION_KEY);
+        var movement = atpConsumptionBar.FindBar(EnergyBalanceInfoFull.BASE_MOVEMENT_KEY);
+        if (maintenance != null)
+            links.Add(membrane, maintenance, volume.Colour, volume);
+
+        if (systems.CurrentSystems != null)
+        {
+            links.Add(membrane, rotationSpeedLabel, volume.Colour, volume);
+            links.Add(membrane, sizeLabel, volume.Colour, volume);
+            links.Add(membrane, storageLabel, volume.Colour, volume);
+            if (movement != null)
+                links.Add(membrane, movement, volume.Colour, volume);
+
+            // Cytoplasm has no card. Use the volume control for reactions whose entire
+            // contribution scales with cell volume, including the anchor's glycolysis.
+            foreach (var system in systems.CurrentSystems)
+            {
+                var processes = ProcessSystem.GetOrganelleProcesses(system);
+                if (processes.Count > 0 && processes.TrueForAll(p => p.Process.ScalesWithCytoplasm))
+                    AddProcessLinks(membrane, system.Definition.InternalName, volume.Colour, volume);
+            }
+        }
+
+        foreach (var (card, copies) in systems.Installed)
+        {
+            var definition = copies[0].Definition;
+            var colour = definition.IconTint;
+            if (definition.WallThicknessSlider != null)
+                links.Add(card, armorLabel, colour);
+
+            if (definition.HasMovementComponent)
+                links.Add(card, speedLabel, colour);
+
+            if (systems.HexMode ? definition.HasCiliaComponent : definition.HasMovementComponent)
+                links.Add(card, rotationSpeedLabel, colour);
+
+            if (definition.HasLysosomeComponent)
+            {
+                links.Add(card, digestionSpeedLabel, colour);
+                links.Add(card, digestionEfficiencyLabel, colour);
+            }
+
+            if (systems.HexMode)
+            {
+                links.Add(card, sizeLabel, colour);
+                if (copies.Exists(copy => MicrobeInternalCalculations.GetNominalCapacityForOrganelle(copy, 1) > 0))
+                    links.Add(card, storageLabel, colour);
+                if (movement != null)
+                    links.Add(card, movement, colour);
+            }
+
+            if (maintenance != null && copies.Exists(copy => BacterialExpression.Maintenance(copy) > 0))
+                links.Add(card, maintenance, colour);
+
+            if (definition.InitialComposition.ContainsKey(Compound.Ammonia))
+                links.Add(card, ammoniaCostLabel, colour);
+            if (definition.InitialComposition.ContainsKey(Compound.Phosphates))
+                links.Add(card, phosphatesCostLabel, colour);
+
+            AddProcessLinks(card, definition.InternalName, colour);
+        }
+
+        void AddProcessLinks(Control card, string key, Color colour, Control? setting = null)
+        {
+            // The energy bars use the same registry keys as the process breakdown.
+            if (atpProductionBar.FindBar(key) is { } production)
+                links.Add(card, production, colour, setting);
+            if (atpConsumptionBar.FindBar(key) is { } consumption)
+                links.Add(card, consumption, colour, setting);
+
+            foreach (var (row, balance) in compoundBalance.Readings)
+            {
+                if (balance.HasContributor(key))
+                    links.Add(card, row, colour, setting);
+            }
+
+            foreach (var (row, balance) in compoundStorageLastingTimes.Readings)
+            {
+                if (balance.HasContributor(key))
+                    links.Add(card, row, colour, setting);
+            }
+        }
+    }
+
     private void UpdateATPBalanceText()
     {
         if (energyBalanceInfo == null || energyBalanceInfo.FinalBalance > 0)
@@ -842,22 +939,22 @@ public partial class OrganismStatisticsPanel : PanelContainer
         /// </remarks>
         public int Compare(string? stringA, string? stringB)
         {
-            if (stringA == "osmoregulation")
+            if (stringA == EnergyBalanceInfoFull.OSMOREGULATION_KEY)
             {
                 return -1;
             }
 
-            if (stringB == "osmoregulation")
+            if (stringB == EnergyBalanceInfoFull.OSMOREGULATION_KEY)
             {
                 return 1;
             }
 
-            if (stringA == "baseMovement")
+            if (stringA == EnergyBalanceInfoFull.BASE_MOVEMENT_KEY)
             {
                 return -1;
             }
 
-            if (stringB == "baseMovement")
+            if (stringB == EnergyBalanceInfoFull.BASE_MOVEMENT_KEY)
             {
                 return 1;
             }

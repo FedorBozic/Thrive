@@ -38,6 +38,8 @@ public partial class CompoundBalanceDisplay : VBoxContainer
         }
     }
 
+    internal List<(CompoundAmount Row, CompoundBalance Balance)> Readings { get; } = new();
+
     public override void _Ready()
     {
         childCache = new ChildObjectCache<Compound, CompoundAmount>(compoundListContainer,
@@ -50,6 +52,7 @@ public partial class CompoundBalanceDisplay : VBoxContainer
         HashSet<Compound> dayNightVaryingCompoundProductions, float dayLengthWarningThreshold)
     {
         childCache.UnMarkAll();
+        Readings.Clear();
 
         var simulationParameters = SimulationParameters.Instance;
 
@@ -60,6 +63,7 @@ public partial class CompoundBalanceDisplay : VBoxContainer
                 continue;
 
             var compoundControl = childCache.GetChild(entry.Key);
+            Readings.Add((compoundControl, entry.Value));
             var amount = entry.Value.Balance;
             compoundControl.Amount = amount;
 

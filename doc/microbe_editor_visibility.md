@@ -9,6 +9,9 @@ Checked items have a destination in the new layout. Open items need a follow-up 
 - [x] **Cytoplasm, membrane and protein loads** — the three rings above Cell Statistics
   replace the Membrane readings and Protein allocation meters. Hover a segment to see
   the contributor or unused capacity. Orange totals indicate overload.
+- [x] **Contributor links** — hover an installed card or focus its controls to trace its
+  visible readings. Hover a statistic, HP or speed curve, ATP segment, compound balance or
+  storage time to trace the contributing cards. The two membrane dials narrow the links.
 - [x] **Growth and transport allocations** and the remaining metabolic share are also
   under **Protein allocation**.
 - [x] **Installed systems** — select the organelle icon to preview available upgrades for

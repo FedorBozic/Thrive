@@ -601,6 +601,63 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
+    public void HoverLinksRecognizeNestedControlsAndForgetReplacedReadings()
+    {
+        var links = new EditorHoverLinks();
+        var card = new PanelContainer();
+        var heading = new Button();
+        var dial = new OrganelleDial();
+        var otherDial = new OrganelleDial();
+        var row = new HBoxContainer();
+        var shared = new Control();
+        var otherRow = new Control();
+        var value = new Label();
+        var graph = new Control();
+        try
+        {
+            card.AddChild(heading);
+            card.AddChild(dial);
+            card.AddChild(otherDial);
+            row.AddChild(value);
+            links.Add(card, row, Colors.White, dial);
+            links.Add(card, otherRow, Colors.White, otherDial);
+            links.Add(card, shared, Colors.White);
+            links.AddAlias(graph, row);
+            AssertThat(links.FindEndpoint(heading)).IsSame(card);
+            AssertThat(links.FindEndpoint(dial)).IsSame(dial);
+            AssertThat(links.FindEndpoint(value)).IsSame(row);
+            AssertThat(links.FindEndpoint(graph)).IsSame(graph);
+
+            var selected = new List<EditorHoverLinks.Link>();
+            links.CollectLinks(card, selected);
+            AssertThat(selected.Count).IsEqual(3);
+            links.CollectLinks(dial, selected);
+            AssertThat(selected.Count).IsEqual(2);
+            AssertThat(selected.Exists(link => link.Reading == row)).IsTrue();
+            AssertThat(selected.Exists(link => link.Reading == shared)).IsTrue();
+            links.CollectLinks(graph, selected);
+            AssertThat(selected.Single().Source).IsSame(card);
+            AssertThat(selected.Single().Reading).IsSame(graph);
+
+            links.Clear();
+            links.CollectLinks(card, selected);
+            AssertThat(selected.Count).IsEqual(0);
+            AssertThat(links.FindEndpoint(heading)).IsNull();
+            AssertThat(links.FindEndpoint(value)).IsNull();
+            AssertThat(links.FindEndpoint(graph)).IsNull();
+        }
+        finally
+        {
+            links.Free();
+            card.Free();
+            row.Free();
+            otherRow.Free();
+            shared.Free();
+            graph.Free();
+        }
+    }
+
+    [TestCase]
     public void ArmorAndDigestionStatsTrackWallRemoval()
     {
         var panel = GD.Load<PackedScene>("res://src/microbe_stage/OrganismStatisticsPanel.tscn")

@@ -86,11 +86,11 @@ public class CellEditorStatisticsCalculator
         {
             case BalanceDisplayType.MaxSpeed:
                 ProcessSystem.ComputeCompoundBalance(cell.Organelles, biome, tolerances, cell.Specialization,
-                    amountType, true, limits, compoundBalanceData);
+                    amountType, true, limits, compoundBalanceData, trackOrganelles: true);
                 break;
             case BalanceDisplayType.EnergyEquilibrium:
                 ProcessSystem.ComputeCompoundBalanceAtEquilibrium(cell.Organelles, biome, tolerances,
-                    cell.Specialization, amountType, limits, energyBalance, compoundBalanceData);
+                    cell.Specialization, amountType, limits, energyBalance, compoundBalanceData, trackOrganelles: true);
                 break;
             default:
                 GD.PrintErr("Unknown compound balance type: ", calculationType);

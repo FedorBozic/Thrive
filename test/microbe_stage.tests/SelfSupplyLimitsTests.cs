@@ -70,6 +70,19 @@ public class SelfSupplyLimitsTests
             true, limits, balances);
 
         AssertThat(balances[Compound.Glucose].Balance).IsEqualApprox(0, TOLERANCE);
+        AssertThat(balances[Compound.Glucose].ConsumptionOrganelles).IsNull();
+
+        // The editor needs both sides even when the displayed net balance is zero.
+        var tracked = new Dictionary<Compound, CompoundBalance>();
+        ProcessSystem.ComputeCompoundBalance(organelles, biome, CreateTolerances(), 1, CompoundAmountType.Biome,
+            true, limits, tracked, trackOrganelles: true);
+        var glucose = tracked[Compound.Glucose];
+        AssertThat(glucose.Balance).IsEqual(balances[Compound.Glucose].Balance);
+        AssertThat(glucose.HasContributor("chloroplast")).IsTrue();
+        AssertThat(glucose.HasContributor("cytoplasm")).IsTrue();
+        AssertThat(glucose.HasContributor("mitochondrion")).IsTrue();
+        AssertThat(glucose.ConsumptionOrganelles!["mitochondrion"])
+            .IsEqualApprox(GlucoseInput("respiration", "mitochondrion", 10) * expectedLimit, TOLERANCE);
 
         // And the process speed information shows what the limiting compound is
         var respiration = SimulationParameters.Instance.GetBioProcess("respiration");
@@ -379,6 +392,9 @@ public class SelfSupplyLimitsTests
 
         AssertThat(withNightEnergy[Compound.Glucose].Consumption)
             .IsEqualApprox(nightEnergy.TotalConsumption * glucosePerAtp, TOLERANCE);
+        AssertThat(withNightEnergy[Compound.Glucose].HasContributor("chloroplast")).IsFalse();
+        AssertThat(withNightEnergy[Compound.Glucose].ConsumptionOrganelles!["mitochondrion"])
+            .IsEqualApprox(withNightEnergy[Compound.Glucose].Consumption, TOLERANCE);
         AssertThat(withDayEnergy[Compound.Glucose].Consumption)
             .IsGreater(withNightEnergy[Compound.Glucose].Consumption * 1.5f);
     }

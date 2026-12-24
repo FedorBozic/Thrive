@@ -2543,6 +2543,7 @@ public partial class CellEditorComponent :
             dayDependentCompounds);
 
         HandleProcessList(energyBalanceInfo, conditionsData, supplyLimits);
+        readoutStyle?.InvalidateLinks();
     }
 
     /// <summary>
@@ -2958,6 +2959,7 @@ public partial class CellEditorComponent :
 
     private void RefreshSystems()
     {
+        readoutStyle?.InvalidateLinks();
         if (EditingSystems)
         {
             structureTabButton.Text = Localization.Translate("BACTERIAL_SYSTEMS_TAB");
