@@ -78,7 +78,7 @@ public partial class ColonyStatsUpdateSystem : BaseSystem<World, float>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Update(ref MicrobeColony colony, in Entity entity)
     {
-        colony.CanEngulf();
+        colony.HexCount();
 
         if (!colony.EntityWeightApplied)
         {

@@ -67,14 +67,14 @@ public class EvolutionLabTests
     {
         var diets = new List<EvolutionCalibration.Diet>();
         EvolutionCalibration.RunSpecialists(101, diets);
-        AssertThat(diets.Count).IsEqual(1728);
+        AssertThat(diets.Count).IsEqual(1152);
         AssertThat(diets.Any(r => r.Withdraw && r.Selected > 0 && r.Round == 8)).IsTrue();
         foreach (var row in diets)
         {
             if (row.Withdraw)
                 AssertThat(row.Glucose).IsEqual(0.0);
 
-            if (row.Withdraw && row.Form == "Cellulose")
+            if (row.Withdraw && row.Volume == 2 && row.Form == "Chain")
                 AssertThat(row.Selected).IsEqual(row.Opening / 4);
         }
     }
@@ -187,12 +187,12 @@ public class EvolutionLabTests
     }
 
     [TestCase]
-    public void SpecialistHuntsRespectSizeAndDigestionAndDisplaceIndependentFood()
+    public void SpecialistHuntsRespectSizeAndDisplaceIndependentFood()
     {
         var rows = EvolutionCalibration.RunSpecialists(101);
-        AssertThat(rows.Count).IsEqual(216);
+        AssertThat(rows.Count).IsEqual(144);
         AssertThat(rows.All(t => t.Killed <= t.Prey / 4)).IsTrue();
-        AssertThat(rows.Where(t => t.Form == "Cellulose" || (t.Volume == 2 && t.Form == "Chain"))
+        AssertThat(rows.Where(t => t.Volume == 2 && t.Form == "Chain")
             .All(t => t.Killed == 0 && t.Food == 0)).IsTrue();
         AssertThat(rows.Any(t => t.Form == "Chain" && t.Volume == 5 && t.Killed > 0)).IsTrue();
 

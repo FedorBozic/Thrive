@@ -71,16 +71,11 @@ public class ReproductionCompoundPressure : SelectionPressure
     {
         float storageCapacity;
 
-        var microbeBaseHexSize = 0.0f;
-        var microbeCanEngulf = false;
-
         var activity = species.Behaviour.Activity;
 
         if (species is MicrobeSpecies microbeSpecies)
         {
             storageCapacity = cache.GetStorageCapacity(microbeSpecies, compound);
-            microbeBaseHexSize = cache.GetBaseHexSizeForSpecies(microbeSpecies);
-            microbeCanEngulf = microbeSpecies.CanEngulf;
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {
@@ -127,41 +122,12 @@ public class ReproductionCompoundPressure : SelectionPressure
         var opportunismFraction = MathF.Pow(species.Behaviour.Opportunism / Constants.MAX_SPECIES_ACTIVITY, 0.5f);
 
         // Combine with compound amounts and scores from all chunks
+        float engulfingSize = cache.GetEngulfingCellSize(species);
         foreach (var chunk in patch.Biome.Chunks.Values)
         {
-            var canEngulfChunk = false;
             if (chunk.Compounds != null && chunk.Compounds.ContainsKey(compound))
             {
-                if (species is MicrobeSpecies)
-                {
-                    if (microbeCanEngulf && microbeBaseHexSize >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ)
-                        canEngulfChunk = true;
-                }
-
-                if (species is MulticellularSpecies multicellularSpecies)
-                {
-                    var cellTypes = multicellularSpecies.CellTypes;
-                    for (var i = 0; i < cellTypes.Count; ++i)
-                    {
-                        var cellType = cellTypes[i];
-                        if (canEngulfChunk)
-                            break;
-
-                        if (cellType.MembraneType.CanEngulf &&
-                            cache.GetBaseHexSizeForCellType(cellType) >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ)
-                        {
-                            foreach (var hex in multicellularSpecies.EditorCells)
-                            {
-                                var cell = hex.Data;
-                                if (cell != null && ReferenceEquals(cell.CellType, cellType))
-                                {
-                                    canEngulfChunk = true;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
+                bool canEngulfChunk = engulfingSize >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ;
 
                 var chunkScore = 1.0f;
 

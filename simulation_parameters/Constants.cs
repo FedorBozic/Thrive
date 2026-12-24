@@ -215,7 +215,6 @@ public static class Constants
     public const float MEMBRANE_NUMBER_OF_WAVES = 9.0f;
     public const float MEMBRANE_WAVE_HEIGHT_DEPENDENCE_ON_SIZE = 0.3f;
     public const float MEMBRANE_WAVE_HEIGHT_MULTIPLIER = 0.025f;
-    public const float MEMBRANE_WAVE_HEIGHT_MULTIPLIER_CELL_WALL = 0.015f;
     public const float MEMBRANE_ENGULF_ANIMATION_DISTANCE = 1.25f;
 
     public const float MEMBRANE_MAX_STRETCHED_DISTANCE_SQUARED = 50.0f * 50.0f;
@@ -1197,10 +1196,6 @@ public static class Constants
 
     public const string LIPASE_ENZYME = "lipase";
 
-    public const string CHITINASE_ENZYME = "chitinase";
-
-    public const string CELLULASE_ENZYME = "cellulase";
-
     public const string VACUOLE_DEFAULT_COMPOUND_NAME = "glucose";
 
     /// <summary>
@@ -1382,9 +1377,6 @@ public static class Constants
     public const float MIN_OPACITY = 0.5f;
     public const float MAX_OPACITY = 1.8f;
 
-    public const float MIN_OPACITY_CHITIN = 0.4f;
-    public const float MAX_OPACITY_CHITIN = 1.2f;
-
     public const float ORGANELLE_TINT_STRENGTH = 0.1f;
 
     // Min Opacity Mutation
@@ -1530,10 +1522,8 @@ public static class Constants
 
     public const int AI_FOLLOW_PLAYER_MIGRATION_TO_EMPTY_PATCH_THRESHOLD = 2;
 
-    /// <summary>
-    ///   Default cell's score, value is compared to <see cref="AutoEvoLysosomeEnzymesScores"/>
-    /// </summary>
     public const float AUTO_EVO_BASE_DIGESTION_SCORE = 1;
+    public const float AUTO_EVO_LYSOSOME_DIGESTION_SCORE = 3;
 
     public const float AUTO_EVO_NIGHT_STORAGE_NOT_ENOUGH_PENALTY = 0.1f;
     public const float AUTO_EVO_NIGHT_SESSILITY_COLLECTING_PENALTY_MULTIPLIER = 1.2f;
@@ -2384,16 +2374,6 @@ public static class Constants
 
     public const ulong ACHIEVEMENT_DATA_VALUE = 7484237571489941;
     public const bool IGNORE_CHEATS_FOR_ACHIEVEMENTS_IN_DEBUG = false;
-
-    /// <summary>
-    ///   Also see <see cref="AUTO_EVO_BASE_DIGESTION_SCORE"/>
-    /// </summary>
-    public static readonly Dictionary<string, float> AutoEvoLysosomeEnzymesScores = new()
-    {
-        [LIPASE_ENZYME] = 3,
-        [CHITINASE_ENZYME] = 4.5f,
-        [CELLULASE_ENZYME] = 4.5f,
-    };
 
     /// <summary>
     ///   The duration for which a save is considered recently performed.

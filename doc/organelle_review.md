@@ -278,7 +278,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `cilia` | Cilia | Open | Check | Toxin, Motion | Turning and pulling prey. Isolate the pulling upgrade from ordinary turning and translation. |
 | `signalingAgent` | Signaling Agent | Open | Open | Sensing | Communication. Compare predator and prey signalling benefits with the value of individual detection. |
 | `vacuole` | Vacuole | Open | Check | Storage | Bulk and specialised storage. Separate reserve value from the pressure bonus under pulsed feeding. |
-| `lysosome` | Lysosome | Open | Check | Digestion | Intracellular digestion. Vary prey membranes and compare digestion benefits with the cost of enzyme specialisation. |
+| `lysosome` | Lysosome | Open | Check | Digestion | Both [membranes](experimental/systems/cellular_biology.md#membranes-and-engulfment) use lipase. Compare the gain in digestion speed and yield against the cost of extra lysosomes. |
 | `bindingAgent` | Binding Agent | Open | Check | Groups | Binding between cells. Test group formation costs separately from inherited bacterial adhesion. |
 | `nucleus` | Nucleus | Open | Check | Groups | Unlocks nucleated designs and contributes storage. Track access, establishment and sustained benefit of descendants separately. |
 | `actomyosin` | Actomyosin | Open | Later | Motion | Multicellular contractility and turning. Compare with axon coordination at matched body plans. |

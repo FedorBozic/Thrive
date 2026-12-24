@@ -338,8 +338,6 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
 
         ref var organelles = ref entity.Get<OrganelleContainer>();
 
-        ref var cellProperties = ref entity.Get<CellProperties>();
-
         ref var signaling = ref entity.Get<CommandSignaler>();
 
         ref var engulfer = ref entity.Get<Engulfer>();
@@ -453,7 +451,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
 
         // Allow the microbe to engulf the prey even if out of ATP
         if (CheckForHuntingConditions(ref ai, ref position, ref organelles, ref ourSpecies, ref engulfer,
-                ref cellProperties, ref control, ref health, ref compoundStorage, entity, speciesFocus,
+                ref control, ref health, ref compoundStorage, entity, speciesFocus,
                 speciesAggression, speciesActivity, speciesOpportunism, strain, random, true))
         {
             return;
@@ -804,24 +802,20 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             isIronEater = false;
 
         // If there are no threats, look for a chunk to eat
-        if (cellProperties.MembraneType.CanEngulf || cellProperties.CanEngulfInColony(in entity))
-        {
-            var targetChunk = GetNearestChunkItem(in entity, ref engulfer, ref control, ref position, compounds,
-                speciesFocus, speciesOpportunism, random, isIronEater, strain, out var isChunkBigIron);
+        var targetChunk = GetNearestChunkItem(in entity, ref engulfer, ref control, ref position, compounds,
+            speciesFocus, speciesOpportunism, random, isIronEater, strain, out var isChunkBigIron);
 
-            if (targetChunk != null)
-            {
-                PursueAndConsumeChunks(ref position, ref ai, ref control, ref engulfer, entity,
-                    targetChunk.Value.Position, speciesActivity, random, ref organelles, isIronEater, isChunkBigIron);
-                return;
-            }
+        if (targetChunk != null)
+        {
+            PursueAndConsumeChunks(ref position, ref ai, ref control, ref engulfer, entity,
+                targetChunk.Value.Position, speciesActivity, random, ref organelles, isIronEater, isChunkBigIron);
+            return;
         }
 
         // Check if species can hunt any prey and if so - engage in chase
         if (CheckForHuntingConditions(ref ai, ref position, ref organelles, ref ourSpecies, ref engulfer,
-                ref cellProperties, ref control, ref health, ref compoundStorage, entity, speciesFocus,
-                speciesAggression,
-                speciesActivity, speciesOpportunism, strain, random, false))
+                ref control, ref health, ref compoundStorage, entity, speciesFocus,
+                speciesAggression, speciesActivity, speciesOpportunism, strain, random, false))
         {
             return;
         }
@@ -925,7 +919,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
 
     private bool CheckForHuntingConditions(ref MicrobeAI ai, ref WorldPosition position,
         ref OrganelleContainer organelles, ref SpeciesMember ourSpecies,
-        ref Engulfer engulfer, ref CellProperties cellProperties, ref MicrobeControl control, ref Health health,
+        ref Engulfer engulfer, ref MicrobeControl control, ref Health health,
         ref CompoundStorage compoundStorage, in Entity entity, float speciesFocus, float speciesAggression,
         float speciesActivity, float speciesOpportunism, float strain, Random random, bool outOfAtp)
     {
@@ -950,9 +944,8 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             }
 
             var distanceToPrey = GetClosestColonyMemberDistanceSquared(in entity, position.Position, prey);
-            bool engulfPrey = cellProperties.CanEngulfObject(ref ourSpecies, ref engulfer, possiblePrey) ==
-                EngulfCheckResult.Ok && distanceToPrey <
-                10.0f * engulfer.EngulfingSize;
+            bool engulfPrey = engulfer.CanEngulfObject(ourSpecies.ID, possiblePrey) == EngulfCheckResult.Ok &&
+                distanceToPrey < 10.0f * engulfer.EngulfingSize;
 
             // If out of ATP and the prey is out of reach to engulf, do nothing
             if (outOfAtp && !engulfPrey)

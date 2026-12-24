@@ -27,14 +27,8 @@ public class MembraneType : RegistryType
     public float PhysicalResistance = 1.0f;
     public float ToxinResistance = 1.0f;
     public int EditorCost = 50;
-    public bool CellWall;
     public float BaseWigglyness = 1.0f;
     public float MovementWigglyness = 1.0f;
-
-    /// <summary>
-    ///   Type of enzyme capable of dissolving this membrane type. Default is lipase.
-    /// </summary>
-    public string DissolverEnzyme = Constants.LIPASE_ENZYME;
 
     public int EditorButtonOrder;
 
@@ -52,9 +46,6 @@ public class MembraneType : RegistryType
 
     [JsonIgnore]
     public string UntranslatedName { get; private set; } = null!;
-
-    [JsonIgnore]
-    public bool CanEngulf => !CellWall;
 
     [JsonIgnore]
     public override ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.MembraneType;

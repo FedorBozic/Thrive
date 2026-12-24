@@ -424,14 +424,9 @@ internal static class EvolutionCalibration
         var trials = new List<Specialist>();
         const int hunters = 100;
 
-        foreach (string form in new[] { "Single", "Chain", "Cellulose" })
+        foreach (string form in new[] { "Single", "Chain" })
         {
             var prey = CreateCell(1, new Design(Size: form == "Chain" ? 3 : 1));
-            if (form == "Cellulose")
-            {
-                prey.MembraneType = SimulationParameters.Instance.GetMembrane("cellulose");
-                prey.OnEdited();
-            }
 
             foreach (int volume in new[] { 2, 5, 8 })
             {

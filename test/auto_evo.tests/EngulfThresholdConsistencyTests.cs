@@ -21,13 +21,15 @@ public class EngulfThresholdConsistencyTests
 
     /// <summary>
     ///   At the exact gameplay size threshold, engulfment gives a microbe a positive predation score.
-    ///   Replacing its membrane with a cell wall removes that score at the same size.
     /// </summary>
-    [TestCase]
-    public void GetPredationScore_MicrobeAtExactThresholdCanPredate()
+    [TestCase("single")]
+    [TestCase("double")]
+    public void GetPredationScore_MicrobeAtExactThresholdCanPredate(string membrane)
     {
         using var world = ThriveWorld.Create();
         var predator = CreateMicrobe(1, "ThresholdPredator", 3);
+        predator.MembraneType = SimulationParameters.Instance.GetMembrane(membrane);
+        predator.OnEdited();
         var prey = CreateMicrobe(2, "ThresholdPrey", 2);
         var cache = CreateCache();
         var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
@@ -43,13 +45,6 @@ public class EngulfThresholdConsistencyTests
 
         var warmScore = cache.GetPredationScore(predator, prey, biome);
         AssertThat(warmScore).IsEqual(coldScore);
-
-        predator.MembraneType = SimulationParameters.Instance.GetMembrane("cellulose");
-        predator.OnEdited();
-        var walledCache = CreateCache();
-        AssertThat(walledCache.GetBaseHexSizeForSpecies(predator)).IsEqual(preySize * Constants.ENGULF_SIZE_RATIO_REQ);
-        AssertThat(predator.CanEngulf).IsFalse();
-        AssertThat(walledCache.GetPredationScore(predator, prey, biome)).IsEqual(0.0f);
     }
 
     [TestCase]
@@ -155,10 +150,10 @@ public class EngulfThresholdConsistencyTests
         AssertThat(cache.ColonyPreventsFeeding(giant, chain)).IsFalse();
         AssertThat(cache.ColonyPreventsFeeding(grazer, chain)).IsTrue();
 
-        var armoured = chain.Clone(true);
-        armoured.MembraneType = SimulationParameters.Instance.GetMembrane("cellulose");
-        armoured.OnAttemptedInAutoEvo(true, false);
-        AssertThat(cache.ColonyPreventsFeeding(grazer, armoured)).IsFalse();
+        var doubleMembrane = chain.Clone(true);
+        doubleMembrane.MembraneType = SimulationParameters.Instance.GetMembrane("double");
+        doubleMembrane.OnAttemptedInAutoEvo(true, false);
+        AssertThat(cache.ColonyPreventsFeeding(grazer, doubleMembrane)).IsTrue();
     }
 
     [TestCase]
@@ -219,23 +214,13 @@ public class EngulfThresholdConsistencyTests
         {
             BaseEngulfSize = targetSize,
         });
-        var cellProperties = new CellProperties
-        {
-            MembraneType = species switch
-            {
-                MicrobeSpecies microbe => microbe.MembraneType,
-                MulticellularSpecies multicellular => multicellular.CellTypes[0].MembraneType,
-                _ => throw new ArgumentException("Unsupported test species", nameof(species)),
-            },
-        };
-        var speciesMember = new SpeciesMember(species);
         var engulfer = new Engulfer
         {
             EngulfingSize = engulferSize,
             EngulfStorageSize = 100.0f,
         };
 
-        return cellProperties.CanEngulfObject(ref speciesMember, ref engulfer, target);
+        return engulfer.CanEngulfObject(species.ID, target);
     }
 
     private static SimulationCache CreateCache()

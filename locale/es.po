@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Pedri17 <pedrojalda@gmail.com>\n"
 "Language-Team: Spanish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es/>\n"
@@ -122,6 +122,7 @@ msgstr ""
 msgid "ACTOMYOSIN"
 msgstr "Actomiosina"
 
+#, fuzzy
 msgid "ACTOMYOSIN_DESCRIPTION"
 msgstr "Las actomiosinas son estructuras musculares simples que las colonias celulares pueden emplear para desplazarse de forma más eficaz en una dirección o para rotar. No están disponibles para membranas de tipo pared, ya que dependen de la flexión de la colonia para funcionar. Como resultado de ello, son más efectivas cuando hay una sola por célula, pero muchas células de la colonia tienen este orgánulo."
 
@@ -736,12 +737,6 @@ msgstr "Tiempo de caché cuando se utiliza sólo la memoria caché"
 msgid "CACHING_TITLE"
 msgstr "Caché"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Carbonato Cálcico"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Esta membrana tiene un caparazón resistente hecho de carbonato de calcio. Puede resistir el daño fácilmente y requiere menos energía para no deformarse. Las desventajas de tener un caparazón tan pesado son que la célula es mucho más lenta y tarda un buen rato en absorber recursos."
-
 msgid "CAMERA"
 msgstr "Cámara"
 
@@ -759,9 +754,6 @@ msgstr "Un tipo de célula que actualmente esta en tu cuerpo no puede ser elimin
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "No puedes eliminar un tipo de célula en uso"
-
-msgid "CANNOT_ENGULF"
-msgstr "No puede engullir"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "No se puede mejorar la Perfección"
@@ -819,18 +811,6 @@ msgstr "Célula"
 
 msgid "CELLS"
 msgstr "Célula"
-
-msgid "CELLULASE"
-msgstr "Celulosa"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Celulasa permite que las células destruyan las membranas de celulosa. Agregar mas mejora su efectividad."
-
-msgid "CELLULOSE"
-msgstr "Celulosa"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Esta membrana tiene una pared, lo que resulta en una mejor protección contra el daño general y especialmente contra el daño físico. También cuesta menos energía mantener su forma, pero no puede absorber recursos rápidamente y es más lenta. [b]La celulasa puede digerir esta pared[/b], lo que la hace vulnerable al englobamiento por parte de los depredadores."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr "Cambia a la disposición manual para poder mover las células de un sitio a otro"
@@ -1050,18 +1030,6 @@ msgstr "Convierte [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] e
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Quimiosíntesis"
-
-msgid "CHITIN"
-msgstr "Quitina"
-
-msgid "CHITINASE"
-msgstr "Quitinasa"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Quitinasa permite que células destruyan membranas de quitina. Agregar mas aumenta su efectividad."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Esta membrana tiene una pared, lo que significa que tiene mejor protección contra el daño general y especialmente contra el daño por toxinas. También cuesta menos energía mantener su forma, pero es más lenta y no puede absorber recursos rápidamente. [b]La quitinasa puede digerir esta pared[/b], lo que la hace vulnerable al englobamiento por parte de los depredadores."
 
 msgid "CHLOROPLAST"
 msgstr "Cloroplasto"
@@ -4134,6 +4102,7 @@ msgstr "Enlaces"
 msgid "LIPASE"
 msgstr "Lipasa"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "La lipasa permite que la célula disuelva varios tipos de membranas. Tu célula ya produce algunas de las enzimas necesarias, pero el Lisosoma hace que este proceso sea mas efectivo."
 
@@ -4260,6 +4229,7 @@ msgstr "Lisosoma"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "El lisosoma es un orgánulo integrado a la membrana que contiene enzimas hidrolícas que pueden quebrar las cadenas de ciertas biomoléculas. El Lisosoma permite que la célula obtenga mas compuestos a través de endocitosis, con agua como el único residuo en un proceso llamado [b]autofagia[/b]."
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "Contiene enzimas digestivas. Puede ser modificado para cambiar el tipo de enzima que contiene. Solo se puede usar una enzima por lisosoma. Enzimas aumentan la velocidad y eficiencia de la digestion."
 
@@ -4608,6 +4578,7 @@ msgstr "Los agentes de unión te permiten formar una colonia celular con otros i
 msgid "MICROBE_LOADING_TIP_2"
 msgstr "¡Cuantos más flagelos tengas (o cuanto más largos sean), más rápido te moverás! ¡Broom broom! Eso sí, también consumirás más ATP."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_20"
 msgstr "Las células con membranas de celulosa o quitina no pueden ser digeridas por las procariotas. Las eucariotas que tienen lisosomas pueden alimentarse de ellas produciendo enzimas que descomponen sus paredes celulares."
 
@@ -6871,9 +6842,6 @@ msgstr "Marcar todos los tutoriales como no vistos. Esto hará que vuelvan a mos
 msgid "RESET_TO_DEFAULTS"
 msgstr "¿Volver a los ajustes predeterminados?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "Resistencia a ser engullido"
-
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Establece el tamaño de la metabola que se va a colocar. También puedes modificarlo mediante las teclas asignadas del teclado."
 
@@ -7370,12 +7338,6 @@ msgstr "Muévete hacía mí"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Señal a emitir"
-
-msgid "SILICA"
-msgstr "Sílice"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Esta membrana tiene una pared resistente de sílice. Puede resistir bien el daño general y es muy resistente al daño físico. También requiere menos energía para mantener su forma. Sin embargo, ralentiza la célula en gran medida y la célula absorbe recursos a una tasa reducida."
 
 msgid "SIMULATION_CONFIG"
 msgstr "Simulación"
@@ -8377,6 +8339,7 @@ msgstr ""
 "\n"
 "Comprender que algunos orgánulos producen [u]productos intermedios[/u] que solo [i]después[/i] se convierten en [thrive:compound type=\"atp\"][/thrive:compound] es un concepto fundamental para entender las rutas metabólicas más avanzadas. La duración de las reservas que aparecen bajo este indicador también serán importantes al desarrollar células más complejas."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_DIGESTION_STAT"
 msgstr ""
 "Las estadísticas de velocidad y eficiencia de la digestión se pueden consultar en la parte inferior del panel de estadísticas del organismo.\n"
@@ -11197,6 +11160,48 @@ msgstr "Hacer zoom"
 
 msgid "ZOOM_OUT"
 msgstr "Alejar el zoom"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Carbonato Cálcico"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Esta membrana tiene un caparazón resistente hecho de carbonato de calcio. Puede resistir el daño fácilmente y requiere menos energía para no deformarse. Las desventajas de tener un caparazón tan pesado son que la célula es mucho más lenta y tarda un buen rato en absorber recursos."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "No puede engullir"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Celulosa"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Celulasa permite que las células destruyan las membranas de celulosa. Agregar mas mejora su efectividad."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Celulosa"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Esta membrana tiene una pared, lo que resulta en una mejor protección contra el daño general y especialmente contra el daño físico. También cuesta menos energía mantener su forma, pero no puede absorber recursos rápidamente y es más lenta. [b]La celulasa puede digerir esta pared[/b], lo que la hace vulnerable al englobamiento por parte de los depredadores."
+
+#~ msgid "CHITIN"
+#~ msgstr "Quitina"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Quitinasa"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Quitinasa permite que células destruyan membranas de quitina. Agregar mas aumenta su efectividad."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Esta membrana tiene una pared, lo que significa que tiene mejor protección contra el daño general y especialmente contra el daño por toxinas. También cuesta menos energía mantener su forma, pero es más lenta y no puede absorber recursos rápidamente. [b]La quitinasa puede digerir esta pared[/b], lo que la hace vulnerable al englobamiento por parte de los depredadores."
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "Resistencia a ser engullido"
+
+#~ msgid "SILICA"
+#~ msgstr "Sílice"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Esta membrana tiene una pared resistente de sílice. Puede resistir bien el daño general y es muy resistente al daño físico. También requiere menos energía para mantener su forma. Sin embargo, ralentiza la célula en gran medida y la célula absorbe recursos a una tasa reducida."
 
 #~ msgid "UPGRADE_PILUS_INJECTISOME"
 #~ msgstr "Pilus inyectisoma"

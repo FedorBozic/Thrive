@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Finnish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fi/>\n"
@@ -747,12 +747,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr "Otsikko puuttuu"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kalsiumkarbonaatti"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr ""
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -770,9 +764,6 @@ msgstr "Solutyyppiä, joka on tällä hetkellä käytössä kehon suunnitelmassa
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Soluelimen tyyppiä ei voi poistaa"
-
-msgid "CANNOT_ENGULF"
-msgstr "Ei voi niellä"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -832,20 +823,6 @@ msgstr "Solu"
 
 msgid "CELLS"
 msgstr "Solut"
-
-#, fuzzy
-msgid "CELLULASE"
-msgstr "Selluloosa"
-
-#, fuzzy
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Solun täyttävä limainen aines. Solulima on sekoite ioneita, proteiineja ja muita ainesosia veteen liuotettuna ja täyttää solun sisäpuolen. Yksi sen tarkoituksista on suorittaa glykolyysi, eli glukoosin muuntaminen ATP-energianlähteeksi. Alkeelliset soluilla, joilla ei ole kehittyneempiä aineenvaihduntaan keskittyneitä soluelimiä, solulima on keskeinen energian tuotannon lähde. Solulima myös varastoi molekyylejä, eli esimerkiksi kerättäviä yhdisteitä ja kasvattaa solun kokoa."
-
-msgid "CELLULOSE"
-msgstr "Selluloosa"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr ""
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1037,20 +1014,6 @@ msgstr "Muuntaa [thrive:compound type=\"hydrogensulfide\"][/thrive:compound]t [t
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Kemosynteesi"
-
-msgid "CHITIN"
-msgstr "Kitiini"
-
-#, fuzzy
-msgid "CHITINASE"
-msgstr "Kitiini"
-
-#, fuzzy
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Solun täyttävä limainen aines. Solulima on sekoite ioneita, proteiineja ja muita ainesosia veteen liuotettuna ja täyttää solun sisäpuolen. Yksi sen tarkoituksista on suorittaa glykolyysi, eli glukoosin muuntaminen ATP-energianlähteeksi. Alkeelliset soluilla, joilla ei ole kehittyneempiä aineenvaihduntaan keskittyneitä soluelimiä, solulima on keskeinen energian tuotannon lähde. Solulima myös varastoi molekyylejä, eli esimerkiksi kerättäviä yhdisteitä ja kasvattaa solun kokoa."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr ""
 
 msgid "CHLOROPLAST"
 msgstr "Viherhiukkanen"
@@ -7478,9 +7441,6 @@ msgstr "Lisää uusi syöte"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Palauta oletukset?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Jatka"
@@ -8036,12 +7996,6 @@ msgstr "Liiku Luokseni"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Viesti Erittää"
-
-msgid "SILICA"
-msgstr "Piidioksidi"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr ""
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -12071,6 +12025,37 @@ msgstr "Zoomaa sisään"
 
 msgid "ZOOM_OUT"
 msgstr "Zoomaa ulospäin"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kalsiumkarbonaatti"
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Ei voi niellä"
+
+#, fuzzy
+#~ msgid "CELLULASE"
+#~ msgstr "Selluloosa"
+
+#, fuzzy
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Solun täyttävä limainen aines. Solulima on sekoite ioneita, proteiineja ja muita ainesosia veteen liuotettuna ja täyttää solun sisäpuolen. Yksi sen tarkoituksista on suorittaa glykolyysi, eli glukoosin muuntaminen ATP-energianlähteeksi. Alkeelliset soluilla, joilla ei ole kehittyneempiä aineenvaihduntaan keskittyneitä soluelimiä, solulima on keskeinen energian tuotannon lähde. Solulima myös varastoi molekyylejä, eli esimerkiksi kerättäviä yhdisteitä ja kasvattaa solun kokoa."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Selluloosa"
+
+#~ msgid "CHITIN"
+#~ msgstr "Kitiini"
+
+#, fuzzy
+#~ msgid "CHITINASE"
+#~ msgstr "Kitiini"
+
+#, fuzzy
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Solun täyttävä limainen aines. Solulima on sekoite ioneita, proteiineja ja muita ainesosia veteen liuotettuna ja täyttää solun sisäpuolen. Yksi sen tarkoituksista on suorittaa glykolyysi, eli glukoosin muuntaminen ATP-energianlähteeksi. Alkeelliset soluilla, joilla ei ole kehittyneempiä aineenvaihduntaan keskittyneitä soluelimiä, solulima on keskeinen energian tuotannon lähde. Solulima myös varastoi molekyylejä, eli esimerkiksi kerättäviä yhdisteitä ja kasvattaa solun kokoa."
+
+#~ msgid "SILICA"
+#~ msgstr "Piidioksidi"
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

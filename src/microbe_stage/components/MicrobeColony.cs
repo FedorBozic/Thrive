@@ -15,7 +15,7 @@ using SharedBase.Archive;
 /// </summary>
 public struct MicrobeColony : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     /// <summary>
     ///   All colony members of this colony. The cell at index 0 has to be the <see cref="Leader"/>. Only modify
@@ -64,8 +64,6 @@ public struct MicrobeColony : IArchivableComponent
     ///   <see cref="MicrobeColonyHelpers.GetApproximateColonyRadius"/>
     /// </summary>
     public float CachedRadius;
-
-    public bool CanEngulf;
 
     /// <summary>
     ///   Internal variable, don't touch.
@@ -117,7 +115,6 @@ public struct MicrobeColony : IArchivableComponent
         ColonyCompounds = null;
 
         HexCount = 0;
-        CanEngulf = false;
         DerivedStatisticsCalculated = false;
         CachedRadius = 0;
         EntityWeightApplied = false;
@@ -150,7 +147,6 @@ public struct MicrobeColony : IArchivableComponent
         ColonyCompounds = null;
 
         HexCount = 0;
-        CanEngulf = false;
         DerivedStatisticsCalculated = false;
         CachedRadius = 0;
         EntityWeightApplied = false;
@@ -167,7 +163,6 @@ public struct MicrobeColony : IArchivableComponent
         writer.Write(ColonyRotationSpeed);
         writer.Write((int)ColonyState);
         writer.Write(HexCount);
-        writer.Write(CanEngulf);
         writer.Write(DerivedStatisticsCalculated);
         writer.Write(EntityWeightApplied);
         writer.Write(CachedRadius);
@@ -185,7 +180,7 @@ public static class MicrobeColonyHelpers
 
     public static MicrobeColony ReadFromArchive(ISArchiveReader reader, ushort version)
     {
-        if (version is > MicrobeColony.SERIALIZATION_VERSION or <= 0)
+        if (version != MicrobeColony.SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, MicrobeColony.SERIALIZATION_VERSION);
 
         return new MicrobeColony
@@ -196,11 +191,10 @@ public static class MicrobeColonyHelpers
             ColonyRotationSpeed = reader.ReadFloat(),
             ColonyState = (MicrobeState)reader.ReadInt32(),
             HexCount = reader.ReadInt32(),
-            CanEngulf = reader.ReadBool(),
             DerivedStatisticsCalculated = reader.ReadBool(),
             EntityWeightApplied = reader.ReadBool(),
-            CachedRadius = version > 1 ? reader.ReadFloat() : 0,
-            MatureTime = version >= 3 ? reader.ReadFloat() : 0,
+            CachedRadius = reader.ReadFloat(),
+            MatureTime = reader.ReadFloat(),
         };
     }
 
@@ -210,19 +204,6 @@ public static class MicrobeColonyHelpers
             return colony.ColonyCompounds;
 
         return colony.ColonyCompounds = new ColonyCompoundBag(colony.ColonyMembers);
-    }
-
-    /// <summary>
-    ///   Whether one or more member of this colony is allowed to enter engulf mode. This is recalculated if
-    ///   the value is not currently known.
-    /// </summary>
-    /// <returns>True if any can engulf</returns>
-    public static bool CanEngulf(this ref MicrobeColony colony)
-    {
-        if (!colony.DerivedStatisticsCalculated)
-            colony.UpdateColonyEntityCachedStatistics();
-
-        return colony.CanEngulf;
     }
 
     /// <summary>
@@ -1875,9 +1856,7 @@ public static class MicrobeColonyHelpers
 
     private static void UpdateColonyEntityCachedStatistics(this ref MicrobeColony colony)
     {
-        bool canEngulf = false;
         int hexCount = 0;
-        bool success = true;
 
         foreach (var colonyMember in colony.ColonyMembers)
         {
@@ -1885,18 +1864,10 @@ public static class MicrobeColonyHelpers
 
             if (organelles != null)
                 hexCount += organelles.HexCount;
-
-            if (colonyMember.Get<CellProperties>().MembraneType.CanEngulf)
-                canEngulf = true;
         }
 
-        colony.CanEngulf = canEngulf;
-
-        if (success)
-        {
-            colony.HexCount = hexCount;
-            colony.DerivedStatisticsCalculated = true;
-        }
+        colony.HexCount = hexCount;
+        colony.DerivedStatisticsCalculated = true;
     }
 
     /// <summary>

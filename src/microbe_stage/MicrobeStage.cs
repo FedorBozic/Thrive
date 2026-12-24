@@ -555,7 +555,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
                     // themselves
                     ref var engulfer = ref Player.Get<Engulfer>();
 
-                    var position = engulfer.FindNearestEngulfableSlow(ref Player.Get<CellProperties>(),
+                    var position = engulfer.FindNearestEngulfableSlow(
                         ref Player.Get<OrganelleContainer>(), ref Player.Get<WorldPosition>(),
                         Player.Get<CompoundStorage>().Compounds, Player, Player.Get<SpeciesMember>().ID,
                         WorldSimulation, skipLikelyTooFastTargets: true);

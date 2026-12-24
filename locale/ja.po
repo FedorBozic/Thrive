@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: mousleep <willowisp0919@gmail.com>\n"
 "Language-Team: Japanese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ja/>\n"
@@ -754,12 +754,6 @@ msgstr "メモリキャッシュのみ使用時のキャッシュ保持時間"
 msgid "CACHING_TITLE"
 msgstr "キャッシング"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "炭酸カルシウム"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "この膜は炭酸カルシウムで作られた強固な殻を持っています。ダメージに強く、変形させないためのエネルギーも少なくて済みます。ただし、重い殻を持つデメリットとして、細胞の移動速度が遅くなり、資源の吸収にも時間がかかります。"
-
 msgid "CAMERA"
 msgstr "カメラ"
 
@@ -777,9 +771,6 @@ msgstr "現在のボディプランで使用中の細胞タイプは削除でき
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "使用中の細胞タイプは削除できません"
-
-msgid "CANNOT_ENGULF"
-msgstr "飲み込めません"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "完全なものは改良できません"
@@ -837,18 +828,6 @@ msgstr "細胞"
 
 msgid "CELLS"
 msgstr "細胞たち"
-
-msgid "CELLULASE"
-msgstr "セルラーゼ"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "セルラーゼは細胞がセルロース膜を分解できるようにします。追加するたびその効果は高まります。"
-
-msgid "CELLULOSE"
-msgstr "セルロース"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "この膜には壁があり全体的なダメージ、特に物理的ダメージに対する防御力が高くなります。また、形状を維持するためのエネルギーも少なくて済みますが資源の吸収は遅く移動も遅くなります。[b]セルラーゼによってこの壁は分解され[/b]、捕食者に捕食されやすくなります。"
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1062,18 +1041,6 @@ msgstr "[thrive:compound type=\"hydrogensulfide\"][/thrive:compound]を[thrive:c
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "化学合成"
-
-msgid "CHITIN"
-msgstr "キチン"
-
-msgid "CHITINASE"
-msgstr "キチナーゼ"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "キチナーゼは、細胞がキチン膜を分解できるようにします。追加するごとに効果が高まります。"
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "この膜には壁があり全体的なダメージ、特に毒によるダメージに対して高い防御力を持ちます。形を維持するためのエネルギーも少なくて済みますが、動きは遅く、資源の吸収も遅くなります。[b]キチナーゼによってこの壁を分解できる[/b]ため、捕食者に取り込まれやすくなります。"
 
 msgid "CHLOROPLAST"
 msgstr "葉緑体"
@@ -6519,9 +6486,6 @@ msgstr ""
 msgid "RESET_TO_DEFAULTS"
 msgstr ""
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr ""
 
@@ -7004,12 +6968,6 @@ msgid "SIGNAL_COMMAND_TO_ME"
 msgstr ""
 
 msgid "SIGNAL_TO_EMIT"
-msgstr ""
-
-msgid "SILICA"
-msgstr ""
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "SIMULATION_CONFIG"
@@ -10024,6 +9982,39 @@ msgstr "ズームイン"
 
 msgid "ZOOM_OUT"
 msgstr "ズームアウト"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "炭酸カルシウム"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "この膜は炭酸カルシウムで作られた強固な殻を持っています。ダメージに強く、変形させないためのエネルギーも少なくて済みます。ただし、重い殻を持つデメリットとして、細胞の移動速度が遅くなり、資源の吸収にも時間がかかります。"
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "飲み込めません"
+
+#~ msgid "CELLULASE"
+#~ msgstr "セルラーゼ"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "セルラーゼは細胞がセルロース膜を分解できるようにします。追加するたびその効果は高まります。"
+
+#~ msgid "CELLULOSE"
+#~ msgstr "セルロース"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "この膜には壁があり全体的なダメージ、特に物理的ダメージに対する防御力が高くなります。また、形状を維持するためのエネルギーも少なくて済みますが資源の吸収は遅く移動も遅くなります。[b]セルラーゼによってこの壁は分解され[/b]、捕食者に捕食されやすくなります。"
+
+#~ msgid "CHITIN"
+#~ msgstr "キチン"
+
+#~ msgid "CHITINASE"
+#~ msgstr "キチナーゼ"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "キチナーゼは、細胞がキチン膜を分解できるようにします。追加するごとに効果が高まります。"
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "この膜には壁があり全体的なダメージ、特に毒によるダメージに対して高い防御力を持ちます。形を維持するためのエネルギーも少なくて済みますが、動きは遅く、資源の吸収も遅くなります。[b]キチナーゼによってこの壁を分解できる[/b]ため、捕食者に取り込まれやすくなります。"
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "化学受容器"

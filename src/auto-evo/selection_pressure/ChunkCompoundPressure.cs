@@ -162,50 +162,20 @@ public class ChunkCompoundPressure : SelectionPressure
     internal static bool GetEngulfingCapability(Species species, ChunkConfiguration chunk, SimulationCache cache,
         out float storageCapacity, Compound storedCompound = Compound.Invalid)
     {
-        var canEngulf = false;
-
         if (species is MicrobeSpecies microbeSpecies)
         {
             storageCapacity = cache.GetStorageCapacity(microbeSpecies, storedCompound);
-
-            if (microbeSpecies.CanEngulf &&
-                cache.GetBaseHexSizeForSpecies(microbeSpecies) >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ)
-            {
-                canEngulf = true;
-            }
         }
         else if (species is MulticellularSpecies multicellularSpecies)
         {
             storageCapacity = multicellularSpecies.GetStorageCapacities(cache.WorldSettings).Nominal;
-
-            var cellTypes = multicellularSpecies.CellTypes;
-            for (var i = 0; i < cellTypes.Count; ++i)
-            {
-                var cellType = cellTypes[i];
-                if (canEngulf)
-                    break;
-
-                if (cellType.MembraneType.CanEngulf &&
-                    cache.GetBaseHexSizeForCellType(cellType) >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ)
-                {
-                    foreach (var hex in multicellularSpecies.EditorCells)
-                    {
-                        var cell = hex.Data;
-                        if (cell != null && ReferenceEquals(cell.CellType, cellType))
-                        {
-                            canEngulf = true;
-                            break;
-                        }
-                    }
-                }
-            }
         }
         else
         {
             throw new ArgumentException("Wrong type of Species passed to Microbe/Multicellular Species miche tree");
         }
 
-        return canEngulf;
+        return cache.GetEngulfingCellSize(species) >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ;
     }
 
     private float CalculateCollectionScore(Species species, Patch patch, SimulationCache cache,

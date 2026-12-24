@@ -159,7 +159,7 @@ public class EnergyBalanceTests
             Difficulty = new CustomDifficulty { EnergyCostMultiplier = playerEnergyCostMultiplier },
         };
 
-        var membrane = parameters.GetMembrane("cellulose");
+        var membrane = new MembraneType { OsmoregulationFactor = 0.6f };
 
         var result = new EnergyBalanceInfoFull();
         result.SetupTrackingForRequiredCompounds();

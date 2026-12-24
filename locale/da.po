@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -118,6 +118,7 @@ msgstr ""
 msgid "ACTOMYOSIN"
 msgstr "Aktomyosin"
 
+#, fuzzy
 msgid "ACTOMYOSIN_DESCRIPTION"
 msgstr "Aktomyosin er en simpel muskelstruktur som cellekolonier kan gøre brug af til at rotere eller trækkes sig selv i en retning mere effektivt. De er ikke tilgængelige for væg-type membraner, da de er afhængige af at kunne bøje kolonien for at fungere. Som resultat af det er de mere effektive hvis der kun er en per celle, men mange celler der har organellen."
 
@@ -739,12 +740,6 @@ msgstr "Cache tid når der kun bruges hukommelsescaching"
 msgid "CACHING_TITLE"
 msgstr "Caching"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Calciumcarbonat"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Denne membran har en stærk skal lavet af calciumcarbonat. Den kan nemt modstå skade, og kræver mindre energi for ikke at miste formen. Ulempen ved at have så tung en skal er at cellen er meget langsommere og er længere tid om at absorbere ressourcer."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -762,9 +757,6 @@ msgstr "En celle type der på nuværende tidspunkt bliver brugt i din kropsplan 
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Kan ikke slette celle type i brug"
-
-msgid "CANNOT_ENGULF"
-msgstr "Kan ikke opsluge"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Kan ikke forbedre perfektion"
@@ -822,18 +814,6 @@ msgstr "Celle"
 
 msgid "CELLS"
 msgstr "Celler"
-
-msgid "CELLULASE"
-msgstr "Cellulase"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Cellulase tillader cellen at nedbryde cellulose membraner. Yderligere tilføjelser øger effekten."
-
-msgid "CELLULOSE"
-msgstr "Cellulose"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Denne membran har en væg, som resulterer i bedre overordnet beskyttelse imod skade, og særligt imod fysik skade. Det koster også mindre energi at holde sin form, men kan ikke hurtigt absorbere ressourcer, og er langsommere. [b]Cellulase kan fordøje denne væg[/b] hvilket gør den sårbar overfor opslugning af rovdyr."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1056,18 +1036,6 @@ msgstr "Omdanner [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] ti
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Kemosyntese"
-
-msgid "CHITIN"
-msgstr "Kitin"
-
-msgid "CHITINASE"
-msgstr "Kitinase"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Kitinase tillader cellen at nedbryde kitin membraner. Yderligere tilføjelser øger effekten."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Denne membran har en væg, hvilket betyder den har bedre beskyttelse imod skade, særligt toksin skade. Det koster også mindre energi at holde sin form, men kan ikke hurtigt absorbere ressourcer, og er langsommere. [b]Kitinase kan fordøje disse vægge [/b] hvilket gør den sårbar overfor opslugning af rovdyr."
 
 msgid "CHLOROPLAST"
 msgstr "Kloroplast"
@@ -4186,6 +4154,7 @@ msgstr "Links"
 msgid "LIPASE"
 msgstr "Lipase"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "Lipase tillader cellen at nedbryde de fleste typer membraner. Din celle producere allerede bogle af disse enzymer uden lysosom, men ved at vælge denne type øger du effektiviteten."
 
@@ -4313,6 +4282,7 @@ msgstr "Lysosom"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "Lysosomen er en membranbundet organel der indeholder hydrolytiske enzymer, der kan nedbryde diverse biomolekyler. Lysosomer tillader cellen at fordøje materialer indtaget gennem endocytose, og renser cellen for affaldsprodukter i en proces kaldet [b]autofagi[/b]."
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "Indeholder fordøjelsesenzymer. Kan modificeres for at skifte hvilket enzym den indeholder. Kun et enzym per lysosom kan bruges ad gangen. Enzymer øger hastigheden og forbedrer effektiviteten af fordøjelsen."
 
@@ -4677,6 +4647,7 @@ msgstr "Bindingsmiddle tillader dig at bygge en cellekoloni med andre af din art
 msgid "MICROBE_LOADING_TIP_2"
 msgstr "Jo flere (eller længere) flageller du har, desto hurtigere bevæger du dig - vroom vroom! Det koster dog mere ATP."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_20"
 msgstr "Celler med cellulose eller kitin membraner kan ikke fordøjes af prokaryoter. En ekaryote med lysosomer kan ernære sig af disse ved at producere enzymer, der nedbryder cellevæggene."
 
@@ -6986,9 +6957,6 @@ msgstr "Markér alle vejledninger som at de ikke er blevet set endnu. Dette får
 msgid "RESET_TO_DEFAULTS"
 msgstr "Gendan til standard?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "Resistent overfor basal opslugning"
-
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Juster størrelsen af metabolden der placeres. Kan alternativt ændres med tastaturbindinger."
 
@@ -7503,12 +7471,6 @@ msgstr "Bevæg jer til mig"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Signal der udsendes"
-
-msgid "SILICA"
-msgstr "Silica"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Denne membran har en stærk væg lavet af silica. Den er god til at modstå skade, særligt fysisk skade er den meget resistent overfor. Den kræver også mindre energi for at holde formen. Cellen bliver dog en hel del langsommere, og hastigheden ressourcer absorberes reduceres."
 
 msgid "SIMULATION_CONFIG"
 msgstr "Simulation"
@@ -8543,6 +8505,7 @@ msgstr ""
 "\n"
 "Forståelse for at nogle organeller laver [u]mellemprodukter[/u] der kun [i]derefter[/i] bliver konverteret til [thrive:compound type=\"atp\"][/thrive:compound] er et centralt begreb i mere avancerede metaboliske veje. Lagringstiden under denne visning vil også være vigtig for avancerede celler."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_DIGESTION_STAT"
 msgstr ""
 "Fordøjelseshastighed og effektivitets statistik kan ses i bunden af Organel statistik panelet.\n"
@@ -10970,6 +10933,48 @@ msgstr "Zoom ind"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom ud"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Calciumcarbonat"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Denne membran har en stærk skal lavet af calciumcarbonat. Den kan nemt modstå skade, og kræver mindre energi for ikke at miste formen. Ulempen ved at have så tung en skal er at cellen er meget langsommere og er længere tid om at absorbere ressourcer."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Kan ikke opsluge"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Cellulase"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Cellulase tillader cellen at nedbryde cellulose membraner. Yderligere tilføjelser øger effekten."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Cellulose"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Denne membran har en væg, som resulterer i bedre overordnet beskyttelse imod skade, og særligt imod fysik skade. Det koster også mindre energi at holde sin form, men kan ikke hurtigt absorbere ressourcer, og er langsommere. [b]Cellulase kan fordøje denne væg[/b] hvilket gør den sårbar overfor opslugning af rovdyr."
+
+#~ msgid "CHITIN"
+#~ msgstr "Kitin"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Kitinase"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Kitinase tillader cellen at nedbryde kitin membraner. Yderligere tilføjelser øger effekten."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Denne membran har en væg, hvilket betyder den har bedre beskyttelse imod skade, særligt toksin skade. Det koster også mindre energi at holde sin form, men kan ikke hurtigt absorbere ressourcer, og er langsommere. [b]Kitinase kan fordøje disse vægge [/b] hvilket gør den sårbar overfor opslugning af rovdyr."
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "Resistent overfor basal opslugning"
+
+#~ msgid "SILICA"
+#~ msgstr "Silica"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Denne membran har en stærk væg lavet af silica. Den er god til at modstå skade, særligt fysisk skade er den meget resistent overfor. Den kræver også mindre energi for at holde formen. Cellen bliver dog en hel del langsommere, og hastigheden ressourcer absorberes reduceres."
 
 #~ msgid "UPGRADE_PILUS_INJECTISOME"
 #~ msgstr "Injectisome pilus"

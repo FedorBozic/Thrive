@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -752,12 +752,6 @@ msgstr "Cache Ziit wemmer nur Arbetsspiicher-Caching betriibt"
 msgid "CACHING_TITLE"
 msgstr "Caching"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kalziumkarbonat"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Die Membran hett e starchi Schale us Kalziumkarbonat. Sie cha Beschädigunge liecht widerstah und benötigt weniger Energie um sich nöd z'verforme. De Nachteil vo enere so schwere Hülle isch, dass die Zelle viel langsamer isch und es Wiileli bruucht, um Ressource z'absorbiere."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -775,9 +769,6 @@ msgstr "En Zelltyp, wo derziit i dim Körperplan verwendet wird, chann nöd glö
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Verwendeti Zelle nöd löschbar"
-
-msgid "CANNOT_ENGULF"
-msgstr "Chann nöd verschlinge"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -835,18 +826,6 @@ msgstr "Zelle"
 
 msgid "CELLS"
 msgstr "Zelle"
-
-msgid "CELLULASE"
-msgstr "Zellulase"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Zellulase ermöglicht's de Zelle e zellulosi Membran z'verdaue. Das erhöht d'Effizienz vom Prozess."
-
-msgid "CELLULOSE"
-msgstr "Zellulose"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Die Membran hett e Want, was en bessere allgemeine Schutz vor Schäde und insbesonderi physische Schäde büütet. Es wird weniger Energie benötigt, um die Form z'behalte, aber Ressource werdet dadur langsamer absorbiert und au d'Bewegig isch verlangsamt. [b] Zellulase chann die Wand verdaue [/b], was sie aafällig für Verschlinge dur Fressfiind macht."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1060,18 +1039,6 @@ msgstr "Wandelt [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] i [
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemosynthese"
-
-msgid "CHITIN"
-msgstr "Chitin"
-
-msgid "CHITINASE"
-msgstr "Chitinase"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Chitinase ermöglicht's de Zelle Chitin Membrane z'verdaue. Das erhöht d'Effektivität vom Prozess."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Die Membran hett e Wand, was zu emene bessere Schutz gege Schäde überhaupt und bsunders gege Giftschade führt. Sie kostet au weniger Energie um ihri Form z'behalte, chann aber Ressource au numme langsam absorbiere und isch langsamer. [b]Chitinase cha die Wand verdaue[/b] was sie verwundbar bi verschlinge dur Fressfiinde macht."
 
 msgid "CHLOROPLAST"
 msgstr "Chloroplast"
@@ -4229,6 +4196,7 @@ msgstr "Links"
 msgid "LIPASE"
 msgstr "Lipase"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "Lipase erlaubt es de Zelle die meiste Membrane z'verdaue. Dini Zelle produziert scho jetzt echli vo dem Enzym ohni Lysosome, aber wenn du dä Typ wählsch tuesch du d'Effizienz erhöhe."
 
@@ -6818,9 +6786,6 @@ msgstr ""
 msgid "RESET_TO_DEFAULTS"
 msgstr ""
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr ""
 
@@ -7314,12 +7279,6 @@ msgid "SIGNAL_COMMAND_TO_ME"
 msgstr ""
 
 msgid "SIGNAL_TO_EMIT"
-msgstr ""
-
-msgid "SILICA"
-msgstr ""
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "SIMULATION_CONFIG"
@@ -10361,6 +10320,39 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr ""
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kalziumkarbonat"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Die Membran hett e starchi Schale us Kalziumkarbonat. Sie cha Beschädigunge liecht widerstah und benötigt weniger Energie um sich nöd z'verforme. De Nachteil vo enere so schwere Hülle isch, dass die Zelle viel langsamer isch und es Wiileli bruucht, um Ressource z'absorbiere."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Chann nöd verschlinge"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Zellulase"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Zellulase ermöglicht's de Zelle e zellulosi Membran z'verdaue. Das erhöht d'Effizienz vom Prozess."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Zellulose"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Die Membran hett e Want, was en bessere allgemeine Schutz vor Schäde und insbesonderi physische Schäde büütet. Es wird weniger Energie benötigt, um die Form z'behalte, aber Ressource werdet dadur langsamer absorbiert und au d'Bewegig isch verlangsamt. [b] Zellulase chann die Wand verdaue [/b], was sie aafällig für Verschlinge dur Fressfiind macht."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitin"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitinase"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Chitinase ermöglicht's de Zelle Chitin Membrane z'verdaue. Das erhöht d'Effektivität vom Prozess."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Die Membran hett e Wand, was zu emene bessere Schutz gege Schäde überhaupt und bsunders gege Giftschade führt. Sie kostet au weniger Energie um ihri Form z'behalte, chann aber Ressource au numme langsam absorbiere und isch langsamer. [b]Chitinase cha die Wand verdaue[/b] was sie verwundbar bi verschlinge dur Fressfiinde macht."
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Chemorezeptor"

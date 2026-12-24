@@ -2104,13 +2104,7 @@
     "RequiresNucleus": true,
     "Unique": true,
     "EditorButtonGroup": "Multicellular",
-    "EditorButtonOrder": 1,
-    "IncompatibleMembraneNames": [
-      "cellulose",
-      "chitin",
-      "calciumCarbonate",
-      "silica"
-    ]
+    "EditorButtonOrder": 1
   },
   "axon": {
     "MPCost": 100,
@@ -2239,13 +2233,7 @@
     "IconPath": "res://assets/textures/gui/bevel/parts/MyofibrilIcon.png",
     "RequiresNucleus": true,
     "EditorButtonGroup": "Macroscopic",
-    "EditorButtonOrder": 1,
-    "IncompatibleMembraneNames": [
-      "cellulose",
-      "chitin",
-      "calciumCarbonate",
-      "silica"
-    ]
+    "EditorButtonOrder": 1
   },
   "rhodopsin": {
     "MPCost": 20,

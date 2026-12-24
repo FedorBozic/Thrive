@@ -172,7 +172,7 @@ public class MembraneShapeGenerator
         }
 
         // ReSharper restore PossibleLossOfFraction
-        GenerateMembranePoints(hexPositions, hexCount, membraneType, isMulticellular);
+        GenerateMembranePoints(hexPositions, hexCount, isMulticellular);
 
         // This makes a copy of the vertices so the data is safe to modify in further calls to this method
         return new MembranePointData(hexPositions, hexCount, membraneType, vertices2D, isMulticellular);
@@ -584,18 +584,14 @@ public class MembraneShapeGenerator
     }
 
     /// <summary>
-    ///   Applies membrane waves to the supplied outline using its circumference and membrane type.
+    ///   Applies membrane waves to the supplied outline using its circumference.
     /// </summary>
-    private static void MakeMembraneWavier(List<Vector2> vertices, MembraneType membraneType, float circumference)
+    private static void MakeMembraneWavier(List<Vector2> vertices, float circumference)
     {
         float waveFrequency = 2.0f * MathF.PI * Constants.MEMBRANE_NUMBER_OF_WAVES / vertices.Count;
 
-        float heightMultiplier = membraneType.CellWall ?
-            Constants.MEMBRANE_WAVE_HEIGHT_MULTIPLIER_CELL_WALL :
-            Constants.MEMBRANE_WAVE_HEIGHT_MULTIPLIER;
-
         float waveHeight = MathF.Pow(circumference, Constants.MEMBRANE_WAVE_HEIGHT_DEPENDENCE_ON_SIZE)
-            * heightMultiplier;
+            * Constants.MEMBRANE_WAVE_HEIGHT_MULTIPLIER;
 
         // Make the membrane wavier
         for (int i = 0, end = vertices.Count; i < end; ++i)
@@ -639,11 +635,7 @@ public class MembraneShapeGenerator
             MembraneShapeStretcher.BuildBoundaryPaths(cellData, points, validEdges, currentPath, boundaryPoints,
                 boundaryPaths, boundaryPointComparer);
             MembraneShapeStretcher.CastMembranePoints(cellData, boundaryPoints, boundaryPaths);
-
-            if (!cellData.OriginalPointData.Type.CellWall)
-            {
-                MembraneShapeStretcher.SmoothVertexRegion(cellData);
-            }
+            MembraneShapeStretcher.SmoothVertexRegion(cellData);
         }
 
         foreach (var (_, cellData) in cellsData)
@@ -659,7 +651,7 @@ public class MembraneShapeGenerator
                 circumference += data.Vertices2D[i].DistanceTo(data.Vertices2D[(i + 1) % data.VertexCount]);
             }
 
-            MakeMembraneWavier(data.Vertices2D, data.OriginalPointData.Type, circumference);
+            MakeMembraneWavier(data.Vertices2D, circumference);
 
             int hexCount = data.OriginalPointData.HexPositionCount;
             var hexCopy = ArrayPool<Vector2>.Shared.Rent(hexCount);
@@ -672,8 +664,7 @@ public class MembraneShapeGenerator
         return stretchedMembranesPointData;
     }
 
-    private void GenerateMembranePoints(Vector2[] hexPositions, int hexCount, MembraneType membraneType,
-        bool isMulticellular)
+    private void GenerateMembranePoints(Vector2[] hexPositions, int hexCount, bool isMulticellular)
     {
         // Move all the points in the source buffer close to organelles
         // This operation used to be iterative but this is now a much faster version that moves things all the way in
@@ -739,6 +730,6 @@ public class MembraneShapeGenerator
         if (isMulticellular)
             return;
 
-        MakeMembraneWavier(vertices2D, membraneType, circumference);
+        MakeMembraneWavier(vertices2D, circumference);
     }
 }

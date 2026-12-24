@@ -383,10 +383,6 @@ public partial class SelectionMenuToolTip : ControlWithInput, ICustomToolTip
                 case "toxinResistance":
                     deltaValue = membraneType.ToxinResistance - referenceMembrane.ToxinResistance;
                     break;
-                case "canEngulf":
-                case "engulfInvulnerable":
-                    deltaValue = 1;
-                    break;
                 default:
                     throw new Exception("Unhandled modifier type: " + modifier.Name);
             }

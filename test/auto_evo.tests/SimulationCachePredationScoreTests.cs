@@ -11,7 +11,7 @@ public class SimulationCachePredationScoreTests
     [TestCase]
     public void ColonySizeBlocksEngulfmentButLeavesArmedAttackScoresIntact()
     {
-        var prey = CreateMicrobe(61, "Prey", "cellulose", "cytoplasm");
+        var prey = CreateMicrobe(61, "Prey", "single", "cytoplasm");
         prey.ModifiableBehaviour.Fear = 0;
         prey.ColonySize = 5;
         prey.OnAttemptedInAutoEvo(true, false);
@@ -23,7 +23,6 @@ public class SimulationCachePredationScoreTests
         var cache = CreateCache();
         var biome = CreateBiome();
 
-        AssertThat(armed.CanEngulf).IsTrue();
         AssertThat(armed.BaseHexSize).IsLess(prey.BaseHexSize * prey.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ);
         AssertThat(cache.GetPredationScore(grazer, prey, biome)).IsEqual(0.0f);
         var score = cache.GetPredationScore(armed, prey, biome, cachePair: false);
@@ -63,13 +62,16 @@ public class SimulationCachePredationScoreTests
     public void SmallPreyCannotGiveNegativeProjectileHitChance(int volumeChange)
     {
         // Seed 102 reached a half-volume bacterium and a high-toxicity predator in a vent.
-        var predator = CreateMicrobe(80, "ToxinHunter", "cellulose", "cytoplasm");
+        var predator = CreateMicrobe(80, "ToxinHunter", "single", "cytoplasm");
         predator.Organelles.Add(CreateToxin(new Hex(1, 0), ToxinType.Cytotoxin, 1));
         predator.ModifiableBehaviour.Aggression = Constants.MAX_SPECIES_AGGRESSION;
         predator.ModifiableBehaviour.Activity = Constants.MAX_SPECIES_ACTIVITY;
         predator.OnEdited();
         var prey = CreateMicrobe(81, "SmallPrey", "single", "cytoplasm");
         prey.Morphology = new MorphologySettings(0, 0, 0, volumeChange);
+
+        // A chain prevents engulfment while the projectile still targets one small cell.
+        prey.ColonySize = 5;
         prey.OnEdited();
         var larger = CreateMicrobe(82, "LargePrey", "single", "cytoplasm");
         larger.Morphology = new MorphologySettings(0, 0, 0, 100);
@@ -80,12 +82,11 @@ public class SimulationCachePredationScoreTests
         AssertThat(cache.GetPredationScore(predator, larger, biome)).IsGreater(0.0f);
     }
 
-    [TestCase("cellulose", Constants.CELLULASE_ENZYME, false)]
-    [TestCase("chitin", Constants.CHITINASE_ENZYME, false)]
-    [TestCase("cellulose", Constants.CELLULASE_ENZYME, true)]
-    [TestCase("chitin", Constants.CHITINASE_ENZYME, true)]
-    public void SingleCellMulticellularPreyRequiresItsMembraneEnzyme(string membrane, string enzyme,
-        bool addUnusedCellType)
+    [TestCase("single", false)]
+    [TestCase("double", false)]
+    [TestCase("single", true)]
+    [TestCase("double", true)]
+    public void BasalLipaseDigestsEitherMembraneAndLysosomesImproveIt(string membrane, bool addUnusedCellType)
     {
         var cellType = CreateCellType("Prey", membrane, CreateOrganelle("cytoplasm", new Hex(0, 0)));
         var prey = CreateMulticellular(30, "SingleCellPrey", (cellType, new Hex(0, 0)));
@@ -100,21 +101,18 @@ public class SimulationCachePredationScoreTests
         var cache = CreateCache();
         AssertThat(prey.EditorCells.Count).IsEqual(1);
         AssertThat(cache.GetBaseHexSizeForSpecies(prey)).IsEqual(cache.GetBaseHexSizeForCellType(cellType));
-        AssertThat(cellType.MembraneType.DissolverEnzyme).IsEqual(enzyme);
 
         var predator = CreateMembraneTestPredator(31);
-        AssertThat(AssertPredationLifecycle(predator, prey)).IsEqual(0.0f);
+        var baseline = AssertPredationLifecycle(predator, prey);
+        AssertThat(baseline).IsGreater(0.0f);
 
-        // A matching enzyme makes this same prey digestible at the public score seam.
-        var equippedPredator = CreateMembraneTestPredator(32, enzyme);
-        var score = CalculatePredationScore(equippedPredator, prey);
-        AssertThat(float.IsFinite(score)).IsTrue();
-        AssertThat(score).IsGreater(0.0f);
+        var equippedPredator = CreateMembraneTestPredator(32, lysosome: true);
+        AssertThat(CalculatePredationScore(equippedPredator, prey)).IsGreater(baseline);
     }
 
-    [TestCase("cellulose", "single")]
-    [TestCase("single", "cellulose")]
-    public void MulticellularPreyUsesSmallerCellsMembraneEnzyme(string largerMembrane, string smallerMembrane)
+    [TestCase("double", "single")]
+    [TestCase("single", "double")]
+    public void MulticellularPreyUsesSmallerCellForEngulfment(string largerMembrane, string smallerMembrane)
     {
         var largerCell = CreateCellType("Larger", largerMembrane,
             CreateOrganelle("cytoplasm", new Hex(0, 0)), CreateOrganelle("cytoplasm", new Hex(1, 0)));
@@ -127,16 +125,9 @@ public class SimulationCachePredationScoreTests
             .IsLess(cache.GetBaseHexSizeForCellType(largerCell));
 
         var predator = CreateMembraneTestPredator(34);
-        var score = CalculatePredationScore(predator, prey);
-        AssertThat(float.IsFinite(score)).IsTrue();
-        if (smallerMembrane == "single")
-        {
-            AssertThat(score).IsGreater(0.0f);
-        }
-        else
-        {
-            AssertThat(AssertPredationLifecycle(predator, prey)).IsEqual(0.0f);
-        }
+        AssertThat(predator.BaseHexSize)
+            .IsLess(cache.GetBaseHexSizeForCellType(largerCell) * Constants.ENGULF_SIZE_RATIO_REQ);
+        AssertThat(CalculatePredationScore(predator, prey)).IsGreater(0.0f);
     }
 
     /// <summary>
@@ -233,7 +224,7 @@ public class SimulationCachePredationScoreTests
         AssertThat(inhibitionBenefitWithSprint > inhibitionBenefitWithoutSprint).IsTrue();
     }
 
-    private static MicrobeSpecies CreateMembraneTestPredator(uint id, string? enzyme = null)
+    private static MicrobeSpecies CreateMembraneTestPredator(uint id, bool lysosome = false)
     {
         var predator = CreateMicrobe(id, "MembranePredator", "single",
             "cytoplasm", "cytoplasm", "cytoplasm", "cytoplasm");
@@ -241,15 +232,8 @@ public class SimulationCachePredationScoreTests
         foreach (var organelle in predator.Organelles)
             organelle.Position = new Hex(organelle.Position.Q / 4, organelle.Position.R / 4);
 
-        if (enzyme != null)
-        {
-            var lysosome = CreateOrganelle("lysosome", new Hex(0, 1));
-            lysosome.ModifiableUpgrades = new OrganelleUpgrades
-            {
-                CustomUpgradeData = new LysosomeUpgrades(SimulationParameters.Instance.GetEnzyme(enzyme)),
-            };
-            predator.Organelles.Add(lysosome);
-        }
+        if (lysosome)
+            predator.Organelles.Add(CreateOrganelle("lysosome", new Hex(0, 1)));
 
         predator.OnEdited();
         return predator;
@@ -322,7 +306,7 @@ public class SimulationCachePredationScoreTests
     private static MicrobeSpecies CreateEnergyLimitedMicrobe(uint id)
     {
         // Non-producing organelles make inhibition cross the osmoregulation threshold.
-        var species = CreateMicrobe(id, "EnergyLimited", "cellulose", "cytoplasm",
+        var species = CreateMicrobe(id, "EnergyLimited", "single", "cytoplasm",
             "vacuole", "vacuole", "vacuole", "vacuole");
         species.Morphology = new MorphologySettings(0, 0, 0, 100);
         species.Organelles.Add(CreateToxin(new Hex(0, -4), ToxinType.Cytotoxin));
@@ -342,11 +326,11 @@ public class SimulationCachePredationScoreTests
     private static MicrobeSpecies CreateInhibitorMicrobe(uint id, ToxinType toxinType)
     {
         // Both variants have identical geometry, production and behaviour; only toxin type differs.
-        var species = CreateMicrobe(id, "Inhibitor", "cellulose",
+        var species = CreateMicrobe(id, "Inhibitor", "single",
             "cytoplasm", "cytoplasm", "cytoplasm", "cytoplasm");
 
         // Give the carrier enough toxin storage for its counterattack to affect predation.
-        species.Morphology = new MorphologySettings(0, 0, 0, 200);
+        species.Morphology = new MorphologySettings(0, 0, 0, 190);
         species.Organelles.Add(new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("oxytoxy"),
             new Hex(0, 4), 0)
         {
@@ -376,10 +360,11 @@ public class SimulationCachePredationScoreTests
         var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
         biome.Compounds.TryGetValue(Compound.Oxygen, out var oxygen);
 
-        // Zero oxygen disables the control toxin; cell walls exclude anti-engulfment toxin defence.
+        // Zero oxygen disables the control toxin. Neither species is large enough to engulf the other.
         AssertThat(oxygen.Ambient).IsEqual(0.0f);
-        AssertThat(target.MembraneType.CanEngulf || channelSpecies.MembraneType.CanEngulf ||
-            controlSpecies.MembraneType.CanEngulf).IsFalse();
+        AssertThat(channelSpecies.BaseHexSize).IsEqual(controlSpecies.BaseHexSize);
+        AssertThat(channelSpecies.BaseHexSize).IsLess(target.BaseHexSize * Constants.ENGULF_SIZE_RATIO_REQ);
+        AssertThat(target.BaseHexSize).IsLess(channelSpecies.BaseHexSize * Constants.ENGULF_SIZE_RATIO_REQ);
         AssertThat(cache.GetPredationToolsRawScores(target).ChannelInhibitorScore).IsEqual(0.0f);
         var channelScores = cache.GetPredationToolsRawScores(channelSpecies);
         var controlScores = cache.GetPredationToolsRawScores(controlSpecies);

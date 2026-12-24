@@ -26,10 +26,6 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
         new UpgradeOrganelle(organelle => organelle.HasMovementComponent, new FlagellumUpgrades(0.5f)),
         new UpgradeOrganelle(organelle => organelle.HasMovementComponent, new FlagellumUpgrades(1.0f)),
         new ChangeMembraneType("double"),
-        new ChangeMembraneType("cellulose"),
-        new ChangeMembraneType("chitin"),
-        new ChangeMembraneType("calciumCarbonate"),
-        new ChangeMembraneType("silica"),
         new ChangeBacterialDimensions(),
         new ChangeColonySize(),
         new ChangeMembraneRigidity(true),
@@ -278,11 +274,8 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
                 float size = microbe.BaseHexSize;
                 foreach (var (resident, population) in patch.SpeciesInPatch)
                 {
-                    if (population <= 0 || resident.ID == microbe.ID ||
-                        resident is not MicrobeSpecies { CanEngulf: true } grazer)
-                    {
+                    if (population <= 0 || resident.ID == microbe.ID || resident is not MicrobeSpecies grazer)
                         continue;
-                    }
 
                     float mouth = grazer.BaseHexSize;
                     if (mouth < size * count * Constants.ENGULF_SIZE_RATIO_REQ)

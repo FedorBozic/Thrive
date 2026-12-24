@@ -805,13 +805,13 @@ public class SimulationCache
                 {
                     limit = float.PositiveInfinity;
                     if (GetPredationToolsRawScores(hunter).EngulfOnly)
-                        limit = hunter.CanEngulf ? GetBaseHexSizeForSpecies(hunter) : 0;
+                        limit = GetBaseHexSizeForSpecies(hunter);
 
                     engulfOnlyLimits.Add(hunterKey, limit);
                 }
 
-                if (limit == 0 || (float.IsFinite(limit) &&
-                    limit < GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ))
+                if (float.IsFinite(limit) &&
+                    limit < GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ)
                 {
                     return 0;
                 }
@@ -973,56 +973,32 @@ public class SimulationCache
 
     public bool ColonyPreventsFeeding(Species predator, MicrobeSpecies colony)
     {
-        float size = GetBaseHexSizeForSpecies(colony);
-        string enzyme = colony.MembraneType.DissolverEnzyme;
-        if (predator is MicrobeSpecies { CanEngulf: true } grazer)
-        {
-            float mouth = GetBaseHexSizeForSpecies(grazer);
-            float threshold = size * Constants.ENGULF_SIZE_RATIO_REQ;
-            return mouth >= threshold && mouth < threshold * colony.ColonySize &&
-                GetEnzymesScore(grazer, enzyme, grazer.CellTypeSpecializationBonus) > 0;
-        }
-
-        return predator is MulticellularSpecies animal && GetEnzymesScore(animal, enzyme, size, 0) > 0 &&
-            GetEnzymesScore(animal, enzyme, size * colony.ColonySize, 0) <= 0;
+        float threshold = GetBaseHexSizeForSpecies(colony) * Constants.ENGULF_SIZE_RATIO_REQ;
+        float mouth = GetEngulfingCellSize(predator);
+        return mouth >= threshold && mouth < threshold * colony.ColonySize;
     }
 
-    public float GetEnzymesScore(MulticellularSpecies multicellularSpecies, string dissolverEnzyme, float preyHexSize,
-        float enzymesScore)
+    /// <summary>
+    ///   Engulfment depends on the largest individual cell present in the body plan.
+    ///   Unused cell types and the combined size of a colony do not count.
+    /// </summary>
+    public float GetEngulfingCellSize(Species species)
     {
-        var sizePenalty = multicellularSpecies.CalculateSizePenaltyMultiplier(worldSettings);
+        if (species is MicrobeSpecies microbe)
+            return GetBaseHexSizeForSpecies(microbe);
 
-        // Needs to be modifiable type for now to be able to use the enzyme get function.
-        // TODO: refactor this in the future to work with readonly data
-        var cellTypes = multicellularSpecies.ModifiableCellTypes;
-        for (var i = 0; i < cellTypes.Count; ++i)
+        float largest = 0;
+        if (species is MulticellularSpecies multicellular)
         {
-            var cellType = cellTypes[i];
-            if (!cellType.MembraneType.CanEngulf)
-                continue;
-
-            var cellTypeHexSize = GetBaseHexSizeForCellType(cellType);
-            if (cellTypeHexSize < preyHexSize * Constants.ENGULF_SIZE_RATIO_REQ)
-                continue;
-
-            var cellTypeSpecializationBonus = cellType.CellTypeSpecializationBonus;
-            var cells = multicellularSpecies.EditorCells;
-
-            foreach (var hex in cells)
+            var cells = multicellular.ModifiableEditorCells;
+            for (int i = 0; i < cells.Count; ++i)
             {
-                var cell = hex.Data;
-                if (cell != null && ReferenceEquals(cell.CellType, cellType))
-                {
-                    var cellEnzymesScore = GetEnzymesScore(cellType, dissolverEnzyme,
-                        CellBodyPlanInternalCalculations.GetTotalSpecializationFromBodyPlan(cell,
-                            cellTypeSpecializationBonus, cells, sizePenalty));
-                    if (cellEnzymesScore > enzymesScore)
-                        enzymesScore = cellEnzymesScore;
-                }
+                if (cells[i].Data is { } cell)
+                    largest = Math.Max(largest, GetBaseHexSizeForCellType(cell.CellType));
             }
         }
 
-        return enzymesScore;
+        return largest;
     }
 
     public ResolvedMicrobeTolerances GetEnvironmentalTolerances(Species species,
@@ -1090,12 +1066,6 @@ public class SimulationCache
 
         cachedPredationToolsRawScores.Add(key, predationToolsRawScores);
         return predationToolsRawScores;
-    }
-
-    internal static float GetEnzymesScore(MicrobeSpecies species, string dissolverEnzyme, float specializationBonus)
-    {
-        var organelles = species.Organelles.Organelles;
-        return GetEnzymesScore(organelles, dissolverEnzyme, specializationBonus);
     }
 
     internal BacterialPhysiology GetPhysiology(MicrobeSpecies cell)
@@ -1291,23 +1261,29 @@ public class SimulationCache
         return 0.0f;
     }
 
-    private static float GetEnzymesScore(CellType cellType, string dissolverEnzyme, float specializationBonus)
+    private static float CombinePredationScores(float aggressionScore, float opportunismScore,
+        float engulfmentScore, float damagingToxinScore, float preyDamagingToxinScore)
     {
-        var organelles = cellType.ModifiableOrganelles.Organelles;
-        return GetEnzymesScore(organelles, dissolverEnzyme, specializationBonus);
+        var combinedScore = MathF.Pow(aggressionScore, 0.5f) *
+            (1 + MathF.Pow(opportunismScore, 0.5f * Constants.AUTO_EVO_MAX_OPPORTUNISM_BONUS)) *
+            ((engulfmentScore + damagingToxinScore) / Math.Max(1, preyDamagingToxinScore));
+        if (combinedScore < 0)
+            combinedScore = 0;
+
+        return combinedScore;
     }
 
-    private static float GetEnzymesScore(IReadOnlyList<OrganelleTemplate> organelles, string dissolverEnzyme,
-        float specializationBonus)
+    private static float GetEnzymesScore(IReadOnlyList<OrganelleTemplate> organelles, float specializationBonus)
     {
-        // This is not cached as it is not useful at the present time (as this is only called from places that cache
-        // stuff)
-        var score = new EnzymeScoreAccumulator(dissolverEnzyme);
-        var count = organelles.Count;
-        for (var i = 0; i < count; ++i)
-            score.Add(organelles[i].GetActiveTargetEnzyme(dissolverEnzyme));
+        // Every cell provides basal lipase. Lysosomes can increase its activity.
+        float score = Constants.AUTO_EVO_BASE_DIGESTION_SCORE;
+        for (int i = 0; i < organelles.Count; ++i)
+        {
+            if (organelles[i].GetActiveTargetEnzyme(Constants.LIPASE_ENZYME) != null)
+                score += Constants.AUTO_EVO_LYSOSOME_DIGESTION_SCORE;
+        }
 
-        return score.GetScore(specializationBonus);
+        return score * specializationBonus;
     }
 
     private PredationToolsRawScores CalculateMicrobePredationToolsRawScores(MicrobeSpecies species)
@@ -1470,39 +1446,30 @@ public class SimulationCache
     private float CalculatePredationScore(Species predatorSpecies, Species preySpecies,
         BiomeConditions biomeConditions)
     {
-        var noPredationScore = 0.0f;
-
-        if (!TryGetPredatorCapabilities(predatorSpecies, out var predatorCapabilities))
-            return 0;
-
-        var predatorToolScores = predatorCapabilities.ToolScores;
-        var canEngulf = predatorCapabilities.CanEngulf;
-
-        var predatorToxins = ToxinToolScores.FromRaw(in predatorToolScores);
-
-        // Don't bother with the rest if the predator cannot predate
-        var engulfOnly = false;
-
-        if (predatorToolScores.EngulfOnly)
+        PredationToolsRawScores predatorToolScores;
+        if (predatorSpecies is MicrobeSpecies microbe)
         {
-            if (canEngulf)
-            {
-                // With no weapons, failing the whole-prey size test guarantees a zero enzyme score.
-                // Multicellular hunters and prey need the cell-specific checks below.
-                if (predatorSpecies is MicrobeSpecies && preySpecies is MicrobeSpecies prey &&
-                    GetBaseHexSizeForSpecies(predatorSpecies) <
-                    GetBaseHexSizeForSpecies(prey) * prey.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ)
-                {
-                    return noPredationScore;
-                }
+            predatorToolScores = GetPredationToolsRawScores(microbe);
 
-                engulfOnly = true;
-            }
-            else
+            // With no weapons, failing the whole-prey size test guarantees a zero score.
+            // Multicellular hunters and prey need the cell-specific checks below.
+            if (predatorToolScores.EngulfOnly && preySpecies is MicrobeSpecies prey &&
+                GetBaseHexSizeForSpecies(microbe) <
+                GetBaseHexSizeForSpecies(prey) * prey.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ)
             {
-                return noPredationScore;
+                return 0;
             }
         }
+        else if (predatorSpecies is MulticellularSpecies multicellular)
+        {
+            predatorToolScores = GetPredationToolsRawScores(multicellular);
+        }
+        else
+        {
+            return 0;
+        }
+
+        var predatorToxins = ToxinToolScores.FromRaw(in predatorToolScores);
 
         // Constants
         const float sprintMultiplier = Constants.SPRINTING_FORCE_MULTIPLIER;
@@ -1516,7 +1483,7 @@ public class SimulationCache
             return 0;
 
         if (!TryCollectPredatorPredationData(predatorSpecies, membraneRigidityHitpointsModifier,
-                canEngulf, in preyData, out var predatorData))
+                in preyData, out var predatorData))
         {
             return 0;
         }
@@ -1525,15 +1492,10 @@ public class SimulationCache
         var preyHexSize = preyData.HexSize;
 
         var predatorHexSize = predatorData.HexSize;
-        var enzymesScore = predatorData.EnzymesScore;
+        var canDigestPrey = predatorData.EnzymesScore > 0.0f;
 
-        var canDigestPrey = enzymesScore > 0.0f;
-
-        if (engulfOnly && !canDigestPrey)
-        {
-            noPredationScore = 0;
-            return noPredationScore;
-        }
+        if (predatorToolScores.EngulfOnly && !canDigestPrey)
+            return 0;
 
         var predatorActivity = SurfaceActivity.Estimate(predatorSpecies, biomeConditions);
         var preyActivity = SurfaceActivity.Estimate(preySpecies, biomeConditions);
@@ -1649,28 +1611,8 @@ public class SimulationCache
         damagingToxinScore *= preyActivity.DamageFactor;
         preyDamagingToxinScore *= predatorActivity.DamageFactor;
 
-        return CombinePredationScores(canEngulf, aggressionScore, opportunismScore,
+        return CombinePredationScores(aggressionScore, opportunismScore,
             engulfmentScore, damagingToxinScore, preyDamagingToxinScore);
-    }
-
-    private float CombinePredationScores(bool canEngulf, float aggressionScore, float opportunismScore,
-        float engulfmentScore, float damagingToxinScore, float preyDamagingToxinScore)
-    {
-        var scoreMultiplier = 1.0f;
-
-        if (!canEngulf)
-        {
-            // If you can't engulf, you just get energy from the chunks leaking.
-            scoreMultiplier *= Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER;
-        }
-
-        var combinedScore = scoreMultiplier * MathF.Pow(aggressionScore, 0.5f) *
-            (1 + MathF.Pow(opportunismScore, 0.5f * Constants.AUTO_EVO_MAX_OPPORTUNISM_BONUS)) *
-            ((engulfmentScore + damagingToxinScore) / Math.Max(1, preyDamagingToxinScore));
-        if (combinedScore < 0)
-            combinedScore = 0;
-
-        return combinedScore;
     }
 
     private (float Predator, float Prey) CalculateToxinScores(in PredatorPredationData predatorData,
@@ -1816,56 +1758,10 @@ public class SimulationCache
         return catchScore;
     }
 
-    private bool TryGetPredatorCapabilities(Species predatorSpecies, out PredatorCapabilities capabilities)
-    {
-        // First values necessary to check whether predation is possible at all
-        PredationToolsRawScores predatorToolScores;
-        var canEngulf = false;
-
-        if (predatorSpecies is MicrobeSpecies microbeSpecies)
-        {
-            predatorToolScores = GetPredationToolsRawScores(microbeSpecies);
-            canEngulf = microbeSpecies.CanEngulf;
-        }
-        else if (predatorSpecies is MulticellularSpecies multicellularSpecies)
-        {
-            predatorToolScores = GetPredationToolsRawScores(multicellularSpecies);
-            var cellTypes = multicellularSpecies.CellTypes;
-            for (var i = 0; i < cellTypes.Count; ++i)
-            {
-                var cellType = cellTypes[i];
-                if (canEngulf)
-                    break;
-
-                if (cellType.MembraneType.CanEngulf)
-                {
-                    foreach (var hex in multicellularSpecies.EditorCells)
-                    {
-                        var cell = hex.Data;
-                        if (cell != null && ReferenceEquals(cell.CellType, cellType))
-                        {
-                            canEngulf = true;
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        else
-        {
-            capabilities = default;
-            return false;
-        }
-
-        capabilities = new PredatorCapabilities(predatorToolScores, canEngulf);
-        return true;
-    }
-
     private bool TryCollectPreyPredationData(Species preySpecies, float membraneRigidityHitpointsModifier,
         out PreyPredationData data)
     {
         float smallestPreyHexSize;
-        var dissolverEnzyme = Constants.LIPASE_ENZYME;
 
         var preyHP = 0.0f;
         float preyToxinResistance;
@@ -1882,7 +1778,6 @@ public class SimulationCache
 
             // Only engulfment requires swallowing the entire chain. Damage still targets one cell.
             smallestPreyHexSize = preyHexSize * microbePrey.ColonySize;
-            dissolverEnzyme = microbePrey.MembraneType.DissolverEnzyme;
             preyToxinStorage = GetStorageCapacity(microbePrey, Compound.Oxytoxy);
 
             // uses an HP estimate without taking into account environmental tolerance effect
@@ -1947,7 +1842,6 @@ public class SimulationCache
                 {
                     hasSelectedSmallestPreyCell = true;
                     smallestPreyHexSize = cellTypeSize;
-                    dissolverEnzyme = cellType.MembraneType.DissolverEnzyme;
                 }
 
                 totalToxinResistance += cellCount * cellType.MembraneType.ToxinResistance;
@@ -1974,14 +1868,14 @@ public class SimulationCache
             return false;
         }
 
-        data = new PreyPredationData(preyToolScores, preyHexSize, smallestPreyHexSize, dissolverEnzyme, preyHP,
+        data = new PreyPredationData(preyToolScores, preyHexSize, smallestPreyHexSize, preyHP,
             preyToxinResistance, preyToxinStorage, preyHasSignallingAgent,
             preyOxygenUsingOrganellesCount);
         return true;
     }
 
     private bool TryCollectPredatorPredationData(Species predatorSpecies,
-        float membraneRigidityHitpointsModifier, bool canEngulf, in PreyPredationData preyData,
+        float membraneRigidityHitpointsModifier, in PreyPredationData preyData,
         out PredatorPredationData data)
     {
         var predatorHP = 0.0f;
@@ -2018,10 +1912,9 @@ public class SimulationCache
                     ++predatorOxygenUsingOrganellesCount;
             }
 
-            if (canEngulf && predatorHexSize >= preyData.SmallestHexSize * Constants.ENGULF_SIZE_RATIO_REQ)
+            if (predatorHexSize >= preyData.SmallestHexSize * Constants.ENGULF_SIZE_RATIO_REQ)
             {
-                enzymesScore = GetEnzymesScore(microbePredator, preyData.DissolverEnzyme,
-                    microbePredator.CellTypeSpecializationBonus);
+                enzymesScore = GetEnzymesScore(organelles, microbePredator.CellTypeSpecializationBonus);
             }
         }
         else if (predatorSpecies is MulticellularSpecies multicellularPredator)
@@ -2050,10 +1943,9 @@ public class SimulationCache
                     if (cell != null && ReferenceEquals(cell.CellType, cellType))
                     {
                         ++cellCount;
-                        if (cellType.MembraneType.CanEngulf &&
-                            cellTypeHexSize >= preyData.SmallestHexSize * Constants.ENGULF_SIZE_RATIO_REQ)
+                        if (cellTypeHexSize >= preyData.SmallestHexSize * Constants.ENGULF_SIZE_RATIO_REQ)
                         {
-                            var cellEnzymesScore = GetEnzymesScore(cellType, preyData.DissolverEnzyme,
+                            var cellEnzymesScore = GetEnzymesScore(cellType.ModifiableOrganelles.Organelles,
                                 CellBodyPlanInternalCalculations.GetTotalSpecializationFromBodyPlan(cell,
                                     cellTypeSpecializationBonus, cells, sizePenalty));
                             enzymesScore = Math.Max(cellEnzymesScore, enzymesScore);
@@ -2242,12 +2134,9 @@ public class SimulationCache
         }
     }
 
-    private readonly record struct PredatorCapabilities(PredationToolsRawScores ToolScores, bool CanEngulf);
-
     private readonly record struct PreyPredationData(PredationToolsRawScores ToolScores,
         float HexSize,
         float SmallestHexSize,
-        string DissolverEnzyme,
         float Hitpoints,
         float ToxinResistance,
         float ToxinStorage,
@@ -2289,67 +2178,6 @@ public class SimulationCache
         public readonly bool HasType(ToxinType type)
         {
             return (typeMask & (1 << (int)type)) != 0;
-        }
-    }
-
-    /// <summary>
-    ///   Accumulates the digestion score for one cell.
-    /// </summary>
-    private record struct EnzymeScoreAccumulator
-    {
-#if DEBUG
-        private readonly string dissolverEnzyme;
-#endif
-
-        private bool isMembraneDigestible;
-        private float score;
-
-        public EnzymeScoreAccumulator(string dissolverEnzyme)
-        {
-#if DEBUG
-            this.dissolverEnzyme = dissolverEnzyme;
-#endif
-
-            // Lipase provides base digestion even without any organelles.
-            isMembraneDigestible = dissolverEnzyme == Constants.LIPASE_ENZYME;
-            score = isMembraneDigestible ? Constants.AUTO_EVO_BASE_DIGESTION_SCORE : 0.0f;
-        }
-
-        /// <summary>
-        ///   Adds the digestion score contributed by one organelle.
-        /// </summary>
-        /// <param name="enzyme">
-        ///   The active enzyme must match the dissolver enzyme name supplied to the constructor.
-        ///   Pass null if the organelle has no matching active enzyme.
-        /// </param>
-        public void Add(Enzyme? enzyme)
-        {
-            if (enzyme == null)
-                return;
-
-#if DEBUG
-            if (enzyme.InternalName != dissolverEnzyme)
-            {
-                throw new ArgumentException($"Expected '{dissolverEnzyme}' but received '{enzyme.InternalName}'",
-                    nameof(enzyme));
-            }
-#endif
-
-            isMembraneDigestible = true;
-
-            // A missing score would silently disable the enzyme in auto-evo.
-            ref var individualScore =
-                ref CollectionsMarshal.GetValueRefOrNullRef(Constants.AutoEvoLysosomeEnzymesScores,
-                    enzyme.InternalName);
-            if (Unsafe.IsNullRef(ref individualScore))
-                throw new InvalidOperationException($"Missing {nameof(enzyme)} score for: {enzyme.InternalName}");
-
-            score += individualScore;
-        }
-
-        public readonly float GetScore(float specializationBonus)
-        {
-            return isMembraneDigestible ? score * specializationBonus : 0.0f;
         }
     }
 }

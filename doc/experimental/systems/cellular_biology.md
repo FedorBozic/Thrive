@@ -17,6 +17,27 @@ system must not enlarge the cell as a side effect.
   Rupture leaves a fading husk, escaping material and physical organelles that can be scavenged.
   Account for this material alongside [organic recycling](population_and_ecology.md).
 
+## Membranes and engulfment
+
+**After `a7a32d92e6`.** The editor and Auto-Evo use the same two
+[membranes](../../../simulation_parameters/microbe_stage/membranes.json). Normal (single)
+and double membranes retain their movement, uptake, health and toxin resistance values.
+Cellulose, chitin, calcium carbonate and silica are no longer membrane choices.
+There is no separate wall system yet.
+
+Either membrane permits engulfment. Each predator cell needs room for the target and
+at least 1.5 times its biological size. A bacterial colony must fit as a whole.
+Basal lipase digests both membrane types. Lysosomes still boost digestion in nucleated
+prototypes. Cellulase and chitinase have left the enzyme registry. The separate enzyme
+requirement on iron chunks and the visual ferric deposits are unchanged.
+
+The smaller mutation pool changes seeded trials. In the founder treatment of
+[the donor competition test](../../../test/auto_evo.tests/MarineChemistryTests.cs),
+seed 101 now retries pump admission at both 53% and 59% volume. A sibling already won,
+so the same donor still cannot fund the pump. The [specialist trials](../../evolution_lab.md)
+now compare solitary prey with three-cell chains. How should an independent wall affect
+the cost of growth and the ability to engulf?
+
 ## Bacterial forms
 
 **M1.** [MorphologySettings](../../../src/microbe_stage/MorphologySettings.cs) stores a single

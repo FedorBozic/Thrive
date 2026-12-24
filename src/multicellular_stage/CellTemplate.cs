@@ -78,8 +78,6 @@ public class CellTemplate : IPositionedCell, ICloneable, IReadOnlyHexWithData<IR
         set => ModifiableCellType.BaseRotationSpeed = value;
     }
 
-    public bool CanEngulf => ModifiableCellType.CanEngulf;
-
     public string FormattedName => ModifiableCellType.CellTypeName;
 
     public IReadOnlyOrganelleLayout<IReadOnlyOrganelleTemplate> Organelles => ModifiableCellType.Organelles;

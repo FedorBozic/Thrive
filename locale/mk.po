@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kristijan Miracevski <mircevskihristijan30@gmail.com>\n"
 "Language-Team: Macedonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/mk/>\n"
@@ -746,12 +746,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr ""
 
-msgid "CALCIUM_CARBONATE"
-msgstr ""
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr ""
-
 msgid "CAMERA"
 msgstr ""
 
@@ -768,9 +762,6 @@ msgid "CANNOT_DELETE_USED_CELL_TYPE"
 msgstr ""
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
-msgstr ""
-
-msgid "CANNOT_ENGULF"
 msgstr ""
 
 msgid "CANNOT_IMPROVE_PERFECTION"
@@ -828,18 +819,6 @@ msgid "CELL"
 msgstr ""
 
 msgid "CELLS"
-msgstr ""
-
-msgid "CELLULASE"
-msgstr ""
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr ""
-
-msgid "CELLULOSE"
-msgstr ""
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
@@ -1035,18 +1014,6 @@ msgid "CHEMOSYNTHESIZING_PROTEINS_PROCESSES_DESCRIPTION"
 msgstr ""
 
 msgid "CHEMO_SYNTHESIS"
-msgstr ""
-
-msgid "CHITIN"
-msgstr ""
-
-msgid "CHITINASE"
-msgstr ""
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr ""
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "CHLOROPLAST"
@@ -6826,9 +6793,6 @@ msgstr "Тековни нишки:"
 msgid "RESET_TO_DEFAULTS"
 msgstr ""
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
@@ -7337,12 +7301,6 @@ msgid "SIGNAL_COMMAND_TO_ME"
 msgstr ""
 
 msgid "SIGNAL_TO_EMIT"
-msgstr ""
-
-msgid "SILICA"
-msgstr ""
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "SIMULATION_CONFIG"

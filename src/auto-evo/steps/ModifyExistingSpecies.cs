@@ -1102,11 +1102,8 @@ public class ModifyExistingSpecies : IRunStep
 
             int volume = HuntingVolume(parent, prey);
             var candidate = parent.Morphology with { VolumeChange = volume - 100 };
-            if (volume == 0 || parent.Morphology.MutationCostTo(candidate) > mp ||
-                !PredationEffectivenessPressure.CanDigest(parent, prey))
-            {
+            if (volume == 0 || parent.Morphology.MutationCostTo(candidate) > mp)
                 continue;
-            }
 
             var supply = ResourceSupply.FromPrey(prey, population);
             double food = supply.Available / candidate.RelativeVolume;
@@ -1202,7 +1199,7 @@ public class ModifyExistingSpecies : IRunStep
             }
         }
 
-        if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false, CanEngulf: true } cell)
+        if (species is MicrobeSpecies { IsBacteria: true, PlayerSpecies: false } cell)
             ConsiderHunter(cell, totalMP);
 
         // In worlds with discovery enabled the dedicated search cannot create independent origins.

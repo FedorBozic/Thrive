@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: KaeTuuN <KaeTuuN@mailbox.org>\n"
 "Language-Team: German <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/de/>\n"
@@ -123,6 +123,7 @@ msgstr ""
 msgid "ACTOMYOSIN"
 msgstr "Actomyosin"
 
+#, fuzzy
 msgid "ACTOMYOSIN_DESCRIPTION"
 msgstr "Actomyosin sind einfache Muskelstrukturen, mit denen Zellkolonien sich effektiver in eine Richtung ziehen oder drehen können. Bei Membranen vom Typ Wand kommen sie nicht vor, da ihre Funktion von der Flexibilität der Kolonie abhängt. Daher sind sie am wirksamsten, wenn jede Zelle nur eine davon besitzt, aber viele Zellen einer Kolonie dieses Organell haben."
 
@@ -738,12 +739,6 @@ msgstr "Cache-Zeit bei ausschließlicher Speicherung im Arbeitsspeicher"
 msgid "CACHING_TITLE"
 msgstr "Zwischenspeicherung"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kalk"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Diese Membran hat eine starke Schale aus Kalziumkarbonat. Sie kann Beschädigungen leicht widerstehen und benötigt weniger Energie, um sich nicht zu verformen. Der Nachteil einer so schweren Hülle ist, dass die Zelle viel langsamer ist und eine Weile braucht, um Ressourcen zu absorbieren."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -761,9 +756,6 @@ msgstr "Ein Zelltyp, der derzeit in deinem Körperplan verwendet wird, kann nich
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Verwendete Zellen nicht löschbar"
-
-msgid "CANNOT_ENGULF"
-msgstr "Kann nicht verschlingen"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Unverbesserliche Perfektion"
@@ -821,18 +813,6 @@ msgstr "Zelle"
 
 msgid "CELLS"
 msgstr "Zellen"
-
-msgid "CELLULASE"
-msgstr "Zellulase"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Cellulase ermöglicht es der Zelle Cellulose Membranen zu zersetzen. Dies erhöht die Effektivität des Prozesses."
-
-msgid "CELLULOSE"
-msgstr "Zellulose"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Diese Membran hat eine Wand, was einen besseren allgemeinen Schutz gegen Schäden und insbesondere physische Schäden bietet. Es wird weniger Energie benötigt, um die Form zu behalten, aber Ressourcen werden dadurch langsamer absorbiert und auch die Bewegung wird verlangsamt. [b] Cellulase kann diese Wand verdauen [/b], was sie anfällig für Verschlingung durch Fressfeinde macht."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr "Wechsle zum manuellen Layout um die Zellen zu verschieben"
@@ -1052,18 +1032,6 @@ msgstr "Wandelt [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] in 
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemo-Synthese"
-
-msgid "CHITIN"
-msgstr "Chitin"
-
-msgid "CHITINASE"
-msgstr "Chitinase"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Chitinase ermöglicht es der Zelle Chitin Membranen zu zersetzen. Dies erhöht die Effektivität des Prozesses."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Diese Membran hat eine Wand, was zu einem besseren Schutz gegen Gesamtschäden und insbesondere gegen Toxin-Schäden führt. Sie kostet auch weniger Energie, um ihre Form zu behalten, kann aber Ressourcen nur langsam absorbieren und ist langsamer. [b]Chitinase kann diese Wand verdauen[/b] was sie verwundbar beim Verschlingen durch Fressfeinde macht."
 
 msgid "CHLOROPLAST"
 msgstr "Chloroplast"
@@ -4160,6 +4128,7 @@ msgstr "Titel fehlt"
 msgid "LIPASE"
 msgstr "Lipase"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "Lipase ermöglicht es der Zelle die meisten Membranen zu zersetzen. Etwas davon wird auch ohne Lysosom von deiner Zelle produziert, aber es hier auszuwählen erhöht die Effizienz des Prozesses."
 
@@ -4288,6 +4257,7 @@ msgstr "Lysosom"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "Das Lysosom ist eine von einer Membran umschlossene Organelle. Es enthält hydrolytische Enzyme, welche verschiedenste Biomoleküle aufbrechen können. Lysosomen erlauben der Zelle Materialien zu verdauen, welche mit Endozytose aufgenommen wurden und Abfallprodukte der Zelle mit einen Prozess namens [b]Autophagie[/b] auszuscheiden."
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "Enthält Verdauungsenzyme, welche die Geschwidigkeit und die Effizienz der Verdauung verbessern. Die Art des enthaltenen Enzyms kann verändert werden. Es kann nur ein Enzym pro Lysosom benutzt werden."
 
@@ -4643,6 +4613,7 @@ msgstr "Bindungsstoffe erlauben es, eine Zellkolonie mit anderen Zellen deiner S
 msgid "MICROBE_LOADING_TIP_2"
 msgstr "Je mehr oder längere Geißeln du hast, desto schneller kannst du dich bewegen! Der ATP-Verbrauch steigt dadurch natürlich an."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_20"
 msgstr "Zellen mit einer Membran aus Zellulose oder Chitin können von Prokaryoten nicht verdaut werden. Eukaryoten mit Lysosomen können solche Zellen aber verdauen, da sie Enzyme produzieren, die die Zellmembranen aufbrechen können."
 
@@ -6993,9 +6964,6 @@ msgstr "Exportiere die Daten aller Welten im CSV-Format (durch Kommas getrennte 
 msgid "RESET_TO_DEFAULTS"
 msgstr "Auf Standardeinstellungen zurücksetzen?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "Widersteht einfacher Verschlingung"
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Spiel fortsetzen"
@@ -7527,12 +7495,6 @@ msgstr "Bewege dich zu mir"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Signal zum aussenden"
-
-msgid "SILICA"
-msgstr "Siliziumdioxid"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Diese Membran hat eine starke Wand aus Siliziumdioxid. Sie widersteht gut gegen allgemeine Beschädigungen und ist sehr widerstandsfähig gegen physische Schäden. Sie benötigt auch weniger Energie, um ihre Form zu erhalten. Allerdings verlangsamt sie die Zelle um einen großen Faktor und die Zelle absorbiert Ressourcen mit einer reduzierten Geschwindigkeit."
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -11550,6 +11512,48 @@ msgstr "Hereinzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Herauszoomen"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kalk"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Diese Membran hat eine starke Schale aus Kalziumkarbonat. Sie kann Beschädigungen leicht widerstehen und benötigt weniger Energie, um sich nicht zu verformen. Der Nachteil einer so schweren Hülle ist, dass die Zelle viel langsamer ist und eine Weile braucht, um Ressourcen zu absorbieren."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Kann nicht verschlingen"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Zellulase"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Cellulase ermöglicht es der Zelle Cellulose Membranen zu zersetzen. Dies erhöht die Effektivität des Prozesses."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Zellulose"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Diese Membran hat eine Wand, was einen besseren allgemeinen Schutz gegen Schäden und insbesondere physische Schäden bietet. Es wird weniger Energie benötigt, um die Form zu behalten, aber Ressourcen werden dadurch langsamer absorbiert und auch die Bewegung wird verlangsamt. [b] Cellulase kann diese Wand verdauen [/b], was sie anfällig für Verschlingung durch Fressfeinde macht."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitin"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitinase"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Chitinase ermöglicht es der Zelle Chitin Membranen zu zersetzen. Dies erhöht die Effektivität des Prozesses."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Diese Membran hat eine Wand, was zu einem besseren Schutz gegen Gesamtschäden und insbesondere gegen Toxin-Schäden führt. Sie kostet auch weniger Energie, um ihre Form zu behalten, kann aber Ressourcen nur langsam absorbieren und ist langsamer. [b]Chitinase kann diese Wand verdauen[/b] was sie verwundbar beim Verschlingen durch Fressfeinde macht."
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "Widersteht einfacher Verschlingung"
+
+#~ msgid "SILICA"
+#~ msgstr "Siliziumdioxid"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Diese Membran hat eine starke Wand aus Siliziumdioxid. Sie widersteht gut gegen allgemeine Beschädigungen und ist sehr widerstandsfähig gegen physische Schäden. Sie benötigt auch weniger Energie, um ihre Form zu erhalten. Allerdings verlangsamt sie die Zelle um einen großen Faktor und die Zelle absorbiert Ressourcen mit einer reduzierten Geschwindigkeit."
 
 #~ msgid "UPGRADE_PILUS_INJECTISOME"
 #~ msgstr "Injizierender Pilus"

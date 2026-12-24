@@ -40,10 +40,6 @@ public class PredationEffectivenessPressure : SelectionPressure
             new UpgradeToxinOrganelle(organelle => organelle.HasAgentVacuoleComponent,
                 "oxygen_inhibitor", false, UpgradeToxinOrganelle.MutationDirection.Both),
             new UpgradeOrganelle(organelle => organelle.HasCiliaComponent, "pull", true),
-            new UpgradeOrganelle(organelle => organelle.HasLysosomeComponent,
-                new LysosomeUpgrades(SimulationParameters.Instance.GetEnzyme(Constants.CHITINASE_ENZYME))),
-            new UpgradeOrganelle(organelle => organelle.HasLysosomeComponent,
-                new LysosomeUpgrades(SimulationParameters.Instance.GetEnzyme(Constants.CELLULASE_ENZYME))),
             new UpgradeOrganelle(organelle => organelle.HasMovementComponent, new FlagellumUpgrades(0.5f)),
             new UpgradeOrganelle(organelle => organelle.HasMovementComponent, new FlagellumUpgrades(1.0f)),
             new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Activity, 150.0f),
@@ -185,13 +181,6 @@ public class PredationEffectivenessPressure : SelectionPressure
             (Constants.MAX_SPECIES_AGGRESSION - Constants.DEFAULT_BEHAVIOUR_VALUE), 0, 1);
     }
 
-    internal static bool CanDigest(MicrobeSpecies hunter, MicrobeSpecies prey)
-    {
-        return hunter.CanEngulf &&
-            SimulationCache.GetEnzymesScore(hunter, prey.MembraneType.DissolverEnzyme,
-                hunter.CellTypeSpecializationBonus) > 0;
-    }
-
     /// <summary>
     ///   Pursuit helps process intact, digestible prey. Attacks on individual colony
     ///   members with weapons retain their normal handling rate. Only glucose conversion
@@ -202,8 +191,7 @@ public class PredationEffectivenessPressure : SelectionPressure
         var effort = HuntingEffort(species);
         if (effort <= 0 || species is not MicrobeSpecies hunter || prey is not MicrobeSpecies target ||
             cache.GetBaseHexSizeForSpecies(hunter) <
-            cache.GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ ||
-            !CanDigest(hunter, target))
+            cache.GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ)
         {
             return 1;
         }

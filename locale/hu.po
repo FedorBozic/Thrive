@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: zynskeywolf <istvanszabo314@protonmail.com>\n"
 "Language-Team: Hungarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hu/>\n"
@@ -737,12 +737,6 @@ msgstr "Gyorsítótár időtartama kizárólag memóriás gyorsításhoz"
 msgid "CACHING_TITLE"
 msgstr "Gyorsítótárazás"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kálcium-karbonát"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Ez a membrán egy erős kalcium-karbonát páncéllal rendelkezik. Képes ellenállni a sérüléseknek és kevés energia szükséges formája fenntartásához. A hátránya viszont az erős, de nehéz páncél miatti lassúság, és sok időbe telik, míg valamit bekebelez."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -760,9 +754,6 @@ msgstr "Az a sejttípus ami része a testnek nem törölhető"
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "A használt sejttípust nem lehet törölni"
-
-msgid "CANNOT_ENGULF"
-msgstr "Nem képes bekebelezésre"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -820,18 +811,6 @@ msgstr "Sejt"
 
 msgid "CELLS"
 msgstr "Sejtek"
-
-msgid "CELLULASE"
-msgstr "Celluláz"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "A celluláz lehetővé teszi a sejt számára a cellulóz membrán lebontását. Minden hozzáadás növeli a hatékonyságot."
-
-msgid "CELLULOSE"
-msgstr "Cellulóz"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Ez a membrán egy fallal rendelkezik, ami jobb védelmet jelent a sérülések ellen, főleg a fizikai sérülések ellen. Kevesebb energia szükséges neki formája megtartásához, viszont nem képes bekebelezése és lassítja magát a sejtet is. [b]Cellulóz képes megemészteni ezt a falat[/b] így a sejt sebezhetővé válik a ragadozók általi bekebelezésre."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1020,20 +999,6 @@ msgstr "[thrive:compound type=\"hydrogensulfide\"][/thrive:compound]-ot alakít 
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Kemoszintézis"
-
-msgid "CHITIN"
-msgstr "Kitin"
-
-msgid "CHITINASE"
-msgstr "Kitináz"
-
-#, fuzzy
-msgid "CHITINASE_DESCRIPTION"
-msgstr "A ragacsos belseje a sejtnek. A citoplazma (sejtplazma) ionok, proteinek, víz és még más anyagok egyszerű keveréke, ami kitölti egy sejt belsejét. Az egyik funkciója a glikolízis, ami a glükóz ATP-vé alakítását takarja. Azoknak az organizmusoknak, melyeknek nincsenek különböző sejtszervecskéi, hogy fejlettebb anyagcserét tudjanak végezni, nekik ez az egyetlen támaszuk az energia előállítására. A sejtek még használják molekulák raktáraként, és hogy ezzel növelni tudják méretüket."
-
-#, fuzzy
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Ez a membrán egy fallal rendelkezik, ami jobb védelmet jelent a sérülések ellen, főleg a méreg általi sérülések ellen. Kevesebb energia szükséges neki formája megtartásához, viszont lassú a bekebelezése és lassítja magát a sejtet is."
 
 msgid "CHLOROPLAST"
 msgstr "Kloroplasztisz"
@@ -7414,9 +7379,6 @@ msgstr "Segítség"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Visszaállítja-e az alap dolgokat?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "Ellenáll az alapvető bekebelezéssel szemben"
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Játék folytatása"
@@ -7959,12 +7921,6 @@ msgid "SIGNAL_COMMAND_TO_ME"
 msgstr ""
 
 msgid "SIGNAL_TO_EMIT"
-msgstr ""
-
-msgid "SILICA"
-msgstr "Kovasav"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
@@ -11888,6 +11844,47 @@ msgstr "Közelítés"
 
 msgid "ZOOM_OUT"
 msgstr "Távolodás"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kálcium-karbonát"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ez a membrán egy erős kalcium-karbonát páncéllal rendelkezik. Képes ellenállni a sérüléseknek és kevés energia szükséges formája fenntartásához. A hátránya viszont az erős, de nehéz páncél miatti lassúság, és sok időbe telik, míg valamit bekebelez."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Nem képes bekebelezésre"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Celluláz"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "A celluláz lehetővé teszi a sejt számára a cellulóz membrán lebontását. Minden hozzáadás növeli a hatékonyságot."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Cellulóz"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ez a membrán egy fallal rendelkezik, ami jobb védelmet jelent a sérülések ellen, főleg a fizikai sérülések ellen. Kevesebb energia szükséges neki formája megtartásához, viszont nem képes bekebelezése és lassítja magát a sejtet is. [b]Cellulóz képes megemészteni ezt a falat[/b] így a sejt sebezhetővé válik a ragadozók általi bekebelezésre."
+
+#~ msgid "CHITIN"
+#~ msgstr "Kitin"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Kitináz"
+
+#, fuzzy
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "A ragacsos belseje a sejtnek. A citoplazma (sejtplazma) ionok, proteinek, víz és még más anyagok egyszerű keveréke, ami kitölti egy sejt belsejét. Az egyik funkciója a glikolízis, ami a glükóz ATP-vé alakítását takarja. Azoknak az organizmusoknak, melyeknek nincsenek különböző sejtszervecskéi, hogy fejlettebb anyagcserét tudjanak végezni, nekik ez az egyetlen támaszuk az energia előállítására. A sejtek még használják molekulák raktáraként, és hogy ezzel növelni tudják méretüket."
+
+#, fuzzy
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ez a membrán egy fallal rendelkezik, ami jobb védelmet jelent a sérülések ellen, főleg a méreg általi sérülések ellen. Kevesebb energia szükséges neki formája megtartásához, viszont lassú a bekebelezése és lassítja magát a sejtet is."
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "Ellenáll az alapvető bekebelezéssel szemben"
+
+#~ msgid "SILICA"
+#~ msgstr "Kovasav"
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

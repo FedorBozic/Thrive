@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -742,12 +742,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr "Chitinas"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kalcio Karbonatas"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Ši membrana turi tvirtą apvalkalą, pagamintą iš kalcio karbonato. Ji lengvai atlaiko pažeidimus ir reikalauja mažiau energijos, kad nesideformuotų. Tokio sunkaus apvalkalo trūkumas yra tas, kad ląstelė yra daug lėtesnė ir ilgai įsisavina išteklius."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -765,9 +759,6 @@ msgstr "Ląstelių tipas, kuris šiuo metu naudojamas jūsų kūno plane, negali
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Negalima Ištrinti Naudojamo Ląstelės Tipo"
-
-msgid "CANNOT_ENGULF"
-msgstr "Negalima įtraukti"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -825,18 +816,6 @@ msgstr "Ląstelė"
 
 msgid "CELLS"
 msgstr "Ląstelės"
-
-msgid "CELLULASE"
-msgstr "Celiulazė"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Celiulazė leidžia ląstelei suskaidyti celiuliozės membraną. Kiekvienas papildymas didina veiksmingumą."
-
-msgid "CELLULOSE"
-msgstr "Celiuliozė"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Ši membrana turi sienelę, todėl geriau apsaugo nuo bendros žalos ir ypač nuo fizinės žalos. Be to, jos formai išlaikyti reikia mažiau energijos, tačiau ji negali greitai įsisavinti išteklių ir yra lėtesnė. [b]Šią sienelę gali suvirškinti celiulazė[/b], todėl ji tampa pažeidžiama plėšrūnų."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1027,18 +1006,6 @@ msgstr "Paverčia [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] �
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemosintezė"
-
-msgid "CHITIN"
-msgstr "Chitinas"
-
-msgid "CHITINASE"
-msgstr "Chitinazė"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Chitinazė leidžia ląstelei suardyti chitino membraną. Kiekvienas papildymas didina veiksmingumą."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Ši membrana turi sienelę, o tai reiškia, kad ji geriau apsaugo nuo bendros žalos ir ypač nuo toksinų žalos. Be to, jos formai išlaikyti reikia mažiau energijos, tačiau ji yra lėtesnė ir negali greitai įsisavinti išteklių. [b]Šią sienelę gali suvirškinti [b]chitinazė[/b], todėl ji tampa pažeidžiama plėšrūnų."
 
 msgid "CHLOROPLAST"
 msgstr "Chloroplastas"
@@ -6912,9 +6879,6 @@ msgstr "Reikšmė, naudojama generuojant pasaulį, kuri turi būti teigiamas sve
 msgid "RESET_TO_DEFAULTS"
 msgstr ""
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Reikšmė, naudojama generuojant pasaulį, kuri turi būti teigiamas sveikas skaičius"
@@ -7421,12 +7385,6 @@ msgid "SIGNAL_COMMAND_TO_ME"
 msgstr ""
 
 msgid "SIGNAL_TO_EMIT"
-msgstr ""
-
-msgid "SILICA"
-msgstr ""
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "SIMULATION_CONFIG"
@@ -10996,6 +10954,39 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr ""
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kalcio Karbonatas"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ši membrana turi tvirtą apvalkalą, pagamintą iš kalcio karbonato. Ji lengvai atlaiko pažeidimus ir reikalauja mažiau energijos, kad nesideformuotų. Tokio sunkaus apvalkalo trūkumas yra tas, kad ląstelė yra daug lėtesnė ir ilgai įsisavina išteklius."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Negalima įtraukti"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Celiulazė"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Celiulazė leidžia ląstelei suskaidyti celiuliozės membraną. Kiekvienas papildymas didina veiksmingumą."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Celiuliozė"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ši membrana turi sienelę, todėl geriau apsaugo nuo bendros žalos ir ypač nuo fizinės žalos. Be to, jos formai išlaikyti reikia mažiau energijos, tačiau ji negali greitai įsisavinti išteklių ir yra lėtesnė. [b]Šią sienelę gali suvirškinti celiulazė[/b], todėl ji tampa pažeidžiama plėšrūnų."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitinas"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitinazė"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Chitinazė leidžia ląstelei suardyti chitino membraną. Kiekvienas papildymas didina veiksmingumą."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ši membrana turi sienelę, o tai reiškia, kad ji geriau apsaugo nuo bendros žalos ir ypač nuo toksinų žalos. Be to, jos formai išlaikyti reikia mažiau energijos, tačiau ji yra lėtesnė ir negali greitai įsisavinti išteklių. [b]Šią sienelę gali suvirškinti [b]chitinazė[/b], todėl ji tampa pažeidžiama plėšrūnų."
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

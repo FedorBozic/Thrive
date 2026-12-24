@@ -415,8 +415,6 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
         }
 
         // Movement modifier from engulf (this used to be handled in the engulfing code, now it's here)
-        // TODO: should colony member engulf states be separately calculated for movement? Right now this makes it
-        // very powerful to not have the primary cell type able to engulf but having other engulfing cells.
         if (control.State == MicrobeState.Engulf)
             movementVector *= Constants.ENGULFING_MOVEMENT_MULTIPLIER;
 

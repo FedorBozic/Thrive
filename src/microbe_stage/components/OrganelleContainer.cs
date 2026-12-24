@@ -304,9 +304,8 @@ public static class OrganelleContainerHelpers
     /// </summary>
     /// <remarks>
     ///   <para>
-    ///     This is different from <see cref="CellPropertiesHelpers.CanEngulfObject"/> because ingestibility and
-    ///     digestibility are separate, you can engulf a walled cell but not digest it if you're missing the enzyme
-    ///     required to do so.
+    ///     An object can pass <see cref="EngulferHelpers.CanEngulfObject"/> and still require a specific
+    ///     enzyme for digestion, as iron chunks do.
     ///   </para>
     /// </remarks>
     public static DigestCheckResult CanDigestObject(this OrganelleContainer organelleContainer,

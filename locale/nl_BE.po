@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: William <William.berger@outlook.be>\n"
 "Language-Team: Dutch (Belgium) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/nl_BE/>\n"
@@ -748,12 +748,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr "Titel is vermist"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Calciumcarbonaat"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Dit membraan heeft een sterke schelp gemaakt van calciumcarbonaat. Het kan gemakkelijk schade weerstaan en vereist minder energie om niet te vervormen. De nadelen van het hebben van zo een zware schelp is dat de cel veel langzamer is en lang doet over het absorberen van stoffen."
-
 msgid "CAMERA"
 msgstr "Camera"
 
@@ -771,9 +765,6 @@ msgstr "Een celtype dat momenteel gebruikt wordt in uw bouwplan kan niet verwijd
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Kan Gebruikte Celtype Niet Verwijderen"
-
-msgid "CANNOT_ENGULF"
-msgstr "Kan niet verzwelgen"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -832,19 +823,6 @@ msgstr "Cel"
 
 msgid "CELLS"
 msgstr "Cellen"
-
-msgid "CELLULASE"
-msgstr "Cellulase"
-
-#, fuzzy
-msgid "CELLULASE_DESCRIPTION"
-msgstr "De vacuole is een intern membraanorganel dat gebruikt wordt voor opslag in de cel. Ze bestaan uit meerdere vesikels, kleinere membraanstructuren vaak gebruikt in cellen voor opslag, die samengesmolten zijn. Het is gevuld met water dat gebruikt wordt om moleculen, enzymen, vaste stoffen en andere substanties op te slaan. Hun vorm is veranderlijk en kan variëren tussen cellen."
-
-msgid "CELLULOSE"
-msgstr "Cellulose"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Dit membraan heeft een celwand, wat resulteert in een betere bescherming tegen algemene schade en vooral tegen fysieke schade. Het kost ook minder energie om zijn vorm te behouden, maar kan stoffen niet snel absorberen en is langzamer. [b]Cellulase kan deze celwand verteren[/b] waardoor het kwetsbaar is voor verzwelging door roofdieren."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1034,19 +1012,6 @@ msgstr "Verandert [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] i
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemosynthese"
-
-msgid "CHITIN"
-msgstr "Chitine"
-
-msgid "CHITINASE"
-msgstr "Chitinase"
-
-#, fuzzy
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Het kleverige binnenste van een cel. Het cytoplasma is het basismengsel van ionen, proteïnen en andere in water opgeloste stoffen die de binnenkant van de cel vullen. Een van de functies die het vervult is glycolyse, de omzetting van glucose in ATP-energie. Voor cellen zonder organellen die zorgen voor een geavanceerder metabolisme, is dit waar ze op vertrouwen voor energie. Het wordt ook gebruikt om moleculen in de cel op te slaan en om de cel te vergroten."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Dit membraan heeft een celwand, wat betekent dat het betere bescherming heeft tegen algemene schade en vooral tegen schade van gifstoffen. Het kost ook minder energie om zijn vorm te behouden, maar het is langzamer en kan stoffen niet snel absorberen. [b] Chitinase kan deze celwand verteren[/b] dat maakt het kwetsbaar voor verzwelging door roofdieren."
 
 msgid "CHLOROPLAST"
 msgstr "Bladgroenkorrel"
@@ -7352,9 +7317,6 @@ msgstr "Voeg een nieuwe sneltoets toe"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Standaardinstellingen herstellen?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Hervat het spel"
@@ -7913,12 +7875,6 @@ msgstr "Beweeg Naar Mij"
 #, fuzzy
 msgid "SIGNAL_TO_EMIT"
 msgstr "Verbindings agent"
-
-msgid "SILICA"
-msgstr "Siliciumdioxide"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Dit membraan heeft een sterke wand van siliciumdioxide. Het kan algemene schade goed weerstaan en is zeer resistent tegen fysieke schade. Het heeft ook minder energie nodig om zijn vorm te behouden. Echter, het vertraagt de cel met een grote factor en de cel absorbeert stoffen minder snel."
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -11791,6 +11747,47 @@ msgstr "Inzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Uitzoomen"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Calciumcarbonaat"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Dit membraan heeft een sterke schelp gemaakt van calciumcarbonaat. Het kan gemakkelijk schade weerstaan en vereist minder energie om niet te vervormen. De nadelen van het hebben van zo een zware schelp is dat de cel veel langzamer is en lang doet over het absorberen van stoffen."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Kan niet verzwelgen"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Cellulase"
+
+#, fuzzy
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "De vacuole is een intern membraanorganel dat gebruikt wordt voor opslag in de cel. Ze bestaan uit meerdere vesikels, kleinere membraanstructuren vaak gebruikt in cellen voor opslag, die samengesmolten zijn. Het is gevuld met water dat gebruikt wordt om moleculen, enzymen, vaste stoffen en andere substanties op te slaan. Hun vorm is veranderlijk en kan variëren tussen cellen."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Cellulose"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Dit membraan heeft een celwand, wat resulteert in een betere bescherming tegen algemene schade en vooral tegen fysieke schade. Het kost ook minder energie om zijn vorm te behouden, maar kan stoffen niet snel absorberen en is langzamer. [b]Cellulase kan deze celwand verteren[/b] waardoor het kwetsbaar is voor verzwelging door roofdieren."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitine"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitinase"
+
+#, fuzzy
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Het kleverige binnenste van een cel. Het cytoplasma is het basismengsel van ionen, proteïnen en andere in water opgeloste stoffen die de binnenkant van de cel vullen. Een van de functies die het vervult is glycolyse, de omzetting van glucose in ATP-energie. Voor cellen zonder organellen die zorgen voor een geavanceerder metabolisme, is dit waar ze op vertrouwen voor energie. Het wordt ook gebruikt om moleculen in de cel op te slaan en om de cel te vergroten."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Dit membraan heeft een celwand, wat betekent dat het betere bescherming heeft tegen algemene schade en vooral tegen schade van gifstoffen. Het kost ook minder energie om zijn vorm te behouden, maar het is langzamer en kan stoffen niet snel absorberen. [b] Chitinase kan deze celwand verteren[/b] dat maakt het kwetsbaar voor verzwelging door roofdieren."
+
+#~ msgid "SILICA"
+#~ msgstr "Siliciumdioxide"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Dit membraan heeft een sterke wand van siliciumdioxide. Het kan algemene schade goed weerstaan en is zeer resistent tegen fysieke schade. Het heeft ook minder energie nodig om zijn vorm te behouden. Echter, het vertraagt de cel met een grote factor en de cel absorbeert stoffen minder snel."
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

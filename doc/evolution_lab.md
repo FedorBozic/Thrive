@@ -276,9 +276,9 @@ of cells at yields of 0.32 and 0.96. Capacity at or above opening counts as
 support for the starting hunters. The test omits alternative foods and
 long-term prey replacement.
 
-A further 216 specialist trials per seed expose 100 hunters per microlitre to
-four prey densities and two glucose stocks. Single cells, three-cell chains
-and cellulose-protected cells test feeding windows and enzyme requirements.
+A further 144 specialist trials per seed expose 100 hunters per microlitre to
+four prey densities and two glucose stocks. Single cells and three-cell
+chains test how prey size affects the feeding window.
 The hunter has two, five or eight times ancestral volume. Its aggression of
 100, 250 or 400 corresponds to zero, half or full extra pursuit effort. Only
 the hunter consumes glucose, with prey replenished independently between
@@ -288,7 +288,7 @@ For the high glucose trials, the lab also advances the hunters once and uses
 that fed population as the opening for both arms of a withdrawal experiment.
 One arm keeps glucose at stock 6, the other loses glucose. Prey density stays
 fixed in both arms. The eight subsequent rounds use the game's actual catch,
-cost and recruitment calculations. `withdrawal.csv` records all 216 trajectories
+cost and recruitment calculations. `withdrawal.csv` records all 144 trajectories
 per seed. Compare final density and the change in the last round. Surviving
 on diminishing numbers is different from maintaining a population.
 

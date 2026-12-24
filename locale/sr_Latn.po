@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Deleted User <noreply+56@weblate.org>\n"
 "Language-Team: Serbian (Latin script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Latn/>\n"
@@ -759,12 +759,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr "Hitin"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kalcijum Karbonat"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Ova membrana ima jaku ljusku napravljenu od kalcijum-karbonata. Može se lako odupreti oštećenjima i zahteva manje energije da se ne deformiše. Mane ovako teške ljuske su u tome što je ćelija mnogo sporija i potrebno joj je neko vreme da apsorbuje resurse."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -783,9 +777,6 @@ msgstr ""
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr ""
-
-msgid "CANNOT_ENGULF"
-msgstr "Ne može da guta"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -846,21 +837,6 @@ msgstr "Celuloza"
 #, fuzzy
 msgid "CELLS"
 msgstr "Celuloza"
-
-#, fuzzy
-msgid "CELLULASE"
-msgstr "Celuloza"
-
-#, fuzzy
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Vakuola je unutrašnja membranska organela koja se koristi za skladištenje u ćeliji. Sastoje se od nekoliko vezikula, manjih opnastih struktura koje se široko koriste u ćelijama za skladištenje, a koje su se stopile. Ispunjen je vodom koja se koristi da sadrži molekule, enzime, čvrste materije i druge supstance. Njihov oblik je tečan i može se razlikovati između ćelija."
-
-msgid "CELLULOSE"
-msgstr "Celuloza"
-
-#, fuzzy
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Ova membrana ima zid, što rezultira boljom zaštitom od ukupnih oštećenja, a posebno od fizičkih oštećenja. Takođe košta manje energije da bi zadržao oblik, ali ne može brzo da apsorbuje resurse i sporiji je."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1054,21 +1030,6 @@ msgstr "Hemosintetizujući proteini su male grupe proteina u citoplazmi koje su 
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Hemosinteza"
-
-msgid "CHITIN"
-msgstr "Hitin"
-
-#, fuzzy
-msgid "CHITINASE"
-msgstr "Hitin"
-
-#, fuzzy
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Lepljiva unutrašnjost ćelije. Citoplazma je osnovna smeša jona, proteina i drugih supstanci rastvorenih u vodi koja ispunjava unutrašnjost ćelije. Jedna od funkcija koju obavlja je fermentacija, pretvaranje glukoze u ATP energiju. Da bi ćelije kojima nedostaju organeli imali napredniji metabolizam, na to se oslanjaju u energiji. Takođe se koristi za skladištenje molekula u ćeliji i za povećanje veličine ćelije."
-
-#, fuzzy
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Ova membrana ima zid, što znači da ima bolju zaštitu od ukupnih oštećenja, posebno od oštećenja toksinima. Takođe zadržava manje energije da bi zadržao oblik, ali je sporiji i ne može brzo da apsorbuje resurse."
 
 msgid "CHLOROPLAST"
 msgstr "Hloroplast"
@@ -7089,9 +7050,6 @@ msgstr "Dodajte novo vezivanje tastera"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Resetuj do početnog?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Nastaviti"
@@ -7657,12 +7615,6 @@ msgid "SIGNAL_TO_EMIT"
 msgstr ""
 "Postoji sukob sa {0}.\n"
 "Da li želite da uklonite unos iz {1}?"
-
-msgid "SILICA"
-msgstr "Silicijum-Dioksid"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Ova membrana ima jak zid od silicijum dioksida. Može se dobro odupreti ukupnoj šteti i vrlo je otporan na fizička oštećenja. Takođe zahteva manje energije za održavanje forme. Međutim, usporava ćeliju velikim faktorom i ćelija apsorbuje resurse smanjenom brzinom."
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -11280,6 +11232,51 @@ msgstr "Zumirati"
 
 msgid "ZOOM_OUT"
 msgstr "Odzumirati"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kalcijum Karbonat"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ova membrana ima jaku ljusku napravljenu od kalcijum-karbonata. Može se lako odupreti oštećenjima i zahteva manje energije da se ne deformiše. Mane ovako teške ljuske su u tome što je ćelija mnogo sporija i potrebno joj je neko vreme da apsorbuje resurse."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Ne može da guta"
+
+#, fuzzy
+#~ msgid "CELLULASE"
+#~ msgstr "Celuloza"
+
+#, fuzzy
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Vakuola je unutrašnja membranska organela koja se koristi za skladištenje u ćeliji. Sastoje se od nekoliko vezikula, manjih opnastih struktura koje se široko koriste u ćelijama za skladištenje, a koje su se stopile. Ispunjen je vodom koja se koristi da sadrži molekule, enzime, čvrste materije i druge supstance. Njihov oblik je tečan i može se razlikovati između ćelija."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Celuloza"
+
+#, fuzzy
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ova membrana ima zid, što rezultira boljom zaštitom od ukupnih oštećenja, a posebno od fizičkih oštećenja. Takođe košta manje energije da bi zadržao oblik, ali ne može brzo da apsorbuje resurse i sporiji je."
+
+#~ msgid "CHITIN"
+#~ msgstr "Hitin"
+
+#, fuzzy
+#~ msgid "CHITINASE"
+#~ msgstr "Hitin"
+
+#, fuzzy
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Lepljiva unutrašnjost ćelije. Citoplazma je osnovna smeša jona, proteina i drugih supstanci rastvorenih u vodi koja ispunjava unutrašnjost ćelije. Jedna od funkcija koju obavlja je fermentacija, pretvaranje glukoze u ATP energiju. Da bi ćelije kojima nedostaju organeli imali napredniji metabolizam, na to se oslanjaju u energiji. Takođe se koristi za skladištenje molekula u ćeliji i za povećanje veličine ćelije."
+
+#, fuzzy
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ova membrana ima zid, što znači da ima bolju zaštitu od ukupnih oštećenja, posebno od oštećenja toksinima. Takođe zadržava manje energije da bi zadržao oblik, ali je sporiji i ne može brzo da apsorbuje resurse."
+
+#~ msgid "SILICA"
+#~ msgstr "Silicijum-Dioksid"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ova membrana ima jak zid od silicijum dioksida. Može se dobro odupreti ukupnoj šteti i vrlo je otporan na fizička oštećenja. Takođe zahteva manje energije za održavanje forme. Međutim, usporava ćeliju velikim faktorom i ćelija apsorbuje resurse smanjenom brzinom."
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

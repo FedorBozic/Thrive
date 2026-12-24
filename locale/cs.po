@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ProtoDevGames <noreply+280@revolutionarygamesstudio.com>\n"
 "Language-Team: Czech <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/cs/>\n"
@@ -717,12 +717,6 @@ msgstr "Právě využitá video paměť:"
 msgid "CACHING_TITLE"
 msgstr "Cachování"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Uhličitan vápenatý"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Tato membrána má silnou skořápku vyrobenou z uhličitanu vápenatého. Může snadno odolat poškození a vyžaduje méně energie, aby se nedeformovalo. Nevýhody takové těžké skořápky spočívají v tom, že buňka je mnohem pomalejší a chvíli trvá, než absorbuje zdroje."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -740,9 +734,6 @@ msgstr "Typ buňky, který je právě používán ve vašem tělesném plánu, n
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Nelze smazat používaný typ buňky"
-
-msgid "CANNOT_ENGULF"
-msgstr "Nedokáže pohlcovat"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Nemůžete vylepšit dokonalost"
@@ -800,18 +791,6 @@ msgstr "Buňka"
 
 msgid "CELLS"
 msgstr "Buňky"
-
-msgid "CELLULASE"
-msgstr "Celuláza"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Celuláza umožnuje buňce rozkládat celulózovou membránu. Každá další celuláza zvyšuje její efektivitu."
-
-msgid "CELLULOSE"
-msgstr "Celulóza"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Tato membrána má stěnu, což způsobuje lepší ochranu proti poškození, a obzvláště fyzickému poškození. Také potřebuje méně energie k zachování své formy, ale je pomalejší jak v pohybu tak v absorbování živin. [b]Celuláza může tuto stěnu strávit[/b], což ji dělá bezbrannou vůči vstřebání predátorem."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr "Přepněte na ruční rozvržení, abyste mohli hýbat s buňkami"
@@ -1002,18 +981,6 @@ msgstr "Přeměňuje [thrive:compound type=\"hydrogensulfide\"][/thrive:compound
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemosyntéza"
-
-msgid "CHITIN"
-msgstr "Chitin"
-
-msgid "CHITINASE"
-msgstr "Chitináza"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Chitináza umožnuje buňce rozkládat chitinovou membránu. Každá přidaná chitináza zvyšuje její efektivitu."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Tato membrána má stěnu, což způsobuje lepší ochranu proti poškození, a obzvláště poškození toxiny. Také potřebuje méně energie k zachování své formy, ale je pomalejší jak v pohybu tak v absorbování živin. [b]Chitináza může tuto stěnu strávit[/b], což ji dělá bezbrannou vůči vstřebání predátorem."
 
 msgid "CHLOROPLAST"
 msgstr "Chloroplast"
@@ -4199,6 +4166,7 @@ msgstr "Odkazy"
 msgid "LIPASE"
 msgstr "Lipáza"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "Lipáza umožňuje buňce rozkládat většinu typů membrán. Vaše buňka již produkuje nějaké množství tohoto enzymu bez lysozomu, ale vybráním tohoto typu zvýšíte efektivitu."
 
@@ -4330,6 +4298,7 @@ msgstr "Lysozom"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "Lysozom je organela připojena na membránu, která obsahuje hydrolytické enzymy, které mohou rozkládat různé biomolekuly. Lysozomy umožnují buňce strávit materiály vstřebány skrze endocytózu a čistit odpadní látky buňky skrze proces zvaný [b]autofagie[/b]."
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "Obsahuje trávící enzymy. Může být modifikován pro změnu typu enzymu, který obsahuje. Lysozomy jsou schopny obsahovat pouze jeden typ enzymu najednou. Enzymy zrychlují a zvyšují efektivitu trávení."
 
@@ -4727,6 +4696,7 @@ msgstr "Chybu opravíš stisknutím tlačítka Zpět v editoru"
 msgid "MICROBE_LOADING_TIP_2"
 msgstr "Čím víc bičíků máš, a nebo čím delší jsou, tím rychleji se budeš pohybovat - brm brm! Vyžadují však více ATP."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_20"
 msgstr "Buňkys celulózovými a chitinovými membránami nemohou být stráveny prokaryotními organismy. Eukariotní organismy se jimi mohou živit, pokud budou produkovat příslušné enzymy pro jejich natrávení."
 
@@ -7130,9 +7100,6 @@ msgstr "Připoj se na náš komunitní Discord server"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Obnovit výchozí nastavení?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Pokračovat"
@@ -7664,12 +7631,6 @@ msgstr "Přesuňte se ke mně"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Signál k vyslání"
-
-msgid "SILICA"
-msgstr "Oxid křemičitý"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Tato membrána má silnou křemičitou stěnu. Dokáže dobře odolat celkovému poškození a je velmi odolný proti fyzickému poškození. Pro udržení své formy vyžaduje také méně energie. Avšak velice zpomaluje buňku a buňka absorbuje zdroje sníženou rychlostí."
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -11439,6 +11400,45 @@ msgstr "Přiblížit"
 
 msgid "ZOOM_OUT"
 msgstr "Oddálit"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Uhličitan vápenatý"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Tato membrána má silnou skořápku vyrobenou z uhličitanu vápenatého. Může snadno odolat poškození a vyžaduje méně energie, aby se nedeformovalo. Nevýhody takové těžké skořápky spočívají v tom, že buňka je mnohem pomalejší a chvíli trvá, než absorbuje zdroje."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Nedokáže pohlcovat"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Celuláza"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Celuláza umožnuje buňce rozkládat celulózovou membránu. Každá další celuláza zvyšuje její efektivitu."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Celulóza"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Tato membrána má stěnu, což způsobuje lepší ochranu proti poškození, a obzvláště fyzickému poškození. Také potřebuje méně energie k zachování své formy, ale je pomalejší jak v pohybu tak v absorbování živin. [b]Celuláza může tuto stěnu strávit[/b], což ji dělá bezbrannou vůči vstřebání predátorem."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitin"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitináza"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Chitináza umožnuje buňce rozkládat chitinovou membránu. Každá přidaná chitináza zvyšuje její efektivitu."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Tato membrána má stěnu, což způsobuje lepší ochranu proti poškození, a obzvláště poškození toxiny. Také potřebuje méně energie k zachování své formy, ale je pomalejší jak v pohybu tak v absorbování živin. [b]Chitináza může tuto stěnu strávit[/b], což ji dělá bezbrannou vůči vstřebání predátorem."
+
+#~ msgid "SILICA"
+#~ msgstr "Oxid křemičitý"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Tato membrána má silnou křemičitou stěnu. Dokáže dobře odolat celkovému poškození a je velmi odolný proti fyzickému poškození. Pro udržení své formy vyžaduje také méně energie. Avšak velice zpomaluje buňku a buňka absorbuje zdroje sníženou rychlostí."
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

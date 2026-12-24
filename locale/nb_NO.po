@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Norwegian Bokmål <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/nb_NO/>\n"
@@ -758,12 +758,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr "\"{0}\" - {1}"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kalsiumkarbonat"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Denne membranen har et sterkt skall laget av kalsiumkarbonat. Det kan lett motstå skade, og krever mindre energi for beholde formen. Ulempen med å ha et så tungt skall er at cellen er mye langsommere og tar lengre tid å absorbere ressurser."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -781,9 +775,6 @@ msgstr "En celletype brukt i din nåværende kroppsplan kan ikke slettes"
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Kan ikke slette celletype i bruk"
-
-msgid "CANNOT_ENGULF"
-msgstr ""
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Kan ikke forbedre perfeksjon"
@@ -841,18 +832,6 @@ msgstr "Celle"
 
 msgid "CELLS"
 msgstr "Celler"
-
-msgid "CELLULASE"
-msgstr "Cellulase"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Cellulase tillater cellen å bryte ned membraner av cellulose. Ytterligere tillegg øker effekten."
-
-msgid "CELLULOSE"
-msgstr "Cellulose"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Denne membranen har en vegg, som resulterer i bedre overordnet beskyttelse mot skade, og særlig mot fysisk skade. Det koster også mindre energi å beholde formen sin, men kan ikke absorbere ressurser like raskt, og er tregere. [b]Cellulase kan fordøye denne veggen[/b] noe som gjør den sårbar ovenfor rovdyr."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1035,18 +1014,6 @@ msgid "CHEMOSYNTHESIZING_PROTEINS_PROCESSES_DESCRIPTION"
 msgstr ""
 
 msgid "CHEMO_SYNTHESIS"
-msgstr ""
-
-msgid "CHITIN"
-msgstr ""
-
-msgid "CHITINASE"
-msgstr ""
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr ""
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "CHLOROPLAST"
@@ -6685,9 +6652,6 @@ msgstr ""
 msgid "RESET_TO_DEFAULTS"
 msgstr ""
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Dra til Oppvåknings Fasen. Tilgjengelig når du har nok hjernekraft (vevstype med aksoner)."
@@ -7181,12 +7145,6 @@ msgid "SIGNAL_COMMAND_TO_ME"
 msgstr ""
 
 msgid "SIGNAL_TO_EMIT"
-msgstr ""
-
-msgid "SILICA"
-msgstr ""
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "SIMULATION_CONFIG"
@@ -10586,6 +10544,24 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr ""
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kalsiumkarbonat"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Denne membranen har et sterkt skall laget av kalsiumkarbonat. Det kan lett motstå skade, og krever mindre energi for beholde formen. Ulempen med å ha et så tungt skall er at cellen er mye langsommere og tar lengre tid å absorbere ressurser."
+
+#~ msgid "CELLULASE"
+#~ msgstr "Cellulase"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Cellulase tillater cellen å bryte ned membraner av cellulose. Ytterligere tillegg øker effekten."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Cellulose"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Denne membranen har en vegg, som resulterer i bedre overordnet beskyttelse mot skade, og særlig mot fysisk skade. Det koster også mindre energi å beholde formen sin, men kan ikke absorbere ressurser like raskt, og er tregere. [b]Cellulase kan fordøye denne veggen[/b] noe som gjør den sårbar ovenfor rovdyr."
 
 #, fuzzy
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"

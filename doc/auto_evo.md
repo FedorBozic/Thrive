@@ -521,8 +521,9 @@ non-bacterial targets the existing predation size factor estimates biomass.
 The gross energy estimate is therefore 0.24 per unit of standing biomass
 before handling. These are provisional game balance parameters.
 
-The existing pair score includes relative size, pursuit, digestive compatibility,
-defensive tools and weapons. Engulfment tests the entire colony, while weapons
+The pair score includes relative size, pursuit, digestion efficiency, defensive
+tools and weapons. Both [membranes](experimental/systems/cellular_biology.md#membranes-and-engulfment)
+allow engulfment and basal lipase digests either. Engulfment tests the entire colony, while weapons
 can attack individual members. Deaths measure changes in the sampled density
 of cells across the patch. They do not count encounters or entire colonies.
 Mutation search retains the relative defence score. Starting at one, add

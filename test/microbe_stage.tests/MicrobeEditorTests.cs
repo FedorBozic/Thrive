@@ -13,6 +13,25 @@ using static GdUnit4.Assertions;
 public class MicrobeEditorTests
 {
     [TestCase]
+    public void MembraneChoicesMatchTooltipsAndShareLipase()
+    {
+        var parameters = SimulationParameters.Instance;
+        var choices = parameters.GetAllMembranes().OrderBy(m => m.EditorButtonOrder).ToArray();
+        AssertThat(choices.Select(m => m.InternalName).ToArray()).ContainsExactly("single", "double");
+
+        var tooltips = ToolTipManager.Instance.GetNode<Control>("GroupHolder/membraneSelection");
+        AssertThat(tooltips.GetChildCount()).IsEqual(choices.Length);
+        foreach (var membrane in choices)
+        {
+            var tooltip = ToolTipManager.Instance.GetToolTip<SelectionMenuToolTip>(membrane.InternalName,
+                "membraneSelection");
+            AssertThat(tooltip).IsNotNull();
+        }
+
+        AssertThat(parameters.GetHydrolyticEnzymes().Single().InternalName).IsEqual(Constants.LIPASE_ENZYME);
+    }
+
+    [TestCase]
     public async Task PredictionUsesLocalLimitsAndClearsStaleFoodWhenPhosphateRunsOut()
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;

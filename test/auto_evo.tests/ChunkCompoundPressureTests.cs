@@ -14,27 +14,24 @@ public class ChunkCompoundPressureTests
     private const string ChunkType = "chunkScoreTest";
     private const float RelativeTolerance = 1e-5f;
 
-    /// <summary>
-    ///   A membrane that cannot engulf must rely on leakage even when a chunk is small enough to swallow.
-    /// </summary>
-    [TestCase]
-    public void NonEngulfingMembraneStillCollectsLeakedFood()
+    [TestCase("single")]
+    [TestCase("double")]
+    public void BothMembranesAllowEngulfmentAndCollectLeakageFromOversizedChunks(string membrane)
     {
         AssertFeedingModesAreDistinguishable();
         var pressure = CreatePressure();
         var species = CreateMicrobe("cytoplasm");
-        species.MembraneType = SimulationParameters.Instance.GetMembrane("cellulose");
+        species.MembraneType = SimulationParameters.Instance.GetMembrane(membrane);
         species.OnEdited();
         var size = CreateCache().GetBaseHexSizeForSpecies(species);
         var smallChunk = CreatePatch(chunkSize: size / (2 * Constants.ENGULF_SIZE_RATIO_REQ));
         var largeChunk = CreatePatch(chunkSize: size * 2 / Constants.ENGULF_SIZE_RATIO_REQ);
-        AssertThat(species.CanEngulf).IsFalse();
         AssertThat(size).IsGreater(smallChunk.Biome.Chunks[ChunkType].Size * Constants.ENGULF_SIZE_RATIO_REQ);
         AssertThat(size).IsLess(largeChunk.Biome.Chunks[ChunkType].Size * Constants.ENGULF_SIZE_RATIO_REQ);
         var smallChunkScore = ScoreSaturated(pressure, species, smallChunk);
         var largeChunkScore = ScoreSaturated(pressure, species, largeChunk);
-        AssertThat(smallChunkScore).IsGreater(0.0f);
-        SimulationCacheTestFixtures.AssertBits(smallChunkScore, largeChunkScore);
+        AssertThat(largeChunkScore).IsGreater(0.0f);
+        AssertThat(smallChunkScore).IsGreater(largeChunkScore);
     }
 
     /// <summary>
@@ -57,7 +54,6 @@ public class ChunkCompoundPressureTests
         AssertThat(score).IsGreater(0.0f);
         species.ModifiableCellTypes.Add(large);
         species.OnEdited();
-        AssertThat(large.MembraneType.CanEngulf).IsTrue();
         AssertThat(CreateCache().GetBaseHexSizeForCellType(large))
             .IsGreater(patch.Biome.Chunks[ChunkType].Size * Constants.ENGULF_SIZE_RATIO_REQ);
         AssertThat(species.EditorCells.Count).IsEqual(1);
@@ -322,7 +318,6 @@ public class ChunkCompoundPressureTests
         {
             var cellType = CreateCellType("Storage", "cytoplasm");
             cellType.ModifiableOrganelles.Add(organelle);
-            AssertThat(cellType.MembraneType.CanEngulf).IsTrue();
             return CreateMulticellular(cellType);
         }
 
@@ -332,7 +327,6 @@ public class ChunkCompoundPressureTests
         // Only nucleated cells gain general storage by placing more compartments.
         microbe.Organelles.Add(SimulationCacheTestFixtures.CreateOrganelle("nucleus", new Hex(12, 0)));
         microbe.OnEdited();
-        AssertThat(microbe.CanEngulf).IsTrue();
         return microbe;
     }
 

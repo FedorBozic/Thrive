@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: khalid <khalid50540@gmail.com>\n"
 "Language-Team: Arabic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ar/>\n"
@@ -745,12 +745,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr "التخزين المؤقت"
 
-msgid "CALCIUM_CARBONATE"
-msgstr ""
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr ""
-
 msgid "CAMERA"
 msgstr "الكميرا"
 
@@ -768,9 +762,6 @@ msgstr ""
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr ""
-
-msgid "CANNOT_ENGULF"
-msgstr "لا يمكن البلع"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -828,18 +819,6 @@ msgstr "خلية"
 
 msgid "CELLS"
 msgstr "خلايا"
-
-msgid "CELLULASE"
-msgstr "انزيم السليوليز"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "انزيم السليوليز يسمح للخلية بتحليل اغشية السليولوز. كل اضافة من انزيم السليوليز تزيد الفعالية."
-
-msgid "CELLULOSE"
-msgstr "السليولوز"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr ""
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1022,18 +1001,6 @@ msgid "CHEMOSYNTHESIZING_PROTEINS_PROCESSES_DESCRIPTION"
 msgstr ""
 
 msgid "CHEMO_SYNTHESIS"
-msgstr ""
-
-msgid "CHITIN"
-msgstr ""
-
-msgid "CHITINASE"
-msgstr ""
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr ""
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "CHLOROPLAST"
@@ -6729,9 +6696,6 @@ msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا �
 msgid "RESET_TO_DEFAULTS"
 msgstr ""
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
@@ -7233,12 +7197,6 @@ msgid "SIGNAL_COMMAND_TO_ME"
 msgstr ""
 
 msgid "SIGNAL_TO_EMIT"
-msgstr ""
-
-msgid "SILICA"
-msgstr ""
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 msgid "SIMULATION_CONFIG"
@@ -10895,6 +10853,18 @@ msgstr "تقريب الشاشة"
 
 msgid "ZOOM_OUT"
 msgstr "ابعاد الشاشة"
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "لا يمكن البلع"
+
+#~ msgid "CELLULASE"
+#~ msgstr "انزيم السليوليز"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "انزيم السليوليز يسمح للخلية بتحليل اغشية السليولوز. كل اضافة من انزيم السليوليز تزيد الفعالية."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "السليولوز"
 
 #, fuzzy
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"

@@ -140,8 +140,7 @@ public static class MicrobeControlHelpers
     /// </summary>
     /// <remarks>
     ///   <para>
-    ///     Applies a colony-wide state (for example, makes all cells that can be in engulf mode in the colony be in
-    ///     engulf mode even if the lead cell cannot engulf)
+    ///     For example, entering engulf mode sets the state on all colony members.
     ///   </para>
     /// </remarks>
     public static void SetStateColonyAware(this ref MicrobeControl control, in Entity entity,

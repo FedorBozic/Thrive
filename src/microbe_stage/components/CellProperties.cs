@@ -194,36 +194,6 @@ public static class CellPropertiesHelpers
     }
 
     /// <summary>
-    ///   Checks this cell and also the entire colony if something can enter engulf mode in it
-    /// </summary>
-    public static bool CanEngulfInColony(this ref CellProperties cellProperties, in Entity entity)
-    {
-        if (entity.Has<MicrobeColony>())
-        {
-            ref var colony = ref entity.Get<MicrobeColony>();
-
-            return colony.CanEngulf();
-        }
-
-        return cellProperties.MembraneType.CanEngulf;
-    }
-
-    /// <summary>
-    ///   Checks can a cell engulf a target entity. This is the preferred way to check instead of directly using
-    ///   just the <see cref="Engulfer"/> check as this also validates the cell has the right properties to be able
-    ///   to engulf.
-    /// </summary>
-    public static EngulfCheckResult CanEngulfObject(this ref CellProperties cellProperties,
-        ref SpeciesMember cellSpecies, ref Engulfer engulfer, in Entity target)
-    {
-        // Membranes with Cell Wall cannot engulf
-        if (!cellProperties.MembraneType.CanEngulf)
-            return EngulfCheckResult.NotInEngulfMode;
-
-        return engulfer.CanEngulfObject(cellSpecies.ID, in target);
-    }
-
-    /// <summary>
     ///   Checks that membrane is created and ready. Various cell operations require the membrane to be ready
     ///   before they can be used.
     /// </summary>
@@ -658,10 +628,6 @@ public static class CellPropertiesHelpers
             // Sets name; uses baseReproductionCostFrom as it is Species
             entity.Get<ReadableName>().Name = new LocalizedString(baseReproductionCostFrom.FormattedName);
         }
-
-        // Update the enzyme required for digestion
-        entity.Get<Engulfable>().RequisiteEnzymeToDigest =
-            SimulationParameters.Instance.GetEnzyme(cellProperties.MembraneType.DissolverEnzyme);
 
         ref var spatial = ref entity.Get<SpatialInstance>();
 

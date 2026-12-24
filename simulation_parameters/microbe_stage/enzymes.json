@@ -4,16 +4,6 @@
     "Description": "LIPASE_DESCRIPTION",
     "Property": "hydrolytic"
   },
-  "cellulase": {
-    "Name": "CELLULASE",
-    "Description": "CELLULASE_DESCRIPTION",
-    "Property": "hydrolytic"
-  },
-  "chitinase": {
-    "Name": "CHITINASE",
-    "Description": "CHITINASE_DESCRIPTION",
-    "Property": "hydrolytic"
-  },
   "rusticyanin": {
     "Name": "RUSTICYANIN",
     "Description": "RUSTICYANIN_DESCRIPTION",

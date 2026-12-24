@@ -21,8 +21,8 @@ public class SimulationCachePredationRoleTests
     {
         var predator = CreateRoleSpecies(201, multicellularPredator, CreateOrganelle("pilus", new Hex(0, -4)));
         var prey = CreateRoleSpecies(202, multicellularPrey, CreateOrganelle("pilus", new Hex(0, 1)));
-        AssertCannotEngulf(predator);
-        AssertCannotEngulf(prey);
+        AssertTooSmallToEngulf(predator, prey);
+        AssertTooSmallToEngulf(prey, predator);
         AssertNoTools(GetRaw(predator));
         AssertNoTools(GetRaw(prey));
         AssertThat(AssertPredationLifecycle(predator, prey, CreateBiome())).IsEqual(0.0f);
@@ -50,7 +50,7 @@ public class SimulationCachePredationRoleTests
     }
 
     /// <summary>
-    ///   A direct toxin gives a walled predator a positive score through its own toxin channel.
+    ///   A direct toxin lets a predator attack prey too large to engulf.
     ///   An unmodified toxin carrier on a microbe must use the cytotoxin channel.
     /// </summary>
     [TestCase(false, ToxinType.Oxytoxy, false)]
@@ -71,8 +71,8 @@ public class SimulationCachePredationRoleTests
         var armedPrey = CreateRoleSpecies(224, multicellular);
         SetHuntingBehaviour(control);
         SetHuntingBehaviour(armed);
-        AssertCannotEngulf(control);
-        AssertCannotEngulf(armed);
+        AssertTooSmallToEngulf(control, controlPrey);
+        AssertTooSmallToEngulf(armed, armedPrey);
         var initial = GetRaw(control);
         var changed = GetRaw(armed);
         AssertNoTools(initial);
@@ -175,7 +175,7 @@ public class SimulationCachePredationRoleTests
     {
         var predator = CreateRoleSpecies(229, multicellular, CreateToxin(new Hex(0, 1), ToxinType.Macrolide));
         var prey = CreateRoleSpecies(230, multicellular);
-        AssertCannotEngulf(predator);
+        AssertTooSmallToEngulf(predator, prey);
         var raw = GetRaw(predator);
         AssertThat(raw.MacrolideScore).IsGreater(0.0f);
         AssertRawBits(raw, EmptyTools() with { MacrolideScore = raw.MacrolideScore });
@@ -193,8 +193,8 @@ public class SimulationCachePredationRoleTests
         var damagedPrey = CreateRoleSpecies(294, multicellular);
         SetHuntingBehaviour(control);
         SetHuntingBehaviour(damaging);
-        AssertCannotEngulf(control);
-        AssertCannotEngulf(damaging);
+        AssertTooSmallToEngulf(control, controlPrey);
+        AssertTooSmallToEngulf(damaging, damagedPrey);
         var raw = GetRaw(control);
         AssertThat(raw.ChannelInhibitorScore).IsGreater(0.0f);
         AssertRawBits(raw, EmptyTools() with { ChannelInhibitorScore = raw.ChannelInhibitorScore });
@@ -459,17 +459,20 @@ public class SimulationCachePredationRoleTests
 
     private static Species CreateRoleSpecies(uint id, bool multicellular, params OrganelleTemplate[] tools)
     {
-        // Identical cytoplasm core and membrane; callers provide only the organelle delta they need.
+        // Match the size of the two-hex cells across stages to isolate toxin and pilus effects.
         if (multicellular)
         {
-            var cellType = CreateCellType("Role", "cellulose", CreateOrganelle("cytoplasm", new Hex(0, 0)));
+            var cellType = CreateCellType("Role", "single", CreateOrganelle("cytoplasm", new Hex(0, 0)));
+            if (tools.Length == 0)
+                cellType.ModifiableOrganelles.Add(CreateOrganelle("cytoplasm", new Hex(0, 1)));
             foreach (var organelle in tools)
                 cellType.ModifiableOrganelles.Add(organelle);
 
             return CreateMulticellular(id, "Role", (cellType, new Hex(0, 0)));
         }
 
-        var species = CreateMicrobe(id, "Role", "cellulose", "cytoplasm");
+        var species = CreateMicrobe(id, "Role", "single", "cytoplasm");
+        species.Morphology = new MorphologySettings(0, 0, 0, 300);
         foreach (var organelle in tools)
             species.Organelles.Add(organelle);
 
@@ -488,16 +491,10 @@ public class SimulationCachePredationRoleTests
         };
     }
 
-    private static void AssertCannotEngulf(Species species)
+    private static void AssertTooSmallToEngulf(Species predator, Species prey)
     {
-        if (species is MicrobeSpecies microbe)
-        {
-            AssertThat(microbe.CanEngulf).IsFalse();
-        }
-        else
-        {
-            foreach (var cellType in ((MulticellularSpecies)species).CellTypes)
-                AssertThat(cellType.MembraneType.CanEngulf).IsFalse();
-        }
+        var cache = CreateCache();
+        AssertThat(cache.GetEngulfingCellSize(predator))
+            .IsLess(cache.GetBaseHexSizeForSpecies(prey) * Constants.ENGULF_SIZE_RATIO_REQ);
     }
 }

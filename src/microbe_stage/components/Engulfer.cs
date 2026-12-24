@@ -104,7 +104,7 @@ public static class EngulferHelpers
     }
 
     /// <summary>
-    ///   Direct engulfing check. Microbe should use <see cref="CellPropertiesHelpers.CanEngulfObject"/> instead
+    ///   Checks the target, the relative sizes and the available engulfment capacity.
     /// </summary>
     public static EngulfCheckResult CanEngulfObject(this ref readonly Engulfer engulfer, uint engulferSpeciesID,
         in Entity target)
@@ -203,9 +203,6 @@ public static class EngulferHelpers
     ///   ever one player at once)
     /// </summary>
     /// <param name="engulfer">The engulfer that wants to engulf something</param>
-    /// <param name="cellProperties">
-    ///   Cell properties to determine if this engulfer can even engulf things in the first place
-    /// </param>
     /// <param name="organelles">
     ///   Organelles the engulfer has. This is used to determine what it can eat or digest.
     /// </param>
@@ -220,16 +217,12 @@ public static class EngulferHelpers
     /// <param name="skipLikelyTooFastTargets">Should skip targets under a certain relative size</param>
     /// <returns>The nearest found point for the engulfable entity or null</returns>
     public static Vector3? FindNearestEngulfableSlow(this ref Engulfer engulfer,
-        ref CellProperties cellProperties, ref OrganelleContainer organelles, ref WorldPosition position,
+        ref OrganelleContainer organelles, ref WorldPosition position,
         CompoundBag usefulCompoundSource, in Entity engulferEntity, uint engulferSpeciesID, IWorldSimulation world,
         float searchRadius = 200, bool skipLikelyTooFastTargets = false)
     {
         if (searchRadius < 1)
             throw new ArgumentException("searchRadius must be >= 1");
-
-        // If the microbe cannot engulf, no need for this
-        if (!cellProperties.MembraneType.CanEngulf)
-            return null;
 
         // Retrieve nearest potential entities
         // TODO: this cannot use ref struct here so we have to copy 2 pretty big components here. Determine if this is

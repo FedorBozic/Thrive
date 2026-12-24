@@ -844,7 +844,6 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         var player = stage!.Player;
 
         ref var organelles = ref player.Get<OrganelleContainer>();
-        ref var cellProperties = ref player.Get<CellProperties>();
         ref var control = ref player.Get<MicrobeControl>();
         ref var species = ref player.Get<SpeciesMember>();
 
@@ -890,10 +889,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                 isDigesting = true;
         }
 
-        // Read the engulf state from the colony as the player cell might be unable to engulf but some
-        // member might be able to
-        UpdateBaseAbilitiesBar(cellProperties.CanEngulfInColony(player), showToxin, showSignaling, true,
-            engulfing, isDigesting, control.Sprinting);
+        UpdateBaseAbilitiesBar(true, showToxin, showSignaling, true, engulfing, isDigesting, control.Sprinting);
 
         siderophoreHotkey.Visible = showSiderophore;
 

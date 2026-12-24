@@ -15,14 +15,12 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
     {
         ModifiableOrganelles = organelles;
         MembraneType = membraneType;
-        CanEngulf = membraneType.CanEngulf;
     }
 
     public CellType(MembraneType membraneType)
     {
         MembraneType = membraneType;
         ModifiableOrganelles = new OrganelleLayout<OrganelleTemplate>();
-        CanEngulf = membraneType.CanEngulf;
     }
 
     /// <summary>
@@ -42,7 +40,6 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
         VisualTraits = microbeSpecies.VisualTraits;
         MembraneRigidity = microbeSpecies.MembraneRigidity;
         IsBacteria = microbeSpecies.IsBacteria;
-        CanEngulf = microbeSpecies.CanEngulf;
         CellTypeName = Localization.Translate("STEM_CELL_NAME");
     }
 
@@ -76,7 +73,6 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
         IsBacteria ? default(MorphologySettings) : null).Colour;
     public bool IsBacteria { get; set; }
     public float BaseRotationSpeed { get; set; }
-    public bool CanEngulf { get; private set; }
 
     public string FormattedName => CellTypeName;
     public string ReadableName => FormattedName;
@@ -108,7 +104,6 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
 
         result.ModifiableOrganelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         result.MembraneType = reader.ReadObject<MembraneType>();
-        result.CanEngulf = result.MembraneType.CanEngulf;
 
         result.CellTypeName = reader.ReadString() ?? throw new NullArchiveObjectException();
         result.MPCost = reader.ReadInt32();

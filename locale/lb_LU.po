@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-04-22 18:35+0000\n"
 "Last-Translator: bionick7 <nickfelten@yahoo.com>\n"
 "Language-Team: Luxembourgish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lb/>\n"
@@ -763,12 +763,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr ""
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kalziumkarbonat"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Déi hei Membran huet eng haart Schuel aus Kalziumkarbonat. Et kann Schued liicht widderstoen a brauch manner Energie fir sech net ze verformen. D'Nodeeler dovun sou eng Schuel ze hunn sinn dat d'Zell vill mi lues ass an et brauch e bëssen fir Resourcen ze absorbéieren."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -786,9 +780,6 @@ msgstr "Eng Zort Zell, di elo grad an dengem Kierperplang benotzt gëtt kann net
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Kann net genotzten Zellen Zort läschen"
-
-msgid "CANNOT_ENGULF"
-msgstr "Kann net verschlécken"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -846,18 +837,6 @@ msgstr "Zell"
 
 msgid "CELLS"
 msgstr "Zellen"
-
-msgid "CELLULASE"
-msgstr "Zellulase"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Cellulase erlabt der Zell fir d'Cellulose Membran ofzebauen. All Additioun steigert Effizienz."
-
-msgid "CELLULOSE"
-msgstr "Zellulose"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Di hei Membran huet eng Mauer, di bessere Schutz géint all Schued, mee speziell géint physeschen Schued, bitt. Et kascht et och manner Energie fir d'Form ze behalen, me kann Ressourcen net séier absorbéieren an d'Zell ass méi lues. [b]Cellulase kann d'Mauer verdauen[/b], wat et verwondbar géint verschlécken mëscht."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1055,19 +1034,6 @@ msgstr "Wandelt [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] an 
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemosythese"
-
-msgid "CHITIN"
-msgstr "Chitin"
-
-#, fuzzy
-msgid "CHITINASE"
-msgstr "Chitinase"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "D'Chitinase erlaabt der Zell d'Chitin Membran ze zersetzen. All addition erageheit d'Effizienz."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Di hei Membran huet eng Mauer, di bessere Schutz géint all Schued, mee speziell géint Geft, bitt. Et kascht et och manner Energie fir d'Form ze behalen, me kann Ressourcen net séier absorbéieren an d'Zell ass méi lues. [b]Cellulase kann d'Mauer verdauen[/b], wat et verwondbar géint verschlécken mëscht."
 
 msgid "CHLOROPLAST"
 msgstr "Chloroplast"
@@ -6954,9 +6920,6 @@ msgstr "Weis d'Tutorialen (an dësem Spill)"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Standarden zerécksetzen?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr ""
 
@@ -7448,12 +7411,6 @@ msgstr ""
 
 msgid "SIGNAL_TO_EMIT"
 msgstr ""
-
-msgid "SILICA"
-msgstr ""
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Di hei Membran huet eng staark Mauer aus Silicondioxid, di bessere Schutz géint all Schued, mee speziell géint physesche Schued, bitt. Et kascht et och manner Energie fir d'Form ze behalen, me kann Ressourcen net séier absorbéieren an d'Zell ass méi vill lues."
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -10839,6 +10796,43 @@ msgstr "Eran Zoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Eraus Zoomen"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kalziumkarbonat"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Déi hei Membran huet eng haart Schuel aus Kalziumkarbonat. Et kann Schued liicht widderstoen a brauch manner Energie fir sech net ze verformen. D'Nodeeler dovun sou eng Schuel ze hunn sinn dat d'Zell vill mi lues ass an et brauch e bëssen fir Resourcen ze absorbéieren."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Kann net verschlécken"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Zellulase"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Cellulase erlabt der Zell fir d'Cellulose Membran ofzebauen. All Additioun steigert Effizienz."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Zellulose"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Di hei Membran huet eng Mauer, di bessere Schutz géint all Schued, mee speziell géint physeschen Schued, bitt. Et kascht et och manner Energie fir d'Form ze behalen, me kann Ressourcen net séier absorbéieren an d'Zell ass méi lues. [b]Cellulase kann d'Mauer verdauen[/b], wat et verwondbar géint verschlécken mëscht."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitin"
+
+#, fuzzy
+#~ msgid "CHITINASE"
+#~ msgstr "Chitinase"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "D'Chitinase erlaabt der Zell d'Chitin Membran ze zersetzen. All addition erageheit d'Effizienz."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Di hei Membran huet eng Mauer, di bessere Schutz géint all Schued, mee speziell géint Geft, bitt. Et kascht et och manner Energie fir d'Form ze behalen, me kann Ressourcen net séier absorbéieren an d'Zell ass méi lues. [b]Cellulase kann d'Mauer verdauen[/b], wat et verwondbar géint verschlécken mëscht."
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Di hei Membran huet eng staark Mauer aus Silicondioxid, di bessere Schutz géint all Schued, mee speziell géint physesche Schued, bitt. Et kascht et och manner Energie fir d'Form ze behalen, me kann Ressourcen net séier absorbéieren an d'Zell ass méi vill lues."
 
 #~ msgid "CHEMORECEPTOR"
 #~ msgstr "Chemorezeptor"

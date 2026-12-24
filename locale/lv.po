@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-02-18 15:13+0000\n"
 "Last-Translator: Deleted User <noreply+90@weblate.org>\n"
 "Language-Team: Latvian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lv/>\n"
@@ -768,12 +768,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr "Šūnas procesi"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kalcija Karbonāts"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr ""
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -791,9 +785,6 @@ msgstr ""
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr ""
-
-msgid "CANNOT_ENGULF"
-msgstr "Nevar absorbēt"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -854,20 +845,6 @@ msgstr "Celuloze"
 #, fuzzy
 msgid "CELLS"
 msgstr "Celuloze"
-
-#, fuzzy
-msgid "CELLULASE"
-msgstr "Celuloze"
-
-#, fuzzy
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Apraksts:"
-
-msgid "CELLULOSE"
-msgstr "Celuloze"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr ""
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1059,20 +1036,6 @@ msgstr "Pārveido [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] p
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Hemosintēze"
-
-msgid "CHITIN"
-msgstr "Hitīns"
-
-#, fuzzy
-msgid "CHITINASE"
-msgstr "Hitīns"
-
-#, fuzzy
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Apraksts:"
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr ""
 
 msgid "CHLOROPLAST"
 msgstr "Hloroplasts"
@@ -7364,9 +7327,6 @@ msgstr "Apskatiet detalizētu informāciju aiz pareģošanas"
 msgid "RESET_TO_DEFAULTS"
 msgstr ""
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Atsākt spēli"
@@ -7921,12 +7881,6 @@ msgstr ""
 #, fuzzy
 msgid "SIGNAL_TO_EMIT"
 msgstr "Saistviela"
-
-msgid "SILICA"
-msgstr "Silīcija dioksīds"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr ""
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -11711,6 +11665,37 @@ msgstr "Pietuvināt"
 
 msgid "ZOOM_OUT"
 msgstr "Attālināt"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kalcija Karbonāts"
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Nevar absorbēt"
+
+#, fuzzy
+#~ msgid "CELLULASE"
+#~ msgstr "Celuloze"
+
+#, fuzzy
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Apraksts:"
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Celuloze"
+
+#~ msgid "CHITIN"
+#~ msgstr "Hitīns"
+
+#, fuzzy
+#~ msgid "CHITINASE"
+#~ msgstr "Hitīns"
+
+#, fuzzy
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Apraksts:"
+
+#~ msgid "SILICA"
+#~ msgstr "Silīcija dioksīds"
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

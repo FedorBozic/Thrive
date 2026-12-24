@@ -319,7 +319,7 @@ internal sealed class CladeMutations
 
     private Mutant? GrowForPrey(MicrobeSpecies cell, double mp)
     {
-        if (!cell.IsBacteria || !cell.CanEngulf)
+        if (!cell.IsBacteria)
             return null;
 
         if (!exhaustive)
@@ -330,8 +330,7 @@ internal sealed class CladeMutations
         foreach (var (resident, density) in patch.SpeciesInPatch)
         {
             if (resident.ID == cell.ID || resident is not MicrobeSpecies prey || density <= 0 ||
-                (sampled.Count > 0 && !sampled.Contains(prey.ID)) ||
-                !PredationEffectivenessPressure.CanDigest(cell, prey))
+                (sampled.Count > 0 && !sampled.Contains(prey.ID)))
             {
                 continue;
             }

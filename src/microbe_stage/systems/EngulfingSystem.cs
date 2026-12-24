@@ -258,7 +258,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
     internal bool CheckStartEngulfingOnCandidate(ref CellProperties cellProperties,
         ref Engulfer engulfer, ref SpeciesMember speciesMember, in Entity entity, in Entity engulfable)
     {
-        var engulfCheckResult = cellProperties.CanEngulfObject(ref speciesMember, ref engulfer, engulfable);
+        var engulfCheckResult = engulfer.CanEngulfObject(speciesMember.ID, engulfable);
 
         if (!engulfable.Has<Engulfable>())
         {
@@ -839,7 +839,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         ref CellProperties cellProperties, ref SoundEffectPlayer soundPlayer,
         ref CollisionManagement collisionManagement, in SpeciesMember speciesMember, Entity entity)
     {
-        var actuallyEngulfing = control.State == MicrobeState.Engulf && cellProperties.MembraneType.CanEngulf;
+        var actuallyEngulfing = control.State == MicrobeState.Engulf;
 
         // Don't process engulfing when dead
         if (health.Dead)
@@ -1371,7 +1371,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         ref SpeciesMember species, in Entity predator, in Entity target, Entity[] group, CommandBuffer commands)
     {
         if (properties.CreatedMembrane == null || group.Length < 2 ||
-            properties.CanEngulfObject(ref species, ref engulfer, target) != EngulfCheckResult.Ok)
+            engulfer.CanEngulfObject(species.ID, target) != EngulfCheckResult.Ok)
         {
             return false;
         }

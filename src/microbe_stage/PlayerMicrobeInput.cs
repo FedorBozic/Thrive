@@ -218,7 +218,6 @@ public partial class PlayerMicrobeInput : NodeWithInput
             return;
 
         ref var control = ref stage.Player.Get<MicrobeControl>();
-        ref var cellProperties = ref stage.Player.Get<CellProperties>();
 
         var currentState = control.State;
 
@@ -233,7 +232,7 @@ public partial class PlayerMicrobeInput : NodeWithInput
         {
             control.SetStateColonyAware(stage.Player, MicrobeState.Normal);
         }
-        else if (cellProperties.CanEngulfInColony(stage.Player))
+        else
         {
             var player = stage.Player;
 

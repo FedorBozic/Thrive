@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Nozt <alib.athq@gmail.com>\n"
 "Language-Team: Indonesian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/id/>\n"
@@ -767,12 +767,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr "KAMU TELAH BERKEMBANG!"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Kalsium Karbonat"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Membran ini memiliki kulit kuat yang terbuat dari kalsium karbonat. Sangat mudah menangkal kerusakan dan membutuhkan lebih sedikit energi agar tidak berubah bentuk. Kekurangan dari memiliki sebuah kulit yang berat adalah sel menjadi lebih lambat dan membutuhkan beberapa waktu untuk menyerap sumber daya."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -790,9 +784,6 @@ msgstr "Sel ini merupakan bagian dari organisme anda dan tidak dapat dihilangkan
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Tidak Dapat Menghilangkan Sel Yang Sedang Dipakai"
-
-msgid "CANNOT_ENGULF"
-msgstr "Tidak bisa menelan"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -852,20 +843,6 @@ msgstr "Selulosa"
 
 msgid "CELLS"
 msgstr "Sel-sel"
-
-msgid "CELLULASE"
-msgstr "Selulase"
-
-#, fuzzy
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Vakuola adalah organel ber-membran internal yang digunakan untuk peyimpanan dalam sel. Mereka tersusun dari beberapa gelembung (vesikel), struktur ber-membran lebih kecil yang banyak digunakan oleh sel untuk penyimpanan, yang telah menyatu. Gelembung tersebut terisi air yang digunakan untuk menampung molekul, enzim, padatan dan zat lainnya. Bentuk mereka cair dan bervariasi antar sel."
-
-msgid "CELLULOSE"
-msgstr "Selulosa"
-
-#, fuzzy
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Membran ini memiliki dinding, mengakibatkan perlindungan yang lebih baik terhadap kerusakan secara keseluruhan dan khususnya terhadap kerusakan fisik. Juga memerlukan lebih sedikit energi untuk mempertahankan bentuknya, tetapi tidak dapat menyerap sumber daya dengan cepat dan juga memperlambat sel."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1057,20 +1034,6 @@ msgstr "Mengubah [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] me
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Kemosintesis"
-
-msgid "CHITIN"
-msgstr "Kitin"
-
-msgid "CHITINASE"
-msgstr "Kitinase"
-
-#, fuzzy
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Dalaman lengket sebuah sel. Sitoplasma adalah gabungan dasar dari ion, protein dan zat lain terlarut dalam air yang mengisi bagian dalam sel. Salah satu fungsi yang di lakukannya adalah glikolisis, perubahan glukosa menjadi energi ATP. Bagi sel yang kekurangan organel untuk memiliki tingkatan metabolisme yang lebih tinggi, ini yang mereka andalkan untuk energi. Sitoplasma juga digunakan untuk menyimpan molekul di dalam sel dan menumbuhkan ukuran sel."
-
-#, fuzzy
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Membrane ini memiliki dinding, yang artinya membran ini memiliki perlindungan yang lebih baik terhadap kerusakan secara keseluruhan dan khususnya terhadap kerusakan racun. Juga membutuhkan lebih sedikit energi untuk mempertahankan bentuk, tetapi memperlambat sel dan tidak dapat menyerap sumber daya dengan cepat."
 
 msgid "CHLOROPLAST"
 msgstr "Kloroplas"
@@ -7377,9 +7340,6 @@ msgstr "Tambah keybind baru"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Setel ulang ke semula?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Lanjutkan"
@@ -7939,12 +7899,6 @@ msgstr ""
 #, fuzzy
 msgid "SIGNAL_TO_EMIT"
 msgstr "Agen Pelekat"
-
-msgid "SILICA"
-msgstr "Silika"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Membran ini memiliki dinding kuat terbuat dari silika. Dapat menahan kerusakan secara keseluruhan dengan baik dan sangat kebal terhadap kerusakan fisik. Juga memerlukan lebih sedikit energi untuk mempertahankan bentuk. Namun, sangat memperlambat sel dan juga memperlambat laju kemampuan sel menyerap sumber daya."
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -11824,6 +11778,49 @@ msgstr "Perbesar"
 
 msgid "ZOOM_OUT"
 msgstr "Perkecil"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Kalsium Karbonat"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Membran ini memiliki kulit kuat yang terbuat dari kalsium karbonat. Sangat mudah menangkal kerusakan dan membutuhkan lebih sedikit energi agar tidak berubah bentuk. Kekurangan dari memiliki sebuah kulit yang berat adalah sel menjadi lebih lambat dan membutuhkan beberapa waktu untuk menyerap sumber daya."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Tidak bisa menelan"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Selulase"
+
+#, fuzzy
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Vakuola adalah organel ber-membran internal yang digunakan untuk peyimpanan dalam sel. Mereka tersusun dari beberapa gelembung (vesikel), struktur ber-membran lebih kecil yang banyak digunakan oleh sel untuk penyimpanan, yang telah menyatu. Gelembung tersebut terisi air yang digunakan untuk menampung molekul, enzim, padatan dan zat lainnya. Bentuk mereka cair dan bervariasi antar sel."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Selulosa"
+
+#, fuzzy
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Membran ini memiliki dinding, mengakibatkan perlindungan yang lebih baik terhadap kerusakan secara keseluruhan dan khususnya terhadap kerusakan fisik. Juga memerlukan lebih sedikit energi untuk mempertahankan bentuknya, tetapi tidak dapat menyerap sumber daya dengan cepat dan juga memperlambat sel."
+
+#~ msgid "CHITIN"
+#~ msgstr "Kitin"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Kitinase"
+
+#, fuzzy
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Dalaman lengket sebuah sel. Sitoplasma adalah gabungan dasar dari ion, protein dan zat lain terlarut dalam air yang mengisi bagian dalam sel. Salah satu fungsi yang di lakukannya adalah glikolisis, perubahan glukosa menjadi energi ATP. Bagi sel yang kekurangan organel untuk memiliki tingkatan metabolisme yang lebih tinggi, ini yang mereka andalkan untuk energi. Sitoplasma juga digunakan untuk menyimpan molekul di dalam sel dan menumbuhkan ukuran sel."
+
+#, fuzzy
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Membrane ini memiliki dinding, yang artinya membran ini memiliki perlindungan yang lebih baik terhadap kerusakan secara keseluruhan dan khususnya terhadap kerusakan racun. Juga membutuhkan lebih sedikit energi untuk mempertahankan bentuk, tetapi memperlambat sel dan tidak dapat menyerap sumber daya dengan cepat."
+
+#~ msgid "SILICA"
+#~ msgstr "Silika"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Membran ini memiliki dinding kuat terbuat dari silika. Dapat menahan kerusakan secara keseluruhan dengan baik dan sangat kebal terhadap kerusakan fisik. Juga memerlukan lebih sedikit energi untuk mempertahankan bentuk. Namun, sangat memperlambat sel dan juga memperlambat laju kemampuan sel menyerap sumber daya."
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

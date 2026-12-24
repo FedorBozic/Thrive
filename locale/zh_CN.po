@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -122,6 +122,7 @@ msgstr ""
 msgid "ACTOMYOSIN"
 msgstr "肌动球蛋白"
 
+#, fuzzy
 msgid "ACTOMYOSIN_DESCRIPTION"
 msgstr "肌动球蛋白是细胞群落用来向一个方向运动或旋转的简单肌肉结构。它们依赖于细胞群落的伸缩来起作用，所以与各种细胞壁不兼容，并且在每个细胞只有一个，但群落里很多细胞都有的情况下最为高效。"
 
@@ -735,12 +736,6 @@ msgstr "只使用内存缓存时的缓存时间"
 msgid "CACHING_TITLE"
 msgstr "缓存"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "碳酸钙"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "这个细胞膜额外配置了一层碳酸钙组成的强力外壳。它非常能抵挡伤害并花费很少的能量抵抗变形。只不过这么沉重的外壳，细胞也别想有什么移动与吸收能力了。"
-
 msgid "CAMERA"
 msgstr "视角"
 
@@ -758,9 +753,6 @@ msgstr "在您的躯体设计中正被使用的细胞类型无法被删除"
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "无法删除已使用的细胞类型"
-
-msgid "CANNOT_ENGULF"
-msgstr "无法进入吞噬模式"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "完美无缺，无以复加"
@@ -818,18 +810,6 @@ msgstr "细胞"
 
 msgid "CELLS"
 msgstr "细胞"
-
-msgid "CELLULASE"
-msgstr "纤维素酶"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "纤维素酶使细胞能够分解纤维素膜。每次添加都会增加其有效性。"
-
-msgid "CELLULOSE"
-msgstr "纤维素"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "这个细胞膜额外配置了一层细胞壁，各方面都有更好的防御力，尤其是物防。同时也不需要多少能量来维持形状，但吸收营养和移动的速度都很慢。[b]纤维素酶可以消化这层墙[/b]，使其容易被捕食者吞噬。"
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr "切换到手动布局才能移动细胞的位置"
@@ -1049,18 +1029,6 @@ msgstr "将[thrive:compound type=\"hydrogensulfide\"][/thrive:compound]转换成
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "化能合成"
-
-msgid "CHITIN"
-msgstr "几丁质"
-
-msgid "CHITINASE"
-msgstr "几丁质酶"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "几丁质酶使细胞能够分解几丁质膜。每次添加都会增加其有效性。"
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "这个细胞膜额外配置了一层细胞壁，各方面都有更好的防御力，尤其是毒抗。同时也不需要多少能量来维持形状，但吸收营养和移动的速度都很慢。[b]几丁质酶可以消化这堵墙[/b]，使其容易被捕食者吞噬。"
 
 msgid "CHLOROPLAST"
 msgstr "叶绿体"
@@ -4152,6 +4120,7 @@ msgstr "链接"
 msgid "LIPASE"
 msgstr "脂肪酶"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "脂肪酶使细胞能够分解大多数类型的膜。就算没有溶酶体您的细胞也能产生一些这种酶，但通过选择这种类型，您将增加其有效性。"
 
@@ -4278,6 +4247,7 @@ msgstr "溶酶体"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "溶酶体是一种具膜细胞器，含有水解酶，可以分解各种生物分子。溶酶体允许细胞消化通过内吞作用吸收的物质，并在一个称为[b]自噬[/b]的过程中清洁细胞的废物。"
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "含有消化酶。可以通过修改来改变它所含酶的类型。每个溶酶体一次只能使用一种酶。酶可以加快消化速度并提高消化效率。"
 
@@ -4626,6 +4596,7 @@ msgstr "使用聚合器来与同类共同构建细胞聚落。这能使您进化
 msgid "MICROBE_LOADING_TIP_2"
 msgstr "鞭毛越多（或越长），移动速度就越快——如搅拌机那样“日～”的一声！不过这也会消耗更多 ATP。"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_20"
 msgstr "原核生物无法消化被纤维素或几丁质细胞膜保护的细胞。然而，真核生物可以利用溶酶体产生酶，分解细胞壁，进而摄取这些细胞。"
 
@@ -6882,9 +6853,6 @@ msgstr "将所有教程标记为尚未查看。这样所有教程都会重新显
 msgid "RESET_TO_DEFAULTS"
 msgstr "重置为默认值？"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "不会被没有对应酶的细胞吞噬并消化"
-
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "设置要放置的元球大小。可以用快捷键更改。"
 
@@ -7383,12 +7351,6 @@ msgstr "到我这边来"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "要发出的信号"
-
-msgid "SILICA"
-msgstr "二氧化硅"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "这个细胞膜额外配置了一层二氧化硅外壳。各方面都有更好的防御力，尤其是物防高的惊人。同时也不需要多少能量来维持形状，但吸收营养和移动的速度都很慢。"
 
 msgid "SIMULATION_CONFIG"
 msgstr "模拟"
@@ -8398,6 +8360,7 @@ msgstr ""
 "\n"
 "理解某些细胞器制造的是[u]中间产物[/u]，而这些产物[i]随后[/i]才会被转化为 [thrive:compound type=\"atp\"][/thrive:compound]，是掌握更高级代谢途径的关键概念。该面板下方的储备维持时间对于高级细胞而言也将变得至关重要。"
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_DIGESTION_STAT"
 msgstr ""
 "消化速度与效率统计数据可在生物统计面板的底部查看。\n"
@@ -10190,6 +10153,7 @@ msgstr ""
 "\n"
 "部件放置的位置很重要。细胞的形状会影响您的移动和转向速度。"
 
+#, fuzzy
 msgid "WIKI_HELP_AND_TIPS_MORE_GAME_INFO"
 msgstr ""
 "每一代，您有 100 点突变点数 (MP) 可以使用，每一次改变（或突变）都会消耗一定量的 MP。添加和移除细胞器消耗 MP。但是，移除在当前编辑器会话中放置的细胞器会返还该细胞器的 MP。您可以通过右键点击细胞器并从弹出菜单中选择来移动（和旋转）或移除它。\n"
@@ -10311,6 +10275,7 @@ msgstr ""
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "敬请期待。"
 
+#, fuzzy
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 "包含[b]几丁质酶[/b]或[b]纤维素酶[/b]的[b]溶酶体[/b]可以让细胞获得消化拥有[b]几丁质细胞壁[/b]或[b]纤维素细胞壁[/b]的细胞的能力。如果细胞没有含有对应水解酶的溶酶体，被吞噬的细胞会被立即吐出来\n"
@@ -10320,6 +10285,7 @@ msgstr ""
 "[ul][b]+0.05[/b]消化速度。被吞噬的物质会被更快地消化。\n"
 "[b]+4.5%[/b]对应物质的消化效率。吞噬拥有对应细胞壁的细胞可以获得更多的化合物。[/ul]"
 
+#, fuzzy
 msgid "WIKI_LYSOSOME_INTRO"
 msgstr ""
 "包含消化酶。可以被修改以改变其包含酶的类型。每个[b]溶酶体[/b]只能包含一种酶。酶使得消化过程更加快速高效。\n"
@@ -10351,6 +10317,7 @@ msgstr ""
 msgid "WIKI_LYSOSOME_SCIENTIFIC_BACKGROUND"
 msgstr "[color=#3796e1][url=https://en.wikipedia.org/wiki/Lysosome]溶酶体[/url][/color]几乎存在于所有现实世界的动物细胞中，其主要功能是将蛋白质、脂质和多糖分解为其组成成分。它们可以通过胞吞作用接收来自细胞外部的物质，也可以通过自噬作用接收来自细胞内部的物质。"
 
+#, fuzzy
 msgid "WIKI_LYSOSOME_STRATEGY"
 msgstr ""
 "对于吞噬猎物的细胞，通常建议进化至少两种[b]溶酶体[/b]，设定一种使用[b]几丁质酶[/b]，一种使用[b]纤维素酶[/b] 。 这样，您的细胞就可以消化更多类型的猎物，否则这些猎物将坚不可摧。\n"
@@ -11900,6 +11867,48 @@ msgstr "放大"
 
 msgid "ZOOM_OUT"
 msgstr "缩小"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "碳酸钙"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "这个细胞膜额外配置了一层碳酸钙组成的强力外壳。它非常能抵挡伤害并花费很少的能量抵抗变形。只不过这么沉重的外壳，细胞也别想有什么移动与吸收能力了。"
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "无法进入吞噬模式"
+
+#~ msgid "CELLULASE"
+#~ msgstr "纤维素酶"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "纤维素酶使细胞能够分解纤维素膜。每次添加都会增加其有效性。"
+
+#~ msgid "CELLULOSE"
+#~ msgstr "纤维素"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "这个细胞膜额外配置了一层细胞壁，各方面都有更好的防御力，尤其是物防。同时也不需要多少能量来维持形状，但吸收营养和移动的速度都很慢。[b]纤维素酶可以消化这层墙[/b]，使其容易被捕食者吞噬。"
+
+#~ msgid "CHITIN"
+#~ msgstr "几丁质"
+
+#~ msgid "CHITINASE"
+#~ msgstr "几丁质酶"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "几丁质酶使细胞能够分解几丁质膜。每次添加都会增加其有效性。"
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "这个细胞膜额外配置了一层细胞壁，各方面都有更好的防御力，尤其是毒抗。同时也不需要多少能量来维持形状，但吸收营养和移动的速度都很慢。[b]几丁质酶可以消化这堵墙[/b]，使其容易被捕食者吞噬。"
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "不会被没有对应酶的细胞吞噬并消化"
+
+#~ msgid "SILICA"
+#~ msgstr "二氧化硅"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "这个细胞膜额外配置了一层二氧化硅外壳。各方面都有更好的防御力，尤其是物防高的惊人。同时也不需要多少能量来维持形状，但吸收营养和移动的速度都很慢。"
 
 #~ msgid "UPGRADE_PILUS_INJECTISOME"
 #~ msgstr "毒刺"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -741,12 +741,6 @@ msgstr "კეშის დრო, მხოლოდ, მეხსიერე�
 msgid "CACHING_TITLE"
 msgstr "დაკეშვა"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "კალციუმის კარბონატი"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "ამ მემბრანას კალციუმის კარბონატისგან შემდგარი ძლიერი გარსი გააჩნია. მას საკმაოდ ადვილად შეუძლია, დაზიანება გადაიტანოს და ნაკლები ენერგია სჭირდება, რომ დეფორმაცია არ განიცადოს. ამნაირი მძიმე გარსის ქონის უარყოფით მხარე ისაა, რომ უჯრედი ძალიან ნელდება და რესურსებსაც უფრო ნელა შთანთქავს."
-
 msgid "CAMERA"
 msgstr "კამერა"
 
@@ -764,9 +758,6 @@ msgstr "უჯრედის ტიპს, რომელიც ამჟა�
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "გამოყენებულ უჯრედის ტიპს ვერ წაშლით"
-
-msgid "CANNOT_ENGULF"
-msgstr "შთანთქმა შეუძლებელია"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "სრულყოფილების მიღწევა შეუძლებელია"
@@ -824,18 +815,6 @@ msgstr "უჯრედი"
 
 msgid "CELLS"
 msgstr "უჯრედები"
-
-msgid "CELLULASE"
-msgstr "ცელულაზა"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "ცელულაზა უჯრედს ცელულოზისგან შემდგარი მემბრანების დაშლის საშუალებას აძლევს. თითოეული დამატება ეფექტურობას ზრდის."
-
-msgid "CELLULOSE"
-msgstr "ცელულოზა"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "ამ მემბრანას აქვს კედელი, რაც უზრუნველყოფს უკეთეს დაცვას ზოგადი დაზიანებისგან და განსაკუთრებით ფიზიკური დაზიანებისგან. ასევე, მის ფორმის შენარჩუნება ნაკლებ ენერგიას საჭიროებს, მაგრამ რესურსებს ვერ შთანთქავს სწრაფად და უფრო ნელია. [b]ცელულაზას შეუძლია ამ კედლის დაშლა[/b], რაც მას მტაცებლების მიერ შთანთქმის მიმართ დაუცველს ხდის."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1049,18 +1028,6 @@ msgstr "გადაჰყავს [thrive:compound type=\"hydrogensulfide\"][/
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "ქემოსინთეზი"
-
-msgid "CHITIN"
-msgstr "ხიტინი"
-
-msgid "CHITINASE"
-msgstr "ხიტინაზა"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "ხიტინაზა უჯრედს ხიტინის მემბრანის დაშლის საშუალებას გაძლევს. თითოეული დამატება ზრდის მის ეფექტურობას."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "ამ მემბრანას აქვს კედელი, რაც ნიშნავს, რომ მას აქვს უკეთესი დაცვა ზოგადი დაზიანებისგან და განსაკუთრებით ტოქსინებით გამოწვეული დაზიანებისგან. ასევე, მისი ფორმის შენარჩუნება ნაკლებ ენერგიას საჭიროებს, მაგრამ ის უფრო ნელია და ვერ შთანთქავს რესურსებს სწრაფად. [b]ქიტინაზას შეუძლია ამ კედლის დაშლა[/b], რაც მას მტაცებლების მიერ შთანთქმის მიმართ დაუცველს ხდის."
 
 msgid "CHLOROPLAST"
 msgstr "ქლოროპლასტი"
@@ -6718,9 +6685,6 @@ msgstr "ყველა სახელმძღვანელოს უნა�
 msgid "RESET_TO_DEFAULTS"
 msgstr "ჩამოვყარო ნაგულისხმევებზე?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "გამძლეა ძირითადი შთანთქმის მიმართ"
-
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "დააყენეთ ჩასასმელი მეტასფეროს ზომა. ან შეგიძლიათ, კლავიატურის მალსახმობებით შეცვალოთ."
 
@@ -7204,12 +7168,6 @@ msgstr "ჩემსკენ გადაადგილება"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "გასაგზავნი სიგნალი"
-
-msgid "SILICA"
-msgstr "კაჟი"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr ""
 
 msgid "SIMULATION_CONFIG"
 msgstr "სიმულაცია"
@@ -10390,6 +10348,45 @@ msgstr "გადიდება"
 
 msgid "ZOOM_OUT"
 msgstr "დაპატარავება"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "კალციუმის კარბონატი"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "ამ მემბრანას კალციუმის კარბონატისგან შემდგარი ძლიერი გარსი გააჩნია. მას საკმაოდ ადვილად შეუძლია, დაზიანება გადაიტანოს და ნაკლები ენერგია სჭირდება, რომ დეფორმაცია არ განიცადოს. ამნაირი მძიმე გარსის ქონის უარყოფით მხარე ისაა, რომ უჯრედი ძალიან ნელდება და რესურსებსაც უფრო ნელა შთანთქავს."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "შთანთქმა შეუძლებელია"
+
+#~ msgid "CELLULASE"
+#~ msgstr "ცელულაზა"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "ცელულაზა უჯრედს ცელულოზისგან შემდგარი მემბრანების დაშლის საშუალებას აძლევს. თითოეული დამატება ეფექტურობას ზრდის."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "ცელულოზა"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "ამ მემბრანას აქვს კედელი, რაც უზრუნველყოფს უკეთეს დაცვას ზოგადი დაზიანებისგან და განსაკუთრებით ფიზიკური დაზიანებისგან. ასევე, მის ფორმის შენარჩუნება ნაკლებ ენერგიას საჭიროებს, მაგრამ რესურსებს ვერ შთანთქავს სწრაფად და უფრო ნელია. [b]ცელულაზას შეუძლია ამ კედლის დაშლა[/b], რაც მას მტაცებლების მიერ შთანთქმის მიმართ დაუცველს ხდის."
+
+#~ msgid "CHITIN"
+#~ msgstr "ხიტინი"
+
+#~ msgid "CHITINASE"
+#~ msgstr "ხიტინაზა"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "ხიტინაზა უჯრედს ხიტინის მემბრანის დაშლის საშუალებას გაძლევს. თითოეული დამატება ზრდის მის ეფექტურობას."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "ამ მემბრანას აქვს კედელი, რაც ნიშნავს, რომ მას აქვს უკეთესი დაცვა ზოგადი დაზიანებისგან და განსაკუთრებით ტოქსინებით გამოწვეული დაზიანებისგან. ასევე, მისი ფორმის შენარჩუნება ნაკლებ ენერგიას საჭიროებს, მაგრამ ის უფრო ნელია და ვერ შთანთქავს რესურსებს სწრაფად. [b]ქიტინაზას შეუძლია ამ კედლის დაშლა[/b], რაც მას მტაცებლების მიერ შთანთქმის მიმართ დაუცველს ხდის."
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "გამძლეა ძირითადი შთანთქმის მიმართ"
+
+#~ msgid "SILICA"
+#~ msgstr "კაჟი"
 
 #~ msgid "UPGRADE_PILUS_INJECTISOME"
 #~ msgstr "ინჟექტორი პილუსი"

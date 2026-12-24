@@ -1982,17 +1982,17 @@ def specialist_trials(folder, seed):
     for row in rows:
         key = tuple(row[k] for k in ("Form", "Volume", "Prey", "Stock", "Aggression"))
         form, volume, population, stock, aggression = key
-        blocked = form == "Cellulose" or (form == "Chain" and volume < 4.5)
+        blocked = form == "Chain" and volume == 2
         if (key in seen or row["Seed"] != seed or row["Hunters"] != 100 or volume not in (2, 5, 8) or
                 stock not in (0.01, 6) or population not in (100, 1000, 10000, 30000) or
-                aggression not in (100, 250, 400) or form not in ("Single", "Chain", "Cellulose") or
+                aggression not in (100, 250, 400) or form not in ("Single", "Chain") or
                 not 0 <= row["Killed"] <= (0 if blocked else population / 4) or row["Glucose"] < 0 or
                 not math.isclose(row["Food"], row["Biomass"] * 0.96 * row["Killed"], rel_tol=1e-5) or
                 row["Cost"] <= 0 or
                 not valid_capacity(row["Capacity"], (row["Glucose"] + row["Food"]) / row["Cost"], continuous)):
             raise ValueError(f"Invalid specialist trial in {folder}")
         seen.add(key)
-    if len(seen) != 216:
+    if len(seen) != 144:
         raise ValueError(f"Incomplete specialist matrix in {folder}")
     return rows
 
@@ -2012,7 +2012,7 @@ def withdrawal_trials(folder, seed, specialists):
         history = traces.setdefault((*key, row["Withdraw"]), [])
         opening = history[-1]["Selected"] if history else selected_cells(trial["Hunters"], trial["Capacity"], 0, continuous)
         killed, food, glucose, cost, capacity = (row[k] for k in ("Killed", "Food", "Glucose", "Cost", "Capacity"))
-        blocked = row["Form"] == "Cellulose" or (row["Form"] == "Chain" and row["Volume"] == 2)
+        blocked = row["Form"] == "Chain" and row["Volume"] == 2
         if (row["Seed"] != seed or row["Round"] != len(history) + 1 or row["Opening"] != opening or
                 not 0 <= killed <= (0 if blocked or not opening else row["Prey"] / 4) or
                 not math.isclose(food, trial["Biomass"] * 0.96 * killed, rel_tol=1e-5) or
@@ -2021,7 +2021,7 @@ def withdrawal_trials(folder, seed, specialists):
                 not math.isclose(row["Selected"], selected_cells(opening, capacity, 0, continuous))):
             raise ValueError(f"Invalid withdrawal sequence in {folder}")
         history.append(row)
-    if len(traces) != 216 or any(len(trace) != 8 for trace in traces.values()):
+    if len(traces) != 144 or any(len(trace) != 8 for trace in traces.values()):
         raise ValueError(f"Incomplete withdrawal matrix in {folder}")
     return rows
 

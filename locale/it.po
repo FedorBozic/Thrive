@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Checo09 <noreply+291@revolutionarygamesstudio.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -121,6 +121,7 @@ msgstr ""
 msgid "ACTOMYOSIN"
 msgstr "Actomiosina"
 
+#, fuzzy
 msgid "ACTOMYOSIN_DESCRIPTION"
 msgstr "Le Actomiosine sono delle strutture muscolari semplici che le colonie cellulari possono usare per muoversi o ruotare più efficacemente. Non sono disponibili per membrane cellulari rigide perché l'Actomiosina richiede flessione per funzionare. Come risultato, le actomiosine sono più efficaci quando ce ne sono una per cellula, e più cellule della colonia le possiedono."
 
@@ -732,12 +733,6 @@ msgstr "Tempo della cache quando si utilizza solo la cache in memoria"
 msgid "CACHING_TITLE"
 msgstr "Caching"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Carbonato di calcio"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Questa membrana possiede un forte involucro in carbonato di calcio. Resiste facilmente ai danni e richiede meno energia per non deformarsi. Lo svantaggio di avere un involucro così pesante è che la cellula si rivela molto più lenta, sia nel movimento, sia nell'assorbimento delle risorse."
-
 msgid "CAMERA"
 msgstr "Telecamera"
 
@@ -755,9 +750,6 @@ msgstr "Non puoi rimuovere tipi di cellule attualmente usate nel tuo piano corpo
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Impossibile cancellare tipo di cellula in uso"
-
-msgid "CANNOT_ENGULF"
-msgstr "Impedisce la fagocitazione"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Non si può Migliorare la Perfezione"
@@ -815,18 +807,6 @@ msgstr "Cellula"
 
 msgid "CELLS"
 msgstr "Cellule"
-
-msgid "CELLULASE"
-msgstr "Cellulasi"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "La cellulasi permette alla cellula di rompere le membrane in cellulosa. Ogni aggiunta ne aumenta l'efficacia."
-
-msgid "CELLULOSE"
-msgstr "Cellulosa"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Questa membrana possiede una parete. Ciò le conferisce una migliore protezione ai danni, specialmente ai danni fisici. Inoltre, consuma meno energia per mantenere la propria forma, ma è più lenta nei movimenti e nell'assorbire le risorse. [b]La cellulasi è in grado di digerire tale parete[/b], rendendo la membrana vulnerabile alla fagocitosi da parte dei predatori."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr "Passa al layout manuale per essere in grado di spostare le cellule"
@@ -1039,18 +1019,6 @@ msgstr "Trasforma l'[thrive:compound type=\"hydrogensulfide\"][/thrive:compound]
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemiosintesi"
-
-msgid "CHITIN"
-msgstr "Chitina"
-
-msgid "CHITINASE"
-msgstr "Chitinasi"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "La chitinasi permette alla cellula di rompere le membrane in chitina. Ogni aggiunta ne aumenta l'efficacia."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Questa membrana possiede una parete. Ciò le conferisce una migliore protezione ai danni, specialmente ai danni da tossine. Inoltre, consuma meno energia per mantenere la propria forma, ma è più lenta nei movimenti e nell'assorbire le risorse. [b]La chitinasi è in grado di digerire tale parete[/b], rendendo la membrana vulnerabile alla fagocitosi da parte dei predatori."
 
 msgid "CHLOROPLAST"
 msgstr "Cloroplasto"
@@ -4358,6 +4326,7 @@ msgstr "Il titolo è mancante"
 msgid "LIPASE"
 msgstr "Lipasi"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "La lipasi permette alla cellula di rompere la maggior parte di tipi di membrana. La tua cellula produce un po' di lipasi anche senza bisogno di un lisosoma; ma selezionando quest'opzione ne aumenterai l'efficacia."
 
@@ -4496,6 +4465,7 @@ msgstr "Lisosoma"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "Il lisosoma è un organulo membranoso contenente enzimi idrolitici in grado di spezzare diversi tipi di biomolecole; ciò permette alle cellule di digerire i materiali ingeriti attraverso l'endocitosi e di pulire i propri prodotti di scarto, in un processo detto [b]autofagia[/b]."
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "Contiene uno di tre enzimi digestivi. Fai clic su \"Modifica\" per scegliere quale. Gli enzimi velocizzano la digestione e la rendono più efficiente."
 
@@ -7388,9 +7358,6 @@ msgstr "Tempo trascorso: {0:#,#} anni"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Ripristinare le impostazioni predefinite?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "Resistente alla fagocitosi di base"
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Riprendi il gioco"
@@ -7930,12 +7897,6 @@ msgstr "Vieni a me"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Segnale da emettere"
-
-msgid "SILICA"
-msgstr "Silice"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Questa membrana ha una forte parete di silice. Resiste al danno molto bene, in particolare a quello fisico. Inoltre, consuma meno energia per mantenere la forma. Tuttavia, rallenta di molto la cellula e il tasso con cui assorbe le risorse."
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -11834,6 +11795,48 @@ msgstr "Zoom avanti"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom indietro"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Carbonato di calcio"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Questa membrana possiede un forte involucro in carbonato di calcio. Resiste facilmente ai danni e richiede meno energia per non deformarsi. Lo svantaggio di avere un involucro così pesante è che la cellula si rivela molto più lenta, sia nel movimento, sia nell'assorbimento delle risorse."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Impedisce la fagocitazione"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Cellulasi"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "La cellulasi permette alla cellula di rompere le membrane in cellulosa. Ogni aggiunta ne aumenta l'efficacia."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Cellulosa"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Questa membrana possiede una parete. Ciò le conferisce una migliore protezione ai danni, specialmente ai danni fisici. Inoltre, consuma meno energia per mantenere la propria forma, ma è più lenta nei movimenti e nell'assorbire le risorse. [b]La cellulasi è in grado di digerire tale parete[/b], rendendo la membrana vulnerabile alla fagocitosi da parte dei predatori."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitina"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitinasi"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "La chitinasi permette alla cellula di rompere le membrane in chitina. Ogni aggiunta ne aumenta l'efficacia."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Questa membrana possiede una parete. Ciò le conferisce una migliore protezione ai danni, specialmente ai danni da tossine. Inoltre, consuma meno energia per mantenere la propria forma, ma è più lenta nei movimenti e nell'assorbire le risorse. [b]La chitinasi è in grado di digerire tale parete[/b], rendendo la membrana vulnerabile alla fagocitosi da parte dei predatori."
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "Resistente alla fagocitosi di base"
+
+#~ msgid "SILICA"
+#~ msgstr "Silice"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Questa membrana ha una forte parete di silice. Resiste al danno molto bene, in particolare a quello fisico. Inoltre, consuma meno energia per mantenere la forma. Tuttavia, rallenta di molto la cellula e il tasso con cui assorbe le risorse."
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

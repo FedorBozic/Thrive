@@ -1031,11 +1031,7 @@ public static class SpawnHelpers
             container.UpdateCompoundBagStorageFromOrganelles(ref storage, totalSpecializationBonus,
                 physiology.StorageFactor);
 
-            var engulfable = new Engulfable(PhagocytosisPhase.None, Entity.Null)
-            {
-                RequisiteEnzymeToDigest =
-                    SimulationParameters.Instance.GetEnzyme(properties.MembraneType.DissolverEnzyme),
-            };
+            var engulfable = new Engulfable(PhagocytosisPhase.None, Entity.Null);
 
             var engulfer = default(Engulfer);
 

@@ -1408,7 +1408,7 @@ class CalibrationTests(unittest.TestCase):
 
     def test_withdrawal_checks_paired_openings_and_absence_of_glucose(self):
         fed = [dict(Seed=101, Form=f, Volume=v, Hunters=100, Stock=6, Aggression=a, Prey=p, Capacity=100, Biomass=1)
-               for f in ("Cellulose", "Chain", "Single") for v in (2, 5, 8)
+               for f in ("Chain", "Single") for v in (2, 5, 8)
                for a in (100, 250, 400) for p in (100, 1000, 10000, 30000)]
         rows = []
         for trial in fed:
@@ -1426,7 +1426,7 @@ class CalibrationTests(unittest.TestCase):
             folder = Path(directory)
             path = folder / "withdrawal.json"
             path.write_text(json.dumps(rows))
-            self.assertEqual(len(withdrawal_trials(folder, 101, fed)), 1728)
+            self.assertEqual(len(withdrawal_trials(folder, 101, fed)), 1152)
             for field in ("Opening", "Glucose"):
                 path.write_text(json.dumps([dict(rows[0], **{field: 1}), *rows[1:]]))
                 with self.assertRaisesRegex(ValueError, "Invalid withdrawal"):
@@ -1777,14 +1777,15 @@ class LabTests(unittest.TestCase):
     def test_diet_report_rejects_impossible_digestion_and_missing_treatments(self):
         rows = [dict(Seed=101, Form=f, Volume=v, Hunters=100, Stock=g, Aggression=a, Prey=p, Glucose=10,
                      Killed=0, Food=0, Cost=1, Capacity=10, Biomass=1)
-                for f in ("Cellulose", "Chain", "Single") for v in (2, 5, 8) for g in (0.01, 6)
+                for f in ("Chain", "Single") for v in (2, 5, 8) for g in (0.01, 6)
                 for a in (100, 250, 400) for p in (100, 1000, 10000, 30000)]
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
             path = folder / "specialists.json"
             path.write_text(json.dumps(rows))
-            self.assertEqual(len(specialist_trials(folder, 101)), 216)
-            rows[0].update(Killed=1, Food=0.96)
+            self.assertEqual(len(specialist_trials(folder, 101)), 144)
+            # The first hunter has volume 2 and cannot engulf a three-cell chain.
+            rows[0].update(Killed=1, Food=0.96, Capacity=10)
             path.write_text(json.dumps(rows))
             with self.assertRaisesRegex(ValueError, "Invalid specialist"):
                 specialist_trials(folder, 101)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -122,6 +122,7 @@ msgstr ""
 msgid "ACTOMYOSIN"
 msgstr "Aktomiozyna"
 
+#, fuzzy
 msgid "ACTOMYOSIN_DESCRIPTION"
 msgstr "Aktomiozyna to proste struktury mięśni, których kolonie komórek używają do bardziej efektywnego kierowania lub obracania się. Nie są dostępne dla sztywnych typów membran, ponieważ do działania potrzebują elastyczności kolonii. W związku z tym są najbardziej efektywne, gdy w komórce znajduje się tylko jedna taka organella i posiada ją wiele komórek w kolonii."
 
@@ -737,12 +738,6 @@ msgstr "Czas przechowywania wpisów pamięci podręcznej przy wyłączonym cache
 msgid "CACHING_TITLE"
 msgstr "Pamięć podręczna"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Węglanowo-Wapienna"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Ta ściana ma silną muszlę zrobioną z węglanu wapnia. Może z łatwością opierać się obrażeniom i wymaga mniej energii do utrzymania kształtu. Wady posiadania tak ciężkiej muszli są takie, że komórka jest znacznie wolniejsza i długo zajmuje jej wchłanianie zasobów."
-
 msgid "CAMERA"
 msgstr "Kamera"
 
@@ -760,9 +755,6 @@ msgstr "Typ komórki który jest używany w twoim ciele nie może zostać usuni�
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Nie Można Usunąć Użytego Typu Komórki"
-
-msgid "CANNOT_ENGULF"
-msgstr "Uniemożliwia dokonanie fagocytozy"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Nie można ulepszyć doskonałości"
@@ -820,18 +812,6 @@ msgstr "Komórka"
 
 msgid "CELLS"
 msgstr "Komórki"
-
-msgid "CELLULASE"
-msgstr "Celulaza"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Celulaza umożliwia komórce trawienie celulozowych ścian. Każde dodanie zwiększa wydajność."
-
-msgid "CELLULOSE"
-msgstr "Celulozowa"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Ta błona posiada ścianę która zapewnia lepszą ochronę przed obrażeniami a zwłaszcza przed obrażeniami fizycznymi. Kosztuje też mniej energii, ale spowalnia absorpcje zasobów i spowalnia komórkę. [b]Celulaza może strawić tę ścianę[/b], sprawiając, że jest ona wrażliwa na wchłonięcie przez drapieżniki."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr "Przełącz na układ ręczny, aby móc poprzestawiać komórki"
@@ -1054,18 +1034,6 @@ msgstr "Przekształcają [thrive:compound type=\"hydrogensulfide\"][/thrive:comp
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemosynteza siarkowa"
-
-msgid "CHITIN"
-msgstr "Chitynowa"
-
-msgid "CHITINASE"
-msgstr "Chitynaza"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Chitynaza umożliwia komórce trawienie ścian chitynowych. Każde dodanie zwiększa wydajność."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Ta błona posiada ścianę, która zapewnia lepszą ochronę przed obrażeniami, a zwłaszcza przed toksynami. Utrzymanie jej kształtu kosztuje też mniej energii, ale spowalnia absorpcje zasobów. [b]Chitynaza może strawić tę ścianę[/b], sprawiając, że jest ona wrażliwa na wchłonięcie przez drapieżniki."
 
 msgid "CHLOROPLAST"
 msgstr "Chloroplast"
@@ -4149,6 +4117,7 @@ msgstr "Linki"
 msgid "LIPASE"
 msgstr "Lipaza"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "Lipaza umożliwia komórce trawienie większości typów błon. Twoja komórka już produkuje trochę tego enzymu bez lizosomu, lecz poprzez wybranie tego typu zwiększysz wydajność."
 
@@ -4275,6 +4244,7 @@ msgstr "Lizosom"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "Lizosom jest organellą obłonioną, która zawiera hydrolityczne enzymy które mogą rozbijać wiele biomolekuł. Lizosomy umożliwiają komórce trawienie materiałów przyjmowanych poprzez endocytozę oraz oczyszczanie odpadów komórki w procesie zwanym [b]autofagią[/b]."
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "Zawiera enzymy trawienne. Może być modyfikowany by zmienić typ enzymu, jaki zawiera. Na ten czas, tylko jeden enzym może być wykorzystany."
 
@@ -6939,9 +6909,6 @@ msgstr "Pokazuj samouczki"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Przywrócić do domyślnych?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "Uodparnia na podstawową fagocytozę"
-
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Ustaw wielkość umieszczanej metakuli. Może też być zmieniana za pomocą przypisań klawiszy klawiatury."
 
@@ -7441,12 +7408,6 @@ msgstr "Zbliż się do mnie"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Komunikat Do Nadania"
-
-msgid "SILICA"
-msgstr "Krzemionkowa"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Ta membrana ma silne ściany z silikonu. Może opierać się ogólnym obrażeniom i jest szczególnie odporna na uszkodzenia fizyczne. Wymaga też mniej energii do utrzymania kształtu. Jednak spowalnia mocno komórkę i zmniejsza tempo wchłaniania zasobów."
 
 msgid "SIMULATION_CONFIG"
 msgstr "Symulacja"
@@ -8485,6 +8446,7 @@ msgstr ""
 "\n"
 "Jeśli twoja produkcja [thrive:compound type=\"atp\"][/thrive:compound] jest negatywna, postaraj się ją zwiększyć albo dodać [b]przechowywanie[/b] [thrive:icon]StorageIcon[/thrive:icon] by móc się poruszać w małych impulsach."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_DIGESTION_STAT"
 msgstr ""
 "Statystyki prędkości i wydajności trawienia można zobaczyć u dołu panelu Statystyki Organizmu.\n"
@@ -10250,6 +10212,7 @@ msgstr "Etap Przemysłowy oficjalnie rozpoczyna się kiedy państwo gracza odkry
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Wkróce."
 
+#, fuzzy
 msgid "WIKI_LYSOSOME_EFFECTS"
 msgstr ""
 "Wyposażenie [b]Lizosomu[/b] w [b]Chitynazę[/b] lub [b]Celulazę[/b] pozwala komórce trawić inne komórki odpowiednio z [b]Membranami Chitynowymi[/b] lub [b]Membranami Celulozowymi[/b]. Komórki niestrawne – te, dla których komórka nie posiada wymaganego enzymu – są natychmiast usuwane.\n"
@@ -10259,6 +10222,7 @@ msgstr ""
 "[ul][b]+0.05[/b] prędkości trawienia. Wchłonięta materia będzie trawiona szybciej.\n"
 "[b]+4.5%[/b] wydajności trawienia dla wybranego enzymu. Wchłonięte komórki z docelową membraną dla enzymu będą dostarczać więcej związków po strawieniu.[/ul]"
 
+#, fuzzy
 msgid "WIKI_LYSOSOME_INTRO"
 msgstr ""
 "Zawiera enzymy trawienne. Może być zmodyfikowany by zmienić typ enzymu który zawiera. Każdy [b]Lizosom[/b] może korzystać z tylko jednego typu enzym. Enzymy przyspieszają trawienie i polepszają efektywność trawienia.\n"
@@ -10283,6 +10247,7 @@ msgstr ""
 msgid "WIKI_LYSOSOME_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
+#, fuzzy
 msgid "WIKI_LYSOSOME_STRATEGY"
 msgstr ""
 "Dla komórek, które wchłaniają zdobycz, ogólnie zaleca się wyewoluowanie przynajmniej dwóch [b]Lizosomów[/b], ustawiając jeden do używania [b]Chitynazy[/b], a drugi do używania [b]Celulazy[/b]. W ten sposób twoja komórka może trawić znacznie więcej typów zdobyczy, które w przeciwnym razie pozostałyby niewrażliwe na wchłonięcie.\n"
@@ -11551,6 +11516,48 @@ msgstr "Przybliż"
 
 msgid "ZOOM_OUT"
 msgstr "Oddal"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Węglanowo-Wapienna"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ta ściana ma silną muszlę zrobioną z węglanu wapnia. Może z łatwością opierać się obrażeniom i wymaga mniej energii do utrzymania kształtu. Wady posiadania tak ciężkiej muszli są takie, że komórka jest znacznie wolniejsza i długo zajmuje jej wchłanianie zasobów."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Uniemożliwia dokonanie fagocytozy"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Celulaza"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Celulaza umożliwia komórce trawienie celulozowych ścian. Każde dodanie zwiększa wydajność."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Celulozowa"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ta błona posiada ścianę która zapewnia lepszą ochronę przed obrażeniami a zwłaszcza przed obrażeniami fizycznymi. Kosztuje też mniej energii, ale spowalnia absorpcje zasobów i spowalnia komórkę. [b]Celulaza może strawić tę ścianę[/b], sprawiając, że jest ona wrażliwa na wchłonięcie przez drapieżniki."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitynowa"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitynaza"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Chitynaza umożliwia komórce trawienie ścian chitynowych. Każde dodanie zwiększa wydajność."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ta błona posiada ścianę, która zapewnia lepszą ochronę przed obrażeniami, a zwłaszcza przed toksynami. Utrzymanie jej kształtu kosztuje też mniej energii, ale spowalnia absorpcje zasobów. [b]Chitynaza może strawić tę ścianę[/b], sprawiając, że jest ona wrażliwa na wchłonięcie przez drapieżniki."
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "Uodparnia na podstawową fagocytozę"
+
+#~ msgid "SILICA"
+#~ msgstr "Krzemionkowa"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Ta membrana ma silne ściany z silikonu. Może opierać się ogólnym obrażeniom i jest szczególnie odporna na uszkodzenia fizyczne. Wymaga też mniej energii do utrzymania kształtu. Jednak spowalnia mocno komórkę i zmniejsza tempo wchłaniania zasobów."
 
 #~ msgid "UPGRADE_PILUS_INJECTISOME"
 #~ msgstr "Pilus iniekcyjny"

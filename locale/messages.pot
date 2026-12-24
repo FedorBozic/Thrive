@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -160,7 +160,7 @@ msgstr ""
 msgid "ADDITIONAL_VALIDATION_FAILED"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:794
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:573
 msgid "ADD_INPUT_BUTTON_TOOLTIP"
 msgstr ""
 
@@ -172,7 +172,7 @@ msgstr ""
 msgid "ADVANCED_VIEW_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1407
+#: ../simulation_parameters/common/wiki.json:1405
 msgid "AEROBIC_RESPIRATION"
 msgstr ""
 
@@ -380,7 +380,7 @@ msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:2049
 #: ../src/gui_common/menus/OptionsMenu.tscn:2058
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:812
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:591
 msgid "ASSUME_HYPERTHREADING_TOOLTIP"
 msgstr ""
 
@@ -594,15 +594,15 @@ msgid "AVERAGE_SURFACE_TEMPERATURE"
 msgstr ""
 
 #: ../simulation_parameters/common/gallery.json:780
-#: ../simulation_parameters/common/wiki.json:2734
-#: ../simulation_parameters/common/wiki.json:2832
+#: ../simulation_parameters/common/wiki.json:2732
+#: ../simulation_parameters/common/wiki.json:2830
 #: ../ThriveScriptsShared/Stage.cs:25
 msgid "AWAKENING_STAGE"
 msgstr ""
 
 #: ../simulation_parameters/common/gallery.json:769
-#: ../simulation_parameters/common/wiki.json:2683
-#: ../simulation_parameters/common/wiki.json:2781
+#: ../simulation_parameters/common/wiki.json:2681
+#: ../simulation_parameters/common/wiki.json:2779
 #: ../ThriveScriptsShared/Stage.cs:22
 msgid "AWARE_STAGE"
 msgstr ""
@@ -673,7 +673,7 @@ msgstr ""
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2237
+#: ../simulation_parameters/common/wiki.json:2235
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr ""
 
@@ -701,10 +701,6 @@ msgstr ""
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:165
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:267
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:313
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:359
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:417
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:475
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:528
 msgid "BASE_MOBILITY"
 msgstr ""
 
@@ -724,16 +720,16 @@ msgstr ""
 msgid "BATHYPELAGIC"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1192
+#: ../src/microbe_stage/MicrobeHUD.cs:1188
 #: ../src/microbe_stage/MicrobeHUD.tscn:575
 msgid "BECOME_MACROSCOPIC"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1158
+#: ../src/microbe_stage/MicrobeHUD.cs:1154
 msgid "BECOME_MACROSCOPIC_MISSING_CONDITIONS"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1131
+#: ../src/microbe_stage/MicrobeHUD.cs:1127
 #: ../src/microbe_stage/MicrobeHUD.tscn:568
 msgid "BECOME_MULTICELLULAR"
 msgstr ""
@@ -965,15 +961,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/membranes.json:77
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:461
-msgid "CALCIUM_CARBONATE"
-msgstr ""
-
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:462
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr ""
-
 #: ../simulation_parameters/common/input_options.json:142
 msgid "CAMERA"
 msgstr ""
@@ -1011,13 +998,6 @@ msgstr ""
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.tscn:862
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:1211
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
-msgstr ""
-
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:384
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:442
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:500
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:553
-msgid "CANNOT_ENGULF"
 msgstr ""
 
 #: ../simulation_parameters/common/achievements.json:52
@@ -1096,23 +1076,6 @@ msgstr ""
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.tscn:597
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.tscn:677
 msgid "CELLS"
-msgstr ""
-
-#: ../simulation_parameters/microbe_stage/enzymes.json:8
-msgid "CELLULASE"
-msgstr ""
-
-#: ../simulation_parameters/microbe_stage/enzymes.json:9
-msgid "CELLULASE_DESCRIPTION"
-msgstr ""
-
-#: ../simulation_parameters/microbe_stage/membranes.json:39
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:345
-msgid "CELLULOSE"
-msgstr ""
-
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:346
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:1457
@@ -1347,23 +1310,6 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/bio_processes.json:215
 #: ../simulation_parameters/microbe_stage/bio_processes.json:233
 msgid "CHEMO_SYNTHESIS"
-msgstr ""
-
-#: ../simulation_parameters/microbe_stage/membranes.json:58
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:403
-msgid "CHITIN"
-msgstr ""
-
-#: ../simulation_parameters/microbe_stage/enzymes.json:13
-msgid "CHITINASE"
-msgstr ""
-
-#: ../simulation_parameters/microbe_stage/enzymes.json:14
-msgid "CHITINASE_DESCRIPTION"
-msgstr ""
-
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:404
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:1476
@@ -1853,7 +1799,7 @@ msgstr ""
 msgid "COMPOUND_LEVEL_VERY_LOW"
 msgstr ""
 
-#: ../src/auto-evo/selection_pressure/ReproductionCompoundPressure.cs:257
+#: ../src/auto-evo/selection_pressure/ReproductionCompoundPressure.cs:223
 msgid "COMPOUND_REPRODUCTION_SOURCE"
 msgstr ""
 
@@ -2881,7 +2827,7 @@ msgstr ""
 msgid "DOT_DOT_DOT"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/membranes.json:21
+#: ../simulation_parameters/microbe_stage/membranes.json:20
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:299
 msgid "DOUBLE"
 msgstr ""
@@ -3118,27 +3064,27 @@ msgstr ""
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:90
+#: ../src/microbe_stage/PilusAttachment.cs:112
 msgid "ENCRUSTATION_NEEDS_ADHESION"
 msgstr ""
 
-#: ../src/microbe_stage/PlayerMicrobeInput.cs:276
+#: ../src/microbe_stage/PlayerMicrobeInput.cs:289
 msgid "ENCRUSTATION_NEEDS_PILI"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:96
+#: ../src/microbe_stage/PilusAttachment.cs:118
 msgid "ENCRUSTATION_NO_GROUND"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:133
+#: ../src/microbe_stage/PilusAttachment.cs:297
 msgid "ENCRUSTATION_ON_BED"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:133
+#: ../src/microbe_stage/PilusAttachment.cs:297
 msgid "ENCRUSTATION_ON_OBJECT"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:80
+#: ../src/microbe_stage/PilusAttachment.cs:102
 msgid "ENCRUSTATION_RELEASED"
 msgstr ""
 
@@ -3251,7 +3197,7 @@ msgstr ""
 msgid "ENGULF_CELL_OR_CHUNK"
 msgstr ""
 
-#: ../src/microbe_stage/components/MicrobeControl.cs:351
+#: ../src/microbe_stage/components/MicrobeControl.cs:350
 msgid "ENGULF_NO_ATP_DAMAGE_MESSAGE"
 msgstr ""
 
@@ -3927,12 +3873,12 @@ msgstr ""
 msgid "FOSSILISATION_FAILED_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1052
+#: ../src/microbe_stage/MicrobeHUD.cs:1048
 #: ../src/thriveopedia/fossilisation/FossilisationButton.tscn:16
 msgid "FOSSILISATION_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1051
+#: ../src/microbe_stage/MicrobeHUD.cs:1047
 msgid "FOSSILISATION_HINT_ALREADY_FOSSILISED"
 msgstr ""
 
@@ -4006,7 +3952,7 @@ msgstr ""
 msgid "GAMEPLAY_BASICS_TITLE"
 msgstr ""
 
-#: ../src/microbe_stage/Spawners.cs:1289
+#: ../src/microbe_stage/Spawners.cs:1285
 msgid "GAMETE_CELL_ENTITY_NAME"
 msgstr ""
 
@@ -4301,7 +4247,7 @@ msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:1392
 #: ../src/gui_common/menus/OptionsMenu.tscn:1399
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:806
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:585
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
 
@@ -4324,10 +4270,6 @@ msgstr ""
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:170
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:277
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:323
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:369
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:427
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:485
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:538
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.tscn:135
 #: ../src/microbe_stage/gui/ProcessFactorList.cs:265
 msgid "HEALTH"
@@ -4496,15 +4438,15 @@ msgstr ""
 msgid "IMAGE_FILE_TYPES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/tooltips/SelectionMenuToolTip.cs:558
+#: ../src/microbe_stage/editor/tooltips/SelectionMenuToolTip.cs:554
 msgid "INCOMPATIBLE_MEMBRANE_LIST"
 msgstr ""
 
-#: ../src/microbe_stage/editor/tooltips/SelectionMenuToolTip.cs:456
+#: ../src/microbe_stage/editor/tooltips/SelectionMenuToolTip.cs:452
 msgid "INCOMPATIBLE_ORGANELLE_LIST"
 msgstr ""
 
-#: ../src/microbe_stage/editor/tooltips/SelectionMenuToolTip.cs:472
+#: ../src/microbe_stage/editor/tooltips/SelectionMenuToolTip.cs:468
 msgid "INCOMPATIBLE_STAGE_LIST"
 msgstr ""
 
@@ -4521,8 +4463,8 @@ msgid "INDICATOR_SPECIES_MUTATED"
 msgstr ""
 
 #: ../simulation_parameters/common/gallery.json:808
-#: ../simulation_parameters/common/wiki.json:2836
-#: ../simulation_parameters/common/wiki.json:2934
+#: ../simulation_parameters/common/wiki.json:2834
+#: ../simulation_parameters/common/wiki.json:2932
 #: ../ThriveScriptsShared/Stage.cs:31
 msgid "INDUSTRIAL_STAGE"
 msgstr ""
@@ -4550,22 +4492,22 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:978
 #: ../simulation_parameters/common/wiki.json:1061
 #: ../simulation_parameters/common/wiki.json:1144
-#: ../simulation_parameters/common/wiki.json:1232
-#: ../simulation_parameters/common/wiki.json:1315
-#: ../simulation_parameters/common/wiki.json:1398
-#: ../simulation_parameters/common/wiki.json:1481
-#: ../simulation_parameters/common/wiki.json:1564
-#: ../simulation_parameters/common/wiki.json:1647
-#: ../simulation_parameters/common/wiki.json:1730
-#: ../simulation_parameters/common/wiki.json:1813
-#: ../simulation_parameters/common/wiki.json:1896
-#: ../simulation_parameters/common/wiki.json:1979
-#: ../simulation_parameters/common/wiki.json:2062
-#: ../simulation_parameters/common/wiki.json:2145
-#: ../simulation_parameters/common/wiki.json:2228
-#: ../simulation_parameters/common/wiki.json:2311
-#: ../simulation_parameters/common/wiki.json:2394
-#: ../simulation_parameters/common/wiki.json:2477
+#: ../simulation_parameters/common/wiki.json:1230
+#: ../simulation_parameters/common/wiki.json:1313
+#: ../simulation_parameters/common/wiki.json:1396
+#: ../simulation_parameters/common/wiki.json:1479
+#: ../simulation_parameters/common/wiki.json:1562
+#: ../simulation_parameters/common/wiki.json:1645
+#: ../simulation_parameters/common/wiki.json:1728
+#: ../simulation_parameters/common/wiki.json:1811
+#: ../simulation_parameters/common/wiki.json:1894
+#: ../simulation_parameters/common/wiki.json:1977
+#: ../simulation_parameters/common/wiki.json:2060
+#: ../simulation_parameters/common/wiki.json:2143
+#: ../simulation_parameters/common/wiki.json:2226
+#: ../simulation_parameters/common/wiki.json:2309
+#: ../simulation_parameters/common/wiki.json:2392
+#: ../simulation_parameters/common/wiki.json:2475
 msgid "INFO_BOX_BASE_COST_MP"
 msgstr ""
 
@@ -4587,34 +4529,34 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:994
 #: ../simulation_parameters/common/wiki.json:1077
 #: ../simulation_parameters/common/wiki.json:1160
-#: ../simulation_parameters/common/wiki.json:1248
-#: ../simulation_parameters/common/wiki.json:1331
-#: ../simulation_parameters/common/wiki.json:1414
-#: ../simulation_parameters/common/wiki.json:1497
-#: ../simulation_parameters/common/wiki.json:1580
-#: ../simulation_parameters/common/wiki.json:1663
-#: ../simulation_parameters/common/wiki.json:1746
-#: ../simulation_parameters/common/wiki.json:1829
-#: ../simulation_parameters/common/wiki.json:1912
-#: ../simulation_parameters/common/wiki.json:1995
-#: ../simulation_parameters/common/wiki.json:2078
-#: ../simulation_parameters/common/wiki.json:2161
-#: ../simulation_parameters/common/wiki.json:2244
-#: ../simulation_parameters/common/wiki.json:2327
-#: ../simulation_parameters/common/wiki.json:2410
-#: ../simulation_parameters/common/wiki.json:2493
+#: ../simulation_parameters/common/wiki.json:1246
+#: ../simulation_parameters/common/wiki.json:1329
+#: ../simulation_parameters/common/wiki.json:1412
+#: ../simulation_parameters/common/wiki.json:1495
+#: ../simulation_parameters/common/wiki.json:1578
+#: ../simulation_parameters/common/wiki.json:1661
+#: ../simulation_parameters/common/wiki.json:1744
+#: ../simulation_parameters/common/wiki.json:1827
+#: ../simulation_parameters/common/wiki.json:1910
+#: ../simulation_parameters/common/wiki.json:1993
+#: ../simulation_parameters/common/wiki.json:2076
+#: ../simulation_parameters/common/wiki.json:2159
+#: ../simulation_parameters/common/wiki.json:2242
+#: ../simulation_parameters/common/wiki.json:2325
+#: ../simulation_parameters/common/wiki.json:2408
+#: ../simulation_parameters/common/wiki.json:2491
 msgid "INFO_BOX_DENSITY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2576
-#: ../simulation_parameters/common/wiki.json:2631
-#: ../simulation_parameters/common/wiki.json:2686
-#: ../simulation_parameters/common/wiki.json:2737
-#: ../simulation_parameters/common/wiki.json:2788
-#: ../simulation_parameters/common/wiki.json:2839
-#: ../simulation_parameters/common/wiki.json:2890
-#: ../simulation_parameters/common/wiki.json:2941
-#: ../simulation_parameters/common/wiki.json:2992
+#: ../simulation_parameters/common/wiki.json:2574
+#: ../simulation_parameters/common/wiki.json:2629
+#: ../simulation_parameters/common/wiki.json:2684
+#: ../simulation_parameters/common/wiki.json:2735
+#: ../simulation_parameters/common/wiki.json:2786
+#: ../simulation_parameters/common/wiki.json:2837
+#: ../simulation_parameters/common/wiki.json:2888
+#: ../simulation_parameters/common/wiki.json:2939
+#: ../simulation_parameters/common/wiki.json:2990
 #: ../src/thriveopedia/pages/wiki/stages/StageInfoBox.tscn:109
 msgid "INFO_BOX_EDITORS"
 msgstr ""
@@ -4633,35 +4575,35 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:990
 #: ../simulation_parameters/common/wiki.json:1073
 #: ../simulation_parameters/common/wiki.json:1156
-#: ../simulation_parameters/common/wiki.json:1244
-#: ../simulation_parameters/common/wiki.json:1327
-#: ../simulation_parameters/common/wiki.json:1410
-#: ../simulation_parameters/common/wiki.json:1493
-#: ../simulation_parameters/common/wiki.json:1576
-#: ../simulation_parameters/common/wiki.json:1659
-#: ../simulation_parameters/common/wiki.json:1742
-#: ../simulation_parameters/common/wiki.json:1825
-#: ../simulation_parameters/common/wiki.json:1908
-#: ../simulation_parameters/common/wiki.json:1991
-#: ../simulation_parameters/common/wiki.json:2074
-#: ../simulation_parameters/common/wiki.json:2157
-#: ../simulation_parameters/common/wiki.json:2240
-#: ../simulation_parameters/common/wiki.json:2323
-#: ../simulation_parameters/common/wiki.json:2406
-#: ../simulation_parameters/common/wiki.json:2489
+#: ../simulation_parameters/common/wiki.json:1242
+#: ../simulation_parameters/common/wiki.json:1325
+#: ../simulation_parameters/common/wiki.json:1408
+#: ../simulation_parameters/common/wiki.json:1491
+#: ../simulation_parameters/common/wiki.json:1574
+#: ../simulation_parameters/common/wiki.json:1657
+#: ../simulation_parameters/common/wiki.json:1740
+#: ../simulation_parameters/common/wiki.json:1823
+#: ../simulation_parameters/common/wiki.json:1906
+#: ../simulation_parameters/common/wiki.json:1989
+#: ../simulation_parameters/common/wiki.json:2072
+#: ../simulation_parameters/common/wiki.json:2155
+#: ../simulation_parameters/common/wiki.json:2238
+#: ../simulation_parameters/common/wiki.json:2321
+#: ../simulation_parameters/common/wiki.json:2404
+#: ../simulation_parameters/common/wiki.json:2487
 #: ../src/thriveopedia/pages/wiki/organelles/OrganelleInfoBox.tscn:134
 msgid "INFO_BOX_ENZYMES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2564
-#: ../simulation_parameters/common/wiki.json:2619
-#: ../simulation_parameters/common/wiki.json:2674
-#: ../simulation_parameters/common/wiki.json:2725
-#: ../simulation_parameters/common/wiki.json:2776
-#: ../simulation_parameters/common/wiki.json:2827
-#: ../simulation_parameters/common/wiki.json:2878
-#: ../simulation_parameters/common/wiki.json:2929
-#: ../simulation_parameters/common/wiki.json:2980
+#: ../simulation_parameters/common/wiki.json:2562
+#: ../simulation_parameters/common/wiki.json:2617
+#: ../simulation_parameters/common/wiki.json:2672
+#: ../simulation_parameters/common/wiki.json:2723
+#: ../simulation_parameters/common/wiki.json:2774
+#: ../simulation_parameters/common/wiki.json:2825
+#: ../simulation_parameters/common/wiki.json:2876
+#: ../simulation_parameters/common/wiki.json:2927
+#: ../simulation_parameters/common/wiki.json:2978
 #: ../src/thriveopedia/pages/wiki/stages/StageInfoBox.tscn:52
 msgid "INFO_BOX_GAMEPLAY_TYPE"
 msgstr ""
@@ -4676,15 +4618,15 @@ msgstr ""
 msgid "INFO_BOX_MASS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2572
-#: ../simulation_parameters/common/wiki.json:2627
-#: ../simulation_parameters/common/wiki.json:2682
-#: ../simulation_parameters/common/wiki.json:2733
-#: ../simulation_parameters/common/wiki.json:2784
-#: ../simulation_parameters/common/wiki.json:2835
-#: ../simulation_parameters/common/wiki.json:2886
-#: ../simulation_parameters/common/wiki.json:2937
-#: ../simulation_parameters/common/wiki.json:2988
+#: ../simulation_parameters/common/wiki.json:2570
+#: ../simulation_parameters/common/wiki.json:2625
+#: ../simulation_parameters/common/wiki.json:2680
+#: ../simulation_parameters/common/wiki.json:2731
+#: ../simulation_parameters/common/wiki.json:2782
+#: ../simulation_parameters/common/wiki.json:2833
+#: ../simulation_parameters/common/wiki.json:2884
+#: ../simulation_parameters/common/wiki.json:2935
+#: ../simulation_parameters/common/wiki.json:2986
 #: ../src/thriveopedia/pages/wiki/stages/StageInfoBox.tscn:90
 msgid "INFO_BOX_NEXT_STAGE"
 msgstr ""
@@ -4703,35 +4645,35 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:1002
 #: ../simulation_parameters/common/wiki.json:1085
 #: ../simulation_parameters/common/wiki.json:1168
-#: ../simulation_parameters/common/wiki.json:1256
-#: ../simulation_parameters/common/wiki.json:1339
-#: ../simulation_parameters/common/wiki.json:1422
-#: ../simulation_parameters/common/wiki.json:1505
-#: ../simulation_parameters/common/wiki.json:1588
-#: ../simulation_parameters/common/wiki.json:1671
-#: ../simulation_parameters/common/wiki.json:1754
-#: ../simulation_parameters/common/wiki.json:1837
-#: ../simulation_parameters/common/wiki.json:1920
-#: ../simulation_parameters/common/wiki.json:2003
-#: ../simulation_parameters/common/wiki.json:2086
-#: ../simulation_parameters/common/wiki.json:2169
-#: ../simulation_parameters/common/wiki.json:2252
-#: ../simulation_parameters/common/wiki.json:2335
-#: ../simulation_parameters/common/wiki.json:2418
-#: ../simulation_parameters/common/wiki.json:2501
+#: ../simulation_parameters/common/wiki.json:1254
+#: ../simulation_parameters/common/wiki.json:1337
+#: ../simulation_parameters/common/wiki.json:1420
+#: ../simulation_parameters/common/wiki.json:1503
+#: ../simulation_parameters/common/wiki.json:1586
+#: ../simulation_parameters/common/wiki.json:1669
+#: ../simulation_parameters/common/wiki.json:1752
+#: ../simulation_parameters/common/wiki.json:1835
+#: ../simulation_parameters/common/wiki.json:1918
+#: ../simulation_parameters/common/wiki.json:2001
+#: ../simulation_parameters/common/wiki.json:2084
+#: ../simulation_parameters/common/wiki.json:2167
+#: ../simulation_parameters/common/wiki.json:2250
+#: ../simulation_parameters/common/wiki.json:2333
+#: ../simulation_parameters/common/wiki.json:2416
+#: ../simulation_parameters/common/wiki.json:2499
 #: ../src/thriveopedia/pages/wiki/organelles/OrganelleInfoBox.tscn:191
 msgid "INFO_BOX_OSMOREGULATION_COST"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2568
-#: ../simulation_parameters/common/wiki.json:2623
-#: ../simulation_parameters/common/wiki.json:2678
-#: ../simulation_parameters/common/wiki.json:2729
-#: ../simulation_parameters/common/wiki.json:2780
-#: ../simulation_parameters/common/wiki.json:2831
-#: ../simulation_parameters/common/wiki.json:2882
-#: ../simulation_parameters/common/wiki.json:2933
-#: ../simulation_parameters/common/wiki.json:2984
+#: ../simulation_parameters/common/wiki.json:2566
+#: ../simulation_parameters/common/wiki.json:2621
+#: ../simulation_parameters/common/wiki.json:2676
+#: ../simulation_parameters/common/wiki.json:2727
+#: ../simulation_parameters/common/wiki.json:2778
+#: ../simulation_parameters/common/wiki.json:2829
+#: ../simulation_parameters/common/wiki.json:2880
+#: ../simulation_parameters/common/wiki.json:2931
+#: ../simulation_parameters/common/wiki.json:2982
 #: ../src/thriveopedia/pages/wiki/stages/StageInfoBox.tscn:71
 msgid "INFO_BOX_PREVIOUS_STAGE"
 msgstr ""
@@ -4750,22 +4692,22 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:986
 #: ../simulation_parameters/common/wiki.json:1069
 #: ../simulation_parameters/common/wiki.json:1152
-#: ../simulation_parameters/common/wiki.json:1240
-#: ../simulation_parameters/common/wiki.json:1323
-#: ../simulation_parameters/common/wiki.json:1406
-#: ../simulation_parameters/common/wiki.json:1489
-#: ../simulation_parameters/common/wiki.json:1572
-#: ../simulation_parameters/common/wiki.json:1655
-#: ../simulation_parameters/common/wiki.json:1738
-#: ../simulation_parameters/common/wiki.json:1821
-#: ../simulation_parameters/common/wiki.json:1904
-#: ../simulation_parameters/common/wiki.json:1987
-#: ../simulation_parameters/common/wiki.json:2070
-#: ../simulation_parameters/common/wiki.json:2153
-#: ../simulation_parameters/common/wiki.json:2236
-#: ../simulation_parameters/common/wiki.json:2319
-#: ../simulation_parameters/common/wiki.json:2402
-#: ../simulation_parameters/common/wiki.json:2485
+#: ../simulation_parameters/common/wiki.json:1238
+#: ../simulation_parameters/common/wiki.json:1321
+#: ../simulation_parameters/common/wiki.json:1404
+#: ../simulation_parameters/common/wiki.json:1487
+#: ../simulation_parameters/common/wiki.json:1570
+#: ../simulation_parameters/common/wiki.json:1653
+#: ../simulation_parameters/common/wiki.json:1736
+#: ../simulation_parameters/common/wiki.json:1819
+#: ../simulation_parameters/common/wiki.json:1902
+#: ../simulation_parameters/common/wiki.json:1985
+#: ../simulation_parameters/common/wiki.json:2068
+#: ../simulation_parameters/common/wiki.json:2151
+#: ../simulation_parameters/common/wiki.json:2234
+#: ../simulation_parameters/common/wiki.json:2317
+#: ../simulation_parameters/common/wiki.json:2400
+#: ../simulation_parameters/common/wiki.json:2483
 #: ../src/thriveopedia/pages/wiki/organelles/OrganelleInfoBox.tscn:115
 msgid "INFO_BOX_PROCESSES"
 msgstr ""
@@ -4784,22 +4726,22 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:982
 #: ../simulation_parameters/common/wiki.json:1065
 #: ../simulation_parameters/common/wiki.json:1148
-#: ../simulation_parameters/common/wiki.json:1236
-#: ../simulation_parameters/common/wiki.json:1319
-#: ../simulation_parameters/common/wiki.json:1402
-#: ../simulation_parameters/common/wiki.json:1485
-#: ../simulation_parameters/common/wiki.json:1568
-#: ../simulation_parameters/common/wiki.json:1651
-#: ../simulation_parameters/common/wiki.json:1734
-#: ../simulation_parameters/common/wiki.json:1817
-#: ../simulation_parameters/common/wiki.json:1900
-#: ../simulation_parameters/common/wiki.json:1983
-#: ../simulation_parameters/common/wiki.json:2066
-#: ../simulation_parameters/common/wiki.json:2149
-#: ../simulation_parameters/common/wiki.json:2232
-#: ../simulation_parameters/common/wiki.json:2315
-#: ../simulation_parameters/common/wiki.json:2398
-#: ../simulation_parameters/common/wiki.json:2481
+#: ../simulation_parameters/common/wiki.json:1234
+#: ../simulation_parameters/common/wiki.json:1317
+#: ../simulation_parameters/common/wiki.json:1400
+#: ../simulation_parameters/common/wiki.json:1483
+#: ../simulation_parameters/common/wiki.json:1566
+#: ../simulation_parameters/common/wiki.json:1649
+#: ../simulation_parameters/common/wiki.json:1732
+#: ../simulation_parameters/common/wiki.json:1815
+#: ../simulation_parameters/common/wiki.json:1898
+#: ../simulation_parameters/common/wiki.json:1981
+#: ../simulation_parameters/common/wiki.json:2064
+#: ../simulation_parameters/common/wiki.json:2147
+#: ../simulation_parameters/common/wiki.json:2230
+#: ../simulation_parameters/common/wiki.json:2313
+#: ../simulation_parameters/common/wiki.json:2396
+#: ../simulation_parameters/common/wiki.json:2479
 #: ../src/thriveopedia/pages/wiki/organelles/OrganelleInfoBox.tscn:94
 msgid "INFO_BOX_REQUIRES_NUCLEUS"
 msgstr ""
@@ -4822,22 +4764,22 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:998
 #: ../simulation_parameters/common/wiki.json:1081
 #: ../simulation_parameters/common/wiki.json:1164
-#: ../simulation_parameters/common/wiki.json:1252
-#: ../simulation_parameters/common/wiki.json:1335
-#: ../simulation_parameters/common/wiki.json:1418
-#: ../simulation_parameters/common/wiki.json:1501
-#: ../simulation_parameters/common/wiki.json:1584
-#: ../simulation_parameters/common/wiki.json:1667
-#: ../simulation_parameters/common/wiki.json:1750
-#: ../simulation_parameters/common/wiki.json:1833
-#: ../simulation_parameters/common/wiki.json:1916
-#: ../simulation_parameters/common/wiki.json:1999
-#: ../simulation_parameters/common/wiki.json:2082
-#: ../simulation_parameters/common/wiki.json:2165
-#: ../simulation_parameters/common/wiki.json:2248
-#: ../simulation_parameters/common/wiki.json:2331
-#: ../simulation_parameters/common/wiki.json:2414
-#: ../simulation_parameters/common/wiki.json:2497
+#: ../simulation_parameters/common/wiki.json:1250
+#: ../simulation_parameters/common/wiki.json:1333
+#: ../simulation_parameters/common/wiki.json:1416
+#: ../simulation_parameters/common/wiki.json:1499
+#: ../simulation_parameters/common/wiki.json:1582
+#: ../simulation_parameters/common/wiki.json:1665
+#: ../simulation_parameters/common/wiki.json:1748
+#: ../simulation_parameters/common/wiki.json:1831
+#: ../simulation_parameters/common/wiki.json:1914
+#: ../simulation_parameters/common/wiki.json:1997
+#: ../simulation_parameters/common/wiki.json:2080
+#: ../simulation_parameters/common/wiki.json:2163
+#: ../simulation_parameters/common/wiki.json:2246
+#: ../simulation_parameters/common/wiki.json:2329
+#: ../simulation_parameters/common/wiki.json:2412
+#: ../simulation_parameters/common/wiki.json:2495
 msgid "INFO_BOX_SIZE_HEXES"
 msgstr ""
 
@@ -4863,22 +4805,22 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:1006
 #: ../simulation_parameters/common/wiki.json:1089
 #: ../simulation_parameters/common/wiki.json:1172
-#: ../simulation_parameters/common/wiki.json:1260
-#: ../simulation_parameters/common/wiki.json:1343
-#: ../simulation_parameters/common/wiki.json:1426
-#: ../simulation_parameters/common/wiki.json:1509
-#: ../simulation_parameters/common/wiki.json:1592
-#: ../simulation_parameters/common/wiki.json:1675
-#: ../simulation_parameters/common/wiki.json:1758
-#: ../simulation_parameters/common/wiki.json:1841
-#: ../simulation_parameters/common/wiki.json:1924
-#: ../simulation_parameters/common/wiki.json:2007
-#: ../simulation_parameters/common/wiki.json:2090
-#: ../simulation_parameters/common/wiki.json:2173
-#: ../simulation_parameters/common/wiki.json:2256
-#: ../simulation_parameters/common/wiki.json:2339
-#: ../simulation_parameters/common/wiki.json:2422
-#: ../simulation_parameters/common/wiki.json:2505
+#: ../simulation_parameters/common/wiki.json:1258
+#: ../simulation_parameters/common/wiki.json:1341
+#: ../simulation_parameters/common/wiki.json:1424
+#: ../simulation_parameters/common/wiki.json:1507
+#: ../simulation_parameters/common/wiki.json:1590
+#: ../simulation_parameters/common/wiki.json:1673
+#: ../simulation_parameters/common/wiki.json:1756
+#: ../simulation_parameters/common/wiki.json:1839
+#: ../simulation_parameters/common/wiki.json:1922
+#: ../simulation_parameters/common/wiki.json:2005
+#: ../simulation_parameters/common/wiki.json:2088
+#: ../simulation_parameters/common/wiki.json:2171
+#: ../simulation_parameters/common/wiki.json:2254
+#: ../simulation_parameters/common/wiki.json:2337
+#: ../simulation_parameters/common/wiki.json:2420
+#: ../simulation_parameters/common/wiki.json:2503
 #: ../src/thriveopedia/pages/wiki/organelles/OrganelleInfoBox.tscn:210
 msgid "INFO_BOX_STORAGE"
 msgstr ""
@@ -4897,22 +4839,22 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:1010
 #: ../simulation_parameters/common/wiki.json:1093
 #: ../simulation_parameters/common/wiki.json:1176
-#: ../simulation_parameters/common/wiki.json:1264
-#: ../simulation_parameters/common/wiki.json:1347
-#: ../simulation_parameters/common/wiki.json:1430
-#: ../simulation_parameters/common/wiki.json:1513
-#: ../simulation_parameters/common/wiki.json:1596
-#: ../simulation_parameters/common/wiki.json:1679
-#: ../simulation_parameters/common/wiki.json:1762
-#: ../simulation_parameters/common/wiki.json:1845
-#: ../simulation_parameters/common/wiki.json:1928
-#: ../simulation_parameters/common/wiki.json:2011
-#: ../simulation_parameters/common/wiki.json:2094
-#: ../simulation_parameters/common/wiki.json:2177
-#: ../simulation_parameters/common/wiki.json:2260
-#: ../simulation_parameters/common/wiki.json:2343
-#: ../simulation_parameters/common/wiki.json:2426
-#: ../simulation_parameters/common/wiki.json:2509
+#: ../simulation_parameters/common/wiki.json:1262
+#: ../simulation_parameters/common/wiki.json:1345
+#: ../simulation_parameters/common/wiki.json:1428
+#: ../simulation_parameters/common/wiki.json:1511
+#: ../simulation_parameters/common/wiki.json:1594
+#: ../simulation_parameters/common/wiki.json:1677
+#: ../simulation_parameters/common/wiki.json:1760
+#: ../simulation_parameters/common/wiki.json:1843
+#: ../simulation_parameters/common/wiki.json:1926
+#: ../simulation_parameters/common/wiki.json:2009
+#: ../simulation_parameters/common/wiki.json:2092
+#: ../simulation_parameters/common/wiki.json:2175
+#: ../simulation_parameters/common/wiki.json:2258
+#: ../simulation_parameters/common/wiki.json:2341
+#: ../simulation_parameters/common/wiki.json:2424
+#: ../simulation_parameters/common/wiki.json:2507
 #: ../src/thriveopedia/pages/wiki/organelles/OrganelleInfoBox.tscn:229
 msgid "INFO_BOX_UNIQUE"
 msgstr ""
@@ -4931,22 +4873,22 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:1014
 #: ../simulation_parameters/common/wiki.json:1097
 #: ../simulation_parameters/common/wiki.json:1180
-#: ../simulation_parameters/common/wiki.json:1268
-#: ../simulation_parameters/common/wiki.json:1351
-#: ../simulation_parameters/common/wiki.json:1434
-#: ../simulation_parameters/common/wiki.json:1517
-#: ../simulation_parameters/common/wiki.json:1600
-#: ../simulation_parameters/common/wiki.json:1683
-#: ../simulation_parameters/common/wiki.json:1766
-#: ../simulation_parameters/common/wiki.json:1849
-#: ../simulation_parameters/common/wiki.json:1932
-#: ../simulation_parameters/common/wiki.json:2015
-#: ../simulation_parameters/common/wiki.json:2098
-#: ../simulation_parameters/common/wiki.json:2181
-#: ../simulation_parameters/common/wiki.json:2264
-#: ../simulation_parameters/common/wiki.json:2347
-#: ../simulation_parameters/common/wiki.json:2430
-#: ../simulation_parameters/common/wiki.json:2513
+#: ../simulation_parameters/common/wiki.json:1266
+#: ../simulation_parameters/common/wiki.json:1349
+#: ../simulation_parameters/common/wiki.json:1432
+#: ../simulation_parameters/common/wiki.json:1515
+#: ../simulation_parameters/common/wiki.json:1598
+#: ../simulation_parameters/common/wiki.json:1681
+#: ../simulation_parameters/common/wiki.json:1764
+#: ../simulation_parameters/common/wiki.json:1847
+#: ../simulation_parameters/common/wiki.json:1930
+#: ../simulation_parameters/common/wiki.json:2013
+#: ../simulation_parameters/common/wiki.json:2096
+#: ../simulation_parameters/common/wiki.json:2179
+#: ../simulation_parameters/common/wiki.json:2262
+#: ../simulation_parameters/common/wiki.json:2345
+#: ../simulation_parameters/common/wiki.json:2428
+#: ../simulation_parameters/common/wiki.json:2511
 #: ../src/thriveopedia/pages/wiki/organelles/OrganelleInfoBox.tscn:250
 msgid "INFO_BOX_UPGRADES"
 msgstr ""
@@ -5143,7 +5085,7 @@ msgid "IRON_LEVELS"
 msgstr ""
 
 #: ../simulation_parameters/common/wiki.json:821
-#: ../simulation_parameters/common/wiki.json:1988
+#: ../simulation_parameters/common/wiki.json:1986
 #: ../simulation_parameters/microbe_stage/bio_processes.json:431
 #: ../simulation_parameters/microbe_stage/bio_processes.json:468
 msgid "IRON_OXIDATION"
@@ -5912,8 +5854,8 @@ msgstr ""
 #: ../simulation_parameters/common/gallery.json:121
 #: ../simulation_parameters/common/gallery.json:548
 #: ../simulation_parameters/common/gallery.json:747
-#: ../simulation_parameters/common/wiki.json:2628
-#: ../simulation_parameters/common/wiki.json:2730
+#: ../simulation_parameters/common/wiki.json:2626
+#: ../simulation_parameters/common/wiki.json:2728
 #: ../ThriveScriptsShared/Stage.cs:19
 msgid "MACROSCOPIC_STAGE"
 msgstr ""
@@ -6253,7 +6195,7 @@ msgid "MICROBE_DENSITY_UNIT"
 msgstr ""
 
 #: ../simulation_parameters/common/gallery.json:660
-#: ../simulation_parameters/common/wiki.json:2577
+#: ../simulation_parameters/common/wiki.json:2575
 msgid "MICROBE_EDITOR"
 msgstr ""
 
@@ -6410,14 +6352,14 @@ msgstr ""
 msgid "MICROBE_SAMPLE_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeSpecies.cs:740
+#: ../src/microbe_stage/MicrobeSpecies.cs:738
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
 
 #: ../simulation_parameters/common/gallery.json:6
 #: ../simulation_parameters/common/gallery.json:206
 #: ../simulation_parameters/common/gallery.json:601
-#: ../simulation_parameters/common/wiki.json:2624
+#: ../simulation_parameters/common/wiki.json:2622
 #: ../ThriveScriptsShared/Stage.cs:13
 msgid "MICROBE_STAGE"
 msgstr ""
@@ -7303,12 +7245,12 @@ msgstr ""
 msgid "MOVE_TO_LAND"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1168
+#: ../src/microbe_stage/MicrobeHUD.cs:1164
 #: ../src/microbe_stage/MicrobeHUD.tscn:574
 msgid "MOVE_TO_MACROSCOPIC_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1159
+#: ../src/microbe_stage/MicrobeHUD.cs:1155
 msgid "MOVE_TO_MACROSCOPIC_TOOLTIP_MISSING_REQUIREMENTS"
 msgstr ""
 
@@ -7413,8 +7355,8 @@ msgstr ""
 #: ../simulation_parameters/common/gallery.json:66
 #: ../simulation_parameters/common/gallery.json:533
 #: ../simulation_parameters/common/gallery.json:695
-#: ../simulation_parameters/common/wiki.json:2573
-#: ../simulation_parameters/common/wiki.json:2679
+#: ../simulation_parameters/common/wiki.json:2571
+#: ../simulation_parameters/common/wiki.json:2677
 #: ../ThriveScriptsShared/Stage.cs:16
 msgid "MULTICELLULAR_STAGE"
 msgstr ""
@@ -7582,7 +7524,7 @@ msgstr ""
 msgid "NITROGENASE_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1656
+#: ../simulation_parameters/common/wiki.json:1654
 #: ../simulation_parameters/microbe_stage/bio_processes.json:251
 #: ../simulation_parameters/microbe_stage/bio_processes.json:269
 msgid "NITROGEN_FIXATION"
@@ -7631,43 +7573,43 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:1098
 #: ../simulation_parameters/common/wiki.json:1153
 #: ../simulation_parameters/common/wiki.json:1181
-#: ../simulation_parameters/common/wiki.json:1245
-#: ../simulation_parameters/common/wiki.json:1269
-#: ../simulation_parameters/common/wiki.json:1328
-#: ../simulation_parameters/common/wiki.json:1352
-#: ../simulation_parameters/common/wiki.json:1411
-#: ../simulation_parameters/common/wiki.json:1435
-#: ../simulation_parameters/common/wiki.json:1490
-#: ../simulation_parameters/common/wiki.json:1494
-#: ../simulation_parameters/common/wiki.json:1518
-#: ../simulation_parameters/common/wiki.json:1577
-#: ../simulation_parameters/common/wiki.json:1601
-#: ../simulation_parameters/common/wiki.json:1660
-#: ../simulation_parameters/common/wiki.json:1684
-#: ../simulation_parameters/common/wiki.json:1739
-#: ../simulation_parameters/common/wiki.json:1743
-#: ../simulation_parameters/common/wiki.json:1767
-#: ../simulation_parameters/common/wiki.json:1826
-#: ../simulation_parameters/common/wiki.json:1850
-#: ../simulation_parameters/common/wiki.json:1905
-#: ../simulation_parameters/common/wiki.json:1909
-#: ../simulation_parameters/common/wiki.json:1933
-#: ../simulation_parameters/common/wiki.json:2016
-#: ../simulation_parameters/common/wiki.json:2071
-#: ../simulation_parameters/common/wiki.json:2075
-#: ../simulation_parameters/common/wiki.json:2099
-#: ../simulation_parameters/common/wiki.json:2158
-#: ../simulation_parameters/common/wiki.json:2182
-#: ../simulation_parameters/common/wiki.json:2241
-#: ../simulation_parameters/common/wiki.json:2265
-#: ../simulation_parameters/common/wiki.json:2324
-#: ../simulation_parameters/common/wiki.json:2348
-#: ../simulation_parameters/common/wiki.json:2407
-#: ../simulation_parameters/common/wiki.json:2431
-#: ../simulation_parameters/common/wiki.json:2486
-#: ../simulation_parameters/common/wiki.json:2490
-#: ../simulation_parameters/common/wiki.json:2514
-#: ../simulation_parameters/common/wiki.json:2569
+#: ../simulation_parameters/common/wiki.json:1243
+#: ../simulation_parameters/common/wiki.json:1267
+#: ../simulation_parameters/common/wiki.json:1326
+#: ../simulation_parameters/common/wiki.json:1350
+#: ../simulation_parameters/common/wiki.json:1409
+#: ../simulation_parameters/common/wiki.json:1433
+#: ../simulation_parameters/common/wiki.json:1488
+#: ../simulation_parameters/common/wiki.json:1492
+#: ../simulation_parameters/common/wiki.json:1516
+#: ../simulation_parameters/common/wiki.json:1575
+#: ../simulation_parameters/common/wiki.json:1599
+#: ../simulation_parameters/common/wiki.json:1658
+#: ../simulation_parameters/common/wiki.json:1682
+#: ../simulation_parameters/common/wiki.json:1737
+#: ../simulation_parameters/common/wiki.json:1741
+#: ../simulation_parameters/common/wiki.json:1765
+#: ../simulation_parameters/common/wiki.json:1824
+#: ../simulation_parameters/common/wiki.json:1848
+#: ../simulation_parameters/common/wiki.json:1903
+#: ../simulation_parameters/common/wiki.json:1907
+#: ../simulation_parameters/common/wiki.json:1931
+#: ../simulation_parameters/common/wiki.json:2014
+#: ../simulation_parameters/common/wiki.json:2069
+#: ../simulation_parameters/common/wiki.json:2073
+#: ../simulation_parameters/common/wiki.json:2097
+#: ../simulation_parameters/common/wiki.json:2156
+#: ../simulation_parameters/common/wiki.json:2180
+#: ../simulation_parameters/common/wiki.json:2239
+#: ../simulation_parameters/common/wiki.json:2263
+#: ../simulation_parameters/common/wiki.json:2322
+#: ../simulation_parameters/common/wiki.json:2346
+#: ../simulation_parameters/common/wiki.json:2405
+#: ../simulation_parameters/common/wiki.json:2429
+#: ../simulation_parameters/common/wiki.json:2484
+#: ../simulation_parameters/common/wiki.json:2488
+#: ../simulation_parameters/common/wiki.json:2512
+#: ../simulation_parameters/common/wiki.json:2567
 #: ../src/gui_common/menus/OptionsMenu.tscn:749
 #: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:520
 #: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:536
@@ -7810,7 +7752,7 @@ msgstr ""
 msgid "NO_MODS_ENABLED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/tooltips/SelectionMenuToolTip.cs:582
+#: ../src/microbe_stage/editor/tooltips/SelectionMenuToolTip.cs:578
 msgid "NO_ORGANELLE_PROCESSES"
 msgstr ""
 
@@ -8034,15 +7976,15 @@ msgstr ""
 msgid "ORGANELLES_BUTTON"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2165
+#: ../simulation_parameters/microbe_stage/organelles.json:2159
 msgid "ORGANELLE_AXON"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2166
+#: ../simulation_parameters/microbe_stage/organelles.json:2160
 msgid "ORGANELLE_AXON_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2167
+#: ../simulation_parameters/microbe_stage/organelles.json:2161
 msgid "ORGANELLE_AXON_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -8063,11 +8005,11 @@ msgstr ""
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2236
+#: ../simulation_parameters/microbe_stage/organelles.json:2230
 msgid "ORGANELLE_MYOFIBRIL"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2237
+#: ../simulation_parameters/microbe_stage/organelles.json:2231
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr ""
 
@@ -8224,17 +8166,17 @@ msgstr ""
 msgid "OXYGEN_INHIBITOR_SYNTHESIS"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:893
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:902
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:672
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:681
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:429
 msgid "OXYGEN_RESISTANCE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:895
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:674
 msgid "OXYGEN_RESISTANCE_NEEDS_ORGANELLES"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:894
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:673
 msgid "OXYGEN_TOLERANCE_TOOLTIP"
 msgstr ""
 
@@ -8247,7 +8189,7 @@ msgstr ""
 msgid "OXYTOXY_NT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2403
+#: ../simulation_parameters/common/wiki.json:2401
 #: ../simulation_parameters/microbe_stage/bio_processes.json:139
 #: ../simulation_parameters/microbe_stage/bio_processes.json:149
 msgid "OXYTOXY_SYNTHESIS"
@@ -8339,7 +8281,7 @@ msgstr ""
 msgid "PATCH_MAP"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:844
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:623
 msgid "PATCH_MAP_NAVIGATION_TOOLTIP"
 msgstr ""
 
@@ -8388,7 +8330,7 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/organelles.json:1728
 #: ../simulation_parameters/microbe_stage/organelles.json:1907
 #: ../simulation_parameters/microbe_stage/organelles.json:1986
-#: ../simulation_parameters/microbe_stage/organelles.json:2292
+#: ../simulation_parameters/microbe_stage/organelles.json:2280
 msgid "PATHWAY_ENERGY_EFFICIENCY"
 msgstr ""
 
@@ -8402,7 +8344,7 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/organelles.json:1729
 #: ../simulation_parameters/microbe_stage/organelles.json:1908
 #: ../simulation_parameters/microbe_stage/organelles.json:1987
-#: ../simulation_parameters/microbe_stage/organelles.json:2293
+#: ../simulation_parameters/microbe_stage/organelles.json:2281
 msgid "PATHWAY_ENERGY_EFFICIENCY_HELP"
 msgstr ""
 
@@ -8425,9 +8367,9 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/organelles.json:1716
 #: ../simulation_parameters/microbe_stage/organelles.json:1895
 #: ../simulation_parameters/microbe_stage/organelles.json:1974
-#: ../simulation_parameters/microbe_stage/organelles.json:2280
-#: ../simulation_parameters/microbe_stage/organelles.json:2355
-#: ../simulation_parameters/microbe_stage/organelles.json:2417
+#: ../simulation_parameters/microbe_stage/organelles.json:2268
+#: ../simulation_parameters/microbe_stage/organelles.json:2343
+#: ../simulation_parameters/microbe_stage/organelles.json:2405
 msgid "PATHWAY_EXPRESSION"
 msgstr ""
 
@@ -8450,9 +8392,9 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/organelles.json:1717
 #: ../simulation_parameters/microbe_stage/organelles.json:1896
 #: ../simulation_parameters/microbe_stage/organelles.json:1975
-#: ../simulation_parameters/microbe_stage/organelles.json:2281
-#: ../simulation_parameters/microbe_stage/organelles.json:2356
-#: ../simulation_parameters/microbe_stage/organelles.json:2418
+#: ../simulation_parameters/microbe_stage/organelles.json:2269
+#: ../simulation_parameters/microbe_stage/organelles.json:2344
+#: ../simulation_parameters/microbe_stage/organelles.json:2406
 msgid "PATHWAY_EXPRESSION_HELP"
 msgstr ""
 
@@ -8602,12 +8544,12 @@ msgid "PHOSPHATES_LEVELS"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:538
-#: ../simulation_parameters/microbe_stage/organelles.json:2438
+#: ../simulation_parameters/microbe_stage/organelles.json:2426
 msgid "PHOTOFERROTROPHY"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2439
-#: ../simulation_parameters/microbe_stage/organelles.json:2440
+#: ../simulation_parameters/microbe_stage/organelles.json:2427
+#: ../simulation_parameters/microbe_stage/organelles.json:2428
 msgid "PHOTOFERROTROPHY_DESCRIPTION"
 msgstr ""
 
@@ -8629,10 +8571,6 @@ msgstr ""
 
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:282
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:328
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:374
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:432
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:490
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:543
 msgid "PHYSICAL_RESISTANCE"
 msgstr ""
 
@@ -8762,7 +8700,7 @@ msgid "PLANET_STATISTICS"
 msgstr ""
 
 #: ../src/microbe_stage/gui/SpeciesSampleReport.cs:138
-#: ../src/microbe_stage/MicrobeHUD.cs:1001
+#: ../src/microbe_stage/MicrobeHUD.cs:997
 msgid "PLAYER"
 msgstr ""
 
@@ -8884,7 +8822,7 @@ msgstr ""
 msgid "POSITION_NUMBER"
 msgstr ""
 
-#: ../src/auto-evo/selection_pressure/PredationEffectivenessPressure.cs:146
+#: ../src/auto-evo/selection_pressure/PredationEffectivenessPressure.cs:142
 #: ../src/microbe_stage/editor/CladePredictionChart.cs:202
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:254
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:256
@@ -8919,8 +8857,8 @@ msgstr ""
 msgid "PRESET_VERY_LOW"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:875
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:883
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:654
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:662
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:270
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:197
 msgid "PRESSURE"
@@ -8934,7 +8872,7 @@ msgstr ""
 msgid "PRESSURE_TOLERANCE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:876
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:655
 msgid "PRESSURE_TOLERANCE_TOOLTIP"
 msgstr ""
 
@@ -9032,7 +8970,7 @@ msgstr ""
 msgid "PROCESS_INPUT_REFERENCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/OrganelleCard.cs:375
+#: ../src/microbe_stage/editor/OrganelleCard.cs:377
 #: ../src/thriveopedia/pages/ThriveopediaSpeciesInfoPage.cs:124
 msgid "PROCESS_INSPECT"
 msgstr ""
@@ -9199,7 +9137,7 @@ msgstr ""
 msgid "RADIOACTIVE_CHUNK_BANANA"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1241
+#: ../simulation_parameters/common/wiki.json:1239
 #: ../simulation_parameters/microbe_stage/bio_processes.json:486
 msgid "RADIOSYNTHESIS"
 msgstr ""
@@ -9417,11 +9355,6 @@ msgstr ""
 msgid "RESET_TO_DEFAULTS"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:390
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:448
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.tscn:843
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr ""
@@ -9432,10 +9365,6 @@ msgstr ""
 
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:272
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:318
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:364
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:422
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:480
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:533
 msgid "RESOURCE_ABSORBTION_SPEED"
 msgstr ""
 
@@ -9517,12 +9446,12 @@ msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:505
-#: ../simulation_parameters/microbe_stage/organelles.json:2310
+#: ../simulation_parameters/microbe_stage/organelles.json:2298
 msgid "RHODOPSIN"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2311
-#: ../simulation_parameters/microbe_stage/organelles.json:2312
+#: ../simulation_parameters/microbe_stage/organelles.json:2299
+#: ../simulation_parameters/microbe_stage/organelles.json:2300
 msgid "RHODOPSIN_DESCRIPTION"
 msgstr ""
 
@@ -9613,13 +9542,13 @@ msgid "RUN_X_WORLDS_TOOLTIP"
 msgstr ""
 
 #: ../simulation_parameters/common/wiki.json:825
-#: ../simulation_parameters/common/wiki.json:1992
-#: ../simulation_parameters/microbe_stage/enzymes.json:18
+#: ../simulation_parameters/common/wiki.json:1990
+#: ../simulation_parameters/microbe_stage/enzymes.json:8
 #: ../simulation_parameters/microbe_stage/organelles.json:118
 msgid "RUSTICYANIN"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/enzymes.json:19
+#: ../simulation_parameters/microbe_stage/enzymes.json:9
 #: ../simulation_parameters/microbe_stage/organelles.json:119
 msgid "RUSTICYANIN_DESCRIPTION"
 msgstr ""
@@ -9896,7 +9825,7 @@ msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:1806
 #: ../src/gui_common/menus/OptionsMenu.tscn:1815
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:800
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:579
 msgid "SETTING_ONLY_APPLIES_TO_NEW_GAMES"
 msgstr ""
 
@@ -10024,7 +9953,7 @@ msgstr ""
 msgid "SHOW_UNSAVED_PROGRESS_WARNING"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:817
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:596
 msgid "SHOW_UNSAVED_PROGRESS_WARNING_TOOLTIP"
 msgstr ""
 
@@ -10082,15 +10011,6 @@ msgstr ""
 
 #: ../src/microbe_stage/MicrobeHUD.cs:428
 msgid "SIGNAL_TO_EMIT"
-msgstr ""
-
-#: ../simulation_parameters/microbe_stage/membranes.json:95
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:514
-msgid "SILICA"
-msgstr ""
-
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:515
-msgid "SILICA_MEMBRANE_DESCRIPTION"
 msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:1838
@@ -10181,8 +10101,8 @@ msgid "SNOWFLAKE"
 msgstr ""
 
 #: ../simulation_parameters/common/gallery.json:791
-#: ../simulation_parameters/common/wiki.json:2785
-#: ../simulation_parameters/common/wiki.json:2883
+#: ../simulation_parameters/common/wiki.json:2783
+#: ../simulation_parameters/common/wiki.json:2881
 #: ../ThriveScriptsShared/Stage.cs:28
 msgid "SOCIETY_STAGE"
 msgstr ""
@@ -10208,8 +10128,8 @@ msgid "SPACE"
 msgstr ""
 
 #: ../simulation_parameters/common/gallery.json:819
-#: ../simulation_parameters/common/wiki.json:2887
-#: ../simulation_parameters/common/wiki.json:2985
+#: ../simulation_parameters/common/wiki.json:2885
+#: ../simulation_parameters/common/wiki.json:2983
 #: ../ThriveScriptsShared/Stage.cs:34
 msgid "SPACE_STAGE"
 msgstr ""
@@ -10497,7 +10417,7 @@ msgstr ""
 msgid "STEAM_TOOLTIP"
 msgstr ""
 
-#: ../src/multicellular_stage/CellType.cs:46
+#: ../src/multicellular_stage/CellType.cs:43
 msgid "STEM_CELL_NAME"
 msgstr ""
 
@@ -10639,17 +10559,17 @@ msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:518
-#: ../simulation_parameters/microbe_stage/organelles.json:2372
+#: ../simulation_parameters/microbe_stage/organelles.json:2360
 msgid "SULFIDE_PHOTOTROPHY"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2373
-#: ../simulation_parameters/microbe_stage/organelles.json:2374
+#: ../simulation_parameters/microbe_stage/organelles.json:2361
+#: ../simulation_parameters/microbe_stage/organelles.json:2362
 msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:291
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:834
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:613
 #: ../src/microbe_stage/editor/LightConfigurationPanel.tscn:98
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:539
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:223
@@ -10810,9 +10730,9 @@ msgid "TECHNOLOGY_UNLOCKED_NOTICE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:314
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:829
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:858
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:866
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:608
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:637
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:645
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:465
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:532
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:116
@@ -10828,7 +10748,7 @@ msgstr ""
 msgid "TEMPERATURE_TOLERANCE_RANGE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:859
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:638
 msgid "TEMPERATURE_TOLERANCE_TOOLTIP"
 msgstr ""
 
@@ -10881,7 +10801,7 @@ msgstr ""
 msgid "THERMOSYNTHASE_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2154
+#: ../simulation_parameters/common/wiki.json:2152
 #: ../simulation_parameters/microbe_stage/bio_processes.json:450
 #: ../simulation_parameters/microbe_stage/bio_processes.json:459
 msgid "THERMOSYNTHESIS"
@@ -11206,15 +11126,15 @@ msgstr ""
 msgid "TOLERANCES_TOO_LOW_UV_PROTECTION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeSpecies.cs:745
+#: ../src/microbe_stage/MicrobeSpecies.cs:743
 #: ../src/multicellular_stage/MulticellularSpecies.cs:1311
 msgid "TOLERANCE_DETAIL_TEXT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:867
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:884
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:903
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:920
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:646
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:663
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:682
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:699
 msgid "TOLERANCE_FROM_ORGANELLES_TOOLTIP"
 msgstr ""
 
@@ -11316,10 +11236,6 @@ msgstr ""
 
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:287
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:333
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:379
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:437
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:495
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:548
 msgid "TOXIN_RESISTANCE"
 msgstr ""
 
@@ -11586,7 +11502,7 @@ msgstr ""
 msgid "UNBIND_ALL_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/PlayerMicrobeInput.cs:322
+#: ../src/microbe_stage/PlayerMicrobeInput.cs:335
 msgid "UNBIND_HELP_TEXT"
 msgstr ""
 
@@ -11883,13 +11799,13 @@ msgstr ""
 msgid "USE_VIRTUAL_WINDOW_SIZE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:911
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:919
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:690
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:698
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:572
 msgid "UV_PROTECTION"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:912
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:691
 msgid "UV_TOLERANCE_TOOLTIP"
 msgstr ""
 
@@ -12104,31 +12020,31 @@ msgstr ""
 msgid "WIKI"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2565
-#: ../simulation_parameters/common/wiki.json:2620
+#: ../simulation_parameters/common/wiki.json:2563
+#: ../simulation_parameters/common/wiki.json:2618
 msgid "WIKI_2D"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2675
-#: ../simulation_parameters/common/wiki.json:2726
-#: ../simulation_parameters/common/wiki.json:2777
+#: ../simulation_parameters/common/wiki.json:2673
+#: ../simulation_parameters/common/wiki.json:2724
+#: ../simulation_parameters/common/wiki.json:2775
 msgid "WIKI_3D"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2981
+#: ../simulation_parameters/common/wiki.json:2979
 msgid "WIKI_3D_COMMA_SANDBOX"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2828
-#: ../simulation_parameters/common/wiki.json:2879
+#: ../simulation_parameters/common/wiki.json:2826
+#: ../simulation_parameters/common/wiki.json:2877
 msgid "WIKI_3D_COMMA_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2930
+#: ../simulation_parameters/common/wiki.json:2928
 msgid "WIKI_3D_COMMA_STRATEGY_COMMA_SPACE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2506
+#: ../simulation_parameters/common/wiki.json:2504
 msgid "WIKI_8_BRACKET_16"
 msgstr ""
 
@@ -12164,79 +12080,79 @@ msgstr ""
 msgid "WIKI_ACTOMYOSIN_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2938
+#: ../simulation_parameters/common/wiki.json:2936
 msgid "WIKI_ASCENSION"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2975
+#: ../simulation_parameters/common/wiki.json:2973
 msgid "WIKI_ASCENSION_CURRENT_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2967
+#: ../simulation_parameters/common/wiki.json:2965
 msgid "WIKI_ASCENSION_FEATURES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2955
+#: ../simulation_parameters/common/wiki.json:2953
 msgid "WIKI_ASCENSION_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2959
+#: ../simulation_parameters/common/wiki.json:2957
 msgid "WIKI_ASCENSION_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2963
+#: ../simulation_parameters/common/wiki.json:2961
 msgid "WIKI_ASCENSION_TRANSITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2971
+#: ../simulation_parameters/common/wiki.json:2969
 msgid "WIKI_ASCENSION_UI"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2771
+#: ../simulation_parameters/common/wiki.json:2769
 msgid "WIKI_AWAKENING_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2763
+#: ../simulation_parameters/common/wiki.json:2761
 msgid "WIKI_AWAKENING_STAGE_FEATURES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2751
+#: ../simulation_parameters/common/wiki.json:2749
 msgid "WIKI_AWAKENING_STAGE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2755
+#: ../simulation_parameters/common/wiki.json:2753
 msgid "WIKI_AWAKENING_STAGE_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2759
+#: ../simulation_parameters/common/wiki.json:2757
 msgid "WIKI_AWAKENING_STAGE_TRANSITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2767
+#: ../simulation_parameters/common/wiki.json:2765
 msgid "WIKI_AWAKENING_STAGE_UI"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2720
+#: ../simulation_parameters/common/wiki.json:2718
 msgid "WIKI_AWARE_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2712
+#: ../simulation_parameters/common/wiki.json:2710
 msgid "WIKI_AWARE_STAGE_FEATURES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2700
+#: ../simulation_parameters/common/wiki.json:2698
 msgid "WIKI_AWARE_STAGE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2704
+#: ../simulation_parameters/common/wiki.json:2702
 msgid "WIKI_AWARE_STAGE_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2708
+#: ../simulation_parameters/common/wiki.json:2706
 msgid "WIKI_AWARE_STAGE_TRANSITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2716
+#: ../simulation_parameters/common/wiki.json:2714
 msgid "WIKI_AWARE_STAGE_UI"
 msgstr ""
 
@@ -12340,8 +12256,8 @@ msgstr ""
 msgid "WIKI_BIOLUMINESCENT_VACUOLE_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2632
-#: ../simulation_parameters/common/wiki.json:2687
+#: ../simulation_parameters/common/wiki.json:2630
+#: ../simulation_parameters/common/wiki.json:2685
 msgid "WIKI_BODY_PLAN_EDITOR_COMMA_CELL_EDITOR"
 msgstr ""
 
@@ -12441,7 +12357,7 @@ msgstr ""
 msgid "WIKI_CHLOROPLAST_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2320
+#: ../simulation_parameters/common/wiki.json:2318
 msgid "WIKI_CHROMATOPHORE_PHOTOSYNTHESIS_COMMA_GLYCOLYSIS"
 msgstr ""
 
@@ -12481,35 +12397,35 @@ msgstr ""
 msgid "WIKI_COMPOUNDS_BUTTON"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3111
+#: ../simulation_parameters/common/wiki.json:3109
 msgid "WIKI_COMPOUNDS_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3103
+#: ../simulation_parameters/common/wiki.json:3101
 msgid "WIKI_COMPOUNDS_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3107
+#: ../simulation_parameters/common/wiki.json:3105
 msgid "WIKI_COMPOUNDS_TYPES_OF_COMPOUNDS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3291
+#: ../simulation_parameters/common/wiki.json:3289
 msgid "WIKI_COMPOUND_SYSTEM_DEVELOPMENT_COMPOUNDS_LIST"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3279
+#: ../simulation_parameters/common/wiki.json:3277
 msgid "WIKI_COMPOUND_SYSTEM_DEVELOPMENT_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3287
+#: ../simulation_parameters/common/wiki.json:3285
 msgid "WIKI_COMPOUND_SYSTEM_DEVELOPMENT_MICROBE_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3283
+#: ../simulation_parameters/common/wiki.json:3281
 msgid "WIKI_COMPOUND_SYSTEM_DEVELOPMENT_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2789
+#: ../simulation_parameters/common/wiki.json:2787
 msgid "WIKI_CREATURE_EDITOR_COMMA_TECH_EDITOR"
 msgstr ""
 
@@ -12553,35 +12469,35 @@ msgstr ""
 msgid "WIKI_DEVELOPMENT_INFO_BUTTON"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3264
+#: ../simulation_parameters/common/wiki.json:3262
 msgid "WIKI_DEVELOPMENT_ROOT_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3129
+#: ../simulation_parameters/common/wiki.json:3127
 msgid "WIKI_EDITORS_AND_MUTATIONS_GENERATIONS_AND_EDITOR_SESSIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3125
+#: ../simulation_parameters/common/wiki.json:3123
 msgid "WIKI_EDITORS_AND_MUTATIONS_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3133
+#: ../simulation_parameters/common/wiki.json:3131
 msgid "WIKI_EDITORS_AND_MUTATIONS_MUTATIONS_AND_MUTATION_POINTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3160
+#: ../simulation_parameters/common/wiki.json:3158
 msgid "WIKI_ENVIRONMENTAL_CONDITIONS_ENVIRONMENTAL_GASSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3152
+#: ../simulation_parameters/common/wiki.json:3150
 msgid "WIKI_ENVIRONMENTAL_CONDITIONS_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3156
+#: ../simulation_parameters/common/wiki.json:3154
 msgid "WIKI_ENVIRONMENTAL_CONDITIONS_PHYSICAL_CONDITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3164
+#: ../simulation_parameters/common/wiki.json:3162
 msgid "WIKI_ENVIRONMENTAL_CONDITIONS_THE_DAY_NIGHT_CYCLE"
 msgstr ""
 
@@ -12649,51 +12565,51 @@ msgstr ""
 msgid "WIKI_FLAGELLUM_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1573
+#: ../simulation_parameters/common/wiki.json:1571
 msgid "WIKI_GLYCOLYSIS_COMMA_NITROGEN_FIXATION"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2558
+#: ../simulation_parameters/common/wiki.json:2556
 msgid "WIKI_HEADING_APPENDICES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3181
+#: ../simulation_parameters/common/wiki.json:3179
 msgid "WIKI_HEADING_BASIC_GAME_MECHANICS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3290
+#: ../simulation_parameters/common/wiki.json:3288
 msgid "WIKI_HEADING_COMPOUNDS_LIST"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3185
+#: ../simulation_parameters/common/wiki.json:3183
 msgid "WIKI_HEADING_COMPOUND_CLOUDS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2609
-#: ../simulation_parameters/common/wiki.json:2664
+#: ../simulation_parameters/common/wiki.json:2607
+#: ../simulation_parameters/common/wiki.json:2662
 msgid "WIKI_HEADING_CONCEPT_ART"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2613
-#: ../simulation_parameters/common/wiki.json:2668
-#: ../simulation_parameters/common/wiki.json:2719
-#: ../simulation_parameters/common/wiki.json:2770
-#: ../simulation_parameters/common/wiki.json:2821
-#: ../simulation_parameters/common/wiki.json:2872
-#: ../simulation_parameters/common/wiki.json:2923
-#: ../simulation_parameters/common/wiki.json:2974
+#: ../simulation_parameters/common/wiki.json:2611
+#: ../simulation_parameters/common/wiki.json:2666
+#: ../simulation_parameters/common/wiki.json:2717
+#: ../simulation_parameters/common/wiki.json:2768
+#: ../simulation_parameters/common/wiki.json:2819
+#: ../simulation_parameters/common/wiki.json:2870
+#: ../simulation_parameters/common/wiki.json:2921
+#: ../simulation_parameters/common/wiki.json:2972
 msgid "WIKI_HEADING_CURRENT_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3110
+#: ../simulation_parameters/common/wiki.json:3108
 msgid "WIKI_HEADING_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3078
+#: ../simulation_parameters/common/wiki.json:3076
 msgid "WIKI_HEADING_EARLY_GAME"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2550
+#: ../simulation_parameters/common/wiki.json:2548
 msgid "WIKI_HEADING_EDITOR"
 msgstr ""
 
@@ -12711,97 +12627,97 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:960
 #: ../simulation_parameters/common/wiki.json:1043
 #: ../simulation_parameters/common/wiki.json:1126
-#: ../simulation_parameters/common/wiki.json:1214
-#: ../simulation_parameters/common/wiki.json:1297
-#: ../simulation_parameters/common/wiki.json:1380
-#: ../simulation_parameters/common/wiki.json:1463
-#: ../simulation_parameters/common/wiki.json:1546
-#: ../simulation_parameters/common/wiki.json:1629
-#: ../simulation_parameters/common/wiki.json:1712
-#: ../simulation_parameters/common/wiki.json:1795
-#: ../simulation_parameters/common/wiki.json:1878
-#: ../simulation_parameters/common/wiki.json:1961
-#: ../simulation_parameters/common/wiki.json:2044
-#: ../simulation_parameters/common/wiki.json:2127
-#: ../simulation_parameters/common/wiki.json:2210
-#: ../simulation_parameters/common/wiki.json:2293
-#: ../simulation_parameters/common/wiki.json:2376
-#: ../simulation_parameters/common/wiki.json:2459
+#: ../simulation_parameters/common/wiki.json:1212
+#: ../simulation_parameters/common/wiki.json:1295
+#: ../simulation_parameters/common/wiki.json:1378
+#: ../simulation_parameters/common/wiki.json:1461
+#: ../simulation_parameters/common/wiki.json:1544
+#: ../simulation_parameters/common/wiki.json:1627
+#: ../simulation_parameters/common/wiki.json:1710
+#: ../simulation_parameters/common/wiki.json:1793
+#: ../simulation_parameters/common/wiki.json:1876
+#: ../simulation_parameters/common/wiki.json:1959
+#: ../simulation_parameters/common/wiki.json:2042
+#: ../simulation_parameters/common/wiki.json:2125
+#: ../simulation_parameters/common/wiki.json:2208
+#: ../simulation_parameters/common/wiki.json:2291
+#: ../simulation_parameters/common/wiki.json:2374
+#: ../simulation_parameters/common/wiki.json:2457
 msgid "WIKI_HEADING_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3086
+#: ../simulation_parameters/common/wiki.json:3084
 msgid "WIKI_HEADING_END_GAME"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3159
+#: ../simulation_parameters/common/wiki.json:3157
 msgid "WIKI_HEADING_ENVIRONMENTAL_GASSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3041
+#: ../simulation_parameters/common/wiki.json:3039
 msgid "WIKI_HEADING_ENVIRONMENTAL_TOLERANCE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3029
+#: ../simulation_parameters/common/wiki.json:3027
 msgid "WIKI_HEADING_ENVIRONMENTAL_VARIABLES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2601
-#: ../simulation_parameters/common/wiki.json:2656
-#: ../simulation_parameters/common/wiki.json:2711
-#: ../simulation_parameters/common/wiki.json:2762
-#: ../simulation_parameters/common/wiki.json:2813
-#: ../simulation_parameters/common/wiki.json:2864
-#: ../simulation_parameters/common/wiki.json:2915
-#: ../simulation_parameters/common/wiki.json:2966
+#: ../simulation_parameters/common/wiki.json:2599
+#: ../simulation_parameters/common/wiki.json:2654
+#: ../simulation_parameters/common/wiki.json:2709
+#: ../simulation_parameters/common/wiki.json:2760
+#: ../simulation_parameters/common/wiki.json:2811
+#: ../simulation_parameters/common/wiki.json:2862
+#: ../simulation_parameters/common/wiki.json:2913
+#: ../simulation_parameters/common/wiki.json:2964
 msgid "WIKI_HEADING_FEATURES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3244
+#: ../simulation_parameters/common/wiki.json:3242
 msgid "WIKI_HEADING_FOG_OF_WAR"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2546
+#: ../simulation_parameters/common/wiki.json:2544
 msgid "WIKI_HEADING_GAMEPLAY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2554
+#: ../simulation_parameters/common/wiki.json:2552
 msgid "WIKI_HEADING_GDD"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3070
+#: ../simulation_parameters/common/wiki.json:3068
 msgid "WIKI_HEADING_GENERAL_PRINCIPLES_OF_PROGRESSION_IN_THRIVE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3197
+#: ../simulation_parameters/common/wiki.json:3195
 msgid "WIKI_HEADING_GENERAL_TIPS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3128
+#: ../simulation_parameters/common/wiki.json:3126
 msgid "WIKI_HEADING_GENERATIONS_AND_EDITOR_SESSIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3037
+#: ../simulation_parameters/common/wiki.json:3035
 msgid "WIKI_HEADING_LIST_OF_ENVIRONMENTAL_VARIABLES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3045
+#: ../simulation_parameters/common/wiki.json:3043
 msgid "WIKI_HEADING_LIST_OF_MICROBIOMES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3189
+#: ../simulation_parameters/common/wiki.json:3187
 msgid "WIKI_HEADING_MICROBE_PARTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3286
+#: ../simulation_parameters/common/wiki.json:3284
 msgid "WIKI_HEADING_MICROBE_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3201
+#: ../simulation_parameters/common/wiki.json:3199
 msgid "WIKI_HEADING_MICROBE_STAGE_TIPS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3082
+#: ../simulation_parameters/common/wiki.json:3080
 msgid "WIKI_HEADING_MIDDLE_GAME"
 msgstr ""
 
@@ -12819,55 +12735,55 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:956
 #: ../simulation_parameters/common/wiki.json:1039
 #: ../simulation_parameters/common/wiki.json:1122
-#: ../simulation_parameters/common/wiki.json:1210
-#: ../simulation_parameters/common/wiki.json:1293
-#: ../simulation_parameters/common/wiki.json:1376
-#: ../simulation_parameters/common/wiki.json:1459
-#: ../simulation_parameters/common/wiki.json:1542
-#: ../simulation_parameters/common/wiki.json:1625
-#: ../simulation_parameters/common/wiki.json:1708
-#: ../simulation_parameters/common/wiki.json:1791
-#: ../simulation_parameters/common/wiki.json:1874
-#: ../simulation_parameters/common/wiki.json:1957
-#: ../simulation_parameters/common/wiki.json:2040
-#: ../simulation_parameters/common/wiki.json:2123
-#: ../simulation_parameters/common/wiki.json:2206
-#: ../simulation_parameters/common/wiki.json:2289
-#: ../simulation_parameters/common/wiki.json:2372
-#: ../simulation_parameters/common/wiki.json:2455
+#: ../simulation_parameters/common/wiki.json:1208
+#: ../simulation_parameters/common/wiki.json:1291
+#: ../simulation_parameters/common/wiki.json:1374
+#: ../simulation_parameters/common/wiki.json:1457
+#: ../simulation_parameters/common/wiki.json:1540
+#: ../simulation_parameters/common/wiki.json:1623
+#: ../simulation_parameters/common/wiki.json:1706
+#: ../simulation_parameters/common/wiki.json:1789
+#: ../simulation_parameters/common/wiki.json:1872
+#: ../simulation_parameters/common/wiki.json:1955
+#: ../simulation_parameters/common/wiki.json:2038
+#: ../simulation_parameters/common/wiki.json:2121
+#: ../simulation_parameters/common/wiki.json:2204
+#: ../simulation_parameters/common/wiki.json:2287
+#: ../simulation_parameters/common/wiki.json:2370
+#: ../simulation_parameters/common/wiki.json:2453
 msgid "WIKI_HEADING_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3193
+#: ../simulation_parameters/common/wiki.json:3191
 msgid "WIKI_HEADING_MORE_GAME_INFO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3132
+#: ../simulation_parameters/common/wiki.json:3130
 msgid "WIKI_HEADING_MUTATIONS_AND_MUTATION_POINTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2593
-#: ../simulation_parameters/common/wiki.json:2648
-#: ../simulation_parameters/common/wiki.json:2703
-#: ../simulation_parameters/common/wiki.json:2754
-#: ../simulation_parameters/common/wiki.json:2805
-#: ../simulation_parameters/common/wiki.json:2856
-#: ../simulation_parameters/common/wiki.json:2907
-#: ../simulation_parameters/common/wiki.json:2958
-#: ../simulation_parameters/common/wiki.json:3025
-#: ../simulation_parameters/common/wiki.json:3282
+#: ../simulation_parameters/common/wiki.json:2591
+#: ../simulation_parameters/common/wiki.json:2646
+#: ../simulation_parameters/common/wiki.json:2701
+#: ../simulation_parameters/common/wiki.json:2752
+#: ../simulation_parameters/common/wiki.json:2803
+#: ../simulation_parameters/common/wiki.json:2854
+#: ../simulation_parameters/common/wiki.json:2905
+#: ../simulation_parameters/common/wiki.json:2956
+#: ../simulation_parameters/common/wiki.json:3023
+#: ../simulation_parameters/common/wiki.json:3280
 msgid "WIKI_HEADING_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3248
+#: ../simulation_parameters/common/wiki.json:3246
 msgid "WIKI_HEADING_PATCHES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3155
+#: ../simulation_parameters/common/wiki.json:3153
 msgid "WIKI_HEADING_PHYSICAL_CONDITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3049
+#: ../simulation_parameters/common/wiki.json:3047
 msgid "WIKI_HEADING_PREVIOUS_CONCEPTS"
 msgstr ""
 
@@ -12885,34 +12801,34 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:952
 #: ../simulation_parameters/common/wiki.json:1035
 #: ../simulation_parameters/common/wiki.json:1118
-#: ../simulation_parameters/common/wiki.json:1206
-#: ../simulation_parameters/common/wiki.json:1289
-#: ../simulation_parameters/common/wiki.json:1372
-#: ../simulation_parameters/common/wiki.json:1455
-#: ../simulation_parameters/common/wiki.json:1538
-#: ../simulation_parameters/common/wiki.json:1621
-#: ../simulation_parameters/common/wiki.json:1704
-#: ../simulation_parameters/common/wiki.json:1787
-#: ../simulation_parameters/common/wiki.json:1870
-#: ../simulation_parameters/common/wiki.json:1953
-#: ../simulation_parameters/common/wiki.json:2036
-#: ../simulation_parameters/common/wiki.json:2119
-#: ../simulation_parameters/common/wiki.json:2202
-#: ../simulation_parameters/common/wiki.json:2285
-#: ../simulation_parameters/common/wiki.json:2368
-#: ../simulation_parameters/common/wiki.json:2451
+#: ../simulation_parameters/common/wiki.json:1204
+#: ../simulation_parameters/common/wiki.json:1287
+#: ../simulation_parameters/common/wiki.json:1370
+#: ../simulation_parameters/common/wiki.json:1453
+#: ../simulation_parameters/common/wiki.json:1536
+#: ../simulation_parameters/common/wiki.json:1619
+#: ../simulation_parameters/common/wiki.json:1702
+#: ../simulation_parameters/common/wiki.json:1785
+#: ../simulation_parameters/common/wiki.json:1868
+#: ../simulation_parameters/common/wiki.json:1951
+#: ../simulation_parameters/common/wiki.json:2034
+#: ../simulation_parameters/common/wiki.json:2117
+#: ../simulation_parameters/common/wiki.json:2200
+#: ../simulation_parameters/common/wiki.json:2283
+#: ../simulation_parameters/common/wiki.json:2366
+#: ../simulation_parameters/common/wiki.json:2449
 msgid "WIKI_HEADING_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3074
+#: ../simulation_parameters/common/wiki.json:3072
 msgid "WIKI_HEADING_PROGRESSION_IN_THE_MICROBE_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3033
+#: ../simulation_parameters/common/wiki.json:3031
 msgid "WIKI_HEADING_REGIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3219
+#: ../simulation_parameters/common/wiki.json:3217
 msgid "WIKI_HEADING_REPRODUCTION_IN_THE_MICROBE_STAGE"
 msgstr ""
 
@@ -12930,22 +12846,22 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:948
 #: ../simulation_parameters/common/wiki.json:1031
 #: ../simulation_parameters/common/wiki.json:1114
-#: ../simulation_parameters/common/wiki.json:1202
-#: ../simulation_parameters/common/wiki.json:1285
-#: ../simulation_parameters/common/wiki.json:1368
-#: ../simulation_parameters/common/wiki.json:1451
-#: ../simulation_parameters/common/wiki.json:1534
-#: ../simulation_parameters/common/wiki.json:1617
-#: ../simulation_parameters/common/wiki.json:1700
-#: ../simulation_parameters/common/wiki.json:1783
-#: ../simulation_parameters/common/wiki.json:1866
-#: ../simulation_parameters/common/wiki.json:1949
-#: ../simulation_parameters/common/wiki.json:2032
-#: ../simulation_parameters/common/wiki.json:2115
-#: ../simulation_parameters/common/wiki.json:2198
-#: ../simulation_parameters/common/wiki.json:2281
-#: ../simulation_parameters/common/wiki.json:2364
-#: ../simulation_parameters/common/wiki.json:2447
+#: ../simulation_parameters/common/wiki.json:1200
+#: ../simulation_parameters/common/wiki.json:1283
+#: ../simulation_parameters/common/wiki.json:1366
+#: ../simulation_parameters/common/wiki.json:1449
+#: ../simulation_parameters/common/wiki.json:1532
+#: ../simulation_parameters/common/wiki.json:1615
+#: ../simulation_parameters/common/wiki.json:1698
+#: ../simulation_parameters/common/wiki.json:1781
+#: ../simulation_parameters/common/wiki.json:1864
+#: ../simulation_parameters/common/wiki.json:1947
+#: ../simulation_parameters/common/wiki.json:2030
+#: ../simulation_parameters/common/wiki.json:2113
+#: ../simulation_parameters/common/wiki.json:2196
+#: ../simulation_parameters/common/wiki.json:2279
+#: ../simulation_parameters/common/wiki.json:2362
+#: ../simulation_parameters/common/wiki.json:2445
 msgid "WIKI_HEADING_REQUIREMENTS"
 msgstr ""
 
@@ -12963,22 +12879,22 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:972
 #: ../simulation_parameters/common/wiki.json:1055
 #: ../simulation_parameters/common/wiki.json:1138
-#: ../simulation_parameters/common/wiki.json:1226
-#: ../simulation_parameters/common/wiki.json:1309
-#: ../simulation_parameters/common/wiki.json:1392
-#: ../simulation_parameters/common/wiki.json:1475
-#: ../simulation_parameters/common/wiki.json:1558
-#: ../simulation_parameters/common/wiki.json:1641
-#: ../simulation_parameters/common/wiki.json:1724
-#: ../simulation_parameters/common/wiki.json:1807
-#: ../simulation_parameters/common/wiki.json:1890
-#: ../simulation_parameters/common/wiki.json:1973
-#: ../simulation_parameters/common/wiki.json:2056
-#: ../simulation_parameters/common/wiki.json:2139
-#: ../simulation_parameters/common/wiki.json:2222
-#: ../simulation_parameters/common/wiki.json:2305
-#: ../simulation_parameters/common/wiki.json:2388
-#: ../simulation_parameters/common/wiki.json:2471
+#: ../simulation_parameters/common/wiki.json:1224
+#: ../simulation_parameters/common/wiki.json:1307
+#: ../simulation_parameters/common/wiki.json:1390
+#: ../simulation_parameters/common/wiki.json:1473
+#: ../simulation_parameters/common/wiki.json:1556
+#: ../simulation_parameters/common/wiki.json:1639
+#: ../simulation_parameters/common/wiki.json:1722
+#: ../simulation_parameters/common/wiki.json:1805
+#: ../simulation_parameters/common/wiki.json:1888
+#: ../simulation_parameters/common/wiki.json:1971
+#: ../simulation_parameters/common/wiki.json:2054
+#: ../simulation_parameters/common/wiki.json:2137
+#: ../simulation_parameters/common/wiki.json:2220
+#: ../simulation_parameters/common/wiki.json:2303
+#: ../simulation_parameters/common/wiki.json:2386
+#: ../simulation_parameters/common/wiki.json:2469
 msgid "WIKI_HEADING_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
@@ -12996,56 +12912,56 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:968
 #: ../simulation_parameters/common/wiki.json:1051
 #: ../simulation_parameters/common/wiki.json:1134
-#: ../simulation_parameters/common/wiki.json:1222
-#: ../simulation_parameters/common/wiki.json:1305
-#: ../simulation_parameters/common/wiki.json:1388
-#: ../simulation_parameters/common/wiki.json:1471
-#: ../simulation_parameters/common/wiki.json:1554
-#: ../simulation_parameters/common/wiki.json:1637
-#: ../simulation_parameters/common/wiki.json:1720
-#: ../simulation_parameters/common/wiki.json:1803
-#: ../simulation_parameters/common/wiki.json:1886
-#: ../simulation_parameters/common/wiki.json:1969
-#: ../simulation_parameters/common/wiki.json:2052
-#: ../simulation_parameters/common/wiki.json:2135
-#: ../simulation_parameters/common/wiki.json:2218
-#: ../simulation_parameters/common/wiki.json:2301
-#: ../simulation_parameters/common/wiki.json:2384
-#: ../simulation_parameters/common/wiki.json:2467
+#: ../simulation_parameters/common/wiki.json:1220
+#: ../simulation_parameters/common/wiki.json:1303
+#: ../simulation_parameters/common/wiki.json:1386
+#: ../simulation_parameters/common/wiki.json:1469
+#: ../simulation_parameters/common/wiki.json:1552
+#: ../simulation_parameters/common/wiki.json:1635
+#: ../simulation_parameters/common/wiki.json:1718
+#: ../simulation_parameters/common/wiki.json:1801
+#: ../simulation_parameters/common/wiki.json:1884
+#: ../simulation_parameters/common/wiki.json:1967
+#: ../simulation_parameters/common/wiki.json:2050
+#: ../simulation_parameters/common/wiki.json:2133
+#: ../simulation_parameters/common/wiki.json:2216
+#: ../simulation_parameters/common/wiki.json:2299
+#: ../simulation_parameters/common/wiki.json:2382
+#: ../simulation_parameters/common/wiki.json:2465
 msgid "WIKI_HEADING_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3163
+#: ../simulation_parameters/common/wiki.json:3161
 msgid "WIKI_HEADING_THE_DAY_NIGHT_CYCLE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3240
+#: ../simulation_parameters/common/wiki.json:3238
 msgid "WIKI_HEADING_THE_PATCH_MAP"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2597
-#: ../simulation_parameters/common/wiki.json:2652
-#: ../simulation_parameters/common/wiki.json:2707
-#: ../simulation_parameters/common/wiki.json:2758
-#: ../simulation_parameters/common/wiki.json:2809
-#: ../simulation_parameters/common/wiki.json:2860
-#: ../simulation_parameters/common/wiki.json:2911
-#: ../simulation_parameters/common/wiki.json:2962
+#: ../simulation_parameters/common/wiki.json:2595
+#: ../simulation_parameters/common/wiki.json:2650
+#: ../simulation_parameters/common/wiki.json:2705
+#: ../simulation_parameters/common/wiki.json:2756
+#: ../simulation_parameters/common/wiki.json:2807
+#: ../simulation_parameters/common/wiki.json:2858
+#: ../simulation_parameters/common/wiki.json:2909
+#: ../simulation_parameters/common/wiki.json:2960
 msgid "WIKI_HEADING_TRANSITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3106
+#: ../simulation_parameters/common/wiki.json:3104
 msgid "WIKI_HEADING_TYPES_OF_COMPOUNDS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2605
-#: ../simulation_parameters/common/wiki.json:2660
-#: ../simulation_parameters/common/wiki.json:2715
-#: ../simulation_parameters/common/wiki.json:2766
-#: ../simulation_parameters/common/wiki.json:2817
-#: ../simulation_parameters/common/wiki.json:2868
-#: ../simulation_parameters/common/wiki.json:2919
-#: ../simulation_parameters/common/wiki.json:2970
+#: ../simulation_parameters/common/wiki.json:2603
+#: ../simulation_parameters/common/wiki.json:2658
+#: ../simulation_parameters/common/wiki.json:2713
+#: ../simulation_parameters/common/wiki.json:2764
+#: ../simulation_parameters/common/wiki.json:2815
+#: ../simulation_parameters/common/wiki.json:2866
+#: ../simulation_parameters/common/wiki.json:2917
+#: ../simulation_parameters/common/wiki.json:2968
 msgid "WIKI_HEADING_UI"
 msgstr ""
 
@@ -13063,26 +12979,26 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:964
 #: ../simulation_parameters/common/wiki.json:1047
 #: ../simulation_parameters/common/wiki.json:1130
-#: ../simulation_parameters/common/wiki.json:1218
-#: ../simulation_parameters/common/wiki.json:1301
-#: ../simulation_parameters/common/wiki.json:1384
-#: ../simulation_parameters/common/wiki.json:1467
-#: ../simulation_parameters/common/wiki.json:1550
-#: ../simulation_parameters/common/wiki.json:1633
-#: ../simulation_parameters/common/wiki.json:1716
-#: ../simulation_parameters/common/wiki.json:1799
-#: ../simulation_parameters/common/wiki.json:1882
-#: ../simulation_parameters/common/wiki.json:1965
-#: ../simulation_parameters/common/wiki.json:2048
-#: ../simulation_parameters/common/wiki.json:2131
-#: ../simulation_parameters/common/wiki.json:2214
-#: ../simulation_parameters/common/wiki.json:2297
-#: ../simulation_parameters/common/wiki.json:2380
-#: ../simulation_parameters/common/wiki.json:2463
+#: ../simulation_parameters/common/wiki.json:1216
+#: ../simulation_parameters/common/wiki.json:1299
+#: ../simulation_parameters/common/wiki.json:1382
+#: ../simulation_parameters/common/wiki.json:1465
+#: ../simulation_parameters/common/wiki.json:1548
+#: ../simulation_parameters/common/wiki.json:1631
+#: ../simulation_parameters/common/wiki.json:1714
+#: ../simulation_parameters/common/wiki.json:1797
+#: ../simulation_parameters/common/wiki.json:1880
+#: ../simulation_parameters/common/wiki.json:1963
+#: ../simulation_parameters/common/wiki.json:2046
+#: ../simulation_parameters/common/wiki.json:2129
+#: ../simulation_parameters/common/wiki.json:2212
+#: ../simulation_parameters/common/wiki.json:2295
+#: ../simulation_parameters/common/wiki.json:2378
+#: ../simulation_parameters/common/wiki.json:2461
 msgid "WIKI_HEADING_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3182
+#: ../simulation_parameters/common/wiki.json:3180
 msgid "WIKI_HELP_AND_TIPS_BASIC_GAME_MECHANICS"
 msgstr ""
 
@@ -13090,27 +13006,27 @@ msgstr ""
 msgid "WIKI_HELP_AND_TIPS_BUTTON"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3186
+#: ../simulation_parameters/common/wiki.json:3184
 msgid "WIKI_HELP_AND_TIPS_COMPOUND_CLOUDS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3198
+#: ../simulation_parameters/common/wiki.json:3196
 msgid "WIKI_HELP_AND_TIPS_GENERAL_TIPS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3178
+#: ../simulation_parameters/common/wiki.json:3176
 msgid "WIKI_HELP_AND_TIPS_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3190
+#: ../simulation_parameters/common/wiki.json:3188
 msgid "WIKI_HELP_AND_TIPS_MICROBE_PARTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3202
+#: ../simulation_parameters/common/wiki.json:3200
 msgid "WIKI_HELP_AND_TIPS_MICROBE_STAGE_TIPS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3194
+#: ../simulation_parameters/common/wiki.json:3192
 msgid "WIKI_HELP_AND_TIPS_MORE_GAME_INFO"
 msgstr ""
 
@@ -13178,27 +13094,27 @@ msgstr ""
 msgid "WIKI_HYDROGENOSOME_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2873
+#: ../simulation_parameters/common/wiki.json:2871
 msgid "WIKI_INDUSTRIAL_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2865
+#: ../simulation_parameters/common/wiki.json:2863
 msgid "WIKI_INDUSTRIAL_STAGE_FEATURES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2853
+#: ../simulation_parameters/common/wiki.json:2851
 msgid "WIKI_INDUSTRIAL_STAGE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2857
+#: ../simulation_parameters/common/wiki.json:2855
 msgid "WIKI_INDUSTRIAL_STAGE_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2861
+#: ../simulation_parameters/common/wiki.json:2859
 msgid "WIKI_INDUSTRIAL_STAGE_TRANSITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2869
+#: ../simulation_parameters/common/wiki.json:2867
 msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr ""
 
@@ -13234,31 +13150,31 @@ msgstr ""
 msgid "WIKI_LYSOSOME_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2665
+#: ../simulation_parameters/common/wiki.json:2663
 msgid "WIKI_MACROSCOPIC_STAGE_CONCEPT_ART"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2669
+#: ../simulation_parameters/common/wiki.json:2667
 msgid "WIKI_MACROSCOPIC_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2657
+#: ../simulation_parameters/common/wiki.json:2655
 msgid "WIKI_MACROSCOPIC_STAGE_FEATURES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2645
+#: ../simulation_parameters/common/wiki.json:2643
 msgid "WIKI_MACROSCOPIC_STAGE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2649
+#: ../simulation_parameters/common/wiki.json:2647
 msgid "WIKI_MACROSCOPIC_STAGE_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2653
+#: ../simulation_parameters/common/wiki.json:2651
 msgid "WIKI_MACROSCOPIC_STAGE_TRANSITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2661
+#: ../simulation_parameters/common/wiki.json:2659
 msgid "WIKI_MACROSCOPIC_STAGE_UI"
 msgstr ""
 
@@ -13266,131 +13182,131 @@ msgstr ""
 msgid "WIKI_MECHANICS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3007
+#: ../simulation_parameters/common/wiki.json:3005
 msgid "WIKI_MECHANICS_ROOT_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1215
+#: ../simulation_parameters/common/wiki.json:1213
 msgid "WIKI_MELANOSOME_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1199
+#: ../simulation_parameters/common/wiki.json:1197
 msgid "WIKI_MELANOSOME_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1211
+#: ../simulation_parameters/common/wiki.json:1209
 msgid "WIKI_MELANOSOME_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1207
+#: ../simulation_parameters/common/wiki.json:1205
 msgid "WIKI_MELANOSOME_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1203
+#: ../simulation_parameters/common/wiki.json:1201
 msgid "WIKI_MELANOSOME_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1227
+#: ../simulation_parameters/common/wiki.json:1225
 msgid "WIKI_MELANOSOME_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1223
+#: ../simulation_parameters/common/wiki.json:1221
 msgid "WIKI_MELANOSOME_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1219
+#: ../simulation_parameters/common/wiki.json:1217
 msgid "WIKI_MELANOSOME_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1298
+#: ../simulation_parameters/common/wiki.json:1296
 msgid "WIKI_METABOLOSOMES_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1282
+#: ../simulation_parameters/common/wiki.json:1280
 msgid "WIKI_METABOLOSOMES_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1294
+#: ../simulation_parameters/common/wiki.json:1292
 msgid "WIKI_METABOLOSOMES_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1290
+#: ../simulation_parameters/common/wiki.json:1288
 msgid "WIKI_METABOLOSOMES_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1286
+#: ../simulation_parameters/common/wiki.json:1284
 msgid "WIKI_METABOLOSOMES_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1310
+#: ../simulation_parameters/common/wiki.json:1308
 msgid "WIKI_METABOLOSOMES_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1306
+#: ../simulation_parameters/common/wiki.json:1304
 msgid "WIKI_METABOLOSOMES_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1302
+#: ../simulation_parameters/common/wiki.json:1300
 msgid "WIKI_METABOLOSOMES_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3042
+#: ../simulation_parameters/common/wiki.json:3040
 msgid "WIKI_MICROBE_BIOMES_ENVIRONMENTAL_TOLERANCE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3030
+#: ../simulation_parameters/common/wiki.json:3028
 msgid "WIKI_MICROBE_BIOMES_ENVIRONMENTAL_VARIABLES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3022
+#: ../simulation_parameters/common/wiki.json:3020
 msgid "WIKI_MICROBE_BIOMES_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3038
+#: ../simulation_parameters/common/wiki.json:3036
 msgid "WIKI_MICROBE_BIOMES_LIST_OF_ENVIRONMENTAL_VARIABLES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3046
+#: ../simulation_parameters/common/wiki.json:3044
 msgid "WIKI_MICROBE_BIOMES_LIST_OF_MICROBIOMES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3026
+#: ../simulation_parameters/common/wiki.json:3024
 msgid "WIKI_MICROBE_BIOMES_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3050
+#: ../simulation_parameters/common/wiki.json:3048
 msgid "WIKI_MICROBE_BIOMES_PREVIOUS_CONCEPTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3034
+#: ../simulation_parameters/common/wiki.json:3032
 msgid "WIKI_MICROBE_BIOMES_REGIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3079
+#: ../simulation_parameters/common/wiki.json:3077
 msgid "WIKI_MICROBE_PROGRESSION_EARLY_GAME"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3087
+#: ../simulation_parameters/common/wiki.json:3085
 msgid "WIKI_MICROBE_PROGRESSION_END_GAME"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3071
+#: ../simulation_parameters/common/wiki.json:3069
 msgid "WIKI_MICROBE_PROGRESSION_GENERAL_PRINCIPLES_OF_PROGRESSION_IN_THRIVE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3067
+#: ../simulation_parameters/common/wiki.json:3065
 msgid "WIKI_MICROBE_PROGRESSION_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3083
+#: ../simulation_parameters/common/wiki.json:3081
 msgid "WIKI_MICROBE_PROGRESSION_MIDDLE_GAME"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3075
+#: ../simulation_parameters/common/wiki.json:3073
 msgid "WIKI_MICROBE_PROGRESSION_PROGRESSION_IN_THE_MICROBE_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2559
+#: ../simulation_parameters/common/wiki.json:2557
 msgid "WIKI_MICROBE_STAGE_APPENDICES"
 msgstr ""
 
@@ -13398,179 +13314,179 @@ msgstr ""
 msgid "WIKI_MICROBE_STAGE_BUTTON"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2551
+#: ../simulation_parameters/common/wiki.json:2549
 msgid "WIKI_MICROBE_STAGE_EDITOR"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2547
+#: ../simulation_parameters/common/wiki.json:2545
 msgid "WIKI_MICROBE_STAGE_GAMEPLAY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2555
+#: ../simulation_parameters/common/wiki.json:2553
 msgid "WIKI_MICROBE_STAGE_GDD"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2543
+#: ../simulation_parameters/common/wiki.json:2541
 msgid "WIKI_MICROBE_STAGE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1381
+#: ../simulation_parameters/common/wiki.json:1379
 msgid "WIKI_MITOCHONDRION_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1365
+#: ../simulation_parameters/common/wiki.json:1363
 msgid "WIKI_MITOCHONDRION_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1377
+#: ../simulation_parameters/common/wiki.json:1375
 msgid "WIKI_MITOCHONDRION_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1373
+#: ../simulation_parameters/common/wiki.json:1371
 msgid "WIKI_MITOCHONDRION_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1369
+#: ../simulation_parameters/common/wiki.json:1367
 msgid "WIKI_MITOCHONDRION_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1393
+#: ../simulation_parameters/common/wiki.json:1391
 msgid "WIKI_MITOCHONDRION_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1389
+#: ../simulation_parameters/common/wiki.json:1387
 msgid "WIKI_MITOCHONDRION_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1385
+#: ../simulation_parameters/common/wiki.json:1383
 msgid "WIKI_MITOCHONDRION_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2610
+#: ../simulation_parameters/common/wiki.json:2608
 msgid "WIKI_MULTICELLULAR_STAGE_CONCEPT_ART"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2614
+#: ../simulation_parameters/common/wiki.json:2612
 msgid "WIKI_MULTICELLULAR_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2602
+#: ../simulation_parameters/common/wiki.json:2600
 msgid "WIKI_MULTICELLULAR_STAGE_FEATURES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2590
+#: ../simulation_parameters/common/wiki.json:2588
 msgid "WIKI_MULTICELLULAR_STAGE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2594
+#: ../simulation_parameters/common/wiki.json:2592
 msgid "WIKI_MULTICELLULAR_STAGE_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2598
+#: ../simulation_parameters/common/wiki.json:2596
 msgid "WIKI_MULTICELLULAR_STAGE_TRANSITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2606
+#: ../simulation_parameters/common/wiki.json:2604
 msgid "WIKI_MULTICELLULAR_STAGE_UI"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1464
+#: ../simulation_parameters/common/wiki.json:1462
 msgid "WIKI_MYOFIBRIL_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1448
+#: ../simulation_parameters/common/wiki.json:1446
 msgid "WIKI_MYOFIBRIL_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1460
+#: ../simulation_parameters/common/wiki.json:1458
 msgid "WIKI_MYOFIBRIL_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1456
+#: ../simulation_parameters/common/wiki.json:1454
 msgid "WIKI_MYOFIBRIL_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1452
+#: ../simulation_parameters/common/wiki.json:1450
 msgid "WIKI_MYOFIBRIL_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1476
+#: ../simulation_parameters/common/wiki.json:1474
 msgid "WIKI_MYOFIBRIL_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1472
+#: ../simulation_parameters/common/wiki.json:1470
 msgid "WIKI_MYOFIBRIL_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1468
+#: ../simulation_parameters/common/wiki.json:1466
 msgid "WIKI_MYOFIBRIL_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2891
+#: ../simulation_parameters/common/wiki.json:2889
 msgid "WIKI_NATION_EDITOR"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1547
+#: ../simulation_parameters/common/wiki.json:1545
 msgid "WIKI_NITROGENASE_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1531
+#: ../simulation_parameters/common/wiki.json:1529
 msgid "WIKI_NITROGENASE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1543
+#: ../simulation_parameters/common/wiki.json:1541
 msgid "WIKI_NITROGENASE_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1539
+#: ../simulation_parameters/common/wiki.json:1537
 msgid "WIKI_NITROGENASE_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1535
+#: ../simulation_parameters/common/wiki.json:1533
 msgid "WIKI_NITROGENASE_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1559
+#: ../simulation_parameters/common/wiki.json:1557
 msgid "WIKI_NITROGENASE_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1555
+#: ../simulation_parameters/common/wiki.json:1553
 msgid "WIKI_NITROGENASE_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1551
+#: ../simulation_parameters/common/wiki.json:1549
 msgid "WIKI_NITROGENASE_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1630
+#: ../simulation_parameters/common/wiki.json:1628
 msgid "WIKI_NITROPLAST_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1614
+#: ../simulation_parameters/common/wiki.json:1612
 msgid "WIKI_NITROPLAST_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1626
+#: ../simulation_parameters/common/wiki.json:1624
 msgid "WIKI_NITROPLAST_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1622
+#: ../simulation_parameters/common/wiki.json:1620
 msgid "WIKI_NITROPLAST_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1618
+#: ../simulation_parameters/common/wiki.json:1616
 msgid "WIKI_NITROPLAST_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1642
+#: ../simulation_parameters/common/wiki.json:1640
 msgid "WIKI_NITROPLAST_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1638
+#: ../simulation_parameters/common/wiki.json:1636
 msgid "WIKI_NITROPLAST_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1634
+#: ../simulation_parameters/common/wiki.json:1632
 msgid "WIKI_NITROPLAST_UPGRADES"
 msgstr ""
 
@@ -13592,64 +13508,64 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:1066
 #: ../simulation_parameters/common/wiki.json:1094
 #: ../simulation_parameters/common/wiki.json:1177
-#: ../simulation_parameters/common/wiki.json:1265
-#: ../simulation_parameters/common/wiki.json:1320
-#: ../simulation_parameters/common/wiki.json:1348
-#: ../simulation_parameters/common/wiki.json:1431
-#: ../simulation_parameters/common/wiki.json:1514
-#: ../simulation_parameters/common/wiki.json:1569
-#: ../simulation_parameters/common/wiki.json:1597
-#: ../simulation_parameters/common/wiki.json:1680
-#: ../simulation_parameters/common/wiki.json:1735
-#: ../simulation_parameters/common/wiki.json:1818
-#: ../simulation_parameters/common/wiki.json:1846
-#: ../simulation_parameters/common/wiki.json:1901
-#: ../simulation_parameters/common/wiki.json:1929
-#: ../simulation_parameters/common/wiki.json:1984
-#: ../simulation_parameters/common/wiki.json:2012
-#: ../simulation_parameters/common/wiki.json:2178
-#: ../simulation_parameters/common/wiki.json:2233
-#: ../simulation_parameters/common/wiki.json:2261
-#: ../simulation_parameters/common/wiki.json:2316
-#: ../simulation_parameters/common/wiki.json:2344
-#: ../simulation_parameters/common/wiki.json:2427
-#: ../simulation_parameters/common/wiki.json:2510
+#: ../simulation_parameters/common/wiki.json:1263
+#: ../simulation_parameters/common/wiki.json:1318
+#: ../simulation_parameters/common/wiki.json:1346
+#: ../simulation_parameters/common/wiki.json:1429
+#: ../simulation_parameters/common/wiki.json:1512
+#: ../simulation_parameters/common/wiki.json:1567
+#: ../simulation_parameters/common/wiki.json:1595
+#: ../simulation_parameters/common/wiki.json:1678
+#: ../simulation_parameters/common/wiki.json:1733
+#: ../simulation_parameters/common/wiki.json:1816
+#: ../simulation_parameters/common/wiki.json:1844
+#: ../simulation_parameters/common/wiki.json:1899
+#: ../simulation_parameters/common/wiki.json:1927
+#: ../simulation_parameters/common/wiki.json:1982
+#: ../simulation_parameters/common/wiki.json:2010
+#: ../simulation_parameters/common/wiki.json:2176
+#: ../simulation_parameters/common/wiki.json:2231
+#: ../simulation_parameters/common/wiki.json:2259
+#: ../simulation_parameters/common/wiki.json:2314
+#: ../simulation_parameters/common/wiki.json:2342
+#: ../simulation_parameters/common/wiki.json:2425
+#: ../simulation_parameters/common/wiki.json:2508
 msgid "WIKI_NO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2989
+#: ../simulation_parameters/common/wiki.json:2987
 msgid "WIKI_NONE_COMMA_THIS_IS_THE_LAST_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1713
+#: ../simulation_parameters/common/wiki.json:1711
 msgid "WIKI_NUCLEUS_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1697
+#: ../simulation_parameters/common/wiki.json:1695
 msgid "WIKI_NUCLEUS_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1709
+#: ../simulation_parameters/common/wiki.json:1707
 msgid "WIKI_NUCLEUS_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1705
+#: ../simulation_parameters/common/wiki.json:1703
 msgid "WIKI_NUCLEUS_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1701
+#: ../simulation_parameters/common/wiki.json:1699
 msgid "WIKI_NUCLEUS_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1725
+#: ../simulation_parameters/common/wiki.json:1723
 msgid "WIKI_NUCLEUS_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1721
+#: ../simulation_parameters/common/wiki.json:1719
 msgid "WIKI_NUCLEUS_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1717
+#: ../simulation_parameters/common/wiki.json:1715
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
@@ -13657,39 +13573,39 @@ msgstr ""
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1796
+#: ../simulation_parameters/common/wiki.json:1794
 msgid "WIKI_OXYTOXISOME_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1780
+#: ../simulation_parameters/common/wiki.json:1778
 msgid "WIKI_OXYTOXISOME_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1792
+#: ../simulation_parameters/common/wiki.json:1790
 msgid "WIKI_OXYTOXISOME_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1788
+#: ../simulation_parameters/common/wiki.json:1786
 msgid "WIKI_OXYTOXISOME_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1784
+#: ../simulation_parameters/common/wiki.json:1782
 msgid "WIKI_OXYTOXISOME_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1808
+#: ../simulation_parameters/common/wiki.json:1806
 msgid "WIKI_OXYTOXISOME_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1804
+#: ../simulation_parameters/common/wiki.json:1802
 msgid "WIKI_OXYTOXISOME_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1800
+#: ../simulation_parameters/common/wiki.json:1798
 msgid "WIKI_OXYTOXISOME_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1822
+#: ../simulation_parameters/common/wiki.json:1820
 msgid "WIKI_OXYTOXY_SYNTHESIS_COMMA_GLYCOLYSIS"
 msgstr ""
 
@@ -13697,15 +13613,15 @@ msgstr ""
 msgid "WIKI_PAGE_ACTOMYOSIN"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2949
+#: ../simulation_parameters/common/wiki.json:2947
 msgid "WIKI_PAGE_ASCENSION"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2745
+#: ../simulation_parameters/common/wiki.json:2743
 msgid "WIKI_PAGE_AWAKENING_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2694
+#: ../simulation_parameters/common/wiki.json:2692
 msgid "WIKI_PAGE_AWARE_STAGE"
 msgstr ""
 
@@ -13737,11 +13653,11 @@ msgstr ""
 msgid "WIKI_PAGE_CILIA"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3097
+#: ../simulation_parameters/common/wiki.json:3095
 msgid "WIKI_PAGE_COMPOUNDS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3273
+#: ../simulation_parameters/common/wiki.json:3271
 msgid "WIKI_PAGE_COMPOUND_SYSTEM_DEVELOPMENT"
 msgstr ""
 
@@ -13749,15 +13665,15 @@ msgstr ""
 msgid "WIKI_PAGE_CYTOPLASM"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3258
+#: ../simulation_parameters/common/wiki.json:3256
 msgid "WIKI_PAGE_DEVELOPMENT_ROOT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3119
+#: ../simulation_parameters/common/wiki.json:3117
 msgid "WIKI_PAGE_EDITORS_AND_MUTATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3146
+#: ../simulation_parameters/common/wiki.json:3144
 msgid "WIKI_PAGE_ENVIRONMENTAL_CONDITIONS"
 msgstr ""
 
@@ -13769,7 +13685,7 @@ msgstr ""
 msgid "WIKI_PAGE_FLAGELLUM"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3172
+#: ../simulation_parameters/common/wiki.json:3170
 msgid "WIKI_PAGE_HELP_AND_TIPS"
 msgstr ""
 
@@ -13781,7 +13697,7 @@ msgstr ""
 msgid "WIKI_PAGE_HYDROGENOSOME"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2847
+#: ../simulation_parameters/common/wiki.json:2845
 msgid "WIKI_PAGE_INDUSTRIAL_STAGE"
 msgstr ""
 
@@ -13789,55 +13705,55 @@ msgstr ""
 msgid "WIKI_PAGE_LYSOSOME"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2639
+#: ../simulation_parameters/common/wiki.json:2637
 msgid "WIKI_PAGE_MACROSCOPIC_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3001
+#: ../simulation_parameters/common/wiki.json:2999
 msgid "WIKI_PAGE_MECHANICS_ROOT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1193
+#: ../simulation_parameters/common/wiki.json:1191
 msgid "WIKI_PAGE_MELANOSOME"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1276
+#: ../simulation_parameters/common/wiki.json:1274
 msgid "WIKI_PAGE_METABOLOSOMES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3016
+#: ../simulation_parameters/common/wiki.json:3014
 msgid "WIKI_PAGE_MICROBE_BIOMES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3061
+#: ../simulation_parameters/common/wiki.json:3059
 msgid "WIKI_PAGE_MICROBE_PROGRESSION"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2537
+#: ../simulation_parameters/common/wiki.json:2535
 msgid "WIKI_PAGE_MICROBE_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1359
+#: ../simulation_parameters/common/wiki.json:1357
 msgid "WIKI_PAGE_MITOCHONDRION"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2584
+#: ../simulation_parameters/common/wiki.json:2582
 msgid "WIKI_PAGE_MULTICELLULAR_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1442
+#: ../simulation_parameters/common/wiki.json:1440
 msgid "WIKI_PAGE_MYOFIBRIL"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1525
+#: ../simulation_parameters/common/wiki.json:1523
 msgid "WIKI_PAGE_NITROGENASE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1608
+#: ../simulation_parameters/common/wiki.json:1606
 msgid "WIKI_PAGE_NITROPLAST"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1691
+#: ../simulation_parameters/common/wiki.json:1689
 msgid "WIKI_PAGE_NUCLEUS"
 msgstr ""
 
@@ -13845,95 +13761,95 @@ msgstr ""
 msgid "WIKI_PAGE_ORGANELLES_ROOT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1774
+#: ../simulation_parameters/common/wiki.json:1772
 msgid "WIKI_PAGE_OXYTOXISOME"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1857
+#: ../simulation_parameters/common/wiki.json:1855
 msgid "WIKI_PAGE_PERFORATOR_PILUS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3210
+#: ../simulation_parameters/common/wiki.json:3208
 msgid "WIKI_PAGE_REPRODUCTION"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1940
+#: ../simulation_parameters/common/wiki.json:1938
 msgid "WIKI_PAGE_RUSTICYANIN"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2023
+#: ../simulation_parameters/common/wiki.json:2021
 msgid "WIKI_PAGE_SIGNALING_AGENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2796
+#: ../simulation_parameters/common/wiki.json:2794
 msgid "WIKI_PAGE_SOCIETY_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2898
+#: ../simulation_parameters/common/wiki.json:2896
 msgid "WIKI_PAGE_SPACE_STAGE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2522
+#: ../simulation_parameters/common/wiki.json:2520
 msgid "WIKI_PAGE_STAGES_ROOT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2106
+#: ../simulation_parameters/common/wiki.json:2104
 msgid "WIKI_PAGE_THERMOPLAST"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2189
+#: ../simulation_parameters/common/wiki.json:2187
 msgid "WIKI_PAGE_THERMOSYNTHASE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3231
+#: ../simulation_parameters/common/wiki.json:3229
 msgid "WIKI_PAGE_THE_PATCH_MAP"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2272
+#: ../simulation_parameters/common/wiki.json:2270
 msgid "WIKI_PAGE_THYLAKOIDS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2355
+#: ../simulation_parameters/common/wiki.json:2353
 msgid "WIKI_PAGE_TOXIN_VACUOLE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2438
+#: ../simulation_parameters/common/wiki.json:2436
 msgid "WIKI_PAGE_VACUOLE"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1879
+#: ../simulation_parameters/common/wiki.json:1877
 msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1863
+#: ../simulation_parameters/common/wiki.json:1861
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1875
+#: ../simulation_parameters/common/wiki.json:1873
 msgid "WIKI_PERFORATOR_PILUS_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1871
+#: ../simulation_parameters/common/wiki.json:1869
 msgid "WIKI_PERFORATOR_PILUS_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1867
+#: ../simulation_parameters/common/wiki.json:1865
 msgid "WIKI_PERFORATOR_PILUS_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1891
+#: ../simulation_parameters/common/wiki.json:1889
 msgid "WIKI_PERFORATOR_PILUS_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1887
+#: ../simulation_parameters/common/wiki.json:1885
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1883
+#: ../simulation_parameters/common/wiki.json:1881
 msgid "WIKI_PERFORATOR_PILUS_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1324
+#: ../simulation_parameters/common/wiki.json:1322
 msgid "WIKI_PROTEIN_RESPIRATION"
 msgstr ""
 
@@ -13945,11 +13861,11 @@ msgstr ""
 msgid "WIKI_REPRODUCTION_BUTTON"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3216
+#: ../simulation_parameters/common/wiki.json:3214
 msgid "WIKI_REPRODUCTION_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3220
+#: ../simulation_parameters/common/wiki.json:3218
 msgid "WIKI_REPRODUCTION_REPRODUCTION_IN_THE_MICROBE_STAGE"
 msgstr ""
 
@@ -13961,305 +13877,305 @@ msgstr ""
 msgid "WIKI_ROOT_HEADING"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1962
+#: ../simulation_parameters/common/wiki.json:1960
 msgid "WIKI_RUSTICYANIN_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1946
+#: ../simulation_parameters/common/wiki.json:1944
 msgid "WIKI_RUSTICYANIN_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1958
+#: ../simulation_parameters/common/wiki.json:1956
 msgid "WIKI_RUSTICYANIN_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1954
+#: ../simulation_parameters/common/wiki.json:1952
 msgid "WIKI_RUSTICYANIN_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1950
+#: ../simulation_parameters/common/wiki.json:1948
 msgid "WIKI_RUSTICYANIN_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1974
+#: ../simulation_parameters/common/wiki.json:1972
 msgid "WIKI_RUSTICYANIN_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1970
+#: ../simulation_parameters/common/wiki.json:1968
 msgid "WIKI_RUSTICYANIN_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:1966
+#: ../simulation_parameters/common/wiki.json:1964
 msgid "WIKI_RUSTICYANIN_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2045
+#: ../simulation_parameters/common/wiki.json:2043
 msgid "WIKI_SIGNALING_AGENT_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2029
+#: ../simulation_parameters/common/wiki.json:2027
 msgid "WIKI_SIGNALING_AGENT_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2041
+#: ../simulation_parameters/common/wiki.json:2039
 msgid "WIKI_SIGNALING_AGENT_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2037
+#: ../simulation_parameters/common/wiki.json:2035
 msgid "WIKI_SIGNALING_AGENT_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2033
+#: ../simulation_parameters/common/wiki.json:2031
 msgid "WIKI_SIGNALING_AGENT_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2057
+#: ../simulation_parameters/common/wiki.json:2055
 msgid "WIKI_SIGNALING_AGENT_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2053
+#: ../simulation_parameters/common/wiki.json:2051
 msgid "WIKI_SIGNALING_AGENT_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2049
+#: ../simulation_parameters/common/wiki.json:2047
 msgid "WIKI_SIGNALING_AGENT_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2822
+#: ../simulation_parameters/common/wiki.json:2820
 msgid "WIKI_SOCIETY_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2814
+#: ../simulation_parameters/common/wiki.json:2812
 msgid "WIKI_SOCIETY_STAGE_FEATURES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2802
+#: ../simulation_parameters/common/wiki.json:2800
 msgid "WIKI_SOCIETY_STAGE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2806
+#: ../simulation_parameters/common/wiki.json:2804
 msgid "WIKI_SOCIETY_STAGE_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2810
+#: ../simulation_parameters/common/wiki.json:2808
 msgid "WIKI_SOCIETY_STAGE_TRANSITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2818
+#: ../simulation_parameters/common/wiki.json:2816
 msgid "WIKI_SOCIETY_STAGE_UI"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2924
+#: ../simulation_parameters/common/wiki.json:2922
 msgid "WIKI_SPACE_STAGE_CURRENT_DEVELOPMENT"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2916
+#: ../simulation_parameters/common/wiki.json:2914
 msgid "WIKI_SPACE_STAGE_FEATURES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2904
+#: ../simulation_parameters/common/wiki.json:2902
 msgid "WIKI_SPACE_STAGE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2908
+#: ../simulation_parameters/common/wiki.json:2906
 msgid "WIKI_SPACE_STAGE_OVERVIEW"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2912
+#: ../simulation_parameters/common/wiki.json:2910
 msgid "WIKI_SPACE_STAGE_TRANSITIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2920
+#: ../simulation_parameters/common/wiki.json:2918
 msgid "WIKI_SPACE_STAGE_UI"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2528
+#: ../simulation_parameters/common/wiki.json:2526
 msgid "WIKI_STAGES_ROOT_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2738
-#: ../simulation_parameters/common/wiki.json:2942
-#: ../simulation_parameters/common/wiki.json:2993
+#: ../simulation_parameters/common/wiki.json:2736
+#: ../simulation_parameters/common/wiki.json:2940
+#: ../simulation_parameters/common/wiki.json:2991
 msgid "WIKI_TBA"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2840
+#: ../simulation_parameters/common/wiki.json:2838
 msgid "WIKI_TECH_EDITOR_COMMA_NATION_EDITOR_COMMA_SQUAD_EDITOR"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2128
+#: ../simulation_parameters/common/wiki.json:2126
 msgid "WIKI_THERMOPLAST_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2112
+#: ../simulation_parameters/common/wiki.json:2110
 msgid "WIKI_THERMOPLAST_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2124
+#: ../simulation_parameters/common/wiki.json:2122
 msgid "WIKI_THERMOPLAST_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2120
+#: ../simulation_parameters/common/wiki.json:2118
 msgid "WIKI_THERMOPLAST_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2116
+#: ../simulation_parameters/common/wiki.json:2114
 msgid "WIKI_THERMOPLAST_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2140
+#: ../simulation_parameters/common/wiki.json:2138
 msgid "WIKI_THERMOPLAST_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2136
+#: ../simulation_parameters/common/wiki.json:2134
 msgid "WIKI_THERMOPLAST_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2132
+#: ../simulation_parameters/common/wiki.json:2130
 msgid "WIKI_THERMOPLAST_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2211
+#: ../simulation_parameters/common/wiki.json:2209
 msgid "WIKI_THERMOSYNTHASE_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2195
+#: ../simulation_parameters/common/wiki.json:2193
 msgid "WIKI_THERMOSYNTHASE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2207
+#: ../simulation_parameters/common/wiki.json:2205
 msgid "WIKI_THERMOSYNTHASE_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2203
+#: ../simulation_parameters/common/wiki.json:2201
 msgid "WIKI_THERMOSYNTHASE_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2199
+#: ../simulation_parameters/common/wiki.json:2197
 msgid "WIKI_THERMOSYNTHASE_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2223
+#: ../simulation_parameters/common/wiki.json:2221
 msgid "WIKI_THERMOSYNTHASE_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2219
+#: ../simulation_parameters/common/wiki.json:2217
 msgid "WIKI_THERMOSYNTHASE_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2215
+#: ../simulation_parameters/common/wiki.json:2213
 msgid "WIKI_THERMOSYNTHASE_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3245
+#: ../simulation_parameters/common/wiki.json:3243
 msgid "WIKI_THE_PATCH_MAP_FOG_OF_WAR"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3237
+#: ../simulation_parameters/common/wiki.json:3235
 msgid "WIKI_THE_PATCH_MAP_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3249
+#: ../simulation_parameters/common/wiki.json:3247
 msgid "WIKI_THE_PATCH_MAP_PATCHES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:3241
+#: ../simulation_parameters/common/wiki.json:3239
 msgid "WIKI_THE_PATCH_MAP_THE_PATCH_MAP"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2294
+#: ../simulation_parameters/common/wiki.json:2292
 msgid "WIKI_THYLAKOIDS_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2278
+#: ../simulation_parameters/common/wiki.json:2276
 msgid "WIKI_THYLAKOIDS_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2290
+#: ../simulation_parameters/common/wiki.json:2288
 msgid "WIKI_THYLAKOIDS_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2286
+#: ../simulation_parameters/common/wiki.json:2284
 msgid "WIKI_THYLAKOIDS_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2282
+#: ../simulation_parameters/common/wiki.json:2280
 msgid "WIKI_THYLAKOIDS_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2306
+#: ../simulation_parameters/common/wiki.json:2304
 msgid "WIKI_THYLAKOIDS_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2302
+#: ../simulation_parameters/common/wiki.json:2300
 msgid "WIKI_THYLAKOIDS_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2298
+#: ../simulation_parameters/common/wiki.json:2296
 msgid "WIKI_THYLAKOIDS_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2377
+#: ../simulation_parameters/common/wiki.json:2375
 msgid "WIKI_TOXIN_VACUOLE_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2361
+#: ../simulation_parameters/common/wiki.json:2359
 msgid "WIKI_TOXIN_VACUOLE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2373
+#: ../simulation_parameters/common/wiki.json:2371
 msgid "WIKI_TOXIN_VACUOLE_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2369
+#: ../simulation_parameters/common/wiki.json:2367
 msgid "WIKI_TOXIN_VACUOLE_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2365
+#: ../simulation_parameters/common/wiki.json:2363
 msgid "WIKI_TOXIN_VACUOLE_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2389
+#: ../simulation_parameters/common/wiki.json:2387
 msgid "WIKI_TOXIN_VACUOLE_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2385
+#: ../simulation_parameters/common/wiki.json:2383
 msgid "WIKI_TOXIN_VACUOLE_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2381
+#: ../simulation_parameters/common/wiki.json:2379
 msgid "WIKI_TOXIN_VACUOLE_UPGRADES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2460
+#: ../simulation_parameters/common/wiki.json:2458
 msgid "WIKI_VACUOLE_EFFECTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2444
+#: ../simulation_parameters/common/wiki.json:2442
 msgid "WIKI_VACUOLE_INTRO"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2456
+#: ../simulation_parameters/common/wiki.json:2454
 msgid "WIKI_VACUOLE_MODIFICATIONS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2452
+#: ../simulation_parameters/common/wiki.json:2450
 msgid "WIKI_VACUOLE_PROCESSES"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2448
+#: ../simulation_parameters/common/wiki.json:2446
 msgid "WIKI_VACUOLE_REQUIREMENTS"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2472
+#: ../simulation_parameters/common/wiki.json:2470
 msgid "WIKI_VACUOLE_SCIENTIFIC_BACKGROUND"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2468
+#: ../simulation_parameters/common/wiki.json:2466
 msgid "WIKI_VACUOLE_STRATEGY"
 msgstr ""
 
-#: ../simulation_parameters/common/wiki.json:2464
+#: ../simulation_parameters/common/wiki.json:2462
 msgid "WIKI_VACUOLE_UPGRADES"
 msgstr ""
 
@@ -14273,16 +14189,16 @@ msgstr ""
 #: ../simulation_parameters/common/wiki.json:651
 #: ../simulation_parameters/common/wiki.json:817
 #: ../simulation_parameters/common/wiki.json:1149
-#: ../simulation_parameters/common/wiki.json:1237
-#: ../simulation_parameters/common/wiki.json:1403
-#: ../simulation_parameters/common/wiki.json:1486
-#: ../simulation_parameters/common/wiki.json:1652
-#: ../simulation_parameters/common/wiki.json:1763
-#: ../simulation_parameters/common/wiki.json:2067
-#: ../simulation_parameters/common/wiki.json:2095
-#: ../simulation_parameters/common/wiki.json:2150
-#: ../simulation_parameters/common/wiki.json:2399
-#: ../simulation_parameters/common/wiki.json:2482
+#: ../simulation_parameters/common/wiki.json:1235
+#: ../simulation_parameters/common/wiki.json:1401
+#: ../simulation_parameters/common/wiki.json:1484
+#: ../simulation_parameters/common/wiki.json:1650
+#: ../simulation_parameters/common/wiki.json:1761
+#: ../simulation_parameters/common/wiki.json:2065
+#: ../simulation_parameters/common/wiki.json:2093
+#: ../simulation_parameters/common/wiki.json:2148
+#: ../simulation_parameters/common/wiki.json:2397
+#: ../simulation_parameters/common/wiki.json:2480
 msgid "WIKI_YES"
 msgstr ""
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -120,7 +120,7 @@ msgid "ACTOMYOSIN"
 msgstr "Actomyosin"
 
 msgid "ACTOMYOSIN_DESCRIPTION"
-msgstr "Actomyosin are simple muscle structures that cell colonies can use to more effectively pull them in a direction or rotate. They are not available for wall-type membranes as they rely on flex of the colony to function. And as a result of that, they are most effective when there's just one per cell but many cells in a colony have this organelle."
+msgstr "Actomyosin helps a colony move and turn. Distributing these muscle structures across many cells makes them more effective."
 
 msgid "ACTOMYOSIN_PROCESSES_DESCRIPTION"
 msgstr "Increases the base movement speed and rotation rate of the cell colony."
@@ -718,12 +718,6 @@ msgstr "Cache time when using only memory caching"
 msgid "CACHING_TITLE"
 msgstr "Caching"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Calcium Carbonate"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "This membrane has a strong shell made from calcium carbonate. It can easily resist damage and requires less energy to not deform. The disadvantages of having such a heavy shell is that the cell is much slower and takes a while to absorb resources."
-
 msgid "CAMERA"
 msgstr "Camera"
 
@@ -741,9 +735,6 @@ msgstr "A cell type that is currently used in your body plan cannot be deleted"
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Cannot Delete Used Cell Type"
-
-msgid "CANNOT_ENGULF"
-msgstr "Cannot engulf"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Cannot Improve on Perfection"
@@ -801,18 +792,6 @@ msgstr "Cell"
 
 msgid "CELLS"
 msgstr "Cells"
-
-msgid "CELLULASE"
-msgstr "Cellulase"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Cellulase enables the cell to break down cellulose membrane. Each addition increases the effectiveness."
-
-msgid "CELLULOSE"
-msgstr "Cellulose"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "This membrane has a wall, resulting in better protection against overall damage and especially against physical damage. It also costs less energy to retain its form, but cannot absorb resources quickly and is slower. [b]Cellulase can digest this wall[/b] making it vulnerable to engulfment from predators."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr "Switch to manual layout to be able to move cells around"
@@ -1018,18 +997,6 @@ msgstr "Turns [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] into 
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemosynthesis"
-
-msgid "CHITIN"
-msgstr "Chitin"
-
-msgid "CHITINASE"
-msgstr "Chitinase"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Chitinase enables the cell to break down chitin membrane. Each addition increases the effectiveness."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "This membrane has a wall, which means it has better protections against overall damage and especially against toxin damage. It also costs less energy to retain its form, but it is slower and cannot absorb resources quickly. [b]Chitinase can digest this wall[/b] making it vulnerable to engulfment from predators."
 
 msgid "CHLOROPLAST"
 msgstr "Chloroplast"
@@ -4069,7 +4036,7 @@ msgid "LIPASE"
 msgstr "Lipase"
 
 msgid "LIPASE_DESCRIPTION"
-msgstr "Lipase enables the cell to break down most types of membranes. Your cell already produces some of this enzyme without lysosome, but by selecting this type you will increase the effectiveness."
+msgstr "Lipase breaks down both normal and double membranes. All cells produce it, and lysosomes supply more."
 
 msgid "LOAD"
 msgstr "Load"
@@ -4195,7 +4162,7 @@ msgid "LYSOSOME_DESCRIPTION"
 msgstr "The lysosome is a membrane-bound organelle that contain hydrolytic enzymes that can break down various biomolecules. Lysosomes allow the cell to digest materials ingested through endocytosis and clean waste products of the cell in a process called [b]autophagy[/b]."
 
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
-msgstr "Contains digestive enzymes. Can be modified to change the type of enzyme it contains. Only one enzyme per lysosome can be utilized at a time. Enzymes speed up and improve efficiency of digestion."
+msgstr "Supplies extra lipase to digest prey faster and recover more compounds."
 
 msgid "MACROLIDE_SYNTHESIS"
 msgstr "Macrolide Synthesis"
@@ -4538,7 +4505,7 @@ msgid "MICROBE_LOADING_TIP_2"
 msgstr "The more (or longer) flagella you have, the faster you go - vroom vroom! It costs more ATP, though."
 
 msgid "MICROBE_LOADING_TIP_20"
-msgstr "Cells with cellulose or chitin membranes can't be digested by prokaryotes. A eukaryote with lysosomes can feed on these by producing enzymes to break down the cell walls."
+msgstr "Both normal and double membranes let you engulf prey. To swallow a bacterial chain, your cell must be large enough to take in the whole group."
 
 msgid "MICROBE_LOADING_TIP_21"
 msgstr "[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] can be converted into [thrive:compound type=\"glucose\"][/thrive:compound] via chemoplasts and chemosynthesizing proteins. [thrive:compound type=\"iron\"][/thrive:compound] can be converted into [thrive:compound type=\"atp\"][/thrive:compound] via rusticyanin or ferroplasts."
@@ -6716,9 +6683,6 @@ msgstr "Mark all tutorials as not having been seen yet. This makes all tutorials
 msgid "RESET_TO_DEFAULTS"
 msgstr "Reset to defaults?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "Resistant to basic engulfment"
-
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Set size of the metaball to be placed. Alternatively can be changed with keyboard keybindings."
 
@@ -7215,12 +7179,6 @@ msgstr "Move To Me"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Signal To Emit"
-
-msgid "SILICA"
-msgstr "Silica"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "This membrane has a strong wall of silica. It can resist overall damage well and is very resistant to physical damage. It also requires less energy to maintain its form. However, it slows the cell down by a large factor and the cell absorbs resources at a reduced rate."
 
 msgid "SIMULATION_CONFIG"
 msgstr "Simulation"
@@ -8217,11 +8175,9 @@ msgid "TUTORIAL_MICROBE_EDITOR_DIGESTION_STAT"
 msgstr ""
 "Digestion speed and efficiency statistics can be seen at the bottom of the Organism Statistics panel.\n"
 "\n"
-"Increasing these stats makes [u]predation more effective[/u]. Lysosomes can also be modified to provide various different [b]enzymes[/b].\n"
+"[b]Digestion speed[/b] determines how quickly your cell breaks down engulfed material and frees up space.\n"
 "\n"
-"New enzyme types allow eating different kinds of prey that may be invulnerable to basic digestion. Each enzyme type has a separate efficiency stat.\n"
-"\n"
-"You can see the individual efficiencies by hovering over the efficiency stat. Specializing in one type allows more efficiency but less diverse prey."
+"[b]Digestion efficiency[/b] determines how much of that material your cell recovers as useful compounds."
 
 msgid "TUTORIAL_MICROBE_EDITOR_ENDING_TEXT"
 msgstr ""
@@ -9919,7 +9875,7 @@ msgstr ""
 "\n"
 "[color=#3796e1][url=thriveopedia:oxytoxy]Toxin Vacuoles[/url][/color] produce toxins that can damage or disable other cells.\n"
 "\n"
-"[color=#3796e1][url=thriveopedia:lysosome]Lysosomes[/url][/color] let you feed on other cells more efficiently, and allow engulfing cells with chitin or cellulose membranes.\"\n"
+"[color=#3796e1][url=thriveopedia:lysosome]Lysosomes[/url][/color] help your cell digest prey faster and recover more compounds.\n"
 "\n"
 "[color=#3796e1][url=thriveopedia:signalingAgent]Signaling Agents[/url][/color] allow you to send signals that friendly cells can react to.\n"
 "\n"
@@ -9959,7 +9915,7 @@ msgstr ""
 "\n"
 "The more (or longer) flagella you have, the faster you go - vroom vroom! It costs more ATP, though.\n"
 "\n"
-"Cells with cellulose or chitin membranes can't be digested by prokaryotes. A eukaryote with lysosomes can feed on these by producing enzymes to break down the cell walls.\n"
+"Both normal and double membranes let you engulf prey. To swallow a bacterial chain, your cell must be large enough to take in the whole group.\n"
 "\n"
 "[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] can be converted into [thrive:compound type=\"glucose\"][/thrive:compound] via chemoplasts and chemosynthesizing proteins. [thrive:compound type=\"iron\"][/thrive:compound] can be converted into [thrive:compound type=\"atp\"][/thrive:compound] via rusticyanin or ferroplasts.\n"
 "\n"
@@ -9985,7 +9941,7 @@ msgstr ""
 "\n"
 "The main ways that cells gain energy are by feeding on the environment around them - which is called [b]autotrophy[/b] - and feeding on other cells or parts from dead cells - which is called [b]heterotrophy[/b]. Both are important parts of the [b]food chain[/b].\n"
 "\n"
-"[b]Cellulose[/b] and [b]chitin[/b] cell walls can't be digested without having the enzymes that can break them down first. These enzymes are produced by [color=#3796e1][url=thriveopedia:lysosome]Lysosomes[/url][/color], which are exclusive to eukaryotes. Prokaryotes don't have such organelles, and digest their food less efficiently. For small cells this is fine, but for larger cells, having no [color=#3796e1][url=thriveopedia:lysosome]Lysosomes[/url][/color] can be a big disadvantage.\n"
+"Your cell produces [b]lipase[/b], which breaks down both normal and double membranes. [color=#3796e1][url=thriveopedia:lysosome]Lysosomes[/url][/color] increase digestion speed and efficiency in eukaryotes.\n"
 "\n"
 "The [color=#3796e1][url=thriveopedia:bindingAgent]Binding Agent[/url][/color] allows your cell and others of its clade to build a cell [b]colony[/b] where the cells share the compounds they absorb and produce with each other. While in a colony, you can't enter the editor. To do this, you must leave the colony by pressing the [b]Unbind all[/b] key. Large cell colonies are the way towards [b]Multicellularity[/b], and the end of the Single-Cell Stage.\n"
 "\n"
@@ -10098,28 +10054,16 @@ msgid "WIKI_INDUSTRIAL_STAGE_UI"
 msgstr "Coming soon."
 
 msgid "WIKI_LYSOSOME_EFFECTS"
-msgstr ""
-"Equipping a [b]Lysosome[/b] with [b]Chitinase[/b] or [b]Cellulase[/b] allows a cell to digest other cells with [b]Chitin Membranes[/b] or [b]Cellulose Membranes[/b] respectively. Indigestible cells – those for which a cell does not have the required enzyme – are immediately ejected.\n"
-"\n"
-"Alongside its general stats, each [b]Lysosome[/b] contributes:\n"
-"\n"
-"[ul][b]+0.05[/b] digestion speed. Engulfed matter will be digested more quickly.\n"
-"[b]+4.5%[/b] digestion efficiency for the chosen enzyme. Engulfed cells with the enzyme's target membrane will yield more compounds when digested.[/ul]"
+msgstr "Each [b]Lysosome[/b] adds to your cell's natural supply of [b]Lipase[/b]. Your cell digests prey faster and recovers more of their compounds, up to 100% efficiency."
 
 msgid "WIKI_LYSOSOME_INTRO"
 msgstr ""
-"Contains digestive enzymes. Can be modified to change the type of enzyme it contains. Only one enzyme per [b]Lysosome[/b] can be utilized at a time. Enzymes speed up and improve efficiency of digestion.\n"
+"[b]Lysosomes[/b] supply extra lipase to speed up digestion and improve the yield from engulfed prey.\n"
 "\n"
 "The [b]Lysosome[/b] is a membrane-bound organelle that contains hydrolytic enzymes that can break down various biomolecules. [b]Lysosomes[/b] allow the cell to digest materials ingested through endocytosis and clean waste products of the cell in a process called autophagy."
 
 msgid "WIKI_LYSOSOME_MODIFICATIONS"
-msgstr ""
-"Modify the [b]Lysosome[/b] to select the enzyme it contains. By default, it contains [b]Lipase[/b] which targets [b]Normal Membranes[/b] and [b]Double Membranes[/b].\n"
-"\n"
-"A [b]Lysosome[/b] can instead contain one of:\n"
-"\n"
-"[ul][b]Chitinase[/b], which targets [b]Chitin Membranes[/b]. Cells with [b]Chitin Membranes[/b] cannot be engulfed and digested at all without at least one [b]Chitinase Lysosome[/b].\n"
-"[b]Cellulase[/b], which targets [b]Cellulose Membranes[/b]. Cells with [b]Cellulose Membranes[/b] cannot be engulfed and digested at all without at least one [b]Cellulase Lysosome[/b].[/ul]"
+msgstr "All [b]Lysosomes[/b] supply [b]Lipase[/b]."
 
 msgid "WIKI_LYSOSOME_PROCESSES"
 msgstr "No processes."
@@ -10137,10 +10081,7 @@ msgid "WIKI_LYSOSOME_SCIENTIFIC_BACKGROUND"
 msgstr "[color=#3796e1][url=https://en.wikipedia.org/wiki/Lysosome]Lysosomes[/url][/color] are found in nearly all real-world animal cells, where their primary function is to break down proteins, lipids and polysaccharides into their constituent parts. They can receive material from outside of a cell via a process called endocytosis, as well as from inside the cell via a process called autophagy."
 
 msgid "WIKI_LYSOSOME_STRATEGY"
-msgstr ""
-"For cells which engulf prey, it's generally advisable to evolve at least two [b]Lysosomes[/b], setting one to use [b]Chitinase[/b] and one to use [b]Cellulase[/b]. That way, your cell can digest many more types of prey that would otherwise remain invulnerable to engulfment.\n"
-"\n"
-"Adding even more [b]Lysosomes[/b], spreading the choice of enzymes, is also a good idea. Increased digestion speed can prevent issues with insufficient storage for all ingested matter and increased digestion efficiency makes predation significantly more viable as a strategy."
+msgstr "If ingested prey often fill your cell, extra [b]Lysosomes[/b] help free up space sooner. They also increase the fraction of compounds you recover from each meal."
 
 msgid "WIKI_LYSOSOME_UPGRADES"
 msgstr "No upgrades."
@@ -10554,7 +10495,7 @@ msgstr ""
 "\n"
 "[b]Membrane[/b]\n"
 "\n"
-"The membrane tab contains options for customizing the cell's membrane. Here, the player is presented with a list of buttons representing various membrane and cell wall varieties, each with unique stats and abilities. In order to select a membrane type, the player need only ensure they have enough MP and click the desired type. The player is also granted a slider that adjusts fluidity and rigidity at the cost of 2 MP per change. The more fluid a cell is the faster and fragile it is, while rigid cells are durable but slow.\n"
+"Open [b]Morphology & Membrane[/b] to choose a [b]Normal[/b] or [b]Double[/b] membrane. A double membrane increases health and toxin resistance at the cost of movement speed and resource absorption. Use the slider to trade speed for durability by increasing rigidity.\n"
 "Your cell starts out translucent and pale blue. Its organelles and pigments blend to give it colour. In bacteria, increasing expression gives that system a stronger tint and makes the cytoplasm cloudier as it fills up.\n"
 "\n"
 "[b]Behavior[/b]\n"
@@ -10581,7 +10522,7 @@ msgstr ""
 "\n"
 "[b][u]Misc.[/u][/b]\n"
 "\n"
-"Pressing the [b]G[/b] key will enable [b]Engulfment Mode[/b]. In this mode, the cell will begin flashing with a blue rings radiating inwards from around them. Any cells or chunks half their size or smaller that come into contact with the Engulfing cell will be immediately engulfed and then slowly digested. All cells with the [b]Normal[/b] or [b]Double[/b] [b]Membrane Types[/b] have this ability, so it would be wise to avoid approaching larger cells if the player does not have any defenses. Cells with the [b]Cellulose[/b] or [b]Chitin[/b] [b]Membrane Type[/b] are immune to being digested and will be automatically expelled, unless the engulfing cell has a [b][color=#3796e1][url=thriveopedia:lysosome]Lysosome[/url][/color][/b] (requires [b][color=#3796e1][url=thriveopedia:nucleus]Nucleus[/url][/color][/b]) with a [b]Cellulase[/b] or [b]Chitinase[/b] upgrade, respectively.\n"
+"Press [thrive:input]g_toggle_engulf[/thrive:input] to toggle [b]Engulfment Mode[/b]. Move into contact with a smaller cell or chunk to swallow it. Your cell must be at least 1.5 times the size of the target and have enough free engulfment capacity. For a bacterial colony, the entire group must fit. Both membrane types allow engulfment.\n"
 "\n"
 "Pressing the E key will expel a toxin projectile forward out from your cell, should your cell possess toxin generating parts and you have enough toxins stored.\n"
 "\n"
@@ -11724,6 +11665,48 @@ msgstr "Zoom in"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom out"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Calcium Carbonate"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "This membrane has a strong shell made from calcium carbonate. It can easily resist damage and requires less energy to not deform. The disadvantages of having such a heavy shell is that the cell is much slower and takes a while to absorb resources."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Cannot engulf"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Cellulase"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Cellulase enables the cell to break down cellulose membrane. Each addition increases the effectiveness."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Cellulose"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "This membrane has a wall, resulting in better protection against overall damage and especially against physical damage. It also costs less energy to retain its form, but cannot absorb resources quickly and is slower. [b]Cellulase can digest this wall[/b] making it vulnerable to engulfment from predators."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitin"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitinase"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Chitinase enables the cell to break down chitin membrane. Each addition increases the effectiveness."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "This membrane has a wall, which means it has better protections against overall damage and especially against toxin damage. It also costs less energy to retain its form, but it is slower and cannot absorb resources quickly. [b]Chitinase can digest this wall[/b] making it vulnerable to engulfment from predators."
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "Resistant to basic engulfment"
+
+#~ msgid "SILICA"
+#~ msgstr "Silica"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "This membrane has a strong wall of silica. It can resist overall damage well and is very resistant to physical damage. It also requires less energy to maintain its form. However, it slows the cell down by a large factor and the cell absorbs resources at a reduced rate."
 
 #~ msgid "UPGRADE_PILUS_INJECTISOME"
 #~ msgstr "Injectisome Pilus"

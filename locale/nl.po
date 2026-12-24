@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Pascal Smit <smitpascal@gmail.com>\n"
 "Language-Team: Dutch <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/nl/>\n"
@@ -743,12 +743,6 @@ msgstr "Cache-tijd bij gebruik van alleen geheugencaching"
 msgid "CACHING_TITLE"
 msgstr "Vervaardigen"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Calciumcarbonaat"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Dit membraan heeft een sterke schelp gemaakt van calcium carbonaat. Het raakt niet snel beschadigd en heeft weinig energie nodig om niet te vervormen. Het nadeel van zulks een zware schelp is dat de cel veel trager is en niet snel grondstoffen kan absorberen."
-
 msgid "CAMERA"
 msgstr "Camera"
 
@@ -766,9 +760,6 @@ msgstr "Een celtype dat momenteel gebruikt wordt in je lichaamsplan kan niet ver
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Kan Gebruikte Celtype Niet Verwijderen"
-
-msgid "CANNOT_ENGULF"
-msgstr "Kan niet verzwelgen"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -826,18 +817,6 @@ msgstr "Cel"
 
 msgid "CELLS"
 msgstr "Cellen"
-
-msgid "CELLULASE"
-msgstr "Cellulase"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "Cellulase maakt het mogelijk voor een cel om membranen van cellulose af te breken. Elke toevoeging verhoogt de effectiviteit."
-
-msgid "CELLULOSE"
-msgstr "Cellulose"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Dit membraan heeft een celwand, waardoor het beter beschermd is tegen schade en specifiek tegen fysieke schade. Het kost ook minder energie om zijn vorm te houden, maar kan grondstoffen minder snel absorberen. [b]Cellulase kan deze celwand verteren[/b] waardoor het vatbaar is voor verzwelging door roofdieren."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1045,18 +1024,6 @@ msgstr "Zet [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] om in [
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chemosynthese"
-
-msgid "CHITIN"
-msgstr "Chitine"
-
-msgid "CHITINASE"
-msgstr "Chitinase"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "Chitinase maakt het mogelijk voor de cel om chitinemembranen af te breken. Elke toevoeging verhoogt de effectiviteit."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Dit membraan heeft een celwand, waardoor het beter beschermd is tegen schade en specifiek tegen fysieke schade. Het kost ook minder energie om zijn vorm te houden, maar kan grondstoffen minder snel absorberen. Ook is de cel langzamer. [b]Chitinaze kan deze celwand verteren[/b] waardoor het vatbaar is voor verzwelging door roofdieren."
 
 msgid "CHLOROPLAST"
 msgstr "Chloroplast"
@@ -4279,6 +4246,7 @@ msgstr "Titel mist"
 msgid "LIPASE"
 msgstr "Lipase"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "Lipase maakt het mogelijk voor de cel om de meeste membranen af te breken. Je cel produceert al een beetje van dit enzym zonder lysosoom. Het selecteren van dit type zal de effectiviteit verhogen."
 
@@ -4419,6 +4387,7 @@ msgstr "Lysozoom"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "Het lysosoom is een organel wat aan een membraan is gebonden en bevat hydrolytische enzymen die diverse biomoleculen kunnen afbreken. Lysosomen maken het mogelijk voor de cel om opgeslokte materie af te breken door middel van endocytose. Ook kan het afvalstoffen in de cel opruimen door middel van [b]autofagie[/b]."
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "Bevat spijsverteringsenzymen. Het type enzym kan worden aangepast. Elke lysosoom kan maar een enzym tegelijk gebruiken. Enzymen zorgen voor een snellere en efficiëntere spijsvertering."
 
@@ -7247,9 +7216,6 @@ msgstr "Exporteer alle data van deze wereld naar een komma-gescheiden waarden (c
 msgid "RESET_TO_DEFAULTS"
 msgstr "Resetten naar standaard?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "Weerstaat basale verzwelging"
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Hervat het spel"
@@ -7776,12 +7742,6 @@ msgstr "Beweeg Naar Mij"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Signaal om te Sturen"
-
-msgid "SILICA"
-msgstr "Siliciumdioxide"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Dit membraan heeft een sterke celmuur van silica. Het kan zeer goed tegen schade en is zeer resistent voor fysieke schade. Het heeft ook minder energie nodig om zijn vorm te behouden. Echter, het vertraagt de cel ernstig en de cel kan grondstoffen minder snel opnemen."
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -11654,6 +11614,48 @@ msgstr "Inzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Uitzoomen"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Calciumcarbonaat"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Dit membraan heeft een sterke schelp gemaakt van calcium carbonaat. Het raakt niet snel beschadigd en heeft weinig energie nodig om niet te vervormen. Het nadeel van zulks een zware schelp is dat de cel veel trager is en niet snel grondstoffen kan absorberen."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Kan niet verzwelgen"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Cellulase"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "Cellulase maakt het mogelijk voor een cel om membranen van cellulose af te breken. Elke toevoeging verhoogt de effectiviteit."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Cellulose"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Dit membraan heeft een celwand, waardoor het beter beschermd is tegen schade en specifiek tegen fysieke schade. Het kost ook minder energie om zijn vorm te houden, maar kan grondstoffen minder snel absorberen. [b]Cellulase kan deze celwand verteren[/b] waardoor het vatbaar is voor verzwelging door roofdieren."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitine"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitinase"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "Chitinase maakt het mogelijk voor de cel om chitinemembranen af te breken. Elke toevoeging verhoogt de effectiviteit."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Dit membraan heeft een celwand, waardoor het beter beschermd is tegen schade en specifiek tegen fysieke schade. Het kost ook minder energie om zijn vorm te houden, maar kan grondstoffen minder snel absorberen. Ook is de cel langzamer. [b]Chitinaze kan deze celwand verteren[/b] waardoor het vatbaar is voor verzwelging door roofdieren."
+
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "Weerstaat basale verzwelging"
+
+#~ msgid "SILICA"
+#~ msgstr "Siliciumdioxide"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Dit membraan heeft een sterke celmuur van silica. Het kan zeer goed tegen schade en is zeer resistent voor fysieke schade. Het heeft ook minder energie nodig om zijn vorm te behouden. Echter, het vertraagt de cel ernstig en de cel kan grondstoffen minder snel opnemen."
 
 #~ msgid "UPGRADE_PILUS_INJECTISOME"
 #~ msgstr "Injectisoom Pilus"

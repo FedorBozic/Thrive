@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-11-14 12:20+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Catalan <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ca/>\n"
@@ -757,12 +757,6 @@ msgstr ""
 msgid "CACHING_TITLE"
 msgstr "Falta un nom"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Carbonat de Calci"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Aquesta membrana té una capa dura de Carbonat de Calci. Té una gran resistència a qualsevol agressió externa, ja sigui de naturalesa física o química. No consumeix gaire energia. Malgrat tot, la cèl·lula esdevé lenta i absorbeix els nutrients a poc a poc."
-
 msgid "CAMERA"
 msgstr "Càmera"
 
@@ -780,9 +774,6 @@ msgstr "Un Tipus de Cèl·lula que s'utilitza actualment en el teu Pla Corporal 
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "No es pot eliminar el Tipus de Cèl·lula"
-
-msgid "CANNOT_ENGULF"
-msgstr "No pot engolir"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -840,18 +831,6 @@ msgstr "Cèl·lula"
 
 msgid "CELLS"
 msgstr "Cèl·lules"
-
-msgid "CELLULASE"
-msgstr "Cel·lulasa"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "La cel·lulasa permet a la cèl·lula trencar membranes de cel·lulosa. Cada addició n'augmenta l'efectivitat."
-
-msgid "CELLULOSE"
-msgstr "Cel·lulosa"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Aquesta membrana té una paret, que ofereix una bona protecció, especialment contra agressions físiques, com ara fiblades. Consumeix poca energia, però no pot absorbir recursos ràpidament i és més lenta. [b]La cel·lulasa pot digerir aquesta membrana[/b] fent-la vulnerable a l'engoliment per part de depredadors."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1041,18 +1020,6 @@ msgstr "Transforma [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] 
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Quimiosíntesi"
-
-msgid "CHITIN"
-msgstr "Quitina"
-
-msgid "CHITINASE"
-msgstr "Quitinasa"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "La quitinasa permet a la cèl·lula digerir membranes de quitina. Cada addició n'augmenta l'efectivitat."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Aquesta membrana té una paret, de manera que està més ben protegida, especialment contra agents externs, com ara Toxines. A més a més, consumeix poca energia. No obstant, la cèl·lula esdevé més lenta i absorbeix els nutrients més a poc a poc. [b]La quitinasa pot digerir aquesta membrana[/b] fent-la vulnerable a l'engoliment per part de depredadors."
 
 msgid "CHLOROPLAST"
 msgstr "Cloroplast"
@@ -4355,6 +4322,7 @@ msgstr "Falta un nom"
 msgid "LIPASE"
 msgstr "Lipasa"
 
+#, fuzzy
 msgid "LIPASE_DESCRIPTION"
 msgstr "La lipasa permet a la cèl·lula digerir la major part de membranes. La teva cèl·lula ja produeix una certa quantitat d'aquest enzim sense lisosoma, però seleccionant aquest tipus n'augmentaràs l'efectivitat."
 
@@ -4492,6 +4460,7 @@ msgstr "Lisosoma"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "El lisosoma és un orgànul adherit a la membrana que conté enzims hidrolítics que poden trencar diverses biomolècules. Els lisosomes permeten a la cèl·lula digerir materials ingerits mitjançant endocitosi i netejar els productes de rebuig de la cèl·lula en un procés anomenat autofàgia."
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "Conté enzims digestius. Es pot modificar per canviar el tipus d'enzim que conté. Només es pot utilitzar un enzim cada vegada."
 
@@ -7369,9 +7338,6 @@ msgstr "Han passat: {0:#,#} anys"
 msgid "RESET_TO_DEFAULTS"
 msgstr "Resetejar als valors per defecte?"
 
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr ""
-
 #, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Reprendre el joc"
@@ -7913,12 +7879,6 @@ msgstr "Mou-te cap a mi"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Senyal a emetre"
-
-msgid "SILICA"
-msgstr "Silici"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Aquesta membrana té una forta paret de silici. Pot resistir les agressions externes, sobretot les de naturalesa física. També consumeix poca energia. No obstant, fa que la cèl·lula esdevingui lenta, i que absorbeixi els nutrients a poc a poc."
 
 #, fuzzy
 msgid "SIMULATION_CONFIG"
@@ -11825,6 +11785,45 @@ msgstr "Enfocar la visió de la càmera"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom enfora"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Carbonat de Calci"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Aquesta membrana té una capa dura de Carbonat de Calci. Té una gran resistència a qualsevol agressió externa, ja sigui de naturalesa física o química. No consumeix gaire energia. Malgrat tot, la cèl·lula esdevé lenta i absorbeix els nutrients a poc a poc."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "No pot engolir"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Cel·lulasa"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "La cel·lulasa permet a la cèl·lula trencar membranes de cel·lulosa. Cada addició n'augmenta l'efectivitat."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Cel·lulosa"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Aquesta membrana té una paret, que ofereix una bona protecció, especialment contra agressions físiques, com ara fiblades. Consumeix poca energia, però no pot absorbir recursos ràpidament i és més lenta. [b]La cel·lulasa pot digerir aquesta membrana[/b] fent-la vulnerable a l'engoliment per part de depredadors."
+
+#~ msgid "CHITIN"
+#~ msgstr "Quitina"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Quitinasa"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "La quitinasa permet a la cèl·lula digerir membranes de quitina. Cada addició n'augmenta l'efectivitat."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Aquesta membrana té una paret, de manera que està més ben protegida, especialment contra agents externs, com ara Toxines. A més a més, consumeix poca energia. No obstant, la cèl·lula esdevé més lenta i absorbeix els nutrients més a poc a poc. [b]La quitinasa pot digerir aquesta membrana[/b] fent-la vulnerable a l'engoliment per part de depredadors."
+
+#~ msgid "SILICA"
+#~ msgstr "Silici"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Aquesta membrana té una forta paret de silici. Pot resistir les agressions externes, sobretot les de naturalesa física. També consumeix poca energia. No obstant, fa que la cèl·lula esdevingui lenta, i que absorbeixi els nutrients a poc a poc."
 
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME"

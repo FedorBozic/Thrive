@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 02:31+0100\n"
+"POT-Creation-Date: 2026-12-24 10:42+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: syl <syl@gresille.org>\n"
 "Language-Team: French <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fr/>\n"
@@ -119,6 +119,7 @@ msgstr ""
 msgid "ACTOMYOSIN"
 msgstr "Actomyosine"
 
+#, fuzzy
 msgid "ACTOMYOSIN_DESCRIPTION"
 msgstr "Les actomyosines sont de simple structures musculaire que les colonies cellulaires peuvent utiliser pour bouger ou tourner dans une direction plus efficacement. Elles ne sont pas disponibles pour les membranes de type mur car elles dépendent de la contraction de la colonie pour fonctionner. Et donc en conséquence, elles sont le plus efficace quand il y en a une seulement par cellule et sur plusieurs cellules d'une colonie donnée."
 
@@ -745,12 +746,6 @@ msgstr "Temps de conservation du cache quand seule la mémoire cache est utilis�
 msgid "CACHING_TITLE"
 msgstr "Mise en cache"
 
-msgid "CALCIUM_CARBONATE"
-msgstr "Carbonate de calcium"
-
-msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
-msgstr "Cette membrane a une coque résistante faite de carbonate de calcium. Elle peut facilement résister aux dégâts et requiert moins d'énergie pour ne pas se déformer. L'inconvénient d'avoir une coque si résistante est que la cellule est plus lente et va prendre du temps à absorber les ressources."
-
 msgid "CAMERA"
 msgstr "Caméra"
 
@@ -768,9 +763,6 @@ msgstr "Un type de cellule qui est actuellement utilisé dans votre le plan de v
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Impossible de supprimer le type de cellule utilisé"
-
-msgid "CANNOT_ENGULF"
-msgstr "Ingestion impossible"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Impossible d'améliorer la perfection"
@@ -828,18 +820,6 @@ msgstr "Cellule"
 
 msgid "CELLS"
 msgstr "Cellules"
-
-msgid "CELLULASE"
-msgstr "Cellulase"
-
-msgid "CELLULASE_DESCRIPTION"
-msgstr "La cellulase décompose la membrane de cellulose des cellules. Chaque ajout augment l'efficacité."
-
-msgid "CELLULOSE"
-msgstr "Cellulose"
-
-msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
-msgstr "Cette membrane est dotée d'une paroi, ce qui lui confère une meilleure protection contre les dégâts et en particulier contre les dégâts physiques. Cela demande moins d'énergie pour conserver sa forme, mais empêche une absorption des ressources rapide et vous ralentit. [b]La cellulase peut digérer cette paroi[/b], ce qui la rend vulnérable à l'ingestion par les prédateurs."
 
 msgid "CELL_BODY_AUTOMATIC_LAYOUT_CANNOT_MOVE_CELL"
 msgstr ""
@@ -1052,18 +1032,6 @@ msgstr "Transforme le [thrive:compound type=\"hydrogensulfide\"][/thrive:compoun
 
 msgid "CHEMO_SYNTHESIS"
 msgstr "Chimiosynthèse"
-
-msgid "CHITIN"
-msgstr "Chitine"
-
-msgid "CHITINASE"
-msgstr "Chitinase"
-
-msgid "CHITINASE_DESCRIPTION"
-msgstr "La chitinase permet à la cellule de casser les membranes faites de chitine. Chaque addition augmente l'efficacité."
-
-msgid "CHITIN_MEMBRANE_DESCRIPTION"
-msgstr "Cette membrane est dotée d'une paroi, ce qui lui confère une meilleure protection contre les dégâts et en particulier contre les dégâts causé par les toxines. Cela demande moins d'énergie pour conserver sa forme, mais empêche une absorption des ressources rapide et vous ralentit. [b]La chitinase peut digérer cette paroi[/b], ce qui la rend vulnérable à l'ingestion par les prédateurs."
 
 msgid "CHLOROPLAST"
 msgstr "Chloroplaste"
@@ -4419,6 +4387,7 @@ msgstr "Lysosome"
 msgid "LYSOSOME_DESCRIPTION"
 msgstr "Le lysosome est un organite membranaire qui contient des enzymes hydrolytiques capables de décomposer diverses biomolécules. Les lysosomes permettent à la cellule de digérer les matières ingérées par endocytose et de nettoyer les déchets de la cellule par un processus appelé [b]autophagie[/b]."
 
+#, fuzzy
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr "Contient des enzymes digestives. peut être modifié pour changer le type d'enzyme. Seul une enzyme peut être utilisé par lysosome. Les enzymes augmentent la vitesse et l'efficacité de la digestion."
 
@@ -4801,6 +4770,7 @@ msgstr "Les agents liants vous permettent de construire une colonie cellulaire a
 msgid "MICROBE_LOADING_TIP_2"
 msgstr "Plus vous avez de flagelles (ou plus ils sont longs), plus vous allez vite - vroum vroum ! Mais cela demande plus d'ATP."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_20"
 msgstr "Les cellules dotées de parois en cellulose ou en chitine ne peuvent pas être digérées par les procaryotes. Un eucaryote doté de lysosomes peut s'en nourrir en produisant des enzymes qui décomposent les parois cellulaires."
 
@@ -7202,10 +7172,6 @@ msgid "RESET_TO_DEFAULTS"
 msgstr "Restaurer par défaut ?"
 
 #, fuzzy
-msgid "RESISTANT_TO_BASIC_ENGULFMENT"
-msgstr "Résistant à l'ingestion de base"
-
-#, fuzzy
 msgid "RESIZE_METABALL_TOOLTIP"
 msgstr "Reprendre"
 
@@ -7727,12 +7693,6 @@ msgstr "Rejoignez-moi"
 
 msgid "SIGNAL_TO_EMIT"
 msgstr "Signal à émettre"
-
-msgid "SILICA"
-msgstr "Silice"
-
-msgid "SILICA_MEMBRANE_DESCRIPTION"
-msgstr "Cette membrane possède une paroi solide de silice. Elle résiste bien aux dégâts globaux et très bien aux dégâts physiques. Elle requiert aussi moins d'énergie pour maintenir sa forme. Cependant, elle ralentit sensiblement la cellule et celle-ci absorbe les ressources à un taux réduit."
 
 msgid "SIMULATION_CONFIG"
 msgstr "Simulation"
@@ -8818,6 +8778,7 @@ msgstr ""
 "\n"
 "Comprendre que certains organites synthétisent des [u]demi-produits[/u] qui seulement [i]alors[/i] sont transformés en [thrive:compound type=\"atp\"][/thrive:compound] est crucial pour les voies métaboliques plus avancées. Le temps de réserves disponibles affiché sous ce panneau est également important pour les cellules plus complexes."
 
+#, fuzzy
 msgid "TUTORIAL_MICROBE_EDITOR_DIGESTION_STAT"
 msgstr ""
 "Les statistiques de vitesse et d'efficacité de la digestion peuvent être trouvées en bas de l'encadré Statistiques de l'organisme.\n"
@@ -10776,6 +10737,7 @@ msgstr ""
 "[indent]— [b]+0.05[/b] vitesse de digestion. La matière ingérée sera digérée plus rapidement.[/indent]\n"
 "[indent]— [b]+4.5%[/b] d'efficacité de digestion pour l'enzyme choisie. Les cellules ingérées avec la membrane cible de l'enzyme produiront plus de composés lors de la digestion.[/indent]"
 
+#, fuzzy
 msgid "WIKI_LYSOSOME_INTRO"
 msgstr ""
 "Contient des enzymes digestives. Peut être modifié pour changer le type d'enzyme contenu. Il ne peut y avoir qu'une enzyme par [b]lysosome[/b]. Les enzymes augmentent l'efficacité et la vitesse de digestion.\n"
@@ -10809,6 +10771,7 @@ msgstr ""
 msgid "WIKI_LYSOSOME_SCIENTIFIC_BACKGROUND"
 msgstr "À venir"
 
+#, fuzzy
 msgid "WIKI_LYSOSOME_STRATEGY"
 msgstr ""
 "Pour les cellules qui ingèrent des proies, il est généralement conseillé d'évoluer au moins deux [b]lysosomes[/b], en définissant l'utilisation de la [b]chitinase[/b] pour l'un et de la [b]cellulase[/b] pour l'autre. De cette manière, votre cellule pourra digérer beaucoup plus de types de proies qui, autrement, resteraient indigérables.\n"
@@ -12164,6 +12127,49 @@ msgstr "Zoomer"
 
 msgid "ZOOM_OUT"
 msgstr "Dézoomer"
+
+#~ msgid "CALCIUM_CARBONATE"
+#~ msgstr "Carbonate de calcium"
+
+#~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Cette membrane a une coque résistante faite de carbonate de calcium. Elle peut facilement résister aux dégâts et requiert moins d'énergie pour ne pas se déformer. L'inconvénient d'avoir une coque si résistante est que la cellule est plus lente et va prendre du temps à absorber les ressources."
+
+#~ msgid "CANNOT_ENGULF"
+#~ msgstr "Ingestion impossible"
+
+#~ msgid "CELLULASE"
+#~ msgstr "Cellulase"
+
+#~ msgid "CELLULASE_DESCRIPTION"
+#~ msgstr "La cellulase décompose la membrane de cellulose des cellules. Chaque ajout augment l'efficacité."
+
+#~ msgid "CELLULOSE"
+#~ msgstr "Cellulose"
+
+#~ msgid "CELLULOSE_MEMBRANE_DESCRIPTION"
+#~ msgstr "Cette membrane est dotée d'une paroi, ce qui lui confère une meilleure protection contre les dégâts et en particulier contre les dégâts physiques. Cela demande moins d'énergie pour conserver sa forme, mais empêche une absorption des ressources rapide et vous ralentit. [b]La cellulase peut digérer cette paroi[/b], ce qui la rend vulnérable à l'ingestion par les prédateurs."
+
+#~ msgid "CHITIN"
+#~ msgstr "Chitine"
+
+#~ msgid "CHITINASE"
+#~ msgstr "Chitinase"
+
+#~ msgid "CHITINASE_DESCRIPTION"
+#~ msgstr "La chitinase permet à la cellule de casser les membranes faites de chitine. Chaque addition augmente l'efficacité."
+
+#~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
+#~ msgstr "Cette membrane est dotée d'une paroi, ce qui lui confère une meilleure protection contre les dégâts et en particulier contre les dégâts causé par les toxines. Cela demande moins d'énergie pour conserver sa forme, mais empêche une absorption des ressources rapide et vous ralentit. [b]La chitinase peut digérer cette paroi[/b], ce qui la rend vulnérable à l'ingestion par les prédateurs."
+
+#, fuzzy
+#~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
+#~ msgstr "Résistant à l'ingestion de base"
+
+#~ msgid "SILICA"
+#~ msgstr "Silice"
+
+#~ msgid "SILICA_MEMBRANE_DESCRIPTION"
+#~ msgstr "Cette membrane possède une paroi solide de silice. Elle résiste bien aux dégâts globaux et très bien aux dégâts physiques. Elle requiert aussi moins d'énergie pour maintenir sa forme. Cependant, elle ralentit sensiblement la cellule et celle-ci absorbe les ressources à un taux réduit."
 
 #~ msgid "UPGRADE_PILUS_INJECTISOME"
 #~ msgstr "Pilus injectisome"
