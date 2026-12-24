@@ -103,6 +103,9 @@ path and later stages retain their miche logic.
 - [Pili](cellular_biology.md#inherited-bacterial-pili) never contribute an attack.
   [Encrustation](#pilus-use) reduces the damaging toxin component of an encounter.
   Predation needs a way to engulf and digest the prey or damage it with toxins.
+  A [peptidoglycan wall](cellular_biology.md#peptidoglycan-wall) rules out whole prey and
+  whole chunks at any thickness. Toxin attacks and uptake of leaked compounds still work.
+  In a mixed body plan only unwalled cells contribute to engulfment.
 - Preserve source numbering for lab comparisons. Tree-free runs report a null `HoldsNiche`
   and an empty patch `Niches` array. Use `CladeFlux.Niches` for ecological roles.
 
@@ -136,9 +139,10 @@ use the same adjusted energy balance and encounter calculations for microbe spec
   mutation budget and retain the parent's other settings.
 
 In the seed 101 [vent budget test](../../../test/auto_evo.tests/CladeFluxTests.cs)
-the starting design needs about 0.000945 pmol of hydrogen per cell per day. The
-earlier estimate gave 0.000949 and omitting surface use gave 0.001031. All
-three include the same construction costs.
+the starting design with a [thin wall](cellular_biology.md#peptidoglycan-wall) needs
+about 0.000947 pmol of hydrogen per cell per day. Before adding the wall the estimate
+was 0.000945, compared with 0.000949 for the earlier surface model and 0.001031
+without surface use.
 
 The measurements cover founder variants in mixed cohorts. ATP reserves, local
 vent relief, predators and evolved designs can all change the result. The patch
@@ -213,6 +217,12 @@ miche search remains available for comparison and later stages.
   charging each against the remaining MP. A failed required step discards the proposal.
   Optional steps can be skipped. System acquisition respects discovery, local gene donors,
   environmental prerequisites for independent acquisition, LAWK, layout and editor costs.
+- The exploration operation `AdjustWallThickness` changes an existing wall by one
+  affordable level. Acquisition and removal use the usual system operations.
+  The [donor competition test](../../../test/auto_evo.tests/MarineChemistryTests.cs)
+  compares matched cells with and without walls. In these seeded trials the walled pump
+  variant wins a niche directly. In the unwalled controls a surviving sibling prevents
+  a second grant when the donor returns.
 - With `ATPRepairRounds` positive, a resident with negative net ATP spends its first attempt on
   an energy goal. Each round tries the alternatives in `ATPRepairs`, including all relevant
   protein sliders for untargeted expression and efficiency actions. Keep the largest net ATP

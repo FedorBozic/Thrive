@@ -96,6 +96,47 @@ public class MicrobeSpeciesTests
         AssertThat(NameGenerator.CladeNameFromBinomial(resident.FormattedName)).IsEqual("Novata");
     }
 
+    [TestCase("single")]
+    [TestCase("double")]
+    public void WallThicknessAddsHealthAndCostsMaterialByArea(string membrane)
+    {
+        var cell = CreateMicrobe(70, "Wall", membrane, "cytoplasm", "peptidoglycan");
+        var wall = cell.Organelles[1];
+        var slider = wall.Definition.Sliders["thickness"];
+        var thinHash = cell.GetVisualHashCode();
+        var thin = CellAppearance.Calculate(cell.Organelles.Organelles, cell.Morphology);
+        var preview = CellAppearance.Calculate(cell.Organelles.Organelles, cell.Morphology, wall, 5, slider);
+        AssertThat(thin.WallThickness).IsEqual(0.2f);
+        AssertThat(preview.WallThickness).IsEqual(1.0f);
+        AssertThat(thin.Colour).IsEqual(preview.Colour);
+        AssertThat(MicrobeInternalCalculations.CalculateBaseHealth(cell)).IsEqual(cell.MembraneType.Hitpoints + 5);
+        AssertBits(cell.TotalReproductionCost[Compound.Ammonia], 17.25f);
+        AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, wall.Clone())).IsFalse();
+
+        var settings = wall.ModifiableUpgrades = new OrganelleUpgrades();
+        settings.SetSlider(slider, 5);
+        cell.OnEdited();
+        AssertThat(cell.GetVisualHashCode()).IsNotEqual(thinHash);
+        AssertThat(CellAppearance.Calculate(cell.Organelles.Organelles, cell.Morphology) == preview).IsTrue();
+        AssertThat(MicrobeInternalCalculations.CalculateBaseHealth(cell)).IsEqual(cell.MembraneType.Hitpoints + 25);
+        AssertBits(cell.TotalReproductionCost[Compound.Ammonia], 18.25f);
+        AssertBits(cell.TotalReproductionCost[Compound.Phosphates], 17);
+        AssertThat(cell.Morphology.RelativeVolume).IsEqual(1.0f);
+
+        // Doubling the radius quadruples the surface and the living wall's material cost.
+        cell.Morphology = new MorphologySettings(0, 0, 0, 700);
+        cell.OnEdited();
+        var placed = new PlacedOrganelle(wall.Definition, wall.Position, 0, settings, wall.BacterialGeometry);
+        AssertThat(placed.CalculateCompoundsLeft()).IsEqualApprox(5.0f, 0.001f);
+        float cost = cell.TotalReproductionCost[Compound.Ammonia];
+        AssertThat(BacterialSystemLayout.CanRemove(cell.Organelles, wall)).IsTrue();
+        cell.Organelles.Remove(wall);
+        cell.OnEdited();
+        AssertThat(cost - cell.TotalReproductionCost[Compound.Ammonia]).IsEqualApprox(5.0f, 0.001f);
+        AssertThat(MicrobeInternalCalculations.CalculateBaseHealth(cell)).IsEqual(cell.MembraneType.Hitpoints);
+        AssertThat(CellAppearance.Calculate(cell.Organelles.Organelles, cell.Morphology).WallThickness).IsEqual(0.0f);
+    }
+
     [TestCase]
     public void CellConstructionScalesWithVolumeAndSurface()
     {

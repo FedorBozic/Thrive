@@ -839,7 +839,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         ref CellProperties cellProperties, ref SoundEffectPlayer soundPlayer,
         ref CollisionManagement collisionManagement, in SpeciesMember speciesMember, Entity entity)
     {
-        var actuallyEngulfing = control.State == MicrobeState.Engulf;
+        var actuallyEngulfing = control.State == MicrobeState.Engulf && engulfer.CanEngulf;
 
         // Don't process engulfing when dead
         if (health.Dead)
@@ -889,7 +889,7 @@ public partial class EngulfingSystem : BaseSystem<World, float>
         }
 
         // Not full any more tutorial (end trigger for engulfment full tutorial)
-        if (engulfer.UsedEngulfingCapacity <= engulfer.EngulfingSize * 0.5f)
+        if (engulfer.UsedEngulfingCapacity <= engulfer.EngulfStorageSize * 0.5f)
         {
             if (entity.Has<MicrobeEventCallbacks>())
             {

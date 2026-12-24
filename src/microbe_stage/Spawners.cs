@@ -1132,8 +1132,8 @@ public static class SpawnHelpers
         // Other cell features
         recorder.Set<MicrobeStatus>(entity);
 
-        recorder.Set(entity, new Health(HealthHelpers.CalculateMicrobeHealth(usedCellDefinition.MembraneType,
-            usedCellDefinition.MembraneRigidity, ref environmentalEffects)));
+        recorder.Set(entity, new Health(HealthHelpers.CalculateMicrobeHealth(usedCellDefinition,
+            in environmentalEffects)));
 
         recorder.Set(entity, environmentalEffects);
 

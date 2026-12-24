@@ -236,6 +236,12 @@ public partial class PlayerMicrobeInput : NodeWithInput
         {
             var player = stage.Player;
 
+            if (!player.Get<Engulfer>().CanEngulfInColony(player))
+            {
+                stage.HUD.HUDMessages.ShowMessage(Localization.Translate("CANNOT_ENGULF"));
+                return;
+            }
+
             // This uses forced entry to allow the player to engulf even if dying from no ATP
             control.EnterEngulfModeForcedState(ref player.Get<Health>(), ref player.Get<CompoundStorage>(), player,
                 Compound.ATP);

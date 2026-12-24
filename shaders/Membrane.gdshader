@@ -26,6 +26,8 @@ uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 // RGB is the surface mixture. Alpha is occupied membrane area, capped at full coverage.
 // A zero alpha keeps the common body tint for cells without a bacterial surface budget.
 uniform vec4 membranePigment : source_color = vec4(0.0);
+// Fraction of the maximum peptidoglycan thickness. Zero means no wall.
+uniform float wallThickness : hint_range(0.0, 1.0) = 0.0;
 
 // Pump pigment and the fraction of the entire membrane occupied by rhodopsin.
 uniform vec4 rhodopsin : source_color = vec4(0.0);
@@ -611,6 +613,21 @@ void fragment(){
         }
         EMISSION += mix(pigment, vec3(1.0), 0.27) * (0.16 * patches.y + 0.94 * patches.z);
         ALPHA += (1.0 - ALPHA) * min(1.0, 0.78 * patches.x + 0.45 * patches.y + 0.84 * patches.z);
+    }
+
+    // Follow the silhouette without increasing cell size. Keep surface deposits above the wall.
+    if (wallThickness > 0.0) {
+        // At oblique camera angles the equator can be hidden behind the cell.
+        float facing = abs(dot(NORMAL, VIEW));
+        float boundary = 0.25 + 0.38 * wallThickness;
+        float aa = clamp(fwidth(facing), 0.035, 0.16);
+        float band = 1.0 - smoothstep(boundary - aa, boundary + aa, facing);
+        float strength = band * (0.62 + 0.25 * wallThickness) * (1.0 - flash);
+        vec3 wall = vec3(1.0, 0.51, 0.12) * (0.85 + 0.30 * normalmap2.x);
+        if (!wireframeMode)
+            ALBEDO = mix(ALBEDO, wall, strength);
+        EMISSION = mix(EMISSION, wall * (wireframeMode ? 1.25 : 0.32), strength);
+        ALPHA += (1.0 - ALPHA) * strength;
     }
 
     if (ironDeposit > 0.0 && bacterialFrame.x != 0.0) {

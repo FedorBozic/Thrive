@@ -175,7 +175,8 @@ public class ChunkCompoundPressure : SelectionPressure
             throw new ArgumentException("Wrong type of Species passed to Microbe/Multicellular Species miche tree");
         }
 
-        return cache.GetEngulfingCellSize(species) >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ;
+        float size = cache.GetEngulfingCellSize(species);
+        return size > 0 && size >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ;
     }
 
     private float CalculateCollectionScore(Species species, Patch patch, SimulationCache cache,

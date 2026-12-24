@@ -425,14 +425,40 @@ public static class MicrobeInternalCalculations
         return rawSpeed * 100;
     }
 
-    public static float CalculateHealth(ResolvedMicrobeTolerances tolerances, MembraneType membrane, float rigidity)
+    /// <summary>
+    ///   Even the thinnest wall prevents the membrane from wrapping around a target.
+    /// </summary>
+    public static bool CanEngulf(IReadOnlyList<IReadOnlyPositionedOrganelle> organelles)
     {
-        var maxHitpoints = membrane.Hitpoints + rigidity * Constants.MEMBRANE_RIGIDITY_HITPOINTS_MODIFIER;
+        for (int i = 0; i < organelles.Count; ++i)
+        {
+            if (organelles[i].Definition.WallThicknessSlider != null)
+                return false;
+        }
 
-        // Tolerances affect health
-        maxHitpoints *= tolerances.HealthModifier;
+        return true;
+    }
 
-        return maxHitpoints;
+    /// <summary>
+    ///   Structural health before environmental tolerances. Auto-Evo uses this estimate directly.
+    /// </summary>
+    public static float CalculateBaseHealth(ICellDefinition cell)
+    {
+        return CalculateBaseHealth(cell.MembraneType, cell.MembraneRigidity, cell.ModifiableOrganelles.Organelles);
+    }
+
+    public static float CalculateBaseHealth(MembraneType membrane, float rigidity,
+        IReadOnlyList<IReadOnlyPositionedOrganelle> organelles)
+    {
+        var health = membrane.Hitpoints + rigidity * Constants.MEMBRANE_RIGIDITY_HITPOINTS_MODIFIER;
+        for (int i = 0; i < organelles.Count; ++i)
+        {
+            var system = organelles[i];
+            if (system.Definition.WallThicknessSlider is { } wall)
+                return health + wall.WallHitpoints(wall.Level(system.Upgrades));
+        }
+
+        return health;
     }
 
     /// <summary>

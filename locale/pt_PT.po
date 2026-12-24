@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: SylvaGX <tomascsilvapro@gmail.com>\n"
 "Language-Team: Portuguese (Portugal) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_PT/>\n"
@@ -753,6 +753,9 @@ msgstr "Um tipo de célula que é atualmente utilizado no teu plano corporal nã
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Não é possível eliminar um tipo de célula usado"
+
+msgid "CANNOT_ENGULF"
+msgstr "Não pode engolir"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Não se pode melhorar a perfeição"
@@ -6483,6 +6486,21 @@ msgstr "Estás a executar o Thrive com GLES2. Esta versão não foi testada seve
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
 
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
+
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
 
@@ -11512,9 +11530,6 @@ msgstr "Reduzir"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Esta membrana tem uma casca forte feita de carbonato de cálcio. Ele pode resistir facilmente a danos e requer menos energia para não se deformar. A desvantagem de ter um invólucro tão pesado é que a célula é muito mais lenta e demora um pouco para absorver os recursos."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Não pode engolir"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Celulase"

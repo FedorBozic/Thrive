@@ -74,6 +74,10 @@ public static class BacterialExpression
     // Half of the construction budget is fixed scaffolding, the rest scales with protein synthesis.
     public static float Construction(IReadOnlyPositionedOrganelle system)
     {
+        // The wall surrounds the whole cell. Each thickness level adds one layer over the same surface.
+        if (system.Definition.WallThicknessSlider is { } wall)
+            return (system.BacterialGeometry?.Area ?? 1) * wall.Level(system.Upgrades);
+
         float scale = system.Definition.InternalName == "cytoplasm" ? system.BacterialGeometry?.Volume ?? 1 : 1;
         return scale * 0.5f * (1 + Investment(system.Definition, system.Upgrades));
     }

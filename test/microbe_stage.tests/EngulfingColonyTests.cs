@@ -14,6 +14,61 @@ using static GdUnit4.Assertions;
 public class EngulfingColonyTests
 {
     [TestCase]
+    public void WallRejectsForcedAndOrdinaryEngulfmentUntilRemoved()
+    {
+        using var world = ThriveWorld.Create();
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1, "Hunter", "single", "cytoplasm", "peptidoglycan");
+        var cell = world.Create(default(MicrobeControl), default(Engulfer),
+            new Engulfable(PhagocytosisPhase.None, Entity.Null), new Health(100),
+            new CompoundStorage { Compounds = new CompoundBag(10) });
+        var target = world.Create(new Engulfable(PhagocytosisPhase.None, Entity.Null) { BaseEngulfSize = 0.25f });
+        var layout = default(OrganelleContainer);
+        ref var hunter = ref cell.Get<Engulfer>();
+        ref var control = ref cell.Get<MicrobeControl>();
+        ref var health = ref cell.Get<Health>();
+        layout.CreateOrganelleLayout(species, 1, [], []);
+        layout.UpdateEngulfingSizeData(ref hunter, ref cell.Get<Engulfable>(), true, species.Morphology);
+
+        AssertThat(hunter.CanEngulf).IsFalse();
+        AssertThat(hunter.CanEngulfObject(species.ID, target)).IsEqual(EngulfCheckResult.NotInEngulfMode);
+        AssertThat(cell.Get<Engulfable>().BaseEngulfSize).IsEqual(1.0f);
+        var larger = new Engulfer { EngulfingSize = 2, EngulfStorageSize = 2 };
+        AssertThat(larger.CanEngulfObject(2, cell)).IsEqual(EngulfCheckResult.Ok);
+        control.SetStateColonyAware(cell, MicrobeState.Engulf);
+        AssertThat(control.State).IsEqual(MicrobeState.Normal);
+        control.EnterEngulfModeForcedState(ref health, ref cell.Get<CompoundStorage>(), cell, Compound.ATP);
+        AssertThat(control.State).IsEqual(MicrobeState.Normal);
+        AssertThat(control.ForcedStateRemaining).IsEqual(0.0f);
+        AssertThat(health.CurrentHealth).IsEqual(100.0f);
+
+        species.Organelles.Remove(species.Organelles[1]);
+        species.OnEdited();
+        layout.CreateOrganelleLayout(species, 1, [], []);
+        layout.UpdateEngulfingSizeData(ref hunter, ref cell.Get<Engulfable>(), true, species.Morphology);
+        control.SetStateColonyAware(cell, MicrobeState.Engulf);
+        AssertThat(control.State).IsEqual(MicrobeState.Engulf);
+        AssertThat(hunter.CanEngulfObject(species.ID, target)).IsEqual(EngulfCheckResult.Ok);
+    }
+
+    [TestCase]
+    public void WalledLeaderLetsOnlyUnwalledMembersEngulf()
+    {
+        using var world = ThriveWorld.Create();
+        var leader = world.Create(default(MicrobeControl), default(Engulfer));
+        var member = world.Create(default(MicrobeControl), default(Engulfer));
+        leader.Add(new MicrobeColony(leader, MicrobeState.Normal, leader, member));
+        ref var control = ref leader.Get<MicrobeControl>();
+        control.SetStateColonyAware(leader, MicrobeState.Engulf);
+        AssertThat(leader.Get<MicrobeColony>().ColonyState).IsEqual(MicrobeState.Normal);
+
+        member.Get<Engulfer>().EngulfingSize = 1;
+        control.SetStateColonyAware(leader, MicrobeState.Engulf);
+        AssertThat(leader.Get<MicrobeColony>().ColonyState).IsEqual(MicrobeState.Engulf);
+        AssertThat(control.State).IsEqual(MicrobeState.Normal);
+        AssertThat(member.Get<MicrobeControl>().State).IsEqual(MicrobeState.Engulf);
+    }
+
+    [TestCase]
     public void EngulfingAColonyMemberReplacesItsColonyAttachment()
     {
         using var setup = CreateSetup(0);

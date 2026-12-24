@@ -182,6 +182,7 @@ internal sealed class CladeMutations
             Operation.ImproveMovement => Pick(new UpgradeOrganelle(o => o.HasMovementComponent,
                 new FlagellumUpgrades(1.0f))),
             Operation.AdjustPili => AdjustPili(cell, mp, player),
+            Operation.AdjustWallThickness => AdjustWallThickness(cell, mp),
             Operation.RemoveSystem => Pick(new RemoveOrganelle(o => o != Nucleus && o.InternalName != "cytoplasm")),
             _ => throw new ArgumentOutOfRangeException(nameof(plan)),
         };
@@ -201,6 +202,25 @@ internal sealed class CladeMutations
         {
             return choices is { Count: > 0 } ? choices[random.Next(choices.Count)] : null;
         }
+    }
+
+    private Mutant? AdjustWallThickness(MicrobeSpecies cell, double mp)
+    {
+        // Acquisition and loss are separate system mutations. Try the other direction at a limit.
+        for (int i = 0; i < cell.Organelles.Count; ++i)
+        {
+            if (cell.Organelles[i].Definition.WallThicknessSlider is not { } slider)
+                continue;
+
+            int step = random.Next(2) == 0 ? 1 : -1;
+            if (TryAdjustSlider(cell, i, slider, step, mp, out var variant) ||
+                TryAdjustSlider(cell, i, slider, -step, mp, out variant))
+            {
+                return variant;
+            }
+        }
+
+        return null;
     }
 
     private Mutant? AdjustPili(MicrobeSpecies cell, double mp, bool player)

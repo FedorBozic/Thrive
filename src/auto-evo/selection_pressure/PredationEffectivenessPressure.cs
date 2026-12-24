@@ -190,7 +190,7 @@ public class PredationEffectivenessPressure : SelectionPressure
     {
         var effort = HuntingEffort(species);
         if (effort <= 0 || species is not MicrobeSpecies hunter || prey is not MicrobeSpecies target ||
-            cache.GetBaseHexSizeForSpecies(hunter) <
+            cache.GetEngulfingCellSize(hunter) <
             cache.GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ)
         {
             return 1;

@@ -846,6 +846,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         ref var organelles = ref player.Get<OrganelleContainer>();
         ref var control = ref player.Get<MicrobeControl>();
         ref var species = ref player.Get<SpeciesMember>();
+        ref var engulfer = ref player.Get<Engulfer>();
 
         bool showToxin;
         bool showSiderophore;
@@ -883,13 +884,12 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
             engulfing = control.State == MicrobeState.Engulf;
 
-            ref var engulfer = ref stage.Player.Get<Engulfer>();
-
             if (engulfer.EngulfedObjects is { Count: > 0 })
                 isDigesting = true;
         }
 
-        UpdateBaseAbilitiesBar(true, showToxin, showSignaling, true, engulfing, isDigesting, control.Sprinting);
+        UpdateBaseAbilitiesBar(engulfer.CanEngulfInColony(player), showToxin, showSignaling, true, engulfing,
+            isDigesting, control.Sprinting);
 
         siderophoreHotkey.Visible = showSiderophore;
 

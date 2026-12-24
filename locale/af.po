@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2025-05-25 15:00+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -698,6 +698,9 @@ msgid "CANNOT_DELETE_USED_CELL_TYPE"
 msgstr ""
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
+msgstr ""
+
+msgid "CANNOT_ENGULF"
 msgstr ""
 
 msgid "CANNOT_IMPROVE_PERFECTION"
@@ -5736,6 +5739,21 @@ msgid "PENDING_ENDOSYMBIOSIS_EXPLANATION_MULTICELLULAR"
 msgstr ""
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
 msgstr ""
 
 msgid "PERCENTAGE_VALUE"

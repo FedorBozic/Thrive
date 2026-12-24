@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -753,6 +753,9 @@ msgstr "Тип клітини, який зараз використовуєть�
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Не можна видалити використовуваний тип клітини"
+
+msgid "CANNOT_ENGULF"
+msgstr "Не може поглинати"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Неможливо досягти досконалості"
@@ -4579,6 +4582,7 @@ msgstr "Ваша клітина використовує [thrive:compound type=\
 msgid "MICROBE_LOADING_TIP_11"
 msgstr "Щоб розблокувати редактор і розмножитися, потрібно прожити достатньо довго. Збирання [thrive:compound type=\"ammonia\"][/thrive:compound] (помаранчева хмара) та [thrive:compound type=\"phosphates\"][/thrive:compound] (фіолетова хмара) пришвидшує ріст."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "Ви можете поглинати об’єкти, які менші за вас, щоб живитися ними, натиснувши [thrive:input]g_toggle_engulf[/thrive:input]. Це потребує додаткових витрат [thrive:compound type=\"atp\"][/thrive:compound] і сповільнює вас. Не забудьте ще раз натиснути [thrive:input]g_toggle_engulf[/thrive:input], щоб припинити поглинання."
 
@@ -4591,6 +4595,7 @@ msgstr "У редакторі є багато органел, які ви мож
 msgid "MICROBE_LOADING_TIP_15"
 msgstr "Кожен вид має доступ до обмеженої кількості ресурсів, тому збільшення розміру ваших клітин також зменшить максимальну чисельність вашої популяції."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_16"
 msgstr "Використовуйте [thrive:input]g_move_forward[/thrive:input], [thrive:input]g_move_left[/thrive:input], [thrive:input]g_move_backwards[/thrive:input] та [thrive:input]g_move_right[/thrive:input] для руху, а мишу — для обертання. Використовуйте [thrive:input]g_fire_toxin[/thrive:input], щоб стріляти [thrive:compound type=\"oxytoxy\"][/thrive:compound], якщо у вас є токсична вакуоля. Натисніть [thrive:input]g_toggle_engulf[/thrive:input], щоб увімкнути або вимкнути режим поглинання. Ви можете наближати та віддаляти зображення за допомогою коліщатка миші."
 
@@ -4619,6 +4624,7 @@ msgstr "Кожен вхід до редактора на етапі мікроо
 msgid "MICROBE_LOADING_TIP_23"
 msgstr "Розміщення в клітині меншої кількості різних типів органел підвищує бонус спеціалізації, роблячи кожну органелу в клітині ефективнішою."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_3"
 msgstr "Ви можете поглинати шматки плаваючої матерії, незалежно від того, чи це частини мертвих клітин, чи мінерали."
 
@@ -4628,6 +4634,7 @@ msgstr "Підготуйтеся перед додаванням ядра. Це 
 msgid "MICROBE_LOADING_TIP_5"
 msgstr "Токсини можна використовувати, щоб відбивати інші токсини від себе, якщо ви достатньо швидкі."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_6"
 msgstr "Якщо клітина менша приблизно вдвічі за вашу, ви можете її поглинути."
 
@@ -6245,6 +6252,21 @@ msgstr "У вас наявний процес ендосимбіозу, який
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr "Триває завершення процесу ендосимбіозу"
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
 
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
@@ -11648,9 +11670,6 @@ msgstr "Віддалитись"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Ця мембрана має міцну оболонку з карбонату кальцію. Вона легше протистоїть пошкодженням і потребує менше енергії, щоб не деформуватись. Серед недоліків такої оболонки значна повільність та забирає більше часу для поглинання ресурсів."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Не може поглинати"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Целюлоза"

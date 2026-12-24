@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Finnish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fi/>\n"
@@ -764,6 +764,9 @@ msgstr "Solutyyppiä, joka on tällä hetkellä käytössä kehon suunnitelmassa
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Soluelimen tyyppiä ei voi poistaa"
+
+msgid "CANNOT_ENGULF"
+msgstr "Ei voi niellä"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -6764,6 +6767,21 @@ msgstr ""
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
 
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
+
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
 
@@ -12028,9 +12046,6 @@ msgstr "Zoomaa ulospäin"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Kalsiumkarbonaatti"
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Ei voi niellä"
 
 #, fuzzy
 #~ msgid "CELLULASE"

@@ -509,8 +509,7 @@ public static class OrganelleContainerHelpers
         ref var health = ref entity.Get<Health>();
         if (!health.Dead && health.CurrentHealth > 0 && health.MaxHealth > 0)
         {
-            health.RescaleMaxHealth(HealthHelpers.CalculateMicrobeHealth(cellDefinition.MembraneType,
-                cellDefinition.MembraneRigidity, in effectsToRead));
+            health.RescaleMaxHealth(HealthHelpers.CalculateMicrobeHealth(cellDefinition, in effectsToRead));
         }
     }
 
@@ -705,7 +704,10 @@ public static class OrganelleContainerHelpers
         float size = isBacteria ?
             morphology.RelativeVolume :
             container.HexCount * Constants.EUKARYOTIC_ENGULF_SIZE_MULTIPLIER;
-        engulfer.EngulfingSize = size;
+
+        // Walls prevent new captures. Keep the cell's size as prey and space for existing contents.
+        engulfer.EngulfingSize = container.Organelles != null &&
+            MicrobeInternalCalculations.CanEngulf(container.Organelles.Organelles) ? size : 0;
         engulfer.EngulfStorageSize = size;
         engulfable.BaseEngulfSize = size;
     }

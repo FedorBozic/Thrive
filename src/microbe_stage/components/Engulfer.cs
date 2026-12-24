@@ -30,7 +30,7 @@ public struct Engulfer : IArchivableComponent
     public Dictionary<Entity, float>? ExpelledObjects;
 
     /// <summary>
-    ///   The attacking capability of this engulfer. Used to determine what this can eat
+    ///   Size available for attacking prey. Zero when this cell cannot engulf.
     /// </summary>
     public float EngulfingSize;
 
@@ -52,6 +52,8 @@ public struct Engulfer : IArchivableComponent
     ///   should have)
     /// </summary>
     public float EngulfStorageSize;
+
+    public readonly bool CanEngulf => EngulfingSize > 0;
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ThriveArchiveObjectType ArchiveObjectType => ThriveArchiveObjectType.ComponentEngulfer;
@@ -103,12 +105,32 @@ public static class EngulferHelpers
         }
     }
 
+    public static bool CanEngulfInColony(this ref readonly Engulfer engulfer, in Entity entity)
+    {
+        if (engulfer.CanEngulf)
+            return true;
+
+        if (!entity.Has<MicrobeColony>())
+            return false;
+
+        foreach (var member in entity.Get<MicrobeColony>().ColonyMembers)
+        {
+            if (member.IsAlive() && member.Get<Engulfer>().CanEngulf)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>
     ///   Checks the target, the relative sizes and the available engulfment capacity.
     /// </summary>
     public static EngulfCheckResult CanEngulfObject(this ref readonly Engulfer engulfer, uint engulferSpeciesID,
         in Entity target)
     {
+        if (!engulfer.CanEngulf)
+            return EngulfCheckResult.NotInEngulfMode;
+
         if (!target.IsAliveAndNotNull())
             return EngulfCheckResult.TargetDead;
 
@@ -223,6 +245,9 @@ public static class EngulferHelpers
     {
         if (searchRadius < 1)
             throw new ArgumentException("searchRadius must be >= 1");
+
+        if (!engulfer.CanEngulf)
+            return null;
 
         // Retrieve nearest potential entities
         // TODO: this cannot use ref struct here so we have to copy 2 pretty big components here. Determine if this is

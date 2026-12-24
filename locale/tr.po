@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -749,6 +749,9 @@ msgstr "Beden planında mevcut olarak kullanılan bir hücre türü silinemez"
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Kullanılan Hücre Türü Silinemez"
+
+msgid "CANNOT_ENGULF"
+msgstr "Yutamaz"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Mükemmelliğin Üzerine Çıkılamaz"
@@ -4546,6 +4549,7 @@ msgstr "Hücreniz, enerji kaynağı olarak [thrive:compound type=\"atp\"]ATP'yi[
 msgid "MICROBE_LOADING_TIP_11"
 msgstr "Editörü açmak ve çoğalmak için yeterince uzun süre hayatta kalmanız gerekiyor. [thrive:compound type=\"ammonia\"]Amonyak[/thrive:compound] (turuncu bulut) ve [thrive:compound type=\"phosphates\"]fosfat[/thrive:compound] (mor bulut) toplamak büyümeyi hızlandırır."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "[thrive:input]g_toggle_engulf[/thrive:input] tuşuna basarak, sizden daha küçük şeyler ile beslenmek için onları yutabilirsiniz. Bu fazladan [thrive:compound type=\"atp\"]ATP'ye[/thrive:compound] mal olur ve sizi yavaşlatır. Yutmayı durdurmak için tekrar [thrive:input]g_toggle_engulf[/thrive:input] butonuna basmayı unutmayın."
 
@@ -4558,6 +4562,7 @@ msgstr "Editörde, çok çeşitli oyun tarzlarına imkan veren, evrimleşebilece
 msgid "MICROBE_LOADING_TIP_15"
 msgstr "Her tür için sınırlı miktarda kaynak mevcuttur. Bu nedenle hücrenizin büyüklüğünü arttırmak, maksimum popülasyonunuzu azaltır."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_16"
 msgstr "Hareket etmek için [thrive:input]g_move_forward[/thrive:input], [thrive:input]g_move_left[/thrive:input], [thrive:input]g_move_backwards[/thrive:input] ve [thrive:input]g_move_right[/thrive:input] tuşlarını ve dönmek için fareyi kullanın. Eğer bir toksin kofulunuz varsa, [thrive:compound type=\"oxytoxy\"]OksiToksi'yi[/thrive:compound] ateş etmek için [thrive:input]g_fire_toxin[/thrive:input] tuşunu kullanın. Yutma modunu açmak için [thrive:input]g_toggle_engulf[/thrive:input] tuşuna basın. Fare tekeri ile görüş alanınızı büyütüp küçültebilirsiniz."
 
@@ -4586,6 +4591,7 @@ msgstr "Editöre yapılan her ziyaret, Mikrop Evresi'nde [thrive:constant]EDITOR
 msgid "MICROBE_LOADING_TIP_23"
 msgstr "Bir hücrede daha az farklı türde organel yerleştirmek, özelleşme bonusunuzu arttırır. Bu durum, hücredeki her organeli daha güçlü yapar."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_3"
 msgstr "Ölü hücre ya da mineral olduğuna bakılmaksızın, yüzen madde parçalarını yutabilirsiniz."
 
@@ -4595,6 +4601,7 @@ msgstr "Bir çekirdek eklemeden önce hazırlık yapın. Bu şeyler, hem peşin 
 msgid "MICROBE_LOADING_TIP_5"
 msgstr "Eğer yeterince hızlıysanız, toksinler, diğer toksinleri vurup uzaklaştırmak için kullanılabilir."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_6"
 msgstr "Eğer bir hücre sizin hücrenizin yaklaşık yarısından daha küçükse, işte o zaman onları yutabilirsiniz."
 
@@ -6215,6 +6222,21 @@ msgstr "Tamamlanmış bir endosimbiyoz işlemi var ve bu işlem, bir organel ola
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr "Endosimbiyoz İşleminin Tamamlanması Bekleniyor"
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
 
 msgid "PERCENTAGE_VALUE"
 msgstr "%{0}"
@@ -11851,9 +11873,6 @@ msgstr "Uzaklaştır"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Bu hücre zarı, kalsiyum karbonattan yapılmış güçlü bir kabuğa sahiptir. Hasara karşı kolayca direnir ve şeklinin bozulmaması için daha az enerji gerektirir. Böyle ağır bir kabuğa sahip olmanın dezavantajları ise hücrenin çok daha yavaş olması ve kaynakları emmenin biraz daha zaman almasıdır."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Yutamaz"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Selülaz"

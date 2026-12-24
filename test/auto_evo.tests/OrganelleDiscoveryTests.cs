@@ -205,7 +205,7 @@ public class OrganelleDiscoveryTests
             if (definition.DisabledForGameplay || definition.Unimplemented)
                 continue;
 
-            bool starting = definition.InternalName is "acetogenesis" or "cytoplasm" or "pilus";
+            bool starting = definition.InternalName is "acetogenesis" or "cytoplasm" or "pilus" or "peptidoglycan";
             AssertThat(definition.AvailableFromStart).IsEqual(starting);
             AssertThat(progress.RequiresUnlock(definition, game)).IsEqual(!starting);
         }

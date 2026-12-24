@@ -90,6 +90,10 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 
     internal static (float Interior, float Surface, float Enzymes) Demand(OrganelleDefinition definition, float volume)
     {
+        // The external wall is paid for during growth. It occupies no intracellular or membrane capacity.
+        if (definition.WallThicknessSlider != null)
+            return default;
+
         if (definition.Innovation != PhototrophicPathway.None)
             return (0.12f, 0.28f, 0.20f);
 

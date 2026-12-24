@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -755,6 +755,9 @@ msgstr "Typ komórki który jest używany w twoim ciele nie może zostać usuni�
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Nie Można Usunąć Użytego Typu Komórki"
+
+msgid "CANNOT_ENGULF"
+msgstr "Uniemożliwia dokonanie fagocytozy"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Nie można ulepszyć doskonałości"
@@ -4571,6 +4574,7 @@ msgstr "[thrive:compound type=\"atp\"][/thrive:compound] jest źródłem energii
 msgid "MICROBE_LOADING_TIP_11"
 msgstr "Wciśnij przycisk \"cofnij\" w edytorze żeby poprawić błąd"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "Możesz wchłaniać obiekty mniejsze od siebie, aby się nimi pożywić, naciskając klawisz [thrive:input]g_toggle_engulf[/thrive:input]. Będzie to kosztować dodatkowe [thrive:compound type=\"atp\"][/thrive:compound] i spowolni cię. Nie zapomnij ponownie nacisnąć klawisza [thrive:input]g_toggle_engulf[/thrive:input], aby przestać wchłaniać."
 
@@ -4586,6 +4590,7 @@ msgstr "Wciśnij przycisk \"cofnij\" w edytorze żeby poprawić błąd"
 msgid "MICROBE_LOADING_TIP_15"
 msgstr "Wciśnij przycisk \"cofnij\" w edytorze żeby poprawić błąd"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_16"
 msgstr "Używaj klawiszy [thrive:input]g_move_forward[/thrive:input], [thrive:input]g_move_left[/thrive:input], [thrive:input]g_move_backwards[/thrive:input] oraz [thrive:input]g_move_right[/thrive:input] do poruszania się, a myszy do obracania. Użyj klawisza [thrive:input]g_fire_toxin[/thrive:input], aby wystrzelić [thrive:compound type=\"oxytoxy\"]Oksytoksynę[/thrive:compound], jeśli posiadasz wakuolę toksynową. Naciśnij klawisz [thrive:input]g_toggle_engulf[/thrive:input], aby przełączyć tryb wchłaniania. Możesz przybliżać i oddalać widok za pomocą kółka myszy."
 
@@ -4620,6 +4625,7 @@ msgstr "Każda wizyta w edytorze w Etapie Mikroba reprezentuje [thrive:constant]
 msgid "MICROBE_LOADING_TIP_23"
 msgstr "Wciśnij przycisk \"cofnij\" w edytorze żeby poprawić błąd"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_3"
 msgstr "Możesz pochłaniać pływające kawałki martwych komórek czy minerałów."
 
@@ -4629,6 +4635,7 @@ msgstr "Przygotuj się przed dodaniem jądra komórkowego. Nie jest tanie - ani 
 msgid "MICROBE_LOADING_TIP_5"
 msgstr "Możesz odtrącić nadlatujące toksyny, jeśli odpowiednio szybko wystrzelisz własne."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_6"
 msgstr "Możesz pochłaniać komórki, które są mniejsze, niż połowa Twojej wielkości."
 
@@ -6275,6 +6282,21 @@ msgstr "Istnieje ukończony proces endosymbiozy, który można sfinalizować, um
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr "Oczekiwanie na zakończenie endosymbiozy"
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
 
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
@@ -11522,9 +11544,6 @@ msgstr "Oddal"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Ta ściana ma silną muszlę zrobioną z węglanu wapnia. Może z łatwością opierać się obrażeniom i wymaga mniej energii do utrzymania kształtu. Wady posiadania tak ciężkiej muszli są takie, że komórka jest znacznie wolniejsza i długo zajmuje jej wchłanianie zasobów."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Uniemożliwia dokonanie fagocytozy"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Celulaza"

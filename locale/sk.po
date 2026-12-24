@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-04 14:52+0000\n"
 "Last-Translator: Mr.Pukilar <doskodler@gmail.com>\n"
 "Language-Team: Slovak <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sk/>\n"
@@ -753,6 +753,10 @@ msgstr "Nemožno odstrániť typ bunky, ktorý momentálne používaš"
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Nemožno odstrániť použitý typ bunky"
+
+#, fuzzy
+msgid "CANNOT_ENGULF"
+msgstr "Nedá sa pohltiť"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -6298,6 +6302,21 @@ msgstr "Spúšťaš Thrive pomocou vykresľovača GLES2. Táto možnosť nie je 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
 
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
+
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
 
@@ -11025,10 +11044,6 @@ msgstr "Oddialiť"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Uhličitan vápenatý"
-
-#, fuzzy
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Nedá sa pohltiť"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Celuláza"

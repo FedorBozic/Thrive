@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: KaeTuuN <KaeTuuN@mailbox.org>\n"
 "Language-Team: German <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/de/>\n"
@@ -756,6 +756,9 @@ msgstr "Ein Zelltyp, der derzeit in deinem Körperplan verwendet wird, kann nich
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Verwendete Zellen nicht löschbar"
+
+msgid "CANNOT_ENGULF"
+msgstr "Kann nicht verschlingen"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Unverbesserliche Perfektion"
@@ -4586,6 +4589,7 @@ msgstr "Deine Zelle benötigt [thrive:compound type=\"atp\"][/thrive:compound] a
 msgid "MICROBE_LOADING_TIP_11"
 msgstr "Um in den Editor zu gelangen und dich zu reproduzieren, musst du lange genug überleben. Sammle [thrive:compound type=\"ammonia\"][/thrive:compound] (orange Substanzwolken) und [thrive:compound type=\"phosphates\"][/thrive:compound] (lila Substanzwolken) um das Wachstum zu beschleunigen."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "Du kannst Dinge verschlingen, die kleiner sind als du um dich davon zu ernähren. Drücke dazu [thrive:input]g_toggle_engulf[/thrive:input]. Der Verschlingmodus kostet extra [thrive:compound type=\"atp\"][/thrive:compound] und verlangsamt dich. Drücke [thrive:input]g_toggle_engulf[/thrive:input] erneut um den Verschlingmodus wieder zu verlassen."
 
@@ -4598,6 +4602,7 @@ msgstr "Es gibt viele Organellen im Editor die du Entwickeln kannst, was viele u
 msgid "MICROBE_LOADING_TIP_15"
 msgstr "Es gibt begrenzte Ressourcen für jede Spezies. Je größer deine Zellen sind, desto geringer wird die maximal mögliche Population."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_16"
 msgstr "Verwende [thrive:input]g_move_forward[/thrive:input], [thrive:input]g_move_left[/thrive:input], [thrive:input]g_move_backwards[/thrive:input] und [thrive:input]g_move_right[/thrive:input], um dich zu bewegen, und die Maus, um dich zu drehen. Verwende [thrive:input]g_fire_toxin[/thrive:input], um [thrive:compound type=\"oxytoxy\"][/thrive:compound] abzufeuern, wenn du ein Toxin-Vakuolum hast. Drücke [thrive:input]g_toggle_engulf[/thrive:input], um den Umschaltmodus für das Verschlingen zu aktivieren. Du kannst mit dem Mausrad hinein- und herauszoomen."
 
@@ -4626,6 +4631,7 @@ msgstr "Jeder Besuch im Editor der Mikrobebühne stellt [thrive:constant]EDITOR_
 msgid "MICROBE_LOADING_TIP_23"
 msgstr "Wenn du Organellen von weniger verschiedenen Typen in eine Zelle einbaust, erhöht sich dein Spezialisierungsbonus, wodurch jede Organelle in der Zelle stärker wird."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_3"
 msgstr "Du kannst schwebende Materieteilchen verschlingen, z.B. Bestandteile toter Zellen oder Mineralien."
 
@@ -4635,6 +4641,7 @@ msgstr "Zellkerne sind teuer in der Anschaffung und im Unterhalt. Bereite dich d
 msgid "MICROBE_LOADING_TIP_5"
 msgstr "Mit Toxinen lassen sich andere Toxine abzuwehren, wenn du schnell genug bist."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_6"
 msgstr "Du kannst Zellen verschlingen, die etwas weniger als halb so groß sind wie deine eigene."
 
@@ -6301,6 +6308,21 @@ msgstr "Es gibt einen fertigen Endosymbiose Prozess welcher finalisiert werden k
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr "Abschluss des Endosymbiose-Prozesses ausstehend"
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
 
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
@@ -11518,9 +11540,6 @@ msgstr "Herauszoomen"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Diese Membran hat eine starke Schale aus Kalziumkarbonat. Sie kann Beschädigungen leicht widerstehen und benötigt weniger Energie, um sich nicht zu verformen. Der Nachteil einer so schweren Hülle ist, dass die Zelle viel langsamer ist und eine Weile braucht, um Ressourcen zu absorbieren."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Kann nicht verschlingen"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Zellulase"

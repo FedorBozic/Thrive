@@ -348,6 +348,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public OrganelleSlider? ExpressionSlider { get; private set; }
 
     [JsonIgnore]
+    public OrganelleSlider? WallThicknessSlider { get; private set; }
+
+    [JsonIgnore]
     public List<TweakedProcess> RunnableProcesses { get; private set; } = null!;
 
     [JsonIgnore]
@@ -673,15 +676,23 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         var yields = new HashSet<string>();
         foreach (var (id, slider) in Sliders)
         {
-            if (slider == null || (slider.IsPilusSetting ?
-                !HasFeatureTag(OrganelleFeatureTag.Pilus) :
-                Processes == null || !Processes.ContainsKey(slider.Process)))
+            if (slider == null || slider.Effect switch
+                {
+                    OrganelleSlider.Kind.WallThickness => !Unique || WallThicknessSlider != null ||
+                        InitialComposition?.ContainsKey(Compound.Ammonia) != true,
+                    _ when slider.IsPilusSetting => !HasFeatureTag(OrganelleFeatureTag.Pilus),
+                    _ => Processes == null || !Processes.ContainsKey(slider.Process),
+                })
             {
                 throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid slider target");
             }
 
             slider.Check(id);
-            if (slider.Effect == OrganelleSlider.Kind.Expression)
+            if (slider.Effect == OrganelleSlider.Kind.WallThickness)
+            {
+                WallThicknessSlider = slider;
+            }
+            else if (slider.Effect == OrganelleSlider.Kind.Expression)
             {
                 if (ExpressionSlider != null)
                     throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Duplicate expression");

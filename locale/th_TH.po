@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: monkey <monkeygorun@gmail.com>\n"
 "Language-Team: Thai <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/th/>\n"
@@ -768,6 +768,9 @@ msgstr "ประเภทเซลล์ที่กำลังถูกใช
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "ไม่สามารถลบประเภทเซลล์ที่มีการใช้งานอยู่ได้"
+
+msgid "CANNOT_ENGULF"
+msgstr "ไม่สามารถกลืนกินได้"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "ไม่สามารถทำให้สิ่งที่สมบูรณ์แบบอยู่แล้วดียิ่งขึ้นไปอีกได้"
@@ -6604,6 +6607,21 @@ msgstr "คุณกำลังเจริญเติบโตด้วย GL
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
 
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
+
 msgid "PERCENTAGE_VALUE"
 msgstr ""
 
@@ -11550,9 +11568,6 @@ msgstr "ซูมออก"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "เยื่อหุ้มนี้มีเปลือกที่แข็งแรงซึ่งประกอบด้วยแคลเซียมคาร์บอเนต ทำให้ทนทานต่อความเสียหายได้ดีและไม่ต้องใช้พลังงานมากในการคงรูปทรงไว้ อย่างไรก็ตาม ข้อเสียของการมีเปลือกที่หนักเช่นนี้คือทำให้เซลล์เคลื่อนที่ได้ช้าลงมากและต้องใช้เวลาในการดูดซึมทรัพยากร"
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "ไม่สามารถกลืนกินได้"
 
 #~ msgid "CELLULASE"
 #~ msgstr "เซลลูเลส"

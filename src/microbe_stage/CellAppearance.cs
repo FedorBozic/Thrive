@@ -9,7 +9,7 @@ using Godot;
 /// </summary>
 internal readonly record struct CellAppearance(Color Colour, float Packing, Color MembraneColour,
     float MembraneCoverage, Color ThylakoidColour = default, float ThylakoidPacking = 0,
-    Color RhodopsinColour = default, float RhodopsinCoverage = 0)
+    Color RhodopsinColour = default, float RhodopsinCoverage = 0, float WallThickness = 0)
 {
     private static readonly Color ClearCytoplasm = new(0.68f, 0.86f, 1.0f);
 
@@ -23,6 +23,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         Mixture surface = default;
         Mixture thylakoids = default;
         Mixture pumps = default;
+        float wallThickness = 0;
         double solvent = 0;
         double basalSurface = 0;
         for (int i = 0; i < organelles.Count; ++i)
@@ -30,6 +31,15 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
             var organelle = organelles[i];
             if (organelle is PlacedOrganelle { IsDuplicate: true })
                 continue;
+
+            // The wall has its own outer band. It contributes no pigment to either underlying layer.
+            if (organelle.Definition.WallThicknessSlider is { } wall)
+            {
+                float level = ReferenceEquals(organelle, preview) && slider == wall ?
+                    previewLevel : wall.Level(organelle.Upgrades);
+                wallThickness = level / wall.Max;
+                continue;
+            }
 
             // Use the same demand as the editor rings. Nucleated cells have placed structures
             // instead of a bacterial volume budget, so weight those by their expressed area.
@@ -75,7 +85,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         float packing = interior.Amount <= 0 ? 0 : (float)(interior.Amount / capacity);
         var body = interior.Colour(solvent);
         if (morphology is not { } shape)
-            return new CellAppearance(body, packing, body, 0);
+            return new CellAppearance(body, packing, body, 0, WallThickness: wallThickness);
 
         // Transport sites occupy the film but have no assigned pigment. Their contribution is pale
         // like the basal membrane. Overbooking caps coverage without changing relative pigment shares.
@@ -86,7 +96,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         float coverage = Math.Min(1, load);
         float patches = pumps.Amount <= 0 ? 0 : (float)(coverage * pumps.Amount / (surface.Amount + clearSurface));
         return new CellAppearance(body, packing, surface.Colour(clearSurface), coverage,
-            thylakoids.Colour(0), sheets, pumps.Colour(0), patches);
+            thylakoids.Colour(0), sheets, pumps.Colour(0), patches, wallThickness);
     }
 
     public CellAppearance WithHueVariation(uint sample)

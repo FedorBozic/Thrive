@@ -439,8 +439,8 @@ public class GameWorld : IArchivable
 
         SetInitialSpeciesProperties(species, workMemory1, workMemory2);
 
-        // Only the original ancestor inherits acetogenesis and pili. Rebuilding an unrelated mutant
-        // from bare cytoplasm must not grant either system again after it has been lost.
+        // Only the original ancestor inherits acetogenesis, pili and a thin wall. Rebuilding an unrelated
+        // mutant from bare cytoplasm must not grant these systems again after they have been lost.
         var pathway = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("acetogenesis"),
             new Hex(0, 0), 0);
         if (!BacterialSystemLayout.FindSpace(species.Organelles, pathway))
@@ -468,6 +468,12 @@ public class GameWorld : IArchivable
             throw new InvalidOperationException("No space for the ancestral pilus system");
 
         species.Organelles.AddFast(pili, workMemory1, workMemory2);
+
+        var wall = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("peptidoglycan"), default, 0);
+        if (!BacterialSystemLayout.FindSpace(species.Organelles, wall))
+            throw new InvalidOperationException("No space for the ancestral peptidoglycan wall");
+
+        species.Organelles.AddFast(wall, workMemory1, workMemory2);
         species.OnEdited();
 
         return species;

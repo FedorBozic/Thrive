@@ -121,6 +121,9 @@
     },
     {
       "Type": "ChangeMembrane"
+    },
+    {
+      "Type": "AdjustWallThickness"
     }
   ]
 }

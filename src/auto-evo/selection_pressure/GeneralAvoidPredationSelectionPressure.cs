@@ -274,8 +274,11 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
                 float size = microbe.BaseHexSize;
                 foreach (var (resident, population) in patch.SpeciesInPatch)
                 {
-                    if (population <= 0 || resident.ID == microbe.ID || resident is not MicrobeSpecies grazer)
+                    if (population <= 0 || resident.ID == microbe.ID ||
+                        resident is not MicrobeSpecies { CanEngulf: true } grazer)
+                    {
                         continue;
+                    }
 
                     float mouth = grazer.BaseHexSize;
                     if (mouth < size * count * Constants.ENGULF_SIZE_RATIO_REQ)

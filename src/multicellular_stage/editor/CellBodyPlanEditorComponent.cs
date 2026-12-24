@@ -2321,8 +2321,8 @@ public partial class CellBodyPlanEditorComponent :
 
         tooltip.UpdateATPBalance(energyBalanceInfo.TotalProduction, energyBalanceInfo.TotalConsumption);
 
-        tooltip.UpdateHealthIndicator(MicrobeInternalCalculations.CalculateHealth(environmentalTolerances,
-            cellType.MembraneType, cellType.MembraneRigidity));
+        tooltip.UpdateHealthIndicator(MicrobeInternalCalculations.CalculateBaseHealth(cellType) *
+            environmentalTolerances.HealthModifier);
 
         tooltip.UpdateStorageIndicator(MicrobeInternalCalculations.GetTotalNominalCapacity(
             cellType.ModifiableOrganelles, totalSpecializationBonus));

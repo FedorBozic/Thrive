@@ -32,6 +32,7 @@ internal sealed class MutationPlan
         GrowForPrey,
         ImproveMovement,
         AdjustPili,
+        AdjustWallThickness,
         RemoveSystem,
     }
 

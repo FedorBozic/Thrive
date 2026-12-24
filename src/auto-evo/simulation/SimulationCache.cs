@@ -805,7 +805,7 @@ public class SimulationCache
                 {
                     limit = float.PositiveInfinity;
                     if (GetPredationToolsRawScores(hunter).EngulfOnly)
-                        limit = GetBaseHexSizeForSpecies(hunter);
+                        limit = GetEngulfingCellSize(hunter);
 
                     engulfOnlyLimits.Add(hunterKey, limit);
                 }
@@ -979,13 +979,13 @@ public class SimulationCache
     }
 
     /// <summary>
-    ///   Engulfment depends on the largest individual cell present in the body plan.
+    ///   Size of the largest unwalled cell in the body plan, or zero when none can engulf.
     ///   Unused cell types and the combined size of a colony do not count.
     /// </summary>
     public float GetEngulfingCellSize(Species species)
     {
         if (species is MicrobeSpecies microbe)
-            return GetBaseHexSizeForSpecies(microbe);
+            return microbe.CanEngulf ? GetBaseHexSizeForSpecies(microbe) : 0;
 
         float largest = 0;
         if (species is MulticellularSpecies multicellular)
@@ -993,7 +993,7 @@ public class SimulationCache
             var cells = multicellular.ModifiableEditorCells;
             for (int i = 0; i < cells.Count; ++i)
             {
-                if (cells[i].Data is { } cell)
+                if (cells[i].Data is { } cell && cell.ModifiableCellType.CanEngulf)
                     largest = Math.Max(largest, GetBaseHexSizeForCellType(cell.CellType));
             }
         }
@@ -1454,7 +1454,7 @@ public class SimulationCache
             // With no weapons, failing the whole-prey size test guarantees a zero score.
             // Multicellular hunters and prey need the cell-specific checks below.
             if (predatorToolScores.EngulfOnly && preySpecies is MicrobeSpecies prey &&
-                GetBaseHexSizeForSpecies(microbe) <
+                GetEngulfingCellSize(microbe) <
                 GetBaseHexSizeForSpecies(prey) * prey.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ)
             {
                 return 0;
@@ -1476,17 +1476,12 @@ public class SimulationCache
         const float sprintingStrain = Constants.SPRINTING_STRAIN_INCREASE_PER_SECOND / 5;
         const float strainPerHex = Constants.SPRINTING_STRAIN_INCREASE_PER_HEX / 5;
 
-        const float membraneRigidityHitpointsModifier = Constants.MEMBRANE_RIGIDITY_HITPOINTS_MODIFIER;
-
         // full calculation of values for PredationScore follows
-        if (!TryCollectPreyPredationData(preySpecies, membraneRigidityHitpointsModifier, out var preyData))
+        if (!TryCollectPreyPredationData(preySpecies, out var preyData))
             return 0;
 
-        if (!TryCollectPredatorPredationData(predatorSpecies, membraneRigidityHitpointsModifier,
-                in preyData, out var predatorData))
-        {
+        if (!TryCollectPredatorPredationData(predatorSpecies, in preyData, out var predatorData))
             return 0;
-        }
 
         var preyToolScores = preyData.ToolScores;
         var preyHexSize = preyData.HexSize;
@@ -1758,8 +1753,7 @@ public class SimulationCache
         return catchScore;
     }
 
-    private bool TryCollectPreyPredationData(Species preySpecies, float membraneRigidityHitpointsModifier,
-        out PreyPredationData data)
+    private bool TryCollectPreyPredationData(Species preySpecies, out PreyPredationData data)
     {
         float smallestPreyHexSize;
 
@@ -1781,8 +1775,7 @@ public class SimulationCache
             preyToxinStorage = GetStorageCapacity(microbePrey, Compound.Oxytoxy);
 
             // uses an HP estimate without taking into account environmental tolerance effect
-            preyHP = microbePrey.MembraneType.Hitpoints + microbePrey.MembraneRigidity *
-                membraneRigidityHitpointsModifier;
+            preyHP = MicrobeInternalCalculations.CalculateBaseHealth(microbePrey);
 
             // Give damage resistance if you have a nucleus (50 % general damage resistance)
             if (!microbePrey.IsBacteria)
@@ -1811,7 +1804,7 @@ public class SimulationCache
             var cells = multicellularPrey.EditorCells;
             var totalCellCount = cells.Count;
 
-            var cellTypes = multicellularPrey.CellTypes;
+            var cellTypes = multicellularPrey.ModifiableCellTypes;
             for (var i = 0; i < cellTypes.Count; ++i)
             {
                 var cellType = cellTypes[i];
@@ -1829,8 +1822,7 @@ public class SimulationCache
                 if (cellCount == 0)
                     continue;
 
-                var cellTypeHP = cellType.MembraneType.Hitpoints + cellType.MembraneRigidity *
-                    membraneRigidityHitpointsModifier;
+                var cellTypeHP = MicrobeInternalCalculations.CalculateBaseHealth(cellType);
                 if (!cellType.IsBacteria)
                     cellTypeHP *= 2;
 
@@ -1874,8 +1866,7 @@ public class SimulationCache
         return true;
     }
 
-    private bool TryCollectPredatorPredationData(Species predatorSpecies,
-        float membraneRigidityHitpointsModifier, in PreyPredationData preyData,
+    private bool TryCollectPredatorPredationData(Species predatorSpecies, in PreyPredationData preyData,
         out PredatorPredationData data)
     {
         var predatorHP = 0.0f;
@@ -1891,8 +1882,7 @@ public class SimulationCache
         {
             // TODO: If these two methods were combined it might result in better performance with needing just
             // one dictionary lookup
-            predatorHP = microbePredator.MembraneType.Hitpoints + microbePredator.MembraneRigidity *
-                membraneRigidityHitpointsModifier;
+            predatorHP = MicrobeInternalCalculations.CalculateBaseHealth(microbePredator);
 
             // Give damage resistance if you have a nucleus (50 % general damage resistance)
             if (!microbePredator.IsBacteria)
@@ -1912,7 +1902,8 @@ public class SimulationCache
                     ++predatorOxygenUsingOrganellesCount;
             }
 
-            if (predatorHexSize >= preyData.SmallestHexSize * Constants.ENGULF_SIZE_RATIO_REQ)
+            if (microbePredator.CanEngulf &&
+                predatorHexSize >= preyData.SmallestHexSize * Constants.ENGULF_SIZE_RATIO_REQ)
             {
                 enzymesScore = GetEnzymesScore(organelles, microbePredator.CellTypeSpecializationBonus);
             }
@@ -1933,7 +1924,8 @@ public class SimulationCache
                 var cellType = cellTypes[i];
 
                 var cellCount = 0;
-                var cellTypeHexSize = GetBaseHexSizeForCellType(cellType);
+                bool canSwallow = cellType.CanEngulf && GetBaseHexSizeForCellType(cellType) >=
+                    preyData.SmallestHexSize * Constants.ENGULF_SIZE_RATIO_REQ;
 
                 var cellTypeSpecializationBonus = cellType.CellTypeSpecializationBonus;
 
@@ -1943,7 +1935,7 @@ public class SimulationCache
                     if (cell != null && ReferenceEquals(cell.CellType, cellType))
                     {
                         ++cellCount;
-                        if (cellTypeHexSize >= preyData.SmallestHexSize * Constants.ENGULF_SIZE_RATIO_REQ)
+                        if (canSwallow)
                         {
                             var cellEnzymesScore = GetEnzymesScore(cellType.ModifiableOrganelles.Organelles,
                                 CellBodyPlanInternalCalculations.GetTotalSpecializationFromBodyPlan(cell,
@@ -1956,8 +1948,7 @@ public class SimulationCache
                 if (cellCount == 0)
                     continue;
 
-                var cellTypeHP = cellType.MembraneType.Hitpoints + cellType.MembraneRigidity *
-                    membraneRigidityHitpointsModifier;
+                var cellTypeHP = MicrobeInternalCalculations.CalculateBaseHealth(cellType);
                 if (!cellType.IsBacteria)
                     cellTypeHP *= 2;
 

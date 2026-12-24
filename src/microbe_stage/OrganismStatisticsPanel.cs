@@ -231,9 +231,7 @@ public partial class OrganismStatisticsPanel : PanelContainer
         speedLabel.Visible = ShowSpeedStat;
         rotationSpeedLabel.Visible = ShowRotationSpeedStat;
 
-        digestionSpeedLabel.Visible = ShowDigestionSpeedStat;
-        digestionEfficiencyLabel.Visible = ShowDigestionEfficiencyStat;
-        digestionStatsSeparator.Visible = ShowDigestionSpeedStat || ShowDigestionEfficiencyStat || ShowSizeStat;
+        UpdateDigestionVisibility(true);
 
         atpBalanceBarContainer.Visible = ShowATPBalanceBars;
 
@@ -544,6 +542,14 @@ public partial class OrganismStatisticsPanel : PanelContainer
         }
 
         tooltip?.Description = description.ToString();
+    }
+
+    public void UpdateDigestionVisibility(bool canEngulf)
+    {
+        digestionSpeedLabel.Visible = canEngulf && ShowDigestionSpeedStat;
+        digestionEfficiencyLabel.Visible = canEngulf && ShowDigestionEfficiencyStat;
+        digestionStatsSeparator.Visible =
+            digestionSpeedLabel.Visible || digestionEfficiencyLabel.Visible || ShowSizeStat;
     }
 
     public void UpdateTotalDigestionSpeed(float speed)

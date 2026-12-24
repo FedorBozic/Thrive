@@ -514,6 +514,68 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
+    public void StarterWallHasOneThicknessDial()
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var cell = (MicrobeSpecies)game.GameWorld.PlayerSpecies;
+        var wall = cell.Organelles.Single(o => o.Definition.InternalName == "peptidoglycan");
+        var card = new OrganelleCard();
+        try
+        {
+            var edits = new List<(string Slider, int Level, bool Preview)>();
+            card.Initialize(wall.Definition, () => { }, _ => { }, null,
+                (slider, level, preview) => edits.Add((slider.InternalName, level, preview)));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            card.ShowCopy(wall);
+            AssertThat(cell.CanEngulf).IsFalse();
+            var warning = card.FindChildren("*", "Label", true, false).OfType<Label>()
+                .Single(label => label.Text == Localization.Translate("CANNOT_ENGULF"));
+            AssertThat(warning.IsVisibleInTree()).IsTrue();
+            var dial = card.FindChildren("*", "Range", true, false).OfType<OrganelleDial>().Single();
+            AssertThat(dial.Value).IsEqual(1.0);
+            AssertThat(dial.MinValue).IsEqual(1.0);
+            AssertThat(dial.MaxValue).IsEqual(5.0);
+            dial.Value = 5;
+            AssertThat(edits.Single() == ("thickness", 5, false)).IsTrue();
+            AssertThat(dial.TooltipText).Contains("25");
+            card.ShowCopy(wall);
+            AssertThat(dial.Value).IsEqual(1.0);
+        }
+        finally
+        {
+            card.Free();
+        }
+    }
+
+    [TestCase]
+    public void DigestionStatsReturnWhenTheWallIsRemoved()
+    {
+        var panel = GD.Load<PackedScene>("res://src/microbe_stage/OrganismStatisticsPanel.tscn")
+            .Instantiate<OrganismStatisticsPanel>();
+        try
+        {
+            panel.ShowDigestionSpeedStat = true;
+            panel.ShowDigestionEfficiencyStat = true;
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(panel);
+            var speed = (Control)panel.FindChild("DigestionSpeed");
+            var efficiency = (Control)panel.FindChild("DigestionEfficiency");
+            var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Cell", "single", "cytoplasm", "peptidoglycan");
+            panel.UpdateDigestionVisibility(cell.CanEngulf);
+            AssertThat(speed.Visible).IsFalse();
+            AssertThat(efficiency.Visible).IsFalse();
+
+            cell.Organelles.Remove(cell.Organelles[1]);
+            panel.UpdateDigestionVisibility(cell.CanEngulf);
+            AssertThat(speed.Visible).IsTrue();
+            AssertThat(efficiency.Visible).IsTrue();
+        }
+        finally
+        {
+            panel.Free();
+        }
+    }
+
+    [TestCase]
     public void StarterPilusCardHasIndependentAdhesionAndLocomotionDials()
     {
         var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });

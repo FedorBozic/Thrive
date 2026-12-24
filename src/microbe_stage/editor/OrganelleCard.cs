@@ -42,6 +42,7 @@ public partial class OrganelleCard : PanelContainer
     private Label? discoveryRate;
     private BioProcess? mainProcess;
     private BioProcess? displayedProcess;
+    private float wallAmmoniaPerLevel;
     private float iconProgress;
     private bool iconHovered;
 
@@ -197,6 +198,12 @@ public partial class OrganelleCard : PanelContainer
     public void ShowCopy(OrganelleTemplate copy)
     {
         mainProcess = GetMainProcess(copy);
+        if (copy.Definition.WallThicknessSlider != null)
+        {
+            wallAmmoniaPerLevel = copy.Definition.InitialComposition[Compound.Ammonia] *
+                (copy.BacterialGeometry?.Area ?? 1);
+        }
+
         if (OrganelleUpgradeGUI.IsAvailable(copy.Definition, copy.BacterialGeometry != null))
         {
             var definition = copy.Definition;
@@ -258,13 +265,21 @@ public partial class OrganelleCard : PanelContainer
         return button;
     }
 
-    private static void ShowSetting(OrganelleSlider slider, Godot.Range range, Label? label)
+    private void ShowSetting(OrganelleSlider slider, Godot.Range range, Label? label)
     {
         int level = (int)range.Value;
         string reading = Localization.Translate("PATHWAY_SLIDER").FormatSafe(slider.Name, level,
             slider.IncreaseCost, slider.DecreaseCost);
         if (label != null)
             label.Text = $"{slider.Name}  {level}";
+
+        if (slider.Effect == OrganelleSlider.Kind.WallThickness)
+        {
+            var effect = slider.Description.FormatSafe(slider.WallHitpoints(level),
+                (level * wallAmmoniaPerLevel).ToString("0.###", CultureInfo.CurrentCulture));
+            range.TooltipText = $"{reading}\n{effect}";
+            return;
+        }
 
         if (slider.IsPilusSetting)
         {
@@ -325,6 +340,18 @@ public partial class OrganelleCard : PanelContainer
         equation.AddThemeConstantOverride("v_separation", 1);
         equation.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         reaction.AddChild(equation);
+        if (definition.WallThicknessSlider != null)
+        {
+            var warning = new Label
+            {
+                Text = Localization.Translate("CANNOT_ENGULF"),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            warning.AddThemeFontSizeOverride("font_size", 14);
+            warning.AddThemeColorOverride("font_color", new Color("ffca80"));
+            reaction.AddChild(warning);
+        }
 
         // Reserve the same space as a dial on every card so icons line up across rows.
         var face = new PanelContainer

@@ -549,6 +549,9 @@ public class ModifyExistingSpecies : IRunStep
 
     internal static int HuntingVolume(MicrobeSpecies parent, MicrobeSpecies prey)
     {
+        if (!parent.CanEngulf)
+            return 0;
+
         float threshold = prey.BaseHexSize * prey.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ;
         int current = 100 + parent.Morphology.VolumeChange;
         if (parent.BaseHexSize >= threshold)

@@ -1531,6 +1531,47 @@
     "EditorButtonGroup": "Structural",
     "EditorButtonOrder": 1
   },
+  "peptidoglycan": {
+    "ExcludeFromMarineSnow": true,
+    "MPCost": 20,
+    "AvailableFromStart": true,
+    "Unique": true,
+    "InitialComposition": {
+      "ammonia": 0.25
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {},
+    "Sliders": {
+      "thickness": {
+        "Name": "PEPTIDOGLYCAN_THICKNESS",
+        "Description": "PEPTIDOGLYCAN_THICKNESS_HELP",
+        "Min": 1,
+        "Max": 5,
+        "Default": 1,
+        "IncreaseCost": 5,
+        "DecreaseCost": 2,
+        "Effect": "WallThickness",
+        "PerLevel": 5
+      }
+    },
+    "Density": 1200,
+    "RelativeDensityVolume": 0,
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
+    },
+    "Name": "PEPTIDOGLYCAN_WALL",
+    "Description": "PEPTIDOGLYCAN_WALL_DESCRIPTION",
+    "ProcessesDescription": "PEPTIDOGLYCAN_WALL_EFFECTS",
+    "IconColour": "#edbd76",
+    "IconPath": "res://assets/textures/gui/bevel/parts/membraneCellulose.png",
+    "EditorButtonGroup": "Structural",
+    "EditorButtonOrder": 2
+  },
   "nucleus": {
     "MPCost": 70,
     "InitialComposition": {

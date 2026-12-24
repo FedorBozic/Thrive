@@ -1626,7 +1626,8 @@ public partial class CellEditorComponent :
 
     public float CalculateHitpoints()
     {
-        return MicrobeInternalCalculations.CalculateHealth(CalculateLatestTolerances(), Membrane, Rigidity);
+        return MicrobeInternalCalculations.CalculateBaseHealth(Membrane, Rigidity, editedMicrobeOrganelles.Organelles) *
+            CalculateLatestTolerances().HealthModifier;
     }
 
     public Dictionary<Compound, float> GetAdditionalCapacities(out float nominalCapacity,
@@ -2858,8 +2859,14 @@ public partial class CellEditorComponent :
         GetAdditionalCapacities(out _, storageValueBreakdown);
         organismStatisticsPanel.UpdateStorage(storageValueBreakdown);
 
-        organismStatisticsPanel.UpdateTotalDigestionSpeed(CalculateTotalDigestionSpeed());
-        organismStatisticsPanel.UpdateDigestionEfficiencies(CalculateDigestionEfficiencies());
+        bool canEngulf = MicrobeInternalCalculations.CanEngulf(editedMicrobeOrganelles.Organelles);
+        organismStatisticsPanel.UpdateDigestionVisibility(canEngulf);
+        if (canEngulf)
+        {
+            organismStatisticsPanel.UpdateTotalDigestionSpeed(CalculateTotalDigestionSpeed());
+            organismStatisticsPanel.UpdateDigestionEfficiencies(CalculateDigestionEfficiencies());
+        }
+
         var (ammoniaCost, phosphatesCost) = CalculateOrganellesCosts();
         organismStatisticsPanel.UpdateOrganellesCost(ammoniaCost, phosphatesCost);
     }
@@ -2978,10 +2985,12 @@ public partial class CellEditorComponent :
         next.SetSlider(slider, level);
 
         // Restore the committed appearance on release, including cancelled and unaffordable edits.
-        if (EditingSystems && (slider.Effect == OrganelleSlider.Kind.Expression || slider.IsPilusSetting))
+        if (EditingSystems && (slider.IsPilusSetting ||
+                slider.Effect is OrganelleSlider.Kind.Expression or OrganelleSlider.Kind.WallThickness))
         {
+            float value = slider.Effect == OrganelleSlider.Kind.Expression ? slider.Factor(level) : level;
             cellPreview.PreviewExpression(editedMicrobeOrganelles.Organelles, morphology,
-                preview ? system : null, slider.IsPilusSetting ? level : slider.Factor(level), slider);
+                preview ? system : null, value, slider);
         }
 
         if (!preview && next.Equals(previous))

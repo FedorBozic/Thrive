@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Pedri17 <pedrojalda@gmail.com>\n"
 "Language-Team: Spanish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/es/>\n"
@@ -754,6 +754,9 @@ msgstr "Un tipo de célula que actualmente esta en tu cuerpo no puede ser elimin
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "No puedes eliminar un tipo de célula en uso"
+
+msgid "CANNOT_ENGULF"
+msgstr "No puede engullir"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "No se puede mejorar la Perfección"
@@ -4551,6 +4554,7 @@ msgstr "Tu célula emplea [thrive:compound type=\"atp\"][/thrive:compound] como 
 msgid "MICROBE_LOADING_TIP_11"
 msgstr "Para desbloquear el editor y poder reproducirte, debes sobrevivir el tiempo suficiente. Recoger [thrive:compound type=\"ammonia\"][/thrive:compound] (nube naranja) y [thrive:compound type=\"phosphates\"][/thrive:compound] (nube morada) acelera el crecimiento."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "Puedes engullir organismos u objetos más pequeños que tú para alimentarte de ellos pulsando [thrive:input]g_toggle_engulf[/thrive:input]. Esto consumirá [thrive:compound type=\"atp\"][/thrive:compound] adicional y reducirá tu velocidad. No olvides volver a pulsar [thrive:input]g_toggle_engulf[/thrive:input] para dejar de engullir."
 
@@ -4563,6 +4567,7 @@ msgstr "En el editor tienes muchos orgánulos que puedes desarrollar para evoluc
 msgid "MICROBE_LOADING_TIP_15"
 msgstr "Cada especie dispone de recursos limitados, por lo que aumentar el tamaño de tus células también reducirá tu población máxima."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_16"
 msgstr "Utiliza [thrive:input]g_move_forward[/thrive:input], [thrive:input]g_move_left[/thrive:input], [thrive:input]g_move_backwards[/thrive:input] y [thrive:input]g_move_right[/thrive:input] para desplazarte, y el ratón para girar. Utiliza [thrive:input]g_fire_toxin[/thrive:input] para disparar [thrive:compound type=\"oxytoxy\"][/thrive:compound], si tienes una vacuola de toxinas. Pulsa [thrive:input]g_toggle_engulf[/thrive:input] para activar o desactivar el modo de engullimiento. Puedes acercar o alejar la cámara con la rueda del ratón."
 
@@ -4591,6 +4596,7 @@ msgstr "Cada vez que accedes al editor durante la etapa microbiana, transcurren 
 msgid "MICROBE_LOADING_TIP_23"
 msgstr "Colocar en una célula menos tipos de orgánulos diferentes aumenta tu bonificación por especialización, lo que hace que todos los orgánulos de la célula sean más eficientes."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_3"
 msgstr "Puedes engullir fragmentos de materia flotante, ya sean restos de células muertas o minerales."
 
@@ -4600,6 +4606,7 @@ msgstr "Prepárate bien antes de añadir un núcleo. ¡Son muy costosos, tanto p
 msgid "MICROBE_LOADING_TIP_5"
 msgstr "Las toxinas pueden emplarse para apartar otras toxinas si eres lo suficientemente rápido."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_6"
 msgstr "Si una célula tiene menos de la mitad de tu tamaño, entonces podrás engullirla."
 
@@ -6222,6 +6229,21 @@ msgstr "Hay un proceso de endosimbiosis completado que puedes finalizar incorpor
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr "Finalización pendiente del proceso de endosimbiosis"
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
 
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
@@ -11166,9 +11188,6 @@ msgstr "Alejar el zoom"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Esta membrana tiene un caparazón resistente hecho de carbonato de calcio. Puede resistir el daño fácilmente y requiere menos energía para no deformarse. Las desventajas de tener un caparazón tan pesado son que la célula es mucho más lenta y tarda un buen rato en absorber recursos."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "No puede engullir"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Celulosa"

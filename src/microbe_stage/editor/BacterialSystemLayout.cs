@@ -9,7 +9,7 @@ public static class BacterialSystemLayout
     public static bool FindSpace(OrganelleLayout<OrganelleTemplate> layout, OrganelleTemplate addition)
     {
         bool flagella = addition.Definition.HasMovementComponent;
-        if (flagella || addition.Definition.HasPilusComponent)
+        if (flagella || addition.Definition.HasPilusComponent || addition.Definition.Unique)
         {
             foreach (var system in layout)
             {

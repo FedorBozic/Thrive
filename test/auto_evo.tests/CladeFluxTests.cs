@@ -369,8 +369,8 @@ public class CladeFluxTests
         var route = budget.Routes.Single(r => r.Source == Compound.Hydrogen);
         AssertThat(budget.Fitness).IsGreater(0.0);
 
-        // The founder can crawl on the shelf. Include the operating savings and pilus construction once.
-        AssertThat(route.Need).IsBetween(0.000944, 0.000946);
+        // Include shelf crawling savings and construction of the pili and thin wall once.
+        AssertThat(route.Need).IsBetween(0.000946, 0.000948);
         AssertThat(budget.Phosphorus).IsBetween(8.95e-6, 8.96e-6);
         double before = HydrogenCycle.Stock(patch);
         var result = Predict(world);
@@ -923,6 +923,31 @@ public class CladeFluxTests
             var activity = SurfaceActivity.Estimate(swimmer, shelf);
             AssertThat(activity.DamageFactor).IsEqual(1.0f);
             AssertThat(activity.Crawling).IsEqual(0.0f);
+        }
+    }
+
+    [TestCase]
+    public void WallMutationsUseEditorPricesAndPreserveTheParent()
+    {
+        var world = Vent();
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var actions = Actions(world);
+        var plan = CladeRules.For(world)!.Strategies.Exploration.Single(p => p.Type == Operation.AdjustWallThickness);
+        AssertThat(actions.TryPlan(parent, plan, 4).HasValue).IsFalse();
+        var thicker = actions.TryPlan(parent, plan, 5)!.Value;
+        AssertThat(thicker.MP).IsEqual(0.0);
+        var child = (MicrobeSpecies)thicker.Species;
+        AssertThat(Thickness(child)).IsEqual(2);
+        var thinner = actions.TryPlan(child, plan, 2)!.Value;
+        AssertThat(thinner.MP).IsEqual(0.0);
+        AssertThat(Thickness((MicrobeSpecies)thinner.Species)).IsEqual(1);
+        AssertThat(Thickness(child)).IsEqual(2);
+        AssertThat(Thickness(parent)).IsEqual(1);
+
+        static int Thickness(MicrobeSpecies cell)
+        {
+            var wall = cell.Organelles.Single(o => o.Definition.WallThicknessSlider != null);
+            return wall.Definition.WallThicknessSlider!.Level(wall.Upgrades);
         }
     }
 

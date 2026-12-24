@@ -200,8 +200,8 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
 
     public ulong GetVisualHashCode()
     {
-        // Expression can change packing even when the mixture keeps the same hue.
-        var slider = Definition.ExpressionSlider;
+        // Packing and the thickness of the outer layer can change even when the hue stays the same.
+        var slider = Definition.ExpressionSlider ?? Definition.WallThicknessSlider;
         int investment = slider == null ? 0 : slider.Level(Upgrades) - slider.Default;
         return (ulong)Position.GetHashCode() * 131 ^ (ulong)Orientation * 2909 ^ Definition.GetVisualHashCode() * 947 ^
             (ModifiableUpgrades?.GetVisualHashCode() ?? 1) * 1063 ^ (ulong)investment * 1069 ^

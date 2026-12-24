@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: xzihnago <xzihnago@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hant/>\n"
@@ -759,6 +759,9 @@ msgstr "在軀體設計中正被使用的細胞類型無法被刪除"
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "無法刪除已使用的細胞類型"
+
+msgid "CANNOT_ENGULF"
+msgstr "無法吞噬"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "完美無缺"
@@ -4641,6 +4644,7 @@ msgstr "您的細胞使用[thrive:compound type=\"atp\"][/thrive:compound] 作�
 msgid "MICROBE_LOADING_TIP_11"
 msgstr "要解鎖編輯器並繁殖，您需要存活足夠長的時間。收集[thrive:compound type=\"ammonia\"][/thrive:compound]（橙色雲）與[thrive:compound type=\"phosphates\"][/thrive:compound]（紫色雲）可加速生長。"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "您可以透過按下[thrive:input]g_toggle_engulf[/thrive:input]吞噬比您小的物體並以它們為食。這會花費額外的[thrive:compound type=\"atp\"][/thrive:compound] 並減慢您的速度。別忘了再次按下[thrive:input]g_toggle_engulf[/thrive:input]以停止吞噬。"
 
@@ -4653,6 +4657,7 @@ msgstr "編輯器中有許多細胞器可供您演化，從而允許您實現多
 msgid "MICROBE_LOADING_TIP_15"
 msgstr "每個物種可用的資源都是有限的，因此增加細胞的大小也會減少最大物種量。"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_16"
 msgstr "使用[thrive:input]g_move_forward[/thrive:input]、[thrive:input]g_move_left[/thrive:input]、[thrive:input]g_move_backwards[/thrive:input]與[thrive:input]g_move_right[/thrive:input]來移動，以及滑鼠來轉動。如果您有毒素液泡，使用[thrive:input]g_fire_toxin[/thrive:input]發射[thrive:compound type=\"oxytoxy\"][/thrive:compound]。使用[thrive:input]g_toggle_engulf[/thrive:input]切換吞噬模式。您可以使用滑鼠滾輪放大與縮小。"
 
@@ -4682,6 +4687,7 @@ msgstr "每次訪問微生物階段的編輯器都代表著經過 [thrive:consta
 msgid "MICROBE_LOADING_TIP_23"
 msgstr "鞭毛越多（或越長），速度就越快－嗡嗡！儘管它需要更多的 ATP。"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_3"
 msgstr "您可以吞噬大塊的漂浮物，無論它們是死細胞還是礦物的一部分。"
 
@@ -4691,6 +4697,7 @@ msgstr "添加細胞核之前做好準備。這些東西很貴——前期成本
 msgid "MICROBE_LOADING_TIP_5"
 msgstr "如果您動作夠快，毒素可以用來擊退您附近的其他毒素。"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_6"
 msgstr "如果一個細胞的大小小於您的細胞的一半，您就可以吞噬它們。"
 
@@ -6339,6 +6346,21 @@ msgstr "有一個完整的內共生過程，可以透過將其作為細胞器來
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr "等待內共生過程完成"
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
 
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
@@ -11978,9 +12000,6 @@ msgstr "縮小"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "這種膜具有由碳酸鈣構成的堅固外殼。它可以輕鬆地抵禦破壞，並且花費較少的能量維持外形。擁有如此沉重外殼的缺點是細胞的速度大幅下降，並且需要一段時間來吸收資源。"
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "無法吞噬"
 
 #~ msgid "CELLULASE"
 #~ msgstr "纖維素酶"

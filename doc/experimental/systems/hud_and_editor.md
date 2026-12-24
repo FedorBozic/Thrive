@@ -82,6 +82,14 @@ upgrade. If the cell has both flagella and pili, either preview shows both syste
 this generation's edits. Moving flagellar motors also updates nearby pilus sites in the
 preview. The companion system keeps its inherited settings.
 
+The [peptidoglycan wall](cellular_biology.md#peptidoglycan-wall) has one thickness dial.
+Drag it to preview the amber rim. The tooltip shows base health gained and the ammonia
+needed for the wall at the current cell size and shape. The founder starts at level 1.
+Each step up costs 5 MP and each step down costs 2 MP. The card shows **Cannot engulf**.
+The editor hides digestion statistics while the wall is present. Use the red × to remove
+the wall and restore engulfment. The stage shows the engulf action when at least one
+cell can use it.
+
 The pilus card uses the same split dial as acetogenesis. Adhesive strength on the left
 enables [encrustation](cellular_biology.md#pilus-encrustation) at level 1. Locomotive
 strength on the right enables crawling once attached. Both dials preview protein and

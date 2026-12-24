@@ -8,6 +8,65 @@ using static SimulationCacheTestFixtures;
 [RequireGodotRuntime]
 public class SimulationCachePredationScoreTests
 {
+    [TestCase("single", 1)]
+    [TestCase("double", 5)]
+    public void WallBlocksWholeFoodUntilRemovedAndLeavesToxinsAndPreySizeIntact(string membrane, int thickness)
+    {
+        var prey = CreateMicrobe(90, "Prey", "single", "cytoplasm", "peptidoglycan");
+        prey.ModifiableBehaviour.Fear = 0;
+        var hunter = CreateMicrobe(91, "Hunter", membrane, "cytoplasm", "peptidoglycan");
+        hunter.Morphology = new MorphologySettings(0, 0, 0, 300);
+        var wall = hunter.Organelles[1];
+        wall.ModifiableUpgrades = new OrganelleUpgrades();
+        wall.ModifiableUpgrades.SetSlider(wall.Definition.Sliders["thickness"], thickness);
+        hunter.OnAttemptedInAutoEvo(true, false);
+        var cache = CreateCache();
+        var biome = CreateBiome();
+        var chunk = SimulationParameters.Instance.GetBiome("mesopelagic").Conditions.Chunks["marineSnow"];
+        chunk.Size = 1;
+        float size = cache.GetBaseHexSizeForSpecies(hunter);
+
+        AssertThat(size).IsGreater(cache.GetBaseHexSizeForSpecies(prey) * Constants.ENGULF_SIZE_RATIO_REQ);
+        AssertThat(cache.GetEngulfingCellSize(hunter)).IsEqual(0.0f);
+        AssertThat(ChunkCompoundPressure.GetEngulfingCapability(hunter, chunk, cache, out _)).IsFalse();
+        AssertThat(ModifyExistingSpecies.HuntingVolume(hunter, prey)).IsEqual(0);
+        AssertThat(cache.GetPredationScore(hunter, prey, biome, cachePair: false)).IsEqual(0.0f);
+        AssertThat(cache.GetPredationScore(hunter, prey, biome)).IsEqual(0.0f);
+
+        var armed = hunter.Clone(true);
+        armed.Organelles.Add(CreateToxin(new Hex(0, -4), ToxinType.Cytotoxin));
+        armed.OnAttemptedInAutoEvo(true, false);
+        AssertThat(cache.GetPredationScore(armed, prey, biome)).IsGreater(0.0f);
+
+        hunter.Organelles.Remove(wall);
+        hunter.OnAttemptedInAutoEvo(true, false);
+        AssertThat(cache.GetBaseHexSizeForSpecies(hunter)).IsEqual(size);
+        AssertThat(cache.GetEngulfingCellSize(hunter)).IsEqual(size);
+        AssertThat(ChunkCompoundPressure.GetEngulfingCapability(hunter, chunk, cache, out _)).IsTrue();
+        AssertThat(cache.GetPredationScore(hunter, prey, biome, cachePair: false)).IsGreater(0.0f);
+        AssertThat(cache.GetPredationScore(hunter, prey, biome)).IsGreater(0.0f);
+    }
+
+    [TestCase]
+    public void OnlyUnwalledCellsInTheBodyPlanCanSwallowPrey()
+    {
+        var large = CreateCellType("Walled", "single", CreateOrganelle("cytoplasm", default),
+            CreateOrganelle("peptidoglycan", new Hex(4, 0)));
+        var small = CreateCellType("Unwalled", "double", CreateOrganelle("cytoplasm", default));
+        var colony = CreateMulticellular(92, "Mixed", (large, default), (small, new Hex(1, 0)));
+        var prey = CreateMicrobe(93, "Prey", "single", "cytoplasm");
+        var cache = CreateCache();
+        var biome = CreateBiome();
+        AssertThat(cache.GetEngulfingCellSize(colony)).IsEqual(cache.GetBaseHexSizeForCellType(small));
+        AssertThat(cache.GetPredationScore(colony, prey, biome)).IsGreater(0.0f);
+
+        prey.Morphology = new MorphologySettings(0, 0, 0, 100);
+        prey.OnAttemptedInAutoEvo(true, false);
+        AssertThat(cache.GetBaseHexSizeForCellType(large))
+            .IsGreater(prey.BaseHexSize * Constants.ENGULF_SIZE_RATIO_REQ);
+        AssertThat(cache.GetPredationScore(colony, prey, biome)).IsEqual(0.0f);
+    }
+
     [TestCase]
     public void ColonySizeBlocksEngulfmentButLeavesArmedAttackScoresIntact()
     {

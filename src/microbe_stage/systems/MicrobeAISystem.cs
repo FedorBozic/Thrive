@@ -241,7 +241,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
 
     [Query(Parallel = true)]
     [All<SpeciesMember, MicrobeControl, CompoundAbsorber, CompoundStorage, OrganelleContainer, CommandSignaler,
-        CellProperties, Engulfer, WorldPosition>]
+        CellProperties, Engulfer, Engulfable, WorldPosition>]
     [None<AttachedToEntity>]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Update([Data] in float delta, ref MicrobeAI ai, ref Health health, ref StrainAffected strainAffected,
@@ -389,7 +389,8 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
 
         // If nothing is engulfing me right now, see if there's something that might want to hunt me
         (Entity Entity, Vector3 Position, float EngulfSize)? predator =
-            GetNearestPredatorItem(ref health, ref ourSpecies, ref engulfer, ref position, speciesFear);
+            GetNearestPredatorItem(ref health, ref ourSpecies, entity.Get<Engulfable>().BaseEngulfSize,
+                ref position, speciesFear);
         if (predator.HasValue && position.Position.DistanceSquaredTo(predator.Value.Position) <
             1500.0 * speciesFear / Constants.MAX_SPECIES_FEAR)
         {
@@ -1049,9 +1050,11 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         (Entity Entity, Vector3 Position, float EngulfSize, CompoundBag Compounds)? chosenChunk = null;
         float bestFoundChunkDistance = float.MaxValue;
 
-        BuildChunksCache();
-
         isBigIron = false;
+        if (!engulfer.CanEngulf && !ironEater)
+            return null;
+
+        BuildChunksCache();
 
         // Retrieve nearest potential chunk
         foreach (var chunk in chunkDataCache)
@@ -1075,21 +1078,19 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
 
             foreach (var p in chunk.Compounds.Compounds)
             {
+                // Large iron chunks can also be harvested externally.
+                // TODO: this should have a more robust check (than just pure size)
+                bool useSiderophore = ironEater && p.Key == Compound.Iron && chunk.EngulfSize > 50;
+                if (!engulfer.CanEngulf && !useSiderophore)
+                    continue;
+
                 if (ourCompounds.IsUseful(p.Key) && SimulationParameters.GetCompound(p.Key).Digestible)
                 {
                     if (chosenChunk == null)
                     {
                         chosenChunk = chunk;
                         bestFoundChunkDistance = distance;
-
-                        if (ironEater)
-                        {
-                            // TODO: this should have a more robust check (than just pure size)
-                            if (p.Key == Compound.Iron && chunk.EngulfSize > 50)
-                            {
-                                isBigIron = true;
-                            }
-                        }
+                        isBigIron = useSiderophore;
                     }
 
                     break;
@@ -1163,6 +1164,12 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         ref Engulfer engulfer, CompoundBag ourCompounds, float speciesFocus, float speciesAggression,
         float speciesOpportunism, Random random)
     {
+        if (!engulfer.CanEngulf && !CanShootToxin(ourCompounds, speciesFocus))
+        {
+            ai.FocusedPrey = Entity.Null;
+            return Entity.Null;
+        }
+
         if (ai.FocusedPrey.IsAliveAndNotNull())
         {
             var focused = ai.FocusedPrey;
@@ -1246,7 +1253,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
     ///   Building the predator list and setting the scariest one to be predator
     /// </summary>
     private (Entity Entity, Vector3 Position, float EngulfSize)? GetNearestPredatorItem(ref Health health,
-        ref SpeciesMember ourSpecies, ref Engulfer engulfer, ref WorldPosition position, float speciesFear)
+        ref SpeciesMember ourSpecies, float preySize, ref WorldPosition position, float speciesFear)
     {
         var fleeThreshold = 3.0f - (2 *
             (speciesFear / Constants.MAX_SPECIES_FEAR) *
@@ -1266,7 +1273,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             foreach (var otherMicrobeInfo in entry.Value)
             {
                 // Based on species fear, threshold to be afraid of, ranges from 0.8 to 1.8 microbe size.
-                if (otherMicrobeInfo.EngulfSize > engulfer.EngulfingSize * fleeThreshold)
+                if (otherMicrobeInfo.EngulfSize > 0 && otherMicrobeInfo.EngulfSize > preySize * fleeThreshold)
                 {
                     var distance = position.Position.DistanceSquaredTo(otherMicrobeInfo.Position);
                     if (predator == null || minDistance > distance)
@@ -1641,9 +1648,9 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         Random random)
     {
         ref var targetMicrobe = ref target.Get<Engulfable>();
-        var canSwallow = EngulferHelpers.BacterialPrey(target) == null ?
+        var canSwallow = engulfer.CanEngulf && (EngulferHelpers.BacterialPrey(target) == null ?
             engulfer.EngulfingSize >= targetMicrobe.EffectiveEngulfSize() * Constants.ENGULF_SIZE_RATIO_REQ :
-            engulfer.CanEngulfObject(ourSpecies.ID, target) == EngulfCheckResult.Ok;
+            engulfer.CanEngulfObject(ourSpecies.ID, target) == EngulfCheckResult.Ok);
 
         // Sometimes the AI will randomly decide to try in vain to eat something
         var choosingToEngulf = organelles.CanDigestObject(ref targetMicrobe) == DigestCheckResult.Ok ||
@@ -1832,9 +1839,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             if (health.Dead)
                 return;
 
-            // We assume here that the engulfable size is the same as the engulfing size, so we don't fetch
-            // Engulfable here
-
+            // Cache attack size for threat detection. Prey checks use the target's Engulfable directly.
             if (!targetData.TryGetValue(speciesMember.ID, out var targetList))
             {
                 targetList = new List<(Entity Entity, Vector3 Position, float EngulfSize)>();

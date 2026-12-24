@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -757,6 +757,9 @@ msgstr "En celle type der på nuværende tidspunkt bliver brugt i din kropsplan 
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Kan ikke slette celle type i brug"
+
+msgid "CANNOT_ENGULF"
+msgstr "Kan ikke opsluge"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Kan ikke forbedre perfektion"
@@ -4620,6 +4623,7 @@ msgstr "Din celle bruger [thrive:compound type=\"atp\"][/thrive:compound] som de
 msgid "MICROBE_LOADING_TIP_11"
 msgstr "For at kunne tilgå editoren og reproducere, skal du holde dig i live længe nok. Du kan øge væksthastigheden ved at samle [thrive:compound type=\"ammonia\"][/thrive:compound] (orange sky) og [thrive:compound type=\"phosphates\"][/thrive:compound] (lilla sky)."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "Du kan opsluge ting som er mindre end dig for at fodre dig selv ved at trykke på [thrive:input]g_toggle_engulf[/thrive:input]. Dette koster ekstra [thrive:compound type=\"atp\"][/thrive:compound] og gør dig langsommere. Glem ike at trykke på [thrive:input]g_toggle_engulf[/thrive:input] igen for at stoppe med at opsluge."
 
@@ -4632,6 +4636,7 @@ msgstr "Der er mange organeller i editoren du kan bruge til at udvikle dig selv 
 msgid "MICROBE_LOADING_TIP_15"
 msgstr "Der er en begrænset mængde ressourcer tilgængelig for hver art, så ved at øge størrelsen på din celle mindsker du også din maksimale bestandsstørrelse."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_16"
 msgstr "Brug [thrive:input]g_move_forward[/thrive:input],[thrive:input]g_move_left[/thrive:input],[thrive:input]g_move_backwards[/thrive:input] og [thrive:input]g_move_right[/thrive:input] for at bevæge dig, og musen til at rotere. Brug [thrive:input]g_fire_toxin[/thrive:input] til at skyde [thrive:compound type=\"oxytoxy\"][/thrive:compound] hvis du har en toksin vacuole. Tryk [thrive:input]g_toggle_engulf[/thrive:input] for at slå opslugnings tilstanden til og fra. Du kan zoome ind og ud med musehjulet."
 
@@ -4660,6 +4665,7 @@ msgstr "Hvert besøg til editoren i Mikrobestadiet repræsenterer [thrive:consta
 msgid "MICROBE_LOADING_TIP_23"
 msgstr "Placering af organeller med færre forskellige typer øger din specialiseringsbonus, hvilket gør hver organel i din celle stærkere."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_3"
 msgstr "Du kan opsluge klumper af flydende materiale, uanset om de er dele af døde celler eller mineraler."
 
@@ -4669,6 +4675,7 @@ msgstr "Forbered dig før du tilføjer en cellekerne. De er ret dyre - både up-
 msgid "MICROBE_LOADING_TIP_5"
 msgstr "Hvis du er hurtig nok kan du bruge toksiner til skubbe andre toksiner væk fra dig."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_6"
 msgstr "En celle kan opsluges hvis den er halvt så stor som dig."
 
@@ -6316,6 +6323,21 @@ msgstr "Der er en færdiggjort endosymbioseproces der kan afsluttes ved at place
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr "Afventende endosymbioseproces færdiggørelse"
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
 
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
@@ -10939,9 +10961,6 @@ msgstr "Zoom ud"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Denne membran har en stærk skal lavet af calciumcarbonat. Den kan nemt modstå skade, og kræver mindre energi for ikke at miste formen. Ulempen ved at have så tung en skal er at cellen er meget langsommere og er længere tid om at absorbere ressourcer."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Kan ikke opsluge"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Cellulase"

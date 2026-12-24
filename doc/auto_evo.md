@@ -523,7 +523,8 @@ before handling. These are provisional game balance parameters.
 
 The pair score includes relative size, pursuit, digestion efficiency, defensive
 tools and weapons. Both [membranes](experimental/systems/cellular_biology.md#membranes-and-engulfment)
-allow engulfment and basal lipase digests either. Engulfment tests the entire colony, while weapons
+allow engulfment when the predator cell has no peptidoglycan wall. Basal lipase digests either.
+Engulfment tests the entire colony, while weapons
 can attack individual members. Deaths measure changes in the sampled density
 of cells across the patch. They do not count encounters or entire colonies.
 Mutation search retains the relative defence score. Starting at one, add

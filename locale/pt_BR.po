@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Capivaresco <deepohsix@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_BR/>\n"
@@ -766,6 +766,9 @@ msgstr "Um tipo de célula que está sendo usada no seu organismo não pode ser 
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Não é possível excluír tipos de células em uso"
+
+msgid "CANNOT_ENGULF"
+msgstr "Não é possível realizar a fagocitose"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Impossivel Melhorar a Perfeição"
@@ -4653,6 +4656,7 @@ msgstr "Sua célula usa [thrive:compound type=\"atp\"][/thrive:compound] como fo
 msgid "MICROBE_LOADING_TIP_11"
 msgstr "Para desbloquear o editor e se reproduzir, você precisa se manter vivo por tempo suficiente. Consumir [thrive:compound type=\"ammonia\"][/thrive:compound] (nuvem laranja) e [thrive:compound type=\"phosphates\"][/thrive:compound] (nuvem roxa) acelera o crescimento."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "Você pode fagocitar coisas que são menores que você para se alimentar delas apertando [thrive:input]g_toggle_engulf[/thrive:input]. Isso vai custar mais [thrive:compound type=\"atp\"][/thrive:compound] e diminuir sua velocidade. Não esqueça de apertar [thrive:input]g_toggle_engulf[/thrive:input] novamente para parar de fagocitar."
 
@@ -4665,6 +4669,7 @@ msgstr "Existem muitas organelas no editor para você evoluir, permitindo uma va
 msgid "MICROBE_LOADING_TIP_15"
 msgstr "Existem recursos limitados disponíveis para cada espécie, então aumentar o tamanho das suas células também diminui a sua população máxima."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_16"
 msgstr "Use [thrive:input]g_move_forward[/thrive:input],[thrive:input]g_move_left[/thrive:input],[thrive:input]g_move_backwards[/thrive:input] e [thrive:input]g_move_right[/thrive:input] para se mover e o mouse para girar. Use [thrive:input]g_fire_toxin[/thrive:input] para disparar [thrive:compound type=\"oxytoxy\"][/thrive:compound] se você tiver um vacúolo de toxinas. Aperte [thrive:input]g_toggle_engulf[/thrive:input] para ativar ou desativar a fagocitose. Você pode aumentar e diminuir o zoom com a roda do mouse."
 
@@ -4694,6 +4699,7 @@ msgstr "Cada visita ao editor no Estágio Microbial representa [thrive:constant]
 msgid "MICROBE_LOADING_TIP_23"
 msgstr "Quanto mais (ou mais longos) flagelos você tiver, mais rápido você vai - vrum vrum! Só que você gasta mais ATP."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_3"
 msgstr "Você pode fagocitar pedaços de matéria flutuante, sejam eles partes de células mortas ou minerais."
 
@@ -4703,6 +4709,7 @@ msgstr "Se prepare antes de adicionar um núcleo. Ele é caro - no primeiro paga
 msgid "MICROBE_LOADING_TIP_5"
 msgstr "Toxinas podem ser usadas para empurrar outras toxinas para longe de você se você for ágil o suficiente."
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_6"
 msgstr "Se uma célula for menor que cerca de metade do seu tamanho, você consegue fagocitá-la."
 
@@ -6351,6 +6358,21 @@ msgstr "Existe um processo completo de endossimbiose que pode ser finalizado pos
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr "Esperando a Finalização do Processo de Endossimbiose"
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
 
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
@@ -11322,9 +11344,6 @@ msgstr "Diminuir o zoom"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Essa membrana tem uma casca forte feita de carbonato de cálcio. Pode resistir a danos facilmente e requer menos energia para não deformar. As desvantagens de ter uma casca tão pesada é que a célula fica mais lenta e demora ainda mais para absorver recursos."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Não é possível realizar a fagocitose"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Celulase"

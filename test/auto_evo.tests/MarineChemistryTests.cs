@@ -410,7 +410,7 @@ public class MarineChemistryTests
     public void SystemsPayForExpressedMachineryInBothBalances()
     {
         var world = CreateWorld();
-        SetCytoplasmOnlyAncestor(world);
+        SetGlycolyticAncestor(world);
         var patch = world.Map.CurrentPatch!;
         var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
         var pathway = SimulationParameters.Instance.GetOrganelleType("acetogenesis");
@@ -614,25 +614,33 @@ public class MarineChemistryTests
         AssertThat(tree.InsertSpecies(candidate, patch, null, cache, false, new Miche.InsertWorkingMemory())).IsTrue();
     }
 
-    // With just single and double membrane mutations, seeds 101, 103 and 104 restore the donor
-    // after a provisional winner fails, while a sibling survives. Seed 102 skips the retry.
-    [TestCase(103, 100, -41, "reference", null)]
-    [TestCase(103, 100, -41, "founders", "SiblingWon")]
-    [TestCase(104, 200, -41, "reference", null)]
-    [TestCase(104, 200, -41, "founders", "SiblingWon")]
-    [TestCase(101, 200, -47, "reference", null)]
-    [TestCase(101, 200, -47, "founders", "SiblingWon")]
-    [TestCase(101, 200, -41, "reference", null)]
-    [TestCase(101, 200, -41, "founders", "SiblingWon")]
-    [TestCase(102, 25, -41, "reference", null)]
-    [TestCase(102, 25, -41, "founders", null)]
+    // With a wall the pump wins a niche directly. Without it the parent is displaced, and
+    // even after restoration the surviving sibling prevents a second grant to the pump.
+    [TestCase(103, 100, -41, false, "reference")]
+    [TestCase(103, 100, -41, false, "founders")]
+    [TestCase(103, 100, -41, true, "reference")]
+    [TestCase(103, 100, -41, true, "founders")]
+    [TestCase(104, 200, -41, false, "reference")]
+    [TestCase(104, 200, -41, false, "founders")]
+    [TestCase(104, 200, -41, true, "reference")]
+    [TestCase(104, 200, -41, true, "founders")]
+    [TestCase(101, 200, -47, false, "reference")]
+    [TestCase(101, 200, -47, false, "founders")]
+    [TestCase(101, 200, -47, true, "reference")]
+    [TestCase(101, 200, -47, true, "founders")]
+    [TestCase(101, 200, -41, false, "reference")]
+    [TestCase(101, 200, -41, false, "founders")]
+    [TestCase(101, 200, -41, true, "reference")]
+    [TestCase(101, 200, -41, true, "founders")]
+    [TestCase(102, 25, -41, false, "reference")]
+    [TestCase(102, 25, -41, false, "founders")]
     public void RestoredDonorCannotAlsoFundAPumpWhenItsSiblingWins(int worldSeed, int density, int volumeChange,
-        string treatment, string? decision)
+        bool keepWall, string treatment)
     {
         var world = CreateUnrestrictedSunlitWorld(worldSeed);
 
         // Reproduce the original glycolytic donor competition without a second primary energy source.
-        SetCytoplasmOnlyAncestor(world);
+        SetGlycolyticAncestor(world, keepWall);
         foreach (var site in world.Map.Patches.Values)
         {
             HydrogenCycle.SetStock(site, 0);
@@ -659,17 +667,17 @@ public class MarineChemistryTests
             dynamics: "both");
         var accounting = run.Results!.Accounting!;
         var trial = accounting.PhototrophyTrials.Single(t => t.Patch == patch.ID);
-        AssertThat(trial.MinorityDecision).IsEqual("ParentDisplaced");
-        AssertThat(trial.Minority).IsFalse();
-        AssertThat(trial.Won).IsFalse();
         AssertThat(accounting.PhotosystemTrials.Any(t => t.Patch == patch.ID && t.Won)).IsTrue();
-        if (decision == null)
+        AssertThat(trial.Minority).IsFalse();
+        AssertThat(trial.MinorityDecision).IsEqual(keepWall ? "WonNiche" : "ParentDisplaced");
+        AssertThat(trial.Won).IsEqual(keepWall);
+        if (!keepWall && treatment == "founders")
         {
-            AssertThat(trial.RetryDecision).IsNull();
+            AssertThat(trial.RetryDecision).IsEqual("SiblingWon");
         }
         else
         {
-            AssertThat(trial.RetryDecision).IsEqual(decision);
+            AssertThat(trial.RetryDecision).IsNull();
         }
     }
 
@@ -792,7 +800,7 @@ public class MarineChemistryTests
         AssertThat(iron.Upgrades).IsNull();
         AssertThat(ModifyExistingSpecies.DevelopPhototrophy(second, patch, 100, true, out _)).IsNull();
         AssertThat(first.Organelles.Any(o => o.Definition == definition)).IsFalse();
-        AssertThat(parent.Organelles.Count).IsEqual(3);
+        AssertThat(parent.Organelles.Count).IsEqual(4);
         AssertThat(parent.Organelles.Any(o => o.Definition.HasPilusComponent)).IsTrue();
         AssertThat(parent.Organelles.Any(o => o.Definition.InternalName == "acetogenesis")).IsTrue();
     }
@@ -1166,11 +1174,14 @@ public class MarineChemistryTests
         AssertThat(HabitatWater.Delivery(BiomeType.Seafloor, BiomeType.Vents)).IsEqual(1.0);
     }
 
-    private static void SetCytoplasmOnlyAncestor(GameWorld world)
+    private static void SetGlycolyticAncestor(GameWorld world, bool keepWall = false)
     {
         var cell = (MicrobeSpecies)world.PlayerSpecies;
         cell.Organelles.Remove(cell.Organelles.Single(o => o.Definition.InternalName == "acetogenesis"));
         cell.Organelles.Remove(cell.Organelles.Single(o => o.Definition.HasPilusComponent));
+        if (!keepWall)
+            cell.Organelles.Remove(cell.Organelles.Single(o => o.Definition.WallThicknessSlider != null));
+
         cell.OnEdited();
     }
 

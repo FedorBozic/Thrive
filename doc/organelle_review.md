@@ -5,7 +5,7 @@ Baseline `b3c15fedf` on `codex/main`. This is a development record. No balance d
 
 | Inventory | Prior focused science | Focused Auto-Evo trial | Both on record |
 | --- | ---: | ---: | ---: |
-| 34 organelles and systems | 5 | 8 | 5 |
+| 35 organelles and systems | 5 | 8 | 5 |
 | 29 process modifiers | 3 | 4 | 0 |
 | 20 individual tolerance changes on 18 systems | 0 | 0 | 0 |
 
@@ -37,7 +37,7 @@ The papers linked in the overlap notes below are additional leads from this revi
 
 Compared [all organelle definitions](../simulation_parameters/microbe_stage/organelles.json) with
 [reaction inputs and outputs](../simulation_parameters/microbe_stage/bio_processes.json), including all 12
-`OverrideProcesses` choices. **23** entries have default reactions. The other **11** use components or tags.
+`OverrideProcesses` choices. **23** entries have default reactions. The other **12** use components, tags or physical settings.
 All **36** reactions have an owner. No two nonempty default process maps match. Three groups have identical
 input and output quantities under different reaction IDs. The products alone miss several important overlaps.
 
@@ -262,6 +262,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `nitrogenase` | Nitrogenase | Context | Trial | E9J, N, Marine | N₂ + ATP → ammonia. Recheck selection across ammonia and oxygen gradients after the scoring change. |
 | `nitrogenfixingplastid` | Nitroplast | Open | Shared | N, Nitrogen | Same reaction class as nitrogenase. Compare host ATP costs and fixation under oxygen exposure after endosymbiosis. |
 | `cytoplasm` | Cytoplasm | Open | Trial | E5.1, E6C, E7, G1 | Volume-dependent glucose → ATP and storage. Compare enzyme investment, cell volume and persistence after glucose withdrawal. |
+| `peptidoglycan` | Peptidoglycan wall | Open | Check | [Wall](experimental/systems/cellular_biology.md#peptidoglycan-wall) | Check loss of engulfment at every thickness. Compare protection and nitrogen demand at equal volume. |
 | `acetogenesis` | Acetogenesis | Open | Trial | H1, H2 | Uses H₂ and CO₂. Compare the inherited pathway across origins and donor supplies. Test independent reacquisition after loss. |
 | `hydrogenase` | Hydrogenase | Open | Open | ATP | Glucose → ATP. Test for a viable niche against ordinary glycolysis at fixed sugar and protein budgets. |
 | `hydrogenosome` | Hydrogenosome | Open | Open | ATP | Same displayed fermentation as hydrogenase. Compare with both glycolysis and mitochondria across oxygen regimes. |

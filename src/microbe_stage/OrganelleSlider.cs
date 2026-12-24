@@ -22,6 +22,7 @@ public sealed class OrganelleSlider : IRegistryType
         Yield,
         Adhesion,
         Locomotion,
+        WallThickness,
     }
 
     [JsonIgnore]
@@ -77,12 +78,21 @@ public sealed class OrganelleSlider : IRegistryType
             if (Min != 0 || Default != 0 || Max != PilusStrength.Maximum || Process.Length > 0 || PerLevel != 0)
                 throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid pilus setting");
         }
+        else if (Effect == Kind.WallThickness)
+        {
+            if (Min != 1 || Default != Min || Process.Length > 0 || PerLevel <= 0 ||
+                !float.IsFinite(WallHitpoints(Max)))
+            {
+                throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid wall thickness");
+            }
+        }
         else if (string.IsNullOrWhiteSpace(Process) || PerLevel == 0)
         {
             throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Missing process or level change");
         }
 
-        if (Effect != Kind.Yield && (!float.IsFinite(Factor(Min)) || !float.IsFinite(Factor(Max)) ||
+        if (Effect is Kind.Expression or Kind.Rate && (!float.IsFinite(Factor(Min)) ||
+                !float.IsFinite(Factor(Max)) ||
                 Factor(Min) <= 0 || Factor(Max) <= 0))
         {
             throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid rate range");
@@ -141,6 +151,11 @@ public sealed class OrganelleSlider : IRegistryType
     {
         var recipe = recipes![level - Min];
         return recipe.Stoichiometry?.Outputs[Output] ?? recipe.Outputs[SimulationParameters.GetCompound(Output)];
+    }
+
+    public float WallHitpoints(int level)
+    {
+        return (float)(level * PerLevel);
     }
 
     public float Factor(int level)

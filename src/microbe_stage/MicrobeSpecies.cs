@@ -133,6 +133,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public OrganelleLayout<OrganelleTemplate> ModifiableOrganelles => Organelles;
 
+    public bool CanEngulf => MicrobeInternalCalculations.CanEngulf(Organelles.Organelles);
+
     public override Color SpeciesColour =>
         CellAppearance.Calculate(Organelles.Organelles, IsBacteria ? Morphology : null).Colour;
 
@@ -146,10 +148,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     public float BaseRotationSpeed { get; set; }
 
     /// <summary>
-    ///   This is the base size of this species. Meaning that this is the engulf-size of microbes of this species when
-    ///   they haven't duplicated any organelles. This is related to <see cref="Components.Engulfer.EngulfingSize"/>
-    ///   (as well as the size this takes up as an <see cref="Components.Engulfable"/>) and the math should always
-    ///   match between these two.
+    ///   Size of a newly spawned cell as prey, and as a predator if it can engulf.
     /// </summary>
     public float BaseHexSize
     {
@@ -315,6 +314,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         int cytoplasm = -1;
         int flagella = -1;
         int pili = -1;
+        int wall = -1;
         bool repeated = false;
 
         for (int i = 0; i < count; ++i)
@@ -348,6 +348,17 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                     repeated = true;
                 }
             }
+            else if (organelle.Definition.WallThicknessSlider != null)
+            {
+                if (wall < 0)
+                {
+                    wall = i;
+                }
+                else
+                {
+                    repeated = true;
+                }
+            }
             else if (organelle.Definition.InternalName == "cytoplasm")
             {
                 if (cytoplasm < 0)
@@ -372,6 +383,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 var definition = organelles[i].Definition;
                 if ((definition.HasMovementComponent && i != flagella) ||
                     (definition.HasPilusComponent && i != pili) ||
+                    (definition.WallThicknessSlider != null && i != wall) ||
                     (definition.InternalName == "cytoplasm" && i != cytoplasm))
                 {
                     Organelles.Remove(organelles[i]);

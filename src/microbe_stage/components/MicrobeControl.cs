@@ -140,12 +140,15 @@ public static class MicrobeControlHelpers
     /// </summary>
     /// <remarks>
     ///   <para>
-    ///     For example, entering engulf mode sets the state on all colony members.
+    ///     Entering engulf mode applies only to colony members that can engulf.
     ///   </para>
     /// </remarks>
     public static void SetStateColonyAware(this ref MicrobeControl control, in Entity entity,
         MicrobeState targetState)
     {
+        if (targetState == MicrobeState.Engulf && !entity.Get<Engulfer>().CanEngulfInColony(entity))
+            return;
+
         if (entity.Has<MicrobeColony>())
         {
             ref var colony = ref entity.Get<MicrobeColony>();
@@ -161,13 +164,13 @@ public static class MicrobeControlHelpers
                     if (colonyMember != entity && colonyMember.IsAlive())
                     {
                         ref var memberControl = ref colonyMember.Get<MicrobeControl>();
-                        memberControl.State = targetState;
+                        memberControl.State = StateForCell(colonyMember, targetState);
                     }
                 }
             }
         }
 
-        control.State = targetState;
+        control.State = StateForCell(entity, targetState);
     }
 
     /// <summary>
@@ -177,7 +180,7 @@ public static class MicrobeControlHelpers
     public static void EnterEngulfModeForcedState(this ref MicrobeControl control, ref Health health,
         ref CompoundStorage compoundStorage, in Entity entity, Compound atp)
     {
-        if (control.State == MicrobeState.Engulf)
+        if (control.State == MicrobeState.Engulf || !entity.Get<Engulfer>().CanEngulfInColony(entity))
             return;
 
         if (entity.Has<MicrobeColony>())
@@ -203,9 +206,6 @@ public static class MicrobeControlHelpers
                     }
                 }
             }
-
-            // TODO: should there be a return here? The below extra call acts on the lead cell again but that shouldn't
-            // cause a real issue (as it should do nothing) but would be good to fix the logic
         }
 
         control.ForceStateApplyIfRequired(ref health, ref compoundStorage, entity, MicrobeState.Engulf, true, atp);
@@ -324,8 +324,8 @@ public static class MicrobeControlHelpers
         ref CompoundStorage compoundStorage, in Entity entity, MicrobeState targetState, bool sendHUDNotice,
         Compound atp)
     {
-        // Do nothing if already in correct state
-        if (control.State == targetState)
+        // Skip unavailable modes before charging any health for a forced transition.
+        if (control.State == targetState || targetState != StateForCell(entity, targetState))
             return;
 
         // Only use forced mode if not already in forced mode so that a very rapid toggle cannot deal damage multiple
@@ -373,5 +373,10 @@ public static class MicrobeControlHelpers
         }
 
         return true;
+    }
+
+    internal static MicrobeState StateForCell(in Entity cell, MicrobeState state)
+    {
+        return state == MicrobeState.Engulf && !cell.Get<Engulfer>().CanEngulf ? MicrobeState.Normal : state;
     }
 }

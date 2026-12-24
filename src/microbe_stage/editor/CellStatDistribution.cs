@@ -69,8 +69,7 @@ public partial class CellStatDistribution : Control
 
                 var raw = MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(microbe, patch.Biome);
                 var tolerances = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(raw);
-                float hp = MicrobeInternalCalculations.CalculateHealth(tolerances, microbe.MembraneType,
-                    microbe.MembraneRigidity);
+                float hp = MicrobeInternalCalculations.CalculateBaseHealth(microbe) * tolerances.HealthModifier;
                 health.samples.Add(new Sample(patch, MathF.Round(hp, 1), density));
                 speed.samples.Add(new Sample(patch, value, density));
             }

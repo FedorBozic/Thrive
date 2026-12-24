@@ -113,7 +113,7 @@ public static class HealthHelpers
         };
     }
 
-    public static float CalculateMicrobeHealth(MembraneType membraneType, float membraneRigidity,
+    public static float CalculateMicrobeHealth(ICellDefinition cell,
         ref readonly MicrobeEnvironmentalEffects environmentalEffects)
     {
         float healthMultiplier = environmentalEffects.HealthMultiplier;
@@ -126,8 +126,7 @@ public static class HealthHelpers
             healthMultiplier = 1.0f;
         }
 
-        return (membraneType.Hitpoints + membraneRigidity * Constants.MEMBRANE_RIGIDITY_HITPOINTS_MODIFIER) *
-            healthMultiplier;
+        return MicrobeInternalCalculations.CalculateBaseHealth(cell) * healthMultiplier;
     }
 
     /// <summary>

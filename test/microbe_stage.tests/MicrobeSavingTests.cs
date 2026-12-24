@@ -231,6 +231,10 @@ public class MicrobeSavingTests
         settings.SetSlider(slider, 4);
         settings.SetSlider(pathway.ExpressionSlider!, 17);
         species.Organelles.Add(new OrganelleTemplate(pathway, new Hex(-2, 0), 0) { ModifiableUpgrades = settings });
+        var wall = parameters.GetOrganelleType("peptidoglycan");
+        var thickness = new OrganelleUpgrades();
+        thickness.SetSlider(wall.Sliders["thickness"], 3);
+        species.Organelles.Add(new OrganelleTemplate(wall, new Hex(-3, 0), 0) { ModifiableUpgrades = thickness });
         species.ColonySize = 9;
         var clone = species.Clone(true);
         var properties = new CellProperties(clone);
@@ -262,6 +266,9 @@ public class MicrobeSavingTests
         AssertThat(loaded.ColonySize).IsEqual(9);
         AssertThat(pathway.ExpressionSlider!.Level(loaded.Organelles[3].Upgrades)).IsEqual(17);
         AssertThat(slider.Level(loaded.Organelles[3].Upgrades)).IsEqual(4);
+        AssertThat(wall.Sliders["thickness"].Level(loaded.Organelles[4].Upgrades)).IsEqual(3);
+        AssertThat(BacterialExpression.Construction(loaded.Organelles[4]))
+            .IsEqual(BacterialExpression.Construction(species.Organelles[4]));
     }
 
     private sealed class UnlockData : IPlayerDataSource

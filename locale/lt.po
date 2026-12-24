@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -759,6 +759,9 @@ msgstr "Ląstelių tipas, kuris šiuo metu naudojamas jūsų kūno plane, negali
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Negalima Ištrinti Naudojamo Ląstelės Tipo"
+
+msgid "CANNOT_ENGULF"
+msgstr "Negalima įtraukti"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -6229,6 +6232,21 @@ msgstr "(pradžios vieta)"
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
 
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
+
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
 
@@ -10960,9 +10978,6 @@ msgstr ""
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Ši membrana turi tvirtą apvalkalą, pagamintą iš kalcio karbonato. Ji lengvai atlaiko pažeidimus ir reikalauja mažiau energijos, kad nesideformuotų. Tokio sunkaus apvalkalo trūkumas yra tas, kad ląstelė yra daug lėtesnė ir ilgai įsisavina išteklius."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Negalima įtraukti"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Celiulazė"

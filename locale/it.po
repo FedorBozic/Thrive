@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Checo09 <noreply+291@revolutionarygamesstudio.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -750,6 +750,9 @@ msgstr "Non puoi rimuovere tipi di cellule attualmente usate nel tuo piano corpo
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Impossibile cancellare tipo di cellula in uso"
+
+msgid "CANNOT_ENGULF"
+msgstr "Impedisce la fagocitazione"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Non si può Migliorare la Perfezione"
@@ -4838,6 +4841,7 @@ msgstr "Nell'editor, premi il tasto \"Annulla l'ultima azione\" per correggere e
 msgid "MICROBE_LOADING_TIP_11"
 msgstr "Nell'editor, premi il tasto \"Annulla l'ultima azione\" per correggere eventuali errori"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_12"
 msgstr "Puoi inglobare oggetti più piccoli di te per nutrirti premendo [thrive:input]g_toggle_engulf[/thrive:input]. Questo comporterà un consumo extra di [thrive:compound type=\"atp\"][/thrive:compound] e ti rallenterà. Non dimenticare di premere di nuovo [thrive:input]g_toggle_engulf[/thrive:input] per smettere di inglobare."
 
@@ -4853,6 +4857,7 @@ msgstr "Nell'editor, premi il tasto \"Annulla l'ultima azione\" per correggere e
 msgid "MICROBE_LOADING_TIP_15"
 msgstr "Nell'editor, premi il tasto \"Annulla l'ultima azione\" per correggere eventuali errori"
 
+#, fuzzy
 msgid "MICROBE_LOADING_TIP_16"
 msgstr "Usa [thrive:input]g_move_forward[/thrive:input],[thrive:input]g_move_left[/thrive:input],[thrive:input]g_move_backwards[/thrive:input] e [thrive:input]g_move_right[/thrive:input] per muoverti e il mouse per ruotare. Usa [thrive:input]g_fire_toxin[/thrive:input] per sparare [thrive:compound type=\"oxytoxy\"][/thrive:compound] se hai un vacuolo tossico. Premi [thrive:input]g_toggle_engulf[/thrive:input] per attivare o disattivare la modalità di inglobamento. Puoi ingrandire o ridurre la visuale con la rotellina del mouse."
 
@@ -6678,6 +6683,21 @@ msgstr "Stai eseguendo Thrive con GLES2. Ciò non è collaudato a dovere, ed è 
 
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr "Completamento del processo di endosimbiosi in attesa"
+
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
 
 msgid "PERCENTAGE_VALUE"
 msgstr "{0}%"
@@ -11801,9 +11821,6 @@ msgstr "Zoom indietro"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Questa membrana possiede un forte involucro in carbonato di calcio. Resiste facilmente ai danni e richiede meno energia per non deformarsi. Lo svantaggio di avere un involucro così pesante è che la cellula si rivela molto più lenta, sia nel movimento, sia nell'assorbimento delle risorse."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Impedisce la fagocitazione"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Cellulasi"

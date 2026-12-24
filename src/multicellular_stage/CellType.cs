@@ -57,6 +57,8 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
 
     public OrganelleLayout<OrganelleTemplate> ModifiableOrganelles { get; private set; }
 
+    public bool CanEngulf => MicrobeInternalCalculations.CanEngulf(ModifiableOrganelles.Organelles);
+
     public string CellTypeName { get; set; } = "error";
     public int MPCost { get; set; } = Constants.CELL_ADD_COST;
 

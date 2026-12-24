@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: nam123depchai <amnickw@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/vi/>\n"
@@ -763,6 +763,9 @@ msgstr "Một loại tế bào đang được dùng trong kế hoạch cơ thể
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Không thể xóa Loại Ô đã dùng"
+
+msgid "CANNOT_ENGULF"
+msgstr "Không nuốt được"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr "Không thể cải thiện được sự hoàn hảo"
@@ -5974,6 +5977,21 @@ msgstr ""
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
 
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
+
 msgid "PERCENTAGE_VALUE"
 msgstr ""
 
@@ -10206,9 +10224,6 @@ msgstr "Thu nhỏ"
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Màng này có vỏ cứng mạnh làm bằng canxi cacbonat. Nó dễ dàng chịu được sát thương và tốn ít năng lượng hơn để không biến dạng. Nhược điểm của vỏ nặng là tế bào di chuyển chậm hơn và cần thời gian lâu hơn để hấp thụ tài nguyên."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Không nuốt được"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Enzim cellulase"

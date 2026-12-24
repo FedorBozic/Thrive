@@ -255,7 +255,9 @@ public static class MicrobeColonyHelpers
         foreach (var colonyMember in colony.ColonyMembers)
         {
             ref var engulfer = ref colonyMember.Get<Engulfer>();
-            capacity += engulfer.EngulfStorageSize;
+
+            // Walled members can finish digesting existing food but have no room for new captures.
+            capacity += engulfer.CanEngulf ? engulfer.EngulfStorageSize : engulfer.UsedEngulfingCapacity;
         }
 
         return capacity;
@@ -1452,7 +1454,7 @@ public static class MicrobeColonyHelpers
         ref var control = ref addedEntity.Get<MicrobeControl>();
 
         // Move the added cell to the same state as the overall colony
-        control.State = colony.ColonyState;
+        control.State = MicrobeControlHelpers.StateForCell(addedEntity, colony.ColonyState);
 
         ResetReadyToReproduceStatus(addedEntity);
 

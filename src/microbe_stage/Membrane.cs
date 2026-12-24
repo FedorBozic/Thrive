@@ -34,6 +34,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName filamentBendParameter = new("filamentBend");
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
     private readonly StringName membranePigmentParameter = new("membranePigment");
+    private readonly StringName wallThicknessParameter = new("wallThickness");
     private readonly StringName ironParameter = new("ironDeposit");
     private readonly StringName sulfurParameter = new("sulfurDeposit");
     private readonly StringName rhodopsinParameter = new("rhodopsin");
@@ -537,6 +538,7 @@ public partial class Membrane : MeshInstance3D
             new Color(appearance.RhodopsinColour, appearance.RhodopsinCoverage));
         MembraneShaderMaterial.SetShaderParameter(thylakoidParameter,
             new Color(appearance.ThylakoidColour, appearance.ThylakoidPacking));
+        MembraneShaderMaterial.SetShaderParameter(wallThicknessParameter, appearance.WallThickness);
         MembraneShaderMaterial.SetShaderParameter(restingTintParameter, tint);
     }
 
@@ -602,6 +604,7 @@ public partial class Membrane : MeshInstance3D
             filamentBendParameter.Dispose();
             compactCytoplasmParameter.Dispose();
             membranePigmentParameter.Dispose();
+            wallThicknessParameter.Dispose();
             ironParameter.Dispose();
             sulfurParameter.Dispose();
             rhodopsinParameter.Dispose();

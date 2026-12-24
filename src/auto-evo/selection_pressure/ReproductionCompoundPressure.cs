@@ -127,7 +127,8 @@ public class ReproductionCompoundPressure : SelectionPressure
         {
             if (chunk.Compounds != null && chunk.Compounds.ContainsKey(compound))
             {
-                bool canEngulfChunk = engulfingSize >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ;
+                bool canEngulfChunk = engulfingSize > 0 &&
+                    engulfingSize >= chunk.Size * Constants.ENGULF_SIZE_RATIO_REQ;
 
                 var chunkScore = 1.0f;
 

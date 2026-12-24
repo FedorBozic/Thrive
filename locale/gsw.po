@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 10:42+0100\n"
+"POT-Creation-Date: 2026-12-24 11:37+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -769,6 +769,9 @@ msgstr "En Zelltyp, wo derziit i dim Körperplan verwendet wird, chann nöd glö
 
 msgid "CANNOT_DELETE_USED_CELL_TYPE_TITLE"
 msgstr "Verwendeti Zelle nöd löschbar"
+
+msgid "CANNOT_ENGULF"
+msgstr "Chann nöd verschlinge"
 
 msgid "CANNOT_IMPROVE_PERFECTION"
 msgstr ""
@@ -6152,6 +6155,21 @@ msgstr "Endosymbiose wandlet anderi Spezie i Endosymbionte um (Spezies, wo mit e
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
 
+msgid "PEPTIDOGLYCAN_THICKNESS"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
+msgstr ""
+
+msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
+msgstr ""
+
 msgid "PERCENTAGE_VALUE"
 msgstr ""
 
@@ -10326,9 +10344,6 @@ msgstr ""
 
 #~ msgid "CALCIUM_CARBONATE_MEMBRANE_DESCRIPTION"
 #~ msgstr "Die Membran hett e starchi Schale us Kalziumkarbonat. Sie cha Beschädigunge liecht widerstah und benötigt weniger Energie um sich nöd z'verforme. De Nachteil vo enere so schwere Hülle isch, dass die Zelle viel langsamer isch und es Wiileli bruucht, um Ressource z'absorbiere."
-
-#~ msgid "CANNOT_ENGULF"
-#~ msgstr "Chann nöd verschlinge"
 
 #~ msgid "CELLULASE"
 #~ msgstr "Zellulase"

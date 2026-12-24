@@ -23,20 +23,38 @@ system must not enlarge the cell as a side effect.
 [membranes](../../../simulation_parameters/microbe_stage/membranes.json). Normal (single)
 and double membranes retain their movement, uptake, health and toxin resistance values.
 Cellulose, chitin, calcium carbonate and silica are no longer membrane choices.
-There is no separate wall system yet.
+The [peptidoglycan wall](#peptidoglycan-wall) is a separate system.
 
-Either membrane permits engulfment. Each predator cell needs room for the target and
+Either membrane permits engulfment in a wall-free cell. Each predator cell needs room for the target and
 at least 1.5 times its biological size. A bacterial colony must fit as a whole.
 Basal lipase digests both membrane types. Lysosomes still boost digestion in nucleated
 prototypes. Cellulase and chitinase have left the enzyme registry. The separate enzyme
 requirement on iron chunks and the visual ferric deposits are unchanged.
 
-The smaller mutation pool changes seeded trials. In the founder treatment of
-[the donor competition test](../../../test/auto_evo.tests/MarineChemistryTests.cs),
-seed 101 now retries pump admission at both 53% and 59% volume. A sibling already won,
-so the same donor still cannot fund the pump. The [specialist trials](../../evolution_lab.md)
-now compare solitary prey with three-cell chains. How should an independent wall affect
-the cost of growth and the ability to engulf?
+The [specialist trials](../../evolution_lab.md) compare solitary prey with three-cell chains.
+
+### Peptidoglycan wall
+
+**After `a303b1fd4f`.** The original ancestor inherits one thin wall with either origin.
+The [wall card](hud_and_editor.md#system-cards) controls thickness from 1 to 5.
+Removing the organelle removes the wall. A lost wall stays absent until reacquired.
+At every thickness the wall blocks engulfment of cells and chunks. Removing it restores
+engulfment without changing membrane type. Walled cells can still be swallowed. In mixed
+colonies only the unwalled members can enter engulf mode.
+
+Each level adds 5 base HP before environmental modifiers. The
+[construction cost](../../../src/microbe_stage/BacterialExpression.cs) in ammonia is
+0.25 × thickness × surface area relative to the ancestral sphere. Reproduction, scavenging
+and Auto-Evo use that same material budget. The external layer leaves bacterial volume,
+collision geometry, internal capacity and basal ATP demand unchanged. The amber rim
+tracks thickness in the editor and in play. The levels are provisional game units.
+
+[MicrobeSpeciesTests](../../../test/microbe_stage.tests/MicrobeSpeciesTests.cs) checks
+both membranes, removal, preview and the fourfold material cost at double radius.
+[HydrogenCycleTests](../../../test/auto_evo.tests/HydrogenCycleTests.cs) checks vent
+and pond founders. Godot 4.8 captures under `reports/lab/peptidoglycan/` compare no wall
+with levels 1, 3 and 5 in daylight and vent wireframe mode. How often does extra protection
+pay for the additional nitrogen under different levels of predation?
 
 ## Bacterial forms
 
@@ -898,7 +916,7 @@ Auto-Evo and endosymbiosis. Keep the definitions available for later-stage proto
 the transition, placement, unlocks, symbiosis and tutorials together before enabling them.
 
 [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json) marks cytoplasm,
-acetogenesis and pili with `AvailableFromStart`. Every other enabled system can originate through
+acetogenesis, pili and peptidoglycan with `AvailableFromStart`. Every other enabled system can originate through
 world discovery, even when it has no `UnlockConditions`. Each entry gives one route. All requirements
 within an entry must hold. See [patch requirements](metabolism.md#patch-requirements).
 
@@ -942,7 +960,7 @@ scale. Flexible rods retain the existing overlapping
 discs, sized and spaced along the scaled outline.
 
 Contact distance, clearance after division and placement during engulfment can change.
-Engulfment eligibility and capacity use the clade's biological size. Membrane ripples,
+For unwalled cells, engulfment eligibility and capacity use the clade's biological size. Membrane ripples,
 growth animations and the temporary shrinking of an ingested cell are visual effects.
 
 ## Groups
