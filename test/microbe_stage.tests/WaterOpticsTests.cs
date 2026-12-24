@@ -703,7 +703,8 @@ public class WaterOpticsTests
         tree.Root.AddChild(root);
         try
         {
-            var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Test", "single", "cytoplasm", system);
+            var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Test", "single", "cytoplasm", system,
+                "peptidoglycan");
             var systems = cell.Organelles.Organelles;
             systems[1].VisualOrigin = 0x1234567B;
             using var preview = new CellEditorPreview();
@@ -739,6 +740,13 @@ public class WaterOpticsTests
                 AssertThat(pumps.A).IsEqualApprox(patches, 0.00001f);
                 var film = material.GetShaderParameter("membranePigment").AsColor();
                 AssertThat(film.A).IsEqualApprox(0.14f + surface, 0.00001f);
+                AssertThat(material.GetShaderParameter("wallThickness").AsSingle()).IsEqual(0.2f);
+                var wall = systems[2];
+                preview.PreviewExpression(systems, cell.Morphology, wall, 5, wall.Definition.WallThicknessSlider);
+                preview.ProcessIfVisible(0.05, wireframe);
+                AssertThat(material.GetShaderParameter("wallThickness").AsSingle()).IsEqual(1.0f);
+                AssertThat(material.GetShaderParameter("membranePigment").AsColor()).IsEqual(film);
+
                 preview.PreviewExpression(systems, cell.Morphology, systems[1], 2);
                 preview.ProcessIfVisible(0.05, wireframe);
                 var compact = material.GetShaderParameter("compactCytoplasm").AsSingle();
@@ -749,6 +757,7 @@ public class WaterOpticsTests
                 var morePumps = material.GetShaderParameter("rhodopsin").AsColor();
                 AssertThat(morePumps.A).IsEqualApprox(2 * patches, 0.00001f);
                 AssertThat(material.GetShaderParameter("tint").AsColor()).IsNotEqual(resting);
+                AssertThat(material.GetShaderParameter("wallThickness").AsSingle()).IsEqual(0.2f);
                 var stronger = material.GetShaderParameter("membranePigment").AsColor();
                 AssertThat(stronger.A).IsEqualApprox(0.14f + 2 * surface, 0.00001f);
 
@@ -797,6 +806,9 @@ public class WaterOpticsTests
             foreach (var form in forms)
             {
                 var shape = default(MorphologySettings).ChangeForm(form);
+                if (form == BacterialForm.Mobius && patches > 0)
+                    shape = shape with { LeftHanded = true };
+
                 preview.ApplyMorphology(shape);
                 for (int i = 0; i < 60 && membrane.MembraneData.Morphology != shape.Geometry; ++i)
                 {
@@ -813,12 +825,25 @@ public class WaterOpticsTests
                 AssertThat(outline.X == -3).IsEqual(shape.IsRing);
                 bool hasRadius = form is BacterialForm.Pear or BacterialForm.Helix || shape.IsBranched || shape.IsRing;
                 AssertThat(outline.Y > 0).IsEqual(hasRadius);
-                AssertThat(outline.Z > 0).IsEqual(form == BacterialForm.Triangle || shape.IsRing);
-                AssertThat(outline.Z < 0).IsEqual(form == BacterialForm.Square);
+                AssertThat(outline.Y < 0).IsEqual(form == BacterialForm.Cube);
+                if (form == BacterialForm.Cube)
+                {
+                    AssertThat(-outline.Y).IsEqual(BacterialShell.For(shape).CubeCore);
+                    var rotation = material.GetShaderParameter("cubeRotation").AsBasis();
+                    AssertThat(rotation.IsEqualApprox(BacterialShell.CubeRotation)).IsTrue();
+                }
+
+                if (!shape.IsRing)
+                {
+                    AssertThat(outline.Z > 0).IsEqual(form == BacterialForm.Triangle);
+                    AssertThat(outline.Z < 0).IsEqual(form == BacterialForm.Square);
+                }
+
                 AssertThat(outline.W).IsEqualApprox(shape.IsPlate ? shape.HalfWidth / shape.HalfHeight : 1, 0.00001f);
                 if (shape.IsRing)
                 {
                     var shell = BacterialShell.For(shape);
+                    AssertThat(outline.Z).IsEqual(shape.LeftHanded ? -shell.Thickness : shell.Thickness);
                     AssertThat(membrane.Contains(0, 0)).IsFalse();
                     var grain = shell.MapDeposit(new Vector2(0.25f, 0.3f), out var site, out var normal);
                     var start = grain * shape.HalfWidth;
@@ -884,6 +909,23 @@ public class WaterOpticsTests
         using var flipped = other.SurfaceGetArrays(0);
         var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var second = flipped[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+
+        // The wall uses the tube tangent stored alongside the uncoiled pigment height.
+        // Mesh colours round to bytes, so allow a quantisation step after decoding.
+        var frames = arrays[(int)Mesh.ArrayType.Color].AsColorArray();
+        var reflected = flipped[(int)Mesh.ArrayType.Color].AsColorArray();
+        var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var uv = arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+        AssertThat(frames.Length).IsEqual(vertices.Length);
+        for (int i = 0; i < frames.Length; ++i)
+        {
+            var tangent = 2 * new Vector3(frames[i].G, frames[i].B, frames[i].A) - Vector3.One;
+            AssertThat(tangent.Length()).IsEqualApprox(1.0f, 0.015f);
+            AssertThat(frames[i].B + reflected[i].B).IsEqualApprox(1.0f, 0.01f);
+            if (Math.Abs(uv[i].Y - 0.5f) < 0.001f)
+                AssertThat(tangent.Dot(normals[i])).IsEqualApprox(0.0f, 0.015f);
+        }
+
         var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
         double volume = 0;
         for (int i = 0; i < indices.Length; i += 3)

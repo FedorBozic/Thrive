@@ -86,7 +86,8 @@ this generation's edits. Moving flagellar motors also updates nearby pilus sites
 preview. The companion system keeps its inherited settings.
 
 The [peptidoglycan wall](cellular_biology.md#peptidoglycan-wall) has one thickness dial.
-Drag it to preview the amber rim and the shield row below the health graph on the right.
+Drag it to preview the darker rim in the membrane's colour and the shield row below
+the health graph on the right.
 That row shows armor points (AP) as a number without a graph. Each level adds 1 AP.
 The tooltip shows AP and the ammonia needed for the wall at the current cell size and
 shape. The founder starts at level 1.

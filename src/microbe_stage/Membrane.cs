@@ -35,6 +35,7 @@ public partial class Membrane : MeshInstance3D
     private readonly StringName compactCytoplasmParameter = new("compactCytoplasm");
     private readonly StringName membranePigmentParameter = new("membranePigment");
     private readonly StringName wallThicknessParameter = new("wallThickness");
+    private readonly StringName cubeRotationParameter = new("cubeRotation");
     private readonly StringName ironParameter = new("ironDeposit");
     private readonly StringName sulfurParameter = new("sulfurDeposit");
     private readonly StringName rhodopsinParameter = new("rhodopsin");
@@ -605,6 +606,7 @@ public partial class Membrane : MeshInstance3D
             compactCytoplasmParameter.Dispose();
             membranePigmentParameter.Dispose();
             wallThicknessParameter.Dispose();
+            cubeRotationParameter.Dispose();
             ironParameter.Dispose();
             sulfurParameter.Dispose();
             rhodopsinParameter.Dispose();
@@ -803,7 +805,12 @@ public partial class Membrane : MeshInstance3D
                 bacterialFrame.Y = MathF.PI * shell.RingRadius;
                 outline.X = -3;
                 outline.Y = shell.RingRadius;
-                outline.Z = shell.Thickness;
+                outline.Z = morphology.LeftHanded ? -shell.Thickness : shell.Thickness;
+            }
+            else if (morphology.Form == BacterialForm.Cube)
+            {
+                outline.Y = -BacterialShell.For(morphology).CubeCore;
+                MembraneShaderMaterial!.SetShaderParameter(cubeRotationParameter, BacterialShell.CubeRotation);
             }
             else if (morphology.IsBranched)
             {

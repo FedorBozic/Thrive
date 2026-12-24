@@ -28,6 +28,7 @@ uniform vec4 tint : source_color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
 uniform vec4 membranePigment : source_color = vec4(0.0);
 // Fraction of the maximum peptidoglycan thickness. Zero means no wall.
 uniform float wallThickness : hint_range(0.0, 1.0) = 0.0;
+uniform mat3 cubeRotation;
 
 // Pump pigment and the fraction of the entire membrane occupied by rhodopsin.
 uniform vec4 rhodopsin : source_color = vec4(0.0);
@@ -55,6 +56,9 @@ global uniform float microbeFluorescence;
 varying float restHeight;
 varying vec2 physicalRest;
 
+// Projected section coordinates on rings and helices, or the view ray in the cube's own frame.
+varying vec3 wallProjection;
+
 // Rest coordinates keep the lips and the opening together on moving, articulated cells.
 vec2 woundCoordinates(vec2 p, float width) {
     vec2 normal = ruptureSite.zw / width;
@@ -66,13 +70,51 @@ float pressurePulse(float t) {
     return smoothstep(0.0, 0.084, t) * (1.0 - smoothstep(0.093, 0.16, t));
 }
 
+// Project each section onto the direction across the visible tube. A steep turn can be nearly
+// tangent to the eye everywhere, so the lighting normal alone cannot measure distance to the edge.
+vec3 projectWall(vec3 point, vec3 normal, vec3 eye, vec3 tangent, float cap) {
+    if (bacterialOutline.y < 0.0)
+        return eye * cubeRotation;
+
+    if (bacterialOutline.x == -3.0) {
+        // The cross-section of a Möbius strip is a rotating ellipse. Its squared span uses the
+        // double angle, which stays continuous where the two halves meet after one revolution.
+        vec2 radial = normalize(point.xz);
+        vec2 across = vec2(eye.y, -dot(eye.xz, radial));
+        vec2 offset = vec2(length(point.xz), point.y) / bacterialFrame.x - vec2(bacterialOutline.y, 0.0);
+        float thin = bacterialOutline.z;
+        vec2 axis = vec2(radial.x, -radial.y * sign(thin));
+        vec2 twice = vec2(across.x * across.x - across.y * across.y, 2.0 * across.x * across.y);
+        float span2 = 0.5 * ((1.0 + thin * thin) * dot(across, across) + (1.0 - thin * thin) * dot(axis, twice));
+        return vec3(dot(offset, across) * inversesqrt(max(0.000001, span2)), 0.0, 0.0);
+    }
+
+    // Helix. Only the rounded end caps can reach the contour along the projected axis.
+    vec3 side = cross(eye, tangent);
+    side *= inversesqrt(max(0.000001, dot(side, side)));
+    float tip = max(0.0, sign(cap) * dot(normal, cross(side, normalize(eye))));
+    return vec3(dot(normal, side), tip, 0.0);
+}
+
 void vertex(){
     vec2 restPosition = VERTEX.xz;
     physicalRest = restPosition;
     restHeight = VERTEX.y;
     // On a helix the entire cross-section rises and falls. Sample pigments in the uncoiled tube.
-    if (bacterialOutline.x == -1.0 && bacterialOutline.y > 0.0)
+    bool helix = bacterialOutline.x == -1.0 && bacterialOutline.y > 0.0;
+    if (helix)
         restHeight = (2.0 * COLOR.r - 1.0) * bacterialOutline.y;
+
+    wallProjection = vec3(0.0);
+    if (wallThickness > 0.0 && (helix || bacterialOutline.x == -3.0 || bacterialOutline.y < 0.0)) {
+        // Transform the view ray to the resting mesh before adding ripples or bending. Keep its
+        // length through interpolation to account for perspective across a large flat cube face.
+        vec3 eye = PROJECTION_MATRIX[3][3] == 0.0 ? -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz
+            : vec3(0.0, 0.0, 1.0);
+        wallProjection = projectWall(VERTEX, NORMAL, eye * MODELVIEW_NORMAL_MATRIX, 2.0 * COLOR.gba - 1.0,
+            UV.y - 0.5);
+    }
+
     float t = dissolveValue;
     float width = length(ruptureSite.zw);
     if (width > 0.0 && t > 0.0) {
@@ -330,6 +372,21 @@ vec3 ferricCrust(vec3 rest, float localRadius)
     return vec3(mask, clamp(face, 0.0, 1.0), lip * detail);
 }
 
+// A cube projects to three pairs of parallel supporting lines, one pair per edge direction.
+// Measure the gap to each in units of the cube half-width, then account for its rounded corners.
+float cubeWallDistance(vec3 point, vec3 eye, float core) {
+    vec3 ray = normalize(eye);
+    vec3 direction = abs(ray);
+    vec3 span = core * (direction.yzx + direction.zxy);
+    vec3 gap = (span - abs(cross(point, ray))) * inversesqrt(max(vec3(0.000001), 1.0 - ray * ray));
+    float nearest = min(gap.x, min(gap.y, gap.z));
+    vec3 corner = point - clamp(point, vec3(-core), vec3(core));
+    corner -= ray * dot(ray, corner);
+    corner *= inversesqrt(max(0.000001, dot(corner, corner)));
+    nearest = min(nearest, dot(abs(corner), vec3(core)) - dot(corner, point));
+    return nearest + (1.0 - core);
+}
+
 void fragment(){
     const float blendAmount = 0.4f;
 
@@ -395,7 +452,7 @@ void fragment(){
         // exchange places after one revolution. Keep the chromosome at the broad section.
         float r = length(physicalRest);
         float along = atan(physicalRest.y, physicalRest.x);
-        float thin = bacterialOutline.z;
+        float thin = abs(bacterialOutline.z);
         float span = sqrt(0.5 * (1.0 + thin * thin + (1.0 - thin * thin) * physicalRest.x / r));
         float middle = bacterialOutline.y * bacterialFrame.x;
         resting = vec2((r - middle) / span, along * middle);
@@ -617,16 +674,40 @@ void fragment(){
 
     // Follow the silhouette without increasing cell size. Keep surface deposits above the wall.
     if (wallThickness > 0.0) {
-        // At oblique camera angles the equator can be hidden behind the cell.
-        float facing = abs(dot(NORMAL, VIEW));
-        float boundary = 0.25 + 0.38 * wallThickness;
-        float aa = clamp(fwidth(facing), 0.035, 0.16);
-        float band = 1.0 - smoothstep(boundary - aa, boundary + aa, facing);
-        float strength = band * (0.62 + 0.25 * wallThickness) * (1.0 - flash);
-        vec3 wall = vec3(1.0, 0.51, 0.12) * (0.85 + 0.30 * normalmap2.x);
-        if (!wireframeMode)
+        float inset;
+        float width = 0.025 + 0.16 * wallThickness;
+        if (bacterialOutline.y < 0.0) {
+            vec3 point = vec3(physicalRest.x, restHeight, physicalRest.y) / bacterialFrame.x;
+            inset = cubeWallDistance(point * cubeRotation, wallProjection, -bacterialOutline.y);
+            width *= 0.64;
+        } else if (bacterialOutline.x == -3.0 || (bacterialOutline.x == -1.0 && bacterialOutline.y > 0.0)) {
+            inset = 1.0 - length(wallProjection.xy);
+        } else if (bacterialOutline.x < 0.0 || filamentFrame.w > 0.0) {
+            // Planar tubes and branches encode their local radius, including caps and shoulders.
+            inset = 1.0 - radius;
+        } else {
+            float facing = clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
+            inset = 1.0 - sqrt(1.0 - facing * facing);
+        }
+
+        float aa = clamp(0.65 * fwidth(inset), 0.005, 0.14);
+        float band = 1.0 - smoothstep(width - aa, width + aa, inset);
+        float strength = band * (0.92 + 0.06 * wallThickness) * (1.0 - flash);
+        vec3 pigment = coverage > 0.0 ? membranePigment.rgb : bodyTint;
+        if (wireframeMode)
+            pigment = mix(wireframeTint(pigment), pigment, 0.42);
+
+        // A fibrous, darker version of the same pigment, with a little light on the outer lip.
+        float lip = 1.0 - smoothstep(0.0, 0.54 * width, inset);
+        float grain = 0.65 * normalmap2.x + 0.35 * scaledNormal1.y;
+        float peak = max(pigment.r, max(pigment.g, pigment.b));
+        vec3 wall = mix(pigment, vec3(peak), 0.075) * (0.115 + 0.10 * lip + 0.065 * grain);
+        if (!wireframeMode) {
             ALBEDO = mix(ALBEDO, wall, strength);
-        EMISSION = mix(EMISSION, wall * (wireframeMode ? 1.25 : 0.32), strength);
+            SPECULAR = mix(SPECULAR, 0.22, strength);
+            ROUGHNESS = mix(ROUGHNESS, 0.69, strength);
+        }
+        EMISSION = mix(EMISSION, wall * (wireframeMode ? 1.65 : 0.22), strength);
         ALPHA += (1.0 - ALPHA) * strength;
     }
 

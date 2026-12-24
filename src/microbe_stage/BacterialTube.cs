@@ -258,7 +258,7 @@ internal sealed class BacterialTube
         var normals = new Vector3[count];
         var uvs = new Vector2[count];
         var rest = new Vector2[count];
-        var localHeight = helical ? new Color[count] : null;
+        var sectionFrame = helical ? new Color[count] : null;
         var indices = new int[6 * rings * RingSegments];
         int written = 0;
         float scale = width * areaScale;
@@ -297,8 +297,13 @@ internal sealed class BacterialTube
                 int id = first + j;
                 vertices[id] = p + up * (verticalRadius * vertical);
                 normals[id] = (n + up * (vertical * scale / verticalRadius)).Normalized();
-                if (localHeight != null)
-                    localHeight[id] = new Color(0.5f + 0.5f * vertical, 0, 0);
+                if (sectionFrame != null)
+                {
+                    // R uncoils the pigment pattern. GBA give the wall the local 3D tube tangent
+                    // so a steep turn doesn't look like a thick wall across the cell.
+                    sectionFrame[id] = new Color(0.5f + 0.5f * vertical, 0.5f + 0.5f * forward.X,
+                        0.5f + 0.5f * forward.Y, 0.5f + 0.5f * forward.Z);
+                }
 
                 uvs[id] = new Vector2(0.5f, 0.5f) + new Vector2(across, axial) * 0.49f;
                 rest[id] = new Vector2(across, section.Distance - 0.5f * Length + axial) * width;
@@ -332,8 +337,8 @@ internal sealed class BacterialTube
         arrays[(int)Mesh.ArrayType.Normal] = normals;
         arrays[(int)Mesh.ArrayType.TexUV] = uvs;
         arrays[(int)Mesh.ArrayType.TexUV2] = rest;
-        if (localHeight != null)
-            arrays[(int)Mesh.ArrayType.Color] = localHeight;
+        if (sectionFrame != null)
+            arrays[(int)Mesh.ArrayType.Color] = sectionFrame;
 
         arrays[(int)Mesh.ArrayType.Index] = indices;
         var mesh = new ArrayMesh();

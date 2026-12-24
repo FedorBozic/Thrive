@@ -51,8 +51,20 @@ The
 [construction cost](../../../src/microbe_stage/BacterialExpression.cs) in ammonia is
 0.25 × thickness × surface area relative to the ancestral sphere. Reproduction, scavenging
 and Auto-Evo use that same material budget. The external layer leaves bacterial volume,
-collision geometry, internal capacity and basal ATP demand unchanged. The amber rim
-tracks thickness in the editor and in play. The levels are provisional game units.
+collision geometry, internal capacity and basal ATP demand unchanged. The levels are
+provisional game units.
+
+**After `706e1512d9`.** The [wall shader](../../../shaders/Membrane.gdshader) darkens
+the membrane pigment in daylight and its wireframe equivalent in the dark. The rim widens
+inward with thickness. Helices use the local tube tangent. Rings project each section
+across the viewing direction, including the changing width and twist of a Möbius strip.
+Cubes use the projected edges of the same rounded box as the mesh. This keeps sloping
+faces clear of the wall. Planar tubes and branches follow their local texture coordinates.
+
+Godot 4.8 comparisons in `reports/lab/wall-contours/` use seed 101. They cover levels
+1 and 5 on the four 3D forms, level 3 with different pigments and the opposite twist,
+and levels 0 (absent), 1, 3 and 5 on single-membrane cocci and double-membrane rods.
+Check the inner and outer contours together when changing the mesh or camera.
 
 [MicrobeSpeciesTests](../../../test/microbe_stage.tests/MicrobeSpeciesTests.cs) checks
 all five AP values on both membranes, removal, preview and the fourfold material cost at double radius.

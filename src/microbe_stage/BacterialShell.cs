@@ -13,6 +13,7 @@ internal sealed class BacterialShell
     public const int Sections = 48;
     private const int Sides = 16;
     private const int SectionStride = 2;
+
     private static readonly ConcurrentDictionary<(BacterialForm Form, int Amount, int Thickness), BacterialShell>
         Cache = new();
 
@@ -26,7 +27,8 @@ internal sealed class BacterialShell
     {
         if (form == BacterialForm.Cube)
         {
-            (vertices, normals, indices) = BuildCube(amount);
+            CubeCore = 0.0095f * amount;
+            (vertices, normals, indices) = BuildCube(CubeCore);
             outline = ProjectHull(vertices);
         }
         else
@@ -73,10 +75,14 @@ internal sealed class BacterialShell
         });
     }
 
+    // The wall shader projects the same rounded box as BuildCube, including its fixed stage tilt.
+    public static Basis CubeRotation { get; } = new Basis(Vector3.Right, -0.57f) * new Basis(Vector3.Up, 0.72f);
+
     public float WidthScale { get; }
     public float Height { get; }
     public float SurfaceArea { get; }
     public float ProjectedArea { get; }
+    public float CubeCore { get; }
     public float RingRadius { get; }
     public float Thickness { get; } = 1;
 
@@ -166,13 +172,11 @@ internal sealed class BacterialShell
         return radial * (RingRadius + anchor.Y * span);
     }
 
-    private static (Vector3[] Points, Vector3[] Normals, int[] Indices) BuildCube(int angularity)
+    private static (Vector3[] Points, Vector3[] Normals, int[] Indices) BuildCube(float core)
     {
         // Round the edges of a smaller cube with a spherical offset. The six faces share their
         // boundaries. Present three faces to the stage camera to distinguish a cube from a plate.
         const int last = 5;
-        var rotation = new Basis(Vector3.Right, -0.57f) * new Basis(Vector3.Up, 0.72f);
-        float core = 0.0095f * angularity;
         var points = new List<Vector3>();
         var directions = new List<Vector3>();
         var lookup = new Dictionary<Vector3I, int>();
@@ -213,8 +217,8 @@ internal sealed class BacterialShell
             var normal = ((Vector3)key - Vector3.One * (last * 0.5f) - corner * 0.5f).Normalized();
             index = points.Count;
             lookup.Add(key, index);
-            points.Add(rotation * (corner * core + normal * (1 - core)));
-            directions.Add(rotation * normal);
+            points.Add(CubeRotation * (corner * core + normal * (1 - core)));
+            directions.Add(CubeRotation * normal);
             return index;
         }
     }
