@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:37+0100\n"
+"POT-Creation-Date: 2026-12-24 11:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: syl <syl@gresille.org>\n"
 "Language-Team: French <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fr/>\n"
@@ -275,6 +275,10 @@ msgstr "Appliquer les changements"
 
 msgid "APRIL"
 msgstr "Avril"
+
+#, fuzzy
+msgid "AP_COLON"
+msgstr "PV :"
 
 msgid "ARE_YOU_SURE_TO_RESET_ALL_SETTINGS"
 msgstr "Êtes-vous sûr de vouloir restaurer tous les paramètres par défaut ?"
@@ -893,6 +897,14 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr ""
 "Vitesse de rotation de la cellule. Les cellules plus grosse tournent plus lentement mais des cils peuvent être ajoutés pour compenser.\n"
 "Le placement des organites impacte la rotation, les organites les plus loin du centre réduisant moins la vitesse de rotation."
+
+#, fuzzy
+msgid "CELL_STAT_ARMOR_TOOLTIP"
+msgstr ""
+"Capacité de stockage de la cellule. Une capacité de stockage plus élevée permet de stocker davantage de composés à la fois.\n"
+"Les cellules avec de grandes réserves peuvent utiliser une stratégie où elles ne peuvent ne pas se déplacer indéfiniment, mais doivent remplir leurs réserves d'ATP avant de pouvoir se déplacer.\n"
+"Notez qu'une faible capacité de stockage peut entrainer des pénuries d'ATP même si la balance ATP est positive. Ces problèmes peuvent être aggravés par des pics de latence\n"
+"ou par des performances globalement basses du jeu. L'augmentation de la capacité de stockage supplémentaire permet de remédier à ces problèmes."
 
 #, fuzzy
 msgid "CELL_STAT_DISTRIBUTION"

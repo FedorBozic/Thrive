@@ -195,8 +195,9 @@ internal sealed class EditorReadoutStyle : IDisposable
         var stats = statistics.GetNode<VBoxContainer>(
             "VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer");
         var hp = stats.GetNode<CellStatsIndicator>("Hp");
+        var armor = stats.GetNode<CellStatsIndicator>("Armor");
         var swim = stats.GetNode<CellStatsIndicator>("Speed");
-        stats.MoveChild(swim, hp.GetIndex() + 1);
+        stats.MoveChild(swim, armor.GetIndex() + 1);
         health.Attach(hp, theme, true);
         speed.Attach(swim, theme, false);
         stats.GetNode<Label>("CompoundStorageStatistics/Label").LabelSettings = section;

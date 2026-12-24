@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:37+0100\n"
+"POT-Creation-Date: 2026-12-24 11:55+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Deleted User <noreply+56@weblate.org>\n"
 "Language-Team: Serbian (Latin script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Latn/>\n"
@@ -283,6 +283,10 @@ msgstr ""
 
 msgid "APRIL"
 msgstr ""
+
+#, fuzzy
+msgid "AP_COLON"
+msgstr "Zdrav.:"
 
 msgid "ARE_YOU_SURE_TO_RESET_ALL_SETTINGS"
 msgstr "Da li ste sigurni da želite da vratite SVA podešavanja na podrazumevane vrednosti?"
@@ -897,6 +901,10 @@ msgstr "Celuloza"
 
 #, fuzzy
 msgid "CELL_SPECIALIZATION_TOOLTIP"
+msgstr "Nastaviti"
+
+#, fuzzy
+msgid "CELL_STAT_ARMOR_TOOLTIP"
 msgstr "Nastaviti"
 
 #, fuzzy

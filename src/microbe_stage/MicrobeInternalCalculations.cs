@@ -444,21 +444,27 @@ public static class MicrobeInternalCalculations
     /// </summary>
     public static float CalculateBaseHealth(ICellDefinition cell)
     {
-        return CalculateBaseHealth(cell.MembraneType, cell.MembraneRigidity, cell.ModifiableOrganelles.Organelles);
+        return CalculateBaseHealth(cell.MembraneType, cell.MembraneRigidity);
     }
 
-    public static float CalculateBaseHealth(MembraneType membrane, float rigidity,
-        IReadOnlyList<IReadOnlyPositionedOrganelle> organelles)
+    public static float CalculateBaseHealth(MembraneType membrane, float rigidity)
     {
-        var health = membrane.Hitpoints + rigidity * Constants.MEMBRANE_RIGIDITY_HITPOINTS_MODIFIER;
+        return membrane.Hitpoints + rigidity * Constants.MEMBRANE_RIGIDITY_HITPOINTS_MODIFIER;
+    }
+
+    /// <summary>
+    ///   The wall surrounds the whole cell. Count it once even during organelle duplication.
+    /// </summary>
+    public static int CalculateArmorPoints(IReadOnlyList<IReadOnlyPositionedOrganelle> organelles)
+    {
         for (int i = 0; i < organelles.Count; ++i)
         {
             var system = organelles[i];
             if (system.Definition.WallThicknessSlider is { } wall)
-                return health + wall.WallHitpoints(wall.Level(system.Upgrades));
+                return wall.WallArmorPoints(wall.Level(system.Upgrades));
         }
 
-        return health;
+        return 0;
     }
 
     /// <summary>

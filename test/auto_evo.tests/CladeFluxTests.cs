@@ -943,6 +943,10 @@ public class CladeFluxTests
         AssertThat(Thickness((MicrobeSpecies)thinner.Species)).IsEqual(1);
         AssertThat(Thickness(child)).IsEqual(2);
         AssertThat(Thickness(parent)).IsEqual(1);
+        AssertThat(child.ArmorPoints).IsEqual(2);
+        AssertThat(parent.ArmorPoints).IsEqual(1);
+        AssertThat(MicrobeInternalCalculations.CalculateBaseHealth(child))
+            .IsEqual(MicrobeInternalCalculations.CalculateBaseHealth(parent));
 
         static int Thickness(MicrobeSpecies cell)
         {

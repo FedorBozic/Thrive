@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:37+0100\n"
+"POT-Creation-Date: 2026-12-24 11:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: xzihnago <xzihnago@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hant/>\n"
@@ -274,6 +274,10 @@ msgstr "套用變更"
 
 msgid "APRIL"
 msgstr "四月"
+
+#, fuzzy
+msgid "AP_COLON"
+msgstr "生命值："
 
 msgid "ARE_YOU_SURE_TO_RESET_ALL_SETTINGS"
 msgstr "您確定要將所有設定重設為預設值嗎？"
@@ -892,6 +896,14 @@ msgstr ""
 "目前增益由 {1} 個{2}細胞器提供。\n"
 "放置更多該類型的細胞器可以進一步提升增益。\n"
 "如果細胞器數量達到上限，則需要用該主要類型的細胞器替換其他類型的細胞器才能繼續提升增益。"
+
+#, fuzzy
+msgid "CELL_STAT_ARMOR_TOOLTIP"
+msgstr ""
+"細胞的儲存容量。更大的儲存空間允許同時儲存更多的化合物。\n"
+"大容量細胞可以採用一種策略，即細胞並非無限移動，而是需要暫停一段時間補充 ATP 儲備後再移動。\n"
+"請注意，即使 ATP 平衡為正，儲存量過低仍可能導致 ATP 短缺。\n"
+"這些問題可能會由於嚴重卡頓或遊戲整體效能較低而變得更糟。增加儲存容量有助於緩解這些問題。"
 
 #, fuzzy
 msgid "CELL_STAT_DISTRIBUTION"

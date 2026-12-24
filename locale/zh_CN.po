@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:37+0100\n"
+"POT-Creation-Date: 2026-12-24 11:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -274,6 +274,10 @@ msgstr "应用变更"
 
 msgid "APRIL"
 msgstr "四月"
+
+#, fuzzy
+msgid "AP_COLON"
+msgstr "生命上限："
 
 msgid "ARE_YOU_SURE_TO_RESET_ALL_SETTINGS"
 msgstr "您确定要把「所有」设置都重置为默认值吗？"
@@ -880,6 +884,14 @@ msgstr ""
 "当前加成为 {0}%（最大加成幅度会随着细胞尺寸的增加而提升，直至达到 {3} 个六角格）。\n"
 "当前加成由 {1} 个 {2} 六角格提供。\n"
 "放置更多该主要类型的细胞器，并移除其他类型的细胞器，即可进一步提升加成。"
+
+#, fuzzy
+msgid "CELL_STAT_ARMOR_TOOLTIP"
+msgstr ""
+"细胞的存储容量。更大的存储容量允许一次存储更多化合物。\n"
+"高存储容量的细胞可以采用一种策略，即它们无法无限移动，但需要先补充 ATP 储备一段时间，然后才能继续移动。\n"
+"需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
+"或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
 
 #, fuzzy
 msgid "CELL_STAT_DISTRIBUTION"

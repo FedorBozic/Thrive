@@ -29,6 +29,7 @@ public class EngulfingColonyTests
         layout.CreateOrganelleLayout(species, 1, [], []);
         layout.UpdateEngulfingSizeData(ref hunter, ref cell.Get<Engulfable>(), true, species.Morphology);
 
+        AssertThat(layout.ArmorPoints).IsEqual(1);
         AssertThat(hunter.CanEngulf).IsFalse();
         AssertThat(hunter.CanEngulfObject(species.ID, target)).IsEqual(EngulfCheckResult.NotInEngulfMode);
         AssertThat(cell.Get<Engulfable>().BaseEngulfSize).IsEqual(1.0f);
@@ -46,6 +47,7 @@ public class EngulfingColonyTests
         layout.CreateOrganelleLayout(species, 1, [], []);
         layout.UpdateEngulfingSizeData(ref hunter, ref cell.Get<Engulfable>(), true, species.Morphology);
         control.SetStateColonyAware(cell, MicrobeState.Engulf);
+        AssertThat(layout.ArmorPoints).IsEqual(0);
         AssertThat(control.State).IsEqual(MicrobeState.Engulf);
         AssertThat(hunter.CanEngulfObject(species.ID, target)).IsEqual(EngulfCheckResult.Ok);
     }

@@ -42,7 +42,12 @@ At every thickness the wall blocks engulfment of cells and chunks. Removing it r
 engulfment without changing membrane type. Walled cells can still be swallowed. In mixed
 colonies only the unwalled members can enter engulf mode.
 
-Each level adds 5 base HP before environmental modifiers. The
+Each level grants 1 armor point (AP). The founder has 1 AP, the thickest wall has
+5 AP and removing the wall leaves 0 AP. Armor is independent of cell area and environmental
+tolerances. Wall thickness no longer changes HP in gameplay, the editor or Auto-Evo.
+Armor tracks reinforcement only. Damage calculations do not use AP yet.
+
+The
 [construction cost](../../../src/microbe_stage/BacterialExpression.cs) in ammonia is
 0.25 × thickness × surface area relative to the ancestral sphere. Reproduction, scavenging
 and Auto-Evo use that same material budget. The external layer leaves bacterial volume,
@@ -50,11 +55,11 @@ collision geometry, internal capacity and basal ATP demand unchanged. The amber 
 tracks thickness in the editor and in play. The levels are provisional game units.
 
 [MicrobeSpeciesTests](../../../test/microbe_stage.tests/MicrobeSpeciesTests.cs) checks
-both membranes, removal, preview and the fourfold material cost at double radius.
+all five AP values on both membranes, removal, preview and the fourfold material cost at double radius.
 [HydrogenCycleTests](../../../test/auto_evo.tests/HydrogenCycleTests.cs) checks vent
 and pond founders. Godot 4.8 captures under `reports/lab/peptidoglycan/` compare no wall
-with levels 1, 3 and 5 in daylight and vent wireframe mode. How often does extra protection
-pay for the additional nitrogen under different levels of predation?
+with levels 1, 3 and 5 in daylight and vent wireframe mode. Their HP captions predate
+the change to AP.
 
 ## Bacterial forms
 

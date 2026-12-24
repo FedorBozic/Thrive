@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:37+0100\n"
+"POT-Creation-Date: 2026-12-24 11:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: \"Georgi Georgiev (RacerBG)\" <g.georgiev.shumen@gmail.com>\n"
 "Language-Team: Swedish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sv/>\n"
@@ -278,6 +278,10 @@ msgstr "Tillämpa Ändringar"
 
 msgid "APRIL"
 msgstr "April"
+
+#, fuzzy
+msgid "AP_COLON"
+msgstr "Hälsa:"
 
 msgid "ARE_YOU_SURE_TO_RESET_ALL_SETTINGS"
 msgstr "Är du säker på att du vill återställa ALLA inställningar till standardvärden?"
@@ -899,6 +903,10 @@ msgstr "Celler"
 
 #, fuzzy
 msgid "CELL_SPECIALIZATION_TOOLTIP"
+msgstr "Fortsätt"
+
+#, fuzzy
+msgid "CELL_STAT_ARMOR_TOOLTIP"
 msgstr "Fortsätt"
 
 #, fuzzy

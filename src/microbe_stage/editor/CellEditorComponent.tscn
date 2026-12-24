@@ -1179,6 +1179,7 @@ mouse_force_pass_scroll_events = false
 [node name="OrganismStatisticsPanel" parent="RightPanel/VBoxContainer" unique_id=1684870648 node_paths=PackedStringArray("processList", "processListWindow", "lightConfigurationPanel") instance=ExtResource("15_tdiis")]
 layout_mode = 2
 ShowHealthStat = true
+ShowArmorStat = true
 ShowSizeStat = true
 ShowStorageStat = true
 ShowSpeedStat = true

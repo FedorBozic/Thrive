@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:37+0100\n"
+"POT-Creation-Date: 2026-12-24 11:55+0100\n"
 "PO-Revision-Date: 2025-01-21 12:01+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Latin <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/la/>\n"
@@ -282,6 +282,10 @@ msgstr "Mutationes ponantur"
 
 msgid "APRIL"
 msgstr "Aprilis"
+
+#, fuzzy
+msgid "AP_COLON"
+msgstr "Actores:"
 
 msgid "ARE_YOU_SURE_TO_RESET_ALL_SETTINGS"
 msgstr "Certusne (certa) OMNES configurationes pretiis originalibus optas restituere?"
@@ -862,6 +866,10 @@ msgstr "\"{0}\" - {1}"
 
 #, fuzzy
 msgid "CELL_SPECIALIZATION_TOOLTIP"
+msgstr "Movere ad Gradum Excitantem. In promptu cum semel satis mentis potentem habes (textus coporis generem cum axonibus)."
+
+#, fuzzy
+msgid "CELL_STAT_ARMOR_TOOLTIP"
 msgstr "Movere ad Gradum Excitantem. In promptu cum semel satis mentis potentem habes (textus coporis generem cum axonibus)."
 
 #, fuzzy

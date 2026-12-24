@@ -81,7 +81,7 @@ public sealed class OrganelleSlider : IRegistryType
         else if (Effect == Kind.WallThickness)
         {
             if (Min != 1 || Default != Min || Process.Length > 0 || PerLevel <= 0 ||
-                !float.IsFinite(WallHitpoints(Max)))
+                PerLevel != Math.Truncate(PerLevel) || Max * PerLevel > int.MaxValue)
             {
                 throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid wall thickness");
             }
@@ -153,9 +153,9 @@ public sealed class OrganelleSlider : IRegistryType
         return recipe.Stoichiometry?.Outputs[Output] ?? recipe.Outputs[SimulationParameters.GetCompound(Output)];
     }
 
-    public float WallHitpoints(int level)
+    public int WallArmorPoints(int level)
     {
-        return (float)(level * PerLevel);
+        return level * (int)PerLevel;
     }
 
     public float Factor(int level)

@@ -1556,7 +1556,7 @@
         "IncreaseCost": 5,
         "DecreaseCost": 2,
         "Effect": "WallThickness",
-        "PerLevel": 5
+        "PerLevel": 1
       }
     },
     "Density": 1200,

@@ -1626,8 +1626,13 @@ public partial class CellEditorComponent :
 
     public float CalculateHitpoints()
     {
-        return MicrobeInternalCalculations.CalculateBaseHealth(Membrane, Rigidity, editedMicrobeOrganelles.Organelles) *
+        return MicrobeInternalCalculations.CalculateBaseHealth(Membrane, Rigidity) *
             CalculateLatestTolerances().HealthModifier;
+    }
+
+    public int CalculateArmorPoints()
+    {
+        return MicrobeInternalCalculations.CalculateArmorPoints(editedMicrobeOrganelles.Organelles);
     }
 
     public Dictionary<Compound, float> GetAdditionalCapacities(out float nominalCapacity,
@@ -2846,6 +2851,7 @@ public partial class CellEditorComponent :
         organismStatisticsPanel.UpdateSpeed(CalculateSpeed());
         organismStatisticsPanel.UpdateRotationSpeed(CalculateRotationSpeed());
         organismStatisticsPanel.UpdateHitpoints(CalculateHitpoints());
+        organismStatisticsPanel.UpdateArmorPoints(CalculateArmorPoints());
 
         if (storageValueBreakdown == null)
         {
@@ -2984,7 +2990,10 @@ public partial class CellEditorComponent :
         var next = previous.Clone();
         next.SetSlider(slider, level);
 
-        // Restore the committed appearance on release, including cancelled and unaffordable edits.
+        // Restore committed stats and appearance on release, including cancelled and unaffordable edits.
+        if (slider.Effect == OrganelleSlider.Kind.WallThickness)
+            organismStatisticsPanel.UpdateArmorPoints(preview ? slider.WallArmorPoints(level) : CalculateArmorPoints());
+
         if (EditingSystems && (slider.IsPilusSetting ||
                 slider.Effect is OrganelleSlider.Kind.Expression or OrganelleSlider.Kind.WallThickness))
         {

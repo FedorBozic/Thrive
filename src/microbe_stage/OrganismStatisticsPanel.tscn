@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://c027xyogk08vx" path="res://src/microbe_stage/editor/CellStatsIndicator.tscn" id="3_mvl7o"]
 [ext_resource type="LabelSettings" uid="uid://o0tip7etc0x2" path="res://src/gui_common/fonts/Body-Bold-Small-Red.tres" id="3_u6vqe"]
 [ext_resource type="Texture2D" uid="uid://cq25ojg73mpr" path="res://assets/textures/gui/bevel/HealthIcon.png" id="4_6j8dv"]
+[ext_resource type="Texture2D" uid="uid://d1n4cfqkvsyjj" path="res://assets/textures/gui/bevel/ArmorIcon.svg" id="5_armor"]
 [ext_resource type="Texture2D" uid="uid://b6s4ekosu7unk" path="res://assets/textures/gui/bevel/SizeIcon.png" id="5_wtbqs"]
 [ext_resource type="Texture2D" uid="uid://bmu3av0d807dw" path="res://assets/textures/gui/bevel/StorageIcon.png" id="6_6daqi"]
 [ext_resource type="Texture2D" uid="uid://c4w7v5wtq2d1b" path="res://assets/textures/gui/bevel/SpeedIcon.png" id="7_qfkhg"]
@@ -23,7 +24,7 @@
 [ext_resource type="PackedScene" uid="uid://doveokjve1v3t" path="res://src/microbe_stage/editor/CompoundStorageStatistics.tscn" id="17_pca5e"]
 [ext_resource type="LabelSettings" uid="uid://deaqhtet373fq" path="res://src/gui_common/fonts/Body-Regular-AlmostSmall-Yellow.tres" id="19_lhi3n"]
 
-[node name="OrganismStatisticsPanel" type="PanelContainer" unique_id=1690124975 node_paths=PackedStringArray("sizeLabel", "speedLabel", "rotationSpeedLabel", "hpLabel", "storageLabel", "digestionSpeedLabel", "digestionEfficiencyLabel", "ammoniaCostLabel", "phosphatesCostLabel", "digestionStatsSeparator", "generationLabel", "atpBalancePanel", "atpBalanceBarContainer", "atpBalanceLabel", "atpProductionLabel", "atpConsumptionLabel", "atpProductionBar", "atpConsumptionBar", "compoundBalance", "compoundStorageLastingTimes", "notEnoughStorageWarning", "calculateBalancesAsIfDay", "calculateBalancesWhenMoving", "processListButton", "titleLabel", "specializationValueLabel", "specializationTitleLabel", "specializationPosition", "sizePenaltyContainer", "sizePenaltyValueLabel", "sizePenaltyTitleLabel", "mainScrollContainer")]
+[node name="OrganismStatisticsPanel" type="PanelContainer" unique_id=1690124975 node_paths=PackedStringArray("sizeLabel", "speedLabel", "rotationSpeedLabel", "hpLabel", "armorLabel", "storageLabel", "digestionSpeedLabel", "digestionEfficiencyLabel", "ammoniaCostLabel", "phosphatesCostLabel", "digestionStatsSeparator", "generationLabel", "atpBalancePanel", "atpBalanceBarContainer", "atpBalanceLabel", "atpProductionLabel", "atpConsumptionLabel", "atpProductionBar", "atpConsumptionBar", "compoundBalance", "compoundStorageLastingTimes", "notEnoughStorageWarning", "calculateBalancesAsIfDay", "calculateBalancesWhenMoving", "processListButton", "titleLabel", "specializationValueLabel", "specializationTitleLabel", "specializationPosition", "sizePenaltyContainer", "sizePenaltyValueLabel", "sizePenaltyTitleLabel", "mainScrollContainer")]
 size_flags_vertical = 3
 mouse_filter = 1
 theme = ExtResource("1_ca4to")
@@ -34,6 +35,7 @@ sizeLabel = NodePath("VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxCon
 speedLabel = NodePath("VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/Speed")
 rotationSpeedLabel = NodePath("VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/Rotation")
 hpLabel = NodePath("VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/Hp")
+armorLabel = NodePath("VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/Armor")
 storageLabel = NodePath("VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/Storage")
 digestionSpeedLabel = NodePath("VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/DigestionSpeed")
 digestionEfficiencyLabel = NodePath("VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/DigestionEfficiency")
@@ -112,6 +114,12 @@ size_flags_vertical = 3
 layout_mode = 2
 Icon = ExtResource("4_6j8dv")
 Description = "HP_COLON"
+
+[node name="Armor" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1815984606 instance=ExtResource("3_mvl7o")]
+layout_mode = 2
+tooltip_text = "CELL_STAT_ARMOR_TOOLTIP"
+Icon = ExtResource("5_armor")
+Description = "AP_COLON"
 
 [node name="Storage" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1365321099 instance=ExtResource("3_mvl7o")]
 layout_mode = 2

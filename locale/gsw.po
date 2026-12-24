@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:37+0100\n"
+"POT-Creation-Date: 2026-12-24 11:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -278,6 +278,10 @@ msgstr "Änderige übernäh"
 
 msgid "APRIL"
 msgstr "April"
+
+#, fuzzy
+msgid "AP_COLON"
+msgstr "HP:"
 
 msgid "ARE_YOU_SURE_TO_RESET_ALL_SETTINGS"
 msgstr "Bisch sicher, dass du ALLI Iistellige wettsch uf ihri Standardwert zruggsetze?"
@@ -893,6 +897,14 @@ msgid "CELL_SPECIALIZATION_TOOLTIP"
 msgstr ""
 "Rotationsrate vode Zelle. Grösseri Zelle rotieret langsamer, aber Zilie chammer zuefüege ums z'kompensiere.\n"
 "Organelleplazierig beiiflusst Rotation indem Organelle wiiter ewegg vom Zentrum d'Rotation meh reduzieret."
+
+#, fuzzy
+msgid "CELL_STAT_ARMOR_TOOLTIP"
+msgstr ""
+"Spiicherkapazität vode Zelle. Höheri Kapazität erlaubt s'lagere vo meh Stoffe gliichziitig.\n"
+"Zelle mit grosse Spiicherkapazitäte chönnd e Strategie verfolge, i dere sie sich nöd durchgehend bewege chönnd aber ihres ATP erneueret und denn sich beweget.\n"
+"Beachte, dass e niedriges Fassvermöge zu ATP-Knappheite führe chann au wenn d'ATP Balance positiv isch. Die Problem chönnd schlimmer werde wegge Lag\n"
+"oder generell niedrigere Performance vom Spiel. Meh Spiicherkapazität hilft mit dene Problem."
 
 #, fuzzy
 msgid "CELL_STAT_DISTRIBUTION"

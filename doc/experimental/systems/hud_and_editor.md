@@ -83,8 +83,10 @@ this generation's edits. Moving flagellar motors also updates nearby pilus sites
 preview. The companion system keeps its inherited settings.
 
 The [peptidoglycan wall](cellular_biology.md#peptidoglycan-wall) has one thickness dial.
-Drag it to preview the amber rim. The tooltip shows base health gained and the ammonia
-needed for the wall at the current cell size and shape. The founder starts at level 1.
+Drag it to preview the amber rim and the shield row below the health graph on the right.
+That row shows armor points (AP) as a number without a graph. Each level adds 1 AP.
+The tooltip shows AP and the ammonia needed for the wall at the current cell size and
+shape. The founder starts at level 1.
 Each step up costs 5 MP and each step down costs 2 MP. The card shows **Cannot engulf**.
 The editor hides digestion statistics while the wall is present. Use the red × to remove
 the wall and restore engulfment. The stage shows the engulf action when at least one

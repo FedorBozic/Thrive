@@ -18,6 +18,9 @@ public partial class OrganismStatisticsPanel : PanelContainer
     public bool ShowHealthStat;
 
     [Export]
+    public bool ShowArmorStat;
+
+    [Export]
     public bool ShowSizeStat;
 
     [Export]
@@ -69,6 +72,9 @@ public partial class OrganismStatisticsPanel : PanelContainer
 
     [Export]
     private CellStatsIndicator hpLabel = null!;
+
+    [Export]
+    private CellStatsIndicator armorLabel = null!;
 
     [Export]
     private CellStatsIndicator storageLabel = null!;
@@ -225,6 +231,7 @@ public partial class OrganismStatisticsPanel : PanelContainer
     public void UpdateStatVisibility()
     {
         hpLabel.Visible = ShowHealthStat;
+        armorLabel.Visible = ShowArmorStat;
         sizeLabel.Visible = ShowSizeStat;
         storageLabel.Visible = ShowStorageStat;
 
@@ -481,6 +488,11 @@ public partial class OrganismStatisticsPanel : PanelContainer
     public void UpdateHitpoints(float hp)
     {
         hpLabel.Value = MathF.Round(hp, 1);
+    }
+
+    public void UpdateArmorPoints(int points)
+    {
+        armorLabel.Value = points;
     }
 
     public void UpdateStorage(StorageValueBreakdown storage)

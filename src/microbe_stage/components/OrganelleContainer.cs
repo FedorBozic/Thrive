@@ -155,6 +155,9 @@ public struct OrganelleContainer : IArchivableComponent
     // TODO: maybe put the process list refresh variable here and a some new system to regenerate the process list?
     // instead of just doing it when changing the organelles?
 
+    public readonly int ArmorPoints =>
+        Organelles != null ? MicrobeInternalCalculations.CalculateArmorPoints(Organelles.Organelles) : 0;
+
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ThriveArchiveObjectType ArchiveObjectType => ThriveArchiveObjectType.ComponentOrganelleContainer;
 

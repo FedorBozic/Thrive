@@ -537,7 +537,7 @@ public class MicrobeEditorTests
             AssertThat(dial.MaxValue).IsEqual(5.0);
             dial.Value = 5;
             AssertThat(edits.Single() == ("thickness", 5, false)).IsTrue();
-            AssertThat(dial.TooltipText).Contains("25");
+            AssertThat(dial.TooltipText).Contains("+5 AP");
             card.ShowCopy(wall);
             AssertThat(dial.Value).IsEqual(1.0);
         }
@@ -548,23 +548,32 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
-    public void DigestionStatsReturnWhenTheWallIsRemoved()
+    public void ArmorAndDigestionStatsTrackWallRemoval()
     {
         var panel = GD.Load<PackedScene>("res://src/microbe_stage/OrganismStatisticsPanel.tscn")
             .Instantiate<OrganismStatisticsPanel>();
         try
         {
+            panel.ShowArmorStat = true;
             panel.ShowDigestionSpeedStat = true;
             panel.ShowDigestionEfficiencyStat = true;
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(panel);
             var speed = (Control)panel.FindChild("DigestionSpeed");
             var efficiency = (Control)panel.FindChild("DigestionEfficiency");
             var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Cell", "single", "cytoplasm", "peptidoglycan");
+            var armor = (CellStatsIndicator)panel.FindChild("Armor");
+            panel.UpdateArmorPoints(cell.ArmorPoints);
+            AssertThat(armor.Visible).IsTrue();
+            AssertThat(armor.GetNode<TextureRect>("Icon").Texture.ResourcePath)
+                .IsEqual("res://assets/textures/gui/bevel/ArmorIcon.svg");
+            AssertThat(armor.GetNode<Label>("HBoxContainer/Value").Text).IsEqual("1");
             panel.UpdateDigestionVisibility(cell.CanEngulf);
             AssertThat(speed.Visible).IsFalse();
             AssertThat(efficiency.Visible).IsFalse();
 
             cell.Organelles.Remove(cell.Organelles[1]);
+            panel.UpdateArmorPoints(cell.ArmorPoints);
+            AssertThat(armor.GetNode<Label>("HBoxContainer/Value").Text).IsEqual("0");
             panel.UpdateDigestionVisibility(cell.CanEngulf);
             AssertThat(speed.Visible).IsTrue();
             AssertThat(efficiency.Visible).IsTrue();

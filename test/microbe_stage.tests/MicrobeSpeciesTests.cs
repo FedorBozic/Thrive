@@ -98,7 +98,7 @@ public class MicrobeSpeciesTests
 
     [TestCase("single")]
     [TestCase("double")]
-    public void WallThicknessAddsHealthAndCostsMaterialByArea(string membrane)
+    public void WallThicknessAddsArmorAndCostsMaterialByArea(string membrane)
     {
         var cell = CreateMicrobe(70, "Wall", membrane, "cytoplasm", "peptidoglycan");
         var wall = cell.Organelles[1];
@@ -109,16 +109,22 @@ public class MicrobeSpeciesTests
         AssertThat(thin.WallThickness).IsEqual(0.2f);
         AssertThat(preview.WallThickness).IsEqual(1.0f);
         AssertThat(thin.Colour).IsEqual(preview.Colour);
-        AssertThat(MicrobeInternalCalculations.CalculateBaseHealth(cell)).IsEqual(cell.MembraneType.Hitpoints + 5);
+        AssertThat(cell.ArmorPoints).IsEqual(1);
+        AssertThat(MicrobeInternalCalculations.CalculateBaseHealth(cell)).IsEqual(cell.MembraneType.Hitpoints);
         AssertBits(cell.TotalReproductionCost[Compound.Ammonia], 17.25f);
         AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, wall.Clone())).IsFalse();
 
         var settings = wall.ModifiableUpgrades = new OrganelleUpgrades();
-        settings.SetSlider(slider, 5);
-        cell.OnEdited();
+        for (int level = 2; level <= 5; ++level)
+        {
+            settings.SetSlider(slider, level);
+            cell.OnEdited();
+            AssertThat(cell.ArmorPoints).IsEqual(level);
+            AssertThat(MicrobeInternalCalculations.CalculateBaseHealth(cell)).IsEqual(cell.MembraneType.Hitpoints);
+        }
+
         AssertThat(cell.GetVisualHashCode()).IsNotEqual(thinHash);
         AssertThat(CellAppearance.Calculate(cell.Organelles.Organelles, cell.Morphology) == preview).IsTrue();
-        AssertThat(MicrobeInternalCalculations.CalculateBaseHealth(cell)).IsEqual(cell.MembraneType.Hitpoints + 25);
         AssertBits(cell.TotalReproductionCost[Compound.Ammonia], 18.25f);
         AssertBits(cell.TotalReproductionCost[Compound.Phosphates], 17);
         AssertThat(cell.Morphology.RelativeVolume).IsEqual(1.0f);
@@ -132,6 +138,7 @@ public class MicrobeSpeciesTests
         AssertThat(BacterialSystemLayout.CanRemove(cell.Organelles, wall)).IsTrue();
         cell.Organelles.Remove(wall);
         cell.OnEdited();
+        AssertThat(cell.ArmorPoints).IsEqual(0);
         AssertThat(cost - cell.TotalReproductionCost[Compound.Ammonia]).IsEqualApprox(5.0f, 0.001f);
         AssertThat(MicrobeInternalCalculations.CalculateBaseHealth(cell)).IsEqual(cell.MembraneType.Hitpoints);
         AssertThat(CellAppearance.Calculate(cell.Organelles.Organelles, cell.Morphology).WallThickness).IsEqual(0.0f);

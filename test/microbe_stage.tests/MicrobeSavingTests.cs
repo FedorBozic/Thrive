@@ -267,6 +267,7 @@ public class MicrobeSavingTests
         AssertThat(pathway.ExpressionSlider!.Level(loaded.Organelles[3].Upgrades)).IsEqual(17);
         AssertThat(slider.Level(loaded.Organelles[3].Upgrades)).IsEqual(4);
         AssertThat(wall.Sliders["thickness"].Level(loaded.Organelles[4].Upgrades)).IsEqual(3);
+        AssertThat(loaded.ArmorPoints).IsEqual(3);
         AssertThat(BacterialExpression.Construction(loaded.Organelles[4]))
             .IsEqual(BacterialExpression.Construction(species.Organelles[4]));
     }

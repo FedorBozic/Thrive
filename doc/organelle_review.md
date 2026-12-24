@@ -262,7 +262,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `nitrogenase` | Nitrogenase | Context | Trial | E9J, N, Marine | N₂ + ATP → ammonia. Recheck selection across ammonia and oxygen gradients after the scoring change. |
 | `nitrogenfixingplastid` | Nitroplast | Open | Shared | N, Nitrogen | Same reaction class as nitrogenase. Compare host ATP costs and fixation under oxygen exposure after endosymbiosis. |
 | `cytoplasm` | Cytoplasm | Open | Trial | E5.1, E6C, E7, G1 | Volume-dependent glucose → ATP and storage. Compare enzyme investment, cell volume and persistence after glucose withdrawal. |
-| `peptidoglycan` | Peptidoglycan wall | Open | Check | [Wall](experimental/systems/cellular_biology.md#peptidoglycan-wall) | Check loss of engulfment at every thickness. Compare protection and nitrogen demand at equal volume. |
+| `peptidoglycan` | Peptidoglycan wall | Open | Check | [Wall](experimental/systems/cellular_biology.md#peptidoglycan-wall) | Check loss of engulfment at every thickness. Check 1 AP per level, unchanged HP and the nitrogen cost at equal volume. |
 | `acetogenesis` | Acetogenesis | Open | Trial | H1, H2 | Uses H₂ and CO₂. Compare the inherited pathway across origins and donor supplies. Test independent reacquisition after loss. |
 | `hydrogenase` | Hydrogenase | Open | Open | ATP | Glucose → ATP. Test for a viable niche against ordinary glycolysis at fixed sugar and protein budgets. |
 | `hydrogenosome` | Hydrogenosome | Open | Open | ATP | Same displayed fermentation as hydrogenase. Compare with both glycolysis and mitochondria across oxygen regimes. |

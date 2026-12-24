@@ -275,7 +275,7 @@ public partial class OrganelleCard : PanelContainer
 
         if (slider.Effect == OrganelleSlider.Kind.WallThickness)
         {
-            var effect = slider.Description.FormatSafe(slider.WallHitpoints(level),
+            var effect = slider.Description.FormatSafe(slider.WallArmorPoints(level),
                 (level * wallAmmoniaPerLevel).ToString("0.###", CultureInfo.CurrentCulture));
             range.TooltipText = $"{reading}\n{effect}";
             return;

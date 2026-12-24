@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:37+0100\n"
+"POT-Creation-Date: 2026-12-24 11:55+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -273,6 +273,10 @@ msgstr "Anvend ændringer"
 
 msgid "APRIL"
 msgstr "April"
+
+#, fuzzy
+msgid "AP_COLON"
+msgstr "HP:"
 
 msgid "ARE_YOU_SURE_TO_RESET_ALL_SETTINGS"
 msgstr "Er du sikker på du vil gendanne ALLE indstillinger til standardværdierne?"
@@ -887,6 +891,14 @@ msgstr ""
 "Den nuværende bonus er {0}% (den maksimale bonus styrke stiger med cellestørrelsen op til {3} hexes)\n"
 "Den nuværende bonus gives da der er {1} {2} hexes.\n"
 "Bonussen øges i takt med at flere organeller er den mest almindelige type placeres, og organeller af andre typer fjernes."
+
+#, fuzzy
+msgid "CELL_STAT_ARMOR_TOOLTIP"
+msgstr ""
+"Cellens lagerkapacitet. Større lager tillader at lagre flere stoffer samtidigt.\n"
+"Celler med store lagre kan bruge en strategi hvor de ikke har ubegrænset bevægelse, men har brug for at oplade deres ATP lager først før de bevæger sig.\n"
+"Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
+"eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
 
 #, fuzzy
 msgid "CELL_STAT_DISTRIBUTION"

@@ -64,8 +64,8 @@ All sliders use the same inherited level storage.
   The remaining carbon goes to untracked products. Each molecular variant must pass the
   recipe balance checks. Use at most one yield control per reaction.
 * `WallThickness` controls a [unique wall](experimental/systems/cellular_biology.md#peptidoglycan-wall).
-  Start at 1 and omit `Process`. `PerLevel` gives base health per level. The tooltip
-  uses `{0}` for the total health bonus and `{1}` for the wall's ammonia cost at the current area.
+  Start at 1 and omit `Process`. `PerLevel` gives a positive integer number of armor points per level.
+  The tooltip uses `{0}` for the total armor points and `{1}` for the wall's ammonia cost at the current area.
 * `Adhesion` and `Locomotion` are specific to [pili](experimental/systems/cellular_biology.md#pilus-encrustation).
   Use `adhesiveStrength` and `locomotiveStrength` with range 0–5, default 0 and no
   `Process` or `PerLevel`. The adhesion tooltip uses `{0}` and `{1}` for damage and

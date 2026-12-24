@@ -135,6 +135,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     public bool CanEngulf => MicrobeInternalCalculations.CanEngulf(Organelles.Organelles);
 
+    public int ArmorPoints => MicrobeInternalCalculations.CalculateArmorPoints(Organelles.Organelles);
+
     public override Color SpeciesColour =>
         CellAppearance.Calculate(Organelles.Organelles, IsBacteria ? Morphology : null).Colour;
 
